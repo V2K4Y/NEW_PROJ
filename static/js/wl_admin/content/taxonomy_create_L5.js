@@ -200,9 +200,19 @@ function getQuestionTags() {
                 </div>
             </div>
             <div class="form-group row" id="que_tag_header">
-                <label class="col-md-2 offset-md-1 text-center">
+                <label class="col-md-2 text-center">
                     <div>
                         <b>Tag names</b>
+                    </div>
+                </label>
+                <label class="col-md-2 text-center">
+                    <div>
+                        <b>Question Type</b>
+                    </div>
+                </label>
+                <label class="col-md-1 text-center">
+                    <div>
+                        <b>Total Options</b>
                     </div>
                 </label>
                 <label class="col-md-2 text-center">
@@ -222,12 +232,7 @@ function getQuestionTags() {
                 </label>
                 <label class="col-md-1 text-center">
                     <div>
-                        <b>Confirm</b>
-                    </div>
-                </label>
-                <label class="col-md-1 text-center">
-                    <div>
-                        <b>Remove</b>
+                        <b>Confirm / Remove</b>
                     </div>
                 </label>
             </div>`;
@@ -288,6 +293,7 @@ function getQuestionTags() {
         templateResult: formatTagsInput,
         templateSelection: formatTagsInputSelection
     });
+    $(`#que_template_${QUE_TAG_COUNT - 1}`).select2({placeholder: "Select Question Type"});
 }
 
 function addTagRow() {
@@ -303,11 +309,26 @@ function addTagRow() {
         <option value="0">Easy</option>
         <option value="1">Medium</option>
         <option value="2">Hard</option>`;
+    let que_template_dropdown_html = `
+        <option value="1">Single Choice</option>
+        <option value="2">Multiple Choice</option>
+        <option value="3">True/False</option>
+        <option value="4">Subjective Numeric</option>
+        <option value="5">Subjective Non-Numeric</option>`;
+    let total_options_dropdown_html = `
+        <option value="4" selected>4 Options</option>
+        <option value="5">5 Options</option>`;
 
     let tag_row_html = `
         <div class="form-group row" id="que_tag_div_${QUE_TAG_COUNT}">
-            <div class="col-md-2 offset-md-1">
+            <div class="col-md-2">
                 <select class="form-control" id="que_tags_${QUE_TAG_COUNT}" name="que_tags_${SEC_COUNT - 1}" onchange="updateQuestions('${QUE_TAG_COUNT}');" required></select>
+            </div>
+            <div class="col-md-2">
+                <select class="form-control select" multiple="multiple" id="que_template_${QUE_TAG_COUNT}" name="que_template_${SEC_COUNT - 1}" onchange="updateQuestions('${QUE_TAG_COUNT}');">${que_template_dropdown_html}</select>
+            </div>
+            <div class="col-md-1">
+                <select class="form-control select" id="total_option_${QUE_TAG_COUNT}" name="total_option_${SEC_COUNT - 1}" onchange="updateQuestions('${QUE_TAG_COUNT}');">${total_options_dropdown_html}</select>
             </div>
             <div class="col-md-2">
                 <select class="form-control" id="que_difficulty_${QUE_TAG_COUNT}" name="que_difficulty_${SEC_COUNT - 1}" onchange="updateQuestions('${QUE_TAG_COUNT}');">${difficulty_dropdown_html}</select>
@@ -320,12 +341,10 @@ function addTagRow() {
             </div>
             <div class="col-md-1">
                 <button class="btn btn-sm btn-primary" id="que_confirm_btn_${QUE_TAG_COUNT}" type="button" onclick="confirmQuestion('${QUE_TAG_COUNT}', '${SEC_COUNT - 1}');">
-                    <i class="fa fa-dot-circle-o"></i>&nbsp; Confirm
+                <i class="fa fa-check" aria-hidden="true"></i>
                 </button>
-            </div>
-            <div class="col-md-1">
                 <button class="btn btn-sm btn-danger remove_button" type="button" onclick="removeTagRow('${QUE_TAG_COUNT}')">
-                    <i class="fa fa-dot-circle-o"></i>&nbsp; Remove
+                <i class="fa fa-remove"></i>
                 </button>
             </div>
         </div>
@@ -341,8 +360,10 @@ function updateQuestions(tag_row) {
     $(`#select_l2_exams_${SEC_COUNT}`).attr("disabled", true);
     let url = `/wl_admin/content/add_test?action=get_question_count`;
     let tag_id = $(`#que_tags_${tag_row}`).val();
+    let que_template = $(`#que_template_${QUE_TAG_COUNT-1}`).val();
+    let allowed_total_max_option = $(`#total_option_${QUE_TAG_COUNT-1}`).val();
     let selected_l2_exams = $(`#select_l2_exams_${SEC_COUNT}`).val();
-    if (tag_id === "") {
+    if (tag_id === null) {
         generateAlert(false, "Please select Tag to get question count");
         $(`#que_total_${tag_row}`).val("");
         return;
@@ -356,8 +377,10 @@ function updateQuestions(tag_row) {
         "tag_id": tag_id,
         "lang_supported": JSON.stringify(lang_supported),
         "difficulty_level": difficulty_level,
+        "allowed_total_max_option": allowed_total_max_option,
         "l2_id": $('#L2').val(),
         "l3_id": $('#L3').val(),
+        "que_template": JSON.stringify(que_template),
         "selected_l2_exams": JSON.stringify(selected_l2_exams)
     };
     $.get(url, data, function(response) {
@@ -366,6 +389,14 @@ function updateQuestions(tag_row) {
             $(`#que_required_${tag_row}`).attr("max", response.result.data);
         }
     });
+
+    if (que_template) {
+        if (!que_template.includes("1") && !que_template.includes("2")){
+            $(`#total_option_${QUE_TAG_COUNT-1}`).prop( "disabled", true);
+        } else{
+            $(`#total_option_${QUE_TAG_COUNT-1}`).prop( "disabled", false);
+        }
+    }
 }
 
 function confirmQuestion(tag_row, SEC_COUNT) {
@@ -405,7 +436,7 @@ function confirmQuestion(tag_row, SEC_COUNT) {
         return;
     }
     // Disable the input fiels
-    $(`#que_tags_${tag_row}, #que_difficulty_${tag_row}, #que_required_${tag_row}, #que_confirm_btn_${tag_row}`).prop('disabled', true);
+    $(`#que_tags_${tag_row}, #que_difficulty_${tag_row}, #que_required_${tag_row}, #que_confirm_btn_${tag_row}, #que_template_${tag_row}, #total_option_${tag_row}`).prop('disabled', true);
     // Add tag and difficulty pair to TAG_DIFFICULTY_MAPPING so that we can check for unique pairs while adding more questions
     TAG_DIFFICULTY_MAPPING.push([selected_tag, selected_difficulty]);
     getTotalQuestionCount(SEC_COUNT);

@@ -1407,11 +1407,11 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                         # Inserting or updating language id related to question in eg_global_question_tag_mapping
                         for language_id in lang_supported:
                             q = '''
-                                INSERT INTO eg_global_question_tag_mapping (l5_id, sec_id, q_id, que_topic_id, lang_id)
-                                VALUES ($1, $2, $3, $4, $5)
-                                ON CONFLICT (l5_id, sec_id, q_id, lang_id) DO UPDATE SET que_topic_id = $4, last_updated = NOW() AT TIME ZONE 'UTC';
+                                INSERT INTO eg_global_question_tag_mapping (l5_id, sec_id, q_id, que_topic_id, lang_id, que_template, total_option)
+                                VALUES ($1, $2, $3, $4, $5, $6, $7)
+                                ON CONFLICT (l5_id, sec_id, q_id, lang_id) DO UPDATE SET que_topic_id = $4, que_template = $6, total_option = $7, last_updated = NOW() AT TIME ZONE 'UTC';
                                 '''
-                            await connection.execute(q, L5_id, sec_id, curr_q_id, qa_topic_id, int(language_id))
+                            await connection.execute(q, L5_id, sec_id, curr_q_id, qa_topic_id, int(language_id), qa_template, len(q_answer_array))
                     # Updating question difficulty id in eg_global_question_tag_mapping
                     if qa_difficulty_id is not None:
                         q = '''
@@ -1437,12 +1437,15 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
 
 class TaxonomyCreateL5(BaseHandler):
     # this function fetch all the questions count and it's details at test by question topic 
-    async def fetchQuestionsByQuestionsTopicId(self, l2_id, l3_id, difficulty_level, question_from_selected_l2_ids, tag_id, lang_supported, show_count = False, limit = 0) :
+    async def fetchQuestionsByQuestionsTopicId(self, l2_id, l3_id, difficulty_level, question_from_selected_l2_ids, tag_id, lang_supported, que_template, allowed_total_max_option, show_count = False, limit = 0) :
         # CASE: Need questions count or data list
-        q_select_column = "COUNT(1) OVER()" if show_count else "EGQTMP.l5_id, EGQTMP.sec_id, EGQTMP.q_id"
+        q_select_column = "COUNT(1) OVER()" if show_count else "DISTINCT ON (EGQTMP.que_signature) EGQTMP.l5_id, EGQTMP.sec_id, EGQTMP.q_id"
 
         optional_q, optional_q_args = list(), list()
         optional_argument_start_idx = 5
+
+        # CASE: group_by
+        q_group_by = 'GROUP BY EGQTMP.que_signature' if show_count else 'GROUP BY EGQTMP.l5_id, EGQTMP.sec_id, EGQTMP.q_id, EGQTMP.que_signature'
 
         # CASE: limit
         q_limit = "LIMIT %s" % limit if limit else ''
@@ -1458,6 +1461,18 @@ class TaxonomyCreateL5(BaseHandler):
             difficulty_level = int(difficulty_level)
             q = "EGQTM.difficulty_level = $%s" % (len(optional_q_args) + optional_argument_start_idx)
             optional_q.append(q); optional_q_args.append(difficulty_level)
+
+        # CASE: Selected Question Type
+        if que_template:
+            que_template = list(map(int, que_template))
+            q = "EGQTM.que_template = ANY($%s::INT[])" % (len(optional_q_args) + optional_argument_start_idx)
+            optional_q.append(q); optional_q_args.append(que_template)
+
+        # CASE: Allowed Options in Question
+        if allowed_total_max_option == 5:
+            q = "EGQTM.total_option = $%s" % (len(optional_q_args) + optional_argument_start_idx)
+            optional_q.append(q); optional_q_args.append(allowed_total_max_option)
+
 
         # CASE: l2_id
         que_signatures = await self.getUsedTopicTaggedQueSignature(l2_id, l3_id, tag_id)
@@ -1476,8 +1491,7 @@ class TaxonomyCreateL5(BaseHandler):
             because if we remove duplicacy from a question in any one language it will automatically be uniqe for the other languages
             '''
             q = '''
-                SELECT DISTINCT ON (EGQTMP.que_signature)
-                %s FROM eg_global_question_tag_mapping AS EGQTMP
+                SELECT %s FROM eg_global_question_tag_mapping AS EGQTMP
                 INNER JOIN (
                     SELECT EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id
                         FROM eg_global_question_tag_mapping AS EGQTM
@@ -1489,8 +1503,9 @@ class TaxonomyCreateL5(BaseHandler):
                         WHERE EGQTM.que_topic_id = $1 AND EGQTM.lang_id = ANY($2::INT[]) AND EGQTM.que_signature IS NOT NULL AND EGQCT.status AND EGQCT.qc_review_user_id IS NOT NULL %s
                         GROUP BY EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id
                         HAVING COUNT(distinct EGQTM.lang_id) = $3
-                ) AS EGQTMT ON EGQTMT.l5_id = EGQTMP.l5_id AND EGQTMT.sec_id = EGQTMP.sec_id AND EGQTMT.q_id = EGQTMP.q_id where EGQTMP.lang_id = $4 %s
-                ''' % (q_select_column, self.eg_hosttable_prefix, mod_optional_q, q_limit)
+                ) AS EGQTMT ON EGQTMT.l5_id = EGQTMP.l5_id AND EGQTMT.sec_id = EGQTMP.sec_id AND EGQTMT.q_id = EGQTMP.q_id where EGQTMP.lang_id = $4
+                %s %s
+                ''' % (q_select_column, self.eg_hosttable_prefix, mod_optional_q, q_group_by, q_limit)
 
             if show_count:
                 db_result_data = await connection.fetchval(q, tag_id, lang_supported, len(lang_supported), lang_supported[0], *optional_q_args)
@@ -1547,11 +1562,13 @@ class TaxonomyCreateL5(BaseHandler):
             l3_id = int(self.get_argument('l3_id'))
             tag_id = int(self.get_argument('tag_id'))
             question_from_selected_l2_ids = escape.json_decode(self.get_argument('selected_l2_exams'))
+            que_template = escape.json_decode(self.get_argument('que_template'))
+            allowed_total_max_option = int(self.get_argument('allowed_total_max_option'))
             difficulty_level = self.get_argument('difficulty_level', None)
             lang_supported = list(map(int, escape.json_decode(self.get_argument('lang_supported'))))
             
             # fetch questions count
-            que_count = await self.fetchQuestionsByQuestionsTopicId(l2_id, l3_id, difficulty_level, question_from_selected_l2_ids, tag_id, lang_supported, show_count=True) 
+            que_count = await self.fetchQuestionsByQuestionsTopicId(l2_id, l3_id, difficulty_level, question_from_selected_l2_ids, tag_id, lang_supported, que_template, allowed_total_max_option, show_count=True) 
             return self.write_api_response(que_count)
 
         elif action == 'get_l2_exams':
@@ -1643,6 +1660,8 @@ class TaxonomyCreateL5(BaseHandler):
                 if selected_l2_exams in self.request.arguments:
                     question_from_selected_l2_ids = list(map(int, self.get_body_arguments(selected_l2_exams)))
 
+                que_template_list = self.get_body_arguments('que_template_%s' % (sect_index))
+                allowed_total_option_list = self.get_body_arguments('total_option_%s' % (sect_index))
                 que_tags = self.get_body_arguments('que_tags_%s' % sect_index, None)
                 difficulty_levels = self.get_body_arguments('que_difficulty_%s' % (sect_index))
                 required_questions_list = self.get_body_arguments('que_required_%s' % (sect_index))
@@ -1656,9 +1675,10 @@ class TaxonomyCreateL5(BaseHandler):
                     que_tag = int(que_tag)
                     difficulty_level = difficulty_levels[que_tag_idx]
                     required_questions = int(required_questions_list[que_tag_idx])
+                    total_options_allowed = int(allowed_total_option_list[que_tag_idx])
 
                     # fetch questions details
-                    db_result_questions_data = await self.fetchQuestionsByQuestionsTopicId(L2_id, L3_id, difficulty_level, question_from_selected_l2_ids, que_tag, lang_supported, limit=required_questions) # pass count = 0 as we need the question details 
+                    db_result_questions_data = await self.fetchQuestionsByQuestionsTopicId(L2_id, L3_id, difficulty_level, question_from_selected_l2_ids, que_tag, lang_supported, que_template_list, total_options_allowed, limit=required_questions) # pass count = 0 as we need the question details
                     # In this loop we restructure data as per que_dist_json as used in DynamicTestCreation
                     for row in db_result_questions_data:
                         if row['l5_id'] in temp_que_dist_data_json:
@@ -1668,15 +1688,18 @@ class TaxonomyCreateL5(BaseHandler):
                             else:
                                 temp_que_dist_data_json[row['l5_id']][row['sec_id']] = {
                                     "destination_section_id": sect_index,
-                                    "qid": [row['q_id']]
+                                    "qid": [row['q_id']],
+                                    "allowed_total_option": total_options_allowed
                                 }
                         else:
                             temp_que_dist_data_json[row['l5_id']] = {
                                 row['sec_id']: {
                                     "destination_section_id": sect_index,
-                                    "qid": [row['q_id']]
+                                    "qid": [row['q_id']],
+                                    "allowed_total_option": total_options_allowed
                                 }
                             }
+
                     section_wise_que_dist_data_json[sect_index] = temp_que_dist_data_json
 
                 sect_index += 1
@@ -2416,9 +2439,17 @@ class DynamicTestCreation(BaseHandler):
                         raw_ans = marked_l5s_for_duplication[l5_id]['answer'][origin_sec_id][qid]
                         que_difficulty_level = raw_que.get('qd_id')
                         for lang_code in lang_supported:
+                            if dist_data.get('allowed_total_option') and len(raw_que['que'][lang_code]['q_option']) > dist_data.get('allowed_total_option'):
+                                extra_option_count = len(raw_que['que'][lang_code]['q_option']) - dist_data['allowed_total_option']
+                                for option in range(extra_option_count):
+                                    remove_option_idx = raw_ans[lang_code][0].index(0)
+                                    raw_ans[lang_code][0].pop(remove_option_idx)
+                                    raw_que['que'][lang_code]['q_option'].pop(remove_option_idx)
                             que_difficulty_level = int(que_difficulty_level) if que_difficulty_level else None
+                            que_template = raw_que['qtmpl']
+                            allowed_total_option = len(raw_ans[lang_code][0])
                             l2_tag_duplication_list.append([l2_id, int(l5_id), origin_sec_id, qid, int(lang_code)])
-                            ques_tag_duplication_list.append([int(l5_id), origin_sec_id, qid, new_l5_ds['id'], dest_sec_id, int(lang_code), que_difficulty_level])
+                            ques_tag_duplication_list.append([int(l5_id), origin_sec_id, qid, new_l5_ds['id'], dest_sec_id, int(lang_code), que_difficulty_level, que_template, allowed_total_option])
                             qp_qc_duplication_list.append([int(l5_id), origin_sec_id, qid, new_l5_ds['id'], dest_sec_id, lang_code, True])
 
                         # Add passage data if present
@@ -2557,8 +2588,8 @@ class DynamicTestCreation(BaseHandler):
                         await connection.executemany(q, l2_tag_duplication_list)
                         # Insert question rows in eg_global_question_tag_mapping
                         q = '''
-                            INSERT INTO eg_global_question_tag_mapping (l5_id, sec_id, q_id, que_topic_id, lang_id, difficulty_level)
-                                SELECT $4, $5, q_id, que_topic_id, $6, $7
+                            INSERT INTO eg_global_question_tag_mapping (l5_id, sec_id, q_id, que_topic_id, lang_id, difficulty_level, que_template, total_option)
+                                SELECT $4, $5, q_id, que_topic_id, $6, $7, $8, $9
                                 FROM eg_global_question_tag_mapping
                                 WHERE l5_id = $1 AND sec_id = $2 AND q_id = $3 AND lang_id = $6;
                             '''
