@@ -35,7 +35,7 @@ CRON_START_DATE = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
 
 # For Repro API
 REPRO_API_URL = 'https://works.reproindialtd.com/api'
-REPRO_API_TOKEN = 'eyJhbGciOiJIUzUxMiJ9.eyJ1c2VySUQiOjUzNCwiaXNMb25nRXhwaXJhdGlvblRpbWUiOmZhbHNlLCJzdWIiOiJlZHVnb3JpbGxhQHJlcHJvaW5kaWEuY29tIiwiaWF0IjoxNjE5MTU0NTQ0fQ.JPkwvMghEoyXJAWF2TGVFEmpQ3jcfYOfUZYpoV9dcKAXVFj_23lVVjjILz5zR5YaXq6Do-MTrT83fCrmx2dJcw'
+REPRO_API_TOKEN = 'eyJhbGciOiJIUzUxMiJ9.eyJ1c2VySUQiOjYxMSwiaXNMb25nRXhwaXJhdGlvblRpbWUiOnRydWUsInN1YiI6ImVkdWdvcmlsbGFhcGlAcmVwcm9pbmRpYS5jb20iLCJpYXQiOjE2MjEyMzE5Nzh9.M2YqynI2fFg_kKneD8rO8CWeVX49TLy4xHVPtZlBvVx6d6wI4ol-zCWAR0bELFKllcuD6wpQ1eqAlUitza5jiQ'
 VENDOR_ID_REPRO = 'V1100819'
 PARTNER_ID_REPRO = '-477-00'
 REPRO_ORDER_LOCATION = 'M69'
