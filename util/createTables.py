@@ -2495,6 +2495,13 @@ CREATE TABLE eg_l2_user_mapping (
                                     0 : Easy
                                     1 : Medium
                                     2 : Hard
+    • que_template             : Type of question
+                                    1 : Single Choice
+                                    2 : Multiple Choice
+                                    3 : True/False
+                                    4 : Subjective Numeric
+                                    5 : Subjective Non-Numeric
+    • total_option             : Total options in question
 '''
 eg_global_question_tag_mapping = '''
 CREATE TABLE eg_global_question_tag_mapping (
@@ -2506,6 +2513,8 @@ CREATE TABLE eg_global_question_tag_mapping (
     lang_id INTEGER NOT NULL,
     que_signature VARCHAR(255),
     difficulty_level INTEGER DEFAULT NULL,
+    que_template INTEGER NOT NULL,
+    total_option INTEGER NOT NULL,
     last_updated TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (l5_id) REFERENCES eg_tests(ID),
