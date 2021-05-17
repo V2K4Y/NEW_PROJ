@@ -2488,6 +2488,7 @@ CREATE TABLE eg_l2_user_mapping (
 "eg_global_question_tag_mapping" holds details of qdata in l5 tests with question data only where que_topic_id is available
     • sec_id                   : It is the ID of each section in the l5 test.
     • q_id                     : Question ID.
+    • pid                      : Passage ID.
     • que_topic_id             : Topic ID related to question.
     • lang_id                  : Language ID for each language. e.g. 1 for English, 2 for Hindi, etc.
     • que_signature            : Contains hash code of concatinated "question string" and "correct option"
@@ -2509,6 +2510,7 @@ CREATE TABLE eg_global_question_tag_mapping (
     l5_id INTEGER NOT NULL,
     sec_id VARCHAR(255) NOT NULL,
     q_id VARCHAR(255) NOT NULL,
+    pid INTEGER,
     que_topic_id INTEGER NOT NULL,
     lang_id INTEGER NOT NULL,
     que_signature VARCHAR(255),
