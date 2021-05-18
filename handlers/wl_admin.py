@@ -1004,10 +1004,12 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                                         if que_node['order_sign'][1] != curr_group_code:
                                             break
                                         que_node['pid'] = new_passage_id
+                                        q_passage_id = new_passage_id
                                     for que_node in section['sec_questions'][curr_q_no:]:
                                         if que_node['order_sign'][1] != curr_group_code:
                                             break
                                         que_node['pid'] = new_passage_id
+                                        q_passage_id = new_passage_id
                                 else:
                                     # If passage already existed then we have to just edit it in the current language
                                     section['passages'][curr_group_passage_id][lang_code] = passage
@@ -1049,6 +1051,7 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                                     # Add previous group "pid" if it existed
                                     if prev_group_passage_id:
                                         que_node['pid'] = prev_group_passage_id
+                                        q_passage_id = prev_group_passage_id
                                 # In case a passage existed in current group it has to be deleted
                                 if curr_group_passage_id:
                                     section['passages'].pop(curr_group_passage_id)
@@ -1061,6 +1064,7 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                                         if que_node['order_sign'][1] != curr_group_code:
                                             break
                                         que_node['pid'] = prev_group_passage_id
+                                        q_passage_id = prev_group_passage_id
                                     # Update the edited version of passage obtained
                                     section['passages'][prev_group_passage_id][lang_code] = passage
                                     # Remove the actual passage associated with original question group
@@ -1079,6 +1083,7 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                                             if que_node['order_sign'][1] != prev_group_code:
                                                 break
                                             que_node['pid'] = curr_group_passage_id
+                                            q_passage_id = curr_group_passage_id
                                     else:
                                         # CASE B: Passage didn't exist in current group
                                         new_passage_id = getNewPassageId(section)
@@ -1087,10 +1092,12 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                                             if que_node['order_sign'][1] != prev_group_code:
                                                 break
                                             que_node['pid'] = new_passage_id
+                                            q_passage_id = new_passage_id
                                         for que_node in section['sec_questions'][curr_q_no:]:
                                             if que_node['order_sign'][1] != curr_group_code:
                                                 break
                                             que_node['pid'] = new_passage_id
+                                            q_passage_id = new_passage_id
 
                             elif edit_delete_passage == '2':
                                 # Operation not allowed because a user might accidentally delete passage belonging to previous group
@@ -1141,6 +1148,7 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                                     if que_node['order_sign'][1] != curr_group_code:
                                         break
                                     que_node['pid'] = new_passage_id
+                                    q_passage_id = new_passage_id
                             ################################################################
 
                             ################################################################
@@ -1175,6 +1183,7 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                                         if que_node['order_sign'][1] != curr_group_code:
                                             break
                                         que_node['pid'] = new_passage_id
+                                        q_passage_id = new_passage_id
 
                             elif edit_delete_passage == '2':
                                 # Proceed only if passage existed in current question group. Otherwise there will be no "pid" to remove
@@ -1192,7 +1201,6 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                             pass
                             ################################################################
 
-                    q_passage_id = curr_group_passage_id
                 else:
                     return (0, "<h1>Incorrect Question Number</h1>")
             else:
@@ -1254,6 +1262,7 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                                 if que_node['order_sign'][1] != prev_group_code:
                                     break
                                 que_node['pid'] = new_q_passage_id
+                                q_passage_id = new_q_passage_id
 
                     elif edit_delete_passage == '2':
                         # Not allowed as a user might accidentally delete the previous question group passages
@@ -1294,7 +1303,6 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                         order_sign = [new_q_no, prev_group_code+1]
                     ################################################################
 
-                q_passage_id = new_q_passage_id
                 # Prepare "question" and "answer" DS valid for all supported languages
                 que_dict, ans_dict = dict(), dict()
                 for lg in lang_supported:
@@ -1400,7 +1408,6 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                         curr_q_id = section['sec_questions'][-1]['qid']
                     # If topic id is used update the last_date_used column in l2_tag_mapping table.
                     if qa_topic_id is not None:
-                        q_passage_id = int(q_passage_id) if q_passage_id else q_passage_id
                         q = '''
                             SELECT ES.exam_id
                             FROM eg_sections AS ES
