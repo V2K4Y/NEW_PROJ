@@ -285,7 +285,7 @@ class EC_L3(BaseHandler):
         }
         async with self.settings['pool'].acquire() as connection:
             q = '''
-                SELECT L1.parent_id AS l0_id, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name, L2.image_url AS l2_image, L2.show_article_individually
+                SELECT L1.parent_id AS l0_id, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name, L2.image_url AS l2_image
                 FROM eg_exams AS L1
                 INNER JOIN eg_exams AS L2 ON L2.parent_id=L1.ID
                 INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID=L2.ID
@@ -366,7 +366,6 @@ class EC_L3(BaseHandler):
         data['name'] = l2_details['l2_name']
         data['image'] = l2_details['l2_image'] if l2_details['l2_image'] else '/static/images/default_exam.png'
         data['l0_image'] = '/static/images/L0_Images/%s.png' % l2_details['l0_id']
-        data['show_article_individually'] = l2_details['show_article_individually']
 
         if L3s:      
             stat = [0, 0, 0]
