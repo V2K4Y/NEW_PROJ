@@ -915,6 +915,7 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                 if curr_q_no == 0:
                     follows_previous = False
 
+            q_passage_id = None
             if curr_q_no is not None:
                 # When "curr_q_no" is not None, it implies that the question is getting edited
                 if 0 <= curr_q_no < len(section['sec_questions']):
@@ -1191,6 +1192,7 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                             pass
                             ################################################################
 
+                    q_passage_id = curr_group_passage_id
                 else:
                     return (0, "<h1>Incorrect Question Number</h1>")
             else:
@@ -1292,6 +1294,7 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                         order_sign = [new_q_no, prev_group_code+1]
                     ################################################################
 
+                q_passage_id = new_q_passage_id
                 # Prepare "question" and "answer" DS valid for all supported languages
                 que_dict, ans_dict = dict(), dict()
                 for lg in lang_supported:
@@ -1397,7 +1400,7 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                         curr_q_id = section['sec_questions'][-1]['qid']
                     # If topic id is used update the last_date_used column in l2_tag_mapping table.
                     if qa_topic_id is not None:
-                        curr_group_passage_id = int(curr_group_passage_id) if curr_group_passage_id else curr_group_passage_id
+                        q_passage_id = int(q_passage_id) if q_passage_id else q_passage_id
                         q = '''
                             SELECT ES.exam_id
                             FROM eg_sections AS ES
@@ -1412,7 +1415,7 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
                                 ON CONFLICT (l5_id, sec_id, q_id, lang_id) DO UPDATE SET que_topic_id = $4, que_template = $6, total_option = $7, pid = $8, last_updated = NOW() AT TIME ZONE 'UTC';
                                 '''
-                            await connection.execute(q, L5_id, sec_id, curr_q_id, qa_topic_id, int(language_id), qa_template, len(q_answer_array), curr_group_passage_id)
+                            await connection.execute(q, L5_id, sec_id, curr_q_id, qa_topic_id, int(language_id), qa_template, len(q_answer_array), q_passage_id)
                     # Updating question difficulty id in eg_global_question_tag_mapping
                     if qa_difficulty_id is not None:
                         q = '''
