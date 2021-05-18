@@ -578,6 +578,8 @@ class Clients(GlobalUser_BaseHandler):
             razor_pay_account_id = json_data['razor_pay_account_id']
             allow_cap_limit = json_data['allow_cap_limit']
             ask_cap_limit = json_data['ask_cap_limit']
+            cap_limit_type = json_data['cap_limit_type']
+            
             # This variable is for base price modal
             ask_percentage_for_base_price = json_data['ask_percentage_for_base_price']/100 if json_data.get('ask_percentage_for_base_price') else 1
 
@@ -677,7 +679,8 @@ class Clients(GlobalUser_BaseHandler):
                         if allow_cap_limit :
                             cap_value = {
                                 'cap_limit' : ask_cap_limit,
-                                'cap_limit_revenew_model' : revenue_model_ds
+                                'cap_limit_revenew_model' : revenue_model_ds,
+                                'cap_limit_type' : cap_limit_type
                             }
                             # Update after cap limit relationship in database 
                             q = "INSERT INTO eg_whitelabel_client_features(client_id, meta_key, meta_value) VALUES($1, $2, $3);"
