@@ -85,19 +85,22 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			$('.exams_description').css('left','0px');
 		}
 	});
-	$scope.exam_title = "";
-	$scope.exam_card_desc = "";
 	$scope.show_individually = false;
-	$scope.current_article_index = 0;
-	$scope.slide_to_next_heading = function (arg, id) {
-		$scope.exam_title = arg.sidebar_title;
-		$scope.exam_card_desc = arg.card_desc;
+	$scope.current_article_id = null;
+	$scope.slide_to_next_heading = function (id) {
 		$(".sidebar_about").removeClass("active");
-		$(`#${id}`).addClass("active");
+		$(`#side_bar_${id}`).addClass("active");
 		$scope.goToUnlock(id);
 	}
-	$scope.showArticle = function(indexNo){
-		$scope.current_article_index = indexNo;
+	$scope.showArticle = function(id){
+		$(".sidebar_about").removeClass("active");
+		$(`#side_bar_${id}`).addClass("active");
+		$scope.goToUnlock("exam_course_test_section_id")
+		// Here use $evalAsync to update the variable without angular event calling
+		// For more info visit: https://stackoverflow.com/questions/23128220/angularjs-scope-apply-gives-this-error-error-rootscopeinprog/33585706
+		$scope.$evalAsync(function() {
+			$scope.current_article_id = id;
+		});
 	}
 	$scope.min_converter = function(sec_) {
 		let min = Math.floor(sec_/60);
@@ -113,7 +116,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.ajaxLoading = true;
 	$scope.noPackMsg = "";
 	let current_subdata_id = 0;
-	$scope.leftSideBar = [];
 	$scope.FirstElement = [];
 	$scope.main_min_height = "";
 	$scope.top = "";
@@ -141,6 +143,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.bookImagesOrder = ['cover_page_minified_image_path', 'second_front_page_image_path', 'back_page_image_path', 'copyright_image_path'];    // Order of pages of Book bundle for sliding
 	$scope.book_project_url = 'https://testseriesbooksproject.edugorilla.com/';
 	$scope.about_exam_data = []; // Test Series Data
+	$scope.host_name = window.location.host;
+	$scope.articles_data = [];
+	$scope.article_mapping_with_side_bar_ids = null;
 	//Checking if the user is priveleged client
 	$scope.is_priveledged_client = window.location.host === 'testseries.edugorilla.com';
 	// Improve CLS score
@@ -190,7 +195,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			let data = result.data;
 			if (data.status) {
 				data = data.result.data;
-				$scope.show_individually = data.show_article_individually;
 				if (subject_name === "all") {
 					$scope.all_test = data;
 					$scope.exam_stat = {
@@ -741,18 +745,15 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				$("head").append(`<meta name="description" content="The most expected ${title} mock test questions - ${title} online test series by ${brand_name}. Practice ${title} mock exam & pass in a single attempt. ✓Latest Exam Patterns. Enroll now!">`);
 			}
 			let page_data = response.data.page_data;
+			$scope.show_individually = response.data.show_individually;
+			getL2AllArticles(page_data);
 			if (page_data[0]) {
-				$scope.FirstElement = [page_data[0].sidebar_title, page_data[0].card_title, page_data[0].card_desc];
 				angular.forEach(page_data, function(value, index) {
-					if(index > 0) {
-						$scope.leftSideBar.push([value.sidebar_title, value.card_title, value.card_desc]);
-					}
+					page_data[index].card_desc = getModifiedArticleDesc(value);
 				});
 			}
 			$scope.about_exam_data = response.data.page_data;
-			$scope.exam_title = response.data.page_data[0].card_title;
-			$scope.exam_card_desc = response.data.page_data[0].card_desc;
-
+			getArticleDataMappingWithId();
 			if (response.data.page_title) {
 		        $('title').text(response.data.page_title);
 			}
@@ -1014,6 +1015,34 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		});
 	}
 
+	function getL2AllArticles(data) {
+		let article_data_ds = {};
+		angular.forEach(data, function(value, index) {
+			article_data_ds[value['url_slug']] = value['card_title'];
+		});
+		$scope.articles_data = article_data_ds;
+	}
+
+	function getModifiedArticleDesc(data) {
+		let desc_str = data.card_desc;
+		$('body').append('<div id="temp_div" hidden></div>');
+		$('#temp_div').html(desc_str);
+		// Find all anchor tags
+		let tags = $('#temp_div').find('a');
+		angular.forEach(tags, function(value, index) {
+			let href_value = value.getAttribute('href');
+			if (href_value !== null) {
+				let url_slug = href_value.split('/');
+				if (url_slug[url_slug.length - 1] !== "" && url_slug[url_slug.length - 1] in $scope.articles_data) {
+					let event_listener_str = `showArticleDesc('${$scope.transformSpace(url_slug[url_slug.length - 1])}')`;
+					desc_str = desc_str.replaceAll(`href="${href_value}"`, `onclick="${event_listener_str}" style="cursor: pointer;"`);
+				}
+			}
+		});
+		$('#temp_div').remove();
+		return desc_str;
+	}
+
 	// initialize language code
 	function getLanguageCode() {
 		let languageCode = $.cookie("lang");
@@ -1046,5 +1075,17 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			});
 		}
 	}
+
+	function getArticleDataMappingWithId() {
+		let mapping_data = {};
+		angular.forEach($scope.about_exam_data, function(data, idx) {
+			if (idx == 0) {
+				$scope.current_article_id = $scope.transformSpace(data.url_slug)
+			}
+			mapping_data[$scope.transformSpace(data.url_slug)] = data;
+		});
+		$scope.article_mapping_with_side_bar_ids = mapping_data;
+	}
+
 }]);
 })(angular);
