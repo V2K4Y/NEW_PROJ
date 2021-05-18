@@ -11,6 +11,7 @@ jQuery(document).ready(function($) {
 		utm_medium: url_all_params.get('utm_medium') ? url_all_params.get('utm_medium') : null,
 		utm_source: url_all_params.get('utm_source') ? url_all_params.get('utm_source') : null,
 		utm_campaign: url_all_params.get('utm_campaign') ? url_all_params.get('utm_campaign') : null,
+		utm_content: url_all_params.get('utm_content') ? url_all_params.get('utm_content') : null,
 		utm_term: url_all_params.get('utm_term') ? url_all_params.get('utm_term') : null,
 		service: url_all_params.get('service') ? url_all_params.get('service') : null,
 		fbclid: url_all_params.get('fbclid') ? url_all_params.get('fbclid') : null,
@@ -118,6 +119,9 @@ jQuery(document).ready(function($) {
 				${$('#studentnumber').val()!='' ? '<li>No. of Students: ' + $('#studentnumber').val() + '</li>' : ''}
 				${(city) ? '<li>City: ' + city + '</li>' : ''}
 				${$('input[name=coachingvalid]:checked', '#whitelabel_enquiry_form').val() ? '<li>CoachingExists: ' + $('input[name=coachingvalid]:checked', '#whitelabel_enquiry_form').val() + '</li>' : ''}
+				${url_param.utm_medium ? '<li>Medium: ' + url_param.utm_medium + '</li>' : ''}
+				${url_param.utm_source ? '<li>Source: ' + url_param.utm_source + '</li>' : ''}
+				${url_param.utm_campaign ? '<li>Campaign Name: ' + url_param.utm_campaign + '</li>' : ''}
 			</ul>`;
 		postData.msg = fresh_desk_msg;
 		let response_message = '';
