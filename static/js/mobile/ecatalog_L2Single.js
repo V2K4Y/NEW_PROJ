@@ -72,6 +72,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		$timeout(function(){
 			$location.hash(arg);
 			anchorSmoothScroll.scrollTo(arg);
+			$scope.scrollToSelectedNavigation('navi_bar_' + arg)
 		}, t);
 	}
 
@@ -124,6 +125,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	//Checking if the user is priveleged client
 	$scope.is_priveledged_client = window.location.host === 'testseries.edugorilla.com';
 	$scope.active_packages = '';
+	$scope.articles_data = [];
 	// Improve CLS score
 	$scope.exam_stat = {
 		tests_available: 0,
@@ -745,11 +747,12 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				$("head").append(`<meta name="description" content="The most expected ${title} mock test questions - ${title} online test series by ${brand_name}. Practice ${title} mock exam & pass in a single attempt. ✓Latest Exam Patterns. Enroll now!">`);
 			}
 			var page_data = response.data.page_data;
+			getL2AllArticles(page_data);
 			if (page_data[0]) {
 				$scope.FirstElement = [page_data[0].sidebar_title, page_data[0].card_title, page_data[0].card_desc];
 				angular.forEach(page_data, function(value, index) {
 					if(index > 0) {
-						$scope.leftSideBar.push([value.sidebar_title, value.card_title, value.card_desc]);
+						$scope.leftSideBar.push([value.sidebar_title, value.card_title, getModifiedArticleDesc(value), value.url_slug]);
 					}
 				});
 			}
@@ -778,7 +781,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		});
 	}
 	$scope.transformSpace = function(data) {
-		return data ? data.replace(/ /g, '_') : data;
+		return data ? data.replace(/[^a-zA-Z0-9]/g,'_') : data;
 	}
 	$scope.parseYourJSON = function (arg) {
 		return arg ? JSON.parse(arg) : arg;
@@ -1009,6 +1012,34 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		return languageCode
 	};
 
+	function getL2AllArticles(data) {
+		let article_data_ds = {};
+		angular.forEach(data, function(value, index) {
+			article_data_ds[value['url_slug']] = value['card_title'];
+		});
+		$scope.articles_data = article_data_ds;
+	}
+
+	function getModifiedArticleDesc(data) {
+		let desc_str = data.card_desc;
+		$('body').append('<div id="temp_div" hidden></div>');
+		$('#temp_div').html(desc_str);
+		// Find all anchor tags
+		let tags = $('#temp_div').find('a');
+		angular.forEach(tags, function(value, index) {
+			let href_value = value.getAttribute('href');
+			if (href_value !== null) {
+				let url_slug = href_value.split('/');
+				if (url_slug[url_slug.length - 1] !== "" && url_slug[url_slug.length - 1] in $scope.articles_data) {
+					let event_listener_str = `slide_to('${$scope.transformSpace(url_slug[url_slug.length - 1])}')`;
+					desc_str = desc_str.replaceAll(`href="${href_value}"`, `onclick="${event_listener_str}" style="cursor: pointer;"`);
+				}
+			}
+		});
+		$('#temp_div').remove();
+		return desc_str;
+	}
+
 	function getCookie(key) {
 		let keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
 		return keyValue ? keyValue[2].replace(/"/g, '') : null;
@@ -1031,5 +1062,13 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		}
 	}
 	
+	$scope.scrollToSelectedNavigation = function (id) {
+		let navPosition = $('#navigation_bar').scrollLeft();
+		if (!navPosition && navPosition != 0) return;
+		if ($('#' + id).length) {
+			let elemPosition = $('#' + id).offset().left;
+			$("#navigation_bar").animate({scrollLeft: (elemPosition + navPosition) - 100});
+		}
+	}
 }]);
 })(angular);

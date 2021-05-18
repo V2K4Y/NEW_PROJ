@@ -21,14 +21,15 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
 
 ORIGIN_WL_ID = 1
 
-def updateJSONfile(l2_id, articles_data):
+def updateJSONfile(l2_id, show_article_individually, articles_data):
     page_data = list()
     for article in articles_data:
         article_dict = {
             'card_title': article['post_title'],
             'sidebar_title': article['post_sidebar_title'],
             'card_desc': article['post_body'],
-            'meta_tags_data': article['meta_tags_data'] 
+            'meta_tags_data': article['meta_tags_data'],
+            'url_slug': article['post_url_slug']
         }
         page_data.append(article_dict)
 
@@ -40,7 +41,7 @@ def updateJSONfile(l2_id, articles_data):
 
     with open(file_abspath, 'w', encoding='utf-8') as f:
         # Create json data
-        json_data = {'page_data': page_data}
+        json_data = {'page_data': page_data, 'show_individually': show_article_individually}
         # Write JSON data to file
         f.write(escape.json_encode(json_data))
 
@@ -58,25 +59,26 @@ async def main():
         # We only get L2 IDs whose last_update column is after last_updated_date of the cron service
         # It should be noted that "visibility" check shouldn't be done here because if an article is made to go from "Published" to "In Review" then the JSON will not get updated
         q = '''
-            SELECT DISTINCT l2_id
-            FROM eg_l2_exam_article_data
-            WHERE last_update >= $1;
+            SELECT DISTINCT EEAD.l2_id, L2.show_article_individually
+            FROM eg_l2_exam_article_data AS EEAD
+            INNER JOIN eg_exams AS L2 ON L2.id = EEAD.l2_id
+            WHERE EEAD.last_update >= $1;
             '''
-        L2_ids = [_['l2_id'] for _ in await connection.fetch(q, last_updated_date)]
+        L2_ids = [[_['l2_id'], _['show_article_individually']] for _ in await connection.fetch(q, last_updated_date)]
 
     if L2_ids:
         for l2 in L2_ids:
             # Get all articles of current L2 and restructure them to update in Json file
             async with pool.acquire() as connection:
                 q = '''
-                    SELECT post_title, post_sidebar_title, post_body, meta_tags_data
+                    SELECT post_title, post_sidebar_title, post_body, meta_tags_data, post_url_slug
                     FROM eg_l2_exam_article_data
                     WHERE l2_id = $1 AND visibility = 9
                     ORDER BY popularity;
                     '''
-                articles_data_db = await connection.fetch(q, l2)
+                articles_data_db = await connection.fetch(q, l2[0])
 
-            updateJSONfile(l2, articles_data_db)
+            updateJSONfile(l2[0], l2[1], articles_data_db)
             print(">> Updated JSON for L2 ID: %s" % l2)
 
     # Update eg_cron_services_log Table
