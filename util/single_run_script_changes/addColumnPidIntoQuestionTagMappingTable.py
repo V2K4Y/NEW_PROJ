@@ -24,11 +24,17 @@ async def main():
 
     async with pool.acquire() as connection:
         async with connection.transaction():
-            q = "ALTER TABLE eg_global_question_tag_mapping ADD COLUMN pid INTEGER;"
+            q = '''
+                ALTER TABLE eg_global_question_tag_mapping
+                    ALTER COLUMN pid TYPE VARCHAR(255);
+                '''
             await connection.execute(q)
-            print(">> Added column que_template in eg_global_question_tag_mapping!")
-
-            q = "SELECT DISTINCT l5_id FROM eg_global_question_tag_mapping;"
+            q = '''
+                SELECT DISTINCT EGQTM.l5_id FROM eg_global_question_tag_mapping AS EGQTM
+                INNER JOIN eg_test_meta AS ETM ON ETM.ID = EGQTM.l5_id
+                WHERE ETM.has_passage
+                ORDER BY EGQTM.l5_id ASC;
+                '''
             test_ids = await connection.fetch(q)
 
     print(">> Updating Passage ID in table")
@@ -47,8 +53,7 @@ async def main():
                 sec_id = sec_node['sec_id']
                 for que_node in sec_node['sec_questions']:
                     if 'pid' in que_node:
-                        questions_data.append([data['id'], sec_id, que_node['qid'], int(que_node['pid'])])
-
+                        questions_data.append([data['id'], sec_id, que_node['qid'], que_node['pid']])        
         async with pool.acquire() as connection:
             async with connection.transaction():
                 q = '''
@@ -59,8 +64,6 @@ async def main():
                 await connection.executemany(q, questions_data)
 
     print(">>> Updated p_id")
-
-
 
 
 if __name__ == '__main__':
