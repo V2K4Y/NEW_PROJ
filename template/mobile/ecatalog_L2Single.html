@@ -34,7 +34,7 @@
 {% end %}
 
 {% block body %}
-	<div id="ng_cotroller_div" class="mob_landing_page" ng-controller="TestDetailsCtrl" ng-init="load()">
+	<div class="mob_landing_page" ng-controller="TestDetailsCtrl" ng-init="load()">
 		<div ng-if="ajaxLoading" class="update_loading">
 			<center><img src="{{ static_url('images/gif/loading.gif') }}" alt="loader_img" /></center>
 		</div>
@@ -87,15 +87,15 @@
 						<div class="mobile_ContentTab">
 							<div class="getTs_mobile_section" id="ts_contentNav">
 								<div class="getTsLink_bg">
-									<div class="quest_paper_tab" id="navigation_bar">
+									<div class="quest_paper_tab">
 										<a ng-class="scrollClickName==FirstElement[1]?'active':''" class="quest_topictablinks" ng-show="FirstElement.length>0" ng-click="goToUnlock(transformSpace(FirstElement[0]));scrollClick(FirstElement[1])" ng-bind="FirstElement[0]"></a>
 										
 										{% if r_data['id'] == 1 %}
-										<a ng-class="scrollClickName=='quizzes_scroll'?'active':''" style="text-decoration: none;" id="quizzes_scroll" ng-click="scrollClick('quizzes_scroll'); scrollToSelectedNavigation('quizzes_scroll')" class="quest_topictablinks lead_scroll" ng-show="show_quizes_section==1" >Quizzes</a>
+										<a style="text-decoration: none;" id="quizzes_scroll" class="quest_topictablinks lead_scroll" ng-show="show_quizes_section==1" >Quizzes</a>
 										{% end %}
 										
-										<a ng-class="scrollClickName=='TestSeries'?'active':''" ng-click="goToUnlock('TS_exam_testSeries');scrollClick('TestSeries'); scrollToSelectedNavigation('showNewMenu')" class="quest_topictablinks" id="showNewMenu" ng-bind='vernacularStaticTextContent["l3_section_heading"]'></a>
-										<a ng-class="scrollClickName==transformSpace(leftS[3])?'active':''" class="quest_topictablinks" id="navi_bar_{{!transformSpace(leftS[3])}}" ng-click="goToUnlock(transformSpace(leftS[3]));scrollClick(transformSpace(leftS[3]))" ng-repeat="leftS in leftSideBar" ng-bind="leftS[0]"></a>
+										<a ng-class="scrollClickName=='TestSeries'?'active':''" ng-click="goToUnlock('TS_exam_testSeries');scrollClick('TestSeries')" class="quest_topictablinks" id="showNewMenu" ng-bind='vernacularStaticTextContent["l3_section_heading"]'></a>
+										<a ng-class="scrollClickName==leftS[1]?'active':''" class="quest_topictablinks" ng-click="goToUnlock(transformSpace(leftS[0]));scrollClick(leftS[1])" ng-repeat="leftS in leftSideBar" ng-bind="leftS[0]"></a>
 									</div>
 								</div>
 								<div class="getTs_paddles" ng-show="quest_paper_tab_button">
@@ -239,7 +239,7 @@
 							</div>
 							<div class="exam_course_test_section" ng-if="leftSideBar.length>0">
 								<div class="getTs_About_div">
-									<div id="{{!transformSpace(leftBarD[3])}}" ng-repeat="leftBarD in leftSideBar">
+									<div id="{{!transformSpace(leftBarD[0])}}" ng-repeat="leftBarD in leftSideBar">
 										<h2 class="getTs_AbtHeading getTs_headingTwo" ng-bind="leftBarD[1]"></h2>
 										<p class="getTs_AbtText" ng-bind-html="toTrustedHTML(leftBarD[2])"></p>
 									</div>
@@ -734,7 +734,7 @@
 			return false;
 		});
 
-		$("#head_div").click(function () {
+		$("#head_div, #quizzes_scroll").click(function () {
 			if($(this).attr("id") == "head_div"){
 			if ( $( physics_quiz ).is( ":hidden" ) ) {
 				$( physics_quiz ).slideDown( "slow" );
@@ -744,6 +744,12 @@
 				$( physics_quiz ).slideUp( 'slow');
 				$("#down_up_icon").attr('class', 'fa fa-caret-down');
 			}
+			}
+			else if($(this).attr("id") == "quizzes_scroll"){
+				if ( $( physics_quiz ).is( ":hidden" ) ) {
+					$( physics_quiz ).slideDown( "slow" ); 
+					$("#down_up_icon").attr('class', 'fa fa-caret-up');
+				} 
 			}
 		});
 			$('#M_examPopup').show();
@@ -909,13 +915,6 @@
 			content_name: "{{ data['L2_name'] }}",
 			content_type: "product"
 		});
-
-		function slide_to(id) {
-			// Create $scope to access angular properties
-			let $scope = angular.element($('#ng_cotroller_div')).scope();
-			$scope.goToUnlock(id);
-			$scope.scrollClick(id)
-		}
 	</script>
 	{% end %}
 	<script src="{{ static_url('js/mobile/ecatalog_L2Single.js') }}"></script>
