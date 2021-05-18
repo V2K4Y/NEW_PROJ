@@ -29,12 +29,15 @@ async def main():
             cap_value = json.loads(client['meta_value'])
             cap_limit = cap_value['cap_limit']
             cap_limit_revenew_model = cap_value['cap_limit_revenew_model']
-
+            # check cap limit is enabled based on transaction amount or transaction count
+            # if cap limit is based on transaction amount then fetch total transaction amount 
+            # or if it is based on transaction count then fetch total number of transaction
+            select_on_cap_type = "SUM(amount)" if cap_value['cap_limit_type'] == 'transaction_amount' else "COUNT(1) OVER()"
             # get total transaction of the client 
-            q = 'SELECT SUM(amount) FROM eg_%s_payment_transactions;' % client['client_id']
-            res = await connection.fetch(q)
-            total_transaction = res[0]['sum'] if res[0]['sum'] else 0
-            
+            q = 'SELECT %s FROM eg_%s_payment_transactions;' % (select_on_cap_type, client['client_id'])
+            res = await connection.fetchval(q)
+            total_transaction = res if res else 0
+                
             # check for cap limit 
             if float(cap_limit) <= total_transaction :
                 async with connection.transaction():
@@ -45,6 +48,7 @@ async def main():
                     await connection.execute(q, cap_limit_revenew_model['model_code'], json.dumps(cap_limit_revenew_model['model_breakdown']), client['client_id'])
                     q = "DELETE FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key=$2;"
                     await connection.execute(q, client['client_id'], 'ft_upcoming_revenue_sharing')
+                    print(">> Revenue relationship Updated for ", client['client_id'])
 
 
 if __name__ == "__main__":

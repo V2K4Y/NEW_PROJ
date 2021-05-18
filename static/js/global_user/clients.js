@@ -307,12 +307,26 @@ function enableTPlus2(client_name, client_id) {
                             <input type="checkbox" id="allow_cap_limit">
                         </div>
                     </div>
-                    <div class="row mb-2" id="cap_limit">
-                        <div class="col-md-5" style="margin: auto 0;">
-                            <strong>Enter Cap Limit Value</strong>
+                    <div id="cap_limit">
+                        <div class="row mb-2" >
+                            <div class="col-md-5" style="margin: auto 0;">
+                                <strong>Choose Cap Limit Type</strong>
+                            </div>
+                            <div class="col-md-7">
+                                <select class="form-control required" id="select_cap_limit_type">
+                                    <option value="empty" style="background-color:#DCD9D9;" disabled="disabled">Choose a Cap Limit Type</option>
+                                    <option value="transaction_amount" style="text-align: center;">Transaction Amount</option>
+                                    <option value="transaction_count" style="text-align: center;">Transaction Count</option>
+                                </select>
+                            </div>
                         </div>
-                        <div class="col-md-7">
-                            <input class="form-control" id="ask_cap_limit" type="number">
+                        <div class="row mb-2" id="cap_value">
+                            <div class="col-md-5" style="margin: auto 0;">
+                                <strong>Enter Cap Limit Value</strong>
+                            </div>
+                            <div class="col-md-7">
+                                <input class="form-control" id="ask_cap_limit" type="number">
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -327,13 +341,13 @@ function enableTPlus2(client_name, client_id) {
     // ask for percentage after select Percentage Sharing
     $('#ask_percentage').hide();
     $('#ask_percentage_for_base_price').hide();
-    $('select').change(function() {
-        if($("#select_revenue_model").val()==="percentage_sharing") {
+    $('#select_revenue_model').change(function() {
+        if($("#select_revenue_model").val() === "percentage_sharing") {
             $('#ask_percentage').show();
             $('#ask_percentage_for_base_price').hide();
             $('#ask_percentage_value_for_base_price').val(null);
         }
-        else if ($("#select_revenue_model").val()==="base_price") {
+        else if ($("#select_revenue_model").val() === "base_price") {
             $('#ask_percentage_value_for_base_price').val(100);
             $('#ask_percentage_for_base_price').show();
             $('#ask_percentage').hide();
@@ -1186,9 +1200,11 @@ function tabClientRevenueRelationship() {
                 let upcoming_revenue_relationship = {
                     'cap_limit' : upcoming_revenue_relationship_details['cap_limit'],
                     'model_code': upcoming_revenue_relationship_details['cap_limit_revenew_model']['model_code'],
-                    'model_breakdown': upcoming_revenue_relationship_details['cap_limit_revenew_model']['model_breakdown']
+                    'model_breakdown': upcoming_revenue_relationship_details['cap_limit_revenew_model']['model_breakdown'],
+                    'cap_limit_type' : upcoming_revenue_relationship_details['cap_limit_type']
                 }
                 let temp_upcoming_html = generateHTMLData(upcoming_revenue_relationship);
+                let cap_limit_type = upcoming_revenue_relationship['cap_limit_type'] === 'transaction_amount' ? "Amount" : "Count";
                 html += `
                 <div class="card" style="">
                     <div class="card-header">
@@ -1197,7 +1213,8 @@ function tabClientRevenueRelationship() {
                     </div>
                     <div class="card-body">
                         <div>
-                            <p class="text-center font-weight-bold">Cap Limit :  ${upcoming_revenue_relationship['cap_limit']}</p>
+                            <p class="text-center font-weight-bold" style="margin-bottom: 5px;">Cap Limit :  ${upcoming_revenue_relationship['cap_limit']}</p>
+                            <p class="text-center small text-muted">Cap Limit is based on Total Transaction ${cap_limit_type}</p>
                         </div>
                         <div id="upcoming_revenue_sharing">
                             ${temp_upcoming_html}
@@ -1525,6 +1542,12 @@ function enableClientTplus2(id) {
     let allow_cap_limit = $('#allow_cap_limit').prop("checked");
     let ask_cap_limit = parseFloat($('#ask_cap_limit').val());
     let ask_percentage_for_base_price = parseInt($('#ask_percentage_value_for_base_price').val());
+    let cap_limit_type = $('#select_cap_limit_type').val()
+
+    if (allow_cap_limit && $('#ask_cap_limit').val() === "" ) {
+        generateAlert(false, 'Please enter valid Cap Limit Value');
+        return
+    }
 
     if (select_revenue_model === "empty") {
         generateAlert(false, 'Please enter valid Revenue Model');
@@ -1553,7 +1576,8 @@ function enableClientTplus2(id) {
         'razor_pay_account_id' : acc_id,
         'allow_cap_limit' : allow_cap_limit,
         'ask_cap_limit' : ask_cap_limit,
-        'ask_percentage_for_base_price' : ask_percentage_for_base_price
+        'ask_percentage_for_base_price' : ask_percentage_for_base_price,
+        'cap_limit_type' : cap_limit_type
         }
     
     let url = `/api/v1/global_user/ajax_clients?action=enable_client_t_plus_2`;
