@@ -2510,7 +2510,7 @@ CREATE TABLE eg_global_question_tag_mapping (
     l5_id INTEGER NOT NULL,
     sec_id VARCHAR(255) NOT NULL,
     q_id VARCHAR(255) NOT NULL,
-    pid INTEGER,
+    pid VARCHAR(255),
     que_topic_id INTEGER NOT NULL,
     lang_id INTEGER NOT NULL,
     que_signature VARCHAR(255),
