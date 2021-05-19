@@ -580,6 +580,14 @@
     align-items: center;
     justify-content: center;
 }
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type=number] {
+  -moz-appearance: textfield;
+}
 @media only screen and (min-width: 1250px) {
     .users-online{
         width: 75% !important;
@@ -934,9 +942,12 @@
     width: 66%;
 }
 .user-online-text {
-    font-size: 1.6rem;
+    font-size: 1.3rem;
     text-align: center;
-    padding-top: 4%;
+    padding-top: 3%;
+}
+.alert {
+    margin-bottom: 0 !important;
 }
 .first-card-white {
     background-image: url("/static/images/Campaign_page_new/pink_daily_new_bg.png");

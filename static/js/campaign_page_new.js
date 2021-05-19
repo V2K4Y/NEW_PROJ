@@ -122,6 +122,9 @@ let app = angular.module('TestSeries', []);
 						//initializing selected package in the order details form
 						$scope.onClickBookCheckbox();
 					}
+					if ($scope.book_details !== null) {
+						$scope.book_img_url = `${book_img_domain}/${JSON.parse($scope.book_details[3]).cover_page_minified_image_path}`;
+					}
 					$scope.l2_name = data.result.data.l2_name;
 					getVernacularTextContent(getLanguageCode());
                 }
@@ -177,10 +180,6 @@ let app = angular.module('TestSeries', []);
 			}
 			$scope.checkTotalPrice();
 		};
-
-		if($scope.book_details !== null) {
-			$scope.book_img_url = `${book_img_domain}/${JSON.parse($scope.book_details[3]).cover_page_minified_image_path}`;
-		}
 
 		$('.open-coupon-popover').click((event) => {
 			event.preventDefault();
