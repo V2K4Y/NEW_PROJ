@@ -120,17 +120,24 @@ async def L4Details(self, L3_id):
 
 async def L5Details(self, connection, L4_ids, package_bought):
     allowed_origin_wl_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
+    allowed_visiblity = [9]
+    # clients those are allowed to see published and In Review tests 
+    allowed_clients_for_published_and_review = [345, 454]
+    if self.eg_hosttable_prefix in allowed_clients_for_published_and_review:
+        allowed_visiblity.append(7)
+    
     if self.current_user is None:
         q = '''
             SELECT ET.ID, ET.section_id, ET.test_name, ET.sect_data, ET.duration, ETM.test_free, ETM.lang_supported
             FROM eg_tests AS ET
             INNER JOIN eg_test_meta AS ETM
             ON ET.ID = ETM.ID
-            WHERE ET.section_id = ANY($1::int[]) AND ETM.visibility = 9 AND ETM.origin_wl_id = ANY($2::int[])
+            WHERE ET.section_id = ANY($1::int[]) AND ETM.visibility = ANY($2::INT[]) AND ETM.origin_wl_id = ANY($3::int[])
             ORDER BY ETM.popularity, ET.test_name;
             '''
-        L5_res = await connection.fetch(q, L4_ids, allowed_origin_wl_ids)
-    else:
+        L5_res = await connection.fetch(q, L4_ids, allowed_visiblity, allowed_origin_wl_ids)
+
+    else: 
         q = '''
             SELECT ET.ID, ET.section_id, ET.test_name, ET.sect_data, ET.duration, ETM.test_free, ETM.lang_supported, UR.test_id IS NOT NULL AS attempted
             FROM eg_tests AS ET
@@ -140,10 +147,11 @@ async def L5Details(self, connection, L4_ids, package_bought):
                 FROM eg_%s_user_report
                 WHERE user_id=$2
             ) AS UR ON UR.test_id = ET.ID
-            WHERE ET.section_id = ANY($1::int[]) AND ETM.visibility = 9 AND ETM.origin_wl_id = ANY($3::int[])
+            WHERE ET.section_id = ANY($1::int[]) AND ETM.visibility = ANY($3::INT[]) AND ETM.origin_wl_id = ANY($4::int[])
             ORDER BY  ETM.popularity, ET.test_name;
             ''' % self.eg_hosttable_prefix
-        L5_res = await connection.fetch(q, L4_ids, self.current_user, allowed_origin_wl_ids)
+        L5_res = await connection.fetch(q, L4_ids, self.current_user, allowed_visiblity, allowed_origin_wl_ids)
+
         L5_ids = [_['id'] for _ in L5_res]
         q = 'SELECT ID, test_id FROM eg_%s_user_report WHERE test_id=ANY($1::INT[]) AND user_id=$2 ORDER BY date_submitted DESC;' % self.eg_hosttable_prefix
         report_res = await connection.fetch(q, L5_ids, self.current_user)
