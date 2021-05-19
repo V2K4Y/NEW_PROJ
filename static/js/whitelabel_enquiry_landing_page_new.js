@@ -17,11 +17,6 @@ jQuery(document).ready(function($) {
 		fbclid: url_all_params.get('fbclid') ? url_all_params.get('fbclid') : null,
 		gclid: url_all_params.get('gclid') ? url_all_params.get('gclid') : null
 	}
-	let hiddenFormField = $('.hidden-form-field');
-	Object.entries(url_param).forEach( (item, index) => {
-		hiddenFormField[index].setAttribute('value', item[1]);
-	});
-
 	//Carousel related logic
 	$(".carousel").slick({
 		slidesToShow: 4,
