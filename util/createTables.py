@@ -3510,6 +3510,11 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
                     'user_phone': '1234567890',
                     'access_level': 4
                 }
+
+                q = 'SELECT key_value FROM eg_cached_data_per_portal where key_name = $1;'
+                res = await connection.fetchval(q, 'additional_admin_user')
+                user2 = json.loads(res)
+
                 if default_user_details:
                     user['user_email'] = default_user_details['user_email']
                     user['user_pass'] = default_user_details['user_pass']
@@ -3517,17 +3522,8 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
 
                 q = 'SELECT ID FROM eg_xda_devices WHERE device_name=$1;'
                 xda_device_id = await connection.fetchval(q, 'web_desktop')
-                q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, access_level, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING ID;" % eg_hosttable_prefix
-                uid = await connection.fetchval(q, user['user_name'], user['user_email'], hash_pass(user['user_pass']), user['user_phone'], user['access_level'], xda_device_id, None)
-                q = '''
-                    INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value)
-                    VALUES ($1, 'city', '_ _ _'),
-                           ($1, 'state', '_ _ _'),
-                           ($1, 'qualification', '_ _ _'),
-                           ($1, 'coi', '[]'),
-                           ($1, 'profile_pic', '');
-                    ''' % eg_hosttable_prefix
-                await connection.execute(q, uid)
+                await createUser(connection, user, xda_device_id, eg_hosttable_prefix)
+                await createUser(connection, user2, xda_device_id, eg_hosttable_prefix)
                 print('Admin Email   :', user['user_email'])
                 print('Admin Password:', user['user_pass'])
 
@@ -3544,6 +3540,19 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             print('## Error Updating the broadcaster. ERR CODE:', resp.status)
             raise Exception
 
+# function for create new user
+async def createUser(connection, user, xda_device_id, eg_hosttable_prefix) :
+    q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, access_level, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING ID;" % eg_hosttable_prefix
+    uid = await connection.fetchval(q, user['user_name'], user['user_email'], hash_pass(user['user_pass']), user['user_phone'], user['access_level'], xda_device_id, None)
+    q = '''
+        INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value)
+        VALUES ($1, 'city', '_ _ _'),
+                ($1, 'state', '_ _ _'),
+                ($1, 'qualification', '_ _ _'),
+                ($1, 'coi', '[]'),
+                ($1, 'profile_pic', '');
+        ''' % eg_hosttable_prefix
+    await connection.execute(q, uid)
 
 async def main(PG_CONFIG, brand_name, domain, default_user_details):
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=2)
