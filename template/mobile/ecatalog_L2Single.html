@@ -95,7 +95,7 @@
 										{% end %}
 										
 										<a ng-class="scrollClickName=='TestSeries'?'active':''" ng-click="goToUnlock('TS_exam_testSeries');scrollClick('TestSeries'); scrollToSelectedNavigation('showNewMenu')" class="quest_topictablinks" id="showNewMenu" ng-bind='vernacularStaticTextContent["l3_section_heading"]'></a>
-										<a ng-class="scrollClickName==transformSpace(leftS[3])?'active':''" class="quest_topictablinks" id="navi_bar_{{!transformSpace(leftS[3])}}" ng-click="goToUnlock(transformSpace(leftS[3]));scrollClick(transformSpace(leftS[3]))" ng-repeat="leftS in leftSideBar" ng-bind="leftS[0]"></a>
+										<a ng-class="scrollClickName==transformSpace(leftS[0])?'active':''" class="quest_topictablinks" id="navi_bar_{{!transformSpace(leftS[0])}}" ng-click="goToUnlock(transformSpace(leftS[0]));scrollClick(transformSpace(leftS[0]))" ng-repeat="leftS in leftSideBar" ng-bind="leftS[0]"></a>
 									</div>
 								</div>
 								<div class="getTs_paddles" ng-show="quest_paper_tab_button">
@@ -239,7 +239,7 @@
 							</div>
 							<div class="exam_course_test_section" ng-if="leftSideBar.length>0">
 								<div class="getTs_About_div">
-									<div id="{{!transformSpace(leftBarD[3])}}" ng-repeat="leftBarD in leftSideBar">
+									<div id="{{!transformSpace(leftBarD[0])}}" ng-repeat="leftBarD in leftSideBar">
 										<h2 class="getTs_AbtHeading getTs_headingTwo" ng-bind="leftBarD[1]"></h2>
 										<p class="getTs_AbtText" ng-bind-html="toTrustedHTML(leftBarD[2])"></p>
 									</div>

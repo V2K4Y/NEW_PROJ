@@ -1015,7 +1015,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	function getL2AllArticles(data) {
 		let article_data_ds = {};
 		angular.forEach(data, function(value, index) {
-			article_data_ds[value['url_slug']] = value['card_title'];
+			article_data_ds[value['url_slug']] = value['sidebar_title'];
 		});
 		$scope.articles_data = article_data_ds;
 	}
@@ -1031,7 +1031,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			if (href_value !== null) {
 				let url_slug = href_value.split('/');
 				if (url_slug[url_slug.length - 1] !== "" && url_slug[url_slug.length - 1] in $scope.articles_data) {
-					let event_listener_str = `slide_to('${$scope.transformSpace(url_slug[url_slug.length - 1])}')`;
+					let event_listener_str = `slide_to('${$scope.transformSpace($scope.articles_data[url_slug[url_slug.length - 1]])}')`;
 					desc_str = desc_str.replaceAll(`href="${href_value}"`, `onclick="${event_listener_str}" style="cursor: pointer;"`);
 				}
 			}
