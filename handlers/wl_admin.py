@@ -1477,10 +1477,9 @@ class TaxonomyCreateL5(BaseHandler):
             optional_q.append(q); optional_q_args.append(que_template)
 
         # CASE: Allowed Options in Question
-        if allowed_total_max_option == 5:
+        if allowed_total_max_option:
             q = "EGQTM.total_option = $%s" % (len(optional_q_args) + optional_argument_start_idx)
             optional_q.append(q); optional_q_args.append(allowed_total_max_option)
-
 
         # CASE: l2_id
         que_signatures = await self.getUsedTopicTaggedQueSignature(l2_id, l3_id, tag_id)
@@ -2451,12 +2450,6 @@ class DynamicTestCreation(BaseHandler):
                         raw_ans = marked_l5s_for_duplication[l5_id]['answer'][origin_sec_id][qid]
                         que_difficulty_level = raw_que.get('qd_id')
                         for lang_code in lang_supported:
-                            if dist_data.get('allowed_total_option') and len(raw_que['que'][lang_code]['q_option']) > dist_data.get('allowed_total_option'):
-                                extra_option_count = len(raw_que['que'][lang_code]['q_option']) - dist_data['allowed_total_option']
-                                for option in range(extra_option_count):
-                                    remove_option_idx = raw_ans[lang_code][0].index(0)
-                                    raw_ans[lang_code][0].pop(remove_option_idx)
-                                    raw_que['que'][lang_code]['q_option'].pop(remove_option_idx)
                             que_difficulty_level = int(que_difficulty_level) if que_difficulty_level else None
                             que_template = raw_que['qtmpl']
                             allowed_total_option = len(raw_ans[lang_code][0])
