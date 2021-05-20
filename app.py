@@ -47,6 +47,8 @@ class Application(tornado.web.Application):
             (r"/test-series-solution-for-coaching-classes", handlers.common.WhitelabelEnquiryNewLandingPage),
             # Route for promotional landing page
             (r"/free-tests", handlers.common.PromotionalLandingPage),
+            (r"/book_query", handlers.common.BookQueryLandingPage),
+
             ##################
             # API : Ecatalog
             (r"/api/v1/ecatalog/L0", handlers.api.EC_L0),
@@ -85,7 +87,7 @@ class Application(tornado.web.Application):
             (r"/api/v(\d)/userprofile", handlers.api.UserProfileHandler),
             (r"/api/v2/get_update_coi", handlers.api.GetUpdateCOI),
             # API: Whitelabel Landing Page
-            (r"/api/v1/gen_freshdesk_ticket", handlers.api.genFreshdeskTicket),
+            (r"/api/v1/gen_freshdesk_ticket", handlers.api.GenFreshdeskTicket),
             # API: Test Report Page
             (r"/api/v1/mytests/submitdata", handlers.api.TestReportSubmissionData),
             (r"/api/v1/mytests/submit_review_data", handlers.api.SubmitReviewData),
@@ -342,6 +344,9 @@ class Application(tornado.web.Application):
             (r"/api/v1/android/app_feature_status", handlers.android_handlers.AppFeatureAndFeatureStatus),
             (r"/api/v1/android/my_tests", handlers.android_handlers.MyTestsList),
             ##########################################################################################
+            # handlers to manage book_query
+            (r"/api/v1/book_query", handlers.api.ManageBookQuery),
+            
             # handlers to manage the Test JSON zip
             (r"/api/v1/book/manage_book_details", handlers.books.ManageBookDetails),
             (r"/api/v1/book/manage_book_operations", handlers.books.ManageBookOperations),
