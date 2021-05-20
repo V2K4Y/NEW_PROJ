@@ -82,7 +82,7 @@ class Application(tornado.web.Application):
             # API: Miscellaneous
             (r"/api/v1/get_parent_data", handlers.api.GetParentData),
             # User Profile
-            (r"/api/v2/userprofile", handlers.api.UserProfileHandler),
+            (r"/api/v(\d)/userprofile", handlers.api.UserProfileHandler),
             (r"/api/v2/get_update_coi", handlers.api.GetUpdateCOI),
             # API: Whitelabel Landing Page
             (r"/api/v1/gen_freshdesk_ticket", handlers.api.genFreshdeskTicket),
