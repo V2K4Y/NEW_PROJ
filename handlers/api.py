@@ -5941,12 +5941,13 @@ class SocialSigninCredentials(BaseHandler):
         return self.write_api_response(response_ds)
 
 # Create ticket in freshdesk
-class genFreshdeskTicket(BaseHandler):
+class GenFreshdeskTicket(BaseHandler):
     # This def is used to call send the Data to Freshdesk
     async def freshdeskApiCall(self, subject, description, name, email, phone, ticket_code):
         freshdesk_type_map = {
             1 : 'Whitelabel Enquiry',
-            2 : 'Live Class Enquiry'
+            2 : 'Live Class Enquiry',
+            3 : 'Book Query'
         }
         url = "%s/api/v2/tickets" % os.getenv('FRESHDESK_URL')
         headers = {'Content-Type':'application/json'}
@@ -5966,31 +5967,67 @@ class genFreshdeskTicket(BaseHandler):
 
     async def post(self):
         action = self.get_argument('action', None)
-        data = escape.json_decode(self.request.body)
-
-        name = data.get("name")
-        email = data.get("email")
-        phone = data.get("phone")
+        
+        name = self.get_body_argument("name")
+        email = self.get_body_argument("email")
+        phone = self.get_body_argument("phone")
         if name and email and phone:
             if action == 'whitelable_enquiry':
-                ins_name = data.get("ins_name")
-                msg = data.get("msg")
-                ticket_code = data.get("ticket_code")
+                ins_name = self.get_body_argument("ins_name")
+                msg = self.get_body_argument("msg")
+                ticket_code = int(self.get_body_argument("ticket_code"))
                 if ins_name and msg:
                     await self.freshdeskApiCall('Whitelabel enquiry by %s' %(ins_name), msg, name, email, phone, ticket_code)
                     self.write_api_response("Success")
                 else:
                     self.write_api_response("", False, "Failed")
+                    
             elif action == 'live_class_enquiry':
-                alternate_phone = data.get("alternate_phone")
+                alternate_phone = self.get_body_argument("alternate_phone")
                 if alternate_phone == '':
                     alternate_phone = 'N/A'
-                l2_id = data.get("l2_id")
-                l2_name = data.get("l2_name")
-                msg = "Name: %s <br/> Email: %s <br/> Phone No.: %s <br/> Alternate phone no.: %s <br/> Exam Name: <a href='%s/tests/%s/%s' target='_blank'>%s</a>" %(name, email, phone, alternate_phone, self.eg_hosttable_meta['fqdn'], l2_id, seo_transform(l2_name), l2_name)
-                ticket_code = data.get("ticket_code")
+                l2_name = self.get_body_argument("l2_name")
+                msg = "Name: %s <br/> Email: %s <br/> Phone No.: %s <br/> Alternate phone no.: %s <br/> Exam Name: <a href='%s/tests/%s/%s' target='_blank'>%s</a>" %(name, email, phone, alternate_phone, self.eg_hosttable_meta['fqdn'], self.get_body_argument("l2_id"), seo_transform(l2_name), l2_name)
+                ticket_code = int(self.get_body_argument("ticket_code"))
                 await self.freshdeskApiCall('Live Class Booking Request', msg, name, email, phone, ticket_code)
                 self.write_api_response("Success")
+                
+            elif action == 'book_reward':
+                review_screenshot = self.request.files.get('review_screenshot')
+
+                if review_screenshot:
+                    #check the file type
+                    img_mime = lambda data: imghdr.what('', data)
+                    img_type = await IOLoop.current().run_in_executor(None, img_mime, review_screenshot[0]['body'])
+                    if img_type not in ['jpeg', 'png']:
+                        return self.write_api_response("", False, "Invalid Image.")
+                    #check the file size. If file size > 2 MB then return
+                    if sys.getsizeof(review_screenshot[0]['body']) > 2000000:
+                        return self.write_api_response("", False, "Image size is more than 2 MB.")
+
+                    review_screenshot_path = saveImageFileUsingFileHandle("book_quary", self.eg_hosttable_prefix, review_screenshot[0])
+                    self.settings['log'].info(" >> Saved new file at location: %s" %review_screenshot_path)
+                    review_screenshot_image_url = self.eg_hosttable_meta['fqdn'] + review_screenshot_path
+                else:
+                    self.write_api_response("", False, "Screenshot Not available!")
+
+                msg = "<ul> <li> <b> Book Id: </b> %s </li> <li> <b> Book Name: </b> %s </li> <li> <b> Name: </b> %s </li> <li> <b> Email: </b> %s </li> <li> <b> Phone No.: </b> %s </li> <li> <b> Ecommerce Platform: </b> %s </li> <li> <b> Review Link: </b> <a href='%s' target='_blank'> Review Link </a> </li> <li> <b> Review Screenshot: </b> <a href='%s' target='_blank'> Review Screenshot </a> </li> </ul>" % (self.get_body_argument('book_id'), self.get_body_argument('book_name'), name, email, phone, self.get_body_argument('ecommerce_platform'), self.get_body_argument('review_link'), review_screenshot_image_url)
+                ticket_code = 3
+                await self.freshdeskApiCall('Book Reward Request', msg, name, email, phone, ticket_code)
+                self.write_api_response("Success")
+  
+            elif action == 'book_query':
+                book_title = self.get_body_argument("book_title")
+                book_subtitle = self.get_body_argument("book_subtitle")
+                chapter_name = self.get_body_argument("chapter_name")
+                question_numbers = self.get_body_argument("question_numbers")
+                description = self.get_body_argument("description")
+                msg = "<ul> <li> <b>Name:</b> %s </li> <li> <b>Email:</b> %s </li> <li> <b>Phone No.:</b> %s </li> <li> <b>Book Name:</b> %s %s </li> <li> <b> Chapter Name:</b> %s </li> <li> <b>Question Number:</b> %s </li> <li> <b>Description:</b> %s</li> </ul>" %(name, email, phone, book_title, book_subtitle, chapter_name, question_numbers, description)
+
+                ticket_code = 3
+                await self.freshdeskApiCall('Raised Book Query', msg, name, email, phone, ticket_code)
+                self.write_api_response("Success")
+
         else:
             self.write_api_response("", False, "Failed")
 
@@ -6609,3 +6646,64 @@ class GenericHandler(BaseHandler):
 
         else:
             return self.write_api_response('', False, 'Invalid Request')
+
+
+class ManageBookQuery(BaseHandler):
+    async def get(self):
+        action = self.get_argument("action", None)
+
+        if action == "get_book_data":
+            book_id = int(self.get_argument("book_id"))
+            book_data = dict()
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT book_title, book_subtitle, all_img_links FROM eg_book_details WHERE ID = $1;"
+                db_result_book_details = await connection.fetchrow(q, book_id)
+            
+                q = "SELECT test_id, chapter_name FROM eg_book_data WHERE book_id = $1;"
+                db_result_book_chapters = await connection.fetch(q, book_id)
+
+            all_image_links = escape.json_decode(db_result_book_details['all_img_links'])
+            book_data = {
+                "book_title": db_result_book_details['book_title'],
+                "book_subtitle": db_result_book_details['book_subtitle'],
+                "cover_page_minified_image_path": all_image_links["cover_page_image"]
+            }
+
+            book_data["chapter_name"] = [[_['test_id'], _['chapter_name']] for _ in db_result_book_chapters]
+            return self.write_api_response(book_data)
+
+        elif action == "search_question":
+            book_id = int(self.get_argument('book_id'))
+            question_number = int(self.get_argument('question_number')) - 1
+            test_id = self.get_argument('test_id')
+            
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT test_data FROM eg_book_data WHERE book_id = $1 AND test_id = $2;"
+                db_result_test_data = await connection.fetchrow(q, book_id, int(test_id))
+
+                q = "SELECT book_data_list FROM eg_book_details WHERE ID = $1;"
+                db_result_book_data_list = await connection.fetchval(q, book_id)
+            
+            book_data_list = escape.json_decode(db_result_book_data_list)
+
+            for _, l5_details in book_data_list.items():
+                if str(test_id) in l5_details:
+                    supported_lang = l5_details[test_id]['supported_lang']
+                    break
+                
+            question_string = ''
+            for _ in db_result_test_data:
+                if db_result_test_data:
+                    test_data = escape.json_decode(db_result_test_data['test_data'])
+                    total_processed_qno = 0
+                    for sec_idx, sec_detail in enumerate(test_data['qdata']['sec_details']):
+                        curr_sec_q_count = len(sec_detail['sec_questions'])
+                        total_processed_qno += curr_sec_q_count
+                        if question_number <= total_processed_qno:
+                            que_idx = curr_sec_q_count - (total_processed_qno - question_number)
+                            question_string = test_data['qdata']['sec_details'][sec_idx]['sec_questions'][que_idx]['que'][supported_lang]['q_string']
+                            break
+
+                return self.write_api_response(question_string)
+        else:
+            return self.write_api_response("", False, "Invalid action")

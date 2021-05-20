@@ -16,7 +16,7 @@ $(function () {
 			let response_message = '';
 			$('.alert').removeClass('alert-success');
 			$('.alert').removeClass('alert-danger');
-			$.post(url, JSON.stringify(postData)).done(function (response) {
+			$.post(url, postData).done(function (response) {
 				if (response.status) {
 					response_message = 'Successfully submitted your query.';
 					$('.alert').addClass('alert-success');

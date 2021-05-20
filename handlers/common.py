@@ -629,6 +629,18 @@ class WhitelabelEnquiryNewLandingPage(BaseHandler):
         self.render("whitelabel_landing_page_new.html", r_data=self.eg_hosttable_meta)
 
 ##############################################
+# handler for bookquerylanding page
+class BookQueryLandingPage(BaseHandler):
+    def get(self):
+        action = self.get_argument('action', None)
+
+        if action == 'book_reward':
+            return self.render('freshdesk_book_reward.html', r_data=self.eg_hosttable_meta)
+            
+        elif action == 'raised_query':
+            self.render("freshdesk_book_query.html", r_data=self.eg_hosttable_meta)
+
+
 # Handler for promotional landing page
 
 class PromotionalLandingPage(BaseHandler):
