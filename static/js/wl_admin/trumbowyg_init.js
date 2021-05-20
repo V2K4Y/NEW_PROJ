@@ -2,13 +2,13 @@
 
 //window.onload = init_trumbowyg();
 let editor;
-window.onload = renderMathEditorModalAndLatexModal();
+window.onload = renderMathEditorModalAndLatexModalAndCustomItems();
 
-function init_trumbowyg(t_elements) {
+function init_trumbowyg(t_elements, global_tagging_customized_option=false) {
     initializeTrumbowygCleanPastePlugin();
     // initialize trumbowyg elements
     $.each(t_elements, function(_, elem_id) {
-        $(elem_id).trumbowyg(createOption(elem_id));
+        $(elem_id).trumbowyg(createOption(elem_id, global_tagging_customized_option));
         $(elem_id).parent().parent().parent().fadeIn(1000);
     });
 }
@@ -27,8 +27,8 @@ function getBtn(id, tt) {
     }
 }
 
-function createOption(id) {
-    return {
+function createOption(id, global_tagging_customized_option) {
+    let create_option = {
         btns: [
             ['strong', 'em', 'underline', '|'],
             ['superscript', 'subscript'],
@@ -114,6 +114,26 @@ function createOption(id) {
             'div': 'div'  // Editor does nothing on div tags now
         }
     };
+
+    if (global_tagging_customized_option){
+        create_option['btns'].push(['customizeItems']);
+        create_option['btnsDef']['customizeItems'] = {
+            fn: function(obj) {
+                // Make sure to empty the textarea data
+                $('#heading, #hint, #content').val('');
+                $('.article_table').html('');
+                // Update the id of the triggere ID. Later it will be used to route the text into the correct container
+                $('#customItem_modal_container .triggerer_trumbowyg_id').html(id);
+                // Show the modal
+                $('#customItem_modal_container').modal('show');
+            },
+            title: 'Customized Article Items',
+            text: '<span><i class="fa fa-plus-square fa-lg" aria-hidden="true"></i></span>',
+            class: 'customItem_button',
+            hasIcon: false
+        };
+    }
+    return create_option;
 }
 
 function cleanHtmlAndMakeTableResponsive(html) {
@@ -216,12 +236,38 @@ function submitLatexInput() {
     $('#latex_modal_container').modal('hide');
 }
 
+function submitCustomizedItemInput(){
+    // Get input container id in which the text has to be routed
+    let triggerer_trumbowyg_id = $('#customItem_modal_container .triggerer_trumbowyg_id').html();
+    // Earlier below insertion was done using "exec" command. Bu it was having some side-effects like sometimes extra html tags were getting introduced
+    // So currently we are going with appending at end, as a less friendly method, just to preseve the original text formatting.
+    let current_html = $(triggerer_trumbowyg_id).trumbowyg('html');
+    let text_area_heading = $('#heading').val();
+    let text_area_content = $('#content').val();
+    let create_table = $('.article_table').html();
+    let text_area_hint = $('#hint').val();
+    let new_custom_item_html = current_html;
+
+    function filterHtml(html_string){
+        return html_string.replace(/(<(pre|script|style|textarea)[^]+?<\/\2)|(^|>)\s+|\s+(?=<|$)/g, "$1$3").replace(/(?:\r\n|\r|\n)/g, '<br />');
+    }
+
+    new_custom_item_html += text_area_heading ? `<div style="background-color:#b4241f; color:white; padding:5px; width: fit-content;">${filterHtml(text_area_heading)}</div><br/>` : '';
+    new_custom_item_html += text_area_content ? `<div style="background-color:#e8e3e3; padding:5px; width: fit-content;">${filterHtml(text_area_content)}</div><br/>` : '';
+    new_custom_item_html += text_area_hint ? `<div style="border:2px solid black; width: fit-content;"><span style="border-right:2px solid black; color:white; background-color:#b4241f; padding-right:5px; padding-left:5px; padding-top:2px; padding-bottom:2px;">Hint</span><span style="padding:5px;">${filterHtml(text_area_hint)}</span></div><br/>` : '';
+    new_custom_item_html += create_table ? `<div>${filterHtml(create_table)}</div><br/>` : '';
+
+    $(triggerer_trumbowyg_id).trumbowyg('html', new_custom_item_html);
+    // Close the modal
+    $('#customItem_modal_container').modal('hide');
+}
+
 $('#latex_modal_container').on('shown.bs.modal', function () {
     // Event listener to automatically highlight the cursor in the text-area
     $('#latex_modal_container textarea').focus();
 });
 
-function renderMathEditorModalAndLatexModal(){
+function renderMathEditorModalAndLatexModalAndCustomItems(){
     // This function is used to add the "Math Editor Modal" and "Latex Modal" html in body.
     let html = `
         <div id="mathEditorCointainerDiv" class="modal fade docs-example-modal-lg" style="display: none; opacity: unset;">
@@ -262,6 +308,50 @@ function renderMathEditorModalAndLatexModal(){
                     <div style="display: none;" class="triggerer_trumbowyg_id"></div>
                 </div>
             </div>
+        </div>
+
+        <!-- Customized Items -->
+        <div class="modal fade" id="customItem_modal_container" tabindex="-1" style="display: none; opacity: unset; padding-top: 200px;">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content" style="padding-left:15px">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Insert Customized Article Data</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div style="position: relative; display: flex; flex-direction: column">
+                        <div>
+                            <div style="background-image: linear-gradient(270deg,#18EAFA,#00C9FF,#00A2FF,#0071FF,#4D0AF4); color: white; padding: 3px 3px 3px 13px; margin-top: 5px; margin-bottom: 5px; border-radius: 4px">Heading</div>
+                            <textarea id="heading" class="form-control" rows="2"></textarea>
+                        </div>
+                        <div>
+                            <div style="background-image: linear-gradient(270deg,#18EAFA,#00C9FF,#00A2FF,#0071FF,#4D0AF4); color: white; padding: 3px 3px 3px 13px; margin-top: 15px; margin-bottom: 5px; border-radius: 4px">Content</div>
+                            <textarea id="content" class="form-control" rows="2"><span><div style="background-image: linear-gradient(270deg,#18EAFA,#00C9FF,#00A2FF,#0071FF,#4D0AF4);  width: 95%; color: white; padding: 3px 3px 3px 13px; margin-top: 15px; border-radius: 4px">Content</div></span></textarea>
+                        </div>
+                        <div>
+                            <div style="background-image: linear-gradient(270deg,#18EAFA,#00C9FF,#00A2FF,#0071FF,#4D0AF4); color: white; padding: 3px 3px 3px 13px; margin-top: 15px; margin-bottom: 5px; border-radius: 4px">Create Tables</div>
+                            <div style="display:flex;">
+                                Row: <input id="table_row" type="number">
+                                Column: <input id="table_column" type="number">
+                                <input type="button" value="Create Table" onclick="generateTableHtml()">
+                            </div>
+                            <div class="article_table" contenteditable="true" style="padding-top:5px; display:none;" align=center></div>
+                        </div>
+                        <div>
+                            <div style="background-image: linear-gradient(270deg,#18EAFA,#00C9FF,#00A2FF,#0071FF,#4D0AF4); color: white; padding: 3px 3px 3px 13px; margin-top: 15px; margin-bottom: 5px; border-radius: 4px">Add Hint</div>
+                            <textarea id="hint" class="form-control" rows="2">
+                            </textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-primary" onclick="submitCustomizedItemInput()">Insert</button>
+                    </div>
+                    <!-- Stores the ID of the trumbowyg container that triggered it. This will be later used to route text into the correct container -->
+                    <div style="display: none;" class="triggerer_trumbowyg_id"></div>
+                </div>
+            </div>
         </div>`;
  
     $('body').append(html);
@@ -270,4 +360,31 @@ function renderMathEditorModalAndLatexModal(){
         'language': 'en'
     });
     editor.insertInto(document.getElementById('mathEditorCointainer'));
+}
+
+function generateTableHtml() {
+    $(".article_table").html("");
+    $(".article_table").show();
+    table_row = parseInt($("#table_row").val());
+    table_column = parseInt($("#table_column").val());
+    if(table_row && table_column){
+        let table_html = "";
+        let table_column_html = "";
+        let min_width = 450 / table_column;
+        for (let i = 0; i<table_row; i++){
+            let table_row_html = "";
+            for (let j = 0; j<table_column; j++){
+                if (i == 0){
+                    table_row_html += `<th style="min-width:${min_width}px; text-align:center; background-color:#e8e3e3; padding:2px"></th>`;
+                } else{
+                    table_row_html += `<td style="min-width:${min_width}px; text-align:center; padding:2px"></td>`;
+                }
+            }
+            table_column_html += `<tr> ${table_row_html} </tr>`;
+        }
+        table_html += `<table border=1><tbody> ${table_column_html} <tbody><table>`;
+        $(".article_table").html(table_html);
+    } else{
+        return;
+    }
 }
