@@ -180,7 +180,7 @@ function renderGlobalTagArticle(tag_id) {
 function showArticleEditer(){
     $('#article_textarea').val(ARTICLE_DATA);
     $('#article_textarea').trumbowyg('html', ARTICLE_DATA);
-    init_trumbowyg(['#article_textarea']);
+    init_trumbowyg(['#article_textarea'], true);
 }
 
 function showEditTagModal(tag_id, tag_name) {
