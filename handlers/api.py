@@ -2725,59 +2725,36 @@ class UserProfileHandler(BaseHandler):
                     q = '''
                         SELECT EPT.txnid AS txnid, EPT.amount::FLOAT AS total_price, EPT.date_created::TEXT as purchased_date, EPT.extra_order_data,
                             EPT.package_id, EEP.pack_name AS pack_name, EEP.validity::INTEGER AS validity, EEPWC.l5_test_count AS total_tests,
-                            EPT.book_id, EBD.book_title, EPT.order_status_book, EPT.order_status_book_history,
-                            EPT.pi_package_id, EPT.order_status_pi, EPT.order_processed_date_pi
+                            EPT.book_id, EBD.book_title, EPT.order_status_book_history,
+                            EPT.pi_package_id
                         FROM eg_%s_payment_transactions AS EPT
                         LEFT JOIN eg_exam_packages AS EEP ON EEP.ID = EPT.package_id
                         LEFT JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.ID = EEP.ID
                         LEFT JOIN eg_book_details AS EBD ON EBD.ID = EPT.book_id
-                        LEFT JOIN eg_personal_interview_packages AS PIP ON PIP.ID = EPT.pi_package_id
                         WHERE EPT.user_id = $1
                         ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                     result = await connection.fetch(q, self.current_user)
                 
-                response_ds = {
-                    'ts': [],
-                    'book': [],
-                    'mi': []
-                }
+                response_ds = list()
                 if result:
-                    #[package_name, package_price, l5_count, parchased_date, validity, txnid]
                     for res in result:
-                        extra_order_data = escape.json_decode(res['extra_order_data']) if res['extra_order_data'] else dict()
-                        packages_price = extra_order_data.get('packages_price') or dict()
-                        
-                        if res['package_id']:
-                            ts_order = {
-                                'txnid': res['txnid'],
-                                'total_price': res['total_price'],
-                                'purchased_date': res['purchased_date'],
-                                'name': res['pack_name'],
-                                'validity': res['validity'],
-                                'total_tests': res['total_tests'],
-                                'price': packages_price.get('ts')
-                            }
-                            response_ds['ts'].append(ts_order)
-                        if res['book_id']:
-                            book_order = {
-                                'title': res['book_title'],
-                                'price': packages_price.get('book'),
-                                'order_status_book': res['order_status_book'],
-                                'order_status_book_history': res['order_status_book_history'],
-                                'shipping_info': extra_order_data.get('shipping_info'),
-                                'book_order_info': extra_order_data.get('book_order_info')
-                            }
-                            response_ds['book'].append(book_order)
-                        if res['pi_package_id']:
-                            mi_order = {
-                                'order_status_pi': res['order_status_pi'],
-                                'order_processed_date_pi': res['order_processed_date_pi'],
-                                'price': packages_price.get('pi'),
-                                'pi_session_info': packages_price.get('pi_session_info'),
-                            }
-                            response_ds['mi'].append(mi_order)
+                        single_order_data = {
+                            'price': res['total_price'],
+                            'pack_name': res['pack_name'],
+                            'txnid': res['txnid'],
+                            'purchased_date': res['purchased_date'],
+                            'validity': res['validity'],
+                            'total_tests': res['total_tests'],
+                            'extra_order_data': res['extra_order_data'],
+                            'order_status_book_history': res['order_status_book_history'],
+                            'book_title': res['book_title'],
+                            'has_ts': res['package_id'] is not None,
+                            'has_mi': res['pi_package_id'] is not None,
+                            'has_book': res['book_id'] is not None
+                        }
+                        response_ds.append(single_order_data)
                 
-                self.write_api_response(response_ds)
+                return self.write_api_response(response_ds)
 
         elif action == 'myaccount':
             async with self.settings['pool'].acquire() as connection:
