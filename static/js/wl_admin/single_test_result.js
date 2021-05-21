@@ -33,3 +33,7 @@ function createTestReport() {
         
     });
 }
+
+function test_id_dailog(){
+    $('#test_dailog').modal();
+}

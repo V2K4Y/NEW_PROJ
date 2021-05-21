@@ -30,6 +30,9 @@
 						<div class="col-md-9">
 							<input class="form-control test-id" id="test_id" type="number" name="test-id" placeholder="Test id" required>
 						</div>
+						<div>
+							<span onclick="test_id_dailog()"><small>how to obtain test id</small></span>
+						</div>
 					</div>
 					<div class="form-group row justify-content-center ">
 						<label class="col-md-3 heading col-form-label" for="text-input">Date from</label>
@@ -53,6 +56,26 @@
 			</form>
 		</div>
 	</div>
+</div>
+
+<!-- Test id details modal -->
+<div class="modal fade" id="test_dailog" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+			<div class="modal-header">
+				<div> To obtain test id start a test, test id will appear in url refer image given below</div>
+				<div style="text-align:right;">
+					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+				</div>
+			</div>
+				<div>
+					<img class="img-responsive" style="height:100%; width:100%;" src="{{ static_url('images/wl_admin_utils/reference_for_test_id.png') }}">
+				</div>
+			</div>
+        </div>
+    </div>
 </div>
 
 {% end %}
