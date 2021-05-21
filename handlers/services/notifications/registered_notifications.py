@@ -23,10 +23,10 @@ And all notifications should inherit from base class: NOTIFICATION
 """
 
 from .short_code_getter import (
-    AUD_USER_BY_user_id, AUD_USER_BY_report_id, AUD_USER_BY_payment_transaction_id,
+    AUD_USER_BY_user_id, AUD_USER_BY_report_id, AUD_USER_BY_payment_transaction_id, AUD_USER_BY_temp_user_id,
     AUD_COMPANY_ADMIN_BY_user_id, AUD_COMPANY_ADMIN_BY_payment_transaction_id, AUD_AFFILIATE_BY_payment_transaction_id,
     EVE_USER_SIGNUP_BY_user_id, EVE_TEST_COMPLETE_BY_report_id, EVE_PACK_PURCHASE_BY_payment_transaction_id,
-    EVE_FORGOT_PASSWORD_SEND_OTP_BY_user_id
+    EVE_FORGOT_PASSWORD_SEND_OTP_BY_user_id, EVE_SIGNUP_EMAIL_SEND_OTP_BY_user_id
 )
 
 from .utils import preProcessor
@@ -137,6 +137,32 @@ class NOTIFICATION_FORGOT_PASSWORD_SEND_OTP_USER(NOTIFICATION):
     async def updateShortcodes(self):
         shortcode_event = await EVE_FORGOT_PASSWORD_SEND_OTP_BY_user_id(self.connection, self.eg_hosttable_prefix, self.user_id)
         shortcode_audience = await AUD_USER_BY_user_id(self.connection, self.eg_hosttable_prefix, self.user_id)
+        self.shortcodes = {**shortcode_event, **shortcode_audience}
+
+    async def updateMailData(self):
+        self.mail_data = await getMailSubjectMessage(self.connection, self.shortcodes, self.notification_id, self.eg_hosttable_prefix)
+        if self.mail_data:
+            self.mail_data['to'] = {'name': self.shortcodes['user_name'], 'email': self.shortcodes['user_email']}
+
+    async def getTestMailData(self, test_msg_id, send_to_name, send_to_email):
+        self.user_id = 1                    # 1 is choosen for historical purpose
+        await self.updateShortcodes()
+        self.mail_data = await getMailSubjectMessage(self.connection, self.shortcodes, self.notification_id, self.eg_hosttable_prefix, test_msg_id)
+        if self.mail_data:          # Update the "mail_data_to" with the person trying to test
+            self.mail_data['to'] = {'name': send_to_name, 'email': send_to_email}
+        return self.mail_data
+
+class NOTIFICATION_SIGNUP_EMAIL_SEND_OTP_USER(NOTIFICATION):
+    def __init__(self, connection, eg_hosttable_prefix, notification_id, user_id):
+        super().__init__(connection, eg_hosttable_prefix, notification_id)
+        ##################################################################
+        # Notification specific variables
+        self.user_id = user_id
+        ##################################################################
+
+    async def updateShortcodes(self):
+        shortcode_event = await EVE_SIGNUP_EMAIL_SEND_OTP_BY_user_id(self.connection, self.eg_hosttable_prefix, self.user_id)
+        shortcode_audience = await AUD_USER_BY_temp_user_id(self.connection, self.eg_hosttable_prefix, self.user_id)
         self.shortcodes = {**shortcode_event, **shortcode_audience}
 
     async def updateMailData(self):

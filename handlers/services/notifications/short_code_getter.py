@@ -33,6 +33,18 @@ async def AUD_USER_BY_user_id(connection, eg_hosttable_prefix, user_id):
     }
     return DS
 
+async def AUD_USER_BY_temp_user_id(connection, eg_hosttable_prefix, user_id):
+    """ Get `USER` audience shortcodes using `user_id` """
+    # Get user basic deails
+    q = "SELECT user_name, user_phone, user_email FROM eg_%s_signup_temp_session WHERE ID=$1;" % eg_hosttable_prefix
+    res = await connection.fetchrow(q, user_id)
+    DS = {
+        'user_name': res['user_name'],
+        'user_phone': res['user_phone'],
+        'user_email': res['user_email']
+    }
+    return DS
+
 async def AUD_USER_BY_payment_transaction_id(connection, eg_hosttable_prefix, payment_transaction_id):
     """ Get `USER` audience shortcodes using `payment_transaction_id` """
     q = "SELECT user_id FROM eg_%s_payment_transactions WHERE ID=$1;" % eg_hosttable_prefix
@@ -167,6 +179,15 @@ async def EVE_FORGOT_PASSWORD_SEND_OTP_BY_user_id(connection, eg_hosttable_prefi
         LIMIT 1;
         ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
     res = await connection.fetchrow(q, user_id)
+    return {
+        'user_otp': str(res['otp'])
+    }
+
+async def EVE_SIGNUP_EMAIL_SEND_OTP_BY_user_id(connection, eg_hosttable_prefix, temp_user_id):
+    """ Get `SIGNUP_EMAIL_SEND_OTP` event shortcodes using `user_id` """
+
+    q = "SELECT otp::INTEGER FROM eg_%s_signup_temp_session WHERE ID = $1;" % (eg_hosttable_prefix)
+    res = await connection.fetchrow(q, temp_user_id)
     return {
         'user_otp': str(res['otp'])
     }
