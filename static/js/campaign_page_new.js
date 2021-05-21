@@ -2,6 +2,7 @@ let app = angular.module('TestSeries', []);
 (function () {
     app.controller('CampaignLandingPageController', ['$scope', '$http', '$interval', '$timeout', function ($scope, $http, $interval, $timeout) {
         $scope.language = {'selection': '1' };
+		$scope.rating = 0;
         $scope.changeLang = function (){
             $.cookie("lang",$scope.language.selection,{path:"/"});
             location.reload();
@@ -41,19 +42,18 @@ let app = angular.module('TestSeries', []);
 					$('.mascot-small-window').css('display', 'none');
 				}, 3000);
 				$('.mascot-small-window').css('display', 'block');
+				$scope.dynamicName = nameArray[generateRandomNumberInRange(0,nameArray.length - 1)];
+				$scope.purchasedTimeMascot = generateRandomNumberInRange(10, 15);
 			}, 60000);
 		}
 		set_timer();
 		//To quote the random user count but always greater than 16
-		$scope.randomUserCount = 0;
-		$scope.mockSessionsCount = 0;
-		$scope.generateRandom = () => {
-			let randomNum = Math.floor((Math.random() * 10) + 16);
-			let randomSession = Math.floor((Math.random() * 5) + 3);
-			$scope.randomUserCount = randomNum;
-			$scope.mockSessionsCount = randomSession;
-		}
-		$scope.generateRandom();
+		const nameArray = ['Aravinda Garg', 'Jitender Muthu', 'Sanjeet Ghosh', 'Shripati Zacharia', 'Sangeeta Bawa', 'Radharani Basu', 'Anuja Mangal', 'Dhruva Dara', 'Damodara Rajalu', 'Leela Puri', 'Shiva Zacharia', 'Sunitha Seth', 'Suresh Grover', 'Dipali Khatri', 'Rajendra Sharma', 'Variya Ray', 'Swarna Bakshi', 'Gita Thakur', 'Shanmouga Garg', 'Ilanila Chawla', 'Perumal Patel', 'Surendra Chawla', 'Neela Bakshi', 'Ritika Goswami', 'Upasana Mallick', 'Vasuda Deol', 'Parveti Laghari', 'Dhananjay Dalal', 'Brijesh Anand', 'Gobind Rao', 'Aseem Ganguly', 'Naouman Dixit', 'Jyoti Basu', 'Karna Bhatt', 'Partha Rao'];
+		const generateRandomNumberInRange = (start=0, end=0) => {
+			let randNum = Math.floor((Math.random() * (end - start)) + start);
+			return randNum;
+		};
+		
 		//sticky position of the bottom buy button
 		$(window).scroll(function (event) {
 			let scroll = $(window).scrollTop();
@@ -130,6 +130,16 @@ let app = angular.module('TestSeries', []);
 						$scope.book_details = data.result.data.book_details[0];
 						//initializing selected package in the order details form
 						$scope.onClickBookCheckbox();
+						$timeout(()=>{
+							let bookRating = ((url_param.exam_id / 10 ** url_param.exam_id.toString().length) + 4.5).toFixed(1);
+							bookRating = bookRating > 4.9 ? 4.9 : bookRating;
+							bookRating = bookRating < 4.6 ? 4.6 : bookRating; 
+							$('.flipkart-stars-active').css("width", `${bookRating * 20}%`);
+							$('.amazon-stars-active').css("width", `${bookRating * 20}%`);
+							//Book rating between 4.6 to 4.9
+							$('.flipkart-rating-number').html(bookRating);
+							$('.amazon-rating-number').html(bookRating);
+						}, 100);
 					}
 					if ($scope.book_details !== null) {
 						$scope.book_img_url = `${book_img_domain}/${JSON.parse($scope.book_details[3]).cover_page_minified_image_path}`;
@@ -262,6 +272,17 @@ let app = angular.module('TestSeries', []);
 			$(".remaining_fomo_offer_seconds").html(remaining_fomo_offer_seconds);
 		}, 1000);
 
+		//To quote the random user count but always greater than 16
+		$scope.randomUserCount = generateRandomNumberInRange(16, 26);
+		//Live Sessions Count should be between 3 to 8
+		$scope.mockSessionsCount = generateRandomNumberInRange(3,8);
+		//Random Mock Interviewws conducted from 350 to 970
+		$scope.mockInterviewsConducted = Math.floor(url_param.exam_id / (10* url_param.exam_id.toString().length)) + 350;
+		//Dynamic User names while user is active on the page_data
+		$scope.dynamicName = nameArray[generateRandomNumberInRange(0,nameArray.length - 1)];
+		//Dynamic number of minutes before the user has subscribed the package
+		$scope.purchasedTimeMascot = generateRandomNumberInRange(10, 15);
+
 		$scope.userlocation = "";
 		let locationBasedMessage = async () => {
 			let query_parameters = {};
@@ -360,11 +381,11 @@ let app = angular.module('TestSeries', []);
 
 		$('.checkout-button').click((event) => {
 			event.preventDefault();
-			$scope.generateRandom();
 			$('.main-container').css('display', 'none');
 			$('.payment-container').css('display', 'flex');
 			$('.navbar').attr('style', 'display: none !important');
 			window.history.pushState({urlPath:'/checkout'}, 'Checkout', '/checkout');
+			$scope.dynamicName = nameArray[generateRandomNumberInRange(0,nameArray.length - 1)];
 		});
 
 		$(window).on('popstate',(event) => {
@@ -457,10 +478,6 @@ let app = angular.module('TestSeries', []);
 				totalDisplayPrice -= $scope.coupon_discount;			
 			}
 			return totalDisplayPrice;
-		};
-
-		$scope.discountPercentage = () => {
-			
 		};
 
 		$scope.authenticateUser = () => {

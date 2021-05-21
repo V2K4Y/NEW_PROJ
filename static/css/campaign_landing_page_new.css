@@ -611,7 +611,8 @@
     cursor: pointer;
 }
 .mascot-image {
-    background-image: url("/static/images/Campaign_page_new/mascot.png")
+    background-image: url("/static/images/Campaign_page_new/mascot.png");
+}
 input::-webkit-outer-spin-button,
 input::-webkit-inner-spin-button {
   -webkit-appearance: none;
