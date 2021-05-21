@@ -1,6 +1,6 @@
 let app = angular.module('TestSeries', []);
 (function () {
-    app.controller('CampaignLandingPageController', ['$scope', '$http', '$timeout', '$interval', function ($scope, $http, $interval, $timeout) {
+    app.controller('CampaignLandingPageController', ['$scope', '$http', '$interval', '$timeout', function ($scope, $http, $interval, $timeout) {
         $scope.language = {'selection': '1' };
         $scope.changeLang = function (){
             $.cookie("lang",$scope.language.selection,{path:"/"});
@@ -35,6 +35,15 @@ let app = angular.module('TestSeries', []);
 				pack: null,
 			}
 		}
+		let set_timer = () => {
+			let idleTimer = $interval(() => {
+				$timeout(() =>{
+					$('.mascot-small-window').css('display', 'none');
+				}, 3000);
+				$('.mascot-small-window').css('display', 'block');
+			}, 60000);
+		}
+		set_timer();
 		//To quote the random user count but always greater than 16
 		$scope.randomUserCount = 0;
 		$scope.mockSessionsCount = 0;
@@ -130,6 +139,144 @@ let app = angular.module('TestSeries', []);
                 }
             });
         }
+				
+		// This section provides the count-down clock
+		$scope.closing_date = url_all_params.get('closing_date');
+		let countDownDate = null;
+		let presentDate = new Date().getTime();
+		let cookies = $.cookie();
+		if($scope.closing_date !== null) {
+			//offer remaining time details
+			countDownDate = $scope.closing_date * 1000;
+		} else if('countDownDate' in cookies){
+			// If closing_date is not passed in URL we check if the value is present in cookies set earlier by us
+			countDownDate = parseInt(cookies['countDownDate']);
+		} else {
+			// If neither closing_date is passed in cookies and nor is it present in cookies we add 3 hour 30 min to current time and start timer
+			// Also store the countDownDate value in cookies, so that if user reloads the page, it will start from the same time.
+			countDownDate = presentDate + 12602000;
+			$.cookie('countDownDate', countDownDate);
+		}
+		let dateDiff = countDownDate - presentDate;
+		let remaining_offer_days = Math.floor(dateDiff / (1000 * 60 * 60 * 24));
+		let remaining_offer_hours = Math.floor((dateDiff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+		let remaining_offer_minutes = Math.floor((dateDiff % (1000 * 60 * 60)) / (1000 * 60));
+		let remaining_offer_seconds = Math.floor((dateDiff % (1000 * 60)) / 1000);
+		if (dateDiff <= 0) {
+			// We add 3 hour 30 min to current time
+			// Also store the countDownDate value in cookies, so that if user open the page and cookie is expired, it will start.
+			countDownDate = presentDate + 12602000;
+			$.cookie('countDownDate', countDownDate);
+		}
+		if(remaining_offer_days <= 0) {
+			$("#display_days").css('display', 'none');
+			$(".offer_time_remains_cover").css('width', '50%');
+		}
+
+		let offer_time = $interval(function() {
+			presentDate = new Date().getTime();
+			dateDiff = countDownDate - presentDate;
+			// Time calculations for days, hours, minutes and seconds
+			if(remaining_offer_days <= 0) {
+				remaining_offer_days = 0;
+			} else {
+				remaining_offer_days = Math.floor(dateDiff / (1000 * 60 * 60 * 24));
+			}
+			if(remaining_offer_hours < 0) {
+				remaining_offer_hours = 0;
+			} else {
+				remaining_offer_hours = Math.floor((dateDiff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+			}
+			if(remaining_offer_minutes < 0) {
+				remaining_offer_minutes = 0;
+			} else {
+				remaining_offer_minutes = Math.floor((dateDiff % (1000 * 60 * 60)) / (1000 * 60));
+			}
+			if(remaining_offer_seconds < 0) {
+				remaining_offer_seconds = 0;
+			} else {
+				remaining_offer_seconds = Math.floor((dateDiff % (1000 * 60)) / 1000);
+			}
+			if (dateDiff < 0) {
+				$interval.cancel(offer_time);
+				$('.close-offer-section').trigger('click');
+				remaining_offer_days = 0;
+				remaining_offer_hours = 0;
+				remaining_offer_minutes = 0;
+				remaining_offer_seconds = 0;
+				// Delete cookie for closing_date
+				$.cookie("countDownDate", null, { path: '/' });
+			}
+			remaining_offer_days = remaining_offer_days <= 9 ? `0${remaining_offer_days}` : remaining_offer_days;
+			remaining_offer_hours = remaining_offer_hours <= 9 ? `0${remaining_offer_hours}` : remaining_offer_hours;
+			remaining_offer_minutes = remaining_offer_minutes <= 9 ? `0${remaining_offer_minutes}` : remaining_offer_minutes;
+			remaining_offer_seconds = remaining_offer_seconds <= 9 ? `0${remaining_offer_seconds}` : remaining_offer_seconds;
+			$(".remaining_offer_days")[0].innerText = remaining_offer_days;
+			$(".remaining_offer_hours")[0].innerText = remaining_offer_hours;
+			$(".remaining_offer_minutes")[0].innerText = remaining_offer_minutes;
+			$(".remaining_offer_seconds")[0].innerText = remaining_offer_seconds;
+		}, 1000);
+
+		if('fomoCountDownDate' in cookies) {
+			// We check if the value is present in cookies set earlier by us
+			fomoCountDownDate = parseInt(cookies['fomoCountDownDate']);
+		} else {
+			// If not present in cookies we add 45 min to current time and start timer
+			// Also store the fomoCountDownDate value in cookies, so that if user reloads the page, it will start from the same time.
+			fomoCountDownDate = presentDate + 2700000;
+			$.cookie('fomoCountDownDate', fomoCountDownDate);
+		}
+		
+		let fomoDateDiff = fomoCountDownDate - presentDate;
+		if (fomoDateDiff <= 0) {
+			fomoCountDownDate = presentDate + 2700000;
+			$.cookie('fomoCountDownDate', fomoCountDownDate);
+		}
+		let remaining_fomo_offer_minutes = Math.floor((fomoDateDiff % (1000 * 60 * 60)) / (1000 * 60));
+		let remaining_fomo_offer_seconds = Math.floor((fomoDateDiff % (1000 * 60)) / 1000);
+
+		let fomo_offer_time = $interval(function() {
+			presentDate = new Date().getTime();
+			fomoDateDiff = fomoCountDownDate - presentDate;
+			// Time calculations for days, hours, minutes and seconds
+			if(remaining_fomo_offer_minutes < 0) {
+				remaining_fomo_offer_minutes = 0;
+			} else {
+				remaining_fomo_offer_minutes = Math.floor((fomoDateDiff % (1000 * 60 * 60)) / (1000 * 60));
+			}
+			if(remaining_fomo_offer_seconds < 0) {
+				remaining_fomo_offer_seconds = 0;
+			} else {
+				remaining_fomo_offer_seconds = Math.floor((fomoDateDiff % (1000 * 60)) / 1000);
+			}
+			if (fomoDateDiff < 0) {
+				$('.close-offer-section').trigger('click');
+				$interval.cancel(fomo_offer_time);
+				remaining_fomo_offer_minutes = 0;
+				remaining_fomo_offer_seconds = 0;
+				$.cookie("fomoCountDownDate", null, { path: '/' });
+			}
+			remaining_fomo_offer_minutes = remaining_fomo_offer_minutes <= 9 ? `0${remaining_fomo_offer_minutes}` : remaining_fomo_offer_minutes;
+			remaining_fomo_offer_seconds = remaining_fomo_offer_seconds <= 9 ? `0${remaining_fomo_offer_seconds}` : remaining_fomo_offer_seconds;
+			$(".remaining_fomo_offer_minutes").html(remaining_fomo_offer_minutes);
+			$(".remaining_fomo_offer_seconds").html(remaining_fomo_offer_seconds);
+		}, 1000);
+
+		$scope.userlocation = "";
+		let locationBasedMessage = async () => {
+			let query_parameters = {};
+			query_parameters['format'] = 'json';
+			let fieldParams = {};
+			fieldParams['fields'] = 'country,region,regionName,city,zip';
+			try {
+				await $http({ method:'GET', url: `http://ip-api.com/json/`, params: fieldParams}).then((response) => {
+					$scope.userlocation = response.data.city;
+				});
+			} catch (error) {
+				return error;				
+			}	
+		}
+		locationBasedMessage();
 
 		$scope.countTest = (data) => {
 			let sectionalTestData = data.filter(test => test[3] === "Sectional Test");
@@ -180,6 +327,14 @@ let app = angular.module('TestSeries', []);
 			}
 			$scope.checkTotalPrice();
 		};
+
+		if($scope.book_details !== null) {
+			$scope.book_img_url = `${book_img_domain}/${JSON.parse($scope.book_details[3]).cover_page_minified_image_path}`;
+		}
+
+		$('.close-offer-section').click( _ => {
+			$('.offer-section').css('display', 'none');
+		});
 
 		$('.open-coupon-popover').click((event) => {
 			event.preventDefault();

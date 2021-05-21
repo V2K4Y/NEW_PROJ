@@ -42,7 +42,6 @@
 }
 .top-container {
     background-image: url("/static/images/Campaign_page_new/first_div.png");
-    margin-top: 3.5%;
     background-size: cover;
     position: relative;
 }
@@ -580,6 +579,39 @@
     align-items: center;
     justify-content: center;
 }
+.mascot-small-window {
+    position: absolute;
+    left: 1%;
+    bottom: 1%;
+    border-radius: 5.5rem;
+    height: 44%;
+    width: 22%;
+    z-index: 3;
+    padding: 0 1%;
+    box-shadow: 0 0 10px 3px rgb(0,0,0,0.4);
+    display: none;
+}
+.mobile-text-center {
+    text-align: right;
+}
+.offer_time_cover {
+    background: #fbc3ab;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+.offer-section {
+    position: relative;
+}
+.close-offer-section {
+    position: absolute;
+    top: 5%;
+    right: 1%;
+    cursor: pointer;
+}
+.mascot-image {
+    background-image: url("/static/images/Campaign_page_new/mascot.png")
 input::-webkit-outer-spin-button,
 input::-webkit-inner-spin-button {
   -webkit-appearance: none;
@@ -632,6 +664,21 @@ input[type=number] {
     }
 }
 @media only screen and (max-width: 720px) {
+    .mobile-text-center {
+        text-align: center;
+    }
+    .offer_time_cover{
+        text-align: center;
+    }
+    .mascot-small-window {
+        position: absolute;
+        left: 1%;
+        bottom: 0;
+        height: 51%;
+        width: 91%;
+        padding: 0 3%;
+        transition: all 1.5s ease-in-out;
+    }
     .student-left-comma {
         justify-content: flex-start;
     }

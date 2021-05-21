@@ -54,7 +54,46 @@
     <link async defer href="https://fonts.googleapis.com/css2?family=Raleway&display=swap" rel="stylesheet">
 </head>
 <body id="page_body" ng-app="TestSeries" ng-init="loadData()" ng-cloak  ng-controller="CampaignLandingPageController">
-    <nav class="navbar navbar-expand-md navbar-light bg-light d-flex fixed-top m-0">
+    <section class="offer-section">
+        <div class="close-offer-section">
+            &#x2715;
+        </div>
+        <div style="background: #000000; height: 10px;">
+        </div>
+        <div class="offer_time_cover pt-3 pt-md-0   ">
+            <div class="time_reamains_heading">
+                <p style="font-size: 1.6rem; font-weight: 800;" >
+                    <span>30% </span>
+                    <span style="font-weight: 600;">Discount on </span>
+                    <span ng-bind="l2_name"></span>
+                    <span>Preparation Kit</span>
+                    <span>2021</span>
+                </p>
+            </div>
+            <div class="col-12">
+                <div id="display_days">
+                    <span class="remaining_offer_days"></span>
+                    <span>Days</span>
+                </div>
+                <div class="row m-0" style="font-size: 1.2rem; font-weight: 700; width: 100%;">
+                    <div class="col-md-6 p-0 mobile-text-center">
+                        <span style="padding-right: 0.4rem;">SPECIAL OFFER ENDS In</span>
+                    </div>
+                    <div class="col-md-6 p-0">
+                        <span class="remaining_offer_hours text-red"></span>
+                        <span class="text-red">Hrs</span>
+                        <span class="text-red"> : </span>
+                        <span class="remaining_offer_minutes text-red"></span>
+                        <span class="text-red">Min</span>
+                        <span class="text-red"> : </span>
+                        <span class="remaining_offer_seconds text-red"></span>
+                        <span class="text-red">Sec</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <nav class="navbar navbar-expand-md navbar-light bg-light d-flex m-0">
         <div class="container">
             <img src="{{ static_url('images/whitelabel_enquiry_landing_page/EduG_logo.png') }}" class="img-fluid main-logo" width="165px;" alt="whitelabel"/>
             <div style="float: right">
@@ -295,7 +334,25 @@
                 </div> 
             </div>
         </section>
-        <section class="container-fluid">
+        <section class="container-fluid" style="position: relative;">
+            <div class="mascot-small-window bg-light">
+                <div class="row" style="height: 100%; align-items: center; ">
+                    <div class="col-4">
+                        <div style="height: 100px; width: 100px; background-color: #ebebeb; border-radius: 50%; position: relative;">
+                            <img style="position: absolute; margin: -20% 0 0 0; left: 13%; height: 120%; transition: all 1s 1s ease-in;" ng-src="{{ static_url('images/Campaign_page_new/mascot.png')}}" alt="Edugorilla">
+                        </div>
+                    </div>
+                    <div class="col-8">
+                        <p style="text-align: center; padding-left: 1.5rem;">
+                            <span style="font-size: 1.2rem; font-weight: 600;">Devesh</span>
+                            <span style="font-size: 0.8rem;" ng-if="userlocation !== ''">from</span> <span ng-if="userlocation !== ''" ng-bind="userlocation" style="font-size: 1.2rem; font-weight: 600;">Lucknow</span>
+                            <span style="font-size: 0.8rem;">just enrolled in our</span>
+                            <span style="font-size: 1.2rem; font-weight: 600;">SSC CGL</span><span style="font-size: 0.8rem;"> package</span>
+                            <span style="font-size: 0.8rem;">15 mins ago!</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
             <div class="container" style="padding: 0 0 1% 0; position: relative;">
                 <div class="row">
                     <div class="col-3 just-enrolled-container">
@@ -393,14 +450,14 @@
             <div class="row grey-bg-two-crore" style="position: relative;">
                 <div class="col-2 col-md-5 red-bg"></div>
                 <div class="col-9 col-md-7 p-0" >
-                    <div class="row">
+                    <div class="row m-0">
                         <div class="col-3 p-0 gorilla-full"></div>
                         <div class="col-9 gorilla-text">
                             <div class="row inner-two-crore">
                                 <div class="col-9 col-md-9 p-0">
-                                    <div class="necessary-desktop-margin" style="padding: 10% 0; display: flex; flex-direction: column; justify-content: flex-end; position: relative;">
+                                    <div class="necessary-desktop-margin" style="padding: 9% 0; display: flex; flex-direction: column; justify-content: flex-end; position: relative;">
                                         <h3 class="apirant-text"><span ng-bind="vernacularStaticTextContent['trusted_by'][1]"></span></h3>
-                                        <p class="apirant-text" style="margin-top: -1.5%;" ng-bind="vernacularStaticTextContent['trusted_by'][2]"></p>
+                                        <p class="apirant-text" style="margin-top: 0.5%;" ng-bind="vernacularStaticTextContent['trusted_by'][2]"></p>
                                     </div>
                                 </div>
                             </div>
@@ -742,7 +799,7 @@
                 <div class="col-8">
                     <p>
                         <span style="font-size: 1.2rem; font-weight: 600;">Devesh</span>
-                        <br>
+                        <span style="font-size: 0.8rem;" ng-if="userlocation !== ''">from</span> <span ng-if="userlocation !== ''" ng-bind="userlocation" style="font-size: 1.2rem; font-weight: 600;">Lucknow</span>
                         <span style="font-size: 0.8rem;">just enrolled in our</span>
                         <br>
                         <span style="font-size: 1.2rem; font-weight: 600;">SSC CGL</span><span style="font-size: 0.8rem;"> package</span>
