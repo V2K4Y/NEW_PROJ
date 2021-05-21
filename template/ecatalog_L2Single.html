@@ -28,7 +28,7 @@
 	<link rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'" href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&display=swap">
 	
 	<script type="text/javascript" src="{{ static_url('node_modules/slick/slick.min.js') }}"></script>
-	<script src="{{ static_url('js/ecatalog_L2Single.js') }}"></script>
+	<script src="{{ static_url('js/ecatalog_L2Single.js') }}" defer></script>
 	<script>
 		Moengage.track_event("view_vategory_L2", {
 			"Name": "{{ data['L2_name'] }}",

@@ -15,7 +15,7 @@
 	<title>{{ data['L1_name'] }} &#8211; {{ r_data['name_brand'] }}</title>
 	{% end %}
 	<link rel="stylesheet" href="{{ static_url('css/ecatalog_L1Single.css') }}">
-	<script src="{{ static_url('js/ecatalog_L1Single.js') }}"></script>
+	<script src="{{ static_url('js/ecatalog_L1Single.js') }}" defer></script>
   <script>
     Moengage.track_event("view_Category_L1", {
       "Name": "{{ data['L1_name'] }}",

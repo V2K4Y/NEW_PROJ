@@ -47,8 +47,8 @@
 	<link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.12.1/css/all.css">
 	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
 	<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/js/bootstrap.min.js"></script>
-	<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular.min.js"></script>
-	<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular-animate.min.js"></script>
+	<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular.min.js" defer></script>
+	<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular-animate.min.js" defer></script>
 	<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/lozad/dist/lozad.min.js"></script>
 	<link rel="stylesheet" href="{{ static_url('css/base.css') }}">
 	<!-- Mo Engage Start -->
@@ -71,7 +71,7 @@
 		Moengage.add_user_attribute("last_viewed_url", window.location.href)
 	</script>
 	<!-- Mo Engage End -->
-	<script src="{{ static_url('js/menu_desktop.js') }}"></script>
+	<script src="{{ static_url('js/menu_desktop.js') }}" defer></script>
 	{% if request.host == 'testseries.edugorilla.com' %}
 	<!-- Google Tag Manager -->
 	<script>(function (w, d, s, l, i) {
@@ -115,7 +115,7 @@
 	<script src="https://apis.google.com/js/api:client.js"></script>
 	<script src="//connect.facebook.net/en_US/sdk.js"></script>
 	<script src="{{ static_url('node_modules/lightslider/js/lightslider.js') }}"></script>
-	<script src="{{ static_url('js/promotional_landing_page.js') }}"></script>
+	<script src="{{ static_url('js/promotional_landing_page.js') }}" defer></script>
 	<!-- Global site tag (gtag.js) - Google Analytics (edugorilla) -->
 	<script async src="https://www.googletagmanager.com/gtag/js?id=UA-77283231-2"></script>
 	<script>
