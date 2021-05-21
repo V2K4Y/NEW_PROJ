@@ -2,7 +2,7 @@
 
 {% block head %}
 	<title>Package Details &#8211; {{ r_data['name_brand'] }}</title>
-	<script src="{{ static_url('js/package_details.js') }}"></script>
+	<script src="{{ static_url('js/package_details.js') }}" defer></script>
 	{% if not r_data.get('payu_exclusive') %}
 	<link rel="stylesheet" type="text/css" href="{{ static_url('css/package_details.css') }}">
 	{% else %}
