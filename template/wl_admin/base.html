@@ -381,11 +381,14 @@
                             <i class="nav-icon fa fa-download"></i>Test Series Print Kit
                         </a>
                     </li>
+                    <!-- This feature is not shown for priviledged client -->
+                    {% if not rdata.get('whitelabel_priviledge_client') %}
                     <li class="nav-item">
                         <a class="nav-link" href="/wl_admin/single_test_result">
                             <i class="nav-icon fa fa-arrow-circle-down"></i>Test Report
                         </a>
-                    </li>   
+                    </li>
+                    {% end %}  
                     {% if rdata.get('whitelabel_priviledge_client') %}
                     <li class="nav-item nav-dropdown">
                         <a class="nav-link nav-dropdown-toggle" href="#">
