@@ -351,8 +351,8 @@
     background-size: 100% 100%;
     position: absolute;
     width: 120px;
-    height: 120px;
-    top: -5%;
+    height: 85px;
+    top: -4%;
     right: -0.4%;
 }
 .ribbon-card {
@@ -420,14 +420,19 @@
 }
 .test-level-info {
     background: url("/static/images/Campaign_page_new/test_info.png");
-    background-size: contain;
+    background-size: 100% 100%;
     background-repeat: no-repeat;
     min-width: 300px;
+    min-height: 200px;
     padding: 2%;
     padding-bottom: 0;
+    position: relative;
 }
 .test-level-info-body {
-    margin: 15% 0;
+    position: absolute;
+    top: 46%;
+    left: 9%;
+    height: 50%;
 }
 .card-white {
     border: 2px white solid !important;
@@ -442,13 +447,13 @@
     background: url("/static/images/Campaign_page_new/book_bg.png");
     background-size: 100% 100%;
     background-repeat: no-repeat;
-    min-height: 43vh;
+    min-height: 53vh;
 }
 .book-image-div img {
-    height: 120%;
+    height: 80%;
     position: absolute;
-    top: 3px;
-    left: -15%;
+    top: 10%;
+    left: 0;
     display: flex;
     align-items: flex-end;
 }
@@ -701,7 +706,7 @@ input[type=number] {
         background: url("/static/images/Campaign_page_new/ribbon_hardcopy.png");
         background-size: 100% 100%;
         position: absolute;
-        width: 60px;
+        width: 70px;
         height: 60px;
         top: -3%;
         right: 3.5%;
