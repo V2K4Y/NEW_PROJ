@@ -2888,7 +2888,6 @@ class GetUpdateCOI(BaseHandler):
 
 class LoginHandler(BaseHandler):
     async def post(self):
-        data = escape.json_decode(self.request.body)
         username = await self.sanitize_input(data['username'])
         hpassword = self.hash_password(data['password'])
         async with self.settings['pool'].acquire() as connection:
@@ -3194,127 +3193,207 @@ class ForgotPassword_ST2(BaseHandler):
 
 class Signup_ST1(BaseHandler):
     async def post(self, version):
-        password_empty = False
-        # Gather input
-        data = escape.json_decode(self.request.body)
+        action = self.get_argument('action', None)
+        if action is None:
+            password_empty = False
+            # Gather input
+            data = escape.json_decode(self.request.body)
 
-        # Sanitizing Input
-        full_name = await self.sanitize_input(data["full_name"])
-        mobile_no = await self.sanitize_input(data["phone"])
-        if 'email' in data:
-            email = await self.sanitize_input(data["email"])
-            # saving email in lower format
+            # Sanitizing Input
+            full_name = await self.sanitize_input(data["full_name"])
+            mobile_no = await self.sanitize_input(data["phone"])
+            if 'email' in data:
+                email = await self.sanitize_input(data["email"])
+                # saving email in lower format
+                email = email.lower()
+            else:
+                '''
+                Email has been made non-compulsory. And we have to keep asking user for it after signup has been made.
+                And it will be done based on the pattern below.
+                '''
+                email = "%s@random.com" % mobile_no
+
+            if 'password' in data:
+                password = await self.sanitize_input(data["password"])
+            else:
+                password_empty = True
+                password = self.hash_password(email + str(random.randint(0,100000)))[:10]
+
+            # Phone number sanitization
+            mobile_no = await sanitizePhoneNo(mobile_no)
+            if not mobile_no:
+                msg = 'Invalide phone number.'
+                return self.write_api_response("", False, msg)
+
+            # Hash the password
+            hpassword = self.hash_password(password)
+
+            # Handling custom fields data
+            if 'custom_fields' in data:
+                custom_fields_data = data['custom_fields']
+            else:
+                custom_fields_data = None
+
+            # Checking if email / phone already exist with any user
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT COUNT(1) FROM eg_%s_users WHERE user_phone=$1;" % self.eg_hosttable_prefix
+                    flag = await connection.fetchval(q, mobile_no)
+
+                    if flag:
+                        msg = 'Phone number already registered with user.'
+                        self.settings['log'].info(msg)
+                        return self.write_api_response("", False, msg)
+
+                    q = "SELECT COUNT(1) FROM eg_%s_users WHERE user_email=$1;" % self.eg_hosttable_prefix
+                    flag = await connection.fetchval(q, email)
+                    if flag:
+                        msg = 'Email already registered with user.'
+                        self.settings['log'].info(msg)
+                        return self.write_api_response("", False, msg)
+
+                    xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())   # Get the device type used for this session
+                    '''
+                    Using 'version' to distinguish the behaviour of this handler.
+                        > version 1: To give support to the old apps where you have to verify your phone no using OTP.
+                        > version 2: removed 'OTP' verification
+                    '''
+                    if version == '1':
+                        # Generating token that will be associated with OTP & email
+                        token = uuid4().hex
+                        otp = await IOLoop.current().run_in_executor(None, random.randint, 100000, 999999)
+                        if self.eg_hosttable_prefix == self.settings['recruitment_client_id']:
+                            # For recruitment portal
+                            job_profile = await self.sanitize_input(data["job_profile"])
+                            emp_type = await self.sanitize_input(data["emp_type"])
+                            clg_name = await self.sanitize_input(data["clg_name"])
+                            q = '''
+                                INSERT INTO eg_%s_signup_temp_session
+                                    (token, otp, user_name, user_pass, user_email, user_phone, job_profile, emp_type, clg_name, xda_device_id, android_app_package_version_id)
+                                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11);
+                                ''' % self.eg_hosttable_prefix
+                            await connection.execute(q, token, otp, full_name, hpassword, email, mobile_no, job_profile, emp_type, clg_name[:50], xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
+                        else:
+                            # Normal signups
+                            q = '''
+                                INSERT INTO eg_%s_signup_temp_session
+                                    (token, otp, user_name, user_pass, user_email, user_phone, xda_device_id, android_app_package_version_id)
+                                VALUES ($1, $2, $3, $4, $5, $6, $7, $8);
+                                ''' % self.eg_hosttable_prefix
+                            await connection.execute(q, token, otp, full_name, hpassword, email, mobile_no, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
+                        self.settings['log'].info(" ## DB_CALL: Inserting temporary session data in eg_signup_temp_session.")
+
+                        # Sending OTP / verification link to phone & email
+                        await sendOTP(otp, mobile_no, m_type=1, eg_hosttable_meta=self.eg_hosttable_meta)
+
+                        # Send email confirmation
+                        pass
+
+                        # Send password to phone
+                        if password_empty:
+                            await sendOTP(password, mobile_no, m_type=2, eg_hosttable_meta=self.eg_hosttable_meta)
+
+                        # We use a defalt 0 for user_id due to the constraint of auth_data format. This can never happen for any user, as all IDS begin with 1
+                        self.auth_data_set(0, token, mode=2)
+
+                    elif version == '2':
+                        ip_address = getIPAddress(self.request.headers)
+                        new_user_data = await insertNewUserInDB(self, full_name, email, hpassword, mobile_no, xda_device_ids_ds, ip_address, dont_hash_password=True, custom_fields_data=custom_fields_data)
+                        self.settings['log'].info(" ## DB_CALL: New user entry created in eg_users.")
+                        if self.eg_hosttable_prefix == self.settings['recruitment_client_id']:
+                            # For recruitment portal
+                            job_profile = await self.sanitize_input(data["job_profile"])
+                            emp_type = await self.sanitize_input(data["emp_type"])
+                            clg_name = await self.sanitize_input(data["clg_name"])
+
+                            q = '''
+                                INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value)
+                                VALUES
+                                    ({0}, 'job_profile', '{1}'),
+                                    ({0}, 'emp_type', '{2}'),
+                                    ({0}, 'clg_name', '{3}');
+                                '''.format(new_user_data['id'], job_profile, emp_type, clg_name) % self.eg_hosttable_prefix
+                            await connection.execute(q)
+            return self.write_api_response(1)
+
+        elif action == "signup_verify_email":
+            # Sanitizing Input
+            user_name = await self.sanitize_input(self.get_body_argument("full_name"))
+            email = await self.sanitize_input(self.get_body_argument("email"))
             email = email.lower()
-        else:
-            '''
-            Email has been made non-compulsory. And we have to keep asking user for it after signup has been made.
-            And it will be done based on the pattern below.
-            '''
-            email = "%s@random.com" % mobile_no
 
-        if 'password' in data:
-            password = await self.sanitize_input(data["password"])
-        else:
-            password_empty = True
-            password = self.hash_password(email + str(random.randint(0,100000)))[:10]
+            mobile_no = self.get_body_argument("phone", None)
+            password = self.get_body_argument("password", None)
+            if password:
+                password = await self.sanitize_input(password)
+            else:
+                password = email + str(random.randint(0,100000))
+                password = password[:10]
 
-        # Phone number sanitization
-        mobile_no = await sanitizePhoneNo(mobile_no)
-        if not mobile_no:
-            msg = 'Invalide phone number.'
-            return self.write_api_response("", False, msg)
+            # Hash the password
+            hpassword = self.hash_password(password)
 
-        # Hash the password
-        hpassword = self.hash_password(password)
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT COUNT(1) FROM eg_%s_users WHERE user_email=$1;" % self.eg_hosttable_prefix
+                    check_email = await connection.fetchval(q, email)
+                    if check_email:
+                        msg = 'Email already registered with user.'
+                        self.settings['log'].info(msg)
+                        return self.write_api_response("", False, msg)
 
-        # Handling custom fields data
-        if 'custom_fields' in data:
-            custom_fields_data = data['custom_fields']
-        else:
-            custom_fields_data = None
+                    if mobile_no:
+                        q = "SELECT COUNT(1) FROM eg_%s_users WHERE user_phone=$1;" % self.eg_hosttable_prefix
+                        check_phone = await connection.fetchval(q, mobile_no)
+                        if check_phone:
+                            msg = 'Mobile Number already registered with user.'
+                            self.settings['log'].info(msg)
+                            return self.write_api_response("", False, msg)
+                        mobile_no = await sanitizePhoneNo(mobile_no)     # Phone number sanitization
+                    else:
+                        mobile_no = "00" + str(random.randint(10000000,99999999))
 
-        # Checking if email / phone already exist with any user
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = "SELECT COUNT(1) FROM eg_%s_users WHERE user_phone=$1;" % self.eg_hosttable_prefix
-                flag = await connection.fetchval(q, mobile_no)
-
-                if flag:
-                    msg = 'Phone number already registered with user.'
-                    self.settings['log'].info(msg)
-                    return self.write_api_response("", False, msg)
-
-                q = "SELECT COUNT(1) FROM eg_%s_users WHERE user_email=$1;" % self.eg_hosttable_prefix
-                flag = await connection.fetchval(q, email)
-                if flag:
-                    msg = 'Email already registered with user.'
-                    self.settings['log'].info(msg)
-                    return self.write_api_response("", False, msg)
-
-                xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())   # Get the device type used for this session
-                '''
-                Using 'version' to distinguish the behaviour of this handler.
-                    > version 1: To give support to the old apps where you have to verify your phone no using OTP.
-                    > version 2: removed 'OTP' verification
-                '''
-                if version == '1':
-                    # Generating token that will be associated with OTP & email
+                    xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())    # Get the device type used for this session
                     token = uuid4().hex
                     otp = await IOLoop.current().run_in_executor(None, random.randint, 100000, 999999)
-                    if self.eg_hosttable_prefix == self.settings['recruitment_client_id']:
-                        # For recruitment portal
-                        job_profile = await self.sanitize_input(data["job_profile"])
-                        emp_type = await self.sanitize_input(data["emp_type"])
-                        clg_name = await self.sanitize_input(data["clg_name"])
-                        q = '''
-                            INSERT INTO eg_%s_signup_temp_session
-                                (token, otp, user_name, user_pass, user_email, user_phone, job_profile, emp_type, clg_name, xda_device_id, android_app_package_version_id)
-                            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11);
-                            ''' % self.eg_hosttable_prefix
-                        await connection.execute(q, token, otp, full_name, hpassword, email, mobile_no, job_profile, emp_type, clg_name[:50], xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
-                    else:
-                        # Normal signups
-                        q = '''
-                            INSERT INTO eg_%s_signup_temp_session
-                                (token, otp, user_name, user_pass, user_email, user_phone, xda_device_id, android_app_package_version_id)
-                            VALUES ($1, $2, $3, $4, $5, $6, $7, $8);
-                            ''' % self.eg_hosttable_prefix
-                        await connection.execute(q, token, otp, full_name, hpassword, email, mobile_no, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
+                    q = '''
+                        INSERT INTO eg_%s_signup_temp_session
+                            (token, otp, user_name, user_pass, user_email, user_phone, xda_device_id, android_app_package_version_id)
+                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+                        RETURNING ID;
+                        ''' % self.eg_hosttable_prefix
+                    db_result_user_id = await connection.fetchval(q, token, otp, user_name, hpassword, email, mobile_no, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
                     self.settings['log'].info(" ## DB_CALL: Inserting temporary session data in eg_signup_temp_session.")
+            await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, "SIGNUP_EMAIL_SEND_OTP", "USER", db_result_user_id)
+            self.auth_data_set(0, token, mode=2)
+            return self.write_api_response(1)
 
-                    # Sending OTP / verification link to phone & email
-                    await sendOTP(otp, mobile_no, m_type=1, eg_hosttable_meta=self.eg_hosttable_meta)
+        elif action == "signup_verify_email_otp":
+            user_otp = await self.sanitize_input(self.get_body_argument("otp"))
+            auth_data = self.auth_data_get(mode=2)
+            if not auth_data:
+                msg = "No cookie data available in the browser"
+                self.settings['log'].info(msg)
+                return self.write_api_response("", False, msg)
 
-                    # Send email confirmation
-                    pass
-
-                    # Send password to phone
-                    if password_empty:
-                        await sendOTP(password, mobile_no, m_type=2, eg_hosttable_meta=self.eg_hosttable_meta)
-
-                    # We use a defalt 0 for user_id due to the constraint of auth_data format. This can never happen for any user, as all IDS begin with 1
-                    self.auth_data_set(0, token, mode=2)
-
-                elif version == '2':
+            token = auth_data[1]
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT * FROM eg_%s_signup_temp_session WHERE token = $1;" % self.eg_hosttable_prefix
+                res = await connection.fetchrow(q, token)
+                self.settings['log'].info(" ## DB_CALL: Getting temporary session data from eg_signup_temp_session.")
+                if res and str(int(res['otp'])) == user_otp:
+                    self.settings['log'].info(" >> OTP successfully verified")
                     ip_address = getIPAddress(self.request.headers)
-                    new_user_data = await insertNewUserInDB(self, full_name, email, hpassword, mobile_no, xda_device_ids_ds, ip_address, dont_hash_password=True, custom_fields_data=custom_fields_data)
+                    xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())    # Get the device type used for this session
+                    new_user_data = await insertNewUserInDB(self, res['user_name'], res['user_email'], res['user_pass'], res['user_phone'], xda_device_ids_ds, ip_address, dont_hash_password=True, phone_verified=False)
                     self.settings['log'].info(" ## DB_CALL: New user entry created in eg_users.")
-                    if self.eg_hosttable_prefix == self.settings['recruitment_client_id']:
-                        # For recruitment portal
-                        job_profile = await self.sanitize_input(data["job_profile"])
-                        emp_type = await self.sanitize_input(data["emp_type"])
-                        clg_name = await self.sanitize_input(data["clg_name"])
+                else:
+                    msg = "OTP didn't match"
+                    self.settings['log'].info(msg)
+                    return self.write_api_response("", False, msg)
+            self.clear_cookie("eg_temp_user")
+            return self.write_api_response(1)
 
-                        q = '''
-                            INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value)
-                            VALUES
-                                ({0}, 'job_profile', '{1}'),
-                                ({0}, 'emp_type', '{2}'),
-                                ({0}, 'clg_name', '{3}');
-                            '''.format(new_user_data['id'], job_profile, emp_type, clg_name) % self.eg_hosttable_prefix
-                        await connection.execute(q)
-
-        self.write_api_response(1)
 
 class Signup_ST2(BaseHandler):
     async def post(self):
