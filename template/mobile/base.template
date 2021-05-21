@@ -45,7 +45,7 @@
         <link defer rel="stylesheet" href="https://use.fontawesome.com/releases/v5.12.1/css/all.css" media="print" onload="this.media='all'">
         <link rel="stylesheet" href="{{ static_url('css/mobile/base.min.css') }}">
 
-        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
         <script defer src="https://cdn.jsdelivr.net/npm/jquery.cookie@1.4.1/jquery.cookie.min.js"></script>
         <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular.min.js"></script>
         <!-- Mo Engage Start -->

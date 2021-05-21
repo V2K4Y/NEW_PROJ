@@ -200,6 +200,9 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
 		$scope.resend_fb_go_msg = "";
 		$scope.fb_go_otp_verified = false;
         $scope.showNoDataInSearchResult = false;
+
+        // Menu URL & response
+        let EXAM_MENU_URL = null;
         
         $scope.load = function(){
             generateMenu();
@@ -573,16 +576,9 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
             $http.get(check_menu_url).then(function(response) {
                 let data = response.data;
                 if (data.status) {
-                    let json_menu_url = data.result.data.exam_menu_url;
-                    $http.get(json_menu_url).then(function(response) {
-                        let html = generateHTMLforMenu(response.data);
-                        $('#new_menu').html(html);
-                        $("#ex_exams").show();
-                        initilizeMenuJs();
-                    },
-                    function(error) {
-                        console.log("Something went wrong. Please try again later!");
-                    });
+                    EXAM_MENU_URL = data.result.data.exam_menu_url;
+                    $("#ex_exams").show();
+                    initilizeMenuJs();
                 }
             },
             function(error) {
@@ -692,12 +688,25 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
 
         function initilizeMenuJs() {
             $('#ex_exams').click(function() {
-                $('#new_menu').fadeIn();
+                if($('#new_menu').children().length > 0) {
+                    $('#new_menu').fadeIn();
+                    return;
+                }
+                $http.get(EXAM_MENU_URL).then(function(response) {
+                    if (response.data) {
+                        let html = generateHTMLforMenu(response.data);
+                        $('#new_menu').html(html);
+                        $('#new_menu').fadeIn();
+                        $('#back_button').click(function() {
+                            $('#new_menu').fadeOut();
+                        });
+                    }
+                },
+                function(error) {
+                    console.log("Something went wrong. Please try again later!");
+                });
             });
 
-            $('#back_button').click(function() {
-                $('#new_menu').fadeOut();
-            });
         }
     }]);
 })();
