@@ -88,6 +88,11 @@ ul.bread_crumb li + li::before {
     font-size: 1.5rem;
 }
 
+/* Hide phone no in the header */
+.tS_Phone_modal {
+    display: none !important;
+}
+
 /***************** Article Sidebar ***************/
 .sidebar_header {
     text-align: center;
