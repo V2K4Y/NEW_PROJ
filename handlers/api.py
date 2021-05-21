@@ -282,7 +282,12 @@ class EC_L3(BaseHandler):
                 L2_id = 1122
 
         allowed_origin_wl_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
-
+        allowed_visiblity = [9]
+        # clients those are allowed to see published and In Review tests 
+        allowed_clients_for_published_and_review = [345, 454]
+        if self.eg_hosttable_prefix in allowed_clients_for_published_and_review:
+            allowed_visiblity.append(7)
+        
         data = {
             'name': '',
             'tests_taken': 0,
@@ -327,7 +332,7 @@ class EC_L3(BaseHandler):
                             INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
                             INNER JOIN eg_tests AS L5 ON L4.ID=L5.section_id
                             INNER JOIN eg_test_meta AS ETM ON ETM.ID=L5.ID
-                            WHERE ETM.visibility=9 AND L4.exam_id=$1 AND ETM.origin_wl_id=ANY($2::int[])
+                            WHERE ETM.visibility=ANY($2::INT[]) AND L4.exam_id=$1 AND ETM.origin_wl_id=ANY($3::int[])
                         ) AS x1,
                         (
                             SELECT SUM(test_submitted_count) AS tests_taken
@@ -338,7 +343,7 @@ class EC_L3(BaseHandler):
                             WHERE ES.exam_id=$1
                         ) AS x2;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                res_stat = await connection.fetchrow(q, L2_id, allowed_origin_wl_ids)
+                res_stat = await connection.fetchrow(q, L2_id, allowed_visiblity, allowed_origin_wl_ids)
 
                 # Get quiz data
                 if self.current_user is None:
