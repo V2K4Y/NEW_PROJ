@@ -2888,6 +2888,7 @@ class GetUpdateCOI(BaseHandler):
 
 class LoginHandler(BaseHandler):
     async def post(self):
+        data = escape.json_decode(self.request.body)
         username = await self.sanitize_input(data['username'])
         hpassword = self.hash_password(data['password'])
         async with self.settings['pool'].acquire() as connection:
