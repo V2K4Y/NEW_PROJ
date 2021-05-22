@@ -12,6 +12,9 @@
 			text-align: left;
 		}
 	}
+	.testid-text{
+		cursor: pointer;
+	}
 </style>
 {% end %}
 
@@ -31,7 +34,7 @@
 							<input class="form-control test-id" id="test_id" type="number" name="test-id" placeholder="Test id" required>
 						</div>
 						<div>
-							<span onclick="test_id_dailog()"><small>how to obtain test id</small></span>
+							<span class="testid-text" onclick="test_id_dailog()"><small>how to obtain test id</small></span>
 						</div>
 					</div>
 					<div class="form-group row justify-content-center ">
@@ -60,7 +63,7 @@
 
 <!-- Test id details modal -->
 <div class="modal fade" id="test_dailog" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog" role="document">
+    <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
 			<div class="modal-header">
 				<div> To obtain "Test Id" start any test, and the test id will appear in the URL as shown in the reference image below:</div>
