@@ -3020,6 +3020,10 @@ Stores records of Books
     • edition               : Store the edition
     • orig_price            : Store the original price (Maximum Retail Price / MRP)
     • curr_price            : Store the current price (Net Selling Price / NSP)
+    • orig_price_hard_cover : Store the original price (Maximum Retail Price / MRP)
+    • curr_price_hard_cover : Store the current price (Net Selling Price / NSP)
+    • orig_price_ebook      : Store the original price (Maximum Retail Price / MRP)
+    • curr_price_ebook      : Store the current price (Net Selling Price / NSP)
     • book_title            : Store the book title
     • book_subtitle         : Store book subtitle
     • book_volume           : Store book volume
@@ -3063,6 +3067,10 @@ CREATE TABLE eg_book_details(
     edition VARCHAR(10) NOT NULL,
     orig_price NUMERIC(7,2) NOT NULL,
     curr_price NUMERIC(7,2) NOT NULL,
+    orig_price_hard_cover NUMERIC(7,2),
+    curr_price_hard_cover NUMERIC(7,2),
+    orig_price_ebook NUMERIC(7,2),
+    curr_price_ebook NUMERIC(7,2),
     book_title VARCHAR(50) NOT NULL,
     book_subtitle VARCHAR(50) NOT NULL,
     book_volume INTEGER,
