@@ -6189,12 +6189,9 @@ async def chain_delete(pool, eg_hosttable_prefix, data):
                 ) RETURNING ID;''' % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix)
             res = await connection.fetch(q)
             print('>> Deleted L0, L2, L3 local packages:', res)
-
-            # STEP 5: Update package description
-            await updatePackInfo(connection, eg_hosttable_prefix)
-
-            # STEP 6: Update coupon-popup JSON
-            await updateCouponPopupJSON(connection, eg_hosttable_prefix)
+            # Update the package details JSON and coupon pop-up JSON as well, because package name gets hard-coded inside it
+            # This is done on lazeUpdate basis, because disk IO is a slow process
+            await lazyUpdateClientJSONFiles(pool, eg_hosttable_prefix)
 
     return parent_recursive_delete_happened
 
