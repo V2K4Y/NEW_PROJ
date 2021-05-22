@@ -901,6 +901,23 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
         section['passages'][new_passage_id] = {lg:'' for lg in lang_supported}
         return new_passage_id
 
+    def appendListIntoQueListToUpdatePidInTagMapping(que_list_to_update_pid_in_tag_mapping, l5_id, section_id, q_id, qd_id, p_id):
+        '''
+        This function used to create the list for query execution to update the pid and qd_id.
+        In this function when we create the child list which will be append into que_list_to_update_pid_in_tag_mapping, we convert the qd_id into int if qd_id isnot None.
+
+        Args:
+            que_list_to_update_pid_in_tag_mapping (list): This is the target list where we append the list that are generated in this function.
+            l5_id (int): L5_id, that will append into que_list_to_update_pid_in_tag_mapping
+            section_id (str): section_id, that will append into que_list_to_update_pid_in_tag_mapping
+            q_id (str): Question id, that will append into que_list_to_update_pid_in_tag_mapping
+            qd_id (str): Question difficulty id, that will append into que_list_to_update_pid_in_tag_mapping.
+            p_id (str): Passage id, that will append into que_list_to_update_pid_in_tag_mapping
+        '''
+        qd_id = int(qd_id) if qd_id else qd_id
+        que_list_to_update_pid_in_tag_mapping.append([l5_id, section_id, q_id, p_id, qd_id])
+
+    que_list_to_update_pid_in_tag_mapping = list()
     for section in qdata['sec_details']:
         sec_id = section['sec_id']
         if sec_id == L5_Section:
@@ -1003,10 +1020,12 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                                         if que_node['order_sign'][1] != curr_group_code:
                                             break
                                         que_node['pid'] = new_passage_id
+                                        appendListIntoQueListToUpdatePidInTagMapping(que_list_to_update_pid_in_tag_mapping, L5_id, section['sec_id'], que_node['qid'], que_node.get('qd_id'), que_node.get('pid'))
                                     for que_node in section['sec_questions'][curr_q_no:]:
                                         if que_node['order_sign'][1] != curr_group_code:
                                             break
                                         que_node['pid'] = new_passage_id
+                                        appendListIntoQueListToUpdatePidInTagMapping(que_list_to_update_pid_in_tag_mapping, L5_id, section['sec_id'], que_node['qid'], que_node.get('qd_id'), que_node.get('pid'))
                                 else:
                                     # If passage already existed then we have to just edit it in the current language
                                     section['passages'][curr_group_passage_id][lang_code] = passage
@@ -1019,11 +1038,13 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                                         if que_node['order_sign'][1] != curr_group_code:
                                             break
                                         que_node.pop('pid')
+                                        appendListIntoQueListToUpdatePidInTagMapping(que_list_to_update_pid_in_tag_mapping, L5_id, section['sec_id'], que_node['qid'], que_node.get('qd_id'), None)
                                     # Remove "pid" from question nodes of current group ahead
                                     for que_node in section['sec_questions'][curr_q_no:]:
                                         if que_node['order_sign'][1] != curr_group_code:
                                             break
                                         que_node.pop('pid')
+                                        appendListIntoQueListToUpdatePidInTagMapping(que_list_to_update_pid_in_tag_mapping, L5_id, section['sec_id'], que_node['qid'], que_node.get('qd_id'), None)
                                     # Remove passage data
                                     section['passages'].pop(curr_group_passage_id)
                             ################################################################
@@ -1045,9 +1066,11 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                                     # Remove current group "pid" if it existed
                                     if curr_group_passage_id:
                                         que_node.pop('pid')
+                                        appendListIntoQueListToUpdatePidInTagMapping(que_list_to_update_pid_in_tag_mapping, L5_id, section['sec_id'], que_node['qid'], que_node.get('qd_id'), None)
                                     # Add previous group "pid" if it existed
                                     if prev_group_passage_id:
                                         que_node['pid'] = prev_group_passage_id
+                                        appendListIntoQueListToUpdatePidInTagMapping(que_list_to_update_pid_in_tag_mapping, L5_id, section['sec_id'], que_node['qid'], que_node.get('qd_id'), que_node.get('pid'))
                                 # In case a passage existed in current group it has to be deleted
                                 if curr_group_passage_id:
                                     section['passages'].pop(curr_group_passage_id)
@@ -1060,6 +1083,7 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                                         if que_node['order_sign'][1] != curr_group_code:
                                             break
                                         que_node['pid'] = prev_group_passage_id
+                                        appendListIntoQueListToUpdatePidInTagMapping(que_list_to_update_pid_in_tag_mapping, L5_id, section['sec_id'], que_node['qid'], que_node.get('qd_id'), que_node.get('pid'))
                                     # Update the edited version of passage obtained
                                     section['passages'][prev_group_passage_id][lang_code] = passage
                                     # Remove the actual passage associated with original question group
@@ -1078,6 +1102,7 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                                             if que_node['order_sign'][1] != prev_group_code:
                                                 break
                                             que_node['pid'] = curr_group_passage_id
+                                            appendListIntoQueListToUpdatePidInTagMapping(que_list_to_update_pid_in_tag_mapping, L5_id, section['sec_id'], que_node['qid'], que_node.get('qd_id'), que_node.get('pid'))
                                     else:
                                         # CASE B: Passage didn't exist in current group
                                         new_passage_id = getNewPassageId(section)
@@ -1086,10 +1111,12 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                                             if que_node['order_sign'][1] != prev_group_code:
                                                 break
                                             que_node['pid'] = new_passage_id
+                                            appendListIntoQueListToUpdatePidInTagMapping(que_list_to_update_pid_in_tag_mapping, L5_id, section['sec_id'], que_node['qid'], que_node.get('qd_id'), que_node.get('pid'))
                                         for que_node in section['sec_questions'][curr_q_no:]:
                                             if que_node['order_sign'][1] != curr_group_code:
                                                 break
                                             que_node['pid'] = new_passage_id
+                                            appendListIntoQueListToUpdatePidInTagMapping(que_list_to_update_pid_in_tag_mapping, L5_id, section['sec_id'], que_node['qid'], que_node.get('qd_id'), que_node.get('pid'))
 
                             elif edit_delete_passage == '2':
                                 # Operation not allowed because a user might accidentally delete passage belonging to previous group
@@ -1127,6 +1154,7 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                                             break
                                         # Remove current "pid"
                                         que_node.pop('pid')
+                                        appendListIntoQueListToUpdatePidInTagMapping(que_list_to_update_pid_in_tag_mapping, L5_id, section['sec_id'], que_node['qid'], que_node.get('qd_id'), None)
 
                             elif edit_delete_passage == '1':
                                 # In this case it doesn't matters whether a passage alreadfy existed or not. New passage will be created anyways.
@@ -1140,6 +1168,7 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                                     if que_node['order_sign'][1] != curr_group_code:
                                         break
                                     que_node['pid'] = new_passage_id
+                                    appendListIntoQueListToUpdatePidInTagMapping(que_list_to_update_pid_in_tag_mapping, L5_id, section['sec_id'], que_node['qid'], que_node.get('qd_id'), que_node.get('pid'))
                             ################################################################
 
                             ################################################################
@@ -1174,6 +1203,7 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                                         if que_node['order_sign'][1] != curr_group_code:
                                             break
                                         que_node['pid'] = new_passage_id
+                                        appendListIntoQueListToUpdatePidInTagMapping(que_list_to_update_pid_in_tag_mapping, L5_id, section['sec_id'], que_node['qid'], que_node.get('qd_id'), que_node.get('pid'))
 
                             elif edit_delete_passage == '2':
                                 # Proceed only if passage existed in current question group. Otherwise there will be no "pid" to remove
@@ -1183,6 +1213,7 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                                             break
                                         # Remove current "pid"
                                         que_node.pop('pid')
+                                        appendListIntoQueListToUpdatePidInTagMapping(que_list_to_update_pid_in_tag_mapping, L5_id, section['sec_id'], que_node['qid'], que_node.get('qd_id'), None)
                                     section['passages'].pop(curr_group_passage_id)
                             ################################################################
 
@@ -1252,6 +1283,7 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                                 if que_node['order_sign'][1] != prev_group_code:
                                     break
                                 que_node['pid'] = new_q_passage_id
+                                appendListIntoQueListToUpdatePidInTagMapping(que_list_to_update_pid_in_tag_mapping, L5_id, section['sec_id'], que_node['qid'], que_node.get('qd_id'), que_node.get('pid'))
 
                     elif edit_delete_passage == '2':
                         # Not allowed as a user might accidentally delete the previous question group passages
@@ -1325,6 +1357,7 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
 
                 if new_q_passage_id is not None:
                     section['sec_questions'][-1]['pid'] = new_q_passage_id
+                    appendListIntoQueListToUpdatePidInTagMapping(que_list_to_update_pid_in_tag_mapping, L5_id, section['sec_id'], section['sec_questions'][-1]['qid'], section['sec_questions'][-1].get('qd_id'), section['sec_questions'][-1]['pid'])
 
                 # Update answer DS
                 answer[sec_id][new_q_id] = ans_dict
@@ -1412,14 +1445,14 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                                 ON CONFLICT (l5_id, sec_id, q_id, lang_id) DO UPDATE SET que_topic_id = $4, que_template = $6, total_option = $7, last_updated = NOW() AT TIME ZONE 'UTC';
                                 '''
                             await connection.execute(q, L5_id, sec_id, curr_q_id, qa_topic_id, int(language_id), qa_template, len(q_answer_array))
-                    # Updating question difficulty id in eg_global_question_tag_mapping
-                    if qa_difficulty_id is not None:
-                        q = '''
-                            UPDATE eg_global_question_tag_mapping
-                            SET difficulty_level = $1, last_updated = NOW() AT TIME ZONE 'UTC'
-                            WHERE l5_id = $2 AND sec_id = $3 AND q_id = $4;
-                            '''
-                        await connection.execute(q, int(qa_difficulty_id), L5_id, sec_id, curr_q_id)
+
+                    # Updating question difficulty id and passage id in eg_global_question_tag_mapping
+                    q = '''
+                        UPDATE eg_global_question_tag_mapping
+                        SET difficulty_level = $5, pid = $4, last_updated = NOW() AT TIME ZONE 'UTC'
+                        WHERE l5_id = $1 AND sec_id = $2 AND q_id = $3;
+                        '''
+                    await connection.executemany(q, que_list_to_update_pid_in_tag_mapping)
 
                     q = "INSERT INTO eg_%s_question_input_analytics(user_id, test_id, editing, sec_id, q_id, lang_code) VALUES($1, $2, $3, $4, $5, $6);" % self.eg_hosttable_prefix
                     await connection.execute(q, self.current_user, L5_id, bool(curr_q_no is not None), sec_id, curr_q_id, lang_code)
@@ -1439,13 +1472,10 @@ class TaxonomyCreateL5(BaseHandler):
     # this function fetch all the questions count and it's details at test by question topic 
     async def fetchQuestionsByQuestionsTopicId(self, l2_id, l3_id, difficulty_level, question_from_selected_l2_ids, tag_id, lang_supported, que_template, allowed_total_max_option, show_count = False, limit = 0) :
         # CASE: Need questions count or data list
-        q_select_column = "COUNT(1) OVER()" if show_count else "DISTINCT ON (EGQTMP.que_signature) EGQTMP.l5_id, EGQTMP.sec_id, EGQTMP.q_id"
+        q_select_column = "COUNT(1) OVER()" if show_count else "EGQTMPL.l5_id, EGQTMPL.sec_id, EGQTMPL.q_id, EGQTMPL.pid"
 
         optional_q, optional_q_args = list(), list()
         optional_argument_start_idx = 5
-
-        # CASE: group_by
-        q_group_by = 'GROUP BY EGQTMP.que_signature' if show_count else 'GROUP BY EGQTMP.l5_id, EGQTMP.sec_id, EGQTMP.q_id, EGQTMP.que_signature'
 
         # CASE: limit
         q_limit = "LIMIT %s" % limit if limit else ''
@@ -1490,21 +1520,25 @@ class TaxonomyCreateL5(BaseHandler):
             because if we remove duplicacy from a question in any one language it will automatically be uniqe for the other languages
             '''
             q = '''
-                SELECT %s FROM eg_global_question_tag_mapping AS EGQTMP
-                INNER JOIN (
-                    SELECT EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id
-                        FROM eg_global_question_tag_mapping AS EGQTM
-                        INNER JOIN eg_tests AS L5 ON L5.ID = EGQTM.l5_id
-                        INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
-                        INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
-                        INNER JOIN eg_l2_id_global_question_tags_mapping AS EGL2GQTM ON EGL2GQTM.l2_id = L2.ID
-                        INNER JOIN eg_%s_question_quality_check_tracking AS EGQCT ON EGQCT.test_id = EGQTM.l5_id
-                        WHERE EGQTM.que_topic_id = $1 AND EGQTM.lang_id = ANY($2::INT[]) AND EGQTM.que_signature IS NOT NULL AND EGQCT.status AND EGQCT.qc_review_user_id IS NOT NULL %s
-                        GROUP BY EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id
-                        HAVING COUNT(distinct EGQTM.lang_id) = $3
-                ) AS EGQTMT ON EGQTMT.l5_id = EGQTMP.l5_id AND EGQTMT.sec_id = EGQTMP.sec_id AND EGQTMT.q_id = EGQTMP.q_id where EGQTMP.lang_id = $4
-                %s %s
-                ''' % (q_select_column, self.eg_hosttable_prefix, mod_optional_q, q_group_by, q_limit)
+                SELECT DISTINCT ON (EGQTMPL.l5_id, EGQTMPL.sec_id, EGQTMPL.q_id) %s FROM (
+                    SELECT DISTINCT ON (EGQTMP.que_signature)
+                    EGQTMP.l5_id, EGQTMP.sec_id, EGQTMP.q_id, EGQTMP.pid FROM eg_global_question_tag_mapping AS EGQTMP
+                    INNER JOIN (
+                        SELECT EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id
+                            FROM eg_global_question_tag_mapping AS EGQTM
+                            INNER JOIN eg_tests AS L5 ON L5.ID = EGQTM.l5_id
+                            INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                            INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
+                            INNER JOIN eg_l2_id_global_question_tags_mapping AS EGL2GQTM ON EGL2GQTM.l2_id = L2.ID
+                            INNER JOIN eg_%s_question_quality_check_tracking AS EGQCT ON EGQCT.test_id = EGQTM.l5_id
+                            WHERE EGQTM.que_topic_id = $1 AND EGQTM.lang_id = ANY($2::INT[]) AND EGQTM.que_signature IS NOT NULL AND EGQCT.status AND EGQCT.qc_review_user_id IS NOT NULL %s
+                            GROUP BY EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id
+                            HAVING COUNT(distinct EGQTM.lang_id) = $3
+                    ) AS EGQTMT ON EGQTMT.l5_id = EGQTMP.l5_id AND EGQTMT.sec_id = EGQTMP.sec_id AND EGQTMT.q_id = EGQTMP.q_id where EGQTMP.lang_id = $4
+                ) AS EGQTMPL
+                ORDER BY EGQTMPL.l5_id, EGQTMPL.sec_id, EGQTMPL.q_id, EGQTMPL.pid 
+                %s
+                ''' % (q_select_column, self.eg_hosttable_prefix, mod_optional_q, q_limit)
 
             if show_count:
                 db_result_data = await connection.fetchval(q, tag_id, lang_supported, len(lang_supported), lang_supported[0], *optional_q_args)
@@ -2581,8 +2615,8 @@ class DynamicTestCreation(BaseHandler):
                         await connection.executemany(q, l2_tag_duplication_list)
                         # Insert question rows in eg_global_question_tag_mapping
                         q = '''
-                            INSERT INTO eg_global_question_tag_mapping (l5_id, sec_id, q_id, que_topic_id, lang_id, difficulty_level, que_template, total_option, que_signature)
-                                SELECT $4, $5, q_id, que_topic_id, $6, $7, $8, $9, que_signature
+                            INSERT INTO eg_global_question_tag_mapping (l5_id, sec_id, q_id, que_topic_id, lang_id, difficulty_level, que_template, total_option, que_signature, pid)
+                                SELECT $4, $5, q_id, que_topic_id, $6, $7, $8, $9, que_signature, pid
                                 FROM eg_global_question_tag_mapping
                                 WHERE l5_id = $1 AND sec_id = $2 AND q_id = $3 AND lang_id = $6;
                             '''
