@@ -102,6 +102,7 @@
 
         // Fetch single L0 exam data
         $scope.fetchSingleL0ExamData = function(l0_index_id) {
+            if ($scope.allExamsData.length == 0) return;
             $scope.showL2 = false;
             if ($scope.allExamsData[l0_index_id].L1.length > 0) {
                 $scope.currentL0Data = $scope.allExamsData[l0_index_id];
@@ -129,6 +130,7 @@
         // Fetch single L1 exam data
         $scope.fetchSingleL1ExamData = function(l1_index_id) {
             $scope.currentL1OngoingIndex = l1_index_id;
+            if ($scope.allExamsData.length == 0) return;
             if ($scope.allExamsData[$scope.currentL0Index].L1[l1_index_id].L2.length > 0) {
                 $scope.currentL1Data[l1_index_id] = $scope.allExamsData[$scope.currentL0Index].L1[l1_index_id];
                 $scope.showL2 = true;
