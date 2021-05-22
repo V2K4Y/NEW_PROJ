@@ -189,7 +189,7 @@ async def EVE_SIGNUP_EMAIL_SEND_OTP_BY_user_id(connection, eg_hosttable_prefix, 
     q = "SELECT otp::INTEGER FROM eg_%s_signup_temp_session WHERE ID = $1;" % (eg_hosttable_prefix)
     res = await connection.fetchrow(q, temp_user_id)
     return {
-        'user_otp': str(res['otp'])
+        'user_email_otp': str(res['otp'])
     }
 
 #############################################################################################################
