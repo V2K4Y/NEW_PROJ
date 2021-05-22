@@ -234,7 +234,7 @@ class ManageBookOperations(BaseHandler):
 
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
-                        SELECT ID, test_url, isbn, edition, orig_price::TEXT, curr_price::TEXT, orig_price_hard_cover::TEXT, curr_price_hard_cover::TEXT, orig_price_ebook::TEXT, curr_price_ebook::TEXT, book_title, book_subtitle, book_volume, cover_page_data, about_the_exam, l1_name, exam_cutoff::TEXT, all_img_links, book_data_list, table_of_content_list, created_files, date_created::TEXT, status, created_by, total_pages_in_book, all_merged_pdf_files, info_last_updated::TEXT, content_last_updated::TEXT, book_type, extra_book_details 
+                        SELECT ID, test_url, isbn, edition, orig_price::FLOAT, curr_price::FLOAT, orig_price_hard_cover::FLOAT, curr_price_hard_cover::FLOAT, orig_price_ebook::FLOAT, curr_price_ebook::FLOAT, book_title, book_subtitle, book_volume, cover_page_data, about_the_exam, l1_name, exam_cutoff::TEXT, all_img_links, book_data_list, table_of_content_list, created_files, date_created::TEXT, status, created_by, total_pages_in_book, all_merged_pdf_files, info_last_updated::TEXT, content_last_updated::TEXT, book_type, extra_book_details 
                         FROM eg_book_details 
                         WHERE %s
                         ''' %(optional_q)
@@ -303,7 +303,7 @@ class ManageBookOperations(BaseHandler):
                 response_ds = []
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
-                        SELECT ID, isbn, book_title, book_subtitle, book_volume, edition, orig_price::TEXT, curr_price::TEXT, orig_price_hard_cover::TEXT, curr_price_hard_cover::TEXT, orig_price_ebook::TEXT, curr_price_ebook::TEXT, cover_page_data, exam_cutoff::TEXT, all_img_links, book_data_list, date_created::TEXT, status, created_by, total_pages_in_book, all_merged_pdf_files, info_last_updated::TEXT, content_last_updated::TEXT 
+                        SELECT ID, isbn, book_title, book_subtitle, book_volume, edition, orig_price::FLOAT, curr_price::FLOAT, orig_price_hard_cover::FLOAT, curr_price_hard_cover::FLOAT, orig_price_ebook::FLOAT, curr_price_ebook::FLOAT, cover_page_data, exam_cutoff::TEXT, all_img_links, book_data_list, date_created::TEXT, status, created_by, total_pages_in_book, all_merged_pdf_files, info_last_updated::TEXT, content_last_updated::TEXT 
                         FROM eg_book_details 
                         '''
                     if book_status is not None:
