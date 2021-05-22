@@ -3319,12 +3319,18 @@ class Signup_ST1(BaseHandler):
 
         elif action == "signup_verify_email":
             # Sanitizing Input
-            user_name = await self.sanitize_input(self.get_body_argument("full_name"))
             email = await self.sanitize_input(self.get_body_argument("email"))
-            email = email.lower()
-
+            user_name = self.get_body_argument("full_name", None)
             mobile_no = self.get_body_argument("phone", None)
             password = self.get_body_argument("password", None)
+            email = email.lower()
+
+            # User name is not required
+            if user_name:
+                user_name = await self.sanitize_input(user_name)
+            else:
+                user_name = 'empty'
+            
             if password:
                 password = await self.sanitize_input(password)
             else:
