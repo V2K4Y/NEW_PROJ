@@ -3319,50 +3319,35 @@ class Signup_ST1(BaseHandler):
 
         elif action == "signup_verify_email":
             # Sanitizing Input
+            user_name = await self.sanitize_input(self.get_body_argument("full_name"))
             email = await self.sanitize_input(self.get_body_argument("email"))
-            user_name = self.get_body_argument("full_name", None)
-            mobile_no = self.get_body_argument("phone", None)
-            password = self.get_body_argument("password", None)
-            email = email.lower()
-
-            # User name is not required
-            if user_name:
-                user_name = await self.sanitize_input(user_name)
-            else:
-                user_name = 'empty'
+            mobile_no = await sanitizePhoneNo(self.get_body_argument("phone"))
+            password = self.get_body_argument("password")
             
-            if password:
-                password = await self.sanitize_input(password)
-            else:
-                password = email + str(random.randint(0,100000))
-                password = password[:10]
-
+            # Save the email in lower format
+            email = email.lower()
             # Hash the password
             hpassword = self.hash_password(password)
 
+            # Generate token & otp
+            token = uuid4().hex
+            otp = await IOLoop.current().run_in_executor(None, random.randint, 100000, 999999)
+
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
+                    # Check email already exists or not
                     q = "SELECT COUNT(1) FROM eg_%s_users WHERE user_email=$1;" % self.eg_hosttable_prefix
                     check_email = await connection.fetchval(q, email)
                     if check_email:
-                        msg = 'Email already registered with user.'
-                        self.settings['log'].info(msg)
-                        return self.write_api_response("", False, msg)
+                        return self.write_api_response("", False, "Email already registered with user.")
 
-                    if mobile_no:
-                        q = "SELECT COUNT(1) FROM eg_%s_users WHERE user_phone=$1;" % self.eg_hosttable_prefix
-                        check_phone = await connection.fetchval(q, mobile_no)
-                        if check_phone:
-                            msg = 'Mobile Number already registered with user.'
-                            self.settings['log'].info(msg)
-                            return self.write_api_response("", False, msg)
-                        mobile_no = await sanitizePhoneNo(mobile_no)     # Phone number sanitization
-                    else:
-                        mobile_no = "00" + str(random.randint(10000000,99999999))
+                    # Check mobile no already exists or not
+                    q = "SELECT COUNT(1) FROM eg_%s_users WHERE user_phone=$1;" % self.eg_hosttable_prefix
+                    check_phone = await connection.fetchval(q, mobile_no)
+                    if check_phone:
+                        return self.write_api_response("", False, "Mobile Number already registered with user.")
 
                     xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())    # Get the device type used for this session
-                    token = uuid4().hex
-                    otp = await IOLoop.current().run_in_executor(None, random.randint, 100000, 999999)
                     q = '''
                         INSERT INTO eg_%s_signup_temp_session
                             (token, otp, user_name, user_pass, user_email, user_phone, xda_device_id, android_app_package_version_id)
@@ -3371,33 +3356,35 @@ class Signup_ST1(BaseHandler):
                         ''' % self.eg_hosttable_prefix
                     db_result_user_id = await connection.fetchval(q, token, otp, user_name, hpassword, email, mobile_no, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
                     self.settings['log'].info(" ## DB_CALL: Inserting temporary session data in eg_signup_temp_session.")
+            
+            # Send the OTP mail
             await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, "SIGNUP_EMAIL_SEND_OTP", "USER", db_result_user_id)
+            # Set the auth token
             self.auth_data_set(0, token, mode=2)
             return self.write_api_response(1)
 
         elif action == "signup_verify_email_otp":
-            user_otp = await self.sanitize_input(self.get_body_argument("otp"))
+            user_otp = int(self.get_body_argument("otp"))
+
+            # Check auth data
             auth_data = self.auth_data_get(mode=2)
             if not auth_data:
-                msg = "No cookie data available in the browser"
-                self.settings['log'].info(msg)
-                return self.write_api_response("", False, msg)
-
+                return self.write_api_response("", False, "No auth data available.")
             token = auth_data[1]
+
             async with self.settings['pool'].acquire() as connection:
                 q = "SELECT * FROM eg_%s_signup_temp_session WHERE token = $1;" % self.eg_hosttable_prefix
                 res = await connection.fetchrow(q, token)
-                self.settings['log'].info(" ## DB_CALL: Getting temporary session data from eg_signup_temp_session.")
-                if res and str(int(res['otp'])) == user_otp:
-                    self.settings['log'].info(" >> OTP successfully verified")
+                if not res:
+                    return self.write_api_response("", False, "Invalid auth data.")
+
+                if int(res['otp']) == user_otp:
                     ip_address = getIPAddress(self.request.headers)
                     xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())    # Get the device type used for this session
                     new_user_data = await insertNewUserInDB(self, res['user_name'], res['user_email'], res['user_pass'], res['user_phone'], xda_device_ids_ds, ip_address, dont_hash_password=True, phone_verified=False)
-                    self.settings['log'].info(" ## DB_CALL: New user entry created in eg_users.")
                 else:
-                    msg = "OTP didn't match"
-                    self.settings['log'].info(msg)
-                    return self.write_api_response("", False, msg)
+                    return self.write_api_response("", False, "OTP didn't match")
+
             self.clear_cookie("eg_temp_user")
             return self.write_api_response(1)
 
