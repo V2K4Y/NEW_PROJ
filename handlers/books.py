@@ -127,6 +127,14 @@ class ManageBookDetails(BaseHandler):
                 edition =  self.get_body_argument('edition')
                 orig_price =  float(self.get_body_argument('orig_price', 0))
                 curr_price =  float(self.get_body_argument('curr_price', 0))
+                orig_price_hard_cover = self.get_body_argument('orig_price_hard_cover', None)
+                orig_price_hard_cover = float(orig_price_hard_cover) if orig_price_hard_cover else orig_price_hard_cover
+                curr_price_hard_cover = self.get_body_argument('curr_price_hard_cover', None)
+                curr_price_hard_cover = float(curr_price_hard_cover) if curr_price_hard_cover else curr_price_hard_cover
+                orig_price_ebook = self.get_body_argument('orig_price_ebook', None)
+                orig_price_ebook = float(orig_price_ebook) if orig_price_ebook else orig_price_ebook
+                curr_price_ebook = self.get_body_argument('curr_price_ebook', None)
+                curr_price_ebook = float(curr_price_ebook) if curr_price_ebook else curr_price_ebook
                 book_title =  self.get_body_argument('book_title')
                 book_subtitle =  self.get_body_argument('book_subtitle')
                 book_volume =  int(self.get_body_argument('book_volume', 0))
@@ -160,18 +168,18 @@ class ManageBookDetails(BaseHandler):
 
                             q = '''
                                 UPDATE eg_book_details SET 
-                                test_url = $1, isbn = $2, edition = $3, orig_price = $4, book_title = $5, book_subtitle = $6, cover_page_data = $7, about_the_exam = $8, l1_name = $9, exam_cutoff = $10, all_img_links = $11, book_data_list = $12, table_of_content_list = $13, created_files = $14, status = $15, book_type = $16, book_volume = $17, l2_id = $18, curr_price = $19, extra_book_details = $21 
+                                test_url = $1, isbn = $2, edition = $3, orig_price = $4, book_title = $5, book_subtitle = $6, cover_page_data = $7, about_the_exam = $8, l1_name = $9, exam_cutoff = $10, all_img_links = $11, book_data_list = $12, table_of_content_list = $13, created_files = $14, status = $15, book_type = $16, book_volume = $17, l2_id = $18, curr_price = $19, extra_book_details = $21, orig_price_hard_cover = $22, curr_price_hard_cover = $23, orig_price_ebook = $24, curr_price_ebook = $25 
                                 WHERE ID = $20;
-                                '''
-                            await connection.execute(q, test_url, isbn, edition, orig_price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, exam_cutoff, all_img_links, book_data_list, table_of_content_list, created_files, status, book_type, book_volume, l2_id, curr_price, book_id, escape.json_encode(extra_book_details))
+                                '''                                
+                            await connection.execute(q, test_url, isbn, edition, orig_price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, exam_cutoff, all_img_links, book_data_list, table_of_content_list, created_files, status, book_type, book_volume, l2_id, curr_price, book_id, escape.json_encode(extra_book_details), orig_price_hard_cover, curr_price_hard_cover, orig_price_ebook, curr_price_ebook)
                         else:
                             q = '''
                                 INSERT INTO eg_book_details 
-                                    (test_url, isbn, edition, orig_price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, exam_cutoff, all_img_links, book_data_list, table_of_content_list, created_files, status, created_by, book_volume, l2_id, book_type, curr_price, extra_book_details) 
-                                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21) 
+                                    (test_url, isbn, edition, orig_price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, exam_cutoff, all_img_links, book_data_list, table_of_content_list, created_files, status, created_by, book_volume, l2_id, book_type, curr_price, extra_book_details, orig_price_hard_cover, curr_price_hard_cover, orig_price_ebook, curr_price_ebook) 
+                                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25) 
                                 RETURNING ID;
                                 '''
-                            book_id = await connection.fetchval(q, test_url, isbn, edition, orig_price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, exam_cutoff, all_img_links, book_data_list, table_of_content_list, created_files, status, created_by, book_volume, l2_id, book_type, curr_price, escape.json_encode(extra_book_details))
+                            book_id = await connection.fetchval(q, test_url, isbn, edition, orig_price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, exam_cutoff, all_img_links, book_data_list, table_of_content_list, created_files, status, created_by, book_volume, l2_id, book_type, curr_price, escape.json_encode(extra_book_details), orig_price_hard_cover, curr_price_hard_cover, orig_price_ebook, curr_price_ebook)
                 return self.write_api_response(book_id)
 
             elif action == "save_book_project_activities_tracking":
@@ -226,7 +234,7 @@ class ManageBookOperations(BaseHandler):
 
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
-                        SELECT ID, test_url, isbn, edition, orig_price::TEXT, curr_price::TEXT, book_title, book_subtitle, book_volume, cover_page_data, about_the_exam, l1_name, exam_cutoff::TEXT, all_img_links, book_data_list, table_of_content_list, created_files, date_created::TEXT, status, created_by, total_pages_in_book, all_merged_pdf_files, info_last_updated::TEXT, content_last_updated::TEXT, book_type, extra_book_details 
+                        SELECT ID, test_url, isbn, edition, orig_price::TEXT, curr_price::TEXT, orig_price_hard_cover::TEXT, curr_price_hard_cover::TEXT, orig_price_ebook::TEXT, curr_price_ebook::TEXT, book_title, book_subtitle, book_volume, cover_page_data, about_the_exam, l1_name, exam_cutoff::TEXT, all_img_links, book_data_list, table_of_content_list, created_files, date_created::TEXT, status, created_by, total_pages_in_book, all_merged_pdf_files, info_last_updated::TEXT, content_last_updated::TEXT, book_type, extra_book_details 
                         FROM eg_book_details 
                         WHERE %s
                         ''' %(optional_q)
@@ -240,6 +248,10 @@ class ManageBookOperations(BaseHandler):
                         'edition': res['edition'],
                         'orig_price': res['orig_price'],
                         'curr_price': res['curr_price'],
+                        'orig_price_hard_cover': res['orig_price_hard_cover'],
+                        'curr_price_hard_cover': res['curr_price_hard_cover'],
+                        'orig_price_ebook': res['orig_price_ebook'],
+                        'curr_price_ebook': res['curr_price_ebook'],
                         'book_title': res['book_title'],
                         'book_subtitle': res['book_subtitle'],
                         'book_volume': res['book_volume'],
@@ -291,7 +303,7 @@ class ManageBookOperations(BaseHandler):
                 response_ds = []
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
-                        SELECT ID, isbn, book_title, book_subtitle, book_volume, edition, orig_price::TEXT, curr_price::TEXT, cover_page_data, exam_cutoff::TEXT, all_img_links, book_data_list, date_created::TEXT, status, created_by, total_pages_in_book, all_merged_pdf_files, info_last_updated::TEXT, content_last_updated::TEXT 
+                        SELECT ID, isbn, book_title, book_subtitle, book_volume, edition, orig_price::TEXT, curr_price::TEXT, orig_price_hard_cover::TEXT, curr_price_hard_cover::TEXT, orig_price_ebook::TEXT, curr_price_ebook::TEXT, cover_page_data, exam_cutoff::TEXT, all_img_links, book_data_list, date_created::TEXT, status, created_by, total_pages_in_book, all_merged_pdf_files, info_last_updated::TEXT, content_last_updated::TEXT 
                         FROM eg_book_details 
                         '''
                     if book_status is not None:
@@ -321,6 +333,10 @@ class ManageBookOperations(BaseHandler):
                         'edition': book_row['edition'],
                         'orig_price': book_row['orig_price'],
                         'curr_price': book_row['curr_price'],
+                        'orig_price_hard_cover': book_row['orig_price_hard_cover'],
+                        'curr_price_hard_cover': book_row['curr_price_hard_cover'],
+                        'orig_price_ebook': book_row['orig_price_ebook'],
+                        'curr_price_ebook': book_row['curr_price_ebook'],
                         'cover_page_data': cover_page_data,
                         'exam_cutoff': book_row['exam_cutoff'],
                         'all_img_links': all_img_links,
