@@ -161,21 +161,19 @@ async def main():
         if wlc['id'] == 1:
             # Ariticle sitemap is only for client id 1
             # Check if article urls are greater than 1000 then make separate mapping files
-            maximun_url_limit = 1000
-            if len(Exam_article_data) > maximun_url_limit:
-                exam_article_sitemap_parents = []
+            maximum_url_limit = 10
+            if len(Exam_article_data) > maximum_url_limit:
                 file_name_idx = 0
-                for idx in range(0, len(Exam_article_data), maximun_url_limit):
+                for idx in range(0, len(Exam_article_data), maximum_url_limit):
                     current_file_name = "%s_%s.xml" % (exam_article_filename, file_name_idx)
-                    current_batch_data = Exam_article_data[idx : idx + maximun_url_limit]
-                    exam_article_sitemap_parents.append("%s/%s/%s" % (stat_dom, child_sitemap_base_link, current_file_name))
+                    current_batch_data = Exam_article_data[idx : idx + maximum_url_limit]
                     create_sitemap(current_batch_data, "%s/%s" % (child_sitemap_dir, current_file_name))
-                    create_main_sitemap(exam_article_sitemap_parents, '%s/%s.xml' % (child_sitemap_dir, exam_article_filename))
+                    main_sitemap_data.append("%s/%s/%s" % (stat_dom, child_sitemap_base_link, current_file_name))
                     file_name_idx += 1
             else:
-                create_sitemap(Exam_article_data, "%s/%s.xml" % (child_sitemap_dir, exam_article_filename))
-            # Add artical sitemap link in main sitemap index
-            main_sitemap_data.append("%s/%s/%s" % (stat_dom, child_sitemap_base_link, '%s.xml' % exam_article_filename))
+                create_sitemap(Exam_article_data, "%s/%s_0.xml" % (child_sitemap_dir, exam_article_filename))
+                # Add artical sitemap link in main sitemap index
+                main_sitemap_data.append("%s/%s/%s" % (stat_dom, child_sitemap_base_link, '%s_0.xml' % exam_article_filename))
 
         create_main_sitemap(main_sitemap_data, "%s/sitemap.xml" % main_sitemap_dir)
         url_sitemap_value = "%s%s/sitemap.xml" %(stat_dom , main_sitemap_base_link)
