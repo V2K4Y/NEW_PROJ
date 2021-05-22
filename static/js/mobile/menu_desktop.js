@@ -692,6 +692,7 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                     $('#new_menu').fadeIn();
                     return;
                 }
+                $('#ajaxLoadingSignUpBase').fadeIn();
                 $http.get(EXAM_MENU_URL).then(function(response) {
                     if (response.data) {
                         let html = generateHTMLforMenu(response.data);
@@ -704,6 +705,9 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                 },
                 function(error) {
                     console.log("Something went wrong. Please try again later!");
+                })
+                .finally(function() {
+                    $('#ajaxLoadingSignUpBase').fadeOut();
                 });
             });
 
