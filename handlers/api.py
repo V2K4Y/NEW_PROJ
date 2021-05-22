@@ -318,7 +318,7 @@ class EC_L3(BaseHandler):
                     INNER JOIN eg_l3_id_package_map AS LIPM ON LIPM.package_id = UIPM.package_id
                     WHERE UIPM.user_id=$1
                 ) AS PB ON PB.l3_id=L3.ID
-                WHERE L2.ID=$2 AND L3.level=3
+                WHERE L2.ID=$2 AND L3.level=3 AND L3.hide_l3 IS NULL
                 ORDER BY SS.popularity;
                 ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
             L3s = await connection.fetch(q, self.current_user, L2_id)

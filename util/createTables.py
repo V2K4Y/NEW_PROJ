@@ -71,6 +71,13 @@ CREATE TABLE eg_exams (
     It stores user id of person creating the L3 or L4.
     We can't add foreign key constraints because it's a global table and any wl client can create L3 or L4.
     To find the user who has created that L3 or L4, you have to use origin_wl_id & user_id both.
+• hide_l3
+    It stores the data of that L3 hidden feature in json formate.
+    {
+        'date_created': When the L3 was hidden,
+        'user_id': Who is hidding the L3,
+        'reason_to_hide': Why that L3 was hidden
+    }
 '''
 eg_sections = '''
 CREATE TABLE eg_sections (
@@ -83,6 +90,7 @@ CREATE TABLE eg_sections (
     origin_wl_id INTEGER NOT NULL,
     more_tests_coming BOOLEAN NOT NULL DEFAULT TRUE,
     user_id INTEGER,
+    hide_l3 TEXT,
     PRIMARY KEY (ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
     FOREIGN KEY (parent_id) REFERENCES eg_sections(ID),
