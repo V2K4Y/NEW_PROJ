@@ -513,9 +513,10 @@ def techTeam(method):
         else:
             # Check access level for the logged in user
             # 1   - Shashwat
+            # 47  - Dayamoy
             # 901 - Kshitij
             # 1150874 - rbharti
-            if self.current_user in [1, 901, 1150874]:
+            if self.current_user in [1, 47, 901, 1150874]:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper
@@ -542,11 +543,12 @@ def salesTeam(method):
         else:
             # Check access level for logged in user
             # 1   - Shashwat
+            # 47  - Dayamoy
             # 901 - Kshitij
             # 25  - Prashant Srivastava
             # 182 - Alendra Singh
             # 1955 - Vipul Mishra
-            if self.current_user in [1, 901, 25, 182, 1955]:
+            if self.current_user in [1, 47, 901, 25, 182, 1955]:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper
