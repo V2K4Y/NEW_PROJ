@@ -308,43 +308,28 @@ class EC_L3(BaseHandler):
 
             # Get a general list
             q = '''
-                SELECT DISTINCT L3.ID AS l3_id, COALESCE(SS.section_name, L3.section_name) AS l3_name, L3.more_tests_coming, PB.l3_id IS NOT NULL AS pack_bought, SS.popularity
+                SELECT L3.ID AS l3_id, COALESCE(LL3.section_name, L3.section_name) AS l3_name, L3.more_tests_coming, PB.l3_id IS NOT NULL AS pack_bought, LL3.popularity, SUM(ETM.test_submitted_count) AS test_submitted_count, COUNT(L5.ID) AS tests_available
                 FROM eg_exams AS L2
-                INNER JOIN eg_sections AS L3 ON L3.exam_id=L2.ID
-                INNER JOIN eg_%s_section_subscription AS SS ON SS.ID=L3.ID
+                INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
+                INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
+                INNER JOIN eg_%s_section_subscription AS LL3 ON LL3.ID = L3.ID
+                INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
+                INNER JOIN eg_tests AS L5 ON L4.ID = L5.section_id
+                INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
                 LEFT JOIN (
                     SELECT LIPM.l3_id
                     FROM eg_%s_user_id_package_map AS UIPM
                     INNER JOIN eg_l3_id_package_map AS LIPM ON LIPM.package_id = UIPM.package_id
                     WHERE UIPM.user_id=$1
                 ) AS PB ON PB.l3_id=L3.ID
-                WHERE L2.ID=$2 AND L3.level=3 AND L3.hide_l3 IS NULL
-                ORDER BY SS.popularity;
-                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-            L3s = await connection.fetch(q, self.current_user, L2_id)
-            
-            if L3s:
-                q = '''
-                    SELECT x1.tests_available, x2.tests_taken FROM
-                        (
-                            SELECT COUNT(1) AS tests_available
-                            FROM eg_sections AS L4
-                            INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
-                            INNER JOIN eg_tests AS L5 ON L4.ID=L5.section_id
-                            INNER JOIN eg_test_meta AS ETM ON ETM.ID=L5.ID
-                            WHERE ETM.visibility=ANY($2::INT[]) AND L4.exam_id=$1 AND ETM.origin_wl_id=ANY($3::int[])
-                        ) AS x1,
-                        (
-                            SELECT SUM(test_submitted_count) AS tests_taken
-                            FROM eg_test_meta AS ETM
-                            INNER JOIN eg_tests AS ET ON ET.ID=ETM.ID
-                            INNER JOIN eg_sections AS ES ON ET.section_id=ES.ID
-                            INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID=ES.ID
-                            WHERE ES.exam_id=$1
-                        ) AS x2;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                res_stat = await connection.fetchrow(q, L2_id, allowed_visiblity, allowed_origin_wl_ids)
+                WHERE L2.ID = $2 AND L3.level = 3 AND ETM.visibility = ANY($3::INT[]) AND ETM. origin_wl_id = ANY($4::INT[])
+                GROUP BY L3.ID, LL3.section_name, PB.l3_id, LL3.popularity
+                HAVING COUNT(L5.ID) != 0
+                ORDER BY LL3.popularity;
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+            db_result_l3s_array = await connection.fetch(q, self.current_user, L2_id, allowed_visiblity, allowed_origin_wl_ids)
 
+            if db_result_l3s_array:
                 # Get quiz data
                 if self.current_user is None:
                     q = '''
@@ -380,14 +365,29 @@ class EC_L3(BaseHandler):
         data['image'] = l2_details['l2_image'] if l2_details['l2_image'] else '/static/images/default_exam.png'
         data['l0_image'] = '/static/images/L0_Images/%s.png' % l2_details['l0_id']
 
-        if L3s:      
-            stat = [0, 0, 0]
-            if res_stat['tests_available'] != 0 and res_stat['tests_taken'] is not None:
+        if db_result_l3s_array:      
+            total_tests_available, total_test_submitted_count = 0, 0
+            for l3_node in db_result_l3s_array:
+                total_tests_available += l3_node['tests_available']
+                total_test_submitted_count += l3_node['test_submitted_count']
+                data['L3'].append({
+                    'name': l3_node['l3_name'],
+                    'id': l3_node['l3_id'],
+                    'url': '/api/v1/ecatalog/L4/%s/%s' % (L2_id, l3_node['l3_id']),
+                    'mt_coming': l3_node['more_tests_coming'],
+                    'package_bought': l3_node['pack_bought'],
+                    'L4': []
+                })
+            data['L3'][0]['L4'] = await L4Details(self, db_result_l3s_array[0]['l3_id'])
+
+            ##############################################################
+            stat = [0, 0, 0]            # [total_tests_available, calculated_tests_taken, calculated_total_users]
+            if total_tests_available and total_test_submitted_count:
                 # Increase the test count & students count
                 # The count should be realistic
-                calculated_tests_taken = (5000+7*res_stat['tests_taken']) if res_stat['tests_taken'] != 0 else 5028
+                calculated_tests_taken = (5000 + 7*total_test_submitted_count) if total_test_submitted_count != 0 else 5028
                 calculated_total_users = int((calculated_tests_taken//2.92) + ((datetime.now().timestamp()*2)/1000000))
-                stat = [res_stat['tests_available'], calculated_tests_taken, calculated_total_users]
+                stat = [total_tests_available, calculated_tests_taken, calculated_total_users]
 
             # Preparing Data for standard L3 format
             data['tests_available'] = stat[0]
@@ -395,17 +395,6 @@ class EC_L3(BaseHandler):
             data['students'] = stat[2]
             data['disallow_reattempt'] = disallow_reattempt
             
-            ##############################################################
-            for L3 in L3s:
-                data['L3'].append({
-                    'name': L3['l3_name'],
-                    'id': L3['l3_id'],
-                    'url': '/api/v1/ecatalog/L4/%s/%s' % (L2_id, L3['l3_id']),
-                    'mt_coming': L3['more_tests_coming'],
-                    'package_bought': L3['pack_bought'],
-                    'L4': []
-                })
-            data['L3'][0]['L4'] = await L4Details(self, L3s[0]['l3_id'])
             ###############################################################
             for quiz in quizes:
                 sect_data = escape.json_decode(quiz['sect_data'])
