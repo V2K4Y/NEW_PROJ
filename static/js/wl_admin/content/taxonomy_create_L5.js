@@ -316,7 +316,8 @@ function addTagRow() {
         <option value="4">Subjective Numeric</option>
         <option value="5">Subjective Non-Numeric</option>`;
     let total_options_dropdown_html = `
-        <option value="4" selected>4 Options</option>
+        <option value="" selected style="background-color:#DCD9D9;">Choose Option</option>
+        <option value="4">4 Options</option>
         <option value="5">5 Options</option>`;
 
     let tag_row_html = `
