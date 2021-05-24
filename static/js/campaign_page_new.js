@@ -8,6 +8,7 @@ let app = angular.module('TestSeries', []);
             location.reload();
             getVernacularTextContent($scope.language.selection);
         };
+		let exitIntentCouponCode = 'LEARN30';
 		$scope.testCategory = {
 			'sectionalTest': {'test': 0, 'question': 0}, 
 			'mockTest': {'test': 0, 'question': 0},
@@ -432,7 +433,7 @@ let app = angular.module('TestSeries', []);
 			$interval.cancel(idleInterval);
 		}
 		$scope.exitScreenClick = (event) => {
-			$scope.applyCoupon('EXCUST30');
+			$scope.applyCoupon(exitIntentCouponCode);
 			let name = $('#name-pop').val();
 			let phone = $('#phone-number-pop').val();
 			let email = $('#email-pop').val();
