@@ -82,6 +82,7 @@ let app = angular.module('TestSeries', []);
 			// Percent rating for stars fill
 			$('.test-ratings').css("width", `${$scope.rating * 20}%`);
 			$('#rating_user_count').html(`${selection_rating_data.rating_user_count}&nbsp;`);
+			CUSTOM_MOENGAGE_NAMESPACE.selection_rating = {'selection': $scope.total_selections, 'rating': $scope.rating}
 		}
         $scope.loadData = () => {
 			let query_parameters = {};
@@ -110,14 +111,17 @@ let app = angular.module('TestSeries', []);
 					}
 					$scope.onSelectTsPack = () => {
 						$scope.selected_package.ts_package.pack = data.result.data.package_ts.filter((data) => data[5] === parseInt($scope.selected_package.ts_package.id))[0];
+						CUSTOM_MOENGAGE_NAMESPACE.moengagePackageOnChange($scope.coupon_code);
 						$scope.checkbox.test = true;
 					}
 					$scope.onSelectBook = () => {
 						$scope.selected_package.book.pack = data.result.data.book_details.filter((data) => data[0] === parseInt($scope.selected_package.book.id))[0];
+						CUSTOM_MOENGAGE_NAMESPACE.moengagePackageOnChange($scope.coupon_code);
 						$scope.checkbox.book = true;
 					}
 					$scope.onSelectPiPack = () => {
 						$scope.selected_package.pi_package.pack = data.result.data.package_pi.filter((data) => data[0] === parseInt($scope.selected_package.pi_package.id))[0];
+						CUSTOM_MOENGAGE_NAMESPACE.moengagePackageOnChange($scope.coupon_code);
 						$scope.checkbox.pi = true;
 					}
 					if(data.result.data.package_pi) {
@@ -146,6 +150,8 @@ let app = angular.module('TestSeries', []);
 						$scope.book_img_url = `${book_img_domain}/${JSON.parse($scope.book_details[3]).cover_page_minified_image_path}`;
 					}
 					$scope.l2_name = data.result.data.l2_name;
+					// Trigger user visit moengage event after all package data update
+					CUSTOM_MOENGAGE_NAMESPACE.moengageUserVisit();
 					getVernacularTextContent(getLanguageCode());
                 }
             });
@@ -328,6 +334,7 @@ let app = angular.module('TestSeries', []);
 				$scope.selected_package.ts_package.pack = $scope.package.ts_package;
 			}
 			$scope.checkTotalPrice();
+			CUSTOM_MOENGAGE_NAMESPACE.moengagePackageOnChange($scope.coupon_code);
 		};
 		$scope.onClickBookCheckbox = () => {
 			if(!$scope.checkbox.book) {
@@ -338,6 +345,7 @@ let app = angular.module('TestSeries', []);
 				$scope.selected_package.book.pack = $scope.book_details;
 			}
 			$scope.checkTotalPrice();
+			CUSTOM_MOENGAGE_NAMESPACE.moengagePackageOnChange($scope.coupon_code);
 		};
 		$scope.onClickPiCheckbox = () => {
 			if(!$scope.checkbox.pi) {
@@ -348,6 +356,7 @@ let app = angular.module('TestSeries', []);
 				$scope.selected_package.pi_package.pack = $scope.package.pi_package;
 			}
 			$scope.checkTotalPrice();
+			CUSTOM_MOENGAGE_NAMESPACE.moengagePackageOnChange($scope.coupon_code);
 		};
 
 		if($scope.book_details !== null) {
@@ -382,6 +391,7 @@ let app = angular.module('TestSeries', []);
 
 		$('.checkout-button').click((event) => {
 			event.preventDefault();
+			CUSTOM_MOENGAGE_NAMESPACE.moengageAddToCart($scope.coupon_code);
 			$('.main-container').css('display', 'none');
 			$('.payment-container').css('display', 'flex');
 			$('.navbar').attr('style', 'display: none !important');
@@ -398,12 +408,6 @@ let app = angular.module('TestSeries', []);
 			$('.payment-menu-1').addClass('active-choice');
 			$('.payment-menu-1').removeClass('inactive-choice');
 		});
-
-		let isMobile = () => {
-			let check = false;
-			(function(a){if(/(android|bb\d+|meego).+mobile|avantgo|bada\/|blackberry|blazer|compal|elaine|fennec|hiptop|iemobile|ip(hone|od)|iris|kindle|lge |maemo|midp|mmp|mobile.+firefox|netfront|opera m(ob|in)i|palm( os)?|phone|p(ixi|re)\/|plucker|pocket|psp|series(4|6)0|symbian|treo|up\.(browser|link)|vodafone|wap|windows ce|xda|xiino|android|ipad|playbook|silk/i.test(a)||/1207|6310|6590|3gso|4thp|50[1-6]i|770s|802s|a wa|abac|ac(er|oo|s\-)|ai(ko|rn)|al(av|ca|co)|amoi|an(ex|ny|yw)|aptu|ar(ch|go)|as(te|us)|attw|au(di|\-m|r |s )|avan|be(ck|ll|nq)|bi(lb|rd)|bl(ac|az)|br(e|v)w|bumb|bw\-(n|u)|c55\/|capi|ccwa|cdm\-|cell|chtm|cldc|cmd\-|co(mp|nd)|craw|da(it|ll|ng)|dbte|dc\-s|devi|dica|dmob|do(c|p)o|ds(12|\-d)|el(49|ai)|em(l2|ul)|er(ic|k0)|esl8|ez([4-7]0|os|wa|ze)|fetc|fly(\-|_)|g1 u|g560|gene|gf\-5|g\-mo|go(\.w|od)|gr(ad|un)|haie|hcit|hd\-(m|p|t)|hei\-|hi(pt|ta)|hp( i|ip)|hs\-c|ht(c(\-| |_|a|g|p|s|t)|tp)|hu(aw|tc)|i\-(20|go|ma)|i230|iac( |\-|\/)|ibro|idea|ig01|ikom|im1k|inno|ipaq|iris|ja(t|v)a|jbro|jemu|jigs|kddi|keji|kgt( |\/)|klon|kpt |kwc\-|kyo(c|k)|le(no|xi)|lg( g|\/(k|l|u)|50|54|\-[a-w])|libw|lynx|m1\-w|m3ga|m50\/|ma(te|ui|xo)|mc(01|21|ca)|m\-cr|me(rc|ri)|mi(o8|oa|ts)|mmef|mo(01|02|bi|de|do|t(\-| |o|v)|zz)|mt(50|p1|v )|mwbp|mywa|n10[0-2]|n20[2-3]|n30(0|2)|n50(0|2|5)|n7(0(0|1)|10)|ne((c|m)\-|on|tf|wf|wg|wt)|nok(6|i)|nzph|o2im|op(ti|wv)|oran|owg1|p800|pan(a|d|t)|pdxg|pg(13|\-([1-8]|c))|phil|pire|pl(ay|uc)|pn\-2|po(ck|rt|se)|prox|psio|pt\-g|qa\-a|qc(07|12|21|32|60|\-[2-7]|i\-)|qtek|r380|r600|raks|rim9|ro(ve|zo)|s55\/|sa(ge|ma|mm|ms|ny|va)|sc(01|h\-|oo|p\-)|sdk\/|se(c(\-|0|1)|47|mc|nd|ri)|sgh\-|shar|sie(\-|m)|sk\-0|sl(45|id)|sm(al|ar|b3|it|t5)|so(ft|ny)|sp(01|h\-|v\-|v )|sy(01|mb)|t2(18|50)|t6(00|10|18)|ta(gt|lk)|tcl\-|tdg\-|tel(i|m)|tim\-|t\-mo|to(pl|sh)|ts(70|m\-|m3|m5)|tx\-9|up(\.b|g1|si)|utst|v400|v750|veri|vi(rg|te)|vk(40|5[0-3]|\-v)|vm40|voda|vulc|vx(52|53|60|61|70|80|81|83|85|98)|w3c(\-| )|webc|whit|wi(g |nc|nw)|wmlb|wonu|x700|yas\-|your|zeto|zte\-/i.test(a.substr(0,4))) check = true;})(navigator.userAgent||navigator.vendor||window.opera);
-			return check;
-		};
 
 		//Showing pop-up user intent to exit or waiting for 45s in mobile view
 		$(document).on('mouseleave', leaveFromTop);
@@ -541,6 +545,7 @@ let app = angular.module('TestSeries', []);
 
 			$http(req).then(function (response) {
 				if (response.data.status) {
+					CUSTOM_MOENGAGE_NAMESPACE.moengageUserLoginSignup(source='without_otp', error_msg=null, auth_type="login");
 					$scope.razorpay_st1();
 					$('.alert').html("Proceeding to Payment");
 					$('.payment-menu-1').addClass('inactive-choice');
@@ -548,11 +553,13 @@ let app = angular.module('TestSeries', []);
 					$('.payment-menu-2').addClass('active-choice');
 					$('.payment-menu-2').removeClass('inactive-choice');
 				} else {
+					CUSTOM_MOENGAGE_NAMESPACE.moengageUserLoginSignup(source='otp', error_msg=response.data.msg, auth_type="login");
 					$('.alert').html(response.data.msg).css('color', '#57bd69');
 				}
 			},
 	        function(error) {
 				console.log("Something went wrong! Please try again later!", error);
+				CUSTOM_MOENGAGE_NAMESPACE.moengageUserLoginSignup(source='otp', error_msg=error, auth_type="login");
 			});
 		}
 
@@ -576,6 +583,7 @@ let app = angular.module('TestSeries', []);
 
 
 		$scope.razorpay_st1 = () => {
+			CUSTOM_MOENGAGE_NAMESPACE.moengagePaymentInitiation($scope.coupon_code);
 			$scope.payment_loading = true;
 			var req = {
 				method: 'POST',
@@ -602,6 +610,7 @@ let app = angular.module('TestSeries', []);
 						'handler': razorpay_response,
 						"modal": {
 							"ondismiss": function(){
+								CUSTOM_MOENGAGE_NAMESPACE.moengagePaymentComplete("dismissed", $scope.coupon_code);
 							}
 						}
 					};
@@ -638,13 +647,18 @@ let app = angular.module('TestSeries', []);
 			$http(req).then((response) => {
 				if(response.data.status) {
 					if(response.data.result.data.status == 1) {
-						location.href = `/payment/success?exam_id=${url_param.exam_id}&q=` + response.data.result.data.uri;
+						let dynamic_paymentcomplete = CUSTOM_MOENGAGE_NAMESPACE.moengagePaymentComplete(null, $scope.coupon_code);
+						dynamic_paymentcomplete.then(function() {
+							location.href = '/payment/success?q=' + response.data.result.data.uri;
+						});
 					}
 				} else {
+					CUSTOM_MOENGAGE_NAMESPACE.moengagePaymentComplete(response.msg, $scope.coupon_code);
 					$scope.payment_loading = false;
 				}
 			},
 			function (error) {
+				CUSTOM_MOENGAGE_NAMESPACE.moengagePaymentComplete(error, $scope.coupon_code);
 				$scope.payment_loading = false;
 			});
 		};
@@ -690,5 +704,58 @@ let app = angular.module('TestSeries', []);
 			}
 			return languageCode;
 		};
+
+		let mi_pack_name = "Mock Interviews";
+		function getLanguageName() {
+			return $.cookie('lang') === 1 ? "English" : "Hindi";
+		}
+		function isMobile() {
+			let check = false;
+			// For more info go ref: https://stackoverflow.com/questions/11381673/detecting-a-mobile-browser
+			(function(a){if(/(android|bb\d+|meego).+mobile|avantgo|bada\/|blackberry|blazer|compal|elaine|fennec|hiptop|iemobile|ip(hone|od)|iris|kindle|lge |maemo|midp|mmp|mobile.+firefox|netfront|opera m(ob|in)i|palm( os)?|phone|p(ixi|re)\/|plucker|pocket|psp|series(4|6)0|symbian|treo|up\.(browser|link)|vodafone|wap|windows ce|xda|xiino|android|ipad|playbook|silk/i.test(a)||/1207|6310|6590|3gso|4thp|50[1-6]i|770s|802s|a wa|abac|ac(er|oo|s\-)|ai(ko|rn)|al(av|ca|co)|amoi|an(ex|ny|yw)|aptu|ar(ch|go)|as(te|us)|attw|au(di|\-m|r |s )|avan|be(ck|ll|nq)|bi(lb|rd)|bl(ac|az)|br(e|v)w|bumb|bw\-(n|u)|c55\/|capi|ccwa|cdm\-|cell|chtm|cldc|cmd\-|co(mp|nd)|craw|da(it|ll|ng)|dbte|dc\-s|devi|dica|dmob|do(c|p)o|ds(12|\-d)|el(49|ai)|em(l2|ul)|er(ic|k0)|esl8|ez([4-7]0|os|wa|ze)|fetc|fly(\-|_)|g1 u|g560|gene|gf\-5|g\-mo|go(\.w|od)|gr(ad|un)|haie|hcit|hd\-(m|p|t)|hei\-|hi(pt|ta)|hp( i|ip)|hs\-c|ht(c(\-| |_|a|g|p|s|t)|tp)|hu(aw|tc)|i\-(20|go|ma)|i230|iac( |\-|\/)|ibro|idea|ig01|ikom|im1k|inno|ipaq|iris|ja(t|v)a|jbro|jemu|jigs|kddi|keji|kgt( |\/)|klon|kpt |kwc\-|kyo(c|k)|le(no|xi)|lg( g|\/(k|l|u)|50|54|\-[a-w])|libw|lynx|m1\-w|m3ga|m50\/|ma(te|ui|xo)|mc(01|21|ca)|m\-cr|me(rc|ri)|mi(o8|oa|ts)|mmef|mo(01|02|bi|de|do|t(\-| |o|v)|zz)|mt(50|p1|v )|mwbp|mywa|n10[0-2]|n20[2-3]|n30(0|2)|n50(0|2|5)|n7(0(0|1)|10)|ne((c|m)\-|on|tf|wf|wg|wt)|nok(6|i)|nzph|o2im|op(ti|wv)|oran|owg1|p800|pan(a|d|t)|pdxg|pg(13|\-([1-8]|c))|phil|pire|pl(ay|uc)|pn\-2|po(ck|rt|se)|prox|psio|pt\-g|qa\-a|qc(07|12|21|32|60|\-[2-7]|i\-)|qtek|r380|r600|raks|rim9|ro(ve|zo)|s55\/|sa(ge|ma|mm|ms|ny|va)|sc(01|h\-|oo|p\-)|sdk\/|se(c(\-|0|1)|47|mc|nd|ri)|sgh\-|shar|sie(\-|m)|sk\-0|sl(45|id)|sm(al|ar|b3|it|t5)|so(ft|ny)|sp(01|h\-|v\-|v )|sy(01|mb)|t2(18|50)|t6(00|10|18)|ta(gt|lk)|tcl\-|tdg\-|tel(i|m)|tim\-|t\-mo|to(pl|sh)|ts(70|m\-|m3|m5)|tx\-9|up(\.b|g1|si)|utst|v400|v750|veri|vi(rg|te)|vk(40|5[0-3]|\-v)|vm40|voda|vulc|vx(52|53|60|61|70|80|81|83|85|98)|w3c(\-| )|webc|whit|wi(g |nc|nw)|wmlb|wonu|x700|yas\-|your|zeto|zte\-/i.test(a.substr(0,4))) check = true;})(navigator.userAgent||navigator.vendor||window.opera);
+			return check;
+		}
+		const getSelectedPackageName = () => {
+			let selected_package_name = [];
+			if($scope.selected_package.ts_package.id !== null) {
+				selected_package_name.push($scope.selected_package.ts_package.pack[0]);
+			}
+			if($scope.selected_package.book.id !== null) {
+				selected_package_name.push($scope.selected_package.book.pack[1] + ' Book');
+			}
+			if($scope.selected_package.pi_package.id !== null) {
+				selected_package_name.push(mi_pack_name);
+			}
+			return selected_package_name.join(" + ");
+		}
+		getSelectedPackageName();
+		CUSTOM_MOENGAGE_NAMESPACE.commonAttributeUpdaterFunction = function(is_success=true) {
+			// Prepare Ds to send for moengage attributes
+            return {
+				'type': is_success ? "success" : "failed",
+				'custom_platform': isMobile() ? "mweb" : "web",
+				'utm_source': url_param.utm_source,
+				'error_msg': null,
+				'selected_language': getLanguageName(),
+				'campaign_name': url_param.campaign_name,
+            }
+		};
+
+		CUSTOM_MOENGAGE_NAMESPACE.commonAttributeUpdaterPackageFunction = function() {
+			return {
+				'exam_id': url_param.exam_id,
+                'exam_name': $scope.l2_name,
+                'ts_pack_id': $scope.selected_package.ts_package.id,
+                'ts_validity': $scope.selected_package.ts_package.id !== null ? $scope.selected_package.ts_package.pack[4] : null,
+                'ts_pack_name': $scope.selected_package.ts_package.pack !== null ? $scope.selected_package.ts_package.pack[0] : null,
+                'mi_pack_id': $scope.selected_package.pi_package.id,
+				'mi_pack_session': $scope.selected_package.pi_package.id !== null ? $scope.selected_package.pi_package.pack[1] : null,
+                'mi_pack_name': mi_pack_name,
+                'book_pack_id': $scope.selected_package.book.id,
+				'book_name': $scope.selected_package.book.pack ? $scope.selected_package.book.pack[1] : null,
+                'amount': $scope.checkTotalPrice(),
+				'package_name': getSelectedPackageName()
+            }
+		}
     }]);
 })(angular);
