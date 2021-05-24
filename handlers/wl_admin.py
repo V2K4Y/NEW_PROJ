@@ -1500,8 +1500,15 @@ class TaxonomyCreateL5(BaseHandler):
 
         # CASE: Allowed Options in Question
         if allowed_total_max_option:
-            q = "EGQTM.total_option = $%s" % (len(optional_q_args) + optional_argument_start_idx)
-            optional_q.append(q); optional_q_args.append(allowed_total_max_option)
+            allowed_total_max_option_key = list()                               # pass all allowed options through that is 
+            allowed_total_max_option_key.append(allowed_total_max_option)
+            if 3 in que_template:                                               # if True/False type it have option 2 
+                allowed_total_max_option_key.append(2)                          # add 2 in allowed_total_max_option_key list 
+            if 4 in que_template or 5 in que_template:                          # if Subjective Numeric or Subjective Non-Numeric type it have option 1
+                allowed_total_max_option_key.append(1)                          # add 1 in allowed_total_max_option_key list 
+
+            q = "EGQTM.total_option = ANY($%s::INT[])" % (len(optional_q_args) + optional_argument_start_idx)
+            optional_q.append(q); optional_q_args.append(allowed_total_max_option_key)
 
         # CASE: l2_id
         que_signatures = await self.getUsedTopicTaggedQueSignature(l2_id, l3_id, tag_id)
@@ -1596,9 +1603,11 @@ class TaxonomyCreateL5(BaseHandler):
             tag_id = int(self.get_argument('tag_id'))
             question_from_selected_l2_ids = escape.json_decode(self.get_argument('selected_l2_exams'))
             que_template = escape.json_decode(self.get_argument('que_template'))
-            allowed_total_max_option = int(self.get_argument('allowed_total_max_option'))
             difficulty_level = self.get_argument('difficulty_level', None)
             lang_supported = list(map(int, escape.json_decode(self.get_argument('lang_supported'))))
+            allowed_total_max_option = self.get_argument('allowed_total_max_option')
+            if allowed_total_max_option:
+                allowed_total_max_option = int(allowed_total_max_option)
             
             # fetch questions count
             que_count = await self.fetchQuestionsByQuestionsTopicId(l2_id, l3_id, difficulty_level, question_from_selected_l2_ids, tag_id, lang_supported, que_template, allowed_total_max_option, show_count=True) 
@@ -1708,7 +1717,9 @@ class TaxonomyCreateL5(BaseHandler):
                     que_tag = int(que_tag)
                     difficulty_level = difficulty_levels[que_tag_idx]
                     required_questions = int(required_questions_list[que_tag_idx])
-                    total_options_allowed = int(allowed_total_option_list[que_tag_idx])
+                    total_options_allowed = allowed_total_option_list[que_tag_idx]
+                    if total_options_allowed :
+                        total_options_allowed = int(total_options_allowed)
 
                     # fetch questions details
                     db_result_questions_data = await self.fetchQuestionsByQuestionsTopicId(L2_id, L3_id, difficulty_level, question_from_selected_l2_ids, que_tag, lang_supported, que_template_list, total_options_allowed, limit=required_questions) # pass count = 0 as we need the question details
