@@ -22,7 +22,6 @@ function cleanHtmlAndMakeTableResponsive(html) {
     // Trumbowyg editor will be enabled if 'toggle to html' will be clicked. Initially editor will be trumbowyg editor
     // trumbowyg editor provides a way to do the same but to use its option, we need to define a font size in CSS.
     // For more info check https://alex-d.github.io/Trumbowyg/documentation/#remove-format-pasted
-    html = html.replace(/<(.+?)style="(.|\s)*?"(.*?)>/g, '<$1$3>');
     return html;
 }
 
