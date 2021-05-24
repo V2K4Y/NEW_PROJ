@@ -88,6 +88,11 @@
                 $(".NwPartnerSlider").lightSlider({loop:true, keyPress:true, item:7, auto:true, speed:500, pauseOnHover:true});
                 //comment slide
                 $("#NwH_partner_slider").lightSlider({ loop:true, keyPress:true, item:3, auto:true, speed:500, pauseOnHover:true, responsive:[{ breakpoint:480, settings: { item:1, slideMove:1}}]});
+                
+                let ref = new URLSearchParams(window.location.search).get('ref');
+                if (ref == 'popular_exams') {
+                    document.getElementById("popular_exam_tracker").scrollIntoView();
+                }
             });
             // getVideoSliderData();
             if(location.host == 'testseries.javatpoint.com') {

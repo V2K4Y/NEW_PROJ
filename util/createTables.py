@@ -696,6 +696,7 @@ Column details:
                 It assists the operatins team to know the coupons used in a range of loacl_id.
                 It starts with a larger offset, and hence not in sync with primary key
     • batch_id: "batch_id" is used to group all newly created coupons.
+    • alloted_user_id: "alloted_user_id" is used to store the id of user to which coupon is alloted.
 
 Coupon Specific details
     ctype 3
@@ -722,8 +723,10 @@ CREATE TABLE eg_%s_coupons (
     expiry_date TIMESTAMP WITH TIME ZONE NOT NULL,
     local_id INTEGER,
     batch_id INTEGER NOT NULL,
+    alloted_user_id INTEGER,
     PRIMARY KEY(ID),
-    FOREIGN KEY (coupongroup_id) REFERENCES eg_coupon_groups(ID)
+    FOREIGN KEY (coupongroup_id) REFERENCES eg_coupon_groups(ID),
+    FOREIGN KEY (alloted_user_id) REFERENCES eg_%s_users(ID)
 );
 '''
 
@@ -3491,7 +3494,7 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             await connection.execute(eg_user_report % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_report_question % (eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_ranker % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
-            await connection.execute(eg_coupons % eg_hosttable_prefix)
+            await connection.execute(eg_coupons % (eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_payment_temp_session % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_payment_transactions % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_user_id_package_map % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))

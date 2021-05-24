@@ -4398,7 +4398,7 @@ class PaymentHandler(BaseHandler):
         # Verify gateway_type: ['payu', 'razor', 'paytm', 'mobik', 'paypl', 'googl']
         # There is one more possible value of this 'COD'
         # That has a separate pre payment class "OfflineModePrePayment" (as its flow didn't fit directly) instead of functions like "payUmoneyPrePayment" as called here.
-        if gateway_type not in ['payu', 'razor', 'paytm', 'mobik', 'paypl', 'googl']:
+        if gateway_type not in ['payu', 'razor', 'paytm', 'mobik', 'paypl', 'googl', 'edwar']:
             return self.write_api_response("", False, "Invalid payment gateway")
 
         if allot_package_user_id:
@@ -4562,6 +4562,10 @@ class PaymentHandler(BaseHandler):
                 gateway_txnid = await mobikwikPrePayment(self, txnid, final_package_name, final_amount, user)
             elif gateway_type == 'paypl':
                 gateway_txnid = await payPalPrePayment(self, txnid, final_package_name, final_amount, user)
+            elif gateway_type == 'edwar':
+                gateway_txnid = await edwaarPrePayment(self, txnid, final_package_name, final_amount, user)
+                if not gateway_txnid:
+                    return
             elif gateway_type == 'googl':
                 if ts_package_id is not None:
                     # Currently in google playstore, only testseries products are listed.
@@ -4927,6 +4931,78 @@ async def payPalPrePayment(self, txnid, final_package_name, final_amount, user):
         return None
 
 
+async def edwaarPrePayment(self, txnid, final_package_name, final_amount, user):
+    EDWAAR_TRANSACTION_URL = os.getenv('EDWAAR_TRANSACTION_URL')
+    EDWAAR_TRANSACTION_CONFIRMATION_URL = os.getenv('EDWAAR_TRANSACTION_CONFIRMATION_URL')
+    EDWAAR_PARTNER_KEY = os.getenv('EDWAAR_PARTNER_KEY')
+    EDWAAR_PARTNER_CODE = os.getenv('EDWAAR_PARTNER_CODE')
+    EDWAAR_SALT = os.getenv('EDWAAR_SALT')
+
+    # Fetch VLE id from user meta
+    async with self.settings['pool'].acquire() as connection:
+        q = 'SELECT meta_value FROM eg_%s_usermeta WHERE meta_key=$1 AND user_id=$2;' % self.eg_hosttable_prefix
+        vle_id = await connection.fetchval(q, 'vle_id', self.current_user)
+    vle_session = self.get_cookie('vle_session')
+    if not vle_id or not vle_session:
+        return
+
+    # header
+    headers = {
+        'content-type': 'application/json',
+        'partner_key': EDWAAR_PARTNER_KEY,
+        'partner_code': EDWAAR_PARTNER_CODE,
+        'hash': ''
+    }
+
+    # STEP 1. Transaction 
+    # generate hash string
+    transaction_raw_string = '/wallet/apis/transaction#%s#%s' % (vle_id, EDWAAR_SALT)
+    transaction_hash_string = await IOLoop.current().run_in_executor(None, sha512, transaction_raw_string.encode('utf-8'))
+    headers['hash'] = transaction_hash_string.hexdigest()
+    
+    transaction_params = {
+        'vle_id': vle_id,
+        'vle_session': vle_session,
+        'service_name': 'EDUGORILLA Package Purchase Payment',
+        'customer_name': user['user_name'],
+        'customer_mobile': user['user_phone'],
+        'txn_ref_no': txnid,
+        'txn_amount': final_amount
+    }
+    async with aiohttp.ClientSession() as session:
+        transaction_res = await session.post(EDWAAR_TRANSACTION_URL, data=escape.json_encode(transaction_params), headers=headers)
+        if transaction_res:
+            transaction_response = escape.json_decode(await transaction_res.text())
+            if transaction_response.get('status') != 'Success':
+                self.write_api_response("", False, transaction_response.get('message'))
+                return False
+
+        # STEP 2. Transaction Confirmation
+        # generate hash string
+        transaction_confirmation_raw_string = '/wallet/apis/transaction_confirmation#%s#%s' % (vle_id, EDWAAR_SALT)
+        transaction_confirmation_hash_string = await IOLoop.current().run_in_executor(None, sha512, transaction_confirmation_raw_string.encode('utf-8'))
+        headers['hash'] = transaction_confirmation_hash_string.hexdigest()
+        
+        transaction_confirmation_params = {
+            'vle_id': vle_id,
+            'service_name': 'EDUGORILLA Package Purchase Payment',
+            'txn_ref_no': txnid
+        }
+        transaction_confirmation_res = await session.post(EDWAAR_TRANSACTION_CONFIRMATION_URL, data=escape.json_encode(transaction_confirmation_params), headers=headers)
+        if transaction_confirmation_res:
+            transaction_confirmation_response_data = escape.json_decode(await transaction_confirmation_res.text())
+            if transaction_confirmation_response_data.get('status') == 'Success':
+                response_ds = {
+                    'gateway_txnid': transaction_confirmation_response_data['data']['txn_id'],
+                    'package_name': final_package_name
+                }
+                self.write_api_response(response_ds)
+                return transaction_confirmation_response_data['data']['txn_id']
+            else:
+                self.write_api_response("", False, transaction_confirmation_response_data.get('message'))
+                return False
+
+
 async def payGoogleInAppPrePayment(self, txnid, ts_package_id):
     async with self.settings['pool'].acquire() as connection:
         # eg_android_app_exam_packages table stores the mapping of google in app_products's id with ts_package_id, and is being generated by the
@@ -5288,6 +5364,82 @@ class GoogleInAppPostPayment(BaseHandler):
             return self.write_api_response("", False, "Invalid Device")
 
 
+class EdwaarPostPayment(BaseHandler):
+    @authenticated
+    async def post(self):
+        EDWAAR_SAVE_ORDER_URL = os.getenv('EDWAAR_SAVE_ORDER_URL')
+        EDWAAR_PARTNER_KEY = os.getenv('EDWAAR_PARTNER_KEY')
+        EDWAAR_PARTNER_CODE = os.getenv('EDWAAR_PARTNER_CODE')
+        EDWAAR_SALT = os.getenv('EDWAAR_SALT')
+
+        data = escape.json_decode(self.request.body)
+        gateway_txnid = data['gateway_txnid']
+
+        # Get required data from payment_temp_session table
+        async with self.settings['pool'].acquire() as connection:
+            q = "SELECT txnid, user_id, amount::FLOAT FROM eg_%s_payment_temp_session WHERE gateway_txnid=$1" % self.eg_hosttable_prefix
+            txn_data = await connection.fetchrow(q, gateway_txnid)
+            if not txn_data:
+                return self.write_api_response("", False, "Invalid transaction!")
+
+            q = 'SELECT meta_value FROM eg_%s_usermeta WHERE meta_key=$1 AND user_id=$2;' % self.eg_hosttable_prefix
+            vle_id = await connection.fetchval(q, 'vle_id', self.current_user)
+            if not vle_id:
+                return self.write_api_response("", False, "VLE id missing!")
+
+            q = 'SELECT user_email FROM eg_%s_users WHERE ID=$1;' % self.eg_hosttable_prefix
+            user_email = await connection.fetchval(q, txn_data['user_id'])
+            if not user_email:
+                return self.write_api_response("", False, "User email missing!")
+
+        # Save Order
+        vle_session = self.get_cookie('vle_session')
+        if not vle_session:
+            return self.write_api_response("", False, "VLE session missing!")
+        # generate hash string
+        save_order_raw_string = '/vendor/apis/save_order#%s#%s' % (vle_id, EDWAAR_SALT)
+        save_order_hash_string = await IOLoop.current().run_in_executor(None, sha512, save_order_raw_string.encode('utf-8'))
+        # headers
+        headers = {
+            'content-type': 'application/json',
+            'partner_key': EDWAAR_PARTNER_KEY,
+            'partner_code': EDWAAR_PARTNER_CODE,
+            'hash': save_order_hash_string.hexdigest()
+        }
+        save_order_params = {
+            'vle_id': vle_id,
+            'vle_session': vle_session,
+            'service_name': 'EDUGORILLA Package Purchase Payment',
+            'txn_ref_no': txn_data['txnid'],
+            'edwaar_txn_id': gateway_txnid,
+            'order_id': 'EDU%s' % txn_data['txnid'],
+            'order_package_name': data['package_name'],
+            'order_date': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+            'order_data': [{
+                "name": data['package_name'],
+                "description": data['package_name'],
+                "price": txn_data['amount'],                                            
+                "subscription": 12,
+                "image_url": ""
+
+            }],
+            'order_status':'Delivered',
+            'invoice_number': await IOLoop.current().run_in_executor(None, random.randint, 10000000, 99999999),
+            'customer_unique_id': txn_data['user_id'],
+            'customer_email': user_email
+        }
+        async with aiohttp.ClientSession() as session:
+            save_order_res = await session.post(EDWAAR_SAVE_ORDER_URL, data=escape.json_encode(save_order_params), headers=headers)
+            if save_order_res:
+                response_ds = escape.json_decode(await save_order_res.text())
+                if response_ds.get('result') == 'Success':
+                    return await awaitPaymentSuccess(**genPaySuccessAttrs(self, gateway_txnid, txn_data['amount']))
+                else:
+                    self.write_api_response("", False, 'Transaction failed!')
+            else:
+                self.write_api_response("", False, 'Transaction error!')
+
+
 # Webhook for payment confirmation
 class PaymentWebhook(BaseHandler):
     async def post(self, gateway_type):
@@ -5595,7 +5747,7 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
                 handler_api_response(1)
             else:
                  handler_redirect("/payment/success?q=%s" % success_uri_data)
-        elif gateway_type in ['razor', 'paypl', 'googl']:
+        elif gateway_type in ['razor', 'paypl', 'googl', 'edwar']:
             if x_device_auth_mech == 'header_based':
                 handler_api_response(1)
             else:
@@ -6306,6 +6458,12 @@ class CryptCBCLogin(BaseHandler):
             user_name = await self.sanitize_input(decrypted_json['name'])
             user_email = await self.sanitize_input(decrypted_json['email'])
             user_phone = await sanitizePhoneNo(decrypted_json['mobile'])
+            # VLE id & VLE session is only available in eDwaar
+            vle_id = decrypted_json.get('vle_id')
+            vle_session = decrypted_json.get('vle_session')
+            # Check the client is edwaar or not
+            isEdwaar = True if self.eg_hosttable_prefix == 515 else False
+
             if len(user_phone) != 10:
                 # "sanitizePhoneNo" doesn't make sure that number is of 10 digit. Hence we are additionally making that check here.
                 user_phone = None
@@ -6318,6 +6476,18 @@ class CryptCBCLogin(BaseHandler):
                 # As of now we aren't taking picture from the client. But that is a required parameter for "autoLoginSignupSSO"
                 'picture': ''
             }
+            if isEdwaar:
+                if vle_id and vle_session:
+                    user_details['vle_id'] = await self.sanitize_input(vle_id)
+                    vle_session = await self.sanitize_input(vle_session)
+                    self.set_cookie("vle_session", vle_session, domain=self.eg_hosttable_meta['cookie_domain'], expires_days=7)
+
+                    # Set a cookie to identify the users who has logged in through encrypted link
+                    buy_package_url = '/agent_dashboard?action=vle_buy_package'
+                    encoded_buy_package_url = urlsafe_b64encode(buy_package_url.encode()).decode('utf-8')
+                    self.set_cookie("vle_buy_package", encoded_buy_package_url, domain=self.eg_hosttable_meta['cookie_domain'], expires_days=3)
+                else:
+                    return self.write_api_response("", False, "VLE id or session missing!")
         except Exception:
             error_traceback = traceback.format_exc()                                                            # Extract error traceback
             signature = "Date: %s\nURL: %s\nHost: %s" % (getCurrentTime(), self.request.uri, self.request.host) # Add a signature containing timestamp, and URL for later debugging
@@ -6341,9 +6511,8 @@ class CryptCBCLogin(BaseHandler):
 
         # If the "redirect_url" was not passed, then open the homepage of the client
         if redirect_url is None:
-            return self.redirect(self.eg_hosttable_meta['fqdn'])
-        else:
-            return self.redirect(redirect_url)
+            redirect_url = self.eg_hosttable_meta['fqdn']
+        return self.redirect(redirect_url)
 
 
 class GramHaatUseCase(BaseHandler):
@@ -6404,13 +6573,18 @@ class GramHaatUseCase(BaseHandler):
             encoded_buy_package_url = urlsafe_b64encode(buy_package_url.encode()).decode('utf-8')
             self.set_cookie("gram_hatt_special_user", encoded_buy_package_url, domain=self.eg_hosttable_meta['cookie_domain'], expires_days=3)
             
-            return self.render('gram_haat_page.html', page_type='homepage')
+            gram_haat_page_main_url = '/api/v1/gram_haat/user_login'
+            gram_haat_page_urls = {
+                'buy_package': '%s?action=buy_package' % gram_haat_page_main_url,
+                'create_user': '%s?action=create_new_user' % gram_haat_page_main_url
+            }
+            return self.render('vle_page.html', page_type='homepage', page_urls=gram_haat_page_urls)
 
         elif action == 'buy_package':
-            return self.render('gram_haat_page.html', page_type='buy_package')
+            return self.render('vle_page.html', page_type='buy_package')
         
         elif action == 'create_new_user':
-            return self.render('gram_haat_page.html', page_type='create_new_user')
+            return self.render('vle_page.html', page_type='create_new_user')
 
     @authenticated
     async def post(self):
@@ -6618,7 +6792,7 @@ class GenericHandler(BaseHandler):
 
         else:
             return self.write_api_response('', False, 'Invalid Request')
-
+    
     @authenticated
     async def post(self):
         action = self.get_argument('action', None)
@@ -6692,6 +6866,104 @@ class GenericHandler(BaseHandler):
             return self.write_api_response('', False, 'Invalid Request')
 
 
+class VLEOperations(BaseHandler):
+    async def post(self):
+        action = self.get_query_argument('action', None)
+        if action is None:
+            return self.write_api_response('', False, 'Invalid request!')
+        
+        # Resolve the header check
+        header_response = {'status': False, 'msg': ''}
+        # Check request authorization
+        authorization_key = self.request.headers.get("Authorization")
+        if not authorization_key:
+            header_response['msg'] = "Unauthorized"
+            self.set_status(401)
+            return self.write(header_response)
+
+        async with self.settings['pool'].acquire() as connection:
+            q = "SELECT COUNT(1) AS valid_key FROM eg_whitelabel_clients WHERE id=$1 AND api_key=$2"
+            resp = await connection.fetchval(q, self.eg_hosttable_prefix, authorization_key)
+        if not resp:
+            header_response['msg'] = "Invalid Authorization"
+            self.set_status(401)
+            return self.write(header_response)
+
+        # Json decode the payload
+        data = escape.json_decode(self.request.body)
+        
+        if action == 'create_discount_coupon':
+            percent_discount = float(data['percent_discount'])
+            vle_id = await self.sanitize_input(data['vle_id'])
+
+            # Check VLE id is valid or not
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT user_id FROM eg_%s_usermeta WHERE meta_key = $1 AND meta_value = $2" % self.eg_hosttable_prefix
+                alloted_user_id = await connection.fetchval(q, "vle_id", vle_id)
+            if not alloted_user_id:
+                self.set_status(400)
+                return self.write_api_response("", False, "The provided VLE Id does not exist in database")
+
+            # Check Maximum discount percentage. It should be equal or less than 10%
+            if not percent_discount or percent_discount > 10:
+                self.set_status(400)
+                return self.write_api_response("", False, "Invalid precentage discount")
+
+            if not isinstance(data, dict):
+                self.set_status(400)
+                return self.write_api_response("", False, "Invalid JSON body")
+
+            coupon_code = uuid4().hex[:10]              # Maximum Coupon Code length should be 10
+            coupon_type = 1
+            coupon_price = 0                            # Price paid to get this coupon. Irrelevant.
+            total_issueable = 9999                      # Can be used this many times
+            max_discount = 0                            # 0 implies not applicable
+            per_user_count = 1                          # How many times a single user can use it
+            expiry_date = "31/Dec/2026 11:59:59 PM"     # This is a random date from future. Ideally it is to be moved to front-end and must be choose by client. Currently its kept here to keep things simple.
+            min_cart_value = 99
+
+            # The coupon group which lists the packages on which the current coupon will be applicalble
+            # '1008' is a special coupon group that represents all packages
+            all_packages_coupon_group = '1008'
+
+            expiry_date = datetime.strptime(expiry_date, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC'))
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    # Get coupon group id (ID) from coupon group code (group_code)
+                    q = "SELECT ID FROM eg_coupon_groups WHERE group_code=$1;"
+                    coupongroup_id = await connection.fetchval(q, all_packages_coupon_group)
+                    # Get batch_id which is length of table eg_coupons+1
+                    q = "SELECT COUNT(1) FROM eg_%s_coupons" % self.eg_hosttable_prefix
+                    coupon_table_length = await connection.fetchval(q)
+                    batch_id = coupon_table_length + 1
+
+                    q = '''
+                        INSERT INTO eg_%s_coupons (coupongroup_id, coupon_type, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, percent_discount, EXPIRY_DATE, batch_id, alloted_user_id)
+                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+                        RETURNING ID;
+                        ''' % self.eg_hosttable_prefix
+                    coupon_id = await connection.fetchval(q, coupongroup_id, coupon_type, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, percent_discount, expiry_date, batch_id, alloted_user_id)
+            
+            if coupon_id:
+                response_ds = {
+                    "coupon_code": coupon_code
+                }
+                return self.write_api_response(response_ds)
+        
+        elif action == 'check_vle_status':
+            vle_id = await self.sanitize_input(data['vle_id'])
+
+            # Check VLE id is valid or not
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT COUNT(1) FROM eg_%s_usermeta WHERE meta_key = $1 AND meta_value = $2" % self.eg_hosttable_prefix
+                vle_count = await connection.fetchval(q, "vle_id", vle_id)
+            if vle_count == 0:
+                self.set_status(400)
+                return self.write_api_response("", False, "The provided VLE Id does not exist in database")
+            return self.write_api_response(1)
+
+            
 class ManageBookQuery(BaseHandler):
     async def get(self):
         action = self.get_argument("action", None)

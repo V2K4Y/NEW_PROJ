@@ -47,6 +47,8 @@ class Application(tornado.web.Application):
             (r"/test-series-solution-for-coaching-classes", handlers.common.WhitelabelEnquiryNewLandingPage),
             # Route for promotional landing page
             (r"/free-tests", handlers.common.PromotionalLandingPage),
+            # route for agent dashboard
+            (r"/agent_dashboard", handlers.common.AgentDashboard),
             (r"/book_query", handlers.common.BookQueryLandingPage),
 
             ##################
@@ -118,6 +120,7 @@ class Application(tornado.web.Application):
             (r"/payment/gateways/paytm", handlers.api.PayTMPostPayment),
             (r"/payment/gateways/mobikwik", handlers.api.MobiKwikPostPayment),
             (r"/payment/gateways/paypal", handlers.api.PaypalPostPayment),
+            (r"/payment/gateways/edwaar", handlers.api.EdwaarPostPayment),
             (r"/payment/success", handlers.common.PaymentSuccess),
             (r"/payment/failure", handlers.common.PaymentFailure),
             (r"/payment/webhook/5c5294562b90a/([a-z]+)", handlers.api.PaymentWebhook),
@@ -359,7 +362,9 @@ class Application(tornado.web.Application):
             ##########################################################################################
             (r"/api/v1/gram_haat/user_login", handlers.api.GramHaatUseCase),
             ##########################################################################################
-            (r"/analytics/used_coupons", handlers.common.UsedCouponAnalytics)
+            (r"/analytics/used_coupons", handlers.common.UsedCouponAnalytics),
+            ##########################################################################################
+            (r"/api/v1/vle_operations", handlers.api.VLEOperations)
         ]
         super(Application, self).__init__(handlers=routes, **config)
         # For the world to exist peacefully, this application should always listen on localhost.
