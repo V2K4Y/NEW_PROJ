@@ -1537,7 +1537,7 @@ class TaxonomyCreateL5(BaseHandler):
                             INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
                             INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
                             INNER JOIN eg_l2_id_global_question_tags_mapping AS EGL2GQTM ON EGL2GQTM.l2_id = L2.ID
-                            INNER JOIN eg_%s_question_quality_check_tracking AS EGQCT ON EGQCT.test_id = EGQTM.l5_id
+                            INNER JOIN eg_%s_question_quality_check_tracking AS EGQCT ON EGQCT.test_id = EGQTM.l5_id AND EGQCT.sec_id = EGQTM.sec_id AND EGQCT.q_id = EGQTM.q_id
                             WHERE EGQTM.que_topic_id = $1 AND EGQTM.lang_id = ANY($2::INT[]) AND EGQTM.que_signature IS NOT NULL AND EGQCT.status AND EGQCT.qc_review_user_id IS NOT NULL %s
                             GROUP BY EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id
                             HAVING COUNT(distinct EGQTM.lang_id) = $3
