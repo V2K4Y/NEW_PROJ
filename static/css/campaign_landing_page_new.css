@@ -232,7 +232,7 @@
     transform: rotateY(180deg);
 }
 .test-card-front {
-    background: url("/static/images/Campaign_page_new/test_series_front.png");
+    background: url("/static/images/Campaign_page_new/test_series_front_1.png");
     background-repeat: no-repeat;
     background-size: cover;
     position: absolute;
@@ -258,7 +258,7 @@
     transform: rotateY(180deg);
 }
 .book-card-front {
-    background: url("/static/images/Campaign_page_new/books_front.png");
+    background: url("/static/images/Campaign_page_new/books_front_1.png");
     background-repeat: no-repeat;
     background-size: cover;
     position: absolute;
@@ -290,9 +290,10 @@
     color: #000000;
     text-align: center;
     font-weight: 700;
+    padding-left: 10px;
 }
 .pi-card-front {
-    background: url("/static/images/Campaign_page_new/mock_interviews_front.png");
+    background: url("/static/images/Campaign_page_new/mock_interviews_front_1.png");
     background-repeat: no-repeat;
     background-size: cover;
     position: absolute;
@@ -321,7 +322,7 @@
     align-items: center;
 }
 .quiz-card-front {
-    background: url("/static/images/Campaign_page_new/quiz_front.png");
+    background: url("/static/images/Campaign_page_new/quiz_front_1.png");
     background-repeat: no-repeat;
     background-size: cover;
     position: absolute;
@@ -358,15 +359,15 @@
 .ribbon-card {
     max-height: 300px;
     max-width: 250px;
-    min-height: 170px;
-    min-width: 212px;
+    min-height: 190px;
+    min-width: 237px;
     position: relative;
 }
 .ribbon-text {
     position: absolute;
-    top: 15px;
-    left: 5px;
-    font-size: 0.55rem;
+    top: 18px;
+    left: 6px;
+    font-size: 0.7rem;
     font-weight: 600;
     margin-bottom: 0;
     letter-spacing: 0.05rem;
@@ -395,6 +396,41 @@
     height: 0px;
     width: 10%;
     border-bottom: 3px solid #a2100b;     
+}
+.exit-popup {
+    color: black;
+    background-color: #26eea0;
+    position: relative;
+    padding: 6% 0 6% 13%;
+    border-radius: 0.6rem;
+    font-size: 1rem;
+    font-weight: 600;
+}
+.exit-popup::before {
+    content: '';
+    position: absolute;
+    top: 38%;
+    left: 12%;
+    width: 28px;
+    height: 15px;
+    background: url("/static/images/Campaign_page_new/right_arrow.png");
+    background-repeat: no-repeat;
+}
+.user-persuasion-container {
+    z-index: 40;
+    background-color: rgba(0, 0, 0, 0.7);
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    width: 100vw;
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+}
+.exit-popup_content {
+    background-image: url("/static/images/Campaign_page_new/exit_popup.png");
+    background-size: 100% 100%;
 }
 .test-topics {
     font-size: 1rem;
@@ -670,6 +706,9 @@ input[type=number] {
     }
 }
 @media only screen and (max-width: 720px) {
+    .exit-popup::before {
+        left: 5%;
+    }
     .mobile-text-center {
         text-align: center;
     }

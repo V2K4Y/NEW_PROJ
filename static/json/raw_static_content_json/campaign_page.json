@@ -30,7 +30,10 @@
                 "वास्तविक परीक्षाओं की तरह डिजिटल टाइमर",
                 "विस्तृत समाधानों से सुसज्जित पुस्तकें",
                 "अब तक के",
-                "में सफल चयन"
+                "में सफल चयन",
+                "परीक्षाएं",
+                "इकाइयां बिकी",
+                "लाइव सत्र"
             ],
             "1": ["Test Series",
                 "Mock Tests",
@@ -49,7 +52,10 @@
                 "Digital Timer as in the real exams",
                 "Books equipped with detailed solutions",
                 "Successful Selections in",
-                "till date"
+                "till date",
+                "Tests",
+                "Units Sold",
+                "live sessions"
             ]
         },
         "test_series_desc": {
