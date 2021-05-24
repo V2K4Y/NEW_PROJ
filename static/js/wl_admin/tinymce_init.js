@@ -83,15 +83,20 @@ function initializeTinyMCE(id, plugins="", overview_temp_tool=false) {
 				`
             }
 			if (elements_html !== '') {
-				html = `<div class="container-fluid overview_template">
-							<div class="row">
-								<div class="col-sm-12 col-lg-6 overview_card">
-									${elements_html}
-								</div>
-								<div class="col-sm- col-lg-6 latest_updates_card">
-								</div>
-							</div>
-						</div>`
+		html = `
+			<p></p>
+            <div class="container-fluid overview_template">
+				<div class="row">
+					<div class="col-sm-12 col-lg-6 overview_card">
+						<div class="overview_title_div"></div>
+						${elements_html}
+					</div>
+					<div class="col-sm-12 col-lg-6 latest_updates_card">
+						<div class="update_title_div"></div>
+					</div>
+				</div>
+			</div>
+			<p></p>`
 			}
             tinymce.activeEditor.execCommand('mceInsertContent', false, html);
             api.close()
