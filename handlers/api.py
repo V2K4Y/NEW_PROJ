@@ -3022,21 +3022,29 @@ class LoginSignUpWithWithoutOTPHandler(BaseHandler):
         elif action == 'without_otp':
             user_name = await self.sanitize_input(self.get_body_argument('name'))
             mobile_no = await sanitizePhoneNo(self.get_body_argument('phone'))
+            email = await self.sanitize_input(self.get_body_argument('email', ''))
             if not user_name:
                 return self.write_api_response('', False, 'User name should not be blank!')
             if not mobile_no or len(mobile_no) != 10:
                 return self.write_api_response('', False, 'Invalid mobile no!')
 
-            # Check the mobile no already exists or not & if exists then check access level
             async with self.settings['pool'].acquire() as connection:
+                # Check the mobile no already exists or not & if exists then check access level
                 q = "SELECT access_level FROM eg_%s_users WHERE user_phone=$1;" % self.eg_hosttable_prefix
                 user_access_level = await connection.fetchval(q, mobile_no)
-            if user_access_level is not None and user_access_level < 9:
-                return self.write_api_response('', False, 'This phone no already exists!')
-            
+                if user_access_level is not None and user_access_level < 9:
+                    return self.write_api_response('', False, 'This phone no already exists!')
+
+                if email:
+                    # Check the email already exists or not & if exists then check access level
+                    q = "SELECT access_level FROM eg_%s_users WHERE user_email=$1;" % self.eg_hosttable_prefix
+                    user_access_level = await connection.fetchval(q, email)
+                    if user_access_level is not None and user_access_level < 9:
+                        return self.write_api_response('', False, 'This email already exists!')
+
             user_details = {
                 'user_name': user_name,
-                'user_email': "",
+                'user_email': email,
                 'user_phone': mobile_no,
                 # As of now we aren't taking picture from the client. But that is a required parameter for "autoLoginSignupSSO"
                 'picture': ''
