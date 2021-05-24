@@ -55,6 +55,10 @@
             let promise2 = getPopularExamsData().then(function(_){return _;});
             let promise3 = getAllExamsData().then(function(_){return _;});
             $q.all([promise1, promise2, promise3]).then(function(_){
+                let ref = new URLSearchParams(window.location.search).get('ref');
+                if (ref == 'popular_exams') {
+                    document.getElementById("popular_exam_tracker").scrollIntoView();
+                }
                 observer.observe();
                 angular.element('.mbH_testSeies_head').show(50);
                 angular.element('.Nw_mbHomeContent').show(100);

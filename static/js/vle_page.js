@@ -5,10 +5,23 @@ window.init = init();
 
 function init() {
     let qurey_parameters = new URLSearchParams(window.location.search);
+    let page_action = qurey_parameters.get('action');
+    if (page_action == 'vle_buy_package') {
+        document.title = 'Buy Package';
+    }
+    else if (page_action == 'vle_create_new_user') {
+        document.title = 'Create New User';
+    }
     let raw_package_url = qurey_parameters.get('p');
-    let package_url = atob(raw_package_url);
-    $("#package_url").val(package_url);
-    getPackageDetails();
+    if (raw_package_url) {
+        let package_url = atob(raw_package_url);
+        $("#package_url").val(package_url);
+        getPackageDetails();
+    }
+    if (getCookie('vle_session')) {
+        $('#buy_package').attr('href', `${location.origin}?ref=popular_exams`);
+        $('#create_new_user').attr('target', '_blank');
+    }
 }
 
 function getPackageDetails() {
@@ -26,7 +39,7 @@ function getPackageDetails() {
     let data = {
         package_id: package_id
     };
-    let url = '/api/v1/gram_haat/user_login?action=fetch_package_details';
+    let url = `${location.pathname}?action=fetch_package_details`;
     $.post(url, data).done(function(response) {
         if (response.status) {
             PACKAGE_DETAILS = response.result.data;
@@ -77,7 +90,7 @@ function getUserDetails() {
     let data = {
         search_text: user_search_text
     };
-    let url = '/api/v1/gram_haat/user_login?action=fetch_user_details';
+    let url = `${location.pathname}?action=fetch_user_details`;
     $.post(url, data).done(function(response) {
         if (response.status) {
             USER_DETAILS = response.result.data;
@@ -183,6 +196,56 @@ function completeRazorpayPayment(result) {
     });
 }
 
+function initPayment() {
+    if (getCookie('vle_session')) {
+        return initEdwaarPayment();
+    }
+    else {
+        return initRazorpayPayment();
+    }
+}
+
+function initEdwaarPayment() {
+    $("#purchase_package_btn").prop('disabled', true);
+    let url ='/payment';
+    let data = {
+        'pack_id': PACKAGE_DETAILS.id,
+        'gateway_type': 'edwar',
+        'allot_package_user_id': USER_DETAILS.id
+    };
+    $.post(url, JSON.stringify(data)).done(function(response){
+        if(response.status){
+            completeEdwaarPayment(response.result.data);
+        }
+        else {
+            alert(response.msg);
+            $("#purchase_package_btn").prop('disabled', false);
+        }
+    }).fail(function () {
+        alert('Something went wrong! Please try again later!');
+    });
+    return false;
+}
+
+function completeEdwaarPayment(data) {
+    let url ='/payment/gateways/edwaar';
+    $.post(url, JSON.stringify(data)).done(function(response){
+        if(response.status){
+            $("#package_search_btn").hide();
+            $("#user_search_btn").hide();
+            $("#purchase_details").hide();
+            $("#purchase_complete").fadeIn(200);
+        }
+        else {
+            alert(response.msg);
+        }
+    }).fail(function () {
+        alert('Something went wrong! Please try again later!');
+    }).always(function() {
+        $("#purchase_package_btn").prop('disabled', false);
+    });
+}
+
 function createNewUser() {
     $("#create_new_user_btn").prop('disabled', true);
     $('#create_new_user_result').html('');
@@ -203,7 +266,7 @@ function createNewUser() {
         user_phone: user_phone,
         user_password: user_password
     };
-    let url = '/api/v1/gram_haat/user_login?action=create_new_user';
+    let url = `${location.pathname}?action=create_new_user`;
     $.post(url, user_data).done(function(response, status, request) {
         if (response.status) {
             let success_msg = '✔ Successfully Created New User!',
@@ -255,4 +318,9 @@ function toggle_password() {
     else {
         password_node.attr('type', 'password');
     }
+}
+
+function getCookie(key) {
+    let keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
+    return keyValue ? keyValue[2].replace(/"/g, '') : null;
 }

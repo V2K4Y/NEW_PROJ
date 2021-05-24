@@ -134,6 +134,10 @@ async def autoLoginSignupSSO(self, oidc_fmt_user_info, just_get_user_id=False):
                                                                             ($1, 'coi', '[]'), \
                                                                             ($1, 'profile_pic', '%s');" % (self.eg_hosttable_prefix, oidc_fmt_user_info['picture'] if oidc_fmt_user_info['picture'] else "")
                 await connection.execute(q, uid)
+                # Save vle id in user meta for eDwaar
+                if oidc_fmt_user_info.get('vle_id'):
+                    q = "INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value) VALUES ($1, $2, $3);" % self.eg_hosttable_prefix
+                    await connection.execute(q, uid, 'vle_id', oidc_fmt_user_info.get('vle_id'))
         # Check if "ID needs to be returned" or "cookie needs to be set for AUTO-LOGIN"
         if just_get_user_id:
             # Set header to distinguish between login & signup

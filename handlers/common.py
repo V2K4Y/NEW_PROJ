@@ -6,10 +6,10 @@ from urllib.parse import urlencode
 import tornado.ioloop
 from tornado.web import authenticated, escape
 
-from settings import seo_transform, userTestAccessEligibility, getWhitelabelClientMediaLocation
+from settings import seo_transform, userTestAccessEligibility, getWhitelabelClientMediaLocation, sanitizePhoneNo
 
 from .base import BaseHandler, privdomainauthenticated
-from .sso_utils import crossDomainCookie_DELETE
+from .sso_utils import crossDomainCookie_DELETE, autoLoginSignupSSO
 from .api import getPackageDetails
 ##############################################
 # Daily News
@@ -923,3 +923,77 @@ class ExamArticle(BaseHandler):
                 response_ds['article_links'] = [[_['post_title'], _['post_url_slug'], _['post_sidebar_title']] for _ in db_result_article_links]
 
             return self.write_api_response(response_ds)
+
+
+class AgentDashboard(BaseHandler):
+    @authenticated
+    async def get(self):
+        action = self.get_argument('action', None)
+        
+        vle_page_main_url = '/agent_dashboard'
+        vle_page_urls = {
+            'buy_package': '%s?action=vle_buy_package' % vle_page_main_url,
+            'create_user': '%s?action=vle_create_new_user' % vle_page_main_url
+        }
+
+        if action is None:
+            return self.write_api_response('', False, 'Wrong URL!')
+
+        elif action == 'vle_home':
+            return self.render('vle_page.html', page_type='homepage', page_urls=vle_page_urls)
+
+        elif action == 'vle_buy_package':
+            return self.render('vle_page.html', page_type='buy_package', page_urls=vle_page_urls)
+        
+        elif action == 'vle_create_new_user':
+            return self.render('vle_page.html', page_type='create_new_user', page_urls=vle_page_urls)
+    
+    @authenticated
+    async def post(self):
+        action = self.get_argument('action', None)
+
+        if action == 'fetch_package_details':
+            package_id = int(self.get_body_argument('package_id'))
+            async with self.settings['pool'].acquire() as connection:
+                # Get package details
+                q = '''
+                    SELECT EP.ID, EPWL.pack_name, EPWL.pack_curr_price::FLOAT AS pack_price, EP.validity::INTEGER
+                    FROM eg_exam_packages AS EP
+                    INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
+                    WHERE EP.ID=$1;
+                    ''' % self.eg_hosttable_prefix
+                res = await connection.fetchrow(q, package_id)
+            response_ds = dict(res) if res else dict()
+            return self.write_api_response(response_ds)
+
+        elif action == 'fetch_user_details':
+            search_text = self.get_argument('search_text')
+            if search_text.isdigit():
+                search_column = 'user_phone'
+            else:
+                search_column = 'user_email'
+                search_text = await self.sanitize_input(search_text)
+
+            async with self.settings['pool'].acquire() as connection:
+                q = 'SELECT id, user_name, user_email, user_phone FROM eg_%s_users WHERE %s=$1 ORDER BY id;' % (self.eg_hosttable_prefix, search_column)
+                res = await connection.fetchrow(q, search_text)
+            response_ds = dict(res) if res else dict()
+            return self.write_api_response(response_ds)
+
+        elif action == 'create_new_user':
+            user_name = await self.sanitize_input(self.get_body_argument('user_name'))
+            user_email = await self.sanitize_input(self.get_body_argument('user_email'))
+            user_phone = await sanitizePhoneNo(self.get_body_argument('user_phone'))
+            user_pasword = self.get_body_argument('user_password')
+
+            if user_name and user_email and user_phone:
+                user_details = {
+                    'user_name': user_name,
+                    'user_email': user_email,
+                    'user_phone': user_phone,
+                    'user_password': user_pasword,
+                    # As of now we aren't taking picture from the client. But that is a required parameter for "autoLoginSignupSSO"
+                    'picture': ''
+                }
+                await autoLoginSignupSSO(self, user_details, just_get_user_id=True)
+                self.write_api_response(1)

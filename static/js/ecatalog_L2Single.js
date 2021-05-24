@@ -626,9 +626,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			'exam_id' : l2_id
 		});
 		let val = $("input:radio[name=radio-group-normal]:checked").val();
-		let gram_hatt_cookie = getCookie('gram_hatt_special_user');
-		if (gram_hatt_cookie) {
-			let decoded_data = atob(gram_hatt_cookie);
+		let redirect_cookie = getCookie('gram_hatt_special_user') || getCookie('vle_buy_package');
+		if (redirect_cookie) {
+			let decoded_data = atob(redirect_cookie);
 			let pack_url_encoded = btoa(`${location.origin}${val}`);
 			val = `${decoded_data}&p=${pack_url_encoded}`;
 		}

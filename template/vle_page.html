@@ -1,27 +1,42 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Gram Haat</title>
+    <title>VLE Dashboard</title>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="{{ static_url('node_modules/coreui/dist/vendors/jquery/js/jquery.min.js') }}"></script>
     <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <style>
+        .menu {
+            border: 1px solid black;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+    </style>
 </head>
 <body>
+    <header>
+        <div class="menu">
+        <a href="/">HOME</a> &nbsp;&nbsp; | &nbsp;&nbsp;
+        <a href="{{page_urls.get('buy_package')}}" id="buy_package">BUY PACKAGE</a> &nbsp;&nbsp; | &nbsp;&nbsp;
+        <a href="{{page_urls.get('create_user')}}" id="create_new_user">CREATE NEW USER</a>
+        </div>
+    </header>
     {% if page_type == 'homepage' %}
     <div style="text-align: center;" >
-        <h1>Gram Haat Menu</h1>
+        <h1>VLE Menu</h1>
     </div>
     <div>
         <ol>
             <li><a target="_self" href="/">Open Homepage</a></li>
-            <li><a target="_self" href="/api/v1/gram_haat/user_login?action=buy_package">Buy Package for Student</a></li>
-            <li><a target="_self" href="/api/v1/gram_haat/user_login?action=create_new_user">Create New User</a></li>
+            <li><a target="_self" href="{{page_urls.get('buy_package')}}">Buy Package for Student</a></li>
+            <li><a target="_self" href="{{page_urls.get('create_user')}}">Create New User</a></li>
         </ol>
     </div>
     {% elif page_type == 'buy_package' %}
     <div style="text-align:center">
         <h2>Buy Package for Student</h2>
+        <!-- <b>Create New User</b> -->
     </div>
     <div style="text-align:center">
         <div id="package_details" style="max-width: 70%;margin: 0 auto;">
@@ -53,7 +68,7 @@
         </div>
         <div id="purchase_details" style="text-align: center; display: none;">
             <br />
-            <form onsubmit="return initRazorpayPayment();">
+            <form onsubmit="return initPayment();">
                 <button type="submit" name="purchase_package_btn" id="purchase_package_btn">Purchase</button>
             </form>
         </div>
@@ -70,6 +85,7 @@
     {% elif page_type == 'create_new_user' %}
     <div style="text-align:center">
         <h2>Create New User</h2>
+        <!-- <b>Buy Package</b> -->
     </div>
     <div style="text-align:center">
         <div id="create_new_user" style="max-width: 70%;margin: 0 auto;">
@@ -113,6 +129,6 @@
         </div>
     </div>
     {% end %}
-    <script src="{{ static_url('js/gram_hatt_page.js') }}"></script>
+    <script src="{{ static_url('js/vle_page.js') }}"></script>
 </body>
 </html>
