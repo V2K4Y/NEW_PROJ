@@ -2989,6 +2989,7 @@ Used to store cron script data
       4. autoUpdateInvoiceToReproAPIAndUpdateOrderStatus.py
       5. autoUpdateColumnQueSignature.py
       6. duplicateCurrentAffairsL3L4L5.py
+      7. autoUpdateL2ArticleOverview.py
 '''
 # last_executed column has no default value as for the script which is running for the first time don't have last executed time.
 
