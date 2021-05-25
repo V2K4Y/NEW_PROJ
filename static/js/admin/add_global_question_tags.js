@@ -2,6 +2,7 @@
 
 let LANG_MAP;
 let ARTICLE_DATA = '';
+let TAG_ID_AUTO_SAVING_ARTICLE;
 window.onload = init;
 
 
@@ -223,6 +224,7 @@ function submitEditTagNameForm(){
 
 function showAddEditArticleCard(tag_id, tag_name, article_is_null) {
     tag_name = decodeStringToObject(tag_name);
+    TAG_ID_AUTO_SAVING_ARTICLE = tag_id;
     $('#add_tag_step').hide();
     let article_card_html = `
         <div class="row">
@@ -251,6 +253,7 @@ function showAddEditArticleCard(tag_id, tag_name, article_is_null) {
                 <button type="button" onclick="submitArticleData(${tag_id})" style="margin-top:20px; text-align:center;">Submit</button>
                 <button id="btn_add_img" type="button" onclick="addFileAction(this);">Add Images</button>
             </div>
+            <div class="col-sm-12" id="save_article_msg"><p>Saving...</p></div>
         </div>
         `;
     // Change heading message of Page.
@@ -277,7 +280,7 @@ function getAndShowArticleDataInEditor(tag_id) {
         showArticleEditer();
     });
 }
-function submitArticleData(tag_id) {
+function submitArticleData(tag_id, auto_submit=false) {
     let url = `/admin/global_tagging?action=save_article_data`;
     let formData = new FormData();
     let article_data = $('#article_textarea').val();
@@ -286,7 +289,7 @@ function submitArticleData(tag_id) {
         alert('Please enter article data.');
         return;
     };
-
+    $("#save_article_msg").css("visibility", "visible");
     formData.append('tag_id', tag_id);
     formData.append('article_lang', article_lang);
     formData.append('article_data', article_data);
@@ -302,15 +305,28 @@ function submitArticleData(tag_id) {
         cache: false,
         success: function (resp) {
             if(resp.status) {
-                alert('Article Updated Successfully!');
+                if(!auto_submit){
+                    alert('Article Updated Successfully!');
+                }
             } else {
                 alert(resp.msg);
             }
+            $("#save_article_msg").css("visibility", "hidden");
         }
     }).fail(function () {
+        $("#save_article_msg").css("visibility", "hidden");
+        clearInterval(autoSavingArticle);
         alert('Server Side Error, Please try again later!');
     });
 }
+
+let autoSavingArticle = setInterval(function(){ // Set interval for checking
+    if(TAG_ID_AUTO_SAVING_ARTICLE) {
+        if($('#article_textarea').val()) {
+            submitArticleData(TAG_ID_AUTO_SAVING_ARTICLE, true);
+        }
+    }
+}, 60000);
 
 function deleteTag(tag_id) {
     if(confirm('Confirm?')) {
@@ -373,6 +389,7 @@ function deleteDuplicateTag(tag_id, tag_name) {
 }
 
 function showPrevInterfaceForAddQuestionTag() {
+    TAG_ID_AUTO_SAVING_ARTICLE = undefined;
     ARTICLE_DATA = '';
     $('#header_msg').html('Global Question Tags');
     $('#add_article_step, #delete_tag_step').html('');
