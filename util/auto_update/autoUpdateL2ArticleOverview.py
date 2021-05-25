@@ -24,13 +24,7 @@ ORIGIN_WL_ID = 1
 URL_SLUG_PREFIX = "https://testseries.edugorilla.com/exam-info/"
 
 def getElementsHtml(data, exam_name):
-    html_str = '''
-        <div class="col-sm-12 col-lg-6 latest_updates_card">
-            <div class="update_title_div">
-                <h3 style='font-weight:1000; font-size: 18px'>{0} Latest Updates</h3>
-                <hr>
-            </div>
-        '''.format(exam_name)
+    html_str = ''
     for element_data in data:
         html_str += '''
             <div>
@@ -41,7 +35,19 @@ def getElementsHtml(data, exam_name):
                 </div>
             </div>
         '''.format(URL_SLUG_PREFIX + (element_data[0] if element_data[0] else ''), element_data[1])
-    html_str += '</div>'
+
+    html_str = '''  
+        <div class="col-sm-12 col-lg-4 latest_updates_card">
+            <div class="update_title_div">
+                <h3 style='font-weight:1000; font-size: 18px'>{0} Latest Updates</h3>
+                <hr>
+            </div>
+            <div class="col-sm-12 col-lg-12">
+                {1}
+            </div>
+        </div>
+        '''.format(exam_name, html_str)
+
     return html_str
 
 
@@ -69,7 +75,7 @@ async def main():
         db_result_article_data = await connection.fetch(q, l2_ids, '%' + 'overview' + '%')
 
         q = '''
-            SELECT l2_id, (ARRAY_AGG((post_url_slug, post_title) ORDER BY last_update DESC))[0:4] AS latest_url_slug
+            SELECT l2_id, (ARRAY_AGG((post_url_slug, post_sidebar_title) ORDER BY last_update DESC))[0:4] AS latest_url_slug
             FROM eg_l2_exam_article_data
             WHERE l2_id = ANY($1::INT[]) AND visibility = 9 AND post_title not ILIKE $2
             GROUP BY l2_id;
