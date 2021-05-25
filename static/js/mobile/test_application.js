@@ -148,7 +148,8 @@
 		});
 
 		// Hiding report button for clients
-		$scope.hideReportButton = location.host === 'cevtest.com' ? true : false;
+		let hide_report_portals = ['cevtest.com', 'passkarlo.com']
+		$scope.hideReportButton = hide_report_portals.includes(location.host) ? true : false;
 
 		var fetchLang = function () {
 			$http({method:'GET',url:'/static/json/languages_map.json'}).then(function(response) {
