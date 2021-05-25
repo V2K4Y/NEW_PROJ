@@ -749,10 +749,10 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			var page_data = response.data.page_data;
 			getL2AllArticles(page_data);
 			if (page_data[0]) {
-				$scope.FirstElement = [page_data[0].sidebar_title, page_data[0].card_title, page_data[0].card_desc];
+				$scope.FirstElement = [page_data[0].sidebar_title, page_data[0].card_title, getModifiedArticleDesc(page_data[0])];
 				angular.forEach(page_data, function(value, index) {
 					if(index > 0) {
-						$scope.leftSideBar.push([value.sidebar_title, value.card_title, getModifiedArticleDesc(value), value.url_slug]);
+						$scope.leftSideBar.push([value.sidebar_title, value.card_title, getModifiedArticleDesc(value)]);
 					}
 				});
 			}
