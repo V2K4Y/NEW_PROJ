@@ -4481,7 +4481,7 @@ class PaymentHandler(BaseHandler):
                 db_result_pi_package = await connection.fetchrow(q, pi_package_id)
                 if db_result_pi_package:
                     amount_pi_package = float(db_result_pi_package['curr_price'])
-                    final_package_name_parts.append("Personal Interview Pack")
+                    final_package_name_parts.append("Mock Interview Pack")
 
             # Book package details
             if book_id is not None:
