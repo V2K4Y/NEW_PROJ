@@ -31,12 +31,15 @@ from .sso_utils import autoLoginSignupSSO
 async def L1Details(pool, eg_hosttable_prefix, L0_id):
     async with pool.acquire() as connection:
         q = '''
-            SELECT EE.ID, COALESCE(EES.exam_name, EE.exam_name) AS exam_name
-            FROM eg_exams AS EE
-            INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = EE.ID
-            WHERE EE.level=1 AND EE.parent_id=$1
-            ORDER BY EES.popularity, EE.exam_name;
-            ''' % eg_hosttable_prefix
+            SELECT L1.ID, COALESCE(LL1.exam_name, L1.exam_name) AS exam_name
+            FROM eg_exams AS L1
+            INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+            INNER JOIN eg_%s_exam_subscription AS LL1 ON LL1.ID = L1.ID
+            INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
+            WHERE L1.level=1 AND L1.parent_id=$1
+            GROUP BY L1.ID, LL1.ID
+            ORDER BY LL1.popularity, L1.exam_name;
+            ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
         L1_res = await connection.fetch(q, L0_id)
 
     L1 = [{
@@ -44,7 +47,7 @@ async def L1Details(pool, eg_hosttable_prefix, L0_id):
         'url': '/ecatalog/%s/%s' % (x['id'], seo_transform( x['exam_name'])),
         'L2': [],
         'id': x['id']
-    } for x in L1_res ]
+    } for x in L1_res]
     return L1
 
 
