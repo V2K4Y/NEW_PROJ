@@ -23,6 +23,22 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
 CRON_ID = None
 # Use prefix for l3 and l4 id key
 L3_ID_KEY_PREFIX = "###"
+# Home URL
+HOME_URL = os.getenv('HOME_URL')
+
+async def callApi(url, data, level=""):
+    async with aiohttp.ClientSession() as session:
+        # Hence 302 will indirectly signify that test creation was a success
+        resp = await session.put(url, data = escape.json_encode(data), allow_redirects=False)
+        res_data = escape.json_decode(await resp.read())
+        if resp.status != 200:
+            print("Something went wrong during %s duplication !" % level)
+            return None
+        if res_data['status']:
+            return res_data['result']['data']
+        else:
+            print(res_data['msg'])
+            return None
 
 
 async def getTargetL2sWithMarking(connection):
@@ -102,10 +118,29 @@ async def duplicateL3(connection, destination_l2_id, source_l3_id):
             ''' % os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')
         await connection.execute(q, l3_id, source_l3_id)
 
+        q = '''
+            INSERT INTO eg_l3_tag_name_mapping(l3_id, question_tags, l3_tag_id)
+            SELECT $1, question_tags, l3_tag_id
+            FROM eg_l3_tag_name_mapping WHERE l3_id = $2;
+            '''
+        await connection.execute(q, l3_id, source_l3_id)
+
+    q = "SELECT key_value FROM eg_cached_data_per_portal WHERE key_name = 'duplicate_current_affairs_secret_key';"
+    secret_key = await connection.fetchval(q)
+    url = "%s/wl_admin/content/add_categories" % HOME_URL
+    data = {
+        'l2_id': destination_l2_id,
+        'l3_id': l3_id,
+        'level_val': 3,
+        'eg_hosttable_prefix': 1,
+        'secret_key': secret_key
+    }
+    await callApi(url, data, level="L3")
+
     return l3_id
 
 
-async def duplicateL4(connection, new_l3_id, destination_l2_id, l4_id):
+async def duplicateL4(connection, new_l3_id, destination_l2_id, source_l4_id):
     # Duplicate L4
     async with connection.transaction():
         q = '''
@@ -114,16 +149,28 @@ async def duplicateL4(connection, new_l3_id, destination_l2_id, l4_id):
                 FROM eg_sections WHERE ID = $3
             RETURNING ID;
             '''
-        returned_l4_id = await connection.fetchval(q, new_l3_id, destination_l2_id, l4_id)
+        l4_id = await connection.fetchval(q, new_l3_id, destination_l2_id, source_l4_id)
 
         q = '''
             INSERT INTO eg_%s_section_subscription(ID, popularity, level)
                 SELECT $1, popularity, level
                 FROM eg_sections WHERE ID = $2;
             ''' % os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')
-        await connection.execute(q, returned_l4_id, l4_id)
+        await connection.execute(q, l4_id, source_l4_id)
 
-        return returned_l4_id
+    q = "SELECT key_value FROM eg_cached_data_per_portal WHERE key_name = 'duplicate_current_affairs_secret_key';"
+    secret_key = await connection.fetchval(q)
+    url = "%s/wl_admin/content/add_categories" % HOME_URL
+    data = {
+        'l3_id': new_l3_id,
+        'l4_id': l4_id,
+        'level_val': 4,
+        'eg_hosttable_prefix': 1,
+        'secret_key': secret_key
+    }
+    await callApi(url, data, level="L4")
+
+    return l4_id
 
 
 async def duplicateL5(connection, source_l5, l4_id, l5_marking_data):
@@ -132,20 +179,9 @@ async def duplicateL5(connection, source_l5, l4_id, l5_marking_data):
     
     q = "SELECT key_value FROM eg_cached_data_per_portal WHERE key_name = 'duplicate_current_affairs_secret_key';"
     secret_key = await connection.fetchval(q)
-    url = "%s/admin/taxonomy_duplicate" % os.getenv('HOME_URL')
+    url = "%s/admin/taxonomy_duplicate" % HOME_URL
     data = {'source_l5_id': source_l5, 'destination_l4_id': l4_id, 'l5_marking_data': l5_marking_data, 'secret_key': secret_key}
-    async with aiohttp.ClientSession() as session:
-        # Hence 302 will indirectly signify that test creation was a success
-        resp = await session.put(url, data = escape.json_encode(data), allow_redirects=False)
-        res_data = escape.json_decode(await resp.read())
-        if resp.status != 200:
-            print("Something went wrong during l5 duplication !")
-            return None
-        if res_data['status']:
-            return res_data['result']['data']
-        else:
-            print(res_data['msg'])
-            return None
+    return await callApi(url, data, level="L5")
 
 
 async def duplicateCurrentAffairs(connection, l3_source_assoc_data, l2s_target_assoc_data_ds, target_l2_ids_with_marking):

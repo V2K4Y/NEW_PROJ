@@ -663,6 +663,24 @@ class TaxonomyCreateL3L4(BaseHandler):
                         return self.write_api_response("", False, "Invalid level")
                     return self.write_api_response("", True, "New level %s created successfully !" % data['level_val'])
 
+    async def put(self):
+        data = escape.json_decode(self.request.body)
+        secret_key = data.get('secret_key', '')
+        async with self.settings['pool'].acquire() as connection:
+            q = "SELECT key_value FROM eg_cached_data_per_portal WHERE key_name = 'duplicate_current_affairs_secret_key';"
+            duplicate_current_affairs_secret_key = await connection.fetchval(q)
+            if secret_key == duplicate_current_affairs_secret_key:
+                if data['level_val'] == 3:
+                    # Update eg_l3_id_package_map
+                    await updateNewL3packageMap(connection, self.eg_hosttable_prefix, data['l3_id'])
+                    # If privileged client created it, auto-subscribe all WL clients which have the parent of newly created l3_id
+                    await privilegeClientL1L2L3L4Creation(connection, data['level_val'], data['l3_id'], data['l2_id'])
+                if data['level_val'] == 4:
+                    await privilegeClientL1L2L3L4Creation(connection, data['level_val'], data['l4_id'], data['l3_id'])
+
+                return self.write_api_response(1)
+            else:
+                return self.write_api_response('', False, "Invalid Secret key")
 
 class AddQuestion(BaseHandler):
     @userLevel8
