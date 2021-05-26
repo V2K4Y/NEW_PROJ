@@ -201,6 +201,9 @@ function generateTableHTML(filter_data, total_affected_questions) {
             </div>`;
         // Add test ediy history button for whitelabel client
         let test_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="showHistory('${da[5]}', '${da[11]}', 'test_edit_history');">Test Edit History</button>`;
+        let question_delete_history_button = ''
+        $('#priviledge_client').text() ?  question_delete_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="showHistory('${da[5]}', '${da[11]}', 'question_delete_history');">Deleted Questions History</button>`: '';
+
         // Add question pass history button for whitelabel client
         let question_pass_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="showHistory('${da[5]}', '${da[11]}', 'question_pass_history');">Question Pass History</button>`;
         let qc_pass_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="showHistory('${da[5]}', '${da[11]}', 'qc_history');">QC History</button>`;
@@ -252,6 +255,7 @@ function generateTableHTML(filter_data, total_affected_questions) {
                             <button class="btn dropdown-item btn-dropdown-item" onclick="addEditQuestion('${level_ids}');">Add / Edit Questions</button>
                             <button class="btn dropdown-item btn-dropdown-item" onclick="DeleteQuestion('${level_ids}');">Delete Questions</button>
                             ${test_history_button}
+                            ${question_delete_history_button}
                             ${question_pass_history_button}
                             ${qc_pass_history_button}
                             ${qa_pass_history_button}
@@ -294,6 +298,7 @@ function DeleteQuestion(level_ids){
     });
     window.open(`/wl_admin/content/delete_question`, '_blank');
 }
+
 // ###################################### EDIT TEST PROPERTIES #####################################################
 
 function editTestProperties(l5_id) {
