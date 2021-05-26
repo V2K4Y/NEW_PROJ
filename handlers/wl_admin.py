@@ -3492,71 +3492,9 @@ class ActivityHistory(BaseHandler):
                 'sec_id_name_mapping': sec_id_name_mapping,
                 'qid_number_mapping': qid_number_mapping
             }
-            # Send repsonse 
-            return self.write_api_response(response_ds)
-
-        elif action == 'question_delete_history':
-            test_id = int(self.get_argument('test_id'))
-            from_date = self.get_argument('from_date', None)
-            to_date = self.get_argument('to_date', None)
-            user_email = self.get_argument('user_email', None)
-            page_no = int(self.get_argument('page', 1))
-            
-            limit = 20
-            offset = (page_no - 1) * limit
-            optional_q = []; optional_q_args = []
-            optional_argument_start_idx = 4
-            
-            if user_email:
-                q = 'EU.user_email = $%s' % str(len(optional_q_args) + optional_argument_start_idx)
-                optional_q.append(q); optional_q_args.append(user_email)
-
-            if from_date:
-                q = 'ETD.date_created >= $%s' % str(len(optional_q_args) + optional_argument_start_idx)
-                from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
-                optional_q.append(q); optional_q_args.append(from_date)
-                
-            if to_date:
-                q = 'ETD.date_created <= $%s' % str(len(optional_q_args) + optional_argument_start_idx)
-                to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
-                optional_q.append(q); optional_q_args.append(to_date)
-
-            optional_q = ' AND '.join(optional_q)
-            mod_optional_q = " AND %s" % optional_q if optional_q else ""
-            
-            async with self.settings['pool'].acquire() as connection:
-                q = '''
-                    SELECT COUNT(1) OVER() AS total_count, ETD.que_index, EU.user_name, EU.user_email, ETD.date_created::TEXT
-                    FROM eg_tracking_question_deletion as ETD
-                    INNER JOIN eg_1_users AS EU ON EU.ID = ETD.user_id
-                    WHERE ETD.l5_id = $1 %s
-                    OFFSET $2 LIMIT $3
-                    '''% (mod_optional_q)
-                question_delete_history = await connection.fetch(q, test_id, offset, limit, *optional_q_args)
-               
-                total_count = 0
-                qdata = None
-                if question_delete_history:
-                        q = "SELECT qdata FROM eg_tests WHERE ID = $1;"
-                        qdata = await connection.fetchval(q, test_id)
-                        total_count = question_delete_history[0]['total_count']
-                      
-            sec_id_name_mapping = dict()
-            if qdata is not None:
-                qdata = escape.json_decode(qdata)
-                for sec_node in qdata['sec_details']:
-                    sec_id, sec_name = sec_node['sec_id'], sorted(sec_node['sec_name'].items(), key=lambda x: x[0])[0][1]
-                    sec_id_name_mapping[sec_id] = sec_name
-                        
-            delete_history = list(map(lambda row: [row['user_name'], row['user_email'], row['date_created'], row['que_index']], question_delete_history))   
-            # Prepare response
-            response_ds = {
-                'total_count': total_count,
-                'delete_history_data': delete_history,
-                'sec_id_name_mapping': sec_id_name_mapping,
-            }
             # Send repsonse
             return self.write_api_response(response_ds)
+
 
 class CurrentAffairs(BaseHandler):
     '''
@@ -6974,9 +6912,7 @@ class DeleteQuestion(BaseHandler):
             answer = escape.json_decode(res['answer'])
             sect_data = escape.json_decode(res['sect_data'])
             lang_supported = escape.json_decode(res['lang_supported'])
-            que_details = dict()
             # Delete in 'qdata' & update in sect_data if adjustment required
-            delete_idx = None
             for section in qdata['sec_details']:
                 sec_id = section['sec_id']
                 if sec_id == L5_Section:
@@ -6984,15 +6920,9 @@ class DeleteQuestion(BaseHandler):
                     for idx, que in enumerate(section['sec_questions']):
                         if que['qid'] == qid:
                             del_idx = idx
-                            delete_idx = del_idx + 1
                             break
                     if del_idx is not None:
                         # Pop the question
-                        que_details['que'] = section['sec_questions'][del_idx]
-                        que_details['answer'] = answer
-                        if section['sec_questions'][del_idx].get('pid'):
-                            que_details['que']['passage'] = section['sec_questions'][del_idx]['pid']
-
                         pq = section['sec_questions'].pop(del_idx)
                         # Update 'q_count' & 'max_marks' in sect_data
                         sect_data[L5_Section]['q_count'] -= 1
@@ -7000,26 +6930,22 @@ class DeleteQuestion(BaseHandler):
                         # Update total_question_count
                         total_question_count = res['total_question_count'] - (1 * len(lang_supported))
                         break
-            
+
             # Delete in 'answer'
             answer[L5_Section].pop(qid, None)
             # Update database
             qdata = escape.json_encode(qdata)
             answer = escape.json_encode(answer)
             sect_data = escape.json_encode(sect_data)
-
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = "UPDATE eg_tests SET qdata = $1, answer = $2, sect_data = $3 WHERE ID = $4;"
                     await connection.execute(q, qdata, answer, sect_data, L5_id)
                     q = "UPDATE eg_test_meta SET total_question_count = $1 WHERE ID = $2"
                     await connection.execute(q, total_question_count, L5_id)
-                    q = "DELETE FROM eg_global_question_tag_mapping WHERE l5_id = $1 AND sec_id = $2 AND q_id = $3 RETURNING que_topic_id ;"
-                    que_topic_id = await connection.fetchval(q, L5_id, L5_Section, qid)
-                    if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
-                        q = "INSERT INTO eg_tracking_question_deletion (l5_id, sec_id, q_id, que_index, que_details, user_id, que_topic_id) VALUES ($1, $2, $3, $4, $5, $6, $7);"
-                        await connection.execute(q, L5_id, L5_Section, qid, delete_idx, escape.json_encode(que_details), self.current_user, que_topic_id)
-        return self.write_api_response(1)
+                    q = "DELETE FROM eg_global_question_tag_mapping WHERE l5_id = $1 AND sec_id = $2 AND q_id = $3;"
+                    await connection.execute(q, L5_id, L5_Section, qid)
+            return self.write_api_response("", True, msg="Question Deleted Successfully")
 
 class ajaxPackages(BaseHandler):
     @userLevel6

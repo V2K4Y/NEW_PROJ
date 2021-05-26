@@ -3225,34 +3225,7 @@ CREATE TABLE eg_tracking_duplicate_question_report_activities (
     FOREIGN KEY (user_id) REFERENCES eg_1_users(ID)
 );
 '''
-'''
-Holds record of those users who delete the Question and data about the questions
-    • l5_id                 : level 5 exam id
-    • sec_id                : section id of deleted question
-    • q_id                  : question id of deleted question
-    • que_index             : question number of deleted question
-    • que_topic_id          : question topic id of deleted question
-    • que_details           : details of question deleted
-    • user_id               : User ID who delete the question
-    • date_created          : UTC time at which question is deleted
-'''
-eg_tracking_question_deletion = '''
-CREATE TABLE eg_tracking_question_deletion (
-    ID SERIAL NOT NULL,
-    l5_id INTEGER NOT NULL,
-    sec_id VARCHAR(255) NOT NULL,
-    q_id VARCHAR(255) NOT NULL,
-    que_index INTEGER NOT NULL,
-    que_topic_id INTEGER,
-    que_details TEXT NOT NULL,
-    user_id INTEGER NOT NULL,
-    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
-    PRIMARY KEY (ID),
-    FOREIGN KEY (l5_id) REFERENCES eg_tests(ID),
-    FOREIGN KEY (que_topic_id) REFERENCES eg_global_question_tags(ID),
-    FOREIGN KEY (user_id) REFERENCES eg_1_users(ID)
-);
-'''
+
 ################################################################################################################
 
 
@@ -3414,7 +3387,6 @@ async def addMainTables(pool):
             await connection.execute(eg_tracking_exams_reordering)
             await connection.execute(eg_tracking_testseries_book_project_activities)
             await connection.execute(eg_tracking_l2_single_page_details)
-            await connection.execute(eg_tracking_question_deletion)
             await connection.execute(eg_user_tracking_for_update_solution)
             await connection.execute(eg_analytics_android_app_rating)
             await connection.execute(eg_analytics_android_app_crashes)
