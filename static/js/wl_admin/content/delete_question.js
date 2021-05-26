@@ -76,7 +76,7 @@ function submitCheck() {
             cache: false,
             success: function (resp) {
                 if(resp.status) {
-                    generateAlert(true, resp.msg);
+                    generateAlert(true, 'Question Deleted Successfully');
                 } else {
                     generateAlert(false, 'Something went wrong');
                 }
