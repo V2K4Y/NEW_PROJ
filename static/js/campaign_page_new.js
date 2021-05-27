@@ -1,7 +1,7 @@
 let app = angular.module('TestSeries', []);
 (function () {
     app.controller('CampaignLandingPageController', ['$scope', '$http', '$interval', '$timeout', function ($scope, $http, $interval, $timeout) {
-        $scope.language = {'selection': '1' };
+        $scope.language = {'selection': 1 };
 		$scope.rating = 0;
         $scope.changeLang = function (){
             $.cookie("lang",$scope.language.selection,{path:"/"});
@@ -54,7 +54,7 @@ let app = angular.module('TestSeries', []);
 			let randNum = Math.floor((Math.random() * (end - start)) + start);
 			return randNum;
 		};
-		
+		$scope.finalBundleData = [];
 		//sticky position of the bottom buy button
 		$(window).scroll(function (event) {
 			let scroll = $(window).scrollTop();
@@ -100,6 +100,7 @@ let app = angular.module('TestSeries', []);
 					if(data.result.data.package_ts) {
 						//filtering the required package that has to be displayed on main page
 						$scope.package.ts_package = data.result.data.package_ts[0];
+						$scope.L2_data = JSON.parse(data.result.data.package_ts[0][1]).descendents;
 						$scope.test_series_data = data.result.data.l3_data;
 						$scope.countTest($scope.test_series_data);
 						$scope.total_tests = 0;
@@ -153,10 +154,19 @@ let app = angular.module('TestSeries', []);
 					// Trigger user visit moengage event after all package data update
 					CUSTOM_MOENGAGE_NAMESPACE.moengageUserVisit();
 					getVernacularTextContent(getLanguageCode());
+					Object.entries($scope.L2_data).map((value, key) => {
+						Object.keys(value[1]).forEach((item, index) => $scope.finalBundleData.push(item));
+					});
                 }
             });
         }
-				
+
+		$('.bundle-left-scroll').click((event) => {
+			$('#scroll-container')[0].scrollBy(-100, 0);
+		});
+		$('.bundle-right-scroll').click((event) => {
+			$('#scroll-container')[0].scrollBy(100, 0);
+		});
 		// This section provides the count-down clock
 		$scope.closing_date = url_all_params.get('closing_date');
 		let countDownDate = null;
