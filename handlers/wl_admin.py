@@ -4960,12 +4960,17 @@ class ajaxOffers(BaseHandler):
                             3. Image (mobile and desktop)
             '''
             offer_name = await self.sanitize_input(self.get_body_argument('offer_name'))
+            android_only = self.get_body_argument('android_only', None)
             offer_type = int(self.get_body_argument('offer_type'))
-            image_desktop_file_handle = self.request.files['offer_image_desktop'][0]
             image_mobile_file_handle = self.request.files['offer_image_mobile'][0]
             target_url = self.get_body_argument('target_url', None)
             package_id = self.get_body_argument('packages', None)
             coupon_code = self.get_body_argument('offer_coupon_code', None)
+
+            android_only_offer = True if android_only else False
+
+            if not android_only:
+                image_desktop_file_handle = self.request.files['offer_image_desktop'][0]
 
             # Argument sanitization and consistency assurance
             if target_url:
@@ -4975,7 +4980,7 @@ class ajaxOffers(BaseHandler):
             if coupon_code:
                 coupon_code = await self.sanitize_input(coupon_code)
 
-            image_desktop_abs_path = saveImageFileUsingFileHandle(media_category, self.eg_hosttable_prefix, image_desktop_file_handle)
+            image_desktop_abs_path = saveImageFileUsingFileHandle(media_category, self.eg_hosttable_prefix, image_desktop_file_handle) if not android_only else None
             image_mobile_abs_path = saveImageFileUsingFileHandle(media_category, self.eg_hosttable_prefix, image_mobile_file_handle)
 
             offer_info_ds = {
@@ -4998,8 +5003,8 @@ class ajaxOffers(BaseHandler):
                     # Fetch maximum popularity of the offers
                     q = "SELECT COALESCE(MAX(popularity), 0)+1 FROM eg_%s_offers" % self.eg_hosttable_prefix
                     popularity = await connection.fetchval(q)
-                    q = "INSERT INTO eg_%s_offers(offer_name, offer_info, offer_type, package_id, popularity) VALUES($1, $2, $3, $4, $5);" % self.eg_hosttable_prefix
-                    await connection.fetchval(q, offer_name, offer_info_ds, offer_type, package_id, popularity)
+                    q = "INSERT INTO eg_%s_offers(offer_name, offer_info, offer_type, package_id, popularity, android_only) VALUES($1, $2, $3, $4, $5, $6);" % self.eg_hosttable_prefix
+                    await connection.fetchval(q, offer_name, offer_info_ds, offer_type, package_id, popularity, android_only_offer)
             self.redirect('/wl_admin/customize_website/offers')
 
         elif action == 'offer_delete':

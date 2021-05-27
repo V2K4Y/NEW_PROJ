@@ -507,9 +507,17 @@ class Offers(BaseHandler):
         elif version == '2':
             # We have given an exclusive filter of "offer_type" not equal to 3, to keep the old offers for compatibility reasons.
             # Ones the old offers are moved to Type 2, Type 3 check can be removed.
+
+            # check if get request from android fetch sent all the offers 
+            # for others fetch only those who have android_only_offer as false 
+            q_args = "" 
+            if self.x_device_auth_mech != 'header_based':
+                q_args = "and android_only != $1" 
+                optional_args = [True]
+
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT offer_info, offer_type::INTEGER, package_id FROM eg_%s_offers WHERE offer_type != 3 ORDER BY popularity;" % (self.eg_hosttable_prefix)
-                res = await connection.fetch(q)
+                q = "SELECT offer_info, offer_type::INTEGER, package_id FROM eg_%s_offers WHERE offer_type != 3 %s ORDER BY popularity;" % (self.eg_hosttable_prefix, q_args)
+                res = await connection.fetch(q, *optional_args)
             return_ds = [[_['offer_info'], _['offer_type'], _['package_id']] for _ in res]
             self.write_api_response(return_ds)
 
