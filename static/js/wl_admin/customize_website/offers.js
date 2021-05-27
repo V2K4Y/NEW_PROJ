@@ -43,6 +43,17 @@ function prepareAndShowExistingOfferCard() {
             var max_col_spans = -1;
             $.each(resp.result.data, function(idx, offer) {
                 var offer_info = JSON.parse(offer[3]);
+                let url_image = "";
+                //  Check : Offer for mobile only 
+                if (offer_info.image_urls[0] === null) {
+                    url_image =`
+                        <a href="${offer_info.image_urls[0]}" target="_blank">Mobile</a>`;
+                } else {
+                    url_image =`
+                            <a href="${offer_info.image_urls[0]}" target="_blank">Desktop</a>
+                            <br />
+                            <a href="${offer_info.image_urls[1]}" target="_blank">Mobile</a>`;
+                }
                 html += `
                     <tr>
                         <td>${idx+1}</td>
@@ -51,9 +62,7 @@ function prepareAndShowExistingOfferCard() {
                             <a href='${getDestinationOfferUrl(offer_info, offer[1], offer[4])}' target="_blank">URL</a>
                         </td>
                         <td>
-                            <a href="${offer_info.image_urls[0]}" target="_blank">Desktop</a>
-                            <br />
-                            <a href="${offer_info.image_urls[1]}" target="_blank">Mobile</a>
+                            ${url_image}
                         </td>
                         <td>${offer[1] == 1?'Branding Offer':'Package Based Offer'}</td>
                         <td>
@@ -147,6 +156,7 @@ function packageSelectionOnchange() {
     // User can over-write our name if needed, and at the same time the work is automatically getting done for the user.
     let validity = $('#packages option:selected').text().split('At')[0].trim();
     $('#offer_name').val(`${pack_name} (${validity})`);
+    $('#android_only_offer').removeAttr('hidden');               // show mobile only offer for offer_type = 2
     renderCanvas();
 }
 
@@ -170,9 +180,12 @@ $('#card_1 form').on('submit', function(e) {
     var formData = new FormData($(this)[0]);
 
     // If images are not uploaded, and auto-generated ones are used, we can retrieve the dataURI from "AUTO_GENERATED_IMG_DATA"
-    if(!$('input[name="offer_image_desktop"]').val()) {
-        formData.append('offer_image_desktop', dataURItoBlob(AUTO_GENERATED_IMG_DATA['offer_image_desktop']), 'banner.png');
+    if(!$('#android_only').prop("checked")) {
+        if(!$('input[name="offer_image_desktop"]').val()) {
+            formData.append('offer_image_desktop', dataURItoBlob(AUTO_GENERATED_IMG_DATA['offer_image_desktop']), 'banner.png');
+        }
     }
+
     if(!$('input[name="offer_image_mobile"]').val()) {
         formData.append('offer_image_mobile', dataURItoBlob(AUTO_GENERATED_IMG_DATA['offer_image_mobile']), 'banner_mobile.png');
     }
@@ -442,8 +455,10 @@ function offerTypeChange() {
         $('.offer_type_2 select').removeAttr('required');       // Remove "required" attributed from "offer_type_2" fields as it will create issues on form submission
         $('.offer_type_1 input').prop('required', true);        // Add required attribute to "offer_type_1" fields
         $('#offer_image_upload input').prop('required', true);  // Add required attribute to image fields. They might have been removed when offer type 2 is selected as we support auto-image generation
+        $('#android_only_offer').removeAttr('hidden');           // show mobile only offer for the offer_type = 1 
     } else if (offer_type == '2') {
         /* UPDATE VISIBILITY */
+        $('#android_only_offer').attr('hidden', true);           // Hide mobile only offer for the offer_type = 2 
         $('#offer_image_upload').fadeOut();                     // We fade out the image container as its not important to trouble the audience for image at this point
         $('.preview_image_container').fadeOut();
         $('.input_image_container').fadeOut();
@@ -525,5 +540,16 @@ function generateAlert(status, msg) {
     $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
 }
 
+//  Offer Restricted only for the mobile
+function offerRestrictionCange() {
+    let android_only = $('#android_only').prop("checked");
+    if (android_only === true) {
+        $('#desktop_image').fadeOut();
+        $('#offer_image_desktop').removeAttr('required');  // Remove required attribute to desktop image fields.
+    }
+    else {
+        $('#desktop_image').fadeIn();
+    }
+}
 
 // ########################################################################################################

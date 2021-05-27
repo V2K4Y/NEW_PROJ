@@ -116,19 +116,26 @@
                             <span class="small text-muted">You can edit the package name</span>
                         </div>
                     </div>
+                    <!-- Offer Restriction Only For Mobile -->
+                    <div class="form-group row justify-content-center" id="android_only_offer" hidden>
+                        <label class="col-md-3 col-form-label" for="android_only">Android Only</label>
+                        <div class="col-md-6" style="display: flex; margin: auto 0;">
+                            <input type="checkbox" id="android_only" name="android_only" onchange="offerRestrictionCange()">
+                        </div>
+                    </div>
                     <!-- Offer Image (this is independant of offer type) -->
                     <div class="form-group row justify-content-center mb-0" id="offer_image_upload" style="display: none;">
                         <label class="col-md-3 col-form-label">Upload Offer Image</label>
                         <div class="col-md-6">
-                            <div class="form-group">
+                            <div class="form-group" id="desktop_image">
                                 <!-- In case you relocate the position of "preview_image_container" please update the logic of function "getInputPreviewContainerByName()" defined in JS -->
                                 <div class="preview_image_container" style="display: none;"></div>
                                 <div class="input_image_container" style="display: none;">
-                                    <input class="form-control-file" type="file" name="offer_image_desktop" onchange="showImagePreview(this)" required>
+                                    <input class="form-control-file" type="file" name="offer_image_desktop" id='offer_image_desktop' onchange="showImagePreview(this)" required>
                                     <span class="small text-muted">Offer image for Desktop size screen (Recommended size: 1920 x 300)</span>
                                 </div>
                             </div>
-                            <div class="form-group">
+                            <div class="form-group" id="mobile_image">
                                 <!-- In case you relocate the position of "preview_image_container" please update the logic of function "getInputPreviewContainerByName()" defined in JS -->
                                 <div class="preview_image_container" style="display: none;"></div>
                                 <div class="input_image_container" style="display: none;">
