@@ -1250,15 +1250,11 @@ CREATE TABLE eg_%s_offers (
     offer_info TEXT NOT NULL,
     offer_type NUMERIC(1) NOT NULL,
     package_id INTEGER,
-    book_package_id INTEGER,
-    mi_package_id INTEGER,
     popularity INTEGER NOT NULL DEFAULT 0,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     android_only BOOLEAN DEFAULT FALSE,
     PRIMARY KEY (ID),
-    FOREIGN KEY(package_id) REFERENCES eg_%s_exam_package_wl_client(ID),
-    FOREIGN KEY(book_package_id) REFERENCES eg_book_details(ID),
-    FOREIGN KEY(mi_package_id) REFERENCES eg_personal_interview_packages(ID)
+    FOREIGN KEY(package_id) REFERENCES eg_%s_exam_package_wl_client(ID)
 );
 '''
 

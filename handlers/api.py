@@ -512,25 +512,13 @@ class Offers(BaseHandler):
             # for others fetch only those who have android_only_offer as false 
             q_args = "" 
             if self.x_device_auth_mech != 'header_based':
-                q_args = "AND NOT android_only" 
+                q_args = "and android_only != $1" 
+                optional_args = [True]
 
             async with self.settings['pool'].acquire() as connection:
                 q = "SELECT offer_info, offer_type::INTEGER, package_id FROM eg_%s_offers WHERE offer_type != 3 %s ORDER BY popularity;" % (self.eg_hosttable_prefix, q_args)
-                res = await connection.fetch(q)
+                res = await connection.fetch(q, *optional_args)
             return_ds = [[_['offer_info'], _['offer_type'], _['package_id']] for _ in res]
-            self.write_api_response(return_ds)
-        
-        elif version == '3':
-            # check if get request from android fetch sent all the offers 
-            # for others fetch only those who have android_only_offer as false 
-            q_args = "" 
-            if self.x_device_auth_mech != 'header_based':
-                q_args = "AND NOT android_only" 
-
-            async with self.settings['pool'].acquire() as connection:
-                q = "SELECT offer_info, offer_type::INTEGER, package_id, book_package_id, mi_package_id FROM eg_%s_offers WHERE offer_type != 3 %s ORDER BY popularity;" % (self.eg_hosttable_prefix, q_args)
-                res = await connection.fetch(q)
-            return_ds = [[_['offer_info'], _['offer_type'], _['package_id'], _['book_package_id'], _['mi_package_id']] for _ in res]
             self.write_api_response(return_ds)
 
         else:
