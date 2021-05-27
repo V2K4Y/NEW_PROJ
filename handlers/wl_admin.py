@@ -2500,14 +2500,6 @@ class DynamicTestCreation(BaseHandler):
                         raw_que = marked_l5s_for_duplication[l5_id]['qdata_reformed'][origin_sec_id]['sec_questions'][qid]
                         raw_ans = marked_l5s_for_duplication[l5_id]['answer'][origin_sec_id][qid]
                         que_difficulty_level = raw_que.get('qd_id')
-                        for lang_code in lang_supported:
-                            que_difficulty_level = int(que_difficulty_level) if que_difficulty_level else None
-                            que_template = raw_que['qtmpl']
-                            allowed_total_option = len(raw_ans[lang_code][0])
-                            l2_tag_duplication_list.append([l2_id, int(l5_id), origin_sec_id, qid, int(lang_code)])
-                            ques_tag_duplication_list.append([int(l5_id), origin_sec_id, qid, new_l5_ds['id'], dest_sec_id, int(lang_code), que_difficulty_level, que_template, allowed_total_option])
-                            qp_qc_duplication_list.append([int(l5_id), origin_sec_id, qid, new_l5_ds['id'], dest_sec_id, lang_code, True])
-
                         # Add passage data if present
                         pid = raw_que.get('pid')
                         if pid:
@@ -2520,6 +2512,14 @@ class DynamicTestCreation(BaseHandler):
                                 # Add the new passage id into mapping which we will use to convert into its new id and put a reference in the question node
                                 src_sec_old_pid_new_pid_mapping[pid] = new_pid
                             raw_que['pid'] = src_sec_old_pid_new_pid_mapping[pid]
+
+                        for lang_code in lang_supported:
+                            que_difficulty_level = int(que_difficulty_level) if que_difficulty_level else None
+                            que_template = raw_que['qtmpl']
+                            allowed_total_option = len(raw_ans[lang_code][0])
+                            l2_tag_duplication_list.append([l2_id, int(l5_id), origin_sec_id, qid, int(lang_code)])
+                            ques_tag_duplication_list.append([int(l5_id), origin_sec_id, qid, new_l5_ds['id'], dest_sec_id, int(lang_code), que_difficulty_level, que_template, allowed_total_option, raw_que.get('pid')])
+                            qp_qc_duplication_list.append([int(l5_id), origin_sec_id, qid, new_l5_ds['id'], dest_sec_id, lang_code, True])
 
                         # Update max marks, negative marks, and order sign in destination
                         raw_que['max_marks'] = dest_pos_marks_per_que
@@ -2645,7 +2645,7 @@ class DynamicTestCreation(BaseHandler):
                         # Insert question rows in eg_global_question_tag_mapping
                         q = '''
                             INSERT INTO eg_global_question_tag_mapping (l5_id, sec_id, q_id, que_topic_id, lang_id, difficulty_level, que_template, total_option, que_signature, pid)
-                                SELECT $4, $5, q_id, que_topic_id, $6, $7, $8, $9, que_signature, pid
+                                SELECT $4, $5, q_id, que_topic_id, $6, $7, $8, $9, que_signature, $10
                                 FROM eg_global_question_tag_mapping
                                 WHERE l5_id = $1 AND sec_id = $2 AND q_id = $3 AND lang_id = $6;
                             '''
