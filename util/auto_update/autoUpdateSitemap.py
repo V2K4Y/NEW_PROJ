@@ -161,7 +161,7 @@ async def main():
         if wlc['id'] == 1:
             # Ariticle sitemap is only for client id 1
             # Check if article urls are greater than 1000 then make separate mapping files
-            maximum_url_limit = 10
+            maximum_url_limit = 1000
             if len(Exam_article_data) > maximum_url_limit:
                 file_name_idx = 0
                 for idx in range(0, len(Exam_article_data), maximum_url_limit):
