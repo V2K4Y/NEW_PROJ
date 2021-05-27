@@ -299,6 +299,32 @@ class AppFeatureAndFeatureStatus(BaseHandler):
         self.write_api_response(response_ds)
 
 
+class GenericHandler(BaseHandler):
+    async def post(self):
+        action = self.get_body_argument('action', None)
+
+        if action == 'get_about_exam_url':
+            # This action gets the first article of that exam as per the sorting decided by Content Writing team
+            l2_id = int(self.get_body_argument('l2_id'))
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT post_url_slug
+                    FROM eg_l2_exam_article_data
+                    WHERE l2_id = $1 AND visibility = 9
+                    ORDER BY popularity
+                    LIMIT 1;
+                    '''
+                about_exam_url = await connection.fetchval(q, l2_id)
+            if not about_exam_url:
+                return self.write_api_response("", False, "No exm article published for this exam")
+            else:
+                absolute_url = "%s/%s?pextn=true" % (self.eg_hosttable_meta['fqdn'], about_exam_url)
+                return self.write_api_response(absolute_url)
+
+        else:
+            return self.write_api_response("", False, "Invalid action")
+
+
 class COIBasedOffers(BaseHandler):
     '''
     The idea of this handler is to return offers relvent to a user's COI. Hence its independant of app.
