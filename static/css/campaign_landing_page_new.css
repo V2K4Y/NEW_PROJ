@@ -383,7 +383,8 @@
 }
 .bundle-info-container {
     background: url("/static/images/Campaign_page_new/multi_bundle.png");
-    background-position-x: 22%;
+    background-size: contain;
+    margin-top: 3%;
 }
 .red-border-below {
     position: relative;
@@ -391,8 +392,8 @@
 .red-border-below::before {
     content: '';
     position: absolute;
-    top: 95%;
-    left: 2.5%;
+    top: 100%;
+    left: 5%;
     height: 0px;
     width: 10%;
     border-bottom: 3px solid #a2100b;     
@@ -433,7 +434,7 @@
     background-size: 100% 100%;
 }
 .test-topics {
-    font-size: 1rem;
+    font-size: 1.25rem;
     font-weight: 600;
 }
 .test-topics-number {
@@ -445,14 +446,22 @@
     font-family: 'Raleway', sans-serif;
 }
 .layer-card {
-    height: 100px;
-    width: 200px;
     border: none !important;
     background: none !important;
-}
-#scroll-container {
-    overflow: hidden;
-    margin-left: -5%;
+    margin-right: 18%;
+    width: 155px;
+    height: 4rem;
+} 
+.arrow-container {
+    height: 30px;
+    width: 30px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+    border: grey solid 2px;
+    position: relative;
+    top: 35%;
 }
 .test-level-info {
     background: url("/static/images/Campaign_page_new/test_info.png");
@@ -565,7 +574,6 @@
 }
 .apirant-text h3 {
     font-weight: 700;
-    font-size: 1.8rem;
 }
 .payment-container h3 {
     font-size: 2.5rem;
@@ -654,6 +662,23 @@
 .mascot-image {
     background-image: url("/static/images/Campaign_page_new/mascot.png");
 }
+.arrow-container:hover {
+    color: #a2100b;
+    border: 1px solid #a2100b;
+}
+.bundle-left-scroll, .bundle-right-scroll {
+    color: grey;
+    position: relative;
+}
+#scroll-container {
+    height: 37vh;
+    display: flex;
+    flex-direction: column;
+    flex-wrap: wrap;
+    overflow-x: scroll;
+    overflow-y: hidden;
+    flex: 1 0 0;
+}
 input::-webkit-outer-spin-button,
 input::-webkit-inner-spin-button {
   -webkit-appearance: none;
@@ -694,6 +719,16 @@ input[type=number] {
     }
 }
 @media only screen and (max-width: 620px) {
+    .bundle-info-container {
+        margin-top: 8%;
+    }
+    .red-border-below::before {
+        top: 95%;
+        left: 6.5%;
+    }
+    #scroll-container {
+        height: 35vh;
+    }
     .lower-text-testimonial {
         padding: 15% 5% 0 5% !important;
         text-align: center;
@@ -910,17 +945,8 @@ input[type=number] {
 }
 .half-red-background {
     position: relative;
-}
-.half-red-background::before {
-    content: '';
-    background-size: cover;
-    position: absolute;
-    top: 0px;
-    right: 0px;
-    bottom: 0px;
-    left: 0px;
-    opacity: 0.5;
-    background-color: rgba(162,16,11,0.5);
+    background-color: rgba(181, 15, 33, 0.9);
+    text-align: center;
 }
 .mock-interview-container {
     background: #f4f4f4;

@@ -203,7 +203,7 @@
         <section class="container-fluid top-container" id="subscription_details">
             <div class="container" style="padding: 2% 0 1% 0; position: relative;">
                 <div class="row">
-                    <div class="col-md-7 text-align-center-mob">
+                    <div class="col-md-7 text-align-center-mob pl-0">
                         <h2 class="header-heading-secondary p-0" style=" margin-bottom: -3%;">Crack</h2>
                         <h1 class="header-heading-main text-red p-0"><span ng-bind="l2_name"></span> 2021</h1>
                     </div>
@@ -328,7 +328,7 @@
                             </form>                    
                         </div>
                     </div>
-                    <div class="col-md-7">
+                    <div class="col-md-7 pl-0">
                         <h6 class="header-heading-tertiary" style="margin-bottom: 3%;"><span ng-bind="vernacularStaticTextContent['package_desc'][10]"></span> <span ng-bind="l2_name"></span> <span ng-bind="vernacularStaticTextContent['package_desc'][11]"></span></h6>
                         <ul class="list-unstyled" style="padding-left: 0; margin-bottom: 3%;">
                             <li>800+ <span ng-bind="vernacularStaticTextContent['package_desc'][12]"></span></li>
@@ -374,7 +374,7 @@
                         <div class="col-5 enrolled-image-container"></div>
                         <div class="col-7 enrolled-text-container"></div>
                     </div>
-                    <div class="col-12"><h2 class="text-red text-align-center-mob" style="font-weight: 600;"><span ng-bind="vernacularStaticTextContent['package_desc'][9]"></span> <span ng-bind="l2_name"></span></h2></div>
+                    <div class="col-12 pl-0"><h2 class="text-red text-align-center-mob" style="font-weight: 600;"><span ng-bind="vernacularStaticTextContent['package_desc'][9]"></span> <span ng-bind="l2_name"></span></h2></div>
                     <div class="col-12 package-details-cards d-flex" style="overflow-x: scroll;">
                         <div class="ribbon-card test-card">
                             <div class="test-card-front">
@@ -474,8 +474,8 @@
                             <div class="row inner-two-crore">
                                 <div class="col-9 col-md-9 p-0">
                                     <div class="necessary-desktop-margin" style="padding: 9% 0; display: flex; flex-direction: column; justify-content: flex-end; position: relative;">
-                                        <h3 class="apirant-text"><span ng-bind="vernacularStaticTextContent['trusted_by'][1]"></span></h3>
-                                        <p class="apirant-text" style="margin-top: 0.5%;" ng-bind="vernacularStaticTextContent['trusted_by'][2]"></p>
+                                        <h3 class="apirant-text" style="font-size: 2.6rem; font-weight: 700;" ng-bind="vernacularStaticTextContent['trusted_by'][1]"></h3>
+                                        <p class="apirant-text" style="margin-top: 0.5%; font-size: 1.1rem; font-weight: 500;" ng-bind="vernacularStaticTextContent['trusted_by'][2]"></p>
                                     </div>
                                 </div>
                             </div>
@@ -484,74 +484,47 @@
                 </div>
             </div>
         </section>
-        <!-- <section class="container-fluid bundle-info-container">
+        <section class="container-fluid bundle-info-container">
             <div class="container d-flex" style="padding: 0; position: relative;">
-                <div class="row">
-                    <div class="col-md-4 half-red-background d-flex flex-column justify-content-center text-white" style="text-align: center; padding-left: 9%;">
-                        <h3>On Purchase</h3>
-                        <h2>of <span ng-bind="l2_name"></span></h2>
-                        <h3>You will Get</h3>
+                <div class="row" style="width: 110%;">
+                    <div class="col-md-3 half-red-background d-flex flex-column justify-content-center text-white">
+                        <h3 style="font-size: 2.2rem;">On Purchase</h3>
+                        <h2 style="font-size: 2.2rem;">of <span ng-bind="l2_name"></span></h2>
+                        <h3 style="font-size: 2.2rem;">You will Get</h3>
                     </div>
                     <div class="col-md-8 d-flex flex-column">
-                        <div class="upper-heading">
-                            <div class="col-12 d-flex red-border-below pt-2">
-                                <h4 class="text-red" style="font-size: 2rem;font-weight: 700;">SSC Bundle</h4>
-                                <p style="font-weight: 600; font-size: 1.3rem; margin: 0; display: flex; align-items: center; padding-left: 1rem; padding-bottom: 7px; font-family: 'Raleway', sans-serif;"> (1565+ Tests)</p>
+                        <div class="row">
+                            <div class="upper-heading col-12">
+                                <div class="col-12 d-flex red-border-below pt-2" style="padding-left: 4%;">
+                                    <h4 class="text-red" style="font-size: 2rem; font-weight: 700;" ng-bind="l2_name"></h4>
+                                    <p style="font-weight: 600; font-size: 1.3rem; margin: 0; display: flex; align-items: center; padding-left: 1rem; padding-bottom: 7px; font-family: 'Raleway', sans-serif;"></p>
+                                </div>
                             </div>
-                        </div>
-                        <div class="lower-content d-flex mt-3">
-                            <div class="col-1 w-25 d-flex align-items-center p-0"><i class="fa fa-caret-left" aria-hidden="true"></i></div>
-                            <div id="scroll-container" class="col-12 d-flex justify-content-center p-0">
-                                <div class="mr-2" style="text-align: left;">
-                                    <div class="card pt-3 pb-3 pl-1 mt-3 mb-3 layer-card">
-                                        <p class="test-topics p-0 m-0">SSC (CGL - TIER 1 & 2 ) SSC (CGL - TIER )</p>
-                                        <p class="test-topics-number raleway text-red  p-0">(833 Tests)</p>
-                                    </div>
-                                    <div class="card pt-3 pb-3 pl-1 mt-3 mb-3 layer-card">
-                                        <p class="test-topics p-0 m-0">SSC (CGL - TIER 1 & 2 )</p>
-                                        <p class="test-topics-number raleway text-red p-0">(833 Tests)</p>
-                                    </div>
-                                    <div class="card pt-3 pb-3 pl-1 mt-3 mb-3 layer-card">
-                                        <p class="test-topics p-0 m-0">SSC (CGL - TIER 1 & 2 )</p>
-                                        <p class="test-topics-number raleway text-red  p-0">(833 Tests)</p>
+                            <div class="lower-content d-flex pr-2 pl-2 pt-0 pb-0 col-12" style="margin-top: 0.5%;">
+                                <div class="bundle-left-scroll p-0">
+                                    <div class="arrow-container">
+                                        <i class="fa fa-chevron-left" aria-hidden="true"></i>
                                     </div>
                                 </div>
-                                <div class="mr-2" style="text-align: center;">
-                                    <div class="card pt-3 pb-3 pl-1 mt-3 mb-3 layer-card">
-                                        <p class="test-topics p-0 m-0">SSC (CGL - TIER 1 & 2 )</p>
-                                        <p class="test-topics-number raleway text-red  p-0">(833 Tests)</p>
-                                    </div>
-                                    <div class="card pt-3 pb-3 pl-1 mt-3 mb-3 layer-card">
-                                        <p class="test-topics p-0 m-0">SSC (CGL - TIER 1 & 2 )</p>
-                                        <p class="test-topics-number raleway text-red p-0">(833 Tests)</p>
-                                    </div>
-                                    <div class="card pt-3 pb-3 pl-1 mt-3 mb-3 layer-card">
-                                        <p class="test-topics p-0 m-0">SSC (CGL - TIER 1 & 2 )</p>
-                                        <p class="test-topics-number raleway text-red  p-0">(833 Tests)</p>
+                                <div class="col-md-12 pr-2 pl-2 pt-0 pb-0">
+                                    <div id="scroll-container">
+                                        <div class="card pb-3 pl-1 mt-3 mb-3 layer-card" ng-repeat="data in finalBundleData">
+                                            <p style="margin: auto;" class="test-topics p-0 m-0">{{!data}}</p>
+                                        </div>
                                     </div>
                                 </div>
-                                <div style="text-align: right;">
-                                    <div class="card pt-3 pb-3 pl-1 mt-3 mb-3 layer-card">
-                                        <p class="test-topics p-0 m-0">SSC (CGL - TIER 1 & 2 )</p>
-                                        <p class="test-topics-number raleway text-red  p-0">(833 Tests)</p>
-                                    </div>
-                                    <div class="card pt-3 pb-3 pl-1 mt-3 mb-3 layer-card">
-                                        <p class="test-topics p-0 m-0">SSC (CGL - TIER 1 & 2 )</p>
-                                        <p class="test-topics-number raleway text-red p-0">(833 Tests)</p>
-                                    </div>
-                                    <div class="card pt-3 pb-3 pl-1 mt-3 mb-3 layer-card">
-                                        <p class="test-topics p-0 m-0">SSC (CGL - TIER 1 & 2 )</p>
-                                        <p class="test-topics-number raleway text-red  p-0">(833 Tests)</p>
+                                <div class="bundle-right-scroll pr-2 pl-2 pt-0 pb-0">
+                                    <div class="arrow-container">
+                                        <i class="fa fa-chevron-right" aria-hidden="true"></i>
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-1 w-25 d-flex align-items-center justify-content-start p-0 pl-3"><i class="fa fa-caret-right" aria-hidden="true"></i></div>
                         </div>
                     </div>
                 </div>
             </div>
-        </section> -->
-        <section class="container-fluid" id="test" ng-if="test_series_data.length">
+        </section>
+        <section class="container-fluid" ng-if="test_series_data.length">
             <div class="container" style="padding: 0 0 1% 0; position: relative; margin-top: 5%; margin-bottom: 4%;">
                 <div class="row d-flex flex-column">
                     <div><h2 class="text-red p-0 m-0 text-align-center-mob" style="font-weight: 600;"><span ng-bind='vernacularStaticTextContent["test_series_content"][0]'></span> - <span ng-bind="l2_name"></span><span> (</span><span class="raleway" ng-bind="total_tests"></span> Tests)</h2></div>
