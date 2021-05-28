@@ -3,6 +3,9 @@ let app = angular.module('TestSeries', []);
     app.controller('CampaignLandingPageController', ['$scope', '$http', '$interval', '$timeout', function ($scope, $http, $interval, $timeout) {
         $scope.language = {'selection': 1 };
 		$scope.rating = 0;
+		let testimonialSelection = [];
+		let testimonialName = 'testimonial_data';
+		$scope.testimonial = [];
         $scope.changeLang = function (){
             $.cookie("lang",$scope.language.selection,{path:"/"});
             location.reload();
@@ -106,7 +109,8 @@ let app = angular.module('TestSeries', []);
 						$scope.total_tests = 0;
 						$scope.test_series_data.forEach(function (tests) {
 							$scope.total_tests += tests[1]
-						})
+						});
+						testimonialSelection.push('test');
 						//initializing selected package in the order details form
 						$scope.onClickTestCheckbox();
 					}
@@ -128,12 +132,14 @@ let app = angular.module('TestSeries', []);
 					if(data.result.data.package_pi) {
 						//filtering the required package that has to be displayed on main page
 						$scope.package.pi_package = data.result.data.package_pi[0];
+						testimonialSelection.push('pi');
 						//initializing selected package in the order details form
 						$scope.onClickPiCheckbox();
 					}
 					if(data.result.data.book_details) {
 						//filtering the required package that has to be displayed on main page
 						$scope.book_details = data.result.data.book_details[0];
+						testimonialSelection.push('book');
 						//initializing selected package in the order details form
 						$scope.onClickBookCheckbox();
 						$timeout(()=>{
@@ -154,6 +160,7 @@ let app = angular.module('TestSeries', []);
 					// Trigger user visit moengage event after all package data update
 					CUSTOM_MOENGAGE_NAMESPACE.moengageUserVisit();
 					getVernacularTextContent(getLanguageCode());
+					getTestimonialScript();
 					Object.entries($scope.L2_data).map((value, key) => {
 						Object.keys(value[1]).forEach((item, index) => $scope.finalBundleData.push(item));
 					});
@@ -161,6 +168,19 @@ let app = angular.module('TestSeries', []);
             });
         }
 
+		const getTestimonialScript = () => {
+			if(testimonialSelection.indexOf('test')>=0)
+			{
+				testimonialName+='_test';
+				if(testimonialSelection.indexOf('book')>=0){
+					testimonialName+='_book';
+				}
+				if(testimonialSelection.indexOf('pi')>=0){
+					testimonialName+='_pi';
+				}
+			}
+		};
+				
 		$('.bundle-left-scroll').click((event) => {
 			$('#scroll-container')[0].scrollBy(-100, 0);
 		});
@@ -672,11 +692,37 @@ let app = angular.module('TestSeries', []);
 				$scope.payment_loading = false;
 			});
 		};
-
+		$scope.testimonialFullTextArray = [];
 		const getVernacularTextContent = (lang_code) => {
             let json_file_path= 'static/json/final_static_text_json/campaign_page_'+lang_code+'.json'
             $http.get(json_file_path).then(function Success(response) {
 				$scope.vernacularStaticTextContent = response.data;
+				$scope.testimonialArray = response.data[testimonialName];
+				//Calculating the full text required to display in the testimonials
+				if (testimonialName === 'testimonial_data_test') {
+					$scope.testimonialFullTextArray[0] = $scope.testimonialArray[0][0] + ' ' + $scope.l2_name + ' ' + $scope.testimonialArray[0][1] + ' ' + $scope.l2_name + ' ' + $scope.testimonialArray[0][2] + ' ' + $scope.l2_name + ' ' + $scope.testimonialArray[0][3];
+					$scope.testimonialFullTextArray[1] = $scope.l2_name + ' ' + $scope.testimonialArray[1][0];
+					$scope.testimonialFullTextArray[2] = $scope.testimonialArray[2][0] + ' ' + $scope.l2_name + ' ' + $scope.testimonialArray[2][1];
+					$scope.testimonialFullTextArray[3] = $scope.testimonialArray[3][0] + ' ' + $scope.l2_name + ' ' + $scope.testimonialArray[3][1];
+				}
+				else if (testimonialName === 'testimonial_data_test_book') {
+					$scope.testimonialFullTextArray[0] = $scope.testimonialArray[0][0] + ' ' + $scope.l2_name + ' ' + $scope.testimonialArray[0][1] + ' ' + $scope.l2_name + ' ' + $scope.testimonialArray[0][2];
+					$scope.testimonialFullTextArray[1] = $scope.testimonialArray[1][0] + ' ' + $scope.l2_name + ' ' + $scope.testimonialArray[1][1];
+					$scope.testimonialFullTextArray[2] = $scope.l2_name + ' ' + $scope.testimonialArray[2][0] + ' ' + $scope.l2_name + ' ' + $scope.testimonialArray[2][1] + ' ' + $scope.l2_name + ' ' + $scope.testimonialArray[2][2];
+					$scope.testimonialFullTextArray[3] = $scope.testimonialArray[3][0];
+				}
+				else if (testimonialName === 'testimonial_data_test_pi') {
+					$scope.testimonialFullTextArray[0] = $scope.testimonialArray[0][0] + ' ' + $scope.l2_name + ' ' + $scope.testimonialArray[0][1] + ' ' + $scope.l2_name + ' ' + $scope.testimonialArray[0][2];
+					$scope.testimonialFullTextArray[1] = $scope.testimonialArray[1][0] + ' ' + $scope.l2_name + ' ' + $scope.testimonialArray[1][1];
+					$scope.testimonialFullTextArray[2] = $scope.testimonialArray[2][0] + ' ' + $scope.l2_name + ' ' + $scope.testimonialArray[2][1];
+					$scope.testimonialFullTextArray[3] = $scope.testimonialArray[3][0] + ' ' + $scope.l2_name + ' ' + $scope.testimonialArray[3][1];
+				}
+				else if (testimonialName === 'testimonial_data_test_book_pi') {
+					$scope.testimonialFullTextArray[0] = $scope.testimonialArray[0][0] + ' ' + $scope.l2_name + ' ' + $scope.testimonialArray[0][1] + ' ' + $scope.l2_name + ' ' + $scope.testimonialArray[0][2];
+					$scope.testimonialFullTextArray[1] = $scope.testimonialArray[1][0];
+					$scope.testimonialFullTextArray[2] = $scope.testimonialArray[2][0] + ' ' + $scope.l2_name + ' ' + $scope.testimonialArray[2][1];
+					$scope.testimonialFullTextArray[3] = $scope.testimonialArray[3][0];
+				}
 				$timeout(() => {
 					$('.testimonial-slide-list').not('.slick-initialized').slick({
 						dots: true,

@@ -624,8 +624,8 @@
             <div class="row">
                 <div class="col-4 col-md-4 d-flex justify-content-center align-items-center">
                     <div class="row">
-                        <div class="col-md-3 pr-0 student-left-comma">
-                            <img class="img-thumbnail p-0" style="border-radius: 50%; height: 40px; width: 40px;" height="30px" ng-src="{{ static_url('images/Campaign_page_new/inverted_comma.png')}}" alt="">
+                        <div class="col-md-3 pr-0 student-left-comma" style="margin-right: -9%;">
+                            <img class="img-thumbnail p-0" style="border-radius: 50%; height: 60px; width: 100px;" ng-src="{{ static_url('images/Campaign_page_new/inverted_comma.png')}}" alt="">
                         </div>
                         <div class="col-md-9 pl-md-0">
                             <h2 class="d-flex flex-column align-items-center student-text w-md-75 pl-2" style="padding-left: 5%;"><div ng-bind="vernacularStaticTextContent['testimonial'][1]"></div><div ng-bind="vernacularStaticTextContent['testimonial'][2]"></div></h2>
@@ -637,13 +637,12 @@
                         <div class="upper-text-testimonial">
                             <div>
                                 <h4 class="text-red" ng-bind='vernacularStaticTextContent["testimonial_data"][2][0]'></h4>
-                                <h6 style="margin-top: -6%;" ng-bind='vernacularStaticTextContent["testimonial_data"][2][1]'></h6>
+                                <h6 style="margin-top: -6%; font-size: 1.2rem;" ng-bind='vernacularStaticTextContent["testimonial_data"][2][1]'></h6>
                             </div>
                         </div>
                         <div class="lower-text-testimonial">
                             <p class="testimonial-content">
-                                <span ng-bind='vernacularStaticTextContent["testimonial_data"][2][2]'></span>&nbsp;<span ng-bind="l2_name"></span>&nbsp;
-                                <span ng-bind='vernacularStaticTextContent["testimonial_data"][2][3]'></span>
+                                <span ng-bind='testimonialFullTextArray[0]'></span>
                             </p>
                         </div>                        
                     </div>
@@ -651,14 +650,12 @@
                         <div class="upper-text-testimonial">
                             <div>
                                 <h4 class="text-red" ng-bind='vernacularStaticTextContent["testimonial_data"][1][0]'></h4>
-                                <h6 style="margin-top: -6%;" ng-bind='vernacularStaticTextContent["testimonial_data"][1][1]'></h6>
+                                <h6 style="margin-top: -6%; font-size: 1.2rem;" ng-bind='vernacularStaticTextContent["testimonial_data"][1][1]'></h6>
                             </div>
                         </div>
                         <div class="lower-text-testimonial">
                             <p class="testimonial-content">
-                                <span ng-bind='vernacularStaticTextContent["testimonial_data"][1][2]'></span>&nbsp;<span ng-bind="l2_name"></span>&nbsp;
-                                <span ng-bind='vernacularStaticTextContent["testimonial_data"][1][3]'></span>&nbsp;<span ng-bind="l2_name"></span>&nbsp;
-                                <span ng-bind='vernacularStaticTextContent["testimonial_data"][1][4]'></span>
+                                <span ng-bind='testimonialFullTextArray[1]'></span>
                             </p>
                         </div>                        
                     </div>
@@ -666,14 +663,12 @@
                         <div class="upper-text-testimonial">
                             <div>
                                 <h4 class="text-red" ng-bind='vernacularStaticTextContent["testimonial_data"][3][0]'></h4>
-                                <h6 style="margin-top: -6%;" ng-bind='vernacularStaticTextContent["testimonial_data"][3][1]'></h6>
+                                <h6 style="margin-top: -6%; font-size: 1.2rem;" ng-bind='vernacularStaticTextContent["testimonial_data"][3][1]'></h6>
                             </div>
                         </div>
                         <div class="lower-text-testimonial">
                             <p class="testimonial-content">
-                                <span ng-bind='vernacularStaticTextContent["testimonial_data"][3][2]'></span>&nbsp;<span ng-bind="l2_name"></span>&nbsp;
-                                <span ng-bind='vernacularStaticTextContent["testimonial_data"][3][3]'></span>&nbsp;<span ng-bind="l2_name"></span>&nbsp;
-                                <span ng-bind='vernacularStaticTextContent["testimonial_data"][3][4]'></span>
+                                <span ng-bind='testimonialFullTextArray[2]'></span>
                             </p>
                         </div>                        
                     </div>
@@ -681,15 +676,12 @@
                         <div class="upper-text-testimonial">
                             <div>
                                 <h4 class="text-red" ng-bind='vernacularStaticTextContent["testimonial_data"][0][0]'></h4>
-                                <h6 style="margin-top: -6%;" ng-bind='vernacularStaticTextContent["testimonial_data"][0][1]'></h6>
+                                <h6 style="margin-top: -6%; font-size: 1.2rem;" ng-bind='vernacularStaticTextContent["testimonial_data"][0][1]'></h6>
                             </div>
                         </div>
                         <div class="lower-text-testimonial">
                             <p class="testimonial-content">
-                                <span ng-bind='vernacularStaticTextContent["testimonial_data"][0][2]'></span>&nbsp;<span ng-bind="l2_name"></span>&nbsp;
-                                <span ng-bind='vernacularStaticTextContent["testimonial_data"][0][3]'></span>&nbsp;<span ng-bind="l2_name"></span>&nbsp;
-                                <span ng-bind='vernacularStaticTextContent["testimonial_data"][0][4]'></span>&nbsp;<span ng-bind="l2_name"></span>&nbsp;
-                                <span ng-bind='vernacularStaticTextContent["testimonial_data"][0][5]'></span>
+                                <span ng-bind='testimonialFullTextArray[3]'></span>
                             </p>
                         </div>                        
                     </div>

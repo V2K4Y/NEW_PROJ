@@ -318,6 +318,161 @@
         "online_users": {
             "2": ["उपयोगकर्ता अभी ऑनलाइन हैं"],
             "1": ["Users Online Right Now"]
+        },
+        "testimonial_data_test": {
+            "2": [
+                [
+                    "मैं यहां इसलिए आया क्योंकि मुझे",
+                    "के लिए कहीं भी अच्छे प्रश्न नहीं मिल रहे थे। कुछ दिन पहले EduGorilla का",
+                    "पैकेज खरीदा और तब से मैंने अभ्यास करना बंद नहीं किया है।",
+                    "के लिए मेरी तैयारी पहले कभी इतनी मजबूत नहीं रही।"
+                ],
+                [
+                    "का पहली बार इसका प्रयास करने वालों के लिए बहुत चुनौतीपूर्ण है। और ऐसे छात्रों के लिए EduGorilla's का मॉक टेस्ट सबसे अच्छा है। मैं एक साल पहले अपने पहले प्रयास में परीक्षा को पास करने में सक्षम था।"
+                ],
+                [
+                    "काश मुझे EduGorilla जल्दी मिल जाता, मैं बहुत जल्दी",
+                    "के लिए क्वालीफाई कर लेता और मेरे दो प्रयास व्यर्थ नहीं जाते। फिर भी आभारी हूं कि मुझे EduGorilla के मॉक टेस्ट मिले।"
+                ],
+                [
+                    "EduGorilla के",
+                    "पैकेज में ऐसे प्रश्न हैं जो परीक्षा पर केंद्रित हैं। मुझे यह पता है क्योंकि पिछली बार जब मैंने परीक्षा दी थी, तो मैंने ऐसे कई प्रश्न देखे थे जिनका मैंने पहले से ही EduGorilla पर अभ्यास किया था"
+                ]
+            ],
+            "1": [
+                [
+                    "I came here because I was not able to find good questions for",
+                    "anywhere. Bought EduGorilla's",
+                    "Package a few days back and I haven't stopped practicing since. My preparation for",
+                    "has never been this strong before."
+                ],
+                [
+                    "is very challenging for those attempting it for the first time. And EduGorilla's Mocks are best for such students. I was able to beat the exam a year back on my first attempt."
+                ],
+                [
+                    "I wish I had found EduGorilla sooner, I would have qualified for",
+                    "a lot sooner and my two attempts wouldn't have been wasted. Still grateful I found EduGorilla's Mock Tests."
+                ],
+                [
+                    "EduGorilla's",
+                    "Package contains questions that are centric to the exam. I know it because last time when I gave the exam, I saw many questions I had practiced already on EduGorilla."
+                ]
+            ]
+        },
+        "testimonial_data_test_book": {
+            "2": [
+                [
+                    "मुझे कुछ दिन पहले ही",
+                    "के लिए EduGorilla की किताब मिली है और मुझे कहना है कि इसमें कितनी अद्भुत सामग्री है। मैं पुस्तक के माध्यम से उनकी वेबसाइट पर आया और तुरंत",
+                    "पैकेज खरीद लिया।"
+                ],
+                [
+                    "EduGorilla हमें पुस्तकें और ऑनलाइन टेस्ट के बीच चयन करने देता है। मैं पिछले साल EduGorilla के माध्यम से लिखित",
+                    "को क्लियर करने में सक्षम था, इस साल मैं परीक्षा में सफल रहुँगा।"
+                ],
+                [
+                    "की किताब बहुत अच्छी तरह से तैयार की गई है, मैंने घंटों अभ्यास किया और सफलतापूर्वक दो बार परीक्षा पास करने में सक्षम रहा। EduGorilla के",
+                    "मॉक टेस्ट और पुस्तकें दोनों ही आवश्यक चीजें हैं।"
+                ],
+                [
+                    "EduGorilla के मॉक टेस्ट और पुस्तकें सचमुच उन छात्रों के लिए बनाई गई हैं जो बहुत अभ्यास करना पसंद करते हैं। जैसे-जैसे आप अभ्यास करेंगे आपको महसूस नहीं होगा कि घंटे बीतते जा रहे हैं। परीक्षा को मात देने में मेरी मदद करने के लिए EduGorilla का धन्यवाद।"
+                ]
+            ],
+            "1": [
+                [
+                    "I received EduGorilla's book for",
+                    "just a few days back and I have to say what amazing content it has. I came to their website through the book and bought the",
+                    "Package immediately."
+                ],
+                [
+                    "EduGorilla lets us choose between Books and Online Tests. I was able to clear the",
+                    "written last year through EduGorilla, this year i will beat the exam."
+                ],
+                [
+                    "book is very well crafted, I practiced for hours and was successfully able to clear the exam twice. EduGorilla's",
+                    "Mock Tests and Books both are  must-have things."
+                ],
+                [
+                    "EduGorilla's Mock Tests and Books literally made for students who like to practice a lot. You won't feel the hours go by as you practice. Thank you EduGorilla for helping me beat the exam."
+                ]
+            ]
+        },
+        "testimonial_data_test_pi": {
+            "2": [
+                [
+                    "EduGorilla का",
+                    "पैकेज परीक्षा के लिए पूरे स्पेक्ट्रम को कवर करता है। उनके ऑनलाइन मॉक और साक्षात्कार सत्रों के लिए धन्यवाद, मैं इस वर्ष",
+                    "में सफल होने जा रहा हूँ!"
+
+                ],
+                [
+                    "EduGorilla के ऑनलाइन टेस्ट में ऐसे प्रश्न होते हैं जो बहुत चुनौतीपूर्ण थे। बहुत अच्छा इंटरफ़ेस भी। मैं इंटरव्यू राउंड के लिए",
+                    "के लिए भी मॉक इंटरव्यू को आजमाने में आत्मविश्वास महसूस करता हूं।"
+                ],
+                [
+                    "",
+                    "के लिए EG के ऑनलाइन मॉक और साक्षात्कार सत्रों के लिए धन्यवाद, मैं अपनी तैयारी के बारे में पहले से कहीं अधिक आश्वस्त महसूस करता हूं।"
+                ],
+                [
+                    "EduGorilla",
+                    "की तैयारी के सभी पहलुओं को शामिल करता है और एक प्रयास में परीक्षा को हराने के इच्छुक उम्मीदवारों के लिए जरूरी है।"
+                ]
+            ],
+            "1": [
+                [
+                    "EduGorilla's",
+                    "package covers the whole spectrum for the exam. Thanks to their Online Mocks and Interview Sessions, I am going to beat",
+                    "this year!"
+                ],
+                [
+                    "EduGorilla's Online Tests contain questions that were very challenging. Very good interface as well. I feel confident in trying the Mock Interviews too for",
+                    "for the Interview Round."
+                ],
+                [
+                    "Thanks to EG's Online Mocks and Interview Sessions for",
+                    ", I feel a lot more confident regarding my preparation than I have felt ever before."
+                ],
+                [
+                    "EduGorilla covers all aspects of the",
+                    "prep and is a must-have for aspirants looking to beat the exam in one attempt."
+                ]
+            ]
+        },
+        "testimonial_data_test_book_pi": {
+            "2": [
+                [
+                    "मैंने हाल ही में EduGorilla के",
+                    "पैकेज के माध्यम से तैयारी शुरू की है। उनके ऑनलाइन मॉक, पुस्तकों और साक्षात्कार सत्र पैकेज के लिए धन्यवाद, मुझे",
+                    "के लिए शुभकामनाएं, और धन्यवाद Edugorilla!"
+                ],
+                [
+                    "EduGorilla हमें किताबों के साथ-साथ ऑनलाइन टेस्ट और मॉक इंटरव्यू दोनों का विकल्प प्रदान करता है जिसने मुझे न केवल लिखित बल्कि साक्षात्कार के दौर के लिए भी तैयार किया है।"
+                ],
+                [
+                    "मुझे अक्सर",
+                    "साक्षात्कार के दौर में कठिनाई का सामना करना पड़ा, लिखित चरण की तुलना में बहुत अधिक, लिखित परीक्षा और साक्षात्कार दोनों के लिए बुरी तरह से आवश्यक अभ्यास।"
+                ],
+                [
+                    "EduGorilla के साक्षात्कार सचमुच मेरे जैसे छात्रों के लिए बनाए गए हैं, जिन्हें साक्षात्कारकर्ता पर एक स्थायी प्रभाव डालने के लिए साक्षात्कार और मार्गदर्शन के लिए गहन अभ्यास की आवश्यकता होती है।"
+                ]
+            ],
+            "1": [
+                [
+                    "I have recently started preparing through EduGorilla's",
+                    "package. Thanks to their Online Mocks, Books, and Interview Sessions Package, Wish me luck for",
+                    ", and Thank you EG!"
+                ],
+                [
+                    "EduGorilla provides us the option of both Books as well as Online Tests and also Mock Interviews now which has prepared me for not only the written but also for the Interview Round."
+                ],
+                [
+                    "I often faced difficulty in the Interview round of ",
+                    ", a lot more than the written stage, badly needed practice for both the Written Exam and the Interview."
+                ],
+                [
+                    "EduGorilla's Mock Interviews are literally made for students like me, who need thorough practice for the interviews and guidance in order to lay a lasting impression on the interviewer."
+                ]
+            ]
         }
     }
 }
