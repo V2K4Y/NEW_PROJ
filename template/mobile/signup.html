@@ -100,6 +100,31 @@
 												</select>
 											</div>
 										{% end %}
+										{% if r_data['id'] == 479 %}
+										<div class="form-group has-error">
+											<input type="date" name="dob" ng-model="dob" value="{{!dob}}" autocomplete="dob" class="form-control" placeholder="DOB*" required>
+										</div>
+										<div class="form-group has-error">
+											<select class="form-control" ng-model="$parent.class_name" required>
+												<option value="" disabled selected ng-bind="vernacularStaticTextContent['class_name'][0]"></option>
+												<option value="11th" ng-bind="vernacularStaticTextContent['class_name'][1]"></option>
+												<option value="12th" ng-bind="vernacularStaticTextContent['class_name'][2]"></option>
+												<option value="JEE" ng-bind="vernacularStaticTextContent['class_name'][3]"></option>
+												<option value="NEET" ng-bind="vernacularStaticTextContent['class_name'][4]"></option>
+												<option value="Other" ng-bind="vernacularStaticTextContent['select_branch_text'][6]"></option>
+											</select>
+										</div>
+										<div class="form-group has-error" ng-if="class_name == 'Other'">
+											<input type="text" class="form-control" name="custom_class_name" ng-model="$parent.$parent.custom_class_name" placeholder="Specify the class name" required />
+										</div>
+										<div class="form-group has-error">
+											<input type="text" class="form-control" name="coaching_name" ng-model="$parent.coaching_name" placeholder="Coaching Name*" required />
+										</div>
+										<div class="form-group has-error">
+											<input type="text" pattern="[0-9]{4,13}" name="whatsapp_no" ng-model="whatsapp_no" value="{{!whatsapp_no}}" autocomplete="whatsapp_no" class="form-control" placeholder="Whatsapp no">
+											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.whatsapp_no.$touched && sign_up_user1.whatsapp_no.$error.pattern" ng-bind="vernacularStaticTextContent['validation_text'][2]"></span>
+										</div>
+										{% end %}
 										<button type="submit" class="btn ts_log_btn" ng-disabled="((signup_ == 1 ||!full_name || !phone_no || !password || !confirm_password || (password !== confirm_password)) ? true : false)" ng-bind="vernacularStaticTextContent['sign_up']"><span class="rotate_icon" ng-hide="signup_ == 0"><i class="fa fa-spinner" aria-hidden="true"></i></span></button>
 									</form>
 									<form class="ts_lgForm" name="sign_up_user" ng-show="signup_process < 2 && hostName == 'recruitment.edugorilla.com'" ng-submit="signup()">
