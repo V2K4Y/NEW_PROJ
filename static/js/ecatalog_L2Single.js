@@ -167,12 +167,33 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		}
 	}
 	
+	let mi_pack_name = "Mock Interviews"
+	let url_all_params = new URLSearchParams(window.location.search);
+	let url_param = {
+		utm_source: url_all_params.get('utm_source'),
+		campaign_name: url_all_params.get('campaign_name')
+	}
+
+	let selection_rating_data = getSelectionsAndRating(location.pathname.split('/')[2], url_all_params.get('text4'));
+	$scope.rating = selection_rating_data.rating;
+	$scope.total_selections = selection_rating_data.total_selections;
+	// Percent rating for stars fill
+	$('.stars-active').css("width", `${$scope.rating * 20}%`);
+	$('#rating_user_count').html(`${selection_rating_data.rating_user_count}&nbsp;`);
+	CUSTOM_MOENGAGE_NAMESPACE.selection_rating = {'selection': $scope.total_selections, 'rating': $scope.rating};
+
 	$scope.load = function(show_article_individually) {
 		$scope.show_individually = Boolean(parseInt(show_article_individually));
 		getVernacularTextContent(getLanguageCode());
 		$scope.langLoad();
 		$scope.loadDesc();
 		$scope.get_test_details("GET", "/api/v1/ecatalog/L3/" + location.pathname.split('/')[2], "all");
+
+		CUSTOM_MOENGAGE_NAMESPACE.moengageViewExamPage();
+		// If user logged in then trigger the event
+		if(getCookie('eg_user')) {
+			CUSTOM_MOENGAGE_NAMESPACE.moengageCampaignUserSignedin(error_msg=null);
+		}
 	}
 
 	$scope.langLoad = function() {
@@ -622,28 +643,29 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	}
 	$scope.redirectPack = function () {
 		let l2_id = $window.location.href.split('/tests/')[1].split('/')[0];
-		Moengage.track_event('buy_now', {
-			'type': 'success',
-			'exam_id' : l2_id
-		});
-		let val = $("input:radio[name=radio-group-normal]:checked").val();
-		let redirect_cookie = getCookie('gram_hatt_special_user') || getCookie('vle_buy_package');
-		if (redirect_cookie) {
-			let decoded_data = atob(redirect_cookie);
-			let pack_url_encoded = btoa(`${location.origin}${val}`);
-			val = `${decoded_data}&p=${pack_url_encoded}`;
-		}
-		else {
-			if (val.includes('?')) {
-				val += "&source=exam&id="+l2_id;
+		CUSTOM_MOENGAGE_NAMESPACE.moengageBuyNow().then(() => {
+			let val = $("input:radio[name=radio-group-normal]:checked").val();
+			let gram_hatt_cookie = getCookie('gram_hatt_special_user');
+			if (gram_hatt_cookie) {
+				let decoded_data = atob(gram_hatt_cookie);
+				let pack_url_encoded = btoa(`${location.origin}${val}`);
+				val = `${decoded_data}&p=${pack_url_encoded}`;
 			}
 			else {
-				val += "?source=exam&id="+l2_id;
+				if (val.includes('?')) {
+					val += "&source=exam&id="+l2_id;
+				}
+				else {
+					val += "?source=exam&id="+l2_id;
+				}
 			}
-		}
-		if(val){
-			location.href = val;
-		}
+			if(val){
+				location.href = val;
+			}
+		}).catch(err => {
+			return err;
+		});
+		
 	}
 	$scope.redirectBundlePack = function () {
 		let testSeriesPackId = $scope.selectedTsPack.id;
@@ -667,12 +689,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			query_parameters['pi_pack_id'] = piPackId;
 		}
 		let url = `/cart/exam_package/0?source=exam&id=${l2_id}&${encodeQueryData(query_parameters)}`;
-		location.href = url;
-		Moengage.track_event('buy_now', {
-			'type': 'success',
-			'exam_id' : l2_id
-		});
-	}
+		CUSTOM_MOENGAGE_NAMESPACE.moengageBuyNow().then(_ => location.href = url).catch(err => err);	
+	} 
 	let refreshDataTsBundleDescription = function(html) {
 		if (!html) return;
 		let result_html = "",
@@ -723,7 +741,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	}
 	$scope.loadDesc = function() {
 		let path_link = $("#descPath").text();
-		let title = document.getElementById('titleL2').textContent;
+		let title = document.getElementById('L2_name').textContent;
 		let brand_name = document.getElementById('brand_name').textContent;
 
 		$http.get(path_link).then(function(response) {
@@ -841,9 +859,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	};
 	let generateStructureData = function () {
 		if ($scope.schemaGenerated) return;
-		let title = document.getElementById('titleL2').textContent;
+		let title = document.getElementById('L2_name').textContent;
 		let brand_name = document.getElementById('brand_name').textContent;
-		let l2_id = document.getElementById('idL2').innerText;
+		let l2_id = document.getElementById('L2_id').innerText;
 		let sku_raw = '';
 		let all_reviews = '';
 		let all_offers = '';
@@ -896,7 +914,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 						"item": {
 						"@type": "WebSite",
 						"@id": "${location.origin}",
-						"name": "${document.getElementById('brand_name').innerText} Testseries"
+						"name": "${brand_name} Testseries"
 						}
 					},
 					{
@@ -904,7 +922,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 						"position": 2,
 						"item": {
 						"@type": "WebPage",
-						"@id": "${location.origin + '/exams/' + document.getElementById('L0_url').innerText + '/' + document.getElementById('idL2').innerText}",
+						"@id": "${location.origin + '/exams/' + document.getElementById('L0_url').innerText + '/' + l2_id}",
 						"name": "${document.getElementById('L0_name').innerText}"
 						}
 					},
@@ -936,15 +954,15 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				},
 				"publisher": {
 					"@type": "Organization",
-					"name": "${document.getElementById('brand_name').innerText}",
+					"name": "${brand_name}",
 					"url": "https://edugorilla.com/",
 					"logo": {
 						"@type": "ImageObject",
 						"url": "${location.origin}/static/images/og_image.png"
 					}
 				},
-				"description": "The most expected ${document.getElementById('titleL2').innerText} mock test questions - ${document.getElementById('titleL2').innerText} online test series by ${document.getElementById('brand_name').innerText}. Practice ${document.getElementById('titleL2').innerText} mock exam & pass in a single attempt. ✓Latest Exam Patterns. Enroll now!",
-				"keywords": ["${document.getElementById('titleL2').innerText}","${document.getElementById('titleL2').innerText} Mock Test","${document.getElementById('titleL2').innerText} Mock Tests","${document.getElementById('titleL2').innerText} Test Series","${document.getElementById('titleL2').innerText} Online Test Series","${document.getElementById('titleL2').innerText} Practice Test","${document.getElementById('titleL2').innerText} Syllabus","Notification for ${document.getElementById('titleL2').innerText}","Application Details of ${document.getElementById('titleL2').innerText}","${document.getElementById('titleL2').innerText} Eligibility Criteria","${document.getElementById('titleL2').innerText} Exam Pattern","Vacancy Details for ${document.getElementById('titleL2').innerText}","${document.getElementById('titleL2').innerText} Exam Date","${document.getElementById('titleL2').innerText} Cut off]"]
+				"description": "The most expected ${title} mock test questions - ${title} online test series by ${brand_name}. Practice ${title} mock exam & pass in a single attempt. ✓Latest Exam Patterns. Enroll now!",
+				"keywords": ["${title}","${title} Mock Test","${title} Mock Tests","${title} Test Series","${title} Online Test Series","${title} Practice Test","${title} Syllabus","Notification for ${title}","Application Details of ${title}","${title} Eligibility Criteria","${title} Exam Pattern","Vacancy Details for ${title}","${title} Exam Date","${title} Cut off]"]
 				},
 				{
 				"@type": "Product",
@@ -1057,23 +1075,58 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		return keyValue ? keyValue[2].replace(/"/g, '') : null;
 	}
 
+	// Moengage event to send start test info
+	$scope.startTestMoengageEvent = function (test_details, event) {
+		event.preventDefault();
+		let test_id = parseInt(test_details[5].split('/')[2]);
+		let test_name = test_details[0];
+		let test_url = window.location.origin + test_details[5];
+		let test_type = test_details[9];
+		CUSTOM_MOENGAGE_NAMESPACE.moengageStartTest(test_id, test_name, test_url, test_type).then((value)=>{
+			location.href = $(event.target)[0].href;			
+		}).catch((err)=>{
+			return err;
+		});	
+	}
+	
 	// Moengage event to send re-attempt test info
-	$scope.re_attemptMoengageEvent = function (paper) {
-		Moengage.track_event('re_attempt', {
-			'type': 'success',
-			'test_name' : paper[0],
-			'test_id' : paper[5].split('/')[2]
+	$scope.re_attemptTestMoengageEvent = function (test_details, event) {
+		event.preventDefault();
+		let test_id = parseInt(test_details[5].split('/')[2]);
+		let test_name = test_details[0];
+		let test_url = window.location.origin + test_details[5];
+		let test_type = test_details[9];
+		CUSTOM_MOENGAGE_NAMESPACE.moengageReAttemptTest(test_id, test_name, test_url, test_type).then((value)=>{
+			location.href = $(event.target)[0].href;			
+		}).catch((err)=>{
+			return err;
 		});
 	}
-	// Moengage event to send free test info
-	$scope.freeTestMoengageEvent = function (paper) {
-		if (paper[9]) {
-			Moengage.track_event('free_test', {
-				'type': 'success',
-				'test_name' : paper[0],
-				'test_id' : paper[5].split('/')[2]
-			});
+
+	// Moengage event to send start quiz info
+	$scope.quizStartMoengageEvent = function (quiz_details, event) {
+		event.preventDefault();
+		let quiz_id = parseInt(quiz_details.id);
+		let quiz_name = quiz_details.name;
+		CUSTOM_MOENGAGE_NAMESPACE.moengageQuizStart(quiz_id, quiz_name).then((value)=>{
+			location.href = $(event.target)[0].href;			
+		}).catch((err)=>{
+			return err;
+		});
+	}
+
+	$scope.getTotalAmount = () => {
+		let selected_packs_price = 0;
+		if($scope.selectedTsPack.id !== 0) {
+			selected_packs_price += $scope.selectedTsPack.pack[0];
 		}
+		if($scope.selectedPiPack.id !== 0) {
+			selected_packs_price += $scope.selectedPiPack.pack[2];
+		}
+		if($scope.selectedBookPack.id !== 0) {
+			selected_packs_price += $scope.selectedBookPack.pack[2];
+		}
+		return selected_packs_price;
 	}
 
 	function getArticleDataMappingWithId() {
@@ -1085,6 +1138,100 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			mapping_data[$scope.transformSpace(data.sidebar_title)] = data;
 		});
 		$scope.article_mapping_with_side_bar_ids = mapping_data;
+	}
+
+	function isMobile() {
+		let check = false;
+		// For more info go ref: https://stackoverflow.com/questions/11381673/detecting-a-mobile-browser
+		(function(a){if(/(android|bb\d+|meego).+mobile|avantgo|bada\/|blackberry|blazer|compal|elaine|fennec|hiptop|iemobile|ip(hone|od)|iris|kindle|lge |maemo|midp|mmp|mobile.+firefox|netfront|opera m(ob|in)i|palm( os)?|phone|p(ixi|re)\/|plucker|pocket|psp|series(4|6)0|symbian|treo|up\.(browser|link)|vodafone|wap|windows ce|xda|xiino|android|ipad|playbook|silk/i.test(a)||/1207|6310|6590|3gso|4thp|50[1-6]i|770s|802s|a wa|abac|ac(er|oo|s\-)|ai(ko|rn)|al(av|ca|co)|amoi|an(ex|ny|yw)|aptu|ar(ch|go)|as(te|us)|attw|au(di|\-m|r |s )|avan|be(ck|ll|nq)|bi(lb|rd)|bl(ac|az)|br(e|v)w|bumb|bw\-(n|u)|c55\/|capi|ccwa|cdm\-|cell|chtm|cldc|cmd\-|co(mp|nd)|craw|da(it|ll|ng)|dbte|dc\-s|devi|dica|dmob|do(c|p)o|ds(12|\-d)|el(49|ai)|em(l2|ul)|er(ic|k0)|esl8|ez([4-7]0|os|wa|ze)|fetc|fly(\-|_)|g1 u|g560|gene|gf\-5|g\-mo|go(\.w|od)|gr(ad|un)|haie|hcit|hd\-(m|p|t)|hei\-|hi(pt|ta)|hp( i|ip)|hs\-c|ht(c(\-| |_|a|g|p|s|t)|tp)|hu(aw|tc)|i\-(20|go|ma)|i230|iac( |\-|\/)|ibro|idea|ig01|ikom|im1k|inno|ipaq|iris|ja(t|v)a|jbro|jemu|jigs|kddi|keji|kgt( |\/)|klon|kpt |kwc\-|kyo(c|k)|le(no|xi)|lg( g|\/(k|l|u)|50|54|\-[a-w])|libw|lynx|m1\-w|m3ga|m50\/|ma(te|ui|xo)|mc(01|21|ca)|m\-cr|me(rc|ri)|mi(o8|oa|ts)|mmef|mo(01|02|bi|de|do|t(\-| |o|v)|zz)|mt(50|p1|v )|mwbp|mywa|n10[0-2]|n20[2-3]|n30(0|2)|n50(0|2|5)|n7(0(0|1)|10)|ne((c|m)\-|on|tf|wf|wg|wt)|nok(6|i)|nzph|o2im|op(ti|wv)|oran|owg1|p800|pan(a|d|t)|pdxg|pg(13|\-([1-8]|c))|phil|pire|pl(ay|uc)|pn\-2|po(ck|rt|se)|prox|psio|pt\-g|qa\-a|qc(07|12|21|32|60|\-[2-7]|i\-)|qtek|r380|r600|raks|rim9|ro(ve|zo)|s55\/|sa(ge|ma|mm|ms|ny|va)|sc(01|h\-|oo|p\-)|sdk\/|se(c(\-|0|1)|47|mc|nd|ri)|sgh\-|shar|sie(\-|m)|sk\-0|sl(45|id)|sm(al|ar|b3|it|t5)|so(ft|ny)|sp(01|h\-|v\-|v )|sy(01|mb)|t2(18|50)|t6(00|10|18)|ta(gt|lk)|tcl\-|tdg\-|tel(i|m)|tim\-|t\-mo|to(pl|sh)|ts(70|m\-|m3|m5)|tx\-9|up(\.b|g1|si)|utst|v400|v750|veri|vi(rg|te)|vk(40|5[0-3]|\-v)|vm40|voda|vulc|vx(52|53|60|61|70|80|81|83|85|98)|w3c(\-| )|webc|whit|wi(g |nc|nw)|wmlb|wonu|x700|yas\-|your|zeto|zte\-/i.test(a.substr(0,4))) check = true;})(navigator.userAgent||navigator.vendor||window.opera);
+		return check;
+	}
+
+	CUSTOM_MOENGAGE_NAMESPACE.commonAttributeUpdaterFunction = function(error_msg=null) {
+		// Prepare Ds to send for moengage attributes
+		return {
+			'type': error_msg == null ? "success" : "failed",
+			'custom_platform': isMobile() ? "mweb" : "web",
+			'utm_source': url_param.utm_source,
+			'error_msg': error_msg !== null ? error_msg : null,
+			'selected_language': getLanguageCode() === '1' ? 'English' : 'Hindi',
+			'campaign_name': url_param.campaign_name
+		}
+	};
+
+	CUSTOM_MOENGAGE_NAMESPACE.commonAttributeUpdaterPackageFunction = function() {
+		if($scope.selectedTsPack !== undefined && $scope.currentPackageIndex === 0) {
+			return {
+				'exam_id': parseInt($window.location.href.split('/tests/')[1].split('/')[0]),
+				'exam_name': $('#L2_name').text(),
+				'ts_pack_id': $scope.selectedTsPack.id !== 0 ? parseInt($scope.selectedTsPack.id) : null,
+				'ts_validity': $scope.selectedTsPack.id !== 0 ? parseInt($scope.selectedTsPack.pack[2]) : null,
+				'ts_pack_name': $scope.selectedTsPack.id !== 0 ? $scope.bundlePackName : null,
+				'mi_pack_id': $scope.selectedPiPack.id !== 0 ? parseInt($scope.selectedPiPack.id) : null,
+				'mi_pack_session': $scope.selectedPiPack.id !== 0 ? parseInt($scope.selectedPiPack.pack[1]) : null,
+				'mi_pack_name': $scope.selectedPiPack.id !== 0 ? mi_pack_name : null,
+				'book_pack_id': $scope.selectedBookPack.id !== 0 ? parseInt($scope.selectedBookPack.id) : null,
+				'book_name': $scope.selectedBookPack.id !== 0 ? $scope.selectedBookPack.pack[1] : null,
+				'amount': parseInt($scope.getTotalAmount()),
+				'package_name': $scope.active_packages !== '' ? $scope.active_packages : null
+			}
+		} else {
+			let ts_pack_details_multi_type = $("input:radio[name=radio-group-normal]:checked").val();
+			return {
+				'exam_id': parseInt($window.location.href.split('/tests/')[1].split('/')[0]),
+				'exam_name': $('#L2_name').text(),
+				'ts_pack_id':  parseInt(ts_pack_details_multi_type.split('/')[3]),
+				'ts_validity': parseInt($scope.freshSinglePackageData.varieties.filter(index => index[3] == ts_pack_details_multi_type)[0][2]),
+				'ts_pack_name': $scope.freshSinglePackageData.name,
+				'mi_pack_id': null,
+				'mi_pack_session': null, 
+				'mi_pack_name': null,
+				'book_pack_id': null,
+				'book_name': null,
+				'amount': parseInt($scope.freshSinglePackageData.varieties.filter(index => index[3] == ts_pack_details_multi_type)[0][0]),
+				'package_name': $scope.freshSinglePackageData.name
+			}
+		}
+	}
+
+	CUSTOM_MOENGAGE_NAMESPACE.commonAttributeL0ExamUpdaterFunction = function() {
+		return {
+			'exam_category_name': $('#L0_name').text() !== '' ? $('#L0_name').text() : null,
+			'exam_category_id': $('#L0_id').text() !== '' ? Number($('#L0_id').text()) : null,
+			'exam_category_url': $('#L0_url').text() !== '' ? `${location.origin + '/exams/' + $('#L0_url').text() + '/' + $('#L0_id').text()}` : null
+		}
+	}
+
+	CUSTOM_MOENGAGE_NAMESPACE.commonAttributeL1ExamUpdaterFunction = function() {
+		return {
+			'exam_sub_category_name': $('#L1_name').text() !== '' ? $('#L1_name').text() : null,
+			'exam_sub_category_id': $('#L1_id').text() !== '' ? Number($('#L1_id').text()) : null,
+			'exam_sub_category_url': $('#L1_url').text() !== '' ? location.origin + $('#L1_url').text() : null
+		}
+	}
+
+	CUSTOM_MOENGAGE_NAMESPACE.commonAttributeL2ExamUpdaterFunction = function() {
+		return {
+			'exam_name': $('#L2_name').text() !== '' ? $('#L2_name').text() : null,
+			'exam_id': $('#L2_id').text() !== '' ? Number($('#L2_id').text()) : null,
+			'exam_url': document.location.href
+		}
+	}
+
+	CUSTOM_MOENGAGE_NAMESPACE.commonAttributeTestUpdaterFunction = function(test_id, test_name, test_url, test_type) {
+		return {
+			'test_id': test_id,
+			'test_name': test_name,
+			'test_url': test_url,
+			'test_type': test_type ? 'free_test' : "paid_test"
+		}
+	}
+
+	CUSTOM_MOENGAGE_NAMESPACE.commonAttributeQuizUpdaterFunction = function(quiz_id, quiz_name) {
+		return {
+			'quiz_id': quiz_id,
+			'quiz_name': quiz_name
+		}
 	}
 
 }]);

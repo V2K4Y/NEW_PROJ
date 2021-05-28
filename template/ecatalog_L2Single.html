@@ -28,17 +28,8 @@
 	<link rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'" href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&display=swap">
 	
 	<script type="text/javascript" src="{{ static_url('node_modules/slick/slick.min.js') }}"></script>
+	<script src="{{ static_url('js/custom_moengage_events.js') }}" defer></script>
 	<script src="{{ static_url('js/ecatalog_L2Single.js') }}" defer></script>
-	<script>
-		Moengage.track_event("view_vategory_L2", {
-			"Name": "{{ data['L2_name'] }}",
-			"L2_id": "{{ data['L2_id'] }}",
-			"Parent_L1": "{{ data['L1_name'] }}",
-			"Parent_L0": "{{ data['L0_name'] }}"
-		});
-		Moengage.add_user_attribute("last_viewed_l2_id", "{{ data['L2_id'] }}")
-		Moengage.add_user_attribute("last_viewed_l2_url", window.location.href)
-	</script>
 {% end %}
 
 {% block body %}
@@ -95,7 +86,7 @@
 			</div>
 			{% end %}
 			<div class="col-xs-12 col-sm-12 col-md-12" style="padding:0px">
-				{% if r_data['id'] == 1 %}
+				{% if r_data['id'] == 1 %} 
 				<div class="quiz_details_sectoin" style="height: 310px;">
 					<div class="quiz_cover" ng-repeat="quiz in quizes |  limitTo : limit : begin">
 						<div ng-class="quiz.report_id? 'quiz_paper_attempted' : 'quizzes'">
@@ -116,7 +107,7 @@
 									</div>
 								</div>
 								<div class="start_quiz">
-									<p ng-show="quiz.report_id==null" ng-class="{'start_quiz_p' : quiz.report_id==null}"><a ng-href="{{!'quizapp/'+quiz.id}}" target="_self" class="start_test_btn" ng-bind='vernacularStaticTextContent["start_test"]'></a></p>
+									<p ng-show="quiz.report_id==null" ng-class="{'start_quiz_p' : quiz.report_id==null}"><a ng-href="{{!'quizapp/'+quiz.id}}" target="_self" class="start_test_btn" ng-bind='vernacularStaticTextContent["start_test"]' ng-click="quizStartMoengageEvent(quiz, $event);"></a></p>
 									<p ng-class="{'start_quiz_p' : quiz.report_id!=null}" style="margin-bottom: 10px;"><a ng-href="{{!'quiz_report/'+quiz.report_id}}" target="_self" class="report_btn" ng-show="quiz.report_id!=null" class="tst_reAtmptLink">View Report</a></p>
 								</div>
 									
@@ -178,11 +169,11 @@
 														<span class="new_abc" ng-repeat="x in parseYourJSON(paper[6]) track by $index" title="{{!langObj[x].fullname}}" ng-bind="langObj[x].symbol"></span>
 													</p>
 													{% if r_data.get('whitelabel_priviledge_client') %}
-													<a class="tst_reAtmptLink" ng-if="paper[7] && !all_test.disallow_reattempt" target="_self" ng-href="{{!paper[5]}}" rel="nofollow" onclick="ga.getAll()[0].send('event', 'Hyperlink - Re attempt', 'Click', 'Lead');" ng-click='re_attemptMoengageEvent(paper);' ng-bind='vernacularStaticTextContent["re_attempt"]'></a>
-													<a ng-if="!paper[7] || all_test.disallow_reattempt" target="_self" ng-href="{{!paper[5]}}" rel="nofollow" onclick="ga.getAll()[0].send('event', 'Hyperlink - Start Test', 'Click', 'Lead');" ng-click='freeTestMoengageEvent(paper);' ng-bind='vernacularStaticTextContent["start_test"]'></a>
+													<a class="tst_reAtmptLink" ng-if="paper[7] && !all_test.disallow_reattempt" target="_self" ng-href="{{!paper[5]}}" rel="nofollow" onclick="ga.getAll()[0].send('event', 'Hyperlink - Re attempt', 'Click', 'Lead');" ng-click='re_attemptTestMoengageEvent(paper, $event);' ng-bind='vernacularStaticTextContent["re_attempt"]'></a>
+													<a ng-if="!paper[7] || all_test.disallow_reattempt" target="_self" ng-href="{{!paper[5]}}" rel="nofollow" onclick="ga.getAll()[0].send('event', 'Hyperlink - Start Test', 'Click', 'Lead');" ng-click='startTestMoengageEvent(paper, $event);' ng-bind='vernacularStaticTextContent["start_test"]'></a>
 													{% else %}
-													<a class="tst_reAtmptLink" ng-if="paper[7] && !all_test.disallow_reattempt" target="_self" ng-href="{{!paper[5]}}" rel="nofollow" ng-click='re_attemptMoengageEvent(paper);' ng-bind='vernacularStaticTextContent["re_attempt"]'></a>
-													<a ng-if="!paper[7] || all_test.disallow_reattempt" target="_self" ng-href="{{!paper[5]}}" rel="nofollow" ng-click='freeTestMoengageEvent(paper);' ng-bind='vernacularStaticTextContent["start_test"]'></a>
+													<a class="tst_reAtmptLink" ng-if="paper[7] && !all_test.disallow_reattempt" target="_self" ng-href="{{!paper[5]}}" rel="nofollow" ng-click='re_attemptTestMoengageEvent(paper, $event);' ng-bind='vernacularStaticTextContent["re_attempt"]'></a>
+													<a ng-if="!paper[7] || all_test.disallow_reattempt" target="_self" ng-href="{{!paper[5]}}" rel="nofollow" ng-click='startTestMoengageEvent(paper, $event);' ng-bind='vernacularStaticTextContent["start_test"]'></a>
 													{% end %}
 												</div>
 												<div class="exam_course_test_paper_start test_paper_unlock" ng-if="paper[4] != 1">
@@ -598,16 +589,19 @@
 </div>
 <div hidden id="descPath">{{ data['L2Single_desc_path'] }}</div>
 <div hidden id="prevDescPath">{{ data['priv_L2Single_desc_path'] }}</div>
-<div hidden id="idL2">{{ data['L0_id'] }}</div>
-<div hidden id="titleL2">{{ data['L2_name'] }}</div>
+<div hidden id="L2_name">{{ data['L2_name'] }}</div>
+<div hidden id="L2_id">{{ data['L2_id'] }}</div>
 <div hidden id="brand_name">{{ r_data['name_brand'] }}</div>
 <div hidden id="seo_l2_name">{{ data['seo_l2_name'] }}</div>
 <div hidden id="L0_url">{{ data['L0_url'] }}</div>
+<div hidden id="L0_id">{{ data['L0_id'] }}</div>
 <div hidden id="L0_name">{{ data['L0_name'] }}</div>
 <div hidden id="L1_name">{{ data['L1_name'] }}</div>
+<div hidden id="L1_id">{{ data['L1_id'] }}</div>
+<div hidden id="L1_url">{{ data['L1_url'] }}</div>
 <script type="text/javascript">
 jQuery(document).ready(function($){
-	var title = document.getElementById('titleL2').textContent;
+	var title = document.getElementById('L2_name').textContent;
 	var brand_name = document.getElementById('brand_name').textContent;
 	
 	$("#head_div, #quizzes_scroll").click(function () {
