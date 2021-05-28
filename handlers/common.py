@@ -205,6 +205,7 @@ class ECatalog_L2Single(BaseHandler):
             'L0_id': res['l0_id'],
             'L0_url': seo_transform(res['l0_name']),
             'L0_name': res['l0_name'],
+            'L1_id': res['l1_id'],
             'L1_name': res['l1_name'],
             'L1_url': '/ecatalog/%s/%s' % (res['l1_id'], seo_transform(res['l1_name'])),
             'L2_id': L2_id,
