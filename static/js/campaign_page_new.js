@@ -41,14 +41,15 @@ let app = angular.module('TestSeries', []);
 			}
 		}
 		let set_timer = () => {
-			let idleTimer = $interval(() => {
-				$timeout(() =>{
+			let popUpTime = 15000;
+			$interval(() => {
+				let idleInterval = $timeout(() => {
 					$('.mascot-small-window').css('display', 'block');
-				}, 3000);
-				$('.mascot-small-window').css('display', 'block');
+				}, popUpTime-3000);
+				$('.mascot-small-window').css('display', 'none');
 				$scope.dynamicName = nameArray[generateRandomNumberInRange(0,nameArray.length - 1)];
 				$scope.purchasedTimeMascot = generateRandomNumberInRange(10, 15);
-			}, 60000);
+			}, popUpTime);
 		}
 		set_timer();
 		//To quote the random user count but always greater than 16
