@@ -66,7 +66,15 @@
 				}
 				signup_data.custom_fields = $scope.customFields;
 			}
-			var signup_data = {'full_name':$scope.full_name,'phone':$scope.phone_no,'email':$scope.email,'password':$scope.password,'conf_pass':$scope.confirm_password};
+			if ($scope.class_name && $scope.coaching_name && $scope.whatsapp_no && $scope.dob) {
+				$scope.customFields = {
+					class_name: ($scope.class_name == 'Other') ? $scope.custom_class_name : $scope.class_name,
+					coaching_name: $scope.coaching_name,
+					whatsapp_no: $scope.whatsapp_no,
+					dob: $scope.dob
+				}
+				signup_data.custom_fields = $scope.customFields;
+			}
 			if ($scope.hostName == 'recruitment.edugorilla.com') {
 				signup_data.clg_name = $scope.clg_name ? $scope.clg_name : '';
 				signup_data.job_profile = $scope.job_profile ? $scope.job_profile : '';
