@@ -567,7 +567,7 @@ function addPIdetails(data, pi_session_info, session_id, payment_table_id, PAGE_
     $('#addPIdetails').modal();
 }
 
-function piDetailsSubmit(pi_data_keys, gateway_txnid, session_id, PAGE_ID, pi_session_count) {
+function piDetailsSubmit(pi_data_keys, payment_transactions_table_id, session_id, PAGE_ID, pi_session_count) {
     let form_handle = $('.pi-details').parent().parent().parent();
     if (!form_handle[0].checkValidity()) {
         form_handle.find(':submit').click();
@@ -579,7 +579,7 @@ function piDetailsSubmit(pi_data_keys, gateway_txnid, session_id, PAGE_ID, pi_se
     let update_pi_data = {
         'pi_session_info': {},
         'pi_session_count': pi_session_count,
-        'gateway_txnid' : gateway_txnid,
+        'payment_transactions_table_id' : payment_transactions_table_id,
         "session_id" : session_id
     };
 
