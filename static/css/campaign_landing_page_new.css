@@ -590,7 +590,7 @@
     padding-left: 2.5%;
 }
 .testimonial-content {
-    font-size: 0.8rem;
+    font-size: 1.3rem;
 }
 .red-bg {
     background: url("/static/images/Campaign_page_new/red_bg.png");
@@ -954,8 +954,8 @@ input[type=number] {
 .testimonial-card {
     background-image: url("/static/images/Campaign_page_new/testimonial_card.png");
     background-size: 100% 100%;
-    min-height: 300px;
-    min-width: 350px;
+    min-height: 400px;
+    min-width: 450px;
     position: relative;
     background-repeat: no-repeat;
     position: relative;
@@ -965,7 +965,7 @@ input[type=number] {
     display: flex;
     align-items: center;
     padding-left: 39%;
-    padding-top: 14%;
+    padding-top: 12%;
 }
 .upper-text-testimonial::before {
     content: '';
@@ -974,14 +974,14 @@ input[type=number] {
     left: 39%;
     border: 2px solid #a2100b;
     height: 2px;
-    width: 40px;
+    width: 85px;
     background: #a2100b;
 }
 .lower-text-testimonial {
     display: flex;
     justify-content: flex-end;
     align-items: center;
-    padding: 15% 5% 5% 34%;
+    padding: 15% 5% 5% 29%;
 }
 .testimonial-content {
     font-weight: 500;
