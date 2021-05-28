@@ -47,36 +47,55 @@ function updateQuePassTableData(from_date=null, to_date=null, email=null, show_f
 function renderTable(data, show_fail, page_id) {
     function getTableHTML() {
         let rows_html = "";
-        $.each(data.history_data, function(idx, row) {
-            let review_fail_date_html = '';
-            if (show_fail == 1) {
-                if (row[6] != null) {
-                    review_fail_date_html = `
-                    <td>
-                        <div>${localDatetimeString(row[6])}</div>
-                        <small class="text-faded">${getTimeDifferenceFromCurrentTime(row[6])}</small>
-                    </td>
-                        `;
-                } else {
-                    review_fail_date_html = '<td></td>';
+        if(data.history_data){
+            $.each(data.history_data, function(idx, row) {
+                let review_fail_date_html = '';
+                if (show_fail == 1) {
+                    if (row[6] != null) {
+                        review_fail_date_html = `
+                        <td>
+                            <div>${localDatetimeString(row[6])}</div>
+                            <small class="text-faded">${getTimeDifferenceFromCurrentTime(row[6])}</small>
+                        </td>
+                            `;
+                    } else {
+                        review_fail_date_html = '<td></td>';
+                    }
                 }
-            }
-    
-            rows_html += `
-                <tr>
-                    <td>${max_row_in_table*(page_id-1) + idx + 1}</td>
-                    <td>${row[0]}</td>
-                    <td>${row[1]}
-                    <td>${data.sec_id_name_mapping[row[2]] || '-'}</td>
-                    <td>${data.qid_number_mapping[row[2] + '_' + row[3]] || '-'}</td>
-                    <td>${LANG_MAP[row[5]] || '-'}</td>
-                    <td>
-                        <div>${localDatetimeString(row[4])}</div>
-                        <small class="text-faded">${getTimeDifferenceFromCurrentTime(row[4])}</small>
-                    </td>
-                    ${review_fail_date_html}
-                </tr>`;
-        });
+        
+                rows_html += `
+                    <tr>
+                        <td>${max_row_in_table*(page_id-1) + idx + 1}</td>
+                        <td>${row[0]}</td>
+                        <td>${row[1]}</td>
+                        <td>${data.sec_id_name_mapping[row[2]] || '-'}</td>
+                        <td>${data.qid_number_mapping[row[2] + '_' + row[3]] || '-'}</td>
+                        <td>${LANG_MAP[row[5]] || '-'}</td>
+                        <td>
+                            <div>${localDatetimeString(row[4])}</div>
+                            <small class="text-faded">${getTimeDifferenceFromCurrentTime(row[4])}</small>
+                        </td>
+                        ${review_fail_date_html}
+                    </tr>`;
+            });
+        }
+        else if(data.delete_history_data) {
+            $.each(data.delete_history_data, function(idx, row) {
+                rows_html += `
+                    <tr>
+                        <td>${max_row_in_table*(page_id-1) + idx + 1}</td>
+                        <td>${row[0]}</td>
+                        <td>${row[1]}</td>
+                        <td>${data.sec_id_name_mapping[row[4]] || '-'}</td>
+                        <td>${row[3]}</td>
+                        <td>
+                            <div>${localDatetimeString(row[2])}</div>
+                            <small class="text-faded">${getTimeDifferenceFromCurrentTime(row[2])}</small>
+                        </td>
+                    </tr>`;
+            });
+        }
+        // Language column is hidden for deleted question history page 
         let table_html = `
             <table border="1" align="center" style="min-width: 700px;">
                 <tbody>
@@ -86,7 +105,7 @@ function renderTable(data, show_fail, page_id) {
                         <th>Email</th>
                         <th>Section Name</th>
                         <th>Question Number</th>
-                        <th>Language</th>
+                        ${PAGE_NAME == 'question_delete_history' ? ''  : '<th>Language</th>' }
                         <th>${card_label_name} Date</th>
                         ${show_fail == 1 ? `<th>${PAGE_NAME == 'qc_history' ? button_label_for_fail_data : card_label_name} Fail Date</th>` : ''}
                     </tr>
@@ -145,18 +164,33 @@ function renderTable(data, show_fail, page_id) {
         user_action_text = 'Edited By';
         $('#show_fail_data').hide();
     }
-    if (PAGE_NAME != 'test_edit_history') $('#fail_button_label').html(`Show ${button_label_for_fail_data} Fail Data`);
-    $('#page_for').html(`${card_label_name} History`);
-
-    if (data.history_data.length == 0) {
+    else if(PAGE_NAME == 'question_delete_history') {
+        card_label_name = 'Delete';
+        button_label_for_fail_data = card_label_name;
+        user_action_text = 'Deleted By';
+        $('#show_fail_data').hide();
+    }
+    let history_data_length = 0;
+    if(data.history_data) {
+        history_data_length = data.history_data.length;
+    }
+    else if(data.delete_history_data) {
+        history_data_length = data.delete_history_data.length;
+    }
+    if (history_data_length == 0) {
         history_data_html = `
             <div class="text-center">
                 <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
                 <div class="text-muted">No History Available</div>
             </div>`;
-    } else {
+    } 
+    else {
         history_data_html = getTableHTML();
     }
+
+    if (PAGE_NAME != 'test_edit_history') $('#fail_button_label').html(`Show ${button_label_for_fail_data} Fail Data`);
+    $('#page_for').html(`${card_label_name} History`);
+    
     $('#test_name').html(atob(getUrlArgument('test_name')));
     $('#history_data_table').html(history_data_html);                        // Update table HTMl
     $("#card_activity_history .card-footer").html(html_footer);              // Update footer
