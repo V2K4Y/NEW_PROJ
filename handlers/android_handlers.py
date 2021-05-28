@@ -318,7 +318,7 @@ class GenericHandler(BaseHandler):
             if not about_exam_url:
                 return self.write_api_response("", False, "No exm article published for this exam")
             else:
-                absolute_url = "%s/%s?pextn=true" % (self.eg_hosttable_meta['fqdn'], about_exam_url)
+                absolute_url = "%s/exam-info/%s?pextn=true" % (self.eg_hosttable_meta['fqdn'], about_exam_url)
                 return self.write_api_response(absolute_url)
 
         else:
