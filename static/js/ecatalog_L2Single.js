@@ -85,7 +85,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			$('.exams_description').css('left','0px');
 		}
 	});
-	$scope.show_individually = false;
+	$scope.show_individually = true;
 	$scope.current_article_id = null;
 	$scope.slide_to_next_heading = function (id) {
 		$(".sidebar_about").removeClass("active");
@@ -167,7 +167,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		}
 	}
 	
-	$scope.load = function() {
+	$scope.load = function(show_article_individually) {
+		$scope.show_individually = Boolean(parseInt(show_article_individually));
 		getVernacularTextContent(getLanguageCode());
 		$scope.langLoad();
 		$scope.loadDesc();
@@ -745,7 +746,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				$("head").append(`<meta name="description" content="The most expected ${title} mock test questions - ${title} online test series by ${brand_name}. Practice ${title} mock exam & pass in a single attempt. ✓Latest Exam Patterns. Enroll now!">`);
 			}
 			let page_data = response.data.page_data;
-			$scope.show_individually = response.data.show_individually;
 			getL2AllArticles(page_data);
 			if (page_data[0]) {
 				angular.forEach(page_data, function(value, index) {
