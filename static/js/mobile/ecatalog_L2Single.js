@@ -132,6 +132,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		tests_taken: 0,
 		students: 0
 	};
+	$scope.free_test_button_text = 'Start free test';
 	const observer = lozad();
     observer.observe();
 
@@ -995,6 +996,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		var json_file_path= 'static/json/final_static_text_json/ecatalog_L2Single_'+lang_code+'.json'
 		$http.get(json_file_path).then(function Success(response) {
 			$scope.vernacularStaticTextContent = response.data;
+			$scope.free_test_button_text = $scope.vernacularStaticTextContent['start_free_test'];
 		},
 		function Error(response) {
 			if (response.status == 404) {
