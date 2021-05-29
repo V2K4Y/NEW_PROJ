@@ -177,10 +177,12 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		$scope.loadDesc();
 		$scope.get_test_details("GET", "/api/v1/ecatalog/L3/" + location.pathname.split('/')[2], "all");
 
-		CUSTOM_MOENGAGE_NAMESPACE.moengageViewExamPage();
-		// If user logged in then trigger the event
-		if(getCookie('eg_user')) {
-			CUSTOM_MOENGAGE_NAMESPACE.moengageCampaignUserSignedin(error_msg=null);
+		if ($scope.is_priveledged_client) {
+			CUSTOM_MOENGAGE_NAMESPACE.moengageViewExamPage();
+			// If user logged in then trigger the event
+			if(getCookie('eg_user')) {
+				CUSTOM_MOENGAGE_NAMESPACE.moengageCampaignUserSignedin(error_msg=null);
+			}
 		}
 	}
 
@@ -656,8 +658,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		return JSON.parse(arg);
 	}
 	$scope.redirectPack = function () {
-		let l2_id = $window.location.href.split('/tests/')[1].split('/')[0];
-		CUSTOM_MOENGAGE_NAMESPACE.moengageBuyNow().then(() => {
+		function redirectPack() {
+			let l2_id = $window.location.href.split('/tests/')[1].split('/')[0];
 			let val = $("input:radio[name=radio-group-normal]:checked").val();
 			let gram_hatt_cookie = getCookie('gram_hatt_special_user');
 			if (gram_hatt_cookie) {
@@ -676,9 +678,17 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			if(val){
 				location.href = val;
 			}
-		}).catch(err => {
-			return err;
-		});
+		}
+		if ($scope.is_priveledged_client) {
+			CUSTOM_MOENGAGE_NAMESPACE.moengageBuyNow().then(() => {
+				redirectPack();
+			}).catch(err => {
+				return err;
+			});
+		}
+		else {
+			redirectPack();
+		}
 	}
 	$scope.redirectBundlePack = function () {
 		let testSeriesPackId = $scope.selectedTsPack.id;
@@ -1072,11 +1082,16 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		let test_name = test_details[0];
 		let test_url = window.location.origin + test_details[5];
 		let test_type = test_details[9];
-		CUSTOM_MOENGAGE_NAMESPACE.moengageStartTest(test_id, test_name, test_url, test_type).then((value)=>{
-			location.href = $(event.target)[0].href;			
-		}).catch((err)=>{
-			return err;
-		});	
+		if ($scope.is_priveledged_client) {
+			CUSTOM_MOENGAGE_NAMESPACE.moengageStartTest(test_id, test_name, test_url, test_type).then((value)=>{
+				location.href = $(event.target)[0].href;		
+			}).catch((err)=>{
+				return err;
+			});
+		}
+		else {
+			location.href = $(event.target)[0].href;
+		}
 	}
 	
 	// Moengage event to send re-attempt test info
@@ -1086,11 +1101,16 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		let test_name = test_details[0];
 		let test_url = window.location.origin + test_details[5];
 		let test_type = test_details[9];
-		CUSTOM_MOENGAGE_NAMESPACE.moengageReAttemptTest(test_id, test_name, test_url, test_type).then((value)=>{
-			location.href = $(event.target)[0].href;			
-		}).catch((err)=>{
-			return err;
-		});
+		if ($scope.is_priveledged_client) {
+			CUSTOM_MOENGAGE_NAMESPACE.moengageReAttemptTest(test_id, test_name, test_url, test_type).then((value)=>{
+				location.href = $(event.target)[0].href;			
+			}).catch((err)=>{
+				return err;
+			});
+		}
+		else {
+			location.href = $(event.target)[0].href;
+		}
 	}
 
 	// Moengage event to send start quiz info
@@ -1098,11 +1118,16 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		event.preventDefault();
 		let quiz_id = parseInt(quiz_details.id);
 		let quiz_name = quiz_details.name;
-		CUSTOM_MOENGAGE_NAMESPACE.moengageQuizStart(quiz_id, quiz_name).then((value)=>{
-			location.href = $(event.target)[0].href;			
-		}).catch((err)=>{
-			return err;
-		});
+		if ($scope.is_priveledged_client) {
+			CUSTOM_MOENGAGE_NAMESPACE.moengageQuizStart(quiz_id, quiz_name).then((value)=>{
+				location.href = $(event.target)[0].href;			
+			}).catch((err)=>{
+				return err;
+			});
+		}
+		else {
+			location.href = $(event.target)[0].href;
+		}
 	}
 
 	//To get the total amount of the package selected
