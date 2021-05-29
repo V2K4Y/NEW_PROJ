@@ -16,13 +16,19 @@ PG_CONFIG = {
 }
 PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'], PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
+REPRO_CATALOGUE_URL = "https://pub.reproindialtd.com/catalogMetadataList"
 
 async def main():
+    pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
+
+    async with pool.acquire() as connection:
+        q = "SELECT key_value FROM eg_cached_data_per_portal WHERE key_name = 'repro_api_token' AND origin_wl_id = 1;"
+        REPRO_API_TOKEN = await connection.fetchval(q)
+
     # Repro URL to fetch listed products list.
-    get_data_url = os.getenv('REPRO_CATALOGUE_URL')
     req_headers = {
         'Content-Type': 'application/json',
-        'Authorization': 'Bearer %s' % os.getenv('REPRO_API_TOKEN')
+        'Authorization': 'Bearer %s' % REPRO_API_TOKEN
     }
     # Prepare request body data to be sent in the request.
     req_data = {
@@ -41,11 +47,11 @@ async def main():
         "b2bNonb2blist": [],
         "primarySecondarylist": [],
         "size": 1000,
-        "offset": 1
+        "offset": 0
     }
 
     async with aiohttp.ClientSession() as session:
-        res = await session.post(get_data_url, headers = req_headers, data=escape.json_encode(req_data))
+        res = await session.post(REPRO_CATALOGUE_URL, headers=req_headers, data=escape.json_encode(req_data))
         res_data = await res.json()
 
     db_update_data = list()
@@ -53,14 +59,13 @@ async def main():
         print(">> Total %s books data recieved" % res_data['data']['total'])
         # Restructure data to update in database table.
         for book in res_data['data']['catalogMetadataDTOList']:
-            db_update_data.append([book['price'], book['allowSale'], book['isbn13']])
+            db_update_data.append([book['allowSale'], book['isbn13']])
 
-    pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
     async with pool.acquire() as connection:
         async with connection.transaction():
-            q = "UPDATE eg_book_details SET price = $1, flipkart_pod_status = $2 WHERE isbn = $3;"
+            q = "UPDATE eg_book_details SET flipkart_pod_status = $1 WHERE isbn = $2;"
             await connection.executemany(q, db_update_data)
-            print('>> Data Updated!')
+    print('>> Data Updated!')
 
 
 if __name__ == '__main__':

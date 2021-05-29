@@ -35,7 +35,6 @@ CRON_START_DATE = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
 
 # For Repro API
 REPRO_API_URL = 'https://works.reproindialtd.com/api'
-REPRO_API_TOKEN = 'eyJhbGciOiJIUzUxMiJ9.eyJ1c2VySUQiOjYxMSwiaXNMb25nRXhwaXJhdGlvblRpbWUiOnRydWUsInN1YiI6ImVkdWdvcmlsbGFhcGlAcmVwcm9pbmRpYS5jb20iLCJpYXQiOjE2MjEyMzE5Nzh9.M2YqynI2fFg_kKneD8rO8CWeVX49TLy4xHVPtZlBvVx6d6wI4ol-zCWAR0bELFKllcuD6wpQ1eqAlUitza5jiQ'
 VENDOR_ID_REPRO = 'V1100819'
 PARTNER_ID_REPRO = '-477-00'
 REPRO_ORDER_LOCATION = 'M69'
@@ -107,7 +106,7 @@ def generatePdfInvoice(order_data, pdf_file_path):
     print(">> Generated invoice for order: %s" % order_data['txnid'])
 
 
-async def updateOrderInvoice(pool, update_invoice_order_ids):
+async def updateOrderInvoice(pool, update_invoice_order_ids, REPRO_API_TOKEN):
     '''
     This function serves 2 purpose.
     1: It prepares and sends invoice for orders to REPRO.
@@ -174,7 +173,7 @@ async def updateOrderInvoice(pool, update_invoice_order_ids):
                 print(">> Updated status in database for successful invoice uploaded orders!")
 
 
-async def updateOrderStatus(pool, get_status_order_ids):
+async def updateOrderStatus(pool, get_status_order_ids, REPRO_API_TOKEN):
     '''
     This function serves two purpose.
     1: Gets orders status from REPRO getOrderStatus API. If the status is changed then update it in the database.
@@ -250,10 +249,10 @@ async def updateOrderStatus(pool, get_status_order_ids):
 
     if get_order_shipment_details_list:
         # below function gets shipment details from REPRO for passed order no list.
-        await updateShipmentDetails(pool, get_order_shipment_details_list)
+        await updateShipmentDetails(pool, get_order_shipment_details_list, REPRO_API_TOKEN)
 
 
-async def updateShipmentDetails(pool, get_order_shipment_details_list):
+async def updateShipmentDetails(pool, get_order_shipment_details_list, REPRO_API_TOKEN):
     '''
     This function calls getShipmentDetails API endpoint of REPRO to get shipment details for orders and update recieved details in database extra_order_data column.
     It also updates order_status_book column as per response recieved from API.
@@ -315,7 +314,7 @@ async def updateShipmentDetails(pool, get_order_shipment_details_list):
                 print(">> Updated shipment details for orders in database.")
 
 
-async def createOrders(pool, create_order_ids):
+async def createOrders(pool, create_order_ids, REPRO_API_TOKEN):
     '''
     This function creates new orders at REPRO end.
     '''
@@ -530,17 +529,21 @@ async def main():
 
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
 
+    async with pool.acquire() as connection:
+        q = "SELECT key_value FROM eg_cached_data_per_portal WHERE key_name = 'repro_api_token' AND origin_wl_id = 1;"
+        REPRO_API_TOKEN = await connection.fetchval(q)
+
     # Call function to get orders list which will be further passed to other functions
     update_invoice_order_ids, get_status_order_ids, create_order_ids = await getOrders(pool)
 
     # Send order to REPRO for new orders recieved
-    await createOrders(pool, create_order_ids)
+    await createOrders(pool, create_order_ids, REPRO_API_TOKEN)
 
     # Call function to update order invoice.
-    await updateOrderInvoice(pool, update_invoice_order_ids)
+    await updateOrderInvoice(pool, update_invoice_order_ids, REPRO_API_TOKEN)
 
     # Call function to get order status.
-    await updateOrderStatus(pool, get_status_order_ids)
+    await updateOrderStatus(pool, get_status_order_ids, REPRO_API_TOKEN)
 
     # Update eg_cron_services_log Table
     async with pool.acquire() as connection:
