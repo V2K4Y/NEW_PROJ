@@ -7,7 +7,7 @@ let app = angular.module('TestSeries', []);
 		let testimonialName = 'testimonial_data';
 		$scope.testimonial = [];
         $scope.changeLang = function (){
-            $.cookie("lang",$scope.language.selection,{path:"/"});
+			setCookie('lang', $scope.language.selection);
             location.reload();
             getVernacularTextContent($scope.language.selection);
         };
@@ -192,7 +192,7 @@ let app = angular.module('TestSeries', []);
 		$scope.closing_date = url_all_params.get('closing_date');
 		let countDownDate = null;
 		let presentDate = new Date().getTime();
-		let cookies = $.cookie();
+		let cookies = getCookies();
 		if($scope.closing_date !== null) {
 			//offer remaining time details
 			countDownDate = $scope.closing_date * 1000;
@@ -203,7 +203,7 @@ let app = angular.module('TestSeries', []);
 			// If neither closing_date is passed in cookies and nor is it present in cookies we add 3 hour 30 min to current time and start timer
 			// Also store the countDownDate value in cookies, so that if user reloads the page, it will start from the same time.
 			countDownDate = presentDate + 12602000;
-			$.cookie('countDownDate', countDownDate);
+			setCookie('countDownDate', countDownDate);
 		}
 		let dateDiff = countDownDate - presentDate;
 		let remaining_offer_days = Math.floor(dateDiff / (1000 * 60 * 60 * 24));
@@ -214,7 +214,7 @@ let app = angular.module('TestSeries', []);
 			// We add 3 hour 30 min to current time
 			// Also store the countDownDate value in cookies, so that if user open the page and cookie is expired, it will start.
 			countDownDate = presentDate + 12602000;
-			$.cookie('countDownDate', countDownDate);
+			setCookie('countDownDate', countDownDate);
 		}
 		if(remaining_offer_days <= 0) {
 			$("#display_days").css('display', 'none');
@@ -253,7 +253,7 @@ let app = angular.module('TestSeries', []);
 				remaining_offer_minutes = 0;
 				remaining_offer_seconds = 0;
 				// Delete cookie for closing_date
-				$.cookie("countDownDate", null, { path: '/' });
+				setCookie('countDownDate', undefined, true);
 			}
 			remaining_offer_days = remaining_offer_days <= 9 ? `0${remaining_offer_days}` : remaining_offer_days;
 			remaining_offer_hours = remaining_offer_hours <= 9 ? `0${remaining_offer_hours}` : remaining_offer_hours;
@@ -272,13 +272,13 @@ let app = angular.module('TestSeries', []);
 			// If not present in cookies we add 45 min to current time and start timer
 			// Also store the fomoCountDownDate value in cookies, so that if user reloads the page, it will start from the same time.
 			fomoCountDownDate = presentDate + 2700000;
-			$.cookie('fomoCountDownDate', fomoCountDownDate);
+			setCookie('fomoCountDownDate', fomoCountDownDate);
 		}
 		
 		let fomoDateDiff = fomoCountDownDate - presentDate;
 		if (fomoDateDiff <= 0) {
 			fomoCountDownDate = presentDate + 2700000;
-			$.cookie('fomoCountDownDate', fomoCountDownDate);
+			setCookie('fomoCountDownDate', fomoCountDownDate);
 		}
 		let remaining_fomo_offer_minutes = Math.floor((fomoDateDiff % (1000 * 60 * 60)) / (1000 * 60));
 		let remaining_fomo_offer_seconds = Math.floor((fomoDateDiff % (1000 * 60)) / 1000);
@@ -302,13 +302,34 @@ let app = angular.module('TestSeries', []);
 				$interval.cancel(fomo_offer_time);
 				remaining_fomo_offer_minutes = 0;
 				remaining_fomo_offer_seconds = 0;
-				$.cookie("fomoCountDownDate", null, { path: '/' });
+				setCookie('fomoCountDownDate', undefined, true);
 			}
 			remaining_fomo_offer_minutes = remaining_fomo_offer_minutes <= 9 ? `0${remaining_fomo_offer_minutes}` : remaining_fomo_offer_minutes;
 			remaining_fomo_offer_seconds = remaining_fomo_offer_seconds <= 9 ? `0${remaining_fomo_offer_seconds}` : remaining_fomo_offer_seconds;
 			$(".remaining_fomo_offer_minutes").html(remaining_fomo_offer_minutes);
 			$(".remaining_fomo_offer_seconds").html(remaining_fomo_offer_seconds);
 		}, 1000);
+
+		function getCookies() {
+			let pairs = document.cookie.split(";");
+			let cookies = {};
+			for (let i = 0; i < pairs.length; i++) {
+				let pair = pairs[i].split("=");
+				cname = (pair[0] + '').trim();
+				cvalue = unescape(pair[1]).replace(/['"]+/g, '');
+				cvalue = cvalue.replace('\\054', ',');
+				cookies[cname] = cvalue;
+			}
+			return cookies;
+		};
+
+		function setCookie (c_name, value, expires = false) {
+			if(expires) {
+				document.cookie =  `${c_name}=${value}; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/`;
+			} else {
+				document.cookie =  `${c_name}=${value};path=/`;
+			}
+		}
 
 		//To quote the random user count but always greater than 16
 		$scope.randomUserCount = generateRandomNumberInRange(16, 26);
@@ -754,7 +775,7 @@ let app = angular.module('TestSeries', []);
 			});
 		}
 		const getLanguageCode = () => {
-			let languageCode = $.cookie("lang");
+			let languageCode = getCookies().lang;
 			$scope.language.selection = languageCode;
 			if (!languageCode) {
 				languageCode = "1"
@@ -764,7 +785,7 @@ let app = angular.module('TestSeries', []);
 
 		let mi_pack_name = "Mock Interviews";
 		function getLanguageName() {
-			return $.cookie('lang') === 1 ? "English" : "Hindi";
+			return getCookies().lang === 1 ? "English" : "Hindi";
 		}
 		function isMobile() {
 			let check = false;
