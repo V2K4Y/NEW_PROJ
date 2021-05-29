@@ -154,7 +154,7 @@ class SingleAppOffers(BaseHandler):
     Therefore current handler is made for exclusive use by Single App as they need app based filtering.
     '''
     @authenticated
-    async def post(self):
+    async def post(self, version):
         level = self.get_body_argument('level', None)
         exam_id = self.get_body_argument('exam_id', None)
 
@@ -173,7 +173,7 @@ class SingleAppOffers(BaseHandler):
                 # Get DB offers
                 q = '''
                     SELECT DISTINCT ON (EO.ID)
-                           EO.offer_info, EO.offer_type::INTEGER, EO.package_id, EO.popularity, EP.pack_type
+                           EO.offer_info, EO.offer_type::INTEGER, EO.package_id, EO.book_package_id, EO.mi_package_id, EO.popularity, EP.pack_type
                     FROM eg_%s_offers AS EO
                     LEFT JOIN eg_l3_id_package_map AS LIPM ON LIPM.package_id = EO.package_id
                     LEFT JOIN eg_exam_packages AS EP ON EP.ID = LIPM.package_id
@@ -200,7 +200,7 @@ class SingleAppOffers(BaseHandler):
                 # Get DB offers
                 q = '''
                     SELECT DISTINCT ON (EO.ID)
-                           EO.offer_info, EO.offer_type::INTEGER, EO.package_id, EO.popularity
+                           EO.offer_info, EO.offer_type::INTEGER, EO.package_id, EO.popularity, EO.book_package_id, EO.mi_package_id
                     FROM eg_%s_offers AS EO
                     LEFT JOIN eg_l3_id_package_map AS LIPM ON LIPM.package_id = EO.package_id
                     WHERE EO.offer_type != 3 AND (EO.package_id IS NULL OR LIPM.l3_id = $1);
@@ -238,7 +238,18 @@ class SingleAppOffers(BaseHandler):
                 db_result_offers = list(filter(lambda db_row: db_row['pack_type'] != 'PT_3' or db_row['offer_type'] != 2, db_result_offers))
 
         db_result_offers = sorted(db_result_offers, key=lambda x: x['popularity'])
-        response_ds = [[_['offer_info'], _['offer_type'], _['package_id']] for _ in db_result_offers]
+        
+        # Now ts package, book package & mi package can be added in the offer slider.
+        # To give support to the old android apps we have devided the api into version 1 & 2
+        # 1: Old android apps
+        # 2: New android apps
+        if version == '1':
+            response_ds = [[_['offer_info'], _['offer_type'], _['package_id']] for _ in db_result_offers]
+        elif version == '2':
+            response_ds = [[_['offer_info'], _['offer_type'], _['package_id'], _['book_package_id'], _['mi_package_id']] for _ in db_result_offers]
+        else:
+            return self.write_api_response("", False, "Invalid request!")
+
         self.write_api_response(response_ds)
 
 
