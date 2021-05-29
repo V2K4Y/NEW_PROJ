@@ -42,7 +42,7 @@
 }
 .top-container {
     background-image: url("/static/images/Campaign_page_new/first_div.png");
-    background-size: cover;
+    background-size: 100% 100%;
     position: relative;
 }
 .text-red {
@@ -53,11 +53,11 @@
     font-weight: 700;
 }
 .header-heading-secondary {
-    font-size: 4.5rem;
+    font-size: 4rem;
     font-weight: 800;
 }
 .header-heading-main {
-    font-size: 5.3rem;
+    font-size: 4.8rem;
     font-weight: 800;
 }
 .number-span {
@@ -79,7 +79,7 @@
     position: relative;
 }
 .price-text {
-    font-size: 3.5rem;
+    font-size: 3rem;
     font-weight: 700;
 }
 .remove-coupon-popover {
@@ -181,22 +181,19 @@
 .price-info-container {
     width: 100%;
     border: 1px #57bd69 solid;
-    padding: 2% 1%;
+    padding: 1% 1%;
     border-radius: 0.4rem;
     position: relative;
 }
 .price-info-container:first-child {
-    margin-top: 0.5rem !important;
-}
-.price-info-container:nth-child(n) {
-    margin: 0.5% 0;
+    margin-top: 0.3rem !important;
 }
 .custom-select option {
     font-size: 0.75rem;
     line-height: 1rem;
 }
 .category-name {
-    font-size: 1.15rem;
+    font-size: 1rem;
     font-weight: 700;
 }
 .green-tick-icon { 
@@ -206,8 +203,10 @@
     color: #57bd69;
 }
 .category-exam-name {
-    font-size: 1rem;
+    font-size: 0.8rem;
     font-weight: 700;
+    display: flex;
+    align-items: center;
 }
 .option-form-select {
     height: 1.5rem;
@@ -216,8 +215,12 @@
     font-weight: 700;
     background-position-x: 100%;
 }
+.time_reamains_heading {
+    line-height: 1.5rem;
+    padding-top: 4px;
+}
 .package-details-cards {
-    margin-top: 4%;
+    margin-top: 2%;
     justify-content: space-evenly;
 }
 .test-card, .book-card, .pi-card, .quiz-card {
@@ -353,7 +356,7 @@
     position: absolute;
     width: 120px;
     height: 85px;
-    top: -4%;
+    top: -3%;
     right: -0.4%;
 }
 .ribbon-card {
@@ -501,6 +504,12 @@
     left: 0;
     display: flex;
     align-items: flex-end;
+    border-right: 3px solid #0a1a29;
+    border-bottom: 3px solid #0a1a29;
+    padding-right: 5px;
+    padding-bottom: 5px;
+    box-shadow: 26px 16px 19px 2px darkgrey;
+    transform: rotateX(-26deg) rotateY(26deg) rotateZ(24deg) translateX(-40px) translateY(26px) translateZ(0px) skewX(0deg) skewY(-3deg);
 }
 .roll-down-icon { 
     position: relative;
@@ -601,7 +610,7 @@
     background-size: contain;
     background-repeat: no-repeat;
     background-position-x: right;
-    margin: -2% -21% -2% 0;
+    margin: -2% -22% -2% 0;
     z-index: 1;
 }
 .inner-two-crore {
@@ -687,7 +696,10 @@ input::-webkit-inner-spin-button {
 input[type=number] {
   -moz-appearance: textfield;
 }
-@media only screen and (min-width: 1250px) {
+@media only screen and (min-width: 1200px) {
+    .container, .container-lg, .container-md, .container-sm, .container-xl {
+        max-width: 1050px;
+    }
     .users-online{
         width: 75% !important;
     }
@@ -782,7 +794,7 @@ input[type=number] {
         position: absolute;
         width: 70px;
         height: 60px;
-        top: -3%;
+        top: -2.4%;
         right: 3.5%;
     }
     .card-white {
@@ -1085,10 +1097,10 @@ input[type=number] {
 .first-image::before {
     content: '';
     position: absolute;
-    background: url("/static/images/Campaign_page_new/test_list_1.png");
+    background: url("/static/images/Campaign_page_new/test_list_2.png");
     height: 20px;
     width: 20px;
-    top: 0.7rem;
+    top: 7px;
     left: 0;
 }
 .second-image {
@@ -1097,10 +1109,10 @@ input[type=number] {
 .second-image::before {
     content: '';
     position: absolute;
-    background: url("/static/images/Campaign_page_new/test_list_2.png");
+    background: url("/static/images/Campaign_page_new/test_list_1.png");
     height: 20px;
     width: 20px;
-    top: 0.7rem;
+    top: 7px;
     left: 0;
 }
 .page_body-blur {
