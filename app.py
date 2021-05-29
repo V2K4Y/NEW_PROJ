@@ -336,7 +336,7 @@ class Application(tornado.web.Application):
             (r"/api/v1/android/check_prestigious_exam_id", handlers.android_handlers.CheckIfExamPrestigioius),
             (r"/api/v1/android/app_update_version", handlers.android_handlers.AppVersionCheck),
             (r"/api/v1/android/get_l2_details_from_l0_id/(\d+)", handlers.android_handlers.AndroidLandingAfterAuthentication),
-            (r"/api/v1/android/single_app_offers", handlers.android_handlers.SingleAppOffers),
+            (r"/api/v(\d)/android/single_app_offers", handlers.android_handlers.SingleAppOffers),
             (r"/api/v1/android/coi_based_offers", handlers.android_handlers.COIBasedOffers),
             (r"/api/v1/android/get_l0_details_from_l2_id/(\d+)", handlers.android_handlers.GetL0DetailFromL2),
             (r"/api/v1/android/generic_handler", handlers.android_handlers.GenericHandler),
