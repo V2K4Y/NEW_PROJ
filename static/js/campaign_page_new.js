@@ -313,7 +313,7 @@ let app = angular.module('TestSeries', []);
 		//To quote the random user count but always greater than 16
 		$scope.randomUserCount = generateRandomNumberInRange(16, 26);
 		//Live Sessions Count should be between 3 to 8
-		$scope.mockSessionsCount = generateRandomNumberInRange(3,8);
+		$scope.mockSessionsCount = "0" + generateRandomNumberInRange(3,8);
 		//Random Mock Interviewws conducted from 350 to 970
 		$scope.mockInterviewsConducted = Math.floor(url_param.exam_id / (10* url_param.exam_id.toString().length)) + 350;
 		//Dynamic User names while user is active on the page_data
