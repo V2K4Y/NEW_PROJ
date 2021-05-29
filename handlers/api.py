@@ -125,7 +125,7 @@ async def L5Details(self, connection, L4_ids, package_bought):
     allowed_origin_wl_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
     allowed_visiblity = [9]
     # clients those are allowed to see published and In Review tests 
-    allowed_clients_for_published_and_review = [345, 454, 484]
+    allowed_clients_for_published_and_review = [345, 454, 484, 523]
     if self.eg_hosttable_prefix in allowed_clients_for_published_and_review:
         allowed_visiblity.append(7)
     
