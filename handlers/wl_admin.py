@@ -1557,7 +1557,7 @@ class TaxonomyCreateL5(BaseHandler):
                             INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
                             INNER JOIN eg_l2_id_global_question_tags_mapping AS EGL2GQTM ON EGL2GQTM.l2_id = L2.ID
                             INNER JOIN eg_%s_question_quality_check_tracking AS EGQCT ON EGQCT.test_id = EGQTM.l5_id AND EGQCT.sec_id = EGQTM.sec_id AND EGQCT.q_id = EGQTM.q_id AND EGQCT.lang_code::INTEGER = EGQTM.lang_id
-                            WHERE ETM.qc_completed = 100 AND ETM.qc_review_completed >= 20 AND EGQTM.que_topic_id = $1 AND EGQTM.lang_id = ANY($2::INT[]) AND EGQTM.que_signature IS NOT NULL %s
+                            WHERE ETM.qc_completed = 100 AND ETM.qc_review_completed >= 20 AND ETM.topic_wise_test IS NULL AND EGQTM.que_topic_id = $1 AND EGQTM.lang_id = ANY($2::INT[]) AND EGQTM.que_signature IS NOT NULL %s
                             GROUP BY EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id
                             HAVING COUNT(distinct EGQTM.lang_id) = $3
                     ) AS EGQTMT ON EGQTMT.l5_id = EGQTMP.l5_id AND EGQTMT.sec_id = EGQTMP.sec_id AND EGQTMT.q_id = EGQTMP.q_id where EGQTMP.lang_id = $4
@@ -2673,9 +2673,10 @@ class DynamicTestCreation(BaseHandler):
                         q = "UPDATE eg_tests SET qdata = $1, answer = $2, sect_data = $3 WHERE ID = $4;"
                         await connection.execute(q, new_l5_ds['qdata'], new_l5_ds['answer'], new_l5_ds['sect_data'], new_l5_ds['id'])
 
-                        # Update total_question_count in eg_test_meta table
-                        q = "UPDATE eg_test_meta SET total_question_count = $1 WHERE ID = $2;"
-                        await connection.execute(q, total_question_count, new_l5_ds['id'])
+                        topic_wise_test = True if test_mode == "que_topic_test" else None
+                        # Update total_question_count and que_topic_test in eg_test_meta table
+                        q = "UPDATE eg_test_meta SET total_question_count = $1, topic_wise_test = $3 WHERE ID = $2;"
+                        await connection.execute(q, total_question_count, new_l5_ds['id'], topic_wise_test)
 
                         if test_has_passages:
                             # Update "has_passage" if the test contained passages
