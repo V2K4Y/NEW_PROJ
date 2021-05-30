@@ -388,7 +388,27 @@
                             <i class="nav-icon fa fa-arrow-circle-down"></i>Test Report
                         </a>
                     </li>
-                    {% end %}  
+                    {% end %}
+                    <li class="nav-item nav-dropdown">
+                        <a class="nav-title nav-link nav-dropdown-toggle" href="#">Live Classes</a>
+                        <ul class="nav-dropdown-items">
+                            <li class="nav-item">
+                                <a class="nav-link" href="/wl_admin/live_classes">
+                                    <i class="nav-icon fa fa-street-view"></i>Go Live
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/wl_admin/classroom_assist/groups">
+                                    <i class="nav-icon icon-list"></i>Classrooms
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/wl_admin/classroom_assist/users">
+                                    <i class="nav-icon icon-people"></i>Add User to Classroom
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
                     {% if rdata.get('whitelabel_priviledge_client') %}
                     <li class="nav-item nav-dropdown">
                         <a class="nav-link nav-dropdown-toggle" href="#">

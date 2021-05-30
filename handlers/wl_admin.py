@@ -1,6 +1,5 @@
-import os, re, sys, subprocess
-import random, copy, math
-from collections import OrderedDict
+import os, re, sys, subprocess, time, base64
+import random, math, hmac, hashlib, jwt
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 from uuid import uuid4
@@ -9122,3 +9121,84 @@ class Support(BaseHandler):
                 return self.write_api_response("", False, "Failed to submit your issue!")
         else:
             return self.write_api_response("", False, "Invalid request!")
+
+
+class LiveClasses(BaseHandler):
+    @userLevel6
+    def get(self):
+        action = self.get_argument("action", None)
+
+        if action is None:
+            return self.render('wl_admin/live_classes_home.html',  rdata=self.eg_hosttable_meta)
+
+        elif action == "host_live_class":
+            return self.render('wl_admin/zoom_live_session.html',  rdata=self.eg_hosttable_meta)
+
+    @userLevel6
+    async def post(self):
+        action = self.get_body_argument('action', None)
+
+        if action == 'get_live_class_url':
+            def getSignature(api_key, api_secret, meeting_id, role):
+                ts = int(round(time.time() * 1000)) - 30000
+                msg = api_key + str(meeting_id) + str(ts) + str(role)
+                message = base64.b64encode(bytes(msg, 'utf-8'))
+                secret = bytes(api_secret, 'utf-8')
+                hash = hmac.new(secret, message, hashlib.sha256)
+                hash =  base64.b64encode(hash.digest())
+                hash = hash.decode("utf-8")
+                tmpString = "%s.%s.%s.%s.%s" % (api_key, str(meeting_id), str(ts), str(role), hash)
+                signature = base64.b64encode(bytes(tmpString, "utf-8"))
+                signature = signature.decode("utf-8")
+                return signature.rstrip("=")
+
+            def getJWTToken(api_key, api_secret):
+                payload = {
+                    "iss": api_key,
+                    "exp": 1496091964000
+                }
+                return jwt.encode(payload, api_secret, algorithm="HS256").decode("utf-8")
+
+            async def getAssociatedMeetingId(jwt_token):
+                req_headers = {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer %s' % jwt_token
+                }
+                url = "https://api.zoom.us/v2/users/me"
+                async with aiohttp.ClientSession() as session:
+                    resp = await session.get(url, headers=req_headers)
+                    return (await resp.json())['pmi']
+
+            async def getMeetingDetails(meeting_id, jwt_token):
+                req_headers = {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer %s' % jwt_token
+                }
+                url = "https://api.zoom.us/v2/meetings/%s" % meeting_id
+                async with aiohttp.ClientSession() as session:
+                    resp = await session.get(url, headers=req_headers)
+                    return await resp.json()
+
+            API_KEY = self.get_body_argument("api_key")
+            API_SECRET = self.get_body_argument("api_secret")
+
+            jwt_token = await IOLoop.current().run_in_executor(None, getJWTToken, API_KEY, API_SECRET)
+            meeting_id = await getAssociatedMeetingId(jwt_token)
+            meeting_details = await getMeetingDetails(meeting_id, jwt_token)
+
+            role = "1"                      # 1 stands for "Host"
+            signature = await IOLoop.current().run_in_executor(None, getSignature, API_KEY, API_SECRET, meeting_id, role)
+            url_info = {
+                'signature': signature,
+                'meeting_id': meeting_id,
+                'api_key': API_KEY,
+                'user_name': meeting_details['host_email'],
+                'password': meeting_details['password'],
+            }
+            encoded_info = base64.b64encode(escape.json_encode(url_info).encode("utf-8")).decode("utf-8")
+            live_class_url = "/wl_admin/live_classes?action=host_live_class&digest=%s" % encoded_info
+
+            return self.write_api_response(live_class_url)
+
+        else:
+            return self.write_api_response("", False, "Invalid action")

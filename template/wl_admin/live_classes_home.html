@@ -1,0 +1,49 @@
+{% extends base.html %}
+
+{% block resources_header %}
+<link rel="stylesheet" type="text/css" href="{{ static_url('css/wl_admin/live_classes.css') }}" />
+{% end %}
+
+{% block main %}
+<div class="row justify-content-center">
+    <div class="col-sm-12 col-md-10">
+        <div class="card" id="card_live_classes">
+            <div class="card-header text-center">
+                <img class="img-responsive" src="{{ static_url('images/wl_admin/live_classes/zoom_header.png') }}">
+            </div>
+            <div class="card-body">
+                <form>
+                    <div class="form-group row justify-content-center ">
+                        <label class="col-md-3 col-form-label">API Key</label>
+                        <div class="col-md-6">
+                            <input class="form-control my_inp" type="text" name="api_key" required>
+                        </div>
+                    </div>
+                    <div class="form-group row justify-content-center ">
+                        <label class="col-md-3 col-form-label">API Secret</label>
+                        <div class="col-md-6">
+                            <input class="form-control my_inp" type="text" name="api_secret" required>
+                        </div>
+                    </div>
+                    <div class="form-group row justify-content-center mb-0">
+                        <label class="col-md-3 col-form-label">Classroom</label>
+                        <div class="col-md-6">
+                            <select class="form-control" name="user_batch"></select>
+                        </div>
+                    </div>
+                    <input type="submit" hidden>
+                </form>
+            </div>
+            <div class="card-footer text-center">
+                <button class="btn btn-primary" type="button" onclick="startLiveClass()">
+                    <i class="fa fa-dot-circle-o"></i> <span>Go Live</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% end %}
+
+{% block resources_footer %}
+<script src="{{ static_url('js/wl_admin/live_classes_home.js') }}"></script>
+{% end %}
