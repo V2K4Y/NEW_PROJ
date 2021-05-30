@@ -448,6 +448,22 @@ CREATE TABLE eg_%s_usermeta (
 CREATE INDEX ON eg_%s_usermeta(user_id);
 '''
 
+'''
+This table stores the firebase token of the user.
+Currently we are not supporing the design of saving multiple FCM tokens per user due to feature release deadline constarints
+Therefore you will find a UNIQUE constraint on column "user_id"
+'''
+eg_user_fcm_token_mapping = '''
+CREATE TABLE eg_%s_user_fcm_token_mapping (
+    ID SERIAL NOT NULL,
+    user_id INTEGER UNIQUE NOT NULL,
+    fcm_token TEXT NOT NULL,
+    date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    PRIMARY KEY (ID),
+    FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID)
+);
+'''
+
 
 eg_login_session = '''
 CREATE TABLE eg_%s_login_session (
@@ -3550,6 +3566,7 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             await connection.execute(eg_question_input_analytics % (eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_question_quality_check_tracking % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_question_question_pass_tracking % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_user_fcm_token_mapping % (eg_hosttable_prefix, eg_hosttable_prefix))
             #=================================
 
             if add_default_user:

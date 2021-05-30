@@ -6893,6 +6893,29 @@ class GenericHandler(BaseHandler):
             
             return self.write_api_response(1)
 
+        elif action == 'save_user_fcm_token':
+            # This handler is kept in "api.py" instead of "android_handlers.py" beacuse the FCM token can come from cross-platform devices
+            current_fcm_token = self.get_body_argument('fcm_token')
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT fcm_token
+                    FROM eg_%s_user_fcm_token_mapping
+                    WHERE user_id = $1;
+                    ''' % self.eg_hosttable_prefix
+                db_result_fcm_token = await connection.fetchval(q, self.current_user)
+                if db_result_fcm_token is None:
+                    async with connection.transaction():
+                        q = "INSERT INTO eg_%s_user_fcm_token_mapping(user_id, fcm_token) VALUES($1, $2)" % self.eg_hosttable_prefix
+                        await connection.execute(q, self.current_user, current_fcm_token)
+                    return self.write_api_response("New token added")
+                elif current_fcm_token != db_result_fcm_token:
+                    async with connection.transaction():
+                        q = "UPDATE eg_%s_user_fcm_token_mapping SET fcm_token=$1 WHERE user_id=$2" % self.eg_hosttable_prefix
+                        await connection.execute(q, current_fcm_token, self.current_user)
+                    return self.write_api_response("Existing token updated")
+                else:
+                    return self.write_api_response("Token already exists")
+
         else:
             return self.write_api_response('', False, 'Invalid Request')
 
