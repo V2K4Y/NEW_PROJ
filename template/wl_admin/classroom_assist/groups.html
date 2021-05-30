@@ -18,17 +18,17 @@
         <div class="card">
             <form action="/api/v1/wl_admin/classroom_assist/groups" method="POST" enctype="multipart/form-data">
                 <div class="card-header">
-                    <i class="fa fa-align-justify"></i><strong>Add New Batch</strong>
+                    <i class="fa fa-align-justify"></i><strong>Create New Classroom</strong>
                 </div>
                 <div class="card-body">
                     <div class="form-group row justify-content-center">
-                        <label class="col-md-3 col-form-label text-left" for="text-input">Batch Name</label>
+                        <label class="col-md-3 col-form-label text-left" for="text-input">Classroom Name</label>
                         <div class="col-md-6">
                             <input class="form-control" id="group_name" type="text" name="group_name" required>
                         </div>
                     </div>
                     <div class="form-group row justify-content-center">
-                        <label class="col-md-3 col-form-label  text-left" for="text-input">Batch Description</label>
+                        <label class="col-md-3 col-form-label  text-left" for="text-input">Classroom Description</label>
                         <div class="col-md-6">
                             <input class="form-control" id="group_desp" type="text" name="group_desp" required>
                         </div>
@@ -36,7 +36,7 @@
                 </div>
                 <div class="card-footer text-center">
                     <button type="submit" class="btn btn-sm btn-primary" id="submitBtn">
-                        <i class="fa fa-dot-circle-o"></i> Add Batch
+                        <i class="fa fa-dot-circle-o"></i> Create Classroom
                     </button>
                 </div>
             </form>
@@ -47,7 +47,7 @@
     <div class="col-sm-12 col-md-10">
         <div class="card">
             <div class="card-header">
-                <i class="fa fa-align-justify"></i><strong>Existing Batches</strong>
+                <i class="fa fa-align-justify"></i><strong>Existing Classrooms</strong>
             </div>
             <div class="card-body">
                 <div id="existing_groups">
@@ -63,7 +63,7 @@
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h4 class="modal-title" id="mylabelModal">Batch Allotment Details</h4>
+                    <h4 class="modal-title" id="mylabelModal">Classroom Allotment Details</h4>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick=""><span
                             aria-hidden="true">&times;</span></button>
                 </div>

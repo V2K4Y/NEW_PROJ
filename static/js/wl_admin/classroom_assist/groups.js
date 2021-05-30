@@ -44,8 +44,8 @@ function existingGroupUpdate() {
                     <thead class="thead-light">
                         <tr>
                             <th class="align-middle">#</th>
-                            <th class="align-middle">Batch Name</th>
-                            <th class="align-middle">Batch Description</th>
+                            <th class="align-middle">Classroom Name</th>
+                            <th class="align-middle">Classroom Description</th>
                             <th class="align-middle">Date Created</th>
                             <th class="align-middle">Details</th>
                         </tr>
@@ -61,7 +61,7 @@ function existingGroupUpdate() {
                         <i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i>
                     </div>
                     <div class="text-muted">
-                        No Batch created
+                        No Classroom created
                     </div>
                 </div>`;
         }
@@ -70,10 +70,10 @@ function existingGroupUpdate() {
 }
 
 function deleteGroup(grp_id) {
-    if (confirm("This will delete the Batch as well as all the Users and Test schedules linked with this Batch will be deleted ! Are you sure ?")) {
+    if (confirm("This will delete the Classroom as well as all the Users and Test schedules linked with this Classroom will be deleted ! Are you sure ?")) {
         var url = `/api/v1/wl_admin/classroom_assist/groups?action=grp_del&group_id=${grp_id}`;
         $.getJSON(url, function() {
-            generateAlert(true, "Batch Deleted");
+            generateAlert(true, "Classroom Deleted");
             window.location = window.location.href;
         });
     }
