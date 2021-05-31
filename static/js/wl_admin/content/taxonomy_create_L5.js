@@ -7,6 +7,19 @@ let MODE = "";
 let TAG_DIFFICULTY_MAPPING = [];
 let SHOW_TOPIC_TAG_TABLE_HEADING_ROW = false;
 
+// question_template dropdown options 
+let QUE_TEMPLATE_DROPDOWN_OPTIONS_HTML = `
+    <option value="1">Single Choice</option>
+    <option value="2">Multiple Choice</option>
+    <option value="3">True/False</option>
+    <option value="4">Subjective Numeric</option>
+    <option value="5">Subjective Non-Numeric</option>`;
+// total_option dropdown option
+let TOTAL_OPTIONS_DROPDOWN_OPTIONS_HTML = `
+    <option value="" selected style="background-color:#DCD9D9;">Choose Option</option>
+    <option value="4">4 Options</option>
+    <option value="5">5 Options</option>`;
+
 window.onload = init;
 // ###################################
 
@@ -137,9 +150,25 @@ function addSection() {
                     <div class="col-md-9" style="text-align:left">
                         <input class="form-control" type="number" id="total_question_${SEC_COUNT}" value="0" readonly>
                     </div>
+                </div>
+                <div class="form-group row">
+                    <label class="col-md-3 col-form-label">Question Type</label>
+                    <div class="col-md-9" style="text-align:left">
+                        <select class="form-control select sec_que_templates" multiple="multiple" id="sec_que_template_${SEC_COUNT}" name="sec_que_template_${SEC_COUNT}" onchange="questionsTemplateSectionalLavel('${SEC_COUNT}');" required>
+                            ${QUE_TEMPLATE_DROPDOWN_OPTIONS_HTML}
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <label class="col-md-3 col-form-label">Total Options</label>
+                    <div class="col-md-9" style="text-align:left">
+                        <select class="form-control select" id="sec_total_option_${SEC_COUNT}" name="sec_total_option_${SEC_COUNT}" disabled>
+                            ${TOTAL_OPTIONS_DROPDOWN_OPTIONS_HTML}
+                        </select>
+                    </div>
                 </div>`;
-        }
-
+            }
+            
         // Section time (optional)
         if ($('#enable_sec_timing').prop("checked")) {
             text_placeholder = "Maximum time in minutes";
@@ -173,7 +202,7 @@ function addSection() {
         alert("Max allowed section is 10");
     }
     if (SEC_COUNT > 0){
-        $(`#add_questions_${SEC_COUNT-1}`).remove();
+        $(`#add_questions_${SEC_COUNT - 1}`).remove();
     }
     SEC_COUNT += 1;
 }
@@ -185,7 +214,7 @@ function getQuestionTags() {
         return;
     }
 
-    $(`.question_marks, #check_all_exam_${SEC_COUNT-1}`).prop("disabled", "true");
+    $(`.question_marks, #check_all_exam_${SEC_COUNT - 1}, #sec_que_template_${SEC_COUNT - 1}, #sec_total_option_${SEC_COUNT - 1}`).prop("disabled", "true");
     let tag_id = `#que_tags_${QUE_TAG_COUNT}`;
     // We add the header row html only if add questions button is clicked first time
     $(document).off('keypress', '.select2-search__field');
@@ -244,7 +273,7 @@ function getQuestionTags() {
         addTagRow();
         QUE_TAG_COUNT += 1;
     }
-    if ($(`#check_all_exam_${SEC_COUNT-1}`).prop('checked')){
+    if ($(`#check_all_exam_${SEC_COUNT - 1}`).prop('checked')){
         $(`#que_tag_selected_l2_${SEC_COUNT}`).hide();
     }
     else{
@@ -309,27 +338,17 @@ function addTagRow() {
         <option value="0">Easy</option>
         <option value="1">Medium</option>
         <option value="2">Hard</option>`;
-    let que_template_dropdown_html = `
-        <option value="1">Single Choice</option>
-        <option value="2">Multiple Choice</option>
-        <option value="3">True/False</option>
-        <option value="4">Subjective Numeric</option>
-        <option value="5">Subjective Non-Numeric</option>`;
-    let total_options_dropdown_html = `
-        <option value="" selected style="background-color:#DCD9D9;">Choose Option</option>
-        <option value="4">4 Options</option>
-        <option value="5">5 Options</option>`;
-
+        
     let tag_row_html = `
         <div class="form-group row" id="que_tag_div_${QUE_TAG_COUNT}">
             <div class="col-md-2">
                 <select class="form-control" id="que_tags_${QUE_TAG_COUNT}" name="que_tags_${SEC_COUNT - 1}" onchange="updateQuestions('${QUE_TAG_COUNT}');" required></select>
             </div>
             <div class="col-md-2">
-                <select class="form-control select" multiple="multiple" id="que_template_${QUE_TAG_COUNT}" name="que_template_${SEC_COUNT - 1}" onchange="updateQuestions('${QUE_TAG_COUNT}');">${que_template_dropdown_html}</select>
+                <select class="form-control select" multiple="multiple" id="que_template_${QUE_TAG_COUNT}" name="que_template_${SEC_COUNT - 1}" onchange="updateQuestions('${QUE_TAG_COUNT}');">${QUE_TEMPLATE_DROPDOWN_OPTIONS_HTML}</select>
             </div>
             <div class="col-md-1">
-                <select class="form-control select" id="total_option_${QUE_TAG_COUNT}" name="total_option_${SEC_COUNT - 1}" onchange="updateQuestions('${QUE_TAG_COUNT}');">${total_options_dropdown_html}</select>
+                <select class="form-control select" id="total_option_${QUE_TAG_COUNT}" name="total_option_${SEC_COUNT - 1}" onchange="updateQuestions('${QUE_TAG_COUNT}');">${TOTAL_OPTIONS_DROPDOWN_OPTIONS_HTML}</select>
             </div>
             <div class="col-md-2">
                 <select class="form-control" id="que_difficulty_${QUE_TAG_COUNT}" name="que_difficulty_${SEC_COUNT - 1}" onchange="updateQuestions('${QUE_TAG_COUNT}');">${difficulty_dropdown_html}</select>
@@ -352,6 +371,14 @@ function addTagRow() {
         <hr id="line_${QUE_TAG_COUNT}">`;
 
     $('.test_detail .btn:last').before(tag_row_html);
+    // selected question_template at the sectional lavel
+    let inputed_que_template_sectional_lavel = $(`#sec_que_template_${SEC_COUNT - 1}`).val();
+    $(`#que_template_${QUE_TAG_COUNT}`).val(inputed_que_template_sectional_lavel);
+    // selected total_option at sectional lavel
+    let inputed_total_option = $(`#sec_total_option_${SEC_COUNT - 1}`).val();
+    if(inputed_total_option) {
+        $(`#total_option_${QUE_TAG_COUNT}`).val(inputed_total_option);
+    }
     $.each(TAG_DIFFICULTY_MAPPING, function(idx, array) {
         $(`#que_tags_${QUE_TAG_COUNT} option[value=${array[0]}]`).remove();
     });
@@ -361,8 +388,8 @@ function updateQuestions(tag_row) {
     $(`#select_l2_exams_${SEC_COUNT}`).attr("disabled", true);
     let url = `/wl_admin/content/add_test?action=get_question_count`;
     let tag_id = $(`#que_tags_${tag_row}`).val();
-    let que_template = $(`#que_template_${QUE_TAG_COUNT-1}`).val();
-    let allowed_total_max_option = $(`#total_option_${QUE_TAG_COUNT-1}`).val();
+    let que_template = $(`#que_template_${QUE_TAG_COUNT - 1}`).val();
+    let allowed_total_max_option = $(`#total_option_${QUE_TAG_COUNT - 1}`).val();
     let selected_l2_exams = $(`#select_l2_exams_${SEC_COUNT}`).val();
     if (tag_id === null) {
         generateAlert(false, "Please select Tag to get question count");
@@ -393,9 +420,9 @@ function updateQuestions(tag_row) {
 
     if (que_template) {
         if (!que_template.includes("1") && !que_template.includes("2")){
-            $(`#total_option_${QUE_TAG_COUNT-1}`).prop( "disabled", true);
+            $(`#total_option_${QUE_TAG_COUNT - 1}`).prop( "disabled", true);
         } else{
-            $(`#total_option_${QUE_TAG_COUNT-1}`).prop( "disabled", false);
+            $(`#total_option_${QUE_TAG_COUNT - 1}`).prop( "disabled", false);
         }
     }
 }
@@ -455,7 +482,13 @@ function removeTagRow(tag_row) {
     QUE_TAG_COUNT -= 1;
     if(QUE_TAG_COUNT === 0) {
         $(`#que_tag_header, #que_tag_hr, #que_tag_selected_l2_${SEC_COUNT}`).remove();
-        $(`.question_marks, #check_all_exam_${SEC_COUNT-1}`).removeAttr("disabled");
+        $(`.question_marks, #check_all_exam_${SEC_COUNT - 1}, #sec_que_template_${SEC_COUNT - 1}`).removeAttr("disabled");
+        // remove disabled from total option at sectional level only if "Single Choice" or "Multiple Choice" are selected at the question template in the sectional level
+        let inputed_que_template = $(`#sec_que_template_${SEC_COUNT - 1}`).val();
+        if (inputed_que_template.includes('2') || inputed_que_template.includes('1')) {
+            $(`#sec_total_option_${SEC_COUNT - 1}`).removeAttr("disabled");
+            $(`#sec_total_option_${SEC_COUNT - 1}`).prop("required", true);
+        }
         initializeSelect2();
     }
     getTotalQuestionCount(SEC_COUNT - 1);
@@ -465,6 +498,7 @@ function initializeSelect2() {
     let multiple_allow = true;
     if(MODE === "test_by_question_topic") {
         multiple_allow = false;
+        $(`.sec_que_templates`).select2({placeholder: "Select Common Question Type"});
     }
     $('.question_marks').select2({               // Initialize Select2
         tags: true,
@@ -636,4 +670,13 @@ function getTotalQuestionCount(SEC_COUNT){
         total_count += parseInt($(this).val());
     });
     $(`#total_question_${SEC_COUNT}`).prop('value',total_count);
+}
+
+function questionsTemplateSectionalLavel(SEC_COUNT){
+    let inputed_que_template = $(`#sec_que_template_${SEC_COUNT}`).val();
+    if (inputed_que_template.includes('2') || inputed_que_template.includes('1')) {
+        $(`#sec_total_option_${SEC_COUNT}`).removeAttr("disabled").prop("required", true);
+    } else {
+        $(`#sec_total_option_${SEC_COUNT}`).prop("disabled", true).val("");
+    }
 }
