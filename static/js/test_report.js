@@ -206,11 +206,34 @@
                 }
             };
 
-            var ckeckRightButton = function () {
+            let checkRightButton = function () {
                 $timeout(function(){
                     if($(".NwQs_ExamName_scroll")[0].clientWidth < $(".NwQs_ExamName_scroll")[0].scrollWidth) {
                         $(".right-NwQs_paddle").css('display', 'block');
                     }
+					$('.right-NwQs_paddle').click(function(event) {
+						event.preventDefault();
+						$('.NwQs_ExamName_scroll').animate({scrollLeft: "+=300px"}, "slow");
+					});
+                    $('.left-NwQs_paddle').click(function(event) {
+						event.preventDefault();
+						$('.NwQs_ExamName_scroll').animate({scrollLeft: "-=300px"}, "slow");
+					});
+					$('.NwQs_ExamName_scroll').scroll(function() {
+						if ($('.NwQs_ExamName_scroll')[0].scrollLeft > 0) {
+							$('.left-NwQs_paddle').css('display', 'block');
+						}
+						else {
+							$('.left-NwQs_paddle').css('display', 'none');
+						}
+
+						if ($('.NwQs_ExamName_scroll')[0].scrollWidth > $('.NwQs_ExamName_scroll')[0].scrollLeft + $('.NwQs_ExamName_scroll')[0].clientWidth) {
+							$('.right-NwQs_paddle').css('display', 'block');
+						}
+						else {
+							$('.right-NwQs_paddle').css('display', 'none');
+						}
+					});
                 }, 500);
             }
 
@@ -1760,7 +1783,7 @@
                 if (arg == "close") {
                     $scope.show_one = false;
                     $scope.get_sec_details(0);
-                    ckeckRightButton();
+                    checkRightButton();
                 } else {
                     $scope.show_one = true;
                 }

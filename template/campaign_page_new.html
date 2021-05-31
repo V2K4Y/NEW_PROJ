@@ -353,13 +353,13 @@
                 <div class="row" style="height: 100%; align-items: center; ">
                     <div class="col-4">
                         <div style="height: 100px; width: 100px; background-color: #ebebeb; border-radius: 50%; position: relative;">
-                            <img style="position: absolute; margin: -20% 0 0 0; left: 13%; height: 120%; transition: all 1s 1s ease-in;" ng-src="{{ static_url('images/Campaign_page_new/mascot.png')}}" alt="Edugorilla">
+                            <img class="mascot-image-front" ng-src="{{ static_url('images/Campaign_page_new/mascot.png')}}" alt="Edugorilla">
                         </div>
                     </div>
                     <div class="col-8">
-                        <p style="text-align: center; padding-left: 1.5rem;">
+                        <p class="mascot-text">
                             <span style="font-size: 1.2rem; font-weight: 600;" ng-bind="dynamicName"></span>
-                            <span style="font-size: 0.8rem;" ng-if="userlocation !== ''">from</span> <span ng-if="userlocation !== ''" ng-bind="userlocation" style="font-size: 1.2rem; font-weight: 600;"></span>
+                            <span style="font-size: 0.8rem;" ng-if="userlocation !== ''">from</span> <span ng-if="userlocation !== ''" ng-bind="userlocation" style="font-size: 0.8rem; font-weight: 600;"></span>
                             <span style="font-size: 0.8rem;">just enrolled in our</span>
                             <span style="font-size: 1.2rem; font-weight: 600;" ng-bind="l2_name"></span><span style="font-size: 0.8rem;"> package</span>
                             <span style="font-size: 0.8rem;" ng-bind="purchasedTimeMascot + ' mins ago!'"></span>
