@@ -700,7 +700,12 @@ class UsedCouponAnalytics(BaseHandler):
                 2399811: ['nimcet21'],
                 2491080: ['sahil30'],
                 2535015: ['engn21', 'gter21', 'aman21'],
-                2607006: ['krati04']
+                2607006: ['krati04'],
+                2629648: ['ananya21'],
+                2636784: ['option25'],
+                2644487: ['buzz21'],
+                2666669: ['enroll21'],
+                2697014: ['sgbihar']
             }
         }
 
