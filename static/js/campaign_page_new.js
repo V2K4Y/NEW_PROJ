@@ -247,7 +247,7 @@ let app = angular.module('TestSeries', []);
 			}
 			if (dateDiff < 0) {
 				$interval.cancel(offer_time);
-				$('.close-offer-section').trigger('click');
+				$('.offer-section').css('display', 'none');
 				remaining_offer_days = 0;
 				remaining_offer_hours = 0;
 				remaining_offer_minutes = 0;
@@ -298,8 +298,8 @@ let app = angular.module('TestSeries', []);
 				remaining_fomo_offer_seconds = Math.floor((fomoDateDiff % (1000 * 60)) / 1000);
 			}
 			if (fomoDateDiff < 0) {
-				$('.close-offer-section').trigger('click');
 				$interval.cancel(fomo_offer_time);
+				$('.offer-section').css('display', 'none');
 				remaining_fomo_offer_minutes = 0;
 				remaining_fomo_offer_seconds = 0;
 				setCookie('fomoCountDownDate', undefined, true);
