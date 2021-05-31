@@ -83,7 +83,6 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
                 }
             }
         }
-
         // Get the button that opens the modal
         var btn = "";
         if(document.getElementById("more_exam_click")){
@@ -92,6 +91,105 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
                 modal.style.display = "block";
             }
         }
+
+        //langswitcher header and footer
+
+        let arrLang = {
+            '1': {
+                'mail': 'Mail:',
+                'follow': 'Follow Us On',
+                'about': 'ABOUT',
+                'aboutus': 'About Us',
+                'impact': 'Impact Stories',
+                'media': 'Media',
+                'help': 'HELP',
+                'contact': 'Contact',
+                'career': 'Career With Us',
+                'examCalendar': 'Exam Calendar',
+                'support': 'Support',
+                'student': 'STUDENT',
+                'listofcoaching': 'List of Coachings',
+                'listofschools': 'List of Schools',
+                'forum': 'Forum',
+                'allcareers': 'All Careers',
+                'blog': 'Blog',
+                'marketplace': 'Market Place',
+                'business': 'BUSINESS',
+                'onlineseries': 'Your Own Online Series Portal',
+                'download': 'Download Our App',
+                'changelanguage': 'Change Language',
+                'disclaimer': 'Disclaimer',
+                'TndC': 'Terms and Conditions',
+                'ethics': 'Our Code of ethics',
+                'privacypolicy': 'Privacy Policy',
+                'copyright': 'Copyright',
+                'returnpolicy': 'Return Policy',
+                'sitemap': 'Sitemap',
+                'signin': 'Sign in',
+                'searchexams': 'Search Exams',
+                'bitsat': '"e.g. BITSAT, Bank, MBA"',
+                'nrfound': 'No Result Found',
+                'login': 'Login',
+                'signup': 'Signup',
+                'myprofile': 'My Profile',
+                'admin': 'Admin Panel',
+                'logout': 'Logout',
+                'timings': '(10 AM to 7 PM)',
+                'activation': 'Activation Key',
+                'diglogboxdata': 'Please enter your 10 digit Activation Key below',
+                'submit': 'Submit',
+            },
+            '2': {
+                'mail': 'मेल:',
+                'follow': 'हमारा अनुसरण करें',
+                'about': 'बारे में',
+                'aboutus': 'हमारे बारे में',
+                'impact': 'प्रभाव कहानियां',
+                'media': 'मीडिया',
+                'help': 'मदद',
+                'contact': 'संपर्क करें',
+                'career': 'हमारे साथ करियर',
+                'examCalendar': 'परीक्षा कैलेंडर',
+                'support': 'सहयोग',
+                'student': 'छात्र',
+                'listofcoaching': 'कोचिंग की सूची',
+                'listofschools': 'स्कूलों की सूची',
+                'forum': 'मंच',
+                'allcareers': 'सभी करियर',
+                'blog': 'ब्लॉग',
+                'marketplace': 'मार्केट प्लेस',
+                'business': 'व्यापार',
+                'onlineseries': 'आपका अपना ऑनलाइन सीरीज पोर्टल',
+                'download': 'हमारा ऐप डाउनलोड करें',
+                'changelanguage': 'भाषा बदलें',
+                'disclaimer': 'अस्वीकरण',
+                'TndC': 'नियम और शर्तें',
+                'ethics': 'हमारी आचार संहिता',
+                'privacypolicy': 'गोपनीयता नीति',
+                'copyright': ' कॉपीराइट',
+                'returnpolicy': 'वापसी नीति',
+                'sitemap': 'साइट मैप',
+                'signin': 'साइनइन ',
+                'searchexams': 'परीक्षा खोज',
+                'bitsat': '"उदाहरण.बिटसैट, बैंक, एमबीए"',
+                'nrfound': 'कोई परिणाम नहीं मिला',
+                'login': 'लॉगइन ',
+                'signup': 'साइनअप',
+                'myprofile': 'मेरी प्रोफाइल',
+                'admin': 'प्रशासन',
+                'logout': 'लॉगआउट',
+                'timings': '(सुबह 10 से शाम 7 बजे)',
+                'activation': 'सक्रियण कुंजी',
+                'diglogboxdata': 'कृपया नीचे अपनी १० अंकों की सक्रियकरण कुंजी दर्ज करें',
+                'submit': 'प्रस्तुत',
+            }
+        };
+        let lang = $.cookie('lang');
+        $(document).ready(function () {
+            $(".lang").each(function (index, element) {
+                $(this).text(arrLang[lang][$(this).attr("key")]);
+            });
+        });
 
         // Get the <span> element that closes the modal
         var span = "";
@@ -640,7 +738,6 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
                 $('.main-li').removeClass('menu_selected');
                 $(this).parent().addClass('menu_selected');
                 $('.targetDiv').hide();
-                console.log()
                 $('.div'+($(this).parent().index()+1)).show();
             });
         }

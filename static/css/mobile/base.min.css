@@ -1248,6 +1248,11 @@ h3.coming-soon-anchor {
 	color: #d33!important;
 	background-color: transparent!important
 }
+.dividersMobo{
+    margin-right:0px;
+    margin-left:2px;
+	color:#98999b!important;
+}
 .copyright_menu {
 	padding-left: 0;
 	float: right
