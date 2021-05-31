@@ -208,16 +208,17 @@
 
             let checkRightButton = function () {
                 $timeout(function(){
+                    let slideAmount = $(".NwQs_ExamName_scroll")[0].children[0].clientWidth;
                     if($(".NwQs_ExamName_scroll")[0].clientWidth < $(".NwQs_ExamName_scroll")[0].scrollWidth) {
                         $(".right-NwQs_paddle").css('display', 'block');
                     }
 					$('.right-NwQs_paddle').click(function(event) {
 						event.preventDefault();
-						$('.NwQs_ExamName_scroll').animate({scrollLeft: "+=300px"}, "slow");
+						$('.NwQs_ExamName_scroll').animate({scrollLeft: `+=${slideAmount}px`}, "slow");
 					});
                     $('.left-NwQs_paddle').click(function(event) {
 						event.preventDefault();
-						$('.NwQs_ExamName_scroll').animate({scrollLeft: "-=300px"}, "slow");
+						$('.NwQs_ExamName_scroll').animate({scrollLeft: `-=${slideAmount}px`}, "slow");
 					});
 					$('.NwQs_ExamName_scroll').scroll(function() {
 						if ($('.NwQs_ExamName_scroll')[0].scrollLeft > 0) {
