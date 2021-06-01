@@ -345,22 +345,22 @@ function addTagRow() {
                 <select class="form-control" id="que_tags_${QUE_TAG_COUNT}" name="que_tags_${SEC_COUNT - 1}" onchange="updateQuestions('${QUE_TAG_COUNT}');" required></select>
             </div>
             <div class="col-md-2">
-                <select class="form-control select" multiple="multiple" id="que_template_${QUE_TAG_COUNT}" name="que_template_${SEC_COUNT - 1}" onchange="updateQuestions('${QUE_TAG_COUNT}');">${QUE_TEMPLATE_DROPDOWN_OPTIONS_HTML}</select>
+                <select class="form-control select topic_tag_details_${QUE_TAG_COUNT}" multiple="multiple" id="que_template_${QUE_TAG_COUNT}" name="que_template_${SEC_COUNT - 1}" onchange="updateQuestions('${QUE_TAG_COUNT}');">${QUE_TEMPLATE_DROPDOWN_OPTIONS_HTML}</select>
             </div>
             <div class="col-md-1">
-                <select class="form-control select" id="total_option_${QUE_TAG_COUNT}" name="total_option_${SEC_COUNT - 1}" onchange="updateQuestions('${QUE_TAG_COUNT}');">${TOTAL_OPTIONS_DROPDOWN_OPTIONS_HTML}</select>
+                <select class="form-control select topic_tag_details_${QUE_TAG_COUNT}" id="total_option_${QUE_TAG_COUNT}" name="total_option_${SEC_COUNT - 1}" onchange="updateQuestions('${QUE_TAG_COUNT}');">${TOTAL_OPTIONS_DROPDOWN_OPTIONS_HTML}</select>
             </div>
             <div class="col-md-2">
-                <select class="form-control" id="que_difficulty_${QUE_TAG_COUNT}" name="que_difficulty_${SEC_COUNT - 1}" onchange="updateQuestions('${QUE_TAG_COUNT}');">${difficulty_dropdown_html}</select>
+                <select class="form-control topic_tag_details_${QUE_TAG_COUNT}" id="que_difficulty_${QUE_TAG_COUNT}" name="que_difficulty_${SEC_COUNT - 1}" onchange="updateQuestions('${QUE_TAG_COUNT}');">${difficulty_dropdown_html}</select>
             </div>
             <div class="col-md-2">
                 <input class="form-control" id="que_total_${QUE_TAG_COUNT}" name="que_total_${SEC_COUNT - 1}" disabled>
             </div>
             <div class="col-md-2">
-                <input class="form-control" id="que_required_${QUE_TAG_COUNT}" name="que_required_${SEC_COUNT - 1}" type="number" min="1" required>
+                <input class="form-control topic_tag_details_${QUE_TAG_COUNT}" id="que_required_${QUE_TAG_COUNT}" name="que_required_${SEC_COUNT - 1}" type="number" min="1" required>
             </div>
             <div class="col-md-1">
-                <button class="btn btn-sm btn-primary" id="que_confirm_btn_${QUE_TAG_COUNT}" type="button" onclick="confirmQuestion('${QUE_TAG_COUNT}', '${SEC_COUNT - 1}');">
+                <button class="btn btn-sm btn-primary topic_tag_details_${QUE_TAG_COUNT}" id="que_confirm_btn_${QUE_TAG_COUNT}" type="button" onclick="confirmQuestion('${QUE_TAG_COUNT}', '${SEC_COUNT - 1}');">
                 <i class="fa fa-check" aria-hidden="true"></i>
                 </button>
                 <button class="btn btn-sm btn-danger remove_button" type="button" onclick="removeTagRow('${QUE_TAG_COUNT}')">
@@ -371,6 +371,7 @@ function addTagRow() {
         <hr id="line_${QUE_TAG_COUNT}">`;
 
     $('.test_detail .btn:last').before(tag_row_html);
+    $(`.topic_tag_details_${QUE_TAG_COUNT}`).prop('disabled', true);
     // selected question_template at the sectional lavel
     let inputed_que_template_sectional_lavel = $(`#sec_que_template_${SEC_COUNT - 1}`).val();
     $(`#que_template_${QUE_TAG_COUNT}`).val(inputed_que_template_sectional_lavel);
@@ -385,6 +386,7 @@ function addTagRow() {
 }
 
 function updateQuestions(tag_row) {
+    $(`.topic_tag_details_${QUE_TAG_COUNT - 1}`).removeAttr('disabled');   // remove attribute disabled when any topic tag is selected 
     $(`#select_l2_exams_${SEC_COUNT}`).attr("disabled", true);
     let url = `/wl_admin/content/add_test?action=get_question_count`;
     let tag_id = $(`#que_tags_${tag_row}`).val();
