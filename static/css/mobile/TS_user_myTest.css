@@ -1902,13 +1902,3 @@ background-position: 0px -157px;
  #change_email_form , #change_number_form , #change_password_form, #verify_otp{
    display: none;
  }
- .overborderheading{
-  z-index: 1;
-  background-color: white;
-  font-weight: bolder; 
-  margin-top:-3.3%;
-  position:absolute;
-  font-size:2rem;
-  padding-right: 5px;
-  padding-left: 5px;
-}

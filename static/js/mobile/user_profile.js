@@ -349,124 +349,18 @@
             }            
         }
 
-         // This function will calculate the expiry date & remaining time of the package
-        function calculatePackageExpiryNremainingTime(purchased_date, validity) {
-            let option_date = {day: 'numeric', month: '2-digit', year: 'numeric'};
-            let start_date = new Date(purchased_date);
-            start_date = start_date.toLocaleTimeString('en-IN', option_date);
-
-            let date = new Date(purchased_date);
-            let remaining_time = new Date() - date;
-            date.setDate(date.getDate() + validity);
-            let period = date.toLocaleTimeString('en-IN', option_date);
-            let expiry_date = period.split(',')[0];
-            purchased_date = start_date;
-            remaining_time = parseInt(remaining_time/(1000 * 3600 * 24));
-            remaining_time = validity - remaining_time;
-            return [purchased_date, expiry_date, remaining_time];
-        }
-        $scope.detectBookOrderStatus = function(data) {
-            //console.log(data)
-            let book_order_status_data = {
-                "0": "Order Processed",
-                "1": "Invoice Sent",
-                "2": "Book Printed",
-                "3": "Book Picked",
-                "4": "Book Shipped",
-                "5": "Book Delivered"
-            };
-            let book_status = "Pending";
-            if (data) {
-                let data_keys = Object.keys(data);
-                let sorted_keys = data_keys.sort((a,b) => b-a);
-                book_status = book_order_status_data[sorted_keys[0]];
-            }
-            return book_status;
-          };
         $scope.getUserTransactions = function(url) {
             $scope.ajaxLoading = true;
-            if($scope.purchasedPackages.length > 0)
-                return;
-            $http({method: 'GET', url: '/api/v3/userprofile?action=packageinfo', headers: { 'Content-Type': 'application/json' }}).then(function(response){
-                let package_data = response.data.result.data;
-                
-                for (let i=0; i<package_data.length; i++) {
-                    let ts_data = {},
-                        book_data = {},
-                        mi_data = {};
-                    if (package_data[i].has_ts && !package_data[i].has_book && !package_data[i].has_mi) {
-                        let [purchase_date, expiry_date, remaining_time] = calculatePackageExpiryNremainingTime(package_data[i].purchased_date, package_data[i].validity);
-                        ts_data = {
-                            'pack_name': package_data[i].pack_name,
-                            'price': package_data[i].price,
-                            'purchased_date': purchase_date,
-                            'total_tests': package_data[i].total_tests,
-                            'txnid': package_data[i].txnid,
-                            'validity': package_data[i].validity,
-                            'expiry_date': expiry_date,
-                            'remaining_time': remaining_time
-                        };
-                    }
-                    else {
-                        let extra_order_data = JSON.parse(package_data[i].extra_order_data);
-                        let packages_price = extra_order_data.packages_price;
-                        if (package_data[i].has_ts) {
-                            let [purchase_date, expiry_date, remaining_time] = calculatePackageExpiryNremainingTime(package_data[i].purchased_date, package_data[i].validity);
-                            ts_data = {
-                                'pack_name': package_data[i].pack_name,
-                                'price': packages_price.ts,
-                                'purchased_date': purchase_date,
-                                'total_tests': package_data[i].total_tests,
-                                'txnid': package_data[i].txnid,
-                                'validity': package_data[i].validity,
-                                'expiry_date': expiry_date,
-                                'remaining_time': remaining_time
-                            };
-                        }
-                        if (package_data[i].has_book) {
-                            let book_shipping_info = extra_order_data.shipping_info;
-                            let order_status_book_history = package_data[i].order_status_book_history ? JSON.parse(package_data[i].order_status_book_history) : null;
-                            book_data = {
-                                'book_title': package_data[i].book_title,
-                                'price': packages_price.book,
-                                'book_shipping_info': book_shipping_info,
-                                'order_status_book_history': order_status_book_history,
-                                'book_order_info': extra_order_data.book_order_info
-                            };
-
-                        }
-                        if (package_data[i].has_mi) {
-                            let pi_session_info = extra_order_data.pi_session_info;
-                            let pi_section_fresh = null;
-                            if (pi_session_info) {
-                                pi_section_fresh = [];
-                                for (let[key,value] of Object.entries(pi_session_info)) {
-                                    pi_section_fresh.push([`Session ${key}`, value]);
-                                }
-                            }
-                            mi_data = {
-                                'name': 'Mock Interviews',
-                                'price': packages_price.pi,
-                                'pi_session_info': pi_section_fresh
-                            };
-                        }
-                    }
-                    $scope.purchasedPackages.push({
-                        'ts': ts_data,
-                        'book': book_data,
-                        'mi': mi_data,
-                        'has_ts': package_data[i].has_ts,
-                        'has_book': package_data[i].has_book,
-                        'has_mi': package_data[i].has_mi
-                    });
-                }
-                
-                $scope.ajaxLoading = false;             
+            $http({method: 'GET', url: '/api/v2/userprofile?action=packageinfo', headers: { 'Content-Type': 'application/json' }}).then(function(response){
+                // console.log(response);
+                $scope.purchasedPackages = response.data.result.data;
+                $scope.ajaxLoading = false;
             }, 
             function(error){
                 console.log(error);
             });
         }
+
         $scope.getFreeMockTests = function(url){
             $http({method: 'GET', url: url, headers: { 'Content-Type': 'application/json' }}).then(function(response){
                 $scope.freeMockTests = [
