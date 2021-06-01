@@ -213,7 +213,7 @@
                                     <ul class="TsH_prof_Mmenu">
                                         <li><a target="_self" href="/my_profile"><i class="fa fa-clone" aria-hidden="true"></i><span class="lang" key="myprofile"style="margin-left:10px;">My Profile</span></a> </li>
                                         <li id="admin_li" ng-show="root_user_data && root_user_data.level < 9"><a target="_self" href="/wl_admin"><i class="fa fa-user-secret" aria-hidden="true"></i><span class="lang" key="admin" style="margin-left:10px;">Admin Panel</span></a> </li>
-                                        <li><a target="_self" href="/logout" onclick="Moengage.destroy_session();"><i class="fas fa-sign-out-alt" aria-hidden="true"></i><span class="lang" key="logout" style="margin-left:10px;">Logout</span></a></li>
+                                        <li onclick="delete_cookie('vle_buy_package')"><a target="_self" href="/logout" onclick="Moengage.destroy_session();"><i class="fas fa-sign-out-alt" aria-hidden="true"></i><span class="lang" key="logout" style="margin-left:10px;">Logout</span></a></li>
                                     </ul>
                                 </li>
                                 {% if r_data.get('contact_no') %}
@@ -613,6 +613,17 @@
                 }
             });
         });
+
+        function get_cookie(name){
+            return document.cookie.split(';').some(c => {
+                return c.trim().startsWith(name + '=');
+            });
+        }
+        function delete_cookie( name) {
+            if( get_cookie( name ) ) {
+                document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:01 GMT";
+            }
+        }
     </script>
     {% if r_data.get('whitelabel_priviledge_client') %}
     <script>
