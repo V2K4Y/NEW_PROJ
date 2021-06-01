@@ -247,7 +247,7 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                 'exammenu':'परीक्षा मेनू'
            }
           };
-          let lang = $.cookie('lang');
+          let lang = $.cookie('lang') || 1;
         $(document).ready(function () {
             $(".lang").each(function (index, element) {
                 $(this).text(arrLang[lang][$(this).attr("key")]);
