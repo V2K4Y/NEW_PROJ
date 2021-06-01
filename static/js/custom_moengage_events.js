@@ -20,7 +20,8 @@ function round2DecimalPlaces(value) {
 }
 
 var CUSTOM_MOENGAGE_NAMESPACE = {
-    /* Initialize name space with default function "commonAttributeUpdaterFunction" which takes argument 'is_success' to update type. This function is responsible for update DS which will be used for calling moengage events
+    /* Ref A:
+        Initialize name space with default function "commonAttributeUpdaterFunction" which takes argument 'is_success' to update type. This function is responsible for update DS which will be used for calling moengage events
         DS holds following common attributes data:
         {
             'type': "success",
@@ -32,35 +33,80 @@ var CUSTOM_MOENGAGE_NAMESPACE = {
         }
     */ 
     commonAttributeUpdaterFunction: null,
-    /* Initialize name space with default function "commonAttributeUpdaterPackageFunction". This function is responsible for update DS which will be used for calling moengage events
+
+    /* Ref B:
+        Initialize name space with default function "commonAttributeUpdaterPackageFunction". This function is responsible for update DS which will be used for calling moengage events
         DS holds following common attributes data:
         {
-            'exam_id': url_param.exam_id,
-            'exam_name': $scope.l2_name,
-            'ts_pack_id': $scope.selected_package.ts_package.id,
-            'ts_validity': $scope.selected_package.ts_package.id !== null ? $scope.selected_package.ts_package.pack[4] : null,
-            'ts_pack_name': $scope.selected_package.ts_package.pack[0] !== null ? $scope.selected_package.ts_package.pack[0] : null,
-            'book_name': $scope.selected_package.book.pack[1],
-            'book_pack_id': $scope.selected_package.book.id,
-            'mi_pack_id': $scope.selected_package.pi_package.id,
-            'mi_pack_session': $scope.selected_package.pi_package.id !== null ? $scope.selected_package.pi_package.pack[1] : null,
-            'amount': $scope.getTotalAmount(),
-            'package_name': getSelectedPackageName(),
-            'selection': Number($scope.selection_text.split(' ')[0]),
-            'rating': $scope.rating
+            'exam_id': L2 ID,
+            'exam_name': L2 Name,
+            'ts_pack_id': Testseries Package ID,
+            'ts_validity': Testseries Package Validity,
+            'ts_pack_name': Testseries Package Name,
+            'book_name': Book Name,
+            'book_pack_id': Book Package ID,
+            'mi_pack_id': Mock Interview Package ID,
+            'mi_pack_session': Mock Interview Package Sessions,
+            'amount': Total Package Price,
+            'package_name': Selected Packages Names added with +
         }
     */ 
     commonAttributeUpdaterPackageFunction: null,
-
+    
+    /* Ref D:
+        Initialize name space with default function "commonAttributeL0ExamUpdaterFunction". This function is responsible for update DS which will be used for calling moengage events
+        DS holds following common attributes data:
+        {
+            'exam_category_name': L0 Name,
+            'exam_category_id': L0 ID,
+            'exam_category_url':L0 page URL
+        }
+    */
     commonAttributeL0ExamUpdaterFunction: null,
 
+    /* Ref E:
+        Initialize name space with default function "commonAttributeL1ExamUpdaterFunction". This function is responsible for update DS which will be used for calling moengage events
+        DS holds following common attributes data:
+        {
+            'exam_sub_category_name': L1 Name,
+            'exam_sub_category_id': L1 ID,
+            'exam_sub_category_url':L1 page URL
+        }
+    */
     commonAttributeL1ExamUpdaterFunction: null,
 
+    /* Ref F:
+        Initialize name space with default function "commonAttributeL2ExamUpdaterFunction". This function is responsible for update DS which will be used for calling moengage events
+        DS holds following common attributes data:
+        {
+            'exam_name': L2 Name,
+            'exam_id': L2 ID,
+            'exam_url':L2 page URL
+        }
+    */
     commonAttributeL2ExamUpdaterFunction: null,
-
+    
+    /* Ref G:
+        Initialize name space with default function "commonAttributeTestUpdaterFunction". This function is responsible for update DS which will be used for calling moengage events
+        DS holds following common attributes data:
+        {
+            'test_name': Test Name,
+            'test_id': Test ID,
+            'test_url':Test page URL,
+            'test_type': free or paid
+        }
+    */
     commonAttributeTestUpdaterFunction: null,
-
+    
+    /* Ref H:
+        Initialize name space with default function "commonAttributeQuizUpdaterFunction". This function is responsible for update DS which will be used for calling moengage events
+        DS holds following common attributes data:
+        {
+            'quiz_name': Quiz Name,
+            'quiz_id': Quiz ID
+    */
     commonAttributeQuizUpdaterFunction: null,
+    
     // Selection and rating value to use for campaing page events attribute
     selection_rating : null
 }
