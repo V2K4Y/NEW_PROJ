@@ -5405,6 +5405,7 @@ class EdwaarPostPayment(BaseHandler):
 
         data = escape.json_decode(self.request.body)
         gateway_txnid = data['gateway_txnid']
+        coupon_code = data.get('coupon_code')
 
         # Get required data from payment_temp_session table
         async with self.settings['pool'].acquire() as connection:
@@ -5457,7 +5458,8 @@ class EdwaarPostPayment(BaseHandler):
             'order_status':'Delivered',
             'invoice_number': await IOLoop.current().run_in_executor(None, random.randint, 10000000, 99999999),
             'customer_unique_id': txn_data['user_id'],
-            'customer_email': user_email
+            'customer_email': user_email,
+            'redeemed_coupon': coupon_code
         }
         async with aiohttp.ClientSession() as session:
             save_order_res = await session.post(EDWAAR_SAVE_ORDER_URL, data=escape.json_encode(save_order_params), headers=headers)

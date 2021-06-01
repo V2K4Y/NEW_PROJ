@@ -66,6 +66,23 @@
                 </div>
             </div>
         </div>
+        <br />
+        <div id="coupon_form" style="text-align: center; display: none;">
+            <br />
+            <form onsubmit="return applyCoupon();">
+                <span id="coupon_apply_success" style="display:none;font-size:21px;vertical-align:middle;color:green;">&#10004; &nbsp;</span>
+                <input type="text" name="coupon_code" id="coupon_code" required />
+                <button type="submit" name="apply_coupon_button" id="apply_coupon_button">Apply Coupon</button>
+                <button type="button" style="display: none;" name="remove_coupon_button" id="remove_coupon_button" onclick="removeCoupon()">Remove Coupon</button>
+            </form>
+        </div>
+        <br />
+        <div id="price_details" style="text-align: center; display: none; max-width: 70%; margin: 0 auto;">
+            <div style="border: 1px solid; padding: 10px 10px;">
+                <div id="price_details_html"></div>
+            </div>
+        </div>
+        <br />
         <div id="purchase_details" style="text-align: center; display: none;">
             <br />
             <form onsubmit="return initPayment();">
