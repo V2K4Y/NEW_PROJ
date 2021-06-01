@@ -206,7 +206,7 @@
                                         </div>
                                         {% end %}
                                     {% else %}
-                                    <a id="signup_button" target="_self" ng-href="{{! createSignup() }}"> <span class="TsH_signUp"><span class="lang" key="signup"></span>Signup</span></a>
+                                    <a id="signup_button" target="_self" ng-href="{{! createSignup() }}"> <span class="TsH_signUp"><span class="lang" key="signup">Signup</span></span></a>
                                     {% end %}
                                 </li>
                                 <li class="{% if r_data.get('contact_no') %} TsH_text_seprator {% end %} TsH_prof" ng-show="isLoggedIn()"><a><img data-src="{{ static_url('images/user_profile.png') }}" class="img-responsive lozad"><span ng-bind="root_user_data.name" {% if r_data.get('custom_header_color_code') %} class="custom_header" {% end %}></span> <i class="fa fa-angle-down"></i> </a>
