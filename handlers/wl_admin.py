@@ -1562,14 +1562,19 @@ class TaxonomyCreateL5(BaseHandler):
                             HAVING COUNT(distinct EGQTM.lang_id) = $3
                     ) AS EGQTMT ON EGQTMT.l5_id = EGQTMP.l5_id AND EGQTMT.sec_id = EGQTMP.sec_id AND EGQTMT.q_id = EGQTMP.q_id where EGQTMP.lang_id = $4
                 ) AS EGQTMPL
-                ORDER BY EGQTMPL.l5_id, EGQTMPL.sec_id, EGQTMPL.q_id, EGQTMPL.pid 
-                %s
-                ''' % (q_select_column, self.eg_hosttable_prefix, mod_optional_q, q_limit)
+                ''' % (q_select_column, self.eg_hosttable_prefix, mod_optional_q) 
 
             if show_count:
                 db_result_data = await connection.fetchval(q, tag_id, lang_supported, len(lang_supported), lang_supported[0], *optional_q_args)
                 db_result_data = db_result_data if db_result_data else 0
             else:
+                q = '''
+                    SELECT * FROM (
+                        %s
+                    ) AS EGQTMF
+                    ORDER BY EGQTMF.l5_id, EGQTMF.sec_id, EGQTMF.pid, EGQTMF.q_id 
+                    %s
+                    ''' % (q, q_limit)
                 db_result_data = await connection.fetch(q, tag_id, lang_supported, len(lang_supported), lang_supported[0], *optional_q_args)
         return db_result_data
 
