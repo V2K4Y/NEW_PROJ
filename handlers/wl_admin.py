@@ -2475,7 +2475,7 @@ class DynamicTestCreation(BaseHandler):
                 section[data_type][new_data_id] = old_data
                 return new_data_id
 
-            def copyQuestionFromOriginalReferenceToDestination(sec_distribution, test_has_passages):
+            def copyQuestionFromOriginalReferenceToDestination(sec_distribution, test_has_passages, prev_group_code):
                 '''
                 Copy questions from original references to destination.
 
@@ -2501,6 +2501,7 @@ class DynamicTestCreation(BaseHandler):
                     dest_pos_marks_per_que = new_l5_ds['sect_data'][dest_sec_id]['slug_pos'][0]
                     dest_neg_marks_per_que = new_l5_ds['sect_data'][dest_sec_id]['slug_neg'][0]
                     src_sec_old_pid_new_pid_mapping = dict()
+                    previous_passage_id = 0
                     for qid in dist_data['qid']:
                         # Extract que & ans from origin
                         raw_que = marked_l5s_for_duplication[l5_id]['qdata_reformed'][origin_sec_id]['sec_questions'][qid]
@@ -2518,6 +2519,11 @@ class DynamicTestCreation(BaseHandler):
                                 # Add the new passage id into mapping which we will use to convert into its new id and put a reference in the question node
                                 src_sec_old_pid_new_pid_mapping[pid] = new_pid
                             raw_que['pid'] = src_sec_old_pid_new_pid_mapping[pid]
+                            if previous_passage_id != src_sec_old_pid_new_pid_mapping[pid]:
+                                previous_passage_id = src_sec_old_pid_new_pid_mapping[pid]
+                                prev_group_code += 1
+                        else:
+                            prev_group_code += 1
 
                         for lang_code in lang_supported:
                             que_difficulty_level = int(que_difficulty_level) if que_difficulty_level else None
@@ -2531,7 +2537,6 @@ class DynamicTestCreation(BaseHandler):
                         raw_que['max_marks'] = dest_pos_marks_per_que
                         raw_que['neg_marks'] = dest_neg_marks_per_que
                         if len(dest_sec_handle['sec_questions']):
-                            prev_group_code = dest_sec_handle['sec_questions'][-1]['order_sign'][1]
                             order_sign = [len(dest_sec_handle['sec_questions']), prev_group_code]
                         else:
                             order_sign = [0, 0]
@@ -2571,7 +2576,7 @@ class DynamicTestCreation(BaseHandler):
                     # Get qdata of tests that were referenced and organize them for quick data access
                     q = "SELECT ID, qdata, sect_data, answer FROM eg_tests WHERE ID=ANY($1::int[]);"
                     selected_l5_nodes_data = await connection.fetch(q, que_l5_id_list)
-                    marked_l5s_for_duplication = dict()
+                    marked_l5s_for_duplication = OrderedDict()
                     for l5_node in selected_l5_nodes_data:
                         qdata_reformed = {
                             sec['sec_id']: {
@@ -2592,12 +2597,14 @@ class DynamicTestCreation(BaseHandler):
                     if test_mode == "que_topic_test":
                         # Copy questions from original references to destination
                         for sect_count in que_dist_data_json:
+                            prev_group_code = -1    # Here we declare prev_group_code = -1, because we set the prev_group_code by adding 1
                             for l5_id, sec_distribution in que_dist_data_json[sect_count].items():
-                                test_has_passages = copyQuestionFromOriginalReferenceToDestination(sec_distribution, test_has_passages)
+                                test_has_passages = copyQuestionFromOriginalReferenceToDestination(sec_distribution, test_has_passages, prev_group_code)
                     else:
+                        prev_group_code = -1    # Here we declare prev_group_code = -1, because we set the prev_group_code by adding 1
                         # Copy questions from original references to destination
                         for l5_id, sec_distribution in que_dist_data_json.items():
-                            test_has_passages = copyQuestionFromOriginalReferenceToDestination(sec_distribution, test_has_passages)
+                            test_has_passages = copyQuestionFromOriginalReferenceToDestination(sec_distribution, test_has_passages, prev_group_code)
                     # Ones everything is done. Update the sec_data and total_question_count for the test
                     total_question_count = 0
                     for sec in new_l5_ds['qdata']['sec_details']:
