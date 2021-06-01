@@ -184,7 +184,7 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
                 'submit': 'प्रस्तुत',
             }
         };
-        let lang = $.cookie('lang');
+        let lang = $.cookie('lang') || 1;
         $(document).ready(function () {
             $(".lang").each(function (index, element) {
                 $(this).text(arrLang[lang][$(this).attr("key")]);
