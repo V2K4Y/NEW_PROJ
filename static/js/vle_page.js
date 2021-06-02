@@ -237,9 +237,6 @@ function initEdwaarPayment() {
     $.post(url, JSON.stringify(data)).done(function(response){
         if(response.status){
             let data = response.result.data;
-            if (PACKAGE_DETAILS.coupon_code) {
-                data.coupon_code = PACKAGE_DETAILS.coupon_code;
-            }
             completeEdwaarPayment(data);
         }
         else {
@@ -340,7 +337,8 @@ function applyCoupon() {
     let coupon_code = $('#coupon_code').val();
     let data = {
         'pack_id': PACKAGE_DETAILS.id,
-        'coupon': coupon_code
+        'coupon': coupon_code,
+        'user_id': USER_DETAILS.id
     };
     let url = '/api/v1/couponApplyAjax';
     $("#apply_coupon_button").prop('disabled', true);
