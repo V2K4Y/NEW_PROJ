@@ -384,9 +384,8 @@
             return book_status;
           };
         $scope.getUserTransactions = function(url) {
+            if($scope.purchasedPackages.length > 0) return;
             $scope.ajaxLoading = true;
-            if($scope.purchasedPackages.length > 0)
-                return;
             $http({method: 'GET', url: '/api/v3/userprofile?action=packageinfo', headers: { 'Content-Type': 'application/json' }}).then(function(response){
                 let package_data = response.data.result.data;
                 
