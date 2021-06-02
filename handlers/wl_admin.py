@@ -1023,7 +1023,8 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                             ################################################################
                             # STEP 1: Update for "passage" & "pid" values
                             if edit_delete_passage is None:
-                                pass
+                                que_node = section['sec_questions'][curr_q_no]
+                                appendListIntoQueListToUpdatePidInTagMapping(que_list_to_update_pid_in_tag_mapping, L5_id, section['sec_id'], que_node['qid'], que_node.get('qd_id'), que_node.get('pid'))
 
                             elif edit_delete_passage == '1':
                                 if curr_group_passage_id is None:
@@ -1206,7 +1207,8 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                             ################################################################
                             # STEP 1: Update for "passage" & "pid" values
                             if edit_delete_passage is None:
-                                pass
+                                que_node = section['sec_questions'][curr_q_no]
+                                appendListIntoQueListToUpdatePidInTagMapping(que_list_to_update_pid_in_tag_mapping, L5_id, section['sec_id'], que_node['qid'], que_node.get('qd_id'), que_node.get('pid'))
 
                             elif edit_delete_passage == '1':
                                 if curr_group_passage_id:
