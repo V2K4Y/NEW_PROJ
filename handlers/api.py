@@ -4236,7 +4236,9 @@ class CouponApplyAjax(BaseHandler):
             data = escape.json_decode(self.request.body)
             pack_id = await self.sanitize_input(data["pack_id"])
             coupon_code = await self.sanitize_input(data["coupon"])
-            response_ds = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, coupon_code, self.current_user, ts_package_id = int(pack_id))
+            user_id = int(data['user_id']) if data.get('user_id') else self.current_user
+            
+            response_ds = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, coupon_code, user_id, ts_package_id = int(pack_id))
             if response_ds['status']:
                 resp = {'id': response_ds['id'], 'discount': response_ds['discount']}
                 return self.write_api_response(resp)
@@ -5409,14 +5411,28 @@ class EdwaarPostPayment(BaseHandler):
 
         data = escape.json_decode(self.request.body)
         gateway_txnid = data['gateway_txnid']
-        coupon_code = data.get('coupon_code')
 
         # Get required data from payment_temp_session table
         async with self.settings['pool'].acquire() as connection:
-            q = "SELECT txnid, user_id, amount::FLOAT FROM eg_%s_payment_temp_session WHERE gateway_txnid=$1" % self.eg_hosttable_prefix
+            q = '''
+                SELECT EPTS.txnid, EPTS.package_id, EPTS.user_id, EPTS.amount::FLOAT, EEPWC.pack_curr_price::FLOAT, EC.coupon_code
+                FROM eg_%s_payment_temp_session AS EPTS
+                INNER JOIN eg_exam_packages AS EEP ON EEP.ID=EPTS.package_id
+                INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id=EEP.ID
+                LEFT JOIN eg_%s_coupons AS EC ON EC.ID=EPTS.coupon_id
+                WHERE EPTS.gateway_txnid=$1
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
             txn_data = await connection.fetchrow(q, gateway_txnid)
             if not txn_data:
                 return self.write_api_response("", False, "Invalid transaction!")
+            
+            coupon_code, coupon_discount, package_actual_price = None, None, None
+            if txn_data['coupon_code']:
+                coupon_response = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, txn_data['coupon_code'], self.current_user, ts_package_id=txn_data['package_id'])
+                if coupon_response['status']:
+                    coupon_code = txn_data['coupon_code']
+                    package_actual_price = txn_data['pack_curr_price']
+                    coupon_discount = coupon_response['discount']
 
             q = 'SELECT meta_value FROM eg_%s_usermeta WHERE meta_key=$1 AND user_id=$2;' % self.eg_hosttable_prefix
             vle_id = await connection.fetchval(q, 'vle_id', self.current_user)
@@ -5463,7 +5479,9 @@ class EdwaarPostPayment(BaseHandler):
             'invoice_number': await IOLoop.current().run_in_executor(None, random.randint, 10000000, 99999999),
             'customer_unique_id': txn_data['user_id'],
             'customer_email': user_email,
-            'redeemed_coupon': coupon_code
+            'redeemed_coupon': coupon_code,
+            'discount_amount': coupon_discount,
+            'package_actual_amount': package_actual_price
         }
         async with aiohttp.ClientSession() as session:
             save_order_res = await session.post(EDWAAR_SAVE_ORDER_URL, data=escape.json_encode(save_order_params), headers=headers)
