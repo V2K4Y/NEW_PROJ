@@ -431,9 +431,21 @@ CREATE TABLE eg_%s_users (
 Currently defined meta_keys
     • city
     • state
-    • qualification     - Highest Qualification
-    • coi               - Ids of L2s which user choose
-    • profile_pic
+    • qualification                  - Highest Qualification
+    • coi                            - Ids of L2s which user choose
+    • profile_pic                    
+    • coaching_branch                - (Optinal)
+    • school_college_name            - (Optinal)
+    • course_enrolled_for            - (Optinal)
+    • dob                            - (Optinal)
+    • class_name                     - (Optinal)
+    • coaching_name                  - (Optinal)
+    • whatsapp_no                    - (Optinal)
+    • vle_id                         - Save for eDwaar (Optinal)
+    • job_profile                    - (Optinal)
+    • emp_type                       - (Optinal)
+    • clg_name                       - College Name (Optinal)
+    • login_android_device_data      - Login Device Data (Optinal)
 '''
 eg_usermeta = '''
 CREATE TABLE eg_%s_usermeta (
