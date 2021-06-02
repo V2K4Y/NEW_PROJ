@@ -1821,3 +1821,13 @@ p.tsM_dateT {
  #change_email_form , #change_number_form , #change_password_form, #verify_otp{
    display: none;
  }
+ .overborderheading{
+  z-index: 1;
+  background-color: white;
+  font-weight: bolder; 
+  margin-top:-2%;
+  position:absolute;
+  font-size:2rem;
+  padding-left: 10px;
+  padding-right: 10px;
+}
