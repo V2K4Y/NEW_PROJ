@@ -874,7 +874,7 @@ class ExamArticle(BaseHandler):
                     WHERE EEAD.post_url_slug = $1;
                     '''
                 db_result = await connection.fetchrow(q, url_slug)
-            data = dict()
+            
             if db_result:
                 data = {
                     'L0_name': db_result['l0_name'],
@@ -889,10 +889,13 @@ class ExamArticle(BaseHandler):
                     'seo_page_title': db_result['seo_page_title']
                 }
 
-            if self.isMobile():
-                self.render("mobile/exam_article.html", data=data, r_data=self.eg_hosttable_meta)
+                if self.isMobile():
+                    self.render("mobile/exam_article.html", data=data, r_data=self.eg_hosttable_meta)
+                else:
+                    self.render("exam_article.html", data=data, r_data=self.eg_hosttable_meta)
+            
             else:
-                self.render("exam_article.html", data=data, r_data=self.eg_hosttable_meta)
+                return self.settings['default_handler_class'].get(self) # Explicitly generating 404 page
 
         elif action == 'get_article_details':
             get_l2_article_links = self.get_argument('get_l2_article_links', None)
