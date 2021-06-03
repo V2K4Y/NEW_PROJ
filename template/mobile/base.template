@@ -537,7 +537,7 @@
                 {% end %}
                 {% if r_data.get('url_contact_us') %}
                 <div class="eg_footer_meu_wrap">          
-                    <p class="eg_footer_menu_heading footer_heading"><b class="lang" key="contact"></b><i class="fa fa-angle-down"></i></p>
+                    <p class="eg_footer_menu_heading footer_heading"><b class="lang" key="help"></b><i class="fa fa-angle-down"></i></p>
                     <ul class="sub_menu">
                         <li><a itemprop="url" href="{{ r_data['url_contact_us'] }}" target="_blank" class="lang" key="contactus"></a></li>
                     </ul> 
@@ -617,8 +617,8 @@
                     <li><a target="_blank" itemprop="url" href="/sitemap.xml" class="lang" key="sitemap" >Sitemap</a></li>
                     {% else %}
                     <li><a target="_blank" itemprop="url" href="{{ r_data['url_disclaimer'] }}">Disclaimer |</a></li>
-                    <li><a target="_blank" itemprop="url" href="{{ r_data['url_terms_and_conditions'] }}">Terms and Conditions|</a></li>
-                    <li><a target="_blank" itemprop="url" href="{{ r_data['url_privacy_policy'] }}">Privacy Policy|</a></li>
+                    <li><a target="_blank" itemprop="url" href="{{ r_data['url_terms_and_conditions'] }}">Terms and Conditions |</a></li>
+                    <li><a target="_blank" itemprop="url" href="{{ r_data['url_privacy_policy'] }}">Privacy Policy |</a></li>
                     {% if r_data.get('url_sitemap')%}
                     <li><a target="_blank" itemprop="url" href="{{ r_data['url_sitemap'] }}">Sitemap</a></li>
                     {% end %}
