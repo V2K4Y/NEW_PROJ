@@ -432,9 +432,9 @@
 							<p class="no-data-text" ng-bind="vernacularStaticTextContent['package_info'][8]"></p>
 						</div>
 						<div class="ts_MT_heading" ng-repeat="packages in purchasedPackages" style="border-color: lightgrey; padding-top: 25px;">
-							<div class="overborderheading"  style="margin-left: 36.9%;" ng-if="packages.has_ts"
+							<div class="overborderheading"  style="margin-left: 36.9%;" ng-if="packages.ts_pack_id != null"
 								ng-bind="vernacularStaticTextContent['package_info_2'][10]"></div>
-							<div ng-if="packages.has_ts" class="ts_MT_heading">
+							<div ng-if="packages.ts_pack_id != null" class="ts_MT_heading">
 								<div class="tsMt_examLeft_p">
 									<h3 class="ts_MT_textH" style="font-size: 1.5rem;font-weight: bold;"  ng-bind="packages.ts.pack_name"></h3>
 									<p class="ts_MT_Pkgnob" ng-bind="packages.ts.total_tests + ' ' + 'Tests'"></p>
@@ -470,9 +470,9 @@
 									</tr>
 								</table>
 							</div>
-							<div class="overborderheading" style="margin-left: 40%;" ng-if="packages.has_book"
+							<div class="overborderheading" style="margin-left: 40%;" ng-if="packages.book_id != null"
 								ng-bind="vernacularStaticTextContent['package_info_2'][11]"></div>
-							<div ng-if="packages.has_book" class="ts_MT_heading">
+							<div ng-if="packages.book_id != null" class="ts_MT_heading">
 								<div class="tsMt_examLeft_p">
 									<h3 class="ts_MT_textH" style="font-size: 1.5rem;font-weight: bold;" ng-bind="packages.book.book_title"></h3>
 									<p class="ts_MT_Pkgnob"
@@ -503,9 +503,9 @@
 									</tr>
 								</table>
 							</div>
-							<div class="overborderheading" style="margin-left: 33%;" ng-if="packages.has_mi"
+							<div class="overborderheading" style="margin-left: 33%;" ng-if="packages.mi_id != null"
 								ng-bind="vernacularStaticTextContent['package_info_2'][12]"></div>
-							<div ng-if="packages.has_mi" class="ts_MT_heading">
+							<div ng-if="packages.mi_id != null" class="ts_MT_heading">
 								<div class="tsMt_examLeft_p">
 									<h3 class="ts_MT_textH" style="font-size: 1.5rem;font-weight: bold;"  ng-bind="packages.mi.name"></h3>
 								</div>

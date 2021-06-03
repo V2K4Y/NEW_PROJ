@@ -2755,7 +2755,7 @@ class UserProfileHandler(BaseHandler):
                         WHERE EPT.user_id = $1
                         ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                     result = await connection.fetch(q, self.current_user)
-                
+
                 response_ds = list()
                 if result:
                     for res in result:
@@ -2769,9 +2769,9 @@ class UserProfileHandler(BaseHandler):
                             'extra_order_data': res['extra_order_data'],
                             'order_status_book_history': res['order_status_book_history'],
                             'book_title': res['book_title'],
-                            'has_ts': res['package_id'] is not None,
-                            'has_mi': res['pi_package_id'] is not None,
-                            'has_book': res['book_id'] is not None
+                            'ts_pack_id': res['package_id'],
+                            'mi_id': res['pi_package_id'],
+                            'book_id': res['book_id']
                         }
                         response_ds.append(single_order_data)
                 
