@@ -679,38 +679,19 @@ class UsedCouponAnalytics(BaseHandler):
     @authenticated
     async def get(self):
         '''
-        DS for clients and their users who have allowed to access Coupon Analytics
-        The first keys of DS is Client ID and second key which is value for first key is User_ID
-        The value of User_ID is the Array of Coupons realted to a particular user
-        COUPON_DS_WITH_CLIENT_AND_USER = {
-                client_id: {
-                    user_1_id : ["coupon_1", "coupon_2"],
-                    user_2_id: ["coupon_1", "coupon_2"]
-                }
-            }
+        COUPON_DATA consist of Array of Coupons realted to the particular current_user
+        COUPON_DATA = ["coupon_1", "coupon_2"]
         '''
-        COUPON_DS_WITH_CLIENT_AND_USER = {
-            1 : {
-                2029766: ['akhiledu'],
-                2107144: ['uotedug'],
-                2319213: ['iiser21'],
-                2334337: ['sg10'],
-                2372502: ['tushar21'],
-                2406983: ['tgm21'],
-                2399811: ['nimcet21'],
-                2491080: ['sahil30'],
-                2535015: ['engn21', 'gter21', 'aman21'],
-                2607006: ['krati04'],
-                2629648: ['ananya21'],
-                2636784: ['option25'],
-                2644487: ['buzz21'],
-                2666669: ['enroll21'],
-                2697014: ['sgbihar']
-            }
-        }
+        async with self.settings['pool'].acquire() as connection:
+            q = '''
+                SELECT coupon_code FROM eg_%s_coupons WHERE alloted_user_id = $1;
+            ''' % self.eg_hosttable_prefix
+            db_res_coupon = await connection.fetch(q, self.current_user)
+        COUPON_DATA = [res['coupon_code'] for res in db_res_coupon]
 
-        # Check client and user in ds if not present then return default 404 page
-        if (self.eg_hosttable_prefix not in COUPON_DS_WITH_CLIENT_AND_USER) or (self.current_user not in COUPON_DS_WITH_CLIENT_AND_USER[self.eg_hosttable_prefix]):
+
+        # Check coupon_code is available for the current_user if not present then return default 404 page
+        if not COUPON_DATA:
             return self.settings['default_handler_class'].get(self)
         action = self.get_argument('action', None)
 
@@ -718,12 +699,12 @@ class UsedCouponAnalytics(BaseHandler):
             return self.render('analytics/used_coupon_analytics.html', rdata=self.eg_hosttable_meta)
 
         elif action == 'get_coupon':
-            return self.write_api_response(COUPON_DS_WITH_CLIENT_AND_USER[self.eg_hosttable_prefix][self.current_user])
+            return self.write_api_response(COUPON_DATA)
 
         elif action == 'get_data':
             coupon_code = await self.sanitize_input(self.get_argument('coupon_code'))
-            # If coupon code is not found in ds then return zero data
-            if coupon_code not in COUPON_DS_WITH_CLIENT_AND_USER[self.eg_hosttable_prefix][self.current_user]:
+            # If coupon_code is not found in COUPON_DATA then return zero data
+            if coupon_code not in COUPON_DATA:
                 return self.write_api_response({'total_count': 0})
 
             page = int(self.get_argument('page', 1))
