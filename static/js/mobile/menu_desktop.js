@@ -160,7 +160,7 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
               'impact': 'Impact Stories',
               'media': 'Media',
               'help': 'HELP',
-              'contact': 'Contact',
+              'contact': 'CONTACT',
               'career': 'Career With Us',
               'examCalendar': 'Exam Calendar',
               'support': 'Support',
