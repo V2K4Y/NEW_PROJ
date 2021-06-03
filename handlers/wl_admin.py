@@ -910,7 +910,7 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
         if passages:
             # Below convention assumes that all "pid" (keys) are integer strings. Whenever this constraint is changed
             # please update the assumption below.
-            existing_max_pid = sum(map(lambda x: int(x), passages.keys()))
+            existing_max_pid = max(map(lambda x: int(x), passages.keys()))
             new_passage_id = str(existing_max_pid+1)
         else:
             # We choose to return from 1 (as the passage id of the first) and not 0 to keep the idea like we have for primary keys in database
