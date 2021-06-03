@@ -555,7 +555,7 @@
                 <div class="eg_footer_meu_wrap">          
                     <p class="eg_footer_menu_heading footer_heading"><span id="footer_article_heading_business"><b class="lang" key="business">BUSINESS</b></span> <i class="fa fa-angle-down"></i></p>
                     <ul class="sub_menu">
-                        <li><a target="_blank" itemprop="url" href=" https://testseries.edugorilla.com/test-series-solution-for-coaching-classes" class="lang" key="onlineseries"></a></li>
+                        <li><a itemprop="url" href="{{ r_data['url_advertise_with_us'] }}" target="_blank"><span id="footer_article_heading_advertise">Advertise with us</span></a></li>
                     </ul>
                 </div>
                 {% end %}
