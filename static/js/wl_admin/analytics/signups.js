@@ -312,16 +312,40 @@ function generateTableHTML(filter_data, page_id = 1) {
         return (package_name == null) ? device_name : `${device_name} : ${package_name}`;
     }
 
-    let special_client = $('#wlc_id').text() == '189' ? true: false;
-    let additional_html = special_client ? `<th>Branch</th><th>School / College</th><th>Course Enrolled For</th><th>qualification</th>` : '';
+    let special_client = $('#wlc_id').text();
+    let additional_html = '';
+    if (special_client == '189') {
+        additional_html = `<th>Branch</th><th>School / College</th><th>Course Enrolled For</th><th>qualification</th>`;
+    } else if (special_client == '479') {
+        additional_html = `<th>Class Name</th><th>Coaching Name</th><th>Whatsapp</th><th>DOB</th>`;
+    }
 
     var html = "";
     $.each(filter_data, function (index, data) {
         let custom_meta = {};
         if (special_client) {
-            JSON.parse(data[9]).forEach(element => {
-                custom_meta[Object.keys(element)[0]] = element[Object.keys(element)[0]];
+            let meta_ds = JSON.parse(data[9]);
+            if (meta_ds) {
+                meta_ds.forEach(element => {
+                    custom_meta[Object.keys(element)[0]] = element[Object.keys(element)[0]];
             });
+        }
+        }
+        let client_td_html = '';
+        if (special_client == '189') {
+            client_td_html = `
+            <td>${custom_meta.coaching_branch || ''}</td>
+            <td>${custom_meta.school_college_name || ''}</td>
+            <td>${custom_meta.course_enrolled_for || ''}</td>
+            <td>${custom_meta.qualification == '_ _ _' ? '' : custom_meta.qualification || ''}</td>
+            `;
+        } else if (special_client == '479') {
+            client_td_html = `
+            <td>${custom_meta.class_name || ''}</td>
+            <td>${custom_meta.coaching_name || ''}</td>
+            <td>${custom_meta.whatsapp_no || ''}</td>
+            <td>${custom_meta.dob ? localDobDateString(custom_meta.dob) : ''}</td>
+            `;
         }
         html += `
             <tr>
@@ -329,14 +353,7 @@ function generateTableHTML(filter_data, page_id = 1) {
                 <td>${data[0]}</td>
                 <td>${data[1] ? data[1] : '-'}</td>
                 <td>${data[2]}</td>
-                ${
-                    special_client ? `
-                    <td>${'coaching_branch' in custom_meta ? custom_meta.coaching_branch : ''}</td>
-                    <td>${'school_college_name' in custom_meta ? custom_meta.school_college_name : ''}</td>
-                    <td>${'course_enrolled_for' in custom_meta ? custom_meta.course_enrolled_for : ''}</td>
-                    <td>${'qualification' in custom_meta ? custom_meta.qualification == '_ _ _' ? '' : custom_meta.qualification : ''}</td>
-                    ` : ''
-                }
+                ${client_td_html}
                 <td>${data[3]}</td>
                 <td>${data[4]}</td>
                 <td style="min-width: 8em;">
@@ -537,9 +554,26 @@ function getSignupReport() {
             // Generate payment details CSV file
             let data = response.result.data;
             let csvColumnTitle = 'Name,Email,Phone,Date\n';
+            let special_client = $('#wlc_id').text();
+            if (special_client == '189') {
+                csvColumnTitle = 'Name,Email,Phone,Date,Branch,School / College,Course Enrolled For,qualification\n';
+            } else if (special_client == '479') {
+                csvColumnTitle = 'Name,Email,Phone,Date,Class Name,Coaching Name,Whatsapp,DOB\n';
+            }
             let csvData = csvColumnTitle;
             data.forEach(function(row) {
-                csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}"\n`;
+                let meta = {};
+                let meta_ds = JSON.parse(row[4]);
+                if (meta_ds) {
+                    meta_ds.forEach(element => {
+                        meta[Object.keys(element)[0]] = element[Object.keys(element)[0]];
+                    });
+                }
+                if (special_client == '189') {
+                    csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}",${meta.coaching_branch || ''},${meta.school_college_name || ''},${meta.course_enrolled_for || ''},${meta.qualification || ''}\n`;
+                } else if (special_client == '479') {
+                    csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}",${meta['class_name'] || ''},${meta.coaching_name || ''},${meta.whatsapp_no || ''},${meta.dob ? localDobDateString(meta.dob) : ''}\n`;
+                }
             });
     
             // Check if the element is already in DOM
@@ -705,6 +739,14 @@ function localDatetimeString(date) {
     var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
     date = getStandardDate(date);
     return (new Date(date)).toLocaleDateString("en-US", options);
+}
+
+function localDobDateString(date) {
+    function twoDigitConversion(s) { return (s < 10) ? '0' + s : s; }
+    // Generate a user friendly, readable & local time from a string version of standard timestamp
+    let d = new Date(date);
+    if (d == "Invalid Date") return date;
+    return [twoDigitConversion(d.getDate()), twoDigitConversion(d.getMonth()+1), d.getFullYear()].join('/');
 }
 
 function updateDatedaterangepickerValue(days=null) {

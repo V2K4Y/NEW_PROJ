@@ -7828,6 +7828,7 @@ class SignupsAnalytics(BaseHandler):
             else:
                 return self.write_api_response("", False, "Invalid duration")
             
+            custom_meta_keys = ['coaching_branch', 'school_college_name', 'course_enrolled_for', 'qualification', 'class_name', 'coaching_name', 'whatsapp_no', 'dob']
             async with self.settings['pool'].acquire() as connection:
                 if duration_option == 'all_time':
                     q = 'SELECT COUNT(1) FROM eg_%s_users;' % self.eg_hosttable_prefix
@@ -7836,14 +7837,19 @@ class SignupsAnalytics(BaseHandler):
                         return self.write_api_response("", False, "You can't download more the %s user's data!" % MAX_USER_PREMITTED_TO_DOWNLOAD)
                 
                 q = '''
-                    SELECT user_name, user_email, user_phone, date_created::TEXT
-                    FROM eg_%s_users
+                    SELECT EU.user_name, EU.user_email, EU.user_phone, EU.date_created::TEXT, EUM.custom_meta
+                    FROM eg_%s_users AS EU
+                    LEFT JOIN (
+                        SELECT user_id, json_agg(json_build_object(meta_key::TEXT, meta_value::TEXT)) AS custom_meta
+                        FROM eg_%s_usermeta
+                        WHERE meta_key = ANY($%s::TEXT[])
+                        GROUP BY user_id
+                    ) AS EUM ON EUM.user_id = EU.ID
                     %s
-                    ORDER BY ID DESC;
-                    ''' % (self.eg_hosttable_prefix, optional_q)
-                res = await connection.fetch(q, *optional_q_arg)
-            
-            response_ds = [[_['user_name'], _['user_email'], _['user_phone'], _['date_created']] for _ in res]
+                    ORDER BY EU.ID DESC;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, len(optional_q_arg) + 1, optional_q)
+                res = await connection.fetch(q, *optional_q_arg, custom_meta_keys)
+            response_ds = [[_['user_name'], _['user_email'], _['user_phone'], _['date_created'], _['custom_meta']] for _ in res]
 
         self.write_api_response(response_ds)
 
@@ -8000,7 +8006,7 @@ class SignupsAnalytics(BaseHandler):
 
             page_no = int(self.get_body_argument('page', 1))
             offset = (page_no - 1) * 50
-            custom_meta_keys = ['coaching_branch', 'school_college_name', 'course_enrolled_for', 'qualification']
+            custom_meta_keys = ['coaching_branch', 'school_college_name', 'course_enrolled_for', 'qualification', 'class_name', 'coaching_name', 'whatsapp_no', 'dob']
 
             async with self.settings['pool'].acquire() as connection:
                 # Below query is written to first extract the users in current page of pagination,
