@@ -127,7 +127,7 @@ async def L5Details(self, connection, L4_ids, package_bought):
     # Show reviewed tests to some users in the priviledge client portal
     allowed_users_for_published_and_review = [1589712, 459306]
     # clients those are allowed to see published and In Review tests 
-    allowed_clients_for_published_and_review = [345, 454, 484, 523]
+    allowed_clients_for_published_and_review = [345, 454, 484, 523, 496, 257, 329]
     if self.eg_hosttable_prefix in allowed_clients_for_published_and_review or (self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id'] and self.current_user in allowed_users_for_published_and_review):
         allowed_visiblity.append(7)
     
@@ -291,7 +291,7 @@ class EC_L3(BaseHandler):
         # Show reviewed tests to some users in the priviledge client portal
         allowed_users_for_published_and_review = [1589712, 459306]
         # clients those are allowed to see published and In Review tests 
-        allowed_clients_for_published_and_review = [345, 454, 484]
+        allowed_clients_for_published_and_review = [345, 454, 484, 496, 257, 329]
         if self.eg_hosttable_prefix in allowed_clients_for_published_and_review or (self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id'] and self.current_user in allowed_users_for_published_and_review):
             allowed_visiblity.append(7)
         
