@@ -393,7 +393,7 @@
                     let ts_data = {},
                         book_data = {},
                         mi_data = {};
-                    if (package_data[i].has_ts && !package_data[i].has_book && !package_data[i].has_mi) {
+                    if (package_data[i].ts_pack_id && !package_data[i].book_id && !package_data[i].mi_id) {
                         let [purchase_date, expiry_date, remaining_time] = calculatePackageExpiryNremainingTime(package_data[i].purchased_date, package_data[i].validity);
                         ts_data = {
                             'pack_name': package_data[i].pack_name,
@@ -409,7 +409,7 @@
                     else {
                         let extra_order_data = JSON.parse(package_data[i].extra_order_data);
                         let packages_price = extra_order_data.packages_price;
-                        if (package_data[i].has_ts) {
+                        if (package_data[i].ts_pack_id) {
                             let [purchase_date, expiry_date, remaining_time] = calculatePackageExpiryNremainingTime(package_data[i].purchased_date, package_data[i].validity);
                             ts_data = {
                                 'pack_name': package_data[i].pack_name,
@@ -422,7 +422,7 @@
                                 'remaining_time': remaining_time
                             };
                         }
-                        if (package_data[i].has_book) {
+                        if (package_data[i].book_id) {
                             let book_shipping_info = extra_order_data.shipping_info;
                             let order_status_book_history = package_data[i].order_status_book_history ? JSON.parse(package_data[i].order_status_book_history) : null;
                             book_data = {
@@ -434,7 +434,7 @@
                             };
 
                         }
-                        if (package_data[i].has_mi) {
+                        if (package_data[i].mi_id) {
                             let pi_session_info = extra_order_data.pi_session_info;
                             let pi_section_fresh = null;
                             if (pi_session_info) {
@@ -454,9 +454,9 @@
                         'ts': ts_data,
                         'book': book_data,
                         'mi': mi_data,
-                        'has_ts': package_data[i].has_ts,
-                        'has_book': package_data[i].has_book,
-                        'has_mi': package_data[i].has_mi
+                        'ts_pack_id': package_data[i].ts_pack_id,
+                        'book_id': package_data[i].book_id,
+                        'mi_id': package_data[i].mi_id
                     });
                 }
                 
