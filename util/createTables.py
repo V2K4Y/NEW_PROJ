@@ -458,9 +458,25 @@ CREATE TABLE eg_%s_user_fcm_token_mapping (
     ID SERIAL NOT NULL,
     user_id INTEGER UNIQUE NOT NULL,
     fcm_token TEXT NOT NULL,
+    fcm_project_id TEXT NOT NULL,
     date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     PRIMARY KEY (ID),
-    FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID)
+    FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
+    FOREIGN KEY (fcm_project_id) REFERENCES eg_fcm_project_id_server_key_mapping(fcm_project_id)
+);
+'''
+
+
+'''
+This table stores the mapping of "server_key" associated with the FCM project. These server keys
+are used as authorization purposes when making API calls for sending notification to the devices.
+'''
+eg_fcm_project_id_server_key_mapping = '''
+CREATE TABLE eg_fcm_project_id_server_key_mapping (
+    fcm_project_id TEXT UNIQUE NOT NULL,
+    server_key TEXT NOT NULL,
+    date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    PRIMARY KEY (fcm_project_id)
 );
 '''
 
@@ -3454,6 +3470,7 @@ async def addMainTables(pool):
             await connection.execute(eg_generated_quiz_ids_data)
             await connection.execute(eg_l2_exam_article_data)
             await connection.execute(eg_global_question_tag_mapping)
+            await connection.execute(eg_fcm_project_id_server_key_mapping)
 
             # Insert all possible xda device name to eg_xda_devices
             q = "INSERT INTO eg_xda_devices(device_name) VALUES($1);"

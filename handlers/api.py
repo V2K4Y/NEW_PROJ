@@ -14,13 +14,13 @@ from Crypto.Signature import PKCS1_v1_5
 from Crypto.Hash import SHA512
 from Crypto.Util import Padding
 
-import aiohttp, asyncio
+import aiohttp, asyncio, asyncpg
 from tornado import escape
 from tornado.ioloop import IOLoop
 from tornado.web import authenticated
 
 from settings import (getCurrentTime, getFormattedXDAHeaders, genPaySuccessAttrs,
-                      sendMailNotification, seo_transform, getDeviceIdsUsingXDAHeaders,
+                      sendMailNotification, seo_transform, getDeviceIdsUsingXDAHeaders, requestHandlerErrorLogging,
                       userTestAccessEligibility, insertNewUserInDB, sanitizePhoneNo, getIPAddress, getWhitelabelClientMediaLocation, saveImageFileUsingFileHandle)
 
 from .base import BaseHandler
@@ -6896,6 +6896,7 @@ class GenericHandler(BaseHandler):
         elif action == 'save_user_fcm_token':
             # This handler is kept in "api.py" instead of "android_handlers.py" beacuse the FCM token can come from cross-platform devices
             current_fcm_token = self.get_body_argument('fcm_token')
+            fcm_project_id = self.get_body_argument('fcm_project_id')
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT fcm_token
@@ -6905,13 +6906,19 @@ class GenericHandler(BaseHandler):
                 db_result_fcm_token = await connection.fetchval(q, self.current_user)
                 if db_result_fcm_token is None:
                     async with connection.transaction():
-                        q = "INSERT INTO eg_%s_user_fcm_token_mapping(user_id, fcm_token) VALUES($1, $2)" % self.eg_hosttable_prefix
-                        await connection.execute(q, self.current_user, current_fcm_token)
+                        try:
+                            q = "INSERT INTO eg_%s_user_fcm_token_mapping(user_id, fcm_token, fcm_project_id) VALUES($1, $2, $3);" % self.eg_hosttable_prefix
+                            await connection.execute(q, self.current_user, current_fcm_token, fcm_project_id)
+                        except asyncpg.exceptions.ForeignKeyViolationError:
+                            # This condition normally arises when android sends a project id which is not save in DB. It can happen
+                            # when we registered a new firebase project, but didn't update it back in shaman DB
+                            requestHandlerErrorLogging(self, sys.exc_info())
+                            return self.write_api_response("", False, "Project id not stored in table 'eg_fcm_project_id_server_key_mapping'")
                     return self.write_api_response("New token added")
                 elif current_fcm_token != db_result_fcm_token:
                     async with connection.transaction():
-                        q = "UPDATE eg_%s_user_fcm_token_mapping SET fcm_token=$1 WHERE user_id=$2" % self.eg_hosttable_prefix
-                        await connection.execute(q, current_fcm_token, self.current_user)
+                        q = "UPDATE eg_%s_user_fcm_token_mapping SET fcm_token=$1, fcm_project_id=$2 WHERE user_id=$3;" % self.eg_hosttable_prefix
+                        await connection.execute(q, current_fcm_token, fcm_project_id, self.current_user)
                     return self.write_api_response("Existing token updated")
                 else:
                     return self.write_api_response("Token already exists")
