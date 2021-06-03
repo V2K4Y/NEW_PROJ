@@ -684,6 +684,13 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
 
                 # Delete packages not belonging to "allowed_packages"
                 if db_commit:
+                    '''
+                        Before deleting from eg_exam_package_wl_client, we firstly removed all the dependent offers from eg_offers
+                        for those whose package_id is going to be removed from eg_exam_package_wl_client
+                    '''
+                    q = "DELETE FROM eg_%s_offers WHERE package_id != ALL($1::int[]);" % wlc['id']
+                    await connection.execute(q, allowed_packages)
+                    
                     q = "DELETE FROM eg_%s_exam_package_wl_client WHERE ID != ALL($1::int[]) RETURNING *;" % wlc['id']
                     resp = await connection.fetch(q, allowed_packages)
                     if resp:
