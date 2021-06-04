@@ -102,11 +102,13 @@ function generateTableHTML(filter_data, page_id) {
             $.each(book_order_status_mapping, function (status, text) {
                 if(status in order_status_book_history) {
                     book_processed_dates_html += `
-                        <div class="small text-muted">
-                            <b>${text}:</b>&nbsp;${localDatetimeString(order_status_book_history[status])}
-                        </div>`;
+                        <tr class="small text-muted">
+                            <th>${text}:</th>
+                            <td>${localDatetimeString(order_status_book_history[status])}</td>
+                        </tr>`;
                 }
             });
+            book_processed_dates_html = `<table class="table-borderless book_processed_dates">${book_processed_dates_html}</table>`;
         }
         // Don't show submit button if all orders are marked completed in node.
         if((data[5] !== null && data[7] === null) || (data[6] !== null && !data[8])) {
@@ -153,7 +155,7 @@ function generateTableHTML(filter_data, page_id) {
                         </button>
                     </div>
                 </td>
-                <td>
+                <td style="padding: 5px;">
                     ${book_processed_dates_html}
                 </td>`;
         } else {
@@ -161,7 +163,7 @@ function generateTableHTML(filter_data, page_id) {
         }
         orders_html += book_html;
         orders_html += data[6] !== null ? `<td><div>${data[6]}</div><div class="small text-muted">Session Count: ${data[12]}</div></td> ${pi_sessions_html}` : '<td class=text-muted>--not applicable--</td> <td class=text-muted>--not applicable--</td>';
-
+        
         html += `
             <tr>
                 <td>${index + 1 + (page_id -1) * 50}</td>
