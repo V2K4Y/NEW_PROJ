@@ -914,7 +914,7 @@ class ExamArticle(BaseHandler):
                     q = '''
                         SELECT post_title, post_url_slug, post_sidebar_title
                         FROM eg_l2_exam_article_data
-                        WHERE l2_id = (SELECT ELEAD.l2_id FROM eg_l2_exam_article_data AS ELEAD WHERE ELEAD.post_url_slug = $1 limit 1) AND visibility = 9;
+                        WHERE l2_id = (SELECT ELEAD.l2_id FROM eg_l2_exam_article_data AS ELEAD WHERE ELEAD.post_url_slug = $1 limit 1) AND visibility = 9 ORDER BY popularity;
                         '''
                     db_result_article_links = await connection.fetch(q, url_slug)
 
