@@ -25,8 +25,8 @@ class Homepage(GlobalUser_BaseHandler):
 
 class Clients(GlobalUser_BaseHandler):
     @userAccessRoleManager
-    def get(self):
-        self.render("global_user/clients.html")
+    async def get(self):
+        self.render("global_user/clients.html", is_sales_manager = self.access_level == 7)    # is_sales_manager is used to add condition for adding new Client allowed only to sales team manager.
 
 
 class ClientsPendingSettlement(GlobalUser_BaseHandler):
