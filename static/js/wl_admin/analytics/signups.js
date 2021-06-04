@@ -323,29 +323,29 @@ function generateTableHTML(filter_data, page_id = 1) {
     var html = "";
     $.each(filter_data, function (index, data) {
         let custom_meta = {};
-        if (special_client) {
+        let client_td_html = '';
+        if (['189', '479'].includes(special_client)) {
             let meta_ds = JSON.parse(data[9]);
             if (meta_ds) {
                 meta_ds.forEach(element => {
                     custom_meta[Object.keys(element)[0]] = element[Object.keys(element)[0]];
-            });
-        }
-        }
-        let client_td_html = '';
-        if (special_client == '189') {
-            client_td_html = `
-            <td>${custom_meta.coaching_branch || ''}</td>
-            <td>${custom_meta.school_college_name || ''}</td>
-            <td>${custom_meta.course_enrolled_for || ''}</td>
-            <td>${custom_meta.qualification == '_ _ _' ? '' : custom_meta.qualification || ''}</td>
-            `;
-        } else if (special_client == '479') {
-            client_td_html = `
-            <td>${custom_meta.class_name || ''}</td>
-            <td>${custom_meta.coaching_name || ''}</td>
-            <td>${custom_meta.whatsapp_no || ''}</td>
-            <td>${custom_meta.dob ? localDobDateString(custom_meta.dob) : ''}</td>
-            `;
+                });
+            }
+            if (special_client == '189') {
+                client_td_html = `
+                <td>${custom_meta.coaching_branch || ''}</td>
+                <td>${custom_meta.school_college_name || ''}</td>
+                <td>${custom_meta.course_enrolled_for || ''}</td>
+                <td>${custom_meta.qualification == '_ _ _' ? '' : custom_meta.qualification || ''}</td>
+                `;
+            } else if (special_client == '479') {
+                client_td_html = `
+                <td>${custom_meta.class_name || ''}</td>
+                <td>${custom_meta.coaching_name || ''}</td>
+                <td>${custom_meta.whatsapp_no || ''}</td>
+                <td>${custom_meta.dob ? localDobDateString(custom_meta.dob) : ''}</td>
+                `;
+            }
         }
         html += `
             <tr>
@@ -562,17 +562,21 @@ function getSignupReport() {
             }
             let csvData = csvColumnTitle;
             data.forEach(function(row) {
-                let meta = {};
-                let meta_ds = JSON.parse(row[4]);
-                if (meta_ds) {
-                    meta_ds.forEach(element => {
-                        meta[Object.keys(element)[0]] = element[Object.keys(element)[0]];
-                    });
-                }
-                if (special_client == '189') {
-                    csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}",${meta.coaching_branch || ''},${meta.school_college_name || ''},${meta.course_enrolled_for || ''},${meta.qualification || ''}\n`;
-                } else if (special_client == '479') {
-                    csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}",${meta['class_name'] || ''},${meta.coaching_name || ''},${meta.whatsapp_no || ''},${meta.dob ? localDobDateString(meta.dob) : ''}\n`;
+                if (['189', '479'].includes(special_client)) {
+                    let meta = {};
+                    let meta_ds = JSON.parse(row[4]);
+                    if (meta_ds) {
+                        meta_ds.forEach(element => {
+                            meta[Object.keys(element)[0]] = element[Object.keys(element)[0]];
+                        });
+                    }
+                    if (special_client == '189') {
+                        csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}",${meta.coaching_branch || ''},${meta.school_college_name || ''},${meta.course_enrolled_for || ''},${meta.qualification || ''}\n`;
+                    } else if (special_client == '479') {
+                        csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}",${meta['class_name'] || ''},${meta.coaching_name || ''},${meta.whatsapp_no || ''},${meta.dob ? localDobDateString(meta.dob) : ''}\n`;
+                    }   
+                } else {
+                    csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}"\n`;
                 }
             });
     
