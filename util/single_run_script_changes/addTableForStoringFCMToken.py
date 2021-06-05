@@ -42,6 +42,7 @@ CREATE TABLE eg_%s_user_fcm_token_mapping (
 eg_zoom_scheduled_live_classes = '''
 CREATE TABLE eg_%s_zoom_scheduled_live_classes (
     ID SERIAL NOT NULL,
+    lecture_name TEXT NOT NULL,
     zoom_meeting_id TEXT NOT NULL,
     zoom_meeting_password TEXT NOT NULL,
     zoom_meeting_host_email VARCHAR(255) NOT NULL,

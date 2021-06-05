@@ -9218,13 +9218,14 @@ class LiveClasses(BaseHandler):
             return self.write_api_response(live_class_url)
 
         elif action == "schedule_new_meeting":
-            async def getNewMeetingDetails(jwt_token, schedule_date, duration_minutes):
+            async def getNewMeetingDetails(jwt_token, lecture_name, schedule_date, duration_minutes):
                 req_headers = {
                     'Content-Type': 'application/json',
                     'Authorization': 'Bearer %s' % jwt_token
                 }
                 req_body = {
                     "type": 2,              # 2 implies "Scheduled Meeting"
+                    "topic": lecture_name,
                     "timezone": "Asia/Calcutta",
                     "start_time": schedule_date.astimezone(tz.gettz('Asia/Kolkata')).strftime("%Y-%m-%dT%H:%M:00"),
                     "duration": duration_minutes,
@@ -9239,6 +9240,7 @@ class LiveClasses(BaseHandler):
                     'host_email': resp_json['host_email'],
                 }
 
+            lecture_name = self.get_body_argument("lecture_name")
             user_batch_id = self.get_body_argument("user_batch_id")
             schedule_date = self.get_body_argument("schedule_date")
             duration_minutes = self.get_body_argument("duration_minutes")
@@ -9252,28 +9254,28 @@ class LiveClasses(BaseHandler):
             API_KEY = self.get_body_argument("api_key")
             API_SECRET = self.get_body_argument("api_secret")
             jwt_token = await IOLoop.current().run_in_executor(None, getJWTToken, API_KEY, API_SECRET)
-            meeting_details = await getNewMeetingDetails(jwt_token, schedule_date, duration_minutes)
+            meeting_details = await getNewMeetingDetails(jwt_token, lecture_name, schedule_date, duration_minutes)
 
             # Update DB
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        INSERT INTO eg_%s_zoom_scheduled_live_classes(zoom_meeting_id, zoom_meeting_password, zoom_meeting_host_email, user_group_id, meeting_start_date, duration_minutes)
-                        VALUES($1, $2, $3, $4, $5, $6);
+                        INSERT INTO eg_%s_zoom_scheduled_live_classes(lecture_name, zoom_meeting_id, zoom_meeting_password, zoom_meeting_host_email, user_group_id, meeting_start_date, duration_minutes)
+                        VALUES($1, $2, $3, $4, $5, $6, $7);
                         ''' % self.eg_hosttable_prefix
-                    await connection.execute(q, meeting_details['meeting_id'], meeting_details['password'], meeting_details['host_email'], user_batch_id, schedule_date, duration_minutes)
+                    await connection.execute(q, lecture_name, meeting_details['meeting_id'], meeting_details['password'], meeting_details['host_email'], user_batch_id, schedule_date, duration_minutes)
             return self.write_api_response(1)
 
         elif action == "get_scheduled_classes_data":
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT SLC.ID, SLC.zoom_meeting_id, SLC.meeting_start_date::TEXT, SLC.date_created::TEXT, SLC.duration_minutes, UG.name AS batch_name
+                    SELECT SLC.ID, SLC.lecture_name, SLC.meeting_start_date::TEXT, SLC.date_created::TEXT, SLC.duration_minutes, UG.name AS batch_name
                     FROM eg_%s_zoom_scheduled_live_classes AS SLC
                     LEFT JOIN eg_%s_user_groups AS UG ON UG.ID = SLC.user_group_id
                     ORDER BY date_created DESC;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 db_result_data = await connection.fetch(q)
-            response_ds = [[_['id'], _['zoom_meeting_id'], _['meeting_start_date'], _['duration_minutes'], _['batch_name'], _['date_created']] for _ in db_result_data]
+            response_ds = [[_['id'], _['lecture_name'], _['meeting_start_date'], _['duration_minutes'], _['batch_name'], _['date_created']] for _ in db_result_data]
             return self.write_api_response(response_ds)
 
         else:

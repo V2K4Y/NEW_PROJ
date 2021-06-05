@@ -66,8 +66,8 @@ function updateScheduledClassesTable() {
                         <thead class="thead-light">
                             <tr>
                                 <th>#</th>
-                                <th>Meeting ID</th>
-                                <th>Meeting Start Date</th>
+                                <th>Lecture Name</th>
+                                <th>Start Date</th>
                                 <th>Duration</th>
                                 <th>Classroom</th>
                                 <th>Date Created</th>
@@ -170,6 +170,7 @@ function scheduleForLaterSubmitBtnHandler(btn_node) {
         action: 'schedule_new_meeting',
         api_key: API_KEY,
         api_secret: API_SECRET,
+        lecture_name: form_node.find("input[name='lecture_name']").val().trim(),
         user_batch_id: form_node.find("select[name='user_batch']").val(),
         schedule_date: form_node.find("input[name='schedule_date']").val() + "+0530",
         duration_minutes: form_node.find("input[name='duration_minutes']").val(),
