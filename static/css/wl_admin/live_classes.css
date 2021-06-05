@@ -1,3 +1,7 @@
+th, td {
+  vertical-align: middle !important;
+}
+
 /**************************** Load animation related CSS ***********************/
 
 .load-amination-modal {

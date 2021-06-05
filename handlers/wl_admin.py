@@ -9136,30 +9136,30 @@ class LiveClasses(BaseHandler):
 
     @userLevel6
     async def post(self):
+        def getSignature(api_key, api_secret, meeting_id, role):
+            ts = int(round(time.time() * 1000)) - 30000
+            msg = api_key + str(meeting_id) + str(ts) + str(role)
+            message = base64.b64encode(bytes(msg, 'utf-8'))
+            secret = bytes(api_secret, 'utf-8')
+            hash = hmac.new(secret, message, hashlib.sha256)
+            hash =  base64.b64encode(hash.digest())
+            hash = hash.decode("utf-8")
+            tmpString = "%s.%s.%s.%s.%s" % (api_key, str(meeting_id), str(ts), str(role), hash)
+            signature = base64.b64encode(bytes(tmpString, "utf-8"))
+            signature = signature.decode("utf-8")
+            return signature.rstrip("=")
+
+        def getJWTToken(api_key, api_secret):
+            payload = {
+                "iss": api_key,
+                "exp": 1496091964000
+            }
+            return jwt.encode(payload, api_secret, algorithm="HS256").decode("utf-8")
+
         action = self.get_body_argument('action', None)
 
-        if action == 'get_live_class_url':
-            def getSignature(api_key, api_secret, meeting_id, role):
-                ts = int(round(time.time() * 1000)) - 30000
-                msg = api_key + str(meeting_id) + str(ts) + str(role)
-                message = base64.b64encode(bytes(msg, 'utf-8'))
-                secret = bytes(api_secret, 'utf-8')
-                hash = hmac.new(secret, message, hashlib.sha256)
-                hash =  base64.b64encode(hash.digest())
-                hash = hash.decode("utf-8")
-                tmpString = "%s.%s.%s.%s.%s" % (api_key, str(meeting_id), str(ts), str(role), hash)
-                signature = base64.b64encode(bytes(tmpString, "utf-8"))
-                signature = signature.decode("utf-8")
-                return signature.rstrip("=")
-
-            def getJWTToken(api_key, api_secret):
-                payload = {
-                    "iss": api_key,
-                    "exp": 1496091964000
-                }
-                return jwt.encode(payload, api_secret, algorithm="HS256").decode("utf-8")
-
-            async def getAssociatedMeetingId(jwt_token):
+        if action == "get_live_class_url":
+            async def getPersonalMeetingId(jwt_token):
                 req_headers = {
                     'Content-Type': 'application/json',
                     'Authorization': 'Bearer %s' % jwt_token
@@ -9181,17 +9181,34 @@ class LiveClasses(BaseHandler):
 
             API_KEY = self.get_body_argument("api_key")
             API_SECRET = self.get_body_argument("api_secret")
+            meeting_primary_key = self.get_body_argument("meeting_primary_key", None)
 
+            # Format procured data
+            meeting_primary_key = int(meeting_primary_key) if meeting_primary_key else None
+
+            # Retrieve live class URL
             jwt_token = await IOLoop.current().run_in_executor(None, getJWTToken, API_KEY, API_SECRET)
-            meeting_id = await getAssociatedMeetingId(jwt_token)
-            meeting_details = await getMeetingDetails(meeting_id, jwt_token)
+            if meeting_primary_key is None:
+                # Control here implies that we are directly going live
+                meeting_id = await getPersonalMeetingId(jwt_token)
+                meeting_details = await getMeetingDetails(meeting_id, jwt_token)
+            else:
+                # Control here implies that we are opening a pre-scheduled class
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT zoom_meeting_id AS id, zoom_meeting_host_email AS host_email, zoom_meeting_password AS password
+                        FROM eg_%s_zoom_scheduled_live_classes
+                        WHERE ID = $1;
+                        ''' % self.eg_hosttable_prefix
+                    meeting_details = await connection.fetchrow(q, meeting_primary_key)
 
+            # Encode details and send back in URL
             role = "1"                      # 1 stands for "Host"
-            signature = await IOLoop.current().run_in_executor(None, getSignature, API_KEY, API_SECRET, meeting_id, role)
+            signature = await IOLoop.current().run_in_executor(None, getSignature, API_KEY, API_SECRET, meeting_details['id'], role)
             url_info = {
-                'signature': signature,
-                'meeting_id': meeting_id,
                 'api_key': API_KEY,
+                'signature': signature,
+                'meeting_id': meeting_details['id'],
                 'user_name': meeting_details['host_email'],
                 'password': meeting_details['password'],
             }
@@ -9199,6 +9216,65 @@ class LiveClasses(BaseHandler):
             live_class_url = "/wl_admin/live_classes?action=host_live_class&digest=%s" % encoded_info
 
             return self.write_api_response(live_class_url)
+
+        elif action == "schedule_new_meeting":
+            async def getNewMeetingDetails(jwt_token, schedule_date, duration_minutes):
+                req_headers = {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer %s' % jwt_token
+                }
+                req_body = {
+                    "type": 2,              # 2 implies "Scheduled Meeting"
+                    "timezone": "Asia/Calcutta",
+                    "start_time": schedule_date.astimezone(tz.gettz('Asia/Kolkata')).strftime("%Y-%m-%dT%H:%M:00"),
+                    "duration": duration_minutes,
+                }
+                url = "https://api.zoom.us/v2/users/me/meetings"
+                async with aiohttp.ClientSession() as session:
+                    resp = await session.post(url, headers=req_headers, json=req_body)
+                    resp_json = await resp.json()
+                return {
+                    'meeting_id': str(resp_json['id']),
+                    'password': resp_json['password'],
+                    'host_email': resp_json['host_email'],
+                }
+
+            user_batch_id = self.get_body_argument("user_batch_id")
+            schedule_date = self.get_body_argument("schedule_date")
+            duration_minutes = self.get_body_argument("duration_minutes")
+
+            # Format procured data
+            schedule_date = datetime.strptime(schedule_date, "%Y-%m-%dT%H:%M%z")
+            user_batch_id = int(user_batch_id) if user_batch_id else None
+            duration_minutes = int(duration_minutes) if duration_minutes else None
+
+            # Get new meeting id
+            API_KEY = self.get_body_argument("api_key")
+            API_SECRET = self.get_body_argument("api_secret")
+            jwt_token = await IOLoop.current().run_in_executor(None, getJWTToken, API_KEY, API_SECRET)
+            meeting_details = await getNewMeetingDetails(jwt_token, schedule_date, duration_minutes)
+
+            # Update DB
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        INSERT INTO eg_%s_zoom_scheduled_live_classes(zoom_meeting_id, zoom_meeting_password, zoom_meeting_host_email, user_group_id, meeting_start_date, duration_minutes)
+                        VALUES($1, $2, $3, $4, $5, $6);
+                        ''' % self.eg_hosttable_prefix
+                    await connection.execute(q, meeting_details['meeting_id'], meeting_details['password'], meeting_details['host_email'], user_batch_id, schedule_date, duration_minutes)
+            return self.write_api_response(1)
+
+        elif action == "get_scheduled_classes_data":
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT SLC.ID, SLC.zoom_meeting_id, SLC.meeting_start_date::TEXT, SLC.date_created::TEXT, SLC.duration_minutes, UG.name AS batch_name
+                    FROM eg_%s_zoom_scheduled_live_classes AS SLC
+                    LEFT JOIN eg_%s_user_groups AS UG ON UG.ID = SLC.user_group_id
+                    ORDER BY date_created DESC;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                db_result_data = await connection.fetch(q)
+            response_ds = [[_['id'], _['zoom_meeting_id'], _['meeting_start_date'], _['duration_minutes'], _['batch_name'], _['date_created']] for _ in db_result_data]
+            return self.write_api_response(response_ds)
 
         else:
             return self.write_api_response("", False, "Invalid action")

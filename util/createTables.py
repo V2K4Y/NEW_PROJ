@@ -480,6 +480,25 @@ CREATE TABLE eg_fcm_project_id_server_key_mapping (
 );
 '''
 
+'''
+This table stores the scheduled live classes for the created batches.
+If the meeting is not scheduled and user selecetd to just go live then columns "duration_minutes" is NULL.
+'''
+eg_zoom_scheduled_live_classes = '''
+CREATE TABLE eg_%s_zoom_scheduled_live_classes (
+    ID SERIAL NOT NULL,
+    zoom_meeting_id TEXT NOT NULL,
+    zoom_meeting_password TEXT NOT NULL,
+    zoom_meeting_host_email VARCHAR(255) NOT NULL,
+    user_group_id INTEGER,
+    date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    meeting_start_date TIMESTAMP WITH TIME ZONE NOT NULL,
+    duration_minutes INTEGER,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (user_group_id) REFERENCES eg_%s_user_groups
+);
+'''
+
 
 eg_login_session = '''
 CREATE TABLE eg_%s_login_session (
@@ -3584,6 +3603,7 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             await connection.execute(eg_question_quality_check_tracking % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_question_question_pass_tracking % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_user_fcm_token_mapping % (eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_zoom_scheduled_live_classes % (eg_hosttable_prefix, eg_hosttable_prefix))
             #=================================
 
             if add_default_user:

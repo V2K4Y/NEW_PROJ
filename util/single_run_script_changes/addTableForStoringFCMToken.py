@@ -39,6 +39,22 @@ CREATE TABLE eg_%s_user_fcm_token_mapping (
 );
 '''
 
+eg_zoom_scheduled_live_classes = '''
+CREATE TABLE eg_%s_zoom_scheduled_live_classes (
+    ID SERIAL NOT NULL,
+    zoom_meeting_id TEXT NOT NULL,
+    zoom_meeting_password TEXT NOT NULL,
+    zoom_meeting_host_email VARCHAR(255) NOT NULL,
+    user_group_id INTEGER,
+    date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    meeting_start_date TIMESTAMP WITH TIME ZONE NOT NULL,
+    duration_minutes INTEGER,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (user_group_id) REFERENCES eg_%s_user_groups
+);
+'''
+
+
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
 
@@ -49,6 +65,7 @@ async def main():
             for wlc in wl_clients:
                 print('>> Adding table for domain: %s' % wlc['domain'])
                 await connection.execute(eg_user_fcm_token_mapping % (wlc['id'], wlc['id']))
+                await connection.execute(eg_zoom_scheduled_live_classes % (wlc['id'], wlc['id']))
 
 
 if __name__ == '__main__':
