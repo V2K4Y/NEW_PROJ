@@ -6923,6 +6923,18 @@ class GenericHandler(BaseHandler):
                 else:
                     return self.write_api_response("Token already exists")
 
+        elif action == 'get_scheduled_live_classes':
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT SLC.lecture_name, SLC.meeting_start_date::TEXT, SLC.duration_minutes
+                    FROM eg_%s_zoom_scheduled_live_classes AS SLC
+                    INNER JOIN eg_%s_group_user_map AS GUM ON GUM.user_group_id = SLC.user_group_id
+                    WHERE GUM.user_id = $1;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                db_result_data = await connection.fetch(q, self.current_user)
+            response_ds = [[_['lecture_name'], _['meeting_start_date'], _['duration_minutes']] for _ in db_result_data]
+            return self.write_api_response(response_ds)
+
         else:
             return self.write_api_response('', False, 'Invalid Request')
 
