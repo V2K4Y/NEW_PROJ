@@ -500,6 +500,31 @@ CREATE TABLE eg_%s_zoom_scheduled_live_classes (
 );
 '''
 
+'''
+Idea of this table is to store the common configuration setting which are needed to run various service in the shaman project.
+Because there are many setting, which are independant of clients, due to which there was no suitable table for such use-cases.
+TODO: Most of the items currently kept in ".env" should be moved here.
+
+Currently listed configurations:
+    • zoom_jwt_api_key
+        Used for authorization to make LiveClass API calls for featured listed in wl_admin
+    • zoom_jwt_api_secret
+        Used for authorization to make LiveClass API calls for featured listed in wl_admin
+    • zoom_android_sdk_key
+        Used for initializing the Zoom SDK in Android
+    • zoom_android_sdk_secret
+        Used for initializing the Zoom SDK in Android
+'''
+eg_general_configurations_data = '''
+CREATE TABLE eg_general_configurations_data (
+    ID SERIAL NOT NULL,
+    meta_key VARCHAR(255) UNIQUE NOT NULL,
+    meta_value TEXT NOT NULL,
+    date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    PRIMARY KEY (ID)
+);
+'''
+
 
 eg_login_session = '''
 CREATE TABLE eg_%s_login_session (
@@ -3491,6 +3516,7 @@ async def addMainTables(pool):
             await connection.execute(eg_l2_exam_article_data)
             await connection.execute(eg_global_question_tag_mapping)
             await connection.execute(eg_fcm_project_id_server_key_mapping)
+            await connection.execute(eg_general_configurations_data)
 
             # Insert all possible xda device name to eg_xda_devices
             q = "INSERT INTO eg_xda_devices(device_name) VALUES($1);"

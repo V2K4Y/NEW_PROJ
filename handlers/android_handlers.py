@@ -1,10 +1,11 @@
-import json
+import json, jwt
 from tornado.web import authenticated
 from settings import getFormattedXDAHeaders
 from .base import BaseHandler
 from datetime import datetime
 from .api import L4Details
 
+from tornado.ioloop import IOLoop
 
 class CheckIfExamPrestigioius(BaseHandler):
     '''
@@ -330,6 +331,33 @@ class GenericHandler(BaseHandler):
             else:
                 absolute_url = "%s/exam-info/%s?pextn=true" % (self.eg_hosttable_meta['fqdn'], about_exam_url)
                 return self.write_api_response(absolute_url)
+
+        elif action == 'get_zoom_sdk_initilization_credentials':
+            def generateJWTToken(api_key, api_secret):
+                payload = {
+                    "appKey": api_key,
+                    "iat": round(datetime.utcnow().timestamp()),
+                    "exp": round(datetime.utcnow().timestamp()) + 24*60*60,
+                    "tokenExp": round(datetime.utcnow().timestamp()) + 24*60*60,
+                }
+                encoded_jwt  = jwt.encode(payload, api_secret, algorithm="HS256")
+                return encoded_jwt.decode()
+
+            meta_keys_array = ['zoom_android_sdk_key', 'zoom_android_sdk_secret']
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT meta_key, meta_value
+                    FROM eg_general_configurations_data
+                    WHERE meta_key = ANY($1::TEXT[]);
+                    '''
+                db_result_data = await connection.fetch(q, meta_keys_array)
+            if len(db_result_data) != len(meta_keys_array):
+                return self.write_api_response("", False, "Zoom SDK credentials not set on server")
+            else:
+                response_ds = {_['meta_key']: _['meta_value'] for _ in db_result_data}
+                jwt_token = await IOLoop.current().run_in_executor(None, generateJWTToken, response_ds['zoom_android_sdk_key'], response_ds['zoom_android_sdk_secret'])
+                response_ds['jwt_token'] = jwt_token
+                return self.write_api_response(response_ds)
 
         else:
             return self.write_api_response("", False, "Invalid action")

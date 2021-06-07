@@ -55,6 +55,15 @@ CREATE TABLE eg_%s_zoom_scheduled_live_classes (
 );
 '''
 
+eg_general_configurations_data = '''
+CREATE TABLE eg_general_configurations_data (
+    ID SERIAL NOT NULL,
+    meta_key VARCHAR(255) UNIQUE NOT NULL,
+    meta_value TEXT NOT NULL,
+    date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    PRIMARY KEY (ID)
+);
+'''
 
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
@@ -62,6 +71,7 @@ async def main():
     async with pool.acquire() as connection:
         async with connection.transaction():
             await connection.execute(eg_fcm_project_id_server_key_mapping)
+            await connection.execute(eg_general_configurations_data)
             wl_clients = await connection.fetch("SELECT ID, domain FROM eg_whitelabel_clients ORDER BY ID;")
             for wlc in wl_clients:
                 print('>> Adding table for domain: %s' % wlc['domain'])
