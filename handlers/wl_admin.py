@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 from uuid import uuid4
 
-import aiohttp
+import aiohttp, asyncio
 from dateutil import tz
 from tornado.web import HTTPError, escape
 from tornado.ioloop import IOLoop
@@ -9156,6 +9156,36 @@ class LiveClasses(BaseHandler):
             }
             return jwt.encode(payload, api_secret, algorithm="HS256").decode("utf-8")
 
+        async def sendNotificationToClassroom(pool, classroom_id, notification_title, notification_body):
+            async with pool.acquire() as connection:
+                q = '''
+                    SELECT ISKM.server_key AS fcm_server_key, FTM.fcm_token AS user_fcm_token
+                    FROM eg_%s_group_user_map AS GUM
+                    INNER JOIN eg_%s_user_fcm_token_mapping AS FTM ON FTM.user_id = GUM.user_id
+                    INNER JOIN eg_fcm_project_id_server_key_mapping AS ISKM ON ISKM.fcm_project_id = FTM.fcm_project_id
+                    WHERE GUM.user_group_id = $1;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                db_result_data = await connection.fetch(q, classroom_id)
+
+            fcm_send_url = "https://fcm.googleapis.com/fcm/send"
+            async with aiohttp.ClientSession() as session:
+                for db_result_user in db_result_data:
+                    headers = {
+                        'Authorization': "key=%s" % db_result_user['fcm_server_key'],
+                    }
+                    body = {
+                        "to": db_result_user['user_fcm_token'],
+                        "notification" : {
+                            "title": notification_title,
+                            "body" : notification_body,
+                        },
+                        "data": {
+                            "eg_notif_type": "eg_x",    # This parameter decides a new set of event completely independent of any old architecture and its baggage.
+                            "eg_activity_code": "1",    # This is the code of activity (we are keeping codes instead of actual activity name in order to keep payload size less)
+                        }
+                    }
+                await session.post(fcm_send_url, headers=headers, json=body)
+
         action = self.get_body_argument('action', None)
 
         if action == "get_live_class_url":
@@ -9279,6 +9309,15 @@ class LiveClasses(BaseHandler):
                         VALUES($1, $2, $3, $4, $5, $6, $7);
                         ''' % self.eg_hosttable_prefix
                     await connection.execute(q, lecture_name, meeting_details['meeting_id'], meeting_details['password'], meeting_details['host_email'], user_batch_id, schedule_date, duration_minutes)
+
+            # Send notification to users in background
+            async def slave():
+                notification_title = "📢 Live Class: %s" % lecture_name
+                notification_body = "📅 Date: %s\n⏰ Duration: %s minute%s" % (schedule_date.strftime("%d %b, %I:%M %p"), duration_minutes, "s" if duration_minutes > 1 else "")
+                await sendNotificationToClassroom(self.settings['pool'], user_batch_id, notification_title, notification_body)
+            asyncio.ensure_future(slave())
+
+            # Return API response
             return self.write_api_response(1)
 
         elif action == "get_scheduled_classes_data":
