@@ -183,6 +183,7 @@ function scheduleForLaterSubmitBtnHandler(btn_node) {
             // as this API call has a very small rate-limit.
             $(btn_node).prop("disabled", false);
             // Empty the pre-filled fields
+            form_node.find("input[name='lecture_name']").val("");
             form_node.find("select[name='user_batch']")[0].selectedIndex = -1;
             form_node.find("input[name='schedule_date']").val("");
             form_node.find("input[name='duration_minutes']").val("");
