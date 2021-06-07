@@ -9179,15 +9179,22 @@ class LiveClasses(BaseHandler):
                     resp = await session.get(url, headers=req_headers)
                     return await resp.json()
 
-            API_KEY = self.get_body_argument("api_key")
-            API_SECRET = self.get_body_argument("api_secret")
             meeting_primary_key = self.get_body_argument("meeting_primary_key", None)
-
             # Format procured data
             meeting_primary_key = int(meeting_primary_key) if meeting_primary_key else None
 
+            # Retrieve the necessary JWT credentials for making API calls
+            meta_keys_array = ['zoom_jwt_api_key', 'zoom_jwt_api_secret']
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT meta_key, meta_value FROM eg_general_configurations_data WHERE meta_key = ANY($1::TEXT[]);"
+                db_result_data = await connection.fetch(q, meta_keys_array)
+            if len(db_result_data) != len(meta_keys_array):
+                return self.write_api_response("", False, "Zoom JWT credentials not set on server")
+            # Reformat "db_result_data" for easy access
+            zoom_jwt_api_credentials = {_['meta_key']: _['meta_value'] for _ in db_result_data}
+
             # Retrieve live class URL
-            jwt_token = await IOLoop.current().run_in_executor(None, getJWTToken, API_KEY, API_SECRET)
+            jwt_token = await IOLoop.current().run_in_executor(None, getJWTToken, zoom_jwt_api_credentials['zoom_jwt_api_key'], zoom_jwt_api_credentials['zoom_jwt_api_secret'])
             if meeting_primary_key is None:
                 # Control here implies that we are directly going live
                 meeting_id = await getPersonalMeetingId(jwt_token)
@@ -9204,9 +9211,9 @@ class LiveClasses(BaseHandler):
 
             # Encode details and send back in URL
             role = "1"                      # 1 stands for "Host"
-            signature = await IOLoop.current().run_in_executor(None, getSignature, API_KEY, API_SECRET, meeting_details['id'], role)
+            signature = await IOLoop.current().run_in_executor(None, getSignature, zoom_jwt_api_credentials['zoom_jwt_api_key'], zoom_jwt_api_credentials['zoom_jwt_api_secret'], meeting_details['id'], role)
             url_info = {
-                'api_key': API_KEY,
+                'api_key': zoom_jwt_api_credentials['zoom_jwt_api_key'],
                 'signature': signature,
                 'meeting_id': meeting_details['id'],
                 'user_name': meeting_details['host_email'],
@@ -9250,10 +9257,18 @@ class LiveClasses(BaseHandler):
             user_batch_id = int(user_batch_id) if user_batch_id else None
             duration_minutes = int(duration_minutes) if duration_minutes else None
 
+            # Retrieve the necessary JWT credentials for making API calls
+            meta_keys_array = ['zoom_jwt_api_key', 'zoom_jwt_api_secret']
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT meta_key, meta_value FROM eg_general_configurations_data WHERE meta_key = ANY($1::TEXT[]);"
+                db_result_data = await connection.fetch(q, meta_keys_array)
+            if len(db_result_data) != len(meta_keys_array):
+                return self.write_api_response("", False, "Zoom JWT credentials not set on server")
+            # Reformat "db_result_data" for easy access
+            zoom_jwt_api_credentials = {_['meta_key']: _['meta_value'] for _ in db_result_data}
+
             # Get new meeting id
-            API_KEY = self.get_body_argument("api_key")
-            API_SECRET = self.get_body_argument("api_secret")
-            jwt_token = await IOLoop.current().run_in_executor(None, getJWTToken, API_KEY, API_SECRET)
+            jwt_token = await IOLoop.current().run_in_executor(None, getJWTToken, zoom_jwt_api_credentials['zoom_jwt_api_key'], zoom_jwt_api_credentials['zoom_jwt_api_secret'])
             meeting_details = await getNewMeetingDetails(jwt_token, lecture_name, schedule_date, duration_minutes)
 
             # Update DB

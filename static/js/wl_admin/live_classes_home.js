@@ -5,8 +5,6 @@ const CONST_MIN = CONST_SEC*60;
 const CONST_HOUR = CONST_MIN*60;
 const CONST_DAY = CONST_HOUR*24;
 
-let API_KEY="opksV5xkSVSag1hxAVuNmg", API_SECRET="IhJrhCaHGSK3AFjIrwcHqud69d3Y9mCg56FG";
-
 window.onload = init;
 
 function init() {
@@ -134,9 +132,7 @@ function getLiveClasUrl(opening_prescheduled=false, meeting_primary_key=null, us
     // If we are opening pre-scheduled classes, i.e. "opening_prescheduled", the only key that matters is "meeting_primary_key"
     // Hence everything else apart from that case is written in "else" block of first "if"
     let request_ds = {
-        action: 'get_live_class_url',
-        api_key: API_KEY,
-        api_secret: API_SECRET
+        action: 'get_live_class_url'
     }
     if(opening_prescheduled) {
         if(!meeting_primary_key) {
@@ -168,8 +164,6 @@ function scheduleForLaterSubmitBtnHandler(btn_node) {
     let url = "/wl_admin/live_classes";
     let request_ds = {
         action: 'schedule_new_meeting',
-        api_key: API_KEY,
-        api_secret: API_SECRET,
         lecture_name: form_node.find("input[name='lecture_name']").val().trim(),
         user_batch_id: form_node.find("select[name='user_batch']").val(),
         schedule_date: form_node.find("input[name='schedule_date']").val() + "+0530",
