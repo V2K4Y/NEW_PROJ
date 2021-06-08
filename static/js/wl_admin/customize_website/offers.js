@@ -61,7 +61,7 @@ function prepareAndShowExistingOfferCard() {
                         <td>${idx+1}</td>
                         <td>${offer[2]}</td>
                         <td>
-                            <a href='${getDestinationOfferUrl(offer_info, offer[1], offer[4])}' target="_blank">URL</a>
+                            <a href='${getDestinationOfferUrl(offer_info, offer[1], offer[4], offer[5], offer[6])}' target="_blank">URL</a>
                         </td>
                         <td>
                             ${url_image}
@@ -470,16 +470,38 @@ function updateReorderedOfferTable() {
 // ######################################### UTILITY FUNCTIONS #########################################################
 
 
-function getDestinationOfferUrl(offer_data, offer_type, package_id) {
-    var url = null;
+function getDestinationOfferUrl(offer_data, offer_type, ts_pack_id, book_pack_id, pi_pack_id) {
+    let url = '';
+    let url_object = [];
     if(offer_type == 1) {
         url = offer_data.target_url;
     }
     else if (offer_type == 2) {
-        url = `/cart/exam_package/${package_id}`;
-        if(offer_data.coupon_code) {
-            url += `?q=${btoa(offer_data.coupon_code)}`;
-        }
+            if(offer_data.coupon_code) {
+                url = "?q=" + btoa(offer_data.coupon_code) ;
+            }
+            // for 'priviledge_client' url structure is different 
+            if ($('#priviledge_client').text() == 'True'){
+                if(ts_pack_id){
+                    url_object.push(`ts_pack_id=${ts_pack_id}`);
+                }
+                if(book_pack_id){
+                    url_object.push(`book_pack_id=${book_pack_id}`);
+                }
+                if(pi_pack_id){
+                    url_object.push(`pi_pack_id=${pi_pack_id}`);
+                }
+                if(!url) {
+                    url = '?';
+                }
+                else {
+                    url += "&"
+                }
+                url = "/cart/exam_package/0" + url + url_object.join('&');
+            } 
+            else {
+                url = "/cart/exam_package/" + ts_pack_id + url; 
+            }
     }
     return url;
 }

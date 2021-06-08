@@ -4874,13 +4874,13 @@ class ajaxOffers(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 # Currently "offer_type" 3 belongs to the old offers, and we don't allow the editing of it
                 q = '''
-                    SELECT ID, offer_type::INTEGER, offer_name, offer_info, date_created::TEXT, package_id
+                    SELECT ID, offer_type::INTEGER, offer_name, offer_info, date_created::TEXT, package_id, book_package_id, mi_package_id 
                     FROM eg_%s_offers
                     WHERE offer_type != 3
                     ORDER BY popularity;
                     ''' % self.eg_hosttable_prefix
                 results = await connection.fetch(q)
-            response_ds = [[offer['id'], offer['offer_type'], offer['offer_name'], offer['offer_info'], offer['package_id']] for offer in results]
+            response_ds = [[offer['id'], offer['offer_type'], offer['offer_name'], offer['offer_info'], offer['package_id'], offer['book_package_id'], offer['mi_package_id']] for offer in results]
             self.write_api_response(response_ds)
 
         elif action == 'get_available_pack_types':
