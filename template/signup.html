@@ -140,8 +140,7 @@
 											<input type="text" class="form-control" name="coaching_name" ng-model="$parent.coaching_name" placeholder="Coaching Name*" required />
 										</div>
 										<div class="form-group has-error">
-											<input type="text" pattern="[0-9]{4,13}" name="whatsapp_no" ng-model="whatsapp_no" value="{{!whatsapp_no}}" autocomplete="whatsapp_no" class="form-control" placeholder="Whatsapp no">
-											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.whatsapp_no.$touched && sign_up_user1.whatsapp_no.$error.pattern" ng-bind="vernacularStaticTextContent['validation_text'][2]"></span>
+											<input type="text" name="father_name" ng-model="father_name" value="{{!father_name}}" autocomplete="father_name" class="form-control" placeholder="Father's Name*" required />
 										</div>
 										{% end %}
 										<button type="submit" class="btn ts_log_btn" ng-disabled="((signup_ == 1 ||!full_name || !phone_no || !password || !confirm_password || (password !== confirm_password)) ? true : false)" ng-bind="vernacularStaticTextContent['sign_up']"><span class="rotate_icon" ng-hide="signup_ == 0"><i class="fa fa-spinner" aria-hidden="true"></i></span></button>
