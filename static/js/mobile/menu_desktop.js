@@ -85,7 +85,7 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                     $('.MobTs_Promo_code').css('top', '48%');
                     $('header').css('margin-bottom', "");
                 }
-            }, 8000);
+            }, 300);
         }
         $(document).click(() => {
             showHideAppPromo();
