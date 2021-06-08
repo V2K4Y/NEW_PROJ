@@ -9156,7 +9156,7 @@ class LiveClasses(BaseHandler):
             }
             return jwt.encode(payload, api_secret, algorithm="HS256").decode("utf-8")
 
-        async def sendNotificationToClassroom(pool, classroom_id, notification_title, notification_body):
+        async def sendNotificationToClassroom(pool, classroom_id, notification_title, notification_body, eg_activity_code, extra_data=dict()):
             async with pool.acquire() as connection:
                 q = '''
                     SELECT ISKM.server_key AS fcm_server_key, FTM.fcm_token AS user_fcm_token
@@ -9173,6 +9173,11 @@ class LiveClasses(BaseHandler):
                     headers = {
                         'Authorization': "key=%s" % db_result_user['fcm_server_key'],
                     }
+                    '''
+                    Code and their corresponding activites:
+                        • 1 - Scheduled meeting activity
+                        • 2 - LiveClass activity
+                    '''
                     body = {
                         "to": db_result_user['user_fcm_token'],
                         "notification" : {
@@ -9181,10 +9186,11 @@ class LiveClasses(BaseHandler):
                         },
                         "data": {
                             "eg_notif_type": "eg_x",    # This parameter decides a new set of event completely independent of any old architecture and its baggage.
-                            "eg_activity_code": "1",    # This is the code of activity (we are keeping codes instead of actual activity name in order to keep payload size less)
+                            "eg_activity_code": eg_activity_code,    # This is the code of activity (we are keeping codes instead of actual activity name in order to keep payload size less)
+                            **extra_data
                         }
                     }
-                await session.post(fcm_send_url, headers=headers, json=body)
+                    await session.post(fcm_send_url, headers=headers, json=body)
 
         action = self.get_body_argument('action', None)
 
@@ -9209,9 +9215,17 @@ class LiveClasses(BaseHandler):
                     resp = await session.get(url, headers=req_headers)
                     return await resp.json()
 
+            '''
+            Nature of the 3 body arguments accessed from request body are mention below:
+                • "user_batch_id" and "lecture_name" is exclusive to direct go live class
+                • "meeting_primary_key" is exclusive to scheduled class (becaus the first 2 are supposed to be already retrievable from "meeting_primary_key")
+            '''
+            user_batch_id = self.get_body_argument("user_batch_id", None)
+            lecture_name = self.get_body_argument("lecture_name", None)
             meeting_primary_key = self.get_body_argument("meeting_primary_key", None)
             # Format procured data
             meeting_primary_key = int(meeting_primary_key) if meeting_primary_key else None
+            user_batch_id = int(user_batch_id) if user_batch_id else None
 
             # Retrieve the necessary JWT credentials for making API calls
             meta_keys_array = ['zoom_jwt_api_key', 'zoom_jwt_api_secret']
@@ -9233,24 +9247,41 @@ class LiveClasses(BaseHandler):
                 # Control here implies that we are opening a pre-scheduled class
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
-                        SELECT zoom_meeting_id AS id, zoom_meeting_host_email AS host_email, zoom_meeting_password AS password
+                        SELECT lecture_name, zoom_meeting_id AS id, zoom_meeting_host_email AS host_email, zoom_meeting_password AS password, user_group_id
                         FROM eg_%s_zoom_scheduled_live_classes
                         WHERE ID = $1;
                         ''' % self.eg_hosttable_prefix
                     meeting_details = await connection.fetchrow(q, meeting_primary_key)
+                    # Below 2 keys are not kept inside "meeting_details" details because "meeting_details" is supposed to be of same form as received from function "getMeetingDetails()"
+                    # While the below added keys can never be part of it, as they are our business logic specific.
+                    user_batch_id = meeting_details['user_group_id']
+                    lecture_name = meeting_details['lecture_name']
 
             # Encode details and send back in URL
             role = "1"                      # 1 stands for "Host"
             signature = await IOLoop.current().run_in_executor(None, getSignature, zoom_jwt_api_credentials['zoom_jwt_api_key'], zoom_jwt_api_credentials['zoom_jwt_api_secret'], meeting_details['id'], role)
             url_info = {
-                'api_key': zoom_jwt_api_credentials['zoom_jwt_api_key'],
+                'zoom_jwt_api_key': zoom_jwt_api_credentials['zoom_jwt_api_key'],
                 'signature': signature,
-                'meeting_id': meeting_details['id'],
+                'zoom_meeting_id': meeting_details['id'],
                 'user_name': meeting_details['host_email'],
-                'password': meeting_details['password'],
+                'zoom_meeting_password': meeting_details['password'],
             }
             encoded_info = base64.b64encode(escape.json_encode(url_info).encode("utf-8")).decode("utf-8")
             live_class_url = "/wl_admin/live_classes?action=host_live_class&digest=%s" % encoded_info
+
+            async def slave():
+                notification_title = "🔴 %s" % lecture_name
+                notification_body = "You class is live. Click to join now."
+                await sendNotificationToClassroom(
+                    self.settings['pool'],
+                    user_batch_id,
+                    notification_title,
+                    notification_body,
+                    "2",
+                    {'zoom_meeting_id': url_info['zoom_meeting_id'], 'zoom_meeting_password': url_info['zoom_meeting_password']}
+                )
+            asyncio.ensure_future(slave())
 
             return self.write_api_response(live_class_url)
 
@@ -9312,9 +9343,9 @@ class LiveClasses(BaseHandler):
 
             # Send notification to users in background
             async def slave():
-                notification_title = "📢 Live Class: %s" % lecture_name
+                notification_title = "📢 Your Class Scheduled: %s" % lecture_name
                 notification_body = "📅 Date: %s\n⏰ Duration: %s minute%s" % (schedule_date.strftime("%d %b, %I:%M %p"), duration_minutes, "s" if duration_minutes > 1 else "")
-                await sendNotificationToClassroom(self.settings['pool'], user_batch_id, notification_title, notification_body)
+                await sendNotificationToClassroom(self.settings['pool'], user_batch_id, notification_title, notification_body, "1")
             asyncio.ensure_future(slave())
 
             # Return API response

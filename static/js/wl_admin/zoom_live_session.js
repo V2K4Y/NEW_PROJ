@@ -25,11 +25,11 @@ function zoomJoinMeet() {
     const zoom_info_ds = JSON.parse(atob(url_digest));
     ZoomMtg.join({
         signature: zoom_info_ds.signature,
-        meetingNumber: zoom_info_ds.meeting_id,
+        meetingNumber: zoom_info_ds.zoom_meeting_id,
         userName: zoom_info_ds.user_name,
-        apiKey: zoom_info_ds.api_key,
+        apiKey: zoom_info_ds.zoom_jwt_api_key,
         userEmail: "",
-        passWord: zoom_info_ds.password,
+        passWord: zoom_info_ds.zoom_meeting_password,
         success: (success) => {
         },
         error: (error) => {

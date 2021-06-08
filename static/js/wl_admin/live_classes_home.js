@@ -99,7 +99,7 @@ function directGoLive() {
 
     let user_batch_id = form_node.find("select[name='user_batch']").val();
     user_batch_id = user_batch_id ? user_batch_id : null;
-    getLiveClasUrl(false, user_batch_id).done(function(resp) {
+    getLiveClasUrl(false, null, user_batch_id, form_node.find("input[name='lecture_name']").val().trim()).done(function(resp) {
         if (resp.status) {
             window.open(resp.result.data, '_blank');
         } else {
@@ -128,7 +128,7 @@ function openScheduledClass(meeting_primary_key) {
     });
 }
 
-function getLiveClasUrl(opening_prescheduled=false, meeting_primary_key=null, user_batch_id=null) {
+function getLiveClasUrl(opening_prescheduled=false, meeting_primary_key=null, user_batch_id=null, lecture_name=null) {
     // If we are opening pre-scheduled classes, i.e. "opening_prescheduled", the only key that matters is "meeting_primary_key"
     // Hence everything else apart from that case is written in "else" block of first "if"
     let request_ds = {
@@ -142,9 +142,10 @@ function getLiveClasUrl(opening_prescheduled=false, meeting_primary_key=null, us
         request_ds['meeting_primary_key'] = meeting_primary_key;
     } else {
         // All cases coming here implies they are for direct go live scenarios
+        request_ds['lecture_name'] = lecture_name;
         if (user_batch_id) {
             // Because "user_batch_id" is optional hence we add it optionally
-            request_ds['user_batch_id'] 
+            request_ds['user_batch_id'] = user_batch_id;
         }
     }
     let url = "/wl_admin/live_classes";
