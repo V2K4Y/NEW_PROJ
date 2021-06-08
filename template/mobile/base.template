@@ -616,9 +616,9 @@
                     <li><a target="_blank" itemprop="url" href="https://edugorilla.com/return-refund-policy/" class="lang" key="returnpolicy">Return Policy</a><span class="dividersMobo">|</span></li>
                     <li><a target="_blank" itemprop="url" href="/sitemap.xml" class="lang" key="sitemap" >Sitemap</a></li>
                     {% else %}
-                    <li><a target="_blank" itemprop="url" href="{{ r_data['url_disclaimer'] }}">Disclaimer |</a></li>
-                    <li><a target="_blank" itemprop="url" href="{{ r_data['url_terms_and_conditions'] }}">Terms and Conditions |</a></li>
-                    <li><a target="_blank" itemprop="url" href="{{ r_data['url_privacy_policy'] }}">Privacy Policy |</a></li>
+                    <li><a target="_blank" itemprop="url" href="{{ r_data['url_disclaimer'] }}">Disclaimer</a><span class="dividersMobo">|</span></li>
+                    <li><a target="_blank" itemprop="url" href="{{ r_data['url_terms_and_conditions'] }}">Terms and Conditions</a><span class="dividersMobo">|</span></li>
+                    <li><a target="_blank" itemprop="url" href="{{ r_data['url_privacy_policy'] }}">Privacy Policy</a>{% if r_data.get('url_sitemap')%}<span class="dividersMobo">|</span>{% end %}</li>
                     {% if r_data.get('url_sitemap')%}
                     <li><a target="_blank" itemprop="url" href="{{ r_data['url_sitemap'] }}">Sitemap</a></li>
                     {% end %}
