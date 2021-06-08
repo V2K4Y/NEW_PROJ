@@ -1,5 +1,6 @@
 {
   "name": "react_frontend",
+  "homepage": "/static/react_build",
   "version": "0.1.0",
   "private": true,
   "dependencies": {
