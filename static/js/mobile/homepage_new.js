@@ -159,13 +159,29 @@
             }
         };
 
-        $scope.generateOfferUrl = function(pack_id, coupon_code) {
-            var url = "/cart/exam_package/" + pack_id;
+        $scope.generateOfferUrl = function(ts_pack_id, book_pack_id, pi_pack_id, coupon_code) {
+            let url = "";
             if(coupon_code) {
-                url += "?q=" + btoa(coupon_code) + "&source=homepage_banner";
+                url = "?q=" + btoa(coupon_code) + "&source=homepage_banner";
             }
             else {
-                url += "?source=homepage_banner";
+                url = "?source=homepage_banner";
+            }
+            // for 'priviledge_client' url structure is different 
+            if ($('.mbH_testSeies_head').hasClass('priviledge_client') === true) {
+                url = "/cart/exam_package/0" + url;
+                if(ts_pack_id){
+                    url += `&ts_pack_id=${ts_pack_id}`;
+                }
+                if(book_pack_id){
+                    url += `&book_pack_id=${book_pack_id}`;
+                }
+                if(pi_pack_id){
+                    url += `&pi_pack_id=${pi_pack_id}`;
+                }
+            } 
+            else {
+                url = "/cart/exam_package/" + ts_pack_id + url; 
             }
             return url;
         };
@@ -184,7 +200,7 @@
         // Get offers data
         function getOffersData(){
             return new Promise(function(resolve, reject) {
-                let url = '/api/v2/offers';
+                let url = '/api/v3/offers';
                 
                 // Do Ajax GET request
                 $http.get(url).then(
