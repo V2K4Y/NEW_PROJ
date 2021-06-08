@@ -4897,6 +4897,34 @@ class ajaxOffers(BaseHandler):
             available_pack_types = {_['pack_type'] for _ in results}
             response_ds = [pt for pt in PACK_TYPE_DEFINITIONS if pt[0] in available_pack_types]
             self.write_api_response(response_ds)
+        
+        elif action == 'get_available_l3_book_packages' :
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT DISTINCT ON (L2.EXAM_NAME)
+                    L3.ID, L2.EXAM_NAME
+                    FROM eg_exams AS L2
+                    INNER JOIN eg_sections AS L3 ON L2.ID = L3.exam_id 
+                    INNER JOIN eg_book_details AS BD ON BD.l2_id = L2.ID
+                    WHERE BD.flipkart_pod_status
+                    '''
+                results = await connection.fetch(q)
+            response_ds = [[_['id'], _['exam_name']] for _ in results] 
+            self.write_api_response(response_ds)
+        
+        elif action == 'get_available_l3_mi_packages' :
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT DISTINCT  on (L2.EXAM_NAME)
+                    L3.ID, L2.EXAM_NAME
+                    FROM eg_exams AS L2
+                    INNER JOIN eg_sections AS L3  ON L2.ID = L3.exam_id 
+                    INNER JOIN eg_personal_interview_packages AS PIP ON PIP.l2_id = L2.ID
+                    WHERE  PIP.active
+                    '''
+                results = await connection.fetch(q)
+            response_ds = [[_['id'], _['exam_name']] for _ in results] 
+            self.write_api_response(response_ds)
 
         elif action == 'get_bundles_in_pack_type':
             pack_type = self.get_argument('pack_type')
@@ -4935,6 +4963,36 @@ class ajaxOffers(BaseHandler):
                         ''' % self.eg_hosttable_prefix
                 results = await connection.fetch(q, int(bundle_id) )
             response_ds = [[_['id'], _['validity'], _['pack_curr_price'], _['pack_orig_price']] for _ in results]
+            self.write_api_response(response_ds)
+
+        elif action == 'get_available_book_packages' :
+            l3_id = int(self.get_argument('l3_id'))
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT BD.ID, BD.book_title AS book_title, BD.book_subtitle AS book_subtitle, BD.curr_price::FLOAT, BD.orig_price::FLOAT
+                    FROM eg_book_details AS BD
+                    INNER JOIN eg_exams AS L2 ON L2.ID = BD.l2_id
+                    INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
+                    WHERE L3.ID = $1 AND BD.flipkart_pod_status
+                    ORDER BY BD.curr_price;
+                    '''
+                db_result_book_packages = await connection.fetch(q, l3_id)
+            response_ds = [[_['id'], '%s %s' % (_['book_title'], _['book_subtitle']), float(_['curr_price']), float(_['orig_price'])] for _ in db_result_book_packages]
+            self.write_api_response(response_ds)
+        
+        elif action == 'get_available_mi_packages' :
+            l3_id = int(self.get_argument('l3_id'))
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT PIP.ID, PIP.pi_sessions_count, PIP.curr_price::FLOAT
+                    FROM eg_personal_interview_packages AS PIP
+                    INNER JOIN eg_exams AS L2 ON L2.ID = PIP.l2_id
+                    INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
+                    WHERE L3.ID = $1 AND active
+                    ORDER BY PIP.curr_price;
+                    '''
+                db_result_mi_packages = await connection.fetch(q, l3_id)
+            response_ds = [[_['id'], _['pi_sessions_count'], float(_['curr_price'])] for _ in db_result_mi_packages]
             self.write_api_response(response_ds)
 
         elif action == 'get_packs_using_exam_ids':
@@ -4980,6 +5038,9 @@ class ajaxOffers(BaseHandler):
             image_mobile_file_handle = self.request.files['offer_image_mobile'][0]
             target_url = self.get_body_argument('target_url', None)
             package_id = self.get_body_argument('packages', None)
+            book_package_id = self.get_body_argument('book_packages', None)
+            mi_package_id = self.get_body_argument('mi_packages', None)
+
             coupon_code = self.get_body_argument('offer_coupon_code', None)
 
             android_only_offer = True if android_only else False
@@ -4992,6 +5053,10 @@ class ajaxOffers(BaseHandler):
                 target_url = await self.sanitize_input(target_url)
             if package_id:
                 package_id = int(package_id)
+            if book_package_id:
+                book_package_id = int(book_package_id)
+            if mi_package_id:
+                mi_package_id = int(mi_package_id)            
             if coupon_code:
                 coupon_code = await self.sanitize_input(coupon_code)
 
@@ -5018,8 +5083,8 @@ class ajaxOffers(BaseHandler):
                     # Fetch maximum popularity of the offers
                     q = "SELECT COALESCE(MAX(popularity), 0)+1 FROM eg_%s_offers" % self.eg_hosttable_prefix
                     popularity = await connection.fetchval(q)
-                    q = "INSERT INTO eg_%s_offers(offer_name, offer_info, offer_type, package_id, popularity, android_only) VALUES($1, $2, $3, $4, $5, $6);" % self.eg_hosttable_prefix
-                    await connection.fetchval(q, offer_name, offer_info_ds, offer_type, package_id, popularity, android_only_offer)
+                    q = "INSERT INTO eg_%s_offers(offer_name, offer_info, offer_type, package_id, popularity, android_only, book_package_id, mi_package_id) VALUES($1, $2, $3, $4, $5, $6, $7, $8);" % self.eg_hosttable_prefix
+                    await connection.fetchval(q, offer_name, offer_info_ds, offer_type, package_id, popularity, android_only_offer, book_package_id, mi_package_id)
             self.redirect('/wl_admin/customize_website/offers')
 
         elif action == 'offer_delete':

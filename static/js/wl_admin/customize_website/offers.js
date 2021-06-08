@@ -12,6 +12,8 @@ function init() {
     prepareAndShowExistingOfferCard();
     // We explicitly invoke below function as it will set the required attributes on given offer type fields and also set their visibility
     offerTypeChange();
+    getL3ExamNamesForBook();
+    getL3ExamNamesForMi();
 }
 
 
@@ -125,6 +127,8 @@ function getPackBundlesUsingPackType(pack_type) {
         $('#package_bundles').html(html_select);
         $('#package_bundles').prop('selectedIndex', -1);
         $('#package_bundles').parent().parent().fadeIn();
+        $('#packages').val('');
+        packageNameAvailable();
     });
 }
 
@@ -140,24 +144,16 @@ function getPacksUsingBundleId(bundle_id) {
         $('#packages').html(html_select);
         $('#packages').prop('selectedIndex', -1);
         $('#packages').parent().parent().fadeIn();
+        $('#packages').val('');
+        packageNameAvailable();
     });
 }
 
 
 function packageSelectionOnchange() {
-    let pack_name = $('#package_bundles option:selected').text();
     $('#offer_coupon_code').parent().parent().fadeIn();
     $('.offer_type_2_image').fadeIn();
-    $("#package_name").parent().parent().fadeIn();
-    $("#package_name").val(pack_name + " Package");
-    // Update offer name so that its easier to know offer details
-    // I realize that it can overwrite the initially typed name, but for for now this serves the purpose of signifying that meaning.
-    // Offer name was hypothetical concept to just help user to know about the small detail and our name serves a good purpose for that.
-    // User can over-write our name if needed, and at the same time the work is automatically getting done for the user.
-    let validity = $('#packages option:selected').text().split('At')[0].trim();
-    $('#offer_name').val(`${pack_name} (${validity})`);
-    $('#android_only_offer').removeAttr('hidden');               // show mobile only offer for offer_type = 2
-    renderCanvas();
+    packageNameAvailable();
 }
 
 
@@ -175,6 +171,18 @@ $('#card_1 form').on('submit', function(e) {
         return blob;
     }
     e.preventDefault();
+
+    if($('#offer_type').val() == '2'){
+        let offerBasedSelected = offerBasedNotSelected();
+        if (!offerBasedSelected){
+            generateAlert(false, "Please Select Any from Offer Based type");
+            return;
+        }
+        if(!$("#package_name").val()){
+            generateAlert(false, "Please Select a Package Name");
+            return;
+        }
+    }
 
     // Prepare formData from existng elements
     var formData = new FormData($(this)[0]);
@@ -242,16 +250,51 @@ function card_1_resetAction() {
 
 
 function renderCanvas() {
-    let pack_id = $('#packages option:selected').val();
+    let packName = $("#package_name").val();
+    if(!packName) {
+        $('#android_only_offer').attr('hidden', true); 
+        $('.preview_image_container').fadeOut();
+        $('#offer_image_upload').fadeOut();
+        return;
+    }
+    let packName_ar = packName.split(' And ');  // packName_ar contain all kind of package names 
+
+    // Update offer name and Pakage Name so that its easier to know offer details
+    // I realize that it can overwrite the initially typed name, but for for now this serves the purpose of signifying that meaning.
+    // Offer name was hypothetical concept to just help user to know about the small detail and our name serves a good purpose for that.
+    // User can over-write our name if needed, and at the same time the work is automatically getting done for the user.
+    $('#offer_name').val(packName);
+    $('.preview_image_container').fadeIn();
+    $('#android_only_offer').removeAttr('hidden');               // show mobile only offer for offer_type = 2
+
+    let pack_id_ts = $('#packages option:selected').val();
+    let pack_id_book = $('#book_packages option:selected').val();
+    let pack_id_mi = $('#mi_packages option:selected').val();
     let imageText = {
         middle: "Unlock",
     };
 
     // Aggergate the package related information
-    let packName = $('#package_name').val();
-    let original_price = PACKAGE_INFO[pack_id][3];
-    let days = PACKAGE_INFO[pack_id][1];
-    let final_price = PACKAGE_INFO[pack_id][2];
+    let days = 'Only ';
+    let final_price = 0;
+    let original_price = 0;
+    if (pack_id_ts && $('#offer_based_on_ts').prop('checked') === true) { 
+        final_price += PACKAGE_INFO[pack_id_ts][2];
+        original_price += PACKAGE_INFO[pack_id_ts][3];
+        days = PACKAGE_INFO[pack_id_ts][1];
+        days = days + " Days ";
+    }
+    
+    if (pack_id_book && $('#offer_based_on_book').prop('checked') === true) {
+        final_price += PACKAGE_INFO[pack_id_book][2];
+        original_price += PACKAGE_INFO[pack_id_book][3];
+        
+    }
+    
+    if (pack_id_mi && $('#offer_based_on_mi').prop('checked') === true) {
+        final_price += PACKAGE_INFO[pack_id_mi][2];
+        original_price += final_price*2;
+    }
     let discount = Math.round(((original_price-final_price)/original_price) * 100);
 
     // Prepare canvas
@@ -284,7 +327,7 @@ function renderCanvas() {
         gradient.addColorStop("0", "magenta");
         gradient.addColorStop("1","blue");
         ctx.fillStyle = gradient;
-        ctx.fillText(days + " DAYS ₹" + final_price, width - 570, (height/2)  + 16);
+        ctx.fillText(days + "₹" + final_price, width - 570, (height/2)  + 16);
 
         // Middle Section 
         ctx.font = "Bolder 48px Calibri";
@@ -298,13 +341,15 @@ function renderCanvas() {
         let unlockTextWidth = ctx.measureText(imageText.middle).width;
         ctx.fillText(imageText.middle, (width/2) - 300 + ((packageFieldWidth - unlockTextWidth) / 2), height/2 - 20);
         // Calculate the offset width of the package name for desktop image
-        let packnameWithCustomString = `${packName}`;
-        let packTextWidth = ctx.measureText(packnameWithCustomString).width;
-        let packOffsetWidth = (packageFieldWidth - packTextWidth) / 2;
         // let packNameStartingPoint = packageFieldWidth > packTextWidth ? (width/2 - 308) + packOffsetWidth : (width/2) - 308;
-        let packNameStartingPoint = (width/2 - 308) + packOffsetWidth;
         ctx.fillStyle = 'white';
-        ctx.fillText(packnameWithCustomString, packNameStartingPoint, (height/2) + 38);
+        for (let name = 0; name < packName_ar.length; name++) {
+            let packnameWithCustomString = `${packName_ar[name]}`;
+            let packTextWidth = ctx.measureText(packnameWithCustomString).width;
+            let packOffsetWidth = (packageFieldWidth - packTextWidth) / 2;
+            let packNameStartingPoint = (width/2 - 308) + packOffsetWidth;
+            ctx.fillText(`${packName_ar[name]}`, packNameStartingPoint, (height/2) + 38 + (name * 45));
+        }
 
         // Left Section
         ctx.font = "Italic 58px Arial";
@@ -331,11 +376,11 @@ function renderCanvas() {
         
         // Right Section
         ctx.font = "Bolder 12px Calibri";
-        let gradient = ctx.createLinearGradient(0, 0, canvas.width, 0);
+        let gradient = ctx.createLinearGradient(0, 0, canvas.width, 12);
         gradient.addColorStop("0", "magenta");
         gradient.addColorStop("1","blue");
         ctx.fillStyle = gradient;
-        ctx.fillText(days + " DAYS ₹" + final_price, width/2 + 33, (height/2)  + 32);
+        ctx.fillText(days + "₹" + final_price, width/2 + 33, (height/2)  + 32);
 
         // Middle Section
         ctx.font = "Bolder 17px Calibri"; 
@@ -347,13 +392,15 @@ function renderCanvas() {
         ctx.fillStyle = gradient;
         let packageFieldWidth = (width/2 - 60);
         let unlockTextWidth = ctx.measureText(imageText.middle).width;
-        ctx.fillText(imageText.middle, (width/2 + (packageFieldWidth-unlockTextWidth)/2) , 59);
+        ctx.fillText(imageText.middle, (width/2 + (packageFieldWidth-unlockTextWidth)/2) , 39);
         // Calculate the offset width of the package name for mobile image
-        let packnameWithCustomString = `${packName}`;
-        let packTextWidth = ctx.measureText(packnameWithCustomString).width;
-        let packOffsetWidth = (packageFieldWidth - packTextWidth) / 2;
         ctx.fillStyle = 'white';
-        ctx.fillText(packnameWithCustomString, (width/2 + packOffsetWidth), 83);
+        for (let name = 0; name < packName_ar.length; name++){
+            let packnameWithCustomString = `${packName_ar[name]}`;
+            let packTextWidth = ctx.measureText(packnameWithCustomString).width;
+            let packOffsetWidth = (packageFieldWidth - packTextWidth) / 2;
+            ctx.fillText(`${packName_ar[name]}`, (width/2 + packOffsetWidth), 63 + (name * 18));
+        }
 
         // Left Section
         ctx.font = "Italic 28px Arial";
@@ -440,11 +487,25 @@ function getDestinationOfferUrl(offer_data, offer_type, package_id) {
 
 function offerTypeChange() {
     var offer_type = $('#offer_type').val();
+    $('.offer_type_2_head').attr('hidden', true); 
+    $('#offer_type_2_book').attr('hidden', true); 
+    $('#offer_type_2_mi').attr('hidden', true); 
+    // only priviledge clients can add offers on book and MI 
+    if ($('#priviledge_client').text() != 'True'){
+        $('.offer_based').attr("hidden", true);
+        $('#box_ts').removeClass('boxed')
+    }
     if (offer_type == '1') {
         /* UPDATE VISIBILITY */
         // Because there are multiple "offer_type_2", transition is not smooth (even when 1 of the "offer_type_2" becomes invisible instead of all, callback is called)
         // Hence we fadeOut in general, but exlusively keep a check on "offer_type_2_head"
+        $('.offer_based').fadeOut();
         $('.offer_type_2').fadeOut();
+        $('#box_ts').fadeOut();
+        $('#box_book').fadeOut();
+        $('#box_mi').fadeOut();
+        $('.offer_type_2_mi').fadeOut();
+        $('.offer_type_2_book').fadeOut();
         $('.offer_type_2_head').fadeOut(400, function() {
             $('.offer_type_1').fadeIn();
             $('#offer_image_upload').fadeIn();                  // We also fadeIn the "offer_image_upload" as it was hidden for "offer_type" == 2
@@ -458,16 +519,33 @@ function offerTypeChange() {
         $('#android_only_offer').removeAttr('hidden');           // show mobile only offer for the offer_type = 1 
     } else if (offer_type == '2') {
         /* UPDATE VISIBILITY */
+        $('.offer_based').fadeIn();
         $('#android_only_offer').attr('hidden', true);           // Hide mobile only offer for the offer_type = 2 
         $('#offer_image_upload').fadeOut();                     // We fade out the image container as its not important to trouble the audience for image at this point
         $('.preview_image_container').fadeOut();
         $('.input_image_container').fadeOut();
         $('.offer_type_1').fadeOut(400, function() {
-            $('.offer_type_2_head').fadeIn();
+            if ($('#offer_based_on_ts').prop('checked')) {
+                $('.offer_type_2_head').removeAttr('hidden'); 
+                $('.offer_type_2 select').prop('required', true);       // Add required attribute to "offer_type_2" fields
+                $('#box_ts').fadeIn();
+                $('.offer_type_2_head').fadeIn();
+            }
+            if ($('#offer_based_on_book').prop('checked')) {
+                $('#offer_type_2_book').removeAttr('hidden');
+                $('.offer_type_2_book select').prop('required', true);
+                $('#box_book').fadeIn();   
+                $('#offer_type_2_book').fadeIn();
+            }
+            if ($('#offer_based_on_mi').prop('checked')) {
+                $('#offer_type_2_mi').removeAttr('hidden');
+                $('.offer_type_2_mi select').prop('required', true); 
+                $('#box_mi').fadeIn();  
+                $('#offer_type_2_mi').fadeIn();
+            }
         });
         /* UPDATE "required" ATTRIBUTE */
         $('.offer_type_1 input').removeAttr('required');        // Remove "required" attributed from "offer_type_1" fields as it will create issues on form submission
-        $('.offer_type_2 select').prop('required', true);       // Add required attribute to "offer_type_2" fields
         $('#offer_image_upload input').removeAttr('required');  // Remove required attribute to image fields. They might have been set when offer type 1 was selected as it needs manual image upload. "required" attribute will be set again when user chooses to set for manual image.
     }
     /* CLEAN "input" and "preview" states */
@@ -552,4 +630,186 @@ function offerRestrictionCange() {
     }
 }
 
+function offerBasedOn() {
+    let offer_based_on_book = $('#offer_based_on_book').prop('checked');
+    let offer_based_on_ts = $('#offer_based_on_ts').prop('checked');
+    let offer_based_on_mi = $('#offer_based_on_mi').prop('checked');
+
+    if (offer_based_on_book) {
+        $('#offer_type_2_book').removeAttr('hidden');   
+        $('#offer_type_2_book_package').removeAttr('hidden');  
+        $('#box_book').fadeIn();
+    } else {
+        $('.offer_type_2_book').attr('hidden', true);  
+        $('#box_book').fadeOut();
+        $('.offer_type_2_book select').removeAttr('required'); 
+        $('#offer_type_2_book_package').attr('hidden', true);  
+        $('#book_packages').val('');
+    }
+    
+    if (offer_based_on_ts) {
+        $('.offer_type_2_head').removeAttr('hidden');   
+        $('#box_ts').fadeIn();
+        $('.offer_type_2').removeAttr('hidden'); 
+    } else {
+        $('.offer_type_2_head').attr('hidden', true);  
+        $('#box_ts').fadeOut();
+        $('.offer_type_2 select').removeAttr('required'); 
+        $('.offer_type_2').attr('hidden', true);  
+        $('#packages').val('');
+    }
+    
+    if (offer_based_on_mi) {
+        $('#offer_type_2_mi').removeAttr('hidden');
+        $('#box_mi').fadeIn();
+        $('#offer_type_2_mi_package').removeAttr('hidden'); 
+    } else {
+        $('.offer_type_2_mi').attr('hidden', true);  
+        $('#box_mi').fadeOut();
+        $('.offer_type_2_mi select').removeAttr('required');   
+        $('#offer_type_2_mi_package').attr('hidden', true); 
+        $('#mi_packages').val('');
+    }
+    offerTypeChange();
+    packageNameAvailable();
+}
+
+function getL3ExamNamesForBook()
+// function to get l3 exam names to collect the book packages details 
+{
+    // Prepare Book_l3 dropdown
+    let url = "/api/v1/wl_admin/ajax_offers?action=get_available_l3_book_packages";
+    $.getJSON(url, function(resp) {
+        if (resp.status) {
+            let html = "";
+            $.each(resp.result.data, function(_, node) {
+                html += `<option value="${node[0]}">${node[1]}</option>`
+            });
+            $('#l3_book_packages').html(html);
+            $('#l3_book_packages').prop('selectedIndex', -1);
+        } else {
+            generateAlert(false, resp.msg);
+        }
+    });
+}
+
+function getL3ExamNamesForMi()
+// function to get l3 exam names to collect the mi packages details 
+{
+    // Prepare Mi_l3 dropdown
+    let url = "/api/v1/wl_admin/ajax_offers?action=get_available_l3_mi_packages";
+    $.getJSON(url, function(resp) {
+        if (resp.status) {
+            let html = "";
+            $.each(resp.result.data, function(_, node) {
+                html += `<option value="${node[0]}">${node[1]}</option>`
+            });
+            $('#l3_mi_packages').html(html);
+            $('#l3_mi_packages').prop('selectedIndex', -1);
+        } else {
+            generateAlert(false, resp.msg);
+        }
+    });
+}
+
+function getBookPackages(l3_id)
+// function to get all book packages details at a particular l3
+{
+    var url = `/api/v1/wl_admin/ajax_offers?action=get_available_book_packages&l3_id=${l3_id}`;
+        $.getJSON(url, function(resp) {
+        var html_select = "";
+        $.each(resp.result.data, function(_, pack) {
+            html_select += `<option value="${pack[0]}">${pack[1]} At &#8377 ${pack[2]}</option>`;
+            PACKAGE_INFO[pack[0]] = pack;
+        });
+        $('#book_packages').html(html_select);
+        $('#book_packages').prop('selectedIndex', -1);
+        $('#book_packages').parent().parent().fadeIn();
+        $('#book_packages').val('');
+        packageNameAvailable();
+    });
+}
+
+function getMiPackages(l3_id)
+// function to get all mi packages details at a particular l3
+{
+    var url = `/api/v1/wl_admin/ajax_offers?action=get_available_mi_packages&l3_id=${l3_id}`;
+        $.getJSON(url, function(resp) {
+        var html_select = "";
+        $.each(resp.result.data, function(_, pack) {
+            html_select += `<option value="${pack[0]}">${pack[1]} PI Sessions At &#8377 ${pack[2]}</option>`;
+            PACKAGE_INFO[pack[0]] = pack;
+        });
+        $('#mi_packages').html(html_select);
+        $('#mi_packages').prop('selectedIndex', -1);
+        $('#mi_packages').parent().parent().fadeIn();
+        $('#mi_packages').val('');
+        packageNameAvailable();
+    });
+}
+
+function getSelectedBookPackages(){
+    $('#offer_coupon_code').parent().parent().fadeIn();
+    $('.offer_type_2_image').fadeIn();
+    packageNameAvailable();
+}
+
+function getSelectedMiPackages(){
+    $('#offer_coupon_code').parent().parent().fadeIn();
+    $('.offer_type_2_image').fadeIn();
+    packageNameAvailable();
+}
+
+function offerBasedNotSelected() {
+    if(($('#offer_based_on_ts').prop('checked') === false) && ($('#offer_based_on_mi').prop('checked') === false) && ($('#offer_based_on_book').prop('checked') === false)){
+        return false;
+    }
+    else {
+        return true;
+    }
+}
+
+function packageNameAvailable() {
+    // function to check if Package_name is available or not
+    $('#android_only_offer').attr('hidden', true); 
+    $('.preview_image_container').fadeOut();
+    $('#offer_image_upload').fadeOut();
+    $("#package_name").parent().parent().fadeOut();
+    let offerBasedSelected = offerBasedNotSelected();
+    if (!offerBasedSelected) {
+        $("#package_name").val('');
+        renderCanvas();
+        generateAlert(false, "Please Select Any from Offer Based type");
+        return;
+    }
+    let packName_ar = [];  // packName_ar contain all kind of package names 
+    if($('#offer_based_on_ts').prop('checked')){
+        if(!$('#packages').val()){
+            $("#package_name").val('');
+            renderCanvas();
+            return;
+        }
+        packName_ar.push($('#package_bundles option:selected').text() + " Package");
+    }
+    if($('#offer_based_on_book').prop('checked')){
+        if(!$('#book_packages').val()){
+            $("#package_name").val('');
+            renderCanvas();
+            return;
+        }
+        packName_ar.push($('#l3_book_packages option:selected').text() + " Package");
+    }
+    if($('#offer_based_on_mi').prop('checked')){
+        if(!$('#mi_packages').val()){
+            $("#package_name").val('');
+            renderCanvas();
+            return;
+        }
+        packName_ar.push($('#l3_mi_packages option:selected').text() + " Package");
+    }
+    let packName = packName_ar.join(' And ');
+    $("#package_name").parent().parent().fadeIn();
+    $("#package_name").val(packName);
+    renderCanvas();
+}
 // ########################################################################################################
