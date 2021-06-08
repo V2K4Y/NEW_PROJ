@@ -582,6 +582,72 @@ class PiPackages(BaseHandler):
             self.write_api_response(1)
 
 
+async def createL3L4(connection, data, eg_hosttable_prefix, whitelabel_priviledge_client_id, current_user):
+    '''
+    As we are allowing clients to create L3, L4 ids at global level (which is a design flaw, but overcoming this would require lots of changes and we don't have time for that now)
+    we should also mark the client who created that.
+
+    Also the main idea is that:
+        > When EduGorilla (WHITELABEL_PRIVILEDGE_CLIENT_ID) creates an exam it should appear in all.
+        > But when a client creates his own, it should be limited to them only.
+        > After creating the ID auto-add into the subscription list
+    '''
+    async with connection.transaction():
+        if data['level_val']==3:
+            q = "SELECT COUNT(1) FROM eg_sections WHERE exam_id=$1 AND section_name=$2 AND level=$3 AND origin_wl_id = ANY($4::int[]);"
+            res = await connection.fetchval(q, data['l2_id'], data['level_name'], data['level_val'], [whitelabel_priviledge_client_id, eg_hosttable_prefix])
+        elif data['level_val']==4:
+            q = "SELECT COUNT(1) FROM eg_sections WHERE parent_id=$1 AND exam_id=$2 AND section_name=$3 AND level=$4 AND origin_wl_id = ANY($5::int[]);"
+            res = await connection.fetchval(q, data['l3_id'], data['l2_id'], data['level_name'], data['level_val'], [whitelabel_priviledge_client_id, eg_hosttable_prefix])
+
+        if res > 0 :
+            return False, "Level name already exists ! Choose a different name.", None
+        else:
+            '''
+            Below code is responsible to:
+                1. Create new L3/L4 for the client
+                2. Subscribe the current client with newly created ID
+                2. Update the "eg_l3_id_package_map" so that clicking on unlock brings the right package
+                4. If a privilege client creates L3, L4, then do following things extra
+                    • auto-subscribe all the clients with it
+            '''
+            if data['level_val'] == 3:
+                question_tags = escape.json_encode(data['question_tags']) if 'question_tags' in data else ''
+                l3_tag_id = int(data['l3_tag_id'])
+                # Create new section for the client
+                q = "INSERT INTO eg_sections(section_name, exam_id, popularity, level, origin_wl_id, user_id) VALUES($1, $2, $3, $4, $5, $6) RETURNING ID;"
+                l3_id = await connection.fetchval(q, data['level_name'], data['l2_id'], 0, data['level_val'], eg_hosttable_prefix, current_user)
+                # Auto subscribe current client with that ID
+                q = "INSERT INTO eg_%s_section_subscription(ID, level) VALUES($1, 3);" % eg_hosttable_prefix
+                await connection.execute(q, l3_id)
+                q = '''
+                    INSERT INTO eg_l3_tag_name_mapping(l3_id, question_tags, l3_tag_id)
+                    VALUES($1, $2, $3)
+                    ON CONFLICT(l3_id) DO UPDATE SET question_tags = $2, l3_tag_id = $3;
+                    '''
+                await connection.execute(q, l3_id, question_tags, l3_tag_id)
+                # Update eg_l3_id_package_map
+                await updateNewL3packageMap(connection, eg_hosttable_prefix, l3_id)
+                # If privileged client created it, auto-subscribe all WL clients which have the parent of newly created l3_id
+                if eg_hosttable_prefix == whitelabel_priviledge_client_id:
+                    await privilegeClientL1L2L3L4Creation(connection, data['level_val'], l3_id, data['l2_id'])
+                return True, "New level %s created successfully !" % data['level_val'], l3_id
+            elif data['level_val'] == 4:
+                # Create new section for the client
+                q = "INSERT INTO eg_sections(section_name, exam_id, parent_id, popularity, level, origin_wl_id, user_id) VALUES($1, $2, $3, $4, $5, $6, $7) RETURNING ID;"
+                l4_id = await connection.fetchval(q, data['level_name'], data['l2_id'], data['l3_id'], 0, data['level_val'], eg_hosttable_prefix, current_user)
+                # Auto subscribe current client with that ID
+                q = "INSERT INTO eg_%s_section_subscription(ID, level) VALUES($1, 4);" % eg_hosttable_prefix
+                await connection.execute(q, l4_id)
+                # If privileged client created it, auto-subscribe all WL clients which have the parent of newly created l4_id
+                if eg_hosttable_prefix == whitelabel_priviledge_client_id:
+                    await privilegeClientL1L2L3L4Creation(connection, data['level_val'], l4_id, data['l3_id'])
+                
+                return True, "New level %s created successfully !" % data['level_val'], l4_id
+            else:
+                return False, "Invalid level", None
+
+
 class TaxonomyCreateL3L4(BaseHandler):
     @userLevel7
     async def get(self):
@@ -599,69 +665,10 @@ class TaxonomyCreateL3L4(BaseHandler):
 
     @userLevel7
     async def post(self):
-        '''
-        As we are allowing clients to create L3, L4 ids at global level (which is a design flaw, but overcoming this would require lots of changes and we don't have time for that now)
-        we should also mark the client who created that.
-
-        Also the main idea is that:
-            > When EduGorilla (WHITELABEL_PRIVILEDGE_CLIENT_ID) creates an exam it should appear in all.
-            > But when a client creates his own, it should be limited to them only.
-            > After creating the ID auto-add into the subscription list
-        '''
         data = escape.json_decode(self.request.body)
         async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                if data['level_val']==3:
-                    q = "SELECT COUNT(1) FROM eg_sections WHERE exam_id=$1 AND section_name=$2 AND level=$3 AND origin_wl_id = ANY($4::int[]);"
-                    res = await connection.fetchval(q, data['l2_id'], data['level_name'], data['level_val'], [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])
-                elif data['level_val']==4:
-                    q = "SELECT COUNT(1) FROM eg_sections WHERE parent_id=$1 AND exam_id=$2 AND section_name=$3 AND level=$4 AND origin_wl_id = ANY($5::int[]);"
-                    res = await connection.fetchval(q, data['l3_id'], data['l2_id'], data['level_name'], data['level_val'], [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])
-
-                if res > 0 :
-                    return self.write_api_response("", False, "Level name already exists ! Choose a different name.")
-                else:
-                    '''
-                    Below code is responsible to:
-                        1. Create new L3/L4 for the client
-                        2. Subscribe the current client with newly created ID
-                        2. Update the "eg_l3_id_package_map" so that clicking on unlock brings the right package
-                        4. If a privilege client creates L3, L4, then do following things extra
-                            • auto-subscribe all the clients with it
-                    '''
-                    if data['level_val'] == 3:
-                        question_tags = escape.json_encode(data['question_tags']) if 'question_tags' in data else ''
-                        l3_tag_id = int(data['l3_tag_id'])
-                        # Create new section for the client
-                        q = "INSERT INTO eg_sections(section_name, exam_id, popularity, level, origin_wl_id, user_id) VALUES($1, $2, $3, $4, $5, $6) RETURNING ID;"
-                        l3_id = await connection.fetchval(q, data['level_name'], data['l2_id'], 0, data['level_val'], self.eg_hosttable_prefix, self.current_user)
-                        # Auto subscribe current client with that ID
-                        q = "INSERT INTO eg_%s_section_subscription(ID, level) VALUES($1, 3);" % self.eg_hosttable_prefix
-                        await connection.execute(q, l3_id)
-                        q = '''
-                            INSERT INTO eg_l3_tag_name_mapping(l3_id, question_tags, l3_tag_id)
-                            VALUES($1, $2, $3)
-                            ON CONFLICT(l3_id) DO UPDATE SET question_tags = $2, l3_tag_id = $3;
-                            '''
-                        await connection.execute(q, l3_id, question_tags, l3_tag_id)
-                        # Update eg_l3_id_package_map
-                        await updateNewL3packageMap(connection, self.eg_hosttable_prefix, l3_id)
-                        # If privileged client created it, auto-subscribe all WL clients which have the parent of newly created l3_id
-                        if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
-                            await privilegeClientL1L2L3L4Creation(connection, data['level_val'], l3_id, data['l2_id'])
-                    elif data['level_val'] == 4:
-                        # Create new section for the client
-                        q = "INSERT INTO eg_sections(section_name, exam_id, parent_id, popularity, level, origin_wl_id, user_id) VALUES($1, $2, $3, $4, $5, $6, $7) RETURNING ID;"
-                        l4_id = await connection.fetchval(q, data['level_name'], data['l2_id'], data['l3_id'], 0, data['level_val'], self.eg_hosttable_prefix, self.current_user)
-                        # Auto subscribe current client with that ID
-                        q = "INSERT INTO eg_%s_section_subscription(ID, level) VALUES($1, 4);" % self.eg_hosttable_prefix
-                        await connection.execute(q, l4_id)
-                        # If privileged client created it, auto-subscribe all WL clients which have the parent of newly created l4_id
-                        if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
-                            await privilegeClientL1L2L3L4Creation(connection, data['level_val'], l4_id, data['l3_id'])
-                    else:
-                        return self.write_api_response("", False, "Invalid level")
-                    return self.write_api_response("", True, "New level %s created successfully !" % data['level_val'])
+            status, msg, _ = await createL3L4(connection, data, self.eg_hosttable_prefix, self.settings['whitelabel_priviledge_client_id'], self.current_user)
+            return self.write_api_response("", status, msg)
 
     async def put(self):
         data = escape.json_decode(self.request.body)
@@ -670,17 +677,11 @@ class TaxonomyCreateL3L4(BaseHandler):
             q = "SELECT key_value FROM eg_cached_data_per_portal WHERE key_name = 'duplicate_current_affairs_secret_key';"
             duplicate_current_affairs_secret_key = await connection.fetchval(q)
             if secret_key == duplicate_current_affairs_secret_key:
-                if data['level_val'] == 3:
-                    # Update eg_l3_id_package_map
-                    await updateNewL3packageMap(connection, self.eg_hosttable_prefix, data['l3_id'])
-                    # If privileged client created it, auto-subscribe all WL clients which have the parent of newly created l3_id
-                    await privilegeClientL1L2L3L4Creation(connection, data['level_val'], data['l3_id'], data['l2_id'])
-                if data['level_val'] == 4:
-                    await privilegeClientL1L2L3L4Creation(connection, data['level_val'], data['l4_id'], data['l3_id'])
-
-                return self.write_api_response(1)
+                status, msg, create_level_id = await createL3L4(connection, data, data['eg_hosttable_prefix'], data['whitelabel_priviledge_client_id'], data['user_id'])
+                return self.write_api_response(create_level_id, status, msg)
             else:
                 return self.write_api_response('', False, "Invalid Secret key")
+
 
 class AddQuestion(BaseHandler):
     @userLevel8

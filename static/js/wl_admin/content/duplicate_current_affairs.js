@@ -77,16 +77,18 @@ function generateL2DescTableHTML(filter_data, current_page) {
                     <td class="align-middle">${idx+1 + (current_page - 1) * 20}</td>
                     <td class="align-middle">${l2_info.slice(0, l2_info.length-3).map(serachKeyHighlighter).join(NAME_SEPARATORS)}</td>
                     <td class="align-middle">
-                        <input class="l2_check" type="checkbox" onclick="checkboxTrig(this, ${l2_info[3]})" value="0" ${l2_info[4]? 'checked disabled': ''}>
+                        <form>
+                            <input class="form-control pos_mark" id="pos_mark_${l2_info[3]}" type="number" name="mark_pos" placeholder="Enter Marks" min="0" max="5" step="0.001" value="${l2_info[4] ? JSON.parse(l2_info[5]).pos_mark: ''}" ${l2_info[4] ? "disabled": ''} required>
+                            <input type="submit" style="display: none">
+                        </form>
                     </td>
                     <td class="align-middle">
-                        <input class="form-control pos_mark" id="pos_mark_${l2_info[3]}" type="number" name="mark_pos" placeholder="Enter Marks" min="0" max="5" step="0.001" value="${l2_info[4] ? JSON.parse(l2_info[5]).pos_mark: ''}" ${l2_info[4] ? "": 'disabled'} required>
-                    </td>
-                    <td class="align-middle">
-                        <input class="form-control neg_mark" id="neg_mark_${l2_info[3]}" type="number" name="mark_neg" placeholder="Enter Marks" min="0" max="5" step="0.001" value="${l2_info[4] ? JSON.parse(l2_info[5]).neg_mark: ''}" ${l2_info[4] ? "": 'disabled'} required>
-                    </td>
+                        <form>
+                            <input class="form-control neg_mark" id="neg_mark_${l2_info[3]}" type="number" name="mark_neg" placeholder="Enter Marks" min="0" max="5" step="0.001" value="${l2_info[4] ? JSON.parse(l2_info[5]).neg_mark: ''}" ${l2_info[4] ? "disabled": ''} required>
+                            <input type="submit" style="display: none">
+                        </form>
                     <td>
-                        <div class="row justify-content-center mt-2"><button class="btn btn-sm btn-primary" id="${l2_info[3]}" type="submit" onclick="duplicateCurrentAffairs(this.id);" ${l2_info[4] ? "": 'disabled'}>Submit</button></div>
+                        <input class="l2_check" id="${l2_info[3]}" type="checkbox" onclick="checkboxTrig(this, ${l2_info[3]})" value="0" ${l2_info[4]? 'checked disabled': ''}>
                     </td>
                 </tr>
             `;
@@ -97,10 +99,9 @@ function generateL2DescTableHTML(filter_data, current_page) {
                 <tr>
                     <th class="align-middle">#</th>
                     <th class="align-middle">Exam</th>
-                    <th class="align-middle">Select</th>
                     <th class="align-middle">+ve Marks Per Question</th>
                     <th class="align-middle">-ve Marks Per Question</th>
-                    <th class="align-middle">Action</th>
+                    <th class="align-middle">Enable Auto Copy CA</th>
                 </tr>
             </thead>
             <tbody>${html}</tbody>
@@ -271,12 +272,45 @@ function getTimeDifferenceFromCurrentTime(date) {
 }
 
 function checkboxTrig(obj, l2_id) {
-    obj.checked == (obj.checked == true) ? false : true;
     if (obj.checked == true) {
-        $(`#pos_mark_${l2_id}, #neg_mark_${l2_id}, #${l2_id}`).prop('disabled', false);
+        if (!checkMarksFieldValidation(obj)) return;
+        if (!confirm("This will allow to auto copy current affairs and it will not be editable in future. \nAre you sure! ")) {
+            return $(obj).prop('checked', false);
+        }
+        let pos_mark = $(`#pos_mark_${l2_id}`).val();
+        let neg_mark = $(`#neg_mark_${l2_id}`).val();
+        // If any mark field is empty then return
+        if (!pos_mark || !neg_mark) {
+            return;
+        }
+        
+        let url = `/wl_admin/content/duplicate_current_affairs`;
+        let request_ds = {'target_l2_id': Number(l2_id), "marking_data": JSON.stringify({'pos_mark': Number(pos_mark), 'neg_mark': Number(neg_mark)})};
+        $.post(url, request_ds, function(resp) {
+            if(resp.status) {
+                generateAlert(true, 'Submitted Successfully');
+                $(`#pos_mark_${l2_id}, #neg_mark_${l2_id}, #${l2_id}`).prop('disabled', true);
+            } else {
+                generateAlert(false, 'Something went wrong');
+            }
+        });
     } else {
-        $(`#pos_mark_${l2_id}, #neg_mark_${l2_id}, #${l2_id}`).prop('disabled', true);
+        $(`#pos_mark_${l2_id}, #neg_mark_${l2_id}, #${l2_id}`).prop('disabled', false);
         $(`#pos_mark_${l2_id}`).val('');
         $(`#neg_mark_${l2_id}`).val('');
     }
+}
+
+function checkMarksFieldValidation(obj) {
+    let tr_handle = $(obj).parent().parent();
+    obj.checked == (obj.checked == true) ? false : true;
+    let validation_status = true;
+    $.each(tr_handle.find('form'), function(_, form) {
+        if (!form.checkValidity()) {
+            $(form).find(':submit').click();
+            $(obj).prop('checked', false);
+            validation_status = false;
+        }
+    });
+    return validation_status;
 }
