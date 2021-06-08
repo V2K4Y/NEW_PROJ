@@ -7827,7 +7827,7 @@ class SignupsAnalytics(BaseHandler):
             else:
                 return self.write_api_response("", False, "Invalid duration")
             
-            custom_meta_keys = ['coaching_branch', 'school_college_name', 'course_enrolled_for', 'qualification', 'class_name', 'coaching_name', 'whatsapp_no', 'dob']
+            custom_meta_keys = ['coaching_branch', 'school_college_name', 'course_enrolled_for', 'qualification', 'class_name', 'coaching_name', 'father_name', 'dob']
             async with self.settings['pool'].acquire() as connection:
                 if duration_option == 'all_time':
                     q = 'SELECT COUNT(1) FROM eg_%s_users;' % self.eg_hosttable_prefix
@@ -8005,7 +8005,7 @@ class SignupsAnalytics(BaseHandler):
 
             page_no = int(self.get_body_argument('page', 1))
             offset = (page_no - 1) * 50
-            custom_meta_keys = ['coaching_branch', 'school_college_name', 'course_enrolled_for', 'qualification', 'class_name', 'coaching_name', 'whatsapp_no', 'dob']
+            custom_meta_keys = ['coaching_branch', 'school_college_name', 'course_enrolled_for', 'qualification', 'class_name', 'coaching_name', 'father_name', 'dob']
 
             async with self.settings['pool'].acquire() as connection:
                 # Below query is written to first extract the users in current page of pagination,

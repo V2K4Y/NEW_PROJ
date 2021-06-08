@@ -317,7 +317,7 @@ function generateTableHTML(filter_data, page_id = 1) {
     if (special_client == '189') {
         additional_html = `<th>Branch</th><th>School / College</th><th>Course Enrolled For</th><th>qualification</th>`;
     } else if (special_client == '479') {
-        additional_html = `<th>Class Name</th><th>Coaching Name</th><th>Whatsapp</th><th>DOB</th>`;
+        additional_html = `<th>Class Name</th><th>Coaching Name</th><th>Father's Name</th><th>DOB</th>`;
     }
 
     var html = "";
@@ -342,7 +342,7 @@ function generateTableHTML(filter_data, page_id = 1) {
                 client_td_html = `
                 <td>${custom_meta.class_name || ''}</td>
                 <td>${custom_meta.coaching_name || ''}</td>
-                <td>${custom_meta.whatsapp_no || ''}</td>
+                <td>${custom_meta.father_name || ''}</td>
                 <td>${custom_meta.dob ? localDobDateString(custom_meta.dob) : ''}</td>
                 `;
             }
