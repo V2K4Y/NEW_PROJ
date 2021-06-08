@@ -138,12 +138,12 @@
     height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <!-- End Google Tag Manager (noscript) -->
     {% end %}
-    <header ng-controller="MenuCtrl" ng-init="load()" {% if r_data.get('whitelabel_priviledge_client') %} style="margin-bottom: 150px;" {% end %}>
+    <header ng-controller="MenuCtrl" ng-init="load()">
         {% block header %}
         {% if not r_data.get('hide_header_menu_and_popup')  %}
         <div class="TS_mob_menu">
             {% if r_data.get('whitelabel_priviledge_client') %}
-            <div class="mob_app_Div" style="display: block;">
+            <div class="mob_app_Div">
                 <div class="mobAppDesp">
                     <div class="AppDesp-Img">
                         <img src="static/images/Edugorilla-app-logo1.png" class="img-responsive" alt="app_logo">

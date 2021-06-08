@@ -40,6 +40,7 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
 (function () {
     jQuery(document).ready(function($) {
 
+        let app_popup_displayed = false;
         // Check the 'pextn' is present int he url or not
         // Hide the header, footer & breadcrumb if the condition satisfied
         let current_url = new URL(location.href);
@@ -51,31 +52,44 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
             $('.article_poster_heading > .bread_crumb').hide();
         }
 
-        var OSName = "Unknown OS";
-        if (navigator.userAgent.indexOf("Android") != -1) OSName = "Android";
         function getCookie(key) {
-            var keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
+            let keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
             return keyValue ? keyValue[2] : null;
         }
-        if(OSName == "Android"){
-            if(getCookie('hide_app_button')){
-                $('.mob_app_Div').hide();
-                $('.mob_ts_Phone_modal').css('top', '48%');
-                $('.MobTs_Promo_code').css('top', '48%');
-                $('header').css('margin-bottom', "");
-            }
-            else{
-                if ($('.mob_app_Div')[0]) {
-                    $('.mob_app_Div').css('display', "block");
-                    $('header').css('margin-bottom', "150px");
+        function showHideAppPromo() {
+            if (app_popup_displayed) return;
+            
+            app_popup_displayed = true;
+            setTimeout(() => {
+                let OSName = "Unknown OS";
+                if (navigator.userAgent.indexOf("Android") != -1) OSName = "Android";
+                if(OSName == "Android"){
+                    if(getCookie('hide_app_button')){
+                        app_popup_displayed = true;
+                        $('.mob_app_Div').hide();
+                        $('.mob_ts_Phone_modal').css('top', '48%');
+                        $('.MobTs_Promo_code').css('top', '48%');
+                        $('header').css('margin-bottom', "");
+                    }
+                    else{
+                        app_popup_displayed = true;
+                        if ($('.mob_app_Div')[0]) {
+                            $('.mob_app_Div').css('display', "block");
+                            $('header').css('margin-bottom', "150px");
+                        }
+                    }
                 }
-            }
+                else {
+                    app_popup_displayed = true;
+                    $('.mob_ts_Phone_modal').css('top', '48%');
+                    $('.MobTs_Promo_code').css('top', '48%');
+                    $('header').css('margin-bottom', "");
+                }
+            }, 8000);
         }
-        else {
-            $('.mob_ts_Phone_modal').css('top', '48%');
-            $('.MobTs_Promo_code').css('top', '48%');
-            $('header').css('margin-bottom', "");
-        }
+        $(document).click(() => {
+            showHideAppPromo();
+        });
         $('.app_TextClose').click(function (event) {
             event.preventDefault();
             $('.mob_app_Div').hide();
