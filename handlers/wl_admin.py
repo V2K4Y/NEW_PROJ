@@ -1491,8 +1491,11 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
 class TaxonomyCreateL5(BaseHandler):
     # this function fetch all the questions count and it's details at test by question topic 
     async def fetchQuestionsByQuestionsTopicId(self, l2_id, l3_id, difficulty_level, question_from_selected_l2_ids, tag_id, lang_supported, que_template, allowed_total_max_option, show_count = False, limit = 0) :
+        
         # CASE: Need questions count or data list
-        q_select_column = "COUNT(1) OVER()" if show_count else "EGQTMPL.l5_id, EGQTMPL.sec_id, EGQTMPL.q_id, EGQTMPL.pid"
+        q_select_column = "COUNT(1) OVER()" if show_count else "EGQTMPL.l5_id, EGQTMPL.sec_id, ARRAY_AGG(EGQTMPL.q_id) as qid,  EGQTMPL.pid, COUNT(EGQTMPL.q_id)"
+        q_group_by = "GROUP BY (EGQTMPL.l5_id, EGQTMPL.sec_id, EGQTMPL.q_id)" if show_count else "GROUP BY (EGQTMPL.l5_id, EGQTMPL.sec_id, EGQTMPL.pid)"
+        q_order_by = "" if show_count else "ORDER BY COUNT(EGQTMPL.q_id) DESC"
 
         optional_q, optional_q_args = list(), list()
         optional_argument_start_idx = 5
@@ -1547,9 +1550,11 @@ class TaxonomyCreateL5(BaseHandler):
             because if we remove duplicacy from a question in any one language it will automatically be uniqe for the other languages
             '''
             q = '''
-                SELECT DISTINCT ON (EGQTMPL.l5_id, EGQTMPL.sec_id, EGQTMPL.q_id) %s FROM (
+                SELECT %s
+                FROM (
                     SELECT DISTINCT ON (EGQTMP.que_signature)
-                    EGQTMP.l5_id, EGQTMP.sec_id, EGQTMP.q_id, EGQTMP.pid FROM eg_global_question_tag_mapping AS EGQTMP
+                    EGQTMP.l5_id, EGQTMP.sec_id, EGQTMP.q_id, EGQTMP.pid 
+                    FROM eg_global_question_tag_mapping AS EGQTMP
                     INNER JOIN (
                         SELECT EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id
                             FROM eg_global_question_tag_mapping AS EGQTM
@@ -1561,22 +1566,35 @@ class TaxonomyCreateL5(BaseHandler):
                             WHERE ETM.qc_completed = 100 AND ETM.qc_review_completed >= 20 AND ETM.topic_wise_test IS NULL AND EGQTM.que_topic_id = $1 AND EGQTM.lang_id = ANY($2::INT[]) AND EGQTM.que_signature IS NOT NULL %s
                             GROUP BY EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id
                             HAVING COUNT(distinct EGQTM.lang_id) = $3
-                    ) AS EGQTMT ON EGQTMT.l5_id = EGQTMP.l5_id AND EGQTMT.sec_id = EGQTMP.sec_id AND EGQTMT.q_id = EGQTMP.q_id where EGQTMP.lang_id = $4
+                    ) AS EGQTMT ON EGQTMT.l5_id = EGQTMP.l5_id AND EGQTMT.sec_id = EGQTMP.sec_id AND EGQTMT.q_id = EGQTMP.q_id 
+                    WHERE EGQTMP.lang_id = $4
                 ) AS EGQTMPL
-                ''' % (q_select_column, mod_optional_q) 
+                %s %s %s
+                ''' % (q_select_column, mod_optional_q, q_group_by, q_order_by, q_limit) 
 
             if show_count:
                 db_result_data = await connection.fetchval(q, tag_id, lang_supported, len(lang_supported), lang_supported[0], *optional_q_args)
                 db_result_data = db_result_data if db_result_data else 0
+                
             else:
-                q = '''
-                    SELECT * FROM (
-                        %s
-                    ) AS EGQTMF
-                    ORDER BY EGQTMF.l5_id, EGQTMF.sec_id, EGQTMF.pid, EGQTMF.q_id 
-                    %s
-                    ''' % (q, q_limit)
-                db_result_data = await connection.fetch(q, tag_id, lang_supported, len(lang_supported), lang_supported[0], *optional_q_args)
+                db_result_data_temp = await connection.fetch(q, tag_id, lang_supported, len(lang_supported), lang_supported[0], *optional_q_args)
+                q_count = 0                     # it count total number of questions added in db_result_data
+                db_result_data = list()
+                for _ in db_result_data_temp:
+                    res = {
+                        'l5_id' : _['l5_id'],
+                        'sec_id' : _['sec_id'],
+                        'qid' : _['qid'][: (limit - q_count)],
+                        'pid' : _['pid']
+                    }
+                    '''
+                    As a pid can contain manyquestions in qid and if we have to select a particular amount of element from a particular pid which contain more then that number in qid
+                    then we add in 'res' as per our requirements    
+                    '''
+                    db_result_data.append(res)
+                    q_count += len(res['qid'])
+                    if q_count == limit:     # if we reach our limit then break 
+                        break
         return db_result_data
 
     async def getUsedTopicTaggedQueSignature(self, l2_id, l3_id, que_topic_id):
@@ -1750,24 +1768,17 @@ class TaxonomyCreateL5(BaseHandler):
                     db_result_questions_data = await self.fetchQuestionsByQuestionsTopicId(L2_id, L3_id, difficulty_level, question_from_selected_l2_ids, que_tag, lang_supported, que_template_list, total_options_allowed, limit=required_questions) # pass count = 0 as we need the question details
                     # In this loop we restructure data as per que_dist_json as used in DynamicTestCreation
                     for row in db_result_questions_data:
-                        if row['l5_id'] in temp_que_dist_data_json:
-                            if row['sec_id'] in temp_que_dist_data_json[row['l5_id']]:
-                                if row['q_id'] not in temp_que_dist_data_json[row['l5_id']][row['sec_id']]['qid']:
-                                    temp_que_dist_data_json[row['l5_id']][row['sec_id']]['qid'].append(row['q_id'])
-                            else:
-                                temp_que_dist_data_json[row['l5_id']][row['sec_id']] = {
-                                    "destination_section_id": sect_index,
-                                    "qid": [row['q_id']],
-                                    "allowed_total_option": total_options_allowed
-                                }
-                        else:
-                            temp_que_dist_data_json[row['l5_id']] = {
-                                row['sec_id']: {
-                                    "destination_section_id": sect_index,
-                                    "qid": [row['q_id']],
-                                    "allowed_total_option": total_options_allowed
-                                }
+                        if row['l5_id'] not in temp_que_dist_data_json:
+                            temp_que_dist_data_json[row['l5_id']] = dict()
+
+                        if row['sec_id'] not in temp_que_dist_data_json[row['l5_id']]:
+                            temp_que_dist_data_json[row['l5_id']][row['sec_id']] = {
+                                "destination_section_id": sect_index,
+                                "qid": list(),
+                                "allowed_total_option": total_options_allowed
                             }
+
+                        temp_que_dist_data_json[row['l5_id']][row['sec_id']]['qid'].extend(row['qid'])
 
                     section_wise_que_dist_data_json[sect_index] = temp_que_dist_data_json
 
