@@ -126,9 +126,12 @@ async def L5Details(self, connection, L4_ids, package_bought):
     allowed_visiblity = [9]
     # Show reviewed tests to some users in the priviledge client portal
     allowed_users_for_published_and_review = [303313, 1589712, 459306, 2602728]
-    # clients those are allowed to see published and In Review tests 
-    allowed_clients_for_published_and_review = [345, 454, 484, 523, 496, 257, 329, 535, 227, 186]
-    if self.eg_hosttable_prefix in allowed_clients_for_published_and_review or (self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id'] and self.current_user in allowed_users_for_published_and_review):
+
+    # clients who enabled 'show_in_review_tests' toggle feature can see published and In Review tests
+    q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2 "
+    show_in_review_tests = await connection.fetchval(q, 'show_in_review_tests', self.eg_hosttable_prefix)
+
+    if show_in_review_tests or (self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id'] and self.current_user in allowed_users_for_published_and_review):
         allowed_visiblity.append(7)
     
     if self.current_user is None:
@@ -290,11 +293,15 @@ class EC_L3(BaseHandler):
         allowed_visiblity = [9]
         # Show reviewed tests to some users in the priviledge client portal
         allowed_users_for_published_and_review = [303313, 1589712, 459306, 2602728]
-        # clients those are allowed to see published and In Review tests 
-        allowed_clients_for_published_and_review = [345, 454, 484, 523, 496, 257, 329, 535, 227, 186]
-        if self.eg_hosttable_prefix in allowed_clients_for_published_and_review or (self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id'] and self.current_user in allowed_users_for_published_and_review):
+
+        # clients who enabled 'show_in_review_tests' toggle feature can see published and In Review tests
+        async with self.settings['pool'].acquire() as connection:
+            q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2 "
+            show_in_review_tests = await connection.fetchval(q, 'show_in_review_tests', self.eg_hosttable_prefix)
+
+        if show_in_review_tests or (self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id'] and self.current_user in allowed_users_for_published_and_review):
             allowed_visiblity.append(7)
-        
+
         data = {
             'name': '',
             'tests_taken': 0,
