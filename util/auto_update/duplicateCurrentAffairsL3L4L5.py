@@ -183,22 +183,21 @@ async def duplicateCurrentAffairs(connection, l3_source_assoc_data, l2s_target_a
                 if l4_name not in l2s_target_assoc_data_ds[target_l2_id][l3_name]:
                     # Insert L4 section data
                     l4_id = await duplicateL4(connection, l3_id, target_l2_id, l4_name, l4_user_id)
-                    print(">> L4 Duplicated for (L2_id: %s, L3_id: %s, L4_id: %s) %s" % (target_l2_id, l3_id, l4_id, l4_name))
+                    print(" | >> L4 Duplicated for (L2_id: %s, L3_id: %s, L4_id: %s) %s" % (target_l2_id, l3_id, l4_id, l4_name))
                     l2s_target_assoc_data_ds[target_l2_id][l3_name][l4_name] = dict()
                 else:
                     # Extract current l4_id
                     l4_id = l2s_target_assoc_data_ds[target_l2_id][l3_name][l4_name]['%s_l4_id' % L3_ID_KEY_PREFIX][0]
                 
                 for l5_name in l2_source_assoc_data_new.keys():
-                    print("l5_name", l5_name)
                     if l5_name not in l2s_target_assoc_data_ds[target_l2_id][l3_name][l4_name].keys():
                         # duplicate L5s
                         l5_id = await duplicateL5(connection, l3_source_assoc_data[l3_name][l4_name][l5_name], l4_id, l5_marking_data)
                         if l5_id:
                             l2s_target_assoc_data_ds[target_l2_id][l3_name][l4_name][l5_name] = l5_id
-                            print(">>>>>>>>>>>>>>>>>>>>>>>>>>>>>> test duplicated for (l2_id: %s, l3_id: %s, l4_id: %s, l5_id: %s)" % (target_l2_id, l3_id, l4_id, l5_id))
+                            print("  | >> test duplicated for (l2_id: %s, l3_id: %s, l4_id: %s, l5_id: %s)" % (target_l2_id, l3_id, l4_id, l5_id))
                     else:
-                        print("!!!!!!!!!!!!!!!!!!!!!!!!!!!!! test already exists (l2_id: %s, l3_id: %s, l4_id: %s, l5_id: %s)" % (target_l2_id, l3_id, l4_id, l2s_target_assoc_data_ds[target_l2_id][l3_name][l4_name][l5_name]))
+                        print("  | >> test already exists (l2_id: %s, l3_id: %s, l4_id: %s, l5_id: %s)" % (target_l2_id, l3_id, l4_id, l2s_target_assoc_data_ds[target_l2_id][l3_name][l4_name][l5_name]))
 
 
 async def main():
@@ -214,7 +213,7 @@ async def main():
         # L3 source assoc data
         l2_source_assoc_data = await getL2DataDs(connection, None, l3_id=l3_id_source)
         if not l2_source_assoc_data:
-            print(">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>", 'Source data not found')
+            print(">>  Source data not found")
             return
 
         # Extract source L3 data ds form returned l3_source data with l2
@@ -222,7 +221,7 @@ async def main():
         # Get target l2s to duplicate current affairs
         target_l2_ids_with_marking, l2_ids_target = await getTargetL2sWithMarking(connection)
         if not target_l2_ids_with_marking:
-            return print(">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>", 'target exams(l2s) not found')
+            return print(">>  target exams(l2s) not found")
 
         # Get l2s target associated(l3, l4 and l5) data ds
         l2s_target_assoc_data_ds = await getL2DataDs(connection, l2_ids_target)
@@ -232,7 +231,7 @@ async def main():
         async with connection.transaction():
             q = "INSERT INTO eg_cron_services_log (cron_id, date_created) VALUES ($1, $2);"
             await connection.execute(q, CRON_ID, cron_start_date)
-            print(">>>>>>>>>>>>>>>>>>>>>>>> CRON Updated (date: %s, CRON_ID: %s)" % (cron_start_date, CRON_ID))
+            print(">>  CRON Updated (date: %s, CRON_ID: %s)" % (cron_start_date, CRON_ID))
 
     print('------------end-------------')
 
