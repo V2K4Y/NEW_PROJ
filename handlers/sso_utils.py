@@ -12,11 +12,12 @@ Note: "autoLoginSignupSSO()" also gets called from another SSO flow, where user 
 """
 
 import random
-import re, os
+import re, os, json
 from uuid import uuid4
 
 import aiohttp
 from tornado.web import HTTPError
+from tornado.httpclient import AsyncHTTPClient
 
 
 def verifiedSSORespToOIDCFmt(sso_response):
@@ -240,16 +241,34 @@ async def SSOUsingCrossDomainCookie(self):
             # Just because the user didn't configure the cookie authentication endpoint, doesn't mean we will logout him/her from the primary domain
             return
 
-        # Query the endpoint for user data
-        async with aiohttp.ClientSession(cookies=client_logged_in_cookie) as session:
+        # This procedure is only for client id: 431
+        # aiohttp is not working properly for this client
+        if self.eg_hosttable_prefix == 431:
+            headers = {
+                "Content-Type": "application/json",
+                "Cookie": "%s=%s" % (client_login_cookie_name, client_logged_in_cookie[client_login_cookie_name])
+            }
+            http_client = AsyncHTTPClient()
             try:
-                resp = await session.post(client_cookie_authentication_endpoint)
-                sso_resp = await resp.json()
+                resp = await http_client.fetch(client_cookie_authentication_endpoint, method='POST', headers=headers, body='')
+                sso_resp = json.loads(resp.body.decode("utf-8"))
             except Exception:
                 # Incase if the user gives invalid URL or the server faults an error. We handle it here
                 # And the cookie will eventually be cleared. So in the subsequent requests, it won't wait again.
                 # Howevere the drawback is that the user will get logged out from the main site.
                 sso_resp = dict()
+
+        else :
+            # Query the endpoint for user data
+            async with aiohttp.ClientSession(cookies=client_logged_in_cookie) as session:
+                try:
+                    resp = await session.post(client_cookie_authentication_endpoint)
+                    sso_resp = await resp.json()
+                except Exception:
+                    # Incase if the user gives invalid URL or the server faults an error. We handle it here
+                    # And the cookie will eventually be cleared. So in the subsequent requests, it won't wait again.
+                    # Howevere the drawback is that the user will get logged out from the main site.
+                    sso_resp = dict()
 
         # Check 2: Ensure response is in proper format
         validation_status = validateSSOLoginEndpointResponse(sso_resp)
