@@ -1096,7 +1096,7 @@ async def insertNewUserInDB(self, user_name, user_email, password, user_phone, x
         'profile_pic': ''
     }
     if custom_fields_data:
-        supported_custom_fields = ['coaching_branch', 'school_college_name', 'course_enrolled_for', 'qualification', 'dob', 'class_name', 'coaching_name', 'whatsapp_no']
+        supported_custom_fields = ['coaching_branch', 'school_college_name', 'course_enrolled_for', 'qualification', 'dob', 'class_name', 'coaching_name', 'father_name']
         for (key, value) in custom_fields_data.items():
             if key in supported_custom_fields:
                 user_meta_key_value_pair[key] = await self.sanitize_input(value)
