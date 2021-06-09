@@ -120,8 +120,9 @@ function createOption(id, global_tagging_customized_option) {
         create_option['btnsDef']['customizeItems'] = {
             fn: function(obj) {
                 // Make sure to empty the textarea data
-                $('#heading, #hint, #content').val('');
-                $('.article_table').html('');
+                $('.empty-input ').val('');
+                $('#border_enable').prop("checked", false);
+                $('.article_table, .simple_table, .option_table').html('');
                 // Update the id of the triggere ID. Later it will be used to route the text into the correct container
                 $('#customItem_modal_container .triggerer_trumbowyg_id').html(id);
                 // Show the modal
@@ -244,7 +245,9 @@ function submitCustomizedItemInput(){
     let current_html = $(triggerer_trumbowyg_id).trumbowyg('html');
     let text_area_heading = $('#heading').val();
     let text_area_content = $('#content').val();
-    let create_table = $('.article_table').html();
+    let article_table = $('.article_table').html();
+    let simple_table = $('.simple_table').html();
+    let option_table = $('.option_table').html();
     let text_area_hint = $('#hint').val();
     let new_custom_item_html = current_html;
 
@@ -255,8 +258,9 @@ function submitCustomizedItemInput(){
     new_custom_item_html += text_area_heading ? `<div style="background-color:#b4241f; color:white; padding:5px; width: fit-content;">${filterHtml(text_area_heading)}</div><br/>` : '';
     new_custom_item_html += text_area_content ? `<div style="background-color:#e8e3e3; padding:5px; width: fit-content;">${filterHtml(text_area_content)}</div><br/>` : '';
     new_custom_item_html += text_area_hint ? `<div style="border:2px solid black; width: fit-content;"><span style="border-right:2px solid black; color:white; background-color:#b4241f; padding-right:5px; padding-left:5px; padding-top:2px; padding-bottom:2px;">Hint</span><span style="padding:5px;">${filterHtml(text_area_hint)}</span></div><br/>` : '';
-    new_custom_item_html += create_table ? `<div>${filterHtml(create_table)}</div><br/>` : '';
-
+    new_custom_item_html += article_table ? `<div>${filterHtml(article_table)}</div><br/>` : '';
+    new_custom_item_html += simple_table ? `<div>${filterHtml(simple_table)}</div><br/>` : '';
+    new_custom_item_html += option_table ? `<div>${filterHtml(option_table)}</div><br/>` : '';
     $(triggerer_trumbowyg_id).trumbowyg('html', new_custom_item_html);
     // Close the modal
     $('#customItem_modal_container').modal('hide');
@@ -322,25 +326,43 @@ function renderMathEditorModalAndLatexModalAndCustomItems(){
                     </div>
                     <div style="position: relative; display: flex; flex-direction: column">
                         <div>
-                            <div style="background-image: linear-gradient(270deg,#18EAFA,#00C9FF,#00A2FF,#0071FF,#4D0AF4); color: white; padding: 3px 3px 3px 13px; margin-top: 5px; margin-bottom: 5px; border-radius: 4px">Heading</div>
-                            <textarea id="heading" class="form-control" rows="2"></textarea>
+                            <div class="title">Heading</div>
+                            <textarea id="heading" class="form-control empty-input" rows="2"></textarea>
                         </div>
                         <div>
-                            <div style="background-image: linear-gradient(270deg,#18EAFA,#00C9FF,#00A2FF,#0071FF,#4D0AF4); color: white; padding: 3px 3px 3px 13px; margin-top: 15px; margin-bottom: 5px; border-radius: 4px">Content</div>
-                            <textarea id="content" class="form-control" rows="2"><span><div style="background-image: linear-gradient(270deg,#18EAFA,#00C9FF,#00A2FF,#0071FF,#4D0AF4);  width: 95%; color: white; padding: 3px 3px 3px 13px; margin-top: 15px; border-radius: 4px">Content</div></span></textarea>
+                            <div class="title">Content</div>
+                            <textarea id="content" class="form-control empty-input" rows="2"><span><div style="background-image: linear-gradient(270deg,#18EAFA,#00C9FF,#00A2FF,#0071FF,#4D0AF4);  width: 95%; color: white; padding: 3px 3px 3px 13px; margin-top: 15px; border-radius: 4px">Content</div></span></textarea>
                         </div>
                         <div>
-                            <div style="background-image: linear-gradient(270deg,#18EAFA,#00C9FF,#00A2FF,#0071FF,#4D0AF4); color: white; padding: 3px 3px 3px 13px; margin-top: 15px; margin-bottom: 5px; border-radius: 4px">Create Tables</div>
+                            <div class="title">Article Tables</div>
                             <div style="display:flex;">
-                                Row: <input id="table_row" type="number">
-                                Column: <input id="table_column" type="number">
+                                Row: <input class="empty-input" id="table_row" type="number" min="0">
+                                Column: <input class="empty-input" id="table_column" type="number" min="0">
                                 <input type="button" value="Create Table" onclick="generateTableHtml()">
                             </div>
                             <div class="article_table" contenteditable="true" style="padding-top:5px; display:none;" align=center></div>
                         </div>
                         <div>
-                            <div style="background-image: linear-gradient(270deg,#18EAFA,#00C9FF,#00A2FF,#0071FF,#4D0AF4); color: white; padding: 3px 3px 3px 13px; margin-top: 15px; margin-bottom: 5px; border-radius: 4px">Add Hint</div>
-                            <textarea id="hint" class="form-control" rows="2">
+                            <div class="title">Simple Tables</div>
+                            <div style="display:flex;">
+                                Row: <input class="col-md-2 empty-input" id="simple_table_row" type="number" min="0" style="margin-right: 20px;">
+                                Column: <input class="col-md-2 empty-input" id="simple_table_column" type="number" min="0" width="5px" style="margin-right: 20px;">
+                                Without Border: <input type="checkbox" id="border_enable" name="border_enable">
+                                <input type="button" value="Create Table" style="margin-left: 30px;" onclick="generateSimpleTableHtml()">
+                            </div>
+                            <div class="simple_table" contenteditable="true" style="padding-top:5px; display:none;" align="center"></div>
+                        </div>
+                        <div>
+                            <div class="title">Options Tables</div>
+                            <div style="display:flex;">
+                                Total option inputs: <input class="empty-input" id="option_number" type="number" min="1" max="26" >&nbsp
+                                <input id="option_number" type="button" value="Insert Table" style="margin-left: 270px;" onclick="generateOptionsHtml()">
+                            </div>
+                            <div class="option_table" contenteditable="true" style="padding-top:5px; display:none;" align="center"></div>
+                        </div>
+                        <div>
+                            <div class="title">Add Hint</div>
+                            <textarea id="hint" class="form-control empty-input" rows="2">
                             </textarea>
                         </div>
                     </div>
@@ -362,27 +384,81 @@ function renderMathEditorModalAndLatexModalAndCustomItems(){
     editor.insertInto(document.getElementById('mathEditorCointainer'));
 }
 
-function generateTableHtml() {
-    $(".article_table").html("");
-    $(".article_table").show();
-    table_row = parseInt($("#table_row").val());
-    table_column = parseInt($("#table_column").val());
+function generateOptionsHtml(){
+    if(($('#option_number').val() <= 26)){
+        $(".option_table").html("").show();
+        let option_number = parseInt($("#option_number").val());
+        if(option_number){
+            let table_html = "";
+            let table_column_html = "";
+            let option_alphabet_num = 0;
+            for (let i = 0; i < option_number/2; i++){
+                let table_row_html = "";
+                for (let j = 0; j < 2; j++){
+                    let option_alphabet_number = '';
+                    if (option_alphabet_num < option_number){
+                        option_alphabet_number = `(${String.fromCharCode(65 + option_alphabet_num)}.)`
+                        option_alphabet_num += 1;
+                    }
+                    let disable_td = '';
+                    if(!option_alphabet_number) {
+                        disable_td = 'contenteditable="false"'
+                    }
+                    table_row_html += `<td class="option-table" style="min-width:230px; text-align:left; padding:2px;" ${disable_td}><b>${option_alphabet_number}</b>&nbsp;</td>`;
+                }
+                table_column_html += `<tr> ${table_row_html} </tr>`;
+            }
+            table_html += `<table class="doted_tab"><tbody> ${table_column_html} <tbody><table><br>`;
+            $(".option_table").html(table_html);
+        }
+    }
+    else{
+        alert("Total option should be less than 27!!");
+    }
+}
+
+function generateSimpleTableHtml() {
+    $(".simple_table").html("").show();
+    let table_row = parseInt($("#simple_table_row").val());
+    let table_column = parseInt($("#simple_table_column").val());
+    let border_check = $("#border_enable").prop("checked") ? '' : 'border=1';
+    let border = border_check ? 'border=1' : 'class="doted_tab"';
     if(table_row && table_column){
         let table_html = "";
         let table_column_html = "";
         let min_width = 450 / table_column;
-        for (let i = 0; i<table_row; i++){
+        for (let i = 0; i < table_row; i++){
             let table_row_html = "";
-            for (let j = 0; j<table_column; j++){
+            for (let j = 0; j < table_column; j++){
+                table_row_html += `<td style="min-width:${min_width}px; height:20px; text-align:center; padding:2px"></td>`;
+            }
+            table_column_html += `<tr> ${table_row_html} </tr>`;
+        }
+        table_html += `<table ${border}><tbody> ${table_column_html} <tbody><table><br>`;
+        $(".simple_table").html(table_html);
+    }
+}
+
+function generateTableHtml() {
+    $(".article_table").html("").show();
+    let table_row = parseInt($("#table_row").val());
+    let table_column = parseInt($("#table_column").val());
+    if(table_row && table_column){
+        let table_html = "";
+        let table_column_html = "";
+        let min_width = 450 / table_column;
+        for (let i = 0; i < table_row; i++){
+            let table_row_html = "";
+            for (let j = 0; j < table_column; j++){
                 if (i == 0){
-                    table_row_html += `<th style="min-width:${min_width}px; text-align:center; background-color:#e8e3e3; padding:2px"></th>`;
+                    table_row_html += `<th style="min-width:${min_width}px; text-align:center; height:20px; background-color:#e8e3e3; padding:2px"></th>`;
                 } else{
-                    table_row_html += `<td style="min-width:${min_width}px; text-align:center; padding:2px"></td>`;
+                    table_row_html += `<td style="min-width:${min_width}px; text-align:center; height:20px; padding:2px"></td>`;
                 }
             }
             table_column_html += `<tr> ${table_row_html} </tr>`;
         }
-        table_html += `<table border=1><tbody> ${table_column_html} <tbody><table>`;
+        table_html += `<table border=1><tbody> ${table_column_html} <tbody><table><br>`;
         $(".article_table").html(table_html);
     } else{
         return;
