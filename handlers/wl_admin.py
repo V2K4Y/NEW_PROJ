@@ -1748,6 +1748,10 @@ class TaxonomyCreateL5(BaseHandler):
 
                 que_template_list = self.get_body_arguments('que_template_%s' % (sect_index))
                 allowed_total_option_list = self.get_body_arguments('total_option_%s' % (sect_index))
+                pos_mark_list = self.get_body_arguments('pos_mark_%s' % (sect_index))
+                neg_mark_list = self.get_body_arguments('neg_mark_%s' % (sect_index))
+                body_arguments['mark_pos_%s' % (sect_index)] = pos_mark_list
+                body_arguments['mark_neg_%s' % (sect_index)] = neg_mark_list
                 que_tags = self.get_body_arguments('que_tags_%s' % sect_index, None)
                 difficulty_levels = self.get_body_arguments('que_difficulty_%s' % (sect_index))
                 required_questions_list = self.get_body_arguments('que_required_%s' % (sect_index))
@@ -1762,6 +1766,8 @@ class TaxonomyCreateL5(BaseHandler):
                     difficulty_level = difficulty_levels[que_tag_idx]
                     required_questions = int(required_questions_list[que_tag_idx])
                     total_options_allowed = allowed_total_option_list[que_tag_idx]
+                    pos_marks = pos_mark_list[que_tag_idx]
+                    neg_marks = neg_mark_list[que_tag_idx]
                     if total_options_allowed :
                         total_options_allowed = int(total_options_allowed)
 
@@ -1778,7 +1784,7 @@ class TaxonomyCreateL5(BaseHandler):
                                 "qid": list(),
                                 "allowed_total_option": total_options_allowed
                             }
-
+                        row['qid'] = [[_, [pos_marks, neg_marks]] for _ in row['qid']]
                         temp_que_dist_data_json[row['l5_id']][row['sec_id']]['qid'].extend(row['qid'])
 
                     section_wise_que_dist_data_json[sect_index] = temp_que_dist_data_json
@@ -2511,11 +2517,21 @@ class DynamicTestCreation(BaseHandler):
                     dest_sec_index = dist_data['destination_section_id']
                     dest_sec_id = new_l5_ds['qdata']['sec_details'][dest_sec_index]['sec_id']
                     dest_sec_handle = new_l5_ds['qdata']['sec_details'][dest_sec_index]
-                    dest_pos_marks_per_que = new_l5_ds['sect_data'][dest_sec_id]['slug_pos'][0]
-                    dest_neg_marks_per_que = new_l5_ds['sect_data'][dest_sec_id]['slug_neg'][0]
+                    if test_mode != "que_topic_test":
+                        dest_pos_marks_per_que = new_l5_ds['sect_data'][dest_sec_id]['slug_pos'][0]   # must be edited 
+                        dest_neg_marks_per_que = new_l5_ds['sect_data'][dest_sec_id]['slug_neg'][0]   # must be edited 
                     src_sec_old_pid_new_pid_mapping = dict()
                     previous_passage_id = 0
                     for qid in dist_data['qid']:
+                        ''' 
+                            In case of que_topic_test creation the +ve marks and the -ve marks are sended with the qid in a list 
+                            in that case the format of the qid is qid = ['qid', [+ve, -ve]]
+                            In other cases the format of the qid is qid = 'qid'
+                        '''
+                        if test_mode == "que_topic_test":
+                            dest_pos_marks_per_que, dest_neg_marks_per_que = qid[1]
+                            # separate qid from the list
+                            qid = qid[0]
                         # Extract que & ans from origin
                         raw_que = marked_l5s_for_duplication[l5_id]['qdata_reformed'][origin_sec_id]['sec_questions'][qid]
                         raw_ans = marked_l5s_for_duplication[l5_id]['answer'][origin_sec_id][qid]
@@ -2618,15 +2634,6 @@ class DynamicTestCreation(BaseHandler):
                         # Copy questions from original references to destination
                         for l5_id, sec_distribution in que_dist_data_json.items():
                             test_has_passages = copyQuestionFromOriginalReferenceToDestination(sec_distribution, test_has_passages, prev_group_code)
-                    # Ones everything is done. Update the sec_data and total_question_count for the test
-                    total_question_count = 0
-                    for sec in new_l5_ds['qdata']['sec_details']:
-                        total_question_count += len(sec['sec_questions'])
-                        sec_handle = new_l5_ds['sect_data'][sec['sec_id']]
-                        sec_handle['q_count'] = len(sec['sec_questions'])
-                        sec_handle['dist_pos'] = [[1, sec_handle['q_count'], sec_handle['slug_pos'][0]]]
-                        sec_handle['dist_neg'] = [[1, sec_handle['q_count'], sec_handle['slug_neg'][0]]]
-                        sec_handle['max_marks'] = sec_handle['q_count']*sec_handle['slug_pos'][0]
 
                     # Sanitize que data, answer data and passage data i.e if newly created test has only one language and these data exist in two languages then delete the extra data.
                     for section in new_l5_ds['qdata']['sec_details']:
@@ -2653,6 +2660,51 @@ class DynamicTestCreation(BaseHandler):
                             lang_delete = list(set(lang_supported) ^ set(lang_available))
                             for lang in lang_delete:
                                 answer.pop(lang)
+                                
+                    # Ones everything is done. Update the sec_data and total_question_count for the test
+                    total_question_count = 0
+                    for sec in new_l5_ds['qdata']['sec_details']:
+                        total_question_count += len(sec['sec_questions'])
+                        sec_handle = new_l5_ds['sect_data'][sec['sec_id']]
+                        sec_handle['q_count'] = len(sec['sec_questions'])
+                        sec_handle['dist_pos'] = list()
+                        sec_handle['dist_neg'] = list()
+                        sec_handle['max_marks'] = 0
+                        dist_question_count  = 1
+                        dist_pos_count = 1
+                        dist_neg_count = 1
+                        for que in sec['sec_questions'] :
+                            if(not sec_handle['dist_pos']):    # if sec_handle['dist_pos'] is null then append 
+                                sec_handle['dist_pos'].append([dist_pos_count, dist_question_count, float(que['max_marks'])])
+                            else :
+                                '''
+                                    check the previous question's positive mark with present question's positive mark 
+                                    if both are equal then only update the dist_question_count otherwise append new list 
+                                '''
+                                if (sec_handle['dist_pos'][-1][2] != float(que['max_marks'])):
+                                    sec_handle['dist_pos'].append([dist_pos_count, dist_question_count, float(que['max_marks'])])
+                                else :
+                                    sec_handle['dist_pos'][-1][1] = dist_question_count
+
+                            if(not sec_handle['dist_neg']):   # if sec_handle['dist_neg'] is null then append 
+                                sec_handle['dist_neg'].append([dist_neg_count, dist_question_count, float(que['neg_marks'])])
+                            else:
+                                '''
+                                    check the previous question's negetive mark with present question's negetive mark 
+                                    if both are equal then only update the dist_question_count otherwise append new list 
+                                '''
+                                if (sec_handle['dist_neg'][-1][2] != float(que['neg_marks'])):
+                                    sec_handle['dist_neg'].append([dist_neg_count, dist_question_count, float(que['neg_marks'])])
+                                else :
+                                    sec_handle['dist_neg'][-1][1] = dist_question_count
+
+                            sec_handle['max_marks'] += float(que['max_marks'])
+                            dist_question_count += 1
+                            dist_pos_count += 1
+                            dist_neg_count += 1
+
+                        sec_handle['max_marks'] = round(sec_handle['max_marks'], 2)
+                        new_l5_ds['sect_data'][sec['sec_id']] = sec_handle
 
                     # Update database
                     new_l5_ds['qdata'] = escape.json_encode(new_l5_ds['qdata'])

@@ -116,7 +116,7 @@ function addSection() {
                 <label class="col-md-3 col-form-label">Positive Marks</label>
                 <div class="col-md-9">
                     <div class="input-group">
-                        <select class="form-control question_marks" multiple="true" name="mark_pos_${SEC_COUNT}" required>
+                        <select class="form-control question_marks" multiple="true" id="mark_pos_${SEC_COUNT}" name="mark_pos_${SEC_COUNT}" required>
                         </select>
                     </div>
                     <div class="text-muted small" style="text-align:left">Marks for correct answer. ${MODE === 'test_by_question_topic' ? '' : 'You can enter multiple values here. Multiple marks can be created by entering the marks and then pressing enter key.'} Positive marks provided here will later be shown in the Question Edit / Insert interface.</div>
@@ -129,7 +129,7 @@ function addSection() {
                 <label class="col-md-3 col-form-label">Negative Marks</label>
                 <div class="col-md-9">
                     <div class="input-group">
-                        <select class="form-control question_marks" multiple="true" name="mark_neg_${SEC_COUNT}" required>
+                        <select class="form-control question_marks" multiple="true" id="mark_neg_${SEC_COUNT}" name="mark_neg_${SEC_COUNT}" required>
                         </select>
                     </div>
                     <div class="text-muted small" style="text-align:left">Marks deducted for wrong answer. ${MODE === 'test_by_question_topic' ? '' : 'You can enter multiple values here. Multiple marks can be created by entering the marks and then pressing enter key.'} Negative marks provided here will later be shown in the Question Edit / Insert interface.</div>
@@ -249,14 +249,24 @@ function getQuestionTags() {
                         <b>Difficulty level</b>
                     </div>
                 </label>
-                <label class="col-md-2 text-center">
+                <label class="col-md-1 text-center">
                     <div>
                         <b>Available questions in selected tag</b>
                     </div>
                 </label>
-                <label class="col-md-2 text-center">
+                <label class="col-md-1 text-center">
                     <div>
                         <b>Questions to add in test</b>
+                    </div>
+                </label>
+                <label class="col-md-1 text-center">
+                    <div>
+                        <b>+ve Marks</b>
+                    </div>
+                </label>
+                <label class="col-md-1 text-center">
+                    <div>
+                        <b>-ve Marks</b>
                     </div>
                 </label>
                 <label class="col-md-1 text-center">
@@ -353,11 +363,17 @@ function addTagRow() {
             <div class="col-md-2">
                 <select class="form-control topic_tag_details_${QUE_TAG_COUNT}" id="que_difficulty_${QUE_TAG_COUNT}" name="que_difficulty_${SEC_COUNT - 1}" onchange="updateQuestions('${QUE_TAG_COUNT}');">${difficulty_dropdown_html}</select>
             </div>
-            <div class="col-md-2">
+            <div class="col-md-1">
                 <input class="form-control" id="que_total_${QUE_TAG_COUNT}" name="que_total_${SEC_COUNT - 1}" disabled>
             </div>
-            <div class="col-md-2">
+            <div class="col-md-1">
                 <input class="form-control topic_tag_details_${QUE_TAG_COUNT}" id="que_required_${QUE_TAG_COUNT}" name="que_required_${SEC_COUNT - 1}" type="number" min="1" required>
+            </div>
+            <div class="col-md-1">
+                <select class="form-control select topic_tag_details_${QUE_TAG_COUNT}" id="pos_mark_${QUE_TAG_COUNT}" name="pos_mark_${SEC_COUNT - 1}" required></select>
+            </div>
+            <div class="col-md-1">
+                <select class="form-control select topic_tag_details_${QUE_TAG_COUNT}" id="neg_mark_${QUE_TAG_COUNT}" name="neg_mark_${SEC_COUNT - 1}" required></select>
             </div>
             <div class="col-md-1">
                 <button class="btn btn-sm btn-primary topic_tag_details_${QUE_TAG_COUNT}" id="que_confirm_btn_${QUE_TAG_COUNT}" type="button" onclick="confirmQuestion('${QUE_TAG_COUNT}', '${SEC_COUNT - 1}');">
@@ -383,6 +399,20 @@ function addTagRow() {
     $.each(TAG_DIFFICULTY_MAPPING, function(idx, array) {
         $(`#que_tags_${QUE_TAG_COUNT} option[value=${array[0]}]`).remove();
     });
+    // add option to the negetive marks dropdown 
+    let section_level_selected_pos_marks = $(`#mark_pos_${SEC_COUNT-1}`).val();
+    let pos_marks_dropdown_options_html = "";
+    $.each(section_level_selected_pos_marks, function(idx) {
+        pos_marks_dropdown_options_html += `<option value="${section_level_selected_pos_marks[idx]}">${section_level_selected_pos_marks[idx]}</option>`;
+    });
+    $(`#pos_mark_${QUE_TAG_COUNT}`).html(pos_marks_dropdown_options_html);
+    // add option to the negetive marks dropdown 
+    let section_level_selected_neg_marks = $(`#mark_neg_${SEC_COUNT-1}`).val();
+    let neg_marks_dropdown_options_html = "";
+    $.each(section_level_selected_neg_marks, function(idx) {
+        neg_marks_dropdown_options_html += `<option value="${section_level_selected_neg_marks[idx]}">${section_level_selected_neg_marks[idx]}</option>`;
+    });
+    $(`#neg_mark_${QUE_TAG_COUNT}`).html(neg_marks_dropdown_options_html);
 }
 
 function updateQuestions(tag_row) {
@@ -466,7 +496,7 @@ function confirmQuestion(tag_row, SEC_COUNT) {
         return;
     }
     // Disable the input fiels
-    $(`#que_tags_${tag_row}, #que_difficulty_${tag_row}, #que_required_${tag_row}, #que_confirm_btn_${tag_row}, #que_template_${tag_row}, #total_option_${tag_row}`).prop('disabled', true);
+    $(`.topic_tag_details_${tag_row}, #que_tags_${tag_row}`).prop('disabled', true);
     // Add tag and difficulty pair to TAG_DIFFICULTY_MAPPING so that we can check for unique pairs while adding more questions
     TAG_DIFFICULTY_MAPPING.push([selected_tag, selected_difficulty]);
     getTotalQuestionCount(SEC_COUNT);
@@ -499,7 +529,6 @@ function removeTagRow(tag_row) {
 function initializeSelect2() {
     let multiple_allow = true;
     if(MODE === "test_by_question_topic") {
-        multiple_allow = false;
         $(`.sec_que_templates`).select2({placeholder: "Select Common Question Type"});
     }
     $('.question_marks').select2({               // Initialize Select2
