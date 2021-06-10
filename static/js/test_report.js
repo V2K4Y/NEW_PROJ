@@ -173,7 +173,7 @@
                 your_score: 0
             };
             // Hiding report button for clients
-            let hide_report_portals = ['cevtest.com', 'passkarlo.com']
+            let hide_report_portals = ['cevtest.com', 'passkarlo.com', 'elfacademia.com']
 		    $scope.hideReportButton = hide_report_portals.includes(location.host) ? true : false;
 
             $scope.load = function() {
