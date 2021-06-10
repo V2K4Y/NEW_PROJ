@@ -374,12 +374,12 @@ class EC_L3(BaseHandler):
                 # Re-attempt setting of the wl_client
                 q = 'SELECT ID IS NOT NULL FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key=$2;'
                 disallow_reattempt = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_disallow_test_reattempt')
-        
-        data['name'] = l2_details['l2_name']
-        data['image'] = l2_details['l2_image'] if l2_details['l2_image'] else '/static/images/default_exam.png'
-        data['l0_image'] = '/static/images/L0_Images/%s.png' % l2_details['l0_id']
 
         if db_result_l3s_array:      
+            data['name'] = l2_details['l2_name']
+            data['image'] = l2_details['l2_image'] if l2_details['l2_image'] else '/static/images/default_exam.png'
+            data['l0_image'] = '/static/images/L0_Images/%s.png' % l2_details['l0_id']
+
             total_tests_available, total_test_submitted_count = 0, 0
             for l3_node in db_result_l3s_array:
                 total_tests_available += l3_node['tests_available']
@@ -399,8 +399,8 @@ class EC_L3(BaseHandler):
             if total_tests_available and total_test_submitted_count:
                 # Increase the test count & students count
                 # The count should be realistic
-                calculated_tests_taken = (5000 + 7*total_test_submitted_count) if total_test_submitted_count != 0 else 5028
-                calculated_total_users = int((calculated_tests_taken//2.92) + ((datetime.now().timestamp()*2)/1000000))
+                calculated_total_users = int(((5000 + (7 * total_test_submitted_count)) // 2.92) + ((datetime.now().timestamp() * 2) / 1000000))
+                calculated_tests_taken = int(calculated_total_users * (7 + (L2_id/2000)))
                 stat = [total_tests_available, calculated_tests_taken, calculated_total_users]
 
             # Preparing Data for standard L3 format

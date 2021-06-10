@@ -60,7 +60,7 @@
 		};
 	});
 
-TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', '$location', '$timeout', 'anchorSmoothScroll', function($scope, $sce, $http, $window, $location, $timeout, anchorSmoothScroll){
+TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http', '$window', '$location', '$timeout', 'anchorSmoothScroll', function($scope, $rootScope, $sce, $http, $window, $location, $timeout, anchorSmoothScroll){
 	$scope.toTrustedHTML = function(html) {
 		return $sce.trustAsHtml(html);
 	}
@@ -220,6 +220,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			if (data.status) {
 				data = data.result.data;
 				if (subject_name === "all") {
+					$rootScope.root_user_data = result.data.result.user;
 					$scope.all_test = data;
 					$scope.exam_stat = {
 						tests_available: $scope.all_test.tests_available,
