@@ -59,7 +59,7 @@
 									<p ng-bind='vernacularStaticTextContent["block_1_text"][1]'></p>
 							</div>
 							<div class="col-xs-4 col-sm-4 col-md-4 tst_user_exam_nob">
-									<b ng-bind="adjustStudentCount(exam_stat.students)"></b>
+									<b ng-bind="exam_stat.students.toLocaleString('en-IN')"></b>
 									<p ng-bind='vernacularStaticTextContent["block_1_text"][2]'></p>
 							</div>
 							{% end %}
