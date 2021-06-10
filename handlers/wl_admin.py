@@ -2494,7 +2494,7 @@ class DynamicTestCreation(BaseHandler):
                 section[data_type][new_data_id] = old_data
                 return new_data_id
 
-            def copyQuestionFromOriginalReferenceToDestination(sec_distribution, test_has_passages, prev_group_code):
+            def copyQuestionFromOriginalReferenceToDestination(sec_distribution, test_has_passages, prev_group_code, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list):
                 '''
                 Copy questions from original references to destination.
 
@@ -2573,7 +2573,7 @@ class DynamicTestCreation(BaseHandler):
                         # Update que & ans in destination
                         dest_sec_handle['sec_questions'].append(raw_que)
                         new_l5_ds['answer'][dest_sec_id][qid] = raw_ans
-                return test_has_passages
+                return test_has_passages, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list
 
             async with self.settings['pool'].acquire() as connection:
                 # Get ID of newly created test as we don't know it explicitly
@@ -2628,12 +2628,12 @@ class DynamicTestCreation(BaseHandler):
                         for sect_count in que_dist_data_json:
                             prev_group_code = -1    # Here we declare prev_group_code = -1, because we set the prev_group_code by adding 1
                             for l5_id, sec_distribution in que_dist_data_json[sect_count].items():
-                                test_has_passages = copyQuestionFromOriginalReferenceToDestination(sec_distribution, test_has_passages, prev_group_code)
+                                test_has_passages, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list = copyQuestionFromOriginalReferenceToDestination(sec_distribution, test_has_passages, prev_group_code, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list)
                     else:
                         prev_group_code = -1    # Here we declare prev_group_code = -1, because we set the prev_group_code by adding 1
                         # Copy questions from original references to destination
                         for l5_id, sec_distribution in que_dist_data_json.items():
-                            test_has_passages = copyQuestionFromOriginalReferenceToDestination(sec_distribution, test_has_passages, prev_group_code)
+                            test_has_passages, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list = copyQuestionFromOriginalReferenceToDestination(sec_distribution, test_has_passages, prev_group_code, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list)
 
                     # Sanitize que data, answer data and passage data i.e if newly created test has only one language and these data exist in two languages then delete the extra data.
                     for section in new_l5_ds['qdata']['sec_details']:
