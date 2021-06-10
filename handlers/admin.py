@@ -4112,6 +4112,33 @@ class GlobalTagging(BaseHandler):
             response_ds['qc_ids'] = quality_checked_q_ids
             return self.write_api_response(response_ds)
 
+        elif action == "get_question_location":
+            tag_id = int(self.get_argument("tag_id"))
+            lang_id = int(self.get_argument("lang_id"))
+            page_no = int(self.get_argument('page_id', 1))
+            page_max_row = 50
+            offset = (page_no - 1) * page_max_row
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT L0.exam_name AS L0_name, L1.exam_name AS L1_name, L2.exam_name AS L2_name, L3.section_name AS L3_name, L4.section_name AS L4_name, ET.test_name AS L5_name, EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id, COUNT(1) OVER() AS total_row_count
+                    FROM eg_tests AS ET
+                    INNER JOIN eg_sections AS L4 ON L4.ID = ET.section_id
+                    INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
+                    INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
+                    INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                    INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                    INNER JOIN eg_global_question_tag_mapping AS EGQTM ON EGQTM.l5_id = ET.ID
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                    WHERE ETM.origin_wl_id=1 AND EGQTM.que_topic_id = $1 and EGQTM.lang_id = $2
+                    ORDER BY L0.ID, L1.ID, L2.ID, L3.ID, L4.ID, ET.ID ASC
+                    LIMIT %s OFFSET $3;
+                    ''' % page_max_row
+                db_result_exams_data = await connection.fetch(q, tag_id, lang_id, offset)
+            response_ds = dict()
+            response_ds['paged_results'] = [[_['l0_name'], _['l1_name'], _['l2_name'], _['l3_name'], _['l4_name'], _['l5_name'], _['l5_id'], _['sec_id'], _['q_id']] for _ in db_result_exams_data]
+            response_ds['count'] = db_result_exams_data[0]['total_row_count']
+            return self.write_api_response(response_ds)
+
     @privdomainauthenticated
     @userLevel8
     async def post(self):
