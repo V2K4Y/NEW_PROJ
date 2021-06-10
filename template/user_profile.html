@@ -8,6 +8,42 @@
 <link rel="stylesheet" href="{{ static_url('css/select2.min.css') }}" />
 <script src="{{ static_url('js/user_profile.js') }}" defer></script>
 <script src="{{ static_url('js/select2.full.min.js') }}"></script>
+{% if r_data.get('id') == 369 %}
+<style>
+	.Mytest_View {
+		background-color: #FFFFFF !important;
+	}
+	.usrTS_tab button {
+		color: #212121 !important;
+	}
+	.usrTS_tab button:hover, .usrTS_tab button.active {
+    	border-left: 3px solid #0077FF !important;
+	}
+	.ts_MT_textH {
+		color: #212121 !important;
+	}
+	.ts_MT_Ptext {
+		color: #9e9e9e !important;
+	}
+	input[type=text], input[type=email], input[type=password], select {
+		color: #9e9e9e !important;
+		border-color: #c9c9c9 !important;
+	}
+	input[readonly] {
+		background-color: #F1F1F1 !important;
+	}
+	.custom-file-upload {
+		background: #0077FF !important;
+		box-shadow: unset !important;
+	}
+	.usrS_MT_Update {
+		background: #0077FF !important;
+	}
+	.ts_MT_examTabs > li.active > a, .ts_MT_examTabs > li > a:hover, .ts_MT_examTabs > li > a:focus, .ts_MT_examTabs > li.active > a:hover, .ts_MT_examTabs > li.active > a:focus {
+		border-bottom: 3px solid #0077FF;
+	}
+</style>
+{% end %}
 {% end %}
 
 {% block body %}
