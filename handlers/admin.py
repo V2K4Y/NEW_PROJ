@@ -4048,7 +4048,7 @@ class GlobalTagging(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT que_topic_id, lang_id, COUNT(1) AS total_question
+                    SELECT que_topic_id, lang_id, COUNT(DISTINCT que_signature) AS total_question
                     FROM eg_global_question_tag_mapping
                     WHERE que_topic_id = ANY($1::INT[])
                     GROUP BY que_topic_id, lang_id
