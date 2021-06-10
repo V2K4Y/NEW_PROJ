@@ -7,19 +7,6 @@ let MODE = "";
 let TAG_DIFFICULTY_MAPPING = [];
 let SHOW_TOPIC_TAG_TABLE_HEADING_ROW = false;
 
-// question_template dropdown options 
-let QUE_TEMPLATE_DROPDOWN_OPTIONS_HTML = `
-    <option value="1">Single Choice</option>
-    <option value="2">Multiple Choice</option>
-    <option value="3">True/False</option>
-    <option value="4">Subjective Numeric</option>
-    <option value="5">Subjective Non-Numeric</option>`;
-// total_option dropdown option
-let TOTAL_OPTIONS_DROPDOWN_OPTIONS_HTML = `
-    <option value="" selected style="background-color:#DCD9D9;">Choose Option</option>
-    <option value="4">4 Options</option>
-    <option value="5">5 Options</option>`;
-
 window.onload = init;
 // ###################################
 
@@ -155,7 +142,7 @@ function addSection() {
                     <label class="col-md-3 col-form-label">Question Type</label>
                     <div class="col-md-9" style="text-align:left">
                         <select class="form-control select sec_que_templates" multiple="multiple" id="sec_que_template_${SEC_COUNT}" name="sec_que_template_${SEC_COUNT}" onchange="questionsTemplateSectionalLavel('${SEC_COUNT}');" required>
-                            ${QUE_TEMPLATE_DROPDOWN_OPTIONS_HTML}
+                            ${generateQueTemplateDropdownOption()}
                         </select>
                     </div>
                 </div>
@@ -163,7 +150,9 @@ function addSection() {
                     <label class="col-md-3 col-form-label">Total Options</label>
                     <div class="col-md-9" style="text-align:left">
                         <select class="form-control select" id="sec_total_option_${SEC_COUNT}" name="sec_total_option_${SEC_COUNT}" disabled>
-                            ${TOTAL_OPTIONS_DROPDOWN_OPTIONS_HTML}
+                            <option value="" selected style="background-color:#DCD9D9;">Choose Option</option>
+                            <option value="4">4 Options</option>
+                            <option value="5">5 Options</option>
                         </select>
                     </div>
                 </div>`;
@@ -355,10 +344,10 @@ function addTagRow() {
                 <select class="form-control" id="que_tags_${QUE_TAG_COUNT}" name="que_tags_${SEC_COUNT - 1}" onchange="updateQuestions('${QUE_TAG_COUNT}');" required></select>
             </div>
             <div class="col-md-2">
-                <select class="form-control select topic_tag_details_${QUE_TAG_COUNT}" multiple="multiple" id="que_template_${QUE_TAG_COUNT}" name="que_template_${SEC_COUNT - 1}" onchange="updateQuestions('${QUE_TAG_COUNT}');">${QUE_TEMPLATE_DROPDOWN_OPTIONS_HTML}</select>
+                <select class="form-control select topic_tag_details_${QUE_TAG_COUNT}" multiple="multiple" id="que_template_${QUE_TAG_COUNT}" name="que_template_${SEC_COUNT - 1}" onchange="updateQuestions('${QUE_TAG_COUNT}');"></select>
             </div>
             <div class="col-md-1">
-                <select class="form-control select topic_tag_details_${QUE_TAG_COUNT}" id="total_option_${QUE_TAG_COUNT}" name="total_option_${SEC_COUNT - 1}" onchange="updateQuestions('${QUE_TAG_COUNT}');">${TOTAL_OPTIONS_DROPDOWN_OPTIONS_HTML}</select>
+                <select class="form-control select topic_tag_details_${QUE_TAG_COUNT}" id="total_option_${QUE_TAG_COUNT}" name="total_option_${SEC_COUNT - 1}" onchange="updateQuestions('${QUE_TAG_COUNT}');"></select>
             </div>
             <div class="col-md-2">
                 <select class="form-control topic_tag_details_${QUE_TAG_COUNT}" id="que_difficulty_${QUE_TAG_COUNT}" name="que_difficulty_${SEC_COUNT - 1}" onchange="updateQuestions('${QUE_TAG_COUNT}');">${difficulty_dropdown_html}</select>
@@ -388,13 +377,12 @@ function addTagRow() {
 
     $('.test_detail .btn:last').before(tag_row_html);
     $(`.topic_tag_details_${QUE_TAG_COUNT}`).prop('disabled', true);
-    // selected question_template at the sectional lavel
-    let inputed_que_template_sectional_lavel = $(`#sec_que_template_${SEC_COUNT - 1}`).val();
-    $(`#que_template_${QUE_TAG_COUNT}`).val(inputed_que_template_sectional_lavel);
-    // selected total_option at sectional lavel
+    // selected question_template at the sectional level
+    $(`#que_template_${QUE_TAG_COUNT}`).html(generateQueTemplateDropdownOption($(`#sec_que_template_${SEC_COUNT - 1}`).val()));
+    // selected total_option at sectional level
     let inputed_total_option = $(`#sec_total_option_${SEC_COUNT - 1}`).val();
     if(inputed_total_option) {
-        $(`#total_option_${QUE_TAG_COUNT}`).val(inputed_total_option);
+        $(`#total_option_${QUE_TAG_COUNT}`).html(`<option value=${inputed_total_option} selected>${inputed_total_option} Options</option>`);
     }
     $.each(TAG_DIFFICULTY_MAPPING, function(idx, array) {
         $(`#que_tags_${QUE_TAG_COUNT} option[value=${array[0]}]`).remove();
@@ -710,4 +698,27 @@ function questionsTemplateSectionalLavel(SEC_COUNT){
     } else {
         $(`#sec_total_option_${SEC_COUNT}`).prop("disabled", true).val("");
     }
+}
+
+// function to create Question template dropdown options
+function generateQueTemplateDropdownOption(req_que_temp_dropdown_option = []){
+    let que_temp_dropdown_option_mapping  = {
+        "1" : "Single Choice",
+        "2" : "Multiple Choice",
+        "3" : "True/False",
+        "4" : "Subjective Numeric",
+        "5" : "Subjective Non-Numeric"
+    };
+    let select_data_at_que_temp_dropdown_option_html = '';
+    if (req_que_temp_dropdown_option.length) {
+        select_data_at_que_temp_dropdown_option_html = 'selected';
+    }
+    let que_temp_dropdown_option_html = '';
+    $.each(que_temp_dropdown_option_mapping, function(que_temp, que_temp_name) {
+        if (req_que_temp_dropdown_option.length && !req_que_temp_dropdown_option.includes(que_temp)) {
+            return;
+        }
+        que_temp_dropdown_option_html += `<option value="${que_temp}" ${select_data_at_que_temp_dropdown_option_html}>${que_temp_name}</option>`;
+    });
+    return que_temp_dropdown_option_html;
 }
