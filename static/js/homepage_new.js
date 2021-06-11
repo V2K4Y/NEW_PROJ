@@ -40,17 +40,39 @@
         $scope.l1AjaxOngoing = false;
         $scope.currentL1OngoingIndex = null;
         $scope.vernacularStaticTextContent = null;
+        // Package id from banner click
+        $scope.banner_click_ts_pack_id = null;
+        $scope.banner_click_book_pack_id = null;
+        $scope.banner_click_mi_pack_id = null;
+        //Checking if the user is priveleged client
+        $scope.is_priveledged_client = window.location.host ==='testseries.edugorilla.com';
         const observer = lozad();
         observer.observe();
         //Hide the contents of the tst_explore_test if the client is listed in the array below
         $scope.hideTstExploreText = ['demo-site-2e8ab2.edugorilla.com', 'testseries.javatpoint.com'].includes(location.host);
         //Checking if the user is from the sales team of edugorilla and accessing the demo site
         $scope.demoSite = location.host === 'demo-site-2e8ab2.edugorilla.com';
-
+        // Get url parameters
+        let url_all_params = new URLSearchParams(window.location.search);
+        let url_param = {
+            utm_source: url_all_params.get('utm_source'),
+            campaign_name: url_all_params.get('campaign_name')
+        }
+        let selection_rating_data = getSelectionsAndRating(Math.floor((Math.random() * 1000) + 100), url_all_params.get('text4'));
+        $scope.rating = selection_rating_data.rating;
+        $scope.total_selections = selection_rating_data.total_selections;
+        CUSTOM_MOENGAGE_NAMESPACE.selection_rating = { 'selection': $scope.total_selections, 'rating': $scope.rating };
+       
         //############################ EXTERNAL FUNCTIONS ############################
 
         // Auto invoked after page load
         $scope.initialLoading = function() {
+            if ($scope.is_priveledged_client) {
+                // If user logged in then trigger the event
+                if(getCookie('eg_user')) {
+                    CUSTOM_MOENGAGE_NAMESPACE.moengageCampaignUserSignedin(error_msg=null);
+                }
+            }
             getVernacularTextContent(getLanguageCode());
             let promise1 = getOffersData().then(function(_){return _;});
             let promise2 = getPopularExamsData().then(function(_){return _;});
@@ -195,6 +217,61 @@
             return jsonData[key];
         };
 
+        //Moengage event to open when clicked on banner
+        $scope.clickBannerMoengageEvent = function (offer, event) {
+            event.preventDefault();
+            if ($scope.is_priveledged_client) {
+                let parsed_offer_data = JSON.parse(offer[0]);
+                let coupon_code = parsed_offer_data.coupon_code ? parsed_offer_data.coupon_code : null;
+                let desktop_banner_image_url = parsed_offer_data.image_urls[0];
+                $scope.banner_click_ts_pack_id = offer[2];
+                $scope.banner_click_book_pack_id = offer[3];
+                $scope.banner_click_mi_pack_id = offer[4];
+                $scope.coupon_code = coupon_code;
+                $scope.banner_name = desktop_banner_image_url;
+                CUSTOM_MOENGAGE_NAMESPACE.moengageClickBanner($scope.coupon_code, $scope.banner_name).then((_) => {
+                    location.href = $(event.currentTarget)[0].href;
+                }).catch((err) => {
+                    return err;
+                });
+            }
+            else {
+                location.href = $(event.currentTarget)[0].href;
+            }
+        }
+
+        //Trigger when the user click on Current Affairs tab
+        $scope.currentAffairsMoengageEvent = function (event) {
+            event.preventDefault();
+            let current_affair_url = '/current_affairs';
+            if ($scope.is_priveledged_client) {
+                CUSTOM_MOENGAGE_NAMESPACE.moengageCurrentAffairs(error_msg = null).then((_) => {
+                    location.href = current_affair_url;
+                }).catch((err) => {
+                    return err;
+                });
+            }
+            else {
+                location.href = current_affair_url;
+            }
+        }
+
+        //Trigger when the user click on Daily New tab
+        $scope.dailyNewsMoengageEvent = function (event) {
+            event.preventDefault();
+            let daily_news_url = '/daily_news';
+            if ($scope.is_priveledged_client) {
+                CUSTOM_MOENGAGE_NAMESPACE.moengageDailyNews(error_msg = null).then((value) => {
+                    location.href = daily_news_url;
+                }).catch((err) => {
+                    return err;
+                });
+            }
+            else {
+                location.href = daily_news_url;
+            }
+        }
+
         //############################################################################
 
 
@@ -301,7 +378,7 @@
             }
             return number;
         }
-        
+
         // For javaTpoint
         function getVerticalData() {
             $http.get('static/json/homepage_vertical_design/89.json').then(function(response) {
@@ -346,5 +423,40 @@
                 }
             }, 500);
         }
+
+        // Get cookie
+        function getCookie(key) {
+            let keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
+            return keyValue ? keyValue[2].replace(/"/g, '') : null;
+        }
+
+        CUSTOM_MOENGAGE_NAMESPACE.commonAttributeUpdaterFunction = function () {
+            return {
+                'type': "success",
+                'custom_platform': isMobile() ? "mweb" : "web",
+                'utm_source': url_param.utm_source,
+                'error_msg': null,
+                'selected_language': getLanguageCode() === '1' ? 'English' : 'Hindi',
+                'campaign_name': url_param.campaign_name,
+            }
+        };
+
+        CUSTOM_MOENGAGE_NAMESPACE.commonAttributeUpdaterPackageFunction = function () {
+            return {
+                'exam_id': null,
+                'exam_name': null,
+                'ts_pack_id': $scope.banner_click_ts_pack_id,
+                'ts_validity': null,
+                'ts_pack_name': null,
+                'mi_pack_id': $scope.banner_click_mi_pack_id,
+                'mi_pack_session': null,
+                'mi_pack_name': null,
+                'book_pack_id': $scope.banner_click_book_pack_id,
+                'book_name': null,
+                'amount': null,
+                'package_name': null,
+            }
+        }
+
     }]);
 })(angular);

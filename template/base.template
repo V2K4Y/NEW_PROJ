@@ -489,11 +489,11 @@
                             <b style="color:#ffff; font-size:1.2rem;" class="lang" key="download">Download Our App</b>
                             <a target="_blank" itemprop="url" href="https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&amp;hl=en"><img data-src="{{ static_url('images/google_play.png') }}" alt="EduGorilla TestSeries" class="GoogleApp_link lozad" data-was-processed="true"></a>
                             <div style=" display: flex;margin-top: 25px; align-items: baseline;" class="row">
-                                <div class="col-sm-6"style= padding-right: 0px;  padding-left: 0px;">
-                                    <b id="langSwitcherHeading"  class="lang" key="changelanguage" style="display: none; color: #8f8f8f; font-size:1.200rem;">Change Language</b>
+                                <div class="col-sm-6" style="padding-right: 0px;  padding-left: 0px;">
+                                    <b id="langSwitcherHeading"  class="lang" key="changelanguage" style="display: none; color: #8f8f8f; font-size:1.100rem;">Change Language</b>
                                 </div>
                                 <div class="col-sm-6" style="  padding-right: 0px;  padding-left: 0px;">
-                                    <select name="langSwitcher" id="langSwitcher" onchange="changeLang()" class="form-control" style="display:none;width:87%;">
+                                    <select name="langSwitcher" id="langSwitcher" onchange="changeLang()" class="form-control" style="display:none;width:77%;">
                                         <option value="1" selected>English</option>
                                         <option value="2" >हिंदी</option>
                                     </select>
@@ -641,6 +641,7 @@
         function changeLang(){
             $.cookie("lang",$("#langSwitcher").val(),{path:"/"});
             location.reload(true);
+            CUSTOM_MOENGAGE_NAMESPACE.moengageLocaleLanguage(error_msg=null); //Trigger when user change the UI Language
         }
         function setLang(){
             if (typeof $.cookie('lang') === 'undefined'){

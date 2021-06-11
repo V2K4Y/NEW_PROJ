@@ -201,5 +201,31 @@ CUSTOM_MOENGAGE_NAMESPACE = {
         // It is triggered when user click on start quiz
         let attributes_ds = Object.assign({}, this.commonAttributeUpdaterFunction(), this.commonAttributeL2ExamUpdaterFunction(), this.commonAttributeQuizUpdaterFunction(quiz_id, quiz_name));
         return Moengage.track_event('quiz_start', attributes_ds);
-    }
+    },
+
+    moengageClickBanner: function(coupon_code, banner_name) {
+        //It is triggered when user click on banner
+        let attributes_ds = Object.assign({}, this.commonAttributeUpdaterFunction(), this.selection_rating, this.commonAttributeUpdaterPackageFunction());
+        attributes_ds['coupon_code'] = coupon_code;
+        attributes_ds['banner_name'] = banner_name;
+        return Moengage.track_event('click_banner', attributes_ds);
+    },
+
+    moengageLocaleLanguage: function(error_msg) {
+        // It is triggered when user change the UI language
+        let attributes_ds = Object.assign({}, this.commonAttributeUpdaterFunction(error_msg));
+        Moengage.track_event('locale_language', attributes_ds);
+    },
+
+    moengageDailyNews: function(error_msg) {
+        // It is triggered when user click on daily news tab
+        let attributes_ds = Object.assign({}, this.commonAttributeUpdaterFunction(error_msg));
+        return Moengage.track_event('daily_news', attributes_ds);
+    },
+
+    moengageCurrentAffairs: function(error_msg) {
+        // It is triggered when user click on current affairs tab
+        let attributes_ds = Object.assign({}, this.commonAttributeUpdaterFunction(error_msg));
+        return Moengage.track_event('current_affairs', attributes_ds);
+    },
 }

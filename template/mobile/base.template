@@ -66,6 +66,7 @@
         </script>
         <!-- Mo Engage End -->
         <script src="{{ static_url('js/mobile/menu_desktop.js') }}" defer></script>
+        <script src="{{ static_url('js/custom_moengage_events.js') }}" defer></script>
         {% if r_data.get('seo_gtm_code') %}
         <!-- Google Tag Manager -->
         <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -627,8 +628,8 @@
                 {% if r_data.get('whitelabel_priviledge_client') %}
                 <div style="text-align: center;">
                     <select name="langSwitcher" id="langSwitcher" onchange="changeLang()" style="padding: 3px 12px;border-radius: 5px;display:none;">
-                             <option value="1" selected>English</option>
-                             <option value="2" >हिंदी</option>
+                             <option  ng-click='uiLanguageMoengageEvent($event);' value="1" selected>English</option>
+                             <option  ng-click='uiLanguageMoengageEvent($event);' value="2" >हिंदी</option>
                     </select>
                 </div>
                 {% end %}
@@ -727,6 +728,7 @@
         function changeLang(){
             $.cookie("lang",$("#langSwitcher").val(),{path:"/"});
             location.reload(true);
+            CUSTOM_MOENGAGE_NAMESPACE.moengageLocaleLanguage(error_msg=null); //Trigger when user change the UI Language
         }
         function setLang(){
             if (typeof $.cookie('lang') === 'undefined'){

@@ -39,9 +39,8 @@
 	<meta name="twitter:description" content=" {{ r_data['name_brand'] }}’s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us."/>
 	<meta name="twitter:image:src" content=""/>
 	{% end %}
-
 	<script src="{{ static_url('js/homepage_new.js') }}" defer></script>
-
+	<script src="{{ static_url('js/custom_moengage_events.js') }}" defer></script>
 	<link rel="stylesheet" href="{{ static_url('css/homepage_new.css') }}">
 	<link rel="stylesheet" href="{{ static_url('node_modules/lightslider/css/lightslider.css') }}"/>
 	{% if r_data.get('whitelabel_priviledge_client') %}
@@ -102,8 +101,8 @@
 	            <ul class="NwBanner-Slider_b" id="NwBanner-Slider-Offer">
 	                <li ng-repeat="offer in offerData">
 	                    <div class="Nw_offerImage">
-							<a ng-if="offer[1] == 1" target="_blank" ng-href="{{!parseOfferData(offer[0], 'target_url')}}"><img data-src="{{!parseOfferData(offer[0], 'image_urls')[0]}}" class="img-responsive lozad" alt="offer img" /></a>
-							<a ng-if="offer[1] == 2" target="_self" ng-href="{{!generateOfferUrl(offer[2], offer[3], offer[4], parseOfferData(offer[0], 'coupon_code'))}}"><img data-src="{{!parseOfferData(offer[0], 'image_urls')[0]}}" class="img-responsive lozad" alt="offer img"></a>
+							<a ng-if="offer[1] == 1" target="_blank" ng-click='clickBannerMoengageEvent(offer, $event);' ng-href="{{!parseOfferData(offer[0], 'target_url')}}"><img data-src="{{!parseOfferData(offer[0], 'image_urls')[0]}}" class="img-responsive lozad" alt="offer img" /></a>
+							<a ng-if="offer[1] == 2" target="_self" ng-click='clickBannerMoengageEvent(offer, $event);' ng-href="{{!generateOfferUrl(offer[2], offer[3], offer[4], parseOfferData(offer[0], 'coupon_code'))}}"><img data-src="{{!parseOfferData(offer[0], 'image_urls')[0]}}" class="img-responsive lozad" alt="offer img"></a>
 						</div>
 	                </li>
 	            </ul>
@@ -196,7 +195,7 @@
 						<h2 class="Nhm_heading-1" ng-bind='vernacularStaticTextContent["block_1_heading_text"]'></h2>
 					</div>
 					<div class="col-xs-6 col-sm-4 col-md-4">
-						<div class="Nhm_explore exp-cards daily-news-card">
+						<div class="Nhm_explore exp-cards daily-news-card" ng-click='dailyNewsMoengageEvent($event);'>
 							<img class="sec-card-icon" src="../static/images/mobile_homepage/news-gradient-eg.svg">
 							<h4 class="text-eg-red" ng-bind='vernacularStaticTextContent["block_1_sub_headings"][0]'></h4>
 							<p ng-bind='vernacularStaticTextContent["block_1_sub_heading_meta_text"][0]'></p>
@@ -210,7 +209,7 @@
 						</div>
 					</div>
 					<div class="col-xs-6 col-sm-4 col-md-4">
-						<div class="Nhm_explore exp-cards ca-card">
+						<div class="Nhm_explore exp-cards ca-card" ng-click='currentAffairsMoengageEvent($event);'>
 							<img class="sec-card-icon" src="../static/images/mobile_homepage/current-affairs-gradient-eg.svg">
 							<h4 class="text-eg-red" ng-bind='vernacularStaticTextContent["block_1_sub_headings"][2]'></h4>
 							<p ng-bind='vernacularStaticTextContent["block_1_sub_heading_meta_text"][2]'></p>
@@ -337,144 +336,6 @@
 							</div>
 						</div>
 					</div>
-					<!--To be implemented very soon-->
-					<!-- <div class="quizSection" style="display: none;">
-
-						<div class="col-xs-12 col-sm-12 col-md-12">
-							<h2 class="Nhm_heading-1 Nhm_heading-2">Quizzes</h2>
-						</div>
-						<div class="col-xs-12 col-sm-12 col-md-12">
-							<div class="row NwH_ExmExplore NwH_quiz">
-								<div class="col-xs-12 col-sm-3 col-md-3">
-									<div class="DQ_quzBox">
-										<span class="tsDQ_watchImg"></span>
-										<p class="NwL2_exmName">IBPS PO Pre mock-1</p>
-										<ul class="tsDQ_quesMark">
-											<li><span class="tsDQ_qM_left">Questions</span> <span class="tsDQ_qM_rgt">100</span></li>
-											<li><span class="tsDQ_qM_left">Minutes</span> <span class="tsDQ_qM_rgt">60</span></li>
-										</ul>
-										<button type="button" class="btn tsDQ_test-btn">Start Quiz</button>
-									</div>
-								</div>
-								<div class="col-xs-12 col-sm-3 col-md-3">
-									<div class="DQ_quzBox">
-										<span class="tsDQ_watchImg"></span>
-										<p class="NwL2_exmName">IBPS PO Pre mock-1</p>
-										<ul class="tsDQ_quesMark">
-											<li><span class="tsDQ_qM_left">Questions</span> <span class="tsDQ_qM_rgt">100</span></li>
-											<li><span class="tsDQ_qM_left">Minutes</span> <span class="tsDQ_qM_rgt">60</span></li>
-										</ul>
-										<button type="button" class="btn tsDQ_test-btn">Start Quiz</button>
-									</div>
-								</div>
-								<div class="col-xs-12 col-sm-3 col-md-3">
-									<div class="DQ_quzBox">
-										<span class="tsDQ_watchImg"></span>
-										<p class="NwL2_exmName">IBPS PO Pre mock-1</p>
-										<ul class="tsDQ_quesMark">
-											<li><span class="tsDQ_qM_left">Questions</span> <span class="tsDQ_qM_rgt">100</span></li>
-											<li><span class="tsDQ_qM_left">Minutes</span> <span class="tsDQ_qM_rgt">60</span></li>
-										</ul>
-										<button type="button" class="btn tsDQ_test-btn">Start Quiz</button>
-									</div>
-								</div>
-								<div class="col-xs-12 col-sm-3 col-md-3">
-									<div class="DQ_quzBox">
-										<span class="tsDQ_watchImg"></span>
-										<p class="NwL2_exmName">IBPS PO Pre mock-1</p>
-										<ul class="tsDQ_quesMark">
-											<li><span class="tsDQ_qM_left">Questions</span> <span class="tsDQ_qM_rgt">100</span></li>
-											<li><span class="tsDQ_qM_left">Minutes</span> <span class="tsDQ_qM_rgt">60</span></li>
-										</ul>
-										<button type="button" class="btn tsDQ_test-btn">Start Quiz</button>
-									</div>
-								</div>
-							</div>
-						</div>
-						<div class="col-xs-12 col-sm-12 col-md-12">
-							<h2 class="Nhm_heading-1 Nhm_heading-2">Trending Videos</h2>
-						</div>
-					</div>
-					<div class="col-xs-12 col-sm-12 col-md-12" style="display: none;">
-						<div class="row NwH_ExmExplore NwH_quiz">
-							<div class="item NwH_vdoDiv">
-								<div class="slideControls">
-						            <a class="slidePrev">
-						              <i class="fa fa-angle-left"></i>
-						             </a>
-						            <a class="slideNext">
-						              <i class="fa fa-angle-right"></i>
-						            </a>
-						      	</div>
-					            <ul id="NwVideos" class="NwVideos_Slider">
-					                <li>
-					                    <div class="NwH_VideosList">
-											<div class="NwH_video-img">
-												<img src="homepage-img/banner-1.jpg" class="img-responsive" alt="video">
-												<div class="Nw2_overlay">
-												  	<a href="#" class="Nw2_icon">
-												    	<img class="img-responsive" src="homepage-img/palybtn.png" alt="play icon">
-												  	</a>
-												</div>
-											</div>
-											<div class="NwH_videoContent">
-												<a href="" class="NwH_videoLink">How to Crack it frgrdf ergegver rtg trtrtrtrtrjkfhckjc jhgewgjv ugweiugfwewg</a>
-												<a href="" class="NwH_MoreLink">#IIT #JEE #mains #advance </a>
-											</div>
-										</div>
-					                </li>
-					                <li>
-					                    <div class="NwH_VideosList">
-											<div class="NwH_video-img">
-												<img src="homepage-img/banner-1.jpg" class="img-responsive" alt="video">
-												<div class="Nw2_overlay">
-												  	<a href="#" class="Nw2_icon">
-												    	<img class="img-responsive" src="homepage-img/palybtn.png" alt="play icon">
-												  	</a>
-												</div>
-											</div>
-											<div class="NwH_videoContent">
-												<a href="" class="NwH_videoLink">How to Crack it frgrdf ergegver rtg trtrtrtrtrjkfhckjc jhgewgjv ugweiugfwewg</a>
-												<a href="" class="NwH_MoreLink">#IIT #JEE #mains #advance </a>
-											</div>
-										</div>
-					                </li>
-					                <li>
-					                    <div class="NwH_VideosList">
-											<div class="NwH_video-img">
-												<img src="homepage-img/banner-1.jpg" class="img-responsive" alt="video">
-												<div class="Nw2_overlay">
-												  	<a href="#" class="Nw2_icon">
-												    	<img class="img-responsive" src="homepage-img/palybtn.png" alt="play icon">
-												  	</a>
-												</div>
-											</div>
-											<div class="NwH_videoContent">
-												<a href="" class="NwH_videoLink">How to Crack it frgrdf ergegver rtg trtrtrtrtrjkfhckjc jhgewgjv ugweiugfwewg</a>
-												<a href="" class="NwH_MoreLink">#IIT #JEE #mains #advance </a>
-											</div>
-										</div>
-					                </li>
-					                <li>
-					                    <div class="NwH_VideosList">
-											<div class="NwH_video-img">
-												<img src="homepage-img/banner-1.jpg" class="img-responsive" alt="video">
-												<div class="Nw2_overlay">
-												  	<a href="#" class="Nw2_icon">
-												    	<img class="img-responsive" src="homepage-img/palybtn.png" alt="play icon">
-												  	</a>
-												</div>
-											</div>
-											<div class="NwH_videoContent">
-												<a href="" class="NwH_videoLink">How to Crack it frgrdf ergegver rtg trtrtrtrtrjkfhckjc jhgewgjv ugweiugfwewg</a>
-												<a href="" class="NwH_MoreLink">#IIT #JEE #mains #advance </a>
-											</div>
-										</div>
-					                </li>
-					            </ul>
-					        </div>
-						</div>
-					</div> -->
 				</div>
 			</div>
 		</div>
@@ -878,12 +739,6 @@
 		$('.test-series-card').on('click', function(e){
 			$('html, body').animate({ scrollTop: ($('.test-series-card').offset().top + 650) }, 'slow');
 			return false;
-		});
-		$('.daily-news-card').on('click', function(e){
-			window.location.href = '/daily_news';
-		});
-		$('.ca-card').on('click', function(e){
-			window.location.href = '/current_affairs';
 		});
 		$('.parentmenu').click(function(){
 			$(this).find(".Explore_subExam").slideToggle();
