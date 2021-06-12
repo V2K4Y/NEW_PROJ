@@ -1489,6 +1489,9 @@ Currently below are the defined feature keys:
         Idea:
             Presence of this key in table would enable the client to show both 'In Review' & 'Published' tests in the site.
 
+    • ft_hide_packages
+        Idea:
+            Presence of this key in table hides the packages for clients.
 '''
 eg_whitelabel_client_features = '''
 CREATE TABLE eg_whitelabel_client_features (

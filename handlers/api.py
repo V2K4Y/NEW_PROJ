@@ -3933,6 +3933,12 @@ class EC_UnlockAjax(BaseHandler):
             return self.write_api_response("", False, "Invalid Value")
         L3_id = int(L3_id)
 
+        async with self.settings['pool'].acquire() as connection:
+            q = "SELECT count(1) FROM eg_whitelabel_client_features WHERE meta_key = 'ft_hide_packages' AND client_id = $1;"
+            db_result = await connection.fetchval(q, self.eg_hosttable_prefix)
+            if db_result:
+                return self.write_api_response(None)
+
         DS, ts_package_bundle_id, db_result_ts_packages, db_result_pi_packages, db_result_books = await getPackageDetails(self, version, L3_id)
         if db_result_ts_packages and self.eg_hosttable_prefix != 123:
             if version == '2':
@@ -3941,7 +3947,7 @@ class EC_UnlockAjax(BaseHandler):
                     'pi_packages': [[_['id'], _['pi_sessions_count'], float(_['curr_price'])] for _ in db_result_pi_packages],
                     'books': [[_['id'], '%s %s' % (_['book_title'], _['book_subtitle']), float(_['curr_price']), _['all_img_links'], float(_['orig_price'])] for _ in db_result_books]
                 }
-
+                
             return self.write_api_response(DS)
         else:
             # This should never happen, that a package is non-existent.
