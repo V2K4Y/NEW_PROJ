@@ -809,6 +809,7 @@
         function notify_mo_engage_user_login_signup(auth_type, source, event_success, error_msg='') {
             // NOTE : This function is also used in response of google and facebook login so on removing this function keep in mind to remove from there as well.
             let next_link = getUrlArgument("next");
+            let url_all_params = new URLSearchParams(window.location.search);
             if (event_success) {
                 $.get("/api/v2/mytests/profilecard", function(response){
                     if (response.status) {
