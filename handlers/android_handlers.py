@@ -175,15 +175,16 @@ class SingleAppOffers(BaseHandler):
                     SELECT DISTINCT ON (EO.ID)
                            EO.offer_info, EO.offer_type::INTEGER, EO.package_id, EO.book_package_id, EO.mi_package_id, EO.popularity, EP.pack_type
                     FROM eg_%s_offers AS EO
-                    LEFT JOIN eg_l3_id_package_map AS LIPM ON LIPM.package_id = EO.package_id
-                    LEFT JOIN eg_exam_packages AS EP ON EP.ID = LIPM.package_id
-                    WHERE EO.offer_type != 3 AND (
-                        EO.package_id IS NULL OR LIPM.l3_id IN (
-                            SELECT L3.ID
-                            FROM eg_%s_section_subscription AS LL3
-                            INNER JOIN eg_sections AS L3 ON L3.ID = LL3.ID
-                            WHERE L3.exam_id = $1 AND L3.level=3
-                        )
+                    LEFT JOIN eg_exam_packages AS EP ON EP.ID = EO.package_id
+                    LEFT JOIN eg_l3_id_package_map AS LIPM ON LIPM.package_id = EP.ID
+                    LEFT JOIN eg_sections AS L3 ON L3.ID = LIPM.l3_id
+                    LEFT JOIN eg_%s_section_subscription AS LL3 ON LL3.ID = L3.ID
+                    LEFT JOIN eg_book_details AS BD ON BD.ID = EO.book_package_id
+                    LEFT JOIN eg_personal_interview_packages AS PIP ON PIP.ID = EO.mi_package_id
+                    WHERE EO.offer_type = 1 OR (
+                        (EO.package_id IS NOT NULL AND L3.exam_id = $1 AND L3.level=3) OR
+                        (EO.book_package_id IS NOT NULL AND BD.l2_id = $1 AND BD.flipkart_pod_status) OR
+                        (EO.mi_package_id IS NOT NULL AND PIP.l2_id = $1 AND PIP.active)
                     );
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 db_result_offers = await connection.fetch(q, exam_id)
@@ -197,6 +198,8 @@ class SingleAppOffers(BaseHandler):
                 current_l0_id = await connection.fetchval(q, exam_id)
 
             elif level == 3:
+                # TODO: Update the below query to also do "LEFT JOINS" on tables "eg_book_details" and "eg_personal_interview_packages"
+                #       like it is happening for preveious query when selected exam is of level 2
                 # Get DB offers
                 q = '''
                     SELECT DISTINCT ON (EO.ID)
