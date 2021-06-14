@@ -4,7 +4,7 @@ let LANG_MAP = {};
 let QUE_TAG_COUNT = 0;
 let QUE_TAG_HTML = "";
 let MODE = "";
-let TAG_DIFFICULTY_MAPPING = [];
+let TAG_DIFFICULTY_MAPPING = {};
 let SHOW_TOPIC_TAG_TABLE_HEADING_ROW = false;
 
 window.onload = init;
@@ -269,6 +269,10 @@ function getQuestionTags() {
         QUE_TAG_COUNT += 1;
         SHOW_TOPIC_TAG_TABLE_HEADING_ROW = false;
     } else {
+        if(!$(`#que_required_${QUE_TAG_COUNT-1}`).val()) {
+            generateAlert(false, "You have already selected all possible combination of that Tag and Que Difficulty, Please change the question tag to continue.");
+            return;
+        }
         addTagRow();
         QUE_TAG_COUNT += 1;
     }
@@ -329,19 +333,14 @@ function addTagRow() {
         return generateAlert(false, "Please submit previous question selections first.");
     }
     // Don't add row if all tags are already used.
-    if(TAG_DIFFICULTY_MAPPING.length === ($('#que_tags_0 option').length - 1) && TAG_DIFFICULTY_MAPPING.length != 0) {
+    if(Object.keys(TAG_DIFFICULTY_MAPPING).length === ($('#que_tags_0 option').length - 1) && Object.keys(TAG_DIFFICULTY_MAPPING).length != 0) {
         return generateAlert(false, "All question tags already selected!");
     }
-    let difficulty_dropdown_html = `
-        <option value="" selected>Any</option>
-        <option value="0">Easy</option>
-        <option value="1">Medium</option>
-        <option value="2">Hard</option>`;
         
     let tag_row_html = `
         <div class="form-group row" id="que_tag_div_${QUE_TAG_COUNT}">
             <div class="col-md-2">
-                <select class="form-control" id="que_tags_${QUE_TAG_COUNT}" name="que_tags_${SEC_COUNT - 1}" onchange="updateQuestions('${QUE_TAG_COUNT}');" required></select>
+                <select class="form-control" id="que_tags_${QUE_TAG_COUNT}" name="que_tags_${SEC_COUNT - 1}" onchange="addQuestionDifficultyDropdownOption('${QUE_TAG_COUNT}');" required></select>
             </div>
             <div class="col-md-2">
                 <select class="form-control select topic_tag_details_${QUE_TAG_COUNT}" multiple="multiple" id="que_template_${QUE_TAG_COUNT}" name="que_template_${SEC_COUNT - 1}" onchange="updateQuestions('${QUE_TAG_COUNT}');"></select>
@@ -350,7 +349,7 @@ function addTagRow() {
                 <select class="form-control select topic_tag_details_${QUE_TAG_COUNT}" id="total_option_${QUE_TAG_COUNT}" name="total_option_${SEC_COUNT - 1}" onchange="updateQuestions('${QUE_TAG_COUNT}');"></select>
             </div>
             <div class="col-md-2">
-                <select class="form-control topic_tag_details_${QUE_TAG_COUNT}" id="que_difficulty_${QUE_TAG_COUNT}" name="que_difficulty_${SEC_COUNT - 1}" onchange="updateQuestions('${QUE_TAG_COUNT}');">${difficulty_dropdown_html}</select>
+                <select class="form-control topic_tag_details_${QUE_TAG_COUNT}" id="que_difficulty_${QUE_TAG_COUNT}" name="que_difficulty_${SEC_COUNT - 1}" onchange="updateQuestions('${QUE_TAG_COUNT}');"></select>
             </div>
             <div class="col-md-1">
                 <input class="form-control" id="que_total_${QUE_TAG_COUNT}" name="que_total_${SEC_COUNT - 1}" disabled>
@@ -384,9 +383,6 @@ function addTagRow() {
     if(inputed_total_option) {
         $(`#total_option_${QUE_TAG_COUNT}`).html(`<option value=${inputed_total_option} selected>${inputed_total_option} Options</option>`);
     }
-    $.each(TAG_DIFFICULTY_MAPPING, function(idx, array) {
-        $(`#que_tags_${QUE_TAG_COUNT} option[value=${array[0]}]`).remove();
-    });
     // add option to the negetive marks dropdown 
     let section_level_selected_pos_marks = $(`#mark_pos_${SEC_COUNT-1}`).val();
     let pos_marks_dropdown_options_html = "";
@@ -452,19 +448,8 @@ function confirmQuestion(tag_row, SEC_COUNT) {
         $('form').find(':submit').click();
         return;
     }
-    let combination_available = false;
     let selected_tag = $(`#que_tags_${tag_row}`).val();
     let selected_difficulty = $(`#que_difficulty_${tag_row}`).val();
-    $.each(TAG_DIFFICULTY_MAPPING, function(idx, array) {
-        if(isArrayEquivalent(array, [selected_tag, selected_difficulty])) {
-            generateAlert(false, "You have already selected this combination of Tag and Que Difficulty, Please change one of the fields to continue.");
-            combination_available = true;
-            return;
-        }
-    });
-    if(combination_available) {
-        return;
-    }
     let total_questions = 0;
     let total_questions_input_text = $(`#que_total_${tag_row}`).val();
     if(total_questions_input_text) {
@@ -485,18 +470,29 @@ function confirmQuestion(tag_row, SEC_COUNT) {
     }
     // Disable the input fiels
     $(`.topic_tag_details_${tag_row}, #que_tags_${tag_row}`).prop('disabled', true);
-    // Add tag and difficulty pair to TAG_DIFFICULTY_MAPPING so that we can check for unique pairs while adding more questions
-    TAG_DIFFICULTY_MAPPING.push([selected_tag, selected_difficulty]);
+    // Add tag and difficulty  to TAG_DIFFICULTY_MAPPING so that we can check for unique difficulty while adding more questions
+    if (TAG_DIFFICULTY_MAPPING[selected_tag]) {
+        TAG_DIFFICULTY_MAPPING[selected_tag].push(selected_difficulty);
+    }
+    else {
+        TAG_DIFFICULTY_MAPPING[selected_tag] = [selected_difficulty];
+    }
     getTotalQuestionCount(SEC_COUNT);
 }
 
 function removeTagRow(tag_row) {
-    $.each(TAG_DIFFICULTY_MAPPING, function(idx, array) {
-        curr_row_arr = [$(`#que_tags_${tag_row}`).val(), $(`#que_difficulty_${tag_row}`).val()]
-        if(isArrayEquivalent(curr_row_arr, array)) {
-            TAG_DIFFICULTY_MAPPING.splice(idx, 1);
+    current_difficulty = $(`#que_difficulty_${tag_row}`).val();
+    current_que_tag = $(`#que_tags_${tag_row}`).val();
+    $.each(TAG_DIFFICULTY_MAPPING[current_que_tag], function(index) {
+        if(TAG_DIFFICULTY_MAPPING[current_que_tag][index] === current_difficulty){
+            TAG_DIFFICULTY_MAPPING[current_que_tag].splice(index, 1);
         }
     });
+    if(TAG_DIFFICULTY_MAPPING[current_que_tag]) {
+        if(!TAG_DIFFICULTY_MAPPING[current_que_tag].length) {
+            delete TAG_DIFFICULTY_MAPPING[current_que_tag];
+        }
+    }
     $(`#line_${tag_row}`).remove();
     $(`#que_tag_div_${tag_row}`).remove();
     QUE_TAG_COUNT -= 1;
@@ -613,6 +609,21 @@ function isArrayEquivalent(a1, a2) {
 }
 
 function submitCheck() {
+    // General existing form checks
+    if (!$('form')[0].checkValidity()) {
+        $('form').find(':submit').click();
+        return;
+    }
+    if($('.test_detail .btn-primary:last').prop('disabled') === false) {        // Checking for false here beacuse if we check for not i.e ! it can also execute for undefined.
+        generateAlert(false, "Please submit previous question selections first.");
+        return ;
+    }
+    // check previous tag are properly submited 
+    if(!$(`#que_required_${QUE_TAG_COUNT-1}`).val()) {
+        generateAlert(false, "Please submit previous question selections first or remove it");
+        return;
+    }
+
     if ($('#enable_optional_sec').prop("checked")) {
         let non_compulsory_section_count = 0;
         for (let i=0; i<SEC_COUNT; i++) {
@@ -700,8 +711,43 @@ function questionsTemplateSectionalLavel(SEC_COUNT){
     }
 }
 
+function addQuestionDifficultyDropdownOption(tag_row) {
+    current_que_tag = $(`#que_tags_${tag_row}`).val();
+    // question_difficulty dropdown options 
+    let difficulty_dropdown_option_maping = {
+        "" : 'Any',
+        "0": 'Easy',
+        "1": 'Medium',
+        "2": 'Hard'
+    };
+    let difficulty_dropdown_html = '';
+    // remove all difficulty options which are already used 
+    if(TAG_DIFFICULTY_MAPPING[current_que_tag]){
+        if(TAG_DIFFICULTY_MAPPING[current_que_tag].includes("")){
+            $(`.topic_tag_details_${tag_row}`).prop('disabled', true);
+            generateAlert(false, "You have already selected all possible combination of that Tag and Que Difficulty, Please change the question tag to continue.");
+            return;
+        }
+        else {
+            $.each(TAG_DIFFICULTY_MAPPING[current_que_tag], function(id, difficulty) {
+                delete difficulty_dropdown_option_maping[difficulty];
+            });
+            delete difficulty_dropdown_option_maping[''];
+        }
+    } 
+
+    $.each(difficulty_dropdown_option_maping, function(difficulty_value, difficulty_name) {
+        difficulty_dropdown_html += `<option value="${difficulty_value}">${difficulty_name}</option>`;
+    });
+    $(`#que_difficulty_${QUE_TAG_COUNT-1}`).html(difficulty_dropdown_html);
+    if(Object.keys(difficulty_dropdown_option_maping).includes('')) {
+        $(`#que_difficulty_${QUE_TAG_COUNT-1}`).val('');
+    }
+    updateQuestions(tag_row);
+}
+
 // function to create Question template dropdown options
-function generateQueTemplateDropdownOption(req_que_temp_dropdown_option = []){
+function generateQueTemplateDropdownOption(req_que_temp_dropdown_option = []) {
     let que_temp_dropdown_option_mapping  = {
         "1" : "Single Choice",
         "2" : "Multiple Choice",
