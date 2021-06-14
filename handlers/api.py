@@ -6260,6 +6260,9 @@ class GenLeadsquaredLead(BaseHandler):
                 }, {
                     "Attribute": "SourceCampaign",
                     "Value": utm_campaign
+                }, {
+                    "Attribute": "ProspectID",
+                    "Value": None
                 }
             ]
             headers = {

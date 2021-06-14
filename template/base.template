@@ -230,7 +230,7 @@
                                 {% if r_data.get('contact_no') %}
                                 {% if r_data.get('whitelabel_priviledge_client') %}
                                 <li class="tS_Phone_modal" >
-                                    <a}"id="phoneMenu" href="tel:+91-{{ r_data['contact_no'] }}" onclick="ga.getAll()[0].send('event', 'Hyperlink - Phone', 'Click', 'Not a Lead');" {% if r_data.get('custom_header_color_code') %} class="custom_header" {% end %}>
+                                    <a id="phoneMenu" href="tel:+91-{{ r_data['contact_no'] }}" onclick="ga.getAll()[0].send('event', 'Hyperlink - Phone', 'Click', 'Not a Lead');" {% if r_data.get('custom_header_color_code') %} class="custom_header" {% end %}>
                                         <i class="fa fa-phone-alt" aria-hidden="true"></i> +91-{{ r_data['contact_no'] }} <small style="display: block; text-align: center;" class="lang" key="timings">(10 AM to 7 PM)</small>
                                     </a>
                                 </li>

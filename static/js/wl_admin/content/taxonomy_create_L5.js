@@ -609,19 +609,16 @@ function isArrayEquivalent(a1, a2) {
 }
 
 function submitCheck() {
-    // General existing form checks
-    if (!$('form')[0].checkValidity()) {
-        $('form').find(':submit').click();
-        return;
-    }
-    if($('.test_detail .btn-primary:last').prop('disabled') === false) {        // Checking for false here beacuse if we check for not i.e ! it can also execute for undefined.
-        generateAlert(false, "Please submit previous question selections first.");
-        return ;
-    }
-    // check previous tag are properly submited 
-    if(!$(`#que_required_${QUE_TAG_COUNT-1}`).val()) {
-        generateAlert(false, "Please submit previous question selections first or remove it");
-        return;
+    if (MODE === "test_by_question_topic") {
+        if($('.test_detail .btn-primary:last').prop('disabled') === false) {        // Checking for false here beacuse if we check for not i.e ! it can also execute for undefined.
+            generateAlert(false, "Please submit previous question selections first.");
+            return ;
+        }
+        // check previous tag are properly submited 
+        if(!$(`#que_required_${QUE_TAG_COUNT-1}`).val()) {
+            generateAlert(false, "Please submit previous question selections first or remove it");
+            return;
+        }
     }
 
     if ($('#enable_optional_sec').prop("checked")) {

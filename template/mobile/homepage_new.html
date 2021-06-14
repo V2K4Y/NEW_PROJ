@@ -135,6 +135,11 @@
 				</div>
 				{% else %}
 				<h3 class="mbH_tst_banner_text" {% if r_data['id'] == 89 %} style="visibility: hidden;" {% end %}>{{ r_data['homepage_masthead']['tagline'] }}</h3>
+				{% if r_data['id'] == 479 %}
+				<div style="margin: 2rem; text-align: center; font-size: 25px; color:  #fff;">
+					<span>To Activate Online PCMB Please Register & WhatsApp Your Registered E-mail & Mobile To 9015786464. Activation Gives You Full Access To Online PCMB For All Test Free Of Cost.</span>
+				</div>
+				{% end %}
 				<div ng-if="!hideTstExploreText" class="mbH_tst_explore_text" {% if r_data['id'] == 89 %} style="visibility: hidden;" {% end %}>
 					<div class="mbH_tst_banner_text_seprator">
 						<p ng-bind='vernacularStaticTextContent["tst_explore_text"][0]'></p>
