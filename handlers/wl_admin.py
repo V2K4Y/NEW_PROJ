@@ -1603,6 +1603,8 @@ class TaxonomyCreateL5(BaseHandler):
         This function is used to get the que_signatures of those question which are tagged with particular topic and used with particular L2 Or L3.
         We check within the L3 if we select the L2 for Book otherwise check within the L2.
         l2_id 1937 is using for Book Project.
+        
+        Notes: Here we skipp the archieved tests
         '''
         column_name, level_id = 'exam_id', l2_id
         if l2_id == 1937:
@@ -1611,9 +1613,10 @@ class TaxonomyCreateL5(BaseHandler):
             # In below query we are grouping by que_signature because we don't want to get the same question ids
             q = '''
                 SELECT DISTINCT EGQTM.que_signature FROM eg_tests AS L5
+                INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
                 INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
                 INNER JOIN eg_global_question_tag_mapping AS EGQTM ON EGQTM.l5_id = L5.ID
-                WHERE L4.%s = $1 AND EGQTM.que_topic_id = $2 AND EGQTM.que_signature IS NOT NULL;
+                WHERE L4.%s = $1 AND EGQTM.que_topic_id = $2 AND EGQTM.que_signature IS NOT NULL AND ETM.visibility != 5;
                 ''' % column_name
             db_result_que_signatures = await connection.fetch(q, level_id, que_topic_id)
         
