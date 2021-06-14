@@ -6204,6 +6204,77 @@ class SocialSigninCredentials(BaseHandler):
 
         return self.write_api_response(response_ds)
 
+# Create ticket in leadsquared
+class GenLeadsquaredLead(BaseHandler):
+    async def post(self):    
+        page = self.get_argument('page', None)
+
+        if page == 'whitelable_enquiry':
+            name = self.get_body_argument("name")
+            email = self.get_body_argument("email")
+            phone = self.get_body_argument("phone")
+            city = self.get_body_argument("city")
+            do_you_have_a_coaching_centre = self.get_body_argument("do_you_have_a_coaching_centre")
+            ins_name = self.get_body_argument("ins_name")
+            Number_of_Students = self.get_body_argument("Number_of_Students")
+            utm_medium = self.get_body_argument("utm_medium")
+            utm_source = self.get_body_argument("utm_source")
+            utm_campaign = self.get_body_argument("utm_campaign")
+
+            async with self.settings['pool'].acquire() as connection:
+                q = 'SELECT key_name, key_value FROM eg_cached_data_per_portal WHERE origin_wl_id = $1 AND key_name = ANY($2::TEXT[]);'
+                result = await connection.fetch(q, self.eg_hosttable_prefix, ['leadsquared_access_key', 'leadsquared_secret_key'])
+        
+            leadsqured_keys = dict()
+            for res in result :
+                leadsqured_keys[res['key_name']] = res['key_value']
+
+            url = "https://api-in21.leadsquared.com/v2/LeadManagement.svc/Lead.Capture?accessKey=%s&secretKey=%s" % (leadsqured_keys['leadsquared_access_key'], leadsqured_keys['leadsquared_secret_key'])
+            data = [{
+                    "Attribute": "FirstName",
+                    "Value": name
+                }, {
+                    "Attribute": "EmailAddress",
+                    "Value": email
+                }, {
+                    "Attribute": "Mobile",
+                    "Value": phone
+                }, {
+                    "Attribute": "mx_City",
+                    "Value": city
+                }, {
+                    "Attribute": "mx_Do_You_Have_a_Coaching_Centre",
+                    "Value": do_you_have_a_coaching_centre
+                }, {
+                    "Attribute": "Company",
+                    "Value": ins_name
+                }, {
+                    "Attribute": "mx_Number_of_Students",
+                    "Value": Number_of_Students
+                }, {
+                    "Attribute": "SourceMedium",
+                    "Value": utm_medium
+                }, {
+                    "Attribute": "Source",
+                    "Value": utm_source
+                }, {
+                    "Attribute": "SourceCampaign",
+                    "Value": utm_campaign
+                }
+            ]
+            headers = {
+                "Content-Type": "application/json"
+            }         
+
+            async with aiohttp.ClientSession() as session:
+                await session.post(url, headers = headers, data = escape.json_encode(data))
+                
+            return self.write_api_response(1)
+            
+        else:
+            return self.write_api_response("", False, "Invalid request!")
+
+
 # Create ticket in freshdesk
 class GenFreshdeskTicket(BaseHandler):
     # This def is used to call send the Data to Freshdesk

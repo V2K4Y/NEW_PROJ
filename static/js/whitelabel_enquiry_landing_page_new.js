@@ -69,10 +69,14 @@ jQuery(document).ready(function($) {
 		let currentValueOfRadioButton = $('input[name=coachingvalid]:checked', '#whitelabel_enquiry_form').val();		
 		if(currentValueOfRadioButton == 'Yes'){
 			$('.conditional-open').css('display', 'block');
+			$('#institutename').prop('required', true);
+			$('#studentnumber').prop('required', true);
 			
 		}
 		if(currentValueOfRadioButton == 'No'){
 			$('.conditional-open').css('display', 'none');
+			$('#institutename').prop('required', false);
+			$('#studentnumber').prop('required', false);
 		}	
 	});
 
@@ -94,31 +98,16 @@ jQuery(document).ready(function($) {
 			name: $('#name').val(),
 			email: $('#email').val(),
 			phone: $('#mobile').val(),
-			ins_name: $('#institutename').val() != '' ? $('#institutename').val() : $('#name').val(),
-			ticket_code: 1
+			city: $('#city').val(),
+			do_you_have_a_coaching_centre: $('#coaching-yes').prop('checked') ? "Yes" : "No",
+			ins_name: $('#institutename').val() ? $('#institutename').val() : '',
+			Number_of_Students: $('#studentnumber').val() ? parseInt($('#studentnumber').val()) : 0,
+			utm_medium: url_param.utm_medium ? url_param.utm_medium : '',
+			utm_source:	url_param.utm_source ? url_param.utm_source : '',
+			utm_campaign: url_param.utm_campaign ? url_param.utm_campaign : '',
+
 		};
-		let city = $('#city').val();
-		let url = '/api/v1/gen_freshdesk_ticket?action=whitelable_enquiry';
-		let fresh_desk_msg = `
-			<b><u>Message:</u></b>
-			<br>
-			<p>Contact me soon on this number: ${postData.phone}</p>
-			<br>
-			<b><u>Enquiry Details:</u></b>
-			<br>
-			<ul>
-				<li>Full Name: ${postData.name}</li>
-				<li>Phone: ${postData.phone}</li>
-				<li>Email: ${postData.email}</li>
-				<li>Institute Name: ${postData.ins_name}</li>
-				${$('#studentnumber').val()!='' ? '<li>No. of Students: ' + $('#studentnumber').val() + '</li>' : ''}
-				${(city) ? '<li>City: ' + city + '</li>' : ''}
-				${$('input[name=coachingvalid]:checked', '#whitelabel_enquiry_form').val() ? '<li>CoachingExists: ' + $('input[name=coachingvalid]:checked', '#whitelabel_enquiry_form').val() + '</li>' : ''}
-				${url_param.utm_medium ? '<li>Medium: ' + url_param.utm_medium + '</li>' : ''}
-				${url_param.utm_source ? '<li>Source: ' + url_param.utm_source + '</li>' : ''}
-				${url_param.utm_campaign ? '<li>Campaign Name: ' + url_param.utm_campaign + '</li>' : ''}
-			</ul>`;
-		postData.msg = fresh_desk_msg;
+		let url = '/api/v1/gen_leadsquared_lead?page=whitelable_enquiry';
 		let response_message = '';
 		$('.alert').removeClass('alert-success');
 		$('.alert').removeClass('alert-danger');
