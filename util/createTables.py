@@ -123,12 +123,14 @@ To store meta data of tests
         Only tests that are owned by whitelabel priviledged client id & current domain's id will be shown.
     • visibility
         This column decides the visibility of the tests. Tests can be in the below levels of visibility:
-            1. Published    : Not displayed to user
-                              visibility - 9
-            2. In Review    : Test just uploaded and is under review. It will not be displayed to user.
-                              visibility - 7
-            3. Archieve     : Test just kept for historical purpose
-                              visibility - 5
+            1. Published        : Not displayed to user
+                                  visibility - 9
+            2. In Review        : Test just uploaded and is under review. It will not be displayed to user.
+                                  visibility - 7
+            3. Under Creation   : User adding or updating the question. It will not be displayed to user.
+                                  visibility - 6
+            4. Archieve         : Test just kept for historical purpose
+                                  visibility - 5
         Main intention behind this is to keep the test invisible, as content team is adding questions.
         Only after the test is totally created, it should be visible to users.
         Tests which are not visible, and owned by the current domain's id, it will appear in "wl_admin" inside "Publish Pending"
