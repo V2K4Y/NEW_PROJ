@@ -350,6 +350,9 @@ class Application(tornado.web.Application):
             ##########################################################################################
             # handlers to manage book_query
             (r"/api/v1/book_query", handlers.api.ManageBookQuery),
+            ##########################################################################################
+            # handlers to manage whitelabel_enquiry by leadsquared
+            (r"/api/v1/gen_leadsquared_lead", handlers.api.GenLeadsquaredLead),
             
             # handlers to manage the Test JSON zip
             (r"/api/v1/book/manage_book_details", handlers.books.ManageBookDetails),
