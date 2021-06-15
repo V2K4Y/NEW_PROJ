@@ -148,7 +148,7 @@
 		});
 
 		// Hiding report button for clients
-		let hide_report_portals = ['cevtest.com', 'passkarlo.com', 'elfacademia.com']
+		let hide_report_portals = ['cevtest.com', 'passkarlo.com', 'elfacademia.com', 'solveinfinite.com']
 		$scope.hideReportButton = hide_report_portals.includes(location.host) ? true : false;
 
 		var fetchLang = function () {
