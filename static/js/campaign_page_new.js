@@ -349,7 +349,7 @@ let app = angular.module('TestSeries', []);
 			let fieldParams = {};
 			fieldParams['fields'] = 'country,region,regionName,city,zip';
 			try {
-				await $http({ method:'GET', url: `http://ip-api.com/json/`, params: fieldParams}).then((response) => {
+				await $http({ method:'GET', url: `https://ip-api.com/json/`, params: fieldParams}).then((response) => {
 					$scope.userlocation = response.data.city;
 				});
 			} catch (error) {

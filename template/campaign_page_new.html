@@ -204,7 +204,7 @@
                 <div class="row">
                     <div class="col-md-7 text-align-center-mob pl-0">
                         <h2 class="header-heading-secondary p-0" style=" margin-bottom: -3%;">Crack</h2>
-                        <h1 class="header-heading-main text-red p-0"><span ng-bind="l2_name"></span> 2021</h1>
+                        <h1 class="header-heading-main text-red p-0" style="margin-top: 3%;margin-bottom: 2%;"><span ng-bind="l2_name"></span>2021</h1>
                     </div>
                     <div class="col-12 col-md-6 col-lg-4 padding-mob-common" id="price-detail-container">
                         <div class="row bg-light" style="margin: 0 auto; border-radius: 1.5rem; box-shadow: 4px 4px 7px rgb(0,0,0,0.4);">
@@ -508,7 +508,8 @@
                                 <div class="col-md-12 pr-2 pl-2 pt-0 pb-0">
                                     <div id="scroll-container">
                                         <div class="card pb-3 pl-1 mt-3 mb-3 layer-card" ng-repeat="data in finalBundleData">
-                                            <p style="margin: auto;" class="test-topics p-0 m-0">{{!data}}</p>
+                                            <p style="margin: auto; line-height: 1.6rem;font-size: 1rem;" class="test-topics p-0 m-0">{{!data}}
+                                            </p>
                                         </div>
                                     </div>
                                 </div>
@@ -531,7 +532,7 @@
                     <div class="col-12 d-flex justify-content-between" style="overflow: scroll;">
                         <div class="test-level-info" ng-repeat="test in test_series_data">
                             <div class="test-level-info-header">
-                                <h3 style="font-size: 1.8rem; font-weight: 600; text-align: center;" ng-bind="test[3]"></h3>
+                                <h3 style="font-size: 1rem; font-weight: 600; text-align: center;margin-top: 0.5rem;" ng-bind="test[3] == null ? test[0] : test[3]"></h3>
                             </div>
                             <div class="test-level-info-body text-white d-flex">
                                 <div class="col-6 p-0 m-2">
