@@ -21,8 +21,40 @@
 	<!-- Non blocking way to load the css -->
 	<link rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'" href="{{ static_url('css/mobile/ecatalog_L2Single.css') }}">
 	<link rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'" href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&display=swap">
-{% end %}
-
+	{% if r_data.get('id') == 369 %}
+	<style>
+		.test_series_signup_btn {
+			background: #0077FF !important;
+			box-shadow:unset !important;
+			border: 1px solid #0077FF !important;
+		}
+		.getTs_AbtHeading {
+			color: #0077FF !important;
+		}
+		.quest_topictablinks{
+			color: #0077FF !important;
+		}
+		.exam_course_test_paper_name p, .tst_exam_topic_name_lft p {
+           color: #9e9e9e !important;
+        }	
+		.exam_course_test_paper_name h3, .tst_exam_topic_name_lft h3 {
+           color: #212121 !important;
+        }
+		.testSunlock_heading {
+           color: #212121 !important;
+		}
+		body {
+           color: #9e9e9e !important;
+		   background-color:#ffffff !important;
+		}
+		.test_paper_unlock a {
+           background:  #f1f1f1 !important;
+        }
+		
+	</style>
+    {% end %}
+	{% end %}
+	
 {% block body %}
 	<div id="ng_cotroller_div" class="mob_landing_page" ng-controller="TestDetailsCtrl" ng-init="load()">
 		<div ng-if="ajaxLoading" class="update_loading">
