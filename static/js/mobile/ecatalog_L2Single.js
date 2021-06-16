@@ -130,7 +130,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.exam_stat = {
 		tests_available: 0,
 		tests_taken: 0,
-		students: 0
+		students: 0,
+		test_and_quizes: 0
 	};
 	$scope.free_test_button_text = 'Start free test';
 	const observer = lozad();
@@ -212,7 +213,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					$scope.exam_stat = {
 						tests_available: $scope.all_test.tests_available,
 						tests_taken: $scope.all_test.tests_taken,
-						students: $scope.all_test.students
+						students: $scope.all_test.students,
+						test_and_quizes: ($scope.all_test.tests_available + $scope.all_test.quizes.length)
 					};
 					$scope.quizes=$scope.all_test.quizes;
 					if ($scope.quizes.length>0)
