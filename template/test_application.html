@@ -50,6 +50,24 @@
 		Moengage.add_user_attribute("last_attempted_test_url", window.location.href)
 		Moengage.add_user_attribute("last_attempted_test_id", location.pathname.split("/")[2])
     </script>
+	{% if r_data.get('id') == 369 %}
+	<style>
+		.review_proceed:hover ,.ques_sumbit_input .btn:hover{
+            background: #0077FF !important;
+        }
+		.NwQs_ResponseBtn.active {
+            background: #0077FF !important;
+        }
+		.save_next_ques {
+            background: #0077FF !important;
+            border: 1px solid #0077FF !important;
+        }
+		.ques_sumbit_input input[type="submit"], button[type="submit"], .review_proceed{
+            background: #0077FF !important;
+            border: 1px solid #0077FF !important;
+		}
+	</style>
+	{% end %}
 </head>
 <body>
 	<div style="background:#0a0a0a9e;z-index:9999999;" class="modal" ng-if="test_submit_error" ng-style="{'display':(test_submit_error)?'block':'none'}">

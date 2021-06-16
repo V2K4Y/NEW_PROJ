@@ -30,6 +30,38 @@
 	<script type="text/javascript" src="{{ static_url('node_modules/slick/slick.min.js') }}"></script>
 	<script src="{{ static_url('js/custom_moengage_events.js') }}" defer></script>
 	<script src="{{ static_url('js/ecatalog_L2Single.js') }}" defer></script>
+{% if r_data.get('id') == 369 %}
+	<style>
+		.test_series_signup_btn {
+			background: #0077FF !important;
+			box-shadow:unset !important;
+			border: 1px solid #0077FF !important;
+		}
+		.getTs_AbtHeading {
+			color: #0077FF !important;
+		}
+		.quest_topictablinks{
+			color: #0077FF !important;
+		}
+		.exam_course_test_paper_name p, .tst_exam_topic_name_lft p {
+           color: #9e9e9e !important;
+        }	
+		.exam_course_test_paper_name h3, .tst_exam_topic_name_lft h3 {
+           color: #212121 !important;;
+        }
+		.testSunlock_heading {
+           color: #212121 !important;
+		}
+		body {
+           color: #9e9e9e !important;
+		   background-color:#ffffff !important;
+		}
+		.test_paper_unlock a {
+           background:  #f1f1f1 !important;
+        }
+		
+	</style>
+{% end %}
 {% end %}
 
 {% block body %}
