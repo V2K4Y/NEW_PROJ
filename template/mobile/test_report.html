@@ -29,6 +29,24 @@
     Moengage.add_user_attribute("last_viewed_test_report_url", window.location.href)
     Moengage.add_user_attribute("last_viewed_test_report_id", location.pathname.split("/")[3])
 </script>
+{% if r_data.get('id') == 369 %}
+<style>
+    .feedbk_btn {
+        background-color: #0077FF !important;
+        box-shadow: unset !important;
+    }
+    .edith .shadow-sm {
+        box-shadow: unset !important;
+    }
+    .edith .btn-primary {
+        background-color: #0077FF !important;
+        border-color: #0077FF !important;
+    }
+    .edith .text-gray-800 {
+        color: #212121 !important;
+    }
+</style>
+{% end %}
 {% end %}
 
 {% block body %}
