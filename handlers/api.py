@@ -2927,6 +2927,9 @@ class LoginHandler(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: Verifying user with mail.")
         if res:
             await self.set_current_user(res['id'], res['user_name'], res['access_level'])
+            # We are passing the user id in header as it is being used by other devices (currently Android only). Also its passed in header instead of body
+            # for compatibility reasons as other devices are using the assumption of "1" currently being passed for success.
+            self.set_header("eg_ux_id", res['id'])
             return self.write_api_response(1)
         else:
             return self.write_api_response(0)
@@ -3346,6 +3349,9 @@ class Signup_ST1(BaseHandler):
                                     ({0}, 'clg_name', '{3}');
                                 '''.format(new_user_data['id'], job_profile, emp_type, clg_name) % self.eg_hosttable_prefix
                             await connection.execute(q)
+                        # We are passing the user id in header as it is being used by other devices (currently Android only). Also its passed in header instead of body
+                        # for compatibility reasons as other devices are using the assumption of "1" currently being passed for success.
+                        self.set_header("eg_ux_id", new_user_data['id'])
             return self.write_api_response(1)
 
         elif action == "signup_verify_email":
@@ -3724,8 +3730,12 @@ class LoginSignupGoogleFacebookTruecaller_ST1(BaseHandler):
                         else:
                             # If the user already exists, then we can login directly
                             await self.set_current_user(user_data['id'], user_data['user_name'], user_data['access_level'])
+                            self.set_header("eg_ux_id", user_data['id'])
                             response_ds['type'] = 'login'
                 if not user_data:
+                    # We are passing the user id in header as it is being used by other devices (currently Android only). Also its passed in header instead of body to
+                    # maintain consitency with other routes as they were also not sending in body for compatibility reasons.
+                    self.set_header("eg_ux_id", new_user_data['id'])
                     # Login the new user
                     await self.set_current_user(new_user_data['id'], user_name, new_user_data['access_level'])
                 return self.write_api_response(response_ds)
