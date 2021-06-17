@@ -6,6 +6,8 @@ let QUE_TAG_HTML = "";
 let MODE = "";
 let TAG_DIFFICULTY_MAPPING = {};
 let SHOW_TOPIC_TAG_TABLE_HEADING_ROW = false;
+let TAG_NUMBER = 0;
+let SECTIONAL_TOTAL_QUESTION_COUNT = 0;  
 
 window.onload = init;
 // ###################################
@@ -265,6 +267,7 @@ function getQuestionTags() {
                 </label>
             </div>`;
         $('.test_detail .btn:last').before(question_tags_header_html);
+        TAG_NUMBER = 0;
         addTagRow();
         QUE_TAG_COUNT += 1;
         SHOW_TOPIC_TAG_TABLE_HEADING_ROW = false;
@@ -273,6 +276,7 @@ function getQuestionTags() {
             generateAlert(false, "You have already selected all possible combination of that Tag and Que Difficulty, Please change the question tag to continue.");
             return;
         }
+        TAG_NUMBER += 1;
         addTagRow();
         QUE_TAG_COUNT += 1;
     }
@@ -328,6 +332,10 @@ function getQuestionTags() {
     $(`#que_template_${QUE_TAG_COUNT - 1}`).select2({placeholder: "Select Question Type"});
 }
 
+function getTagRowInputName(name_prefix) {
+    return `${name_prefix}_${SEC_COUNT - 1}_${TAG_NUMBER}`;
+}
+
 function addTagRow() {
     if($('.test_detail .btn-primary:last').prop('disabled') === false) {        // Checking for false here beacuse if we check for not i.e ! it can also execute for undefined.
         return generateAlert(false, "Please submit previous question selections first.");
@@ -340,30 +348,31 @@ function addTagRow() {
     let tag_row_html = `
         <div class="form-group row" id="que_tag_div_${QUE_TAG_COUNT}">
             <div class="col-md-2">
-                <select class="form-control" id="que_tags_${QUE_TAG_COUNT}" name="que_tags_${SEC_COUNT - 1}" onchange="addQuestionDifficultyDropdownOption('${QUE_TAG_COUNT}');" required></select>
+                <select class="form-control" id="que_tags_${QUE_TAG_COUNT}" name="${getTagRowInputName('que_tags')}" onchange="addQuestionDifficultyDropdownOption('${QUE_TAG_COUNT}');" required></select>
             </div>
             <div class="col-md-2">
-                <select class="form-control select topic_tag_details_${QUE_TAG_COUNT}" multiple="multiple" id="que_template_${QUE_TAG_COUNT}" name="que_template_${SEC_COUNT - 1}" onchange="updateQuestions('${QUE_TAG_COUNT}');"></select>
+                <select class="form-control select topic_tag_details_${QUE_TAG_COUNT}" multiple="multiple" id="que_template_${QUE_TAG_COUNT}" name="${getTagRowInputName('que_template')}" onchange="updateQuestions('${QUE_TAG_COUNT}');"></select>
             </div>
             <div class="col-md-1">
-                <select class="form-control select topic_tag_details_${QUE_TAG_COUNT}" id="total_option_${QUE_TAG_COUNT}" name="total_option_${SEC_COUNT - 1}" onchange="updateQuestions('${QUE_TAG_COUNT}');"></select>
+                <select class="form-control select topic_tag_details_${QUE_TAG_COUNT}" id="total_option_${QUE_TAG_COUNT}" name="${getTagRowInputName('total_option')}" onchange="updateQuestions('${QUE_TAG_COUNT}');"></select>
             </div>
             <div class="col-md-2">
-                <select class="form-control topic_tag_details_${QUE_TAG_COUNT}" id="que_difficulty_${QUE_TAG_COUNT}" name="que_difficulty_${SEC_COUNT - 1}" onchange="updateQuestions('${QUE_TAG_COUNT}');"></select>
+                <select class="form-control topic_tag_details_${QUE_TAG_COUNT}" id="que_difficulty_${QUE_TAG_COUNT}" name="${getTagRowInputName('que_difficulty')}" onchange="updateQuestions('${QUE_TAG_COUNT}');"></select>
             </div>
             <div class="col-md-1">
-                <input class="form-control" id="que_total_${QUE_TAG_COUNT}" name="que_total_${SEC_COUNT - 1}" disabled>
+                <input class="form-control" id="que_total_${QUE_TAG_COUNT}" name="${getTagRowInputName('que_total')}" disabled>
             </div>
             <div class="col-md-1">
-                <input class="form-control topic_tag_details_${QUE_TAG_COUNT}" id="que_required_${QUE_TAG_COUNT}" name="que_required_${SEC_COUNT - 1}" type="number" min="1" required>
+                <input class="form-control topic_tag_details_${QUE_TAG_COUNT}" id="que_required_${QUE_TAG_COUNT}" name="${getTagRowInputName('que_required')}" type="number" min="1" required>
             </div>
             <div class="col-md-1">
-                <select class="form-control select topic_tag_details_${QUE_TAG_COUNT}" id="pos_mark_${QUE_TAG_COUNT}" name="pos_mark_${SEC_COUNT - 1}" required></select>
+                <select class="form-control select topic_tag_details_${QUE_TAG_COUNT}" id="pos_mark_${QUE_TAG_COUNT}" name="${getTagRowInputName('pos_mark')}" required></select>
             </div>
             <div class="col-md-1">
-                <select class="form-control select topic_tag_details_${QUE_TAG_COUNT}" id="neg_mark_${QUE_TAG_COUNT}" name="neg_mark_${SEC_COUNT - 1}" required></select>
+                <select class="form-control select topic_tag_details_${QUE_TAG_COUNT}" id="neg_mark_${QUE_TAG_COUNT}" name="${getTagRowInputName('neg_mark')}" required></select>
             </div>
             <div class="col-md-1">
+                <input type="hidden" name="tag_number_${SEC_COUNT - 1}" value="${TAG_NUMBER}"/>
                 <button class="btn btn-sm btn-primary topic_tag_details_${QUE_TAG_COUNT}" id="que_confirm_btn_${QUE_TAG_COUNT}" type="button" onclick="confirmQuestion('${QUE_TAG_COUNT}', '${SEC_COUNT - 1}');">
                 <i class="fa fa-check" aria-hidden="true"></i>
                 </button>
@@ -692,11 +701,11 @@ function formatTagsInputSelection(response) {
 
 // function to show the total selected question 
 function getTotalQuestionCount(SEC_COUNT){
-    let total_count = 0;  
-    $(`input[name="que_required_${SEC_COUNT}"]`).each(function(){
-        total_count += parseInt($(this).val());
+    SECTIONAL_TOTAL_QUESTION_COUNT = 0;  
+    $(`input[name="tag_number_${SEC_COUNT}"]`).each(function(){
+        SECTIONAL_TOTAL_QUESTION_COUNT += parseInt($(`input[name="que_required_${SEC_COUNT}_${$(this).val()}"]`).val());
     });
-    $(`#total_question_${SEC_COUNT}`).prop('value',total_count);
+    $(`#total_question_${SEC_COUNT}`).prop('value', SECTIONAL_TOTAL_QUESTION_COUNT);
 }
 
 function questionsTemplateSectionalLavel(SEC_COUNT){
