@@ -1749,28 +1749,29 @@ class TaxonomyCreateL5(BaseHandler):
                 if selected_l2_exams in self.request.arguments:
                     question_from_selected_l2_ids = list(map(int, self.get_body_arguments(selected_l2_exams)))
 
-                que_template_list = self.get_body_arguments('que_template_%s' % (sect_index))
-                allowed_total_option_list = self.get_body_arguments('total_option_%s' % (sect_index))
-                pos_mark_list = self.get_body_arguments('pos_mark_%s' % (sect_index))
-                neg_mark_list = self.get_body_arguments('neg_mark_%s' % (sect_index))
-                body_arguments['mark_pos_%s' % (sect_index)] = pos_mark_list
-                body_arguments['mark_neg_%s' % (sect_index)] = neg_mark_list
-                que_tags = self.get_body_arguments('que_tags_%s' % sect_index, None)
-                difficulty_levels = self.get_body_arguments('que_difficulty_%s' % (sect_index))
-                required_questions_list = self.get_body_arguments('que_required_%s' % (sect_index))
-
+                tag_numbers = self.get_body_arguments('tag_number_%s' % (sect_index))
+               
                 # It is also possible that user made the test from this mode but didn't select any question tag so we break the loop at starting if no tag is found
-                if len(que_tags) == 0:
+                if len(tag_numbers) == 0:
                     break
 
+                body_arguments['mark_pos_%s' % (sect_index)] = []
+                body_arguments['mark_neg_%s' % (sect_index)] = []
+
                 temp_que_dist_data_json = dict()     #temporary dictionary used to add data to section_wise_que_dist_data_json
-                for que_tag_idx, que_tag in enumerate(que_tags, start=0):
-                    que_tag = int(que_tag)
-                    difficulty_level = difficulty_levels[que_tag_idx]
-                    required_questions = int(required_questions_list[que_tag_idx])
-                    total_options_allowed = allowed_total_option_list[que_tag_idx]
-                    pos_marks = pos_mark_list[que_tag_idx]
-                    neg_marks = neg_mark_list[que_tag_idx]
+
+                for tag_number in tag_numbers:
+                    que_template_list = self.get_body_arguments('que_template_%s_%s' % (sect_index, tag_number))
+                    allowed_total_option_list = self.get_body_argument('total_option_%s_%s' % (sect_index, tag_number))
+                    pos_marks = self.get_body_argument('pos_mark_%s_%s' % (sect_index, tag_number))
+                    neg_marks = self.get_body_argument('neg_mark_%s_%s' % (sect_index, tag_number))
+                    body_arguments['mark_pos_%s' % (sect_index)].append(pos_marks)
+                    body_arguments['mark_neg_%s' % (sect_index)].append(neg_marks)
+                    que_tag = int(self.get_body_argument('que_tags_%s_%s' % (sect_index, tag_number)))
+                    difficulty_level = self.get_body_argument('que_difficulty_%s_%s' % (sect_index, tag_number))
+                    required_questions = int(self.get_body_argument('que_required_%s_%s' % (sect_index, tag_number)))
+
+                    total_options_allowed = allowed_total_option_list
                     if total_options_allowed :
                         total_options_allowed = int(total_options_allowed)
 
@@ -1790,7 +1791,7 @@ class TaxonomyCreateL5(BaseHandler):
                         row['qid'] = [[_, [pos_marks, neg_marks]] for _ in row['qid']]
                         temp_que_dist_data_json[row['l5_id']][row['sec_id']]['qid'].extend(row['qid'])
 
-                    section_wise_que_dist_data_json[sect_index] = temp_que_dist_data_json
+                section_wise_que_dist_data_json[sect_index] = temp_que_dist_data_json
 
                 sect_index += 1
 
