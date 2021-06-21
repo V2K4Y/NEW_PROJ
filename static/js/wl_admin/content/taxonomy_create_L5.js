@@ -215,8 +215,9 @@ function getQuestionTags() {
             <div class="form-group row" id="que_tag_selected_l2_${SEC_COUNT}">
                 <label class="col-md-3">Search Level 2 Exams</label>
                 <div class="col-md-9">
-                    <select class="form-control" id="select_l2_exams_${SEC_COUNT}" name="selected_l2_exams_${SEC_COUNT}">
+                    <select class="form-control" id="select_l2_exams_${SEC_COUNT}" name="selected_l2_exams_${SEC_COUNT}" onchange="toggleTagNamesOption(this);" required>
                     </select>
+                    <div class="text-muted small" style="text-align:left">Choose any L2 exam to enable "Tag Names" option.</div>
                 </div>
             </div>
             <div class="form-group row" id="que_tag_header">
@@ -282,6 +283,7 @@ function getQuestionTags() {
     }
     if ($(`#check_all_exam_${SEC_COUNT - 1}`).prop('checked')){
         $(`#que_tag_selected_l2_${SEC_COUNT}`).hide();
+        $(`#que_tags_${QUE_TAG_COUNT - 1}`).removeAttr('disabled');
     }
     else{
         $(`#que_tag_selected_l2_${SEC_COUNT}`).show();
@@ -336,6 +338,15 @@ function getTagRowInputName(name_prefix) {
     return `${name_prefix}_${SEC_COUNT - 1}_${TAG_NUMBER}`;
 }
 
+function toggleTagNamesOption(elem){
+    if ($(elem).val().length) {
+        $(`#que_tags_${QUE_TAG_COUNT - 1}`).removeAttr('disabled');
+    }
+    else {
+        $(`#que_tags_${QUE_TAG_COUNT - 1}`).attr('disabled', true);
+    }
+}
+
 function addTagRow() {
     if($('.test_detail .btn-primary:last').prop('disabled') === false) {        // Checking for false here beacuse if we check for not i.e ! it can also execute for undefined.
         return generateAlert(false, "Please submit previous question selections first.");
@@ -348,7 +359,7 @@ function addTagRow() {
     let tag_row_html = `
         <div class="form-group row" id="que_tag_div_${QUE_TAG_COUNT}">
             <div class="col-md-2">
-                <select class="form-control" id="que_tags_${QUE_TAG_COUNT}" name="${getTagRowInputName('que_tags')}" onchange="addQuestionDifficultyDropdownOption('${QUE_TAG_COUNT}');" required></select>
+                <select class="form-control" id="que_tags_${QUE_TAG_COUNT}" name="${getTagRowInputName('que_tags')}" onchange="addQuestionDifficultyDropdownOption('${QUE_TAG_COUNT}');" required disabled></select>
             </div>
             <div class="col-md-2">
                 <select class="form-control select topic_tag_details_${QUE_TAG_COUNT}" multiple="multiple" id="que_template_${QUE_TAG_COUNT}" name="${getTagRowInputName('que_template')}" onchange="updateQuestions('${QUE_TAG_COUNT}');"></select>
