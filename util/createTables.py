@@ -159,6 +159,40 @@ To store meta data of tests
         Store the last date when marks for all questions of a test were updated
     • total_question_count
         Store the total no. of questions in a test
+    • topic_wise_created_test_configuration
+        Store the data for topic wise test creation:
+        e.g.:
+        {
+            "lang_supported": <list>,       # all supported language
+            "duration": <int>,              # duration in second
+            "sections": {
+                "<section_index>": {
+                    "topic_tag": [
+                        {
+                            "tag_id": <int>,            #This id is the primary key of eg_global_question_tags table
+                            "qtmpl_list": <list>,     # code of all selected q_tmpl
+                            "total_options_allowed": <int>,
+                            "difficulty_level": <int>,  # code of all selected qd_id
+                            "total_questions_added": <int>,
+                            "pos_marks": <float>,
+                            "neg_marks": <float>
+                        }
+                    ],
+                    "selected_source_exams": {
+                        <l2_id>: {
+                            <l3_id>: [l4_ids]
+                        }
+                    },
+                    "sect_name": {
+                        <str_lang_code>: <str>        # key is lang_code and value is section name
+                    },
+                    "pos_marks_list": <list>,     # store all +ve marks
+                    "neg_marks_list": <list>,     # store all -ve marks
+                    "sec_qtmpl_list": <list>,
+                    "total_option": <int>
+                }
+            }
+        }
     • topic_wise_test
         if the test is create by question topic then it should be true
 
@@ -199,6 +233,7 @@ CREATE TABLE eg_test_meta (
     test_qc_pass BOOLEAN NOT NULL DEFAULT FALSE,
     last_date_marks_updated TIMESTAMP WITH TIME ZONE,
     total_question_count INTEGER DEFAULT NULL,
+    topic_wise_created_test_configuration TEXT,
     topic_wise_test BOOLEAN,
     PRIMARY KEY (ID),
     FOREIGN KEY (ID) REFERENCES eg_tests(ID),
