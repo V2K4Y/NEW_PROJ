@@ -195,9 +195,9 @@
                             <div class="eg_user_info_wrapper" style="margin-top: 8%;"> 
                                 <span class="tsN_username" ng-bind="root_user_data.name != ''?root_user_data.name:'Welcome!'"></span> 
                                 <div class="tsN_user_links" ng-show="!root_user_data.name">
-                                    <a target="_self" ng-href="{{! createLogin() }}"><span  class="lang" key="login">Login</a> &nbsp;| &nbsp; 
+                                    <a target="_self" ng-href="{{! createLogin() }}"><span  class="lang" key="login">Login</a> 
                                     {% if r_data.get('whitelabel_priviledge_client') %}
-                                    <a target="_self" onclick="ga.getAll()[0].send('event', 'Hyperlink - Signup', 'Click', 'Not a Lead');" ng-href="{{! createSignup() }}"><span  class="lang" key="signup">Signup</span></a>
+                                    &nbsp;| &nbsp;<a target="_self" onclick="ga.getAll()[0].send('event', 'Hyperlink - Signup', 'Click', 'Not a Lead');" ng-href="{{! createSignup() }}"><span  class="lang" key="signup">Signup</span></a>
                                         {% if r_data.get('social_login_google_cl_id') %}
                                         <div id="g_id_onload"
                                             data-client_id="{{ r_data['social_login_google_cl_id'] }}.apps.googleusercontent.com"
@@ -205,8 +205,8 @@
                                             data-callback="handleCredentialResponse">
                                         </div>
                                         {% end %}
-                                    {% else %}
-                                    <a id="signup_button" target="_self" ng-href="{{! createSignup() }}">Signup</a>
+                                    {% elif r_data['id'] != 505 %}
+                                        &nbsp;| &nbsp;<a id="signup_button" target="_self" ng-href="{{! createSignup() }}">Signup</a>
                                     {% end %}
                                 </div>
                             </div>
