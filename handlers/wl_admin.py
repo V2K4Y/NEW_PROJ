@@ -1511,8 +1511,7 @@ class TaxonomyCreateL5(BaseHandler):
             optional_q.append(q); optional_q_args.append(question_from_selected_l2_ids)
 
         # CASE: difficulty_level
-        if difficulty_level.isdigit():
-            difficulty_level = int(difficulty_level)
+        if isinstance(difficulty_level, int):
             q = "EGQTM.difficulty_level = $%s" % (len(optional_q_args) + optional_argument_start_idx)
             optional_q.append(q); optional_q_args.append(difficulty_level)
 
@@ -1651,6 +1650,7 @@ class TaxonomyCreateL5(BaseHandler):
             question_from_selected_l2_ids = escape.json_decode(self.get_argument('selected_l2_exams'))
             que_template = escape.json_decode(self.get_argument('que_template'))
             difficulty_level = self.get_argument('difficulty_level', None)
+            difficulty_level = int(difficulty_level) if difficulty_level.isdigit() else difficulty_level
             lang_supported = list(map(int, escape.json_decode(self.get_argument('lang_supported'))))
             allowed_total_max_option = self.get_argument('allowed_total_max_option')
             if allowed_total_max_option:
@@ -1679,6 +1679,42 @@ class TaxonomyCreateL5(BaseHandler):
 
             # Create and return API response
             response_ds = [{"id": _['id'], "text": _['exam_name']} for _ in match_l2_exams]
+            return self.write_api_response(response_ds)
+        
+        elif action == 'get_topic_wise_created_test_configuration_data':
+            test_id = int(self.get_argument('test_id'))
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT topic_wise_created_test_configuration AS config_data
+                    FROM eg_test_meta
+                    WHERE ID = $1;
+                    '''
+                db_result_test_config_data = await connection.fetchrow(q, test_id)
+
+            if db_result_test_config_data:
+                if db_result_test_config_data['config_data']:
+                    return self.write_api_response(db_result_test_config_data['config_data'])
+                else:
+                    return self.write_api_response("", False, "Configuration data not found")
+            else:
+                return self.write_api_response("", False, "Test ID not found")
+
+        elif action == 'get_question_tag_name_by_tag_id':
+            tag_id = int(self.get_argument('tag_id'))
+            async with self.settings['pool'].acquire() as connection:
+                q = 'SELECT tag_name FROM eg_global_question_tags WHERE ID = $1;'
+                tag_name = await connection.fetchval(q, tag_id)
+            return self.write_api_response(tag_name)
+
+        elif action == 'get_l2_name':
+            l2_ids = escape.json_decode(self.get_argument('l2_ids'))
+            l2_ids = list(map(int, l2_ids))
+            async with self.settings['pool'].acquire() as connection:
+                q = 'SELECT ID, exam_name FROM eg_exams WHERE ID = ANY($1::INT[]);'
+                db_result_l2_details = await connection.fetch(q, l2_ids)
+            response_ds = [{'id': _['id'], 'text': _['exam_name']} for _ in db_result_l2_details]
+
             return self.write_api_response(response_ds)
 
     @userLevel7
@@ -1714,6 +1750,7 @@ class TaxonomyCreateL5(BaseHandler):
 
         if mode == 'test_by_question_topic':
             lang_supported = list(map(int, self.get_arguments('lang_supported')))
+            test_duration = int(self.get_body_argument('duration'))
             # We save all form arguments sent in request and delete mode key from it, and add que_dist_data_json so that DynamicTestCreation can handle the request.
             body_arguments = dict((key, value[0].decode("utf-8")) for key, value in self.request.arguments.items())
             body_arguments['lang_supported'] = list(map(str, lang_supported))
@@ -1744,37 +1781,69 @@ class TaxonomyCreateL5(BaseHandler):
             # If we get mode as 'test_by_question_topic' we prepare que_dist_json ds accordingly and pass that to DynamicTestCreation handler to complete the test creation process.
             section_wise_que_dist_data_json = dict()          # Organize dictionary with section count, l5, section, and question ids to forward to DynamicTestCreation
             sect_index = 0
+            topic_wise_created_test_configuration = {
+                'lang_supported':  lang_supported,
+                'duration':  test_duration,
+                'sections': dict()
+            }
             while True:
-                selected_l2_exams = "selected_l2_exams_%s" % (sect_index + 1)    #selected_l2_exams is used to check the conditional arguement which is only present when user want questions from selected exams otherwise by default it will select from all exams
-                if selected_l2_exams in self.request.arguments:
-                    question_from_selected_l2_ids = list(map(int, self.get_body_arguments(selected_l2_exams)))
-
-                tag_numbers = self.get_body_arguments('tag_number_%s' % (sect_index))
+                tag_ids_in_section = self.get_body_arguments('tag_ids_in_section_%s' % (sect_index))
                
                 # It is also possible that user made the test from this mode but didn't select any question tag so we break the loop at starting if no tag is found
-                if len(tag_numbers) == 0:
+                if len(tag_ids_in_section) == 0:
                     break
+                
+                if sect_index not in topic_wise_created_test_configuration:
+                    topic_wise_created_test_configuration['sections'][sect_index] = {
+                        'topic_tag': list(),
+                        'selected_source_exams': dict()
+                    }
 
-                body_arguments['mark_pos_%s' % (sect_index)] = []
-                body_arguments['mark_neg_%s' % (sect_index)] = []
+                selected_l2_exams = "selected_l2_exams_%s" % (sect_index + 1)    #selected_l2_exams is used to check the conditional arguement which is only present when user want questions from selected exams otherwise by default it will select from all exams
+                question_from_selected_l2_ids = list()
+                if selected_l2_exams in self.request.arguments:
+                    question_from_selected_l2_ids = list(map(int, self.get_body_arguments(selected_l2_exams)))
+                    topic_wise_created_test_configuration['sections'][sect_index]['selected_source_exams'] = {l2_id: dict() for l2_id in question_from_selected_l2_ids}
+
+                sect_name = {ls: self.get_body_argument('sect_name_%s_%s' % (sect_index, ls)) for ls in lang_supported}
+                pos_marks_list =  list(map(float, self.get_body_arguments('mark_pos_%s' % (sect_index))))
+                neg_marks_list =  list(map(float, self.get_body_arguments('mark_neg_%s' % (sect_index))))
+                sec_qtmpl_list =  list(map(int, self.get_body_arguments('sec_que_template_%s' % (sect_index))))
+                sec_total_option = int(self.get_body_argument('sec_total_option_%s' % (sect_index)))
+
+                topic_wise_created_test_configuration['sections'][sect_index]['sect_name'] = sect_name
+                topic_wise_created_test_configuration['sections'][sect_index]['pos_marks_list'] = pos_marks_list
+                topic_wise_created_test_configuration['sections'][sect_index]['neg_marks_list'] = neg_marks_list
+                topic_wise_created_test_configuration['sections'][sect_index]['sec_qtmpl_list'] = sec_qtmpl_list
+                topic_wise_created_test_configuration['sections'][sect_index]['total_option'] = sec_total_option
+                body_arguments['mark_pos_%s' % (sect_index)] = list()
+                body_arguments['mark_neg_%s' % (sect_index)] = list()
+
 
                 temp_que_dist_data_json = dict()     #temporary dictionary used to add data to section_wise_que_dist_data_json
 
-                for tag_number in tag_numbers:
-                    que_template_list = self.get_body_arguments('que_template_%s_%s' % (sect_index, tag_number))
-                    allowed_total_option_list = self.get_body_argument('total_option_%s_%s' % (sect_index, tag_number))
-                    pos_marks = self.get_body_argument('pos_mark_%s_%s' % (sect_index, tag_number))
-                    neg_marks = self.get_body_argument('neg_mark_%s_%s' % (sect_index, tag_number))
+                for tag_number in tag_ids_in_section:
+                    que_template_list = list(map(int, self.get_body_arguments('que_template_%s_%s' % (sect_index, tag_number))))
+                    total_options_allowed = int(self.get_body_argument('total_option_%s_%s' % (sect_index, tag_number)))
+                    pos_marks = float(self.get_body_argument('pos_mark_%s_%s' % (sect_index, tag_number)))
+                    neg_marks = float(self.get_body_argument('neg_mark_%s_%s' % (sect_index, tag_number)))
                     body_arguments['mark_pos_%s' % (sect_index)].append(pos_marks)
                     body_arguments['mark_neg_%s' % (sect_index)].append(neg_marks)
                     que_tag = int(self.get_body_argument('que_tags_%s_%s' % (sect_index, tag_number)))
                     difficulty_level = self.get_body_argument('que_difficulty_%s_%s' % (sect_index, tag_number))
+                    difficulty_level = int(difficulty_level) if difficulty_level.isdigit() else difficulty_level
                     required_questions = int(self.get_body_argument('que_required_%s_%s' % (sect_index, tag_number)))
 
-                    total_options_allowed = allowed_total_option_list
-                    if total_options_allowed :
-                        total_options_allowed = int(total_options_allowed)
-
+                    tag_details = {
+                        'tag_id': que_tag,
+                        'qtmpl_list': que_template_list,
+                        'total_options_allowed': total_options_allowed,
+                        'difficulty_level': difficulty_level,
+                        'total_questions_added': required_questions,
+                        'pos_marks': pos_marks,
+                        'neg_marks': neg_marks
+                    }
+                    topic_wise_created_test_configuration['sections'][sect_index]['topic_tag'].append(tag_details)
                     # fetch questions details
                     db_result_questions_data = await self.fetchQuestionsByQuestionsTopicId(L2_id, L3_id, difficulty_level, question_from_selected_l2_ids, que_tag, lang_supported, que_template_list, total_options_allowed, limit=required_questions) # pass count = 0 as we need the question details
                     # In this loop we restructure data as per que_dist_json as used in DynamicTestCreation
@@ -1797,6 +1866,7 @@ class TaxonomyCreateL5(BaseHandler):
 
             # Add que_dist_data_json to body_arguments and send request to DynamicTestCreation
             body_arguments['que_dist_data_json'] = escape.json_encode(section_wise_que_dist_data_json)
+            body_arguments['topic_wise_created_test_configuration'] = escape.json_encode(topic_wise_created_test_configuration)
             dynamic_test_creation_url = "%s/wl_admin/content/dynamic_test_creation?action=test_create&test_mode=que_topic_test" % self.eg_hosttable_meta['fqdn']
             cookie = {"eg_user": self.get_cookie("eg_user")}
             async with aiohttp.ClientSession(cookies=cookie) as session:
@@ -1821,6 +1891,7 @@ class TaxonomyCreateL5(BaseHandler):
             enable_optional_sec = self.get_body_argument('enable_optional_sec', None) == '1'
             mn_non_comp = self.get_body_argument('mn_non_comp', None)
             mx_non_comp = self.get_body_argument('mx_non_comp', None)
+            topic_wise_created_test_configuration = self.get_body_argument('topic_wise_created_test_configuration', None)
             # Bevioural change based on "origin_source"
             if origin_source is None:
                 '''
@@ -1992,8 +2063,8 @@ class TaxonomyCreateL5(BaseHandler):
                     new_l5_id = await connection.fetchval(q, L5_DATA['test_name'], L5_DATA['qdata'], L5_DATA['answer'], L5_DATA['sect_data'], L5_DATA['duration'], L4_id)
                     self.settings['log'].info(" ## DB_CALL: Create new Test with ID: %s" % new_l5_id)
                     # Update eg_testmeta
-                    q = "INSERT INTO eg_test_meta(ID, origin_source, origin_wl_id, visibility, lang_supported) VALUES($1, $2, $3, $4, $5);"
-                    await connection.execute(q, new_l5_id, origin_source, self.eg_hosttable_prefix, test_visibilty, escape.json_encode(lang_supported))
+                    q = "INSERT INTO eg_test_meta(ID, origin_source, origin_wl_id, visibility, lang_supported, topic_wise_created_test_configuration) VALUES($1, $2, $3, $4, $5, $6);"
+                    await connection.execute(q, new_l5_id, origin_source, self.eg_hosttable_prefix, test_visibilty, escape.json_encode(lang_supported), topic_wise_created_test_configuration)
                     self.settings['log'].info(" ## DB_CALL: Updated eg_test_meta with new Test ID: %s" % new_l5_id)
 
             # This redirect behaviour is checked in the handler DynamicTestCreation as a sign of success.
