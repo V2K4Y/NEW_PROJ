@@ -2,10 +2,8 @@
 let SEC_COUNT = 0;
 let LANG_MAP = {};
 let QUE_TAG_COUNT = 0;
-let QUE_TAG_HTML = "";
 let MODE = "";
 let TAG_DIFFICULTY_MAPPING = {};
-let SHOW_TOPIC_TAG_TABLE_HEADING_ROW = false;
 let TAG_NUMBER = 0;
 let SECTIONAL_TOTAL_QUESTION_COUNT = 0;  
 
@@ -51,7 +49,6 @@ function addSection() {
         return;
     }
     $('.remove_button').prop('disabled', true);
-    SHOW_TOPIC_TAG_TABLE_HEADING_ROW = true;
     // First section click actions
     if (SEC_COUNT == 0) {
         $('#infoModal').modal("show");                          // Show instructions in modal
@@ -182,7 +179,7 @@ function addSection() {
         } else {
             // Add Questions button
             html += `
-                <button id="add_questions_${SEC_COUNT}" class="btn btn-sm btn-warning" type="button" style="margin-bottom:10px;" onclick="getQuestionTags();">
+                <button id="add_questions_${SEC_COUNT}" class="btn btn-sm btn-warning" type="button" style="margin-bottom:10px;" onclick="generateQuestionTagRowHtml();">
                     <i class="fa fa-plus"></i>&nbsp; Add Questions
                 </button>`;
         }
@@ -198,7 +195,7 @@ function addSection() {
     SEC_COUNT += 1;
 }
 
-function getQuestionTags() {
+function generateQuestionTagRowHtml() {
     // General existing form checks
     if (!$('form')[0].checkValidity()) {
         $('form').find(':submit').click();
@@ -209,14 +206,15 @@ function getQuestionTags() {
     let tag_id = `#que_tags_${QUE_TAG_COUNT}`;
     // We add the header row html only if add questions button is clicked first time
     $(document).off('keypress', '.select2-search__field');
-    if(QUE_TAG_COUNT === 0 || SHOW_TOPIC_TAG_TABLE_HEADING_ROW) {
+    if($(`input[name="tag_number_${SEC_COUNT - 1}"]`).length == 0) {
         let question_tags_header_html = `
             <hr id="que_tag_hr" style="margin-top:20px; margin-bottom:20px;">
             <div class="form-group row" id="que_tag_selected_l2_${SEC_COUNT}">
                 <label class="col-md-3">Search Level 2 Exams</label>
                 <div class="col-md-9">
-                    <select class="form-control" id="select_l2_exams_${SEC_COUNT}" name="selected_l2_exams_${SEC_COUNT}">
+                    <select class="form-control" id="select_l2_exams_${SEC_COUNT}" name="selected_l2_exams_${SEC_COUNT}" onchange="toggleTagNamesOption(this);" required>
                     </select>
+                    <div class="text-muted small" style="text-align:left">Choose any L2 exam to enable "Tag Names" option.</div>
                 </div>
             </div>
             <div class="form-group row" id="que_tag_header">
@@ -268,20 +266,20 @@ function getQuestionTags() {
             </div>`;
         $('.test_detail .btn:last').before(question_tags_header_html);
         TAG_NUMBER = 0;
-        addTagRow();
+        addInputFieldsInTagRow();
         QUE_TAG_COUNT += 1;
-        SHOW_TOPIC_TAG_TABLE_HEADING_ROW = false;
     } else {
         if(!$(`#que_required_${QUE_TAG_COUNT-1}`).val()) {
             generateAlert(false, "You have already selected all possible combination of that Tag and Que Difficulty, Please change the question tag to continue.");
             return;
         }
         TAG_NUMBER += 1;
-        addTagRow();
+        addInputFieldsInTagRow();
         QUE_TAG_COUNT += 1;
     }
     if ($(`#check_all_exam_${SEC_COUNT - 1}`).prop('checked')){
         $(`#que_tag_selected_l2_${SEC_COUNT}`).hide();
+        $(`#que_tags_${QUE_TAG_COUNT - 1}`).removeAttr('disabled');
     }
     else{
         $(`#que_tag_selected_l2_${SEC_COUNT}`).show();
@@ -336,7 +334,17 @@ function getTagRowInputName(name_prefix) {
     return `${name_prefix}_${SEC_COUNT - 1}_${TAG_NUMBER}`;
 }
 
-function addTagRow() {
+function toggleTagNamesOption(elem){
+    if ($(elem).val().length) {
+        $(`#que_tags_${QUE_TAG_COUNT - 1}`).removeAttr('disabled');
+    }
+    else {
+        $(`#que_tags_${QUE_TAG_COUNT - 1}`).attr('disabled', true);
+    }
+}
+
+function addInputFieldsInTagRow() {
+    let disable_tag_name_attr = $(`input[name="tag_number_${SEC_COUNT - 1}"]`).length == 0 ? 'disabled' : '';
     if($('.test_detail .btn-primary:last').prop('disabled') === false) {        // Checking for false here beacuse if we check for not i.e ! it can also execute for undefined.
         return generateAlert(false, "Please submit previous question selections first.");
     }
@@ -348,7 +356,7 @@ function addTagRow() {
     let tag_row_html = `
         <div class="form-group row" id="que_tag_div_${QUE_TAG_COUNT}">
             <div class="col-md-2">
-                <select class="form-control" id="que_tags_${QUE_TAG_COUNT}" name="${getTagRowInputName('que_tags')}" onchange="addQuestionDifficultyDropdownOption('${QUE_TAG_COUNT}');" required></select>
+                <select class="form-control" id="que_tags_${QUE_TAG_COUNT}" name="${getTagRowInputName('que_tags')}" onchange="addQuestionDifficultyDropdownOption('${QUE_TAG_COUNT}');" required  ${disable_tag_name_attr}></select>
             </div>
             <div class="col-md-2">
                 <select class="form-control select topic_tag_details_${QUE_TAG_COUNT}" multiple="multiple" id="que_template_${QUE_TAG_COUNT}" name="${getTagRowInputName('que_template')}" onchange="updateQuestions('${QUE_TAG_COUNT}');"></select>
@@ -505,7 +513,7 @@ function removeTagRow(tag_row) {
     $(`#line_${tag_row}`).remove();
     $(`#que_tag_div_${tag_row}`).remove();
     QUE_TAG_COUNT -= 1;
-    if(QUE_TAG_COUNT === 0) {
+    if($(`input[name="tag_number_${SEC_COUNT - 1}"]`).length == 0) {
         $(`#que_tag_header, #que_tag_hr, #que_tag_selected_l2_${SEC_COUNT}`).remove();
         $(`.question_marks, #check_all_exam_${SEC_COUNT - 1}, #sec_que_template_${SEC_COUNT - 1}`).removeAttr("disabled");
         // remove disabled from total option at sectional level only if "Single Choice" or "Multiple Choice" are selected at the question template in the sectional level
