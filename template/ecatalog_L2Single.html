@@ -91,7 +91,7 @@
 	<div class="TS_head_bg" style="background:url('static/images/L0_Images/{{ data['L0_id'] }}.png') 100% 100%">
 		<div class="container">
 			<div class="row exam_course_details">
-				<h1 class="exam_course_heading">{{ data['seo_l2_name'] or data['L2_name'] }}</h1>
+				<h1 class="exam_course_heading">{{ (data['seo_l2_name'] or data['L2_name']) if r_data.get('whitelabel_priviledge_client') else data['L2_name'] }}</h1>
 				<div class="{% if r_data['id'] in [276, 279] %}col-xs-12 col-sm-12 col-md-12{% else %}col-xs-4 col-sm-4 col-md-4{% end %} tst_user_exam_nob tst_user_exam_seprator">
 					{% if r_data.get('whitelabel_priviledge_client') %}
 						<b ng-bind="exam_stat.test_and_quizes.toLocaleString('en-IN')"></b>
