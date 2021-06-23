@@ -313,15 +313,10 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
                 SELECT L2.exam_name AS JA, L3.section_name AS JB, L4.section_name AS JC, L2.ID AS count_param
                 FROM eg_exams AS L2
                 INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
+                INNER JOIN eg_l3_id_package_map AS LIPM ON  LIPM.l3_id = L3.ID
                 INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
                 INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
-                WHERE L4.ID IN (
-                    SELECT _L4.ID
-                    FROM eg_l3_id_package_map AS LIPM
-                    INNER JOIN eg_sections AS _L3 ON _L3.ID = LIPM.l3_id
-                    INNER JOIN eg_sections AS _L4 ON _L4.parent_id = _L3.ID
-                    WHERE LIPM.package_id = $1
-                ) %s
+                WHERE LIPM.package_id = $1 %s
                 ORDER BY L3.popularity, L4.popularity;
                 ''' % (eg_hosttable_prefix, priviledge_client_l2_id_exclusion_query_condition)
 
@@ -330,19 +325,12 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
             q = '''
                 SELECT L3.section_name AS JA, L4.section_name AS JB, L5.test_name AS JC, L3.id AS count_param
                 FROM eg_sections AS L3
+                INNER JOIN eg_l3_id_package_map AS LIPM ON  LIPM.l3_id = L3.ID
                 INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
                 INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
                 INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
                 INNER JOIN eg_test_meta AS ETM ON L5.ID = ETM.ID
-                WHERE L4.ID IN (
-                    SELECT _L4.ID
-                    FROM eg_l3_id_package_map AS LIPM
-                    INNER JOIN eg_sections AS _L3 ON _L3.ID = LIPM.l3_id
-                    INNER JOIN eg_sections AS _L4 ON _L4.parent_id = _L3.ID
-                    INNER JOIN eg_tests AS _L5 ON _L5.section_id = _L4.ID
-                    INNER JOIN eg_test_meta AS L5_meta ON L5_meta.ID = L5.ID
-                    WHERE LIPM.package_id = $1 AND L5_meta.visibility = 9
-                )
+                WHERE LIPM.package_id = $1 AND ETM.visibility = 9
                 ORDER BY L3.popularity, L4.popularity, ETM.popularity;
                 ''' % (eg_hosttable_prefix)
 
