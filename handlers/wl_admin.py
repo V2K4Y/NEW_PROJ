@@ -7740,7 +7740,7 @@ class PaymentAnalytics(BaseHandler):
                     FROM eg_%s_payment_transactions AS PT
                     LEFT JOIN eg_%s_coupons AS EC ON PT.coupon_id=EC.ID
                     INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
-                    INNER JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id
+                    LEFT JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id
                     INNER JOIN eg_xda_devices AS XDA ON XDA.ID=PT.xda_device_id
                     LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=PT.android_app_package_version_id
                     LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
@@ -7756,7 +7756,7 @@ class PaymentAnalytics(BaseHandler):
                         FROM eg_%s_payment_transactions AS PT
                         LEFT JOIN eg_%s_coupons AS EC ON PT.coupon_id=EC.ID
                         INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
-                        INNER JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id
+                        LEFT JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id
                         INNER JOIN eg_xda_devices AS XDA ON XDA.ID=PT.xda_device_id
                         LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=PT.android_app_package_version_id
                         LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
