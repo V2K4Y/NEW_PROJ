@@ -2608,9 +2608,14 @@ class DynamicTestCreation(BaseHandler):
                             # separate qid from the list
                             qid = qid[0]
                         # Extract que & ans from origin
+                        dest_que =  qid
                         raw_que = marked_l5s_for_duplication[l5_id]['qdata_reformed'][origin_sec_id]['sec_questions'][qid]
                         raw_ans = marked_l5s_for_duplication[l5_id]['answer'][origin_sec_id][qid]
                         que_difficulty_level = raw_que.get('qd_id')
+                        if dest_que in [_['qid'] for _ in dest_sec_handle['sec_questions']]:
+                            # if this qid is already added then generate a new qid for the same question. 
+                            dest_que = uuid4().hex
+                            raw_que['qid'] = dest_que
                         # Add passage data if present
                         pid = raw_que.get('pid')
                         if pid:
@@ -2634,8 +2639,8 @@ class DynamicTestCreation(BaseHandler):
                             que_template = raw_que['qtmpl']
                             allowed_total_option = len(raw_ans[lang_code][0])
                             l2_tag_duplication_list.append([l2_id, int(l5_id), origin_sec_id, qid, int(lang_code)])
-                            ques_tag_duplication_list.append([int(l5_id), origin_sec_id, qid, new_l5_ds['id'], dest_sec_id, int(lang_code), que_difficulty_level, que_template, allowed_total_option, raw_que.get('pid')])
-                            qp_qc_duplication_list.append([int(l5_id), origin_sec_id, qid, new_l5_ds['id'], dest_sec_id, lang_code, True])
+                            ques_tag_duplication_list.append([int(l5_id), origin_sec_id, qid, new_l5_ds['id'], dest_sec_id, int(lang_code), que_difficulty_level, que_template, allowed_total_option, raw_que.get('pid'), dest_que])
+                            qp_qc_duplication_list.append([int(l5_id), origin_sec_id, qid, new_l5_ds['id'], dest_sec_id, lang_code, True, dest_que])
 
                         # Update max marks, negative marks, and order sign in destination
                         raw_que['max_marks'] = dest_pos_marks_per_que
@@ -2647,7 +2652,7 @@ class DynamicTestCreation(BaseHandler):
                         raw_que['order_sign'] = order_sign
                         # Update que & ans in destination
                         dest_sec_handle['sec_questions'].append(raw_que)
-                        new_l5_ds['answer'][dest_sec_id][qid] = raw_ans
+                        new_l5_ds['answer'][dest_sec_id][dest_que] = raw_ans
                 return test_has_passages, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list
 
             async with self.settings['pool'].acquire() as connection:
@@ -2798,7 +2803,7 @@ class DynamicTestCreation(BaseHandler):
                         # Insert question rows in eg_global_question_tag_mapping
                         q = '''
                             INSERT INTO eg_global_question_tag_mapping (l5_id, sec_id, q_id, que_topic_id, lang_id, difficulty_level, que_template, total_option, que_signature, pid)
-                                SELECT $4, $5, q_id, que_topic_id, $6, $7, $8, $9, que_signature, $10
+                                SELECT $4, $5, $11, que_topic_id, $6, $7, $8, $9, que_signature, $10
                                 FROM eg_global_question_tag_mapping
                                 WHERE l5_id = $1 AND sec_id = $2 AND q_id = $3 AND lang_id = $6;
                             '''
@@ -2807,7 +2812,7 @@ class DynamicTestCreation(BaseHandler):
                         # Insert question rows in eg_question_question_pass_tracking
                         q = '''
                             INSERT INTO eg_%s_question_question_pass_tracking (test_id, sec_id, q_id, lang_code, qp_user_id, qp_date, qp_review_fail_user_id, qp_review_fail_date, qp_review_fail_comment, qp_review_fail_screenshots, status, force_recheck)
-                                SELECT $4, $5, q_id, lang_code, qp_user_id, qp_date, qp_review_fail_user_id, qp_review_fail_date, qp_review_fail_comment, qp_review_fail_screenshots, status, $7
+                                SELECT $4, $5, $8, lang_code, qp_user_id, qp_date, qp_review_fail_user_id, qp_review_fail_date, qp_review_fail_comment, qp_review_fail_screenshots, status, $7
                                 FROM eg_%s_question_question_pass_tracking
                                 WHERE test_id = $1 AND sec_id = $2 AND q_id = $3 AND lang_code = $6;
                             ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
@@ -2816,7 +2821,7 @@ class DynamicTestCreation(BaseHandler):
                         # Insert question rows in eg_question_quality_check_tracking
                         q = '''
                             INSERT INTO eg_%s_question_quality_check_tracking (test_id, sec_id, q_id, lang_code, qc_user_id, qc_date, qc_review_user_id, qc_review_date, qc_review_fail_comment, qc_review_fail_screenshots, passed_qc_review_fail_user_id, passed_qc_review_fail_date, passed_qc_review_fail_comment, passed_qc_review_fail_screenshots, status, force_recheck)
-                                SELECT $4, $5, q_id, lang_code, qc_user_id, qc_date, qc_review_user_id, qc_review_date, qc_review_fail_comment, qc_review_fail_screenshots, passed_qc_review_fail_user_id, passed_qc_review_fail_date, passed_qc_review_fail_comment, passed_qc_review_fail_screenshots, status, $7
+                                SELECT $4, $5, $8, lang_code, qc_user_id, qc_date, qc_review_user_id, qc_review_date, qc_review_fail_comment, qc_review_fail_screenshots, passed_qc_review_fail_user_id, passed_qc_review_fail_date, passed_qc_review_fail_comment, passed_qc_review_fail_screenshots, status, $7
                                 FROM eg_%s_question_quality_check_tracking
                                 WHERE test_id = $1 AND sec_id = $2 AND q_id = $3 AND lang_code = $6;
                             ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
