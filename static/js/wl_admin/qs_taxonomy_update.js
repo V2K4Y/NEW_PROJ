@@ -145,7 +145,8 @@ function updateL5_SectionMarksCallback(data) {
         'slug_pos': data.slug_pos,
         'slug_neg': data.slug_neg,
         'curr_que': data.curr_que,
-        'sec_topic': data.sec_topic
+        'sec_topic': data.sec_topic,
+        'topic_tag_ids_which_must_has_passage': data.topic_tag_ids_which_must_has_passage
     });
     // Update the modal used for loading data from another question.
     /*

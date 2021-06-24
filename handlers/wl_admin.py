@@ -15,7 +15,7 @@ from settings import (broadcastUpdate, initializeWhiteLabelClientConfig,
                       replaceSupSub, saveFileUsingFileHandle, saveImageFileUsingFileHandle, deleteImageFileUsingIdFilename, generateType3Coupons,
                       seo_transform, updateCouponPopupJSON, updateNewL3packageMap, getDeviceIdsUsingXDAHeaders,
                       updatePackInfo, sendMailNotification, lazyUpdateClientJSONFiles, getDateUnitUsingDaysgap, 
-                      externalServices, sanitizePhoneNo, requestHandlerErrorLogging, getWhitelabelClientMediaLocation)
+                      externalServices, sanitizePhoneNo, requestHandlerErrorLogging, getWhitelabelClientMediaLocation, getTopicTagIdsWhichMustHasPassage)
 
 from .api import (L2Details, awaitPaymentSuccess, razorPayPrePayment,
                   genPaySuccessAttrs, verifyrazorPayPostPayment, zeroAmountPrePayment)
@@ -723,7 +723,7 @@ class AddQuestion(BaseHandler):
         qa_template = int(self.get_body_argument('qa_template'))
         qa_topic_id = self.get_body_argument('qa_topic_id', None)
         qa_difficulty_id = self.get_body_argument('qa_difficulty_id', None)
-
+  
         '''
         "edit_delete_passage" can be in following states:
             a. None     - No change to passage state
@@ -799,6 +799,10 @@ class AddQuestion(BaseHandler):
             if not qa_topic_id.isdigit():
                 return self.write("<h1>Incorrect qa_topic_id</h1>")
             qa_topic_id = int(qa_topic_id)
+            topic_tag_ids_which_must_has_passage = getTopicTagIdsWhichMustHasPassage()
+            if qa_topic_id in topic_tag_ids_which_must_has_passage:
+                if not passage:
+                    return self.write("<h1>This Topic Tag must has Passage, Try again with Passage for this Topic Tag or change the Topic Tag</h1>")
         # Check for "lang_code"
         if not lang_code.isdigit():
             return self.write("<h1>Incorrect language code</h1>")

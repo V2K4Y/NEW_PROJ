@@ -14,7 +14,7 @@ from tornado.web import HTTPError, escape
 
 from settings import (broadcastUpdate, externalServices,
                       privilegeClientL1L2L3L4Creation, replaceImage,
-                      replaceSupSub, sendMailNotification, createMenuJson, getDateUnitUsingDaysgap, getWhitelabelClientMediaLocation, saveImageFileUsingFileHandle)
+                      replaceSupSub, sendMailNotification, createMenuJson, getDateUnitUsingDaysgap, getWhitelabelClientMediaLocation, saveImageFileUsingFileHandle, getTopicTagIdsWhichMustHasPassage)
 
 from . import services
 from .base import (BaseHandler, adminauthenticated, privdomainauthenticated,
@@ -1997,7 +1997,8 @@ class UpdateAjaxL5_SectionMarks(BaseHandler):
                 'slug_neg': sec_node['slug_neg'],
                 'curr_que': sec_node['q_count']+1,
                 'sec_topic': que_tag_data_ds,
-                'lang_supported': escape.json_decode(db_result_test_data['lang_supported'])
+                'lang_supported': escape.json_decode(db_result_test_data['lang_supported']),
+                'topic_tag_ids_which_must_has_passage': getTopicTagIdsWhichMustHasPassage()
             }
             # TODO: Update the below to use `write_api_response`
             self.write(data)
@@ -2026,7 +2027,8 @@ class updateAjaxQuePreload(BaseHandler):
             'sec_topic': None,
             'qa_topic_id': None,
             'qa_difficulty_id': None,
-            'qc_details': None
+            'qc_details': None,
+            'topic_tag_ids_which_must_has_passage': getTopicTagIdsWhichMustHasPassage()
         }
         q_no = int(self.get_argument('q_no'))
         L2_id = int(self.get_argument('qs_L2'))
