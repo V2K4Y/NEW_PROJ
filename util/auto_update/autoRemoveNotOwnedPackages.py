@@ -627,6 +627,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *premium_packages
             ]
         },
+        # examprep.vcoedutech.com
+        505: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
         # testbasket.in
         517: {
             'allow_only_owned_packs': False,
