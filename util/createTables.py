@@ -2965,6 +2965,34 @@ CREATE TABLE eg_%s_question_question_pass_tracking (
     UNIQUE (test_id, sec_id, q_id, lang_code, status)
 );
 '''
+
+'''
+Holds records of origin and destinition source 
+    • dest_l5_id                        : L5 ID of a destination test
+    • dest_sec_id                       : Section ID of destination test
+    • dest_q_id                         : Question ID of destination test
+    • question_source_location          : Store the source location of question in JSON Format
+                                          {
+                                              'l5_id': L5 ID of source test,
+                                              'sec_id': Section ID of source test,
+                                              'q_id': Question ID of source test 
+                                          }
+    • date_created                      : Timestamp when new test is created
+
+'''
+eg_dtc_question_origin_source = '''
+CREATE TABLE eg_dtc_question_origin_source (
+    ID SERIAL NOT NULL,
+    dest_l5_id INTEGER NOT NULL,
+    dest_sec_id VARCHAR(255) NOT NULL,
+    dest_q_id VARCHAR(255) NOT NULL,
+    question_source_location TEXT NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (dest_l5_id) REFERENCES eg_tests(ID),
+    UNIQUE (dest_l5_id, dest_sec_id, dest_q_id)
+);
+'''
 ################################################################################################################
 
 ################################################################################################################
@@ -3480,6 +3508,7 @@ async def addMainTables(pool):
             await connection.execute(eg_tracking_testseries_book_project_activities)
             await connection.execute(eg_tracking_l2_single_page_details)
             await connection.execute(eg_tracking_question_deletion)
+            await connection.execute(eg_dtc_question_origin_source)
             await connection.execute(eg_user_tracking_for_update_solution)
             await connection.execute(eg_analytics_android_app_rating)
             await connection.execute(eg_analytics_android_app_crashes)

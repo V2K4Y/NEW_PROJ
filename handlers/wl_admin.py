@@ -2569,7 +2569,7 @@ class DynamicTestCreation(BaseHandler):
                 section[data_type][new_data_id] = old_data
                 return new_data_id
 
-            def copyQuestionFromOriginalReferenceToDestination(sec_distribution, test_has_passages, prev_group_code, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list):
+            def copyQuestionFromOriginalReferenceToDestination(origin_l5_id, sec_distribution, test_has_passages, prev_group_code, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list):
                 '''
                 Copy questions from original references to destination.
 
@@ -2609,8 +2609,8 @@ class DynamicTestCreation(BaseHandler):
                             qid = qid[0]
                         # Extract que & ans from origin
                         dest_que =  qid
-                        raw_que = marked_l5s_for_duplication[l5_id]['qdata_reformed'][origin_sec_id]['sec_questions'][qid]
-                        raw_ans = marked_l5s_for_duplication[l5_id]['answer'][origin_sec_id][qid]
+                        raw_que = marked_l5s_for_duplication[origin_l5_id]['qdata_reformed'][origin_sec_id]['sec_questions'][qid]
+                        raw_ans = marked_l5s_for_duplication[origin_l5_id]['answer'][origin_sec_id][qid]
                         que_difficulty_level = raw_que.get('qd_id')
                         if dest_que in [_['qid'] for _ in dest_sec_handle['sec_questions']]:
                             # if this qid is already added then generate a new qid for the same question. 
@@ -2622,7 +2622,7 @@ class DynamicTestCreation(BaseHandler):
                             test_has_passages = True
                             if pid not in src_sec_old_pid_new_pid_mapping:
                                 # Extract old passage data
-                                old_passage_data = marked_l5s_for_duplication[l5_id]['qdata_reformed'][origin_sec_id]['passages'][pid]
+                                old_passage_data = marked_l5s_for_duplication[origin_l5_id]['qdata_reformed'][origin_sec_id]['passages'][pid]
                                 # Add this passage into destination section handle, and get the new passage id
                                 new_pid = getNewTopicAndPassageId(dest_sec_handle, old_passage_data, 'passages')
                                 # Add the new passage id into mapping which we will use to convert into its new id and put a reference in the question node
@@ -2633,14 +2633,20 @@ class DynamicTestCreation(BaseHandler):
                                 prev_group_code += 1
                         else:
                             prev_group_code += 1
-
+                            
+                        question_source_location = {
+                            'l5_id': origin_l5_id,
+                            'sec_id': origin_sec_id,
+                            'q_id': qid
+                        }
+                        question_source_location_list.append([new_l5_ds['id'], dest_sec_id, qid, escape.json_encode(question_source_location)])
                         for lang_code in lang_supported:
                             que_difficulty_level = int(que_difficulty_level) if que_difficulty_level else None
                             que_template = raw_que['qtmpl']
                             allowed_total_option = len(raw_ans[lang_code][0])
-                            l2_tag_duplication_list.append([l2_id, int(l5_id), origin_sec_id, qid, int(lang_code)])
-                            ques_tag_duplication_list.append([int(l5_id), origin_sec_id, qid, new_l5_ds['id'], dest_sec_id, int(lang_code), que_difficulty_level, que_template, allowed_total_option, raw_que.get('pid'), dest_que])
-                            qp_qc_duplication_list.append([int(l5_id), origin_sec_id, qid, new_l5_ds['id'], dest_sec_id, lang_code, True, dest_que])
+                            l2_tag_duplication_list.append([l2_id, int(origin_l5_id), origin_sec_id, qid, int(lang_code)])
+                            ques_tag_duplication_list.append([int(origin_l5_id), origin_sec_id, qid, new_l5_ds['id'], dest_sec_id, int(lang_code), que_difficulty_level, que_template, allowed_total_option, raw_que.get('pid'), dest_que])
+                            qp_qc_duplication_list.append([int(origin_l5_id), origin_sec_id, qid, new_l5_ds['id'], dest_sec_id, lang_code, True, dest_que])
 
                         # Update max marks, negative marks, and order sign in destination
                         raw_que['max_marks'] = dest_pos_marks_per_que
@@ -2653,7 +2659,7 @@ class DynamicTestCreation(BaseHandler):
                         # Update que & ans in destination
                         dest_sec_handle['sec_questions'].append(raw_que)
                         new_l5_ds['answer'][dest_sec_id][dest_que] = raw_ans
-                return test_has_passages, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list
+                return test_has_passages, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list
 
             async with self.settings['pool'].acquire() as connection:
                 # Get ID of newly created test as we don't know it explicitly
@@ -2702,18 +2708,19 @@ class DynamicTestCreation(BaseHandler):
                     l2_tag_duplication_list = list()         # Restructuring data into list to use it into query for inserting l2 tags into eg_l2_id_global_question_tags_mapping
                     ques_tag_duplication_list = list()       # Restructuring data into list to use it into query for inserting question rows in eg_global_question_tag_mapping
                     qp_qc_duplication_list = list()          # Restructuring data into list to use it into query for inserting question rows in eg_question_question_pass_tracking, eg_question_quality_check_tracking
+                    question_source_location_list = list()   # Restructuring data into list to use it into query for inserting question source location and question destination in row in eg_dtc_question_origin_source
                     test_has_passages = False                                                # We will use this key to later update the eg_test_meta
                     if test_mode == "que_topic_test":
                         # Copy questions from original references to destination
                         for sect_count in que_dist_data_json:
                             prev_group_code = -1    # Here we declare prev_group_code = -1, because we set the prev_group_code by adding 1
-                            for l5_id, sec_distribution in que_dist_data_json[sect_count].items():
-                                test_has_passages, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list = copyQuestionFromOriginalReferenceToDestination(sec_distribution, test_has_passages, prev_group_code, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list)
+                            for origin_l5_id, sec_distribution in que_dist_data_json[sect_count].items():
+                                test_has_passages, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list = copyQuestionFromOriginalReferenceToDestination(origin_l5_id, sec_distribution, test_has_passages, prev_group_code, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list)
                     else:
                         prev_group_code = -1    # Here we declare prev_group_code = -1, because we set the prev_group_code by adding 1
                         # Copy questions from original references to destination
-                        for l5_id, sec_distribution in que_dist_data_json.items():
-                            test_has_passages, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list = copyQuestionFromOriginalReferenceToDestination(sec_distribution, test_has_passages, prev_group_code, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list)
+                        for origin_l5_id, sec_distribution in que_dist_data_json.items():
+                            test_has_passages, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list = copyQuestionFromOriginalReferenceToDestination(origin_l5_id, sec_distribution, test_has_passages, prev_group_code, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list)
 
                     # Sanitize que data, answer data and passage data i.e if newly created test has only one language and these data exist in two languages then delete the extra data.
                     for section in new_l5_ds['qdata']['sec_details']:
@@ -2829,6 +2836,9 @@ class DynamicTestCreation(BaseHandler):
 
                         q = "UPDATE eg_tests SET qdata = $1, answer = $2, sect_data = $3 WHERE ID = $4;"
                         await connection.execute(q, new_l5_ds['qdata'], new_l5_ds['answer'], new_l5_ds['sect_data'], new_l5_ds['id'])
+
+                        q = "INSERT INTO eg_dtc_question_origin_source (dest_l5_id, dest_sec_id, dest_q_id, question_source_location) VALUES($1, $2, $3, $4)"
+                        await connection.executemany(q, question_source_location_list)
 
                         topic_wise_test = True if test_mode == "que_topic_test" else None
                         # Update total_question_count and que_topic_test in eg_test_meta table
