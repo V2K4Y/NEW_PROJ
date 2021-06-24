@@ -1065,7 +1065,7 @@ class TestReportSubmissionData(BaseHandler):
 
         async with self.settings['pool'].acquire() as connection:
             q = '''
-                SELECT ET.qdata, ET.answer, ETM.lang_supported, UR.report_insight, UR.default_language, ETTTSPC.qdata AS updated_qdata_for_passage
+                SELECT ET.ID AS test_id, ET.qdata, ET.answer, ETM.lang_supported, UR.report_insight, UR.default_language, ETTTSPC.qdata AS updated_qdata_for_passage
                 FROM eg_tests AS ET
                 INNER JOIN eg_%s_user_report AS UR ON ET.ID = UR.test_id
                 INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
@@ -1112,6 +1112,11 @@ class TestReportSubmissionData(BaseHandler):
 
                 # Arrange them for access later while creating DS for frontend
                 question_tag_mapping = {row['q_id']: row['tag_name'] for row in db_result_question_tags} if db_result_question_tags else None
+
+                db_result_dtc_question_origin_source_location = None
+                if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                    q = "SELECT dest_q_id, question_source_location FROM eg_dtc_question_origin_source WHERE dest_l5_id = $1 AND dest_sec_id = $2;"
+                    db_result_dtc_question_origin_source_location = await connection.fetch(q, res['test_id'], sec_id)
 
         '''
         Content team has splitted the passage part from q_string in some tests.
@@ -1256,6 +1261,10 @@ class TestReportSubmissionData(BaseHandler):
                         }
                 
             response_ds['qc_ids'] = quality_checked_q_ids
+
+            if db_result_dtc_question_origin_source_location:
+                question_source_location_q_ids = {_['dest_q_id']: _['question_source_location'] for _ in db_result_dtc_question_origin_source_location}
+                response_ds['dtc_question_origin_source_location_q_ids'] = question_source_location_q_ids
 
         self.write_api_response(response_ds)
 
