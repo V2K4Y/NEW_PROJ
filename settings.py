@@ -159,38 +159,39 @@ async def get_config():
 General functions to be available throughout tornado by imports.
 Main idea behind this is, not to overload BaseHandler. Because that class is instantiated for every single request.
 Hence trying to keep it as light as possible. Listed below are those functions:
-    01. seo_transform()                   : This small child does the transformation of a string to a url friendly string worthy of being put in the url
-    02. replaceImage()                    : Used for replacing uploaded image name with new random image name before question submit in admin.py
-    03. replaceSupSub()                   : Used for replacing superscript & subscript shortcode before question submit in admin.py
-    04. getCurrentTime()                  : Used to get the current UTC aware datetime object
-    05. updatePackInfo()                  : To update the description, test_count for L0, L2 packages based on the subscribed content
-    06. updateCouponPopupJSON()           : Generates the JSON for various coupon groups existing. It will be later referenced as part of AJAX call
-    07. broadcastUpdate()                 : Used to bradcast the update to all running instances of this application
-    08. externalServices()                : Route for external services
-    09. updateNewL3packageMap()           : When a new L3 is created, update the "eg_l3_id_package_map" with it
-    10. privilegeClientL1L2L3L4Creation() : If privileged client creates any new L1, L2, L3, L4, auto-subscribe all WL Clients if the current ids parent is subscibed by it
-    11. saveFileUsingFileHandle()         : Function takes the file handle obtained from POST data of input 'file' type, and return the relative path of stored file.
-    12. saveImageFileUsingFileHandle()    : This function supercedes the features of "saveFileUsingFileHandle()" and is meant to be its advanced general purpose form.
-    13. deleteImageFileUsingIdFilename()  : This function is used to delete the whitelabel client image file using "media_category", "eg_hosttable_prefix" and "img_filename"
-    14. sendMailNotification()            : Send e-mail notification
-    15. requestHandlerErrorLogging()      : Log error when exception arises in Tornado's Request Handler
-    16. userTestAccessEligibility()       : Check whether a user is allowed to access the current "exam" based on active subscription 
-                                            and additional check of test allotment if classroom assistance program is enabled
-    17. lazyUpdateClientJSONFiles()       : This function invokes "updatePackInfo()" and "updateCouponPopupJSON()", using a db connection from "pool".
-                                            It parameters are connection pool, and eg_hosttable_prefix unlike the mentioned child function calls that accept single connection.
-                                            Its was created for situations like package name change, when multiple JSON files needs to updated without making the client wait for it.
-                                            Updating JSON files are slow, becasue they need Disk IO. Hence as we cannot do it on the same db connection use by the original API call.
-    18. getFormattedXDAHeaders()          : This function encapsulates the task of extracting the device data headers present in the request.
-    19. getDeviceIdsUsingXDAHeaders()     : This function is used to calculte xda_device_id and android_app_package_version_id from xda_header
-                                            Its data will be directly dumped in the table. Therefore based on the table schema it has to maintain a max character limit of 255
-    20. genPaySuccessAttrs()              : The function "awaitPaymentSuccess()" defined in "handlers/api.py" requires a small copy of attributes of class "BaseHandler" defined in "handlers/base.py"
-                                            Its done because there are situations when we can't pass the entire "self" and it has to be recreated.
-    21. getDateUnitUsingDaysgap()         : This function is used to calculate nearest unit of date from days_gap. If days_gap is not explicitly passed it will be calculated from daterange_timestamp
-    22. insertNewUserInDB()               : Standard function used to insert a new user in database and return back the newly created entry. Also in situations of social-signin when "user_phone" is not known before-hand, it gives a specific pattern to it for easy detection to re-verify later.
-    23. sanitizePhoneNo()                 : This function is used to sanitize phone no
-    24. generateType3Coupons()            : This function is strictly used for generating type 3 coupons only. To ensure this fact, only type 3 coupin groups are enabled in table `eg_coupon_group`
-    25. getIPAddress()                    : This function is used to get IP Address Of the current user during signup.
-    26. createMenuJson()                  : This function will generate the json structured data for menu according to client.
+    01. seo_transform()                         : This small child does the transformation of a string to a url friendly string worthy of being put in the url
+    02. replaceImage()                          : Used for replacing uploaded image name with new random image name before question submit in admin.py
+    03. replaceSupSub()                         : Used for replacing superscript & subscript shortcode before question submit in admin.py
+    04. getCurrentTime()                        : Used to get the current UTC aware datetime object
+    05. updatePackInfo()                        : To update the description, test_count for L0, L2 packages based on the subscribed content
+    06. updateCouponPopupJSON()                 : Generates the JSON for various coupon groups existing. It will be later referenced as part of AJAX call
+    07. broadcastUpdate()                       : Used to bradcast the update to all running instances of this application
+    08. externalServices()                      : Route for external services
+    09. updateNewL3packageMap()                 : When a new L3 is created, update the "eg_l3_id_package_map" with it
+    10. privilegeClientL1L2L3L4Creation()       : If privileged client creates any new L1, L2, L3, L4, auto-subscribe all WL Clients if the current ids parent is subscibed by it
+    11. saveFileUsingFileHandle()               : Function takes the file handle obtained from POST data of input 'file' type, and return the relative path of stored file.
+    12. saveImageFileUsingFileHandle()          : This function supercedes the features of "saveFileUsingFileHandle()" and is meant to be its advanced general purpose form.
+    13. deleteImageFileUsingIdFilename()        : This function is used to delete the whitelabel client image file using "media_category", "eg_hosttable_prefix" and "img_filename"
+    14. sendMailNotification()                  : Send e-mail notification
+    15. requestHandlerErrorLogging()            : Log error when exception arises in Tornado's Request Handler
+    16. userTestAccessEligibility()             : Check whether a user is allowed to access the current "exam" based on active subscription 
+                                                  and additional check of test allotment if classroom assistance program is enabled
+    17. lazyUpdateClientJSONFiles()             : This function invokes "updatePackInfo()" and "updateCouponPopupJSON()", using a db connection from "pool".
+                                                  It parameters are connection pool, and eg_hosttable_prefix unlike the mentioned child function calls that accept single connection.
+                                                  Its was created for situations like package name change, when multiple JSON files needs to updated without making the client wait for it.
+                                                  Updating JSON files are slow, becasue they need Disk IO. Hence as we cannot do it on the same db connection use by the original API call.
+    18. getFormattedXDAHeaders()                : This function encapsulates the task of extracting the device data headers present in the request.
+    19. getDeviceIdsUsingXDAHeaders()           : This function is used to calculte xda_device_id and android_app_package_version_id from xda_header
+                                                  Its data will be directly dumped in the table. Therefore based on the table schema it has to maintain a max character limit of 255
+    20. genPaySuccessAttrs()                    : The function "awaitPaymentSuccess()" defined in "handlers/api.py" requires a small copy of attributes of class "BaseHandler" defined in "handlers/base.py"
+                                                  Its done because there are situations when we can't pass the entire "self" and it has to be recreated.
+    21. getDateUnitUsingDaysgap()               : This function is used to calculate nearest unit of date from days_gap. If days_gap is not explicitly passed it will be calculated from daterange_timestamp
+    22. insertNewUserInDB()                     : Standard function used to insert a new user in database and return back the newly created entry. Also in situations of social-signin when "user_phone" is not known before-hand, it gives a specific pattern to it for easy detection to re-verify later.
+    23. sanitizePhoneNo()                       : This function is used to sanitize phone no
+    24. generateType3Coupons()                  : This function is strictly used for generating type 3 coupons only. To ensure this fact, only type 3 coupin groups are enabled in table `eg_coupon_group`
+    25. getIPAddress()                          : This function is used to get IP Address Of the current user during signup.
+    26. createMenuJson()                        : This function will generate the json structured data for menu according to client.
+    27. getTopicTagIdsWhichMustHasPassage()     : This function will return the topic_tag_ids which must has passage.
 '''
 
 def seo_transform(x):
@@ -234,6 +235,10 @@ def replaceSupSub(x):
 
 def getCurrentTime():
     return datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
+
+def getTopicTagIdsWhichMustHasPassage():
+    topic_tag_ids = [2, 43, 591, 637, 713, 2750]
+    return topic_tag_ids
 
 async def updatePackInfo(connection, eg_hosttable_prefix):
     # Get the active packages
