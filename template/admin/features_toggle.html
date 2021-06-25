@@ -66,6 +66,7 @@ function getWCtable(page_id=1, text=null) {
                 <th>Allow Online Tests</th>
                 <th>Hide Package</th>
                 <th>Show In Review Tests</th>
+                <th>Allow Dynamic Test Creation</th>
                 <!--<th>Allow Test Report PDF Download</th>-->
             </tr>
             `;
@@ -98,6 +99,7 @@ function getWCtable(page_id=1, text=null) {
                         <td><input type="checkbox" name="ft_allow_online_tests" onclick="submitForm(this, true, true)" ${'ft_allow_online_tests' in dt[10] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_hide_packages" onclick="submitForm(this, true, true)" ${'ft_hide_packages' in dt[10] ? 'checked':''}></td>
                         <td><input type="checkbox" name="show_in_review_tests" onclick="submitForm(this, true, true)" ${'show_in_review_tests' in dt[10] ? 'checked':''}></td>
+                        <td><input type="checkbox" name="ft_dynamic_test_creation" onclick="submitForm(this, true, true)" ${'ft_dynamic_test_creation' in dt[10] ? 'checked':''}></td>
                     </td>
                 </tr>`;
             });
