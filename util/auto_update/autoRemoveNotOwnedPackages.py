@@ -670,7 +670,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         # appscmaster.com
         555: {
             'allow_only_owned_packs': False,
-            'exclude_packages': [837, 1271, 2322],
+            'exclude_packages': [937, 1271, 2322],
             'package_owned_ranges': None
         }
     }
