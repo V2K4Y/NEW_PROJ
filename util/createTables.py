@@ -165,6 +165,7 @@ To store meta data of tests
         {
             "lang_supported": <list>,       # all supported language
             "duration": <int>,              # duration in second
+            "sec_timing": <Boolean>,              # sec_timing either True or False
             "sections": {
                 "<section_index>": {
                     "topic_tag": [
@@ -189,7 +190,8 @@ To store meta data of tests
                     "pos_marks_list": <list>,     # store all +ve marks
                     "neg_marks_list": <list>,     # store all -ve marks
                     "sec_qtmpl_list": <list>,
-                    "total_option": <int>
+                    "total_option": <int>,
+                    "sec_time":  <int>            # sec_time in second
                 }
             }
         }
