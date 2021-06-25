@@ -343,7 +343,7 @@ function generateTableHTML(filter_data, page_id = 1) {
                 <td>${custom_meta.class_name || ''}</td>
                 <td>${custom_meta.coaching_name || ''}</td>
                 <td>${custom_meta.father_name || ''}</td>
-                <td>${custom_meta.dob ? localDobDateString(custom_meta.dob) : ''}</td>
+                <td>${custom_meta.dob ? custom_meta.dob : ''}</td>
                 `;
             }
         }
@@ -573,7 +573,7 @@ function getSignupReport() {
                     if (special_client == '189') {
                         csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}",${meta.coaching_branch || ''},${meta.school_college_name || ''},${meta.course_enrolled_for || ''},${meta.qualification || ''}\n`;
                     } else if (special_client == '479') {
-                        csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}",${meta['class_name'] || ''},${meta.coaching_name || ''},${meta.whatsapp_no || ''},${meta.dob ? localDobDateString(meta.dob) : ''}\n`;
+                        csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}",${meta['class_name'] || ''},${meta.coaching_name || ''},${meta.whatsapp_no || ''},${meta.dob ? meta.dob : ''}\n`;
                     }   
                 } else {
                     csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}"\n`;
@@ -743,14 +743,6 @@ function localDatetimeString(date) {
     var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
     date = getStandardDate(date);
     return (new Date(date)).toLocaleDateString("en-US", options);
-}
-
-function localDobDateString(date) {
-    function twoDigitConversion(s) { return (s < 10) ? '0' + s : s; }
-    // Generate a user friendly, readable & local time from a string version of standard timestamp
-    let d = new Date(date);
-    if (d == "Invalid Date") return date;
-    return [twoDigitConversion(d.getDate()), twoDigitConversion(d.getMonth()+1), d.getFullYear()].join('/');
 }
 
 function updateDatedaterangepickerValue(days=null) {
