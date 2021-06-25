@@ -3266,7 +3266,7 @@ class Signup_ST1(BaseHandler):
             # Phone number sanitization
             mobile_no = await sanitizePhoneNo(mobile_no)
             if not mobile_no:
-                msg = 'Invalide phone number.'
+                msg = 'Invalid phone number.'
                 return self.write_api_response("", False, msg)
 
             # Hash the password
@@ -3275,6 +3275,12 @@ class Signup_ST1(BaseHandler):
             # Handling custom fields data
             if 'custom_fields' in data:
                 custom_fields_data = data['custom_fields']
+                if 'dob' in custom_fields_data:
+                    try:
+                        custom_fields_data['dob'] = datetime.strptime(custom_fields_data['dob'], "%Y-%m-%d").strftime("%Y-%m-%d")
+                    except:
+                        return self.write_api_response("", False, 'Invalid DOB.')
+
             else:
                 custom_fields_data = None
 

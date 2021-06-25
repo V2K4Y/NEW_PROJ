@@ -71,7 +71,7 @@
 					class_name: ($scope.class_name == 'Other') ? $scope.custom_class_name : $scope.class_name,
 					coaching_name: $scope.coaching_name,
 					father_name: $scope.father_name,
-					dob: $scope.dob
+					dob: $scope.dob.toISOString().split('T')[0]
 				}
 				signup_data.custom_fields = $scope.customFields;
 			}
