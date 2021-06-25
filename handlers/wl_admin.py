@@ -1755,6 +1755,7 @@ class TaxonomyCreateL5(BaseHandler):
         if mode == 'test_by_question_topic':
             lang_supported = list(map(int, self.get_arguments('lang_supported')))
             test_duration = int(self.get_body_argument('duration'))
+            enable_sec_timing = self.get_body_argument('enable_sec_timing', None) == "1"
             # We save all form arguments sent in request and delete mode key from it, and add que_dist_data_json so that DynamicTestCreation can handle the request.
             body_arguments = dict((key, value[0].decode("utf-8")) for key, value in self.request.arguments.items())
             body_arguments['lang_supported'] = list(map(str, lang_supported))
@@ -1788,6 +1789,7 @@ class TaxonomyCreateL5(BaseHandler):
             topic_wise_created_test_configuration = {
                 'lang_supported':  lang_supported,
                 'duration':  test_duration,
+                'sec_timing':  enable_sec_timing,
                 'sections': dict()
             }
             while True:
@@ -1814,6 +1816,9 @@ class TaxonomyCreateL5(BaseHandler):
                 neg_marks_list =  list(map(float, self.get_body_arguments('mark_neg_%s' % (sect_index))))
                 sec_qtmpl_list =  list(map(int, self.get_body_arguments('sec_que_template_%s' % (sect_index))))
                 sec_total_option = int(self.get_body_argument('sec_total_option_%s' % (sect_index)))
+                if enable_sec_timing:
+                    sec_time = int(self.get_body_argument('sec_time_%s' % (sect_index)))
+                    topic_wise_created_test_configuration['sections'][sect_index]['sec_time'] = sec_time
 
                 topic_wise_created_test_configuration['sections'][sect_index]['sect_name'] = sect_name
                 topic_wise_created_test_configuration['sections'][sect_index]['pos_marks_list'] = pos_marks_list

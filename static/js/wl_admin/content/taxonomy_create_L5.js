@@ -769,8 +769,12 @@ function importTestConfiguration() {
                 let error_in_prev_sec = false;
                 let test_config_data = JSON.parse(response.result.data);
                 let test_lang_supported = test_config_data.lang_supported;
+                let test_sec_timing = test_config_data.sec_timing;
                 $('#duration').val(parseInt(test_config_data.duration)/60);
                 $('#lang_supported').val(test_lang_supported);
+                if(test_sec_timing) {
+                    $('#enable_sec_timing').trigger('click');
+                }
                 $.each(test_config_data.sections, function(sec_index, sec_details) {
                     if (error_in_prev_sec) {
                         return;
@@ -813,6 +817,9 @@ function importTestConfiguration() {
 
                     $(`#sec_que_template_${current_sec_index}`).val(sec_details.sec_qtmpl_list).trigger('change');
                     $(`#sec_total_option_${current_sec_index}`).val(sec_details.total_option).trigger('change');
+                    if (test_sec_timing) {
+                        $(`#sec_time_${current_sec_index}`).val(sec_details.sec_time / 60).trigger('change');
+                    }
 
                     for (let tag_row_index = 0; tag_row_index < sec_details.topic_tag.length; tag_row_index++) {
                         tag_details = sec_details.topic_tag[tag_row_index]
