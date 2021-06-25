@@ -67,7 +67,6 @@ function addSection() {
         }
     }
     $('.remove_button, #import_test_config_btn').prop('disabled', true);
-    SHOW_TOPIC_TAG_TABLE_HEADING_ROW = true;
     // First section click actions
     if (SEC_COUNT == 0) {
         $('#infoModal').modal("show");                          // Show instructions in modal
@@ -955,4 +954,20 @@ function generateQueTemplateDropdownOption(req_que_temp_dropdown_option = []) {
         que_temp_dropdown_option_html += `<option value="${que_temp}" ${select_data_at_que_temp_dropdown_option_html}>${que_temp_name}</option>`;
     });
     return que_temp_dropdown_option_html;
+}
+
+function resetCardOnTaxonomyChange() {
+    SEC_COUNT = 0;
+    QUE_TAG_COUNT = 0;
+    TAG_NUMBER = 0;
+    SECTIONAL_TOTAL_QUESTION_COUNT = 0;
+    TAG_DIFFICULTY_MAPPING = {};
+    $('.card_002, .card_003').fadeOut(500);    // Hide cards for Test name and section details
+    $('.test_detail').html('');    // Clear section details HTML
+    $('#add_section_btn_txt').html('Add sections');    // Rename button as it will changed to "Add More Sections" when section is created
+    $("input[name=test_name], input[name=duration], select[name=lang_supported], #mn_non_comp, #mx_non_comp").val("");    // Reset values in test details card
+    $('#duration').parent().parent().show();
+    $("input[name=disable_partial_marking], input[name=enable_sec_timing], input[name=enable_optional_sec]").prop('checked', false);
+    $('#mn_non_comp, #mx_non_comp').parent().parent().css('display', "none");
+    $('#lang_supported, input[name=disable_partial_marking], input[name=enable_sec_timing], input[name=enable_optional_sec], #import_test_config_btn').attr("disabled", false);    // Enable fields which are disabled at the time of adding section
 }
