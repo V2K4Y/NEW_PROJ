@@ -473,10 +473,11 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         # calcusindia.com
         257: {
             'allow_only_owned_packs': True,
-            'exclude_packages': [],
+            'exclude_packages': [937, 938, 939, 940, 941, 942, 943, 944, 945, 946, 947, 948, 949, 950, 951, 952, 953, 954, 955, 956, 957, 958, 959, 960, 961, 962, 963, 964, 965, 966, 967, 968, 969, 970, 971, 972, 973, 974, 978, 979, 989, 990, 991, 992, 993, 994, 995, 996, 997, 998, 999, 1000, 1001, 1002, 1003, 1004, 1005, 1270, 1271, 1272, 1488, 1489, 1490, 2157, 2158, 2159],
             'package_owned_ranges': [
                 # Client wanted to show only L0 based packages on their portal. So I took the IDs of all the PT_1 & PT_2 pack_type having validity 30, 90, 180, 365
-                [937, 974], [978, 979], [989, 1005], [1270, 1272], [1488, 1490], [1499, 1516], [2157, 2159], [2322, 2325]
+                # Client want premium package for 180 day validity.
+                [937, 974], [978, 979], [989, 1005], [1270, 1272], [1488, 1490], [1499, 1516], [2157, 2159], [2322, 2325], [7910, 7910]
             ]
         },
         # testseries.iitianschoice.com
