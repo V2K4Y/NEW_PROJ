@@ -125,7 +125,7 @@ async def L5Details(self, connection, L4_ids, package_bought):
     allowed_origin_wl_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
     allowed_visiblity = [9]
     # Show reviewed tests to some users in the priviledge client portal
-    allowed_users_for_published_and_review = [303313, 1589712, 459306, 2602728, 1643538, 707928, 2490438, 2448355, 2211538, 554981]
+    allowed_users_for_published_and_review = [303313, 1589712, 459306, 2602728, 1643538, 707928, 2490438, 2448355, 2211538, 554981, 2324339, 1824722]
 
     # clients who enabled 'show_in_review_tests' toggle feature can see published and In Review tests
     q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2 "
