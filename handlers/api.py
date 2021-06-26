@@ -6963,6 +6963,14 @@ class GenericHandler(BaseHandler):
             else:
                 return self.write_api_response('', False, 'Invalid Request')
 
+        elif action == 'news_and_current_affairs':
+            async with self.settings['pool'].acquire() as connection:
+                q_alt = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2;"
+                show_news_and_current_affairs = await connection.fetchval(q_alt, 'ft_show_news_and_current_affairs', self.eg_hosttable_prefix)
+            if show_news_and_current_affairs is not None:
+                return self.write_api_response(True)
+            return self.write_api_response(False)
+
         else:
             return self.write_api_response('', False, 'Invalid Request')
     

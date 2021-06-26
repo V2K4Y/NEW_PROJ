@@ -288,7 +288,8 @@ class AppFeatureAndFeatureStatus(BaseHandler):
             'active_google_billing' : False,
             'active_classroom_assistant' : False,
             'contact_no' : None,
-            'contact_email' : None
+            'contact_email' : None,
+            'ft_show_news_and_current_affairs': False
         }
 
         async with self.settings['pool'].acquire() as connection:
@@ -306,6 +307,11 @@ class AppFeatureAndFeatureStatus(BaseHandler):
                     response_ds['contact_no'] = row['meta_value']
                 elif row['meta_key'] == 'contact_email' and row['meta_value'] != '':
                     response_ds['contact_email'] = row['meta_value']
+
+            q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2;"
+            show_news_and_current_affairs = await connection.fetchval(q, 'ft_show_news_and_current_affairs', self.eg_hosttable_prefix)
+            if show_news_and_current_affairs is not None:
+                response_ds["ft_show_news_and_current_affairs"] = True
 
             q = "SELECT ft_allow_clap FROM eg_whitelabel_clients WHERE id=$1"
             ft_allow_clap = await connection.fetchval(q, self.eg_hosttable_prefix)
