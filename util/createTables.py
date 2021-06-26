@@ -1531,6 +1531,10 @@ Currently below are the defined feature keys:
     • ft_hide_packages
         Idea:
             Presence of this key in table hides the packages for clients.
+
+    • ft_show_quizes
+        Idea:
+            Presence of this key in table wolud enable the client to show Quizes.
     • ft_dynamic_test_creation
         Idea:
             Presence of this key in table would enable the client to access dynamic test creation.

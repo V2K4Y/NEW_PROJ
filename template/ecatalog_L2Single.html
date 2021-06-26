@@ -93,13 +93,9 @@
 			<div class="row exam_course_details">
 				<h1 class="exam_course_heading">{{ (data['seo_l2_name'] or data['L2_name']) if r_data.get('whitelabel_priviledge_client') else data['L2_name'] }}</h1>
 				<div class="{% if r_data['id'] in [276, 279] %}col-xs-12 col-sm-12 col-md-12{% else %}col-xs-4 col-sm-4 col-md-4{% end %} tst_user_exam_nob tst_user_exam_seprator">
-					{% if r_data.get('whitelabel_priviledge_client') %}
-						<b ng-bind="exam_stat.test_and_quizes.toLocaleString('en-IN')"></b>
-						<p ng-bind='vernacularStaticTextContent["block_1_text"][3]'>Tests and Quizzes</p>
-					{% else %}
-						<b ng-bind="exam_stat.tests_available.toLocaleString('en-IN')"></b>
-						<p ng-bind='vernacularStaticTextContent["block_1_text"][0]'>Test Available</p>
-					{% end %}
+					<b ng-bind="exam_stat.test_and_quizes.toLocaleString('en-IN')"></b>
+					<p ng-bind='vernacularStaticTextContent["block_1_text"][3]' ng-show="show_quizes_section">Tests and Quizzes</p>
+					<p ng-bind='vernacularStaticTextContent["block_1_text"][0]' ng-show="!show_quizes_section">Test Available</p>
 				</div>
 				{% if r_data['id'] not in [276, 279] %}
 				<div class="col-xs-4 col-sm-4 col-md-4 tst_user_exam_nob tst_user_exam_seprator">
@@ -120,41 +116,36 @@
 	</div>
 	<div class="container" ng-show="show_quizes_section">
 		<div class="row" style="display: none;" id="quiz_cointaoner">
-			{% if r_data['id'] == 1 %}	
 			<div class="quiz_heading">
 				<a ng-bind="vernacularStaticTextContent['quizzes']" style="text-decoration: none;"></a>
 			</div>
-			{% end %}
 			<div class="col-xs-12 col-sm-12 col-md-12" style="padding:0px">
-				{% if r_data['id'] == 1 %} 
 				<div class="quiz_details_sectoin" style="height: 310px;">
 					<div class="quiz_cover" ng-repeat="quiz in quizes |  limitTo : limit : begin">
 						<div ng-class="quiz.report_id? 'quiz_paper_attempted' : 'quizzes'">
-								<div class="quiz_details">
-									<div class="quiz_name">
-										<div style="flex: none; float: left;">
-										<h4 id="quiz_heading_name" title="{{!quiz.name}}" ng-bind="quiz.name.split('Quiz')[0]+'Quiz'"></h4>
-										<h4 id="quiz_heading_name" title="{{!quiz.name}}" ng-bind="quiz.name.split('Quiz')[1]"></h4>
-										</div>
-										<div class="timer_image"  style="float: right;">
-											<i class="fas fa-clock"></i>
-										</div>
+							<div class="quiz_details">
+								<div class="quiz_name">
+									<div style="flex: none; float: left;">
+									<h4 id="quiz_heading_name" title="{{!quiz.name}}" ng-bind="quiz.name.split('Quiz')[0]+'Quiz'"></h4>
+									<h4 id="quiz_heading_name" title="{{!quiz.name}}" ng-bind="quiz.name.split('Quiz')[1]"></h4>
 									</div>
-									<div class="quiz_time_mark_count">
-										<p><span ng-bind='vernacularStaticTextContent["question"]'></span><span ng-bind="quiz.q_count"></span></p>
-										<p><span ng-bind='vernacularStaticTextContent["marks"]'></span><span ng-bind="quiz.marks"></span></p>
-										<p><span>Minute</span><span ng-bind="min_converter(quiz.duration)"></span></p>
+									<div class="timer_image"  style="float: right;">
+										<i class="fas fa-clock"></i>
 									</div>
 								</div>
-								<div class="start_quiz">
-									<p ng-show="quiz.report_id==null" ng-class="{'start_quiz_p' : quiz.report_id==null}"><a ng-href="{{!'quizapp/'+quiz.id}}" target="_self" class="start_test_btn" ng-bind='vernacularStaticTextContent["start_test"]' ng-click="quizStartMoengageEvent(quiz, $event);"></a></p>
-									<p ng-class="{'start_quiz_p' : quiz.report_id!=null}" style="margin-bottom: 10px;"><a ng-href="{{!'quiz_report/'+quiz.report_id}}" target="_self" class="report_btn" ng-show="quiz.report_id!=null" class="tst_reAtmptLink">View Report</a></p>
+								<div class="quiz_time_mark_count">
+									<p><span ng-bind='vernacularStaticTextContent["question"]'></span><span ng-bind="quiz.q_count"></span></p>
+									<p><span ng-bind='vernacularStaticTextContent["marks"]'></span><span ng-bind="quiz.marks"></span></p>
+									<p><span>Minute</span><span ng-bind="min_converter(quiz.duration)"></span></p>
 								</div>
-									
+							</div>
+							<div class="start_quiz">
+								<p ng-show="quiz.report_id==null" ng-class="{'start_quiz_p' : quiz.report_id==null}"><a ng-href="{{!'quizapp/'+quiz.id}}" target="_self" class="start_test_btn" ng-bind='vernacularStaticTextContent["start_test"]' ng-click="quizStartMoengageEvent(quiz, $event);"></a></p>
+								<p ng-class="{'start_quiz_p' : quiz.report_id!=null}" style="margin-bottom: 10px;"><a ng-href="{{!'quiz_report/'+quiz.report_id}}" target="_self" class="report_btn" ng-show="quiz.report_id!=null" class="tst_reAtmptLink">View Report</a></p>
+							</div>
 						</div>
 					</div>
 				</div>
-				{% end %}
 			</div>
 		</div>
 	</div>

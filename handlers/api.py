@@ -343,33 +343,38 @@ class EC_L3(BaseHandler):
                 ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
             db_result_l3s_array = await connection.fetch(q, self.current_user, L2_id, allowed_visiblity, allowed_origin_wl_ids)
 
+            # To check quizes are allowed to current client
+            q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2 "
+            ft_show_quizes = await connection.fetchval(q, 'ft_show_quizes', self.eg_hosttable_prefix)
+
             if db_result_l3s_array:
-                # Get quiz data
-                if self.current_user is None:
-                    q = '''
-                        SELECT EQ.ID AS quiz_id, EQ.quiz_name AS quiz_name, EQ.sect_data AS sect_data, EQ.duration::INTEGER AS duration, EQM.lang_supported AS lang_supported
-                        FROM eg_quizes AS EQ
-                        INNER JOIN eg_quiz_meta AS EQM ON EQM.ID = EQ.ID
-                        WHERE EQM.visibility = 9 AND EQ.l2_id = $1
-                        ORDER BY EQM.popularity, EQM.date_created DESC
-                        LIMIT 25;
-                        '''
-                    quizes = await connection.fetch(q, L2_id)
-                else:
-                    q = '''
-                        SELECT EQ.ID AS quiz_id, EQ.quiz_name AS quiz_name, EQ.sect_data AS sect_data, EQ.duration::INTEGER AS duration, EQM.lang_supported AS lang_supported, UQR.report_id AS report_id
-                        FROM eg_quizes AS EQ
-                        INNER JOIN eg_quiz_meta AS EQM ON EQM.ID=EQ.ID
-                        LEFT JOIN (
-                            SELECT DISTINCT ID AS report_id, quiz_id
-                            FROM eg_%s_quiz_report
-                            WHERE user_id = $1
-                        ) AS UQR ON UQR.quiz_id = EQ.ID
-                        WHERE EQM.visibility = 9 AND EQ.l2_id = $2
-                        ORDER BY EQM.popularity, EQM.date_created DESC
-                        LIMIT 25;
-                        ''' % self.eg_hosttable_prefix
-                    quizes = await connection.fetch(q, self.current_user, L2_id)
+                if ft_show_quizes:
+                    # Get quiz data
+                    if self.current_user is None:
+                        q = '''
+                            SELECT EQ.ID AS quiz_id, EQ.quiz_name AS quiz_name, EQ.sect_data AS sect_data, EQ.duration::INTEGER AS duration, EQM.lang_supported AS lang_supported
+                            FROM eg_quizes AS EQ
+                            INNER JOIN eg_quiz_meta AS EQM ON EQM.ID = EQ.ID
+                            WHERE EQM.visibility = 9 AND EQ.l2_id = $1
+                            ORDER BY EQM.popularity, EQM.date_created DESC
+                            LIMIT 25;
+                            '''
+                        quizes = await connection.fetch(q, L2_id)
+                    else:
+                        q = '''
+                            SELECT EQ.ID AS quiz_id, EQ.quiz_name AS quiz_name, EQ.sect_data AS sect_data, EQ.duration::INTEGER AS duration, EQM.lang_supported AS lang_supported, UQR.report_id AS report_id
+                            FROM eg_quizes AS EQ
+                            INNER JOIN eg_quiz_meta AS EQM ON EQM.ID=EQ.ID
+                            LEFT JOIN (
+                                SELECT DISTINCT ID AS report_id, quiz_id
+                                FROM eg_%s_quiz_report
+                                WHERE user_id = $1
+                            ) AS UQR ON UQR.quiz_id = EQ.ID
+                            WHERE EQM.visibility = 9 AND EQ.l2_id = $2
+                            ORDER BY EQM.popularity, EQM.date_created DESC
+                            LIMIT 25;
+                            ''' % self.eg_hosttable_prefix
+                        quizes = await connection.fetch(q, self.current_user, L2_id)
 
                 # Re-attempt setting of the wl_client
                 q = 'SELECT ID IS NOT NULL FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key=$2;'
@@ -410,20 +415,21 @@ class EC_L3(BaseHandler):
             data['disallow_reattempt'] = disallow_reattempt
             
             ###############################################################
-            for quiz in quizes:
-                sect_data = escape.json_decode(quiz['sect_data'])
-                sect_data_values = list(sect_data.values())[0]
-                single_quiz_data_structured = {
-                    'id': quiz['quiz_id'],
-                    'name': quiz['quiz_name'],
-                    'duration': quiz['duration'],
-                    'marks': sect_data_values['max_marks'],
-                    'q_count': sect_data_values['q_count'],
-                    'lang': quiz['lang_supported']
-                }
-                if self.current_user:
-                    single_quiz_data_structured['report_id'] = quiz['report_id']
-                data['quizes'].append(single_quiz_data_structured)
+            if ft_show_quizes:
+                for quiz in quizes:
+                    sect_data = escape.json_decode(quiz['sect_data'])
+                    sect_data_values = list(sect_data.values())[0]
+                    single_quiz_data_structured = {
+                        'id': quiz['quiz_id'],
+                        'name': quiz['quiz_name'],
+                        'duration': quiz['duration'],
+                        'marks': sect_data_values['max_marks'],
+                        'q_count': sect_data_values['q_count'],
+                        'lang': quiz['lang_supported']
+                    }
+                    if self.current_user:
+                        single_quiz_data_structured['report_id'] = quiz['report_id']
+                    data['quizes'].append(single_quiz_data_structured)
         ###############################################################
         self.write_api_response(data)
 
