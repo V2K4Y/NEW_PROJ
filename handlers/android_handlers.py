@@ -1,4 +1,5 @@
 import json
+from tornado import escape
 from tornado.web import authenticated
 from settings import getFormattedXDAHeaders
 from .base import BaseHandler
@@ -317,6 +318,7 @@ class GenericHandler(BaseHandler):
         action = self.get_body_argument('action', None)
 
         if action == 'get_about_exam_url':
+            # TODO: Depreceate this "action" after updates in app are live which use the "get_homedashboard_screen_details" action
             # This action gets the first article of that exam as per the sorting decided by Content Writing team
             l2_id = int(self.get_body_argument('l2_id'))
             async with self.settings['pool'].acquire() as connection:
@@ -329,10 +331,55 @@ class GenericHandler(BaseHandler):
                     '''
                 about_exam_url = await connection.fetchval(q, l2_id)
             if not about_exam_url:
-                return self.write_api_response("", False, "No exm article published for this exam")
+                return self.write_api_response("", False, "No exam article published for this exam yet")
             else:
                 absolute_url = "%s/exam-info/%s?pextn=true" % (self.eg_hosttable_meta['fqdn'], about_exam_url)
                 return self.write_api_response(absolute_url)
+
+        if action == 'get_l2_exam_details_on_homedashboard':
+            l2_id = int(self.get_body_argument('l2_id'))
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT post_url_slug
+                    FROM eg_l2_exam_article_data
+                    WHERE l2_id = $1 AND visibility = 9
+                    ORDER BY popularity
+                    LIMIT 1;
+                    '''
+                db_result_value_about_exam_url = await connection.fetchval(q, l2_id)
+
+                q = '''
+                    SELECT L0.ID AS l0_id, L0.exam_name AS l0_name, L2.extra_exam_data AS extra_exam_data
+                    FROM eg_exams AS L2
+                    INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                    INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                    WHERE L2.ID = $1;
+                    '''
+                db_result_row_exam_data = await connection.fetchrow(q, l2_id)
+                if db_result_row_exam_data is None:
+                    return self.write_api_response("", False, "Invalid L2 Id")
+
+            about_exam_url, exam_rating, selected_students = None, None, None
+            if db_result_value_about_exam_url:
+                about_exam_url = "%s/exam-info/%s?pextn=true" % (self.eg_hosttable_meta['fqdn'], db_result_value_about_exam_url)
+
+            if db_result_row_exam_data['extra_exam_data']:
+                extra_exam_data_decoded = escape.json_decode(db_result_row_exam_data['extra_exam_data'])
+                # Currently the way the logic is written to store "extra_exam_data" in backend is to not check empty values of
+                # keys "exam_rating" and "selected_students". Hence we are checking here until that logic is fixed.
+                if extra_exam_data_decoded.get('exam_rating'):
+                    exam_rating = extra_exam_data_decoded['exam_rating']
+                if extra_exam_data_decoded.get('selected_students'):
+                    selected_students = extra_exam_data_decoded['selected_students']
+
+            response_ds = {
+                'l0_name': db_result_row_exam_data['l0_name'],
+                'l0_id': db_result_row_exam_data['l0_id'],
+                'about_exam_url': about_exam_url,
+                'exam_rating': exam_rating,
+                'selected_students': selected_students
+            }
+            return self.write_api_response(response_ds)
 
         else:
             return self.write_api_response("", False, "Invalid action")
