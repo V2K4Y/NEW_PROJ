@@ -207,8 +207,7 @@
 		</div>
 		{% end %}
 		<!--WIP - To be implemented very soon-->
-		{% if r_data.get('whitelabel_priviledge_client') %}
-		<div class="Nhm_tsFeature">
+		<div class="Nhm_tsFeature" ng-if="show_news_and_current_affairs">
 			<div class="feat_overlay"></div>
 			<div class="container">
 				<div class="row multi-sec-cards">
@@ -239,7 +238,6 @@
 				</div>
 			</div>
 		</div>
-		{% end %}
 		{% if r_data['id'] not in [109, 140] %}
 		<div id="popular_exam_tracker"></div>
 		<div class="Nhm_popularExam" ng-if="popularExamsData.length > 0">

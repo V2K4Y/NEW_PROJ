@@ -40,6 +40,7 @@
         $scope.l1AjaxOngoing = false;
         $scope.currentL1OngoingIndex = null;
         $scope.vernacularStaticTextContent = null;
+        $scope.show_news_and_current_affairs = false;
         // Package id from banner click
         $scope.banner_click_ts_pack_id = null;
         $scope.banner_click_book_pack_id = null;
@@ -77,7 +78,8 @@
             let promise1 = getOffersData().then(function(_){return _;});
             let promise2 = getPopularExamsData().then(function(_){return _;});
             let promise3 = getAllExamsData().then(function(_){return _;});
-            $q.all([promise1, promise2, promise3]).then(function(_){
+            let promise4 = checkNewsAndCurrentAffairs().then(function(_){return _;});
+            $q.all([promise1, promise2, promise3, promise4]).then(function(_){
                 observer.observe();
                 // To reduce CLS score we are just hiding all block & showing those according from top to bottom
                 angular.element('.testSeies_head').slideDown(50);
@@ -328,6 +330,25 @@
                             }
                         }
                         modifyAtagForIframe();
+                        resolve(1);
+                    },
+                    function(error) {           // Error response
+                        console.log(error);
+                    }
+                );
+            });
+        }
+
+        // check to enable or disable news and current affairs
+        function checkNewsAndCurrentAffairs() {
+            return new Promise(function(resolve, reject) {
+                let url = '/api/v1/generic_handler?action=news_and_current_affairs';
+                // Do Ajax GET request
+                $http.get(url).then(
+                    function(response) {        // Success response
+                        if (response.data.status) {
+                            $scope.show_news_and_current_affairs = response.data.result.data
+                        }
                         resolve(1);
                     },
                     function(error) {           // Error response

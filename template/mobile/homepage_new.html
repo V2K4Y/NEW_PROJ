@@ -203,8 +203,7 @@
 					</div>
 				</div>
 				{% end %}
-				{% if r_data.get('whitelabel_priviledge_client') %}
-				<div class="row">
+				<div class="row" ng-if="show_news_and_current_affairs">
 					<div class="col-xs-12 col-sm-12">
 						<h4 class="text-center Nw_mbH-heading" ng-bind='vernacularStaticTextContent["block_1_heading_text"]'></h4>
 						<div class="NwH-bottomLine"></div>
@@ -264,7 +263,6 @@
 						</div>
 					</div>
 				</div>
-				{% end %}
 				{% if r_data['id'] not in [109, 140] %}
 				<div id="popular_exam_tracker"></div>
 				<div class="row" ng-if="popularExamsData.length > 0">
