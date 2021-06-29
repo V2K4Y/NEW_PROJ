@@ -1466,3 +1466,89 @@ async def createMenuJson(pool, eg_hosttable_prefix):
         mkdir(menu_dir)
     with open('%s/main_menu.css' % menu_dir, 'w', encoding='utf-8') as f:
         f.write(json.dumps(restructured_exams))
+
+
+def getSmsTemplates(is_priviledge_client=False):
+    template_ds = {
+        1 : 'Your %s OTP for verification is: %s. Code is valid for 2 minutes. OTP is confidential, refrain from sharing it with anyone.',
+        2 : 'Your New Temporary %s Password is: %s. Kindly update it from "My Profile" on your next login. Click Here to Log in- %s/login'
+    }
+    if is_priviledge_client:
+        template_ds[3] = 'Dear Client, %s has initiated a credit of Rs. %s to your bank account registered with us. It will be reflected there within 2 working days'
+
+    return template_ds
+
+
+async def sendSMS(pool, mobile_no, m_type, eg_hosttable_prefix, msg_args_ds):
+    async with pool.acquire() as connection:
+        '''
+        The folowing key is used to store the details about SMS gateway and template
+
+        sms_cred_and_templates : It stores SMS service details 
+        DS: {
+            "gateway_credentials": {
+                "agent_code": 1,
+                "access_key": "ck2ljhe5m9bj8ujv000237qof",
+                "sender_id": "EDUGOR"
+            },
+            "sms_template_ids":{
+                "1":"1707161199947851246",
+                "2":"1707161200136619897",
+                "3":"1707161175636451772"
+            }
+        })
+        '''
+        q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE meta_key='sms_cred_and_templates' AND client_id=$1;"
+        if m_type == 3:
+            db_result_sms_data = await connection.fetchval(q, int(getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')))
+            template_msg = getSmsTemplates(is_priviledge_client=True)[m_type]
+        else:
+            db_result_sms_data = await connection.fetchval(q, eg_hosttable_prefix)
+            template_msg = getSmsTemplates()[m_type]
+
+    if db_result_sms_data:
+        ds_sms_cred_and_templates = escape.json_decode(db_result_sms_data)
+        access_key = ds_sms_cred_and_templates['gateway_credentials']['access_key']
+        sender_id = ds_sms_cred_and_templates['gateway_credentials']['sender_id']
+        agent_code = ds_sms_cred_and_templates['gateway_credentials']['agent_code']
+
+        template_id = ds_sms_cred_and_templates['sms_template_ids'][str(m_type)]
+        if m_type == 1:
+            template_msg = template_msg % (msg_args_ds['name_brand'], msg_args_ds['otp'])
+        elif m_type == 2:
+            template_msg = template_msg % (msg_args_ds['name_brand'], msg_args_ds['password'], msg_args_ds['site_url'])
+        elif m_type == 3:
+            template_msg = template_msg % (msg_args_ds['name_brand'], msg_args_ds['client_earning'])
+
+        if agent_code == 0:
+            request_headers = {
+                'authorization': access_key,
+                'Content-Type': "application/x-www-form-urlencoded"               
+            }
+            request_payload = {
+                'route': 'v3',
+                'sender_id':  sender_id,
+                'message': template_msg,
+                'language': 'english',
+                'numbers': [mobile_no],
+                'templateId' : template_id
+            }
+            
+
+            async with aiohttp.ClientSession() as session:
+                await session.post(getenv('FAST2SMS_GATEWAY_URL'), data=request_payload, headers=request_headers)
+
+        elif agent_code == 1:
+            request_headers = {
+                'Content-Type': 'application/json',
+                'apikey'      : access_key
+            }
+
+            request_payload = {
+                'senderId': sender_id,                # Sender ID assigned to the account
+                'number'  : [mobile_no],
+                'message' : template_msg,
+                'templateId' : template_id
+            }
+            async with aiohttp.ClientSession() as session:
+                await session.post(getenv('MSG_GATEWAY_URL'), data=escape.json_encode(request_payload), headers=request_headers)

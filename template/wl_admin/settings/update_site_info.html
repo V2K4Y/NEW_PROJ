@@ -578,6 +578,76 @@
                 </form>
         </div>
     </div>
+    <div class="col-sm-6 col-md-6 col-lg-6 col-xl-6" id="card_sms_service">
+        <div class="card" >
+                <div class="card-header">
+                    <i class="fa fa-align-justify"></i>
+                    <b>SMS Service Provider</b>
+                </div>
+                <div class="card-body">
+                    <form action="" method="post" id="form_6" onsubmit="sendSMSServiceProviderAndTemplateInfo(event);">
+                        <div class="form-group row">
+                            <label class="col-md-3 col-form-label" for="text-input">SMS Delivery Method</label>
+                            <div class="col-md-9">
+                                <select class="form-control " name="sms_service_dropdown" id="sms_service_dropdown" placeholder="Select Sms Service" onchange="selectSMSService(this.value)" required>
+                                    <option style="display: none;">Select SMS Service</option>
+                                    <option value="0">FAST2SMS</option>
+                                    <option value="1">EDUMARC</option>
+                                </select>
+                                <span class="small text-muted">Select SMS delivery method</span>
+                            </div>
+                        </div>
+                        <div id="SMS_service_fast2sms" class="sms_service" style="display:none;">
+                            <div class="form-group row">
+                                <label class="col-md-3 col-form-label" for="text-input">Access Key</label>
+                                <div class="col-md-9">
+                                    <input class="form-control" type="text" name="sms_access_key" placeholder="Access Key">
+                                    <span class="small text-muted">Your access key. Click here for <a target="_blank" href="https://www.fast2sms.com">Support</a></span>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-md-3 col-form-label" for="text-input">Sender Id</label>
+                                <div class="col-md-9">
+                                    <input class="form-control" type="text" name="sms_sender_id" placeholder="Sender Id">
+                                    <span class="small text-muted">Your sender ID</span>
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="text-center mb-3">
+                                <div><b>Message Templates</b></div>
+                            </div>
+                            <div class="form-group row templates">
+                            </div>
+                        </div>
+                        <div id="SMS_service_EDMARC" class="sms_service" style="display:none;">
+                            <div class="form-group row">
+                                <label class="col-md-3 col-form-label" for="text-input">Access Key</label>
+                                <div class="col-md-9">
+                                    <input class="form-control" type="text" name="sms_access_key" placeholder="Access Key">
+                                    <span class="small text-muted">Your access key. Click here for <a target="_blank" href="https://edumarcsms.com/">Support</a></span>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-md-3 col-form-label" for="text-input">Sender Id</label>
+                                <div class="col-md-9">
+                                    <input class="form-control" type="text" name="sms_sender_id" placeholder="Sender Id">
+                                    <span class="small text-muted">Your sender ID</span>
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="text-center mb-3">
+                                <div><b>Message Templates</b></div>
+                            </div>
+                            <div class="form-group row templates">
+                            </div>
+                        </div>
+                        <div>
+                            <button class="btn btn-sm btn-primary" type="submit" id="card_6_submit"><i class="fa fa-dot-circle-o"></i> Submit</button>
+                            <button class="btn btn-sm btn-danger" id="card_6_reset" type="reset" onclick="resetSmsServiceProviderAndTemplateInfo();"><i class="fa fa-ban"></i> Reset</button>
+                        </div>
+                    </form>
+                </div>
+        </div>
 </div>
 
 <!-- Alert -->
