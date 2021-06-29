@@ -59,8 +59,8 @@ function addSection() {
     }
     let selected_languages = $('#lang_supported').val();
     if (MODE === "test_by_question_topic") {
-        let total_question_in_section = parseInt($(`#total_question_${SEC_COUNT - 1}`).val());
-        let sect_name = getSectName(SEC_COUNT - 1);  
+        let total_question_in_section = parseInt($(`#total_question_${SEC_COUNT - 1}`).val())
+        let sect_name = $(`input[name="sect_name_${SEC_COUNT - 1}_${selected_languages[0]}"]`).val();
         if (total_question_in_section == 0) {
             generateAlert(false, `Add atleast 1 topic at section (${sect_name})`);
             return;
@@ -146,6 +146,12 @@ function addSection() {
                     <div class="col-md-9" style="text-align:left">
                         <input type="checkbox" id="check_all_exam_${SEC_COUNT}" name="check_all_exam" checked>
                         <div class="text-muted small">Select from all Level 2 exams. Uncheck the checkbox to get questions from only specific Level 2 exams.</div>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <label class="col-md-3 col-form-label">Total Questions Added In Section</label>
+                    <div class="col-md-9" style="text-align:left">
+                        <input class="form-control" type="number" id="total_question_${SEC_COUNT}" value="0" readonly>
                     </div>
                 </div>
                 <div class="form-group row">
@@ -641,11 +647,6 @@ function isArrayEquivalent(a1, a2) {
             a2.map(function(val) { return a1.includes(val) }).every(Boolean);
 }
 
-function getSectName(sec_index) {
-    let selected_languages = $('#lang_supported').val();
-    return $(`input[name="sect_name_${sec_index}_${selected_languages[0]}"]`).val();
-}
-
 function submitCheck() {
     if ( !$('#myForm')[0].checkValidity() ) {
         $("#myForm input[type='submit']").click();
@@ -661,8 +662,9 @@ function submitCheck() {
             generateAlert(false, "Please submit previous question selections first or remove it");
             return;
         }
-        let total_question_in_section = parseInt($(`#total_question_${SEC_COUNT - 1}`).val());
-        let sect_name = getSectName(SEC_COUNT - 1);
+        let selected_languages = $('#lang_supported').val();
+        let total_question_in_section = parseInt($(`#total_question_${SEC_COUNT - 1}`).val())
+        let sect_name = $(`input[name="sect_name_${SEC_COUNT - 1}_${selected_languages[0]}"]`).val();
         if (total_question_in_section == 0) {
             generateAlert(false, `Add atleast 1 topic at section (${sect_name})`);
             return;
@@ -739,34 +741,7 @@ function getTotalQuestionCount(SEC_COUNT){
     $(`input[name="tag_ids_in_section_${SEC_COUNT}"]`).each(function(){
         SECTIONAL_TOTAL_QUESTION_COUNT += parseInt($(`input[name="que_required_${SEC_COUNT}_${$(this).val()}"]`).val());
     });
-    return SECTIONAL_TOTAL_QUESTION_COUNT;
-}
-
-function showTotalQuesModal() {
-    if ( !$('#myForm')[0].checkValidity() ) {
-        $("#myForm input[type='submit']").click();
-        return;
-    }
-
-    $('#total_question_count_modal').modal();
-    let html = '';
-    let total_questions = 0;
-    for(let sec_index = 0; sec_index <= SEC_COUNT-1; sec_index++){
-        let section_name = getSectName(sec_index);
-        let section_ques_count = getTotalQuestionCount(sec_index);
-        total_questions += section_ques_count;
-        html += `
-            <tr>
-                <td style="padding:2px 70px; text-align:center;">${section_name}</td>
-                <td style="padding:2px 70px; text-align:center;">${section_ques_count}</td>
-            </tr>`;
-    }
-    html += `
-        <tr>
-            <td style="padding:2px; 70px; font-weight: bold; text-align:center;">Total Questions</td>
-            <td style="padding:2px; 70px; font-weight: bold; text-align:center;">${total_questions}</td>
-        </tr>`;
-    $('#total_question_count_modal table').html(html);
+    $(`#total_question_${SEC_COUNT}`).prop('value', SECTIONAL_TOTAL_QUESTION_COUNT);
 }
 
 function openImportTestConfigModal() {
