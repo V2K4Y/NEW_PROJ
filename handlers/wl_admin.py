@@ -1815,7 +1815,10 @@ class TaxonomyCreateL5(BaseHandler):
                 pos_marks_list =  list(map(float, self.get_body_arguments('mark_pos_%s' % (sect_index))))
                 neg_marks_list =  list(map(float, self.get_body_arguments('mark_neg_%s' % (sect_index))))
                 sec_qtmpl_list =  list(map(int, self.get_body_arguments('sec_que_template_%s' % (sect_index))))
-                sec_total_option = int(self.get_body_argument('sec_total_option_%s' % (sect_index)))
+                sec_total_option = self.get_body_argument('sec_total_option_%s' % (sect_index), None)
+                if sec_total_option:
+                    sec_total_option = int(sec_total_option)
+
                 if enable_sec_timing:
                     sec_time = int(self.get_body_argument('sec_time_%s' % (sect_index)))
                     topic_wise_created_test_configuration['sections'][sect_index]['sec_time'] = sec_time
@@ -1833,7 +1836,9 @@ class TaxonomyCreateL5(BaseHandler):
 
                 for tag_number in tag_ids_in_section:
                     que_template_list = list(map(int, self.get_body_arguments('que_template_%s_%s' % (sect_index, tag_number))))
-                    total_options_allowed = int(self.get_body_argument('total_option_%s_%s' % (sect_index, tag_number)))
+                    total_options_allowed = self.get_body_argument('total_option_%s_%s' % (sect_index, tag_number), None)
+                    if total_options_allowed:
+                        total_options_allowed = int(total_options_allowed)
                     pos_marks = float(self.get_body_argument('pos_mark_%s_%s' % (sect_index, tag_number)))
                     neg_marks = float(self.get_body_argument('neg_mark_%s_%s' % (sect_index, tag_number)))
                     body_arguments['mark_pos_%s' % (sect_index)].append(pos_marks)
