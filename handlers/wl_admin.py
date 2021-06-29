@@ -15,7 +15,7 @@ from settings import (broadcastUpdate, initializeWhiteLabelClientConfig,
                       replaceSupSub, saveFileUsingFileHandle, saveImageFileUsingFileHandle, deleteImageFileUsingIdFilename, generateType3Coupons,
                       seo_transform, updateCouponPopupJSON, updateNewL3packageMap, getDeviceIdsUsingXDAHeaders,
                       updatePackInfo, sendMailNotification, lazyUpdateClientJSONFiles, getDateUnitUsingDaysgap, 
-                      externalServices, sanitizePhoneNo, requestHandlerErrorLogging, getWhitelabelClientMediaLocation, getTopicTagIdsWhichMustHasPassage)
+                      externalServices, sanitizePhoneNo, requestHandlerErrorLogging, getWhitelabelClientMediaLocation, getTopicTagIdsWhichMustHasPassage, getSmsTemplates)
 
 from .api import (L2Details, awaitPaymentSuccess, razorPayPrePayment,
                   genPaySuccessAttrs, verifyrazorPayPostPayment, zeroAmountPrePayment)
@@ -39,6 +39,26 @@ WEBSITE_CUSTOMIZATION_META_KEYS = {
         'custom_header': ('header_background_color')
     }
 }
+
+'''
+Following are the Setting meta keys which are getting used in various services:
+1. site_info:
+    card_7:
+        sms_cred_and_templates : It stores SMS service details 
+        DS: {
+            "gateway_credentials": {
+                "agent_code": 1,
+                "access_key": "ck2ljhe5m9bj8ujv000237qof",
+                "sender_id": "EDUGOR"
+            },
+            "sms_template_ids":{
+                "1":"1707161199947851246",
+                "2":"1707161200136619897",
+                "3":"1707161175636451772"
+            }
+        })
+'''
+
 SETTINGS_META_KEYS = {
     'site_info': {
         'card_1': ('name_brand', 'name_registered', 'contact_no', 'contact_email', 'logo_header', 'logo_footer', 'logo_favicon'),
@@ -46,6 +66,7 @@ SETTINGS_META_KEYS = {
         'card_3': ('bank_ac_holder_name', 'bank_ac_no', 'bank_ifsc', 'bank_name'),
         'card_4': ('seo_google_analytics_id', 'seo_facebook_pixel_id', 'seo_gtm_code'),
         'card_6': ('notif_email', 'notif_delivery_agent'),
+        'card_7': ('sms_cred_and_templates',),
         'file_meta_keys': ('logo_header', 'logo_footer', 'logo_favicon'),
         'payu_exclusive': ('payu_merchant_key', 'payu_salt')
     },
@@ -5688,9 +5709,22 @@ class ajaxUpdateSiteInfo(BaseHandler):
             allowed_non_file_keys = SETTINGS_META_KEYS['site_info']['card_5']
         elif self.get_argument('email_service_info', None) is not None:
             allowed_non_file_keys = SETTINGS_META_KEYS['site_info']['card_6']
+        elif self.get_argument('sms_service_info', None) is not None:
+            allowed_non_file_keys = SETTINGS_META_KEYS['site_info']['card_7']
+        elif self.get_argument('get_allowed_msg_templates', None) is not None:
+            template_ds = getSmsTemplates(self.eg_hosttable_prefix==self.settings['whitelabel_priviledge_client_id'])
+            for temp_id in template_ds:
+                if temp_id == 1:
+                    template_ds[temp_id] = template_ds[temp_id] % (self.eg_hosttable_meta['name_brand'], "{'#var#'}")
+                elif temp_id == 2:
+                    template_ds[temp_id] = template_ds[temp_id] % (self.eg_hosttable_meta['name_brand'], "{'#var#'}", self.eg_hosttable_meta['fqdn'])
+                elif temp_id == 3:
+                    template_ds[temp_id] = template_ds[temp_id] % (self.eg_hosttable_meta['name_brand'], "{'#var#'}")
+
+            return self.write(template_ds)
         else:
             return
-        
+            
         # Get the values for the keys
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
@@ -5706,7 +5740,7 @@ class ajaxUpdateSiteInfo(BaseHandler):
         if action is None:
             data = []
             allowed_non_file_keys = SETTINGS_META_KEYS['site_info']['card_1'] + SETTINGS_META_KEYS['site_info']['card_2'] + \
-                                    SETTINGS_META_KEYS['site_info']['card_3'] + SETTINGS_META_KEYS['site_info']['card_4'] + SETTINGS_META_KEYS['site_info']['card_6']
+                                    SETTINGS_META_KEYS['site_info']['card_3'] + SETTINGS_META_KEYS['site_info']['card_4'] + SETTINGS_META_KEYS['site_info']['card_6'] + SETTINGS_META_KEYS['site_info']['card_7']
             if self.eg_hosttable_meta['payu_exclusive']:
                 allowed_non_file_keys += SETTINGS_META_KEYS['site_info']['payu_exclusive']
             for key in self.request.body_arguments.keys():
