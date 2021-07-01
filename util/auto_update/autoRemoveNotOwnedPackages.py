@@ -477,7 +477,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'package_owned_ranges': [
                 # Client wanted to show only L0 based packages on their portal. So I took the IDs of all the PT_1 & PT_2 pack_type having validity 30, 90, 180, 365
                 # Client want premium package for 180 day validity.
-                [937, 974], [978, 979], [989, 1005], [1270, 1272], [1488, 1490], [1499, 1516], [2157, 2159], [2322, 2325], [7910, 7910]
+                [1499, 1516], [2322, 2325], [7910, 7910]
             ]
         },
         # testseries.iitianschoice.com
