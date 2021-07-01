@@ -289,7 +289,8 @@ class AppFeatureAndFeatureStatus(BaseHandler):
             'active_classroom_assistant' : False,
             'contact_no' : None,
             'contact_email' : None,
-            'ft_show_news_and_current_affairs': False
+            'ft_show_news_and_current_affairs': False,
+            'ft_show_quizes': False
         }
 
         async with self.settings['pool'].acquire() as connection:
@@ -298,20 +299,22 @@ class AppFeatureAndFeatureStatus(BaseHandler):
             response_ds['active_current_affairs'] = app_data['active_current_affairs']
             response_ds['active_google_billing'] = app_data['active_google_billing']
 
-            q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key = ANY($2::text[]);"
+            q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key = ANY($2::TEXT[]);"
             meta_keys = ['contact_no', 'contact_email']
-            res = await connection.fetch(q, self.eg_hosttable_prefix, meta_keys)
-
-            for row in res:
+            db_result_rows_client_meta = await connection.fetch(q, self.eg_hosttable_prefix, meta_keys)
+            for row in db_result_rows_client_meta:
                 if row['meta_key'] == 'contact_no' and row['meta_value'] != '':
                     response_ds['contact_no'] = row['meta_value']
                 elif row['meta_key'] == 'contact_email' and row['meta_value'] != '':
                     response_ds['contact_email'] = row['meta_value']
 
-            q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2;"
-            show_news_and_current_affairs = await connection.fetchval(q, 'ft_show_news_and_current_affairs', self.eg_hosttable_prefix)
-            if show_news_and_current_affairs is not None:
-                response_ds["ft_show_news_and_current_affairs"] = True
+            q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key = ANY($2::TEXT[]);"
+            meta_keys = ['ft_show_news_and_current_affairs', 'ft_show_quizes']
+            db_result_rows_client_features = await connection.fetch(q, self.eg_hosttable_prefix, meta_keys)
+            for row in db_result_rows_client_features:
+                # We are directly making the valie "True" because the design assumption of table "eg_whitelabel_client_features" is such that
+                # the key is only present when the feature is enabled
+                response_ds[row['meta_key']] = True
 
             q = "SELECT ft_allow_clap FROM eg_whitelabel_clients WHERE id=$1"
             ft_allow_clap = await connection.fetchval(q, self.eg_hosttable_prefix)
