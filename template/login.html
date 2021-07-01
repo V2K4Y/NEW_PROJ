@@ -278,7 +278,7 @@
 		SSO_NAMESPACE.CHILD_WINDOW.close();
 		window.location = SSO_NAMESPACE.PARENT_NEXT_ARG;
 	}
-	if(window.location.host === "testseries.prepp.in") {
+	if(["testseries.prepp.in", "examprep.vcoedutech.com"].includes(window.location.host)) {
         $("#login_page_signup_button").hide();
     }
 </script>
