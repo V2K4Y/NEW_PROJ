@@ -2674,7 +2674,7 @@ class DynamicTestCreation(BaseHandler):
                             'sec_id': origin_sec_id,
                             'q_id': qid
                         }
-                        question_source_location_list.append([new_l5_ds['id'], dest_sec_id, qid, escape.json_encode(question_source_location)])
+                        question_source_location_list.append([new_l5_ds['id'], dest_sec_id, dest_que, escape.json_encode(question_source_location)])
                         for lang_code in lang_supported:
                             que_difficulty_level = int(que_difficulty_level) if que_difficulty_level else None
                             que_template = raw_que['qtmpl']
