@@ -70,18 +70,17 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         [1524, 1525],
         [1527, 1528],
         [1554, 1555],
-        [2353, 3785],
-        [7813, 7906],
-        [7911, 9397],
-        [9408, 9443],
         [2136, 2144],
         [2169, 2171],
         [2263, 2265],
         [2293, 2298],
+        [2353, 3785],
+        [7813, 7906],
+        [7911, 9397],
+        [9408, 9443],
         [9452, 9466],
-        [9475, 9486],
-        [9487, 9561],
-        [9562, 9571],
+        [9475, 9561],
+        [9563, 9567],
         [9921, 11867],
     ]
 
@@ -309,6 +308,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *all_l2_packages,
                 *all_l3_packages,
                 *all_l0_packages,
+                [9562, 9562], [9568, 9571],             # Client PG: edunguru
                 [9398, 9407]                            # Client PG: edunguru
             ]
         },
@@ -329,6 +329,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *all_l2_packages,
                 *all_l3_packages,
                 *all_l0_packages,
+                [9562, 9562], [9568, 9571],             # Client PG: edunguru
                 [9398, 9407]                            # Client PG: edunguru
             ]
         },
