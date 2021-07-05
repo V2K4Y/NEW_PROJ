@@ -635,8 +635,6 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'exclude_packages': [],
             'package_owned_ranges': [
                 *all_l2_packages,
-                # Below are the custom L0 package that are create by the client
-                [11871, 11879]
             ]
         },
         # testbasket.in
@@ -676,6 +674,15 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'allow_only_owned_packs': False,
             'exclude_packages': [937, 1271, 2322],
             'package_owned_ranges': None
+        },
+        # exam.campuscredentials.com
+        558: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                # Below are the custom L0 packages that were create on client's request
+                [11871, 11879]
+            ]
         }
     }
 
