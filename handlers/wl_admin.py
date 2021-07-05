@@ -4076,7 +4076,7 @@ class ExamReordering(BaseHandler):
 
 
 class SEO_L2PageTitleExamname(BaseHandler):
-    @userLevel6
+    @userLevel7
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -4128,7 +4128,7 @@ class SEO_L2PageTitleExamname(BaseHandler):
             DS['paged_results'] = [(_['l0_name'], _['l1_name'], _['l2_name'], _['l2_id'], _['seo_page_title'], _['seo_exam_name'], _['tags']) for _ in res]
             self.write_api_response(DS)
 
-    @userLevel6
+    @userLevel7
     async def post(self):
         action = self.get_argument('action')
 
