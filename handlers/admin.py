@@ -1476,6 +1476,8 @@ class TaxonomyDeleteL5(BaseHandler):
                 await connection.execute(q, L5_id)
                 q = "DELETE FROM eg_all_imports WHERE l5_id = $1;"
                 await connection.execute(q, L5_id)
+                q = "DELETE FROM eg_dtc_question_origin_source WHERE dest_l5_id = $1;"
+                await connection.execute(q, L5_id)
                 q = "DELETE FROM eg_tests WHERE ID = $1;"
                 await connection.execute(q, L5_id)
         return self.redirect('/admin/taxonomy_delete/L5')
