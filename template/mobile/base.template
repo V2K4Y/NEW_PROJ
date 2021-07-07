@@ -532,9 +532,9 @@
                 {% else %}
                 {% if r_data.get('url_about_us') %}
                 <div class="eg_footer_meu_wrap">          
-                    <p class="eg_footer_menu_heading footer_heading"><b class="lang" key="about"></b><i class="fa fa-angle-down"></i></p>
+                    <p class="eg_footer_menu_heading footer_heading"><b class="lang" id="footer_article_heading_about" key="about"></b><i class="fa fa-angle-down"></i></p>
                     <ul class="sub_menu">
-                        <li><a itemprop="url" href="{{ r_data['url_about_us'] }}" target="_blank" class="lang" key="aboutus"></a></li>
+                        <li><a itemprop="url" href="{{ r_data['url_about_us'] }}" target="_blank" class="lang" id="footer_item_about_us" key="aboutus"></a></li>
                     </ul> 
                 </div>
                 {% end %}
@@ -900,6 +900,12 @@
         $("#signup_button").hide();
     } else if(window.location.host === 'testseries.gurbiz.com') {
         $('#phoneMenu').attr('href',($('#phoneMenu').attr('href')).replace('+91-', ''));
+    }else if(window.location.host === 'testseries.transferjunction.com') {
+        $('#footer_article_heading_about, #footer_item_about_us').removeClass('lang');
+        $("#footer_article_heading_about").html("GET TO KNOW US");
+        $("#footer_item_about_us").html("Services");
+        $("#footer_article_heading_student").html("SCHOLARSHIP");
+        $("#footer_article_heading_business").html("PARTNER WITH US");
     }
     </script>
 </body>

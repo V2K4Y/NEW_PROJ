@@ -503,9 +503,9 @@
                         {% else %}
                         {% if r_data.get('url_about_us') %}
                         <div class="col-xs-12 col-sm-3 col-md-2">          
-                            <p class="footer_heading">ABOUT</p>
+                            <p class="footer_heading" id="footer_article_heading_about">ABOUT</p>
                             <ul class="sub_menu">
-                                <li><a target="_blank" itemprop="url" href="{{ r_data['url_about_us'] }}">About Us</a></li>
+                                <li><a target="_blank" id="footer_item_about_us" itemprop="url" href="{{ r_data['url_about_us'] }}">About Us</a></li>
                             </ul> 
                         </div>
                         {% end %}
@@ -813,6 +813,23 @@
     } else if(window.location.host === 'testseries.gurbiz.com') {
         $('#phoneMenu').html(($('#phoneMenu').html()).replace('+91-',''));
         $('#phoneMenu').attr('href',($('#phoneMenu').attr('href')).replace('+91-', ''));
+    }else if(window.location.host === 'testseries.transferjunction.com') {
+        $('.TsH_signUp').attr("style", "background: #456dff; border: 1px solid #456dff; ");
+        $(".TsH_signUp").mouseover(function() {
+            $(this).attr("style", "color: #456dff !important; background: transparent; border: 1px solid #456dff;");
+        }).mouseout(function() {
+            $(this).attr("style", "background: #456dff; color: #ffff; border: 1px solid #456dff;");
+        });
+        $('.TsH_login').attr("style", "background: #2e384d; border: 1px solid #2e384d; color: #ffff");
+        $(".TsH_login").mouseover(function() {
+            $(this).attr("style", "color: #2e384d; background: transparent;");
+        }).mouseout(function() {
+            $(this).attr("style", "background: #2e384d; color: #ffff;");
+        });
+        $("#footer_article_heading_about").html("GET TO KNOW US");
+        $("#footer_item_about_us").html("Services");
+        $("#footer_article_heading_student").html("SCHOLARSHIP");
+        $("#footer_article_heading_business").html("PARTNER WITH US");
     }
     </script>
 </body>
