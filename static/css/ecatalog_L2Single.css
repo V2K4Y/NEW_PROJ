@@ -69,8 +69,10 @@ body {
 .quest_paper_tab {
   width: 100%;
   display: block;
+  max-height: 800px;
   white-space: nowrap;
-  overflow-x: auto;    
+  overflow-x: auto;
+  overflow-y: auto;
   border: 1px solid #e4e4e4;
   border-radius: 5px;
 }
