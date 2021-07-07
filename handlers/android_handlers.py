@@ -289,6 +289,7 @@ class AppFeatureAndFeatureStatus(BaseHandler):
             'active_classroom_assistant' : False,
             'contact_no' : None,
             'contact_email' : None,
+            'ft_hide_popular_exams': False,
             'ft_show_news_and_current_affairs': False,
             'ft_show_quizes': False
         }
@@ -309,7 +310,7 @@ class AppFeatureAndFeatureStatus(BaseHandler):
                     response_ds['contact_email'] = row['meta_value']
 
             q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key = ANY($2::TEXT[]);"
-            meta_keys = ['ft_show_news_and_current_affairs', 'ft_show_quizes']
+            meta_keys = ['ft_hide_popular_exams', 'ft_show_news_and_current_affairs', 'ft_show_quizes']
             db_result_rows_client_features = await connection.fetch(q, self.eg_hosttable_prefix, meta_keys)
             for row in db_result_rows_client_features:
                 # We are directly making the valie "True" because the design assumption of table "eg_whitelabel_client_features" is such that
