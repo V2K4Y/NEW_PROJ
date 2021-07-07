@@ -680,6 +680,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'allow_only_owned_packs': False,
             'exclude_packages': [],
             'package_owned_ranges': [
+                *premium_packages,
                 # Below are the custom L0 packages that were create on client's request
                 [11871, 11879]
             ]
