@@ -530,13 +530,13 @@ class CustomizeHomepage(BaseHandler):
 # Classroom Assistance
 
 class ClassroomAssistCreateUser(BaseHandler):
-    @userLevel5
+    @userLevel6
     def get(self):
         self.render("wl_admin/classroom_assist/create_user.html", rdata=self.eg_hosttable_meta)
 
 
 class ClassroomAssistGroups(BaseHandler):
-    @userLevel5
+    @userLevel6
     def get(self):
         self.render("wl_admin/classroom_assist/groups.html", rdata=self.eg_hosttable_meta)
 
@@ -4422,7 +4422,7 @@ class ajaxClassroomGroups(BaseHandler):
 
 
 class ClassroomAssistUsers(BaseHandler):
-    @userLevel5
+    @userLevel6
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -4810,7 +4810,7 @@ class ajaxClassroomCreateUser(BaseHandler):
 
 
 class ClassroomAssistSchedules(BaseHandler):
-    @userLevel5
+    @userLevel6
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -4988,7 +4988,7 @@ class ClassroomAssistSchedules(BaseHandler):
         self.redirect("/wl_admin/classroom_assist/schedules")
 
 class ClassroomAssistAddOpenTests(BaseHandler):
-    @userLevel5
+    @userLevel6
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
