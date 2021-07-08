@@ -6,7 +6,8 @@ let GA4_GOOGLE_ANALYTICS_ID_REGEX = /(G)-\w+/i;            //regular expression 
 let GTM_CODE_REGEX = /(GTM)-\w+/i;                         //regular expression to find GTM code
 
 function init() {
-    if (location.host !== "testseries.edugorilla.com") {
+    let allowed_clients_for_sms_service = ["testseries.edugorilla.com", "elfacademia.com"];
+    if (!allowed_clients_for_sms_service.includes(location.host)) {
         $('#card_sms_service').hide();
     }
     resetCompanyDetails();
