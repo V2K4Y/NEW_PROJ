@@ -813,7 +813,7 @@
     } else if(window.location.host === 'testseries.gurbiz.com') {
         $('#phoneMenu').html(($('#phoneMenu').html()).replace('+91-',''));
         $('#phoneMenu').attr('href',($('#phoneMenu').attr('href')).replace('+91-', ''));
-    }else if(window.location.host === 'testseries.transferjunction.com') {
+    } else if(window.location.host === 'testseries.multitutor.in') {
         $('.TsH_signUp').attr("style", "background: #456dff; border: 1px solid #456dff; ");
         $(".TsH_signUp").mouseover(function() {
             $(this).attr("style", "color: #456dff !important; background: transparent; border: 1px solid #456dff;");

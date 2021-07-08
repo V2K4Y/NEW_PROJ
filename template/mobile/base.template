@@ -900,7 +900,7 @@
         $("#signup_button").hide();
     } else if(window.location.host === 'testseries.gurbiz.com') {
         $('#phoneMenu').attr('href',($('#phoneMenu').attr('href')).replace('+91-', ''));
-    }else if(window.location.host === 'testseries.transferjunction.com') {
+    } else if(window.location.host === 'testseries.multitutor.in') {
         $('#footer_article_heading_about, #footer_item_about_us').removeClass('lang');
         $("#footer_article_heading_about").html("GET TO KNOW US");
         $("#footer_item_about_us").html("Services");
