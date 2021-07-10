@@ -289,6 +289,7 @@ class AppFeatureAndFeatureStatus(BaseHandler):
             'active_classroom_assistant' : False,
             'contact_no' : None,
             'contact_email' : None,
+            'ft_allow_l2_single': False,
             'ft_hide_popular_exams': False,
             'ft_show_news_and_current_affairs': False,
             'ft_show_quizes': False
@@ -317,9 +318,10 @@ class AppFeatureAndFeatureStatus(BaseHandler):
                 # the key is only present when the feature is enabled
                 response_ds[row['meta_key']] = True
 
-            q = "SELECT ft_allow_clap FROM eg_whitelabel_clients WHERE id=$1"
-            ft_allow_clap = await connection.fetchval(q, self.eg_hosttable_prefix)
-            response_ds['active_classroom_assistant'] = ft_allow_clap
+            q = "SELECT ft_allow_clap, ft_allow_l2_single FROM eg_whitelabel_clients WHERE id=$1"
+            db_result_row_client_features_main_table = await connection.fetchrow(q, self.eg_hosttable_prefix)
+            response_ds['active_classroom_assistant'] = db_result_row_client_features_main_table['ft_allow_clap']
+            response_ds['ft_allow_l2_single'] = db_result_row_client_features_main_table['ft_allow_l2_single']
         self.write_api_response(response_ds)
 
 
