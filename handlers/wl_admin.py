@@ -1517,10 +1517,23 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
 class TaxonomyCreateL5(BaseHandler):
     # this function fetch all the questions count and it's details at test by question topic 
     async def fetchQuestionsByQuestionsTopicId(self, l2_id, l3_id, difficulty_level, question_from_selected_l4_ids, tag_id, lang_supported, que_template, allowed_total_max_option, show_count = False, limit = 0) :        
+        current_affairs_tag_id = 443
+        # CASE: Need questions data list for tag_id 443 ( Current Affairs )
+        q_group_by_test_date_created, q_order_by_test_date_created, q_join_test_meta = "", "", ""
+        if not show_count:
+            if tag_id == current_affairs_tag_id:
+                q_group_by_test_date_created = ", ETMT.date_created"
+                q_order_by_test_date_created = "ETMT.date_created DESC, " 
+                q_join_test_meta = "INNER JOIN eg_test_meta AS ETMT ON ETMT.ID = EGQTMPL.l5_id"
+        '''
+            In case of current_affairs_tag_id 
+               - questions data list will be sorted in decreasing order according to the latest test first and then that sorted list will be sorted based on questions count in the same pid in decreasing order   
+            In other cases questions data list will be sorted in decreasing order according to the questions count in the same pid  
+        '''
         # CASE: Need questions count or data list
         q_select_column = "COUNT(1) OVER()" if show_count else "EGQTMPL.l5_id, EGQTMPL.sec_id, ARRAY_AGG(EGQTMPL.q_id) as qid,  EGQTMPL.pid, COUNT(EGQTMPL.q_id)"
-        q_group_by = "GROUP BY (EGQTMPL.l5_id, EGQTMPL.sec_id, EGQTMPL.q_id)" if show_count else "GROUP BY (EGQTMPL.l5_id, EGQTMPL.sec_id, EGQTMPL.pid)"
-        q_order_by = "" if show_count else "ORDER BY COUNT(EGQTMPL.q_id) DESC"
+        q_group_by = "GROUP BY (EGQTMPL.l5_id, EGQTMPL.sec_id, EGQTMPL.q_id)" if show_count else "GROUP BY (EGQTMPL.l5_id, EGQTMPL.sec_id, EGQTMPL.pid %s)" % q_group_by_test_date_created
+        q_order_by = "" if show_count else "ORDER BY %s COUNT(EGQTMPL.q_id) DESC" % q_order_by_test_date_created
 
         optional_q, optional_q_args = list(), list()
         optional_argument_start_idx = 5
@@ -1593,8 +1606,9 @@ class TaxonomyCreateL5(BaseHandler):
                     ) AS EGQTMT ON EGQTMT.l5_id = EGQTMP.l5_id AND EGQTMT.sec_id = EGQTMP.sec_id AND EGQTMT.q_id = EGQTMP.q_id 
                     WHERE EGQTMP.lang_id = $4
                 ) AS EGQTMPL
+                %s
                 %s %s %s
-                ''' % (q_select_column, mod_optional_q, q_group_by, q_order_by, q_limit) 
+                ''' % (q_select_column, mod_optional_q, q_join_test_meta, q_group_by, q_order_by, q_limit) 
 
             if show_count:
                 db_result_data = await connection.fetchval(q, tag_id, lang_supported, len(lang_supported), lang_supported[0], *optional_q_args)
