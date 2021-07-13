@@ -1356,6 +1356,7 @@ cursor: pointer;
 
 .quest_paper_tab::-webkit-scrollbar {
   width: 10px;
+  height: 10px;
 }
 .quest_paper_tab::-webkit-scrollbar-track {
   box-shadow: inset 0 0 1px grey;
