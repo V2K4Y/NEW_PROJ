@@ -1528,7 +1528,7 @@ Currently below are the defined feature keys:
         Idea:
             Presence of this key in table would enable the client access online tests.
     
-    • show_in_review_tests
+    • ft_show_in_review_tests
         Idea:
             Presence of this key in table would enable the client to show both 'In Review' & 'Published' tests in the site.
 
