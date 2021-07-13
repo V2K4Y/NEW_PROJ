@@ -535,9 +535,9 @@ function generateAlert(status, msg) {
 
 function verifyUserData(field, value) {
     if (field == 'email') {
-        return /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/.test(value);
+        return /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/.test(value.trim());
     }
     else if (field == 'phone') {
-        return /^\d{10}$/.test(value);
+        return /^\d{10}$/.test(value.trim());
     }
 }
