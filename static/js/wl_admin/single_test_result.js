@@ -19,7 +19,7 @@ function createTestReport() {
         let csvData = csvColumnNames;
         let origin = window.location.origin;
         for (let values of page_data) {
-            let link = new URL(`${origin}/my_report/${values[6]}/${test_id['test_id']}?user=${values[0]}`);
+            let link = new URL(`${origin}/my_report/${values[6]}/${values[7]}?user=${values[0]}`);
             
             csvData += `"${values[0]}","${values[1]}","${values[2]}","${values[3]}","${values[4]}", ${values[5]}, ${link.href}\n` 
         }

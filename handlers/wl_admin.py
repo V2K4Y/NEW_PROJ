@@ -8740,16 +8740,16 @@ class SingleTestReport(BaseHandler):
             
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                SELECT rank() over (order by EUR.marks_scored DESC) as rank, EUR.ID, EUR.marks_scored,EUR.time_taken, EU.user_name, EU.user_email, EU.user_phone
+                SELECT RANK() over (ORDER BY EUR.marks_scored DESC) as rank, EUR.user_id, EUR.ID, EUR.marks_scored, EUR.time_taken, EU.user_name, EU.user_email, EU.user_phone
                 FROM eg_%s_user_report AS EUR
-                INNER JOIN eg_%s_users AS EU on EUR.user_id = EU.id
-                WHERE EUR.test_id = $1 AND date_submitted BETWEEN $2 AND $3
+                INNER JOIN eg_%s_users AS EU on EU.ID = EUR.user_id
+                WHERE EUR.test_id = $1 AND EUR.date_submitted BETWEEN $2 AND $3
                 ORDER BY EUR.marks_scored DESC;
                 ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                db_result =  await connection.fetch(q,test_id, utc_datetime_from, utc_datetime_to)
+                db_result =  await connection.fetch(q, test_id, utc_datetime_from, utc_datetime_to)
                 
             response_ds = dict()
-            response_ds['paged_results'] = [[_['user_name'], _['user_email'], _['user_phone'], float(_['marks_scored']), int(_['time_taken']), int(_['rank']), int(_['id'])] for _ in db_result]
+            response_ds['paged_results'] = [[_['user_name'], _['user_email'], _['user_phone'], float(_['marks_scored']), int(_['time_taken']), _['rank'], _['user_id'], _['id']] for _ in db_result]
             self.write_api_response(response_ds)
 
 class DiscountCoupons(BaseHandler):
