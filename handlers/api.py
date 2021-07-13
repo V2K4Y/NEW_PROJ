@@ -127,9 +127,9 @@ async def L5Details(self, connection, L4_ids, package_bought):
     # Show reviewed tests to some users in the priviledge client portal
     allowed_users_for_published_and_review = [303313, 1589712, 459306, 2602728, 1643538, 707928, 2490438, 2448355, 2211538, 554981, 2324339, 1824722, 2608424, 2535567]
 
-    # clients who enabled 'show_in_review_tests' toggle feature can see published and In Review tests
+    # clients who enabled 'ft_show_in_review_tests' toggle feature can see published and In Review tests
     q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2 "
-    show_in_review_tests = await connection.fetchval(q, 'show_in_review_tests', self.eg_hosttable_prefix)
+    show_in_review_tests = await connection.fetchval(q, 'ft_show_in_review_tests', self.eg_hosttable_prefix)
 
     if show_in_review_tests or (self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id'] and self.current_user in allowed_users_for_published_and_review):
         allowed_visiblity.append(7)
@@ -294,10 +294,10 @@ class EC_L3(BaseHandler):
         # Show reviewed tests to some users in the priviledge client portal
         allowed_users_for_published_and_review = [303313, 1589712, 459306, 2602728, 1643538, 707928, 2490438, 2448355, 2211538, 554981, 2608424, 1824722, 2324339, 2535567]
 
-        # clients who enabled 'show_in_review_tests' toggle feature can see published and In Review tests
+        # clients who enabled 'ft_show_in_review_tests' toggle feature can see published and In Review tests
         async with self.settings['pool'].acquire() as connection:
             q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2 "
-            show_in_review_tests = await connection.fetchval(q, 'show_in_review_tests', self.eg_hosttable_prefix)
+            show_in_review_tests = await connection.fetchval(q, 'ft_show_in_review_tests', self.eg_hosttable_prefix)
 
         if show_in_review_tests or (self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id'] and self.current_user in allowed_users_for_published_and_review):
             allowed_visiblity.append(7)
