@@ -6,8 +6,7 @@ let SEC_LEVEL_ROW_COUNT = 0;
 let VISITED_L2_AND_L3_IN_SECTION = {};
 let MODE = "";
 let TAG_DIFFICULTY_MAPPING = {};
-let TAG_NUMBER = 0;
-let SECTIONAL_TOTAL_QUESTION_COUNT = 0;  
+let TAG_NUMBER = 0;  
 
 window.onload = init;
 // ###################################
@@ -34,7 +33,7 @@ function modeSelector() {
         $('#test').removeClass('active');
     }
     else {
-        $('#import_test_config_btn').remove();
+        $('#import_test_config_btn, #total_added_questions_popup_btn').remove();
     }
 }
 
@@ -61,8 +60,8 @@ function addSection() {
     }
     let selected_languages = $('#lang_supported').val();
     if (MODE === "test_by_question_topic") {
-        let total_question_in_section = parseInt($(`#total_question_${SEC_COUNT - 1}`).val())
-        let sect_name = $(`input[name="sect_name_${SEC_COUNT - 1}_${selected_languages[0]}"]`).val();
+        let total_question_in_section = parseInt($(`#total_question_${SEC_COUNT - 1}`).val());
+        let sect_name = getSectName(SEC_COUNT - 1);  
         if (total_question_in_section == 0) {
             generateAlert(false, `Add atleast 1 topic at section (${sect_name})`);
             return;
@@ -149,12 +148,6 @@ function addSection() {
                     <div class="col-md-9" style="text-align:left">
                         <input type="checkbox" id="check_all_exam_${SEC_COUNT}" name="check_all_exam" checked>
                         <div class="text-muted small">Select from all Level 4 exams. Uncheck the checkbox to get questions from only specific Level 4 exams.</div>
-                    </div>
-                </div>
-                <div class="form-group row">
-                    <label class="col-md-3 col-form-label">Total Questions Added In Section</label>
-                    <div class="col-md-9" style="text-align:left">
-                        <input class="form-control" type="number" id="total_question_${SEC_COUNT}" value="0" readonly>
                     </div>
                 </div>
                 <div class="form-group row">
@@ -661,7 +654,6 @@ function confirmQuestion(tag_row, SEC_COUNT) {
     else {
         TAG_DIFFICULTY_MAPPING[selected_tag] = [selected_difficulty];
     }
-    getTotalQuestionCount(SEC_COUNT);
 }
 
 function removeL4TagRow(CUR_SEC_LEVEL_ROW_COUNT, SEC_COUNT){
@@ -710,7 +702,6 @@ function removeTagRow(tag_row) {
         }
         initializeSelect2();
     }
-    getTotalQuestionCount(SEC_COUNT - 1);
 }
 
 function initializeSelect2() { 
@@ -796,6 +787,11 @@ function isArrayEquivalent(a1, a2) {
             a2.map(function(val) { return a1.includes(val) }).every(Boolean);
 }
 
+function getSectName(sec_index) {
+    let selected_languages = $('#lang_supported').val();
+    return $(`input[name="sect_name_${sec_index}_${selected_languages[0]}"]`).val();
+}
+
 function submitCheck() {
     if ( !$('#myForm')[0].checkValidity() ) {
         $("#myForm input[type='submit']").click();
@@ -811,9 +807,8 @@ function submitCheck() {
             generateAlert(false, "Please submit previous question selections first or remove it");
             return;
         }
-        let selected_languages = $('#lang_supported').val();
-        let total_question_in_section = parseInt($(`#total_question_${SEC_COUNT - 1}`).val())
-        let sect_name = $(`input[name="sect_name_${SEC_COUNT - 1}_${selected_languages[0]}"]`).val();
+        let total_question_in_section = parseInt($(`#total_question_${SEC_COUNT - 1}`).val());
+        let sect_name = getSectName(SEC_COUNT - 1);
         if (total_question_in_section == 0) {
             generateAlert(false, `Add atleast 1 topic at section (${sect_name})`);
             return;
@@ -885,12 +880,39 @@ function formatTagsInputSelection(response) {
 }
 
 // function to show the total selected question 
-function getTotalQuestionCount(SEC_COUNT){
-    SECTIONAL_TOTAL_QUESTION_COUNT = 0;  
-    $(`input[name="tag_ids_in_section_${SEC_COUNT}"]`).each(function(){
-        SECTIONAL_TOTAL_QUESTION_COUNT += parseInt($(`input[name="que_required_${SEC_COUNT}_${$(this).val()}"]`).val());
+function getTotalQuestionCount(sec_index){
+    let SECTIONAL_TOTAL_QUESTION_COUNT = 0;
+    $(`input[name="tag_ids_in_section_${sec_index}"]`).each(function(){
+        let que_required = $(`input[name="que_required_${sec_index}_${$(this).val()}"]`).val();
+        SECTIONAL_TOTAL_QUESTION_COUNT += que_required ? parseInt(que_required) : 0;
     });
-    $(`#total_question_${SEC_COUNT}`).prop('value', SECTIONAL_TOTAL_QUESTION_COUNT);
+    return SECTIONAL_TOTAL_QUESTION_COUNT;
+}
+
+function showTotalQuesModal() {
+    if ( !$('#myForm')[0].checkValidity() ) {
+        $("#myForm input[type='submit']").click();
+        return;
+    }
+    let html = '';
+    let total_questions = 0;
+    for(let sec_index = 0; sec_index <= SEC_COUNT-1; sec_index++){
+        let section_name = getSectName(sec_index);
+        let section_ques_count = getTotalQuestionCount(sec_index);
+        total_questions += section_ques_count;
+        html += `
+            <tr>
+                <td style="padding:2px 70px; text-align:center;">${section_name}</td>
+                <td style="padding:2px 70px; text-align:center;">${section_ques_count}</td>
+            </tr>`;
+    }
+    html += `
+        <tr>
+            <td style="padding:2px; 70px; font-weight: bold; text-align:center;">Total Questions</td>
+            <td style="padding:2px; 70px; font-weight: bold; text-align:center;">${total_questions}</td>
+        </tr>`;
+    $('#total_question_count_modal table').html(html);
+    $('#total_question_count_modal').modal();
 }
 
 function openImportTestConfigModal() {
@@ -1132,7 +1154,6 @@ function resetCardOnTaxonomyChange() {
     SEC_COUNT = 0;
     QUE_TAG_COUNT = 0;
     TAG_NUMBER = 0;
-    SECTIONAL_TOTAL_QUESTION_COUNT = 0;
     TAG_DIFFICULTY_MAPPING = {};
     $('.card_002, .card_003').fadeOut(500);    // Hide cards for Test name and section details
     $('.test_detail').html('');    // Clear section details HTML
