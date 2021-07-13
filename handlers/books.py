@@ -121,7 +121,8 @@ class ManageBookDetails(BaseHandler):
                 '''
                 This action is used to save the Book Details of any particular book
                 '''
-                book_id = self.get_body_argument('book_id', None)
+                book_id = self.get_body_argument('book_id', None)     # If we regenerate any book then the book id will be stored here.
+                origin_book_id_for_cloning = self.get_body_argument('origin_book_id_for_cloning', None)     # If we clone any book then the origin book id will be stored here.
                 test_url =  self.get_body_argument('test_url')
                 isbn =  self.get_body_argument('isbn')
                 edition =  self.get_body_argument('edition')
@@ -152,10 +153,14 @@ class ManageBookDetails(BaseHandler):
                 l2_id = int(re.findall("/tests/(.*)/", test_url)[0])
                 isbn = isbn if isbn else None
                 extra_book_details = dict()
+                '''
+                Here we use the origin_book_id_for_cloning variable for cloning functionality of the book.
+                If origin_book_id_for_cloning is not None, it means the current request is for cloning the book.
+                '''
+                if origin_book_id_for_cloning is not None:
+                    origin_book_id_for_cloning = int(origin_book_id_for_cloning)
                 if book_id is not None:
                     book_id = int(book_id)
-                else:
-                    extra_book_details['print_solution_in_book'] = print_solution_in_book
 
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
@@ -172,6 +177,20 @@ class ManageBookDetails(BaseHandler):
                                 '''                                
                             await connection.execute(q, test_url, isbn, edition, orig_price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, exam_cutoff, book_data_list, table_of_content_list, created_files, status, book_type, book_volume, l2_id, curr_price, book_id, escape.json_encode(extra_book_details), orig_price_hard_cover, curr_price_hard_cover, orig_price_ebook, curr_price_ebook)
                         else:
+                            if origin_book_id_for_cloning:
+                                q = 'SELECT about_the_exam, book_data_list FROM eg_book_details WHERE ID = $1;'
+                                db_result_about_the_exam_book_data_list = await connection.fetchrow(q, origin_book_id_for_cloning)
+
+                                if db_result_about_the_exam_book_data_list:
+                                    origin_about_the_exam = escape.json_decode(db_result_about_the_exam_book_data_list['about_the_exam'])
+                                    book_data_list = db_result_about_the_exam_book_data_list['book_data_list']
+
+                                    about_the_exam = escape.json_decode(about_the_exam)
+                                    if origin_about_the_exam.get('content'):
+                                        about_the_exam['content'] = origin_about_the_exam.get('content')
+                                    about_the_exam = escape.json_encode(about_the_exam)
+                            extra_book_details['print_solution_in_book'] = print_solution_in_book
+
                             q = '''
                                 INSERT INTO eg_book_details 
                                     (test_url, isbn, edition, orig_price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, exam_cutoff, book_data_list, table_of_content_list, created_files, status, created_by, book_volume, l2_id, book_type, curr_price, extra_book_details, orig_price_hard_cover, curr_price_hard_cover, orig_price_ebook, curr_price_ebook) 
@@ -179,6 +198,16 @@ class ManageBookDetails(BaseHandler):
                                 RETURNING ID;
                                 '''
                             book_id = await connection.fetchval(q, test_url, isbn, edition, orig_price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, exam_cutoff, book_data_list, table_of_content_list, created_files, status, created_by, book_volume, l2_id, book_type, curr_price, escape.json_encode(extra_book_details), orig_price_hard_cover, curr_price_hard_cover, orig_price_ebook, curr_price_ebook)
+
+                            if origin_book_id_for_cloning:
+                                q = '''
+                                    INSERT INTO eg_book_data (book_id, l3_id, l3_name, test_id, chapter_name, test_data, last_l3_updated_date)
+                                        SELECT $2, l3_id, l3_name, test_id, chapter_name, test_data, last_l3_updated_date
+                                        FROM eg_book_data
+                                        WHERE book_id = $1;
+                                    '''
+                                await connection.execute(q, origin_book_id_for_cloning, book_id)
+
                 return self.write_api_response(book_id)
 
             elif action == "save_book_project_activities_tracking":
