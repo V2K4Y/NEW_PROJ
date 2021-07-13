@@ -7154,15 +7154,42 @@ class ContentAllTest(BaseHandler):
             else:
                 test_visibility = self.test_visibility_name_value_mapping[test_visibility]
 
+            tracking_info_list = list()
+            if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                async with self.settings['pool'].acquire() as connection:
+                    q = "SELECT visibility, test_free FROM eg_test_meta WHERE ID = $1 AND origin_wl_id = $2;"
+                    prev_visibility_and_pricing = await connection.fetch(q, l5_id, self.eg_hosttable_prefix)
+
+                for _ in prev_visibility_and_pricing:
+                    if _['visibility'] != test_visibility:
+                        activity_type = 1
+                        activity_change_description = "Previous: %s\nChanged to: %s" % (_['visibility'], test_visibility)
+                        tracking_info_list.append([l5_id, self.current_user, activity_type, activity_change_description])
+
+                    if _['test_free'] != test_free:
+                        activity_type = 2
+                        activity_change_description = "Previous: %s\nChanged to: %s" % (_['test_free'], test_free)
+                        tracking_info_list.append([l5_id, self.current_user, activity_type, activity_change_description])
+
+                if not len(tracking_info_list):
+                    return self.write_api_response("", False, msg="Status is already upto date")
+
             # Update visibility in database
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "UPDATE eg_test_meta SET visibility=$1, test_free=$2 WHERE ID=$3 AND origin_wl_id=$4 RETURNING ID;"
-                    updated = await connection.fetchval(q, test_visibility, test_free, l5_id, self.eg_hosttable_prefix)
-                if updated is None:
-                    return self.write_api_response("", False, "Status not updated. You don't have ownership of the test !")
-                else:
-                    return self.write_api_response("", msg="Status updated")
+                    q = "UPDATE eg_test_meta SET visibility = $1, test_free = $2 WHERE ID = $3 AND origin_wl_id = $4 RETURNING ID;"
+                    updated_test_id = await connection.fetchval(q, test_visibility, test_free, l5_id, self.eg_hosttable_prefix)
+
+                    if updated_test_id is not None:
+                        if len(tracking_info_list):
+                            q = '''
+                                INSERT INTO eg_tracking_test_visibility_and_pricing_update (l5_id, user_id, activity_type, activity_change_description)
+                                VALUES ($1, $2, $3, $4);
+                                '''
+                            await connection.executemany(q, tracking_info_list)
+                        return self.write_api_response("", msg="Status updated")
+                    else:
+                        return self.write_api_response("", False, "Status not updated. You don't have ownership of the test !")
 
         elif action == 'delete_l5_test':
             l5_id = self.get_body_argument('l5_id')
