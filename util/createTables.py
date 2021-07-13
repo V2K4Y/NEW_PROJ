@@ -3364,6 +3364,32 @@ CREATE TABLE eg_tracking_question_deletion (
     FOREIGN KEY (user_id) REFERENCES eg_1_users(ID)
 );
 '''
+
+'''
+This table is used to track, at which test what type of activity was performed at which time.
+    • l5_id                         : Store L5 ID
+    • user_id                       : ID of user who perform any activity at the L5
+    • activity_type                 : Store which type of operation was performed. The following are the activity with their integer keys
+                                        • Update Visibility            : 1
+                                        • Update Pricing (Free/Paid)   : 2
+    • activity_change_description   : Previous: <>
+                                      Changed to: <>
+    • date_created                  : The time at which the user perform any activity at the test
+'''
+
+eg_tracking_test_visibility_and_pricing_update = '''
+CREATE TABLE eg_tracking_test_visibility_and_pricing_update (
+    ID SERIAL NOT NULL,
+    l5_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    activity_type NUMERIC(1) NOT NULL,
+    activity_change_description TEXT NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (l5_id) REFERENCES eg_tests(ID),
+    FOREIGN KEY (user_id) REFERENCES eg_1_users(ID)
+);
+'''
 ################################################################################################################
 
 
@@ -3526,6 +3552,7 @@ async def addMainTables(pool):
             await connection.execute(eg_tracking_testseries_book_project_activities)
             await connection.execute(eg_tracking_l2_single_page_details)
             await connection.execute(eg_tracking_question_deletion)
+            await connection.execute(eg_tracking_test_visibility_and_pricing_update)
             await connection.execute(eg_dtc_question_origin_source)
             await connection.execute(eg_user_tracking_for_update_solution)
             await connection.execute(eg_analytics_android_app_rating)
