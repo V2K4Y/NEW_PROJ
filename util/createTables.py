@@ -33,6 +33,13 @@ CREATE DATABASE edugorilla_db
     This stores postive and negative marks for the current affairs like "{pos_marks: 1, neg_marks: 0.5}". This column is related with duplicate_current_affairs column.
 • show_article_individually
     This stores the boolean value if TRUE then single page articles will in show individually and if null then Articles will show in slide
+
+• extra_exam_data
+    This stores extra data of exams which includes exam rating and number of selected students.
+    {
+        "selected_students": "",
+        "exam_rating": ""
+    }
 '''
 eg_exams = '''
 CREATE TABLE eg_exams (
@@ -59,9 +66,6 @@ CREATE TABLE eg_exams (
     This stores the global popularity value of the section.
     So whenever any whitelabel clients imports section, they will get a copy of this value in their local table so that they will always have the freedom to re-arrange later.
     However if a priviledged client updates value in their local table, it will be reflected in this column as well. Hence new clients will get updated order values in future.
-
-• extra_exam_data
-    This stores extra data of exams which includes exam rating and number of selected students.
 
 • more_tests_coming
     This flag indicates to show whether the L2 single page should show more tests coming or not
