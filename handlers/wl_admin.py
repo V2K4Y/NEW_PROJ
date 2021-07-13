@@ -5529,7 +5529,7 @@ class ajaxL2SinglePageDescription(BaseHandler):
                 return self.write_api_response(1)
 
         elif action == 'update_exam_rating_and_student_count':
-            l2_id = int(self.get_argument('id'))
+            l2_id = int(self.get_argument('l2_id'))
             extra_exam_details = self.get_body_argument('extra_exam_details')
             extra_exam_details = escape.json_decode(extra_exam_details)
 

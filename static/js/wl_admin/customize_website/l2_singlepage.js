@@ -97,7 +97,7 @@ function listAllExistingL2Desc(page_id=1, show_after_update=true) {
                 edit_btn_html = `<button class="btn btn-sm btn-primary" type="button" id="edit_l2_${l2_info[3]}" onclick="getArticles(${l2_info[3]}, '${l2_info[2]}')">Add/Edit Articles</button>`;
                 article_count_html = `<td class="align-middle">${l2_info[4]} Articles</td>`;
                 show_article_in_slide_html = `<td><input onclick="showArticlesInSlide(this, ${l2_info[3]})" type="checkbox" name="show_articles_in_slide" ${l2_info[5] ? 'checked' : ''}></td>`;
-                extra_exam_details = `<button title="These values will show on B2C landing page" class ="btn" style="float: right; padding: 3px;" onclick="examDetails(${l2_info[3]}, '${encodeDataToString(l2_info[7])}','${encodeDataToString(filter_data)}', '${encodeDataToString(current_page)}');"><i type="button" class="fa fa-pencil-square-o" style="align:centre; font-size:18px; color:blue" aria-hidden="true"></i></button>`
+                extra_exam_details = `<button title="These values will show on B2C landing page" class ="btn" style="float: right; padding: 3px;" onclick="examDetails(${l2_info[3]}, '${encodeDataToString(l2_info[7])}', '${current_page}');"><i type="button" class="fa fa-pencil-square-o" style="align:centre; font-size:18px; color:blue" aria-hidden="true"></i></button>`
             } else {
                 edit_btn_html = `<button class="btn btn-sm btn-warning" type="button" id="edit_l2_${l2_info[3]}" onclick="prepareInnerEditingCard(${l2_info[3]}, true)">Edit</button>`;
                 show_btn_html = `<button class="btn btn-sm btn-primary" type="button" onclick="showL2Description(${l2_info[3]}, '${l2_info[2]}')">Show</button>`;
@@ -134,7 +134,7 @@ function listAllExistingL2Desc(page_id=1, show_after_update=true) {
         return html;    
     } 
 
-function examDetails(l2_id, l2_extra_info, filter_data, current_page) {
+function examDetails(l2_id, l2_extra_info, current_page) {
     let extra_exam_data = JSON.parse(decodeStringToObject(l2_extra_info));
     let optional_html = '';
     let details = {
@@ -154,7 +154,7 @@ function examDetails(l2_id, l2_extra_info, filter_data, current_page) {
                                  <strong> ${name} : </strong>
                              </div>
                              <div class="col">
-                                <input name=${value[1]} value="${value[0]}" type="number" min="0" step=".01" class="form-control extra_exam_input" >
+                                <input name=${value[1]} value="${value[0]}" type="number" min="0" step=".01" class="form-control extra_exam_input" required>
                              </div>
                          </div>`
                          extra_data_keys.push(value[1]);
@@ -168,21 +168,29 @@ function examDetails(l2_id, l2_extra_info, filter_data, current_page) {
             </div>
             <div class="modal-body">
                 <div class="container" style="text-align:left;">
-                    ${optional_html}
+                    <form>
+                        ${optional_html}
+                        <input type="submit" style="display: none;">
+                    </form>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-primary" onclick="submitExtraexamDetails(${l2_id},'${encodeDataToString(extra_data_keys)}','${encodeDataToString(filter_data)}','${encodeDataToString(current_page)}');">Submit</button>
+                <button type="button" class="btn btn-primary" onclick="submitExtraexamDetails(${l2_id},'${encodeDataToString(extra_data_keys)}','${current_page}');">Submit</button>
                 <button type="button" class="btn btn-secondary" id="close_rating_modal" data-dismiss="modal">Close</button>
             </div>`;
     $('#exam_details .modal-content').html(html);
     $('#exam_details').modal();
     };
 
-function submitExtraexamDetails(id, extra_data_keys,filter_data,current_page) {
+function submitExtraexamDetails(l2_id, extra_data_keys, current_page) {
+    let form_handle = $('.extra_exam_input').parent().parent().parent();
+    if (!form_handle[0].checkValidity()) {
+        form_handle.find(':submit').click();
+        return;
+    }
     let keys = decodeStringToObject(extra_data_keys);
     let data = {
-                'id' : parseInt(id),
+                'l2_id' : parseInt(l2_id),
                 'extra_exam_details' : {}
             };
     for(let i=0; i<keys.length; i++) {
@@ -195,7 +203,9 @@ function submitExtraexamDetails(id, extra_data_keys,filter_data,current_page) {
             if(response.status) {
                 // generate alert after successful update   
                 generateAlert(true, "Successfully Updated!");
-                $( "#close_rating_modal" ).trigger( "click" ); 
+                listAllExistingL2Desc(parseInt(current_page));
+                $( "#close_rating_modal" ).trigger( "click" );
+                
             } else {
                 generateAlert(false, response.msg);
             }
