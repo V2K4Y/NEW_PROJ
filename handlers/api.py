@@ -2824,6 +2824,14 @@ class UserProfileHandler(BaseHandler):
                     coi_exam_name_enriched = await connection.fetch(q, coi_raw)
                     self.settings['log'].info(" ## DB_CALL: Aggregating profile info for user %s." % self.current_user)
 
+                q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE meta_key = 'sms_cred_and_templates' AND client_id = $1;"
+                db_result_sms_service_data = await connection.fetchval(q, self.eg_hosttable_prefix)
+                allow_user_to_update_phone_no = False
+                if db_result_sms_service_data:
+                    ds_sms_cred_and_templates = escape.json_decode(db_result_sms_service_data)
+                    if ds_sms_cred_and_templates['sms_template_ids'].get('1'):
+                        allow_user_to_update_phone_no = True
+
             response_ds = {
                 'name'          : user_meta[0]['user_name'],
                 'qualification' : meta_dictionary['qualification'],
@@ -2832,7 +2840,8 @@ class UserProfileHandler(BaseHandler):
                 "profile_image" : "%s/%s" % (os.getenv('USER_MEDIA_IMAGE_PATH'), meta_dictionary['profile_pic']) if meta_dictionary['profile_pic'] else "/static/images/user_profile.png",
                 'email'         : user_meta[0]['user_email'],
                 'phone'         : user_meta[0]['user_phone'],
-                'phone_verified': user_meta[0]['phone_verified']
+                'phone_verified': user_meta[0]['phone_verified'],
+                'allow_user_to_update_phone_no' : allow_user_to_update_phone_no
             }
             self.write_api_response(response_ds)
 

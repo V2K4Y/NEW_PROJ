@@ -867,15 +867,8 @@
         }
 
         $scope.hideShowChange = function () {
-        	let phone = $scope.userData.phone;
-            
-            if (phone == null || !phone) {
+            if (($scope.userData.phone && $scope.userData.allow_user_to_update_phone_no) && !$scope.userData.phone_verified) {
                 $("#phone_change_id").show();
-            }
-            if (phone) {
-                if (phone.substring(0, 3) == "000") {
-                    $("#phone_change_id").show();
-                }
             }
         }
         
