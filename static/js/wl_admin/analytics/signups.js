@@ -318,13 +318,15 @@ function generateTableHTML(filter_data, page_id = 1) {
         additional_html = `<th>Branch</th><th>School / College</th><th>Course Enrolled For</th><th>qualification</th>`;
     } else if (special_client == '479') {
         additional_html = `<th>Class Name</th><th>Coaching Name</th><th>Father's Name</th><th>DOB</th>`;
+    } else if (special_client == '558') {
+        additional_html = `<th>Institute Name</th>`;
     }
 
     var html = "";
     $.each(filter_data, function (index, data) {
         let custom_meta = {};
         let client_td_html = '';
-        if (['189', '479'].includes(special_client)) {
+        if (['189', '479', '558'].includes(special_client)) {
             let meta_ds = JSON.parse(data[9]);
             if (meta_ds) {
                 meta_ds.forEach(element => {
@@ -344,6 +346,10 @@ function generateTableHTML(filter_data, page_id = 1) {
                 <td>${custom_meta.coaching_name || ''}</td>
                 <td>${custom_meta.father_name || ''}</td>
                 <td>${custom_meta.dob ? custom_meta.dob : ''}</td>
+                `;
+            } else if (special_client == '558') {
+                client_td_html = `
+                <td>${custom_meta.school_college_name || ''}</td>
                 `;
             }
         }
@@ -559,10 +565,12 @@ function getSignupReport() {
                 csvColumnTitle = 'Name,Email,Phone,Date,Branch,School / College,Course Enrolled For,qualification\n';
             } else if (special_client == '479') {
                 csvColumnTitle = 'Name,Email,Phone,Date,Class Name,Coaching Name,Whatsapp,DOB\n';
+            } else if (special_client == '558') {
+                csvColumnTitle = 'Name,Email,Phone,Date,Institute Name\n';
             }
             let csvData = csvColumnTitle;
             data.forEach(function(row) {
-                if (['189', '479'].includes(special_client)) {
+                if (['189', '479', '558'].includes(special_client)) {
                     let meta = {};
                     let meta_ds = JSON.parse(row[4]);
                     if (meta_ds) {
@@ -574,6 +582,8 @@ function getSignupReport() {
                         csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}",${meta.coaching_branch || ''},${meta.school_college_name || ''},${meta.course_enrolled_for || ''},${meta.qualification || ''}\n`;
                     } else if (special_client == '479') {
                         csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}",${meta['class_name'] || ''},${meta.coaching_name || ''},${meta.whatsapp_no || ''},${meta.dob ? meta.dob : ''}\n`;
+                    } else if (special_client == '558') {
+                        csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}",${meta.school_college_name ? meta.school_college_name : ''}\n`;
                     }   
                 } else {
                     csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}"\n`;
