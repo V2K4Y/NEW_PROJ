@@ -1089,7 +1089,7 @@ async def insertNewUserInDB(self, user_name, user_email, password, user_phone, x
         'profile_pic': ''
     }
     if custom_fields_data:
-        supported_custom_fields = ['coaching_branch', 'school_college_name', 'course_enrolled_for', 'qualification', 'dob', 'class_name', 'coaching_name', 'father_name']
+        supported_custom_fields = getSupportedCustomFieldsInUserSignUp()
         for (key, value) in custom_fields_data.items():
             if key in supported_custom_fields:
                 user_meta_key_value_pair[key] = await self.sanitize_input(value)
@@ -1107,6 +1107,10 @@ async def insertNewUserInDB(self, user_name, user_email, password, user_phone, x
             q1 = "INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value) VALUES %s;" % (self.eg_hosttable_prefix, optional_q)
             await connection.execute(q1)
     return new_user_data
+
+def getSupportedCustomFieldsInUserSignUp(): 
+    supported_custom_fields = ['coaching_branch', 'school_college_name', 'course_enrolled_for', 'qualification', 'dob', 'class_name', 'coaching_name', 'father_name']
+    return supported_custom_fields
 
 
 async def sanitizePhoneNo(phone_no):

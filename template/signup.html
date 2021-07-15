@@ -77,6 +77,56 @@
 											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.confirm_password.$touched && (sign_up_user1.confirm_password.$error.pattern || sign_up_user1.confirm_password.$error.required)" ng-bind="vernacularStaticTextContent['validation_text'][3]"></span>
 											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.confirm_password.$touched && !sign_up_user1.confirm_password.$error.pattern && (password != confirm_password)" ng-bind="vernacularStaticTextContent['validation_text'][4]"></span>
 										</div>
+										<div class="form-group has-error" ng-if = "client_configurations.enabled_exam_campuscredentials">
+											<select class="form-control" ng-model="$parent.school_college_name" required>
+												<option value="" disabled selected>Select Institute</option>
+												<option value="TCET - Thakur College Of Engineering and Technology">TCET - Thakur College Of Engineering and Technology</option>
+												<option value="A. P. Shah Institute of Technology">A. P. Shah Institute of Technology</option>
+												<option value="Terna Engineering College">Terna Engineering College</option>
+												<option value="VIVA College">VIVA College</option>
+												<option value="Pimpri Chinchwad college of Engineering (PCCOE), Pune.">Pimpri Chinchwad college of Engineering (PCCOE), Pune.</option>
+												<option value="Datta Meghe College Of Engineering">Datta Meghe College Of Engineering</option>
+												<option value="Nutan Maharashtra Institute of Engineering and Technology">Nutan Maharashtra Institute of Engineering and Technology</option>
+												<option value="Ramrao Adik Institute of Technology">Ramrao Adik Institute of Technology</option>
+												<option value="Thakur Institute of Management Studies, Career Development and Research">Thakur Institute of Management Studies, Career Development and Research</option>
+												<option value="Fr C Rodrigues Institute of Technology">Fr C Rodrigues Institute of Technology</option>
+												<option value="Padmabhushan VasantDada Patil Pratishthan's College of Engineering">Padmabhushan VasantDada Patil Pratishthan's College of Engineering</option>
+												<option value="Vidyavardhini College of Engineering and Technology">Vidyavardhini College of Engineering and Technology</option>
+												<option value="Shree L R Tiwari College of Engineering">Shree L R Tiwari College of Engineering</option>
+												<option value="St. Francis Institute of Technology">St. Francis Institute of Technology</option>
+												<option value="M. H. Saboo Siddik College of Engineering">M. H. Saboo Siddik College of Engineering</option>
+												<option value="K. J. Somaiya Institute of Engineering and Information Technology">K. J. Somaiya Institute of Engineering and Information Technology</option>
+												<option value="Vidyalankar Institute of Technology">Vidyalankar Institute of Technology</option>
+												<option value="Lokmanya Tilak College of Engineering">Lokmanya Tilak College of Engineering</option>
+												<option value="Saraswati College of Engineering,">Saraswati College of Engineering,</option>
+												<option value="St. John College Of Engineering And Management">St. John College Of Engineering And Management</option>
+												<option value="SIES Graduate School of Technology">SIES Graduate School of Technology</option>
+												<option value="Pillai College of Engineering, New Panvel">Pillai College of Engineering, New Panvel</option>
+												<option value="Theem College of Engineering">Theem College of Engineering</option>
+												<option value="Indira Gandhi College Of Engineering">Indira Gandhi College Of Engineering</option>
+												<option value="Vishwaniketan's Institute of Management Entrepreneurship and Engineering Technology">Vishwaniketan's Institute of Management Entrepreneurship and Engineering Technology</option>
+												<option value="Vidyalankar School of Information Technology(VSIT)">Vidyalankar School of Information Technology(VSIT)</option>
+												<option value="Rizvi College of Engineering">Rizvi College of Engineering</option>
+												<option value="Rajiv Gandhi Institute of Technology, Mumbai">Rajiv Gandhi Institute of Technology, Mumbai</option>
+												<option value="D Y Patil College of Engineering Akurdi Pune">D Y Patil College of Engineering Akurdi Pune</option>
+												<option value="Dr. D.Y. Patil Institute of Engineering, Management and Research Pune">Dr. D.Y. Patil Institute of Engineering, Management and Research Pune</option>
+												<option value="Pimpri Chinchwad College Of Engineering and Research Ravet">Pimpri Chinchwad College Of Engineering and Research Ravet</option>
+												<option value="Konkan Gyanpeeth College Of Engineering">Konkan Gyanpeeth College Of Engineering</option>
+												<option value="K.C. College of Engineering 2020">K.C. College of Engineering 2020</option>
+												<option value="Vidyalankar School of Information Technology">Vidyalankar School of Information Technology</option>
+												<option value="Bharati Vidyapeeth College of Engineering, Navi Mumbai">Bharati Vidyapeeth College of Engineering, Navi Mumbai</option>
+												<option value="PCCOE - Pimpri Chinchwad College Of Engineering">PCCOE - Pimpri Chinchwad College Of Engineering</option>
+												<option value="Dwarkadas Jivanlal Sanghvi College of Engineering">Dwarkadas Jivanlal Sanghvi College of Engineering</option>
+												<option value="MIT College of Engineering">MIT College of Engineering</option>
+												<option value="Pillai HOC College Of Engineering & Technology - Rasayani">Pillai HOC College Of Engineering & Technology - Rasayani</option>
+												<option value="NMIMS - Mukesh Patel School of Technology Management & Engineering, Shirpur">NMIMS - Mukesh Patel School of Technology Management & Engineering, Shirpur</option>
+												<option value="NMIMS-Mukesh Patel School Of Technology Management & Engineering Mumbai">NMIMS-Mukesh Patel School Of Technology Management & Engineering Mumbai</option>
+												<option value="Finolex Academy of Management and Technology">Finolex Academy of Management and Technology</option>
+												<option value="Jayawantrao Sawant College of Engineering - Pune">Jayawantrao Sawant College of Engineering - Pune</option>
+												<option value="SCTR'S Pune Institute of Computer Technology">SCTR'S Pune Institute of Computer Technology</option>
+												<option value="R. C. Patel Institute of Technology">R. C. Patel Institute of Technology</option>
+											</select>
+										</div>
 										{% if r_data['id'] == 189 %}
 										<div class="form-group has-error">
 											<select class="form-control" ng-model="$parent.coaching_branch" required>

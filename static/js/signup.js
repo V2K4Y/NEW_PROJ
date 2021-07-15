@@ -12,6 +12,9 @@
 		$scope.hostName = $location.host();
 		$scope.customFields = {};
 		$scope.vernacularStaticTextContent = null
+		$scope.client_configurations = {
+			"enabled_exam_campuscredentials": $scope.hostName === "exam.campuscredentials.com"
+		}	
 
 		$scope.load = function(){
 			function delete_cookie(name) {
@@ -64,6 +67,12 @@
 					school_college_name: $scope.school_college_name,
 					course_enrolled_for: $scope.course_enrolled_for,
 					qualification: $scope.qualification
+				}
+				signup_data.custom_fields = $scope.customFields;
+			}
+			if($scope.client_configurations.enabled_exam_campuscredentials) {
+				$scope.customFields = {
+					school_college_name: $scope.school_college_name  
 				}
 				signup_data.custom_fields = $scope.customFields;
 			}

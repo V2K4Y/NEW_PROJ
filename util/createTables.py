@@ -470,20 +470,21 @@ CREATE TABLE eg_%s_users (
 Currently defined meta_keys
     • city
     • state
-    • qualification                  - Highest Qualification
+    • qualification                  - Highest Qualification (mandatory for client: 189)
     • coi                            - Ids of L2s which user choose
     • profile_pic                    
-    • coaching_branch                - (Optinal)
-    • school_college_name            - (Optinal)
-    • course_enrolled_for            - (Optinal)
-    • dob                            - (Optinal)
-    • class_name                     - (Optinal)
-    • coaching_name                  - (Optinal)
+    • coaching_branch                - (mandatory for client: 189)
+    • school_college_name            - (mandatory for client: 189, 558)
+    • course_enrolled_for            - (mandatory for client: 189)
+    • dob                            - (mandatory for client: 479)
+    • class_name                     - (mandatory for client: 479)
+    • coaching_name                  - (mandatory for client: 479)
+    • father_name                    - (mandatory for client: 479)
     • whatsapp_no                    - (Optinal)
     • vle_id                         - Save for eDwaar (Optinal)
-    • job_profile                    - (Optinal)
-    • emp_type                       - (Optinal)
-    • clg_name                       - College Name (Optinal)
+    • job_profile                    - (mandatory for client: 28)
+    • emp_type                       - (mandatory for client: 28)
+    • clg_name                       - College Name (mandatory for client: 28)
     • login_android_device_data      - Login Device Data (Optinal)
 '''
 eg_usermeta = '''
