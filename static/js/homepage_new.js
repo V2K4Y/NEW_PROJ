@@ -40,7 +40,9 @@
         $scope.l1AjaxOngoing = false;
         $scope.currentL1OngoingIndex = null;
         $scope.vernacularStaticTextContent = null;
-        $scope.show_news_and_current_affairs = false;
+        $scope.ft_show_news_and_current_affairs = false;
+        $scope.ft_homepage_exam_vertical_data = false;
+        $scope.homepage_exam_vertical_data_json_url = '';
         // Package id from banner click
         $scope.banner_click_ts_pack_id = null;
         $scope.banner_click_book_pack_id = null;
@@ -117,11 +119,8 @@
                 if (ref == 'popular_exams') {
                     document.getElementById("popular_exam_tracker").scrollIntoView();
                 }
+                getVerticalViewData();
             });
-            // getVideoSliderData();
-            if(location.host == 'testseries.javatpoint.com') {
-                getVerticalData();
-            }
         };
 
         // Check if the Object is empty or not
@@ -342,12 +341,19 @@
         // check to enable or disable news and current affairs
         function checkNewsAndCurrentAffairs() {
             return new Promise(function(resolve, reject) {
-                let url = '/api/v1/generic_handler?action=news_and_current_affairs';
+                let url = '/api/v1/generic_handler?action=news_and_current_affairs_and_homepage_vertical_data';
                 // Do Ajax GET request
                 $http.get(url).then(
                     function(response) {        // Success response
                         if (response.data.status) {
-                            $scope.show_news_and_current_affairs = response.data.result.data
+                            let data = response.data.result.data;
+                            if (data.ft_show_news_and_current_affairs) {
+                                $scope.ft_show_news_and_current_affairs = data.ft_show_news_and_current_affairs;
+                            }
+                            if (data.ft_homepage_exam_vertical_data) {
+                                $scope.ft_homepage_exam_vertical_data = data.ft_homepage_exam_vertical_data;
+                                $scope.homepage_exam_vertical_data_json_url = data.homepage_exam_vertical_data_json_url;
+                            }
                         }
                         resolve(1);
                     },
@@ -399,12 +405,14 @@
             }
             return number;
         }
-
-        // For javaTpoint
-        function getVerticalData() {
-            $http.get('static/json/homepage_vertical_design/89.json').then(function(response) {
-                $scope.allVerticalData = response.data;
-            });
+        
+        // Get JSON data for vertical view
+        function getVerticalViewData() {
+            if($scope.homepage_exam_vertical_data_json_url){
+                $http.get($scope.homepage_exam_vertical_data_json_url).then(function(response) {
+                    $scope.allVerticalData = response.data;
+                });
+            }
         }
 
         // Get text data for different languages from json file to use on page

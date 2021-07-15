@@ -1527,6 +1527,10 @@ Currently below are the defined feature keys:
     • ft_allow_online_tests
         Idea:
             Presence of this key in table would enable the client access online tests.
+
+    • ft_homepage_exam_vertical_data
+        Idea:
+            Presence of this key in table would allow to show all level at homepage in vertical view.
     
     • ft_show_in_review_tests
         Idea:

@@ -39,7 +39,7 @@
         $scope.l1AjaxOngoing = false;
         $scope.currentL1OngoingIndex = null;
         $scope.vernacularStaticTextContent = null;
-        $scope.show_news_and_current_affairs = false;
+        $scope.ft_show_news_and_current_affairs = false;
         // Package id from banner click
         $scope.banner_click_ts_pack_id = null;
         $scope.banner_click_book_pack_id = null;
@@ -336,12 +336,15 @@
         // check to enable or disable news and current affairs
         function checkNewsAndCurrentAffairs() {
             return new Promise(function(resolve, reject) {
-                let url = '/api/v1/generic_handler?action=news_and_current_affairs';
+                let url = '/api/v1/generic_handler?action=news_and_current_affairs_and_homepage_vertical_data';
                 // Do Ajax GET request
                 $http.get(url).then(
                     function(response) {        // Success response
                         if (response.data.status) {
-                            $scope.show_news_and_current_affairs = response.data.result.data;
+                            let data = response.data.result.data;
+                            if (data.ft_show_news_and_current_affairs) {
+                                $scope.ft_show_news_and_current_affairs = data.ft_show_news_and_current_affairs;
+                            }
                         }
                         resolve(1);
                     },

@@ -57,7 +57,8 @@ WHITELABEL_CLIENT_MEDIA_TYPES_FOLDER_NAME_MAPPING = {
     'l2_exam_images': 'l2_exam_images',
     'crypt_cbc_private_key': 'cbc_private_key',
     'global_question_tag_article_images': 'global_question_tag_article_images',
-    'book_quary': 'book_quary_image'
+    'book_quary': 'book_quary_image',
+    'homepage_vertical_design': 'homepage_vertical_design'
 }
 
 def getWhitelabelClientMediaLocation(category, eg_hosttable_prefix):
