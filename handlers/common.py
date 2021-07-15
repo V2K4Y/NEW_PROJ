@@ -94,8 +94,8 @@ class Logout(BaseHandler):
 class HomePage(BaseHandler):
     def get(self):
         data = {
-                'homepage_black_strip_path': '/%s/%s.json' % (os.getenv('HOMEPAGE_BLACK_STRIP_PATH'), self.eg_hosttable_prefix)
-            }
+            'homepage_black_strip_path': '/%s/%s.json' % (os.getenv('HOMEPAGE_BLACK_STRIP_PATH'), self.eg_hosttable_prefix)
+        }
         if self.isMobile():
             return self.render('mobile/homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
         else:

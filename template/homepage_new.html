@@ -213,7 +213,7 @@
 		</div>
 		{% end %}
 		<!--WIP - To be implemented very soon-->
-		<div class="Nhm_tsFeature" ng-if="show_news_and_current_affairs">
+		<div class="Nhm_tsFeature" ng-if="ft_show_news_and_current_affairs">
 			<div class="feat_overlay"></div>
 			<div class="container">
 				<div class="row multi-sec-cards">
@@ -266,8 +266,7 @@
 			</div>
 		</div>
 		{% end %}
-		{% if r_data['id'] == 89 %}
-		<div class="Nhm_examList" id="expl-exam">				
+		<div ng-if="ft_homepage_exam_vertical_data" class="Nhm_examList">				
 			<div class="container">
 				<div class="row" ng-show="allVerticalData.length>0">
 					<div class="col-xs-12 col-sm-12 col-md-12">
@@ -308,8 +307,7 @@
 				</div>
 			</div>
 		</div>
-		{% else %}
-		<div class="Nhm_examList">
+		<div ng-if="!ft_homepage_exam_vertical_data" class="Nhm_examList">
 			<div class="container">
 				<div class="row">
 					<div class="col-xs-12 col-sm-12 col-md-12">
@@ -364,7 +362,6 @@
 				</div>
 			</div>
 		</div>
-		{% end %}
 		<div class="Nhm_popularExam">
 			<div class="container">
 				<div class="row">
@@ -770,26 +767,100 @@
 			$(this).find('.NwH_arrow > i').toggleClass('fa fa-caret-up fa fa-caret-down');
 		});
 
-		const slider = document.querySelector('#Nhm_content');
-		let isDown = false, startX, scrollLeft;
+		if ($('#Nhm_content').length) {
+			const slider = document.querySelector('#Nhm_content');
+			let isDown = false, startX, scrollLeft;
+	
+			slider.addEventListener('mousedown', (e) => {
+				isDown = true;
+				startX = e.pageX - slider.offsetLeft;
+				scrollLeft = slider.scrollLeft;
+			});
+			slider.addEventListener('mouseleave', () => {
+				isDown = false;
+			});
+			slider.addEventListener('mouseup', () => {
+				isDown = false;
+			});
+			slider.addEventListener('mousemove', (e) => {
+				if(!isDown) return;
+				e.preventDefault();
+				const x = e.pageX - slider.offsetLeft;
+				const walk = (x - startX);
+				slider.scrollLeft = scrollLeft - walk;
+			});
+		}
+        
+		//Slider function must happen after the window has loaded
+		$(window).on('load', ()=>{
+			$("#NwBanner_offer").lightSlider({
+				loop:true,
+				keyPress:true,
+				item:4,
+				auto:true,
+				speed:500,
+				pauseOnHover:true,
+				pager:false
+			});
+			$(".NwBanner-Slider").lightSlider({
+				loop:true,
+				keyPress:true,
+				item:1,
+				auto:true,
+				speed:500,
+				pauseOnHover:true
+			});
 
-		slider.addEventListener('mousedown', (e) => {
-			isDown = true;
-			startX = e.pageX - slider.offsetLeft;
-			scrollLeft = slider.scrollLeft;
-		});
-		slider.addEventListener('mouseleave', () => {
-			isDown = false;
-		});
-		slider.addEventListener('mouseup', () => {
-			isDown = false;
-		});
-		slider.addEventListener('mousemove', (e) => {
-			if(!isDown) return;
-			e.preventDefault();
-			const x = e.pageX - slider.offsetLeft;
-			const walk = (x - startX);
-			slider.scrollLeft = scrollLeft - walk;
+			// EduG TS features slider
+			$("#EduG_features_slider").lightSlider({
+				loop:true,
+				keyPress:true,
+				item:1,
+				auto:true,
+				speed:500,
+				controls:false,
+				pause: 3000,
+				pauseOnHover:true,
+				pager:true,
+			});
+			// exam list Slide
+			$('#right-button').click(function() {
+				event.preventDefault();
+				$('#Nhm_content').animate({
+					scrollLeft:"+=300px"
+				}, "fast");
+			});
+			$('#left-button').click(function() {
+				event.preventDefault();
+				$('#Nhm_content').animate({
+					scrollLeft:"-=300px"
+				}, "fast");
+			});
+			//partner slide
+			$(".NwPartnerSlider").lightSlider({
+				loop:true,
+				keyPress:true,
+				item:7,
+				auto:true,
+				speed:500,
+				pauseOnHover:true
+			});
+			//comment slide
+			$("#NwH_partner_slider").lightSlider({
+				loop:true,
+				keyPress:true,
+				item:3,
+				auto:true,
+				speed:500,
+				pauseOnHover:true,
+				responsive:[{
+					breakpoint:480,
+					settings: {
+						item:1,
+						slideMove:1
+					}
+				}]
+			});
 		});
     });
 </script>

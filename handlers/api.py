@@ -6933,13 +6933,20 @@ class GenericHandler(BaseHandler):
             else:
                 return self.write_api_response('', False, 'Invalid Request')
 
-        elif action == 'news_and_current_affairs':
+        elif action == 'news_and_current_affairs_and_homepage_vertical_data':
             async with self.settings['pool'].acquire() as connection:
-                q_alt = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2;"
-                show_news_and_current_affairs = await connection.fetchval(q_alt, 'ft_show_news_and_current_affairs', self.eg_hosttable_prefix)
-            if show_news_and_current_affairs is not None:
-                return self.write_api_response(True)
-            return self.write_api_response(False)
+                q = '''
+                    SELECT meta_key, meta_value FROM eg_whitelabel_client_features
+                    WHERE meta_key = ANY($1::TEXT[]) AND client_id = $2;
+                    '''
+                db_result_ft_allowed = await connection.fetch(q, ['ft_show_news_and_current_affairs', 'ft_homepage_exam_vertical_data'], self.eg_hosttable_prefix)
+
+            response_ds = dict()
+            for _ in db_result_ft_allowed:
+                response_ds[_['meta_key']] = True if _['meta_value'] else False
+            if response_ds.get('ft_homepage_exam_vertical_data'):
+                response_ds['homepage_exam_vertical_data_json_url'] = "%s/data.json" % getWhitelabelClientMediaLocation('homepage_vertical_design', self.eg_hosttable_prefix)
+            return self.write_api_response(response_ds)
 
         else:
             return self.write_api_response('', False, 'Invalid Request')
