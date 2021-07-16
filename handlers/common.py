@@ -441,8 +441,8 @@ class TestApp(BaseHandler):
         l5_id = int(l5_id)
         ############################################################################################
         # Recritment Portal specific requirement
-        if self.eg_hosttable_prefix == self.settings['recruitment_client_id']:
-            if await testAlreadySubmitted(self, l5_id=l5_id):
+        if self.eg_hosttable_prefix in self.settings['show_test_report_client_id_with_delay_time']:
+            if await testAlreadySubmitted(self, l5_id=l5_id, show_test_or_test_report_after_delay_time = self.settings['show_test_report_client_id_with_delay_time'][self.eg_hosttable_prefix]):
                 return self.redirect("/exams/recruitment_test_status")
        ############################################################################################
         # Check if user is eligible to open the test using any active package check, and occasional test allotment if classroom assistence is enabled.
@@ -554,8 +554,8 @@ class MyTests(BaseHandler):
 class MyReport(BaseHandler):
     @authenticated
     async def get(self, report_id):
-        if self.eg_hosttable_prefix == self.settings['recruitment_client_id']:
-            if await testAlreadySubmitted(self, report_id=int(report_id)):
+        if self.eg_hosttable_prefix in self.settings['show_test_report_client_id_with_delay_time']:
+            if await testAlreadySubmitted(self, report_id=int(report_id), show_test_or_test_report_after_delay_time = self.settings['show_test_report_client_id_with_delay_time'][self.eg_hosttable_prefix]):
                 return self.redirect("/exams/recruitment_test_status")
         if self.isMobile():
             self.render("mobile/test_report.html", r_data=self.eg_hosttable_meta)
@@ -566,8 +566,8 @@ class MyReport(BaseHandler):
 class MyReportPDF(BaseHandler):
     @authenticated
     async def get(self, report_id):
-        if self.eg_hosttable_prefix == self.settings['recruitment_client_id']:
-            if await testAlreadySubmitted(self, report_id=int(report_id)):
+        if self.eg_hosttable_prefix in self.settings['show_test_report_client_id_with_delay_time']:
+            if await testAlreadySubmitted(self, report_id=int(report_id), show_test_or_test_report_after_delay_time = self.settings['show_test_report_client_id_with_delay_time'][self.eg_hosttable_prefix]):
                 return self.redirect("/exams/recruitment_test_status")
         self.render("test_report_pdf.html", r_data=self.eg_hosttable_meta)
 
@@ -745,7 +745,7 @@ class Default404Handler(BaseHandler):
 ##############################################
 
 
-async def testAlreadySubmitted(self, l5_id=None, report_id=None):
+async def testAlreadySubmitted(self, show_test_or_test_report_after_delay_time, l5_id=None, report_id=None):
     # For admins allow to open test independant of previous history
     if self.access_level <= 8:
         return False
@@ -758,8 +758,8 @@ async def testAlreadySubmitted(self, l5_id=None, report_id=None):
                 FROM eg_%s_user_report
                 WHERE user_id=$1
                       AND test_id=$2
-                      AND date_submitted BETWEEN NOW() - INTERVAL '15 DAY' AND NOW();
-                ''' % self.eg_hosttable_prefix
+                      AND date_submitted BETWEEN NOW() - INTERVAL '%s' AND NOW();
+                ''' % (self.eg_hosttable_prefix, show_test_or_test_report_after_delay_time)
             if not await connection.fetchval(q, self.current_user, l5_id):
                 return False
 
@@ -768,8 +768,8 @@ async def testAlreadySubmitted(self, l5_id=None, report_id=None):
                 SELECT COUNT(1)
                 FROM eg_%s_user_report
                 WHERE ID=$1
-                      AND date_submitted BETWEEN NOW() - INTERVAL '15 DAY' AND NOW();
-                ''' % self.eg_hosttable_prefix
+                      AND date_submitted BETWEEN NOW() - INTERVAL '%s' AND NOW();
+                ''' % (self.eg_hosttable_prefix, show_test_or_test_report_after_delay_time)
             if not await connection.fetchval(q, report_id):
                 return False
         return True
