@@ -93,7 +93,7 @@
         $scope.showFilter = true;
         $scope.disallowReattempt = false;
         $scope.vernacularStaticTextContent = null;
-        // $scope.upcomingTestsStruct = [[]];
+        $scope.hostName = $location.host();
         $scope.msg_for_chnage = "";
         $scope.add_phone_no_error = "";
         $scope.load = function(){
@@ -333,10 +333,11 @@
                     $scope.ajaxLoading = false;
                     
                     $scope.getProfileCard();
-                    // console.log($scope.freeMockTests);
-                    
                 }
-                // console.log($scope.boughtPackages.length());
+                // send as postMessage total active packages  
+                if($scope.hostName === "testseries.multitutor.in") {
+                    window.parent.postMessage($scope.boughtPackages.length, "*");
+                }
                 
             },
             function(error){
