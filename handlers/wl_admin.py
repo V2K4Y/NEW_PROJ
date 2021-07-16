@@ -4736,7 +4736,7 @@ class ajaxClassroomCreateUser(BaseHandler):
                 result = await connection.fetch(q, aggregate_all_user_emails, aggregate_all_user_phones)
             # Get those rows which email or phone no already in database
             for res in result:
-                filtered_data = list(filter(lambda x: x[1] == res['user_email'] or x[1] == res['user_phone'], data))
+                filtered_data = list(filter(lambda x: x[1] == res['user_email'] or x[2] == res['user_phone'], data))
                 if len(filtered_data) > 0:
                     duplicate_data = [[*x, msg] for x in filtered_data]
                     error_data.extend(duplicate_data)
