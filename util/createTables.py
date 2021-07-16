@@ -1541,6 +1541,9 @@ Currently below are the defined feature keys:
         Idea:
             Presence of this key in table hides the packages for clients.
 
+    • ft_test_security_mechanisms
+        Idea:
+            Presence of this key in table would enable the submit warnning popup while student try to escape from test.
     • ft_show_quizes
         Idea:
             Presence of this key in table wolud enable the client to show Quizes.

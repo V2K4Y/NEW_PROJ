@@ -111,7 +111,7 @@
 		$scope.warningCount = 0;
 		$scope.showWarningTimer = false;
 		$scope.onGoingTestSubmit = false;
-		$scope.specialHost = false;
+		$scope.showInstructionsForSpecialHost = false;
 		$scope.currentSecIndex = 0;
 		$scope.questionTimer = "00:00";
 		$scope.allLang = [];
@@ -181,9 +181,9 @@
 		
 		$scope.load = function () {
 			getVernacularTextContent(getLanguageCode())
+			enableTestSecurityMechanisms();
 			if($location.host() == 'recruitment.edugorilla.com') {
-				$scope.specialHost = true;
-				$scope.security = true;
+				$scope.showInstructionsForSpecialHost = true;
 			}
 			if ($location.search().render == 'test_mode') {
 				$scope.test_mode = true;
@@ -372,6 +372,7 @@
                 console.log("Something went wrong! Please try again later!");
             });
         }
+
         $scope.get_user_details = function (req_method, req_url) {
             var req = {method:req_method,url:req_url,headers:{'Content-Type':'application/json'}};
 
@@ -1253,6 +1254,17 @@
 		$scope.autoResizeTextArea = function () {
 			angular.element("textarea").css('height', angular.element("textarea")[0].scrollHeight - 15);
 			angular.element("textarea").css('height', angular.element("textarea")[0].scrollHeight + 15);
+		}
+
+		// Enable test secuirity mechanism
+		function enableTestSecurityMechanisms() {
+            let req = {method:"GET", url:"/api/v1/generic_handler?action=enable_test_security_mechanisms", headers:{'Content-Type':'application/json'}};
+
+            $http(req).then(function (response) {
+                if (response.data.result.data) {
+					$scope.security = true;
+				}
+			});
 		}
 
 		// Get text data for different languages from json file to use on page

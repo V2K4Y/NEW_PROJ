@@ -2322,7 +2322,6 @@ class MyTestsAttempted(BaseHandler):
             # Pagination specific DS response
             self.write_api_response(attemped_ds)
 
-
 class MyTestsProfileCard(BaseHandler):
     '''
     If no profile pic exists for the user, a default pic is passed on.
@@ -6837,6 +6836,15 @@ class GenericHandler(BaseHandler):
             
             response_ds = dict(res)
             return self.write_api_response(response_ds)
+
+        elif action == 'enable_test_security_mechanisms':
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT count(1) FROM eg_whitelabel_client_features WHERE meta_key = 'ft_test_security_mechanisms' AND client_id = $1;"
+                db_res = await connection.fetchval(q, self.eg_hosttable_prefix)
+            if db_res:
+                return self.write_api_response(True)
+            else:
+                return self.write_api_response(False)
 
         elif action == 'get_support_team_working_hours':
             def getFormattedTimeString(t_str):
