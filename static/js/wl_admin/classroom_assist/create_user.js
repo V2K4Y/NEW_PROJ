@@ -290,8 +290,8 @@ function importUsers() {
                         return;
                     }
                     let name = element[0],
-                        email = element[1],
-                        phone = element[2],
+                        email = element[1].trim(),
+                        phone = element[2].trim(),
                         password = element[3],
                         branch = element[4],
                         school_college = element[5],
@@ -309,6 +309,11 @@ function importUsers() {
                         pre_inserting_error.push([...element, msg]);
                         return;
                     }
+                    if (isAlreadyPresent(refreshed_data, email, phone)) {
+                        let msg = "Duplicate User Exists In Sheet!";
+                        pre_inserting_error.push([...element, msg]);
+                        return;
+                    }
                     refreshed_data.push(
                         [name, email, phone, password, branch, school_college, course, qualification, coupon_group_code]
                     );
@@ -320,6 +325,7 @@ function importUsers() {
                     $('#importUsersRetryBtn').show();
                     return;
                 }
+
                 let url='/api/v1/wl_admin/classroom_assist/create_user?action=import_bulk_users';
                 $.post(url, {users_data: JSON.stringify(refreshed_data)})
                 .done(function(response) {
@@ -427,6 +433,18 @@ function fillBulkImportCouponAvailibiltyData() {
 }
 
 // ###################################### UTILITY ###########################################
+
+function isAlreadyPresent(data, user_email, user_phone) {
+    let is_already_present = false;
+    $.each(data, function(idx, data) {
+        if (data.includes(user_email) || data.includes(user_phone)) {
+            is_already_present = true;
+            return false;
+        }
+    });
+    return is_already_present;
+}
+
 
 function tooltipDataFromCoverageWithPackageIdDS(coverage_with_pack_ids) {
     // User to generate tooltip data from the coverage_ds created in function "initializePurchasableCouponGroupsDetails()"
