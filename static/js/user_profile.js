@@ -87,6 +87,7 @@
         $scope.addRemCOI = [];
         $scope.show_l2 = false;
         $scope.show_l2_div = false;
+        $scope.users_test_report_download = false;
         $scope.show_prep = false;
         $scope.selectedL0 = 0;
         $scope.selectedTags = [];
@@ -96,6 +97,7 @@
         // $scope.upcomingTestsStruct = [[]];
         $scope.msg_for_chnage = "";
         $scope.add_phone_no_error = "";
+
         $scope.load = function(){
             getVernacularTextContent(getLanguageCode())
             $scope.getAttemptedExams(0);
@@ -415,7 +417,7 @@
                     $rootScope.root_user_data = response.data.result.user;
                     $scope.userName = $scope.userData.name;
                     $scope.updated_image = $scope.userData.profile_image;
-
+                    $scope.users_test_report_download = $scope.userData.user_test_report_download_option;
                     for(var i = 0; i < $scope.userData.coi.length; i++){
                         $scope.coiID.coi.push($scope.userData.coi[i][0]);
                         $scope.addRemCOI[$scope.userData.coi[i][0]] = true;
@@ -797,6 +799,7 @@
                 console.log("Something went wrong! Please try again later!");
             });
         }
+
         //upload and show changed profile image
 		$scope.upload_image = function (event) {
             var fileType = event.target.files[0].type;

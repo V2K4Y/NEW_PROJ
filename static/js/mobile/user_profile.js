@@ -71,6 +71,7 @@
         $scope.showCity = [];
         $scope.langData = [];
         $scope.profileUPdateResult = "";
+        $scope.users_test_report_download = false;
         $scope.ajaxLoading = true;
         $scope.toLoad = true; 
         $scope.disallowReattempt = false;
@@ -282,6 +283,7 @@
             };
             $http(req).then(function(response){
                 if(response.status){
+                    $scope.users_test_report_download = $scope.userData.user_test_report_download_option;
                     $scope.userData = response.data.result.data;
                     $scope.userName = $scope.userData.name;
                     $scope.updated_image = $scope.userData.profile_image;
@@ -615,6 +617,7 @@
                 console.log("Something went wrong! Please try again later!");
             });
         }
+
         //upload and show changed profile image
 		$scope.upload_image = function (event) {
             var fileType = event.target.files[0].type;
