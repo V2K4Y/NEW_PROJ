@@ -118,6 +118,13 @@
 								<h3 class="ts_MT_textH" ng-bind="vernacularStaticTextContent['TS_MyTests'][0]"></h3>
 								<p class="ts_MT_Ptext" ng-bind="vernacularStaticTextContent['TS_MyTests'][1]"></p>
 							</div>
+							<div class="Mtest_MobileFilter" ng-if="users_test_report_download">
+								<div class="Mtest_filterSlct">
+									<a target="_self" ng-href="/api/v1/generic_handler?action=download_users_report&show_users_test_report_download_page=1">
+										<h5 style="text-decoration: underline; color: #2a7df3; text-align: center;">Download Users Test Report</h5>
+									</a>
+								</div>
+							</div>
 							<div class="Mtest_MobileFilter" ng-show="showFilter">
 								<div class="Mtest_filterSlct" ng-show="userData.coi.length > 0">
 									<p class="Mb_filterOpen"><span

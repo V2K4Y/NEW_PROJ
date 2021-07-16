@@ -2824,6 +2824,14 @@ class UserProfileHandler(BaseHandler):
                     coi_exam_name_enriched = await connection.fetch(q, coi_raw)
                     self.settings['log'].info(" ## DB_CALL: Aggregating profile info for user %s." % self.current_user)
 
+                # user test report download option  
+                user_test_report_download_option = False
+                if self.eg_hosttable_prefix == 558:
+                    q = "SELECT COUNT(1) FROM eg_%s_usermeta WHERE user_id = $1 AND meta_key = $2" % self.eg_hosttable_prefix
+                    db_res_college_admin = await connection.fetchval(q, self.current_user, 'college_admin')
+                    if db_res_college_admin:
+                        user_test_report_download_option = True
+
                 q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE meta_key = 'sms_cred_and_templates' AND client_id = $1;"
                 db_result_sms_service_data = await connection.fetchval(q, self.eg_hosttable_prefix)
                 allow_user_to_update_phone_no = False
@@ -2841,6 +2849,7 @@ class UserProfileHandler(BaseHandler):
                 'email'         : user_meta[0]['user_email'],
                 'phone'         : user_meta[0]['user_phone'],
                 'phone_verified': user_meta[0]['phone_verified'],
+                'user_test_report_download_option': user_test_report_download_option,
                 'allow_user_to_update_phone_no' : allow_user_to_update_phone_no
             }
             self.write_api_response(response_ds)
@@ -6947,6 +6956,20 @@ class GenericHandler(BaseHandler):
             if response_ds.get('ft_homepage_exam_vertical_data'):
                 response_ds['homepage_exam_vertical_data_json_url'] = "%s/data.json" % getWhitelabelClientMediaLocation('homepage_vertical_design', self.eg_hosttable_prefix)
             return self.write_api_response(response_ds)
+        
+        elif action == 'download_users_report':
+            if self.eg_hosttable_prefix != 558:
+                return self.write_api_response("", False, "User has no right to access this page")
+            if not self.current_user:
+                return self.write_api_response("", False, "User not authenticated")
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT COUNT(1) FROM eg_%s_usermeta WHERE user_id = $1 AND meta_key = $2" % self.eg_hosttable_prefix
+                db_res_college_admin = await connection.fetchval(q, self.current_user, 'college_admin')
+
+            if db_res_college_admin:    
+                return self.render('user_report_download.html',  r_data=self.eg_hosttable_meta)
+            else:
+                return self.write_api_response("", False, "User has no right to access this page")
 
         else:
             return self.write_api_response('', False, 'Invalid Request')
