@@ -303,7 +303,7 @@ function enableTPlus2(client_name, client_id) {
                         <div class="col-md-5" style="margin: auto 0;">
                             <strong>Allow Cap Limit</strong>
                         </div>
-                        <div class="col-md-7" style="text-align: center;">
+                        <div class="col-md-7">
                             <input type="checkbox" id="allow_cap_limit">
                         </div>
                     </div>
@@ -317,6 +317,7 @@ function enableTPlus2(client_name, client_id) {
                                     <option value="empty" style="background-color:#DCD9D9;" disabled="disabled">Choose a Cap Limit Type</option>
                                     <option value="transaction_amount" style="text-align: center;">Transaction Amount</option>
                                     <option value="transaction_count" style="text-align: center;">Transaction Count</option>
+                                    <option value="cap_limit_date" style="text-align: center;">Date</option>
                                 </select>
                             </div>
                         </div>
@@ -366,7 +367,15 @@ function enableTPlus2(client_name, client_id) {
         else {
             $('#cap_limit').hide();
         }
-    })
+    });
+    $('#select_cap_limit_type').change(function() {
+        if($('#select_cap_limit_type').val() === "cap_limit_date") {
+            $('#ask_cap_limit').attr('type', 'date');
+        } 
+        else { 
+            $('#ask_cap_limit').attr('type', 'number');
+        }
+    });
 }
 
 function tabAggregatedCouponsMenu() {
@@ -1198,29 +1207,34 @@ function tabClientRevenueRelationship() {
             if ('meta_value' in resp.result.data) {
                 let upcoming_revenue_relationship_details = JSON.parse(resp.result.data['meta_value']);
                 let upcoming_revenue_relationship = {
-                    'cap_limit' : upcoming_revenue_relationship_details['cap_limit'],
+                    'cap_limit' : upcoming_revenue_relationship_details['cap_limit_type'] === 'cap_limit_date' ? showFormattedDate(upcoming_revenue_relationship_details['cap_limit'], false) : upcoming_revenue_relationship_details['cap_limit'],
                     'model_code': upcoming_revenue_relationship_details['cap_limit_revenew_model']['model_code'],
                     'model_breakdown': upcoming_revenue_relationship_details['cap_limit_revenew_model']['model_breakdown'],
                     'cap_limit_type' : upcoming_revenue_relationship_details['cap_limit_type']
                 }
                 let temp_upcoming_html = generateHTMLData(upcoming_revenue_relationship);
-                let cap_limit_type = upcoming_revenue_relationship['cap_limit_type'] === 'transaction_amount' ? "Amount" : "Count";
+                let cap_limit_type_html_sub_string_mapping = {
+                    'cap_limit_date': "Date",
+                    'transaction_amount': "Total Transaction Amount",
+                    'transaction_count': "Total Transaction Count"
+                };                
+                
                 html += `
-                <div class="card" style="">
-                    <div class="card-header">
-                        <i class="fa fa-align-justify"></i>
-                        <strong>Upcoming Revenue Sharing</strong>
-                    </div>
-                    <div class="card-body">
-                        <div>
-                            <p class="text-center font-weight-bold" style="margin-bottom: 5px;">Cap Limit :  ${upcoming_revenue_relationship['cap_limit']}</p>
-                            <p class="text-center small text-muted">Cap Limit is based on Total Transaction ${cap_limit_type}</p>
+                    <div class="card" style="">
+                        <div class="card-header">
+                            <i class="fa fa-align-justify"></i>
+                            <strong>Upcoming Revenue Sharing</strong>
                         </div>
-                        <div id="upcoming_revenue_sharing">
-                            ${temp_upcoming_html}
+                        <div class="card-body">
+                            <div>
+                                <p class="text-center font-weight-bold" style="margin-bottom: 5px;">Cap Limit :  ${upcoming_revenue_relationship['cap_limit']}</p>
+                                <p class="text-center small text-muted">Cap Limit is based on ${cap_limit_type_html_sub_string_mapping[upcoming_revenue_relationship['cap_limit_type']]}</p>
+                            </div>
+                            <div id="upcoming_revenue_sharing">
+                                ${temp_upcoming_html}
+                            </div>
                         </div>
-                    </div>
-                </div>`;
+                    </div>`;
             } 
         } else {
             html = `
@@ -1480,9 +1494,11 @@ function getStandardDate(date) {
     return date;
 }
 
-function showFormattedDate(date) {
+function showFormattedDate(date, date_in_utc = true) {
     // Generate a user friendly, readable & local time from a string version of standard timestamp
-    date = getStandardDate(date);
+    if(date_in_utc) {
+        date = getStandardDate(date);
+    }
     let options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
     return (new Date(date)).toLocaleDateString("en-US", options);
 }
@@ -1540,33 +1556,33 @@ function enableClientTplus2(id) {
     let ask_percentage = parseInt($('#ask_percentage_value').val());
     let select_revenue_model = $('#select_revenue_model').val();
     let allow_cap_limit = $('#allow_cap_limit').prop("checked");
-    let ask_cap_limit = parseFloat($('#ask_cap_limit').val());
     let ask_percentage_for_base_price = parseInt($('#ask_percentage_value_for_base_price').val());
-    let cap_limit_type = $('#select_cap_limit_type').val()
-
-    if (allow_cap_limit && $('#ask_cap_limit').val() === "" ) {
+    let cap_limit_type = $('#select_cap_limit_type').val();
+    let ask_cap_limit = cap_limit_type === "cap_limit_date" ? $('#ask_cap_limit').val() + ' 23:59:59 +0530' : parseFloat($('#ask_cap_limit').val());
+    
+    if (allow_cap_limit && !ask_cap_limit) {
         generateAlert(false, 'Please enter valid Cap Limit Value');
-        return
+        return;
     }
 
     if (select_revenue_model === "empty") {
         generateAlert(false, 'Please enter valid Revenue Model');
-        return
+        return;
     }
 
     if (ask_percentage_for_base_price < 0 || ask_percentage_for_base_price > 100 ) {
         generateAlert(false, 'Please enter valid percentage sharing for Base price');
-        return
+        return;
     }
 
     if (ask_percentage < 0 || ask_percentage > 100 ) {
         generateAlert(false, 'Please enter valid percentage sharing');
-        return
+        return;
     }
 
     if (acc_id.substring(0,4) !== 'acc_' || acc_id.length !== 18) {
         generateAlert(false, 'Please enter a valid Razor pay Id');
-        return 
+        return; 
     }
 
     data = {
