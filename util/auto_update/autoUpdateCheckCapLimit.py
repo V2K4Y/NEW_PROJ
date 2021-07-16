@@ -1,6 +1,8 @@
 import os, json
 from dotenv import load_dotenv
 import asyncpg, asyncio
+from datetime import datetime
+from dateutil import tz
 
 
 dotenv_path = os.path.join(os.path.dirname(__file__), '../../.env')
@@ -23,23 +25,36 @@ async def main():
     async with pool.acquire() as connection: 
         # get client details 
         q = 'SELECT client_id, meta_value FROM eg_whitelabel_client_features WHERE meta_key=$1;'
-        db_res = await connection.fetch(q, 'ft_upcoming_revenue_sharing')
-        for client in db_res :
+        db_result_clients = await connection.fetch(q, 'ft_upcoming_revenue_sharing')
+        for client in db_result_clients :
             # separate cap limit 
             cap_value = json.loads(client['meta_value'])
             cap_limit = cap_value['cap_limit']
             cap_limit_revenew_model = cap_value['cap_limit_revenew_model']
-            # check cap limit is enabled based on transaction amount or transaction count
+            update_revenue_sharing = False                                     # update_revenue_sharing will be "True" if we need to update revenue relationship 
+            # check cap limit is enabled based on transaction amount or transaction count or date
+            # if cap limit is based on date then check current date is greater than cap_limit_date or not.  
             # if cap limit is based on transaction amount then fetch total transaction amount 
-            # or if it is based on transaction count then fetch total number of transaction
-            select_on_cap_type = "SUM(amount)" if cap_value['cap_limit_type'] == 'transaction_amount' else "COUNT(1) OVER()"
-            # get total transaction of the client 
-            q = 'SELECT %s FROM eg_%s_payment_transactions;' % (select_on_cap_type, client['client_id'])
-            res = await connection.fetchval(q)
-            total_transaction = res if res else 0
-                
-            # check for cap limit 
-            if float(cap_limit) <= total_transaction :
+            # if it is based on transaction count then fetch total number of transaction
+            
+            if cap_value['cap_limit_type'] == "cap_limit_date":
+                current_date = datetime.utcnow().replace(tzinfo=tz.gettz('UTC')).astimezone(tz=tz.gettz('Asia/Kolkata'))
+                cap_limit_date = datetime.strptime(cap_limit, "%Y-%m-%d %H:%M:%S %z") 
+                if current_date > cap_limit_date :
+                    update_revenue_sharing = True
+
+            else: 
+                q_select_column = "SUM(amount)" if cap_value['cap_limit_type'] == 'transaction_amount' else "COUNT(1) OVER()"
+                # get total transaction of the client 
+                q = 'SELECT %s FROM eg_%s_payment_transactions;' % (q_select_column, client['client_id'])
+                total_transactions = await connection.fetchval(q)
+                total_transactions = total_transactions if total_transactions else 0
+                    
+                # check for cap limit 
+                if float(cap_limit) <= total_transactions :
+                    update_revenue_sharing = True
+
+            if update_revenue_sharing :
                 async with connection.transaction():
                     # update the revenue sharing at 
                     q = '''
