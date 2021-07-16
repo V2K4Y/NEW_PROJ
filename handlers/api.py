@@ -3383,7 +3383,7 @@ class Signup_ST1(BaseHandler):
                         ''' % self.eg_hosttable_prefix
                     db_result_user_id = await connection.fetchval(q, token, otp, user_name, hpassword, email, mobile_no, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
                     self.settings['log'].info(" ## DB_CALL: Inserting temporary session data in eg_signup_temp_session.")
-            
+
             # Send the OTP mail
             await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, "SIGNUP_EMAIL_SEND_OTP", "USER", db_result_user_id)
             # Set the auth token
@@ -3405,14 +3405,99 @@ class Signup_ST1(BaseHandler):
                 if not res:
                     return self.write_api_response("", False, "Invalid auth data.")
 
-                if int(res['otp']) == user_otp:
-                    ip_address = getIPAddress(self.request.headers)
-                    xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())    # Get the device type used for this session
-                    new_user_data = await insertNewUserInDB(self, res['user_name'], res['user_email'], res['user_pass'], res['user_phone'], xda_device_ids_ds, ip_address, dont_hash_password=True, phone_verified=False)
-                else:
+                if int(res['otp']) != user_otp:
                     return self.write_api_response("", False, "OTP didn't match")
 
-            self.clear_cookie("eg_temp_user")
+                ip_address = getIPAddress(self.request.headers)
+                xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())    # Get the device type used for this session
+                new_user_data = await insertNewUserInDB(self, res['user_name'], res['user_email'], res['user_pass'], res['user_phone'], xda_device_ids_ds, ip_address, dont_hash_password=True, phone_verified=False)
+
+            self.auth_data_delete(mode=2)
+            return self.write_api_response(1)
+
+        elif action == "signup_verify_mobile":
+            # Sanitizing Input
+            user_name = await self.sanitize_input(self.get_body_argument("full_name"))
+            email = await self.sanitize_input(self.get_body_argument("email"))
+            mobile_no = await sanitizePhoneNo(self.get_body_argument("phone"))
+            password = self.get_body_argument("password")
+            custom_fields_data = self.get_body_argument("custom_fields")
+            if custom_fields_data:
+                custom_fields_data = escape.json_decode(custom_fields_data)
+                if 'dob' in custom_fields_data:
+                    try:
+                        custom_fields_data['dob'] = datetime.strptime(custom_fields_data['dob'], "%Y-%m-%d").strftime("%Y-%m-%d")
+                    except:
+                        return self.write_api_response("", False, 'Invalid DOB.')
+
+            # Save the email in lower format
+            email = email.lower()
+            # Hash the password
+            hpassword = self.hash_password(password)
+
+            # Generate token & otp
+            token = uuid4().hex
+            otp = await IOLoop.current().run_in_executor(None, random.randint, 100000, 999999)
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    # Check email already exists or not
+                    q = "SELECT COUNT(1) FROM eg_%s_users WHERE user_email=$1;" % self.eg_hosttable_prefix
+                    check_email = await connection.fetchval(q, email)
+                    if check_email:
+                        return self.write_api_response("", False, "Email already registered with user.")
+
+                    # Check mobile no already exists or not
+                    q = "SELECT COUNT(1) FROM eg_%s_users WHERE user_phone=$1;" % self.eg_hosttable_prefix
+                    check_phone = await connection.fetchval(q, mobile_no)
+                    if check_phone:
+                        return self.write_api_response("", False, "Mobile Number already registered with user.")
+
+                    xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())    # Get the device type used for this session
+                    q = '''
+                        INSERT INTO eg_%s_signup_temp_session
+                            (token, otp, user_name, user_pass, user_email, user_phone, xda_device_id, android_app_package_version_id, custom_usermeta)
+                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+                        RETURNING ID;
+                        ''' % self.eg_hosttable_prefix
+                    db_result_user_id = await connection.fetchval(q, token, otp, user_name, hpassword, email, mobile_no, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'], escape.json_encode(custom_fields_data))
+                    self.settings['log'].info(" ## DB_CALL: Inserting temporary session data in eg_signup_temp_session.")
+
+            msg_args_ds = {'otp': otp, 'name_brand': self.eg_hosttable_meta['name_brand']}
+            # Send the OTP SMS
+            await sendSMS(self.settings['pool'], mobile_no, m_type=1, eg_hosttable_prefix=self.eg_hosttable_prefix, msg_args_ds=msg_args_ds)
+
+            # Set the auth token
+            self.auth_data_set(0, token, mode=2)
+            return self.write_api_response(1)
+
+        elif action == "signup_verify_mobile_otp":
+            user_otp = int(self.get_body_argument("otp"))
+
+            # Check auth data
+            auth_data = self.auth_data_get(mode=2)
+            if not auth_data:
+                return self.write_api_response("", False, "No auth data available.")
+            token = auth_data[1]
+
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT * FROM eg_%s_signup_temp_session WHERE token = $1;" % self.eg_hosttable_prefix
+                res = await connection.fetchrow(q, token)
+                if not res:
+                    return self.write_api_response("", False, "Invalid auth data.")
+
+                if int(res['otp']) != user_otp:
+                    return self.write_api_response("", False, "OTP didn't match")
+
+                ip_address = getIPAddress(self.request.headers)
+                xda_device_ids_ds = {
+                    'xda_device_id' : res['xda_device_id'],
+                    'android_app_package_version_id' : res['android_app_package_version_id']
+                }
+                new_user_data = await insertNewUserInDB(self, res['user_name'], res['user_email'], res['user_pass'], res['user_phone'], xda_device_ids_ds, ip_address, dont_hash_password=True, custom_fields_data=escape.json_decode(res['custom_usermeta']))
+                self.settings['log'].info(" ## DB_CALL: New user entry created in eg_users.")
+
+            self.auth_data_delete(mode=2)
             return self.write_api_response(1)
 
 

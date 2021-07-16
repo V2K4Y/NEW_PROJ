@@ -54,7 +54,7 @@
 										<span class="ts_lg_text" ng-bind="vernacularStaticTextContent['fill_details']"></span>
 									</div>
 									<p class="text-danger" ng-if="otp_data.error" ng-bind="otp_data.error"></p>
-									<form class="ts_lgForm" name="sign_up_user1" ng-show="signup_process < 2 && hostName != 'recruitment.edugorilla.com'" ng-submit="signup()">
+									<form class="ts_lgForm" name="sign_up_user1" ng-show="signup_process < 2 && hostName != 'recruitment.edugorilla.com'" ng-submit="{% if r_data['id'] == 479 %} signupVerifyMobile() {% else %} signup() {% end %}">
 										<div class="form-group has-error">
 											<input type="text" pattern="[A-Za-z. ]{1,80}" name="full_name" ng-model="full_name" value="{{!full_name}}" autocomplete="full_name" class="form-control" placeholder="Full Name*" required>
 											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.full_name.$touched && sign_up_user1.full_name.$error.required" ng-bind="vernacularStaticTextContent['validation_text'][0]"></span>
@@ -270,6 +270,20 @@
 								{% if not r_data.get('whitelabel_priviledge_client') %}
 								<br><br><br><br><br><br><br><br>
 								{% end %}
+							</div>
+							<div class="Ts_mobile_verification" style="display: none; height: 750px;">
+								<form ng-submit="signupVerifyMobileOtp()">
+									<div class="ts_lgText_section">
+										<span class="ts_lg_heading" ng-bind="vernacularStaticTextContent['hello']">!</span>
+										<span class="ts_lg_text" ng-bind="vernacularStaticTextContent['fill_details']"></span>
+										<span class="ts_lg_text" ng-bind="vernacularStaticTextContent['verify_otp_text']"></span>
+									</div>
+									<div class="form-group">
+										<input type="text" pattern="[0-9]{6}" name="verification_code" class="form-control verification_code" placeholder="Enter Verification Code*" required>
+										<p class="text-danger" ng-bind="wrong_otp"></p>
+									</div>
+									<button type="submit" class="btn ts_log_btn" ><span ng-bind="vernacularStaticTextContent['verify_mobile']"></span></button>
+								</form>
 							</div>
 						</div>
 					</div>

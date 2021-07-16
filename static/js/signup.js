@@ -54,42 +54,7 @@
 			$scope.otp_data.error = "";
 			$scope.signup_ = 1;
 			phone_no = $scope.phone_no;
-			var signup_data = {
-				'full_name':$scope.full_name,
-				'phone':$scope.phone_no,
-				'email':$scope.email,
-				'password':$scope.password,
-				'conf_pass':$scope.confirm_password
-			};
-			if ($scope.coaching_branch && $scope.school_college_name && $scope.course_enrolled_for && $scope.qualification) {
-				$scope.customFields = {
-					coaching_branch: ($scope.coaching_branch == 'Other') ? $scope.custom_coaching_branch : $scope.coaching_branch,
-					school_college_name: $scope.school_college_name,
-					course_enrolled_for: $scope.course_enrolled_for,
-					qualification: $scope.qualification
-				}
-				signup_data.custom_fields = $scope.customFields;
-			}
-			if($scope.client_configurations.enabled_exam_campuscredentials) {
-				$scope.customFields = {
-					school_college_name: $scope.school_college_name  
-				}
-				signup_data.custom_fields = $scope.customFields;
-			}
-			if ($scope.class_name && $scope.coaching_name && $scope.father_name && $scope.dob) {
-				$scope.customFields = {
-					class_name: ($scope.class_name == 'Other') ? $scope.custom_class_name : $scope.class_name,
-					coaching_name: $scope.coaching_name,
-					father_name: $scope.father_name,
-					dob: $scope.dob.toISOString().split('T')[0]
-				}
-				signup_data.custom_fields = $scope.customFields;
-			}
-			if ($scope.hostName == 'recruitment.edugorilla.com') {
-				signup_data.clg_name = $scope.clg_name ? $scope.clg_name : '';
-				signup_data.job_profile = $scope.job_profile ? $scope.job_profile : '';
-				signup_data.emp_type = $scope.emp_type ? $scope.emp_type : '';
-			}
+			let signup_data = userAllSignUpDetails();
 			if ($scope.password == $scope.confirm_password) {
 				var req = {method: 'POST',url: "/api/v2/auth/signup/st1",data:signup_data,headers:{'Content-Type':'application/x-www-form-urlencoded'}};
 				$http(req).then(function(response) {
@@ -125,6 +90,105 @@
 	                console.log("Something went wrong! Please try again later!");
 	            });
 			}
+		}
+
+		function userAllSignUpDetails() {
+			let signup_data = {
+				'full_name':$scope.full_name,
+				'phone':$scope.phone_no,
+				'email':$scope.email,
+				'password':$scope.password,
+				'conf_pass':$scope.confirm_password
+			};
+			if ($scope.coaching_branch && $scope.school_college_name && $scope.course_enrolled_for && $scope.qualification) {
+				custom_fields_data = {
+					coaching_branch: ($scope.coaching_branch == 'Other') ? $scope.custom_coaching_branch : $scope.coaching_branch,
+					school_college_name: $scope.school_college_name,
+					course_enrolled_for: $scope.course_enrolled_for,
+					qualification: $scope.qualification
+				}
+				signup_data.custom_fields = custom_fields_data
+			}
+			if($scope.client_configurations.enabled_exam_campuscredentials) {
+				custom_fields_data = {
+					school_college_name: $scope.school_college_name  
+				}
+				signup_data.custom_fields = custom_fields_data;
+			}
+			if ($scope.class_name && $scope.coaching_name && $scope.father_name && $scope.dob) {
+				custom_fields_data = {
+					class_name: ($scope.class_name == 'Other') ? $scope.custom_class_name : $scope.class_name,
+					coaching_name: $scope.coaching_name,
+					father_name: $scope.father_name,
+					dob: $scope.dob.toISOString().split('T')[0]
+				}
+				signup_data.custom_fields = custom_fields_data
+			}
+			if ($scope.hostName == 'recruitment.edugorilla.com') {
+				signup_data.clg_name = $scope.clg_name ? $scope.clg_name : '';
+				signup_data.job_profile = $scope.job_profile ? $scope.job_profile : '';
+				signup_data.emp_type = $scope.emp_type ? $scope.emp_type : '';
+			}
+			return signup_data
+		}
+
+		$scope.signupVerifyMobile = function () {
+			if ($scope.password == $scope.confirm_password) {
+				let signup_data = userAllSignUpDetails();
+				let formData = new FormData();
+				$.each(signup_data, function(key, value) {
+					if (key == "custom_fields"){
+						formData.append(key, JSON.stringify(value));
+					}
+					else{
+						formData.append(key, value);
+					}
+				});
+				let req = {method:'POST', url:"/api/v2/auth/signup/st1?action=signup_verify_mobile", data:formData, headers:{'Content-Type': undefined }};
+				$http(req).then(function(response) {
+					if (response.data.status) {
+						$(".Ts_mobile_verification").show();
+						$(".Ts_loginPage").hide()
+					}
+					else {
+						$scope.otp_data.error = response.data.msg;
+					}
+				},
+				function(error) {
+					console.log("Something went wrong! Please try again later!");
+				});
+			}
+		}
+
+		$scope.signupVerifyMobileOtp = function () {
+			let otp =  $(".verification_code").val();
+			let formData = new FormData();
+			formData.append('otp', otp)
+			let req = {method: 'POST', url: "/api/v2/auth/signup/st1?action=signup_verify_mobile_otp", data:formData, headers:{'Content-Type': undefined }};
+			$http(req).then(function(response) {
+				if (response.data.status) {
+					// Login after OTP verification
+					let req = {method:'POST',url:"/api/v1/auth/login", data:{"username": $scope.phone_no,"password": $scope.password}, headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
+					$http(req).then(function(response) {
+						let auth_type = "signup";
+						if (response.data.status) {
+							notify_mo_engage_user_login_signup(auth_type, "edugorilla", true);
+						}
+						else {
+							notify_mo_engage_user_login_signup(auth_type, "edugorilla", false, response.data.msg);
+						}
+					},
+					function(error) {
+						console.log("Something went wrong in auto login after signup! Please try again later!");
+					});
+				}
+				else {
+					$scope.wrong_otp = "Invalid OTP!";
+				}
+			},
+			function(error) {
+				console.log("Something went wrong! Please try again later!");
+			});
 		}
 
 		$scope.verify_otp = function() {

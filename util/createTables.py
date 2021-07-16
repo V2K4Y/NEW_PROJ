@@ -412,6 +412,10 @@ CREATE TABLE eg_%s_classroom_assistance_open_tests (
 ############################
 
 # For temporary token generated during signups
+'''
+    • custom_usermeta
+        Used to store DS of custom user data such as coaching name, DOB, father's name, school name, collage name, etc
+'''
 
 eg_signup_temp_session = '''
 CREATE TABLE eg_%s_signup_temp_session (
@@ -425,6 +429,7 @@ CREATE TABLE eg_%s_signup_temp_session (
     xda_device_id INTEGER NOT NULL,
     android_app_package_version_id INTEGER,
     date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    custom_usermeta TEXT,
     PRIMARY KEY (ID),
     FOREIGN KEY (xda_device_id) REFERENCES eg_xda_devices(ID),
     FOREIGN KEY (android_app_package_version_id) REFERENCES eg_android_app_package_versions(ID)
