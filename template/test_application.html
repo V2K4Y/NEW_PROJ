@@ -365,7 +365,7 @@
 									</table>
 									<ol class="ts_inst_list">
 										<li ng-repeat="list in all_lang_instructions.page_2.list[viewLang]" ng-bind="$index == 0?list +' '+min_converter(test_data['test_time']):list"></li>
-										<li class="default_lang_text" ng-if="showInstructionsForSpecialHost">
+										<li class="default_lang_text" ng-if="show_instructions_for_special_host">
 											{{!all_lang_instructions.page_2.special_host.ins[viewLang]}}
 											<ul>
 												<li ng-repeat="special in all_lang_instructions.page_2.special_host.list[viewLang]" ng-bind="special"></li>
@@ -615,7 +615,7 @@
 							</div>
 							<ol class="ts_inst_list">
 								<li ng-repeat="list in all_lang_instructions.page_2.list[viewLangINS]" ng-bind="$index == 0?list +' '+min_converter(test_data['test_time']):list"></li>
-								<li class="default_lang_text" ng-if="showInstructionsForSpecialHost">
+								<li class="default_lang_text" ng-if="show_instructions_for_special_host">
 										{{!all_lang_instructions.page_2.special_host.ins[viewLangINS]}}
 									<ul>
 										<li ng-repeat="special in all_lang_instructions.page_2.special_host.list[viewLangINS]" ng-bind="special"></li>
