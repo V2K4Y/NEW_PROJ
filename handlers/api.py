@@ -3429,7 +3429,7 @@ class Signup_ST1(BaseHandler):
             email = await self.sanitize_input(self.get_body_argument("email"))
             mobile_no = await sanitizePhoneNo(self.get_body_argument("phone"))
             password = self.get_body_argument("password")
-            custom_fields_data = self.get_body_argument("custom_fields")
+            custom_fields_data = self.get_body_argument("custom_fields", None)
             if custom_fields_data:
                 custom_fields_data = escape.json_decode(custom_fields_data)
                 if 'dob' in custom_fields_data:
