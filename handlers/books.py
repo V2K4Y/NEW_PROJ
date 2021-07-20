@@ -193,11 +193,11 @@ class ManageBookDetails(BaseHandler):
 
                             q = '''
                                 INSERT INTO eg_book_details 
-                                    (test_url, isbn, edition, orig_price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, exam_cutoff, book_data_list, table_of_content_list, created_files, status, created_by, book_volume, l2_id, book_type, curr_price, extra_book_details, orig_price_hard_cover, curr_price_hard_cover, orig_price_ebook, curr_price_ebook) 
-                                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24) 
+                                    (test_url, isbn, edition, orig_price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, exam_cutoff, book_data_list, table_of_content_list, created_files, status, created_by, book_volume, l2_id, book_type, curr_price, extra_book_details, orig_price_hard_cover, curr_price_hard_cover, orig_price_ebook, curr_price_ebook, origin_book_id_for_cloning) 
+                                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25) 
                                 RETURNING ID;
                                 '''
-                            book_id = await connection.fetchval(q, test_url, isbn, edition, orig_price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, exam_cutoff, book_data_list, table_of_content_list, created_files, status, created_by, book_volume, l2_id, book_type, curr_price, escape.json_encode(extra_book_details), orig_price_hard_cover, curr_price_hard_cover, orig_price_ebook, curr_price_ebook)
+                            book_id = await connection.fetchval(q, test_url, isbn, edition, orig_price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, exam_cutoff, book_data_list, table_of_content_list, created_files, status, created_by, book_volume, l2_id, book_type, curr_price, escape.json_encode(extra_book_details), orig_price_hard_cover, curr_price_hard_cover, orig_price_ebook, curr_price_ebook, origin_book_id_for_cloning)
 
                             if origin_book_id_for_cloning:
                                 q = '''

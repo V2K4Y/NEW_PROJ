@@ -3143,50 +3143,51 @@ CREATE TABLE eg_cron_services_log (
 
 '''
 Stores records of Books
-    • ID                    : Store the serial no.
-                              i.e. Book Id
-    • test_url              : Store the test_url
-    • isbn                  : Store the Book isbn number
-    • edition               : Store the edition
-    • orig_price            : Store the original price (Maximum Retail Price / MRP)
-    • curr_price            : Store the current price (Net Selling Price / NSP)
-    • orig_price_hard_cover : Store the original price (Maximum Retail Price / MRP)
-    • curr_price_hard_cover : Store the current price (Net Selling Price / NSP)
-    • orig_price_ebook      : Store the original price (Maximum Retail Price / MRP)
-    • curr_price_ebook      : Store the current price (Net Selling Price / NSP)
-    • book_title            : Store the book title
-    • book_subtitle         : Store book subtitle
-    • book_volume           : Store book volume
-    • cover_page_data       : Store the data which are used in book cover page
-    • about_the_exam        : Store the Content of About the exam page
-    • l1_name               : Store the Exam name
-    • exam_cutoff           : Store thr cutoff of the exam
-    • all_img_links         : Store the all img path which are generated.
-                              1. Book Front Cover
-                              2. Book After Front Cover
-                              3. Book Back Cover
-                              4. QR Code
-                              5. Amazon Demand Page
-                              6. Repro Demand Page
-    • book_data_list        : Store the json of List of all chapters hierarchy list
-    • table_of_content_list : Store the json of "Table of Content page" data
-    • created_files         : Store List of those files which are generated in Docx format
-    • date_created          : Store the Date in TIMESTAMP Format when book is created
-    • status                : Store the status in numeric format
-                              0 = Pending, 1 = Processing, 2 = Completed
-    • created_by            : Store user's id who created a book 
-    • total_pages_in_book   : Store the total number of pages in a book.
-    • all_merged_pdf_files  : Store the file path of final pdf files.
-    • flipkart_pod_status   : Store the status of flipkart POD, that a particular book is available or not at flipkart.
-    • info_last_updated     : Store the Date in TIMESTAMP Format when book information(Book Cover, Copyright page, About the exam) is updated or created.
-    • content_last_updated  : Store the Date in TIMESTAMP Format when book content is updated or created.
-    • book_type             : Store the type of book. Following are the book type with their Integer Keys:
-                                1. l2_wise     : 1
-                                2. topic_wise  : 2
-    • extra_book_details    : Store the extra book info in json format. For now we have only one key in this json.
-                              {
-                                  print_solution_in_book: 0 or 1    # Here 0 means we will not print the solution
-                              }
+    • ID                            : Store the serial no.
+                                        i.e. Book Id
+    • test_url                      : Store the test_url
+    • isbn                          : Store the Book isbn number
+    • edition                       : Store the edition
+    • orig_price                    : Store the original price (Maximum Retail Price / MRP)
+    • curr_price                    : Store the current price (Net Selling Price / NSP)
+    • orig_price_hard_cover         : Store the original price (Maximum Retail Price / MRP)
+    • curr_price_hard_cover         : Store the current price (Net Selling Price / NSP)
+    • orig_price_ebook              : Store the original price (Maximum Retail Price / MRP)
+    • curr_price_ebook              : Store the current price (Net Selling Price / NSP)
+    • book_title                    : Store the book title
+    • book_subtitle                 : Store book subtitle
+    • book_volume                   : Store book volume
+    • cover_page_data               : Store the data which are used in book cover page
+    • about_the_exam                : Store the Content of About the exam page
+    • l1_name                       : Store the Exam name
+    • exam_cutoff                   : Store thr cutoff of the exam
+    • all_img_links                 : Store the all img path which are generated.
+                                        1. Book Front Cover
+                                        2. Book After Front Cover
+                                        3. Book Back Cover
+                                        4. QR Code
+                                        5. Amazon Demand Page
+                                        6. Repro Demand Page
+    • book_data_list                : Store the json of List of all chapters hierarchy list
+    • table_of_content_list         : Store the json of "Table of Content page" data
+    • created_files                 : Store List of those files which are generated in Docx format
+    • date_created                  : Store the Date in TIMESTAMP Format when book is created
+    • status                        : Store the status in numeric format
+                                          0 = Pending, 1 = Processing, 2 = Completed
+    • created_by                    : Store user's id who created a book 
+    • total_pages_in_book           : Store the total number of pages in a book.
+    • all_merged_pdf_files          : Store the file path of final pdf files.
+    • flipkart_pod_status           : Store the status of flipkart POD, that a particular book is available or not at flipkart.
+    • info_last_updated             : Store the Date in TIMESTAMP Format when book information(Book Cover, Copyright page, About the exam) is updated or created.
+    • content_last_updated          : Store the Date in TIMESTAMP Format when book content is updated or created.
+    • book_type                     : Store the type of book. Following are the book type with their Integer Keys:
+                                        1. l2_wise     : 1
+                                        2. topic_wise  : 2
+    • extra_book_details            : Store the extra book info in json format. For now we have only one key in this json.
+                                        {
+                                            print_solution_in_book: 0 or 1    # Here 0 means we will not print the solution
+                                        }
+    • origin_book_id_for_cloning    : Store the book id of source book from where we clone the book. Generally this feature will used when we want to create a book without solution 
 '''
 eg_book_details = '''
 CREATE TABLE eg_book_details(
@@ -3223,7 +3224,9 @@ CREATE TABLE eg_book_details(
     book_type INTEGER NOT NULL,
     l2_id REFERENCES eg_exams(ID),
     extra_book_details TEXT,
+    origin_book_id_for_cloning INTEGER,
     PRIMARY KEY (ID),
+    FOREIGN KEY (origin_book_id_for_cloning) REFERENCES eg_book_details(ID),
     CONSTRAINT eg_book_details_isbn_minimum_length CHECK(LENGTH(isbn) = 13)
 );
 '''
