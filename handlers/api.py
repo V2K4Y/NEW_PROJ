@@ -6931,11 +6931,11 @@ class GenericHandler(BaseHandler):
             response_ds = dict(res)
             return self.write_api_response(response_ds)
 
-        elif action == 'enable_test_security_mechanisms':
+        elif action == 'enable_test_security_mechanism':
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT count(1) FROM eg_whitelabel_client_features WHERE meta_key = 'ft_test_security_mechanisms' AND client_id = $1;"
-                db_res = await connection.fetchval(q, self.eg_hosttable_prefix)
-            if db_res:
+                q = "SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE meta_key = 'ft_test_security_mechanisms' AND client_id = $1;"
+                db_result = await connection.fetchval(q, self.eg_hosttable_prefix)
+            if db_result:
                 return self.write_api_response(True)
             else:
                 return self.write_api_response(False)

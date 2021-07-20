@@ -111,7 +111,7 @@
 		$scope.warningCount = 0;
 		$scope.showWarningTimer = false;
 		$scope.onGoingTestSubmit = false;
-		$scope.showInstructionsForSpecialHost = false;
+		$scope.show_instructions_for_special_host = false;
 		$scope.currentSecIndex = 0;
 		$scope.questionTimer = "00:00";
 		$scope.allLang = [];
@@ -181,9 +181,9 @@
 		
 		$scope.load = function () {
 			getVernacularTextContent(getLanguageCode())
-			enableTestSecurityMechanisms();
+			checkAndSettingUpTestSecurityMechanism();
 			if($location.host() == 'recruitment.edugorilla.com') {
-				$scope.showInstructionsForSpecialHost = true;
+				$scope.show_instructions_for_special_host = true;
 			}
 			if ($location.search().render == 'test_mode') {
 				$scope.test_mode = true;
@@ -1257,8 +1257,8 @@
 		}
 
 		// Enable test secuirity mechanism
-		function enableTestSecurityMechanisms() {
-            let req = {method:"GET", url:"/api/v1/generic_handler?action=enable_test_security_mechanisms", headers:{'Content-Type':'application/json'}};
+		function checkAndSettingUpTestSecurityMechanism() {
+            let req = {method:"GET", url:"/api/v1/generic_handler?action=enable_test_security_mechanism", headers:{'Content-Type':'application/json'}};
 
             $http(req).then(function (response) {
                 if (response.data.result.data) {

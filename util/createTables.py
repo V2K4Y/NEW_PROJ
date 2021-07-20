@@ -1548,7 +1548,8 @@ Currently below are the defined feature keys:
 
     • ft_test_security_mechanisms
         Idea:
-            Presence of this key in table would enable the submit warnning popup while student try to escape from test.
+            Presence of this key in table would enable the submit warning popup while student try to escape from test.
+
     • ft_show_quizes
         Idea:
             Presence of this key in table wolud enable the client to show Quizes.
