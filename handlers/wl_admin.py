@@ -8887,7 +8887,6 @@ class L2ExamSummary(BaseHandler):
     '''
     Show L2 exam summary for the specific l2_id. The data will be rendered only to the priviledge domain only, no other client should have the priviledge to get such data.
     '''
-    @privdomainauthenticated
     @userLevel6
     async def get(self):
         action = self.get_argument('action', None)
@@ -8902,9 +8901,10 @@ class L2ExamSummary(BaseHandler):
                 q = '''
                     SELECT L2.ID AS l2_id, L2.exam_name AS l2_name
                     FROM eg_exams AS L2
+                    INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = L2.ID
                     WHERE L2.level=2 AND L2.exam_name ILIKE $1
                     ORDER BY L2.exam_name;
-                    '''
+                    ''' % (self.eg_hosttable_prefix)
                 res = await connection.fetch(q, exam_name)
             response_ds = [(_['l2_id'], _['l2_name']) for _ in res]
             return self.write_api_response(response_ds)
@@ -9331,27 +9331,44 @@ class L2ExamSummary(BaseHandler):
         if action == 'get_user_reviews':
             l2_id = int(self.get_argument('l2_id'))
             page = int(self.get_argument('page'))
+            from_date = self.get_argument('from_date', None)
+            to_date = self.get_argument('to_date', None)
+            
+            optional_q, optional_q_args = list(), list()
+            start_idx_optional_arguments = 4
+            if from_date:
+                q = 'UR.date_submitted >= $%s' % str(len(optional_q) + start_idx_optional_arguments)
+                from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
+                optional_q.append(q); optional_q_args.append(from_date)
+            if to_date:
+                q = 'UR.date_submitted <= $%s' % str(len(optional_q) + start_idx_optional_arguments)
+                to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
+                optional_q.append(q); optional_q_args.append(to_date)
+            optional_q = ' AND '.join(optional_q)
+            mod_optional_q = " AND %s" % optional_q if optional_q else ""
             max_rows_per_page = 10
             offset = (page - 1) * 10
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT EU.user_name, UR.test_comment, UR.date_submitted::TEXT, COUNT(1) OVER() AS total_row_count
+                    SELECT EU.user_name, L3.section_name AS l3_name, L4.section_name AS l4_name, L5.test_name, UR.test_comment, UR.date_submitted::TEXT, COUNT(1) OVER() AS total_row_count
                     FROM eg_%s_user_report AS UR
-                    INNER JOIN eg_%s_users AS EU ON EU.ID=UR.user_id
-                    INNER JOIN eg_tests AS L5 ON L5.ID=UR.test_id
-                    INNER JOIN eg_sections AS L4 ON L4.ID=L5.section_id
-                    INNER JOIN eg_exams AS L2 ON L2.ID=L4.exam_id
-                    WHERE L2.ID=$1 AND UR.test_comment IS NOT NULL
+                    INNER JOIN eg_%s_users AS EU ON EU.ID = UR.user_id
+                    INNER JOIN eg_tests AS L5 ON L5.ID = UR.test_id
+                    INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                    INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
+                    INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
+                    WHERE L2.ID = $1 AND UR.test_comment IS NOT NULL %s
                     ORDER BY UR.ID DESC LIMIT $2 OFFSET $3;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                res = await connection.fetch(q, l2_id, max_rows_per_page, offset)
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
+                res = await connection.fetch(q, l2_id, max_rows_per_page, offset, *optional_q_args)
 
             response_ds = {
                 'max_rows_per_page': max_rows_per_page,
                 'count': res[0]['total_row_count'] if res else 0,
-                'data': [(_['user_name'], _['test_comment'], _['date_submitted']) for _ in res]
+                'data': [(_['user_name'], _['test_comment'], _['date_submitted'], _['l3_name'],_['l4_name'], _['test_name']) for _ in res]
             }
+            
             return self.write_api_response(response_ds)
 
 class FreeTestUserDetails(BaseHandler):
