@@ -408,6 +408,12 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'exclude_packages': [981, 982, 3807, 1018],     # Client doesn't want mega package
             'package_owned_ranges': None
         },
+        # realonlinetest.in
+        177: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [981, 982, 1018, 3807],     # Client doesn't want mega package
+            'package_owned_ranges': None
+        },
         # partheducation.online
         181: {
             'allow_only_owned_packs': False,
