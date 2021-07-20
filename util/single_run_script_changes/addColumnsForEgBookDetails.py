@@ -23,13 +23,12 @@ async def main():
         async with connection.transaction():
 
             q = '''
-                ALTER TABLE eg_book_details
-                    ADD COLUMN orig_price_hard_cover NUMERIC(7,2),
-                    ADD COLUMN curr_price_hard_cover NUMERIC(7,2),
-                    ADD COLUMN orig_price_ebook NUMERIC(7,2),
-                    ADD COLUMN curr_price_ebook NUMERIC(7,2);
+                ALTER TABLE eg_book_details ADD COLUMN origin_book_id_for_cloning INTEGER,
+                ADD FOREIGN KEY(origin_book_id_for_cloning) REFERENCES eg_book_details(ID);
                 '''
             await connection.execute(q)
+
+    print('Column Created!')
 
 if __name__ == '__main__':
     loop = asyncio.get_event_loop()
