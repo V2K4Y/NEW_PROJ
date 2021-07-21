@@ -174,7 +174,7 @@ class SingleAppOffers(BaseHandler):
                 # Get DB offers
                 q = '''
                     SELECT DISTINCT ON (EO.ID)
-                           EO.offer_info, EO.offer_type::INTEGER, EO.package_id, EO.book_package_id, EO.mi_package_id, EO.popularity, EP.pack_type
+                           EO.offer_info, EO.offer_type::INTEGER, EO.offer_name, EO.package_id, EO.book_package_id, EO.mi_package_id, EO.popularity, EP.pack_type
                     FROM eg_%s_offers AS EO
                     LEFT JOIN eg_exam_packages AS EP ON EP.ID = EO.package_id
                     LEFT JOIN eg_l3_id_package_map AS LIPM ON LIPM.package_id = EP.ID
@@ -204,7 +204,7 @@ class SingleAppOffers(BaseHandler):
                 # Get DB offers
                 q = '''
                     SELECT DISTINCT ON (EO.ID)
-                           EO.offer_info, EO.offer_type::INTEGER, EO.package_id, EO.book_package_id, EO.mi_package_id, EO.popularity
+                           EO.offer_info, EO.offer_type::INTEGER, EO.offer_name, EO.package_id, EO.book_package_id, EO.mi_package_id, EO.popularity
                     FROM eg_%s_offers AS EO
                     LEFT JOIN eg_l3_id_package_map AS LIPM ON LIPM.package_id = EO.package_id
                     WHERE EO.offer_type != 3 AND (EO.package_id IS NULL OR LIPM.l3_id = $1);
@@ -249,7 +249,7 @@ class SingleAppOffers(BaseHandler):
         if version == '1':
             response_ds = [[_['offer_info'], _['offer_type'], _['package_id']] for _ in db_result_offers]
         elif version == '2':
-            response_ds = [[_['offer_info'], _['offer_type'], _['package_id'], _['book_package_id'], _['mi_package_id']] for _ in db_result_offers]
+            response_ds = [[_['offer_info'], _['offer_type'], _['package_id'], _['book_package_id'], _['mi_package_id'], _['offer_name']] for _ in db_result_offers]
         else:
             return self.write_api_response("", False, "Invalid request!")
 
