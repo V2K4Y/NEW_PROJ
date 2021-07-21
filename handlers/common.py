@@ -843,7 +843,7 @@ class DisclaimerPage(BaseHandler):
 class ExamArticle(BaseHandler):
     async def get(self, url_slug):
         action = self.get_argument('action', None)
-
+        pextn = self.get_argument('pextn', None)       # This argument is used and set as 'true' when the page is opened in Android
         if action is None:
             async with self.settings['pool'].acquire() as connection:
                 q = '''
@@ -870,10 +870,16 @@ class ExamArticle(BaseHandler):
                     'seo_page_title': db_result['seo_page_title']
                 }
 
+                r_data = self.eg_hosttable_meta
+
                 if self.isMobile():
-                    self.render("mobile/exam_article.html", data=data, r_data=self.eg_hosttable_meta)
+                    # When the page will open in android the header and footer will be hidden 
+                    if pextn:
+                        r_data = {**r_data, **{'hide_header_menu_and_popup': True, 'hide_footer': True}}
+                        
+                    self.render("mobile/exam_article.html", data=data, r_data=r_data)
                 else:
-                    self.render("exam_article.html", data=data, r_data=self.eg_hosttable_meta)
+                    self.render("exam_article.html", data=data, r_data=r_data)
             
             else:
                 return self.settings['default_handler_class'].get(self) # Explicitly generating 404 page
