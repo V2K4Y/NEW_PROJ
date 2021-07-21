@@ -6714,6 +6714,7 @@ class CryptCBCLogin(BaseHandler):
             }
             if isEdwaar:
                 if vle_id and vle_session:
+                    self.set_header("Access-Control-Allow-Origin", "https://edwaar.com")                        # This line is added to allow CORS requirement for eDwaar as they needed to make an API call from their front-end homepage which is outisde the testseries authorized domain
                     user_details['vle_id'] = await self.sanitize_input(vle_id)
                     vle_session = await self.sanitize_input(vle_session)
                     self.set_cookie("vle_session", vle_session, domain=self.eg_hosttable_meta['cookie_domain'], expires_days=7)
