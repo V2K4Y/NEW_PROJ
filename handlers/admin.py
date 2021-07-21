@@ -4010,13 +4010,14 @@ class GlobalTagging(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT que_topic_id, lang_id, COUNT(DISTINCT que_signature) AS total_question
-                    FROM eg_global_question_tag_mapping
-                    WHERE que_topic_id = ANY($1::INT[])
-                    GROUP BY que_topic_id, lang_id
-                    ORDER BY que_topic_id, lang_id;
+                    SELECT EGQTM.que_topic_id, EGQTM.lang_id, COUNT(DISTINCT EGQTM.que_signature) AS total_question
+                    FROM eg_global_question_tag_mapping AS EGQTM
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = EGQTM.l5_id
+                    WHERE EGQTM.que_topic_id = ANY($1::INT[]) AND ETM.origin_wl_id = $2
+                    GROUP BY EGQTM.que_topic_id, EGQTM.lang_id
+                    ORDER BY EGQTM.que_topic_id, EGQTM.lang_id;
                     '''
-                db_result_total_que_tag_and_lang_wise = await connection.fetch(q, tag_data.keys())
+                db_result_total_que_tag_and_lang_wise = await connection.fetch(q, tag_data.keys(), self.settings['whitelabel_priviledge_client_id'])
             
             for _ in db_result_total_que_tag_and_lang_wise:
                 tag_data[_['que_topic_id']][4].append([_['lang_id'], _['total_question']])
