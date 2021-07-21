@@ -1536,7 +1536,7 @@ class TaxonomyCreateL5(BaseHandler):
         q_order_by = "" if show_count else "ORDER BY %s COUNT(EGQTMPL.q_id) DESC" % q_order_by_test_date_created
 
         optional_q, optional_q_args = list(), list()
-        optional_argument_start_idx = 5
+        optional_argument_start_idx = 6
 
         # CASE: limit
         q_limit = "LIMIT %s" % limit if limit else ''
@@ -1579,6 +1579,11 @@ class TaxonomyCreateL5(BaseHandler):
         # Merge the cases
         optional_q = ' AND '.join(optional_q)
         mod_optional_q = " AND %s" % optional_q if optional_q else ""    
+        
+        allowed_origin_wl_ids = [self.eg_hosttable_prefix]
+        if self.settings['whitelabel_priviledge_client_id'] != self.eg_hosttable_prefix:
+            # Allowing to fetch priviledge client's test data to whitelabel
+            allowed_origin_wl_ids = [self.eg_hosttable_prefix, self.settings['whitelabel_priviledge_client_id']]
 
         async with self.settings['pool'].acquire() as connection:
             '''
@@ -1600,7 +1605,7 @@ class TaxonomyCreateL5(BaseHandler):
                             INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
                             INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
                             INNER JOIN eg_l2_id_global_question_tags_mapping AS EGL2GQTM ON EGL2GQTM.l2_id = L2.ID
-                            WHERE ETM.qc_completed = 100 AND ETM.qc_review_completed >= 20 AND ETM.topic_wise_test IS NULL AND EGQTM.que_topic_id = $1 AND EGQTM.lang_id = ANY($2::INT[]) AND EGQTM.que_signature IS NOT NULL %s
+                            WHERE ETM.origin_wl_id = $5 AND ETM.qc_completed = 100 AND ETM.qc_review_completed >= 20 AND ETM.topic_wise_test IS NULL AND EGQTM.que_topic_id = $1 AND EGQTM.lang_id = ANY($2::INT[]) AND EGQTM.que_signature IS NOT NULL %s
                             GROUP BY EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id
                             HAVING COUNT(distinct EGQTM.lang_id) = $3
                     ) AS EGQTMT ON EGQTMT.l5_id = EGQTMP.l5_id AND EGQTMT.sec_id = EGQTMP.sec_id AND EGQTMT.q_id = EGQTMP.q_id 
@@ -1611,11 +1616,11 @@ class TaxonomyCreateL5(BaseHandler):
                 ''' % (q_select_column, mod_optional_q, q_join_test_meta, q_group_by, q_order_by, q_limit) 
 
             if show_count:
-                db_result_data = await connection.fetchval(q, tag_id, lang_supported, len(lang_supported), lang_supported[0], *optional_q_args)
+                db_result_data = await connection.fetchval(q, tag_id, lang_supported, len(lang_supported), lang_supported[0], allowed_origin_wl_ids, *optional_q_args)
                 db_result_data = db_result_data if db_result_data else 0
                 
             else:
-                db_result_data_temp = await connection.fetch(q, tag_id, lang_supported, len(lang_supported), lang_supported[0], *optional_q_args)
+                db_result_data_temp = await connection.fetch(q, tag_id, lang_supported, len(lang_supported), lang_supported[0], allowed_origin_wl_ids, *optional_q_args)
                 q_count = 0                     # it count total number of questions added in db_result_data
                 db_result_data = list()
                 for _ in db_result_data_temp:
