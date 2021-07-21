@@ -373,7 +373,7 @@ function addSlide(sidebar_title=null, card_title=null, card_desc=null) {
             <div class="form-group row">
                 <label class="col-md-3 col-form-label">Title :</label>
                 <div class="col-md-9">
-                    <input class="form-control exam_title" type="text" name="exam_title_${slide_id}" id="exam_title_${slide_id}" onkeyup="updateUrlSlug(this.value)" value="${card_title ? card_title : ""}" required>
+                    <input class="form-control exam_title" type="text" name="exam_title_${slide_id}" id="exam_title_${slide_id}" value="${card_title ? card_title : ""}" required>
                 </div>
             </div>
             <div class="form-group row">
@@ -949,7 +949,7 @@ function prepareArticleEditingCard(l2_id, article_id=null, getting_edited=false)
     
     if (PRIVILEDGE_CLIENT) {
         $('#card_url_slug  .card-header').html(l2_location_html_3);
-        $('#input_url_slug').val(getSlugDefaultNameFromHtml(l2_location_html).toLowerCase());
+        $('#input_url_slug').val('');
         $('#card_url_slug span span').html(URL_SLUG_PREFIX);
     }
     if(getting_edited) {
@@ -983,23 +983,6 @@ function prepareArticleEditingCard(l2_id, article_id=null, getting_edited=false)
             $('#input_url_slug').css('color', '#000');
         }
     }
-}
-
-function updateUrlSlug(title) {
-    let l2_id = $('#l2_id_getting_edited').val();
-    if (!$('#input_url_slug').prop('disabled')) {
-        let exam_url_input_val = (getSlugDefaultNameFromHtml($(`#l2_location_${l2_id}`).find('div').first().html()) + '-' + title.replaceAll(" ", "-")).toLowerCase();
-        let formatted_url = exam_url_input_val.replaceAll(/[^a-zA-Z0-9-_]/gi, '-');
-        $('#input_url_slug').val(formatted_url.replaceAll(/-+/gi, '-'));
-    }
-}
-
-function getSlugDefaultNameFromHtml(html_string) {
-    // Get L1 + L2 name from html element
-    let span = document.createElement('span');                                               // Create Span element to insert inner html into it to find all text content
-    span.innerHTML = html_string.replaceAll('&nbsp;', '');
-    let text_list = (span.textContent || span.innerText).split("  ");
-    return text_list.splice(1, text_list.length).join("-").replaceAll(" ", "-");
 }
 
 function showArticlesInSlide(obj, l2_id) {
