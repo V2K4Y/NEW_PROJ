@@ -5588,6 +5588,12 @@ class ajaxL2SinglePageDescription(BaseHandler):
                         if article_id:
                             if article_id.isdigit():
                                 article_id = int(article_id)
+                                
+                                # Check if Article_title already exists in the same L2
+                                q = "SELECT COUNT(1) FROM eg_l2_exam_article_data WHERE post_title = $1 AND l2_id = $2 AND ID != $3;"
+                                if await connection.fetchval(q, article_data['card_title'], l2_id, article_id):
+                                    return self.write_api_response('', False, 'Article Title "%s" Already Exists' % article_data['card_title'])
+
                                 # We need to check article ID because it can be blank if new article is being created.
                                 q = '''
                                     UPDATE eg_l2_exam_article_data
@@ -5605,6 +5611,11 @@ class ajaxL2SinglePageDescription(BaseHandler):
                             q = "SELECT COUNT(1) FROM eg_l2_exam_article_data WHERE post_url_slug = $1;"
                             if await connection.fetchval(q, url_slug):
                                 return self.write_api_response('', False, "Article Link Already Exists")
+
+                            # Check if Article_title already exists in the same L2
+                            q = "SELECT COUNT(1) FROM eg_l2_exam_article_data WHERE post_title = $1 AND l2_id = $2;"
+                            if await connection.fetchval(q, article_data['card_title'], l2_id):
+                                return self.write_api_response('', False, 'Article Title "%s" Already Exists' % article_data['card_title'])
 
                             q = "SELECT popularity FROM eg_exams WHERE ID = $1;"
                             popularity = await connection.fetchval(q, l2_id)
