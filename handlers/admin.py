@@ -1839,16 +1839,24 @@ class UpdateAjaxL4(BaseHandler):
 class UpdateAjaxL5(BaseHandler):
     @userLevel8
     async def get(self):
-        L4_id = self.get_argument('L4_id')
+        L4_id = int(self.get_argument('L4_id'))
+        requested_page = self.request.headers['Referer'].split("/")[-1]    # Using to check from which page data is requested
+        allowed_origin_ids = [self.eg_hosttable_prefix]
         async with self.settings['pool'].acquire() as connection:
+            if requested_page == "dynamic_test_creation" and self.eg_hosttable_prefix != self.settings['whitelabel_priviledge_client_id']:
+                q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2;"
+                ft_dynamic_test_creation = await connection.fetchval(q, 'ft_dynamic_test_creation', self.eg_hosttable_prefix)
+                if ft_dynamic_test_creation:
+                    allowed_origin_ids = [1, self.eg_hosttable_prefix]
+
             async with connection.transaction():
                 q = '''
                     SELECT ET.ID, ET.test_name
                     FROM eg_tests AS ET
-                    INNER JOIN eg_test_meta AS ETM ON ETM.ID=ET.ID
-                    WHERE ET.section_id=$1 AND ETM.origin_wl_id=$2;
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                    WHERE ET.section_id = $1 AND ETM.origin_wl_id = ANY($2::INT[]);
                     '''
-                res = await connection.fetch(q, int(L4_id), self.eg_hosttable_prefix)
+                res = await connection.fetch(q, L4_id, allowed_origin_ids)
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL2 ajax.")
         data = [(x['id'], x['test_name']) for x in res]
         self.write(escape.json_encode(data))
@@ -4010,13 +4018,14 @@ class GlobalTagging(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT que_topic_id, lang_id, COUNT(DISTINCT que_signature) AS total_question
-                    FROM eg_global_question_tag_mapping
-                    WHERE que_topic_id = ANY($1::INT[])
-                    GROUP BY que_topic_id, lang_id
-                    ORDER BY que_topic_id, lang_id;
+                    SELECT EGQTM.que_topic_id, EGQTM.lang_id, COUNT(DISTINCT EGQTM.que_signature) AS total_question
+                    FROM eg_global_question_tag_mapping AS EGQTM
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = EGQTM.l5_id
+                    WHERE EGQTM.que_topic_id = ANY($1::INT[]) AND ETM.origin_wl_id = $2
+                    GROUP BY EGQTM.que_topic_id, EGQTM.lang_id
+                    ORDER BY EGQTM.que_topic_id, EGQTM.lang_id;
                     '''
-                db_result_total_que_tag_and_lang_wise = await connection.fetch(q, tag_data.keys())
+                db_result_total_que_tag_and_lang_wise = await connection.fetch(q, tag_data.keys(), self.settings['whitelabel_priviledge_client_id'])
             
             for _ in db_result_total_que_tag_and_lang_wise:
                 tag_data[_['que_topic_id']][4].append([_['lang_id'], _['total_question']])
