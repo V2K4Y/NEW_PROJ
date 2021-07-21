@@ -21,6 +21,7 @@
 	content="Prepare for {{ data['L2_name'] }} with India's Best Online Test Series based on latest pattern. Get Free Mock Tests, Sample Papers and Study Materials. Boost your Preparation with {{ r_data['name_brand'] }} & Attempt your first test absolutely free, enroll now." />
 {% end %}
 
+<meta name="viewport" content="width=device-width,minimum-scale=1.0,maximum-scale=1.0"/>
 <link rel="stylesheet" href="{{ static_url('css/mobile/exam_article.css') }}">
 <script src="{{ static_url('js/exam_article.js') }}" defer></script>
 {% end %}
@@ -39,7 +40,7 @@
 				<li><a target="_self" href="{{ data['L2_url'] }}">{{ data['L2_name'] }}</a></li>
 				<li><a target="_self" ng-bind="breadCrumb_title" ></a></li>
 			</ul>
-			<h1 ng-bind="api_result_ds.post_title"></h1>
+			<h1 id="article_title" ng-bind="api_result_ds.post_title"></h1>
 		</div>
 	</div>
 	<div class="article_container">
@@ -47,8 +48,7 @@
 		<div class="sidebar_list_container">
 			<ul class="sidebar_list" ng-repeat="data in sidebar_title">
 				<li>
-					<a ng-class="selected_article_slug === data[1] ? 'active' : ''" ng-bind="data[0]"
-						ng-click="get_article_details(data[1], false, true);" id={{!data[1]}}></a>
+					<a ng-class="selected_article_slug === data[1] ? 'active' : ''" ng-bind="data[2]" ng-click="get_article_details(data[1], false, true);" id={{!data[1]}}></a>
 				</li>
 			</ul>
 		</div>
