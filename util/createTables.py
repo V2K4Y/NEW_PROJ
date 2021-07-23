@@ -275,6 +275,8 @@ To store the data for eg_l2_exam_article_data
                               visibility - 5
     • meta_tags_data
         meta data related to the l2 exam
+    • seo_post_title
+        SEO title related to article
 
 '''
 eg_l2_exam_article_data = '''
@@ -290,6 +292,7 @@ CREATE TABLE eg_l2_exam_article_data (
     visibility NUMERIC(1) NOT NULL,
     popularity INTEGER NOT NULL,
     meta_tags_data TEXT NOT NULL,
+    seo_post_title VARCHAR(255) NOT NULL,
     PRIMARY KEY(ID),
     FOREIGN KEY(l2_id) REFERENCES eg_exams(ID),
     UNIQUE(l2_id, post_title)

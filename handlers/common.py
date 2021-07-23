@@ -847,7 +847,7 @@ class ExamArticle(BaseHandler):
         if action is None:
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT L0.id AS l0_id, L1.id AS l1_id, L2.id AS l2_id, L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L2.seo_page_title, EEAD.post_title
+                    SELECT L0.id AS l0_id, L1.id AS l1_id, L2.id AS l2_id, L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L2.seo_page_title, EEAD.post_title, EEAD.seo_post_title
                     FROM eg_exams AS L2
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id 
@@ -867,7 +867,8 @@ class ExamArticle(BaseHandler):
                     'L0_url': seo_transform(db_result['l0_name']),
                     'L2_url': '/tests/%s/%s' % (db_result['l2_id'], seo_transform(db_result['l2_name'])),
                     'post_title': db_result['post_title'],
-                    'seo_page_title': db_result['seo_page_title']
+                    'seo_page_title': db_result['seo_page_title'],
+                    'seo_post_title': db_result['seo_post_title']
                 }
 
                 r_data = self.eg_hosttable_meta
@@ -891,7 +892,7 @@ class ExamArticle(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT post_title, post_sidebar_title, post_body, last_update::TEXT
+                    SELECT post_title, post_sidebar_title, post_body, seo_post_title, last_update::TEXT
                     FROM eg_l2_exam_article_data
                     WHERE post_url_slug = $1 AND visibility = 9;
                     '''
@@ -913,6 +914,7 @@ class ExamArticle(BaseHandler):
                     "post_sidebar_title": db_result_article_details['post_sidebar_title'],
                     "post_body": db_result_article_details['post_body'],
                     "date_published": db_result_article_details['last_update'],
+                    "seo_post_title": db_result_article_details['seo_post_title'],
                     "author_name" : 'Aman Rai',
                     "author_pic" : '/static/images/pr.png?v=d1aa71ace92cbf282661374e0d2ca789'
                 }

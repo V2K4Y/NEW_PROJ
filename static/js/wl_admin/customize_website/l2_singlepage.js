@@ -300,9 +300,9 @@ function prepareInnerEditingCard(l2_id, getting_edited) {
     // #########################################################################
     if(getting_edited) {
         // Editing case
-        var json_url = `${CLIENT_JSON_BASE_FOLDER}/${l2_id}.json`;
-        var sidebar_title=null, card_title=null, card_desc=null;
-        var page_title=null, hide_breadcrumb=false, logo_redirect_url=null;
+        let json_url = `${CLIENT_JSON_BASE_FOLDER}/${l2_id}.json`;
+        let sidebar_title=null, card_title=null, seo_post_title=null, card_desc=null;
+        let page_title=null, hide_breadcrumb=false, logo_redirect_url=null;
         // Switch off browser cache (otherwise old JSON will be referred back)
         $.ajaxSetup({ cache: false });
         $.getJSON(json_url, function(json_data) {
@@ -312,7 +312,8 @@ function prepareInnerEditingCard(l2_id, getting_edited) {
                 sidebar_title = desc_block['sidebar_title'];
                 card_title = desc_block['card_title'];
                 card_desc = desc_block['card_desc'];
-                addSlide(sidebar_title, card_title, card_desc);
+                seo_post_title = desc_block['seo_post_title'];
+                addSlide(sidebar_title, card_title, seo_post_title, card_desc);
             });
             
             // Update SEO Data
@@ -354,7 +355,7 @@ function prepareInnerEditingCard(l2_id, getting_edited) {
     $('#step_2 .seo_card .card-header').html(l2_location_html_3);
 }
 
-function addSlide(sidebar_title=null, card_title=null, card_desc=null) {
+function addSlide(sidebar_title=null, card_title=null, seo_post_title=null, card_desc=null) {
     // Function to add single slide in the page data card.
     // Additionally if data is passed, it will fill the form elements with it and lazy initialize the tinymce editor i.e., editor will be initialized when the textarea will be in viewport.
     // Also while filling data, ensure that the existing slides are valid.
@@ -374,6 +375,12 @@ function addSlide(sidebar_title=null, card_title=null, card_desc=null) {
                 <label class="col-md-3 col-form-label">Title :</label>
                 <div class="col-md-9">
                     <input class="form-control exam_title" type="text" name="exam_title_${slide_id}" id="exam_title_${slide_id}" value="${card_title ? card_title : ""}" required>
+                </div>
+            </div>
+            <div class="form-group row">
+                <label class="col-md-3 col-form-label">SEO Title :</label>
+                <div class="col-md-9">
+                    <input class="form-control" type="text" name="seo_post_title_${slide_id}" id="seo_post_title_${slide_id}" value="${seo_post_title ? seo_post_title : ''}" required>
                 </div>
             </div>
             <div class="form-group row">
@@ -964,7 +971,7 @@ function prepareArticleEditingCard(l2_id, article_id=null, getting_edited=false)
                     $('#input_url_slug').css('color', '#888');
                     $('#card_url_slug span span').val(URL_SLUG_PREFIX);
                 }
-                let slide_id = addSlide(article_data[1], article_data[0], article_data[2]);
+                let slide_id = addSlide(article_data[1], article_data[0], article_data[5], article_data[2]);
                 // Check the article name if its overview then add an extra tool
                 if (article_data[0].toLowerCase().includes('overview')) {
                     // Remove tinymce editor before initializing again
