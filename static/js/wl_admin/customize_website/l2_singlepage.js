@@ -1058,23 +1058,25 @@ function applytoUpdateAllSelectedCheckbox() {
 
 //to delete a particular article 
 function deleteArticle(article_id) {
-    let l2_id = $("#delete_btn").data('l2_id');
-    let l2_name = $("#delete_btn").data('l2_name');
-    let url = `/api/v1/wl_admin/ajax_L2_single_page_description?action=delete_article`;
-    let data = {
-        'article_id': article_id
-    };
-    $.post(url, data, function(response) {
-        if(response.status) {
-            // generate alert after successful update  
-            generateAlert(true, response.msg);
-            getArticles(l2_id, l2_name);
-        } else {
+    if(confirm("Do you really want to delete this Sub-Article?")) {
+        let l2_id = $("#delete_btn").data('l2_id');
+        let l2_name = $("#delete_btn").data('l2_name');
+        let url = `/api/v1/wl_admin/ajax_L2_single_page_description?action=delete_article`;
+        let data = {
+            'article_id': article_id
+        };
+        $.post(url, data, function(response) {
+            if(response.status) {
+                // generate alert after successful update  
+                generateAlert(true, response.msg);
+                getArticles(l2_id, l2_name);
+            } else {
+                generateAlert(false, "Server Side Error.");
+            }
+        }).fail(function() {
             generateAlert(false, "Server Side Error.");
-        }
-    }).fail(function() {
-        generateAlert(false, "Server Side Error.");
-    })   
+        })   
+    }
 }
 
 function initializeSelectPicker() {
