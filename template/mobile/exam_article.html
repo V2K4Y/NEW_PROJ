@@ -10,7 +10,7 @@
 <meta name="twitter:description"
 	content="Increase your efficiency with {{ r_data['name_brand'] }}'s {{ data['L2_name'] }} Mock Tests and check your chances of beating the {{ data['L2_name'] }} Exam" />
 
-<title>{{ data['post_title'] }}</title>
+<title>{{ data['seo_post_title'] }}</title>
 {% else %}
 <title>{{ data['L2_name'] }} &#8211; {{ r_data['name_brand'] }}</title>
 <meta property="og:title" content="{{ data['L2_name'] }} - {{ r_data['name_brand'] }}" />
@@ -40,7 +40,7 @@
 				<li><a target="_self" href="{{ data['L2_url'] }}">{{ data['L2_name'] }}</a></li>
 				<li><a target="_self" ng-bind="breadCrumb_title" ></a></li>
 			</ul>
-			<h1 id="article_title" ng-bind="api_result_ds.post_title"></h1>
+			<h1 id="article_title" ng-bind="api_result_ds.seo_post_title"></h1>
 		</div>
 	</div>
 	<div class="article_container">

@@ -5456,13 +5456,13 @@ class ajaxL2SinglePageDescription(BaseHandler):
                 async with self.settings['pool'].acquire() as connection:
                     # Get details of the article
                     q = '''
-                        SELECT post_title, post_sidebar_title, post_body, meta_tags_data, post_url_slug
+                        SELECT post_title, post_sidebar_title, post_body, meta_tags_data, post_url_slug, seo_post_title
                         FROM eg_l2_exam_article_data
                         WHERE ID = $1;
                         '''
                     articles_data_db = await connection.fetchrow(q, article_id)
 
-                response_ds = [articles_data_db['post_title'], articles_data_db['post_sidebar_title'], articles_data_db['post_body'], articles_data_db['meta_tags_data'], articles_data_db['post_url_slug']]
+                response_ds = [articles_data_db['post_title'], articles_data_db['post_sidebar_title'], articles_data_db['post_body'], articles_data_db['meta_tags_data'], articles_data_db['post_url_slug'], articles_data_db['seo_post_title']]
             return self.write_api_response(response_ds)
 
     @userLevel8
@@ -5569,7 +5569,8 @@ class ajaxL2SinglePageDescription(BaseHandler):
                 DS['page_data'].append({
                     'sidebar_title': self.get_body_argument('exam_sidebar_title_%s' % sid),
                     'card_title': self.get_body_argument('exam_title_%s' % sid),
-                    'card_desc': self.get_body_argument('exam_desc_%s' % sid)
+                    'card_desc': self.get_body_argument('exam_desc_%s' % sid),
+                    'seo_post_title': self.get_body_argument('seo_post_title_%s' % sid)
                 })
 
             seo_data = self.get_body_argument('seo_data', None)
@@ -5602,10 +5603,10 @@ class ajaxL2SinglePageDescription(BaseHandler):
                                 # We need to check article ID because it can be blank if new article is being created.
                                 q = '''
                                     UPDATE eg_l2_exam_article_data
-                                    SET post_title = $1, post_sidebar_title = $2, post_body = $3, meta_tags_data = $4, last_update = NOW() AT TIME ZONE 'UTC'
-                                    WHERE ID = $5 RETURNING ID;
+                                    SET post_title = $1, post_sidebar_title = $2, post_body = $3, meta_tags_data = $4, seo_post_title = $5, last_update = NOW() AT TIME ZONE 'UTC'
+                                    WHERE ID = $6 RETURNING ID;
                                     '''
-                                article_db_id = await connection.fetchval(q, article_data['card_title'], article_data['sidebar_title'], article_data['card_desc'], DS['meta_data'], article_id)
+                                article_db_id = await connection.fetchval(q, article_data['card_title'], article_data['sidebar_title'], article_data['card_desc'], DS['meta_data'], article_data['seo_post_title'], article_id)
 
                             else:
                                 return self.write_api_response("", False, "Please provide valid article ID.")
@@ -5626,11 +5627,11 @@ class ajaxL2SinglePageDescription(BaseHandler):
                             popularity = await connection.fetchval(q, l2_id)
                             # If no article_id is recieved it means that a new article is being created. For the new article default visibility we are taking as in review.
                             q = '''
-                                INSERT INTO eg_l2_exam_article_data (l2_id, post_title, post_sidebar_title, post_body, meta_tags_data, visibility, popularity, post_url_slug, last_update)
-                                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, now() AT TIME ZONE 'UTC')
+                                INSERT INTO eg_l2_exam_article_data (l2_id, post_title, post_sidebar_title, post_body, meta_tags_data, visibility, popularity, post_url_slug, seo_post_title, last_update)
+                                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, now() AT TIME ZONE 'UTC')
                                 RETURNING ID;
                                 '''
-                            article_db_id = await connection.fetchval(q, l2_id, article_data['card_title'], article_data['sidebar_title'], article_data['card_desc'], DS['meta_data'], 7, popularity, url_slug)
+                            article_db_id = await connection.fetchval(q, l2_id, article_data['card_title'], article_data['sidebar_title'], article_data['card_desc'], DS['meta_data'], 7, popularity, url_slug, article_data['seo_post_title'])
 
                         if not article_db_id:
                             return self.write_api_response("", False, "Something went wrong, please try again later.")
