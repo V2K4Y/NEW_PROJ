@@ -19,3 +19,4 @@ google-auth==1.18.0
 tqdm==4.47.0
 html2text==2020.1.16
 fpdf==1.7.2
+Pillow==7.0.0
