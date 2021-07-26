@@ -4031,7 +4031,7 @@ class EC_UnlockAjax(BaseHandler):
             q = "SELECT count(1) FROM eg_whitelabel_client_features WHERE meta_key = 'ft_hide_packages' AND client_id = $1;"
             db_result = await connection.fetchval(q, self.eg_hosttable_prefix)
             if db_result:
-                return self.write_api_response(None)
+                return self.write_api_response("", False, "No packages available")
 
         DS, ts_package_bundle_id, db_result_ts_packages, db_result_pi_packages, db_result_books = await getPackageDetails(self, version, L3_id)
         if db_result_ts_packages and self.eg_hosttable_prefix != 123:
