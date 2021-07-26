@@ -3997,8 +3997,9 @@ div.our-partners > a > span {
   .TsH_rgtMenu_link > li {
       font-size: 16px;
       margin-right: 10px;
-      display: table;
+      display: flex;
       height: 46px;
+      align-items: center;
   }
   
   .TsH_More_examMmenu::after {
@@ -4311,7 +4312,7 @@ div.our-partners > a > span {
       background: #f2f2f2;
   }
   .TsH_prof .TsH_prof_Mmenu, .TsH_More_examMmenu{
-      margin-top: 41px;
+      margin-top: 165px;
   }
   @media (min-width:300px) and (max-width:767px){
       .exam_popup_open {
