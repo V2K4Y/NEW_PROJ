@@ -67,6 +67,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	}
 
 	$scope.goToUnlock = function (arg) {
+		if($scope.allow_clients_to_see_package === false && arg === 'unlockTest'){
+			return;
+		}
 		$(".exam_course_pattern").css("padding", "10px 0 0 0");
 		var t = 100;
 		$timeout(function(){
@@ -83,6 +86,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	}
 	$scope.categoryPopupStatus = false;
 	$scope.all_packages_combined_name = "";
+	$scope.allow_clients_to_see_package = false;
 	$scope.show_name = "";
 	$scope.zero_test = 0;
 	$scope.all_test = {};
@@ -333,6 +337,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		$http({ method:'GET', url: url }).then(function(response) {
 			let data = response.data;
 			if (data.status) {
+				$scope.allow_clients_to_see_package = true;
 				$(window).scroll(function() {
 						var obj = document.getElementById("package_section")
 						var rect = obj.getBoundingClientRect();
@@ -549,7 +554,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 						event.preventDefault();
 						$('#Nhm_content').animate({scrollLeft: "+=300px"}, "slow");
 					});
-				  	$('#left-button').click(function() {
+					$('#left-button').click(function() {
 						event.preventDefault();
 						$('#Nhm_content').animate({scrollLeft: "-=300px"}, "slow");
 					});

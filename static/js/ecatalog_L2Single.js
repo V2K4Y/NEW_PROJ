@@ -66,6 +66,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	}
 
 	$scope.goToUnlock = function (arg) {
+		if($scope.allow_clients_to_see_package === false && arg === 'unlockTest'){
+			return;
+		}
 		$timeout(function() {
 			$location.hash(arg);
 			anchorSmoothScroll.scrollTo(arg);
@@ -108,6 +111,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		return min + " Min " + ((sec>0) ? sec + " Sec": "");
 	}
 	$scope.all_packages_combined_name = "";
+	$scope.allow_clients_to_see_package = false;
 	$scope.show_name = "";
 	$scope.zero_test = 0;
 	$scope.all_test = {};
@@ -347,10 +351,11 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		if ($scope.is_priveledged_client) {
 			url = "/api/v2/ecatalog/unlock/" + current_subdata_id;
 		}
-
+		
 		$http({ method:'GET', url: url }).then(function(response) {
 			let data = response.data;
 			if (data.status) {
+				$scope.allow_clients_to_see_package = true;
 				let rawPackages = data.result.data.data;
 				let rawPackagesMeta = data.result.data.meta;
 				$scope.bundlePackName = "";
@@ -559,7 +564,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 						event.preventDefault();
 						$('#Nhm_content').animate({scrollLeft: "+=300px"}, "slow");
 					});
-				  	$('#left-button').click(function() {
+					$('#left-button').click(function() {
 						event.preventDefault();
 						$('#Nhm_content').animate({scrollLeft: "-=300px"}, "slow");
 					});
