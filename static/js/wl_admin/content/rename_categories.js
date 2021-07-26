@@ -1,6 +1,13 @@
 "use strict";
+window.onload = init;
 
 let SELECTED_LEVEL = "L0";
+
+function init() {
+    if(WHITELABEL_PRIVILEDGE_CLIENT) {
+        $('.remove_btn_for_priv_client').remove();
+    }
+}
 
 function renameLevel(){
     let form_handle = $('form');
