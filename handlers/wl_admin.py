@@ -8928,6 +8928,9 @@ class L2ExamSummary(BaseHandler):
 
         ############################# Freshdesk Ticket Details ################################
         if action == 'get_fdesk_data':
+            if self.eg_hosttable_prefix != self.settings['whitelabel_priviledge_client_id']:
+                raise HTTPError(403, "Not priviledged domain authenticated")
+                
             l2_id = int(self.get_argument('l2_id'))
             page = int(self.get_argument('page', 1))
             max_rows_per_page = 20
@@ -8959,6 +8962,8 @@ class L2ExamSummary(BaseHandler):
                 • to_date   : If not passed its considered to be time of latest data recorded
                 • l2_id     : Always present, ID for the exam for which data is needed.
             '''
+            if self.eg_hosttable_prefix != self.settings['whitelabel_priviledge_client_id']:
+                raise HTTPError(403, "Not priviledged domain authenticated")
 
             response_ds = {
                 'test_count': 0,
