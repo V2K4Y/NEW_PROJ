@@ -1067,7 +1067,7 @@ class TestReportSubmissionData(BaseHandler):
     async def get(self):
         report_id = int(self.get_argument('rid'))
         sec_id = self.get_argument('sid')
-        priviledge_user = self.get_argument('priviledge_user', None)
+        priviledge_user = self.access_level < 9
 
         async with self.settings['pool'].acquire() as connection:
             q = '''

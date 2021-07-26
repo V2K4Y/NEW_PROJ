@@ -1094,14 +1094,11 @@
                 }, 2000);
                 return response;
             };
-
+    
             $scope.get_details_analytics = function(sec_id, index_id) {
                 $scope.ajaxLoading = true;
-                var report_data_url = `/api/v1/mytests/submitdata?rid=${location.pathname.split("/")[3]}&sid=${sec_id}`;
-                if ($rootScope.root_user_data.level < 9) {
-                    report_data_url += "&priviledge_user=1";
-                }
-                var req = {
+                let report_data_url = `/api/v1/mytests/submitdata?rid=${location.pathname.split("/")[3]}&sid=${sec_id}`;
+                let req = {
                     method: "GET",
                     url: report_data_url,
                     headers: {
