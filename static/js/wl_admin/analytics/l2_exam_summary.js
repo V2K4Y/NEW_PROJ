@@ -45,7 +45,7 @@ function modeSelector() {
         initializeDateRangePicker(updateUserReviews);
     }
     else{
-        $('.test_feedback_date').remove();
+        $('#test_feedback_date').remove();
         initializeDateRangePicker(updateL2ExamSummary);
     }
     initializeSelect2(updateExamSummaryElements); 
