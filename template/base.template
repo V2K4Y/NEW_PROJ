@@ -485,20 +485,24 @@
                                 <li><a target="_blank" itemprop="url" href=" https://testseries.edugorilla.com/test-series-solution-for-coaching-classes" class="lang" key="onlineseries">Your Own Online Series Portal</a></li>
                             </ul>
                         </div>
-                        <div class="sub_menu" style="margin-top:2.5rem;">
-                            <b style="color:#ffff; font-size:1.2rem;" class="lang" key="download">Download Our App</b>
-                            <a target="_blank" itemprop="url" href="https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&amp;hl=en"><img data-src="{{ static_url('images/google_play.png') }}" alt="EduGorilla TestSeries" class="GoogleApp_link lozad" data-was-processed="true"></a>
-                            <div style=" display: flex;margin-top: 25px; align-items: baseline;" class="row">
-                                <div class="col-sm-6" style="padding-right: 0px;  padding-left: 0px;">
-                                    <b id="langSwitcherHeading"  class="lang" key="changelanguage" style="display: none; color: #8f8f8f; font-size:1.100rem;">Change Language</b>
-                                </div>
-                                <div class="col-sm-6" style="  padding-right: 0px;  padding-left: 0px;">
-                                    <select name="langSwitcher" id="langSwitcher" onchange="changeLang()" class="form-control" style="display:none;width:77%;">
+                        <div class="col-xs-12 col-sm-2 col-md-2 pr-2">          
+                            <p class="footer_heading" style="padding-top: 10px; margin-bottom: 17px;"><b class="lang" key="download">DOWNLOAD OUR APP</b></p>
+                            <ul class="sub_menu">
+                                <li>
+                                    <a target="_blank" itemprop="url" href="https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&amp;hl=en"><img data-src="{{ static_url('images/google_play.png') }}" alt="EduGorilla TestSeries" class="GoogleApp_link lozad" data-was-processed="true"></a>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="col-xs-12 col-sm-2 col-md-2 pr-2">          
+                            <p class="footer_heading" style="padding-top: 10px; margin-bottom: 17px;"><b class="lang" key="changelanguage">Change Language</b></p>
+                            <ul class="sub_menu">
+                                <li>
+                                    <select name="langSwitcher" id="langSwitcher" onchange="changeLang()" class="form-control" style="display:none; height: 40px;">
                                         <option value="1" selected>English</option>
                                         <option value="2" >हिंदी</option>
                                     </select>
-                                </div>
-                            </div>
+                                </li>
+                            </ul>
                         </div>
                         {% else %}
                         {% if r_data.get('url_about_us') %}
