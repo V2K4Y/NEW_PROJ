@@ -41,21 +41,20 @@ async def main():
             qdata = json.loads(test_data['qdata'])
             for sec in qdata['sec_details']:
                 passages = sec.get('passages')
-                if not passages:
-                    continue
                 for question in sec['sec_questions']:
                     pid = question.get('pid')
-                    if pid is None:
-                        continue
-                    question_passage = passages[pid]
+                    if pid is not None:
+                        question_passage = passages[pid]
                     for lang_id, que in question['que'].items():
-                        question_string = que['q_string']
-                        question_string_with_passage = '%s <br> %s' % (question_passage[lang_id], question_string)
-                        que['q_string'] = question_string_with_passage
+                        if pid is not None:
+                            question_string_with_passage = '%s <br> %s' % (question_passage[lang_id], que['q_string'])
+                            que['q_string'] = question_string_with_passage
                     # delete pid
-                    del question['pid']
+                    if 'pid' in question:
+                        del question['pid']
                 # delete passage
-                del sec['passages']
+                if 'passages' in sec:
+                    del sec['passages']
 
             updated_qdata_for_insert.append([test_id, json.dumps(qdata)])
         
