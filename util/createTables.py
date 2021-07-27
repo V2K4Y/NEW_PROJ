@@ -1552,7 +1552,7 @@ Currently below are the defined feature keys:
 
     • ft_show_quizes
         Idea:
-            Presence of this key in table wolud enable the client to show Quizes.
+            Presence of this key in table would enable the client to show Quizes.
 
     • ft_dynamic_test_creation
         Idea:
@@ -1560,7 +1560,21 @@ Currently below are the defined feature keys:
 
     • ft_show_news_and_current_affairs
         Idea:
-            Presence of this key in table wolud enable the client to show News and Current Affairs.
+            Presence of this key in table would enable the client to show News and Current Affairs.
+
+    • ft_upcoming_revenue_sharing
+        Idea:
+            Presence of this key in table would enable the cap limit of runtime settlement of revenue with the client.
+            Value of this key is 
+            {
+                'cap_limit' : <float>                                  # Asked cap limit value
+                'cap_limit_revenew_model' : <dictionary>               # Revenue model after cap limit exceeded
+                'cap_limit_type' : <string>                            # Possible values: "transaction_count", "transaction_amount", "cap_limit_date" 
+            }
+            "cap_limit_type" key documentation: The idea of the value of this key are documented below:
+                • transaction_count : cap limit based on Client's Total Transaction Count
+                • transaction_amount : cap limit based on Client's Total Transaction Amount
+                • cap_limit_date : Cap limit based on a particular expiry date and Upcoming revenue will be applied at the end of that given date. The date-time string will save in the format of "%Y-%m-%d %H:%M:%S %z", for example, '2021-7-10 23:59:59 +0530'
 '''
 eg_whitelabel_client_features = '''
 CREATE TABLE eg_whitelabel_client_features (
