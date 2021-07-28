@@ -259,6 +259,24 @@
 			}
 		}
 
+		// function for check all required fields are properly filled or not and password and confirm_password are same to enable the signup button  
+		$scope.enableSignupButton = function(){
+			let enable_signup = true;
+			$(':input[required]:visible').each(function(){
+				if(!$(this).val()) {
+					enable_signup = false;
+					return false;
+				}
+			});
+			if ($scope.signup_ === 1){
+				enable_signup = false
+			}
+			if ($scope.password !== $scope.confirm_password){
+				enable_signup = false
+			}
+			return enable_signup;
+		}
+
 		$scope.get_COI = function () {
 			$http({method:'GET',url:'/api/v1/auth/signup/getL1',headers:{'Content-Type':'application/json'}}).then(function(response){
 				if (response.data.status) {
