@@ -1578,6 +1578,11 @@ Currently below are the defined feature keys:
                 • transaction_count : cap limit based on Client's Total Transaction Count
                 • transaction_amount : cap limit based on Client's Total Transaction Amount
                 • cap_limit_date : Cap limit based on a particular expiry date and Upcoming revenue will be applied at the end of that given date. The date-time string will save in the format of "%Y-%m-%d %H:%M:%S %z", for example, '2021-7-10 23:59:59 +0530'
+
+    • ft_hide_android_paid_tests
+        Idea:
+            Presence of this key in table would hide the paid tests that are shown in Android app. This is done as a temporary solution
+            to bypass Android Payment Policy Violation issues raised by Google, until we fully implement Google Play In-App billing method
 '''
 eg_whitelabel_client_features = '''
 CREATE TABLE eg_whitelabel_client_features (
