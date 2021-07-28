@@ -426,7 +426,7 @@
 							<div class="features-slider-cnt">
 								<ul id="EduG_features_slider">
 									<li>
-										<div class=""><div class="col-xs-6 NwH_Quality">
+										<div class="row NwH_Quality"><div class="col-xs-6 ">
 											<h4 ng-bind='vernacularStaticTextContent["block_5_sub_headings"][0]'></h4>
 											<p ng-bind='vernacularStaticTextContent["block_5_para_text_1"][0]'></p>
 											<p ng-bind='vernacularStaticTextContent["block_5_para_text_1"][1]'></p>
@@ -436,7 +436,7 @@
 										</div></div>
 									</li>
 									<li>
-										<div class=""><div class="col-xs-6 NwH_Quality">
+										<div class="row NwH_Quality"><div class="col-xs-6 ">
 											<h4 ng-bind='vernacularStaticTextContent["block_5_sub_headings"][1]'></h4>
 											<p ng-bind='vernacularStaticTextContent["block_5_para_text_2"][0]'></p>
 											<p ng-bind='vernacularStaticTextContent["block_5_para_text_2"][1]'></p>
@@ -446,7 +446,7 @@
 										</div></div>
 									</li>
 									<li>
-										<div class=""><div class="col-xs-6 NwH_Quality">
+										<div class="row NwH_Quality"><div class="col-xs-6 ">
 											<h4 ng-bind='vernacularStaticTextContent["block_5_sub_headings"][2]'></h4>
 											<p ng-bind='vernacularStaticTextContent["block_5_para_text_3"][0]'></p>
 											<p ng-bind='vernacularStaticTextContent["block_5_para_text_3"][1]'></p>
@@ -790,78 +790,6 @@
 				slider.scrollLeft = scrollLeft - walk;
 			});
 		}
-        
-		//Slider function must happen after the window has loaded
-		$(window).on('load', ()=>{
-			$("#NwBanner_offer").lightSlider({
-				loop:true,
-				keyPress:true,
-				item:4,
-				auto:true,
-				speed:500,
-				pauseOnHover:true,
-				pager:false
-			});
-			$(".NwBanner-Slider").lightSlider({
-				loop:true,
-				keyPress:true,
-				item:1,
-				auto:true,
-				speed:500,
-				pauseOnHover:true
-			});
-
-			// EduG TS features slider
-			$("#EduG_features_slider").lightSlider({
-				loop:true,
-				keyPress:true,
-				item:1,
-				auto:true,
-				speed:500,
-				controls:false,
-				pause: 3000,
-				pauseOnHover:true,
-				pager:true,
-			});
-			// exam list Slide
-			$('#right-button').click(function() {
-				event.preventDefault();
-				$('#Nhm_content').animate({
-					scrollLeft:"+=300px"
-				}, "fast");
-			});
-			$('#left-button').click(function() {
-				event.preventDefault();
-				$('#Nhm_content').animate({
-					scrollLeft:"-=300px"
-				}, "fast");
-			});
-			//partner slide
-			$(".NwPartnerSlider").lightSlider({
-				loop:true,
-				keyPress:true,
-				item:7,
-				auto:true,
-				speed:500,
-				pauseOnHover:true
-			});
-			//comment slide
-			$("#NwH_partner_slider").lightSlider({
-				loop:true,
-				keyPress:true,
-				item:3,
-				auto:true,
-				speed:500,
-				pauseOnHover:true,
-				responsive:[{
-					breakpoint:480,
-					settings: {
-						item:1,
-						slideMove:1
-					}
-				}]
-			});
-		});
     });
 </script>
 {% if r_data.get('id') == 1 %}
