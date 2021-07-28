@@ -429,9 +429,12 @@
                         }
                         // console.log($scope.selectedTags);
                     }
-                    if($scope.userData.coi.length == 0){
-                        $scope.getL0();
-                        $scope.showCOIpopup = true;}
+                    if($scope.hostName !== 'examprep.vcoedutech.com') {
+                        if($scope.userData.coi.length == 0) {
+                            $scope.getL0();
+                            $scope.showCOIpopup = true;
+                        }
+                    }
                     // console.log($scope.coiID);
                     // $scope.getCitiesStates();
                     // $scope.getCitiesStates();
