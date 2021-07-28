@@ -249,8 +249,12 @@ CREATE TABLE eg_test_meta (
 
 '''
 To store the data for eg_l2_exam_article_data
+    • l2_id
+        ID of Level 2 exams
+    • seo_post_title
+        HTML page title which is used for optimization by SEO team and to show article header on the top most of exam article page
     • post_title
-        Title of the article related to the l2 exam.
+        Title of the article related to the l2 exam. It is used at the heading of the article in article page
     • post_sidebar_title
         Sub-title of the article related to the l2 exam.
     • post_body
@@ -275,14 +279,12 @@ To store the data for eg_l2_exam_article_data
                               visibility - 5
     • meta_tags_data
         meta data related to the l2 exam
-    • seo_post_title
-        SEO title related to article
-
 '''
 eg_l2_exam_article_data = '''
 CREATE TABLE eg_l2_exam_article_data (
     ID SERIAL NOT NULL,
     l2_id INTEGER NOT NULL,
+    seo_post_title VARCHAR(255) NOT NULL,
     post_title VARCHAR(255) NOT NULL,
     post_sidebar_title VARCHAR(255) NOT NULL,
     post_body TEXT NOT NULL,
@@ -292,7 +294,6 @@ CREATE TABLE eg_l2_exam_article_data (
     visibility NUMERIC(1) NOT NULL,
     popularity INTEGER NOT NULL,
     meta_tags_data TEXT NOT NULL,
-    seo_post_title VARCHAR(255) NOT NULL,
     PRIMARY KEY(ID),
     FOREIGN KEY(l2_id) REFERENCES eg_exams(ID),
     UNIQUE(l2_id, post_title)
