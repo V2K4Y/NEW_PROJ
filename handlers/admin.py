@@ -4305,7 +4305,14 @@ class GlobalTagging(BaseHandler):
                         WHERE que_topic_id = $2;
                         '''
                     await connection.execute(q, target_tag_id, duplicate_tag_id)
-                    # Second step: Replace duplicate_tag_id with target_tag_id in eg_l2_id_global_question_tags_mapping
+                    # Second step: Replace duplicate_tag_id with target_tag_id in eg_tracking_question_deletion
+                    q = '''
+                        UPDATE eg_tracking_question_deletion
+                        SET que_topic_id = $1
+                        WHERE que_topic_id = $2;
+                        '''
+                    await connection.execute(q, target_tag_id, duplicate_tag_id)
+                    # Third step: Replace duplicate_tag_id with target_tag_id in eg_l2_id_global_question_tags_mapping
                     q = '''
                         UPDATE eg_l2_id_global_question_tags_mapping
                         SET que_tag_id = $1
