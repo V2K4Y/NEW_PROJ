@@ -866,16 +866,15 @@ class ExamArticle(BaseHandler):
                     'seo_post_title': db_result['seo_post_title']
                 }
 
-                r_data = self.eg_hosttable_meta
-
                 if self.isMobile():
+                    r_data = self.eg_hosttable_meta
                     # When the page will open in android the header and footer will be hidden 
                     if pextn:
                         r_data = {**r_data, **{'hide_header_menu_and_popup': True, 'hide_footer': True}}
                         
                     self.render("mobile/exam_article.html", data=data, r_data=r_data)
                 else:
-                    self.render("exam_article.html", data=data, r_data=r_data)
+                    self.render("exam_article.html", data=data, r_data=self.eg_hosttable_meta)
             
             else:
                 return self.settings['default_handler_class'].get(self) # Explicitly generating 404 page

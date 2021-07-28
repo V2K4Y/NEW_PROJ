@@ -42,12 +42,10 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
 
         let app_popup_displayed = false;
         // Check the 'pextn' is present int he url or not
-        // Hide the header, footer & breadcrumb if the condition satisfied
+        // Hide the breadcrumb if the condition satisfied
         let current_url = new URL(location.href);
         let req_from_android = current_url.searchParams.get('pextn');
         if (req_from_android) {
-            $('header').hide();
-            $('footer').hide();
             $('.article_poster_img').css('top', 0);
             $('.article_poster_heading > .bread_crumb').hide();
         }
