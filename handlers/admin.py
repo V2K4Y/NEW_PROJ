@@ -4040,33 +4040,27 @@ class GlobalTagging(BaseHandler):
 
         elif action == 'get_l2_data_with_tags':
             l2_id = int(self.get_argument('l2_id'))
-
+             
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT EGT.ID, EGT.tag_name
+                    SELECT EGT.ID AS que_topic_id, EGT.tag_name, EGTM.lang_id, COUNT(DISTINCT EGTM.que_signature) AS total_question
                     FROM eg_global_question_tags as EGT
-                    INNER JOIN eg_l2_id_global_question_tags_mapping AS QTM ON QTM.que_tag_id = EGT.id
-                    WHERE QTM.l2_id = $1;
+                    INNER JOIN eg_global_question_tag_mapping AS EGTM ON EGTM.que_topic_id = EGT.ID
+                    INNER JOIN eg_tests AS L5 ON L5.ID = EGTM.L5_id
+                    INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                    INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
+                    WHERE L2.ID = $1
+                    GROUP BY EGT.id, EGTM.que_topic_id, EGTM.lang_id
+                    ORDER BY EGTM.que_topic_id, EGTM.lang_id;
                     '''
                 db_result_tag_data = await connection.fetch(q, l2_id)
 
             tag_data = dict()
             for _ in db_result_tag_data:
-                tag_data[_['id']] = [_['tag_name'], list()]
-
-            async with self.settings['pool'].acquire() as connection:
-                q = '''
-                    SELECT que_topic_id, lang_id, COUNT(DISTINCT que_signature) AS total_question
-                    FROM eg_global_question_tag_mapping
-                    WHERE que_topic_id = ANY($1::INT[])
-                    GROUP BY que_topic_id, lang_id
-                    ORDER BY que_topic_id, lang_id;
-                    '''
-                db_result_total_que_tag_and_lang_wise = await connection.fetch(q, tag_data.keys())
-            
-            for _ in db_result_total_que_tag_and_lang_wise:
+                if _['que_topic_id'] not in tag_data:
+                    tag_data[_['que_topic_id']] = [_['tag_name'], list()]
                 tag_data[_['que_topic_id']][1].append([_['lang_id'], _['total_question']])
-
+                
             return self.write_api_response(tag_data)
 
         elif action == 'get_article_data':
