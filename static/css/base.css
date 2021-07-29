@@ -3999,7 +3999,6 @@ div.our-partners > a > span {
       margin-right: 10px;
       display: flex;
       height: 46px;
-      align-items: center;
   }
   
   .TsH_More_examMmenu::after {
@@ -4197,6 +4196,7 @@ div.our-partners > a > span {
       vertical-align: middle;
       cursor: pointer;
       color: #302f2f !important;
+      align-self: center;
   }
   .TsH_rgtMenu_link > li > a:hover {
       color: #777 !important;
@@ -4312,7 +4312,7 @@ div.our-partners > a > span {
       background: #f2f2f2;
   }
   .TsH_prof .TsH_prof_Mmenu, .TsH_More_examMmenu{
-      margin-top: 165px;
+      margin-top: 41px;
   }
   @media (min-width:300px) and (max-width:767px){
       .exam_popup_open {
