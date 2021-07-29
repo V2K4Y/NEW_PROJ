@@ -1840,7 +1840,9 @@ class UpdateAjaxL5(BaseHandler):
     @userLevel8
     async def get(self):
         L4_id = int(self.get_argument('L4_id'))
-        requested_page = self.request.headers['Referer'].split("/")[-1]    # Using to check from which page data is requested
+        headers = self.request.headers
+        requested_page = headers['Referer'].split("/")[-1] if 'Referer' in headers else ''    # Using to check from which page data is requested
+
         allowed_origin_ids = [self.eg_hosttable_prefix]
         async with self.settings['pool'].acquire() as connection:
             if requested_page == "dynamic_test_creation" and self.eg_hosttable_prefix != self.settings['whitelabel_priviledge_client_id']:
