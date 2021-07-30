@@ -2,7 +2,7 @@ import json
 from tornado import escape
 from tornado.web import authenticated
 from settings import getFormattedXDAHeaders
-from .base import BaseHandler, MULTIUSE_AUTH_MODES
+from .base import BaseHandler, MULTIUSE_AUTH_MODES, XDA_MECHANISMS
 from datetime import datetime
 from .api import L4Details
 
@@ -400,7 +400,8 @@ class GenericHandler(BaseHandler):
             # However we are not using the function here because it returns an decode structured array of "auth_data_get", when we only needed the raw string.
             # Also we didn't prefer to use the same function here and then later merge it back to raw string, because that would have assumption of original raw format.
             # The primary reason for making this handler was to assist Android app to decode the login cookie obtained via the web-view SSO implementation.
-            auth_mech_value = MULTIUSE_AUTH_MODES[login_auth_mode][self.x_device_auth_mech]
+            # Additionally because "Android" passes the header 'X-Device-Accept', therefore we cannot use "self.x_device_auth_mech" to obtain "auth_mech_value" as the data is retrieved via "cookie"
+            auth_mech_value = MULTIUSE_AUTH_MODES[login_auth_mode][XDA_MECHANISMS["DEFAULT"]]
             cookie_data = self.get_secure_cookie(auth_mech_value, max_age_days=MULTIUSE_AUTH_MODES[login_auth_mode]['lifetime'])
             if cookie_data:
                 auth_data_raw = cookie_data.decode()
