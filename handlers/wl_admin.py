@@ -1447,7 +1447,7 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                     # Counting total no of passages in this test
                     if single_section.get('passages'):
                         existing_passages_count += len(single_section['passages'])
-                if existing_passages_count > 1:
+                if existing_passages_count > 0:
                     has_passage = True
                 else:
                     has_passage = False
