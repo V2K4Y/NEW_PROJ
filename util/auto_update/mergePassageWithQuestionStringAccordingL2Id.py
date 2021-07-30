@@ -25,6 +25,20 @@ async def main():
         q = 'SELECT ID FROM eg_test_meta WHERE has_passage;'
         tests = await connection.fetch(q)
 
+        async with connection.transaction():
+            # Delete qdata from eg_temp_test_to_solve_passage_conflict table if has_passage in eg_test_meta is false
+            q = '''
+                DELETE FROM eg_temp_test_to_solve_passage_conflict
+                WHERE ID IN (
+                    SELECT EGTTSPC.ID
+                    FROM eg_temp_test_to_solve_passage_conflict AS EGTTSPC
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = EGTTSPC.ID
+                    WHERE ETM.has_passage IS FALSE
+                );
+                '''
+            await connection.execute(q)
+            print('>> Deleted qdata from eg_temp_test_to_solve_passage_conflict table if has_passage in eg_test_meta is false')
+
     batch_size = 200
     for ts_idx in range(0, len(tests), batch_size):
         curr_batch_tests = tests[ts_idx : ts_idx + batch_size]
