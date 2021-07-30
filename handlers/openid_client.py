@@ -113,7 +113,7 @@ class SSO_Auth_Callback(BaseHandler):
         if sso_webview_device == 'web_view_android':
             # Below is a very simple HTML that calls pre-defined Android function with the user-auth cookie that is being set
             # To understand it clearly you can use any HTML beautifier to study it. It works on the web apps in WebView idea documented here: https://developer.android.com/guide/webapps/webview#java
-            html = "<script>function getCookie(cookie_name){let cookie={}; document.cookie.split(';').forEach(function(el){let [key, value]=el.split('='); cookie[key.trim()]=value;}); return cookie[cookie_name];}Android.ssoSuccessCloseWindow(getCookie('eg_user'));</script>"
+            html = "<script>Android.ssoSuccessCloseWindow(document.cookie);</script>"
         else:
             # Below corresponds to user flow for when SSO is being done outside Android web view
             html = "<script>window.opener.SSOWindowSuccess();</script>"
