@@ -2,7 +2,7 @@ import json
 from tornado import escape
 from tornado.web import authenticated
 from settings import getFormattedXDAHeaders
-from .base import BaseHandler
+from .base import BaseHandler, MULTIUSE_AUTH_MODES
 from datetime import datetime
 from .api import L4Details
 
@@ -349,7 +349,7 @@ class GenericHandler(BaseHandler):
                 absolute_url = "%s/exam-info/%s?pextn=true" % (self.eg_hosttable_meta['fqdn'], about_exam_url)
                 return self.write_api_response(absolute_url)
 
-        if action == 'get_l2_exam_details_on_homedashboard':
+        elif action == 'get_l2_exam_details_on_homedashboard':
             l2_id = int(self.get_body_argument('l2_id'))
             async with self.settings['pool'].acquire() as connection:
                 q = '''
@@ -393,6 +393,20 @@ class GenericHandler(BaseHandler):
                 'selected_students': selected_students
             }
             return self.write_api_response(response_ds)
+
+        elif action == 'decode_login_cookie_data':
+            login_auth_mode = 1
+            # Below is the same mechanism to retrieve "auth_data_raw" as defined in function "auth_data_get" in "base.py".
+            # However we are not using the function here because it returns an decode structured array of "auth_data_get", when we only needed the raw string.
+            # Also we didn't prefer to use the same function here and then later merge it back to raw string, because that would have assumption of original raw format.
+            # The primary reason for making this handler was to assist Android app to decode the login cookie obtained via the web-view SSO implementation.
+            auth_mech_value = MULTIUSE_AUTH_MODES[login_auth_mode][self.x_device_auth_mech]
+            cookie_data = self.get_secure_cookie(auth_mech_value, max_age_days=MULTIUSE_AUTH_MODES[login_auth_mode]['lifetime'])
+            if cookie_data:
+                auth_data_raw = cookie_data.decode()
+                return self.write_api_response(auth_data_raw)
+            else:
+                return self.write_api_response("", False, "Invalid cookie data")
 
         else:
             return self.write_api_response("", False, "Invalid action")
