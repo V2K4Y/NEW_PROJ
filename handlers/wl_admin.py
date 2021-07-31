@@ -1844,7 +1844,7 @@ class TaxonomyCreateL5(BaseHandler):
                         'selected_source_exams': dict()
                     }
 
-                selected_l4_exams = "selected_l4_exams_%s" % (sect_index + 1)    #selected_l4_exams is used to check the conditional arguement which is only present when user want questions from selected exams otherwise by default it will select from all exams
+                selected_l4_exams = "selected_l4_exams_%s" % (sect_index)    #selected_l4_exams is used to check the conditional arguement which is only present when user want questions from selected exams otherwise by default it will select from all exams
                 if selected_l4_exams in self.request.arguments:
                     question_from_selected_l4_ids = list(map(int, self.get_body_arguments(selected_l4_exams)))
                     question_from_selected_l2_l3_l4_ids = dict()
