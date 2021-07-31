@@ -1,6 +1,8 @@
 import os, json
 from dotenv import load_dotenv
 import asyncpg, asyncio
+from datetime import datetime
+from dateutil import tz
 
 dotenv_path = os.path.join(os.path.dirname(__file__), '../../.env')
 load_dotenv(dotenv_path)
@@ -17,14 +19,27 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
 
 
 async def main():
-    pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
+    pool = await asyncpg.create_pool(PG_CONFIG['dsn'] ,min_size=1, max_size=1)
+
+    cron_start_date = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
     
     # Get all test ids which do have passage
     print(">> Gathering all test ids which do have passage")
     async with pool.acquire() as connection:
-        q = 'SELECT ID FROM eg_test_meta WHERE has_passage;'
-        tests = await connection.fetch(q)
+        q = '''
+            SELECT DISTINCT ON (ECS.ID) ECS.ID, ECSL.date_created AS max_date_created
+            FROM eg_cron_services AS ECS  
+            INNER JOIN eg_cron_services_log AS ECSL ON ECSL.cron_id = ECS.ID
+            WHERE ECS.script_name = $1
+            ORDER BY ECS.ID, ECSL.date_created DESC
+        '''
+        db_cron_res = await connection.fetchrow(q, 'mergePassageWithQuestionStringAccordingL2Id.py')
+        last_updated_date = db_cron_res['max_date_created']
+        cron_id = db_cron_res['id']
 
+        q = 'SELECT ID FROM eg_test_meta WHERE has_passage AND (date_created >= $1 OR last_updated >= $1);'
+        tests = await connection.fetch(q, last_updated_date)
+            
         async with connection.transaction():
             # Delete qdata from eg_temp_test_to_solve_passage_conflict table if has_passage in eg_test_meta is false
             q = '''
@@ -82,6 +97,12 @@ async def main():
                     '''
                 await connection.executemany(q, updated_qdata_for_insert)
         print('>> Updated qdata: %s/%s' % ( (ts_idx+ len(curr_batch_tests)), len(tests)))
+
+        async with pool.acquire() as connection:
+            async with connection.transaction():
+                q = "INSERT INTO eg_cron_services_log (cron_id, date_created) VALUES ($1, $2);"
+                await connection.execute(q, cron_id, cron_start_date)
+                print(">> Updated eg_cron_services_log.")
 
 
 if __name__ == '__main__':
