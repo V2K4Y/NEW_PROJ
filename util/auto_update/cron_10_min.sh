@@ -3,3 +3,4 @@ cd "$PROJECT_LOCATION"
 
 ~/Python/Python35/bin/python autoUpdateAllQcCompletedInEgTestMetaTable.py
 ~/Python/Python35/bin/python autoUpdateInvoiceToReproAPIAndUpdateOrderStatus.py
+~/Python/Python35/bin/python mergePassageWithQuestionStringAccordingL2Id.py

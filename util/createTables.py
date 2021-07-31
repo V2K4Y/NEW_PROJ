@@ -3138,6 +3138,7 @@ Used to store cron script data
       5. autoUpdateColumnQueSignature.py
       6. duplicateCurrentAffairsL3L4L5.py
       7. autoUpdateL2ArticleOverview.py
+      8. mergePassageWithQuestionStringAccordingL2Id.py
 '''
 # last_executed column has no default value as for the script which is running for the first time don't have last executed time.
 
