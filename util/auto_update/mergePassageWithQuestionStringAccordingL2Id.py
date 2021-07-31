@@ -29,7 +29,7 @@ async def main():
         q = '''
             SELECT DISTINCT ON (ECS.ID) ECS.ID, ECSL.date_created AS max_date_created
             FROM eg_cron_services AS ECS  
-            INNER JOIN eg_cron_services_log AS ECSL ON ECSL.cron_id = ECS.ID
+            LEFT JOIN eg_cron_services_log AS ECSL ON ECSL.cron_id = ECS.ID
             WHERE ECS.script_name = $1
             ORDER BY ECS.ID, ECSL.date_created DESC
         '''
@@ -37,8 +37,15 @@ async def main():
         last_updated_date = db_cron_res['max_date_created']
         cron_id = db_cron_res['id']
 
-        q = 'SELECT ID FROM eg_test_meta WHERE has_passage AND (date_created >= $1 OR last_updated >= $1);'
-        tests = await connection.fetch(q, last_updated_date)
+        optional_q = ''
+        optional_q_args = list()
+
+        if last_updated_date:
+            optional_q = ' AND (date_created >= $1 OR last_updated >= $1)'
+            optional_q_args.append(last_updated_date)
+
+        q = 'SELECT ID FROM eg_test_meta WHERE has_passage %s;' % optional_q
+        tests = await connection.fetch(q, *optional_q_args)
             
         async with connection.transaction():
             # Delete qdata from eg_temp_test_to_solve_passage_conflict table if has_passage in eg_test_meta is false
@@ -98,11 +105,11 @@ async def main():
                 await connection.executemany(q, updated_qdata_for_insert)
         print('>> Updated qdata: %s/%s' % ( (ts_idx+ len(curr_batch_tests)), len(tests)))
 
-        async with pool.acquire() as connection:
-            async with connection.transaction():
-                q = "INSERT INTO eg_cron_services_log (cron_id, date_created) VALUES ($1, $2);"
-                await connection.execute(q, cron_id, cron_start_date)
-                print(">> Updated eg_cron_services_log.")
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            q = "INSERT INTO eg_cron_services_log (cron_id, date_created) VALUES ($1, $2);"
+            await connection.execute(q, cron_id, cron_start_date)
+            print(">> Updated eg_cron_services_log.")
 
 
 if __name__ == '__main__':
