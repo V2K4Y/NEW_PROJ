@@ -3880,13 +3880,18 @@ class UpdateTestAnswer(BaseHandler):
                         # Update answer with neaxt line after check break line if there is already break line at end of the string then not to add '<br>' tag
                         sol_str_without_end_tag = solution_str_data
                         end_tag_str = ''
-                        # Slice end string of the solution to check tag for check end tag
-                        check_tag_str = solution_str_data[-7:]
+                        '''
+                        Slice end string of the solution to check for end tag
+                        We check from the back that any end tag are there at the end of the solution string or not 
+                        If yes then removed that end tag and we will again add that at the end after updating the solution string 
+                        '''
                         for tag in end_tags:
-                            if tag in check_tag_str:
+                            tag_string_length = len(tag)
+                            check_tag_str = solution_str_data[-tag_string_length:]
+                            if tag == check_tag_str:
                                 # store sliced tag to append again after modify the solution
                                 end_tag_str = tag
-                                sol_str_without_end_tag = solution_str_data.replace(tag, '')
+                                sol_str_without_end_tag = solution_str_data[:-tag_string_length] 
                                 break
                         
                         final_secntence_to_add = sentence_to_add[lang_code]
