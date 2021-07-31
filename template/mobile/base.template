@@ -896,7 +896,7 @@
         // This is a very dirty solution to meet the requirements of the client that was procured without Tech team approval. Not at all proud of this solution and needs to be fixed later.
         $('#footer_article_heading_student, #footer_article_heading_blog').html("Blogs");
         $('#footer_article_heading_business, #footer_article_heading_advertise').html("Achievers");
-    } else if(["testseries.prepp.in", "examprep.vcoedutech.com", "testseries.multitutor.in"].includes(window.location.host)) {
+    } else if(["testseries.prepp.in", "examprep.vcoedutech.com"].includes(window.location.host)) {
         $("#signup_button").hide();
     } else if(window.location.host === 'testseries.gurbiz.com') {
         $('#phoneMenu').attr('href',($('#phoneMenu').attr('href')).replace('+91-', ''));
@@ -906,6 +906,8 @@
         $("#footer_item_about_us").html("Services");
         $("#footer_article_heading_student").html("SCHOLARSHIP");
         $("#footer_article_heading_business").html("PARTNER WITH US");
+        $("#signup_button a").removeAttr("href").removeAttr("ng-href");
+        $("#signup_button a").attr("href", "https://multitutor.in/home/sign_up");
     }
     </script>
 </body>
