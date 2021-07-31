@@ -1014,17 +1014,17 @@ function importTestConfiguration() {
                                             },
                                             async: false
                                         }).done(function(resp) {
-                                            let l2_exams_select_node = `#select_l2_exams_${l4_tag_count}_${current_sec_index + 1}`;
+                                            let l2_exams_select_node = `#select_l2_exams_${l4_tag_count}_${current_sec_index}`;
                                             initializeSectionalL2ExamSelect2(
                                                 l2_exams_select_node,
                                                 data = resp.result.data
                                             );
                                             $(l2_exams_select_node).val(l2).trigger('change');
                                             // select L3
-                                            let l3_exams_select_node = `#select_l3_exams_${l4_tag_count}_${current_sec_index + 1}`;
+                                            let l3_exams_select_node = `#select_l3_exams_${l4_tag_count}_${current_sec_index}`;
                                             $(l3_exams_select_node).val(l3).trigger('change');
                                             // select L4
-                                            let l4_exams_select_node = `#select_l4_exams_${l4_tag_count}_${current_sec_index + 1}`;
+                                            let l4_exams_select_node = `#select_l4_exams_${l4_tag_count}_${current_sec_index}`;
                                             $(l4_exams_select_node).val(l4_ids).trigger('change');
                                         });
                                         l4_tag_count += 1;
