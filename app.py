@@ -225,7 +225,6 @@ class Application(tornado.web.Application):
             (r"/admin/edit_question_continuity_data", handlers.admin.EditQueContinuityData),
             (r"/admin/get_sorting_group_signature", handlers.admin.getSortingGroupSignature),
             (r"/admin/local_service_download_test_config_data", handlers.admin.LocalServiceDownloadTestConfigData),
-            (r"/admin/delete_5th_option", handlers.admin.Delete5thOption),
             (r"/admin/rename_test_section", handlers.admin.RenameTestSection),
             (r"/admin/pluggable_import_from_json", handlers.admin.PluggableImportFromJSON),
             (r"/admin/get_questions_pdf", handlers.admin.GetQuestionPDF),
