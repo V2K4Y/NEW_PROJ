@@ -6,7 +6,6 @@ let SEC_LEVEL_ROW_COUNT = 0;
 let VISITED_L2_AND_L3_IN_SECTION = {};
 let MODE = "";
 let TAG_DIFFICULTY_MAPPING = {};
-let TAG_NUMBER = 0;  
 
 window.onload = init;
 // ###################################
@@ -52,7 +51,7 @@ function addSection() {
         $('#myForm input[type="submit"]').click();
         return;
     }
-    if (TAG_NUMBER > 0) {
+    if (QUE_TAG_COUNT > 0) {
         if (!$(`.confirm_buttton:last`).attr('disabled')) {
             generateAlert(false, "Please confirm the previous tag selection!");
             return;
@@ -60,11 +59,13 @@ function addSection() {
     }
     let selected_languages = $('#lang_supported').val();
     if (MODE === "test_by_question_topic") {
-        let total_question_in_section = parseInt($(`#total_question_${SEC_COUNT - 1}`).val());
-        let sect_name = getSectName(SEC_COUNT - 1);  
-        if (total_question_in_section == 0) {
-            generateAlert(false, `Add atleast 1 topic at section (${sect_name})`);
-            return;
+        for (let sec_index = 0; sec_index < SEC_COUNT; sec_index++){
+            let total_question_in_section = getTotalQuestionCount(sec_index)
+            if (total_question_in_section == 0) {
+                let sect_name = getSectName(sec_index);
+                generateAlert(false, `Add atleast 1 topic at section (${sect_name})`);
+                return;
+            }
         }
     }
     $('#import_test_config_btn').prop('disabled', true);
@@ -276,7 +277,6 @@ function generateQuestionTagRowHtml(sec_index) {
                 </label>
             </div>`;
         $(`#add_questions_${sec_index}`).before(question_tags_header_html);
-        TAG_NUMBER = 0;
         addInputFieldsInTagRow(sec_index);
         QUE_TAG_COUNT += 1;
     } else {
@@ -286,7 +286,6 @@ function generateQuestionTagRowHtml(sec_index) {
                 return;
             }
         }
-        TAG_NUMBER += 1;
         addInputFieldsInTagRow(sec_index);
         QUE_TAG_COUNT += 1;
     }
@@ -387,8 +386,8 @@ function initializeSectionalL2ExamSelect2(html_node_id, data = []) {
     $(html_node_id).select2(options);
 }
 
-function getTagRowInputName(name_prefix, sec_index) {
-    return `${name_prefix}_${sec_index}_${TAG_NUMBER}`;
+function getTagRowInputName(name_prefix, sec_index, que_tag_row_index) {
+    return `${name_prefix}_${sec_index}_${que_tag_row_index}`;
 }
 
 
@@ -492,32 +491,32 @@ function addInputFieldsInTagRow(sec_index) {
     let tag_row_html = `
         <div class="form-group row" id="que_tag_div_${QUE_TAG_COUNT}">
             <div class="col-md-2">
-                <select class="form-control" id="que_tags_${QUE_TAG_COUNT}" name="${getTagRowInputName('que_tags', sec_index)}" onchange="addQuestionDifficultyDropdownOption('${QUE_TAG_COUNT}', ${sec_index});" required  ${disable_tag_name_attr}></select>
+                <select class="form-control" id="que_tags_${QUE_TAG_COUNT}" name="${getTagRowInputName('que_tags', sec_index, QUE_TAG_COUNT)}" onchange="addQuestionDifficultyDropdownOption('${QUE_TAG_COUNT}', ${sec_index});" required  ${disable_tag_name_attr}></select>
             </div>
             <div class="col-md-2">
-                <select class="form-control select topic_tag_details_${QUE_TAG_COUNT}" multiple="multiple" id="que_template_${QUE_TAG_COUNT}" name="${getTagRowInputName('que_template', sec_index)}" onchange="updateQuestions('${QUE_TAG_COUNT}', ${sec_index});"></select>
+                <select class="form-control select topic_tag_details_${QUE_TAG_COUNT}" multiple="multiple" id="que_template_${QUE_TAG_COUNT}" name="${getTagRowInputName('que_template', sec_index, QUE_TAG_COUNT)}" onchange="updateQuestions('${QUE_TAG_COUNT}', ${sec_index});"></select>
             </div>
             <div class="col-md-1">
-                <select class="form-control select topic_tag_details_${QUE_TAG_COUNT}" id="total_option_${QUE_TAG_COUNT}" name="${getTagRowInputName('total_option', sec_index)}" onchange="updateQuestions('${QUE_TAG_COUNT}', ${sec_index});"></select>
+                <select class="form-control select topic_tag_details_${QUE_TAG_COUNT}" id="total_option_${QUE_TAG_COUNT}" name="${getTagRowInputName('total_option', sec_index, QUE_TAG_COUNT)}" onchange="updateQuestions('${QUE_TAG_COUNT}', ${sec_index});"></select>
             </div>
             <div class="col-md-2">
-                <select class="form-control topic_tag_details_${QUE_TAG_COUNT}" id="que_difficulty_${QUE_TAG_COUNT}" name="${getTagRowInputName('que_difficulty', sec_index)}" onchange="updateQuestions('${QUE_TAG_COUNT}', ${sec_index});"></select>
+                <select class="form-control topic_tag_details_${QUE_TAG_COUNT}" id="que_difficulty_${QUE_TAG_COUNT}" name="${getTagRowInputName('que_difficulty', sec_index, QUE_TAG_COUNT)}" onchange="updateQuestions('${QUE_TAG_COUNT}', ${sec_index});"></select>
             </div>
             <div class="col-md-1">
-                <input class="form-control" id="que_total_${QUE_TAG_COUNT}" name="${getTagRowInputName('que_total', sec_index)}" disabled>
+                <input class="form-control" id="que_total_${QUE_TAG_COUNT}" name="${getTagRowInputName('que_total', sec_index, QUE_TAG_COUNT)}" disabled>
             </div>
             <div class="col-md-1">
-                <input class="form-control topic_tag_details_${QUE_TAG_COUNT}" id="que_required_${QUE_TAG_COUNT}" name="${getTagRowInputName('que_required', sec_index)}" type="number" min="1" required>
+                <input class="form-control topic_tag_details_${QUE_TAG_COUNT}" id="que_required_${QUE_TAG_COUNT}" name="${getTagRowInputName('que_required', sec_index, QUE_TAG_COUNT)}" type="number" min="1" required>
             </div>
             <div class="col-md-1">
-                <select class="form-control select topic_tag_details_${QUE_TAG_COUNT}" id="pos_mark_${QUE_TAG_COUNT}" name="${getTagRowInputName('pos_mark', sec_index)}" required></select>
+                <select class="form-control select topic_tag_details_${QUE_TAG_COUNT}" id="pos_mark_${QUE_TAG_COUNT}" name="${getTagRowInputName('pos_mark', sec_index, QUE_TAG_COUNT)}" required></select>
             </div>
             <div class="col-md-1">
-                <select class="form-control select topic_tag_details_${QUE_TAG_COUNT}" id="neg_mark_${QUE_TAG_COUNT}" name="${getTagRowInputName('neg_mark', sec_index)}" required></select>
+                <select class="form-control select topic_tag_details_${QUE_TAG_COUNT}" id="neg_mark_${QUE_TAG_COUNT}" name="${getTagRowInputName('neg_mark', sec_index, QUE_TAG_COUNT)}" required></select>
             </div>
             <div class="col-md-1">
-                <input type="hidden" name="tag_ids_in_section_${sec_index}" value="${TAG_NUMBER}"/>
-                <button class="btn btn-sm btn-primary confirm_buttton topic_tag_details_${QUE_TAG_COUNT}" id="que_confirm_btn_${QUE_TAG_COUNT}" name="${getTagRowInputName('que_confirm_btn', sec_index)}" type="button" onclick="confirmQuestion('${QUE_TAG_COUNT}', '${sec_index}');">
+                <input type="hidden" name="tag_ids_in_section_${sec_index}" value="${QUE_TAG_COUNT}"/>
+                <button class="btn btn-sm btn-primary confirm_buttton topic_tag_details_${QUE_TAG_COUNT}" id="que_confirm_btn_${QUE_TAG_COUNT}" name="${getTagRowInputName('que_confirm_btn', sec_index, QUE_TAG_COUNT)}" type="button" onclick="confirmQuestion('${QUE_TAG_COUNT}');">
                     <i class="fa fa-check" aria-hidden="true"></i>
                 </button>
                 <button class="btn btn-sm btn-danger remove_button" type="button" onclick="removeTagRow('${QUE_TAG_COUNT}', '${sec_index}')">
@@ -615,7 +614,7 @@ function updateQuestions(tag_row, sec_index) {
     });
 }
 
-function confirmQuestion(tag_row, sec_index) {
+function confirmQuestion(tag_row) {
     if (!$('#myForm')[0].checkValidity()) {
         $('#myForm input[type="submit"]').click();
         return;
@@ -944,6 +943,7 @@ function importTestConfiguration() {
                 if(test_sec_timing) {
                     $('#enable_sec_timing').trigger('click');
                 }
+                let current_que_tag_row_index = QUE_TAG_COUNT;    // It is used for the count of available question tag rows added in all sections
                 $.each(test_config_data.sections, function(sec_index, sec_details) {
                     if (error_in_prev_sec) {
                         return;
@@ -1043,31 +1043,32 @@ function importTestConfiguration() {
                                 error_in_prev_sec = true;
                                 return;
                             }
-                            let que_tag_select_node = `select[name="${getTagRowInputName('que_tags', sec_index)}"]`;
+                            let que_tag_select_node = `select[name="${getTagRowInputName('que_tags', sec_index, current_que_tag_row_index)}"]`;
                             initializeTopicTagSelect2(
                                 que_tag_select_node,
                                 data = [{ id: tag_details.tag_id, text: tag_name, selected: true }]
                             );
                             $(que_tag_select_node).trigger('change');
 
-                            $(`select[name="${getTagRowInputName('que_template', sec_index)}"]`).val(tag_details.qtmpl_list).trigger('change');
-                            $(`select[name="${getTagRowInputName('total_option', sec_index)}"]`).val(tag_details.total_options_allowed).trigger('change');
-                            $(`select[name="${getTagRowInputName('que_difficulty', sec_index)}"]`).val(tag_details.difficulty_level).trigger('change');
-                            $(`select[name="${getTagRowInputName('pos_mark'), sec_index}"]`).val(tag_details.pos_marks).trigger('change');
-                            $(`select[name="${getTagRowInputName('neg_mark'), sec_index}"]`).val(tag_details.neg_marks).trigger('change');
-                            let total_avail_que = parseInt($(`input[name="${getTagRowInputName('que_total', sec_index)}"]`).val());
+                            $(`select[name="${getTagRowInputName('que_template', sec_index, current_que_tag_row_index)}"]`).val(tag_details.qtmpl_list).trigger('change');
+                            $(`select[name="${getTagRowInputName('total_option', sec_index, current_que_tag_row_index)}"]`).val(tag_details.total_options_allowed).trigger('change');
+                            $(`select[name="${getTagRowInputName('que_difficulty', sec_index, current_que_tag_row_index)}"]`).val(tag_details.difficulty_level).trigger('change');
+                            $(`select[name="${getTagRowInputName('pos_mark', sec_index, current_que_tag_row_index)}"]`).val(tag_details.pos_marks).trigger('change');
+                            $(`select[name="${getTagRowInputName('neg_mark', sec_index, current_que_tag_row_index)}"]`).val(tag_details.neg_marks).trigger('change');
+                            let total_avail_que = parseInt($(`input[name="${getTagRowInputName('que_total', sec_index, current_que_tag_row_index)}"]`).val());
                             let que_required = parseInt(tag_details.total_questions_added)
-                            let all_selected_q_tmpl = $(`select[name="${getTagRowInputName('que_template', sec_index)}"] option:selected`).toArray().map(item => item.text).join(', ');
-                            let que_difficulty_text = $(`select[name="${getTagRowInputName('que_difficulty', sec_index)}"] option:selected`)[0].text;
+                            let all_selected_q_tmpl = $(`select[name="${getTagRowInputName('que_template', sec_index, current_que_tag_row_index)}"] option:selected`).toArray().map(item => item.text).join(', ');
+                            let que_difficulty_text = $(`select[name="${getTagRowInputName('que_difficulty', sec_index, current_que_tag_row_index)}"] option:selected`)[0].text;
                             if (total_avail_que < que_required) {
                                 alert(`● Section "${test_config_data.sections[0].sect_name[test_lang_supported[0]]}" needed ${que_required} questions with below combination, out of which 0 questions are available.\n    (1.) Tag Name: ${tag_name}\n    (2.) Que. Type: ${all_selected_q_tmpl}\n    (3.) Total Option: ${tag_details.total_options_allowed}\n    (4.) Dificulty Level: ${que_difficulty_text}\n\n● Therefore any configuration update after that tag in that section is stopped.`);
                                 error_in_prev_sec = true;
                                 return;
                             }
-                            $(`input[name="${getTagRowInputName('que_required', sec_index)}"]`).val(tag_details.total_questions_added).trigger('change');
+                            $(`input[name="${getTagRowInputName('que_required', sec_index, current_que_tag_row_index)}"]`).val(tag_details.total_questions_added).trigger('change');
 
-                            $(`button[name="${getTagRowInputName('que_confirm_btn', sec_index)}"]`).trigger('click');
+                            $(`button[name="${getTagRowInputName('que_confirm_btn', sec_index, current_que_tag_row_index)}"]`).trigger('click');
                         });
+                        current_que_tag_row_index += 1
                     }
                 });
             }
@@ -1152,7 +1153,6 @@ function generateQueTemplateDropdownOption(req_que_temp_dropdown_option = []) {
 function resetCardOnTaxonomyChange() {
     SEC_COUNT = 0;
     QUE_TAG_COUNT = 0;
-    TAG_NUMBER = 0;
     TAG_DIFFICULTY_MAPPING = {};
     $('.card_002, .card_003').fadeOut(500);    // Hide cards for Test name and section details
     $('.test_detail').html('');    // Clear section details HTML
