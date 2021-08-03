@@ -5465,6 +5465,18 @@ class ajaxL2SinglePageDescription(BaseHandler):
                 response_ds = [articles_data_db['post_title'], articles_data_db['post_sidebar_title'], articles_data_db['post_body'], articles_data_db['meta_tags_data'], articles_data_db['post_url_slug'], articles_data_db['seo_post_title']]
             return self.write_api_response(response_ds)
 
+        elif action == 'get_faq_data':
+            if self.eg_hosttable_prefix != self.settings['whitelabel_priviledge_client_id']:
+                raise HTTPError(403, "Not priviledged domain authenticated")
+                
+            # This action gets all the faq data in current l2
+            l2_id = int(self.get_argument('l2_id'))
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT faq_data FROM eg_exams WHERE ID = $1;"
+                faq_data = await connection.fetchval(q, l2_id) 
+
+            return self.write_api_response(faq_data)
+
     @userLevel8
     async def post(self):
         action = self.get_argument('action')
@@ -5668,6 +5680,20 @@ class ajaxL2SinglePageDescription(BaseHandler):
                     await connection.executemany(q, article_ordering_data)
 
             self.write_api_response(1)
+
+        elif action == 'update_faq':
+            if self.eg_hosttable_prefix != self.settings['whitelabel_priviledge_client_id']:
+                raise HTTPError(403, "Not priviledged domain authenticated")
+
+            l2_id = int(self.get_body_argument('l2_id'))
+            faq_data = self.get_body_argument('faq_data')
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_exams SET faq_data = $2 WHERE ID = $1 AND level = 2;"
+                    if await connection.execute(q, l2_id, faq_data):
+                        return self.write_api_response(1)
+            return self.write_api_response("", False, "Something went wrong, Try again later!")
 
 class ajaxCurrentAffairs(BaseHandler):
     @privdomainauthenticated

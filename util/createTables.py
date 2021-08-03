@@ -40,6 +40,11 @@ CREATE DATABASE edugorilla_db
         "selected_students": "",
         "exam_rating": ""
     }
+• faq_data
+    This stores FAQ data of exams which includes faq_question_string and faq_answer_string.
+    {
+        [<Question String>, <Answer String>]
+    }
 '''
 eg_exams = '''
 CREATE TABLE eg_exams (
@@ -56,6 +61,7 @@ CREATE TABLE eg_exams (
     current_affairs_marking VARCHAR(255) DEFAULT NULL,
     show_article_individually BOOLEAN NOT NULL DEFAULT FALSE,
     extra_exam_data TEXT,
+    faq_data TEXT,
     PRIMARY KEY (ID),
     FOREIGN KEY (parent_id) REFERENCES eg_exams(ID)
 );
