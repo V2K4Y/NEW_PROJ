@@ -212,6 +212,10 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
             let html_lable = `<span style="align : center;">${client_name}</span><button class="btn btn-sm btn-primary" data-dismiss="modal" aria-label="Close" onclick="enableTPlus2('${client_name}', '${client_id}');" style="margin-left: 20px;">Enable T+2</button>`;
             $('#clients_detail_modal_label').html(html_lable);
         }
+        if(ft_allow_runtime_revenue_sharing) {
+            let html_lable = `<span style="align : center;">${client_name}</span><button class="btn btn-sm btn-primary" data-dismiss="modal" aria-label="Close" onclick="disableTPlus2('${client_id}');" style="margin-left: 20px;">Deactivate T+2</button>`;
+            $('#clients_detail_modal_label').html(html_lable);
+        }
 
         let website_details_html="", owner_details_html = "", account_details_html = "", sales_representative_details_html="", client_onboarding_transactions_html="";
         /* Website Details */
@@ -377,6 +381,24 @@ function enableTPlus2(client_name, client_id) {
         }
     });
 }
+
+function disableTPlus2(client_id) {
+    // function to disable T+2 for those clients who have currently active t+2 enabled client
+    if(confirm("Do you want to disable T+2 for this client ?")) {
+        let url = `/api/v1/global_user/ajax_clients?action=disable_client_t_plus_2&client_id=${parseInt(client_id)}`;
+        $.post(url, function(resp) {
+            if(resp.status) {
+                generateAlert(true, 'Successfully deactivate revenue relationship');
+                getClientsDetails();
+            } 
+            else {
+                generateAlert(false, "Something went wrong, try again later!");
+            }
+        }).fail(function() {
+            generateAlert(false, "Something went wrong");
+        });
+    }
+}               
 
 function tabAggregatedCouponsMenu() {
     // This function should correspond to the first tab in the aggregated coupons sub-menu
