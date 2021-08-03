@@ -3475,7 +3475,7 @@ CREATE TABLE eg_affiliate_client_revenue_relationship (
     razor_pay_account_id TEXT NOT NULL,
     revenue_relationship_model_code INTEGER NOT NULL,
     revenue_relationship_breakdown TEXT NOT NULL,
-    currently_active BOOLEAN NOT NULL DEFAULT FALSE,
+    currently_active BOOLEAN DEFAULT FALSE,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY(ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
