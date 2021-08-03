@@ -87,6 +87,7 @@ function listAllExistingL2Desc(page_id=1, show_after_update=true) {
         // Separator for l0_name, l1_name & l2_name
         $.each(filter_data, function (idx, l2_info) {
             let edit_btn_html = ``;
+            let edit_faq_btn_html = ``;
             let article_count_html = ``;
             let show_btn_html = ``;
             let show_article_in_slide_html = '';
@@ -94,7 +95,8 @@ function listAllExistingL2Desc(page_id=1, show_after_update=true) {
             let article_last_updated_html = l2_info[6] ?  `<div class="small text-muted">Last Updated : ${getTimeDifferenceFromCurrentTime(l2_info[6])}</div></td>` : '';
             // Below logic handles edit button functionality and text for priviledge and other WL clients.
             if(PRIVILEDGE_CLIENT) {
-                edit_btn_html = `<button class="btn btn-sm btn-primary" type="button" id="edit_l2_${l2_info[3]}" onclick="getArticles(${l2_info[3]}, '${l2_info[2]}')">Add/Edit Articles</button>`;
+                edit_btn_html = `<button class="btn btn-sm btn-primary" style="padding: revert;" type="button" id="edit_l2_${l2_info[3]}" onclick="getArticles(${l2_info[3]}, '${l2_info[2]}')">Add/Edit Articles</button>`;
+                edit_faq_btn_html = `<button class="btn btn-sm btn-primary" style="padding: revert;" type="button" onclick="generateFaqAddEditModalContent(${l2_info[3]}, '${encodeDataToString(l2_info[2])}')">Add/Edit FAQ</button>`;
                 article_count_html = `<td class="align-middle">${l2_info[4]} Articles</td>`;
                 show_article_in_slide_html = `<td><input onclick="showArticlesInSlide(this, ${l2_info[3]})" type="checkbox" name="show_articles_in_slide" ${l2_info[5] ? 'checked' : ''}></td>`;
                 extra_exam_details = `<button title="These values will show on B2C landing page" class ="btn" style="float: right; padding: 3px;" onclick="examDetails(${l2_info[3]}, '${encodeDataToString(l2_info[7])}', '${current_page}');"><i type="button" class="fa fa-pencil-square-o" style="align:centre; font-size:18px; color:blue" aria-hidden="true"></i></button>`
@@ -114,6 +116,7 @@ function listAllExistingL2Desc(page_id=1, show_after_update=true) {
                     <td class="align-middle">
                         ${show_btn_html}
                         ${edit_btn_html}
+                        ${edit_faq_btn_html}
                     </td>
                     ${show_article_in_slide_html}
                 </tr>`;
@@ -178,8 +181,8 @@ function examDetails(l2_id, l2_extra_info, current_page) {
                 <button type="button" class="btn btn-primary" onclick="submitExtraexamDetails(${l2_id},'${encodeDataToString(extra_data_keys)}','${current_page}');">Submit</button>
                 <button type="button" class="btn btn-secondary" id="close_rating_modal" data-dismiss="modal">Close</button>
             </div>`;
-    $('#exam_details .modal-content').html(html);
-    $('#exam_details').modal();
+    $('#modal_exam_details .modal-content').html(html);
+    $('#modal_exam_details').modal();
     };
 
 function submitExtraexamDetails(l2_id, extra_data_keys, current_page) {
@@ -641,7 +644,7 @@ function submitArticleOrdering() {
     // Idea is to not keep order values consecutive. So that later when we need to adjust one, we don't need to change values above / below
     //  Also the first value shouldn't start with 0, as its the default value.
     let multiplier = 2;
-    $('#article_details input[name="article_hidden_id"]').each(function(index, node) {
+    $('#modal_article_details input[name="article_hidden_id"]').each(function(index, node) {
         hidden_article_ids_order.push([parseInt(node.value), (index+1)*multiplier]);
     });
     
@@ -851,8 +854,8 @@ function getArticles(l2_id, l2_name) {
                 <div class="modal-footer justify-content-center">
                     ${html_footer}
                 </div>`;
-                $('#article_details .modal-content').html(html);
-                $('#article_details').modal();
+                $('#modal_article_details .modal-content').html(html);
+                $('#modal_article_details').modal();
                 initializeSelectPicker();
                 initializeSelectPickerall();
                 // Allow reordering of rows in table by drag and drop mechanism
@@ -863,10 +866,134 @@ function getArticles(l2_id, l2_name) {
                     },
                 });
                 $('#back_to_modal').click(function(){
-                    $('#article_details').modal();
+                    $('#modal_article_details').modal();
                 });
         }
     });
+}
+
+function generateFaqAddEditModalContent(l2_id, l2_name) {
+    l2_name = decodeStringToObject(l2_name);
+    let url = `/api/v1/wl_admin/ajax_L2_single_page_description?action=get_faq_data&l2_id=${l2_id}`;
+    $.get(url, function(response) {
+        if(response.status) {
+            let all_faq_data = JSON.parse(response.result.data);
+            let html_footer = `
+                <nav aria-label="..." style="float:left;">
+                    <button class="btn btn-sm btn-primary" type="button" onclick="submitFaqData(${l2_id}, '${encodeDataToString(l2_name)}');">
+                        <i class="fa fa-dot-circle-o"></i>
+                        <span style="font-weight: bold;"> Save </span>
+                    </button>
+                </nav>`;
+
+            let html = `
+                <div class="modal-header">
+                    <h5 class="modal-title" style="text-decoration : underline;">${l2_name} FAQ</h5>
+                    <div style="text-align:right;">
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="modal-body justify-content-center">
+                    <form>
+                        <div class="container" id="faq_details" style="text-align:left;"></div>
+                        <input type="submit" style="display: none;">
+                        <div class="text-center">
+                            <button class="btn btn-sm btn-success" type="button" onclick="addNewFaqFieldHtmlAndinitializeTinyMCE()">
+                                <i class="nav-icon icon-plus"></i> Add FAQ
+                            </button>                    
+                        </div> 
+                    </form>
+                </div>
+                <div class="modal-footer justify-content-center">
+                    ${html_footer}
+                </div>`;
+            $('#modal_faq .modal-content').html(html);
+            $('#modal_faq').modal(); 
+
+            if (all_faq_data){
+                // Remove tinymce editor before initializing again
+                tinymce.remove();
+                $.each(all_faq_data, function (idx, single_faq_data) {
+                    addNewFaqFieldHtmlAndinitializeTinyMCE(single_faq_data);
+                });
+            }
+        } 
+        else {
+            generateAlert(false, "Server Side Error.");
+        }
+    });    
+}
+
+function addNewFaqFieldHtmlAndinitializeTinyMCE(faq_data = null) {
+    // Function to add single faq data fields in the faq popup.
+    // Additionally if the data is passed, it will fill the form elements with it
+    // Also while filling data, ensure that the existing fields are valid.
+    if(!isFaqDataFormValid()) {
+        return;
+    }
+    let faq_slide_id = getNewSlideID(); 
+    let html = `
+        <div class="callout callout-info b-t-1 b-r-1 b-b-1 single_faq_data">
+            <div class="form-group row mt-2">
+                <label class="col-md-3 col-form-label">FAQ Question :</label>
+                <div class="col-md-9">
+                    <input class="form-control" type="text" value="${faq_data ? faq_data[0] : ''}" required>
+                </div>
+            </div>
+            <div class="form-group row mt-2">
+                <label class="col-md-3 col-form-label">FAQ Answer :</label>
+                <div class="col-md-9">
+                    <textarea class="form-control" id="faq_answer_${faq_slide_id}" style="width: 100%; height: 400px; resize:none;" onpaste="removeInlineCssFromTextOnPasteEvent(event)" required>${faq_data ? faq_data[1] : ''}</textarea>
+                </div>
+            </div>
+            <div class="form-group text-center">
+                <button class="delete_field btn btn-sm btn-outline-danger" type="button" onclick="deleteSlide(this);">Delete</button>
+            </div>
+        </div>`;
+    $('#faq_details').append(html);
+    
+    initializeTinyMCE(`faq_answer_${faq_slide_id}`, '', true);
+}
+
+function isFaqDataFormValid() {
+    // Checks whether the faq layout form fields are valid
+    let form_handle = $('#faq_details').parent();
+    if(!form_handle[0].checkValidity()) {
+        form_handle.find(':submit').click();
+        return false;
+    }
+    return true;
+}
+
+function submitFaqData(L2_id, L2_name) {
+    if(!isFaqDataFormValid()) {
+        return;
+    }
+
+    L2_name = decodeStringToObject(L2_name);
+    let all_faq_data = [];
+    $('.single_faq_data').each(function(){
+        all_faq_data.push([$(this).find("input").val(), $(this).find("textarea").val()]);
+    });
+
+    let url = `/api/v1/wl_admin/ajax_L2_single_page_description?action=update_faq`;
+    let data = {
+        'l2_id': L2_id,
+        'faq_data': JSON.stringify(all_faq_data)
+    };
+    $.post(url, data, function(response) {
+        if(response.status) {
+            // generate alert after successful update  
+            generateAlert(true, "Updated Successfully");
+            generateFaqAddEditModalContent(L2_id, encodeDataToString(L2_name));
+        } else {
+            generateAlert(false, "Something Went Wrong, Try Again Later!");
+        }
+    }).fail(function() {
+        generateAlert(false, "Server Side Error.");
+    });   
 }
 
 function generateArticlesHtml(articles_data, l2_id, l2_name) {
@@ -940,7 +1067,7 @@ function prepareArticleEditingCard(l2_id, article_id=null, getting_edited=false)
     $('#step_2').fadeIn(1000);
     $('#l2_id_getting_edited').val(l2_id);
     $('#article_id_getting_edited').val(article_id);
-    $('#article_details').modal('hide');
+    $('#modal_article_details').modal('hide');
 
     // Obtain hierarchy info from table
     let l2_location_html = $(`#l2_location_${l2_id}`).find('div').first().html();
