@@ -135,6 +135,7 @@
 		$scope.availablePausedTest = false;
 		$scope.remaining_test_time = 0;
 		$scope.original_test_time = 0;
+		$scope.showReport = false;
 		let localstorage_key = 'test_backup';
 
 		angular.forEach($scope.items, function(item) {
@@ -1023,8 +1024,7 @@
 				}
 				$scope.reportOn = true;
 				$timeout(function(){
-					$scope.showReport = false;
-					$scope.showReport=false;
+					$scope.toggleReport();
 					$scope.reportType='';
 					$scope.commentBox='';
 					$scope.reportOn=false;
@@ -1265,6 +1265,10 @@
 					$scope.security = true;
 				}
 			});
+		}
+
+		$scope.toggleReport = function() {
+			$scope.showReport = !$scope.showReport	
 		}
 
 		// Get text data for different languages from json file to use on page
