@@ -751,6 +751,13 @@ async def userTestAccessEligibility(self, test_id):
         if test_owner_domain and self.access_level <= 8:
             return (True, "", "")
         ##############################################################################
+        # If interval to show test report or reattempt is added for the client. Then user is not able to attempt test if it satisfied bellow condition.
+        if await checkTestAlreadySubmittedForDelayedShowResultClients(self, connection, l5_id=test_id):
+            error_code = 414
+            msg = "Test already submitted! The result will be announced by administrator."
+            if self.x_device_auth_mech != 'header_based':
+                msg = '<p class="nfp_P_Text">%s</p>' % msg
+            return (False, error_code, msg)
         # The re-attempt test feature is true as default.
         # If any wl_client want to remove the re-attempt feature then prevent the users to re-attempt the test
         q = 'SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key=$2;'
@@ -1562,3 +1569,32 @@ async def sendSMS(pool, mobile_no, m_type, eg_hosttable_prefix, msg_args_ds):
             }
             async with aiohttp.ClientSession() as session:
                 await session.post(getenv('MSG_GATEWAY_URL'), data=escape.json_encode(request_payload), headers=request_headers)
+
+
+async def checkTestAlreadySubmittedForDelayedShowResultClients(self, connection, l5_id=None, report_id=None):
+    show_test_or_test_report_after_delay_time = self.settings['show_test_report_client_id_with_delay_time']
+    # For admins allow to open test independant of previous history
+    if self.eg_hosttable_prefix not in show_test_or_test_report_after_delay_time:
+        return False
+
+    # Allow to open test or report only of the past given test was after interval added for client
+    if l5_id is not None:
+        q = '''
+            SELECT COUNT(1)
+            FROM eg_%s_user_report
+            WHERE user_id=$1
+                AND test_id=$2
+                AND date_submitted BETWEEN NOW() - INTERVAL '%s' AND NOW();
+            ''' % (self.eg_hosttable_prefix, show_test_or_test_report_after_delay_time[self.eg_hosttable_prefix])
+        if await connection.fetchval(q, self.current_user, l5_id):
+            return True
+
+    elif report_id is not None:
+        q = '''
+            SELECT COUNT(1)
+            FROM eg_%s_user_report
+            WHERE ID=$1
+                AND date_submitted BETWEEN NOW() - INTERVAL '%s' AND NOW();
+            ''' % (self.eg_hosttable_prefix, show_test_or_test_report_after_delay_time[self.eg_hosttable_prefix])
+        if await connection.fetchval(q, report_id):
+            return True

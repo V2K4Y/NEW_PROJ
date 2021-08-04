@@ -6,7 +6,7 @@ from urllib.parse import urlencode
 import tornado.ioloop
 from tornado.web import authenticated, escape
 
-from settings import seo_transform, userTestAccessEligibility, getWhitelabelClientMediaLocation, sanitizePhoneNo
+from settings import seo_transform, userTestAccessEligibility, getWhitelabelClientMediaLocation, sanitizePhoneNo, checkTestAlreadySubmittedForDelayedShowResultClients
 
 from .base import BaseHandler, privdomainauthenticated
 from .sso_utils import crossDomainCookie_DELETE, autoLoginSignupSSO
@@ -441,8 +441,8 @@ class TestApp(BaseHandler):
         l5_id = int(l5_id)
         ############################################################################################
         # Recritment Portal specific requirement
-        if self.eg_hosttable_prefix in self.settings['show_test_report_client_id_with_delay_time']:
-            if await testAlreadySubmitted(self, l5_id=l5_id, show_test_or_test_report_after_delay_time = self.settings['show_test_report_client_id_with_delay_time'][self.eg_hosttable_prefix]):
+        async with self.settings['pool'].acquire() as connection:
+            if await checkTestAlreadySubmittedForDelayedShowResultClients(self, connection, l5_id=l5_id):
                 return self.redirect("/exams/recruitment_test_status")
        ############################################################################################
         # Check if user is eligible to open the test using any active package check, and occasional test allotment if classroom assistence is enabled.
@@ -554,8 +554,8 @@ class MyTests(BaseHandler):
 class MyReport(BaseHandler):
     @authenticated
     async def get(self, report_id):
-        if self.eg_hosttable_prefix in self.settings['show_test_report_client_id_with_delay_time']:
-            if await testAlreadySubmitted(self, report_id=int(report_id), show_test_or_test_report_after_delay_time = self.settings['show_test_report_client_id_with_delay_time'][self.eg_hosttable_prefix]):
+        async with self.settings['pool'].acquire() as connection:
+            if await checkTestAlreadySubmittedForDelayedShowResultClients(self, connection, report_id=int(report_id)):
                 return self.redirect("/exams/recruitment_test_status")
         if self.isMobile():
             self.render("mobile/test_report.html", r_data=self.eg_hosttable_meta)
@@ -566,8 +566,8 @@ class MyReport(BaseHandler):
 class MyReportPDF(BaseHandler):
     @authenticated
     async def get(self, report_id):
-        if self.eg_hosttable_prefix in self.settings['show_test_report_client_id_with_delay_time']:
-            if await testAlreadySubmitted(self, report_id=int(report_id), show_test_or_test_report_after_delay_time = self.settings['show_test_report_client_id_with_delay_time'][self.eg_hosttable_prefix]):
+        async with self.settings['pool'].acquire() as connection:
+            if await checkTestAlreadySubmittedForDelayedShowResultClients(self, connection, report_id=int(report_id)):
                 return self.redirect("/exams/recruitment_test_status")
         self.render("test_report_pdf.html", r_data=self.eg_hosttable_meta)
 
@@ -740,36 +740,6 @@ class Default404Handler(BaseHandler):
         else:
             self.render("404.html", r_data=self.eg_hosttable_meta)
 ##############################################
-
-
-async def testAlreadySubmitted(self, show_test_or_test_report_after_delay_time, l5_id=None, report_id=None):
-    # For admins allow to open test independant of previous history
-    if self.access_level <= 8:
-        return False
-
-    # Allow to open test or report only of the past given test was 15 days ago
-    async with self.settings['pool'].acquire() as connection:
-        if l5_id is not None:
-            q = '''
-                SELECT COUNT(1)
-                FROM eg_%s_user_report
-                WHERE user_id=$1
-                      AND test_id=$2
-                      AND date_submitted BETWEEN NOW() - INTERVAL '%s' AND NOW();
-                ''' % (self.eg_hosttable_prefix, show_test_or_test_report_after_delay_time)
-            if not await connection.fetchval(q, self.current_user, l5_id):
-                return False
-
-        elif report_id is not None:
-            q = '''
-                SELECT COUNT(1)
-                FROM eg_%s_user_report
-                WHERE ID=$1
-                      AND date_submitted BETWEEN NOW() - INTERVAL '%s' AND NOW();
-                ''' % (self.eg_hosttable_prefix, show_test_or_test_report_after_delay_time)
-            if not await connection.fetchval(q, report_id):
-                return False
-        return True
 
 
 class AboutUs(BaseHandler):
