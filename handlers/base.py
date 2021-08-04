@@ -542,13 +542,14 @@ def salesTeam(method):
             self.redirect(url)
         else:
             # Check access level for logged in user
-            # 1   - Shashwat
-            # 47  - Dayamoy
-            # 901 - Kshitij
-            # 25  - Prashant Srivastava
-            # 182 - Alendra Singh
-            # 1955 - Vipul Mishra
-            if self.current_user in [1, 47, 901, 25, 182, 1955]:
+            # 1         - Shashwat
+            # 47        - Dayamoy
+            # 901       - Kshitij
+            # 25        - Prashant Srivastava
+            # 182       - Alendra Singh
+            # 1955      - Vipul Mishra
+            # 1150874   - Rohit Kumar Bharti
+            if self.current_user in [1, 47, 901, 25, 182, 1955, 1150874]:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper
