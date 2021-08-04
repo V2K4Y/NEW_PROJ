@@ -1263,6 +1263,10 @@ function addNewClient() {
         return
     }
 
+    if(!changeInputBorderColorByValidatingDomain()) {
+        generateAlert(false, "Enter valid domain name");
+        return;
+    }
     let url = `/api/v1/global_user/ajax_clients?action=add_new_client`;
     $('#new_clients_detail_modal button[name="add_client"]').prop('disabled', true);
     $.post(url, form_handle.serialize(), function(resp) {
@@ -1608,6 +1612,28 @@ function enableClientTplus2(id) {
         }).fail(function() {
             generateAlert(false, "Something went wrong");
         });
+}
+
+function isDomainNameValid(domain_name) {
+    let dot_present = domain_name.includes('.');
+    /* 
+    This regex restricts http/https followed by www. and special characters except dot character.Only in between of domain name dot is allowed.
+    Reference link for regex upto www\. part -> "https://stackoverflow.com/questions/18568244/url-validation-regex-url-just-valid-with-http" and rest part of regex is restricting special charcters. 
+    */
+    let regex  = /(?:http(s)?\:\/\/|www\.|\.$|^\.|\.\.|[-!@#$%^&*()_+|~=`{}\[\]:";'<>?,\/,\\])/i;
+    let domain_name_validity = !regex.test(domain_name) && dot_present;
+    return domain_name_validity;
+}
+
+function changeInputBorderColorByValidatingDomain() {
+    let domain_name = $('#client_details input[name=name_domain]').val();
+    if(isDomainNameValid(domain_name)) {
+        $('#client_details input[name=name_domain]').css('border-color', 'green');
+        return true;
+    } else {
+        $('#client_details input[name=name_domain]').css('border-color', 'red');
+        return false;
+    }
 }
 
 // ####################################################################################################
