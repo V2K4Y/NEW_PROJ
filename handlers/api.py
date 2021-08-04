@@ -21,7 +21,7 @@ from tornado.web import authenticated
 
 from settings import (getCurrentTime, getFormattedXDAHeaders, genPaySuccessAttrs,
                       sendMailNotification, seo_transform, getDeviceIdsUsingXDAHeaders,
-                      userTestAccessEligibility, insertNewUserInDB, sanitizePhoneNo, getIPAddress, getWhitelabelClientMediaLocation, saveImageFileUsingFileHandle, sendSMS)
+                      userTestAccessEligibility, insertNewUserInDB, sanitizePhoneNo, getIPAddress, getWhitelabelClientMediaLocation, saveImageFileUsingFileHandle, sendSMS, checkTestAlreadySubmittedForDelayedShowResultClients)
 
 from .base import BaseHandler
 from oauth2client.service_account import ServiceAccountCredentials
@@ -194,7 +194,6 @@ async def L5Details(self, connection, L4_ids, package_bought):
             data[lr['section_id']] = []
         data[lr['section_id']].append(tdata)
     return data
-
 
 ###########################################################################################
 ###########################################################################################
@@ -973,6 +972,9 @@ class TestReport(BaseHandler):
         rid = int(rid)
 
         async with self.settings['pool'].acquire() as connection:
+            # Checking if client allowed to show test report or not
+            if await checkTestAlreadySubmittedForDelayedShowResultClients(self, connection, report_id=rid):
+                return self.write_api_response("", False, "Result will be announced by administrator.")
             # Get current report insight from eg_user_report
             q = '''
                 SELECT ET.test_name, UR.test_id, UR.report_insight, UR.marks_scored, UR.time_taken, UR.date_submitted, UR.test_rating::INTEGER
