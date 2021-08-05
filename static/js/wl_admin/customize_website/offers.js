@@ -49,7 +49,7 @@ function prepareAndShowExistingOfferCard() {
                 //  Check : Offer for mobile only 
                 if (offer_info.image_urls[0] === null) {
                     url_image =`
-                        <a href="${offer_info.image_urls[0]}" target="_blank">Mobile</a>`;
+                        <a href="${offer_info.image_urls[1]}" target="_blank">Mobile</a>`;
                 } else {
                     url_image =`
                             <a href="${offer_info.image_urls[0]}" target="_blank">Desktop</a>
