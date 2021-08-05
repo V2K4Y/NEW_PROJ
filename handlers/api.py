@@ -6319,6 +6319,7 @@ class GenLeadsquaredLead(BaseHandler):
             utm_medium = self.get_body_argument("utm_medium")
             utm_source = self.get_body_argument("utm_source")
             utm_campaign = self.get_body_argument("utm_campaign")
+            mx_Source_URL = self.get_body_argument("mx_Source_URL")
 
             async with self.settings['pool'].acquire() as connection:
                 q = 'SELECT key_name, key_value FROM eg_cached_data_per_portal WHERE origin_wl_id = $1 AND key_name = ANY($2::TEXT[]);'
@@ -6362,11 +6363,14 @@ class GenLeadsquaredLead(BaseHandler):
                 }, {
                     "Attribute": "ProspectID",
                     "Value": None
+                }, {
+                    "Attribute": "mx_Source_URL",
+                    "Value": mx_Source_URL
                 }
             ]
             headers = {
                 "Content-Type": "application/json"
-            }         
+            }
 
             async with aiohttp.ClientSession() as session:
                 await session.post(url, headers = headers, data = escape.json_encode(data))
