@@ -5522,7 +5522,7 @@ class EdwaarPostPayment(BaseHandler):
         # Get required data from payment_temp_session table
         async with self.settings['pool'].acquire() as connection:
             q = '''
-                SELECT EPTS.txnid, EPTS.package_id, EPTS.user_id, EPTS.amount::FLOAT, EEPWC.pack_curr_price::FLOAT, EC.coupon_code
+                SELECT EPTS.txnid, EPTS.package_id, EPTS.user_id, EPTS.amount::FLOAT, EEPWC.pack_curr_price::FLOAT, EC.coupon_code, EEP.validity::INT
                 FROM eg_%s_payment_temp_session AS EPTS
                 INNER JOIN eg_exam_packages AS EEP ON EEP.ID=EPTS.package_id
                 INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id=EEP.ID
@@ -5578,7 +5578,7 @@ class EdwaarPostPayment(BaseHandler):
                 "name": data['package_name'],
                 "description": data['package_name'],
                 "price": txn_data['amount'],                                            
-                "subscription": 12,
+                "subscription": round(txn_data['validity']/30),
                 "image_url": ""
 
             }],
