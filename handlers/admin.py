@@ -1751,7 +1751,7 @@ class UpdateAjaxL3(BaseHandler):
                 # For below query level is important
                 # Show all the names by EduGorilla and current WL_Client
                 q = '''
-                    SELECT ES.ID, ES.section_name
+                    SELECT ES.ID, COALESCE(ESS.section_name, ES.section_name) AS section_name
                     FROM eg_sections AS ES
                     INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID = ES.ID
                     WHERE ES.exam_id=$1 AND ES.level=3 AND ES.origin_wl_id = ANY($2::int[])
@@ -1773,7 +1773,7 @@ class UpdateAjaxL4(BaseHandler):
                 # For below query, level is not important
                 # Show all the names by EduGorilla and current WL_Client
                 q = '''
-                    SELECT ES.ID, ES.section_name
+                    SELECT ES.ID, COALESCE(ESS.section_name, ES.section_name) AS section_name
                     FROM eg_sections AS ES
                     INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID = ES.ID
                     WHERE ES.parent_id=$1 AND ES.origin_wl_id = ANY($2::int[])
