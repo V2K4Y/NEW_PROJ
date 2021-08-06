@@ -49,7 +49,7 @@ function init() {
         // Update test location
         $('#test_location').html(QUESTION_DATA['test_location'].join('&nbsp;&nbsp;&rarr;&nbsp;&nbsp;'));
         if (QUESTION_DATA['is_test_accessible'] == false) {
-            $('#q_not_found_msg').html("<h2>This test is no longer accessible to the user from the front-end. Hence the editing is disabled for this question. Also, the Tech team is in the process to release a feature where you can find if a duplicate of this question exists that might be accessible to the user from the front-end.</h2>");
+            $('#q_not_found_msg').html("<h2>This test is no longer accessible to the user from the front-end. Hence the editing is disabled for this question. Also, the Tech team is in the process to release a feature where you can find if a duplicate of this question exists that might be accessible to the user from the front-end.</h2>").show();
             $('button').prop('disabled', true);
         }
 
