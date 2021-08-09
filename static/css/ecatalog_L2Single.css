@@ -1858,6 +1858,29 @@ border-radius: 0;
   opacity:0;
   z-index: 999;
 }
+/* Style for faq dropdown*/
+.faq_dropDown{
+  padding: 0 20px;
+}
+.faq_dropDown .faq_dropDown_icon {
+  float: right;
+  color: #be4e4c;
+}
+.faq-questions {
+  font-size: 20px;
+  overflow: hidden;
+  max-width: 98%;
+  font-family: 'Roboto';
+  cursor: pointer;
+}
+.faq_answer{
+  padding: 10px 20px 10px; 
+  font-size: 16px !important; 
+  color: #333;
+}
+.faq_dropDown hr {
+  border-top: 1px solid #a3a2a298;
+}
 /* Style for Circular Checkbox */
 .checkbox-label .checkbox-custom.circular {
   border-radius: 50%;

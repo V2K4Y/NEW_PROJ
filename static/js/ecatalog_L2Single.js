@@ -147,11 +147,12 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	$scope.bookImagesOrder = ['cover_page_minified_image_path', 'second_front_page_image_path', 'back_page_image_path', 'copyright_image_path'];    // Order of pages of Book bundle for sliding
 	$scope.book_project_url = 'https://testseriesbooksproject.edugorilla.com/';
 	$scope.about_exam_data = []; // Test Series Data
+	$scope.exam_faq_data = []; // FAQ Data
 	$scope.host_name = window.location.host;
 	$scope.articles_data = [];
 	$scope.article_mapping_with_side_bar_ids = null;
 	//Checking if the user is priveleged client
-	$scope.is_priveledged_client = window.location.host === 'testseries.edugorilla.com';
+	$scope.is_priveledged_client = WHITELABEL_PRIVILEDGE_CLIENT;
 	// Improve CLS score
 	$scope.exam_stat = {
 		tests_available: 0,
@@ -233,6 +234,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 						students: $scope.all_test.students,
 						test_and_quizes: ($scope.all_test.tests_available + $scope.all_test.quizes.length)
 					};
+					if ($scope.is_priveledged_client) { 
+						$scope.exam_faq_data = JSON.parse($scope.all_test.faqs);
+					}
 					$scope.quizes=$scope.all_test.quizes;
 					if ($scope.quizes.length > 0) {
 						$scope.show_quizes_section = true;
@@ -616,6 +620,10 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
             console.log("Something went wrong! Please try again later!");
         });
 	};
+	// Show and Hide FAQs Angle Icon 
+	$scope.toggleFaqAnswerAngleIcon = function(index) {
+		$(`#faq_angle_down_${index}, #faq_angle_up_${index}`).toggle();
+	}
 	// Fetch single package data from freshPackageData
 	$scope.fetchSinglePackage = function(index) {
 		if(index === 0 && $scope.is_priveledged_client) {

@@ -808,6 +808,8 @@
         Moengage.add_user_attribute("dashboard", window.location.href);
 	</script>
     <script>
+    // This constant variable is used to check that current client is priviledged client or not.
+    const WHITELABEL_PRIVILEDGE_CLIENT = {{'true' if r_data.get('whitelabel_priviledge_client') else 'false'}};
     if(window.location.host === 'app.onlinepcmb.com') {
         // This is a very dirty solution to meet the requirements of the client that was procured without Tech team approval. Not at all proud of this solution and needs to be fixed later.
         $('#footer_article_heading_student, #footer_article_heading_blog').html("Blogs");
