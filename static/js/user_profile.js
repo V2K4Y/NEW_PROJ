@@ -429,7 +429,8 @@
                         }
                         // console.log($scope.selectedTags);
                     }
-                    if($scope.hostName !== 'examprep.vcoedutech.com') {
+                    let hide_coi_popup_for_clients = ['examprep.vcoedutech.com', 'edwaar.edugorilla.com'];
+                    if(!hide_coi_popup_for_clients.includes($scope.hostName)) {
                         if($scope.userData.coi.length == 0) {
                             $scope.getL0();
                             $scope.showCOIpopup = true;
