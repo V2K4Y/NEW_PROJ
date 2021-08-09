@@ -265,6 +265,28 @@
 		<div id="about_exam">
 		</div>
 	</div>
+	<div class="container" ng-if="exam_faq_data.length > 0">
+		<div class="exam_course_pattern_start" style="min-height: auto;">
+			<div class="exam_course_test_section">
+				<div class="getTs_About_div">	
+					<h2 class="getTs_AbtHeading">{{ data['L2_name'] }} Frequently Asked Questions (FAQ's)</h2>
+					<div ng-repeat="data in exam_faq_data">
+						<div class="faq_dropDown">
+							<div class="faq-questions" ng-click="toggleFaqAnswerAngleIcon($index)" data-toggle="collapse" data-target="#faq_answer_{{!($index)}}" data-aria-expanded="true" data-aria-controls="faq_answer_{{!($index)}}">
+								<i class="fa fa-angle-down faq_dropDown_icon" id="faq_angle_down_{{!($index)}}"></i>
+								<i class="fa fa-angle-up faq_dropDown_icon" id="faq_angle_up_{{!($index)}}" style="display: none;"></i>
+								<span ng-bind='data[0]'></span>
+							</div>
+							<div id="faq_answer_{{!($index)}}" class="collapse" aria-labelledby="faqHeading-{{!($index)}}">
+								<div class="faq_answer" ng-bind-html="toTrustedHTML(data[1])"></div>
+							</div>
+							<hr ng-if="exam_faq_data.length > $index + 1"/>
+						</div>
+					</div>
+				</div>
+			</div>	
+		</div>
+	</div>
 	<div class="row testSunlock" id="no_pack_msg" style="display: none;">
 		<div id="unlockTest">&nbsp;</div>
 		<div class="col-xs-12 col-sm-12 col-md-12 testSunlock_quesPaper unlock_test" ng-if="pk">
