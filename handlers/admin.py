@@ -4003,11 +4003,12 @@ class GlobalTagging(BaseHandler):
                     INNER JOIN eg_tests AS L5 ON L5.ID = EGTM.L5_id
                     INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
                     INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
-                    WHERE L2.ID = $1
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
+                    WHERE ETM.origin_wl_id = $1 AND L2.ID = $2
                     GROUP BY EGT.id, EGTM.que_topic_id, EGTM.lang_id
                     ORDER BY EGTM.que_topic_id, EGTM.lang_id;
                     '''
-                db_result_tag_data = await connection.fetch(q, l2_id)
+                db_result_tag_data = await connection.fetch(q, self.settings['whitelabel_priviledge_client_id'], l2_id)
 
             tag_data = dict()
             for _ in db_result_tag_data:
@@ -4072,6 +4073,13 @@ class GlobalTagging(BaseHandler):
             tag_id = int(self.get_argument("tag_id"))
             lang_id = int(self.get_argument("lang_id"))
             page_no = int(self.get_argument('page_id', 1))
+            l2_id = self.get_argument('l2_id', None)
+            optional_q_args = list()
+            optional_argument_start_idx = 5
+            optional_q = ""
+            if l2_id:
+                optional_q = " AND L2.ID = $%s" % (len(optional_q_args) + optional_argument_start_idx)
+                optional_q_args.append(int(l2_id))
             page_max_row = 50
             offset = (page_no - 1) * page_max_row
             async with self.settings['pool'].acquire() as connection:
@@ -4085,11 +4093,11 @@ class GlobalTagging(BaseHandler):
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
                     INNER JOIN eg_global_question_tag_mapping AS EGQTM ON EGQTM.l5_id = ET.ID
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
-                    WHERE ETM.origin_wl_id=1 AND EGQTM.que_topic_id = $1 and EGQTM.lang_id = $2
+                    WHERE ETM.origin_wl_id = $1 AND EGQTM.que_topic_id = $2 AND EGQTM.lang_id = $3 %s
                     ORDER BY L0.ID, L1.ID, L2.ID, L3.ID, L4.ID, ET.ID ASC
-                    LIMIT %s OFFSET $3;
-                    ''' % page_max_row
-                db_result_exams_data = await connection.fetch(q, tag_id, lang_id, offset)
+                    LIMIT %s OFFSET $4;
+                    ''' % (optional_q, page_max_row)
+                db_result_exams_data = await connection.fetch(q, self.settings['whitelabel_priviledge_client_id'], tag_id, lang_id, offset, *optional_q_args)
             response_ds = dict()
             response_ds['paged_results'] = [[_['l0_name'], _['l1_name'], _['l2_name'], _['l3_name'], _['l4_name'], _['l5_name'], _['l5_id'], _['sec_id'], _['q_id']] for _ in db_result_exams_data]
             response_ds['count'] = db_result_exams_data[0]['total_row_count']

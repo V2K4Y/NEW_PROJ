@@ -38,7 +38,7 @@ function populateAllL2Tags(l2_id) {
                     let total_que_tag_and_lang_wise = dt[1];
                     if(total_que_tag_and_lang_wise.length) {
                         $.each(total_que_tag_and_lang_wise, function(idx, total_que_dt) {
-                            total_question_lang_wise_html += `<li>${LANG_MAP[total_que_dt[0]]['fullname']}: ${total_que_dt[1]}</li>`;
+                            total_question_lang_wise_html += `<li><a style="cursor: pointer;" onclick="getQuestionsLocation(${tag_id}, ${total_que_dt[0]}, ${l2_id});">${LANG_MAP[total_que_dt[0]]['fullname']}</a>: ${total_que_dt[1]}</li>`;
                         });
                         total_question_lang_wise_html = `<td style="text-align:left;"><ul>${total_question_lang_wise_html}<ul></td>`;
                     }
@@ -183,4 +183,101 @@ function formatTagsInput (response) {
 
 function formatTagsInputSelection (response) {
   return response.text;
+}
+
+function getQuestionsLocation(tag_id, lang_id, l2_id, page_id=1) {
+    $('.body').hide();
+
+    let url = `/admin/global_tagging?action=get_question_location`;
+    $.get(url, {'tag_id': tag_id, "lang_id": lang_id, "page_id": page_id, "l2_id": l2_id}, function(resp) {
+        if(resp.status) {
+            let json_data = resp.result.data;
+            let html_table = "", html_footer = "";
+            if(json_data['paged_results'].length) {
+                html_table = generateTableHTMLforTests(json_data['paged_results'], page_id);
+                // Update pagination numbers with correct URLs
+                let no_of_pages = Math.ceil(json_data['count'] / 50);
+                if(no_of_pages > 0) {
+                    // Show Pagination only if "no_of_pages" is more than 1
+                    let pages_with_pagination = pagination(page_id, no_of_pages);
+                    $.each (pages_with_pagination, function(_, data){
+                        if (isNaN(data)) {
+                            html_footer += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
+                        } else {
+                            let link_info = `getQuestionsLocation(${tag_id}, ${lang_id}, ${l2_id}, ${data});`;
+                            html_footer += `
+                                <li onclick='${link_info}' class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}">
+                                    <a class="page-link">${data}</a>
+                                </li>`;
+                        }
+                    });
+                    html_footer = `
+                        <div class="col-sm-12" style="margin-top:20px; text-align:center;">
+                            <button type="button" onclick="showPrevInterfaceForAssignQuestionTag();" >Back</button>
+                        </div>
+                        <div aria-label="..." style="text-align:center;">
+                            <div class="pagination">
+                                ${html_footer}
+                            </div>
+                        </div>`;
+                } else {
+                    html_table = '<center><h4 class="text-danger">No details avaible</h4></center>';
+                }
+            }
+            else {
+                alert(false, "Something went wrong");
+            }
+            $('#question_locations').html(html_table);                                               // Update table
+            $("#question_location_footer").html(html_footer);
+        }
+    });
+}
+
+
+function generateTableHTMLforTests (filter_data, page_id = null) {
+    let html = "";
+    let current_page = page_id || 1;
+    $.each (filter_data, function (index, data) {
+        html += `
+            <tr>
+                <td style="vertical-align:middle;">${index + 1 + (current_page - 1) * 50}</td>
+                <td>${data.slice(0, 6).concat([`<u>${data[5]}</u>`]).join("<i class='glyphicon glyphicon-chevron-right' style='padding:5px;'></i>")}</td>
+                <td style="vertical-align:middle;">
+                    <a style="cursor: pointer;" href="/admin/freshdesk_get_question_details?test_id=${data[6]}&sec_id=${data[7]}&qid=${data[8]}" target="_blank">Open</a>
+                </td>
+            </tr>`;
+    });
+    html = `
+        <table class="table table-bordered table-hover">
+            <thead class="thead-light">
+                <tr>
+                    <th class="text-center">#</th>
+                    <th class="text-center">Question Location</th>
+                    <th class="text-center">Question Link</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${html}
+            </tbody>
+        </table>`;
+    return html;
+}
+
+function pagination(current, last) {
+    let diff = 3, left = current - diff, right = current + diff +1, paginationData = [], prev_i;
+    for (let i = 1; i <= last; i++) {
+        if (i == 1 || i == last || i >= left && i < right) {
+            if (prev_i && i - prev_i != 1) {
+                paginationData.push(' . . . .');
+            }
+            paginationData.push(i);
+            prev_i = i;
+        }
+    }
+    return paginationData;
+}
+
+function showPrevInterfaceForAssignQuestionTag(){
+    $(".body").show();
+    $('#question_locations, #question_location_footer').html("");
 }
