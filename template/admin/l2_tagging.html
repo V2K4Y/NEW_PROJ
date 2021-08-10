@@ -4,6 +4,7 @@
 <title>Assign Question Tags to L2</title>
 <link rel="stylesheet" href="{{ static_url('css/wl_admin/qs_taxonomy_update.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ static_url('css/select2.min.css') }}">
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
 <style>
 .select2-container {
     width: 40% !important;
@@ -15,6 +16,13 @@
 .small_font {
     color: #847c7cee;
     font-size: 10px;
+}
+#tags_table th{
+    text-align: center;
+    padding: 10px;
+}
+#tags_table td{
+    padding: 10px;
 }
 </style>
 {% end %}
@@ -43,6 +51,10 @@
     <button type="button" style="display: none; margin-top: 20px; text-align: center;" onclick="submitTag(this);">Submit</button>
     <div id="tags_table_div" style="text-align: center; padding-top: 20px;"></div>
 </div>
+<div class="band container" id="question_locations" style="text-align: center; margin-top: 20px;"></div>
+<div id="question_location_footer"></div>
+</div>
+
 
 <!-- Alert -->
 <div class="egAlertTop" style="display: none; text-align: center; margin-top: 5%;">
