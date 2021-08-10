@@ -608,9 +608,13 @@ class LiveClasses(BaseHandler):
 
 class PackageDetails(BaseHandler):
     def get(self, pack_id):
-        if self.eg_hosttable_meta['payu_exclusive'] and not self.current_user:
+        allow_only_logged_in_user_client_id = 431
+        if (self.eg_hosttable_meta['payu_exclusive'] or self.eg_hosttable_prefix == allow_only_logged_in_user_client_id) and not self.current_user:
             # For payu_exclusive client, old payment page is used. Hence user should be signed in.
-            url = self.get_login_url()
+            if self.eg_hosttable_prefix == allow_only_logged_in_user_client_id:
+                url = "/login"
+            else:
+                url = self.get_login_url()
             next_url = self.request.uri
             url += "?" + urlencode(dict(next=next_url))
             return self.redirect(url)
