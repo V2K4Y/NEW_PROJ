@@ -370,9 +370,7 @@ function generateRequestDS() {
     request_ds['show_zero_transaction'] = +$('#no_money_transaction_checkbox').prop('checked');
 
     if(request_ds['coupon_code'] != null) {
-        // If coupon_code filter is applied make filter independent of date and zero_transactions.
-        request_ds['from_date'] = null;
-        request_ds['to_date'] = null;
+        // If coupon_code filter is applied make filter independent of zero_transactions.
         request_ds['show_zero_transaction'] = 1;
     }
     return request_ds;
