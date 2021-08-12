@@ -303,7 +303,7 @@
             <div class="MobN_timer" style="text-align:right;" ng-if="!test_data.sec_timing || test_mode" ng-style="{width: custom_features.show_calculator ? '48%' : ''}">
                 <span>{{!vernacularStaticTextContent['time']}} {{!display_time}}</span>
             </div>
-            <div class="MobN_timer" ng-if="test_data.sec_timing && !test_mode"><span><span ng-bind="vernacularStaticTextContent['section_time']"></span> {{!display_time}}</span> </div>
+            <div class="MobN_timer" ng-if="test_data.sec_timing && !test_mode"><span>{{!vernacularStaticTextContent['section_time']}} {{!display_time}}</span> </div>
             <div title="calculator" ng-show="custom_features.show_calculator" class="calculator_icon_div" id=""><i class="fa fa-calculator"></i></div>
 		</div>
 		<div class="MobQs_ins MobQs_part">
