@@ -3940,12 +3940,12 @@ async def getPackageDetails(self, version, L3_id):
             db_result_books = await connection.fetch(q, L3_id)
 
     '''
-    For priviledge client we are experimenting with sending selective packages. This filtering occurs in below ways:
+    For priviledge client and edwaar client we are experimenting with sending selective packages. This filtering occurs in below ways:
         1. In some L2s we want to only promote L2 packages as we want them to operate outside Prestigious/Non-Prestgious
         2. Some L0s we want them to not come in NonPrestigious (hence MegaPackage shouldn't cover it), but due to business problems
             we couldn't directly move them in Prestigious.
     '''
-    if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+    if self.eg_hosttable_prefix in [self.settings['whitelabel_priviledge_client_id'], 515]:
         # If considered L2 id is being expeimented with, then we send only the L2 package
         if current_l2_id in self.settings['l2_ids_that_must_show_only_l2_package']:
             # 'PT_4' meaning as defined in createTables.py, is a package type that "Unlocks 1 L2"
