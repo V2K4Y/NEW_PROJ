@@ -420,6 +420,41 @@
 						{% end %}
 						<div class="NwH-bottomLine"></div>
 					</div>
+					{% if r_data.get('whitelabel_priviledge_client') %}
+					<div class="col-xs-12 col-sm-12 col-md-12">
+						<div class="item NwH_featSlide NwH_QuaDiv">
+							<ul id="NwBanner_offer" class="NwBanner-Slider">
+								<li>
+									<div class="NwH_tsDetails NwH_Quality">	
+										<h4 ng-bind='vernacularStaticTextContent["block_4_sub_headings"][0]'></h4>
+										<p ng-bind='vernacularStaticTextContent["block_4_para_text_1"][0]'></p>
+										<p ng-bind='vernacularStaticTextContent["block_4_para_text_1"][1]'></p>
+										<p ng-bind='vernacularStaticTextContent["block_4_para_text_1"][2]'></p>
+										<img class="lozad" data-src="{{ static_url('images/slider_image_1.png') }}" style="width: 100%;" alt="performance">
+									</div>
+								</li>
+								<li>
+									<div class="NwH_tsDetails NwH_Quality">	
+										<h4 ng-bind='vernacularStaticTextContent["block_4_sub_headings"][1]'></h4>
+										<p ng-bind='vernacularStaticTextContent["block_4_para_text_2"][0]'></p>
+										<p ng-bind='vernacularStaticTextContent["block_4_para_text_2"][1]'></p>
+										<p ng-bind='vernacularStaticTextContent["block_4_para_text_2"][2]'></p>
+										<img class="lozad" data-src="{{ static_url('images/slider_image_2.png') }}" style="width: 100%;" alt="performance">
+									</div>
+								</li>
+								<li>
+									<div class="NwH_tsDetails NwH_Quality">	
+										<h4 ng-bind='vernacularStaticTextContent["block_4_sub_headings"][2]'></h4>
+										<p ng-bind='vernacularStaticTextContent["block_4_para_text_3"][0]'></p>
+										<p ng-bind='vernacularStaticTextContent["block_4_para_text_3"][1]'></p>
+										<p ng-bind='vernacularStaticTextContent["block_4_para_text_3"][2]'></p>
+										<img class="lozad" data-src="{{ static_url('images/slider_image_3.png') }}" style="width: 100%;" alt="performance">
+									</div>
+								</li>
+							</ul>
+						</div>
+					</div>
+					{% else %}
 					<div class="col-xs-12 col-sm-12">
 						<div class="item NwH_featSlide NwH_QuaDiv">
 				            <ul id="NwBanner_offer" class="NwBanner-Slider">
@@ -435,9 +470,9 @@
 				            </ul>
 				        </div>
 					</div>
+					{% end %}
 				</div>
 				{% end %}
-
 				{% if r_data.get('whitelabel_priviledge_client') %}
 				<!-- EduGorilla Features SLider -->
 				<div class="row">
@@ -454,6 +489,7 @@
 										<h4 ng-bind='vernacularStaticTextContent["block_5_sub_headings"][0]'></h4>
 										<p ng-bind='vernacularStaticTextContent["block_5_para_text_1"][0]'></p>
 										<p ng-bind='vernacularStaticTextContent["block_5_para_text_1"][1]'></p>
+										<p ng-bind='vernacularStaticTextContent["block_5_para_text_1"][2]'></p>
 										<img class="img-responsive lozad" data-src="{{ static_url('images/new_desktop_homepage/EduG_overall_performance.png') }}" alt="Overall Performance">
 									</div>
 								</li>
@@ -462,7 +498,7 @@
 										<h4 ng-bind='vernacularStaticTextContent["block_5_sub_headings"][1]'></h4>
 										<p ng-bind='vernacularStaticTextContent["block_5_para_text_2"][0]'></p>
 										<p ng-bind='vernacularStaticTextContent["block_5_para_text_2"][1]'></p>
-									
+										<p ng-bind='vernacularStaticTextContent["block_5_para_text_2"][2]'></p>
 										<img class="img-responsive lozad" data-src="{{ static_url('images/new_desktop_homepage/EduG_sec_analysis.png') }}" alt="Section Analysis">
 									</div>
 								</li>
@@ -471,7 +507,7 @@
 										<h4 ng-bind='vernacularStaticTextContent["block_5_sub_headings"][2]'></h4>
 										<p ng-bind='vernacularStaticTextContent["block_5_para_text_3"][0]'></p>
 										<p ng-bind='vernacularStaticTextContent["block_5_para_text_3"][1]'></p>
-									
+										<p ng-bind='vernacularStaticTextContent["block_5_para_text_3"][2]'></p>
 										<img class="img-responsive lozad" data-src="{{ static_url('images/new_desktop_homepage/EduG_attempted_eff.png') }}" alt="Attempted Efficiency">
 									</div>
 								</li>

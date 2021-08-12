@@ -395,6 +395,53 @@
 						<h2 ng-if="demoSite" class="Nhm_heading-1 Nhm_heading-2">Add Your Services Here</h2>
 						{% end %}
 					</div>
+					{% if r_data.get('whitelabel_priviledge_client') %}
+					<div class="col-xs-12 col-sm-12 col-md-12">
+						<div class="item ts_QualitySlide">
+							<ul class="NwBanner-Slider">
+								<li>
+									<div class="row NwH_Quality">	
+										<div class="col-xs-12 col-sm-6 col-md-6">
+											<h4 ng-bind='vernacularStaticTextContent["block_4_sub_headings"][0]'></h4>
+											<p ng-bind='vernacularStaticTextContent["block_4_para_text_1"][0]'></p>
+											<p ng-bind='vernacularStaticTextContent["block_4_para_text_1"][1]'></p>
+											<p ng-bind='vernacularStaticTextContent["block_4_para_text_1"][2]'></p>
+										</div>
+										<div class="col-xs-12 col-sm-6 col-md-6">
+											<img class="lozad" data-src="{{ static_url('images/slider_image_1.png') }}" style="width: 100%;" alt="performance">
+										</div>
+									</div>
+								</li>
+								<li>
+									<div class="row NwH_Quality">	
+										<div class="col-xs-12 col-sm-6 col-md-6">
+											<h4 ng-bind='vernacularStaticTextContent["block_4_sub_headings"][1]'></h4>
+											<p ng-bind='vernacularStaticTextContent["block_4_para_text_2"][0]'></p>
+											<p ng-bind='vernacularStaticTextContent["block_4_para_text_2"][1]'></p>
+											<p ng-bind='vernacularStaticTextContent["block_4_para_text_2"][2]'></p>
+										</div>
+										<div class="col-xs-12 col-sm-6 col-md-6">
+											<img class="lozad" data-src="{{ static_url('images/slider_image_2.png') }}" style="width: 100%;" alt="performance">
+										</div>
+									</div>
+								</li>
+								<li>
+									<div class="row NwH_Quality">	
+										<div class="col-xs-12 col-sm-6 col-md-6">
+											<h4 ng-bind='vernacularStaticTextContent["block_4_sub_headings"][2]'></h4>
+											<p ng-bind='vernacularStaticTextContent["block_4_para_text_3"][0]'></p>
+											<p ng-bind='vernacularStaticTextContent["block_4_para_text_3"][1]'></p>
+											<p ng-bind='vernacularStaticTextContent["block_4_para_text_3"][2]'></p>
+										</div>
+										<div class="col-xs-12 col-sm-6 col-md-6">
+											<img class="lozad" data-src="{{ static_url('images/slider_image_3.png') }}" style="width: 100%;" alt="performance">
+										</div>
+									</div>
+								</li>
+							</ul>
+						</div>
+					</div>
+					{% else %}
 					<div class="col-xs-12 col-sm-12 col-md-12">
 						<div class="item ts_QualitySlide">
 							<ul class="NwBanner-Slider">
@@ -415,6 +462,7 @@
 						</div>
 					</div>
 					{% end %}
+					{% end %}
 					
 					{% if r_data.get('whitelabel_priviledge_client') %}
 					<!-- EduGorilla TS Features Slider -->
@@ -430,6 +478,7 @@
 											<h4 ng-bind='vernacularStaticTextContent["block_5_sub_headings"][0]'></h4>
 											<p ng-bind='vernacularStaticTextContent["block_5_para_text_1"][0]'></p>
 											<p ng-bind='vernacularStaticTextContent["block_5_para_text_1"][1]'></p>
+											<p ng-bind='vernacularStaticTextContent["block_5_para_text_1"][2]'></p>
 										</div>
 										<div class="col-xs-6">
 											<img class="lozad" data-src="{{ static_url('images/new_desktop_homepage/EduG_overall_performance.png') }}" style="width: 100%;" alt="performance">
@@ -440,6 +489,7 @@
 											<h4 ng-bind='vernacularStaticTextContent["block_5_sub_headings"][1]'></h4>
 											<p ng-bind='vernacularStaticTextContent["block_5_para_text_2"][0]'></p>
 											<p ng-bind='vernacularStaticTextContent["block_5_para_text_2"][1]'></p>
+											<p ng-bind='vernacularStaticTextContent["block_5_para_text_2"][2]'></p>
 										</div>
 										<div class="col-xs-6">
 											<img class="lozad" data-src="{{ static_url('images/new_desktop_homepage/EduG_sec_analysis.png') }}" style="width: 100%;" alt="sections">
@@ -450,6 +500,7 @@
 											<h4 ng-bind='vernacularStaticTextContent["block_5_sub_headings"][2]'></h4>
 											<p ng-bind='vernacularStaticTextContent["block_5_para_text_3"][0]'></p>
 											<p ng-bind='vernacularStaticTextContent["block_5_para_text_3"][1]'></p>
+											<p ng-bind='vernacularStaticTextContent["block_5_para_text_3"][2]'></p>
 										</div>
 										<div class="col-xs-6">
 											<img class="lozad" data-src="{{ static_url('images/new_desktop_homepage/EduG_attempted_eff.png') }}" style="width: 100%;">
