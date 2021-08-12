@@ -134,7 +134,7 @@ function initializeTinyMCE(id, plugins="", overview_temp_tool=false) {
         paste_enable_default_filters: false,
         entity_encoding: 'raw', 
         height: 400,
-        fontsize_formats: "8pt 10pt 12pt 14pt 18pt 24pt 36pt",
+        fontsize_formats: "8pt 10pt 12pt 14pt 16pt 18pt 20pt 24pt 36pt",
         
         setup: function (editor) {
             editor.on('change keyup', function () {
