@@ -7205,6 +7205,19 @@ class ContentAllTest(BaseHandler):
 
                 for _ in prev_visibility_and_pricing:
                     if _['visibility'] != test_visibility:
+                        if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                            if _['visibility'] == 9:
+                                async with self.settings['pool'].acquire() as connection:
+                                    q = '''
+                                        SELECT EGBD.book_title, EGBD.book_subtitle 
+                                        FROM eg_book_details AS EGBD
+                                        INNER JOIN eg_book_data AS EGB ON EGB.book_id = EGBD.ID 
+                                        WHERE EGB.test_id = $1;
+                                        '''
+                                    db_result_book_data = await connection.fetch(q, l5_id)
+                                book_list = ['"%s %s"' % (_['book_title'], _['book_subtitle']) for _ in db_result_book_data]
+                                book_name_list = ', '.join(book_list)
+                                return self.write_api_response("", False, msg="Status can't be changed because this test is using in %s book" % book_name_list)
                         activity_type = 1
                         activity_change_description = "Previous: %s\nChanged to: %s" % (_['visibility'], test_visibility)
                         tracking_info_list.append([l5_id, self.current_user, activity_type, activity_change_description])
