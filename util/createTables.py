@@ -796,7 +796,7 @@ CREATE TABLE eg_%s_coupons (
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     expiry_date TIMESTAMP WITH TIME ZONE NOT NULL,
     local_id INTEGER,
-    batch_id INTEGER NOT NULL,
+    batch_id INTEGER,
     alloted_user_id INTEGER,
     PRIMARY KEY(ID),
     FOREIGN KEY (coupongroup_id) REFERENCES eg_coupon_groups(ID),
