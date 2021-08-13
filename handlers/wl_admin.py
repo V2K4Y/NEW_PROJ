@@ -2722,7 +2722,7 @@ class DynamicTestCreation(BaseHandler):
                         # Update que & ans in destination
                         dest_sec_handle['sec_questions'].append(raw_que)
                         new_l5_ds['answer'][dest_sec_id][new_qid_while_conflict_on_dtc] = raw_ans
-                return test_has_passages, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list
+                return test_has_passages, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list, prev_group_code
 
             async with self.settings['pool'].acquire() as connection:
                 # Get ID of newly created test as we don't know it explicitly
@@ -2773,17 +2773,16 @@ class DynamicTestCreation(BaseHandler):
                     qp_qc_duplication_list = list()          # Restructuring data into list to use it into query for inserting question rows in eg_question_question_pass_tracking, eg_question_quality_check_tracking
                     question_source_location_list = list()   # Restructuring data into list to use it into query for inserting question source location and question destination in row in eg_dtc_question_origin_source
                     test_has_passages = False                                                # We will use this key to later update the eg_test_meta
+                    prev_group_code = -1    # Here we declare prev_group_code = -1, because we set the prev_group_code by adding 1
                     if test_mode == "que_topic_test":
                         # Copy questions from original references to destination
                         for sect_count in que_dist_data_json:
-                            prev_group_code = -1    # Here we declare prev_group_code = -1, because we set the prev_group_code by adding 1
                             for origin_l5_id, sec_distribution in que_dist_data_json[sect_count].items():
-                                test_has_passages, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list = copyQuestionFromOriginalReferenceToDestination(origin_l5_id, sec_distribution, test_has_passages, prev_group_code, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list)
+                                test_has_passages, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list, prev_group_code = copyQuestionFromOriginalReferenceToDestination(origin_l5_id, sec_distribution, test_has_passages, prev_group_code, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list)
                     else:
-                        prev_group_code = -1    # Here we declare prev_group_code = -1, because we set the prev_group_code by adding 1
                         # Copy questions from original references to destination
                         for origin_l5_id, sec_distribution in que_dist_data_json.items():
-                            test_has_passages, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list = copyQuestionFromOriginalReferenceToDestination(origin_l5_id, sec_distribution, test_has_passages, prev_group_code, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list)
+                            test_has_passages, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list, prev_group_code = copyQuestionFromOriginalReferenceToDestination(origin_l5_id, sec_distribution, test_has_passages, prev_group_code, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list)
 
                     # Sanitize que data, answer data and passage data i.e if newly created test has only one language and these data exist in two languages then delete the extra data.
                     for section in new_l5_ds['qdata']['sec_details']:
