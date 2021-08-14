@@ -69,7 +69,7 @@
             'user_test_report_download' : true
         }
         
-        let url = `/wl_admin/single_test_result?action=get_test_details`;
+        let url = `/api/v1/generic_handler?action=get_user_report_deatils`;
         $.getJSON(url, test_data, function (response) {
             let json_data = response.result.data;
             let page_data = json_data['paged_results'];
