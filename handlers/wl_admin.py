@@ -18,7 +18,7 @@ from settings import (broadcastUpdate, initializeWhiteLabelClientConfig,
                       externalServices, sanitizePhoneNo, requestHandlerErrorLogging, getWhitelabelClientMediaLocation, getTopicTagIdsWhichMustHasPassage, getSmsTemplates, getSupportedCustomFieldsInUserSignUp)
 
 from .api import (L2Details, awaitPaymentSuccess, razorPayPrePayment,
-                  genPaySuccessAttrs, verifyrazorPayPostPayment, zeroAmountPrePayment)
+                  genPaySuccessAttrs, verifyrazorPayPostPayment, zeroAmountPrePayment, getTestReportDetails)
 from .base import BaseHandler, userLevel5, userLevel6, userLevel7, userLevel8, privdomainauthenticated
 from .sso_utils import allotActivationKeyFunc, allotActivationKeyWithoutNetworkCall
 from .services.firebase_cloud_messaging import FCMManager
@@ -8812,44 +8812,7 @@ class SingleTestReport(BaseHandler):
             test_id = int(self.get_argument('test_id'))
             from_date = self.get_argument('from_date')
             to_date = self.get_argument('to_date')
-            test_report = self.get_argument('user_test_report_download', None)
-
-            utc_zone = tz.gettz('UTC')
-            local_zone = tz.gettz('Asia/Kolkata')
-
-            local_time = datetime.strptime(from_date, "%Y-%m-%dT%H:%M")
-            local_time = local_time.replace(tzinfo=local_zone)
-            utc_datetime_from = local_time.astimezone(utc_zone)
-
-            local_time = datetime.strptime(to_date, "%Y-%m-%dT%H:%M")
-            local_time = local_time.replace(tzinfo=local_zone)
-            utc_datetime_to = local_time.astimezone(utc_zone)
-            
-            join_user_meta_table_q = ""
-            optional_q = ""
-            optional_q_args = list()
-
-            async with self.settings['pool'].acquire() as connection:
-                if test_report :
-                    q = "SELECT meta_value FROM eg_%s_usermeta WHERE user_id = $1 AND meta_key = $2" % self.eg_hosttable_prefix
-                    db_res_coaching_branch = await connection.fetchval(q, self.current_user, 'school_college_name')
-
-                    join_user_meta_table_q = "INNER JOIN eg_%s_usermeta AS EUM on EUM.user_id = EU.id" % self.eg_hosttable_prefix
-                    optional_q = "AND EUM.meta_value = $4" 
-                    optional_q_args.append(db_res_coaching_branch)
-                    
-                q = '''
-                SELECT RANK() over (ORDER BY EUR.marks_scored DESC) as rank, EUR.user_id, EUR.ID, EUR.marks_scored, EUR.time_taken, EU.user_name, EU.user_email, EU.user_phone
-                FROM eg_%s_user_report AS EUR
-                INNER JOIN eg_%s_users AS EU on EU.ID = EUR.user_id
-                %s
-                WHERE EUR.test_id = $1 AND EUR.date_submitted BETWEEN $2 AND $3 %s
-                ORDER BY EUR.marks_scored DESC;
-                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, join_user_meta_table_q, optional_q)
-                db_result =  await connection.fetch(q, test_id, utc_datetime_from, utc_datetime_to, *optional_q_args)
-                
-            response_ds = dict()
-            response_ds['paged_results'] = [[_['user_name'], _['user_email'], _['user_phone'], float(_['marks_scored']), int(_['time_taken']), _['rank'], _['user_id'], _['id']] for _ in db_result]
+            response_ds = await getTestReportDetails(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, test_id, from_date, to_date)
             self.write_api_response(response_ds)
 
 class DiscountCoupons(BaseHandler):

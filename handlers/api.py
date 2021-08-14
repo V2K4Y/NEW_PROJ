@@ -195,6 +195,48 @@ async def L5Details(self, connection, L4_ids, package_bought):
         data[lr['section_id']].append(tdata)
     return data
 
+
+async def getTestReportDetails(pool, eg_hosttable_prefix, current_user, test_id, from_date, to_date, user_test_report_download=None):
+    utc_zone = tz.gettz('UTC')
+    local_zone = tz.gettz('Asia/Kolkata')
+
+    local_time = datetime.strptime(from_date, "%Y-%m-%dT%H:%M")
+    local_time = local_time.replace(tzinfo=local_zone)
+    utc_datetime_from = local_time.astimezone(utc_zone)
+
+    local_time = datetime.strptime(to_date, "%Y-%m-%dT%H:%M")
+    local_time = local_time.replace(tzinfo=local_zone)
+    utc_datetime_to = local_time.astimezone(utc_zone)
+    
+    join_user_meta_table_q = ""
+    optional_q = ""
+    optional_q_args = list()
+
+    async with pool.acquire() as connection:
+        if user_test_report_download :
+            q = "SELECT meta_value FROM eg_%s_usermeta WHERE user_id = $1 AND meta_key = $2" % eg_hosttable_prefix
+            db_res_coaching_branch = await connection.fetchval(q, current_user, 'school_college_name')
+
+            join_user_meta_table_q = "INNER JOIN eg_%s_usermeta AS EUM on EUM.user_id = EU.id" % eg_hosttable_prefix
+            optional_q = "AND EUM.meta_value = $4" 
+            optional_q_args.append(db_res_coaching_branch)
+            
+        q = '''
+        SELECT RANK() over (ORDER BY EUR.marks_scored DESC) as rank, EUR.user_id, EUR.ID, EUR.marks_scored, EUR.time_taken, EU.user_name, EU.user_email, EU.user_phone
+        FROM eg_%s_user_report AS EUR
+        INNER JOIN eg_%s_users AS EU on EU.ID = EUR.user_id
+        %s
+        WHERE EUR.test_id = $1 AND EUR.date_submitted BETWEEN $2 AND $3 %s
+        ORDER BY EUR.marks_scored DESC;
+        ''' % (eg_hosttable_prefix, eg_hosttable_prefix, join_user_meta_table_q, optional_q)
+        db_result =  await connection.fetch(q, test_id, utc_datetime_from, utc_datetime_to, *optional_q_args)
+        
+    response_ds = dict()
+    response_ds['paged_results'] = [[_['user_name'], _['user_email'], _['user_phone'], float(_['marks_scored']), int(_['time_taken']), _['rank'], _['user_id'], _['id']] for _ in db_result]
+
+    return response_ds
+
+
 ###########################################################################################
 ###########################################################################################
 
@@ -7073,6 +7115,14 @@ class GenericHandler(BaseHandler):
                 return self.render('user_report_download.html',  r_data=self.eg_hosttable_meta)
             else:
                 return self.write_api_response("", False, "User has no right to access this page")
+
+        elif action == 'get_user_report_deatils':
+            test_id = int(self.get_argument('test_id'))
+            from_date = self.get_argument('from_date')
+            to_date = self.get_argument('to_date')
+            user_test_report_download = self.get_argument('user_test_report_download', None)
+            response_ds = await getTestReportDetails(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, test_id, from_date, to_date, user_test_report_download=user_test_report_download)
+            return self.write_api_response(response_ds)
 
         else:
             return self.write_api_response('', False, 'Invalid Request')
