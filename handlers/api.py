@@ -311,7 +311,7 @@ class EC_L3(BaseHandler):
         }
         async with self.settings['pool'].acquire() as connection:
             q = '''
-                SELECT L1.parent_id AS l0_id, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name, L2.image_url AS l2_image, L2.faq_data
+                SELECT L1.parent_id AS l0_id, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name, L2.image_url AS l2_image, L2.faq_data, L2.show_article_individually
                 FROM eg_exams AS L1
                 INNER JOIN eg_exams AS L2 ON L2.parent_id=L1.ID
                 INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID=L2.ID
@@ -381,6 +381,7 @@ class EC_L3(BaseHandler):
         
         if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
             data['faqs'] = l2_details['faq_data']
+            data['show_article_individually'] = l2_details['show_article_individually']
 
         if db_result_l3s_array:      
             data['name'] = l2_details['l2_name']

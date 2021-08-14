@@ -89,7 +89,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 			$('.exams_description').css('left','0px');
 		}
 	});
-	$scope.show_individually = true;
 	$scope.current_article_id = null;
 	$scope.slide_to_next_heading = function (id) {
 		$(".sidebar_about").removeClass("active");
@@ -151,6 +150,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	$scope.exam_faq_data = []; // FAQ Data
 	$scope.host_name = window.location.host;
 	$scope.articles_data = [];
+	$scope.show_article_individually = false;
 	$scope.article_mapping_with_side_bar_ids = null;
 	//Checking if the user is priveleged client
 	$scope.is_priveledged_client = WHITELABEL_PRIVILEDGE_CLIENT;
@@ -189,8 +189,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	$('#rating_user_count').html(`${selection_rating_data.rating_user_count}&nbsp;`);
 	CUSTOM_MOENGAGE_NAMESPACE.selection_rating = {'selection': $scope.total_selections, 'rating': $scope.rating};
 
-	$scope.load = function(show_article_individually) {
-		$scope.show_individually = Boolean(parseInt(show_article_individually));
+	$scope.load = function() {
 		getVernacularTextContent(getLanguageCode());
 		$scope.langLoad();
 		$scope.loadDesc();
@@ -237,6 +236,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 					};
 					if ($scope.is_priveledged_client) { 
 						$scope.exam_faq_data = JSON.parse($scope.all_test.faqs);
+						$scope.show_article_individually = $scope.all_test.show_article_individually;
 					}
 					$scope.quizes=$scope.all_test.quizes;
 					if ($scope.quizes.length > 0) {
