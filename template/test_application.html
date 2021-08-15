@@ -380,7 +380,7 @@
 				</div>
 			</div>
 		</div>
-		<div class="NwQs_stickyDiv" ng-show="!insideInstruction">
+		<div class="NwQs_stickyDiv" ng-show="!insideInstruction" id="sticky_div_visible_when_not_inside_instruction">
 			<div class="row">
 				<div class="stickyDiv_left">
 					<button type="button" class="btn NwQs_ResponseBtn" ng-click="solve_q_later(show_questions.sec_id, q_no_count - 1, show_single_question['qid'], show_single_question['q_option'].length)" ng-bind="vernacularStaticTextContent['change_inst_page'][0]"></button>
@@ -391,7 +391,7 @@
 				</div>
 			</div>
 		</div>
-		<div class="NwQs_stickyDiv" ng-show="insideInstruction">
+		<div class="NwQs_stickyDiv" ng-show="insideInstruction" id="sticky_div_visible_when_inside_instruction">
 			<div class="row">
 				<div class="stickyDiv_left">
 					<button type="button" class="btn NwQs_ResponseBtn" ng-click="changeInstructionPage(1)" ng-disabled="!(instructionPage == 2)" ng-bind="vernacularStaticTextContent['change_inst_page'][3]"></button>
@@ -836,6 +836,10 @@
 	<script src="{{ static_url('js/select2.full.min.js') }}"></script>
 <script type="text/javascript">
 	function closeNav() {
+		function isUserInsideInstruction() {
+			// This item's visibility is toggled by the AngularJS scope variable "insideInstruction"
+			return $("#sticky_div_visible_when_not_inside_instruction").is(":hidden");
+		}
 		if (document.getElementById("mySidenav").style.width != '0px') {
 			$("#main").animate({'margin-right':'0px'}, {queue: false });
 			document.getElementById("mySidenav").style.width = "0";
@@ -843,7 +847,17 @@
 			document.getElementsByClassName("mobQS_closebtn")[0].style.right = "-14px";
 			document.getElementsByClassName("quest_profile_ans")[0].style.display="none";
 			document.getElementsByClassName("ques_sumbit_input")[0].style.display="none";
-			$(".NwQs_stickyDiv").animate({width:'100%'});
+			/*
+			Earlier the logic was written to directly change the width of node with class "NwQs_stickyDiv". It was creating a bug because we had
+			multiple containers of "NwQs_stickyDiv", and 2 of them had a conditiotion of toggling visibility in AngularJS. And
+			when the container was invisible, then it was automatically getting invisible due to the way "animate" iwas working on class "NwQs_stickyDiv".
+			Therefore to avoid that corner case we are doing update in a targetted way to the correct "NwQs_stickyDiv" container that is visible as per the AngularJS condition.
+			*/
+			if(isUserInsideInstruction()) {
+				$("#sticky_div_visible_when_inside_instruction").animate({width:'100%'});
+			} else {
+				$("#sticky_div_visible_when_not_inside_instruction").animate({width:'100%'});
+			}
 		}
 		else {
 			$("#main").animate({'margin-right':'300px'}, {queue: false });
@@ -852,7 +866,11 @@
 			document.getElementsByClassName("mobQS_closebtn")[0].style.right = "285px";
 			document.getElementsByClassName("quest_profile_ans")[0].style.display="block";
 			document.getElementsByClassName("ques_sumbit_input")[0].style.display="block";
-			$(".NwQs_stickyDiv").animate({width:'-=300px'}, {queue: false });
+			if(isUserInsideInstruction()) {
+				$("#sticky_div_visible_when_inside_instruction").animate({width:'-=300px'}, {queue: false });
+			} else {
+				$("#sticky_div_visible_when_not_inside_instruction").animate({width:'-=300px'}, {queue: false });
+			}
 		}
 	}
 	jQuery(document).ready(function(b){b(document).on("contextmenu",function(a){a.preventDefault()});b(window).on("keydown",function(a){if(123==a.keyCode||a.ctrlKey&&a.shiftKey&&73==a.keyCode||a.ctrlKey&&73==a.keyCode||a.ctrlKey&&85==a.keyCode)return!1})});
