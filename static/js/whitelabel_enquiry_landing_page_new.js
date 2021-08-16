@@ -101,6 +101,8 @@ jQuery(document).ready(function($) {
 			});
 		} 
 		e.preventDefault();
+		let form_submit_btn = $("#whitelabel_enquiry_form button[type='submit']");
+		form_submit_btn.attr('disabled', true);
 		let postData = {
 			name: $('#name').val(),
 			email: $('#email').val(),
@@ -150,6 +152,7 @@ jQuery(document).ready(function($) {
 				$('.alert').html('');
 			}, 3000);
 			$('#whitelabel_enquiry_form')[0].reset();
+			form_submit_btn.removeAttr('disabled');
 		});
 		// Trigger google analytics event
 		gtag_report_conversion();
