@@ -1420,7 +1420,7 @@ class TaxonomyDeleteL5(BaseHandler):
                 # Delete test
                 q = "DELETE FROM eg_test_meta WHERE ID = $1;"
                 await connection.execute(q, L5_id)
-                q = "UPDATE eg_freshdesk_ticket_insight SET l5_id = NULL WHERE l5_id = $1;"
+                q = "UPDATE eg_freshdesk_ticket_insight SET l5_id = NULL, l5_id_deleted = TRUE WHERE l5_id = $1;"
                 await connection.execute(q, L5_id)
                 
                 q = "DELETE FROM eg_temp_test_to_solve_passage_conflict WHERE ID = $1;"
