@@ -191,7 +191,7 @@ class ECatalog_L2Single(BaseHandler):
                 q = '''
                     SELECT L0.ID AS l0_id, COALESCE(EES.exam_name, L0.exam_name) AS l0_name,
                            L1.ID AS l1_id, COALESCE(EES_L1.exam_name, L1.exam_name) AS l1_name, COALESCE(EES_L2.exam_name, L2.exam_name) AS l2_name,
-                           L2.seo_page_title, L2.seo_exam_name, L2.show_article_individually
+                           L2.seo_page_title, L2.seo_exam_name
                     FROM eg_exams AS L2
                     INNER JOIN eg_%s_exam_subscription AS EES_L2 ON EES_L2.ID = L2.ID
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
@@ -221,12 +221,8 @@ class ECatalog_L2Single(BaseHandler):
             'seo_l2_name': res['seo_exam_name'],
             'L2Single_desc_path': file_abspath,
             'priv_L2Single_desc_path': priv_file_abspath,
-            'current_year': datetime.now().year,
-            'show_article_individually': 1
+            'current_year': datetime.now().year
         }
-        if self.eg_hosttable_prefix == int(os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')):
-            if not res['show_article_individually']:
-                data['show_article_individually'] = 0
         if self.eg_hosttable_prefix == 489:
             data['seo_l2_name'] = res['l2_name']       # Replace seo_exam_name to exam_name
 
