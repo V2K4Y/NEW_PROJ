@@ -7214,9 +7214,10 @@ class ContentAllTest(BaseHandler):
                                         WHERE EGB.test_id = $1;
                                         '''
                                     db_result_book_data = await connection.fetch(q, l5_id)
-                                book_list = ['"%s %s"' % (_['book_title'], _['book_subtitle']) for _ in db_result_book_data]
-                                book_name_list = ', '.join(book_list)
-                                return self.write_api_response("", False, msg="Status can't be changed because this test is using in %s book" % book_name_list)
+                                if db_result_book_data:
+                                    book_list = ['"%s %s"' % (_['book_title'], _['book_subtitle']) for _ in db_result_book_data]
+                                    book_name_list = ', '.join(book_list)
+                                    return self.write_api_response("", False, msg="Status can't be changed because this test is using in %s book" % book_name_list)
                         activity_type = 1
                         activity_change_description = "Previous: %s\nChanged to: %s" % (_['visibility'], test_visibility)
                         tracking_info_list.append([l5_id, self.current_user, activity_type, activity_change_description])
