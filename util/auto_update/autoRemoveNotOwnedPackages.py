@@ -704,6 +704,12 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 # Below are the custom L0 packages that were create on client's request
                 [11871, 11879]
             ]
+        },
+        # onlineabhyas.com
+        613: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [969, 981],
+            'package_owned_ranges': None
         }
     }
 
