@@ -484,10 +484,10 @@ def vaibhav(method):
             # 1         - Shashwat
             # 47        - Dayamoy
             # 120       - Rohit Manglik
-            # 1938      - Vaibhav
             # 41385     - Anusar Srivastava
+            # 2751923   - Raghav Jha
             # 3067158   - Shweta Dwivedi
-            if self.current_user in [1, 47, 120, 1938, 41385, 3067158]:
+            if self.current_user in [1, 47, 120, 41385, 2751923, 3067158]:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper
