@@ -4172,16 +4172,21 @@ class PackageDetailsAjax(BaseHandler):
 
         elif version == '2':
             response_ds = dict()
+            final_package_name_parts = list()   # "final_package_name_parts" array is used to dynamically create the package name that will be sent to the cart to help people understand what was being purchased.
             if ts_pack_id:
                 package_ts = [db_result_package_ts['pack_name'], db_result_package_ts['description'], db_result_package_ts['pack_curr_price'], db_result_package_ts['pack_orig_price'], db_result_package_ts['validity'], ts_pack_id, db_result_package_ts['package_active']]
                 response_ds['package_ts'] = package_ts
+                final_package_name_parts.append(db_result_package_ts['pack_name'])
             if pi_pack_id:
                 package_pi = [db_result_package_pi['id'], db_result_package_pi['pi_sessions_count'], float(db_result_package_pi['curr_price'])]
                 response_ds['package_pi'] = package_pi
+                final_package_name_parts.append("Mock Interview Pack")
             if book_id:
                 book_details = [db_result_book_details['id'], '%s %s' % (db_result_book_details['book_title'], db_result_book_details['book_subtitle']), float(db_result_book_details['curr_price']), db_result_book_details['all_img_links'], float(db_result_book_details['orig_price'])]
                 response_ds['book_details'] = book_details
+                final_package_name_parts.append(db_result_book_details['book_title'] + " Book")
 
+            response_ds['final_package_name'] = ' + '.join(final_package_name_parts)
             response_ds['payment_gateway_data'] = payment_gateway_status
 
         self.write_api_response(response_ds)
