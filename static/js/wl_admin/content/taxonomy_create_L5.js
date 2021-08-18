@@ -1154,6 +1154,8 @@ function resetCardOnTaxonomyChange() {
     SEC_COUNT = 0;
     QUE_TAG_COUNT = 0;
     TAG_DIFFICULTY_MAPPING = {};
+    SEC_LEVEL_ROW_COUNT = 0;
+    VISITED_L2_AND_L3_IN_SECTION = {};
     $('.card_002, .card_003').fadeOut(500);    // Hide cards for Test name and section details
     $('.test_detail').html('');    // Clear section details HTML
     $('#add_section_btn_txt').html('Add sections');    // Rename button as it will changed to "Add More Sections" when section is created
