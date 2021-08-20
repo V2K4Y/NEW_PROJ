@@ -49,7 +49,7 @@ function updateTestDetails(l5_id) {
 
         // Update Test Details
         $('#test_details input[name="test_name"]').val(test_data[0]);                    // update test_Name Input
-        $('input[name="duration"]').val(test_data[2]);                                   // update test_duration
+        $('input[name="duration"]').val(Math.floor(test_data[2] / 60));                  // update test_duration
         $('#test_details').fadeTo(500, 1);
 
         // Update Test Section Details
@@ -95,7 +95,8 @@ function createTestSectionCards(qdata, sect_data, custom_features) {
             <div class="form-group row sec_timing" style="display: none">
                 <label class="col-md-3 col-form-label">Section Time</label>
                 <div class="col-md-9">
-                    <input class="form-control" type="number" name="sec_time_${node.sec_id}" min="0" max="10800" placeholder="Maximum time in seconds" value="${node.sec_time || 0}" required>
+                    <input class="form-control" type="number" name="sec_time_${node.sec_id}" min="0" max="10800" placeholder="Maximum time in minutes" value="${(node.sec_time / 60) || 0}">
+                    <div class="text-muted small" style="text-align:left">Section time in minutes.</div>
                 </div>
             </div>`;
 
@@ -168,27 +169,37 @@ function updateTaxonomyLevel(l5_id) {
 }
 
 function submitCheck() {
+    let duration = $('input[name="duration"]').val();
     if ($('input[name="enable_sec_timing"]').prop("checked")) {
         // Update test duration by "total_section_time" if "sectional_timing" is enabled
-        var total_sec_time = 0;
-        $('.sec_timing').each(function() {
-            var el = $(this).find('input');
-            total_sec_time += parseInt($(el).val());
+        let total_sec_time = 0;
+        $('.sec_timing').each(function () {
+            let el = $(this).find('input');
+            let sec_time = $(el).val();
+            total_sec_time += parseInt(sec_time);
+            $(el).val(sec_time * 60);   // converting in second
         });
-
-        $('input[name="duration"]').val(total_sec_time);
+        $('input[name="duration"]').val(total_sec_time * 60);
     }
-
-    var form_handle = $('form');
+    else {
+        $('input[name="duration"]').val(duration * 60);
+    }
+    
+    let form_handle = $('form');
     if (!form_handle[0].checkValidity() ) {
         form_handle.find(':submit').click();
         return;
     }
 
-    var url = '/wl_admin/content/edit_test_properties?action=edit_test_properties';
-    var formData = new FormData($('form')[0]);
-    var l5_id = $('#L5').val();
+    let url = '/wl_admin/content/edit_test_properties?action=edit_test_properties';
+    let formData = new FormData($('form')[0]);
+    let l5_id = $('#L5').val();
     formData.append('l5_id', l5_id);
+    $('input[name="duration"]').val(duration);
+    $('.sec_timing').each(function () {
+        let el = $(this).find('input');
+        $(el).val($(el).val() / 60);   // converting in minute
+    });
 
     $.ajax({
         type: 'POST',
