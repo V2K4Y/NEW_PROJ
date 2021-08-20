@@ -1533,7 +1533,7 @@ class TaxonomyCreateL5(BaseHandler):
             In other cases questions data list will be sorted in decreasing order according to the questions count in the same pid  
         '''
         # CASE: Need questions count or data list
-        q_select_column = "COUNT(1) OVER()" if show_count else "EGQTMPL.l5_id, EGQTMPL.sec_id, ARRAY_AGG(EGQTMPL.q_id) as qid,  EGQTMPL.pid, COUNT(EGQTMPL.q_id)"
+        q_select_column = "COUNT(1) OVER()" if show_count else "EGQTMPL.l5_id, EGQTMPL.sec_id, ARRAY_AGG(EGQTMPL.q_id ORDER BY EGQTMPL.order_sign_idx_1 ASC) as qid,  EGQTMPL.pid, COUNT(EGQTMPL.q_id)"
         q_group_by = "GROUP BY (EGQTMPL.l5_id, EGQTMPL.sec_id, EGQTMPL.q_id)" if show_count else "GROUP BY (EGQTMPL.l5_id, EGQTMPL.sec_id, EGQTMPL.pid %s)" % q_group_by_test_date_created
         q_order_by = "" if show_count else "ORDER BY %s COUNT(EGQTMPL.q_id) DESC" % q_order_by_test_date_created
 
@@ -1597,7 +1597,7 @@ class TaxonomyCreateL5(BaseHandler):
                 SELECT %s
                 FROM (
                     SELECT DISTINCT ON (EGQTMP.que_signature)
-                    EGQTMP.l5_id, EGQTMP.sec_id, EGQTMP.q_id, EGQTMP.pid 
+                    EGQTMP.l5_id, EGQTMP.sec_id, EGQTMP.q_id, EGQTMP.order_sign_idx_1, EGQTMP.pid 
                     FROM eg_global_question_tag_mapping AS EGQTMP
                     INNER JOIN (
                         SELECT EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id
