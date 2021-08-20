@@ -5191,7 +5191,8 @@ async def edwaarPrePayment(self, txnid, final_package_name, final_amount, user):
             if transaction_confirmation_response_data.get('status') == 'Success':
                 response_ds = {
                     'gateway_txnid': transaction_confirmation_response_data['data']['txn_id'],
-                    'package_name': final_package_name
+                    'package_name': final_package_name,
+                    'txnid' : txnid 
                 }
                 self.write_api_response(response_ds)
                 return transaction_confirmation_response_data['data']['txn_id']

@@ -43,7 +43,7 @@ function getPackageDetails() {
     $.post(url, data).done(function(response) {
         if (response.status) {
             PACKAGE_DETAILS = response.result.data;
-
+            
             let html = '';
             if ( (Object.keys(PACKAGE_DETAILS)).length > 0) {
                 html = `
@@ -237,7 +237,7 @@ function initEdwaarPayment() {
     $.post(url, JSON.stringify(data)).done(function(response){
         if(response.status){
             let data = response.result.data;
-            completeEdwaarPayment(data);
+            completeEdwaarPayment(data, data.txnid);
         }
         else {
             alert(response.msg);
@@ -249,7 +249,7 @@ function initEdwaarPayment() {
     return false;
 }
 
-function completeEdwaarPayment(data) {
+function completeEdwaarPayment(data, txnid) {
     let url ='/payment/gateways/edwaar';
     $.post(url, JSON.stringify(data)).done(function(response){
         if(response.status){
@@ -258,6 +258,7 @@ function completeEdwaarPayment(data) {
             $("#coupon_form").hide();
             $("#purchase_details").hide();
             $("#purchase_complete").fadeIn(200);
+            showPaymentScript('Edwaar', txnid);
         }
         else {
             alert(response.msg);
@@ -267,6 +268,25 @@ function completeEdwaarPayment(data) {
     }).always(function() {
         $("#purchase_package_btn").prop('disabled', false);
     });
+}
+
+function showPaymentScript(gateway_type, txnid) {
+    $('#validity').html(PACKAGE_DETAILS.validity);
+    $('#price').html('₹' + PACKAGE_DETAILS.pack_price);
+    $('#total_price').html('₹' + PACKAGE_DETAILS.pack_price);
+    $('#name').html(USER_DETAILS.user_name);
+    $('#email').html(USER_DETAILS.user_email);
+    $('#phone').html(USER_DETAILS.user_phone);
+    $('#payment_gateway').html(gateway_type);
+    $('#txnid').html(txnid);
+    let today = new Date();
+    let dd = String(today.getDate()).padStart(2, '0');
+    let mm = String(today.getMonth() + 1).padStart(2, '0');
+    let yyyy = today.getFullYear();
+    today = mm + '/' + dd + '/' + yyyy;
+    $('#date').html(today);
+    $('.purchase_script').show();
+    $('#package_purchase_html').hide();
 }
 
 function createNewUser() {
