@@ -6,6 +6,7 @@ let SEC_LEVEL_ROW_COUNT = 0;
 let VISITED_L2_AND_L3_IN_SECTION = {};
 let MODE = "";
 let TAG_DIFFICULTY_MAPPING = {};
+let PARSED_TEST_CONFIG_DATA = {};
 
 window.onload = init;
 // ###################################
@@ -922,165 +923,205 @@ function openImportTestConfigModal() {
     $('#import_test_config_modal').modal('show');
 }
 
-function importTestConfiguration() {
+function genrateSectionDataHtmlForTestConfiguration() {
+    $('#ajax_loader').fadeIn();
+    setTimeout(() => {
+        let test_config_sections_data = PARSED_TEST_CONFIG_DATA['sections'];
+        let selected_section_indexes = [];
+        $('#fetch_test_config_modal input[type="checkbox"]:checked').each(function(){
+            selected_section_indexes.push($(this).val());
+        });
+        if (selected_section_indexes.length == 0) {
+            $('#ajax_loader').fadeOut();
+            $('#no_section_selected_error_msg').html('Select atleast one section').fadeIn(1000).delay(2000).fadeOut();
+            return;
+        }
+        $('#fetch_test_config_modal').modal('hide');
+        PARSED_TEST_CONFIG_DATA['sections'] = {};
+        let section_index = 0;
+        $.each(test_config_sections_data, function(sec_indx, sec_data) {
+            if(selected_section_indexes.includes(sec_indx)){
+                PARSED_TEST_CONFIG_DATA['sections'][section_index] = sec_data;
+                section_index += 1;
+            }
+        });
+        let error_in_prev_sec = false;
+        let test_lang_supported = PARSED_TEST_CONFIG_DATA.lang_supported;
+        let test_sec_timing = PARSED_TEST_CONFIG_DATA.sec_timing;
+        $('#duration').val(parseInt(PARSED_TEST_CONFIG_DATA.duration)/60);
+        $('#lang_supported').val(test_lang_supported);
+        if(test_sec_timing) {
+            $('#enable_sec_timing').trigger('click');
+        }
+        let current_que_tag_row_index = QUE_TAG_COUNT;    // It is used for the count of available question tag rows added in all sections
+        $.each(PARSED_TEST_CONFIG_DATA.sections, function(sec_index, sec_details) {
+            if (error_in_prev_sec) {
+                return;
+            }
+            let current_sec_index = SEC_COUNT;
+            let pos_marks_json = [];
+            let neg_marks_json = [];
+
+            $('#add_section_btn').trigger('click');
+
+            $.each(sec_details.sect_name, function(lang_code, sect_name) {
+                $(`input[name="sect_name_${current_sec_index}_${lang_code}"]`).val(sect_name);
+                $(`input[name="sect_name_${current_sec_index}_${lang_code}"]`).val(sect_name);
+            });
+
+            $.each(sec_details.pos_marks_list, function(idx, mark_pos) {
+                pos_marks_json.push({
+                    id: mark_pos,
+                    text: mark_pos,
+                    selected: true
+                });
+            });
+            $(`#mark_pos_${current_sec_index}`).select2({ data: pos_marks_json});
+
+            $.each(sec_details.neg_marks_list, function(idx, mark_neg) {
+                neg_marks_json.push({
+                    id: mark_neg,
+                    text: mark_neg,
+                    selected: true
+                });
+            });
+            $(`#mark_neg_${current_sec_index}`).select2({ data: neg_marks_json});
+
+            let selected_source_exams = sec_details.selected_source_exams;
+            let selected_l2_ids = Object.keys(selected_source_exams);
+            
+            if (selected_l2_ids.length) {
+                $(`#check_all_exam_${current_sec_index}`).removeAttr('checked');
+            }
+
+            $(`#sec_que_template_${current_sec_index}`).val(sec_details.sec_qtmpl_list).trigger('change');
+            $(`#sec_total_option_${current_sec_index}`).val(sec_details.total_option).trigger('change');
+            if (test_sec_timing) {
+                $(`#sec_time_${current_sec_index}`).val(sec_details.sec_time / 60).trigger('change');
+            }
+
+            for (let tag_row_index = 0; tag_row_index < sec_details.topic_tag.length; tag_row_index++) {
+                tag_details = sec_details.topic_tag[tag_row_index]
+                if (error_in_prev_sec) {
+                    return;
+                }
+
+                $(`#add_questions_${current_sec_index}`).trigger('click');
+
+                if (tag_row_index == 0) {
+                    if (selected_l2_ids.length) {
+                        l4_tag_count = 0;
+                        $.each(selected_source_exams, function(l2, l3_ids){
+                            $.each(l3_ids, function(l3, l4_ids){
+                                if(l4_tag_count !== 0){
+                                    $(`#add_more_L4`).trigger('click');
+                                }
+                                // select L2
+                                $.ajax({
+                                    url: `/wl_admin/content/add_test?action=get_l2_name`,
+                                    data: {
+                                        'l2_ids': JSON.stringify(selected_l2_ids)
+                                    },
+                                    async: false
+                                }).done(function(resp) {
+                                    let l2_exams_select_node = `#select_l2_exams_${l4_tag_count}_${current_sec_index}`;
+                                    initializeSectionalL2ExamSelect2(
+                                        l2_exams_select_node,
+                                        data = resp.result.data
+                                    );
+                                    $(l2_exams_select_node).val(l2).trigger('change');
+                                    // select L3
+                                    let l3_exams_select_node = `#select_l3_exams_${l4_tag_count}_${current_sec_index}`;
+                                    $(l3_exams_select_node).val(l3).trigger('change');
+                                    // select L4
+                                    let l4_exams_select_node = `#select_l4_exams_${l4_tag_count}_${current_sec_index}`;
+                                    $(l4_exams_select_node).val(l4_ids).trigger('change');
+                                });
+                                l4_tag_count += 1;
+                            });
+                        });
+                    }
+                }
+
+                $.ajax({
+                    url: `/wl_admin/content/add_test?action=get_question_tag_name_by_tag_id&tag_id=${tag_details.tag_id}`,
+                    async: false
+                }).done(function(resp) {
+                    let tag_name = resp.result.data;
+                    if (tag_name === null) {
+                        alert(`● One of the tag was deleted.\n● Therefore any configuration update after that tag in that section is stopped.`);
+                        error_in_prev_sec = true;
+                        return;
+                    }
+                    let que_tag_select_node = `select[name="${getTagRowInputName('que_tags', sec_index, current_que_tag_row_index)}"]`;
+                    initializeTopicTagSelect2(
+                        que_tag_select_node,
+                        data = [{ id: tag_details.tag_id, text: tag_name, selected: true }]
+                    );
+                    $(que_tag_select_node).trigger('change');
+
+                    $(`select[name="${getTagRowInputName('que_template', sec_index, current_que_tag_row_index)}"]`).val(tag_details.qtmpl_list).trigger('change');
+                    $(`select[name="${getTagRowInputName('total_option', sec_index, current_que_tag_row_index)}"]`).val(tag_details.total_options_allowed).trigger('change');
+                    $(`select[name="${getTagRowInputName('que_difficulty', sec_index, current_que_tag_row_index)}"]`).val(tag_details.difficulty_level).trigger('change');
+                    $(`select[name="${getTagRowInputName('pos_mark', sec_index, current_que_tag_row_index)}"]`).val(tag_details.pos_marks).trigger('change');
+                    $(`select[name="${getTagRowInputName('neg_mark', sec_index, current_que_tag_row_index)}"]`).val(tag_details.neg_marks).trigger('change');
+                    let total_avail_que = parseInt($(`input[name="${getTagRowInputName('que_total', sec_index, current_que_tag_row_index)}"]`).val());
+                    let que_required = parseInt(tag_details.total_questions_added);
+                    let all_selected_q_tmpl = $(`select[name="${getTagRowInputName('que_template', sec_index, current_que_tag_row_index)}"] option:selected`).toArray().map(item => item.text).join(', ');
+                    let que_difficulty_text = $(`select[name="${getTagRowInputName('que_difficulty', sec_index, current_que_tag_row_index)}"] option:selected`)[0].text;
+                    if (total_avail_que < que_required) {
+                        alert(`● Section "${PARSED_TEST_CONFIG_DATA.sections[0].sect_name[test_lang_supported[0]]}" needed ${que_required} questions with below combination, out of which 0 questions are available.\n    (1.) Tag Name: ${tag_name}\n    (2.) Que. Type: ${all_selected_q_tmpl}\n    (3.) Total Option: ${tag_details.total_options_allowed}\n    (4.) Dificulty Level: ${que_difficulty_text}\n\n● Therefore any configuration update after that tag in that section is stopped.`);
+                        error_in_prev_sec = true;
+                        return;
+                    }
+                    $(`input[name="${getTagRowInputName('que_required', sec_index, current_que_tag_row_index)}"]`).val(tag_details.total_questions_added).trigger('change');
+
+                    $(`button[name="${getTagRowInputName('que_confirm_btn', sec_index, current_que_tag_row_index)}"]`).trigger('click');
+                });
+                current_que_tag_row_index += 1;
+            }
+        });
+        $('#ajax_loader').fadeOut();
+    }, 1000);
+}
+
+function fetchTestConfiguration() {
     if (!$(`#import_test_config_modal form`)[0].checkValidity()) {
         $(`#import_test_config_modal form`).find(':submit').click();
         return;
     }
     $('#import_test_config_modal').modal('hide');
     $('#ajax_loader').fadeIn();
-    setTimeout(() => {
-        $.ajax({
-            url: `/wl_admin/content/add_test?action=get_topic_wise_created_test_configuration_data&test_id=${$(`input[name="import_test_id"]`).val()}`,
-        }).done(function(response) {
-            if(response.status) {
-                let error_in_prev_sec = false;
-                let test_config_data = JSON.parse(response.result.data);
-                let test_lang_supported = test_config_data.lang_supported;
-                let test_sec_timing = test_config_data.sec_timing;
-                $('#duration').val(parseInt(test_config_data.duration)/60);
-                $('#lang_supported').val(test_lang_supported);
-                if(test_sec_timing) {
-                    $('#enable_sec_timing').trigger('click');
-                }
-                let current_que_tag_row_index = QUE_TAG_COUNT;    // It is used for the count of available question tag rows added in all sections
-                $.each(test_config_data.sections, function(sec_index, sec_details) {
-                    if (error_in_prev_sec) {
-                        return;
-                    }
-                    let current_sec_index = SEC_COUNT;
-                    let pos_marks_json = [];
-                    let neg_marks_json = [];
-
-                    $('#add_section_btn').trigger('click');
-
-                    $.each(sec_details.sect_name, function(lang_code, sect_name) {
-                        $(`input[name="sect_name_${current_sec_index}_${lang_code}"]`).val(sect_name);
-                        $(`input[name="sect_name_${current_sec_index}_${lang_code}"]`).val(sect_name);
-                    });
-
-                    $.each(sec_details.pos_marks_list, function(idx, mark_pos) {
-                        pos_marks_json.push({
-                            id: mark_pos,
-                            text: mark_pos,
-                            selected: true
-                        });
-                    });
-                    $(`#mark_pos_${current_sec_index}`).select2({ data: pos_marks_json});
-
-                    $.each(sec_details.neg_marks_list, function(idx, mark_neg) {
-                        neg_marks_json.push({
-                            id: mark_neg,
-                            text: mark_neg,
-                            selected: true
-                        });
-                    });
-                    $(`#mark_neg_${current_sec_index}`).select2({ data: neg_marks_json});
-
-                    let selected_source_exams = sec_details.selected_source_exams
-                    let selected_l2_ids = Object.keys(selected_source_exams)
-                    
-                    if (selected_l2_ids.length) {
-                        $(`#check_all_exam_${current_sec_index}`).removeAttr('checked');
-                    }
-
-                    $(`#sec_que_template_${current_sec_index}`).val(sec_details.sec_qtmpl_list).trigger('change');
-                    $(`#sec_total_option_${current_sec_index}`).val(sec_details.total_option).trigger('change');
-                    if (test_sec_timing) {
-                        $(`#sec_time_${current_sec_index}`).val(sec_details.sec_time / 60).trigger('change');
-                    }
-
-                    for (let tag_row_index = 0; tag_row_index < sec_details.topic_tag.length; tag_row_index++) {
-                        tag_details = sec_details.topic_tag[tag_row_index]
-                        if (error_in_prev_sec) {
-                            return;
-                        }
-
-                        $(`#add_questions_${current_sec_index}`).trigger('click');
-
-                        if (tag_row_index == 0) {
-                            if (selected_l2_ids.length) {
-                                l4_tag_count = 0;
-                                $.each(selected_source_exams, function(l2, l3_ids){
-                                    $.each(l3_ids, function(l3, l4_ids){
-                                        if(l4_tag_count !== 0){
-                                            $(`#add_more_L4`).trigger('click');
-                                        }
-                                        // select L2
-                                        $.ajax({
-                                            url: `/wl_admin/content/add_test?action=get_l2_name`,
-                                            data: {
-                                                'l2_ids': JSON.stringify(selected_l2_ids)
-                                            },
-                                            async: false
-                                        }).done(function(resp) {
-                                            let l2_exams_select_node = `#select_l2_exams_${l4_tag_count}_${current_sec_index}`;
-                                            initializeSectionalL2ExamSelect2(
-                                                l2_exams_select_node,
-                                                data = resp.result.data
-                                            );
-                                            $(l2_exams_select_node).val(l2).trigger('change');
-                                            // select L3
-                                            let l3_exams_select_node = `#select_l3_exams_${l4_tag_count}_${current_sec_index}`;
-                                            $(l3_exams_select_node).val(l3).trigger('change');
-                                            // select L4
-                                            let l4_exams_select_node = `#select_l4_exams_${l4_tag_count}_${current_sec_index}`;
-                                            $(l4_exams_select_node).val(l4_ids).trigger('change');
-                                        });
-                                        l4_tag_count += 1;
-                                    });
-                                });
-                            }
-                        }
-
-                        $.ajax({
-                            url: `/wl_admin/content/add_test?action=get_question_tag_name_by_tag_id&tag_id=${tag_details.tag_id}`,
-                            async: false
-                        }).done(function(resp) {
-                            let tag_name = resp.result.data;
-                            if (tag_name === null) {
-                                alert(`● One of the tag was deleted.\n● Therefore any configuration update after that tag in that section is stopped.`);
-                                error_in_prev_sec = true;
-                                return;
-                            }
-                            let que_tag_select_node = `select[name="${getTagRowInputName('que_tags', sec_index, current_que_tag_row_index)}"]`;
-                            initializeTopicTagSelect2(
-                                que_tag_select_node,
-                                data = [{ id: tag_details.tag_id, text: tag_name, selected: true }]
-                            );
-                            $(que_tag_select_node).trigger('change');
-
-                            $(`select[name="${getTagRowInputName('que_template', sec_index, current_que_tag_row_index)}"]`).val(tag_details.qtmpl_list).trigger('change');
-                            $(`select[name="${getTagRowInputName('total_option', sec_index, current_que_tag_row_index)}"]`).val(tag_details.total_options_allowed).trigger('change');
-                            $(`select[name="${getTagRowInputName('que_difficulty', sec_index, current_que_tag_row_index)}"]`).val(tag_details.difficulty_level).trigger('change');
-                            $(`select[name="${getTagRowInputName('pos_mark', sec_index, current_que_tag_row_index)}"]`).val(tag_details.pos_marks).trigger('change');
-                            $(`select[name="${getTagRowInputName('neg_mark', sec_index, current_que_tag_row_index)}"]`).val(tag_details.neg_marks).trigger('change');
-                            let total_avail_que = parseInt($(`input[name="${getTagRowInputName('que_total', sec_index, current_que_tag_row_index)}"]`).val());
-                            let que_required = parseInt(tag_details.total_questions_added)
-                            let all_selected_q_tmpl = $(`select[name="${getTagRowInputName('que_template', sec_index, current_que_tag_row_index)}"] option:selected`).toArray().map(item => item.text).join(', ');
-                            let que_difficulty_text = $(`select[name="${getTagRowInputName('que_difficulty', sec_index, current_que_tag_row_index)}"] option:selected`)[0].text;
-                            if (total_avail_que < que_required) {
-                                alert(`● Section "${test_config_data.sections[0].sect_name[test_lang_supported[0]]}" needed ${que_required} questions with below combination, out of which 0 questions are available.\n    (1.) Tag Name: ${tag_name}\n    (2.) Que. Type: ${all_selected_q_tmpl}\n    (3.) Total Option: ${tag_details.total_options_allowed}\n    (4.) Dificulty Level: ${que_difficulty_text}\n\n● Therefore any configuration update after that tag in that section is stopped.`);
-                                error_in_prev_sec = true;
-                                return;
-                            }
-                            $(`input[name="${getTagRowInputName('que_required', sec_index, current_que_tag_row_index)}"]`).val(tag_details.total_questions_added).trigger('change');
-
-                            $(`button[name="${getTagRowInputName('que_confirm_btn', sec_index, current_que_tag_row_index)}"]`).trigger('click');
-                        });
-                        current_que_tag_row_index += 1
-                    }
-                });
+    let url = `/wl_admin/content/add_test?action=get_topic_wise_created_test_configuration_data&test_id=${$(`input[name="import_test_id"]`).val()}`;
+    $.get(url, function(response) {
+        if(response.status) {
+            PARSED_TEST_CONFIG_DATA = JSON.parse(response.result.data);
+            let section_data = PARSED_TEST_CONFIG_DATA['sections'];
+            let sec_count = (Object.keys(section_data)).length;
+            let html = `
+                <tr>
+                    <th style="padding:1px 20px; text-align:center;">S.No.</th>
+                    <th style="padding:1px 20px; text-align:center;">Section Name</th>
+                    <th style="padding:1px 20px; text-align:center;">Select Section</th>
+                </tr>`
+            for(let sec_index = 0; sec_index < sec_count; sec_index++){
+                html += `
+                    <tr>
+                        <td style="padding:2px 30px; text-align:center;">${sec_index + 1}</td>
+                        <td style="padding:2px 70px; text-align:center;">${section_data[sec_index]['sect_name'][1]}</td>
+                        <td style="padding:2px 70px; text-align:center;"><input type="checkbox" value="${sec_index}" checked></td>
+                    </tr>`;
             }
-            else{
-                generateAlert(false, response.msg);
-                $('#infoModal').modal("hide");
-            }
-        })
-        .always(function() {
-            $('#ajax_loader').fadeOut();
-        });
-    }, 1000);
+            $('#fetch_test_config_modal table').html(html);
+            $('#fetch_test_config_modal h4').html(`Select Sections to Import (Test ID: ${$(`input[name="import_test_id"]`).val()})`)
+            $('#fetch_test_config_modal').modal();
+        }
+        else{
+            generateAlert(false, response.msg);
+            $('#infoModal').modal("hide");
+        }
+        $('#ajax_loader').fadeOut();
+    });
 }
 
 function questionsTemplateSectionalLavel(sec_index){
@@ -1156,6 +1197,7 @@ function resetCardOnTaxonomyChange() {
     TAG_DIFFICULTY_MAPPING = {};
     SEC_LEVEL_ROW_COUNT = 0;
     VISITED_L2_AND_L3_IN_SECTION = {};
+    PARSED_TEST_CONFIG_DATA = {};
     $('.card_002, .card_003').fadeOut(500);    // Hide cards for Test name and section details
     $('.test_detail').html('');    // Clear section details HTML
     $('#add_section_btn_txt').html('Add sections');    // Rename button as it will changed to "Add More Sections" when section is created

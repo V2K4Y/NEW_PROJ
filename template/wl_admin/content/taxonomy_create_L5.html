@@ -310,7 +310,7 @@
                         <form>
                             <input type="number" class="form-control" name="import_test_id" min="1" required />
                             <input type="submit" style="display:none;">
-                            <button class="btn btn-sm btn-primary mt-3" type="button" onclick="importTestConfiguration()">
+                            <button class="btn btn-sm btn-primary mt-3" type="button" onclick="fetchTestConfiguration()">
                                 <i class="fa fa-dot-circle-o"></i>&nbsp; Submit
                             </button>
                         </form>
@@ -334,6 +334,28 @@
                 <div class="modal-body">
                     <table class="table table-bordered" style="width:100%;">
                     </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- fetch test configuration modal -->
+<div class="row" style="z-index: 1;">
+    <div class="modal fade" id="fetch_test_config_modal" tabindex="-1" role="dialog" aria-labelledby="fetch_test_config_modal" style="display: none;" aria-hidden="true">
+        <div class="modal-dialog modal-info" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title"></h4>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <table class="table table-bordered" style="width:100%;">
+                    </table>
+                    <div id="no_section_selected_error_msg" style="color: red; align-self: center; font-weight: bold;" ></div>
+                    <button class="btn btn-sm btn-primary mt-3" type="button" onclick="genrateSectionDataHtmlForTestConfiguration()">Import Test</button>
                 </div>
             </div>
         </div>
