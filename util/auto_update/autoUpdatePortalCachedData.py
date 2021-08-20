@@ -87,7 +87,7 @@ async def fetchL2Details(pool, wlc, limit, for_last_four_days=False, escape_l2_i
     async with pool.acquire() as connection:
         # Exam images will be taken from client table means exam subscription table if there is no image url then image url will be taken from global table eg_exams
         q = '''
-            SELECT L2.ID AS l2_id, L2.exam_name AS l2_name, (CASE WHEN LL2.image_url IS NOT NULL THEN LL2.image_url ELSE L2.image_url END) AS image_url, COUNT(1) AS attempted_count
+            SELECT L2.ID AS l2_id, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name, COALESCE(LL2.image_url, L2.image_url) AS image_url, COUNT(1) AS attempted_count
             FROM eg_%s_user_report AS UR
             INNER JOIN eg_tests AS L5 ON L5.ID = UR.test_id
             INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
@@ -95,7 +95,7 @@ async def fetchL2Details(pool, wlc, limit, for_last_four_days=False, escape_l2_i
             INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
             INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
             %s
-            GROUP BY L2.ID, LL2.image_url
+            GROUP BY L2.ID, LL2.ID
             ORDER BY attempted_count DESC LIMIT %s
             ''' % (wlc['id'], wlc['id'], wlc['id'], mod_optional_q, limit)
         l2s_data = await connection.fetch(q, *optional_q_args)
