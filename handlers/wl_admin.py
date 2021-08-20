@@ -1471,9 +1471,11 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                     if curr_q_no is not None:
                         # Get the existing question id
                         curr_q_id = section['sec_questions'][curr_q_no]['qid']
+                        cur_order_sign_idx_1 = section['sec_questions'][curr_q_no]['order_sign'][1]
                     else:
                         # Get the newly inserted question id (as its newly added it will come on last)
                         curr_q_id = section['sec_questions'][-1]['qid']
+                        cur_order_sign_idx_1 = section['sec_questions'][-1]['order_sign'][1]
                     # If topic id is used update the last_date_used column in l2_tag_mapping table.
                     if qa_topic_id is not None:
                         q = '''
@@ -1486,11 +1488,11 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                         # Inserting or updating language id related to question in eg_global_question_tag_mapping
                         for language_id in lang_supported:
                             q = '''
-                                INSERT INTO eg_global_question_tag_mapping (l5_id, sec_id, q_id, que_topic_id, lang_id, que_template, total_option)
-                                VALUES ($1, $2, $3, $4, $5, $6, $7)
-                                ON CONFLICT (l5_id, sec_id, q_id, lang_id) DO UPDATE SET que_topic_id = $4, que_template = $6, total_option = $7, last_updated = NOW() AT TIME ZONE 'UTC';
+                                INSERT INTO eg_global_question_tag_mapping (l5_id, sec_id, q_id, que_topic_id, lang_id, que_template, total_option, order_sign_idx_1)
+                                VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+                                ON CONFLICT (l5_id, sec_id, q_id, lang_id) DO UPDATE SET que_topic_id = $4, que_template = $6, total_option = $7, order_sign_idx_1 = $8, last_updated = NOW() AT TIME ZONE 'UTC';
                                 '''
-                            await connection.execute(q, L5_id, sec_id, curr_q_id, qa_topic_id, int(language_id), qa_template, len(q_answer_array))
+                            await connection.execute(q, L5_id, sec_id, curr_q_id, qa_topic_id, int(language_id), qa_template, len(q_answer_array), cur_order_sign_idx_1)
 
                     # Updating question difficulty id and passage id in eg_global_question_tag_mapping
                     q = '''
