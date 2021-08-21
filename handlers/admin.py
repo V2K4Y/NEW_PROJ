@@ -2832,41 +2832,28 @@ class AndroidSocialLoginCredentials(BaseHandler):
             fb_app_secret = self.get_body_argument('fb_app_secret', None)
             google_client_id = self.get_body_argument('google_client_id', None)
             
-            # For facebook and google login type
-            if (not fb_key and not google_key):
-                social_login_dict = {"fb_app_id": fb_app_id, "fb_app_secret": fb_app_secret, "google_client_id": google_client_id}   
-                missing_social_login = escape.json_encode(social_login_dict)   
-            
-                async with self.settings['pool'].acquire() as connection:
-                    async with connection.transaction():
-                        q = "UPDATE eg_android_app_packages SET social_signin_credentials=$1 WHERE id=$2;"
-                        await connection.execute(q, missing_social_login, package_id)
-            
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT social_signin_credentials FROM eg_android_app_packages WHERE ID = $1;"
+                social_signin_credentials = await connection.fetchval(q, package_id)
+            social_signin_credentials = escape.json_decode(social_signin_credentials) if social_signin_credentials else dict()
+
             # For facebook login type
-            elif (not fb_key):
-                social_login_dict = {"fb_app_id": fb_app_id, "fb_app_secret": fb_app_secret}
-                missing_social_login = escape.json_encode(social_login_dict) 
-            
-                async with self.settings['pool'].acquire() as connection:
-                    async with connection.transaction():
-                        q = '''
-                            UPDATE eg_android_app_packages SET
-                            social_signin_credentials = social_signin_credentials || $1
-                            WHERE id =$2;
-                            '''
-                        await connection.execute(q, missing_social_login, package_id)
-            
+            if fb_key == 'false':
+                social_signin_credentials['fb_app_id'] = fb_app_id
+                social_signin_credentials['fb_app_secret'] = fb_app_secret
             # For google login type
-            else:
-                google_client_id = escape.json_encode(google_client_id)
-                async with self.settings['pool'].acquire() as connection:
-                    async with connection.transaction():
-                        q = '''
-                            UPDATE eg_android_app_packages 
-                            SET social_signin_credentials =jsonb_set(social_signin_credentials ,'{google_client_id}', $1::jsonb)
-                            WHERE id = $2;
-                            '''
-                        await connection.execute(q, google_client_id, package_id)
+            if google_key == 'false':
+                social_signin_credentials['google_client_id'] = google_client_id
+
+            social_signin_credentials = escape.json_encode(social_signin_credentials)
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        UPDATE eg_android_app_packages 
+                        SET social_signin_credentials = $1
+                        WHERE ID = $2;
+                        '''
+                    await connection.execute(q, social_signin_credentials, package_id)
                     
             self.write_api_response(1)
 
