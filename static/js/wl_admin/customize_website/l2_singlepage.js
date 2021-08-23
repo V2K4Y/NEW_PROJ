@@ -588,7 +588,7 @@ function dataSubmit(page_edit=false, meta_edit=true, keys_edit=false) {
             // If page_edit is happening & new exam was added, existing customization list needs to be updated
             var getting_edited = $(`#edit_l2_${l2_id}`).length != 0;
             if(!getting_edited) {
-                listAllExistingL2Desc(1, false);
+                listAllExistingL2Desc();
             }
         },
         error: function (xhr, status, err) {
