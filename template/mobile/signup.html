@@ -55,8 +55,7 @@
 										</div>
 										<div class="form-group has-error">
 											<input type="password" pattern=".{6,}" name="confirm_password" ng-model="confirm_password" value="{{!confirm_password}}" autocomplete="confirm_password" class="form-control" placeholder="Confirm Password*" required>
-											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.confirm_password.$touched && (sign_up_user1.confirm_password.$error.pattern || sign_up_user1.confirm_password.$error.required)" ng-bind="vernacularStaticTextContent['validation_text'][3]"></span>
-											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.confirm_password.$touched && !sign_up_user1.confirm_password.$error.pattern && (password != confirm_password)" ng-bind="vernacularStaticTextContent['validation_text'][4]"></span>
+											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.confirm_password.$touched && (password != confirm_password)" ng-bind="vernacularStaticTextContent['validation_text'][4]"></span>
 										</div>
 										<div class="form-group has-error" ng-if = "client_configurations.enabled_exam_campuscredentials">
 											<select class="form-control" ng-model="$parent.school_college_name" required>
