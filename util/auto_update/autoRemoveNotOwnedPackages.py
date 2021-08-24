@@ -719,6 +719,15 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'allow_only_owned_packs': False,
             'exclude_packages': [969, 981],
             'package_owned_ranges': None
+        },
+        # testseries.angreziclub.com
+        638 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                # Combo Pack: IT Placement Papers + Skill, Aptitude and Language Test
+                [11880, 11883]
+            ]
         }
     }
 
