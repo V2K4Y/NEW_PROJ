@@ -7340,7 +7340,7 @@ class RenameCategories(BaseHandler):
         return self.write_api_response("", True, msg="Renamed Successfully")
 
 class DeleteQuestion(BaseHandler):
-    @userLevel8
+    @userLevel7
     async def get(self):
         # Cookie presence check of last taxonomy Level from where this handler is rendered ;here it is  L5 not L5 section 
         if not self.get_cookie('qs_L5'):
@@ -7350,7 +7350,7 @@ class DeleteQuestion(BaseHandler):
             return self.write("<h1>Incorrect L5_id</h1>")
         return self.render("wl_admin/content/delete_question.html", rdata=self.eg_hosttable_meta)
     
-    @userLevel8    
+    @userLevel7
     async def post(self):
         action = self.get_argument('action')
         if action == 'deleteQuestion':
