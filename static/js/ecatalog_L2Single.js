@@ -151,6 +151,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	$scope.host_name = window.location.host;
 	$scope.articles_data = [];
 	$scope.show_article_individually = false;
+	$scope.get_test_details_function_load_complete = false;
 	$scope.article_mapping_with_side_bar_ids = null;
 	//Checking if the user is priveleged client
 	$scope.is_priveledged_client = WHITELABEL_PRIVILEDGE_CLIENT;
@@ -261,7 +262,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 					}
 					$('#quiz_cointaoner').show(50);
 					$('#testseries_container').show(100);
-					$('#about').show(100);
+					$scope.get_test_details_function_load_complete = true;
 					$('#about_exam').show(100);
 					$('#no_pack_msg').show(100);
 					$timeout(function() {
