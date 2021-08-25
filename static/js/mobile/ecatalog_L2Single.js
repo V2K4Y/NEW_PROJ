@@ -67,6 +67,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	}
 
 	$scope.goToUnlock = function (arg) {
+		if($scope.allow_clients_to_see_package === false && arg === 'unlockTest'){
+			return;
+		}
 		$(".exam_course_pattern").css("padding", "10px 0 0 0");
 		var t = 100;
 		$timeout(function(){
@@ -83,6 +86,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	}
 	$scope.categoryPopupStatus = false;
 	$scope.all_packages_combined_name = "";
+	$scope.allow_clients_to_see_package = false;
 	$scope.show_name = "";
 	$scope.zero_test = 0;
 	$scope.all_test = {};
@@ -130,7 +134,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.exam_stat = {
 		tests_available: 0,
 		tests_taken: 0,
-		students: 0
+		students: 0,
+		test_and_quizes: 0
 	};
 	$scope.free_test_button_text = 'Start free test';
 	const observer = lozad();
@@ -212,7 +217,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					$scope.exam_stat = {
 						tests_available: $scope.all_test.tests_available,
 						tests_taken: $scope.all_test.tests_taken,
-						students: $scope.all_test.students
+						students: $scope.all_test.students,
+						test_and_quizes: ($scope.all_test.tests_available + $scope.all_test.quizes.length)
 					};
 					$scope.quizes=$scope.all_test.quizes;
 					if ($scope.quizes.length>0)
@@ -331,6 +337,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		$http({ method:'GET', url: url }).then(function(response) {
 			let data = response.data;
 			if (data.status) {
+				$scope.allow_clients_to_see_package = true;
 				$(window).scroll(function() {
 						var obj = document.getElementById("package_section")
 						var rect = obj.getBoundingClientRect();
@@ -547,7 +554,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 						event.preventDefault();
 						$('#Nhm_content').animate({scrollLeft: "+=300px"}, "slow");
 					});
-				  	$('#left-button').click(function() {
+					$('#left-button').click(function() {
 						event.preventDefault();
 						$('#Nhm_content').animate({scrollLeft: "-=300px"}, "slow");
 					});
@@ -661,9 +668,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		function redirectPack() {
 			let l2_id = $window.location.href.split('/tests/')[1].split('/')[0];
 			let val = $("input:radio[name=radio-group-normal]:checked").val();
-			let gram_hatt_cookie = getCookie('gram_hatt_special_user');
-			if (gram_hatt_cookie) {
-				let decoded_data = atob(gram_hatt_cookie);
+			let redirect_cookie = getCookie('gram_hatt_special_user') || getCookie('vle_buy_package');
+			if (redirect_cookie) {
+				let decoded_data = atob(redirect_cookie);
 				let pack_url_encoded = btoa(`${location.origin}${val}`);
 				val = `${decoded_data}&p=${pack_url_encoded}`;
 			}

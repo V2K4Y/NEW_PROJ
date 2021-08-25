@@ -61,40 +61,54 @@ function getWCtable(page_id=1, text=null) {
                 <th>Allow Coupon Menu</th>
                 <th>Show popular exam</th>
                 <th>Show Exam Menu</th>
+                <th>Show Homepage Exam Hierarchy In Vertical</th>
                 <th>Online Pay</th>
                 <th>Allow Customize Extra Pages</th>
                 <th>Allow Online Tests</th>
+                <th>Hide Package</th>
+                <th>Show In Review Tests</th>
+                <th>Restrict Escape From Test</th>
+                <th>Show Quizes</th>
+                <th>Allow Dynamic Test Creation</th>
+                <th>Show News and Current Affairs</th>
                 <!--<th>Allow Test Report PDF Download</th>-->
             </tr>
             `;
             $.each(resp.result.data.clients_data, function(idx, dt) {
                 html += `
-                <tr>
-                    <td>${dt[0]}</td>
-                    <td>${dt[1]}</td>
-                    <td><input type="checkbox" name="payu_exclusive" onclick="submitForm(this)" ${dt[2] ? 'checked':''}></td>
-                    <td><input type="checkbox" name="show_poweredby" onclick="submitForm(this)" ${dt[3] ? 'checked':''}></td>
-                    <td><input type="checkbox" name="ft_allow_clap" onclick="submitForm(this)" ${dt[4] ? 'checked':''}></td>
-                    <td><input type="checkbox" name="ft_allow_offers" onclick="submitForm(this)" ${dt[5] ? 'checked':''}></td>
-                    <td><input type="checkbox" name="ft_allow_offline_pay" onclick="submitForm(this)" ${dt[6] ? 'checked':''}></td>
-                    <td><input type="checkbox" name="ft_allow_sso" onclick="submitForm(this)" ${dt[7] ? 'checked':''}></td>
-                    <td><input type="checkbox" name="ft_allow_l2_single" onclick="submitForm(this)" ${dt[8] ? 'checked':''}></td>
-                    <td><input type="checkbox" name="ft_allow_package_l5_test_limit" onclick="submitForm(this)" ${dt[9] ? 'checked':''}></td>
-                    <td><input type="checkbox" name="ft_disallow_test_reattempt" onclick="submitForm(this, true)" ${'ft_disallow_test_reattempt' in dt[10] ? '':'checked'}></td>
-                    <td><input type="checkbox" name="ft_allow_sitemap" onclick="submitForm(this, true, true)" ${'ft_allow_sitemap' in dt[10] ? 'checked':''}></td>
-                    <td><input type="checkbox" name="ft_allow_coupon_menu" onclick="submitForm(this, true, true)" ${'ft_allow_coupon_menu' in dt[10] ? 'checked':''}></td>
-                    <td><input type="checkbox" name="ft_hide_popular_exams" onclick="submitForm(this, true)" ${'ft_hide_popular_exams' in dt[10] ? '':'checked'}></td>
-                    <td><input type="checkbox" name="show_exam_menu" onclick="submitForm(this, true, true)" ${'show_exam_menu' in dt[10] ? 'checked':''}></td>
-                    <td style="text-align:left;">
-                        <input type="checkbox" id="pg_no_razorpay" name="pg_no_razorpay" onchange="submitForm(this, true)" ${'pg_no_razorpay' in dt[10] ? '':'checked'}>
-                        <label for="pg_no_razorpay">Razorpay</label>
-                        <input type="checkbox" id="pg_no_paytm" name="pg_no_paytm" onchange="submitForm(this, true)" ${'pg_no_paytm' in dt[10] ? '':'checked'}>
-                        <label for="pg_no_paytm">PayTM</label>
+                    <tr>
+                        <td>${dt[0]}</td>
+                        <td>${dt[1]}</td>
+                        <td><input type="checkbox" name="payu_exclusive" onclick="submitForm(this)" ${dt[2] ? 'checked':''}></td>
+                        <td><input type="checkbox" name="show_poweredby" onclick="submitForm(this)" ${dt[3] ? 'checked':''}></td>
+                        <td><input type="checkbox" name="ft_allow_clap" onclick="submitForm(this)" ${dt[4] ? 'checked':''}></td>
+                        <td><input type="checkbox" name="ft_allow_offers" onclick="submitForm(this)" ${dt[5] ? 'checked':''}></td>
+                        <td><input type="checkbox" name="ft_allow_offline_pay" onclick="submitForm(this)" ${dt[6] ? 'checked':''}></td>
+                        <td><input type="checkbox" name="ft_allow_sso" onclick="submitForm(this)" ${dt[7] ? 'checked':''}></td>
+                        <td><input type="checkbox" name="ft_allow_l2_single" onclick="submitForm(this)" ${dt[8] ? 'checked':''}></td>
+                        <td><input type="checkbox" name="ft_allow_package_l5_test_limit" onclick="submitForm(this)" ${dt[9] ? 'checked':''}></td>
+                        <td><input type="checkbox" name="ft_disallow_test_reattempt" onclick="submitForm(this, true)" ${'ft_disallow_test_reattempt' in dt[10] ? '':'checked'}></td>
+                        <td><input type="checkbox" name="ft_allow_sitemap" onclick="submitForm(this, true, true)" ${'ft_allow_sitemap' in dt[10] ? 'checked':''}></td>
+                        <td><input type="checkbox" name="ft_allow_coupon_menu" onclick="submitForm(this, true, true)" ${'ft_allow_coupon_menu' in dt[10] ? 'checked':''}></td>
+                        <td><input type="checkbox" name="ft_hide_popular_exams" onclick="submitForm(this, true)" ${'ft_hide_popular_exams' in dt[10] ? '':'checked'}></td>
+                        <td><input type="checkbox" name="show_exam_menu" onclick="submitForm(this, true, true)" ${'show_exam_menu' in dt[10] ? 'checked':''}></td>
+                        <td><input type="checkbox" name="ft_homepage_exam_vertical_data" onclick="submitForm(this, true, true)" ${'ft_homepage_exam_vertical_data' in dt[10] ? 'checked':''}></td>
+                        <td style="text-align:left;">
+                            <input type="checkbox" id="pg_no_razorpay" name="pg_no_razorpay" onchange="submitForm(this, true)" ${'pg_no_razorpay' in dt[10] ? '':'checked'}>
+                            <label for="pg_no_razorpay">Razorpay</label>
+                            <input type="checkbox" id="pg_no_paytm" name="pg_no_paytm" onchange="submitForm(this, true)" ${'pg_no_paytm' in dt[10] ? '':'checked'}>
+                            <label for="pg_no_paytm">PayTM</label>
                         </td>
                         <td><input type="checkbox" name="ft_allow_customize_extra_pages" onclick="submitForm(this, true, true)" ${'ft_allow_customize_extra_pages' in dt[10] ? 'checked':''}></td>
-                        <!--<td><input type="checkbox" name="ft_allow_test_report_pdf" onclick="submitForm(this, true, true)" ${'ft_allow_test_report_pdf' in dt[10] ? 'checked':''}></td>-->
                         <td><input type="checkbox" name="ft_allow_online_tests" onclick="submitForm(this, true, true)" ${'ft_allow_online_tests' in dt[10] ? 'checked':''}></td>
-                </tr>`;
+                        <td><input type="checkbox" name="ft_hide_packages" onclick="submitForm(this, true, true)" ${'ft_hide_packages' in dt[10] ? 'checked':''}></td>
+                        <td><input type="checkbox" name="ft_show_in_review_tests" onclick="submitForm(this, true, true)" ${'ft_show_in_review_tests' in dt[10] ? 'checked':''}></td>
+                        <td><input type="checkbox" name="ft_test_security_mechanisms" onclick="submitForm(this, true, true)" ${'ft_test_security_mechanisms' in dt[10] ? 'checked':''}></td>
+                        <td><input type="checkbox" name="ft_show_quizes" onclick="submitForm(this, true, true)" ${'ft_show_quizes' in dt[10] ? 'checked':''}></td>
+                        <td><input type="checkbox" name="ft_dynamic_test_creation" onclick="submitForm(this, true, true)" ${'ft_dynamic_test_creation' in dt[10] ? 'checked':''}></td>
+                        <td><input type="checkbox" name="ft_show_news_and_current_affairs" onclick="submitForm(this, true, true)" ${'ft_show_news_and_current_affairs' in dt[10] ? 'checked':''}></td>
+                        <!--<td><input type="checkbox" name="ft_allow_test_report_pdf" onclick="submitForm(this, true, true)" ${'ft_allow_test_report_pdf' in dt[10] ? 'checked':''}></td>-->
+                    </tr>`;
             });
             html = `
                 <table border="1" width="1000" align="center">

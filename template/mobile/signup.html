@@ -35,13 +35,13 @@
 										<span class="ts_lg_text" ng-bind="vernacularStaticTextContent['fill_details']"></span>
 									</div>
 									<p class="text-danger" ng-if="otp_data.error" ng-bind="otp_data.error"></p>
-									<form class="ts_lgForm" name="sign_up_user1" ng-show="signup_process < 2 && hostName != 'recruitment.edugorilla.com'" ng-submit="signup()">
+									<form class="ts_lgForm" name="sign_up_user1" ng-show="signup_process < 2 && hostName != 'recruitment.edugorilla.com'" ng-submit="{% if r_data['id'] == 479 %} signupVerifyMobile() {% else %} signup() {% end %}">
 										<div class="form-group has-error">
 											<input type="text" pattern="[A-Za-z. ]{1,80}" name="full_name" ng-model="full_name" value="{{!full_name}}" autocomplete="full_name" class="form-control" placeholder="Full Name*" required>
 											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.full_name.$touched && sign_up_user1.full_name.$error.required" ng-bind="vernacularStaticTextContent['validation_text'][0]"></span>
 										</div>
 										<div class="form-group has-error">
-											<input type="email" name="email" ng-model="email" value="{{!email}}" autocomplete="email" class="form-control" placeholder="Email address*">
+											<input type="email" name="email" ng-model="email" value="{{!email}}" autocomplete="email" class="form-control" placeholder="Email address*" ng-required="{{r_data['id']}} == 479">
 											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.email.$touched && sign_up_user1.email.$error.email" ng-bind="vernacularStaticTextContent['validation_text'][1]"></span>
 										</div>
 										<div class="form-group has-error">
@@ -57,6 +57,69 @@
 											<input type="password" pattern=".{6,}" name="confirm_password" ng-model="confirm_password" value="{{!confirm_password}}" autocomplete="confirm_password" class="form-control" placeholder="Confirm Password*" required>
 											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.confirm_password.$touched && (sign_up_user1.confirm_password.$error.pattern || sign_up_user1.confirm_password.$error.required)" ng-bind="vernacularStaticTextContent['validation_text'][3]"></span>
 											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.confirm_password.$touched && !sign_up_user1.confirm_password.$error.pattern && (password != confirm_password)" ng-bind="vernacularStaticTextContent['validation_text'][4]"></span>
+										</div>
+										<div class="form-group has-error" ng-if = "client_configurations.enabled_exam_campuscredentials">
+											<select class="form-control" ng-model="$parent.school_college_name" required>
+												<option value="" disabled selected>Select Institute</option>
+												<option value="TCET - Thakur College Of Engineering and Technology">TCET - Thakur College Of Engineering and Technology</option>
+												<option value="A. P. Shah Institute of Technology">A. P. Shah Institute of Technology</option>
+												<option value="Terna Engineering College">Terna Engineering College</option>
+												<option value="Terna college of engineering - Nerul">Terna college of engineering - Nerul</option>
+												<option value="Terna college of engineering - Osmanabad">Terna college of engineering - Osmanabad</option>
+												<option value="VIVA College">VIVA College</option>
+												<option value="Pimpri Chinchwad college of Engineering (PCCOE), Pune.">Pimpri Chinchwad college of Engineering (PCCOE), Pune.</option>
+												<option value="Datta Meghe College Of Engineering">Datta Meghe College Of Engineering</option>
+												<option value="Nutan Maharashtra Institute of Engineering and Technology">Nutan Maharashtra Institute of Engineering and Technology</option>
+												<option value="Ramrao Adik Institute of Technology">Ramrao Adik Institute of Technology</option>
+												<option value="Thakur Institute of Management Studies, Career Development and Research">Thakur Institute of Management Studies, Career Development and Research</option>
+												<option value="Fr C Rodrigues Institute of Technology">Fr C Rodrigues Institute of Technology</option>
+												<option value="Padmabhushan VasantDada Patil Pratishthan's College of Engineering">Padmabhushan VasantDada Patil Pratishthan's College of Engineering</option>
+												<option value="Vidyavardhini College of Engineering and Technology">Vidyavardhini College of Engineering and Technology</option>
+												<option value="Shree L R Tiwari College of Engineering">Shree L R Tiwari College of Engineering</option>
+												<option value="St. Francis Institute of Technology">St. Francis Institute of Technology</option>
+												<option value="M. H. Saboo Siddik College of Engineering">M. H. Saboo Siddik College of Engineering</option>
+												<option value="K. J. Somaiya Institute of Engineering and Information Technology">K. J. Somaiya Institute of Engineering and Information Technology</option>
+												<option value="Vidyalankar Institute of Technology">Vidyalankar Institute of Technology</option>
+												<option value="Lokmanya Tilak College of Engineering">Lokmanya Tilak College of Engineering</option>
+												<option value="Saraswati College of Engineering,">Saraswati College of Engineering,</option>
+												<option value="St. John College Of Engineering And Management">St. John College Of Engineering And Management</option>
+												<option value="SIES Graduate School of Technology">SIES Graduate School of Technology</option>
+												<option value="Pillai College of Engineering, New Panvel">Pillai College of Engineering, New Panvel</option>
+												<option value="Theem College of Engineering">Theem College of Engineering</option>
+												<option value="Indira Gandhi College Of Engineering">Indira Gandhi College Of Engineering</option>
+												<option value="Vishwaniketan's Institute of Management Entrepreneurship and Engineering Technology">Vishwaniketan's Institute of Management Entrepreneurship and Engineering Technology</option>
+												<option value="Vidyalankar School of Information Technology(VSIT)">Vidyalankar School of Information Technology(VSIT)</option>
+												<option value="Rizvi College of Engineering">Rizvi College of Engineering</option>
+												<option value="Rajiv Gandhi Institute of Technology, Mumbai">Rajiv Gandhi Institute of Technology, Mumbai</option>
+												<option value="D Y Patil College of Engineering Akurdi Pune">D Y Patil College of Engineering Akurdi Pune</option>
+												<option value="D Y Patil College of Engineering MBA Pune">D Y Patil College of Engineering Akurdi Pune</option>
+												<option value="Dr. D.Y. Patil Institute of Engineering, Management and Research Pune">Dr. D.Y. Patil Institute of Engineering, Management and Research Pune</option>
+												<option value="Pimpri Chinchwad College Of Engineering and Research Ravet">Pimpri Chinchwad College Of Engineering and Research Ravet</option>
+												<option value="Konkan Gyanpeeth College Of Engineering">Konkan Gyanpeeth College Of Engineering</option>
+												<option value="K.C. College of Engineering 2020">K.C. College of Engineering 2020</option>
+												<option value="Vidyalankar School of Information Technology">Vidyalankar School of Information Technology</option>
+												<option value="Bharati Vidyapeeth College of Engineering, Navi Mumbai">Bharati Vidyapeeth College of Engineering, Navi Mumbai</option>
+												<option value="PCCOE - Pimpri Chinchwad College Of Engineering">PCCOE - Pimpri Chinchwad College Of Engineering</option>
+												<option value="Dwarkadas Jivanlal Sanghvi College of Engineering">Dwarkadas Jivanlal Sanghvi College of Engineering</option>
+												<option value="MIT College of Engineering">MIT College of Engineering</option>
+												<option value="Pillai HOC College Of Engineering & Technology - Rasayani">Pillai HOC College Of Engineering & Technology - Rasayani</option>
+												<option value="NMIMS - Mukesh Patel School of Technology Management & Engineering, Shirpur">NMIMS - Mukesh Patel School of Technology Management & Engineering, Shirpur</option>
+												<option value="NMIMS-Mukesh Patel School Of Technology Management & Engineering Mumbai">NMIMS-Mukesh Patel School Of Technology Management & Engineering Mumbai</option>
+												<option value="Finolex Academy of Management and Technology">Finolex Academy of Management and Technology</option>
+												<option value="Jayawantrao Sawant College of Engineering - Pune">Jayawantrao Sawant College of Engineering - Pune</option>
+												<option value="SCTR'S Pune Institute of Computer Technology">SCTR'S Pune Institute of Computer Technology</option>
+												<option value="R. C. Patel Institute of Technology">R. C. Patel Institute of Technology</option>
+												<option value="P.E.S. Modern College of Engineering">P.E.S. Modern College of Engineering</option>
+												<option value="Deogiri Institute of Engineering and Management Studies, Aurangabad">Deogiri Institute of Engineering and Management Studies, Aurangabad</option>
+												<option value="Zeal College of Engineering and Research">Zeal College of Engineering and Research</option>
+												<option value="NMIMS - Mukesh Patel School of Technology Management & Engineering, Shirpur - Batch 2023">NMIMS - Mukesh Patel School of Technology Management & Engineering, Shirpur - Batch 2023</option>
+												<option value="NMIMS-Mukesh Patel School Of Technology Management & Engineering Mumbai - Batch 2023">NMIMS-Mukesh Patel School Of Technology Management & Engineering Mumbai - Batch 2023</option>	
+												<option value="R. C. Patel Institute of Technology - Batch 2023">R. C. Patel Institute of Technology - Batch 2023</option>
+												<option value="SVKM College Of Engineering And Pharmacy - Batch 2022">SVKM College Of Engineering And Pharmacy - Batch 2022</option>
+												<option value="SVKM College Of Engineering And Pharmacy - Batch  2023">SVKM College Of Engineering And Pharmacy - Batch  2023</option>
+												<option value="Campus Corners - Batch 2022">Campus Corners - Batch 2022</option>
+												<option value="Campus Corners - Batch 2023">Campus Corners - Batch 2023</option>
+											</select>
 										</div>
 										{% if r_data['id'] == 189 %}
 											<div class="form-group has-error">
@@ -121,11 +184,10 @@
 											<input type="text" class="form-control" name="coaching_name" ng-model="$parent.coaching_name" placeholder="Coaching Name*" required />
 										</div>
 										<div class="form-group has-error">
-											<input type="text" pattern="[0-9]{4,13}" name="whatsapp_no" ng-model="whatsapp_no" value="{{!whatsapp_no}}" autocomplete="whatsapp_no" class="form-control" placeholder="Whatsapp no">
-											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.whatsapp_no.$touched && sign_up_user1.whatsapp_no.$error.pattern" ng-bind="vernacularStaticTextContent['validation_text'][2]"></span>
+											<input type="text" name="father_name" ng-model="father_name" value="{{!father_name}}" autocomplete="father_name" class="form-control" placeholder="Father's Name*"/>
 										</div>
 										{% end %}
-										<button type="submit" class="btn ts_log_btn" ng-disabled="((signup_ == 1 ||!full_name || !phone_no || !password || !confirm_password || (password !== confirm_password)) ? true : false)" ng-bind="vernacularStaticTextContent['sign_up']"><span class="rotate_icon" ng-hide="signup_ == 0"><i class="fa fa-spinner" aria-hidden="true"></i></span></button>
+										<button type="submit" class="btn ts_log_btn" ng-disabled="!enableSignupButton()" ng-bind="vernacularStaticTextContent['sign_up']"><span class="rotate_icon" ng-hide="signup_ == 0"><i class="fa fa-spinner" aria-hidden="true"></i></span></button>
 									</form>
 									<form class="ts_lgForm" name="sign_up_user" ng-show="signup_process < 2 && hostName == 'recruitment.edugorilla.com'" ng-submit="signup()">
 										<div class="form-group">
@@ -199,6 +261,20 @@
 								</div>
 								{% end %}
 							</div>
+						</div>
+						<div class="Ts_mobile_verification" style="display: none; height: 750px;">
+							<form ng-submit="signupVerifyMobileOtp()">
+								<div class="ts_lgText_section">
+									<span class="ts_lg_heading" ng-bind="vernacularStaticTextContent['hello']">!</span>
+									<span class="ts_lg_text" ng-bind="vernacularStaticTextContent['fill_details']"></span>
+									<span class="ts_lg_text" ng-bind="vernacularStaticTextContent['verify_otp_text']"></span>
+								</div>
+								<div class="form-group">
+									<input type="text" name="verification_code" pattern="[0-9]{6}" class="form-control verification_code" placeholder="Enter Verification Code*" required>
+									<p class="text-danger" ng-bind="wrong_otp"></p>
+								</div>
+								<button type="submit" class="btn ts_log_btn" ><span ng-bind="vernacularStaticTextContent['verify_mobile']"></span></button>
+							</form>
 						</div>
 					</div>
 				</div>

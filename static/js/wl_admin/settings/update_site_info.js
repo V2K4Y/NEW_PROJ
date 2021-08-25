@@ -6,11 +6,16 @@ let GA4_GOOGLE_ANALYTICS_ID_REGEX = /(G)-\w+/i;            //regular expression 
 let GTM_CODE_REGEX = /(GTM)-\w+/i;                         //regular expression to find GTM code
 
 function init() {
+    let allowed_clients_for_sms_service = ["testseries.edugorilla.com", "elfacademia.com", "mymaxacademy.com"];
+    if (!allowed_clients_for_sms_service.includes(location.host)) {
+        $('#card_sms_service').hide();
+    }
     resetCompanyDetails();
     resetUrlDetails();
     resetPaymentInfo();
     resetSEOMetaInfo();
     resetEmailServiceProviderInfo();
+    resetSmsServiceProviderAndTemplateInfo();
 }
 
 $('#seo_google_analytics_id').on('change', function(){
@@ -290,27 +295,27 @@ function sendEmailServiceProviderInfo(e) {
     $("#card_5_submit").prop("disabled", true);
     let formdata = new FormData();
     let email = $("#notif_email").val();
-    let slected_serivce_name = $("#service_name").val();
+    let html_id_selected_serivce = $("#service_name").val();
     let agent_code = null;
     let agent_data = null;
     let send_form_ds = null;
-    if (slected_serivce_name == "gmail") {
+    if (html_id_selected_serivce == "gmail") {
         agent_code = 0;
         agent_data = {"username": $("#gmail input[name='username']").val(), "password": $("#gmail input[name='password']").val()};
     }
-    else if (slected_serivce_name == "pulse") {
+    else if (html_id_selected_serivce == "pulse") {
         agent_code = 1;
         agent_data = {"client_secret": $("#sendpulse input[name='client_secret']").val(), "client_id": $("#sendpulse input[name='client_id']").val()};
     }
-    else if (slected_serivce_name == "aws") {
+    else if (html_id_selected_serivce == "aws") {
         agent_code = 2;
         agent_data = {"access_key": $("#aws input[name='access_key']").val(), "secret_key": $("#aws input[name='secret_key']").val(), "aws_region": $("#aws input[name='aws_region']").val()};
     }
-    else if (slected_serivce_name == "gmail_with_host") {
+    else if (html_id_selected_serivce == "gmail_with_host") {
         agent_code = 3;
-        agent_data = {"username": $(`#${slected_serivce_name} input[name='username']`).val(), "password": $(`#${slected_serivce_name} input[name='password']`).val(), "hostname": $(`#${slected_serivce_name} input[name='hostname']`).val()};
+        agent_data = {"username": $(`#${html_id_selected_serivce} input[name='username']`).val(), "password": $(`#${html_id_selected_serivce} input[name='password']`).val(), "hostname": $(`#${html_id_selected_serivce} input[name='hostname']`).val()};
     }
-    else if (slected_serivce_name == "smtp_without_ssl") {
+    else if (html_id_selected_serivce == "smtp_without_ssl") {
         agent_code = 4;
         agent_data = {"username": $(`#smtp_without_ssl input[name='username']`).val(), "password": $(`#smtp_without_ssl input[name='password']`).val(), "hostname": $(`#smtp_without_ssl input[name='hostname']`).val()};
     }
@@ -336,6 +341,114 @@ function sendEmailServiceProviderInfo(e) {
         error: function() {
             generateAlert(false, "Something went wrong");
             $("#card_5_submit").prop("disabled", false);
+        }
+    });
+}
+
+function selectSMSService(val){
+    let sms_services_div_ids = {
+        0 : "SMS_service_fast2sms",
+        1 : "SMS_service_EDMARC"
+    };
+    $('.sms_service').hide();
+    // Remove required from all input
+    $('.sms_service input').prop("required", false);
+    $(`#${sms_services_div_ids[val]}`).show();
+    // Add required to current visible inputs
+    $(`#${sms_services_div_ids[val]} input`).prop("required", true);
+}
+
+function sendSMSServiceProviderAndTemplateInfo(e){
+    e.preventDefault();    
+    let formdata = new FormData();
+    let agent_code = $("#sms_service_dropdown").val();
+    let html_id_selected_serivce = null;
+    if (agent_code == 0) {
+        html_id_selected_serivce = "SMS_service_fast2sms";
+    } else if (agent_code == 1) {
+        html_id_selected_serivce = "SMS_service_EDMARC"
+    }
+    let sms_access_key = null;
+    let sms_sender_id = null;
+    let sms_template_ids = {};
+    
+    $(`#${html_id_selected_serivce} .msg_template`).each(function(idx, element){
+        sms_template_ids[$(element).find('input[name=temp_msg_id]').val()] = $(element).find('input[name=verified_temp_id]').val();
+        sms_access_key = $(element).parent().parent().find('input[name=sms_access_key]').val();
+        sms_sender_id = $(element).parent().parent().find('input[name=sms_sender_id]').val();
+    });
+
+    let send_form_ds = {"gateway_credentials": {'agent_code': Number(agent_code), 'access_key': sms_access_key, 'sender_id': sms_sender_id}, "sms_template_ids" : sms_template_ids};
+    formdata.append("sms_cred_and_templates", JSON.stringify(send_form_ds));
+    let url = "/api/v1/wl_admin/ajax_update_siteinfo?send_sms_service";
+    $("#card_6_submit").prop("disabled", true);
+    $.post({
+        url: url,
+        data: formdata,
+        processData:false,
+        contentType: false,
+        cache: false,
+        success: function(response) {
+            if (response) {
+                generateAlert(true, "Succesfully Updated");
+            }
+            else {
+                generateAlert(false, "Failed!");
+            }
+            $("#card_6_submit").prop("disabled", false);
+        },
+        error: function() {
+            generateAlert(false, "Something went wrong");
+            $("#card_6_submit").prop("disabled", false);
+        }
+    });
+}
+
+function resetSmsServiceProviderAndTemplateInfo() {
+    let html = '';
+    let sms_services_divs_id = {
+        0 : "SMS_service_fast2sms",
+        1 : "SMS_service_EDMARC"
+    };
+    $.ajax({
+        type: 'GET',
+        url: "/api/v1/wl_admin/ajax_update_siteinfo?get_allowed_msg_templates",
+        success: function (resp) {
+            let caption_html = `<span class="small text-muted">Verify Your SMS Template <a target="_blank" href="https://smartping.live/entity/">here</a> and Paste Template ID</span>`
+            $.each(resp, function(key, val) {
+                html +=`<div class="form-group row mt-4 ml-1 msg_template">
+                            <div class="col-md-7">  
+                                <input class="temp_msg_id" name="temp_msg_id" style="display: none;" value="${key}">
+                                <textarea class="temp_msg"  rows="3" cols="50" style="text-align: justify; " disabled>${val}</textarea>
+                            </div>
+                            <div class="col-md-5">
+                                <input class="form-control ${key}" type="text" name="verified_temp_id" placeholder="Paste template id here">
+                                ${caption_html}
+                            </div>
+                        </div>`;    
+            });
+            $(`.templates`).html(html);
+        }
+    });
+    
+    let url = "/api/v1/wl_admin/ajax_update_siteinfo?sms_service_info";
+    $.getJSON(url, function (json_data) {
+        if(Object.keys(json_data).length != 0){
+            let delivery_agent;
+            $.each(json_data, function(key, value) {
+                delivery_agent = JSON.parse(value);
+            });
+            let agent_code = delivery_agent['gateway_credentials']['agent_code'];
+            let sender_id = delivery_agent['gateway_credentials']['sender_id'];
+            let access_key = delivery_agent['gateway_credentials']['access_key'];
+            $(`#${sms_services_divs_id[agent_code]}`).fadeIn();
+            $(`#sms_service_dropdown option[value="${agent_code}"]`).attr('selected','selected');
+            $(`#${sms_services_divs_id[agent_code]}`).find('input[name=sms_access_key]').val(access_key);
+            $(`#${sms_services_divs_id[agent_code]}`).find('input[name=sms_sender_id]').val(sender_id);
+            $(`#${sms_services_divs_id[agent_code]} input`).prop("required", true);
+            $.each(delivery_agent['sms_template_ids'], function(key, value) {
+                $(`#${sms_services_divs_id[agent_code]}`).find(`.${key}`).val(value);
+            });
         }
     });
 }

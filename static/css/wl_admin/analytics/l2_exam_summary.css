@@ -112,4 +112,10 @@
     .display-block-sm {
         display: block;
     }
+    .exam_name_input {
+        margin-top: 10px;
+    }
+    .select2-container {
+        width: 100% !important;
+    }
 }

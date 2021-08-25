@@ -45,11 +45,12 @@
         <link defer rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
         <link defer rel="stylesheet" href="https://use.fontawesome.com/releases/v5.12.1/css/all.css">
         <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
-        <script defer src="https://cdn.jsdelivr.net/npm/jquery.cookie@1.4.1/jquery.cookie.min.js"></script>
+        <script defer src="{{ static_url('node_modules/jquery-cookie/jquery-cookie.min.js') }}"></script>
         <script defer src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/js/bootstrap.min.js"></script>
         <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular.min.js" defer></script>
         <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular-animate.min.js" defer></script>
-        <script defer type="text/javascript" src="https://cdn.jsdelivr.net/npm/lozad/dist/lozad.min.js"></script>
+        <script defer type="text/javascript" src="{{ static_url('node_modules/lozad/lozad.min.js') }}"></script>
+        <script type="text/javascript"></script>
         <link rel="stylesheet" href="{{ static_url('css/base.css') }}">
         <!-- Mo Engage Start -->
         <script>
@@ -133,6 +134,17 @@
         <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id={{ r_data['seo_facebook_pixel_id'] }}&ev=PageView&noscript=1"/></noscript>
         <!-- End Facebook Pixel Code -->
         {% end %}
+        {% if r_data.get('id') == 369 %}
+        <style>
+            input[type=text] {
+                color: #9e9e9e !important;
+                border-color: #c9c9c9 !important;
+            }
+            input[type=text]::placeholder {
+                color: #9e9e9e !important;
+            }
+        </style>
+        {% end %}
     </head>
 <body ng-app="TestSeries">
     {% if r_data.get('seo_gtm_code') %}
@@ -147,7 +159,7 @@
             
             <div class="google-one-tap-signin-highlights">
                 <div class="gotsh-text">
-                    <div class="head">Sign in</div>
+                    <div class="head"><span class="lang" key="signin">Sign in</span></div>
                     <div class="subhead">Create your free account to access free Mocktests, Quizzes, Current Affairs & Daily News.</div>
                 </div>
                 <div class="gotsh-arrow-container">
@@ -177,9 +189,10 @@
                                         </button>
                                     </div>
                                 </div>
+
                                 <div class="TsH_examSearch_list" ng-show="examSearchStatusHead">
                                     <ul class="TsH_Exam_nameList" ng-if="searchExamResultHead.length == 0">
-                                        <li class="TsH_Exam_name_li"><a>No Result Found</a></li>
+                                        <li class="TsH_Exam_name_li"><a class="lang" key="nrfound">No Result Found</a></li>
                                     </ul>
                                     <ul class="TsH_Exam_nameList list_full" ng-if="searchExamResultHead.length > 0">
                                         <li ng-repeat="x in searchExamResultHead" title="{{!x.name}}" class="TsH_Exam_name_li" data-value="{{!x.name}}"><a target="_self" ng-href="{{!x.url}}" ng-bind="x.name"></a></li>
@@ -190,11 +203,11 @@
                         <div class="TsH_rightMenu_nav">
                             <ul class="nav navbar-nav navbar-right TsH_rgtMenu_link">
                                 {% if r_data['homepage_masthead']['show_actv_key'] == '1' %}
-                                    <li><a ng-click="open_redeem_promo()" {% if r_data.get('custom_header_color_code') %} class="custom_header" {% end %}>Activation Key</a></li>
+                                    <li><a ng-click="open_redeem_promo()" {% if r_data.get('custom_header_color_code') %} class="custom_header" {% end %}><span class="lang" key="activation">Activation Key</span></a></li>
                                 {% end %}
-                                <li class="{% if r_data.get('contact_no') %} TsH_text_seprator {% end %}" ng-show="!isLoggedIn()"><a target="_self" ng-href="{{! createLogin() }}" ><span class="TsH_login {% if r_data.get('custom_header_color_code') %} custom_header {% end %}">Login </span></a>
+                                <li class="{% if r_data.get('contact_no') %} TsH_text_seprator {% end %}" ng-show="!isLoggedIn()"><a target="_self" ng-href="{{! createLogin() }}" ><span class="TsH_login {% if r_data.get('custom_header_color_code') %} custom_header {% end %}"><span class="lang" key="login">Login</span></span></a>
                                     {% if r_data.get('whitelabel_priviledge_client') %}
-                                    <a target="_self" ng-href="{{! createSignup() }}" onclick="ga.getAll()[0].send('event', 'Hyperlink - Signup', 'Click', 'Not a Lead');" > <span class="TsH_signUp">Signup</span></a>
+                                    <a target="_self" ng-href="{{! createSignup() }}" onclick="ga.getAll()[0].send('event', 'Hyperlink - Signup', 'Click', 'Not a Lead');" > <span class="TsH_signUp"><span class="lang" key="signup"></span></span></span></a>
                                         {% if r_data.get('social_login_google_cl_id') %}
                                         <div id="g_id_onload"
                                             data-client_id="{{ r_data['social_login_google_cl_id'] }}.apps.googleusercontent.com"
@@ -204,21 +217,21 @@
                                         </div>
                                         {% end %}
                                     {% else %}
-                                    <a id="signup_button" target="_self" ng-href="{{! createSignup() }}"> <span class="TsH_signUp">Signup</span></a>
+                                    <a id="signup_button" target="_self" ng-href="{{! createSignup() }}"> <span class="TsH_signUp"><span class="lang" key="signup">Signup</span></span></a>
                                     {% end %}
                                 </li>
                                 <li class="{% if r_data.get('contact_no') %} TsH_text_seprator {% end %} TsH_prof" ng-show="isLoggedIn()"><a><img data-src="{{ static_url('images/user_profile.png') }}" class="img-responsive lozad"><span ng-bind="root_user_data.name" {% if r_data.get('custom_header_color_code') %} class="custom_header" {% end %}></span> <i class="fa fa-angle-down"></i> </a>
                                     <ul class="TsH_prof_Mmenu">
-                                        <li><a target="_self" href="/my_profile"><i class="fa fa-clone" aria-hidden="true"></i>&nbsp;&nbsp; My Profile</a> </li>
-                                        <li id="admin_li" ng-show="root_user_data && root_user_data.level < 9"><a target="_self" href="/wl_admin"><i class="fa fa-user-secret" aria-hidden="true"></i>&nbsp;&nbsp; Admin Panel</a> </li>
-                                        <li><a target="_self" href="/logout" onclick="Moengage.destroy_session();"><i class="fas fa-sign-out-alt" aria-hidden="true"></i>&nbsp;&nbsp; Logout</a> </li>
+                                        <li><a target="_self" href="/my_profile"><i class="fa fa-clone" aria-hidden="true"></i><span class="lang" key="myprofile"style="margin-left:10px;">My Profile</span></a> </li>
+                                        <li id="admin_li" ng-show="root_user_data && root_user_data.level < 9"><a target="_self" href="/wl_admin"><i class="fa fa-user-secret" aria-hidden="true"></i><span class="lang" key="admin" style="margin-left:10px;">Admin Panel</span></a> </li>
+                                        <li onclick="delete_cookie('vle_buy_package')"><a target="_self" href="/logout" onclick="Moengage.destroy_session();"><i class="fas fa-sign-out-alt" aria-hidden="true"></i><span class="lang" key="logout" style="margin-left:10px;">Logout</span></a></li>
                                     </ul>
                                 </li>
                                 {% if r_data.get('contact_no') %}
                                 {% if r_data.get('whitelabel_priviledge_client') %}
-                                <li class="tS_Phone_modal">
+                                <li class="tS_Phone_modal" >
                                     <a id="phoneMenu" href="tel:+91-{{ r_data['contact_no'] }}" onclick="ga.getAll()[0].send('event', 'Hyperlink - Phone', 'Click', 'Not a Lead');" {% if r_data.get('custom_header_color_code') %} class="custom_header" {% end %}>
-                                        <i class="fa fa-phone-alt" aria-hidden="true"></i> +91-{{ r_data['contact_no'] }} <small style="display: block; text-align: center;">(10 AM to 7 PM)</small>
+                                        <i class="fa fa-phone-alt" aria-hidden="true"></i> +91-{{ r_data['contact_no'] }} <small style="display: block; text-align: center;" class="lang" key="timings">(10 AM to 7 PM)</small>
                                     </a>
                                 </li>
                                 {% else %}
@@ -241,12 +254,12 @@
                     </div>
                     <div class="TS_PromoMmodal_body">
                         <div class="TS_promoCode_part_1" ng-show="rmodel_sub==1">
-                            <b class="TS_promo_heading">Please enter your 10 digit Activation Key below</b>
+                            <b class="TS_promo_heading"><span  class="lang" key="diglogboxdata">Please enter your 10 digit Activation Key below</span></b>
                             <form class="TS_code_enter_form">
                                 <div class="form-group">
                                     <input type="text" class="form-control" placeholder="e.g. a65hw6eg43" ng-model="headerCouponCode">
                                 </div>
-                                    <button ng-disabled="!headerCouponCode" class="btn btn-primary center-block Ts_code_submit" ng-click="fetchRedeemPacks()">Submit</button>
+                                    <button ng-disabled="!headerCouponCode" class="btn btn-primary center-block Ts_code_submit" ng-click="fetchRedeemPacks()"><span  class="lang" key="submit">Submit</span></button>
                             </form>
                             <h4 ng-if="errorMsg" class="text-danger" ng-bind="errorMsg"></h4>
                         </div>
@@ -396,171 +409,177 @@
     {% if not r_data.get('hide_footer') %}
     <footer>
         {% block footer %}
-        <div class="school_footer " style="font-family: 'Poppins';">
+        <div class="school_footer" style="font-family: 'Poppins';">
             <div  style="background-color: #282828;">
                 <div class="container">
                     <div class="row menu_row">
                         <div class="col-xs-12 col-sm-12 col-md-3">
                             <div class="addrss">
-                                 <p><a target="_self" itemprop="url" href="/" rel="home"><img data-src="{{ r_data['logo_footer'] }}" alt="{{ r_data['name_brand'] }}" class="logo1 lozad"></a></p>
-                                <p class="info"><b>Mail:</b> &nbsp; 
+                                <p><a target="_self" itemprop="url" href="/" rel="home"><img data-src="{{ r_data['logo_footer'] }}" alt="{{ r_data['name_brand'] }}" class="logo1 lozad"></a></p>
+                                <p class="info"><b class="lang" key="mail">Mail</b> &nbsp; 
                                     {% if r_data.get('whitelabel_priviledge_client') %}
                                     <a target="_self" onclick="ga.getAll()[0].send('event', 'Hyperlink - Email', 'Click', 'Not a Lead');" href="mailto:{{ r_data['contact_email'] }}">{{ r_data['contact_email'] }}</a>
                                     {% else %}
                                     <a target="_self" href="mailto:{{ r_data['contact_email'] }}">{{ r_data['contact_email'] }}</a>
                                     {% end %}
-                                     <br><br><br><br><b>Follow Us On</b><br> 
+                                     <br><br><br><br><b class="lang" key="follow">Follow Us On</b><br> 
                                 </p>
-                            <div class="eg-footer-social">
-                                <ul class="social_link" style="height:38px; width:38px; display: flex;">
-                                    {% if r_data['url_facebook'] %}
-                                    &ensp;<li><a itemprop="sameAs" class="facebook_hover" href="{{ r_data['url_facebook'] }}" target="_blank"><img src="{{ static_url('images/Social_media_icons/FB.png') }}" alt="facebook"></a></li>
-                                    {% end %}
-                                    {% if r_data['url_twitter'] %}
-                                    <li><a itemprop="sameAs" class="twitter_hover" href="{{ r_data['url_twitter'] }}" target="_blank"><img src="{{ static_url('images/Social_media_icons/twitter.png') }}" alt="twitter"></a></li>
-                                    {% end %}
-                                    {% if r_data['url_youtube'] %}
-                                    <li><a itemprop="sameAs" class="youtube_hover" href="{{ r_data['url_youtube'] }}" target="_blank"><img src="{{ static_url('images/Social_media_icons/youtube.png') }}" alt="youtube"></a></li>
-                                    {% end %}
-                                    {% if r_data['url_linkedin'] %}
-                                    <li><a itemprop="sameAs" class="linkedin_hover" href="{{ r_data['url_linkedin'] }}" target="_blank"><img src="{{ static_url('images/Social_media_icons/linkdin.png') }}" alt="linkdin"></a></li>
-                                    {% end %}
-                                    {% if r_data['url_instagram'] %}
-                                    <li><a itemprop="sameAs" class="instagram_hover" href="{{ r_data['url_instagram'] }}" target="_blank"><img src="{{ static_url('images/Social_media_icons/instagram.png') }}" alt="instagram"></a></li>
-                                    {% end %}
-                                </ul>
-                            </div>
-                            {% if r_data.get('whitelabel_priviledge_client') %}
-                            <span class="test-series-info info">
-                            </span>
+                                <div class="eg-footer-social">
+                                    <ul class="social_link" style="height:38px; width:38px; display: flex;">
+                                        {% if r_data['url_facebook'] %}
+                                        &ensp;<li><a itemprop="sameAs" class="facebook_hover" href="{{ r_data['url_facebook'] }}" target="_blank"><img src="{{ static_url('images/Social_media_icons/FB.png') }}" alt="facebook"></a></li>
+                                        {% end %}
+                                        {% if r_data['url_twitter'] %}
+                                        <li><a itemprop="sameAs" class="twitter_hover" href="{{ r_data['url_twitter'] }}" target="_blank"><img src="{{ static_url('images/Social_media_icons/twitter.png') }}" alt="twitter"></a></li>
+                                        {% end %}
+                                        {% if r_data['url_youtube'] %}
+                                        <li><a itemprop="sameAs" class="youtube_hover" href="{{ r_data['url_youtube'] }}" target="_blank"><img src="{{ static_url('images/Social_media_icons/youtube.png') }}" alt="youtube"></a></li>
+                                        {% end %}
+                                        {% if r_data['url_linkedin'] %}
+                                        <li><a itemprop="sameAs" class="linkedin_hover" href="{{ r_data['url_linkedin'] }}" target="_blank"><img src="{{ static_url('images/Social_media_icons/linkdin.png') }}" alt="linkdin"></a></li>
+                                        {% end %}
+                                        {% if r_data['url_instagram'] %}
+                                        <li><a itemprop="sameAs" class="instagram_hover" href="{{ r_data['url_instagram'] }}" target="_blank"><img src="{{ static_url('images/Social_media_icons/instagram.png') }}" alt="instagram"></a></li>
+                                        {% end %}
+                                    </ul>
+                                </div>
+                                {% if r_data.get('whitelabel_priviledge_client') %}
+                                <span class="test-series-info info">
+                                </span>
+                                {% end %}
+                                <div id="google_translate_element"></div>      
+                            </div>                
+                        </div> 
+                        {% if r_data.get('whitelabel_priviledge_client') %}
+                        <div class="col-xs-12 col-sm-2 col-md-2 pr-3">          
+                            <p class="footer_heading"><b class="lang" key="about">About Us</b></p>
+                            <ul class="sub_menu" class="lang">
+                                <li><a target="_blank" itemprop="url" href="https://edugorilla.com/about-us/"  class="lang" key="aboutus">About Us</a></li>
+                                <li><a itemprop="url" href="https://edugorilla.com/category/impactstories/" class="lang" key="impact">Impact Stories</a></li>
+                                <li><a itemprop="url" href="https://edugorilla.com/media/"  class="lang" key="media">Media</a></li>
+                            </ul> 
+                        </div>
+                        <div class="col-xs-12 col-sm-2 col-md-2 pr-3">          
+                            <p class="footer_heading"><b class="lang" key="help">HELP</b></p>
+                            <ul class="sub_menu">
+                                <li><a target="_blank" onclick="ga.getAll()[0].send('event', 'Hyperlink - Contact us', 'Click', 'Not a Lead');" itemprop="url" href="https://edugorilla.com/contact-us/" class="lang" key="contact">Contact</a></li>
+                                <li><a target="_blank" itemprop="url" href="https://edugorilla.com/category/jobs/" class="lang" key="career">Career With Us</a></li>
+                                <li><a target="_blank" itemprop="url" href="https://edugorilla.com/iit-jee-neet-ssc-upsc-bank-po-ibps-bitsat-exam-dates/"  class="lang" key="examCalendar">Exam Calendar</a></li>
+                                <li><a target="_blank" onclick="ga.getAll()[0].send('event', 'Hyperlink - Support', 'Click', 'Not a Lead');" itemprop="url" href="https://edugorilla.freshdesk.com/support/home/?src=fMenu" class="lang" key="support">Support</a></li>
+                            </ul> 
+                        </div>
+                        <div class="col-xs-12 col-sm-2 col-md-2 pr-2">          
+                            <p class="footer_heading"><b class="lang" key="student">STUDENT</b></p>
+                            <ul class="sub_menu">
+                                <li><a target="_blank" itemprop="url" href="https://directory.edugorilla.com/coaching/" class="lang" key="listofcoaching">List of Coachings</a></li>
+                                <li><a target="_blank" itemprop="url" href="https://directory.edugorilla.com/schools/" class="lang" key="listofschools">List of Schools</a></li>
+                                <li><a target="_blank" itemprop="url" href="https://edugorilla.com/forum/" class="lang" key="forum">Forum</a></li>
+                                <li><a target="_blank" itemprop="url" href="https://edugorilla.com/career-maps/"  class="lang" key="allcareers">All Careers</a></li>
+                                <li><a target="_blank" itemprop="url" href="https://edugorilla.com/blog" class="lang" key="blog">Blog</a></li>
+                                <li><a target="_blank" itemprop="url" href=" https://market.edugorilla.com/" class="lang" key="marketplace">Market Place</a></li>
+                            </ul> 
+                        </div>
+                        <div class="col-xs-12 col-sm-5 col-md-3">         
+                            <p class="footer_heading"><b class="lang" key="business" >BUSINESS</b></p>
+                            <ul class="sub_menu">
+                                <li><a target="_blank" itemprop="url" href=" https://testseries.edugorilla.com/test-series-solution-for-coaching-classes" class="lang" key="onlineseries">Your Own Online Series Portal</a></li>
+                            </ul>
+                        </div>
+                        <div class="col-xs-12 col-sm-2 col-md-2 pr-2">          
+                            <p class="footer_heading" style="padding-top: 10px; margin-bottom: 17px;"><b class="lang" key="download">DOWNLOAD OUR APP</b></p>
+                            <ul class="sub_menu">
+                                <li>
+                                    <a target="_blank" itemprop="url" href="https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&amp;hl=en"><img data-src="{{ static_url('images/google_play.png') }}" alt="EduGorilla TestSeries" class="GoogleApp_link lozad" data-was-processed="true"></a>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="col-xs-12 col-sm-2 col-md-2 pr-2">          
+                            <p class="footer_heading" style="padding-top: 10px; margin-bottom: 17px;"><b class="lang" key="changelanguage">Change Language</b></p>
+                            <ul class="sub_menu">
+                                <li>
+                                    <select name="langSwitcher" id="langSwitcher" onchange="changeLang()" class="form-control" style="display:none; height: 40px;">
+                                        <option value="1" selected>English</option>
+                                        <option value="2" >हिंदी</option>
+                                    </select>
+                                </li>
+                            </ul>
+                        </div>
+                        {% else %}
+                        {% if r_data.get('url_about_us') %}
+                        <div class="col-xs-12 col-sm-3 col-md-2">          
+                            <p class="footer_heading" id="footer_article_heading_about">ABOUT</p>
+                            <ul class="sub_menu">
+                                <li><a target="_blank" id="footer_item_about_us" itemprop="url" href="{{ r_data['url_about_us'] }}">About Us</a></li>
+                            </ul> 
+                        </div>
+                        {% end %}
+                        {% if r_data.get('url_contact_us') %}
+                        <div class="col-xs-12 col-sm-3 col-md-2">          
+                            <p class="footer_heading">HELP</p>
+                            <ul class="sub_menu">
+                                <li><a target="_blank" itemprop="url" href="{{ r_data['url_contact_us'] }}">Contact</a></li>
+                            </ul> 
+                        </div>
+                        {% end %}
+                        {% if r_data.get('url_blog') %}
+                        <div class="col-xs-12 col-sm-3 col-md-2">          
+                            <p class="footer_heading" id="footer_article_heading_student">STUDENT</p>
+                            <ul class="sub_menu">
+                                <li ><a target="_blank" itemprop="url" href="{{ r_data['url_blog'] }}" id="footer_article_heading_blog">Blog</a></li>
+                            </ul> 
+                        </div>
+                        {% end %}
+                        {% if r_data.get('url_advertise_with_us') or r_data.get('android_main_app_url') %}
+                        <div class="col-xs-12 col-sm-3 col-md-2">          
+                            <p class="footer_heading" id="footer_article_heading_business">BUSINESS</p>
+                            {% if r_data.get('url_advertise_with_us') %}
+                            <ul class="sub_menu">
+                                <li><a target="_blank" itemprop="url" href="{{ r_data['url_advertise_with_us'] }}" id="footer_article_heading_advertise">Advertise with us</a></li>
+                            </ul>
                             {% end %}
-                            <div id="google_translate_element"></div>      
-                        </div>                
-                    </div> 
-                    {% if r_data.get('whitelabel_priviledge_client') %}
-                    <div class="col-xs-12 col-sm-2 col-md-2 pr-3">          
-                        <p class="footer_heading">ABOUT</p>
-                        <ul class="sub_menu">
-                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/about-us/">About Us</a></li>
-                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/category/impactstories/">Impact Stories</a></li>
-                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/media/">Media</a></li>
-                            <li><a target="_blank" itemprop="url" href=" https://edugorilla.com/our-partners-2/?src=fMenu">Our Partners</a></li>
-                        </ul> 
-                    </div>
-                    <div class="col-xs-12 col-sm-2 col-md-2 pr-3">          
-                        <p class="footer_heading">HELP</p>
-                        <ul class="sub_menu">
-                            <li><a target="_blank" onclick="ga.getAll()[0].send('event', 'Hyperlink - Contact us', 'Click', 'Not a Lead');" itemprop="url" href="https://edugorilla.com/contact-us/">Contact</a></li>
-                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/category/jobs/">Career With Us</a></li>
-                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/iit-jee-neet-ssc-upsc-bank-po-ibps-bitsat-exam-dates/">Exam Calendar</a></li>
-                            <li><a target="_blank" onclick="ga.getAll()[0].send('event', 'Hyperlink - Support', 'Click', 'Not a Lead');" itemprop="url" href="https://edugorilla.freshdesk.com/support/home/?src=fMenu">Support</a></li>
-                        </ul> 
-                    </div>
-                    <div class="col-xs-12 col-sm-2 col-md-2 pr-2">          
-                        <p class="footer_heading">STUDENT</p>
-                        <ul class="sub_menu">
-                            <li><a target="_blank" itemprop="url" href="https://directory.edugorilla.com/coaching/">List of Coachings</a></li>
-                            <li><a target="_blank" itemprop="url" href="https://directory.edugorilla.com/schools/">List of Schools</a></li>
-                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/forum/">Forum</a></li>
-                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/career-maps/"> All Careers</a></li>
-                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/blog">Blog</a></li>
-                            <li><a target="_blank" itemprop="url" href=" https://market.edugorilla.com/">Market Place</a></li>
-                        </ul> 
-                    </div>
-                    <div class="col-xs-12 col-sm-5 col-md-3">          
-                        <p class="footer_heading">BUSINESS</p>
-                          <ul class="sub_menu">
-                         <li><a target="_blank" itemprop="url" href=" https://testseries.edugorilla.com/test-series-solution-for-coaching-classes">Your Own Online Series Portal</a></li>
-                         </ul> 
-                        </ul>
-                         </ul> 
-                        <ul class="sub_menu" style="margin-top:2.5rem;">
-                            <b style="color:#ffff; font-size:1.2rem;">Download Our App &nbsp; </b><a target="_blank" itemprop="url" href="https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&amp;hl=en"><img data-src="{{ static_url('images/google_play.png') }}" alt="EduGorilla TestSeries" class="GoogleApp_link lozad" data-was-processed="true" style="width=100%;"></a>
-                            <div style="display: flex; margin-top: 25px; align-items: baseline;">
-                                <b id="langSwitcherHeading" style="display: none; color: #8f8f8f; font-size:1.200rem;">Change Language&nbsp; &nbsp;</b>
-                                <select name="langSwitcher" id="langSwitcher" onchange="changeLang()"  class="form-control" style="display:none; width:52%;">
-                                    <option value="1">English</option>
-                                    <option value="2">हिन्दी</option>
-                                </select>
-                            </div>
-                        </ul>
-                    </div>
-                    {% else %}
-                    {% if r_data.get('url_about_us') %}
-                    <div class="col-xs-12 col-sm-3 col-md-2">          
-                        <p class="footer_heading">ABOUT</p>
-                        <ul class="sub_menu">
-                            <li><a target="_blank" itemprop="url" href="{{ r_data['url_about_us'] }}">About Us</a></li>
-                        </ul> 
-                    </div>
-                    {% end %}
-                    {% if r_data.get('url_contact_us') %}
-                    <div class="col-xs-12 col-sm-3 col-md-2">          
-                        <p class="footer_heading">HELP</p>
-                        <ul class="sub_menu">
-                            <li><a target="_blank" itemprop="url" href="{{ r_data['url_contact_us'] }}">Contact</a></li>
-                        </ul> 
-                    </div>
-                    {% end %}
-                    {% if r_data.get('url_blog') %}
-                    <div class="col-xs-12 col-sm-3 col-md-2">          
-                        <p class="footer_heading" id="footer_article_heading_student">STUDENT</p>
-                        <ul class="sub_menu">
-                            <li><a target="_blank" itemprop="url" href="{{ r_data['url_blog'] }}" id="footer_article_heading_blog">Blog</a></li>
-                        </ul> 
-                    </div>
-                    {% end %}
-                    {% if r_data.get('url_advertise_with_us') or r_data.get('android_main_app_url') %}
-                    <div class="col-xs-12 col-sm-3 col-md-2">          
-                        <p class="footer_heading" id="footer_article_heading_business">BUSINESS</p>
-                        {% if r_data.get('url_advertise_with_us') %}
-                        <ul class="sub_menu">
-                            <li><a target="_blank" itemprop="url" href="{{ r_data['url_advertise_with_us'] }}" id="footer_article_heading_advertise">Advertise with us</a></li>
-                        </ul>
+                            {% if r_data['android_main_app_url'] %}
+                            <ul class="sub_menu">
+                                <li><br><a target="_blank" itemprop="url" href="{{ r_data['android_main_app_url'] }}"><img data-src="{{ static_url('images/google_play.png') }}"  class="GoogleApp_link lozad" data-was-processed="true"></a></li>
+                            </ul>
+                            {% end %}
+                        </div>
                         {% end %}
-                        {% if r_data['android_main_app_url'] %}
-                        <ul class="sub_menu">
-                            <li><br><a target="_blank" itemprop="url" href="{{ r_data['android_main_app_url'] }}"><img data-src="{{ static_url('images/google_play.png') }}"  class="GoogleApp_link lozad" data-was-processed="true"></a></li>
-                        </ul>
                         {% end %}
                     </div>
-                    {% end %}
-                    {% end %}
                 </div>
-                </div>
-                </div>
-                <div>
-                <div class="container">
+            </div>
+          
+            <div class="container">
                 <div class="row copyright_row">
-                    <div class="col-xs-12 col-sm-6 col-md-4 col-lg-4 eg_copyright_text">
-                      {% if r_data.get('whitelabel_priviledge_client') %}
-                      <p  style="color:#ffff;">Copyright © <span class="p_year"></span> EduGorilla Community Pvt. Ltd.</p>
-                      {% else %}
-                      <p  style="color:#ffff;">Copyright © <span class="p_year"></span> {{ r_data['name_registered'] }}</p>
-                      {% end %}
+                    <div class="col-xs-12 col-sm-6 col-md-4 col-lg-4 eg_copyright_text" style="margin-top:25px;">
+                        {% if r_data.get('whitelabel_priviledge_client') %}
+                        <p  style="color:#ffff;">Copyright © <span class="p_year"></span> EduGorilla Community Pvt. Ltd.</p>
+                        {% else %}
+                        <p  style="color:#ffff;">Copyright © <span class="p_year"></span> {{ r_data['name_registered'] }}</p>
+                        {% end %}
                     </div>
-                    <div class="col-xs-12 col-sm-6 col-md-8 col-lg-8 eg_copyright_link">
+                    <div class="col-xs-12 col-sm-6 col-md-8 col-lg-8 eg_copyright_link" style="margin-top:25px;">
                         <ul class="copyright_menu">
                             {% if r_data.get('whitelabel_priviledge_client') %}
-                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/disclaimer/">Disclaimer&emsp;|</a></li>
-                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/terms-and-conditions/" >Terms and Conditions&emsp;|</a></li>
-                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/our-code-of-ethics/" >Our Code of ethics&emsp;|</a></li>
-                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/privacy-policy-2/" >Privacy Policy&emsp;|</a></li>
-                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/copyright-2/" >Copyright&emsp;|</a></li>
-                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/return-refund-policy/" >Return Policy&emsp;|</a></li>
-                            <li><a target="_blank" itemprop="url" href="/sitemap.xml" >Sitemap</a></li>
+                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/disclaimer/" class="lang" key="disclaimer">Disclaimer</a><span class="dividers">|</span></li>
+                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/terms-and-conditions/" class="lang" key="TndC" >Terms and Conditions</a><span class="dividers">|</span></li>
+                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/our-code-of-ethics/" class="lang" key="ethics">Our Code of ethics</a><span class="dividers">|</span></li>
+                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/privacy-policy-2/"  class="lang" key="privacypolicy">Privacy Policy</a><span class="dividers">|</span></li>
+                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/copyright-2/"  class="lang" key="copyright">Copyright</a><span class="dividers">|</span></li>
+                            <li><a target="_blank" itemprop="url" href="https://edugorilla.com/return-refund-policy/" class="lang" key="returnpolicy">Return Policy</a><span class="dividers">|</span></li>
+                            <li><a target="_blank" itemprop="url" href="/sitemap.xml"class="lang" key="sitemap">Sitemap</a></li>
                             {% else %}
-                            <li><a target="_blank" itemprop="url" href="{{ r_data['url_disclaimer'] }}" >Disclaimer</a></li>
-                            <li><a target="_blank" itemprop="url" href="{{ r_data['url_terms_and_conditions'] }}" >Terms and Conditions</a></li>
-                            <li><a target="_blank" itemprop="url" href="{{ r_data['url_privacy_policy'] }}" >Privacy Policy</a></li>
+                            <li><a target="_blank" itemprop="url" href="{{ r_data['url_disclaimer'] }}" >Disclaimer</a><span class="dividers">|</span></li>
+                            <li><a target="_blank" itemprop="url" href="{{ r_data['url_terms_and_conditions'] }}" >Terms and Conditions</a><span class="dividers">|</span></li>
+                            <li><a target="_blank" itemprop="url" href="{{ r_data['url_privacy_policy'] }}" >Privacy Policy</a>{% if r_data.get('url_sitemap')%}<span class="dividers">|</span>{% end %}</li>
                             {% if r_data.get('url_sitemap')%}
                             <li><a target="_blank" itemprop="url" href="{{ r_data['url_sitemap'] }}" >Sitemap</a></li>
                             {% end %}
                             {% end %}
                         </ul>
+                    </div>
+                </div>
             </div>
-        </div>
-        </div>
         </div>
         {% end %}
     </footer>
@@ -609,18 +628,30 @@
                 }
             });
         });
+
+        function get_cookie(name){
+            return document.cookie.split(';').some(c => {
+                return c.trim().startsWith(name + '=');
+            });
+        }
+        function delete_cookie( name) {
+            if( get_cookie( name ) ) {
+                document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:01 GMT";
+            }
+        }
     </script>
     {% if r_data.get('whitelabel_priviledge_client') %}
     <script>
         function changeLang(){
             $.cookie("lang",$("#langSwitcher").val(),{path:"/"});
             location.reload(true);
+            CUSTOM_MOENGAGE_NAMESPACE.moengageLocaleLanguage(error_msg=null); //Trigger when user change the UI Language
         }
         function setLang(){
             if (typeof $.cookie('lang') === 'undefined'){
                     $.cookie("lang","1",{path:"/"});     
             }
-        }
+        } 
         jQuery(document).ready(function($) {
             setLang();
             $("#langSwitcher").val($.cookie("lang"));
@@ -777,15 +808,36 @@
         Moengage.add_user_attribute("dashboard", window.location.href);
 	</script>
     <script>
+    // This constant variable is used to check that current client is priviledged client or not.
+    const WHITELABEL_PRIVILEDGE_CLIENT = {{'true' if r_data.get('whitelabel_priviledge_client') else 'false'}};
     if(window.location.host === 'app.onlinepcmb.com') {
         // This is a very dirty solution to meet the requirements of the client that was procured without Tech team approval. Not at all proud of this solution and needs to be fixed later.
         $('#footer_article_heading_student, #footer_article_heading_blog').html("Blogs");
         $('#footer_article_heading_business, #footer_article_heading_advertise').html("Achievers");
-    } else if(window.location.host === "testseries.prepp.in") {
+    } else if(["testseries.prepp.in", "examprep.vcoedutech.com"].includes(window.location.host)) {
         $("#signup_button").hide();
     } else if(window.location.host === 'testseries.gurbiz.com') {
         $('#phoneMenu').html(($('#phoneMenu').html()).replace('+91-',''));
         $('#phoneMenu').attr('href',($('#phoneMenu').attr('href')).replace('+91-', ''));
+    } else if(window.location.host === 'testseries.multitutor.in') {
+        $('.TsH_signUp').attr("style", "background: #456dff; border: 1px solid #456dff; ");
+        $(".TsH_signUp").mouseover(function() {
+            $(this).attr("style", "color: #456dff !important; background: transparent; border: 1px solid #456dff;");
+        }).mouseout(function() {
+            $(this).attr("style", "background: #456dff; color: #ffff; border: 1px solid #456dff;");
+        });
+        $('.TsH_login').attr("style", "background: #2e384d; border: 1px solid #2e384d; color: #ffff");
+        $(".TsH_login").mouseover(function() {
+            $(this).attr("style", "color: #2e384d; background: transparent;");
+        }).mouseout(function() {
+            $(this).attr("style", "background: #2e384d; color: #ffff;");
+        });
+        $("#footer_article_heading_about").html("GET TO KNOW US");
+        $("#footer_item_about_us").html("Services");
+        $("#footer_article_heading_student").html("SCHOLARSHIP");
+        $("#footer_article_heading_business").html("PARTNER WITH US");
+        $("#signup_button").removeAttr("href").removeAttr("ng-href");
+        $("#signup_button").attr("href", "https://multitutor.in/home/sign_up");
     }
     </script>
 </body>

@@ -19,9 +19,8 @@ from tornado import escape
 from tornado.ioloop import IOLoop
 from tornado.web import authenticated
 
-from settings import (getCurrentTime, getFormattedXDAHeaders, genPaySuccessAttrs,
-                      sendMailNotification, seo_transform, getDeviceIdsUsingXDAHeaders, requestHandlerErrorLogging,
-                      userTestAccessEligibility, insertNewUserInDB, sanitizePhoneNo, getIPAddress, getWhitelabelClientMediaLocation, saveImageFileUsingFileHandle)
+from settings import (getCurrentTime, getFormattedXDAHeaders, genPaySuccessAttrs, sendMailNotification, seo_transform, getDeviceIdsUsingXDAHeaders, requestHandlerErrorLogging,
+                      userTestAccessEligibility, insertNewUserInDB, sanitizePhoneNo, getIPAddress, getWhitelabelClientMediaLocation, saveImageFileUsingFileHandle, sendSMS, checkTestAlreadySubmittedForDelayedShowResultClients)
 
 from .base import BaseHandler
 from oauth2client.service_account import ServiceAccountCredentials
@@ -124,9 +123,14 @@ async def L4Details(self, L3_id):
 async def L5Details(self, connection, L4_ids, package_bought):
     allowed_origin_wl_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
     allowed_visiblity = [9]
-    # clients those are allowed to see published and In Review tests 
-    allowed_clients_for_published_and_review = [345, 454, 484, 523]
-    if self.eg_hosttable_prefix in allowed_clients_for_published_and_review:
+    # Show reviewed tests to some users in the priviledge client portal
+    allowed_users_for_published_and_review = [303313, 1589712, 459306, 2602728, 1643538, 707928, 2490438, 2448355, 2211538, 554981, 2324339, 1824722, 2608424, 2535567, 2504042, 2212618, 351526, 1310656]
+
+    # clients who enabled 'ft_show_in_review_tests' toggle feature can see published and In Review tests
+    q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2 "
+    show_in_review_tests = await connection.fetchval(q, 'ft_show_in_review_tests', self.eg_hosttable_prefix)
+
+    if show_in_review_tests or (self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id'] and self.current_user in allowed_users_for_published_and_review):
         allowed_visiblity.append(7)
     
     if self.current_user is None:
@@ -189,6 +193,47 @@ async def L5Details(self, connection, L4_ids, package_bought):
             data[lr['section_id']] = []
         data[lr['section_id']].append(tdata)
     return data
+
+
+async def getTestReportDetails(pool, eg_hosttable_prefix, current_user, test_id, from_date, to_date, user_test_report_download=None):
+    utc_zone = tz.gettz('UTC')
+    local_zone = tz.gettz('Asia/Kolkata')
+
+    local_time = datetime.strptime(from_date, "%Y-%m-%dT%H:%M")
+    local_time = local_time.replace(tzinfo=local_zone)
+    utc_datetime_from = local_time.astimezone(utc_zone)
+
+    local_time = datetime.strptime(to_date, "%Y-%m-%dT%H:%M")
+    local_time = local_time.replace(tzinfo=local_zone)
+    utc_datetime_to = local_time.astimezone(utc_zone)
+    
+    join_user_meta_table_q = ""
+    optional_q = ""
+    optional_q_args = list()
+
+    async with pool.acquire() as connection:
+        if user_test_report_download :
+            q = "SELECT meta_value FROM eg_%s_usermeta WHERE user_id = $1 AND meta_key = $2" % eg_hosttable_prefix
+            db_res_coaching_branch = await connection.fetchval(q, current_user, 'school_college_name')
+
+            join_user_meta_table_q = "INNER JOIN eg_%s_usermeta AS EUM on EUM.user_id = EU.id" % eg_hosttable_prefix
+            optional_q = "AND EUM.meta_value = $4" 
+            optional_q_args.append(db_res_coaching_branch)
+            
+        q = '''
+        SELECT RANK() over (ORDER BY EUR.marks_scored DESC) as rank, EUR.user_id, EUR.ID, EUR.marks_scored, EUR.time_taken, EU.user_name, EU.user_email, EU.user_phone
+        FROM eg_%s_user_report AS EUR
+        INNER JOIN eg_%s_users AS EU on EU.ID = EUR.user_id
+        %s
+        WHERE EUR.test_id = $1 AND EUR.date_submitted BETWEEN $2 AND $3 %s
+        ORDER BY EUR.marks_scored DESC;
+        ''' % (eg_hosttable_prefix, eg_hosttable_prefix, join_user_meta_table_q, optional_q)
+        db_result =  await connection.fetch(q, test_id, utc_datetime_from, utc_datetime_to, *optional_q_args)
+        
+    response_ds = dict()
+    response_ds['paged_results'] = [[_['user_name'], _['user_email'], _['user_phone'], float(_['marks_scored']), int(_['time_taken']), _['rank'], _['user_id'], _['id']] for _ in db_result]
+
+    return response_ds
 
 
 ###########################################################################################
@@ -286,11 +331,17 @@ class EC_L3(BaseHandler):
 
         allowed_origin_wl_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
         allowed_visiblity = [9]
-        # clients those are allowed to see published and In Review tests 
-        allowed_clients_for_published_and_review = [345, 454, 484]
-        if self.eg_hosttable_prefix in allowed_clients_for_published_and_review:
+        # Show reviewed tests to some users in the priviledge client portal
+        allowed_users_for_published_and_review = [303313, 1589712, 459306, 2602728, 1643538, 707928, 2490438, 2448355, 2211538, 554981, 2608424, 1824722, 2324339, 2535567, 2504042, 2212618, 351526, 1310656]
+
+        # clients who enabled 'ft_show_in_review_tests' toggle feature can see published and In Review tests
+        async with self.settings['pool'].acquire() as connection:
+            q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2 "
+            show_in_review_tests = await connection.fetchval(q, 'ft_show_in_review_tests', self.eg_hosttable_prefix)
+
+        if show_in_review_tests or (self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id'] and self.current_user in allowed_users_for_published_and_review):
             allowed_visiblity.append(7)
-        
+
         data = {
             'name': '',
             'tests_taken': 0,
@@ -301,7 +352,7 @@ class EC_L3(BaseHandler):
         }
         async with self.settings['pool'].acquire() as connection:
             q = '''
-                SELECT L1.parent_id AS l0_id, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name, L2.image_url AS l2_image
+                SELECT L1.parent_id AS l0_id, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name, L2.image_url AS l2_image, L2.faq_data, L2.show_article_individually
                 FROM eg_exams AS L1
                 INNER JOIN eg_exams AS L2 ON L2.parent_id=L1.ID
                 INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID=L2.ID
@@ -332,43 +383,52 @@ class EC_L3(BaseHandler):
                 ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
             db_result_l3s_array = await connection.fetch(q, self.current_user, L2_id, allowed_visiblity, allowed_origin_wl_ids)
 
+            # To check quizes are allowed to current client
+            q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2 "
+            ft_show_quizes = await connection.fetchval(q, 'ft_show_quizes', self.eg_hosttable_prefix)
+
             if db_result_l3s_array:
-                # Get quiz data
-                if self.current_user is None:
-                    q = '''
-                        SELECT EQ.ID AS quiz_id, EQ.quiz_name AS quiz_name, EQ.sect_data AS sect_data, EQ.duration::INTEGER AS duration, EQM.lang_supported AS lang_supported
-                        FROM eg_quizes AS EQ
-                        INNER JOIN eg_quiz_meta AS EQM ON EQM.ID = EQ.ID
-                        WHERE EQM.visibility = 9 AND EQ.l2_id = $1
-                        ORDER BY EQM.popularity, EQM.date_created DESC
-                        LIMIT 25;
-                        '''
-                    quizes = await connection.fetch(q, L2_id)
-                else:
-                    q = '''
-                        SELECT EQ.ID AS quiz_id, EQ.quiz_name AS quiz_name, EQ.sect_data AS sect_data, EQ.duration::INTEGER AS duration, EQM.lang_supported AS lang_supported, UQR.report_id AS report_id
-                        FROM eg_quizes AS EQ
-                        INNER JOIN eg_quiz_meta AS EQM ON EQM.ID=EQ.ID
-                        LEFT JOIN (
-                            SELECT DISTINCT ID AS report_id, quiz_id
-                            FROM eg_%s_quiz_report
-                            WHERE user_id = $1
-                        ) AS UQR ON UQR.quiz_id = EQ.ID
-                        WHERE EQM.visibility = 9 AND EQ.l2_id = $2
-                        ORDER BY EQM.popularity, EQM.date_created DESC
-                        LIMIT 25;
-                        ''' % self.eg_hosttable_prefix
-                    quizes = await connection.fetch(q, self.current_user, L2_id)
+                if ft_show_quizes:
+                    # Get quiz data
+                    if self.current_user is None:
+                        q = '''
+                            SELECT EQ.ID AS quiz_id, EQ.quiz_name AS quiz_name, EQ.sect_data AS sect_data, EQ.duration::INTEGER AS duration, EQM.lang_supported AS lang_supported
+                            FROM eg_quizes AS EQ
+                            INNER JOIN eg_quiz_meta AS EQM ON EQM.ID = EQ.ID
+                            WHERE EQM.visibility = 9 AND EQ.l2_id = $1
+                            ORDER BY EQM.popularity, EQM.date_created DESC
+                            LIMIT 25;
+                            '''
+                        quizes = await connection.fetch(q, L2_id)
+                    else:
+                        q = '''
+                            SELECT EQ.ID AS quiz_id, EQ.quiz_name AS quiz_name, EQ.sect_data AS sect_data, EQ.duration::INTEGER AS duration, EQM.lang_supported AS lang_supported, UQR.report_id AS report_id
+                            FROM eg_quizes AS EQ
+                            INNER JOIN eg_quiz_meta AS EQM ON EQM.ID=EQ.ID
+                            LEFT JOIN (
+                                SELECT DISTINCT ID AS report_id, quiz_id
+                                FROM eg_%s_quiz_report
+                                WHERE user_id = $1
+                            ) AS UQR ON UQR.quiz_id = EQ.ID
+                            WHERE EQM.visibility = 9 AND EQ.l2_id = $2
+                            ORDER BY EQM.popularity, EQM.date_created DESC
+                            LIMIT 25;
+                            ''' % self.eg_hosttable_prefix
+                        quizes = await connection.fetch(q, self.current_user, L2_id)
 
                 # Re-attempt setting of the wl_client
                 q = 'SELECT ID IS NOT NULL FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key=$2;'
                 disallow_reattempt = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_disallow_test_reattempt')
         
-        data['name'] = l2_details['l2_name']
-        data['image'] = l2_details['l2_image'] if l2_details['l2_image'] else '/static/images/default_exam.png'
-        data['l0_image'] = '/static/images/L0_Images/%s.png' % l2_details['l0_id']
+        if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+            data['faqs'] = l2_details['faq_data']
+            data['show_article_individually'] = l2_details['show_article_individually']
 
         if db_result_l3s_array:      
+            data['name'] = l2_details['l2_name']
+            data['image'] = l2_details['l2_image'] if l2_details['l2_image'] else '/static/images/default_exam.png'
+            data['l0_image'] = '/static/images/L0_Images/%s.png' % l2_details['l0_id']
+
             total_tests_available, total_test_submitted_count = 0, 0
             for l3_node in db_result_l3s_array:
                 total_tests_available += l3_node['tests_available']
@@ -388,8 +448,8 @@ class EC_L3(BaseHandler):
             if total_tests_available and total_test_submitted_count:
                 # Increase the test count & students count
                 # The count should be realistic
-                calculated_tests_taken = (5000 + 7*total_test_submitted_count) if total_test_submitted_count != 0 else 5028
-                calculated_total_users = int((calculated_tests_taken//2.92) + ((datetime.now().timestamp()*2)/1000000))
+                calculated_total_users = int(((5000 + (7 * total_test_submitted_count)) // 2.92) + ((datetime.now().timestamp() * 2) / 1000000))
+                calculated_tests_taken = int(calculated_total_users * (7 + (L2_id/2000)))
                 stat = [total_tests_available, calculated_tests_taken, calculated_total_users]
 
             # Preparing Data for standard L3 format
@@ -399,20 +459,21 @@ class EC_L3(BaseHandler):
             data['disallow_reattempt'] = disallow_reattempt
             
             ###############################################################
-            for quiz in quizes:
-                sect_data = escape.json_decode(quiz['sect_data'])
-                sect_data_values = list(sect_data.values())[0]
-                single_quiz_data_structured = {
-                    'id': quiz['quiz_id'],
-                    'name': quiz['quiz_name'],
-                    'duration': quiz['duration'],
-                    'marks': sect_data_values['max_marks'],
-                    'q_count': sect_data_values['q_count'],
-                    'lang': quiz['lang_supported']
-                }
-                if self.current_user:
-                    single_quiz_data_structured['report_id'] = quiz['report_id']
-                data['quizes'].append(single_quiz_data_structured)
+            if ft_show_quizes:
+                for quiz in quizes:
+                    sect_data = escape.json_decode(quiz['sect_data'])
+                    sect_data_values = list(sect_data.values())[0]
+                    single_quiz_data_structured = {
+                        'id': quiz['quiz_id'],
+                        'name': quiz['quiz_name'],
+                        'duration': quiz['duration'],
+                        'marks': sect_data_values['max_marks'],
+                        'q_count': sect_data_values['q_count'],
+                        'lang': quiz['lang_supported']
+                    }
+                    if self.current_user:
+                        single_quiz_data_structured['report_id'] = quiz['report_id']
+                    data['quizes'].append(single_quiz_data_structured)
         ###############################################################
         self.write_api_response(data)
 
@@ -956,6 +1017,9 @@ class TestReport(BaseHandler):
         rid = int(rid)
 
         async with self.settings['pool'].acquire() as connection:
+            # Checking if client allowed to show test report or not
+            if await checkTestAlreadySubmittedForDelayedShowResultClients(self, connection, report_id=rid):
+                return self.write_api_response("", False, "Result will be announced by administrator.")
             # Get current report insight from eg_user_report
             q = '''
                 SELECT ET.test_name, UR.test_id, UR.report_insight, UR.marks_scored, UR.time_taken, UR.date_submitted, UR.test_rating::INTEGER
@@ -1050,11 +1114,11 @@ class TestReportSubmissionData(BaseHandler):
     async def get(self):
         report_id = int(self.get_argument('rid'))
         sec_id = self.get_argument('sid')
-        priviledge_user = self.get_argument('priviledge_user', None)
+        priviledge_user = self.access_level < 9
 
         async with self.settings['pool'].acquire() as connection:
             q = '''
-                SELECT ET.qdata, ET.answer, ETM.lang_supported, UR.report_insight, UR.default_language, ETTTSPC.qdata AS updated_qdata_for_passage
+                SELECT ET.ID AS test_id, ET.qdata, ET.answer, ETM.lang_supported, UR.report_insight, UR.default_language, ETTTSPC.qdata AS updated_qdata_for_passage
                 FROM eg_tests AS ET
                 INNER JOIN eg_%s_user_report AS UR ON ET.ID = UR.test_id
                 INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
@@ -1101,6 +1165,11 @@ class TestReportSubmissionData(BaseHandler):
 
                 # Arrange them for access later while creating DS for frontend
                 question_tag_mapping = {row['q_id']: row['tag_name'] for row in db_result_question_tags} if db_result_question_tags else None
+
+                db_result_dtc_question_origin_source_location = None
+                if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                    q = "SELECT dest_q_id, question_source_location FROM eg_dtc_question_origin_source WHERE dest_l5_id = $1 AND dest_sec_id = $2;"
+                    db_result_dtc_question_origin_source_location = await connection.fetch(q, res['test_id'], sec_id)
 
         '''
         Content team has splitted the passage part from q_string in some tests.
@@ -1245,6 +1314,10 @@ class TestReportSubmissionData(BaseHandler):
                         }
                 
             response_ds['qc_ids'] = quality_checked_q_ids
+
+            if db_result_dtc_question_origin_source_location:
+                question_source_location_q_ids = {_['dest_q_id']: _['question_source_location'] for _ in db_result_dtc_question_origin_source_location}
+                response_ds['dtc_question_origin_source_location_q_ids'] = question_source_location_q_ids
 
         self.write_api_response(response_ds)
 
@@ -2296,7 +2369,6 @@ class MyTestsAttempted(BaseHandler):
             # Pagination specific DS response
             self.write_api_response(attemped_ds)
 
-
 class MyTestsProfileCard(BaseHandler):
     '''
     If no profile pic exists for the user, a default pic is passed on.
@@ -2751,7 +2823,7 @@ class UserProfileHandler(BaseHandler):
                         WHERE EPT.user_id = $1
                         ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                     result = await connection.fetch(q, self.current_user)
-                
+
                 response_ds = list()
                 if result:
                     for res in result:
@@ -2765,9 +2837,9 @@ class UserProfileHandler(BaseHandler):
                             'extra_order_data': res['extra_order_data'],
                             'order_status_book_history': res['order_status_book_history'],
                             'book_title': res['book_title'],
-                            'has_ts': res['package_id'] is not None,
-                            'has_mi': res['pi_package_id'] is not None,
-                            'has_book': res['book_id'] is not None
+                            'ts_pack_id': res['package_id'],
+                            'mi_id': res['pi_package_id'],
+                            'book_id': res['book_id']
                         }
                         response_ds.append(single_order_data)
                 
@@ -2798,6 +2870,22 @@ class UserProfileHandler(BaseHandler):
                     coi_exam_name_enriched = await connection.fetch(q, coi_raw)
                     self.settings['log'].info(" ## DB_CALL: Aggregating profile info for user %s." % self.current_user)
 
+                # user test report download option  
+                user_test_report_download_option = False
+                if self.eg_hosttable_prefix == 558:
+                    q = "SELECT COUNT(1) FROM eg_%s_usermeta WHERE user_id = $1 AND meta_key = $2" % self.eg_hosttable_prefix
+                    db_res_college_admin = await connection.fetchval(q, self.current_user, 'college_admin')
+                    if db_res_college_admin:
+                        user_test_report_download_option = True
+
+                q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE meta_key = 'sms_cred_and_templates' AND client_id = $1;"
+                db_result_sms_service_data = await connection.fetchval(q, self.eg_hosttable_prefix)
+                allow_user_to_update_phone_no = False
+                if db_result_sms_service_data:
+                    ds_sms_cred_and_templates = escape.json_decode(db_result_sms_service_data)
+                    if ds_sms_cred_and_templates['sms_template_ids'].get('1'):
+                        allow_user_to_update_phone_no = True
+
             response_ds = {
                 'name'          : user_meta[0]['user_name'],
                 'qualification' : meta_dictionary['qualification'],
@@ -2806,7 +2894,9 @@ class UserProfileHandler(BaseHandler):
                 "profile_image" : "%s/%s" % (os.getenv('USER_MEDIA_IMAGE_PATH'), meta_dictionary['profile_pic']) if meta_dictionary['profile_pic'] else "/static/images/user_profile.png",
                 'email'         : user_meta[0]['user_email'],
                 'phone'         : user_meta[0]['user_phone'],
-                'phone_verified': user_meta[0]['phone_verified']
+                'phone_verified': user_meta[0]['phone_verified'],
+                'user_test_report_download_option': user_test_report_download_option,
+                'allow_user_to_update_phone_no' : allow_user_to_update_phone_no
             }
             self.write_api_response(response_ds)
 
@@ -2916,54 +3006,15 @@ class LoginHandler(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: Verifying user with mail.")
         if res:
             await self.set_current_user(res['id'], res['user_name'], res['access_level'])
+            # We are passing the user id in header as it is being used by other devices (currently Android only). Also its passed in header instead of body
+            # for compatibility reasons as other devices are using the assumption of "1" currently being passed for success.
+            self.set_header("eg_ux_id", res['id'])
             return self.write_api_response(1)
         else:
             return self.write_api_response(0)
 
 ###########################################################################################
 # SIGNUP HANDLERS
-
-async def sendOTP(code, mobile_no, m_type, msg_string=None, eg_hosttable_meta=None, template_id=None):
-    '''
-    As of now we have introduced a new concept of "m_type" 3.
-    When sending message of this type, a user can pass the string of hs choice that will be sent to "mobile_no".
-    We can currently do this, because our SMS provider allow sending of random string without registering with the
-    provider beforehand.
-    We are taking different template ID for sending message when "m_type" is 3.
-    '''
-    if m_type == 1:
-        if eg_hosttable_meta is None:
-            return
-        msg = "Your %s OTP for verification is: %s. Code is valid for 2 minutes. OTP is confidential, refrain from sharing it with anyone." % (eg_hosttable_meta['name_brand'], code)
-        template_id = "1707161199947851246"
-    elif m_type == 2:
-        if eg_hosttable_meta is None:
-            return
-        msg = '''Your New Temporary %s Password is: %s. Kindly update it from "My Profile" on your next login. Click Here to Log in- %s/login''' %(eg_hosttable_meta['name_brand'], code, eg_hosttable_meta['fqdn'])
-        template_id = "1707161200136619897"
-    elif m_type == 3:
-        if template_id is None:
-            return
-        msg = msg_string
-    else:
-        return
-
-    request_headers = {
-        'Content-Type': 'application/json',
-        'apikey'      : os.getenv('MSG_GATEWAY_API_KEY')                # 'apikey' must be into header
-    }
-
-    request_payload = {
-        'senderId': os.getenv('MSG_GATEWAY_SENDER_ID'),                 # Sender ID assigned to the account
-        'number'  : [mobile_no],
-        'message' : msg,
-        'templateId' : template_id
-    }
-
-    async with aiohttp.ClientSession() as session:
-        await session.post(os.getenv('MSG_GATEWAY_URL'), data=escape.json_encode(request_payload), headers=request_headers)
-
-
 class Signup_ResendOTP(BaseHandler):
     async def post(self):
         auth_data = self.auth_data_get(mode=2)
@@ -2975,7 +3026,8 @@ class Signup_ResendOTP(BaseHandler):
                     res = await connection.fetchrow(q, token)
                     self.settings['log'].info(" ## DB_CALL: Getting temporary session data from eg_signup_temp_session.")
                     if res:
-                        await sendOTP(res['otp'], res['user_phone'], m_type=1, eg_hosttable_meta=self.eg_hosttable_meta)
+                        msg_args_ds = {'otp': res['otp'], 'name_brand': self.eg_hosttable_meta['name_brand']}
+                        await sendSMS(self.settings['pool'], res['user_phone'], m_type=1, eg_hosttable_prefix=self.eg_hosttable_prefix, msg_args_ds=msg_args_ds)
                         return self.write_api_response(1)
                     else:
                         msg = "The cookie data didn't match. Please signup again."
@@ -3010,8 +3062,8 @@ class LoginSignUpWithWithoutOTPHandler(BaseHandler):
                 return self.write_api_response("", False, "Invalid phone number.")
 
             # Sending OTP to phone
-            await sendOTP(otp, mobile_no, m_type=1, eg_hosttable_meta=self.eg_hosttable_meta)
-
+            msg_args_ds = {'otp': otp, 'name_brand': self.eg_hosttable_meta['name_brand']}
+            await sendSMS(self.settings['pool'], mobile_no, m_type=1, eg_hosttable_prefix=self.eg_hosttable_prefix, msg_args_ds=msg_args_ds)
             # We use a defalt 0 for user_id due to the constraint of auth_data format. This can never happen for any user, as all IDS begin with 1
             self.auth_data_set(0, token, mode=2)
             return self.write_api_response(1)
@@ -3135,8 +3187,8 @@ class ForgotPassword_ST1(BaseHandler):
             await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, "FORGOT_PASSWORD_SEND_OTP", "USER", db_result_user_id)
         elif verification_type == "user_phone":
             # Sending OTP to phone
-            await sendOTP(otp, mobile_no, m_type=1, eg_hosttable_meta=self.eg_hosttable_meta)
-
+            msg_args_ds = {'otp': otp, 'name_brand': self.eg_hosttable_meta['name_brand']}
+            await sendSMS(self.settings['pool'], mobile_no, m_type=1, eg_hosttable_prefix=self.eg_hosttable_prefix, msg_args_ds=msg_args_ds)
         # We use a defalt 0 for user_id due to the constraint of auth_data format. This can never happen for any user, as all IDS begin with 1
         self.auth_data_set(0, token, mode=2)
         return self.write_api_response(1)
@@ -3198,7 +3250,8 @@ class ForgotPassword_ST2(BaseHandler):
                                 return self.write_api_response("", False, "Email notiifcation is not configured for v1 when verification_type is user_email")
                             elif verification_type == "user_phone":
                                 # Sending OTP to phone
-                                await sendOTP(password, res['user_phone'], m_type=2, eg_hosttable_meta=self.eg_hosttable_meta)
+                                msg_args_ds = {'password': password, 'name_brand': self.eg_hosttable_meta['name_brand'], "site_url": self.eg_hosttable_meta['fqdn']}
+                                await sendSMS(self.settings['pool'], res['user_phone'], m_type=2, eg_hosttable_prefix=self.eg_hosttable_prefix, msg_args_ds=msg_args_ds)
                                 self.settings['log'].info(" >> New password sent to registered mobile.")
 
                         # Clear the temp auth
@@ -3243,7 +3296,7 @@ class Signup_ST1(BaseHandler):
             # Phone number sanitization
             mobile_no = await sanitizePhoneNo(mobile_no)
             if not mobile_no:
-                msg = 'Invalide phone number.'
+                msg = 'Invalid phone number.'
                 return self.write_api_response("", False, msg)
 
             # Hash the password
@@ -3252,6 +3305,12 @@ class Signup_ST1(BaseHandler):
             # Handling custom fields data
             if 'custom_fields' in data:
                 custom_fields_data = data['custom_fields']
+                if 'dob' in custom_fields_data:
+                    try:
+                        custom_fields_data['dob'] = datetime.strptime(custom_fields_data['dob'], "%Y-%m-%d").strftime("%Y-%m-%d")
+                    except:
+                        return self.write_api_response("", False, 'Invalid DOB.')
+
             else:
                 custom_fields_data = None
 
@@ -3305,15 +3364,15 @@ class Signup_ST1(BaseHandler):
                         self.settings['log'].info(" ## DB_CALL: Inserting temporary session data in eg_signup_temp_session.")
 
                         # Sending OTP / verification link to phone & email
-                        await sendOTP(otp, mobile_no, m_type=1, eg_hosttable_meta=self.eg_hosttable_meta)
-
+                        msg_args_ds = {'otp': otp, 'name_brand': self.eg_hosttable_meta['name_brand']}
+                        await sendSMS(self.settings['pool'], mobile_no, m_type=1, eg_hosttable_prefix=self.eg_hosttable_prefix, msg_args_ds=msg_args_ds)
                         # Send email confirmation
                         pass
 
                         # Send password to phone
                         if password_empty:
-                            await sendOTP(password, mobile_no, m_type=2, eg_hosttable_meta=self.eg_hosttable_meta)
-
+                            msg_args_ds = {'password': password, 'name_brand': self.eg_hosttable_meta['name_brand'], "site_url": self.eg_hosttable_meta['fqdn']}
+                            await sendSMS(self.settings['pool'], mobile_no, m_type=2, eg_hosttable_prefix=self.eg_hosttable_prefix, msg_args_ds=msg_args_ds)
                         # We use a defalt 0 for user_id due to the constraint of auth_data format. This can never happen for any user, as all IDS begin with 1
                         self.auth_data_set(0, token, mode=2)
 
@@ -3335,6 +3394,9 @@ class Signup_ST1(BaseHandler):
                                     ({0}, 'clg_name', '{3}');
                                 '''.format(new_user_data['id'], job_profile, emp_type, clg_name) % self.eg_hosttable_prefix
                             await connection.execute(q)
+                        # We are passing the user id in header as it is being used by other devices (currently Android only). Also its passed in header instead of body
+                        # for compatibility reasons as other devices are using the assumption of "1" currently being passed for success.
+                        self.set_header("eg_ux_id", new_user_data['id'])
             return self.write_api_response(1)
 
         elif action == "signup_verify_email":
@@ -3376,7 +3438,7 @@ class Signup_ST1(BaseHandler):
                         ''' % self.eg_hosttable_prefix
                     db_result_user_id = await connection.fetchval(q, token, otp, user_name, hpassword, email, mobile_no, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
                     self.settings['log'].info(" ## DB_CALL: Inserting temporary session data in eg_signup_temp_session.")
-            
+
             # Send the OTP mail
             await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, "SIGNUP_EMAIL_SEND_OTP", "USER", db_result_user_id)
             # Set the auth token
@@ -3398,14 +3460,99 @@ class Signup_ST1(BaseHandler):
                 if not res:
                     return self.write_api_response("", False, "Invalid auth data.")
 
-                if int(res['otp']) == user_otp:
-                    ip_address = getIPAddress(self.request.headers)
-                    xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())    # Get the device type used for this session
-                    new_user_data = await insertNewUserInDB(self, res['user_name'], res['user_email'], res['user_pass'], res['user_phone'], xda_device_ids_ds, ip_address, dont_hash_password=True, phone_verified=False)
-                else:
+                if int(res['otp']) != user_otp:
                     return self.write_api_response("", False, "OTP didn't match")
 
-            self.clear_cookie("eg_temp_user")
+                ip_address = getIPAddress(self.request.headers)
+                xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())    # Get the device type used for this session
+                new_user_data = await insertNewUserInDB(self, res['user_name'], res['user_email'], res['user_pass'], res['user_phone'], xda_device_ids_ds, ip_address, dont_hash_password=True, phone_verified=False)
+
+            self.auth_data_delete(mode=2)
+            return self.write_api_response(1)
+
+        elif action == "signup_verify_mobile":
+            # Sanitizing Input
+            user_name = await self.sanitize_input(self.get_body_argument("full_name"))
+            email = await self.sanitize_input(self.get_body_argument("email"))
+            mobile_no = await sanitizePhoneNo(self.get_body_argument("phone"))
+            password = self.get_body_argument("password")
+            custom_fields_data = self.get_body_argument("custom_fields", None)
+            if custom_fields_data:
+                custom_fields_data = escape.json_decode(custom_fields_data)
+                if 'dob' in custom_fields_data:
+                    try:
+                        custom_fields_data['dob'] = datetime.strptime(custom_fields_data['dob'], "%Y-%m-%d").strftime("%Y-%m-%d")
+                    except:
+                        return self.write_api_response("", False, 'Invalid DOB.')
+
+            # Save the email in lower format
+            email = email.lower()
+            # Hash the password
+            hpassword = self.hash_password(password)
+
+            # Generate token & otp
+            token = uuid4().hex
+            otp = await IOLoop.current().run_in_executor(None, random.randint, 100000, 999999)
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    # Check email already exists or not
+                    q = "SELECT COUNT(1) FROM eg_%s_users WHERE user_email=$1;" % self.eg_hosttable_prefix
+                    check_email = await connection.fetchval(q, email)
+                    if check_email:
+                        return self.write_api_response("", False, "Email already registered with user.")
+
+                    # Check mobile no already exists or not
+                    q = "SELECT COUNT(1) FROM eg_%s_users WHERE user_phone=$1;" % self.eg_hosttable_prefix
+                    check_phone = await connection.fetchval(q, mobile_no)
+                    if check_phone:
+                        return self.write_api_response("", False, "Mobile Number already registered with user.")
+
+                    xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())    # Get the device type used for this session
+                    q = '''
+                        INSERT INTO eg_%s_signup_temp_session
+                            (token, otp, user_name, user_pass, user_email, user_phone, xda_device_id, android_app_package_version_id, custom_usermeta)
+                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+                        RETURNING ID;
+                        ''' % self.eg_hosttable_prefix
+                    db_result_user_id = await connection.fetchval(q, token, otp, user_name, hpassword, email, mobile_no, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'], escape.json_encode(custom_fields_data))
+                    self.settings['log'].info(" ## DB_CALL: Inserting temporary session data in eg_signup_temp_session.")
+
+            msg_args_ds = {'otp': otp, 'name_brand': self.eg_hosttable_meta['name_brand']}
+            # Send the OTP SMS
+            await sendSMS(self.settings['pool'], mobile_no, m_type=1, eg_hosttable_prefix=self.eg_hosttable_prefix, msg_args_ds=msg_args_ds)
+
+            # Set the auth token
+            self.auth_data_set(0, token, mode=2)
+            return self.write_api_response(1)
+
+        elif action == "signup_verify_mobile_otp":
+            user_otp = int(self.get_body_argument("otp"))
+
+            # Check auth data
+            auth_data = self.auth_data_get(mode=2)
+            if not auth_data:
+                return self.write_api_response("", False, "No auth data available.")
+            token = auth_data[1]
+
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT * FROM eg_%s_signup_temp_session WHERE token = $1;" % self.eg_hosttable_prefix
+                res = await connection.fetchrow(q, token)
+                if not res:
+                    return self.write_api_response("", False, "Invalid auth data.")
+
+                if int(res['otp']) != user_otp:
+                    return self.write_api_response("", False, "OTP didn't match")
+
+                ip_address = getIPAddress(self.request.headers)
+                xda_device_ids_ds = {
+                    'xda_device_id' : res['xda_device_id'],
+                    'android_app_package_version_id' : res['android_app_package_version_id']
+                }
+                new_user_data = await insertNewUserInDB(self, res['user_name'], res['user_email'], res['user_pass'], res['user_phone'], xda_device_ids_ds, ip_address, dont_hash_password=True, custom_fields_data=escape.json_decode(res['custom_usermeta']))
+                self.settings['log'].info(" ## DB_CALL: New user entry created in eg_users.")
+
+            self.auth_data_delete(mode=2)
             return self.write_api_response(1)
 
 
@@ -3713,8 +3860,12 @@ class LoginSignupGoogleFacebookTruecaller_ST1(BaseHandler):
                         else:
                             # If the user already exists, then we can login directly
                             await self.set_current_user(user_data['id'], user_data['user_name'], user_data['access_level'])
+                            self.set_header("eg_ux_id", user_data['id'])
                             response_ds['type'] = 'login'
                 if not user_data:
+                    # We are passing the user id in header as it is being used by other devices (currently Android only). Also its passed in header instead of body to
+                    # maintain consitency with other routes as they were also not sending in body for compatibility reasons.
+                    self.set_header("eg_ux_id", new_user_data['id'])
                     # Login the new user
                     await self.set_current_user(new_user_data['id'], user_name, new_user_data['access_level'])
                 return self.write_api_response(response_ds)
@@ -3746,7 +3897,8 @@ class LoginSignupGoogleFacebook_ST2(BaseHandler):
                     else:
                         DS['error'] = "Phone number already registered with user. Kindly login using your phone."
             if DS['status']:
-                await sendOTP(otp, phone_no, 1, eg_hosttable_meta=self.eg_hosttable_meta)
+                msg_args_ds = {'otp': otp, 'name_brand': self.eg_hosttable_meta['name_brand']}
+                await sendSMS(self.settings['pool'], phone_no, m_type=1, eg_hosttable_prefix=self.eg_hosttable_prefix, msg_args_ds=msg_args_ds)
                 return self.write_api_response(1)
             else:
                 return self.write_api_response("", False, DS['error'])
@@ -3830,12 +3982,12 @@ async def getPackageDetails(self, version, L3_id):
             db_result_books = await connection.fetch(q, L3_id)
 
     '''
-    For priviledge client we are experimenting with sending selective packages. This filtering occurs in below ways:
+    For priviledge client and edwaar client we are experimenting with sending selective packages. This filtering occurs in below ways:
         1. In some L2s we want to only promote L2 packages as we want them to operate outside Prestigious/Non-Prestgious
         2. Some L0s we want them to not come in NonPrestigious (hence MegaPackage shouldn't cover it), but due to business problems
             we couldn't directly move them in Prestigious.
     '''
-    if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+    if self.eg_hosttable_prefix in [self.settings['whitelabel_priviledge_client_id'], 515]:
         # If considered L2 id is being expeimented with, then we send only the L2 package
         if current_l2_id in self.settings['l2_ids_that_must_show_only_l2_package']:
             # 'PT_4' meaning as defined in createTables.py, is a package type that "Unlocks 1 L2"
@@ -3922,6 +4074,12 @@ class EC_UnlockAjax(BaseHandler):
             return self.write_api_response("", False, "Invalid Value")
         L3_id = int(L3_id)
 
+        async with self.settings['pool'].acquire() as connection:
+            q = "SELECT count(1) FROM eg_whitelabel_client_features WHERE meta_key = 'ft_hide_packages' AND client_id = $1;"
+            db_result = await connection.fetchval(q, self.eg_hosttable_prefix)
+            if db_result:
+                return self.write_api_response("", False, "No packages available")
+
         DS, ts_package_bundle_id, db_result_ts_packages, db_result_pi_packages, db_result_books = await getPackageDetails(self, version, L3_id)
         if db_result_ts_packages and self.eg_hosttable_prefix != 123:
             if version == '2':
@@ -3930,7 +4088,7 @@ class EC_UnlockAjax(BaseHandler):
                     'pi_packages': [[_['id'], _['pi_sessions_count'], float(_['curr_price'])] for _ in db_result_pi_packages],
                     'books': [[_['id'], '%s %s' % (_['book_title'], _['book_subtitle']), float(_['curr_price']), _['all_img_links'], float(_['orig_price'])] for _ in db_result_books]
                 }
-
+                
             return self.write_api_response(DS)
         else:
             # This should never happen, that a package is non-existent.
@@ -4013,16 +4171,21 @@ class PackageDetailsAjax(BaseHandler):
 
         elif version == '2':
             response_ds = dict()
+            final_package_name_parts = list()   # "final_package_name_parts" array is used to dynamically create the package name that will be sent to the cart to help people understand what was being purchased.
             if ts_pack_id:
                 package_ts = [db_result_package_ts['pack_name'], db_result_package_ts['description'], db_result_package_ts['pack_curr_price'], db_result_package_ts['pack_orig_price'], db_result_package_ts['validity'], ts_pack_id, db_result_package_ts['package_active']]
                 response_ds['package_ts'] = package_ts
+                final_package_name_parts.append(db_result_package_ts['pack_name'])
             if pi_pack_id:
                 package_pi = [db_result_package_pi['id'], db_result_package_pi['pi_sessions_count'], float(db_result_package_pi['curr_price'])]
                 response_ds['package_pi'] = package_pi
+                final_package_name_parts.append("Mock Interview Pack")
             if book_id:
                 book_details = [db_result_book_details['id'], '%s %s' % (db_result_book_details['book_title'], db_result_book_details['book_subtitle']), float(db_result_book_details['curr_price']), db_result_book_details['all_img_links'], float(db_result_book_details['orig_price'])]
                 response_ds['book_details'] = book_details
+                final_package_name_parts.append(db_result_book_details['book_title'] + " Book")
 
+            response_ds['final_package_name'] = ' + '.join(final_package_name_parts)
             response_ds['payment_gateway_data'] = payment_gateway_status
 
         self.write_api_response(response_ds)
@@ -4232,7 +4395,9 @@ class CouponApplyAjax(BaseHandler):
             data = escape.json_decode(self.request.body)
             pack_id = await self.sanitize_input(data["pack_id"])
             coupon_code = await self.sanitize_input(data["coupon"])
-            response_ds = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, coupon_code, self.current_user, ts_package_id = int(pack_id))
+            user_id = int(data['user_id']) if data.get('user_id') else self.current_user
+            
+            response_ds = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, coupon_code, user_id, ts_package_id = int(pack_id))
             if response_ds['status']:
                 resp = {'id': response_ds['id'], 'discount': response_ds['discount']}
                 return self.write_api_response(resp)
@@ -5025,7 +5190,8 @@ async def edwaarPrePayment(self, txnid, final_package_name, final_amount, user):
             if transaction_confirmation_response_data.get('status') == 'Success':
                 response_ds = {
                     'gateway_txnid': transaction_confirmation_response_data['data']['txn_id'],
-                    'package_name': final_package_name
+                    'package_name': final_package_name,
+                    'txnid' : txnid 
                 }
                 self.write_api_response(response_ds)
                 return transaction_confirmation_response_data['data']['txn_id']
@@ -5408,10 +5574,25 @@ class EdwaarPostPayment(BaseHandler):
 
         # Get required data from payment_temp_session table
         async with self.settings['pool'].acquire() as connection:
-            q = "SELECT txnid, user_id, amount::FLOAT FROM eg_%s_payment_temp_session WHERE gateway_txnid=$1" % self.eg_hosttable_prefix
+            q = '''
+                SELECT EPTS.txnid, EPTS.package_id, EPTS.user_id, EPTS.amount::FLOAT, EEPWC.pack_curr_price::FLOAT, EC.coupon_code, EEP.validity::INT
+                FROM eg_%s_payment_temp_session AS EPTS
+                INNER JOIN eg_exam_packages AS EEP ON EEP.ID=EPTS.package_id
+                INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.id=EEP.ID
+                LEFT JOIN eg_%s_coupons AS EC ON EC.ID=EPTS.coupon_id
+                WHERE EPTS.gateway_txnid=$1
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
             txn_data = await connection.fetchrow(q, gateway_txnid)
             if not txn_data:
                 return self.write_api_response("", False, "Invalid transaction!")
+            
+            coupon_code, coupon_discount, package_actual_price = None, None, None
+            if txn_data['coupon_code']:
+                coupon_response = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, txn_data['coupon_code'], self.current_user, ts_package_id=txn_data['package_id'])
+                if coupon_response['status']:
+                    coupon_code = txn_data['coupon_code']
+                    package_actual_price = txn_data['pack_curr_price']
+                    coupon_discount = coupon_response['discount']
 
             q = 'SELECT meta_value FROM eg_%s_usermeta WHERE meta_key=$1 AND user_id=$2;' % self.eg_hosttable_prefix
             vle_id = await connection.fetchval(q, 'vle_id', self.current_user)
@@ -5450,14 +5631,17 @@ class EdwaarPostPayment(BaseHandler):
                 "name": data['package_name'],
                 "description": data['package_name'],
                 "price": txn_data['amount'],                                            
-                "subscription": 12,
+                "subscription": round(txn_data['validity']/30),
                 "image_url": ""
 
             }],
             'order_status':'Delivered',
             'invoice_number': await IOLoop.current().run_in_executor(None, random.randint, 10000000, 99999999),
             'customer_unique_id': txn_data['user_id'],
-            'customer_email': user_email
+            'customer_email': user_email,
+            'redeemed_coupon': coupon_code,
+            'discount_amount': coupon_discount,
+            'package_actual_amount': package_actual_price
         }
         async with aiohttp.ClientSession() as session:
             save_order_res = await session.post(EDWAAR_SAVE_ORDER_URL, data=escape.json_encode(save_order_params), headers=headers)
@@ -5714,9 +5898,8 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
                 # Also we are using "round" 2 times, to re-create the way razorpay calculates on their end
                 service_charge_gst = round(client_earning_initiated_by_edugorilla*0.00295, 2)
                 client_earning = round(client_earning_initiated_by_edugorilla - service_charge_gst, 2)
-                msg_string = "Dear Client, EduGorilla has initiated a credit of Rs. %s to your bank account registered with us. It will be reflected there within 2 working days" % client_earning
-                await sendOTP(None, owner_contact_no, 3, msg_string=msg_string, template_id="1707161175636451772")
-
+                msg_args_ds = {"client_earning": client_earning, 'name_brand': "Edugorilla"}
+                await sendSMS(pool, owner_contact_no, m_type=3, eg_hosttable_prefix=eg_hosttable_prefix, msg_args_ds=msg_args_ds)
         if float(amount) > 0:
             # Send notification to affiliate only if amount is greater than 0
             await sendMailNotification(pool, eg_hosttable_prefix, "PACK_PURCHASE", "AFFILIATE", transaction_id)
@@ -6077,7 +6260,8 @@ class UpdatePhoneWithWithoutVerifyOTP(BaseHandler):
             # Set token for authentication
             self.auth_data_set(self.current_user, token, mode=2)
             # Send OTP
-            await sendOTP(otp, phone_no, m_type=1, eg_hosttable_meta=self.eg_hosttable_meta)
+            msg_args_ds = {'otp': otp, 'name_brand': self.eg_hosttable_meta['name_brand']}
+            await sendSMS(self.settings['pool'], phone_no, m_type=1, eg_hosttable_prefix=self.eg_hosttable_prefix, msg_args_ds=msg_args_ds)
             return self.write_api_response(1)
 
         elif action == 'verify_otp':
@@ -6166,6 +6350,84 @@ class SocialSigninCredentials(BaseHandler):
                         response_ds['fb_app_id'] = social_signin_credentials['fb_app_id']
 
         return self.write_api_response(response_ds)
+
+# Create ticket in leadsquared
+class GenLeadsquaredLead(BaseHandler):
+    async def post(self):    
+        page = self.get_argument('page', None)
+
+        if page == 'whitelable_enquiry':
+            name = self.get_body_argument("name")
+            email = self.get_body_argument("email")
+            phone = self.get_body_argument("phone")
+            city = self.get_body_argument("city")
+            do_you_have_a_coaching_centre = self.get_body_argument("do_you_have_a_coaching_centre")
+            ins_name = self.get_body_argument("ins_name")
+            Number_of_Students = self.get_body_argument("Number_of_Students")
+            utm_medium = self.get_body_argument("utm_medium")
+            utm_source = self.get_body_argument("utm_source")
+            utm_campaign = self.get_body_argument("utm_campaign")
+            mx_Source_URL = self.get_body_argument("mx_Source_URL")
+
+            async with self.settings['pool'].acquire() as connection:
+                q = 'SELECT key_name, key_value FROM eg_cached_data_per_portal WHERE origin_wl_id = $1 AND key_name = ANY($2::TEXT[]);'
+                result = await connection.fetch(q, self.eg_hosttable_prefix, ['leadsquared_access_key', 'leadsquared_secret_key'])
+        
+            leadsqured_keys = dict()
+            for res in result :
+                leadsqured_keys[res['key_name']] = res['key_value']
+
+            url = "https://api-in21.leadsquared.com/v2/LeadManagement.svc/Lead.Capture?accessKey=%s&secretKey=%s" % (leadsqured_keys['leadsquared_access_key'], leadsqured_keys['leadsquared_secret_key'])
+            data = [{
+                    "Attribute": "FirstName",
+                    "Value": name
+                }, {
+                    "Attribute": "EmailAddress",
+                    "Value": email
+                }, {
+                    "Attribute": "Mobile",
+                    "Value": phone
+                }, {
+                    "Attribute": "mx_City",
+                    "Value": city
+                }, {
+                    "Attribute": "mx_Do_You_Have_a_Coaching_Centre",
+                    "Value": do_you_have_a_coaching_centre
+                }, {
+                    "Attribute": "Company",
+                    "Value": ins_name
+                }, {
+                    "Attribute": "mx_Number_of_Students",
+                    "Value": Number_of_Students
+                }, {
+                    "Attribute": "SourceMedium",
+                    "Value": utm_medium
+                }, {
+                    "Attribute": "Source",
+                    "Value": utm_source
+                }, {
+                    "Attribute": "SourceCampaign",
+                    "Value": utm_campaign
+                }, {
+                    "Attribute": "ProspectID",
+                    "Value": None
+                }, {
+                    "Attribute": "mx_Source_URL",
+                    "Value": mx_Source_URL
+                }
+            ]
+            headers = {
+                "Content-Type": "application/json"
+            }
+
+            async with aiohttp.ClientSession() as session:
+                await session.post(url, headers = headers, data = escape.json_encode(data))
+                
+            return self.write_api_response(1)
+            
+        else:
+            return self.write_api_response("", False, "Invalid request!")
+
 
 # Create ticket in freshdesk
 class GenFreshdeskTicket(BaseHandler):
@@ -6509,6 +6771,7 @@ class CryptCBCLogin(BaseHandler):
             }
             if isEdwaar:
                 if vle_id and vle_session:
+                    self.set_header("Access-Control-Allow-Origin", "https://edwaar.com")                        # This line is added to allow CORS requirement for eDwaar as they needed to make an API call from their front-end homepage which is outisde the testseries authorized domain
                     user_details['vle_id'] = await self.sanitize_input(vle_id)
                     vle_session = await self.sanitize_input(vle_session)
                     self.set_cookie("vle_session", vle_session, domain=self.eg_hosttable_meta['cookie_domain'], expires_days=7)
@@ -6726,6 +6989,15 @@ class GenericHandler(BaseHandler):
             response_ds = dict(res)
             return self.write_api_response(response_ds)
 
+        elif action == 'enable_test_security_mechanism':
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE meta_key = 'ft_test_security_mechanisms' AND client_id = $1;"
+                db_result = await connection.fetchval(q, self.eg_hosttable_prefix)
+            if db_result:
+                return self.write_api_response(True)
+            else:
+                return self.write_api_response(False)
+
         elif action == 'get_support_team_working_hours':
             def getFormattedTimeString(t_str):
                 return datetime.strptime(t_str, '%H:%M').strftime('%I:%M %p')
@@ -6820,6 +7092,43 @@ class GenericHandler(BaseHandler):
 
             else:
                 return self.write_api_response('', False, 'Invalid Request')
+
+        elif action == 'news_and_current_affairs_and_homepage_vertical_data':
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT meta_key, meta_value FROM eg_whitelabel_client_features
+                    WHERE meta_key = ANY($1::TEXT[]) AND client_id = $2;
+                    '''
+                db_result_ft_allowed = await connection.fetch(q, ['ft_show_news_and_current_affairs', 'ft_homepage_exam_vertical_data'], self.eg_hosttable_prefix)
+
+            response_ds = dict()
+            for _ in db_result_ft_allowed:
+                response_ds[_['meta_key']] = True if _['meta_value'] else False
+            if response_ds.get('ft_homepage_exam_vertical_data'):
+                response_ds['homepage_exam_vertical_data_json_url'] = "%s/data.json" % getWhitelabelClientMediaLocation('homepage_vertical_design', self.eg_hosttable_prefix)
+            return self.write_api_response(response_ds)
+        
+        elif action == 'download_users_report':
+            if self.eg_hosttable_prefix != 558:
+                return self.write_api_response("", False, "User has no right to access this page")
+            if not self.current_user:
+                return self.write_api_response("", False, "User not authenticated")
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT COUNT(1) FROM eg_%s_usermeta WHERE user_id = $1 AND meta_key = $2" % self.eg_hosttable_prefix
+                db_res_college_admin = await connection.fetchval(q, self.current_user, 'college_admin')
+
+            if db_res_college_admin:    
+                return self.render('user_report_download.html',  r_data=self.eg_hosttable_meta)
+            else:
+                return self.write_api_response("", False, "User has no right to access this page")
+
+        elif action == 'get_user_report_deatils':
+            test_id = int(self.get_argument('test_id'))
+            from_date = self.get_argument('from_date')
+            to_date = self.get_argument('to_date')
+            user_test_report_download = self.get_argument('user_test_report_download', None)
+            response_ds = await getTestReportDetails(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, test_id, from_date, to_date, user_test_report_download=user_test_report_download)
+            return self.write_api_response(response_ds)
 
         else:
             return self.write_api_response('', False, 'Invalid Request')

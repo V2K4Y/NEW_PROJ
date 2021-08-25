@@ -111,7 +111,7 @@
 		$scope.warningCount = 0;
 		$scope.showWarningTimer = false;
 		$scope.onGoingTestSubmit = false;
-		$scope.specialHost = false;
+		$scope.show_instructions_for_special_host = false;
 		$scope.currentSecIndex = 0;
 		$scope.questionTimer = "00:00";
 		$scope.allLang = [];
@@ -135,6 +135,7 @@
 		$scope.availablePausedTest = false;
 		$scope.remaining_test_time = 0;
 		$scope.original_test_time = 0;
+		$scope.showReport = false;
 		let localstorage_key = 'test_backup';
 
 		angular.forEach($scope.items, function(item) {
@@ -145,7 +146,7 @@
 		});
 		
 		// Hiding report button for clients 
-		let hide_report_portals = ['cevtest.com', 'passkarlo.com']
+		let hide_report_portals = ['cevtest.com', 'passkarlo.com', 'elfacademia.com', 'solveinfinite.com', 'praxi.paramesthin.com']
 		$scope.hideReportButton = hide_report_portals.includes(location.host) ? true : false;
 
 
@@ -181,9 +182,9 @@
 		
 		$scope.load = function () {
 			getVernacularTextContent(getLanguageCode())
+			checkAndSettingUpTestSecurityMechanism();
 			if($location.host() == 'recruitment.edugorilla.com') {
-				$scope.specialHost = true;
-				$scope.security = true;
+				$scope.show_instructions_for_special_host = true;
 			}
 			if ($location.search().render == 'test_mode') {
 				$scope.test_mode = true;
@@ -372,6 +373,7 @@
                 console.log("Something went wrong! Please try again later!");
             });
         }
+
         $scope.get_user_details = function (req_method, req_url) {
             var req = {method:req_method,url:req_url,headers:{'Content-Type':'application/json'}};
 
@@ -1022,8 +1024,7 @@
 				}
 				$scope.reportOn = true;
 				$timeout(function(){
-					$scope.showReport = false;
-					$scope.showReport=false;
+					$scope.toggleReport();
 					$scope.reportType='';
 					$scope.commentBox='';
 					$scope.reportOn=false;
@@ -1253,6 +1254,21 @@
 		$scope.autoResizeTextArea = function () {
 			angular.element("textarea").css('height', angular.element("textarea")[0].scrollHeight - 15);
 			angular.element("textarea").css('height', angular.element("textarea")[0].scrollHeight + 15);
+		}
+
+		// Enable test secuirity mechanism
+		function checkAndSettingUpTestSecurityMechanism() {
+            let req = {method:"GET", url:"/api/v1/generic_handler?action=enable_test_security_mechanism", headers:{'Content-Type':'application/json'}};
+
+            $http(req).then(function (response) {
+                if (response.data.result.data) {
+					$scope.security = true;
+				}
+			});
+		}
+
+		$scope.toggleReport = function() {
+			$scope.showReport = !$scope.showReport	
 		}
 
 		// Get text data for different languages from json file to use on page

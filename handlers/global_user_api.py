@@ -699,6 +699,18 @@ class Clients(GlobalUser_BaseHandler):
                     return self.write_api_response(1)
                 else:
                     return self.write_api_response("", False, "Relationship already exists. Manage the old one, before you can add new!")
+        
+        elif action == 'disable_client_t_plus_2':
+            ft_key_names = ['pg_no_paytm', 'ft_allow_runtime_revenue_sharing', 'ft_upcoming_revenue_sharing']
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    # delete key from eg_whitelabel_client_features 
+                    q = "DELETE FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = ANY($2::text[]);"
+                    await connection.execute(q, client_id, ft_key_names)
+                    # delete key from eg_affiliate_client_revenue_relationship 
+                    q = "UPDATE eg_affiliate_client_revenue_relationship SET currently_active = NULL WHERE origin_wl_id = $1;"
+                    await connection.execute(q, client_id)
+            return self.write_api_response(1)   
 
         elif action == 'bank_account_details_submit':
             json_data = escape.json_decode(self.request.body.decode())

@@ -1,6 +1,7 @@
 "use strict";
-var LANG_MAP = {}
-var PREVIOUS_PASSAGE_DATA = null;
+let LANG_MAP = {}
+let PREVIOUS_PASSAGE_DATA = null;
+let TOPIC_TAG_IDS_WHICH_MUST_HAS_PASSAGE = [];
 window.onload = init_onload();
 
 function init_onload() {
@@ -60,6 +61,7 @@ function init_ontrigger(data) {
     }
 
     updateSecTopic(data.sec_topic);                 // Update Question Topic Dropdown
+    TOPIC_TAG_IDS_WHICH_MUST_HAS_PASSAGE =  data.topic_tag_ids_which_must_has_passage;
     // Updating slug_pos, slug_neg, lang_supported and displayed_q_no which was lastly done in qs_taxonomy_update.js
     objUpdate("max_marks", data.slug_pos);          // +ve mark update
     objUpdate("neg_marks", data.slug_neg);          // -ve mark update

@@ -60,12 +60,15 @@
 		};
 	});
 
-TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', '$location', '$timeout', 'anchorSmoothScroll', function($scope, $sce, $http, $window, $location, $timeout, anchorSmoothScroll){
+TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http', '$window', '$location', '$timeout', 'anchorSmoothScroll', function($scope, $rootScope, $sce, $http, $window, $location, $timeout, anchorSmoothScroll){
 	$scope.toTrustedHTML = function(html) {
 		return $sce.trustAsHtml(html);
 	}
 
 	$scope.goToUnlock = function (arg) {
+		if($scope.allow_clients_to_see_package === false && arg === 'unlockTest'){
+			return;
+		}
 		$timeout(function() {
 			$location.hash(arg);
 			anchorSmoothScroll.scrollTo(arg);
@@ -74,8 +77,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$(window).scroll(function() {
 		let about_exam_top_positin = $("#about_exam").position().top - window.visualViewport.pageTop;
 		let about_exam_sidebar_height = $("#side_bar_about_exam").outerHeight(true);
-		let test_series_package_position = $("#unlockTest").position().top - window.visualViewport.pageTop - 75;
-		if((about_exam_top_positin < 70) && (about_exam_sidebar_height < test_series_package_position)) {
+		let element_after_about_exam_section = $scope.exam_faq_data ? $("#exam_faq") : $("#unlockTest");
+		let faq_or_package_section_position = element_after_about_exam_section.position().top - window.visualViewport.pageTop - 75;
+		if((about_exam_top_positin < 70) && (about_exam_sidebar_height < faq_or_package_section_position)) {
 			$("#side_bar_about_exam").css('position','fixed');
 			$('#side_bar_about_exam').css('top','70px');
 			$('.exams_description').css('left','285px');
@@ -85,7 +89,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			$('.exams_description').css('left','0px');
 		}
 	});
-	$scope.show_individually = true;
 	$scope.current_article_id = null;
 	$scope.slide_to_next_heading = function (id) {
 		$(".sidebar_about").removeClass("active");
@@ -108,6 +111,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		return min + " Min " + ((sec>0) ? sec + " Sec": "");
 	}
 	$scope.all_packages_combined_name = "";
+	$scope.allow_clients_to_see_package = false;
 	$scope.show_name = "";
 	$scope.zero_test = 0;
 	$scope.all_test = {};
@@ -143,16 +147,20 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.bookImagesOrder = ['cover_page_minified_image_path', 'second_front_page_image_path', 'back_page_image_path', 'copyright_image_path'];    // Order of pages of Book bundle for sliding
 	$scope.book_project_url = 'https://testseriesbooksproject.edugorilla.com/';
 	$scope.about_exam_data = []; // Test Series Data
+	$scope.exam_faq_data = []; // FAQ Data
 	$scope.host_name = window.location.host;
 	$scope.articles_data = [];
+	$scope.show_article_individually = false;
+	$scope.get_test_details_function_load_complete = false;
 	$scope.article_mapping_with_side_bar_ids = null;
 	//Checking if the user is priveleged client
-	$scope.is_priveledged_client = window.location.host === 'testseries.edugorilla.com';
+	$scope.is_priveledged_client = WHITELABEL_PRIVILEDGE_CLIENT;
 	// Improve CLS score
 	$scope.exam_stat = {
 		tests_available: 0,
 		tests_taken: 0,
-		students: 0
+		students: 0,
+		test_and_quizes: 0
 	};
 	$scope.show_all_data =function() {
 		$scope.moreValue = true;
@@ -182,8 +190,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$('#rating_user_count').html(`${selection_rating_data.rating_user_count}&nbsp;`);
 	CUSTOM_MOENGAGE_NAMESPACE.selection_rating = {'selection': $scope.total_selections, 'rating': $scope.rating};
 
-	$scope.load = function(show_article_individually) {
-		$scope.show_individually = Boolean(parseInt(show_article_individually));
+	$scope.load = function() {
 		getVernacularTextContent(getLanguageCode());
 		$scope.langLoad();
 		$scope.loadDesc();
@@ -220,12 +227,18 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			if (data.status) {
 				data = data.result.data;
 				if (subject_name === "all") {
+					$rootScope.root_user_data = result.data.result.user;
 					$scope.all_test = data;
 					$scope.exam_stat = {
 						tests_available: $scope.all_test.tests_available,
 						tests_taken: $scope.all_test.tests_taken,
-						students: $scope.all_test.students
+						students: $scope.all_test.students,
+						test_and_quizes: ($scope.all_test.tests_available + $scope.all_test.quizes.length)
 					};
+					if ($scope.is_priveledged_client) { 
+						$scope.exam_faq_data = JSON.parse($scope.all_test.faqs);
+						$scope.show_article_individually = $scope.all_test.show_article_individually;
+					}
 					$scope.quizes=$scope.all_test.quizes;
 					if ($scope.quizes.length > 0) {
 						$scope.show_quizes_section = true;
@@ -249,7 +262,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					}
 					$('#quiz_cointaoner').show(50);
 					$('#testseries_container').show(100);
-					$('#about').show(100);
+					$scope.get_test_details_function_load_complete = true;
 					$('#about_exam').show(100);
 					$('#no_pack_msg').show(100);
 					$timeout(function() {
@@ -344,10 +357,11 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		if ($scope.is_priveledged_client) {
 			url = "/api/v2/ecatalog/unlock/" + current_subdata_id;
 		}
-
+		
 		$http({ method:'GET', url: url }).then(function(response) {
 			let data = response.data;
 			if (data.status) {
+				$scope.allow_clients_to_see_package = true;
 				let rawPackages = data.result.data.data;
 				let rawPackagesMeta = data.result.data.meta;
 				$scope.bundlePackName = "";
@@ -556,7 +570,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 						event.preventDefault();
 						$('#Nhm_content').animate({scrollLeft: "+=300px"}, "slow");
 					});
-				  	$('#left-button').click(function() {
+					$('#left-button').click(function() {
 						event.preventDefault();
 						$('#Nhm_content').animate({scrollLeft: "-=300px"}, "slow");
 					});
@@ -608,6 +622,10 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
             console.log("Something went wrong! Please try again later!");
         });
 	};
+	// Show and Hide FAQs Angle Icon 
+	$scope.toggleFaqAnswerAngleIcon = function(index) {
+		$(`#faq_angle_down_${index}, #faq_angle_up_${index}`).toggle();
+	}
 	// Fetch single package data from freshPackageData
 	$scope.fetchSinglePackage = function(index) {
 		if(index === 0 && $scope.is_priveledged_client) {
@@ -647,9 +665,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		function redirectPack() {
 			let l2_id = $window.location.href.split('/tests/')[1].split('/')[0];
 			let val = $("input:radio[name=radio-group-normal]:checked").val();
-			let gram_hatt_cookie = getCookie('gram_hatt_special_user');
-			if (gram_hatt_cookie) {
-				let decoded_data = atob(gram_hatt_cookie);
+			let redirect_cookie = getCookie('gram_hatt_special_user') || getCookie('vle_buy_package');
+			if (redirect_cookie) {
+				let decoded_data = atob(redirect_cookie);
 				let pack_url_encoded = btoa(`${location.origin}${val}`);
 				val = `${decoded_data}&p=${pack_url_encoded}`;
 			}

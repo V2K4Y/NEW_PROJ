@@ -21,8 +21,39 @@
 	<!-- Non blocking way to load the css -->
 	<link rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'" href="{{ static_url('css/mobile/ecatalog_L2Single.css') }}">
 	<link rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'" href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&display=swap">
-{% end %}
-
+	{% if r_data.get('id') == 369 %}
+	<style>
+		.test_series_signup_btn {
+			background: #0077FF !important;
+			box-shadow:unset !important;
+			border: 1px solid #0077FF !important;
+		}
+		.getTs_AbtHeading {
+			color: #0077FF !important;
+		}
+		.exam_course_test_paper_name p, .tst_exam_topic_name_lft p {
+           color: #9e9e9e !important;
+        }	
+		.exam_course_test_paper_name h3, .tst_exam_topic_name_lft h3 {
+           color: #212121 !important;
+        }
+		.testSunlock_heading {
+           color: #212121 !important;
+		}
+		body {
+           color: #9e9e9e !important;
+		   background-color:#ffffff !important;
+		}
+		.test_paper_unlock a {
+           background:  #f1f1f1 !important;
+        }
+		.tsP_disc_getButton .btn {
+			background-color: #0077FF !important;
+		}
+	</style>
+    {% end %}
+	{% end %}
+	
 {% block body %}
 	<div id="ng_cotroller_div" class="mob_landing_page" ng-controller="TestDetailsCtrl" ng-init="load()">
 		<div ng-if="ajaxLoading" class="update_loading">
@@ -45,21 +76,22 @@
 		<div class="TS_head_bg" style="background:url('static/images/L0_Images/{{ data['L0_id'] }}.png') no-repeat">
 			<div class="container">
 					<div class="row exam_course_details">
-							<h1 class="exam_course_heading">{{ data['seo_l2_name'] or data['L2_name'] }}</h1>
+							<h1 class="exam_course_heading">{{ (data['seo_l2_name'] or data['L2_name']) if r_data.get('whitelabel_priviledge_client') else data['L2_name'] }}</h1>
 							<div class="col-xs-12 col-sm-12 col-md-12 Ts_freeTest_link">
 								<button class="btn btn-primary center-block test_series_signup_btn" ng-click="goToUnlock('TS_exam_testSeries')" ng-bind='free_test_button_text'></button>
 							</div>
 							<div class="{% if r_data['id'] in [276, 279] %}col-xs-12 col-sm-12 col-md-12{% else %}col-xs-4 col-sm-4 col-md-4{% end %} tst_user_exam_nob tst_user_exam_seprator">
-									<b ng-bind="exam_stat.tests_available.toLocaleString('en-IN')"></b>
-									<p ng-bind='vernacularStaticTextContent["block_1_text"][0]'></p>
+								<b ng-bind="exam_stat.test_and_quizes.toLocaleString('en-IN')"></b>
+								<p ng-bind='vernacularStaticTextContent["block_1_text"][3]' ng-show="show_quizes_section==1"></p>
+								<p ng-bind='vernacularStaticTextContent["block_1_text"][0]' ng-show="show_quizes_section!=1"></p>
 							</div>
-							{% if r_data['id'] not in [276, 279] %}
+							{% if r_data['id'] not in [276, 279, 586] %}
 							<div class="col-xs-4 col-sm-4 col-md-4 tst_user_exam_nob tst_user_exam_seprator">
 									<b ng-bind="exam_stat.tests_taken.toLocaleString('en-IN')"></b>
 									<p ng-bind='vernacularStaticTextContent["block_1_text"][1]'></p>
 							</div>
 							<div class="col-xs-4 col-sm-4 col-md-4 tst_user_exam_nob">
-									<b ng-bind="adjustStudentCount(exam_stat.students)"></b>
+									<b ng-bind="exam_stat.students.toLocaleString('en-IN')"></b>
 									<p ng-bind='vernacularStaticTextContent["block_1_text"][2]'></p>
 							</div>
 							{% end %}
@@ -80,9 +112,7 @@
 									<div class="quest_paper_tab" id="navigation_bar">
 										<a ng-class="scrollClickName==FirstElement[1]?'active':''" class="quest_topictablinks" ng-show="FirstElement.length>0" ng-click="goToUnlock(transformSpace(FirstElement[0]));scrollClick(FirstElement[1])" ng-bind="FirstElement[0]"></a>
 										
-										{% if r_data['id'] == 1 %}
 										<a ng-class="scrollClickName=='quizzes_scroll'?'active':''" style="text-decoration: none;" id="quizzes_scroll" ng-click="scrollClick('quizzes_scroll'); scrollToSelectedNavigation('quizzes_scroll')" class="quest_topictablinks lead_scroll" ng-show="show_quizes_section==1" >Quizzes</a>
-										{% end %}
 										
 										<a ng-class="scrollClickName=='TestSeries'?'active':''" ng-click="goToUnlock('TS_exam_testSeries');scrollClick('TestSeries'); scrollToSelectedNavigation('showNewMenu')" class="quest_topictablinks" id="showNewMenu" ng-bind='vernacularStaticTextContent["l3_section_heading"]'></a>
 										<a ng-class="scrollClickName==transformSpace(leftS[0])?'active':''" class="quest_topictablinks" id="navi_bar_{{!transformSpace(leftS[0])}}" ng-click="goToUnlock(transformSpace(leftS[0]));scrollClick(transformSpace(leftS[0]))" ng-repeat="leftS in leftSideBar" ng-bind="leftS[0]"></a>
@@ -111,7 +141,6 @@
 								</div>
 							</div>
 
-							{% if r_data['id'] == 1 %}
 							<div class="exam_course_test_section" id="quizes-section" ng-show="show_quizes_section==1">
 								<div class="" style="padding:10px 25px">
 									<div id='head_div'ng-click='dropdown=!dropdown;'style="cursor:pointer">
@@ -139,7 +168,6 @@
 									</div>
 								</div>
 							</div>
-							{% end %}
 
 							<div class="exam_course_test_section">
 								<div class="getTs_About_div" id="TS_exam_testSeries">
@@ -242,7 +270,6 @@
 			</div>
 			<div id="unlockTest">&nbsp;</div>
 		</div>
-		{% if r_data['id'] not in [122, 135, 137, 138, 141, 258, 329, 379, 421] %}
 		<div ng-if="noPackMsg">
 			<h2 class="text-center" ng-bind="noPackMsg"></h2>
 		</div>
@@ -621,7 +648,6 @@
 				</div>
 			</div>
 		</div>
-		{% end %}
 		{% if r_data.get('whitelabel_priviledge_client') %}
 		<div class="mobEx_testSeies_media_coverage" style="display: none;">
 			<div class="container mobEx_tst_media_coverage">

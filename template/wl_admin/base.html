@@ -147,11 +147,13 @@
                                                     <i class="nav-icon icon-doc"></i>Import from Doc. File
                                                 </a>
                                             </li>
+                                            {% if rdata.get('ft_dynamic_test_creation') %}
                                             <li class="nav-item">
                                                 <a class="nav-link" href="/wl_admin/content/dynamic_test_creation">
                                                     <i class="nav-icon cui-lightbulb"></i>Dynamic Test
                                                 </a>
                                             </li>
+                                            {% end %}
                                         </ul>
                                     </li>
                                     <li class="nav-item nav-dropdown">
@@ -182,7 +184,7 @@
                             </li>
                             {% end %}
                             {% if rdata.get('whitelabel_priviledge_client') %}
-                            <li class="nav-item" hidden>
+                            <li class="nav-item">
                                 <a class="nav-link" href="/wl_admin/content/duplicate_current_affairs">
                                     <i class="nav-icon fa fa-clone"></i>Copy Current Affairs
                                 </a>
@@ -424,6 +426,11 @@
                     </li>
                     {% end %}
                     <li class="nav-item">
+                        <a class="nav-link" id="users_test_feedback" href="wl_admin/analytics/exam_summary?mode=tests_feedback">
+                            <i class="nav-icon fa fa-commenting"></i>User's Test Feedback
+                        </a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link" href="/wl_admin/support">
                             <i class="nav-icon icon-earphones-alt"></i>Support
                         </a>
@@ -455,6 +462,10 @@
         </div>
         {% end %}
     </footer>
+    <script>
+        // This constant variable is used to check that current client is priviledged client or not.
+        const WHITELABEL_PRIVILEDGE_CLIENT = {{'true' if rdata.get('whitelabel_priviledge_client') else 'false'}};
+    </script>
     <!-- CoreUI and necessary plugins-->
     <script src="{{ static_url('node_modules/coreui/dist/vendors/jquery/js/jquery.min.js') }}"></script>
     <script src="{{ static_url('node_modules/coreui/dist/vendors/popper.js/js/popper.min.js') }}"></script>

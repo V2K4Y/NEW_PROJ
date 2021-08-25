@@ -639,15 +639,26 @@
 }
 .mascot-small-window {
     position: absolute;
-    left: 1%;
+    left: 0.5%;
     bottom: 1%;
     border-radius: 5.5rem;
     height: 44%;
-    width: 22%;
+    width: 300px;
     z-index: 3;
     padding: 0 1%;
     box-shadow: 0 0 10px 3px rgb(0,0,0,0.4);
     display: none;
+}
+.mascot-image-front {
+    position: absolute;
+    margin: -20% 0 0 0;
+    left: 13%;
+    height: 120%;
+    transition: all 1s 1s ease-in;
+}
+.mascot-text {
+    padding-left: 1.65rem;
+    margin-bottom: 0;
 }
 .mobile-text-center {
     text-align: right;
@@ -753,6 +764,13 @@ input[type=number] {
     }
 }
 @media only screen and (max-width: 720px) {
+    .mascot-text {
+        padding-left: 0.1rem;
+    }
+    .mascot-image-front {
+        margin: -9% 0 0 0;
+        height: 105%;
+    }
     .exit-popup::before {
         left: 5%;
     }
@@ -766,7 +784,7 @@ input[type=number] {
         position: absolute;
         left: 1%;
         bottom: 0;
-        height: 51%;
+        height: 39%;
         width: 91%;
         padding: 0 3%;
         transition: all 1.5s ease-in-out;

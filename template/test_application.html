@@ -50,6 +50,25 @@
 		Moengage.add_user_attribute("last_attempted_test_url", window.location.href)
 		Moengage.add_user_attribute("last_attempted_test_id", location.pathname.split("/")[2])
     </script>
+	{% if r_data.get('id') == 369 %}
+	<style>
+		.review_proceed:hover, .ques_sumbit_input .btn:hover{
+            background: #0077FF !important;
+        }
+		.NwQs_ResponseBtn.active {
+            background: #0077FF !important;
+			box-shadow: unset !important;
+        }
+		.save_next_ques {
+            background: #0077FF !important;
+            border: 1px solid #0077FF !important;
+        }
+		.ques_sumbit_input input[type="submit"], button[type="submit"], .review_proceed{
+            background: #0077FF !important;
+            border: 1px solid #0077FF !important;
+		}
+	</style>
+	{% end %}
 </head>
 <body>
 	<div style="background:#0a0a0a9e;z-index:9999999;" class="modal" ng-if="test_submit_error" ng-style="{'display':(test_submit_error)?'block':'none'}">
@@ -165,7 +184,7 @@
 					<p class="NwQs_marking"><span ng-bind="vernacularStaticTextContent['feature_text'][10]"></span><span style="font-family:sans-serif;" ng-bind="questionTimer"></span></p>
 					<p class="NwQs_marking"><span ng-bind="vernacularStaticTextContent['feature_text'][11]"></span><span class="NwQs_posMark" ng-bind="'+'+show_single_question['max_marks']"></span> <span class="NwQs_negMark" ng-bind="'-'+show_single_question['neg_marks']"></span></p>
 					<!-- <p ng-if="test_data.sec_timing && !test_mode" class="NwQs_marking">Section Time Left: <span ng-bind="display_time" style="font-family:roboto;"></span></p> -->
-					<div ng-if="!hideReportButton" class="NwQsExplore_modal" ng-click="showReport=true"><span class="icon_nob_cirle"><i class="fa fa-exclamation" aria-hidden="true"></i></span><span ng-bind="vernacularStaticTextContent['feature_text'][12]"></span></div>
+					<div ng-if="!hideReportButton" class="NwQsExplore_modal" ng-click="toggleReport()"><span class="icon_nob_cirle"><i class="fa fa-exclamation" aria-hidden="true"></i></span><span ng-bind="vernacularStaticTextContent['feature_text'][12]"></span></div>
 				</div>
 			</div>
 			<div class="NwQs_ExamTopic NwQs_ExTiming text-center" style="padding:1px;" ng-show="insideInstruction">
@@ -346,7 +365,7 @@
 									</table>
 									<ol class="ts_inst_list">
 										<li ng-repeat="list in all_lang_instructions.page_2.list[viewLang]" ng-bind="$index == 0?list +' '+min_converter(test_data['test_time']):list"></li>
-										<li class="default_lang_text" ng-if="specialHost">
+										<li class="default_lang_text" ng-if="show_instructions_for_special_host">
 											{{!all_lang_instructions.page_2.special_host.ins[viewLang]}}
 											<ul>
 												<li ng-repeat="special in all_lang_instructions.page_2.special_host.list[viewLang]" ng-bind="special"></li>
@@ -361,7 +380,7 @@
 				</div>
 			</div>
 		</div>
-		<div class="NwQs_stickyDiv" ng-show="!insideInstruction">
+		<div class="NwQs_stickyDiv" ng-show="!insideInstruction" id="sticky_div_visible_when_not_inside_instruction">
 			<div class="row">
 				<div class="stickyDiv_left">
 					<button type="button" class="btn NwQs_ResponseBtn" ng-click="solve_q_later(show_questions.sec_id, q_no_count - 1, show_single_question['qid'], show_single_question['q_option'].length)" ng-bind="vernacularStaticTextContent['change_inst_page'][0]"></button>
@@ -372,7 +391,7 @@
 				</div>
 			</div>
 		</div>
-		<div class="NwQs_stickyDiv" ng-show="insideInstruction">
+		<div class="NwQs_stickyDiv" ng-show="insideInstruction" id="sticky_div_visible_when_inside_instruction">
 			<div class="row">
 				<div class="stickyDiv_left">
 					<button type="button" class="btn NwQs_ResponseBtn" ng-click="changeInstructionPage(1)" ng-disabled="!(instructionPage == 2)" ng-bind="vernacularStaticTextContent['change_inst_page'][3]"></button>
@@ -390,7 +409,7 @@
 				<div class="modal-dialog marginConf">
 					<div class="modal-content">
 						<div class="modal-header">
-							<button type="button" class="close" ng-click="showReport=false;commentBox='';reportOn=false;">&times;</button>
+							<button type="button" class="close" ng-click="toggleReport();commentBox='';reportOn=false;">&times;</button>
 						</div>
 						<div class="modal-body">
 							<div class="Ts_report_blog">
@@ -596,7 +615,7 @@
 							</div>
 							<ol class="ts_inst_list">
 								<li ng-repeat="list in all_lang_instructions.page_2.list[viewLangINS]" ng-bind="$index == 0?list +' '+min_converter(test_data['test_time']):list"></li>
-								<li class="default_lang_text" ng-if="specialHost">
+								<li class="default_lang_text" ng-if="show_instructions_for_special_host">
 										{{!all_lang_instructions.page_2.special_host.ins[viewLangINS]}}
 									<ul>
 										<li ng-repeat="special in all_lang_instructions.page_2.special_host.list[viewLangINS]" ng-bind="special"></li>
@@ -817,6 +836,10 @@
 	<script src="{{ static_url('js/select2.full.min.js') }}"></script>
 <script type="text/javascript">
 	function closeNav() {
+		function isUserInsideInstruction() {
+			// This item's visibility is toggled by the AngularJS scope variable "insideInstruction"
+			return $("#sticky_div_visible_when_not_inside_instruction").is(":hidden");
+		}
 		if (document.getElementById("mySidenav").style.width != '0px') {
 			$("#main").animate({'margin-right':'0px'}, {queue: false });
 			document.getElementById("mySidenav").style.width = "0";
@@ -824,7 +847,17 @@
 			document.getElementsByClassName("mobQS_closebtn")[0].style.right = "-14px";
 			document.getElementsByClassName("quest_profile_ans")[0].style.display="none";
 			document.getElementsByClassName("ques_sumbit_input")[0].style.display="none";
-			$(".NwQs_stickyDiv").animate({width:'100%'});
+			/*
+			Earlier the logic was written to directly change the width of node with class "NwQs_stickyDiv". It was creating a bug because we had
+			multiple containers of "NwQs_stickyDiv", and 2 of them had a conditiotion of toggling visibility in AngularJS. And
+			when the container was invisible, then it was automatically getting invisible due to the way "animate" iwas working on class "NwQs_stickyDiv".
+			Therefore to avoid that corner case we are doing update in a targetted way to the correct "NwQs_stickyDiv" container that is visible as per the AngularJS condition.
+			*/
+			if(isUserInsideInstruction()) {
+				$("#sticky_div_visible_when_inside_instruction").animate({width:'100%'});
+			} else {
+				$("#sticky_div_visible_when_not_inside_instruction").animate({width:'100%'});
+			}
 		}
 		else {
 			$("#main").animate({'margin-right':'300px'}, {queue: false });
@@ -833,7 +866,11 @@
 			document.getElementsByClassName("mobQS_closebtn")[0].style.right = "285px";
 			document.getElementsByClassName("quest_profile_ans")[0].style.display="block";
 			document.getElementsByClassName("ques_sumbit_input")[0].style.display="block";
-			$(".NwQs_stickyDiv").animate({width:'-=300px'}, {queue: false });
+			if(isUserInsideInstruction()) {
+				$("#sticky_div_visible_when_inside_instruction").animate({width:'-=300px'}, {queue: false });
+			} else {
+				$("#sticky_div_visible_when_not_inside_instruction").animate({width:'-=300px'}, {queue: false });
+			}
 		}
 	}
 	jQuery(document).ready(function(b){b(document).on("contextmenu",function(a){a.preventDefault()});b(window).on("keydown",function(a){if(123==a.keyCode||a.ctrlKey&&a.shiftKey&&73==a.keyCode||a.ctrlKey&&73==a.keyCode||a.ctrlKey&&85==a.keyCode)return!1})});

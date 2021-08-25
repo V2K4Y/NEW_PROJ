@@ -70,18 +70,18 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         [1524, 1525],
         [1527, 1528],
         [1554, 1555],
-        [2353, 3785],
-        [7813, 7906],
-        [7911, 9397],
-        [9408, 9443],
         [2136, 2144],
         [2169, 2171],
         [2263, 2265],
         [2293, 2298],
+        [2353, 3785],
+        [7813, 7906],
+        [7911, 9397],
+        [9408, 9443],
         [9452, 9466],
-        [9475, 9486],
-        [9487, 9561],
-        [9562, 9571],
+        [9475, 9561],
+        [9563, 9567],
+        [9921, 11867],
     ]
 
     all_l3_packages = [
@@ -105,11 +105,17 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         [2299, 2301],               # Combo/Tri L2 packages
         [2306, 2320],               # Combo/Tri L2 packages
         [3792, 3806],               # Combo/Tri L2 packages
-        # Below are the L2 packages of validity 30, 90, 365 days for SNAP (l2_id: 8), TISS-NET (l2_id: 255), TISS-MAT (l2_id: 1909), NIMCET (l2_id: 255), JAIIB (l2_id: 2), IISER  (l2_id: 693), MHT CET - LLB (3 Years) (l2_id: 1710), CLAT (UG) (l2_id: 234), NEET MDS (298), NEET PG (1215), NEET UG (300), NCHM JEE (24), IIT JEE (290)
+        # Below are the L2 packages of validity 30, 90, 365 days for SNAP (l2_id: 8), TISS-NET (l2_id: 255), TISS-MAT (l2_id: 1909), NIMCET (l2_id: 255), JAIIB (l2_id: 2), IISER  (l2_id: 693), MHT CET - LLB (3 Years) (l2_id: 1710), CLAT (UG) (l2_id: 234), NEET MDS (298), NEET PG (1215), NEET UG (300), NCHM JEE (24), IIT JEE (290), BITSAT (289)
         # Currently its added because we are experimenting with custom L2 packages for them.
-        [2398, 2398], [2619, 2619], [2687, 2687], [2689, 2689], [3046, 3046], [3124, 3124], [3342, 3342], [3407, 3407], [3409, 3409], [3754, 3754], [8690, 8690], [8737, 8737], [8907, 8907], [9056, 9056], [9118, 9118], [9467, 9469], [9472, 9474], [8481, 8481], [2566, 2566], [3290, 3290], [2566, 2566], [2625, 2625], [2725, 2725], [2916, 2916], [3290, 3290], [3348, 3348], [3444, 3444], [3624, 3624], [8481, 8481], [8885, 8887], [2561, 2561], [3285, 3285], [8883, 8883], [8744, 8744], [2536, 2536], [3260, 3260],
+        [2398, 2398], [2619, 2619], [2687, 2687], [2689, 2689], [3046, 3046], [3124, 3124], [3342, 3342], [3407, 3407], [3409, 3409], [3754, 3754], [8690, 8690], [8737, 8737], [8907, 8907], [9056, 9056], [9118, 9118], [9467, 9469], [9472, 9474], [8481, 8481], [2566, 2566], [3290, 3290], [2566, 2566], [2625, 2625], [2725, 2725], [2916, 2916], [3290, 3290], [3348, 3348], [3444, 3444], [3624, 3624], [8481, 8481], [8885, 8887], [2561, 2561], [3285, 3285], [8883, 8883], [8744, 8744], [2536, 2536], [3260, 3260], [2553, 2553], [3277, 3277], [8381, 8381],
         # Exclusive L2 packages of validity 30, 90, 365 days for exams in L1: "CSIR NET" & "UGC NET"
         [1019, 1020], [1080, 1111], [1113, 1129], [1169, 1170], [1172, 1174], [1176, 1178], [1180, 1182], [1184, 1186], [1188, 1188], [2338, 2344], [2346, 2346], [2348, 2348], [3013, 3013], [3721, 3721], [8229, 8232], [8324, 8324], [9132, 9133], [9455, 9456], [9458, 9460], [9462, 9464], [9466, 9466],
+        # L2 based packages for exam : School Level - All India
+        [1006, 1017], [1907, 1946], [2356, 2362], [2500, 2503], [2505, 2505], [2658, 2659], [2702, 2702], [2727, 2731], [2736, 2738], [2743, 2744], [2769, 2771], [2775, 2775], [2787, 2788], [2889, 2897], [2913, 2913], [3082, 3088], [3226, 3227], [3229, 3229], [3378, 3379], [3446, 3450], [3454, 3456], [3461, 3462], [3487, 3489], [3503, 3504], [3605, 3605], [3621, 3621], [8406, 8406], [8408, 8408], [8433, 8441], [8447, 8448], [8450, 8451], [8457, 8465], [8467, 8468], [8470, 8470], [8479, 8479], [8646, 8646], [8741, 8741], [8786, 8786], [8864, 8864], [8884, 8884], [9212, 9219], [9307, 9307], [9397, 9397], [9417, 9417], [9946, 9946], [10134, 10135], [10357, 10358], [10598, 10620], [10623, 10625], [10629, 10630], [10647, 10649], [10658, 10659], [10697, 10700], [10904, 10906], [11010, 11010], [11330, 11330], [11354, 11354], [11547, 11548], [11608, 11608], [11632, 11632], [11820, 11821],
+        # L2 based packages for exam : School Level - State Boards
+        [2094, 2114], [2734, 2735], [2740, 2742], [2745, 2746], [2749, 2752], [2756, 2763], [2766, 2767], [3452, 3453], [3458, 3460], [3463, 3464], [3467, 3470], [3474, 3481], [3484, 3485], [8442, 8446], [8449, 8449], [8452, 8456], [8466, 8466], [8469, 8469], [8471, 8478], [9222, 9296], [9311, 9385], [9487, 9561], [10083, 10083], [10129, 10130], [10143, 10147], [10306, 10306], [10352, 10353], [10366, 10370], [10621, 10622], [10626, 10627], [10631, 10646], [10832, 10832], [11250, 11324], [11496, 11496], [11542, 11543], [11557, 11561], [11769, 11769], [11815, 11816], [11829, 11833],
+        # L2 based packages for exams: MET and SLAT
+        [2399, 2399], [2795, 2795], [3125, 3125], [3511, 3511], [8821, 8821], [9053, 9053]
     ]
     exclusive_priviledged_client_packages = getRange(exclusive_priviledged_client_package_range)
 
@@ -308,6 +314,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *all_l2_packages,
                 *all_l3_packages,
                 *all_l0_packages,
+                [9562, 9562], [9568, 9571],             # Client PG: edunguru
                 [9398, 9407]                            # Client PG: edunguru
             ]
         },
@@ -328,6 +335,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *all_l2_packages,
                 *all_l3_packages,
                 *all_l0_packages,
+                [9562, 9562], [9568, 9571],             # Client PG: edunguru
                 [9398, 9407]                            # Client PG: edunguru
             ]
         },
@@ -402,6 +410,12 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'exclude_packages': [981, 982, 3807, 1018],     # Client doesn't want mega package
             'package_owned_ranges': None
         },
+        # realonlinetest.in
+        177: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [981, 982, 1018, 3807],     # Client doesn't want mega package
+            'package_owned_ranges': None
+        },
         # partheducation.online
         181: {
             'allow_only_owned_packs': False,
@@ -451,7 +465,9 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         198: {
             'allow_only_owned_packs': False,
             'exclude_packages': [940, 942, 946, 948, 949, 950, 959, 960, 970, 981, 982, 998, 1018, 1270, 1272, 1504, 1511, 2158, 2159, 2325, 3807],
-            'package_owned_ranges': None
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
         },
         # testhub.tiaedu.in
         214: {
@@ -470,10 +486,11 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         # calcusindia.com
         257: {
             'allow_only_owned_packs': True,
-            'exclude_packages': [],
+            'exclude_packages': [937, 938, 939, 940, 941, 942, 943, 944, 945, 946, 947, 948, 949, 950, 951, 952, 953, 954, 955, 956, 957, 958, 959, 960, 961, 962, 963, 964, 965, 966, 967, 968, 969, 970, 971, 972, 973, 974, 978, 979, 989, 990, 991, 992, 993, 994, 995, 996, 997, 998, 999, 1000, 1001, 1002, 1003, 1004, 1005, 1270, 1271, 1272, 1488, 1489, 1490, 2157, 2158, 2159],
             'package_owned_ranges': [
                 # Client wanted to show only L0 based packages on their portal. So I took the IDs of all the PT_1 & PT_2 pack_type having validity 30, 90, 180, 365
-                [937, 974], [978, 979], [989, 1005], [1270, 1272], [1488, 1490], [1499, 1516], [2157, 2159], [2322, 2325]
+                # Client want premium package for 180 and 365 day validity.
+                [1499, 1516], [2322, 2325], [7910, 7910], [1164, 1164]
             ]
         },
         # testseries.iitianschoice.com
@@ -624,12 +641,92 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *premium_packages
             ]
         },
+        # examprep.vcoedutech.com
+        505: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages,
+            ]
+        },
+        # edwaar.edugorilla.com
+        515: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *exclusive_priviledged_client_package_range
+            ]
+        },
         # testbasket.in
         517: {
             'allow_only_owned_packs': False,
             'exclude_packages': [],
             'package_owned_ranges': [
                 *all_l2_packages
+            ]
+        },
+        # test.gyron.in
+        522: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                [9574, 9581]
+            ]
+        },
+        # solveinfinite.com
+        548: {
+            'allow_only_owned_packs': True,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
+        # examsnagari.in
+        536: {
+            'allow_only_owned_packs': True,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
+        # appscmaster.com
+        555: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [937, 1271, 2322],
+            'package_owned_ranges': None
+        },
+        # exam.campuscredentials.com
+        558: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages,
+                # Below are the custom L0 packages that were create on client's request
+                [11871, 11879]
+            ]
+        },
+        # easylearning.ind.in
+        568: {
+            'allow_only_owned_packs': True,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                # Only 365 days packages are allowed
+                [938, 938], [940, 940], [942, 942], [944, 944], [946, 946], [948, 948], [950, 950], [952, 952], [954, 954], [956, 956], [958, 958], [960, 960], [962, 962], [964, 964], [966, 966], [968, 968], [970, 970], [972, 972], [974, 974], [979, 979], [982, 982], [1489, 1489], [2159, 2159]
+            ]
+        },
+        # onlineabhyas.com
+        613: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [969, 981],
+            'package_owned_ranges': None
+        },
+        # testseries.angreziclub.com
+        638 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                # Combo Pack: IT Placement Papers + Skill, Aptitude and Language Test
+                [11880, 11883]
             ]
         }
     }
@@ -676,6 +773,13 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
 
                 # Delete packages not belonging to "allowed_packages"
                 if db_commit:
+                    '''
+                        Before deleting from eg_exam_package_wl_client, we firstly removed all the dependent offers from eg_offers
+                        for those whose package_id is going to be removed from eg_exam_package_wl_client
+                    '''
+                    q = "DELETE FROM eg_%s_offers WHERE package_id != ALL($1::int[]);" % wlc['id']
+                    await connection.execute(q, allowed_packages)
+                    
                     q = "DELETE FROM eg_%s_exam_package_wl_client WHERE ID != ALL($1::int[]) RETURNING *;" % wlc['id']
                     resp = await connection.fetch(q, allowed_packages)
                     if resp:

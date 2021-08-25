@@ -1,7 +1,8 @@
 import json, jwt
+from tornado import escape
 from tornado.web import authenticated
 from settings import getFormattedXDAHeaders
-from .base import BaseHandler
+from .base import BaseHandler, MULTIUSE_AUTH_MODES, XDA_MECHANISMS
 from datetime import datetime
 from .api import L4Details
 
@@ -174,17 +175,18 @@ class SingleAppOffers(BaseHandler):
                 # Get DB offers
                 q = '''
                     SELECT DISTINCT ON (EO.ID)
-                           EO.offer_info, EO.offer_type::INTEGER, EO.package_id, EO.book_package_id, EO.mi_package_id, EO.popularity, EP.pack_type
+                           EO.offer_info, EO.offer_type::INTEGER, EO.offer_name, EO.package_id, EO.book_package_id, EO.mi_package_id, EO.popularity, EP.pack_type
                     FROM eg_%s_offers AS EO
-                    LEFT JOIN eg_l3_id_package_map AS LIPM ON LIPM.package_id = EO.package_id
-                    LEFT JOIN eg_exam_packages AS EP ON EP.ID = LIPM.package_id
-                    WHERE EO.offer_type != 3 AND (
-                        EO.package_id IS NULL OR LIPM.l3_id IN (
-                            SELECT L3.ID
-                            FROM eg_%s_section_subscription AS LL3
-                            INNER JOIN eg_sections AS L3 ON L3.ID = LL3.ID
-                            WHERE L3.exam_id = $1 AND L3.level=3
-                        )
+                    LEFT JOIN eg_exam_packages AS EP ON EP.ID = EO.package_id
+                    LEFT JOIN eg_l3_id_package_map AS LIPM ON LIPM.package_id = EP.ID
+                    LEFT JOIN eg_sections AS L3 ON L3.ID = LIPM.l3_id
+                    LEFT JOIN eg_%s_section_subscription AS LL3 ON LL3.ID = L3.ID
+                    LEFT JOIN eg_book_details AS BD ON BD.ID = EO.book_package_id
+                    LEFT JOIN eg_personal_interview_packages AS PIP ON PIP.ID = EO.mi_package_id
+                    WHERE EO.offer_type = 1 OR (
+                        (EO.package_id IS NOT NULL AND L3.exam_id = $1 AND L3.level=3) OR
+                        (EO.book_package_id IS NOT NULL AND BD.l2_id = $1 AND BD.flipkart_pod_status) OR
+                        (EO.mi_package_id IS NOT NULL AND PIP.l2_id = $1 AND PIP.active)
                     );
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 db_result_offers = await connection.fetch(q, exam_id)
@@ -198,10 +200,12 @@ class SingleAppOffers(BaseHandler):
                 current_l0_id = await connection.fetchval(q, exam_id)
 
             elif level == 3:
+                # TODO: Update the below query to also do "LEFT JOINS" on tables "eg_book_details" and "eg_personal_interview_packages"
+                #       like it is happening for preveious query when selected exam is of level 2
                 # Get DB offers
                 q = '''
                     SELECT DISTINCT ON (EO.ID)
-                           EO.offer_info, EO.offer_type::INTEGER, EO.package_id, EO.book_package_id, EO.mi_package_id, EO.popularity
+                           EO.offer_info, EO.offer_type::INTEGER, EO.offer_name, EO.package_id, EO.book_package_id, EO.mi_package_id, EO.popularity
                     FROM eg_%s_offers AS EO
                     LEFT JOIN eg_l3_id_package_map AS LIPM ON LIPM.package_id = EO.package_id
                     WHERE EO.offer_type != 3 AND (EO.package_id IS NULL OR LIPM.l3_id = $1);
@@ -246,7 +250,7 @@ class SingleAppOffers(BaseHandler):
         if version == '1':
             response_ds = [[_['offer_info'], _['offer_type'], _['package_id']] for _ in db_result_offers]
         elif version == '2':
-            response_ds = [[_['offer_info'], _['offer_type'], _['package_id'], _['book_package_id'], _['mi_package_id']] for _ in db_result_offers]
+            response_ds = [[_['offer_info'], _['offer_type'], _['package_id'], _['book_package_id'], _['mi_package_id'], _['offer_name']] for _ in db_result_offers]
         else:
             return self.write_api_response("", False, "Invalid request!")
 
@@ -285,7 +289,12 @@ class AppFeatureAndFeatureStatus(BaseHandler):
             'active_google_billing' : False,
             'active_classroom_assistant' : False,
             'contact_no' : None,
-            'contact_email' : None
+            'contact_email' : None,
+            'ft_allow_l2_single': False,
+            'ft_hide_popular_exams': False,
+            'ft_show_news_and_current_affairs': False,
+            'ft_show_quizes': False,
+            'ft_hide_android_paid_tests': False
         }
 
         async with self.settings['pool'].acquire() as connection:
@@ -294,19 +303,27 @@ class AppFeatureAndFeatureStatus(BaseHandler):
             response_ds['active_current_affairs'] = app_data['active_current_affairs']
             response_ds['active_google_billing'] = app_data['active_google_billing']
 
-            q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key = ANY($2::text[]);"
+            q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key = ANY($2::TEXT[]);"
             meta_keys = ['contact_no', 'contact_email']
-            res = await connection.fetch(q, self.eg_hosttable_prefix, meta_keys)
-
-            for row in res:
+            db_result_rows_client_meta = await connection.fetch(q, self.eg_hosttable_prefix, meta_keys)
+            for row in db_result_rows_client_meta:
                 if row['meta_key'] == 'contact_no' and row['meta_value'] != '':
                     response_ds['contact_no'] = row['meta_value']
                 elif row['meta_key'] == 'contact_email' and row['meta_value'] != '':
                     response_ds['contact_email'] = row['meta_value']
 
-            q = "SELECT ft_allow_clap FROM eg_whitelabel_clients WHERE id=$1"
-            ft_allow_clap = await connection.fetchval(q, self.eg_hosttable_prefix)
-            response_ds['active_classroom_assistant'] = ft_allow_clap
+            q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key = ANY($2::TEXT[]);"
+            meta_keys = ['ft_hide_popular_exams', 'ft_show_news_and_current_affairs', 'ft_show_quizes', 'ft_hide_android_paid_tests']
+            db_result_rows_client_features = await connection.fetch(q, self.eg_hosttable_prefix, meta_keys)
+            for row in db_result_rows_client_features:
+                # We are directly making the valie "True" because the design assumption of table "eg_whitelabel_client_features" is such that
+                # the key is only present when the feature is enabled
+                response_ds[row['meta_key']] = True
+
+            q = "SELECT ft_allow_clap, ft_allow_l2_single FROM eg_whitelabel_clients WHERE id=$1"
+            db_result_row_client_features_main_table = await connection.fetchrow(q, self.eg_hosttable_prefix)
+            response_ds['active_classroom_assistant'] = db_result_row_client_features_main_table['ft_allow_clap']
+            response_ds['ft_allow_l2_single'] = db_result_row_client_features_main_table['ft_allow_l2_single']
         self.write_api_response(response_ds)
 
 
@@ -315,6 +332,7 @@ class GenericHandler(BaseHandler):
         action = self.get_body_argument('action', None)
 
         if action == 'get_about_exam_url':
+            # TODO: Depreceate this "action" after updates in app are live which use the "get_homedashboard_screen_details" action
             # This action gets the first article of that exam as per the sorting decided by Content Writing team
             l2_id = int(self.get_body_argument('l2_id'))
             async with self.settings['pool'].acquire() as connection:
@@ -327,7 +345,7 @@ class GenericHandler(BaseHandler):
                     '''
                 about_exam_url = await connection.fetchval(q, l2_id)
             if not about_exam_url:
-                return self.write_api_response("", False, "No exm article published for this exam")
+                return self.write_api_response("", False, "No exam article published for this exam yet")
             else:
                 absolute_url = "%s/exam-info/%s?pextn=true" % (self.eg_hosttable_meta['fqdn'], about_exam_url)
                 return self.write_api_response(absolute_url)
@@ -358,6 +376,66 @@ class GenericHandler(BaseHandler):
                 jwt_token = await IOLoop.current().run_in_executor(None, generateJWTToken, response_ds['zoom_android_sdk_key'], response_ds['zoom_android_sdk_secret'])
                 response_ds['jwt_token'] = jwt_token
                 return self.write_api_response(response_ds)
+
+        elif action == 'get_l2_exam_details_on_homedashboard':
+            l2_id = int(self.get_body_argument('l2_id'))
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT post_url_slug
+                    FROM eg_l2_exam_article_data
+                    WHERE l2_id = $1 AND visibility = 9
+                    ORDER BY popularity
+                    LIMIT 1;
+                    '''
+                db_result_value_about_exam_url = await connection.fetchval(q, l2_id)
+
+                q = '''
+                    SELECT L0.ID AS l0_id, L0.exam_name AS l0_name, L2.extra_exam_data AS extra_exam_data
+                    FROM eg_exams AS L2
+                    INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                    INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                    WHERE L2.ID = $1;
+                    '''
+                db_result_row_exam_data = await connection.fetchrow(q, l2_id)
+                if db_result_row_exam_data is None:
+                    return self.write_api_response("", False, "Invalid L2 Id")
+
+            about_exam_url, exam_rating, selected_students = None, None, None
+            if db_result_value_about_exam_url:
+                about_exam_url = "%s/exam-info/%s?pextn=true" % (self.eg_hosttable_meta['fqdn'], db_result_value_about_exam_url)
+
+            if db_result_row_exam_data['extra_exam_data']:
+                extra_exam_data_decoded = escape.json_decode(db_result_row_exam_data['extra_exam_data'])
+                # Currently the way the logic is written to store "extra_exam_data" in backend is to not check empty values of
+                # keys "exam_rating" and "selected_students". Hence we are checking here until that logic is fixed.
+                if extra_exam_data_decoded.get('exam_rating'):
+                    exam_rating = extra_exam_data_decoded['exam_rating']
+                if extra_exam_data_decoded.get('selected_students'):
+                    selected_students = extra_exam_data_decoded['selected_students']
+
+            response_ds = {
+                'l0_name': db_result_row_exam_data['l0_name'],
+                'l0_id': db_result_row_exam_data['l0_id'],
+                'about_exam_url': about_exam_url,
+                'exam_rating': exam_rating,
+                'selected_students': selected_students
+            }
+            return self.write_api_response(response_ds)
+
+        elif action == 'decode_login_cookie_data':
+            login_auth_mode = 1
+            # Below is the same mechanism to retrieve "auth_data_raw" as defined in function "auth_data_get" in "base.py".
+            # However we are not using the function here because it returns an decode structured array of "auth_data_get", when we only needed the raw string.
+            # Also we didn't prefer to use the same function here and then later merge it back to raw string, because that would have assumption of original raw format.
+            # The primary reason for making this handler was to assist Android app to decode the login cookie obtained via the web-view SSO implementation.
+            # Additionally because "Android" passes the header 'X-Device-Accept', therefore we cannot use "self.x_device_auth_mech" to obtain "auth_mech_value" as the data is retrieved via "cookie"
+            auth_mech_value = MULTIUSE_AUTH_MODES[login_auth_mode][XDA_MECHANISMS["DEFAULT"]]
+            cookie_data = self.get_secure_cookie(auth_mech_value, max_age_days=MULTIUSE_AUTH_MODES[login_auth_mode]['lifetime'])
+            if cookie_data:
+                auth_data_raw = cookie_data.decode()
+                return self.write_api_response(auth_data_raw)
+            else:
+                return self.write_api_response("", False, "Invalid cookie data")
 
         else:
             return self.write_api_response("", False, "Invalid action")

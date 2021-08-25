@@ -57,7 +57,8 @@ WHITELABEL_CLIENT_MEDIA_TYPES_FOLDER_NAME_MAPPING = {
     'l2_exam_images': 'l2_exam_images',
     'crypt_cbc_private_key': 'cbc_private_key',
     'global_question_tag_article_images': 'global_question_tag_article_images',
-    'book_quary': 'book_quary_image'
+    'book_quary': 'book_quary_image',
+    'homepage_vertical_design': 'homepage_vertical_design'
 }
 
 def getWhitelabelClientMediaLocation(category, eg_hosttable_prefix):
@@ -122,9 +123,13 @@ You will find a reference to these IDs in the setting key "prestigious_exam_l0_i
 
 # These are exams that should show only L2 package for whitelabel_priviledge_client_id. In non whitelabel_priviledge_client_id, general defined package relationship will be followed.
 L2_IDS_THAT_MUST_SHOW_ONLY_L2_PACKAGE = {
-    8, 255, 693, 318, 214, 1909, 1710, 234, 298, 1215, 300, 24, 290,
+    8, 255, 693, 318, 214, 1909, 1710, 234, 298, 1215, 300, 24, 290, 289, 623, 236,
     # Below L2 IDs belong to the L1s: CSIR NET and UGC NET
-    596, 1708, 589, 127, 126, 1046, 681, 609, 1154, 611, 618, 599, 1160, 1329, 1480, 598, 612, 617, 605, 602, 604, 600, 603, 1838, 613, 615, 601, 610, 616, 694, 1839
+    596, 1708, 589, 127, 126, 1046, 681, 609, 1154, 611, 618, 599, 1160, 1329, 1480, 598, 612, 617, 605, 602, 604, 600, 603, 1838, 613, 615, 601, 610, 616, 694, 1839,
+    # Below L2 IDs belongs to L0s: School Level - All India
+    386, 387, 388, 389, 390, 391, 392, 393, 395, 396, 397, 398, 399, 400, 402, 403, 406, 409, 411, 413, 415, 416, 418, 426, 427, 428, 443, 445, 504, 506, 507, 545, 546, 677, 678, 679, 680, 973, 974, 975, 1140, 1630, 1660, 1894, 1895,
+    # Below L2 IDs belongs to L0s: School Level - State Boards
+    423, 424, 436, 439, 447, 448, 453, 454, 456, 457, 467, 468, 473, 474, 476, 477, 479, 480, 485, 486, 876, 1542, 1543, 1544, 1545, 1546, 1547, 1548, 1549, 1550, 1551, 1552, 1554, 1555, 1556, 1557, 1558, 1559, 1560, 1561, 1562, 1563, 1564, 1565, 1566, 1568, 1569, 1570, 1571, 1572, 1573, 1574, 1576, 1577, 1578, 1579, 1580, 1581, 1583, 1584, 1585, 1586, 1587, 1588, 1589, 1590, 1591, 1592, 1593, 1594, 1595, 1596, 1597, 1598, 1599, 1600, 1601, 1602, 1603, 1604, 1605, 1606, 1607, 1608, 1609, 1610, 1611, 1612, 1613, 1614, 1615, 1616, 1617, 1618, 1619, 1620, 1833, 1889, 1890, 1911, 1912, 1913, 1914, 1915
 }
 
 async def get_config():
@@ -146,6 +151,7 @@ async def get_config():
         'homepage_masthead_users_count': int(getenv('HOMEPAGE_MASTHEAD_USERS_COUNT')),
         'prestigious_exam_l0_ids': {518, 519, 520, 522, 528, 535, 541, 1096},
         'recruitment_client_id': 28,
+        'show_test_report_client_id_with_delay_time': {28: "15 DAY"},     # The idea is that a user can access test report and re attempt test after the given time interval in the key value, and the keys are represting the client's id. The values in keys are strictly written in SQL compatible format.
         'languages_supported': getSupportedLanguages(),
         'log': logging.getLogger(),
         'default_handler_class': common.Default404Handler,
@@ -159,38 +165,39 @@ async def get_config():
 General functions to be available throughout tornado by imports.
 Main idea behind this is, not to overload BaseHandler. Because that class is instantiated for every single request.
 Hence trying to keep it as light as possible. Listed below are those functions:
-    01. seo_transform()                   : This small child does the transformation of a string to a url friendly string worthy of being put in the url
-    02. replaceImage()                    : Used for replacing uploaded image name with new random image name before question submit in admin.py
-    03. replaceSupSub()                   : Used for replacing superscript & subscript shortcode before question submit in admin.py
-    04. getCurrentTime()                  : Used to get the current UTC aware datetime object
-    05. updatePackInfo()                  : To update the description, test_count for L0, L2 packages based on the subscribed content
-    06. updateCouponPopupJSON()           : Generates the JSON for various coupon groups existing. It will be later referenced as part of AJAX call
-    07. broadcastUpdate()                 : Used to bradcast the update to all running instances of this application
-    08. externalServices()                : Route for external services
-    09. updateNewL3packageMap()           : When a new L3 is created, update the "eg_l3_id_package_map" with it
-    10. privilegeClientL1L2L3L4Creation() : If privileged client creates any new L1, L2, L3, L4, auto-subscribe all WL Clients if the current ids parent is subscibed by it
-    11. saveFileUsingFileHandle()         : Function takes the file handle obtained from POST data of input 'file' type, and return the relative path of stored file.
-    12. saveImageFileUsingFileHandle()    : This function supercedes the features of "saveFileUsingFileHandle()" and is meant to be its advanced general purpose form.
-    13. deleteImageFileUsingIdFilename()  : This function is used to delete the whitelabel client image file using "media_category", "eg_hosttable_prefix" and "img_filename"
-    14. sendMailNotification()            : Send e-mail notification
-    15. requestHandlerErrorLogging()      : Log error when exception arises in Tornado's Request Handler
-    16. userTestAccessEligibility()       : Check whether a user is allowed to access the current "exam" based on active subscription 
-                                            and additional check of test allotment if classroom assistance program is enabled
-    17. lazyUpdateClientJSONFiles()       : This function invokes "updatePackInfo()" and "updateCouponPopupJSON()", using a db connection from "pool".
-                                            It parameters are connection pool, and eg_hosttable_prefix unlike the mentioned child function calls that accept single connection.
-                                            Its was created for situations like package name change, when multiple JSON files needs to updated without making the client wait for it.
-                                            Updating JSON files are slow, becasue they need Disk IO. Hence as we cannot do it on the same db connection use by the original API call.
-    18. getFormattedXDAHeaders()          : This function encapsulates the task of extracting the device data headers present in the request.
-    19. getDeviceIdsUsingXDAHeaders()     : This function is used to calculte xda_device_id and android_app_package_version_id from xda_header
-                                            Its data will be directly dumped in the table. Therefore based on the table schema it has to maintain a max character limit of 255
-    20. genPaySuccessAttrs()              : The function "awaitPaymentSuccess()" defined in "handlers/api.py" requires a small copy of attributes of class "BaseHandler" defined in "handlers/base.py"
-                                            Its done because there are situations when we can't pass the entire "self" and it has to be recreated.
-    21. getDateUnitUsingDaysgap()         : This function is used to calculate nearest unit of date from days_gap. If days_gap is not explicitly passed it will be calculated from daterange_timestamp
-    22. insertNewUserInDB()               : Standard function used to insert a new user in database and return back the newly created entry. Also in situations of social-signin when "user_phone" is not known before-hand, it gives a specific pattern to it for easy detection to re-verify later.
-    23. sanitizePhoneNo()                 : This function is used to sanitize phone no
-    24. generateType3Coupons()            : This function is strictly used for generating type 3 coupons only. To ensure this fact, only type 3 coupin groups are enabled in table `eg_coupon_group`
-    25. getIPAddress()                    : This function is used to get IP Address Of the current user during signup.
-    26. createMenuJson()                  : This function will generate the json structured data for menu according to client.
+    01. seo_transform()                         : This small child does the transformation of a string to a url friendly string worthy of being put in the url
+    02. replaceImage()                          : Used for replacing uploaded image name with new random image name before question submit in admin.py
+    03. replaceSupSub()                         : Used for replacing superscript & subscript shortcode before question submit in admin.py
+    04. getCurrentTime()                        : Used to get the current UTC aware datetime object
+    05. updatePackInfo()                        : To update the description, test_count for L0, L2 packages based on the subscribed content
+    06. updateCouponPopupJSON()                 : Generates the JSON for various coupon groups existing. It will be later referenced as part of AJAX call
+    07. broadcastUpdate()                       : Used to bradcast the update to all running instances of this application
+    08. externalServices()                      : Route for external services
+    09. updateNewL3packageMap()                 : When a new L3 is created, update the "eg_l3_id_package_map" with it
+    10. privilegeClientL1L2L3L4Creation()       : If privileged client creates any new L1, L2, L3, L4, auto-subscribe all WL Clients if the current ids parent is subscibed by it
+    11. saveFileUsingFileHandle()               : Function takes the file handle obtained from POST data of input 'file' type, and return the relative path of stored file.
+    12. saveImageFileUsingFileHandle()          : This function supercedes the features of "saveFileUsingFileHandle()" and is meant to be its advanced general purpose form.
+    13. deleteImageFileUsingIdFilename()        : This function is used to delete the whitelabel client image file using "media_category", "eg_hosttable_prefix" and "img_filename"
+    14. sendMailNotification()                  : Send e-mail notification
+    15. requestHandlerErrorLogging()            : Log error when exception arises in Tornado's Request Handler
+    16. userTestAccessEligibility()             : Check whether a user is allowed to access the current "exam" based on active subscription 
+                                                  and additional check of test allotment if classroom assistance program is enabled
+    17. lazyUpdateClientJSONFiles()             : This function invokes "updatePackInfo()" and "updateCouponPopupJSON()", using a db connection from "pool".
+                                                  It parameters are connection pool, and eg_hosttable_prefix unlike the mentioned child function calls that accept single connection.
+                                                  Its was created for situations like package name change, when multiple JSON files needs to updated without making the client wait for it.
+                                                  Updating JSON files are slow, becasue they need Disk IO. Hence as we cannot do it on the same db connection use by the original API call.
+    18. getFormattedXDAHeaders()                : This function encapsulates the task of extracting the device data headers present in the request.
+    19. getDeviceIdsUsingXDAHeaders()           : This function is used to calculte xda_device_id and android_app_package_version_id from xda_header
+                                                  Its data will be directly dumped in the table. Therefore based on the table schema it has to maintain a max character limit of 255
+    20. genPaySuccessAttrs()                    : The function "awaitPaymentSuccess()" defined in "handlers/api.py" requires a small copy of attributes of class "BaseHandler" defined in "handlers/base.py"
+                                                  Its done because there are situations when we can't pass the entire "self" and it has to be recreated.
+    21. getDateUnitUsingDaysgap()               : This function is used to calculate nearest unit of date from days_gap. If days_gap is not explicitly passed it will be calculated from daterange_timestamp
+    22. insertNewUserInDB()                     : Standard function used to insert a new user in database and return back the newly created entry. Also in situations of social-signin when "user_phone" is not known before-hand, it gives a specific pattern to it for easy detection to re-verify later.
+    23. sanitizePhoneNo()                       : This function is used to sanitize phone no
+    24. generateType3Coupons()                  : This function is strictly used for generating type 3 coupons only. To ensure this fact, only type 3 coupin groups are enabled in table `eg_coupon_group`
+    25. getIPAddress()                          : This function is used to get IP Address Of the current user during signup.
+    26. createMenuJson()                        : This function will generate the json structured data for menu according to client.
+    27. getTopicTagIdsWhichMustHasPassage()     : This function will return the topic_tag_ids which must has passage.
 '''
 
 def seo_transform(x):
@@ -234,6 +241,10 @@ def replaceSupSub(x):
 
 def getCurrentTime():
     return datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
+
+def getTopicTagIdsWhichMustHasPassage():
+    topic_tag_ids = [2, 43, 591, 637, 713, 2750]
+    return topic_tag_ids
 
 async def updatePackInfo(connection, eg_hosttable_prefix):
     # Get the active packages
@@ -313,15 +324,10 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
                 SELECT L2.exam_name AS JA, L3.section_name AS JB, L4.section_name AS JC, L2.ID AS count_param
                 FROM eg_exams AS L2
                 INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
+                INNER JOIN eg_l3_id_package_map AS LIPM ON  LIPM.l3_id = L3.ID
                 INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
                 INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
-                WHERE L4.ID IN (
-                    SELECT _L4.ID
-                    FROM eg_l3_id_package_map AS LIPM
-                    INNER JOIN eg_sections AS _L3 ON _L3.ID = LIPM.l3_id
-                    INNER JOIN eg_sections AS _L4 ON _L4.parent_id = _L3.ID
-                    WHERE LIPM.package_id = $1
-                ) %s
+                WHERE LIPM.package_id = $1 %s
                 ORDER BY L3.popularity, L4.popularity;
                 ''' % (eg_hosttable_prefix, priviledge_client_l2_id_exclusion_query_condition)
 
@@ -330,19 +336,12 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
             q = '''
                 SELECT L3.section_name AS JA, L4.section_name AS JB, L5.test_name AS JC, L3.id AS count_param
                 FROM eg_sections AS L3
+                INNER JOIN eg_l3_id_package_map AS LIPM ON  LIPM.l3_id = L3.ID
                 INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
                 INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
                 INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
                 INNER JOIN eg_test_meta AS ETM ON L5.ID = ETM.ID
-                WHERE L4.ID IN (
-                    SELECT _L4.ID
-                    FROM eg_l3_id_package_map AS LIPM
-                    INNER JOIN eg_sections AS _L3 ON _L3.ID = LIPM.l3_id
-                    INNER JOIN eg_sections AS _L4 ON _L4.parent_id = _L3.ID
-                    INNER JOIN eg_tests AS _L5 ON _L5.section_id = _L4.ID
-                    INNER JOIN eg_test_meta AS L5_meta ON L5_meta.ID = L5.ID
-                    WHERE LIPM.package_id = $1 AND L5_meta.visibility = 9
-                )
+                WHERE LIPM.package_id = $1 AND ETM.visibility = 9
                 ORDER BY L3.popularity, L4.popularity, ETM.popularity;
                 ''' % (eg_hosttable_prefix)
 
@@ -752,6 +751,13 @@ async def userTestAccessEligibility(self, test_id):
         if test_owner_domain and self.access_level <= 8:
             return (True, "", "")
         ##############################################################################
+        # If interval to show test report or reattempt is added for the client. Then user is not able to attempt test if it satisfied bellow condition.
+        if await checkTestAlreadySubmittedForDelayedShowResultClients(self, connection, l5_id=test_id):
+            error_code = 414
+            msg = "Test already submitted! The result will be announced by administrator."
+            if self.x_device_auth_mech != 'header_based':
+                msg = '<p class="nfp_P_Text">%s</p>' % msg
+            return (False, error_code, msg)
         # The re-attempt test feature is true as default.
         # If any wl_client want to remove the re-attempt feature then prevent the users to re-attempt the test
         q = 'SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key=$2;'
@@ -1096,7 +1102,7 @@ async def insertNewUserInDB(self, user_name, user_email, password, user_phone, x
         'profile_pic': ''
     }
     if custom_fields_data:
-        supported_custom_fields = ['coaching_branch', 'school_college_name', 'course_enrolled_for', 'qualification', 'dob', 'class_name', 'coaching_name', 'whatsapp_no']
+        supported_custom_fields = getSupportedCustomFieldsInUserSignUp()
         for (key, value) in custom_fields_data.items():
             if key in supported_custom_fields:
                 user_meta_key_value_pair[key] = await self.sanitize_input(value)
@@ -1114,6 +1120,10 @@ async def insertNewUserInDB(self, user_name, user_email, password, user_phone, x
             q1 = "INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value) VALUES %s;" % (self.eg_hosttable_prefix, optional_q)
             await connection.execute(q1)
     return new_user_data
+
+def getSupportedCustomFieldsInUserSignUp(): 
+    supported_custom_fields = ['coaching_branch', 'school_college_name', 'course_enrolled_for', 'qualification', 'dob', 'class_name', 'coaching_name', 'father_name']
+    return supported_custom_fields
 
 
 async def sanitizePhoneNo(phone_no):
@@ -1249,7 +1259,7 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
                             FROM eg_whitelabel_client_features AS EWCF 
                             WHERE EWCF.meta_key = ANY($1::text[]) AND  EWCF.client_id = $2;
                             '''
-                        db_result_features = await connection.fetch(q, ['ft_allow_coupon_menu', 'ft_allow_customize_extra_pages', 'ft_allow_test_report_pdf'] , client['client_id'])
+                        db_result_features = await connection.fetch(q, ['ft_allow_coupon_menu', 'ft_allow_customize_extra_pages', 'ft_allow_test_report_pdf', 'ft_dynamic_test_creation'] , client['client_id'])
                         features_remodelled = dict()
                         for row_ft_2 in db_result_features:
                             features_remodelled[row_ft_2['meta_key']] = int(row_ft_2['meta_value'])
@@ -1270,6 +1280,8 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
                             'ft_allow_customize_extra_pages': features_remodelled.get('ft_allow_customize_extra_pages'),
                             'ft_allow_test_report_pdf': features_remodelled.get('ft_allow_test_report_pdf')
                         }
+                        if features_remodelled.get('ft_dynamic_test_creation'):
+                            data[dom]['ft_dynamic_test_creation'] = features_remodelled.get('ft_dynamic_test_creation')
                     if client['meta_key'] in json_encoded_keys:
                         data[dom][client['meta_key']] =  escape.json_decode(client['meta_value'])
                     else:
@@ -1286,7 +1298,7 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
                     FROM eg_whitelabel_client_features AS EWCF 
                     WHERE EWCF.meta_key = ANY($1::text[]) AND  EWCF.client_id = $2;
                     '''
-                db_result_features = await connection.fetch(q, ['ft_allow_coupon_menu', 'ft_allow_customize_extra_pages', 'ft_allow_test_report_pdf'] , eg_hosttable_prefix)
+                db_result_features = await connection.fetch(q, ['ft_allow_coupon_menu', 'ft_allow_customize_extra_pages', 'ft_allow_test_report_pdf', 'ft_dynamic_test_creation'] , eg_hosttable_prefix)
                 features_remodelled = dict()
                 for row_ft_2 in db_result_features:
                     features_remodelled[row_ft_2['meta_key']] = int(row_ft_2['meta_value'])
@@ -1315,6 +1327,8 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
                     'ft_allow_customize_extra_pages': features_remodelled.get('ft_allow_customize_extra_pages'),
                     'ft_allow_test_report_pdf': features_remodelled.get('ft_allow_test_report_pdf')
                 }
+                if features_remodelled.get('ft_dynamic_test_creation'):
+                    data['ft_dynamic_test_creation'] = features_remodelled.get('ft_dynamic_test_creation')
                 if eg_hosttable_prefix == config['whitelabel_priviledge_client_id']:
                     data['whitelabel_priviledge_client'] = True
                 for client in res:
@@ -1469,3 +1483,118 @@ async def createMenuJson(pool, eg_hosttable_prefix):
         mkdir(menu_dir)
     with open('%s/main_menu.css' % menu_dir, 'w', encoding='utf-8') as f:
         f.write(json.dumps(restructured_exams))
+
+
+def getSmsTemplates(is_priviledge_client=False):
+    template_ds = {
+        1 : 'Your %s OTP for verification is: %s. Code is valid for 2 minutes. OTP is confidential, refrain from sharing it with anyone.',
+        2 : 'Your New Temporary %s Password is: %s. Kindly update it from "My Profile" on your next login. Click Here to Log in- %s/login'
+    }
+    if is_priviledge_client:
+        template_ds[3] = 'Dear Client, %s has initiated a credit of Rs. %s to your bank account registered with us. It will be reflected there within 2 working days'
+
+    return template_ds
+
+
+async def sendSMS(pool, mobile_no, m_type, eg_hosttable_prefix, msg_args_ds):
+    async with pool.acquire() as connection:
+        '''
+        The folowing key is used to store the details about SMS gateway and template
+
+        sms_cred_and_templates : It stores SMS service details 
+        DS: {
+            "gateway_credentials": {
+                "agent_code": 1,
+                "access_key": "ck2ljhe5m9bj8ujv000237qof",
+                "sender_id": "EDUGOR"
+            },
+            "sms_template_ids":{
+                "1":"1707161199947851246",
+                "2":"1707161200136619897",
+                "3":"1707161175636451772"
+            }
+        })
+        '''
+        q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE meta_key='sms_cred_and_templates' AND client_id=$1;"
+        if m_type == 3:
+            db_result_sms_data = await connection.fetchval(q, int(getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')))
+            template_msg = getSmsTemplates(is_priviledge_client=True)[m_type]
+        else:
+            db_result_sms_data = await connection.fetchval(q, eg_hosttable_prefix)
+            template_msg = getSmsTemplates()[m_type]
+
+    if db_result_sms_data:
+        ds_sms_cred_and_templates = escape.json_decode(db_result_sms_data)
+        access_key = ds_sms_cred_and_templates['gateway_credentials']['access_key']
+        sender_id = ds_sms_cred_and_templates['gateway_credentials']['sender_id']
+        agent_code = ds_sms_cred_and_templates['gateway_credentials']['agent_code']
+
+        template_id = ds_sms_cred_and_templates['sms_template_ids'][str(m_type)]
+        if m_type == 1:
+            template_msg = template_msg % (msg_args_ds['name_brand'], msg_args_ds['otp'])
+        elif m_type == 2:
+            template_msg = template_msg % (msg_args_ds['name_brand'], msg_args_ds['password'], msg_args_ds['site_url'])
+        elif m_type == 3:
+            template_msg = template_msg % (msg_args_ds['name_brand'], msg_args_ds['client_earning'])
+
+        if agent_code == 0:
+            request_headers = {
+                'authorization': access_key,
+                'Content-Type': "application/x-www-form-urlencoded"               
+            }
+            request_payload = {
+                'route': 'v3',
+                'sender_id':  sender_id,
+                'message': template_msg,
+                'language': 'english',
+                'numbers': [mobile_no],
+                'templateId' : template_id
+            }
+            
+
+            async with aiohttp.ClientSession() as session:
+                await session.post(getenv('FAST2SMS_GATEWAY_URL'), data=request_payload, headers=request_headers)
+
+        elif agent_code == 1:
+            request_headers = {
+                'Content-Type': 'application/json',
+                'apikey'      : access_key
+            }
+
+            request_payload = {
+                'senderId': sender_id,                # Sender ID assigned to the account
+                'number'  : [mobile_no],
+                'message' : template_msg,
+                'templateId' : template_id
+            }
+            async with aiohttp.ClientSession() as session:
+                await session.post(getenv('MSG_GATEWAY_URL'), data=escape.json_encode(request_payload), headers=request_headers)
+
+
+async def checkTestAlreadySubmittedForDelayedShowResultClients(self, connection, l5_id=None, report_id=None):
+    show_test_or_test_report_after_delay_time = self.settings['show_test_report_client_id_with_delay_time']
+    # For admins allow to open test independant of previous history
+    if self.eg_hosttable_prefix not in show_test_or_test_report_after_delay_time:
+        return False
+
+    # Allow to open test or report only of the past given test was after interval added for client
+    if l5_id is not None:
+        q = '''
+            SELECT COUNT(1)
+            FROM eg_%s_user_report
+            WHERE user_id=$1
+                AND test_id=$2
+                AND date_submitted BETWEEN NOW() - INTERVAL '%s' AND NOW();
+            ''' % (self.eg_hosttable_prefix, show_test_or_test_report_after_delay_time[self.eg_hosttable_prefix])
+        if await connection.fetchval(q, self.current_user, l5_id):
+            return True
+
+    elif report_id is not None:
+        q = '''
+            SELECT COUNT(1)
+            FROM eg_%s_user_report
+            WHERE ID=$1
+                AND date_submitted BETWEEN NOW() - INTERVAL '%s' AND NOW();
+            ''' % (self.eg_hosttable_prefix, show_test_or_test_report_after_delay_time[self.eg_hosttable_prefix])
+        if await connection.fetchval(q, report_id):
+            return True

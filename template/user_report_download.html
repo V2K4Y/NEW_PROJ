@@ -1,0 +1,97 @@
+{% extends base.template %}
+
+{% block head %}
+	<title>Test Report &#8211; {{ r_data['name_brand'] }}</title>
+	<link rel="stylesheet" href="{{ static_url('css/select2.min.css') }}"/>
+	<link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet">
+	<link rel="stylesheet" href="{{ static_url('css/mobile/test_report_new_classes.css') }}" />
+	<script src="{{ static_url('js/select2.full.min.js') }}"></script>
+	<script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+	<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        body{
+            background-color: rgb(214, 211, 211);
+        }
+        .Content_middle {
+            margin: auto;
+            height: 600px;
+            width: 645px;
+            padding-top: 200px;
+        }
+        .text_font {
+            font-size: 20px; 
+            font-weight: bold;
+            margin-top: 10px;
+        }
+    </style>
+{% end %}
+ 
+{% block body %}
+    <div class="justify-content-center Content_middle center-block ">
+        <form id="user_report_download">
+            <div class="form-group row justify-content-center">
+                <label class="col-md-3 col-sm-12 heading col-form-label text_font" for="text-input">Test Id</label>
+                <div class="col-md-9 col-sm-12">
+                    <input style="height:50px" class="form-control test-id" id="test_id" type="number" name="test_id" placeholder="Test id" required>
+                </div>
+            </div>
+            <div class="form-group row justify-content-center">
+                <label class="col-md-3 col-sm-12 heading col-form-label text_font" for="text-input">Date from</label>
+                <div class="col-md-9 col-sm-12">
+                    <input style="height:50px" class="form-control" id="test_time_from" name="test-time" type="datetime-local" placeholder="Date from" required></input>
+                </div>
+            </div>
+            <div class="form-group row justify-content-center">
+                <label class="col-md-3 col-sm-12 heading col-form-label text_font" for="text-input">Date from</label>
+                <div class="col-md-9 col-sm-12">
+                    <input style="height:50px" class="form-control" id="test_time_to" name="test-time" type="datetime-local" placeholder="Date to" required></input>
+                </div>
+            </div>
+            <button id="submit_btn" class="btn btn-primary center-block justify-content-center" type="button" name="submit_btn" onclick="createUserTestReportsDownload();" style="margin-top: 30px;">
+                <i class="fa fa-dot-circle-o"></i> <span>Submit</span>
+            </button>
+            <input type="submit" style="display: none;">
+        </form>
+    </div>
+
+
+<script type="text/javascript">
+    function createUserTestReportsDownload() {
+        let form_handle = $('#user_report_download') 
+        if (!form_handle[0].checkValidity()) {
+            form_handle.find(':submit').click();
+            return;
+        }
+        let test_data = {
+            'test_id' : $("#test_id").val(),
+            'from_date': $("#test_time_from").val(),
+            'to_date' : $("#test_time_to").val(),
+            'user_test_report_download' : true
+        }
+        
+        let url = `/api/v1/generic_handler?action=get_user_report_deatils`;
+        $.getJSON(url, test_data, function (response) {
+            let json_data = response.result.data;
+            let page_data = json_data['paged_results'];
+            let filename = `User_test_report_for_${$("#test_id").val()}.csv`;
+            let csvColumnNames = 'User name,User email,User phone,Marks Scored,Time taken, Rank, Link\n';
+            let csvData = csvColumnNames;
+            let origin = window.location.origin;
+            for (let values of page_data) {
+                let link = new URL(`${origin}/my_report/${values[6]}/${values[7]}?user=${values[0]}`);
+                
+                csvData += `"${values[0]}","${values[1]}","${values[2]}","${values[3]}","${values[4]}", ${values[5]}, ${link.href}\n` 
+            }
+            let hiddenElement = document.createElement('a');  
+            hiddenElement.href = 'data:text/csv;charset=utf-8,' + encodeURI(csvData);  
+            hiddenElement.target = '_blank';  
+            
+            //provide the name for the CSV file to be downloaded  
+            hiddenElement.download = filename;  
+            hiddenElement.click();  
+            location.reload();
+            
+        });
+    }
+</script>
+{% end %}                     

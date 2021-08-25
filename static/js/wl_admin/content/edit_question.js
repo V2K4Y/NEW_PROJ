@@ -111,6 +111,7 @@ function load_body() {
                 update_lang_supp(resp_data.lang_supported, resp_data.lang_code);
                 set_edit_template(resp_data.qtmpl, resp_data.q_option, resp_data.q_passage, resp_data.q_string, resp_data.ans_arr); // Update question template
                 updateSecTopic(resp_data.sec_topic);                                                                                // Update Question Topic Dropdown
+                TOPIC_TAG_IDS_WHICH_MUST_HAS_PASSAGE =  resp_data.topic_tag_ids_which_must_has_passage;
                 $('#qa_topic_id').val(resp_data.qa_topic_id);                                                                       // Update current question topic
                 if(resp_data.qa_difficulty_id != null) {                                                                            // Update Question Difficulty
                     $('#qa_difficulty_id').val(resp_data.qa_difficulty_id)
@@ -440,7 +441,11 @@ function simplyEdit() {
     $('#qc_id').val('');
 }
 
-function validateQC() {
+function validateQCvalidatePassage() {
+    if(TOPIC_TAG_IDS_WHICH_MUST_HAS_PASSAGE.includes(parseInt($('#qa_topic_id').val())) && !$('#editable-passage').val()) {                    // check for passage 
+        generateAlert(false, 'This Topic Tag must has passage, Insert Passage or change the Topic Tag!');
+        return false;
+    }
     if($('#qc_id').val() == "") {
         return true;
     } else {

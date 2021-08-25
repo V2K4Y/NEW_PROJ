@@ -39,6 +39,7 @@
 	<meta name="twitter:image:src" content=""/>
 	{% end %}
 	<script src="{{ static_url('js/mobile/homepage_new.js') }}" defer></script>
+	<script src="{{ static_url('js/custom_moengage_events.js') }}" defer></script>
 	<link rel="stylesheet"  href="{{ static_url('node_modules/lightslider/css/lightslider.css') }}"/>
 	<link rel="stylesheet" href="{{ static_url('css/mobile/homepage_new.css') }}">
 	<link rel="stylesheet" href="{{ static_url('css/mobile/offer_header.css') }}">
@@ -90,6 +91,28 @@
 	   }
 	</script>
 	{% end %}
+	{% if r_data.get('id') == 369 %}
+	<style>
+		.Nw_mbH_counter h4 {
+            color: #0077FF !important;
+        }
+		.NwH_Quality h4{
+			color: #0077FF !important;
+		}
+		.EduG_featSlide_card h4{
+			color: #0077FF !important;
+		}
+		.NwH-bottomLine{
+			color: #0077FF !important;
+		}
+		.NwH_ExmTabs > li.active > a, .NwH_ExmTabs > li.active > a:hover, .NwH_ExmTabs > li.active > a:focus {
+			cursor: pointer;
+			border: none;
+			color: #0077FF !important;
+			border-bottom: 3px solid #0077FF !important;
+		}
+	</style>
+	{% end %}
 {% end %}
 
 {% block body %}
@@ -101,8 +124,8 @@
 						<ul id="NwBanner-Slider-Offer">
 							<li ng-repeat="offer in offerData">
 								<div class="Nw_offerImage">
-									<a ng-if="offer[1] == 1" target="_blank" ng-href="{{!parseOfferData(offer[0], 'target_url')}}"><img data-src="{{!parseOfferData(offer[0], 'image_urls')[1]}}" class="img-responsive lozad" alt="offer img" /></a>
-									<a ng-if="offer[1] == 2" target="_self" ng-href="{{!generateOfferUrl(offer[2], parseOfferData(offer[0], 'coupon_code'))}}"><img data-src="{{!parseOfferData(offer[0], 'image_urls')[1]}}" class="img-responsive lozad" alt="offer img"></a>
+									<a ng-if="offer[1] == 1" target="_blank" ng-click='clickBannerMoengageEvent(offer, $event);' ng-href="{{!parseOfferData(offer[0], 'target_url')}}"><img data-src="{{!parseOfferData(offer[0], 'image_urls')[1]}}" class="img-responsive lozad" alt="offer img" /></a>
+									<a ng-if="offer[1] == 2" target="_self" ng-click='clickBannerMoengageEvent(offer, $event);' ng-href="{{!generateOfferUrl(offer[2], offer[3], offer[4], parseOfferData(offer[0], 'coupon_code'))}}"><img data-src="{{!parseOfferData(offer[0], 'image_urls')[1]}}" class="img-responsive lozad" alt="offer img"></a>
 								</div>
 							</li>
 						</ul>
@@ -112,7 +135,7 @@
 		</div>
 		{% if r_data['homepage_masthead']['show_banner'] == '1' %}
 		{% if r_data.get('whitelabel_priviledge_client') %}
-		<div class="mbH_testSeies_head">
+		<div class="mbH_testSeies_head priviledge_client">
 		{% else %}
 		<div class="mbH_testSeies_head" {% if r_data['id'] == 89 %} style="background: url({{static_url('images/javaTpoint_mobile.jpg')}}) center/100% 100%" {% else %} style="background: linear-gradient(#{{ r_data['homepage_masthead']['background'][0] }}, #{{ r_data['homepage_masthead']['background'][1] }});" {% end %}>
 			{% end %}
@@ -134,6 +157,11 @@
 				</div>
 				{% else %}
 				<h3 class="mbH_tst_banner_text" {% if r_data['id'] == 89 %} style="visibility: hidden;" {% end %}>{{ r_data['homepage_masthead']['tagline'] }}</h3>
+				{% if r_data['id'] == 395 %}
+				<div style="margin: 2rem; text-align: center; font-size: 25px; color:  #fff;">
+					<span>To Activate Online PCMB Please Register & WhatsApp Your Registered E-mail & Mobile To 9015786464. Activation Gives You Full Access To Online PCMB For All Test Free Of Cost.</span>
+				</div>
+				{% end %}
 				<div ng-if="!hideTstExploreText" class="mbH_tst_explore_text" {% if r_data['id'] == 89 %} style="visibility: hidden;" {% end %}>
 					<div class="mbH_tst_banner_text_seprator">
 						<p ng-bind='vernacularStaticTextContent["tst_explore_text"][0]'></p>
@@ -181,8 +209,7 @@
 					</div>
 				</div>
 				{% end %}
-				{% if r_data.get('whitelabel_priviledge_client') %}
-				<div class="row">
+				<div class="row" ng-if="ft_show_news_and_current_affairs">
 					<div class="col-xs-12 col-sm-12">
 						<h4 class="text-center Nw_mbH-heading" ng-bind='vernacularStaticTextContent["block_1_heading_text"]'></h4>
 						<div class="NwH-bottomLine"></div>
@@ -205,8 +232,8 @@
 								</div>
 							</a>
 						</div>
-						<div class="col-xs-12 col-sm-3 Nw_sec-card-cnt">
-							<a target="_self" ng-href="/daily_news" class="Nw_sec-card text-center dn-card" href="">
+						<div class="col-xs-12 col-sm-3 Nw_sec-card-cnt" ng-click='dailyNewsMoengageEvent($event);'>
+							<a target="_self" class="Nw_sec-card text-center dn-card">
 								<div class="row">
 									<div class="col-xs-2">
 										<span class="sec-card-icon-cnt">
@@ -222,8 +249,8 @@
 								</div>
 							</a>
 						</div>
-						<div class="col-xs-12 col-sm-3 Nw_sec-card-cnt">
-							<a target="_self" ng-href="/current_affairs" class="Nw_sec-card text-center ca-card" href="">
+						<div class="col-xs-12 col-sm-3 Nw_sec-card-cnt" ng-click='currentAffairsMoengageEvent($event);'>
+							<a target="_self" class="Nw_sec-card text-center ca-card">
 								<div class="row">
 									<div class="col-xs-2">
 										<span class="sec-card-icon-cnt">
@@ -242,7 +269,6 @@
 						</div>
 					</div>
 				</div>
-				{% end %}
 				{% if r_data['id'] not in [109, 140] %}
 				<div id="popular_exam_tracker"></div>
 				<div class="row" ng-if="popularExamsData.length > 0">
@@ -394,6 +420,41 @@
 						{% end %}
 						<div class="NwH-bottomLine"></div>
 					</div>
+					{% if r_data.get('whitelabel_priviledge_client') %}
+					<div class="col-xs-12 col-sm-12 col-md-12">
+						<div class="item NwH_featSlide NwH_QuaDiv">
+							<ul id="NwBanner_offer" class="NwBanner-Slider">
+								<li>
+									<div class="NwH_tsDetails NwH_Quality">	
+										<h4 ng-bind='vernacularStaticTextContent["block_4_sub_headings"][0]'></h4>
+										<p ng-bind='vernacularStaticTextContent["block_4_para_text_1"][0]'></p>
+										<p ng-bind='vernacularStaticTextContent["block_4_para_text_1"][1]'></p>
+										<p ng-bind='vernacularStaticTextContent["block_4_para_text_1"][2]'></p>
+										<img class="lozad" data-src="{{ static_url('images/slider_image_1.png') }}" style="width: 100%;" alt="performance">
+									</div>
+								</li>
+								<li>
+									<div class="NwH_tsDetails NwH_Quality">	
+										<h4 ng-bind='vernacularStaticTextContent["block_4_sub_headings"][1]'></h4>
+										<p ng-bind='vernacularStaticTextContent["block_4_para_text_2"][0]'></p>
+										<p ng-bind='vernacularStaticTextContent["block_4_para_text_2"][1]'></p>
+										<p ng-bind='vernacularStaticTextContent["block_4_para_text_2"][2]'></p>
+										<img class="lozad" data-src="{{ static_url('images/slider_image_2.png') }}" style="width: 100%;" alt="performance">
+									</div>
+								</li>
+								<li>
+									<div class="NwH_tsDetails NwH_Quality">	
+										<h4 ng-bind='vernacularStaticTextContent["block_4_sub_headings"][2]'></h4>
+										<p ng-bind='vernacularStaticTextContent["block_4_para_text_3"][0]'></p>
+										<p ng-bind='vernacularStaticTextContent["block_4_para_text_3"][1]'></p>
+										<p ng-bind='vernacularStaticTextContent["block_4_para_text_3"][2]'></p>
+										<img class="lozad" data-src="{{ static_url('images/slider_image_3.png') }}" style="width: 100%;" alt="performance">
+									</div>
+								</li>
+							</ul>
+						</div>
+					</div>
+					{% else %}
 					<div class="col-xs-12 col-sm-12">
 						<div class="item NwH_featSlide NwH_QuaDiv">
 				            <ul id="NwBanner_offer" class="NwBanner-Slider">
@@ -409,9 +470,9 @@
 				            </ul>
 				        </div>
 					</div>
+					{% end %}
 				</div>
 				{% end %}
-
 				{% if r_data.get('whitelabel_priviledge_client') %}
 				<!-- EduGorilla Features SLider -->
 				<div class="row">
@@ -428,6 +489,7 @@
 										<h4 ng-bind='vernacularStaticTextContent["block_5_sub_headings"][0]'></h4>
 										<p ng-bind='vernacularStaticTextContent["block_5_para_text_1"][0]'></p>
 										<p ng-bind='vernacularStaticTextContent["block_5_para_text_1"][1]'></p>
+										<p ng-bind='vernacularStaticTextContent["block_5_para_text_1"][2]'></p>
 										<img class="img-responsive lozad" data-src="{{ static_url('images/new_desktop_homepage/EduG_overall_performance.png') }}" alt="Overall Performance">
 									</div>
 								</li>
@@ -436,7 +498,7 @@
 										<h4 ng-bind='vernacularStaticTextContent["block_5_sub_headings"][1]'></h4>
 										<p ng-bind='vernacularStaticTextContent["block_5_para_text_2"][0]'></p>
 										<p ng-bind='vernacularStaticTextContent["block_5_para_text_2"][1]'></p>
-									
+										<p ng-bind='vernacularStaticTextContent["block_5_para_text_2"][2]'></p>
 										<img class="img-responsive lozad" data-src="{{ static_url('images/new_desktop_homepage/EduG_sec_analysis.png') }}" alt="Section Analysis">
 									</div>
 								</li>
@@ -445,7 +507,7 @@
 										<h4 ng-bind='vernacularStaticTextContent["block_5_sub_headings"][2]'></h4>
 										<p ng-bind='vernacularStaticTextContent["block_5_para_text_3"][0]'></p>
 										<p ng-bind='vernacularStaticTextContent["block_5_para_text_3"][1]'></p>
-									
+										<p ng-bind='vernacularStaticTextContent["block_5_para_text_3"][2]'></p>
 										<img class="img-responsive lozad" data-src="{{ static_url('images/new_desktop_homepage/EduG_attempted_eff.png') }}" alt="Attempted Efficiency">
 									</div>
 								</li>
@@ -489,7 +551,7 @@
 									<li><span class="whtlb-icon"><img data-src="{{ static_url('images/homepage/whtlabl3.png') }}" class="img-responsive lozad" alt="icon"></span><span ng-bind='vernacularStaticTextContent["block_6_sub_heading_meta_text"][1]'></span></li>
 									<li><span class="whtlb-icon"><img data-src="{{ static_url('images/homepage/whtlabl1.png') }}" class="img-responsive lozad" alt="icon"></span><span ng-bind='vernacularStaticTextContent["block_6_sub_heading_meta_text"][2]'></span></li>
 								</ul>
-								<a target="_blank" onclick="ga.getAll()[0].send('event', 'Hyperlink - Own coaching center', 'Click', 'Lead');" href="/test-series-solution-for-coaching-classes" class="wht_moreLink"><span ng-bind='vernacularStaticTextContent["block_6_sub_heading_meta_text"][3]'></span></a>
+								<a target="_blank" onclick="ga.getAll()[0].send('event', 'Hyperlink - Own coaching center', 'Click', 'Lead');" href="/test-series-solution-for-coaching-classes?src=homepage" class="wht_moreLink"><span ng-bind='vernacularStaticTextContent["block_6_sub_heading_meta_text"][3]'></span></a>
 							</div>
 						</div>
 					</div>
@@ -654,12 +716,6 @@
 				var scrollTopStoppingPoint = !$(".scrollTstSeries").hasClass("come-in") ? 100 : 0;
 				$('html, body').animate({ scrollTop: ($('.scrollTstSeries').offset().top - scrollTopStoppingPoint) }, 'slow');
 				return false;
-       		});
-			$('.daily-news-card').on('click', function(e){
-				window.location.href = '/daily_news';
-       		});
-			$('.CA_card').on('click', function(e){
-				window.location.href = '/current_affairs';
        		});
         });
 

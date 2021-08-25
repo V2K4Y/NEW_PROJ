@@ -481,11 +481,13 @@ def vaibhav(method):
             self.redirect(url)
         else:
             # Check access level for the logged in user
-            # 1    - Shashwat
-            # 182  - Alendra
-            # 1938 - Vaibhav
-            # 120  - Rohit Manglik
-            if self.current_user in [1, 47, 182, 1938, 120]:
+            # 1         - Shashwat
+            # 47        - Dayamoy
+            # 120       - Rohit Manglik
+            # 41385     - Anusar Srivastava
+            # 2751923   - Raghav Jha
+            # 3067158   - Shweta Dwivedi
+            if self.current_user in [1, 47, 120, 41385, 2751923, 3067158]:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper
@@ -542,13 +544,12 @@ def salesTeam(method):
             self.redirect(url)
         else:
             # Check access level for logged in user
-            # 1   - Shashwat
-            # 47  - Dayamoy
-            # 901 - Kshitij
-            # 25  - Prashant Srivastava
-            # 182 - Alendra Singh
-            # 1955 - Vipul Mishra
-            if self.current_user in [1, 47, 901, 25, 182, 1955]:
+            # 1         - Shashwat
+            # 901       - Kshitij
+            # 25        - Prashant Srivastava
+            # 1955      - Vipul Mishra
+            # 1150874   - Rohit Kumar Bharti
+            if self.current_user in [1, 901, 25, 1955, 1150874]:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper

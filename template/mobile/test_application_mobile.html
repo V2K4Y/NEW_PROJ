@@ -51,6 +51,29 @@
 		Moengage.add_user_attribute("last_attempted_test_url", window.location.href)
 		Moengage.add_user_attribute("last_attempted_test_id", location.pathname.split("/")[2])
     </script>
+   {% if r_data.get('id') == 369 %}
+   <style>
+       .review_proceed:hover ,.ques_sumbit_input .btn:hover{
+           background: #0077FF !important;
+       }
+       .MobN_next {
+           background: #0077FF !important;
+       }
+       .save_next_ques {
+           background: #0077FF !important;
+           border: 1px solid #0077FF !important;
+       }
+       .ques_sumbit_input input[type="submit"], button[type="submit"], .review_proceed{
+           background: #0077FF !important;
+           border: 1px solid #0077FF !important;
+       }
+       .mB_review_proceed{
+           background: #0077FF !important;
+           border: 1px solid #0077FF !important;
+
+       }
+   </style>
+   {% end %}
 </head>
 <body>
     <div style="background:#0a0a0a9e;" class="modal" ng-if="test_submit_error" ng-style="{'display':(test_submit_error)?'block':'none'}">
@@ -186,7 +209,7 @@
 						<b class="table-arrow table-right-arrow" id="rightArrow"><i class="fa fa-angle-right"></i></b> -->
 						<ol class="ts_inst_list">
                             <li ng-repeat="list in all_lang_instructions.page_2.list[viewLangINS]" ng-bind="$index == 0?list +' '+min_converter(test_data['test_time']):list"></li>                            
-                            <li class="default_lang_text" ng-if="specialHost">
+                            <li class="default_lang_text" ng-if="show_instructions_for_special_host">
                                 {{!all_lang_instructions.page_2.special_host.ins[viewLangINS]}}
                                 <ul>
                                     <li ng-repeat="special in all_lang_instructions.page_2.special_host.list[viewLangINS]" ng-bind="special"></li>
@@ -280,7 +303,7 @@
             <div class="MobN_timer" style="text-align:right;" ng-if="!test_data.sec_timing || test_mode" ng-style="{width: custom_features.show_calculator ? '48%' : ''}">
                 <span>{{!vernacularStaticTextContent['time']}} {{!display_time}}</span>
             </div>
-            <div class="MobN_timer" ng-if="test_data.sec_timing && !test_mode"><span><span ng-bind="vernacularStaticTextContent['section_time']"></span> {{!display_time}}</span> </div>
+            <div class="MobN_timer" ng-if="test_data.sec_timing && !test_mode"><span>{{!vernacularStaticTextContent['section_time']}} {{!display_time}}</span> </div>
             <div title="calculator" ng-show="custom_features.show_calculator" class="calculator_icon_div" id=""><i class="fa fa-calculator"></i></div>
 		</div>
 		<div class="MobQs_ins MobQs_part">
@@ -450,7 +473,7 @@
                         </div>
                         <ol class="ts_inst_list">
                             <li ng-repeat="list in all_lang_instructions.page_2.list[viewLang]" ng-bind="$index == 0?list +' '+min_converter(test_data['test_time']):list"></li>
-                            <li class="default_lang_text" ng-if="specialHost">
+                            <li class="default_lang_text" ng-if="show_instructions_for_special_host">
                                 {{!all_lang_instructions.page_2[viewLang].special_host.ins}}
                                 <ul>
                                     <li ng-repeat="special in all_lang_instructions.page_2.special_host.list[viewLang]" ng-bind="special"></li>

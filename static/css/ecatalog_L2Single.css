@@ -69,8 +69,10 @@ body {
 .quest_paper_tab {
   width: 100%;
   display: block;
+  max-height: 800px;
   white-space: nowrap;
-  overflow-x: auto;    
+  overflow-x: auto;
+  overflow-y: auto;
   border: 1px solid #e4e4e4;
   border-radius: 5px;
 }
@@ -1354,6 +1356,7 @@ cursor: pointer;
 
 .quest_paper_tab::-webkit-scrollbar {
   width: 10px;
+  height: 10px;
 }
 .quest_paper_tab::-webkit-scrollbar-track {
   box-shadow: inset 0 0 1px grey;
@@ -1854,6 +1857,29 @@ border-radius: 0;
   transform: scale(3);
   opacity:0;
   z-index: 999;
+}
+/* Style for faq dropdown*/
+.faq_dropDown{
+  padding: 0 20px;
+}
+.faq_dropDown .faq_dropDown_icon {
+  float: right;
+  color: #be4e4c;
+}
+.faq-questions {
+  font-size: 20px;
+  overflow: hidden;
+  max-width: 98%;
+  font-family: 'Roboto';
+  cursor: pointer;
+}
+.faq_answer{
+  padding: 10px 20px 10px; 
+  font-size: 16px !important; 
+  color: #333;
+}
+.faq_dropDown hr {
+  border-top: 1px solid #a3a2a298;
 }
 /* Style for Circular Checkbox */
 .checkbox-label .checkbox-custom.circular {

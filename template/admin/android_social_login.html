@@ -162,43 +162,27 @@ input[type=button] {
     }
 
     function submitMissingLoginCredentials() {
-        let fb_key = $('input[name="fb_key"]').val();
-        let google_key = $('input[name="google_key"]').val();
-
-        function generateRequestDS(){
-        let request_ds = {};
-        request_ds['package_id'] = $('input[name="package_id"]').val();
-        request_ds['fb_key'] =$('input[name="fb_key"]').val();
-        request_ds['google_key'] =$('input[name="google_key"]').val();
-        if (fb_key == 'false' && google_key == 'false'){
-            request_ds['fb_app_id'] = $('input[name="fb_app_id"]').val();
-            request_ds['fb_app_secret'] = $('input[name="fb_app_secret"]').val();
-            request_ds['google_client_id'] = $('input[name="gl_id"]').val();
-        }
-        else if (fb_key == 'false'){
-            request_ds['fb_app_id'] = $('input[name="fb_app_id"]').val();
-            request_ds['fb_app_secret'] = $('input[name="fb_app_secret"]').val();
-        }
-        else{
-            request_ds['google_client_id'] = $('input[name="gl_id"]').val();
-        }
-        return request_ds;
-    }
-
-        let url ="/admin/android_social_login_credentials?action=update_missing_login_credentials";
-            let request_ds = generateRequestDS();
-            if (checkValidation() == true){
-                $.post(url, request_ds, function(resp) {
-                    if(resp.status) {
+        if (checkValidation()){
+            let url ="/admin/android_social_login_credentials?action=update_missing_login_credentials";
+            let request_ds = {
+                'fb_key': $('input[name="fb_key"]').val(),
+                'google_key': $('input[name="google_key"]').val(),
+                'package_id':  $('input[name="package_id"]').val(),
+                'fb_app_id':  $('input[name="fb_app_id"]').val(),
+                'fb_app_secret':  $('input[name="fb_app_secret"]').val(),
+                'google_client_id':  $('input[name="gl_id"]').val(),
+            };
+            $.post(url, request_ds, function(resp) {
+                if(resp.status) {
                     $('#success_info').html("Successfully Updated");
-                     clearForm();
-                     $('input[name="savebtn"]').hide();
-                    }
-                    else {
-                        alert("Somthing went Wrong!");
-                    }
-                }); 
-            }      
+                    clearForm();
+                    $('input[name="savebtn"]').hide();
+                }
+                else {
+                    alert("Somthing went Wrong!");
+                }
+            }); 
+        }      
     }
 
     function downloadMissingCrdentialAppsData() {

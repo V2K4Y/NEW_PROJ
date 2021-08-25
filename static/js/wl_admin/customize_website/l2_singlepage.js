@@ -87,6 +87,7 @@ function listAllExistingL2Desc(page_id=1, show_after_update=true) {
         // Separator for l0_name, l1_name & l2_name
         $.each(filter_data, function (idx, l2_info) {
             let edit_btn_html = ``;
+            let edit_faq_btn_html = ``;
             let article_count_html = ``;
             let show_btn_html = ``;
             let show_article_in_slide_html = '';
@@ -94,10 +95,11 @@ function listAllExistingL2Desc(page_id=1, show_after_update=true) {
             let article_last_updated_html = l2_info[6] ?  `<div class="small text-muted">Last Updated : ${getTimeDifferenceFromCurrentTime(l2_info[6])}</div></td>` : '';
             // Below logic handles edit button functionality and text for priviledge and other WL clients.
             if(PRIVILEDGE_CLIENT) {
-                edit_btn_html = `<button class="btn btn-sm btn-primary" type="button" id="edit_l2_${l2_info[3]}" onclick="getArticles(${l2_info[3]}, '${l2_info[2]}')">Add/Edit Articles</button>`;
+                edit_btn_html = `<button class="btn btn-sm btn-primary" style="padding: revert;" type="button" id="edit_l2_${l2_info[3]}" onclick="getArticles(${l2_info[3]}, '${l2_info[2]}')">Add/Edit Articles</button>`;
+                edit_faq_btn_html = `<button class="btn btn-sm btn-primary" style="padding: revert;" type="button" onclick="generateFaqAddEditModalContent(${l2_info[3]}, '${encodeDataToString(l2_info[2])}')">Add/Edit FAQ</button>`;
                 article_count_html = `<td class="align-middle">${l2_info[4]} Articles</td>`;
                 show_article_in_slide_html = `<td><input onclick="showArticlesInSlide(this, ${l2_info[3]})" type="checkbox" name="show_articles_in_slide" ${l2_info[5] ? 'checked' : ''}></td>`;
-                extra_exam_details = `<button title="These values will show on B2C landing page" class ="btn" style="float: right; padding: 3px;" onclick="examDetails(${l2_info[3]}, '${encodeDataToString(l2_info[7])}','${encodeDataToString(filter_data)}', '${encodeDataToString(current_page)}');"><i type="button" class="fa fa-pencil-square-o" style="align:centre; font-size:18px; color:blue" aria-hidden="true"></i></button>`
+                extra_exam_details = `<button title="These values will show on B2C landing page" class ="btn" style="float: right; padding: 3px;" onclick="examDetails(${l2_info[3]}, '${encodeDataToString(l2_info[7])}', '${current_page}');"><i type="button" class="fa fa-pencil-square-o" style="align:centre; font-size:18px; color:blue" aria-hidden="true"></i></button>`
             } else {
                 edit_btn_html = `<button class="btn btn-sm btn-warning" type="button" id="edit_l2_${l2_info[3]}" onclick="prepareInnerEditingCard(${l2_info[3]}, true)">Edit</button>`;
                 show_btn_html = `<button class="btn btn-sm btn-primary" type="button" onclick="showL2Description(${l2_info[3]}, '${l2_info[2]}')">Show</button>`;
@@ -114,6 +116,7 @@ function listAllExistingL2Desc(page_id=1, show_after_update=true) {
                     <td class="align-middle">
                         ${show_btn_html}
                         ${edit_btn_html}
+                        ${edit_faq_btn_html}
                     </td>
                     ${show_article_in_slide_html}
                 </tr>`;
@@ -134,7 +137,7 @@ function listAllExistingL2Desc(page_id=1, show_after_update=true) {
         return html;    
     } 
 
-function examDetails(l2_id, l2_extra_info, filter_data, current_page) {
+function examDetails(l2_id, l2_extra_info, current_page) {
     let extra_exam_data = JSON.parse(decodeStringToObject(l2_extra_info));
     let optional_html = '';
     let details = {
@@ -154,7 +157,7 @@ function examDetails(l2_id, l2_extra_info, filter_data, current_page) {
                                  <strong> ${name} : </strong>
                              </div>
                              <div class="col">
-                                <input name=${value[1]} value="${value[0]}" type="number" min="0" step=".01" class="form-control extra_exam_input" >
+                                <input name=${value[1]} value="${value[0]}" type="number" min="0" step=".01" class="form-control extra_exam_input" required>
                              </div>
                          </div>`
                          extra_data_keys.push(value[1]);
@@ -168,21 +171,29 @@ function examDetails(l2_id, l2_extra_info, filter_data, current_page) {
             </div>
             <div class="modal-body">
                 <div class="container" style="text-align:left;">
-                    ${optional_html}
+                    <form>
+                        ${optional_html}
+                        <input type="submit" style="display: none;">
+                    </form>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-primary" onclick="submitExtraexamDetails(${l2_id},'${encodeDataToString(extra_data_keys)}','${encodeDataToString(filter_data)}','${encodeDataToString(current_page)}');">Submit</button>
+                <button type="button" class="btn btn-primary" onclick="submitExtraexamDetails(${l2_id},'${encodeDataToString(extra_data_keys)}','${current_page}');">Submit</button>
                 <button type="button" class="btn btn-secondary" id="close_rating_modal" data-dismiss="modal">Close</button>
             </div>`;
-    $('#exam_details .modal-content').html(html);
-    $('#exam_details').modal();
+    $('#modal_exam_details .modal-content').html(html);
+    $('#modal_exam_details').modal();
     };
 
-function submitExtraexamDetails(id, extra_data_keys,filter_data,current_page) {
+function submitExtraexamDetails(l2_id, extra_data_keys, current_page) {
+    let form_handle = $('.extra_exam_input').parent().parent().parent();
+    if (!form_handle[0].checkValidity()) {
+        form_handle.find(':submit').click();
+        return;
+    }
     let keys = decodeStringToObject(extra_data_keys);
     let data = {
-                'id' : parseInt(id),
+                'l2_id' : parseInt(l2_id),
                 'extra_exam_details' : {}
             };
     for(let i=0; i<keys.length; i++) {
@@ -195,7 +206,9 @@ function submitExtraexamDetails(id, extra_data_keys,filter_data,current_page) {
             if(response.status) {
                 // generate alert after successful update   
                 generateAlert(true, "Successfully Updated!");
-                $( "#close_rating_modal" ).trigger( "click" ); 
+                listAllExistingL2Desc(parseInt(current_page));
+                $( "#close_rating_modal" ).trigger( "click" );
+                
             } else {
                 generateAlert(false, response.msg);
             }
@@ -290,9 +303,9 @@ function prepareInnerEditingCard(l2_id, getting_edited) {
     // #########################################################################
     if(getting_edited) {
         // Editing case
-        var json_url = `${CLIENT_JSON_BASE_FOLDER}/${l2_id}.json`;
-        var sidebar_title=null, card_title=null, card_desc=null;
-        var page_title=null, hide_breadcrumb=false, logo_redirect_url=null;
+        let json_url = `${CLIENT_JSON_BASE_FOLDER}/${l2_id}.json`;
+        let sidebar_title=null, card_title=null, seo_post_title=null, card_desc=null;
+        let page_title=null, hide_breadcrumb=false, logo_redirect_url=null;
         // Switch off browser cache (otherwise old JSON will be referred back)
         $.ajaxSetup({ cache: false });
         $.getJSON(json_url, function(json_data) {
@@ -302,7 +315,8 @@ function prepareInnerEditingCard(l2_id, getting_edited) {
                 sidebar_title = desc_block['sidebar_title'];
                 card_title = desc_block['card_title'];
                 card_desc = desc_block['card_desc'];
-                addSlide(sidebar_title, card_title, card_desc);
+                seo_post_title = desc_block['seo_post_title'];
+                addSlide(sidebar_title, card_title, seo_post_title, card_desc);
             });
             
             // Update SEO Data
@@ -344,7 +358,7 @@ function prepareInnerEditingCard(l2_id, getting_edited) {
     $('#step_2 .seo_card .card-header').html(l2_location_html_3);
 }
 
-function addSlide(sidebar_title=null, card_title=null, card_desc=null) {
+function addSlide(sidebar_title=null, card_title=null, seo_post_title=null, card_desc=null) {
     // Function to add single slide in the page data card.
     // Additionally if data is passed, it will fill the form elements with it and lazy initialize the tinymce editor i.e., editor will be initialized when the textarea will be in viewport.
     // Also while filling data, ensure that the existing slides are valid.
@@ -363,7 +377,13 @@ function addSlide(sidebar_title=null, card_title=null, card_desc=null) {
             <div class="form-group row">
                 <label class="col-md-3 col-form-label">Title :</label>
                 <div class="col-md-9">
-                    <input class="form-control exam_title" type="text" name="exam_title_${slide_id}" id="exam_title_${slide_id}" onkeyup="updateUrlSlug(this.value)" value="${card_title ? card_title : ""}" required>
+                    <input class="form-control exam_title" type="text" name="exam_title_${slide_id}" id="exam_title_${slide_id}" value="${card_title ? card_title : ""}" required>
+                </div>
+            </div>
+            <div class="form-group row">
+                <label class="col-md-3 col-form-label">SEO Title :</label>
+                <div class="col-md-9">
+                    <input class="form-control" type="text" name="seo_post_title_${slide_id}" id="seo_post_title_${slide_id}" value="${seo_post_title ? seo_post_title : ''}" required>
                 </div>
             </div>
             <div class="form-group row">
@@ -568,7 +588,7 @@ function dataSubmit(page_edit=false, meta_edit=true, keys_edit=false) {
             // If page_edit is happening & new exam was added, existing customization list needs to be updated
             var getting_edited = $(`#edit_l2_${l2_id}`).length != 0;
             if(!getting_edited) {
-                listAllExistingL2Desc(1, false);
+                listAllExistingL2Desc();
             }
         },
         error: function (xhr, status, err) {
@@ -624,7 +644,7 @@ function submitArticleOrdering() {
     // Idea is to not keep order values consecutive. So that later when we need to adjust one, we don't need to change values above / below
     //  Also the first value shouldn't start with 0, as its the default value.
     let multiplier = 2;
-    $('#article_details input[name="article_hidden_id"]').each(function(index, node) {
+    $('#modal_article_details input[name="article_hidden_id"]').each(function(index, node) {
         hidden_article_ids_order.push([parseInt(node.value), (index+1)*multiplier]);
     });
     
@@ -834,8 +854,8 @@ function getArticles(l2_id, l2_name) {
                 <div class="modal-footer justify-content-center">
                     ${html_footer}
                 </div>`;
-                $('#article_details .modal-content').html(html);
-                $('#article_details').modal();
+                $('#modal_article_details .modal-content').html(html);
+                $('#modal_article_details').modal();
                 initializeSelectPicker();
                 initializeSelectPickerall();
                 // Allow reordering of rows in table by drag and drop mechanism
@@ -846,10 +866,134 @@ function getArticles(l2_id, l2_name) {
                     },
                 });
                 $('#back_to_modal').click(function(){
-                    $('#article_details').modal();
+                    $('#modal_article_details').modal();
                 });
         }
     });
+}
+
+function generateFaqAddEditModalContent(l2_id, l2_name) {
+    l2_name = decodeStringToObject(l2_name);
+    let url = `/api/v1/wl_admin/ajax_L2_single_page_description?action=get_faq_data&l2_id=${l2_id}`;
+    $.get(url, function(response) {
+        if(response.status) {
+            let all_faq_data = JSON.parse(response.result.data);
+            let html_footer = `
+                <nav aria-label="..." style="float:left;">
+                    <button class="btn btn-sm btn-primary" type="button" onclick="submitFaqData(${l2_id}, '${encodeDataToString(l2_name)}');">
+                        <i class="fa fa-dot-circle-o"></i>
+                        <span style="font-weight: bold;"> Save </span>
+                    </button>
+                </nav>`;
+
+            let html = `
+                <div class="modal-header">
+                    <h5 class="modal-title" style="text-decoration : underline;">${l2_name} FAQ</h5>
+                    <div style="text-align:right;">
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="modal-body justify-content-center">
+                    <form>
+                        <div class="container" id="faq_details" style="text-align:left;"></div>
+                        <input type="submit" style="display: none;">
+                        <div class="text-center">
+                            <button class="btn btn-sm btn-success" type="button" onclick="addNewFaqFieldHtmlAndinitializeTinyMCE()">
+                                <i class="nav-icon icon-plus"></i> Add FAQ
+                            </button>                    
+                        </div> 
+                    </form>
+                </div>
+                <div class="modal-footer justify-content-center">
+                    ${html_footer}
+                </div>`;
+            $('#modal_faq .modal-content').html(html);
+            $('#modal_faq').modal(); 
+
+            if (all_faq_data){
+                // Remove tinymce editor before initializing again
+                tinymce.remove();
+                $.each(all_faq_data, function (idx, single_faq_data) {
+                    addNewFaqFieldHtmlAndinitializeTinyMCE(single_faq_data);
+                });
+            }
+        } 
+        else {
+            generateAlert(false, "Server Side Error.");
+        }
+    });    
+}
+
+function addNewFaqFieldHtmlAndinitializeTinyMCE(faq_data = null) {
+    // Function to add single faq data fields in the faq popup.
+    // Additionally if the data is passed, it will fill the form elements with it
+    // Also while filling data, ensure that the existing fields are valid.
+    if(!isFaqDataFormValid()) {
+        return;
+    }
+    let faq_slide_id = getNewSlideID(); 
+    let html = `
+        <div class="callout callout-info b-t-1 b-r-1 b-b-1 single_faq_data">
+            <div class="form-group row mt-2">
+                <label class="col-md-3 col-form-label">FAQ Question :</label>
+                <div class="col-md-9">
+                    <input class="form-control" type="text" value="${faq_data ? faq_data[0] : ''}" required>
+                </div>
+            </div>
+            <div class="form-group row mt-2">
+                <label class="col-md-3 col-form-label">FAQ Answer :</label>
+                <div class="col-md-9">
+                    <textarea class="form-control" id="faq_answer_${faq_slide_id}" style="width: 100%; height: 400px; resize:none;" onpaste="removeInlineCssFromTextOnPasteEvent(event)" required>${faq_data ? faq_data[1] : ''}</textarea>
+                </div>
+            </div>
+            <div class="form-group text-center">
+                <button class="delete_field btn btn-sm btn-outline-danger" type="button" onclick="deleteSlide(this);">Delete</button>
+            </div>
+        </div>`;
+    $('#faq_details').append(html);
+    
+    initializeTinyMCE(`faq_answer_${faq_slide_id}`, '', true);
+}
+
+function isFaqDataFormValid() {
+    // Checks whether the faq layout form fields are valid
+    let form_handle = $('#faq_details').parent();
+    if(!form_handle[0].checkValidity()) {
+        form_handle.find(':submit').click();
+        return false;
+    }
+    return true;
+}
+
+function submitFaqData(L2_id, L2_name) {
+    if(!isFaqDataFormValid()) {
+        return;
+    }
+
+    L2_name = decodeStringToObject(L2_name);
+    let all_faq_data = [];
+    $('.single_faq_data').each(function(){
+        all_faq_data.push([$(this).find("input").val(), $(this).find("textarea").val()]);
+    });
+
+    let url = `/api/v1/wl_admin/ajax_L2_single_page_description?action=update_faq`;
+    let data = {
+        'l2_id': L2_id,
+        'faq_data': JSON.stringify(all_faq_data)
+    };
+    $.post(url, data, function(response) {
+        if(response.status) {
+            // generate alert after successful update  
+            generateAlert(true, "Updated Successfully");
+            generateFaqAddEditModalContent(L2_id, encodeDataToString(L2_name));
+        } else {
+            generateAlert(false, "Something Went Wrong, Try Again Later!");
+        }
+    }).fail(function() {
+        generateAlert(false, "Server Side Error.");
+    });   
 }
 
 function generateArticlesHtml(articles_data, l2_id, l2_name) {
@@ -923,7 +1067,7 @@ function prepareArticleEditingCard(l2_id, article_id=null, getting_edited=false)
     $('#step_2').fadeIn(1000);
     $('#l2_id_getting_edited').val(l2_id);
     $('#article_id_getting_edited').val(article_id);
-    $('#article_details').modal('hide');
+    $('#modal_article_details').modal('hide');
 
     // Obtain hierarchy info from table
     let l2_location_html = $(`#l2_location_${l2_id}`).find('div').first().html();
@@ -939,7 +1083,7 @@ function prepareArticleEditingCard(l2_id, article_id=null, getting_edited=false)
     
     if (PRIVILEDGE_CLIENT) {
         $('#card_url_slug  .card-header').html(l2_location_html_3);
-        $('#input_url_slug').val(getSlugDefaultNameFromHtml(l2_location_html).toLowerCase());
+        $('#input_url_slug').val('');
         $('#card_url_slug span span').html(URL_SLUG_PREFIX);
     }
     if(getting_edited) {
@@ -954,7 +1098,7 @@ function prepareArticleEditingCard(l2_id, article_id=null, getting_edited=false)
                     $('#input_url_slug').css('color', '#888');
                     $('#card_url_slug span span').val(URL_SLUG_PREFIX);
                 }
-                let slide_id = addSlide(article_data[1], article_data[0], article_data[2]);
+                let slide_id = addSlide(article_data[1], article_data[0], article_data[5], article_data[2]);
                 // Check the article name if its overview then add an extra tool
                 if (article_data[0].toLowerCase().includes('overview')) {
                     // Remove tinymce editor before initializing again
@@ -973,23 +1117,6 @@ function prepareArticleEditingCard(l2_id, article_id=null, getting_edited=false)
             $('#input_url_slug').css('color', '#000');
         }
     }
-}
-
-function updateUrlSlug(title) {
-    let l2_id = $('#l2_id_getting_edited').val();
-    if (!$('#input_url_slug').prop('disabled')) {
-        let exam_url_input_val = (getSlugDefaultNameFromHtml($(`#l2_location_${l2_id}`).find('div').first().html()) + '-' + title.replaceAll(" ", "-")).toLowerCase();
-        let formatted_url = exam_url_input_val.replaceAll(/[^a-zA-Z0-9-_]/gi, '-');
-        $('#input_url_slug').val(formatted_url.replaceAll(/-+/gi, '-'));
-    }
-}
-
-function getSlugDefaultNameFromHtml(html_string) {
-    // Get L1 + L2 name from html element
-    let span = document.createElement('span');                                               // Create Span element to insert inner html into it to find all text content
-    span.innerHTML = html_string.replaceAll('&nbsp;', '');
-    let text_list = (span.textContent || span.innerText).split("  ");
-    return text_list.splice(1, text_list.length).join("-").replaceAll(" ", "-");
 }
 
 function showArticlesInSlide(obj, l2_id) {
@@ -1065,23 +1192,25 @@ function applytoUpdateAllSelectedCheckbox() {
 
 //to delete a particular article 
 function deleteArticle(article_id) {
-    let l2_id = $("#delete_btn").data('l2_id');
-    let l2_name = $("#delete_btn").data('l2_name');
-    let url = `/api/v1/wl_admin/ajax_L2_single_page_description?action=delete_article`;
-    let data = {
-        'article_id': article_id
-    };
-    $.post(url, data, function(response) {
-        if(response.status) {
-            // generate alert after successful update  
-            generateAlert(true, response.msg);
-            getArticles(l2_id, l2_name);
-        } else {
+    if(confirm("Do you really want to delete this Sub-Article?")) {
+        let l2_id = $("#delete_btn").data('l2_id');
+        let l2_name = $("#delete_btn").data('l2_name');
+        let url = `/api/v1/wl_admin/ajax_L2_single_page_description?action=delete_article`;
+        let data = {
+            'article_id': article_id
+        };
+        $.post(url, data, function(response) {
+            if(response.status) {
+                // generate alert after successful update  
+                generateAlert(true, response.msg);
+                getArticles(l2_id, l2_name);
+            } else {
+                generateAlert(false, "Server Side Error.");
+            }
+        }).fail(function() {
             generateAlert(false, "Server Side Error.");
-        }
-    }).fail(function() {
-        generateAlert(false, "Server Side Error.");
-    })   
+        })   
+    }
 }
 
 function initializeSelectPicker() {

@@ -47,11 +47,11 @@
 						<div class="tS_Form_Scroll">
 							<div class="Ts_loginPage">
 								<div class="LogIn_Section_tst">
+									<div class="ts_lgText_section">
+										<span class="ts_lg_heading" ng-bind="vernacularStaticTextContent['lg_heading']"></span>
+										<span class="ts_lg_text" ng-bind="vernacularStaticTextContent['lg_text']"></span>
+									</div>
 									<form class="ts_lgForm" method="post" name="sign_in_user" ng-submit="signin()">
-										<div class="ts_lgText_section">
-											<span class="ts_lg_heading" ng-bind="vernacularStaticTextContent['lg_heading']"></span>
-											<span class="ts_lg_text" ng-bind="vernacularStaticTextContent['lg_text']"></span>
-										</div>
 										<h4 class="text-danger" ng-show="logedin==2" ng-bind="vernacularStaticTextContent['text_danger']"></h4>
 										<div class="form-group">
 											<input type="text" class="form-control" name="username" pattern=".{1,80}" ng-model="username" placeholder="Email address / Phone No*" autocomplete="username" required>
@@ -70,9 +70,11 @@
 									<span class="ts_lgConnect" ng-bind="vernacularStaticTextContent['lg_connect']"></span>
 								</div>
 								<div class="ts_lg_eduSign">
-									<div class="eduSignBtn" onclick="SSOPopup()" {% if not r_data.get('social_login_google_cl_id') and not r_data.get('social_login_fb_app_id') %} style="width:unset;" {% end %}>
-										<span class="ts_lg_eduLogo"><img src="{{ r_data['logo_favicon'] }}" class="img-responsive" alt="EduIcon"></span>
-										<span class="ts_lg_eduText" ><span ng-bind="vernacularStaticTextContent['login_with']"></span> {{ r_data['name_brand'] }}</span>
+									<div class="eduSignBtn" onclick="SSOPopup()" {% if not r_data.get('social_login_google_cl_id') and not r_data.get('social_login_fb_app_id') %} style="width:unset; text-align: center;" {% end %}>
+										<span>
+											<span class="ts_lg_eduLogo"><img src="{{ r_data['logo_favicon'] }}" class="img-responsive" alt="EduIcon"></span>
+											<span class="ts_lg_eduText" ><span ng-bind="vernacularStaticTextContent['login_with']"></span> {{ r_data['name_brand'] }}</span>
+										</span>
 									</div>
 								</div>
 								{% end %}
@@ -278,8 +280,12 @@
 		SSO_NAMESPACE.CHILD_WINDOW.close();
 		window.location = SSO_NAMESPACE.PARENT_NEXT_ARG;
 	}
-	if(window.location.host === "testseries.prepp.in") {
+	if(["testseries.prepp.in", "examprep.vcoedutech.com", "testseries.multitutor.in"].includes(window.location.host)) {
         $("#login_page_signup_button").hide();
+    }
+	if(["testseries.multitutor.in"].includes(window.location.host)) {
+		$('.ts_lgForm, .logPage_seprator').hide();
+		$('.Ts_loginPage').css('height', "700px");
     }
 </script>
 {% end %}

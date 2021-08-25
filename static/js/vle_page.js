@@ -43,7 +43,7 @@ function getPackageDetails() {
     $.post(url, data).done(function(response) {
         if (response.status) {
             PACKAGE_DETAILS = response.result.data;
-
+            
             let html = '';
             if ( (Object.keys(PACKAGE_DETAILS)).length > 0) {
                 html = `
@@ -73,6 +73,16 @@ function getPackageDetails() {
             $('#package_search_result').parent().show();
             $('#package_search_result').html(html).fadeIn(200);
             $("#user_details").fadeIn(200);
+            if (PACKAGE_DETAILS.pack_price) {
+                let total_price_html = generateTotalPriceHTML(PACKAGE_DETAILS.pack_price);
+                $('#price_details_html').html(total_price_html);
+                removeCoupon();
+            }
+            else {
+                removeCoupon();
+                $('#price_details_html').html('');
+                $('#price_details').hide();
+            }
         }
     }).fail(function(error) {
         alert("Something went wrong!");
@@ -85,6 +95,7 @@ function getPackageDetails() {
 function getUserDetails() {
     let user_search_text = $("#user_search_text").val();
     if (!user_search_text) return false;
+    $("#coupon_form").hide();
     $("#purchase_details").hide();
     $("#user_search_btn").prop('disabled', true);
     let data = {
@@ -117,6 +128,7 @@ function getUserDetails() {
                             <td>${USER_DETAILS.user_phone}</td>
                         </tr>
                     </table>`;
+                $("#coupon_form").fadeIn(200);
                 $("#purchase_details").fadeIn(200);
             }
             else {
@@ -124,6 +136,11 @@ function getUserDetails() {
             }
             $('#user_search_result').parent().show();
             $('#user_search_result').html(html).fadeIn(200);
+            let total_price_html = generateTotalPriceHTML(PACKAGE_DETAILS.pack_price);
+            $('#price_details_html').html(total_price_html);
+            $('#price_details').fadeIn(200);
+            removeCoupon();
+
         }
     }).fail(function(error) {
         alert("Something went wrong!");
@@ -135,10 +152,12 @@ function getUserDetails() {
 
 function initRazorpayPayment() {
     $("#purchase_package_btn").prop('disabled', true);
+    let coupon_code = $("#coupon_code").val() || null;
     let url ='/payment';
     let data = {
         'pack_id': PACKAGE_DETAILS.id,
         'gateway_type': 'razor',
+        'coupon_code': coupon_code,
         'allot_package_user_id': USER_DETAILS.id
     };
     $.post(url, JSON.stringify(data)).done(function(response){
@@ -185,6 +204,7 @@ function completeRazorpayPayment(result) {
             if(response.result.data.status == 1) {
                 $("#package_search_btn").hide();
                 $("#user_search_btn").hide();
+                $("#coupon_form").hide();
                 $("#purchase_details").hide();
                 $("#purchase_complete").fadeIn(200);
             }
@@ -211,11 +231,13 @@ function initEdwaarPayment() {
     let data = {
         'pack_id': PACKAGE_DETAILS.id,
         'gateway_type': 'edwar',
+        'coupon_code': PACKAGE_DETAILS.coupon_code,
         'allot_package_user_id': USER_DETAILS.id
     };
     $.post(url, JSON.stringify(data)).done(function(response){
         if(response.status){
-            completeEdwaarPayment(response.result.data);
+            let data = response.result.data;
+            completeEdwaarPayment(data, data.txnid);
         }
         else {
             alert(response.msg);
@@ -227,14 +249,16 @@ function initEdwaarPayment() {
     return false;
 }
 
-function completeEdwaarPayment(data) {
+function completeEdwaarPayment(data, txnid) {
     let url ='/payment/gateways/edwaar';
     $.post(url, JSON.stringify(data)).done(function(response){
         if(response.status){
             $("#package_search_btn").hide();
             $("#user_search_btn").hide();
+            $("#coupon_form").hide();
             $("#purchase_details").hide();
             $("#purchase_complete").fadeIn(200);
+            showPaymentScript('Edwaar', txnid);
         }
         else {
             alert(response.msg);
@@ -244,6 +268,25 @@ function completeEdwaarPayment(data) {
     }).always(function() {
         $("#purchase_package_btn").prop('disabled', false);
     });
+}
+
+function showPaymentScript(gateway_type, txnid) {
+    $('#validity').html(PACKAGE_DETAILS.validity);
+    $('#price').html('₹' + PACKAGE_DETAILS.pack_price);
+    $('#total_price').html('₹' + PACKAGE_DETAILS.pack_price);
+    $('#name').html(USER_DETAILS.user_name);
+    $('#email').html(USER_DETAILS.user_email);
+    $('#phone').html(USER_DETAILS.user_phone);
+    $('#payment_gateway').html(gateway_type);
+    $('#txnid').html(txnid);
+    let today = new Date();
+    let dd = String(today.getDate()).padStart(2, '0');
+    let mm = String(today.getMonth() + 1).padStart(2, '0');
+    let yyyy = today.getFullYear();
+    today = mm + '/' + dd + '/' + yyyy;
+    $('#date').html(today);
+    $('.purchase_script').show();
+    $('#package_purchase_html').hide();
 }
 
 function createNewUser() {
@@ -310,6 +353,51 @@ function createNewUser() {
     return false;
 }
 
+function applyCoupon() {
+    let coupon_code = $('#coupon_code').val();
+    let data = {
+        'pack_id': PACKAGE_DETAILS.id,
+        'coupon': coupon_code,
+        'user_id': USER_DETAILS.id
+    };
+    let url = '/api/v1/couponApplyAjax';
+    $("#apply_coupon_button").prop('disabled', true);
+    $('#coupon_apply_success').hide();
+    $.post(url, JSON.stringify(data)).done(function(response) {
+        if (response.status) {
+            PACKAGE_DETAILS.coupon_code = coupon_code;
+            $('#coupon_apply_success').show();
+            $("#coupon_code").prop('disabled', true);
+            $("#apply_coupon_button").hide();
+            $("#remove_coupon_button").show();
+            let total_price_html = generateTotalPriceHTML(PACKAGE_DETAILS.pack_price, response.result.data.discount, coupon_code);
+            $('#price_details_html').html(total_price_html);
+            $('#price_details').fadeIn(200);
+        }
+        else {
+            alert(response.msg);
+        }
+    }).fail(function(error) {
+        alert("Something went wrong!");
+    }).always(function() {
+        $("#apply_coupon_button").prop('disabled', false);
+        $("#remove_coupon_button").prop('disabled', false);
+    });
+    return false;
+}
+
+function removeCoupon() {
+    PACKAGE_DETAILS.coupon_code = null;
+    $('#coupon_apply_success').hide();
+    $("#coupon_code").prop('disabled', false);
+    $("#coupon_code").val('');
+    $("#apply_coupon_button").show();
+    $("#remove_coupon_button").hide();
+    let total_price_html = generateTotalPriceHTML(PACKAGE_DETAILS.pack_price);
+    $('#price_details_html').html(total_price_html);
+    $('#price_details').fadeIn(200);
+}
+
 function toggle_password() {
     let password_node = $('#user_password');
     if (password_node.attr('type') == 'password') {
@@ -318,6 +406,33 @@ function toggle_password() {
     else {
         password_node.attr('type', 'password');
     }
+}
+
+function generateTotalPriceHTML(package_price, coupon_discount=0, coupon_code=null) {
+    let html = '';
+    if (coupon_discount) {
+        html += `
+            <tr>
+                <td>Sub Total</td>
+                <td>₹ ${package_price}</td>
+            </tr>
+            <tr>
+                <td>Coupon Discount ${coupon_code ? " (<b>" + coupon_code + "</b>)" : ""}</td>
+                <td style="color:green;">- ₹ ${coupon_discount}</td>
+            </tr>
+        `;
+        
+    }
+    html = `
+        <table border="1" style="vertical-align: middle; min-width: 100%; margin: 0 auto;" id="total_table">
+            ${html}
+            <tr>
+                <td>Total</td>
+                <td>₹ ${package_price - coupon_discount}</td>
+            </tr>
+        </table>
+    `;
+    return html;
 }
 
 function getCookie(key) {

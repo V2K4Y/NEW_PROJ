@@ -144,6 +144,7 @@
             $scope.quality_checked_data = {};
             $scope.current_question_qc_checked = false;
             $scope.question_passed_data = {};
+            $scope.dtc_question_origin_source_location_q_ids = {};
             $scope.current_question_qp_checked = false;
             $scope.qc_btn_disabled = false;
             $scope.qc_username = null;
@@ -151,6 +152,7 @@
             $scope.review_screenshots = new FormData();
             $scope.failSCindex = 0;
             $scope.reviewSCindex = 0;
+            $scope.question_source_location = false;
             $scope.question_difficulty_list = {
                 "0": ["Easy", "success"],
                 "1": ["Medium", "primary"],
@@ -173,7 +175,7 @@
                 your_score: 0
             };
             // Hiding report button for clients
-            let hide_report_portals = ['cevtest.com', 'passkarlo.com']
+            let hide_report_portals = ['cevtest.com', 'passkarlo.com', 'elfacademia.com', 'solveinfinite.com', 'praxi.paramesthin.com']
 		    $scope.hideReportButton = hide_report_portals.includes(location.host) ? true : false;
 
             $scope.load = function() {
@@ -206,11 +208,35 @@
                 }
             };
 
-            var ckeckRightButton = function () {
+            let checkRightButton = function () {
                 $timeout(function(){
+                    let slideAmount = $(".NwQs_ExamName_scroll")[0].children[0].clientWidth;
                     if($(".NwQs_ExamName_scroll")[0].clientWidth < $(".NwQs_ExamName_scroll")[0].scrollWidth) {
                         $(".right-NwQs_paddle").css('display', 'block');
                     }
+					$('.right-NwQs_paddle').click(function(event) {
+						event.preventDefault();
+						$('.NwQs_ExamName_scroll').animate({scrollLeft: `+=${slideAmount}px`}, "slow");
+					});
+                    $('.left-NwQs_paddle').click(function(event) {
+						event.preventDefault();
+						$('.NwQs_ExamName_scroll').animate({scrollLeft: `-=${slideAmount}px`}, "slow");
+					});
+					$('.NwQs_ExamName_scroll').scroll(function() {
+						if ($('.NwQs_ExamName_scroll')[0].scrollLeft > 0) {
+							$('.left-NwQs_paddle').css('display', 'block');
+						}
+						else {
+							$('.left-NwQs_paddle').css('display', 'none');
+						}
+
+						if ($('.NwQs_ExamName_scroll')[0].scrollWidth > $('.NwQs_ExamName_scroll')[0].scrollLeft + $('.NwQs_ExamName_scroll')[0].clientWidth) {
+							$('.right-NwQs_paddle').css('display', 'block');
+						}
+						else {
+							$('.right-NwQs_paddle').css('display', 'none');
+						}
+					});
                 }, 500);
             }
 
@@ -1068,14 +1094,11 @@
                 }, 2000);
                 return response;
             };
-
+    
             $scope.get_details_analytics = function(sec_id, index_id) {
                 $scope.ajaxLoading = true;
-                var report_data_url = `/api/v1/mytests/submitdata?rid=${location.pathname.split("/")[3]}&sid=${sec_id}`;
-                if ($rootScope.root_user_data.level < 9) {
-                    report_data_url += "&priviledge_user=1";
-                }
-                var req = {
+                let report_data_url = `/api/v1/mytests/submitdata?rid=${location.pathname.split("/")[3]}&sid=${sec_id}`;
+                let req = {
                     method: "GET",
                     url: report_data_url,
                     headers: {
@@ -1085,13 +1108,12 @@
                 $http(req).then(
                     function(response) {
                         if (response.data.status) {
-                            var data = response.data.result.data;
+                            let data = response.data.result.data;
                             shuffle(data);
                             $scope.p_analytics_data[index_id].data = data.sec_questions;
                             $scope.p_analytics_data[index_id].passages = data.passages;
                             $scope.show_data = $scope.p_analytics_data[index_id].data;
-                            $scope.show_data_passages =
-                                $scope.p_analytics_data[index_id].passages;
+                            $scope.show_data_passages = $scope.p_analytics_data[index_id].passages;
                             $scope.show_single_data = $scope.show_data[0];
                             
                             if ($rootScope.root_user_data.level < 9) {
@@ -1099,8 +1121,13 @@
                                 $scope.quality_checked_data = $scope.p_analytics_data[index_id].qc_ids;
                                 $scope.p_analytics_data[index_id].qp_ids = data.qp_ids;
                                 $scope.question_passed_data = $scope.p_analytics_data[index_id].qp_ids;
+                                $scope.p_analytics_data[index_id].origin_data = data.dtc_question_origin_source_location_q_ids;
+                                $scope.dtc_question_origin_source_location_q_ids = $scope.p_analytics_data[index_id].origin_data;
+                                if($scope.dtc_question_origin_source_location_q_ids) {
+                                    $scope.question_source_location = true;
+                                }
 
-                                var question_passed_value = false;
+                                let question_passed_value = false;
                                 $scope.qc_username = null;
                                 if($scope.question_passed_data[$scope.show_single_data[12]]) {
                                     if ($scope.question_passed_data[$scope.show_single_data[12]].hasOwnProperty($scope.show_single_data[13])) {
@@ -1334,6 +1361,16 @@
                     }, 1000);
                     $scope.qc_btn_disabled = false;
                 });
+            };
+            
+            $scope.buildQuestionOriginUrl = function() {
+                let current_q_id = $scope.show_single_data[12];
+                if (!(current_q_id in $scope.dtc_question_origin_source_location_q_ids)) {
+                    return;
+                }
+                let dtc_question_origin_source = JSON.parse($scope.dtc_question_origin_source_location_q_ids[current_q_id]);
+                let url = `/admin/freshdesk_get_question_details?test_id=${dtc_question_origin_source['l5_id']}&sec_id=${dtc_question_origin_source['sec_id']}&qid=${dtc_question_origin_source['q_id']}`;
+                window.open(url, '_blank');
             };
 
             $scope.openQCFailModal = function(confirm=false, qp_review_fail_comment=null) {
@@ -1760,7 +1797,7 @@
                 if (arg == "close") {
                     $scope.show_one = false;
                     $scope.get_sec_details(0);
-                    ckeckRightButton();
+                    checkRightButton();
                 } else {
                     $scope.show_one = true;
                 }

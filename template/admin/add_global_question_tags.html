@@ -60,6 +60,19 @@
         margin-top: 10px;
         visibility:hidden;
     }
+    .trumbowyg-editor .article_table, .trumbowyg-editor .article_table td, .doted_tab td, .option_table td {
+        border: 1px dotted #808080; 
+        height: 20px;
+    }
+
+    .title {
+        background-image: linear-gradient(270deg,#18EAFA,#00C9FF,#00A2FF,#0071FF,#4D0AF4); 
+        color: white; 
+        padding: 3px 3px 3px 13px; 
+        margin-top: 15px; 
+        margin-bottom: 5px; 
+        border-radius: 4px;
+    }
 </style>
 {% end %}
 
@@ -113,6 +126,8 @@
     </div>
     <div class="band" id="add_article_step"></div>
     <div class="band" id="delete_tag_step"></div>
+    <div class="band container" id="question_locations" style="text-align: center; margin-top: 20px;"></div>
+    <div id="question_location_footer"></div>
 </div>
 
 <!-- Import Long Artical Docx Modal -->

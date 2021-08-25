@@ -39,9 +39,8 @@
 	<meta name="twitter:description" content=" {{ r_data['name_brand'] }}’s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us."/>
 	<meta name="twitter:image:src" content=""/>
 	{% end %}
-
 	<script src="{{ static_url('js/homepage_new.js') }}" defer></script>
-
+	<script src="{{ static_url('js/custom_moengage_events.js') }}" defer></script>
 	<link rel="stylesheet" href="{{ static_url('css/homepage_new.css') }}">
 	<link rel="stylesheet" href="{{ static_url('node_modules/lightslider/css/lightslider.css') }}"/>
 	{% if r_data.get('whitelabel_priviledge_client') %}
@@ -92,6 +91,28 @@
 	   }
 	</script>
 	{% end %}
+	{% if r_data.get('id') == 369 %}
+	<style>
+		.Nhm_countNob h3 {
+            color: #0077FF !important;
+        }
+		.NwH_Quality h4{
+			color: #0077FF !important;
+		}
+		.Nhm_heading-2{
+			color: #212121 !important;
+		}
+		.NwH_Quality p{
+			color: #9e9e9e !important;
+		}
+		.NwH_ExmTabs > li.active > a, .NwH_ExmTabs > li.active > a:hover, .NwH_ExmTabs > li.active > a:focus,.NwH_ExmTabs > li > a:hover {
+			cursor: pointer;
+			border: none;
+			color: #fff !important;
+			background:#0077FF !important;
+		}
+	</style>
+	{% end %}
 
 {% end %}
 
@@ -102,8 +123,8 @@
 	            <ul class="NwBanner-Slider_b" id="NwBanner-Slider-Offer">
 	                <li ng-repeat="offer in offerData">
 	                    <div class="Nw_offerImage">
-							<a ng-if="offer[1] == 1" target="_blank" ng-href="{{!parseOfferData(offer[0], 'target_url')}}"><img data-src="{{!parseOfferData(offer[0], 'image_urls')[0]}}" class="img-responsive lozad" alt="offer img" /></a>
-							<a ng-if="offer[1] == 2" target="_self" ng-href="{{!generateOfferUrl(offer[2], parseOfferData(offer[0], 'coupon_code'))}}"><img data-src="{{!parseOfferData(offer[0], 'image_urls')[0]}}" class="img-responsive lozad" alt="offer img"></a>
+							<a ng-if="offer[1] == 1" target="_blank" ng-click='clickBannerMoengageEvent(offer, $event);' ng-href="{{!parseOfferData(offer[0], 'target_url')}}"><img data-src="{{!parseOfferData(offer[0], 'image_urls')[0]}}" class="img-responsive lozad" alt="offer img" /></a>
+							<a ng-if="offer[1] == 2" target="_self" ng-click='clickBannerMoengageEvent(offer, $event);' ng-href="{{!generateOfferUrl(offer[2], offer[3], offer[4], parseOfferData(offer[0], 'coupon_code'))}}"><img data-src="{{!parseOfferData(offer[0], 'image_urls')[0]}}" class="img-responsive lozad" alt="offer img"></a>
 						</div>
 	                </li>
 	            </ul>
@@ -111,7 +132,7 @@
 		</div>
 		{% if r_data['homepage_masthead']['show_banner'] == '1' %}
 		{% if r_data.get('whitelabel_priviledge_client') %}
-		<div class="testSeies_head">
+		<div class="testSeies_head priviledge_client">
 		{% else %}
 		<div class="testSeies_head" {% if r_data['id'] == 89 %} style="background: url({{static_url('images/javaTpoint.jpg')}}) center/100% 100%" {% else %} style="background: linear-gradient(#{{ r_data['homepage_masthead']['background'][0] }}, #{{ r_data['homepage_masthead']['background'][1] }});" {% end %}>
 		{% end %}
@@ -133,6 +154,11 @@
 				</div>
 				{% else %}
 				<h3 class="tst_banner_text" {% if r_data['id'] == 89 %} style="visibility: hidden;" {% end %}>{{ r_data['homepage_masthead']['tagline'] }}</h3>
+				{% if r_data['id'] == 395 %}
+				<div style="margin: 2rem; text-align: center; font-size: 25px; color:  #fff;">
+					<span>To Activate Online PCMB Please Register & WhatsApp Your Registered E-mail & Mobile To 9015786464. Activation Gives You Full Access To Online PCMB For All Test Free Of Cost.</span>
+				</div>
+				{% end %}
 				<div ng-if="!hideTstExploreText" class="tst_explore_text">
 					<div class="tst_banner_text_seprator">
 						<p ng-bind='vernacularStaticTextContent["tst_explore_text"][0]'></p>
@@ -187,8 +213,7 @@
 		</div>
 		{% end %}
 		<!--WIP - To be implemented very soon-->
-		{% if r_data.get('whitelabel_priviledge_client') %}
-		<div class="Nhm_tsFeature">
+		<div class="Nhm_tsFeature" ng-if="ft_show_news_and_current_affairs">
 			<div class="feat_overlay"></div>
 			<div class="container">
 				<div class="row multi-sec-cards">
@@ -196,7 +221,7 @@
 						<h2 class="Nhm_heading-1" ng-bind='vernacularStaticTextContent["block_1_heading_text"]'></h2>
 					</div>
 					<div class="col-xs-6 col-sm-4 col-md-4">
-						<div class="Nhm_explore exp-cards daily-news-card">
+						<div class="Nhm_explore exp-cards daily-news-card" ng-click='dailyNewsMoengageEvent($event);'>
 							<img class="sec-card-icon" src="../static/images/mobile_homepage/news-gradient-eg.svg">
 							<h4 class="text-eg-red" ng-bind='vernacularStaticTextContent["block_1_sub_headings"][0]'></h4>
 							<p ng-bind='vernacularStaticTextContent["block_1_sub_heading_meta_text"][0]'></p>
@@ -210,7 +235,7 @@
 						</div>
 					</div>
 					<div class="col-xs-6 col-sm-4 col-md-4">
-						<div class="Nhm_explore exp-cards ca-card">
+						<div class="Nhm_explore exp-cards ca-card" ng-click='currentAffairsMoengageEvent($event);'>
 							<img class="sec-card-icon" src="../static/images/mobile_homepage/current-affairs-gradient-eg.svg">
 							<h4 class="text-eg-red" ng-bind='vernacularStaticTextContent["block_1_sub_headings"][2]'></h4>
 							<p ng-bind='vernacularStaticTextContent["block_1_sub_heading_meta_text"][2]'></p>
@@ -219,7 +244,6 @@
 				</div>
 			</div>
 		</div>
-		{% end %}
 		{% if r_data['id'] not in [109, 140] %}
 		<div id="popular_exam_tracker"></div>
 		<div class="Nhm_popularExam" ng-if="popularExamsData.length > 0">
@@ -242,8 +266,7 @@
 			</div>
 		</div>
 		{% end %}
-		{% if r_data['id'] == 89 %}
-		<div class="Nhm_examList" id="expl-exam">				
+		<div ng-if="ft_homepage_exam_vertical_data" class="Nhm_examList">				
 			<div class="container">
 				<div class="row" ng-show="allVerticalData.length>0">
 					<div class="col-xs-12 col-sm-12 col-md-12">
@@ -284,8 +307,7 @@
 				</div>
 			</div>
 		</div>
-		{% else %}
-		<div class="Nhm_examList">
+		<div ng-if="!ft_homepage_exam_vertical_data" class="Nhm_examList">
 			<div class="container">
 				<div class="row">
 					<div class="col-xs-12 col-sm-12 col-md-12">
@@ -337,148 +359,9 @@
 							</div>
 						</div>
 					</div>
-					<!--To be implemented very soon-->
-					<!-- <div class="quizSection" style="display: none;">
-
-						<div class="col-xs-12 col-sm-12 col-md-12">
-							<h2 class="Nhm_heading-1 Nhm_heading-2">Quizzes</h2>
-						</div>
-						<div class="col-xs-12 col-sm-12 col-md-12">
-							<div class="row NwH_ExmExplore NwH_quiz">
-								<div class="col-xs-12 col-sm-3 col-md-3">
-									<div class="DQ_quzBox">
-										<span class="tsDQ_watchImg"></span>
-										<p class="NwL2_exmName">IBPS PO Pre mock-1</p>
-										<ul class="tsDQ_quesMark">
-											<li><span class="tsDQ_qM_left">Questions</span> <span class="tsDQ_qM_rgt">100</span></li>
-											<li><span class="tsDQ_qM_left">Minutes</span> <span class="tsDQ_qM_rgt">60</span></li>
-										</ul>
-										<button type="button" class="btn tsDQ_test-btn">Start Quiz</button>
-									</div>
-								</div>
-								<div class="col-xs-12 col-sm-3 col-md-3">
-									<div class="DQ_quzBox">
-										<span class="tsDQ_watchImg"></span>
-										<p class="NwL2_exmName">IBPS PO Pre mock-1</p>
-										<ul class="tsDQ_quesMark">
-											<li><span class="tsDQ_qM_left">Questions</span> <span class="tsDQ_qM_rgt">100</span></li>
-											<li><span class="tsDQ_qM_left">Minutes</span> <span class="tsDQ_qM_rgt">60</span></li>
-										</ul>
-										<button type="button" class="btn tsDQ_test-btn">Start Quiz</button>
-									</div>
-								</div>
-								<div class="col-xs-12 col-sm-3 col-md-3">
-									<div class="DQ_quzBox">
-										<span class="tsDQ_watchImg"></span>
-										<p class="NwL2_exmName">IBPS PO Pre mock-1</p>
-										<ul class="tsDQ_quesMark">
-											<li><span class="tsDQ_qM_left">Questions</span> <span class="tsDQ_qM_rgt">100</span></li>
-											<li><span class="tsDQ_qM_left">Minutes</span> <span class="tsDQ_qM_rgt">60</span></li>
-										</ul>
-										<button type="button" class="btn tsDQ_test-btn">Start Quiz</button>
-									</div>
-								</div>
-								<div class="col-xs-12 col-sm-3 col-md-3">
-									<div class="DQ_quzBox">
-										<span class="tsDQ_watchImg"></span>
-										<p class="NwL2_exmName">IBPS PO Pre mock-1</p>
-										<ul class="tsDQ_quesMark">
-											<li><span class="tsDQ_qM_left">Questions</span> <span class="tsDQ_qM_rgt">100</span></li>
-											<li><span class="tsDQ_qM_left">Minutes</span> <span class="tsDQ_qM_rgt">60</span></li>
-										</ul>
-										<button type="button" class="btn tsDQ_test-btn">Start Quiz</button>
-									</div>
-								</div>
-							</div>
-						</div>
-						<div class="col-xs-12 col-sm-12 col-md-12">
-							<h2 class="Nhm_heading-1 Nhm_heading-2">Trending Videos</h2>
-						</div>
-					</div>
-					<div class="col-xs-12 col-sm-12 col-md-12" style="display: none;">
-						<div class="row NwH_ExmExplore NwH_quiz">
-							<div class="item NwH_vdoDiv">
-								<div class="slideControls">
-						            <a class="slidePrev">
-						              <i class="fa fa-angle-left"></i>
-						             </a>
-						            <a class="slideNext">
-						              <i class="fa fa-angle-right"></i>
-						            </a>
-						      	</div>
-					            <ul id="NwVideos" class="NwVideos_Slider">
-					                <li>
-					                    <div class="NwH_VideosList">
-											<div class="NwH_video-img">
-												<img src="homepage-img/banner-1.jpg" class="img-responsive" alt="video">
-												<div class="Nw2_overlay">
-												  	<a href="#" class="Nw2_icon">
-												    	<img class="img-responsive" src="homepage-img/palybtn.png" alt="play icon">
-												  	</a>
-												</div>
-											</div>
-											<div class="NwH_videoContent">
-												<a href="" class="NwH_videoLink">How to Crack it frgrdf ergegver rtg trtrtrtrtrjkfhckjc jhgewgjv ugweiugfwewg</a>
-												<a href="" class="NwH_MoreLink">#IIT #JEE #mains #advance </a>
-											</div>
-										</div>
-					                </li>
-					                <li>
-					                    <div class="NwH_VideosList">
-											<div class="NwH_video-img">
-												<img src="homepage-img/banner-1.jpg" class="img-responsive" alt="video">
-												<div class="Nw2_overlay">
-												  	<a href="#" class="Nw2_icon">
-												    	<img class="img-responsive" src="homepage-img/palybtn.png" alt="play icon">
-												  	</a>
-												</div>
-											</div>
-											<div class="NwH_videoContent">
-												<a href="" class="NwH_videoLink">How to Crack it frgrdf ergegver rtg trtrtrtrtrjkfhckjc jhgewgjv ugweiugfwewg</a>
-												<a href="" class="NwH_MoreLink">#IIT #JEE #mains #advance </a>
-											</div>
-										</div>
-					                </li>
-					                <li>
-					                    <div class="NwH_VideosList">
-											<div class="NwH_video-img">
-												<img src="homepage-img/banner-1.jpg" class="img-responsive" alt="video">
-												<div class="Nw2_overlay">
-												  	<a href="#" class="Nw2_icon">
-												    	<img class="img-responsive" src="homepage-img/palybtn.png" alt="play icon">
-												  	</a>
-												</div>
-											</div>
-											<div class="NwH_videoContent">
-												<a href="" class="NwH_videoLink">How to Crack it frgrdf ergegver rtg trtrtrtrtrjkfhckjc jhgewgjv ugweiugfwewg</a>
-												<a href="" class="NwH_MoreLink">#IIT #JEE #mains #advance </a>
-											</div>
-										</div>
-					                </li>
-					                <li>
-					                    <div class="NwH_VideosList">
-											<div class="NwH_video-img">
-												<img src="homepage-img/banner-1.jpg" class="img-responsive" alt="video">
-												<div class="Nw2_overlay">
-												  	<a href="#" class="Nw2_icon">
-												    	<img class="img-responsive" src="homepage-img/palybtn.png" alt="play icon">
-												  	</a>
-												</div>
-											</div>
-											<div class="NwH_videoContent">
-												<a href="" class="NwH_videoLink">How to Crack it frgrdf ergegver rtg trtrtrtrtrjkfhckjc jhgewgjv ugweiugfwewg</a>
-												<a href="" class="NwH_MoreLink">#IIT #JEE #mains #advance </a>
-											</div>
-										</div>
-					                </li>
-					            </ul>
-					        </div>
-						</div>
-					</div> -->
 				</div>
 			</div>
 		</div>
-		{% end %}
 		<div class="Nhm_popularExam">
 			<div class="container">
 				<div class="row">
@@ -512,6 +395,53 @@
 						<h2 ng-if="demoSite" class="Nhm_heading-1 Nhm_heading-2">Add Your Services Here</h2>
 						{% end %}
 					</div>
+					{% if r_data.get('whitelabel_priviledge_client') %}
+					<div class="col-xs-12 col-sm-12 col-md-12">
+						<div class="item ts_QualitySlide">
+							<ul class="NwBanner-Slider">
+								<li>
+									<div class="row NwH_Quality">	
+										<div class="col-xs-12 col-sm-6 col-md-6">
+											<h4 ng-bind='vernacularStaticTextContent["block_4_sub_headings"][0]'></h4>
+											<p ng-bind='vernacularStaticTextContent["block_4_para_text_1"][0]'></p>
+											<p ng-bind='vernacularStaticTextContent["block_4_para_text_1"][1]'></p>
+											<p ng-bind='vernacularStaticTextContent["block_4_para_text_1"][2]'></p>
+										</div>
+										<div class="col-xs-12 col-sm-6 col-md-6">
+											<img class="lozad" data-src="{{ static_url('images/slider_image_1.png') }}" style="width: 100%;" alt="performance">
+										</div>
+									</div>
+								</li>
+								<li>
+									<div class="row NwH_Quality">	
+										<div class="col-xs-12 col-sm-6 col-md-6">
+											<h4 ng-bind='vernacularStaticTextContent["block_4_sub_headings"][1]'></h4>
+											<p ng-bind='vernacularStaticTextContent["block_4_para_text_2"][0]'></p>
+											<p ng-bind='vernacularStaticTextContent["block_4_para_text_2"][1]'></p>
+											<p ng-bind='vernacularStaticTextContent["block_4_para_text_2"][2]'></p>
+										</div>
+										<div class="col-xs-12 col-sm-6 col-md-6">
+											<img class="lozad" data-src="{{ static_url('images/slider_image_2.png') }}" style="width: 100%;" alt="performance">
+										</div>
+									</div>
+								</li>
+								<li>
+									<div class="row NwH_Quality">	
+										<div class="col-xs-12 col-sm-6 col-md-6">
+											<h4 ng-bind='vernacularStaticTextContent["block_4_sub_headings"][2]'></h4>
+											<p ng-bind='vernacularStaticTextContent["block_4_para_text_3"][0]'></p>
+											<p ng-bind='vernacularStaticTextContent["block_4_para_text_3"][1]'></p>
+											<p ng-bind='vernacularStaticTextContent["block_4_para_text_3"][2]'></p>
+										</div>
+										<div class="col-xs-12 col-sm-6 col-md-6">
+											<img class="lozad" data-src="{{ static_url('images/slider_image_3.png') }}" style="width: 100%;" alt="performance">
+										</div>
+									</div>
+								</li>
+							</ul>
+						</div>
+					</div>
+					{% else %}
 					<div class="col-xs-12 col-sm-12 col-md-12">
 						<div class="item ts_QualitySlide">
 							<ul class="NwBanner-Slider">
@@ -532,6 +462,7 @@
 						</div>
 					</div>
 					{% end %}
+					{% end %}
 					
 					{% if r_data.get('whitelabel_priviledge_client') %}
 					<!-- EduGorilla TS Features Slider -->
@@ -543,30 +474,33 @@
 							<div class="features-slider-cnt">
 								<ul id="EduG_features_slider">
 									<li>
-										<div class=""><div class="col-xs-6 NwH_Quality">
+										<div class="row NwH_Quality"><div class="col-xs-6 ">
 											<h4 ng-bind='vernacularStaticTextContent["block_5_sub_headings"][0]'></h4>
 											<p ng-bind='vernacularStaticTextContent["block_5_para_text_1"][0]'></p>
 											<p ng-bind='vernacularStaticTextContent["block_5_para_text_1"][1]'></p>
+											<p ng-bind='vernacularStaticTextContent["block_5_para_text_1"][2]'></p>
 										</div>
 										<div class="col-xs-6">
 											<img class="lozad" data-src="{{ static_url('images/new_desktop_homepage/EduG_overall_performance.png') }}" style="width: 100%;" alt="performance">
 										</div></div>
 									</li>
 									<li>
-										<div class=""><div class="col-xs-6 NwH_Quality">
+										<div class="row NwH_Quality"><div class="col-xs-6 ">
 											<h4 ng-bind='vernacularStaticTextContent["block_5_sub_headings"][1]'></h4>
 											<p ng-bind='vernacularStaticTextContent["block_5_para_text_2"][0]'></p>
 											<p ng-bind='vernacularStaticTextContent["block_5_para_text_2"][1]'></p>
+											<p ng-bind='vernacularStaticTextContent["block_5_para_text_2"][2]'></p>
 										</div>
 										<div class="col-xs-6">
 											<img class="lozad" data-src="{{ static_url('images/new_desktop_homepage/EduG_sec_analysis.png') }}" style="width: 100%;" alt="sections">
 										</div></div>
 									</li>
 									<li>
-										<div class=""><div class="col-xs-6 NwH_Quality">
+										<div class="row NwH_Quality"><div class="col-xs-6 ">
 											<h4 ng-bind='vernacularStaticTextContent["block_5_sub_headings"][2]'></h4>
 											<p ng-bind='vernacularStaticTextContent["block_5_para_text_3"][0]'></p>
 											<p ng-bind='vernacularStaticTextContent["block_5_para_text_3"][1]'></p>
+											<p ng-bind='vernacularStaticTextContent["block_5_para_text_3"][2]'></p>
 										</div>
 										<div class="col-xs-6">
 											<img class="lozad" data-src="{{ static_url('images/new_desktop_homepage/EduG_attempted_eff.png') }}" style="width: 100%;">
@@ -619,7 +553,7 @@
 										<li><span class="whtlb-icon"><img data-src="{{ static_url('images/homepage/whtlabl3.png') }}" class="img-responsive lozad" alt="icon"></span><span ng-bind='vernacularStaticTextContent["block_6_sub_heading_meta_text"][1]'></span></li>
 										<li><span class="whtlb-icon"><img data-src="{{ static_url('images/homepage/whtlabl1.png') }}" class="img-responsive lozad" alt="icon"></span><span ng-bind='vernacularStaticTextContent["block_6_sub_heading_meta_text"][2]'></span></li>
 									</ul>
-									<a target="_blank" onclick="ga.getAll()[0].send('event', 'Hyperlink - Own coaching center', 'Click', 'Lead');" href="/test-series-solution-for-coaching-classes" class="wht_moreLink" ng-bind='vernacularStaticTextContent["block_6_sub_heading_meta_text"][3]'></a>
+									<a target="_blank" onclick="ga.getAll()[0].send('event', 'Hyperlink - Own coaching center', 'Click', 'Lead');" href="/test-series-solution-for-coaching-classes?src=homepage" class="wht_moreLink" ng-bind='vernacularStaticTextContent["block_6_sub_heading_meta_text"][3]'></a>
 								</div>
 							</div>
 						</div>
@@ -879,38 +813,34 @@
 			$('html, body').animate({ scrollTop: ($('.test-series-card').offset().top + 650) }, 'slow');
 			return false;
 		});
-		$('.daily-news-card').on('click', function(e){
-			window.location.href = '/daily_news';
-		});
-		$('.ca-card').on('click', function(e){
-			window.location.href = '/current_affairs';
-		});
 		$('.parentmenu').click(function(){
 			$(this).find(".Explore_subExam").slideToggle();
 			$(this).find('.NwH_arrow > i').toggleClass('fa fa-caret-up fa fa-caret-down');
 		});
 
-		const slider = document.querySelector('#Nhm_content');
-		let isDown = false, startX, scrollLeft;
-
-		slider.addEventListener('mousedown', (e) => {
-			isDown = true;
-			startX = e.pageX - slider.offsetLeft;
-			scrollLeft = slider.scrollLeft;
-		});
-		slider.addEventListener('mouseleave', () => {
-			isDown = false;
-		});
-		slider.addEventListener('mouseup', () => {
-			isDown = false;
-		});
-		slider.addEventListener('mousemove', (e) => {
-			if(!isDown) return;
-			e.preventDefault();
-			const x = e.pageX - slider.offsetLeft;
-			const walk = (x - startX);
-			slider.scrollLeft = scrollLeft - walk;
-		});
+		if ($('#Nhm_content').length) {
+			const slider = document.querySelector('#Nhm_content');
+			let isDown = false, startX, scrollLeft;
+	
+			slider.addEventListener('mousedown', (e) => {
+				isDown = true;
+				startX = e.pageX - slider.offsetLeft;
+				scrollLeft = slider.scrollLeft;
+			});
+			slider.addEventListener('mouseleave', () => {
+				isDown = false;
+			});
+			slider.addEventListener('mouseup', () => {
+				isDown = false;
+			});
+			slider.addEventListener('mousemove', (e) => {
+				if(!isDown) return;
+				e.preventDefault();
+				const x = e.pageX - slider.offsetLeft;
+				const walk = (x - startX);
+				slider.scrollLeft = scrollLeft - walk;
+			});
+		}
     });
 </script>
 {% if r_data.get('id') == 1 %}

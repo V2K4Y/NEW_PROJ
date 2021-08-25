@@ -5,11 +5,11 @@ const CONST_HOUR = CONST_MIN*60;
 const CONST_DAY = CONST_HOUR*24;
 const CONST_MONTH = CONST_DAY*30;
 
-var FRESHDESK_TICKET_STATUS_GRAPH = null;           // Holds instance of freshdesk ticket status bar graph
-var EXAM_RATING_GRAPH = null;                       // Holds instance of exam rating line graph
-var TRANSACTION_GRAPH = null;                       // Holds instance of Revenue Status Graph
-var APP_RATING_GRAPH = null;                        // Holds instance of App Rating Line Graph
-var LANG_MAP ={};
+let FRESHDESK_TICKET_STATUS_GRAPH = null;           // Holds instance of freshdesk ticket status bar graph
+let EXAM_RATING_GRAPH = null;                       // Holds instance of exam rating line graph
+let TRANSACTION_GRAPH = null;                       // Holds instance of Revenue Status Graph
+let APP_RATING_GRAPH = null;                        // Holds instance of App Rating Line Graph
+let LANG_MAP ={};
 
 window.onload = init();
 
@@ -20,21 +20,54 @@ function init() {
             LANG_MAP[key] = value['fullname'];
         });
     });
-    initializeSelect2(updateExamSummaryElements);
-    initializeDateRangePicker(updateL2ExamSummary);
-    updateFieldByURLArgument();
+    modeSelector();
+}
+
+function isTestsFeedbackMode() {
+    // In this function we check in which mode of the page is loaded and accordingly hide some elements from the page
+    let urlParams = new URLSearchParams(window.location.search);
+    return urlParams.get('mode') === 'tests_feedback' ?  true :  false;
 }
 
 function updateExamSummaryElements() {
-    updateL2ExamSummary();
+    if (!isTestsFeedbackMode()) {
+        updateL2ExamSummary();
+    }
     updateUserReviews();
+}
+
+function modeSelector() {
+    if (isTestsFeedbackMode()) {
+        $('#l2_exam_date_filter').parent().parent().fadeTo(400, 1);
+        $('.remove_for_tests_feedback').remove();
+        $('#users_test_feedback').addClass('active');
+        $('select[name="l2_exam_dropdown"]').parent().parent().addClass('exam_name_input');
+        initializeDateRangePicker(updateUserReviews);
+    }
+    else{
+        $('#test_feedback_date').remove();
+        initializeDateRangePicker(updateL2ExamSummary);
+    }
+    initializeSelect2(updateExamSummaryElements); 
+    updateFieldByURLArgument();
 }
 
 function updateUserReviews(page_id=1) {
     function generateRequestDS() {
-        let request_ds = {};
-        request_ds['l2_id'] = $('select[name="l2_exam_dropdown"]').val();
-        request_ds['page'] = page_id;
+        let request_ds = {
+            'l2_id': $('select[name="l2_exam_dropdown"]').val(),
+            'page': page_id        
+        };
+        if (isTestsFeedbackMode()) {
+            let from_date = null, to_date = null;       // empty should always be null
+            if($("#l2_exam_date_filter").val() != '') {
+                let date_range = $("#l2_exam_date_filter").data('daterangepicker');
+                from_date = date_range.startDate.format('YYYY-MM-DD') + ' 00:00:00 +0530';
+                to_date = date_range.endDate.format('YYYY-MM-DD') + ' 23:59:59 +0530';
+            }
+            request_ds['from_date'] = from_date;
+            request_ds['to_date'] = to_date;
+        }
         return request_ds;
     }
 
@@ -58,6 +91,9 @@ function updateUserReviews(page_id=1) {
                                 <h5 class="mb-0"><span><strong>${node[0].trim()[0].toUpperCase()}</strong></span></h5>
                             </div>
                             <div>
+                                <div style="font-weight: bold;">
+                                    ${node[3]} <i class="icons cui-chevron-right"></i> ${node[4]} <i class="icons cui-chevron-right"></i> ${node[5]}
+                                </div>
                                 <div>
                                     ${node[1]}
                                 </div>
@@ -901,9 +937,6 @@ function initializeSelect2(callback) {
         'placeholder': 'Search exam name',
         'ajax': {
             url: function(params) {
-                if(!params.term || params.term.length < 3) {
-                    return;
-                }
                 let url = `/wl_admin/analytics/exam_summary?action=get_l2_exams&exam_name=${params.term}`
                 return url;
             },
@@ -923,8 +956,9 @@ function initializeSelect2(callback) {
                 };
             },
         },
+        minimumInputLength: 3
     });
-
+    
     $('select[name="l2_exam_dropdown').on('change', function() {
         callback();
     });

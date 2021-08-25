@@ -32,7 +32,7 @@
 				data = response.data;
 				if (data.status) {
 					$scope.api_result_ds = response.data.result.data;
-					$scope.breadCrumb_title = $scope.api_result_ds.post_title;
+					$scope.breadCrumb_title = $scope.api_result_ds.post_sidebar_title;
 					article_slug ? $scope.sidebar_title = response.data.result.data.article_links : "";
 				}
 			},

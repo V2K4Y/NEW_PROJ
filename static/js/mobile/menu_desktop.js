@@ -40,42 +40,54 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
 (function () {
     jQuery(document).ready(function($) {
 
+        let app_popup_displayed = false;
         // Check the 'pextn' is present int he url or not
-        // Hide the header, footer & breadcrumb if the condition satisfied
+        // Hide the breadcrumb if the condition satisfied
         let current_url = new URL(location.href);
         let req_from_android = current_url.searchParams.get('pextn');
         if (req_from_android) {
-            $('header').hide();
-            $('footer').hide();
             $('.article_poster_img').css('top', 0);
             $('.article_poster_heading > .bread_crumb').hide();
         }
 
-        var OSName = "Unknown OS";
-        if (navigator.userAgent.indexOf("Android") != -1) OSName = "Android";
         function getCookie(key) {
-            var keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
+            let keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
             return keyValue ? keyValue[2] : null;
         }
-        if(OSName == "Android"){
-            if(getCookie('hide_app_button')){
-                $('.mob_app_Div').hide();
-                $('.mob_ts_Phone_modal').css('top', '48%');
-                $('.MobTs_Promo_code').css('top', '48%');
-                $('header').css('margin-bottom', "");
-            }
-            else{
-                if ($('.mob_app_Div')[0]) {
-                    $('.mob_app_Div').css('display', "block");
-                    $('header').css('margin-bottom', "150px");
+        function showHideAppPromo() {
+            if (app_popup_displayed) return;
+            
+            app_popup_displayed = true;
+            setTimeout(() => {
+                let OSName = "Unknown OS";
+                if (navigator.userAgent.indexOf("Android") != -1) OSName = "Android";
+                if(OSName == "Android"){
+                    if(getCookie('hide_app_button')){
+                        app_popup_displayed = true;
+                        $('.mob_app_Div').hide();
+                        $('.mob_ts_Phone_modal').css('top', '48%');
+                        $('.MobTs_Promo_code').css('top', '48%');
+                        $('header').css('margin-bottom', "");
+                    }
+                    else{
+                        app_popup_displayed = true;
+                        if ($('.mob_app_Div')[0]) {
+                            $('.mob_app_Div').css('display', "block");
+                            $('header').css('margin-bottom', "150px");
+                        }
+                    }
                 }
-            }
+                else {
+                    app_popup_displayed = true;
+                    $('.mob_ts_Phone_modal').css('top', '48%');
+                    $('.MobTs_Promo_code').css('top', '48%');
+                    $('header').css('margin-bottom', "");
+                }
+            }, 300);
         }
-        else {
-            $('.mob_ts_Phone_modal').css('top', '48%');
-            $('.MobTs_Promo_code').css('top', '48%');
-            $('header').css('margin-bottom', "");
-        }
+        $(document).click(() => {
+            showHideAppPromo();
+        });
         $('.app_TextClose').click(function (event) {
             event.preventDefault();
             $('.mob_app_Div').hide();
@@ -150,6 +162,109 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                 }
             }, {passive: false});
         }
+        //langSwitcher header and footer
+        let arrLang = {
+            '1': {
+              'mail': 'Mail:',
+              'follow': 'Follow Us On',
+              'about': 'ABOUT',
+              'aboutus': 'About Us',
+              'impact': 'Impact Stories',
+              'media': 'Media',
+              'help': 'HELP',
+              'contact': 'CONTACT',
+              'career': 'Career With Us',
+              'examCalendar': 'Exam Calendar',
+              'support': 'Support',
+              'student': 'STUDENT',
+              'listofcoaching': 'List of Coachings',
+              'listofschools': 'List of Schools',
+              'forum': 'Forum',
+              'allcareers': 'All Careers',
+              'blog': 'Blog',
+              'marketplace': 'Market Place',
+              'business': 'BUSINESS',
+              'onlineseries': 'Your Own Online Series Portal',
+              'download': 'Download Our App',
+              'changelanguage': 'Change Language',
+              'disclaimer': 'Disclaimer',
+              'TndC': 'Terms and Conditions',
+              'ethics': 'Our Code of ethics',
+              'privacypolicy': 'Privacy Policy',
+              'copyright': 'Copyright',
+              'returnpolicy': 'Return Policy',
+              'sitemap': 'Sitemap',
+              'signin':'Sign in',
+              'searchexams':'Search Exams',
+              'bitsat':'"e.g. BITSAT, Bank, MBA"',
+              'nrfound':'No Result Found',
+              'login':'Login',
+              'signup':'Signup',
+              'myprofile':'My Profile',
+              'admin':'Admin Panel',
+              'logout':'Logout',
+              'timings':'(10 AM to 7 PM)',
+              'activation':'Activation Key',
+              'diglogboxdata':'Please enter your 10 digit Activation Key below',
+              'submit':'Submit',
+              'contactus':'Contact Us',
+              'home':'Home',
+              'exammenu':'Exam Menu'
+            },
+            '2': {
+                'mail': 'मेल:',
+                'follow': 'हमारा अनुसरण करें',
+                'about': 'बारे में',
+                'aboutus': 'हमारे बारे में',
+                'impact': 'प्रभाव कहानियां',
+                'media': 'मीडिया',
+                'help': 'मदद',
+                'contact': 'संपर्क करें',
+                'career': 'हमारे साथ करियर',
+                'examCalendar': 'परीक्षा कैलेंडर',
+                'support': 'सहयोग',
+                'student': 'छात्र',
+                'listofcoaching': 'कोचिंग की सूची',
+                'listofschools': 'स्कूलों की सूची',
+                'forum': 'मंच',
+                'allcareers': 'सभी करियर',
+                'blog': 'ब्लॉग',
+                'marketplace': 'मार्केट प्लेस',
+                'business': 'व्यापार',
+               'onlineseries': 'आपका अपना ऑनलाइन सीरीज पोर्टल',
+               'download': 'हमारा ऐप डाउनलोड करें',
+               'changelanguage': 'भाषा बदलें',
+                'disclaimer': 'अस्वीकरण',
+                'TndC': 'नियम और शर्तें',
+                'ethics': 'हमारी आचार संहिता',
+                'privacypolicy': 'गोपनीयता नीति',
+                'copyright': ' कॉपीराइट',
+                'returnpolicy': 'वापसी नीति',
+                'sitemap': 'साइट मैप',
+                'signin':'साइनइन',
+                'searchexams':'परीक्षा खोज',
+                'bitsat':'"उदाहरण.बिटसैट, बैंक, एमबीए"',
+                'nrfound':'कोई परिणाम नहीं मिला',
+                'login':'लॉगइन',
+                'signup':'साइनअप',
+                'myprofile':'मेरी प्रोफाइल',
+                'admin':'प्रशासन',
+                'logout':'लॉगआउट',
+                'timings':'(सुबह 10 से शाम 7 बजे तक)',
+                'activation':'सक्रियण कुंजी',
+                'diglogboxdata':'कृपया नीचे अपनी १० अंकों की सक्रियकरण कुंजी दर्ज करें',
+                'submit':'प्रस्तुत',
+                'contactus':'संपर्क करें',
+                'home':'घर',
+                'exammenu':'परीक्षा मेनू'
+           }
+          };
+          let lang = $.cookie('lang') || 1;
+        $(document).ready(function () {
+            $(".lang").each(function (index, element) {
+                $(this).text(arrLang[lang][$(this).attr("key")]);
+            });
+        });
 
         // Get the <span> element that closes the modal
         var span = "";

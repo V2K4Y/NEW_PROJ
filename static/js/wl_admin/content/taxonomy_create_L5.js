@@ -2,10 +2,11 @@
 let SEC_COUNT = 0;
 let LANG_MAP = {};
 let QUE_TAG_COUNT = 0;
-let QUE_TAG_HTML = "";
+let SEC_LEVEL_ROW_COUNT = 0;
+let VISITED_L2_AND_L3_IN_SECTION = {};
 let MODE = "";
-let TAG_DIFFICULTY_MAPPING = [];
-let SHOW_TOPIC_TAG_TABLE_HEADING_ROW = false;
+let TAG_DIFFICULTY_MAPPING = {};
+let PARSED_TEST_CONFIG_DATA = {};
 
 window.onload = init;
 // ###################################
@@ -25,11 +26,14 @@ function modeSelector() {
     // In this function we check in which mode the test creation page is loaded and accordingly hide some elements from the page
     let urlParams = new URLSearchParams(window.location.search);
     MODE = urlParams.get('mode');
-    if(MODE === "test_by_question_topic") {
+    if (MODE === "test_by_question_topic") {
         $('#mode').val("test_by_question_topic");
-        $('#disable_partial_marking_div, #enable_sec_timing_div, #enable_optional_sec_div, #multiple_marks_msg_li, #non_comp_msg_li').hide();
+        $('.hide_for_test_by_question_topic').hide();
         $('#test_by_question_topic').addClass('active');         // Change active nav link as coreui handles that automatically.
         $('#test').removeClass('active');
+    }
+    else {
+        $('#import_test_config_btn, #total_added_questions_popup_btn').remove();
     }
 }
 
@@ -44,12 +48,28 @@ function updateLanguage() {
 
 function addSection() {
     // General existing form checks
-    if (!$('form')[0].checkValidity()) {
-        $('form').find(':submit').click();
+    if (!$('#myForm')[0].checkValidity()) {
+        $('#myForm input[type="submit"]').click();
         return;
     }
-    $('.remove_button').prop('disabled', true);
-    SHOW_TOPIC_TAG_TABLE_HEADING_ROW = true;
+    if (QUE_TAG_COUNT > 0) {
+        if (!$(`.confirm_buttton:last`).attr('disabled')) {
+            generateAlert(false, "Please confirm the previous tag selection!");
+            return;
+        }
+    }
+    let selected_languages = $('#lang_supported').val();
+    if (MODE === "test_by_question_topic") {
+        for (let sec_index = 0; sec_index < SEC_COUNT; sec_index++){
+            let total_question_in_section = getTotalQuestionCount(sec_index)
+            if (total_question_in_section == 0) {
+                let sect_name = getSectName(sec_index);
+                generateAlert(false, `Add atleast 1 topic at section (${sect_name})`);
+                return;
+            }
+        }
+    }
+    $('#import_test_config_btn').prop('disabled', true);
     // First section click actions
     if (SEC_COUNT == 0) {
         $('#infoModal').modal("show");                          // Show instructions in modal
@@ -60,6 +80,7 @@ function addSection() {
         $('#add_section_btn_txt').html('Add more sections');    // Update the text for "Add Section"
         $('.card_003').show();                                  // Unhide section card
     }
+    SEC_LEVEL_ROW_COUNT = 0;
     // Geneal section add
     if (SEC_COUNT < 10) {
         function getInputBox(input_name, text_visible, text_placeholder, type = 'text', text_label = null) {
@@ -86,7 +107,6 @@ function addSection() {
                     </div>
                 </div>`;
         }
-        let selected_languages = getSelectLanguages();
         // Incrementally ask for all languages section name
         let html = "";
         let input_name = ""; let text_visible = ""; let text_placeholder = "";
@@ -103,7 +123,7 @@ function addSection() {
                 <label class="col-md-3 col-form-label">Positive Marks</label>
                 <div class="col-md-9">
                     <div class="input-group">
-                        <select class="form-control question_marks" multiple="true" name="mark_pos_${SEC_COUNT}" required>
+                        <select class="form-control question_marks" multiple="true" id="mark_pos_${SEC_COUNT}" name="mark_pos_${SEC_COUNT}" required>
                         </select>
                     </div>
                     <div class="text-muted small" style="text-align:left">Marks for correct answer. ${MODE === 'test_by_question_topic' ? '' : 'You can enter multiple values here. Multiple marks can be created by entering the marks and then pressing enter key.'} Positive marks provided here will later be shown in the Question Edit / Insert interface.</div>
@@ -116,7 +136,7 @@ function addSection() {
                 <label class="col-md-3 col-form-label">Negative Marks</label>
                 <div class="col-md-9">
                     <div class="input-group">
-                        <select class="form-control question_marks" multiple="true" name="mark_neg_${SEC_COUNT}" required>
+                        <select class="form-control question_marks" multiple="true" id="mark_neg_${SEC_COUNT}" name="mark_neg_${SEC_COUNT}" required>
                         </select>
                     </div>
                     <div class="text-muted small" style="text-align:left">Marks deducted for wrong answer. ${MODE === 'test_by_question_topic' ? '' : 'You can enter multiple values here. Multiple marks can be created by entering the marks and then pressing enter key.'} Negative marks provided here will later be shown in the Question Edit / Insert interface.</div>
@@ -129,17 +149,29 @@ function addSection() {
                     <label class="col-md-3 col-form-label">Get Questions From All Exams</label>
                     <div class="col-md-9" style="text-align:left">
                         <input type="checkbox" id="check_all_exam_${SEC_COUNT}" name="check_all_exam" checked>
-                        <div class="text-muted small">Select from all Level 2 exams. Uncheck the checkbox to get questions from only specific Level 2 exams.</div>
+                        <div class="text-muted small">Select from all Level 4 exams. Uncheck the checkbox to get questions from only specific Level 4 exams.</div>
                     </div>
                 </div>
                 <div class="form-group row">
-                    <label class="col-md-3 col-form-label">Total Questions Added In Section</label>
+                    <label class="col-md-3 col-form-label">Question Type</label>
                     <div class="col-md-9" style="text-align:left">
-                        <input class="form-control" type="number" id="total_question_${SEC_COUNT}" value="0" readonly>
+                        <select class="form-control select sec_que_templates" multiple="multiple" id="sec_que_template_${SEC_COUNT}" name="sec_que_template_${SEC_COUNT}" onchange="questionsTemplateSectionalLavel('${SEC_COUNT}');" required>
+                            ${generateQueTemplateDropdownOption()}
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <label class="col-md-3 col-form-label">Total Options</label>
+                    <div class="col-md-9" style="text-align:left">
+                        <select class="form-control select" id="sec_total_option_${SEC_COUNT}" name="sec_total_option_${SEC_COUNT}" disabled>
+                            <option value="" selected style="background-color:#DCD9D9;">Choose Option</option>
+                            <option value="4">4 Options</option>
+                            <option value="5">5 Options</option>
+                        </select>
                     </div>
                 </div>`;
         }
-
+            
         // Section time (optional)
         if ($('#enable_sec_timing').prop("checked")) {
             text_placeholder = "Maximum time in minutes";
@@ -160,10 +192,10 @@ function addSection() {
                 html += getInputBox(input_name, text_visible, '', 'checkbox');
             }
         } else {
-            // Add Questions button
+            // Add Topic button
             html += `
-                <button id="add_questions_${SEC_COUNT}" class="btn btn-sm btn-warning" type="button" style="margin-bottom:10px;" onclick="getQuestionTags();">
-                    <i class="fa fa-plus"></i>&nbsp; Add Questions
+                <button id="add_questions_${SEC_COUNT}" class="btn btn-sm btn-warning" type="button" style="margin-bottom:10px;" onclick="generateQuestionTagRowHtml(${SEC_COUNT});">
+                    <i class="fa fa-plus"></i>&nbsp; Add Topic
                 </button>`;
         }
 
@@ -172,33 +204,32 @@ function addSection() {
     } else {
         alert("Max allowed section is 10");
     }
-    if (SEC_COUNT > 0){
-        $(`#add_questions_${SEC_COUNT-1}`).remove();
-    }
+    VISITED_L2_AND_L3_IN_SECTION[SEC_COUNT] = {};
     SEC_COUNT += 1;
 }
 
-function getQuestionTags() {
+function generateQuestionTagRowHtml(sec_index) {
+    let question_tags_header_html = '';
     // General existing form checks
-    if (!$('form')[0].checkValidity()) {
-        $('form').find(':submit').click();
+    if (!$('#myForm')[0].checkValidity()) {
+        $('#myForm input[type="submit"]').click();
         return;
     }
 
-    $(`.question_marks, #check_all_exam_${SEC_COUNT-1}`).prop("disabled", "true");
+    $(`.question_marks, #check_all_exam_${sec_index}, #sec_que_template_${sec_index}, #sec_total_option_${sec_index}`).prop("disabled", "true");
     let tag_id = `#que_tags_${QUE_TAG_COUNT}`;
-    // We add the header row html only if add questions button is clicked first time
+    // We add the header row html only if add Topic button is clicked first time
     $(document).off('keypress', '.select2-search__field');
-    if(QUE_TAG_COUNT === 0 || SHOW_TOPIC_TAG_TABLE_HEADING_ROW) {
-        let question_tags_header_html = `
-            <hr id="que_tag_hr" style="margin-top:20px; margin-bottom:20px;">
-            <div class="form-group row" id="que_tag_selected_l2_${SEC_COUNT}">
-                <label class="col-md-3">Search Level 2 Exams</label>
-                <div class="col-md-9">
-                    <select class="form-control" id="select_l2_exams_${SEC_COUNT}" name="selected_l2_exams_${SEC_COUNT}">
-                    </select>
-                </div>
-            </div>
+    if($(`input[name="tag_ids_in_section_${sec_index}"]`).length == 0) {
+        question_tags_header_html += '<hr id="que_tag_hr" style="margin-top:20px; margin-bottom:20px;">';
+        if (!$(`#check_all_exam_${sec_index}`).prop('checked')){
+            question_tags_header_html += addMoreL4Tags(sec_index);
+        }    
+
+        question_tags_header_html += `
+            <button id="add_more_L4" class="btn btn-sm btn-warning" type="button" style="margin-bottom:10px; display: none;" onclick="addMoreRowInputTags('${sec_index}');" >
+                <i class="fa fa-plus"></i>&nbsp; Add More L4
+            </button>
             <div class="form-group row" id="que_tag_header">
                 <label class="col-md-2 text-center">
                     <div>
@@ -220,14 +251,24 @@ function getQuestionTags() {
                         <b>Difficulty level</b>
                     </div>
                 </label>
-                <label class="col-md-2 text-center">
+                <label class="col-md-1 text-center">
                     <div>
                         <b>Available questions in selected tag</b>
                     </div>
                 </label>
-                <label class="col-md-2 text-center">
+                <label class="col-md-1 text-center">
                     <div>
                         <b>Questions to add in test</b>
+                    </div>
+                </label>
+                <label class="col-md-1 text-center">
+                    <div>
+                        <b>+ve Marks</b>
+                    </div>
+                </label>
+                <label class="col-md-1 text-center">
+                    <div>
+                        <b>-ve Marks</b>
                     </div>
                 </label>
                 <label class="col-md-1 text-center">
@@ -236,21 +277,91 @@ function getQuestionTags() {
                     </div>
                 </label>
             </div>`;
-        $('.test_detail .btn:last').before(question_tags_header_html);
-        addTagRow();
+        $(`#add_questions_${sec_index}`).before(question_tags_header_html);
+        addInputFieldsInTagRow(sec_index);
         QUE_TAG_COUNT += 1;
-        SHOW_TOPIC_TAG_TABLE_HEADING_ROW = false;
     } else {
-        addTagRow();
+        if ($(`#que_required_${QUE_TAG_COUNT-1}`).length) {
+            if(!$(`#que_required_${QUE_TAG_COUNT-1}`).val()) {
+                generateAlert(false, `You have already selected all possible combination of that "Tag" and "Que Difficulty". Please change the "Question tag" to continue.`);
+                return;
+            }
+        }
+        addInputFieldsInTagRow(sec_index);
         QUE_TAG_COUNT += 1;
     }
-    if ($(`#check_all_exam_${SEC_COUNT-1}`).prop('checked')){
-        $(`#que_tag_selected_l2_${SEC_COUNT}`).hide();
+    if ($(`#check_all_exam_${sec_index}`).prop('checked')){
+        $(`#que_tags_${QUE_TAG_COUNT - 1}`).removeAttr('disabled');
     }
-    else{
-        $(`#que_tag_selected_l2_${SEC_COUNT}`).show();
+    initializeSectionalL2ExamSelect2(`#select_l2_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}`);
+    initializeTopicTagSelect2(tag_id);
+    $(`#que_template_${QUE_TAG_COUNT - 1}`).select2({placeholder: "Select Question Type"});
+}
+
+function addMoreL4Tags(sec_index) {
+    return `<div id='add_more_l4_tags_${sec_index}'>
+                <div class="form-group row" id="que_tag_selected_l2_${SEC_LEVEL_ROW_COUNT}">
+                    <div class="col-md-4">
+                        <div>
+                            <label class="text-center hide-label-${SEC_LEVEL_ROW_COUNT}" style="font-weight: bold;">Search Level 2 Exams</label>
+                        </div>
+                        <div>
+                            <select class="form-control disable_${SEC_LEVEL_ROW_COUNT}_${sec_index}" id="select_l2_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}" name="selected_l2_exams_${sec_index}" onchange="generateL3SelectTagAtSectionLevelForTopicWise(${sec_index})" required>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div>
+                            <label class="text-center hide-label-${SEC_LEVEL_ROW_COUNT}" style="font-weight: bold;">Search Level 3 Exams</label>
+                        </div>
+                        <div>
+                            <select class="form-control disable_${SEC_LEVEL_ROW_COUNT}_${sec_index}" id="select_l3_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}" name="selected_l3_exams_${sec_index}" onchange="generateL4SelectTagAtSectionLevelForTopicWise(${sec_index})" required disabled>
+                            </select>
+                        </div> 
+                    </div>
+                    <div class="col-md-3">
+                        <div>
+                            <label class="text-center hide-label-${SEC_LEVEL_ROW_COUNT}" style="font-weight: bold;">Search Level 4 Exams</label>
+                        </div>
+                        <div>
+                            <select class="form-control"  id="select_l4_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}" name="selected_l4_exams_${sec_index}" required disabled>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-1" id="cross_button_${SEC_LEVEL_ROW_COUNT}_${sec_index}">
+                    </div>
+                </div>
+            </div>`;
+}
+
+function initializeTopicTagSelect2(html_node_id, data = []) {
+    let options = {
+        ajax: {
+            url: "/admin/global_tagging?action=search_question_tag",
+            type: "POST",
+            delay: 400,    //This is used to stop ajax calling on every key press.
+            data: function (params) {
+                return {
+                    keyword: params.term // Search Term
+                };
+            },
+            processResults: function (response, params) {
+                return {
+                    results: response.result.data
+                };
+            },
+        },
+        data: data,
+        placeholder: "Search Tag Name",
+        minimumInputLength: 3,
+        templateResult: formatTagsInput,
+        templateSelection: formatTagsInputSelection
     }
-    $(`#select_l2_exams_${SEC_COUNT}`).select2({
+    $(html_node_id).select2(options);
+}
+
+function initializeSectionalL2ExamSelect2(html_node_id, data = []) {
+    let options = {
         ajax: {
             url: "/wl_admin/content/add_test?action=get_l2_exams",
             type: "GET",
@@ -267,110 +378,202 @@ function getQuestionTags() {
             },
         },
         placeholder: "Search Level 2 Exam Name",
-        multiple: true,
+        data: data,
+        multiple: false,
         minimumInputLength: 3,
         templateResult: formatTagsInput,
         templateSelection: formatTagsInputSelection
-    });
-    $(tag_id).select2({
-        ajax: {
-            url: "/admin/global_tagging?action=search_question_tag",
-            type: "POST",
-            delay: 400,    //This is used to stop ajax calling on every key press.
-            data: function (params) {
-                return {
-                    keyword: params.term // Search Term
-                };
-            },
-            processResults: function (response, params) {
-                return {
-                    results: response.result.data
-                };
-            },
-        },
-        placeholder: "Search Tag Name",
-        minimumInputLength: 3,
-        templateResult: formatTagsInput,
-        templateSelection: formatTagsInputSelection
-    });
-    $(`#que_template_${QUE_TAG_COUNT - 1}`).select2({placeholder: "Select Question Type"});
+    }
+    $(html_node_id).select2(options);
 }
 
-function addTagRow() {
+function getTagRowInputName(name_prefix, sec_index, que_tag_row_index) {
+    return `${name_prefix}_${sec_index}_${que_tag_row_index}`;
+}
+
+
+function generateL3SelectTagAtSectionLevelForTopicWise(sec_index){
+    let L2_id = $(`#select_l2_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).val();
+    if(!(L2_id in VISITED_L2_AND_L3_IN_SECTION[sec_index])){
+        VISITED_L2_AND_L3_IN_SECTION[sec_index][L2_id] = {};
+    }
+    $.ajax({
+        type: 'GET',
+        url: `/admin/updateAjaxL3?L2_id=${L2_id}`,
+        async: false,
+        success: function (resp) {
+            let visited_l3s = [];
+            $.each(VISITED_L2_AND_L3_IN_SECTION[sec_index][L2_id], function(L3, L4_list) {
+                if (L4_list.length) {
+                    visited_l3s.push(L3);
+                }
+            }); 
+            let data = [];
+            $.each(JSON.parse(resp), function(index, val) {
+                if(!(visited_l3s.includes(String(val[0])))) {
+                    data.push({id: val[0], text: val[1]})
+                }
+            });
+            $(`#select_l3_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).select2({placeholder: "Search Level 3 Exam Name", data: data});
+        }
+    });
+    $(`#select_l3_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).val('').trigger('change');
+    $(`#select_l3_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).removeAttr('disabled');
+}
+
+function generateL4SelectTagAtSectionLevelForTopicWise(sec_index){
+    let L3_id = $(`#select_l3_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).val();
+    if(!L3_id){
+        return false;
+    }
+    $.ajax({
+        type: 'GET',
+        url: `/admin/updateAjaxL4?L3_id=${L3_id}`,
+        async: false,
+        success: function (resp) {
+            let data = [];
+            $.each(JSON.parse(resp), function(index, val) {
+                data.push({id: val[0], text: val[1]})
+            });
+            $(`#select_l4_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).select2({placeholder: "Search Level 4 Exam Name", data: data, multiple: true});
+        }
+    });
+    $(`#select_l4_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).val('').trigger('change');
+    $(`#select_l4_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).removeAttr('disabled');
+    $(`#select_l4_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).attr('onchange', "enableAddMoreL4AndEnableQueTag()");
+}
+
+function enableAddMoreL4AndEnableQueTag(){
+    $(`#add_more_L4`).prop('disabled', true);    
+    $(`#que_tags_${QUE_TAG_COUNT - 1}`).prop('disabled', true);
+    if (!$('#myForm')[0].checkValidity()) {
+        $('#myForm input[type="submit"]').click();
+        return;
+    } else {
+        $(`#que_tags_${QUE_TAG_COUNT - 1}`).removeAttr('disabled');
+        $(`#add_more_L4`).prop('disabled', false).fadeIn();
+    }
+}
+
+function addMoreRowInputTags(sec_index){
+    let L2_id = $(`#select_l2_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).val();
+    let L3_id = $(`#select_l3_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).val();
+    if(L2_id && L3_id) {
+        if(!(L3_id in VISITED_L2_AND_L3_IN_SECTION[sec_index][L2_id])){
+            VISITED_L2_AND_L3_IN_SECTION[sec_index][L2_id][L3_id] = [];
+        }
+        VISITED_L2_AND_L3_IN_SECTION[sec_index][L2_id][L3_id] = $(`#select_l4_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).val();
+    }
+    $(`.disable_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).prop('disabled', true);  // disable L2 $ L3 for previous tag , user only change l4 now
+    SEC_LEVEL_ROW_COUNT += 1;
+    let question_tags_header_html = addMoreL4Tags(sec_index);
+    $(`#add_more_l4_tags_${sec_index}`).append(question_tags_header_html);
+    let html = `
+        <button class="btn btn-sm btn-danger remove_button" type="button" onclick="removeL4TagRow(${SEC_LEVEL_ROW_COUNT}, ${sec_index})">
+            <i class="fa fa-remove"></i>
+        </button>`;
+    $(`#cross_button_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).append(html);
+    $(`.hide-label-${SEC_LEVEL_ROW_COUNT}`).remove();
+    $(`#add_more_L4`).prop('disabled', true);
+    $(`#que_tags_${QUE_TAG_COUNT - 1}`).prop('disabled', true);
+    initializeSectionalL2ExamSelect2(`#select_l2_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}`);
+}
+
+function addInputFieldsInTagRow(sec_index) {
+    let disable_tag_name_attr = $(`input[name="tag_ids_in_section_${sec_index}"]`).length == 0 ? 'disabled' : '';
     if($('.test_detail .btn-primary:last').prop('disabled') === false) {        // Checking for false here beacuse if we check for not i.e ! it can also execute for undefined.
         return generateAlert(false, "Please submit previous question selections first.");
     }
     // Don't add row if all tags are already used.
-    if(TAG_DIFFICULTY_MAPPING.length === ($('#que_tags_0 option').length - 1) && TAG_DIFFICULTY_MAPPING.length != 0) {
-        return generateAlert(false, "All question tags already selected!");
+    if(Object.keys(TAG_DIFFICULTY_MAPPING).length === ($('#que_tags_0 option').length - 1) && Object.keys(TAG_DIFFICULTY_MAPPING).length != 0) {
+        return generateAlert(false, `All "Question Tags" already selected!`);
     }
-    let difficulty_dropdown_html = `
-        <option value="" selected>Any</option>
-        <option value="0">Easy</option>
-        <option value="1">Medium</option>
-        <option value="2">Hard</option>`;
-    let que_template_dropdown_html = `
-        <option value="1">Single Choice</option>
-        <option value="2">Multiple Choice</option>
-        <option value="3">True/False</option>
-        <option value="4">Subjective Numeric</option>
-        <option value="5">Subjective Non-Numeric</option>`;
-    let total_options_dropdown_html = `
-        <option value="" selected style="background-color:#DCD9D9;">Choose Option</option>
-        <option value="4">4 Options</option>
-        <option value="5">5 Options</option>`;
-
+        
     let tag_row_html = `
         <div class="form-group row" id="que_tag_div_${QUE_TAG_COUNT}">
             <div class="col-md-2">
-                <select class="form-control" id="que_tags_${QUE_TAG_COUNT}" name="que_tags_${SEC_COUNT - 1}" onchange="updateQuestions('${QUE_TAG_COUNT}');" required></select>
+                <select class="form-control" id="que_tags_${QUE_TAG_COUNT}" name="${getTagRowInputName('que_tags', sec_index, QUE_TAG_COUNT)}" onchange="addQuestionDifficultyDropdownOption('${QUE_TAG_COUNT}', ${sec_index});" required  ${disable_tag_name_attr}></select>
             </div>
             <div class="col-md-2">
-                <select class="form-control select" multiple="multiple" id="que_template_${QUE_TAG_COUNT}" name="que_template_${SEC_COUNT - 1}" onchange="updateQuestions('${QUE_TAG_COUNT}');">${que_template_dropdown_html}</select>
+                <select class="form-control select topic_tag_details_${QUE_TAG_COUNT}" multiple="multiple" id="que_template_${QUE_TAG_COUNT}" name="${getTagRowInputName('que_template', sec_index, QUE_TAG_COUNT)}" onchange="updateQuestions('${QUE_TAG_COUNT}', ${sec_index});"></select>
             </div>
             <div class="col-md-1">
-                <select class="form-control select" id="total_option_${QUE_TAG_COUNT}" name="total_option_${SEC_COUNT - 1}" onchange="updateQuestions('${QUE_TAG_COUNT}');">${total_options_dropdown_html}</select>
+                <select class="form-control select topic_tag_details_${QUE_TAG_COUNT}" id="total_option_${QUE_TAG_COUNT}" name="${getTagRowInputName('total_option', sec_index, QUE_TAG_COUNT)}" onchange="updateQuestions('${QUE_TAG_COUNT}', ${sec_index});"></select>
             </div>
             <div class="col-md-2">
-                <select class="form-control" id="que_difficulty_${QUE_TAG_COUNT}" name="que_difficulty_${SEC_COUNT - 1}" onchange="updateQuestions('${QUE_TAG_COUNT}');">${difficulty_dropdown_html}</select>
-            </div>
-            <div class="col-md-2">
-                <input class="form-control" id="que_total_${QUE_TAG_COUNT}" name="que_total_${SEC_COUNT - 1}" disabled>
-            </div>
-            <div class="col-md-2">
-                <input class="form-control" id="que_required_${QUE_TAG_COUNT}" name="que_required_${SEC_COUNT - 1}" type="number" min="1" required>
+                <select class="form-control topic_tag_details_${QUE_TAG_COUNT}" id="que_difficulty_${QUE_TAG_COUNT}" name="${getTagRowInputName('que_difficulty', sec_index, QUE_TAG_COUNT)}" onchange="updateQuestions('${QUE_TAG_COUNT}', ${sec_index});"></select>
             </div>
             <div class="col-md-1">
-                <button class="btn btn-sm btn-primary" id="que_confirm_btn_${QUE_TAG_COUNT}" type="button" onclick="confirmQuestion('${QUE_TAG_COUNT}', '${SEC_COUNT - 1}');">
-                <i class="fa fa-check" aria-hidden="true"></i>
+                <input class="form-control" id="que_total_${QUE_TAG_COUNT}" name="${getTagRowInputName('que_total', sec_index, QUE_TAG_COUNT)}" disabled>
+            </div>
+            <div class="col-md-1">
+                <input class="form-control topic_tag_details_${QUE_TAG_COUNT}" id="que_required_${QUE_TAG_COUNT}" name="${getTagRowInputName('que_required', sec_index, QUE_TAG_COUNT)}" type="number" min="1" required>
+            </div>
+            <div class="col-md-1">
+                <select class="form-control select topic_tag_details_${QUE_TAG_COUNT}" id="pos_mark_${QUE_TAG_COUNT}" name="${getTagRowInputName('pos_mark', sec_index, QUE_TAG_COUNT)}" required></select>
+            </div>
+            <div class="col-md-1">
+                <select class="form-control select topic_tag_details_${QUE_TAG_COUNT}" id="neg_mark_${QUE_TAG_COUNT}" name="${getTagRowInputName('neg_mark', sec_index, QUE_TAG_COUNT)}" required></select>
+            </div>
+            <div class="col-md-1">
+                <input type="hidden" name="tag_ids_in_section_${sec_index}" value="${QUE_TAG_COUNT}"/>
+                <button class="btn btn-sm btn-primary confirm_buttton topic_tag_details_${QUE_TAG_COUNT}" id="que_confirm_btn_${QUE_TAG_COUNT}" name="${getTagRowInputName('que_confirm_btn', sec_index, QUE_TAG_COUNT)}" type="button" onclick="confirmQuestion('${QUE_TAG_COUNT}');">
+                    <i class="fa fa-check" aria-hidden="true"></i>
                 </button>
-                <button class="btn btn-sm btn-danger remove_button" type="button" onclick="removeTagRow('${QUE_TAG_COUNT}')">
-                <i class="fa fa-remove"></i>
+                <button class="btn btn-sm btn-danger remove_button" type="button" onclick="removeTagRow('${QUE_TAG_COUNT}', '${sec_index}')">
+                    <i class="fa fa-remove"></i>
                 </button>
             </div>
         </div>
         <hr id="line_${QUE_TAG_COUNT}">`;
 
-    $('.test_detail .btn:last').before(tag_row_html);
-    $.each(TAG_DIFFICULTY_MAPPING, function(idx, array) {
-        $(`#que_tags_${QUE_TAG_COUNT} option[value=${array[0]}]`).remove();
+    $(`#add_questions_${sec_index}`).before(tag_row_html);
+    $(`.topic_tag_details_${QUE_TAG_COUNT}`).prop('disabled', true);
+    // selected question_template at the sectional level
+    $(`#que_template_${QUE_TAG_COUNT}`).html(generateQueTemplateDropdownOption($(`#sec_que_template_${sec_index}`).val()));
+    // selected total_option at sectional level
+    let inputed_total_option = $(`#sec_total_option_${sec_index}`).val();
+    if(inputed_total_option) {
+        $(`#total_option_${QUE_TAG_COUNT}`).html(`<option value=${inputed_total_option} selected>${inputed_total_option} Options</option>`);
+    }
+    // add option to the negetive marks dropdown 
+    let section_level_selected_pos_marks = $(`#mark_pos_${sec_index}`).val();
+    let pos_marks_dropdown_options_html = "";
+    $.each(section_level_selected_pos_marks, function(idx) {
+        pos_marks_dropdown_options_html += `<option value="${section_level_selected_pos_marks[idx]}">${section_level_selected_pos_marks[idx]}</option>`;
     });
+    $(`#pos_mark_${QUE_TAG_COUNT}`).html(pos_marks_dropdown_options_html);
+    // add option to the negetive marks dropdown 
+    let section_level_selected_neg_marks = $(`#mark_neg_${sec_index}`).val();
+    let neg_marks_dropdown_options_html = "";
+    $.each(section_level_selected_neg_marks, function(idx) {
+        neg_marks_dropdown_options_html += `<option value="${section_level_selected_neg_marks[idx]}">${section_level_selected_neg_marks[idx]}</option>`;
+    });
+    $(`#neg_mark_${QUE_TAG_COUNT}`).html(neg_marks_dropdown_options_html);
 }
 
-function updateQuestions(tag_row) {
-    $(`#select_l2_exams_${SEC_COUNT}`).attr("disabled", true);
+function updateQuestions(tag_row, sec_index) {
+    $(`#add_more_l4_tags_${sec_index} select`).attr('disabled', 'disabled');
+    $(`#add_more_l4_tags_${sec_index} button`).attr('disabled', 'disabled');
+    $('#add_more_L4').remove();
+    $(`.topic_tag_details_${QUE_TAG_COUNT - 1}`).removeAttr('disabled');   // remove attribute disabled when any topic tag is selected 
+    $(`#select_l2_exams_${sec_index}`).attr("disabled", true);
     let url = `/wl_admin/content/add_test?action=get_question_count`;
     let tag_id = $(`#que_tags_${tag_row}`).val();
-    let que_template = $(`#que_template_${QUE_TAG_COUNT-1}`).val();
-    let allowed_total_max_option = $(`#total_option_${QUE_TAG_COUNT-1}`).val();
-    let selected_l2_exams = $(`#select_l2_exams_${SEC_COUNT}`).val();
     if (tag_id === null) {
         generateAlert(false, "Please select Tag to get question count");
         $(`#que_total_${tag_row}`).val("");
         return;
     }
-    if ($('#check_all_exam').prop('checked')){
-        selected_l2_exams = [];
+    let que_template = $(`#que_template_${tag_row}`).val();
+    let allowed_total_max_option = $(`#total_option_${tag_row}`).val();
+    let selected_l4_exams = [];
+    if (!$(`#check_all_exam_${sec_index}`).prop('checked')){
+        $(`select[name=selected_l4_exams_${sec_index}]`).each(function() {
+            $(this).val().forEach(function(l4_id){
+                selected_l4_exams.push(parseInt(l4_id));
+            });
+        });
     }
     let difficulty_level = $(`#que_difficulty_${tag_row}`).val();
     let lang_supported = $('#lang_supported').val();
@@ -382,42 +585,43 @@ function updateQuestions(tag_row) {
         "l2_id": $('#L2').val(),
         "l3_id": $('#L3').val(),
         "que_template": JSON.stringify(que_template),
-        "selected_l2_exams": JSON.stringify(selected_l2_exams)
+        "selected_l4_exams": JSON.stringify(selected_l4_exams)
     };
-    $.get(url, data, function(response) {
-        if(response.status) {
-            $(`#que_total_${tag_row}`).val(`${response.result.data}`);
-            $(`#que_required_${tag_row}`).attr("max", response.result.data);
-        }
-    });
 
     if (que_template) {
         if (!que_template.includes("1") && !que_template.includes("2")){
-            $(`#total_option_${QUE_TAG_COUNT-1}`).prop( "disabled", true);
+            $(`#total_option_${QUE_TAG_COUNT - 1}`).prop( "disabled", true);
         } else{
-            $(`#total_option_${QUE_TAG_COUNT-1}`).prop( "disabled", false);
+            $(`#total_option_${QUE_TAG_COUNT - 1}`).prop( "disabled", false);
         }
     }
-}
 
-function confirmQuestion(tag_row, SEC_COUNT) {
-    if (!$('form')[0].checkValidity()) {
-        $('form').find(':submit').click();
-        return;
-    }
-    let combination_available = false;
-    let selected_tag = $(`#que_tags_${tag_row}`).val();
-    let selected_difficulty = $(`#que_difficulty_${tag_row}`).val();
-    $.each(TAG_DIFFICULTY_MAPPING, function(idx, array) {
-        if(isArrayEquivalent(array, [selected_tag, selected_difficulty])) {
-            generateAlert(false, "You have already selected this combination of Tag and Que Difficulty, Please change one of the fields to continue.");
-            combination_available = true;
-            return;
+    $.ajax({
+        url: url,
+        data: data,
+        async: false
+    }).done(function(response) {
+        if(response.status) {
+            let total_available_que = response.result.data;
+            if (total_available_que == 0) {
+                $(`#que_required_${tag_row}`).val('').attr("disabled", true);
+            }
+            else {
+                $(`#que_required_${tag_row}`).removeAttr("disabled");
+            }
+            $(`#que_total_${tag_row}`).val(`${total_available_que}`);
+            $(`#que_required_${tag_row}`).attr("max", total_available_que);
         }
     });
-    if(combination_available) {
+}
+
+function confirmQuestion(tag_row) {
+    if (!$('#myForm')[0].checkValidity()) {
+        $('#myForm input[type="submit"]').click();
         return;
     }
+    let selected_tag = $(`#que_tags_${tag_row}`).val();
+    let selected_difficulty = $(`#que_difficulty_${tag_row}`).val();
     let total_questions = 0;
     let total_questions_input_text = $(`#que_total_${tag_row}`).val();
     if(total_questions_input_text) {
@@ -427,7 +631,7 @@ function confirmQuestion(tag_row, SEC_COUNT) {
         return;
     }
     if(total_questions === "0") {
-        generateAlert(false, "This tag does not have any questions available questions, please select a different tag");
+        generateAlert(false, "This tag combination does not have any questions, please select a different tag or combination.");
         return;
     }
 
@@ -437,34 +641,69 @@ function confirmQuestion(tag_row, SEC_COUNT) {
         return;
     }
     // Disable the input fiels
-    $(`#que_tags_${tag_row}, #que_difficulty_${tag_row}, #que_required_${tag_row}, #que_confirm_btn_${tag_row}, #que_template_${tag_row}, #total_option_${tag_row}`).prop('disabled', true);
-    // Add tag and difficulty pair to TAG_DIFFICULTY_MAPPING so that we can check for unique pairs while adding more questions
-    TAG_DIFFICULTY_MAPPING.push([selected_tag, selected_difficulty]);
-    getTotalQuestionCount(SEC_COUNT);
+    $(`.topic_tag_details_${tag_row}, #que_tags_${tag_row}`).prop('disabled', true);
+    $(`.remove_button`).removeAttr('disabled');
+    // Add tag and difficulty  to TAG_DIFFICULTY_MAPPING so that we can check for unique difficulty while adding more questions
+    if (TAG_DIFFICULTY_MAPPING[selected_tag]) {
+        TAG_DIFFICULTY_MAPPING[selected_tag].push(selected_difficulty);
+    }
+    else {
+        TAG_DIFFICULTY_MAPPING[selected_tag] = [selected_difficulty];
+    }
 }
 
-function removeTagRow(tag_row) {
-    $.each(TAG_DIFFICULTY_MAPPING, function(idx, array) {
-        curr_row_arr = [$(`#que_tags_${tag_row}`).val(), $(`#que_difficulty_${tag_row}`).val()]
-        if(isArrayEquivalent(curr_row_arr, array)) {
-            TAG_DIFFICULTY_MAPPING.splice(idx, 1);
+function removeL4TagRow(CUR_SEC_LEVEL_ROW_COUNT, sec_index){
+    let L2_id = $(`#select_l2_exams_${CUR_SEC_LEVEL_ROW_COUNT}_${sec_index}`).val();
+    let L3_id = $(`#select_l3_exams_${CUR_SEC_LEVEL_ROW_COUNT}_${sec_index}`).val();
+    $(`#que_tag_selected_l2_${CUR_SEC_LEVEL_ROW_COUNT}`).remove();
+    $(`#add_more_L4`).prop('disabled', false).fadeIn();
+    if(L2_id && L3_id) {
+        VISITED_L2_AND_L3_IN_SECTION[sec_index][L2_id][L3_id] = [];
+    }
+    if($(`select[name=selected_l4_exams_${sec_index}]`).length === 1) {
+        $(`.disable_0_${sec_index}`).removeAttr('disabled');          // enable if there are only one l4_tag_row
+    }
+    if (!$('#myForm')[0].checkValidity()) {
+        $('#myForm input[type="submit"]').click();
+        return;
+    } else {
+        $(`#que_tags_${QUE_TAG_COUNT - 1}`).removeAttr('disabled');
+    }
+}
+
+function removeTagRow(tag_row, sec_index) {
+    current_difficulty = $(`#que_difficulty_${tag_row}`).val();
+    current_que_tag = $(`#que_tags_${tag_row}`).val();
+    $.each(TAG_DIFFICULTY_MAPPING[current_que_tag], function(index) {
+        if(TAG_DIFFICULTY_MAPPING[current_que_tag][index] === current_difficulty){
+            TAG_DIFFICULTY_MAPPING[current_que_tag].splice(index, 1);
         }
     });
+    if(TAG_DIFFICULTY_MAPPING[current_que_tag]) {
+        if(!TAG_DIFFICULTY_MAPPING[current_que_tag].length) {
+            delete TAG_DIFFICULTY_MAPPING[current_que_tag];
+        }
+    }
     $(`#line_${tag_row}`).remove();
     $(`#que_tag_div_${tag_row}`).remove();
-    QUE_TAG_COUNT -= 1;
-    if(QUE_TAG_COUNT === 0) {
-        $(`#que_tag_header, #que_tag_hr, #que_tag_selected_l2_${SEC_COUNT}`).remove();
-        $(`.question_marks, #check_all_exam_${SEC_COUNT-1}`).removeAttr("disabled");
+    if($(`input[name="tag_ids_in_section_${sec_index}"]`).length == 0) {
+        $(`#que_tag_header, #que_tag_hr, #add_more_l4_tags_${sec_index}, #add_more_L4`).remove();
+        $(`.question_marks, #check_all_exam_${sec_index}, #sec_que_template_${sec_index}`).removeAttr("disabled");
+        VISITED_L2_AND_L3_IN_SECTION[sec_index] = {};
+        // remove disabled from total option at sectional level only if "Single Choice" or "Multiple Choice" are selected at the question template in the sectional level
+        let inputed_que_template = $(`#sec_que_template_${sec_index}`).val();
+        if (inputed_que_template.includes('2') || inputed_que_template.includes('1')) {
+            $(`#sec_total_option_${sec_index}`).removeAttr("disabled");
+            $(`#sec_total_option_${sec_index}`).prop("required", true);
+        }
         initializeSelect2();
     }
-    getTotalQuestionCount(SEC_COUNT - 1);
 }
 
-function initializeSelect2() {
+function initializeSelect2() { 
     let multiple_allow = true;
     if(MODE === "test_by_question_topic") {
-        multiple_allow = false;
+        $(`.sec_que_templates`).select2({placeholder: "Select Common Question Type"});
     }
     $('.question_marks').select2({               // Initialize Select2
         tags: true,
@@ -483,21 +722,6 @@ function initializeSelect2() {
             event.preventDefault();
         }
     });
-}
-
-function getSelectLanguages() {
-    // Function to get selected language values
-    var obj = document.getElementById('lang_supported');
-    var result = [];
-    var options = obj && obj.options;
-    var opt;
-    for (var i = 0, iLen = options.length; i < iLen; i++) {
-        opt = options[i];
-        if (opt.selected) {
-            result.push(opt.value || opt.text);
-        }
-    }
-    return result;
 }
 
 function showInfo() {
@@ -559,7 +783,37 @@ function isArrayEquivalent(a1, a2) {
             a2.map(function(val) { return a1.includes(val) }).every(Boolean);
 }
 
+function getSectName(sec_index) {
+    let selected_languages = $('#lang_supported').val();
+    return $(`input[name="sect_name_${sec_index}_${selected_languages[0]}"]`).val();
+}
+
 function submitCheck() {
+    if ( !$('#myForm')[0].checkValidity() ) {
+        $("#myForm input[type='submit']").click();
+        return;
+    }
+    if (MODE === "test_by_question_topic") {
+        if($('.test_detail .btn-primary:last').prop('disabled') === false) {        // Checking for false here beacuse if we check for not i.e ! it can also execute for undefined.
+            generateAlert(false, "Please submit previous question selections first.");
+            return ;
+        }
+        // check previous tag are properly submited 
+        if (!$(`.confirm_buttton:last`).attr('disabled')) {
+            generateAlert(false, "Please submit previous question selections first or remove it");
+            return;
+        }
+        // check questions available in all added sections
+        for (let sec_index=0; sec_index<SEC_COUNT; sec_index++){
+            let total_question_in_section = getTotalQuestionCount(sec_index)
+            let sect_name = getSectName(sec_index);
+            if (total_question_in_section == 0) {
+                generateAlert(false, `Add atleast 1 topic at section (${sect_name})`);
+                return;
+            }
+        }
+    }
+
     if ($('#enable_optional_sec').prop("checked")) {
         let non_compulsory_section_count = 0;
         for (let i=0; i<SEC_COUNT; i++) {
@@ -592,12 +846,7 @@ function submitCheck() {
         }
     }
 
-    if ( !$('form')[0].checkValidity() ) {
-        $("form input[type='submit']").click();
-        $('html, body').animate({scrollTop: '0px'}, 500);
-    } else {
-        $('#submitModal').modal("show");
-    }
+    $('#submitModal').modal("show");
 }
 
 function generateAlert(status, msg) {
@@ -630,10 +879,331 @@ function formatTagsInputSelection(response) {
 }
 
 // function to show the total selected question 
-function getTotalQuestionCount(SEC_COUNT){
-    let total_count = 0;  
-    $(`input[name="que_required_${SEC_COUNT}"]`).each(function(){
-        total_count += parseInt($(this).val());
+function getTotalQuestionCount(sec_index){
+    let SECTIONAL_TOTAL_QUESTION_COUNT = 0;
+    $(`input[name="tag_ids_in_section_${sec_index}"]`).each(function(){
+        let que_required = $(`input[name="que_required_${sec_index}_${$(this).val()}"]`).val();
+        SECTIONAL_TOTAL_QUESTION_COUNT += que_required ? parseInt(que_required) : 0;
     });
-    $(`#total_question_${SEC_COUNT}`).prop('value',total_count);
+    return SECTIONAL_TOTAL_QUESTION_COUNT;
+}
+
+function showTotalQuesModal() {
+    if ( !$('#myForm')[0].checkValidity() ) {
+        $("#myForm input[type='submit']").click();
+        return;
+    }
+    let html = '';
+    let total_questions = 0;
+    for(let sec_index = 0; sec_index <= SEC_COUNT-1; sec_index++){
+        let section_name = getSectName(sec_index);
+        let section_ques_count = getTotalQuestionCount(sec_index);
+        total_questions += section_ques_count;
+        html += `
+            <tr>
+                <td style="padding:2px 70px; text-align:center;">${section_name}</td>
+                <td style="padding:2px 70px; text-align:center;">${section_ques_count}</td>
+            </tr>`;
+    }
+    html += `
+        <tr>
+            <td style="padding:2px; 70px; font-weight: bold; text-align:center;">Total Questions</td>
+            <td style="padding:2px; 70px; font-weight: bold; text-align:center;">${total_questions}</td>
+        </tr>`;
+    $('#total_question_count_modal table').html(html);
+    $('#total_question_count_modal').modal();
+}
+
+function openImportTestConfigModal() {
+    if ($('input[name="test_name"]').val() === '') {
+        generateAlert(false, 'Please enter the Test Name!');
+        $('input[name="test_name"]').focus();
+        return;
+    }
+    $('#import_test_config_modal').modal('show');
+}
+
+function genrateSectionDataHtmlForTestConfiguration() {
+    $('#ajax_loader').fadeIn();
+    setTimeout(() => {
+        let test_config_sections_data = PARSED_TEST_CONFIG_DATA['sections'];
+        let selected_section_indexes = [];
+        $('#fetch_test_config_modal input[type="checkbox"]:checked').each(function(){
+            selected_section_indexes.push($(this).val());
+        });
+        if (selected_section_indexes.length == 0) {
+            $('#ajax_loader').fadeOut();
+            $('#no_section_selected_error_msg').html('Select atleast one section').fadeIn(1000).delay(2000).fadeOut();
+            return;
+        }
+        $('#fetch_test_config_modal').modal('hide');
+        PARSED_TEST_CONFIG_DATA['sections'] = {};
+        let section_index = 0;
+        $.each(test_config_sections_data, function(sec_indx, sec_data) {
+            if(selected_section_indexes.includes(sec_indx)){
+                PARSED_TEST_CONFIG_DATA['sections'][section_index] = sec_data;
+                section_index += 1;
+            }
+        });
+        let error_in_prev_sec = false;
+        let test_lang_supported = PARSED_TEST_CONFIG_DATA.lang_supported;
+        let test_sec_timing = PARSED_TEST_CONFIG_DATA.sec_timing;
+        $('#duration').val(parseInt(PARSED_TEST_CONFIG_DATA.duration)/60);
+        $('#lang_supported').val(test_lang_supported);
+        if(test_sec_timing) {
+            $('#enable_sec_timing').trigger('click');
+        }
+        let current_que_tag_row_index = QUE_TAG_COUNT;    // It is used for the count of available question tag rows added in all sections
+        $.each(PARSED_TEST_CONFIG_DATA.sections, function(sec_index, sec_details) {
+            if (error_in_prev_sec) {
+                return;
+            }
+            let current_sec_index = SEC_COUNT;
+            let pos_marks_json = [];
+            let neg_marks_json = [];
+
+            $('#add_section_btn').trigger('click');
+
+            $.each(sec_details.sect_name, function(lang_code, sect_name) {
+                $(`input[name="sect_name_${current_sec_index}_${lang_code}"]`).val(sect_name);
+                $(`input[name="sect_name_${current_sec_index}_${lang_code}"]`).val(sect_name);
+            });
+
+            $.each(sec_details.pos_marks_list, function(idx, mark_pos) {
+                pos_marks_json.push({
+                    id: mark_pos,
+                    text: mark_pos,
+                    selected: true
+                });
+            });
+            $(`#mark_pos_${current_sec_index}`).select2({ data: pos_marks_json});
+
+            $.each(sec_details.neg_marks_list, function(idx, mark_neg) {
+                neg_marks_json.push({
+                    id: mark_neg,
+                    text: mark_neg,
+                    selected: true
+                });
+            });
+            $(`#mark_neg_${current_sec_index}`).select2({ data: neg_marks_json});
+
+            let selected_source_exams = sec_details.selected_source_exams;
+            let selected_l2_ids = Object.keys(selected_source_exams);
+            
+            if (selected_l2_ids.length) {
+                $(`#check_all_exam_${current_sec_index}`).removeAttr('checked');
+            }
+
+            $(`#sec_que_template_${current_sec_index}`).val(sec_details.sec_qtmpl_list).trigger('change');
+            $(`#sec_total_option_${current_sec_index}`).val(sec_details.total_option).trigger('change');
+            if (test_sec_timing) {
+                $(`#sec_time_${current_sec_index}`).val(sec_details.sec_time / 60).trigger('change');
+            }
+
+            for (let tag_row_index = 0; tag_row_index < sec_details.topic_tag.length; tag_row_index++) {
+                tag_details = sec_details.topic_tag[tag_row_index]
+                if (error_in_prev_sec) {
+                    return;
+                }
+
+                $(`#add_questions_${current_sec_index}`).trigger('click');
+
+                if (tag_row_index == 0) {
+                    if (selected_l2_ids.length) {
+                        l4_tag_count = 0;
+                        $.each(selected_source_exams, function(l2, l3_ids){
+                            $.each(l3_ids, function(l3, l4_ids){
+                                if(l4_tag_count !== 0){
+                                    $(`#add_more_L4`).trigger('click');
+                                }
+                                // select L2
+                                $.ajax({
+                                    url: `/wl_admin/content/add_test?action=get_l2_name`,
+                                    data: {
+                                        'l2_ids': JSON.stringify(selected_l2_ids)
+                                    },
+                                    async: false
+                                }).done(function(resp) {
+                                    let l2_exams_select_node = `#select_l2_exams_${l4_tag_count}_${current_sec_index}`;
+                                    initializeSectionalL2ExamSelect2(
+                                        l2_exams_select_node,
+                                        data = resp.result.data
+                                    );
+                                    $(l2_exams_select_node).val(l2).trigger('change');
+                                    // select L3
+                                    let l3_exams_select_node = `#select_l3_exams_${l4_tag_count}_${current_sec_index}`;
+                                    $(l3_exams_select_node).val(l3).trigger('change');
+                                    // select L4
+                                    let l4_exams_select_node = `#select_l4_exams_${l4_tag_count}_${current_sec_index}`;
+                                    $(l4_exams_select_node).val(l4_ids).trigger('change');
+                                });
+                                l4_tag_count += 1;
+                            });
+                        });
+                    }
+                }
+
+                $.ajax({
+                    url: `/wl_admin/content/add_test?action=get_question_tag_name_by_tag_id&tag_id=${tag_details.tag_id}`,
+                    async: false
+                }).done(function(resp) {
+                    let tag_name = resp.result.data;
+                    if (tag_name === null) {
+                        alert(`● One of the tag was deleted.\n● Therefore any configuration update after that tag in that section is stopped.`);
+                        error_in_prev_sec = true;
+                        return;
+                    }
+                    let que_tag_select_node = `select[name="${getTagRowInputName('que_tags', sec_index, current_que_tag_row_index)}"]`;
+                    initializeTopicTagSelect2(
+                        que_tag_select_node,
+                        data = [{ id: tag_details.tag_id, text: tag_name, selected: true }]
+                    );
+                    $(que_tag_select_node).trigger('change');
+
+                    $(`select[name="${getTagRowInputName('que_template', sec_index, current_que_tag_row_index)}"]`).val(tag_details.qtmpl_list).trigger('change');
+                    $(`select[name="${getTagRowInputName('total_option', sec_index, current_que_tag_row_index)}"]`).val(tag_details.total_options_allowed).trigger('change');
+                    $(`select[name="${getTagRowInputName('que_difficulty', sec_index, current_que_tag_row_index)}"]`).val(tag_details.difficulty_level).trigger('change');
+                    $(`select[name="${getTagRowInputName('pos_mark', sec_index, current_que_tag_row_index)}"]`).val(tag_details.pos_marks).trigger('change');
+                    $(`select[name="${getTagRowInputName('neg_mark', sec_index, current_que_tag_row_index)}"]`).val(tag_details.neg_marks).trigger('change');
+                    let total_avail_que = parseInt($(`input[name="${getTagRowInputName('que_total', sec_index, current_que_tag_row_index)}"]`).val());
+                    let que_required = parseInt(tag_details.total_questions_added);
+                    let all_selected_q_tmpl = $(`select[name="${getTagRowInputName('que_template', sec_index, current_que_tag_row_index)}"] option:selected`).toArray().map(item => item.text).join(', ');
+                    let que_difficulty_text = $(`select[name="${getTagRowInputName('que_difficulty', sec_index, current_que_tag_row_index)}"] option:selected`)[0].text;
+                    if (total_avail_que < que_required) {
+                        alert(`● Section "${PARSED_TEST_CONFIG_DATA.sections[0].sect_name[test_lang_supported[0]]}" needed ${que_required} questions with below combination, out of which 0 questions are available.\n    (1.) Tag Name: ${tag_name}\n    (2.) Que. Type: ${all_selected_q_tmpl}\n    (3.) Total Option: ${tag_details.total_options_allowed}\n    (4.) Dificulty Level: ${que_difficulty_text}\n\n● Therefore any configuration update after that tag in that section is stopped.`);
+                        error_in_prev_sec = true;
+                        return;
+                    }
+                    $(`input[name="${getTagRowInputName('que_required', sec_index, current_que_tag_row_index)}"]`).val(tag_details.total_questions_added).trigger('change');
+
+                    $(`button[name="${getTagRowInputName('que_confirm_btn', sec_index, current_que_tag_row_index)}"]`).trigger('click');
+                });
+                current_que_tag_row_index += 1;
+            }
+        });
+        $('#ajax_loader').fadeOut();
+    }, 1000);
+}
+
+function fetchTestConfiguration() {
+    if (!$(`#import_test_config_modal form`)[0].checkValidity()) {
+        $(`#import_test_config_modal form`).find(':submit').click();
+        return;
+    }
+    $('#import_test_config_modal').modal('hide');
+    $('#ajax_loader').fadeIn();
+    let url = `/wl_admin/content/add_test?action=get_topic_wise_created_test_configuration_data&test_id=${$(`input[name="import_test_id"]`).val()}`;
+    $.get(url, function(response) {
+        if(response.status) {
+            PARSED_TEST_CONFIG_DATA = JSON.parse(response.result.data);
+            let section_data = PARSED_TEST_CONFIG_DATA['sections'];
+            let sec_count = (Object.keys(section_data)).length;
+            let html = `
+                <tr>
+                    <th style="padding:1px 20px; text-align:center;">S.No.</th>
+                    <th style="padding:1px 20px; text-align:center;">Section Name</th>
+                    <th style="padding:1px 20px; text-align:center;">Select Section</th>
+                </tr>`
+            for(let sec_index = 0; sec_index < sec_count; sec_index++){
+                html += `
+                    <tr>
+                        <td style="padding:2px 30px; text-align:center;">${sec_index + 1}</td>
+                        <td style="padding:2px 70px; text-align:center;">${section_data[sec_index]['sect_name'][1]}</td>
+                        <td style="padding:2px 70px; text-align:center;"><input type="checkbox" value="${sec_index}" checked></td>
+                    </tr>`;
+            }
+            $('#fetch_test_config_modal table').html(html);
+            $('#fetch_test_config_modal h4').html(`Select Sections to Import (Test ID: ${$(`input[name="import_test_id"]`).val()})`)
+            $('#fetch_test_config_modal').modal();
+        }
+        else{
+            generateAlert(false, response.msg);
+            $('#infoModal').modal("hide");
+        }
+        $('#ajax_loader').fadeOut();
+    });
+}
+
+function questionsTemplateSectionalLavel(sec_index){
+    let inputed_que_template = $(`#sec_que_template_${sec_index}`).val();
+    if (inputed_que_template.includes('2') || inputed_que_template.includes('1')) {
+        $(`#sec_total_option_${sec_index}`).removeAttr("disabled").prop("required", true);
+    } else {
+        $(`#sec_total_option_${sec_index}`).prop("disabled", true).val("");
+    }
+}
+
+function addQuestionDifficultyDropdownOption(tag_row, sec_index) {
+    current_que_tag = $(`#que_tags_${tag_row}`).val();
+    // question_difficulty dropdown options 
+    let difficulty_dropdown_option_maping = {
+        "" : 'Any',
+        "0": 'Easy',
+        "1": 'Medium',
+        "2": 'Hard'
+    };
+    let difficulty_dropdown_html = '';
+    // remove all difficulty options which are already used 
+    if(TAG_DIFFICULTY_MAPPING[current_que_tag]){
+        if(TAG_DIFFICULTY_MAPPING[current_que_tag].includes("")){
+            $(`.topic_tag_details_${tag_row}`).prop('disabled', true);
+            generateAlert(false, `You have already selected all possible combination of that "Tag" and "Que Difficulty", Please change the "Question tag" to continue.`);
+            return;
+        }
+        else {
+            $.each(TAG_DIFFICULTY_MAPPING[current_que_tag], function(id, difficulty) {
+                delete difficulty_dropdown_option_maping[difficulty];
+            });
+            delete difficulty_dropdown_option_maping[''];
+        }
+    } 
+
+    $.each(difficulty_dropdown_option_maping, function(difficulty_value, difficulty_name) {
+        difficulty_dropdown_html += `<option value="${difficulty_value}">${difficulty_name}</option>`;
+    });
+    $(`#que_difficulty_${QUE_TAG_COUNT-1}`).html(difficulty_dropdown_html);
+    if(Object.keys(difficulty_dropdown_option_maping).includes('')) {
+        $(`#que_difficulty_${QUE_TAG_COUNT-1}`).val('');
+    }
+    updateQuestions(tag_row, sec_index);
+}
+
+// function to create Question template dropdown options
+function generateQueTemplateDropdownOption(req_que_temp_dropdown_option = []) {
+    let que_temp_dropdown_option_mapping  = {
+        "1" : "Single Choice",
+        "2" : "Multiple Choice",
+        "3" : "True/False",
+        "4" : "Subjective Numeric",
+        "5" : "Subjective Non-Numeric"
+    };
+    let select_data_at_que_temp_dropdown_option_html = '';
+    if (req_que_temp_dropdown_option.length) {
+        select_data_at_que_temp_dropdown_option_html = 'selected';
+    }
+    let que_temp_dropdown_option_html = '';
+    $.each(que_temp_dropdown_option_mapping, function(que_temp, que_temp_name) {
+        if (req_que_temp_dropdown_option.length && !req_que_temp_dropdown_option.includes(que_temp)) {
+            return;
+        }
+        que_temp_dropdown_option_html += `<option value="${que_temp}" ${select_data_at_que_temp_dropdown_option_html}>${que_temp_name}</option>`;
+    });
+    return que_temp_dropdown_option_html;
+}
+
+function resetCardOnTaxonomyChange() {
+    SEC_COUNT = 0;
+    QUE_TAG_COUNT = 0;
+    TAG_DIFFICULTY_MAPPING = {};
+    SEC_LEVEL_ROW_COUNT = 0;
+    VISITED_L2_AND_L3_IN_SECTION = {};
+    PARSED_TEST_CONFIG_DATA = {};
+    $('.card_002, .card_003').fadeOut(500);    // Hide cards for Test name and section details
+    $('.test_detail').html('');    // Clear section details HTML
+    $('#add_section_btn_txt').html('Add sections');    // Rename button as it will changed to "Add More Sections" when section is created
+    $("input[name=test_name], input[name=duration], select[name=lang_supported], #mn_non_comp, #mx_non_comp").val("");    // Reset values in test details card
+    $('#duration').parent().parent().show();
+    $("input[name=disable_partial_marking], input[name=enable_sec_timing], input[name=enable_optional_sec]").prop('checked', false);
+    $('#mn_non_comp, #mx_non_comp').parent().parent().css('display', "none");
+    $('#lang_supported, input[name=disable_partial_marking], input[name=enable_sec_timing], input[name=enable_optional_sec], #import_test_config_btn').attr("disabled", false);    // Enable fields which are disabled at the time of adding section
 }

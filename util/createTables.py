@@ -33,6 +33,18 @@ CREATE DATABASE edugorilla_db
     This stores postive and negative marks for the current affairs like "{pos_marks: 1, neg_marks: 0.5}". This column is related with duplicate_current_affairs column.
 • show_article_individually
     This stores the boolean value if TRUE then single page articles will in show individually and if null then Articles will show in slide
+
+• extra_exam_data
+    This stores extra data of exams which includes exam rating and number of selected students.
+    {
+        "selected_students": "",
+        "exam_rating": ""
+    }
+• faq_data
+    This stores FAQ data of exams which includes faq_question_string and faq_answer_string.
+    {
+        [<Question String>, <Answer String>]
+    }
 '''
 eg_exams = '''
 CREATE TABLE eg_exams (
@@ -49,6 +61,7 @@ CREATE TABLE eg_exams (
     current_affairs_marking VARCHAR(255) DEFAULT NULL,
     show_article_individually BOOLEAN NOT NULL DEFAULT FALSE,
     extra_exam_data TEXT,
+    faq_data TEXT,
     PRIMARY KEY (ID),
     FOREIGN KEY (parent_id) REFERENCES eg_exams(ID)
 );
@@ -59,9 +72,6 @@ CREATE TABLE eg_exams (
     This stores the global popularity value of the section.
     So whenever any whitelabel clients imports section, they will get a copy of this value in their local table so that they will always have the freedom to re-arrange later.
     However if a priviledged client updates value in their local table, it will be reflected in this column as well. Hence new clients will get updated order values in future.
-
-• extra_exam_data
-    This stores extra data of exams which includes exam rating and number of selected students.
 
 • more_tests_coming
     This flag indicates to show whether the L2 single page should show more tests coming or not
@@ -123,12 +133,14 @@ To store meta data of tests
         Only tests that are owned by whitelabel priviledged client id & current domain's id will be shown.
     • visibility
         This column decides the visibility of the tests. Tests can be in the below levels of visibility:
-            1. Published    : Not displayed to user
-                              visibility - 9
-            2. In Review    : Test just uploaded and is under review. It will not be displayed to user.
-                              visibility - 7
-            3. Archieve     : Test just kept for historical purpose
-                              visibility - 5
+            1. Published        : Not displayed to user
+                                  visibility - 9
+            2. In Review        : Test just uploaded and is under review. It will not be displayed to user.
+                                  visibility - 7
+            3. Under Creation   : User adding or updating the question. It will not be displayed to user.
+                                  visibility - 6
+            4. Archieve         : Test just kept for historical purpose
+                                  visibility - 5
         Main intention behind this is to keep the test invisible, as content team is adding questions.
         Only after the test is totally created, it should be visible to users.
         Tests which are not visible, and owned by the current domain's id, it will appear in "wl_admin" inside "Publish Pending"
@@ -157,6 +169,42 @@ To store meta data of tests
         Store the last date when marks for all questions of a test were updated
     • total_question_count
         Store the total no. of questions in a test
+    • topic_wise_created_test_configuration
+        Store the data for topic wise test creation:
+        e.g.:
+        {
+            "lang_supported": <list>,       # all supported language
+            "duration": <int>,              # duration in second
+            "sec_timing": <Boolean>,              # sec_timing either True or False
+            "sections": {
+                "<section_index>": {
+                    "topic_tag": [
+                        {
+                            "tag_id": <int>,            #This id is the primary key of eg_global_question_tags table
+                            "qtmpl_list": <list>,     # code of all selected q_tmpl
+                            "total_options_allowed": <int>,
+                            "difficulty_level": <int>,  # code of all selected qd_id
+                            "total_questions_added": <int>,
+                            "pos_marks": <float>,
+                            "neg_marks": <float>
+                        }
+                    ],
+                    "selected_source_exams": {
+                        <l2_id>: {
+                            <l3_id>: [l4_ids]
+                        }
+                    },
+                    "sect_name": {
+                        <str_lang_code>: <str>        # key is lang_code and value is section name
+                    },
+                    "pos_marks_list": <list>,     # store all +ve marks
+                    "neg_marks_list": <list>,     # store all -ve marks
+                    "sec_qtmpl_list": <list>,
+                    "total_option": <int>,
+                    "sec_time":  <int>            # sec_time in second
+                }
+            }
+        }
     • topic_wise_test
         if the test is create by question topic then it should be true
 
@@ -176,7 +224,7 @@ CREATE TABLE eg_test_meta (
     test_submitted_count INTEGER NOT NULL DEFAULT 0,
     test_free BOOLEAN NOT NULL DEFAULT FALSE,
     visibility NUMERIC(1) NOT NULL DEFAULT 7,
-    origin_source VARCHAR(5),
+    origin_source VARCHAR(8),
     origin_wl_id INTEGER NOT NULL,
     popularity INTEGER NOT NULL DEFAULT 0,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
@@ -197,6 +245,7 @@ CREATE TABLE eg_test_meta (
     test_qc_pass BOOLEAN NOT NULL DEFAULT FALSE,
     last_date_marks_updated TIMESTAMP WITH TIME ZONE,
     total_question_count INTEGER DEFAULT NULL,
+    topic_wise_created_test_configuration TEXT,
     topic_wise_test BOOLEAN,
     PRIMARY KEY (ID),
     FOREIGN KEY (ID) REFERENCES eg_tests(ID),
@@ -206,8 +255,12 @@ CREATE TABLE eg_test_meta (
 
 '''
 To store the data for eg_l2_exam_article_data
+    • l2_id
+        ID of Level 2 exams
+    • seo_post_title
+        HTML page title which is used for optimization by SEO team and to show article header on the top most of exam article page
     • post_title
-        Title of the article related to the l2 exam.
+        Title of the article related to the l2 exam. It is used at the heading of the article in article page
     • post_sidebar_title
         Sub-title of the article related to the l2 exam.
     • post_body
@@ -232,12 +285,12 @@ To store the data for eg_l2_exam_article_data
                               visibility - 5
     • meta_tags_data
         meta data related to the l2 exam
-
 '''
 eg_l2_exam_article_data = '''
 CREATE TABLE eg_l2_exam_article_data (
     ID SERIAL NOT NULL,
     l2_id INTEGER NOT NULL,
+    seo_post_title VARCHAR(255) NOT NULL,
     post_title VARCHAR(255) NOT NULL,
     post_sidebar_title VARCHAR(255) NOT NULL,
     post_body TEXT NOT NULL,
@@ -369,6 +422,10 @@ CREATE TABLE eg_%s_classroom_assistance_open_tests (
 ############################
 
 # For temporary token generated during signups
+'''
+    • custom_usermeta
+        Used to store DS of custom user data such as coaching name, DOB, father's name, school name, collage name, etc
+'''
 
 eg_signup_temp_session = '''
 CREATE TABLE eg_%s_signup_temp_session (
@@ -382,6 +439,7 @@ CREATE TABLE eg_%s_signup_temp_session (
     xda_device_id INTEGER NOT NULL,
     android_app_package_version_id INTEGER,
     date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    custom_usermeta TEXT,
     PRIMARY KEY (ID),
     FOREIGN KEY (xda_device_id) REFERENCES eg_xda_devices(ID),
     FOREIGN KEY (android_app_package_version_id) REFERENCES eg_android_app_package_versions(ID)
@@ -431,9 +489,22 @@ CREATE TABLE eg_%s_users (
 Currently defined meta_keys
     • city
     • state
-    • qualification     - Highest Qualification
-    • coi               - Ids of L2s which user choose
-    • profile_pic
+    • qualification                  - Highest Qualification (mandatory for client: 189)
+    • coi                            - Ids of L2s which user choose
+    • profile_pic                    
+    • coaching_branch                - (mandatory for client: 189)
+    • school_college_name            - (mandatory for client: 189, 558)
+    • course_enrolled_for            - (mandatory for client: 189)
+    • dob                            - (mandatory for client: 479)
+    • class_name                     - (mandatory for client: 479)
+    • coaching_name                  - (mandatory for client: 479)
+    • father_name                    - (mandatory for client: 479)
+    • whatsapp_no                    - (Optinal)
+    • vle_id                         - Save for eDwaar (Optinal)
+    • job_profile                    - (mandatory for client: 28)
+    • emp_type                       - (mandatory for client: 28)
+    • clg_name                       - College Name (mandatory for client: 28)
+    • login_android_device_data      - Login Device Data (Optinal)
 '''
 eg_usermeta = '''
 CREATE TABLE eg_%s_usermeta (
@@ -802,7 +873,7 @@ CREATE TABLE eg_%s_coupons (
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     expiry_date TIMESTAMP WITH TIME ZONE NOT NULL,
     local_id INTEGER,
-    batch_id INTEGER NOT NULL,
+    batch_id INTEGER,
     alloted_user_id INTEGER,
     PRIMARY KEY(ID),
     FOREIGN KEY (coupongroup_id) REFERENCES eg_coupon_groups(ID),
@@ -1545,10 +1616,57 @@ Currently below are the defined feature keys:
                 'razorpay_api_key': 'XXXXXXXXXXX',
                 'razorpay_api_secret': 'XXXXXXXXXXX'
             }
+    
     • ft_allow_online_tests
         Idea:
             Presence of this key in table would enable the client access online tests.
 
+    • ft_homepage_exam_vertical_data
+        Idea:
+            Presence of this key in table would allow to show all level at homepage in vertical view.
+    
+    • ft_show_in_review_tests
+        Idea:
+            Presence of this key in table would enable the client to show both 'In Review' & 'Published' tests in the site.
+
+    • ft_hide_packages
+        Idea:
+            Presence of this key in table hides the packages for clients.
+
+    • ft_test_security_mechanisms
+        Idea:
+            Presence of this key in table would enable the submit warning popup while student try to escape from test.
+
+    • ft_show_quizes
+        Idea:
+            Presence of this key in table would enable the client to show Quizes.
+
+    • ft_dynamic_test_creation
+        Idea:
+            Presence of this key in table would enable the client to access dynamic test creation.
+
+    • ft_show_news_and_current_affairs
+        Idea:
+            Presence of this key in table would enable the client to show News and Current Affairs.
+
+    • ft_upcoming_revenue_sharing
+        Idea:
+            Presence of this key in table would enable the cap limit of runtime settlement of revenue with the client.
+            Value of this key is 
+            {
+                'cap_limit' : <float>                                  # Asked cap limit value
+                'cap_limit_revenew_model' : <dictionary>               # Revenue model after cap limit exceeded
+                'cap_limit_type' : <string>                            # Possible values: "transaction_count", "transaction_amount", "cap_limit_date" 
+            }
+            "cap_limit_type" key documentation: The idea of the value of this key are documented below:
+                • transaction_count : cap limit based on Client's Total Transaction Count
+                • transaction_amount : cap limit based on Client's Total Transaction Amount
+                • cap_limit_date : Cap limit based on a particular expiry date and Upcoming revenue will be applied at the end of that given date. The date-time string will save in the format of "%Y-%m-%d %H:%M:%S %z", for example, '2021-7-10 23:59:59 +0530'
+
+    • ft_hide_android_paid_tests
+        Idea:
+            Presence of this key in table would hide the paid tests that are shown in Android app. This is done as a temporary solution
+            to bypass Android Payment Policy Violation issues raised by Google, until we fully implement Google Play In-App billing method
 '''
 eg_whitelabel_client_features = '''
 CREATE TABLE eg_whitelabel_client_features (
@@ -2577,6 +2695,7 @@ CREATE TABLE eg_l2_user_mapping (
     • sec_id                   : It is the ID of each section in the l5 test.
     • q_id                     : Question ID.
     • pid                      : Passage ID.
+    • order_sign_idx_1         : Stores the group code for all question belonging to curret question's group (convention is to keep it 1 more than the previous group code)
     • que_topic_id             : Topic ID related to question.
     • lang_id                  : Language ID for each language. e.g. 1 for English, 2 for Hindi, etc.
     • que_signature            : Contains hash code of concatinated "question string" and "correct option"
@@ -2599,6 +2718,7 @@ CREATE TABLE eg_global_question_tag_mapping (
     sec_id VARCHAR(255) NOT NULL,
     q_id VARCHAR(255) NOT NULL,
     pid VARCHAR(255),
+    order_sign_idx_1 INTEGER NOT NULL,
     que_topic_id INTEGER NOT NULL,
     lang_id INTEGER NOT NULL,
     que_signature VARCHAR(255),
@@ -2985,6 +3105,34 @@ CREATE TABLE eg_%s_question_question_pass_tracking (
     UNIQUE (test_id, sec_id, q_id, lang_code, status)
 );
 '''
+
+'''
+Holds records of origin and destinition source 
+    • dest_l5_id                        : L5 ID of a destination test
+    • dest_sec_id                       : Section ID of destination test
+    • dest_q_id                         : Question ID of destination test
+    • question_source_location          : Store the source location of question in JSON Format
+                                          {
+                                              'l5_id': L5 ID of source test,
+                                              'sec_id': Section ID of source test,
+                                              'q_id': Question ID of source test 
+                                          }
+    • date_created                      : Timestamp when new test is created
+
+'''
+eg_dtc_question_origin_source = '''
+CREATE TABLE eg_dtc_question_origin_source (
+    ID SERIAL NOT NULL,
+    dest_l5_id INTEGER NOT NULL,
+    dest_sec_id VARCHAR(255) NOT NULL,
+    dest_q_id VARCHAR(255) NOT NULL,
+    question_source_location TEXT NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (dest_l5_id) REFERENCES eg_tests(ID),
+    UNIQUE (dest_l5_id, dest_sec_id, dest_q_id)
+);
+'''
 ################################################################################################################
 
 ################################################################################################################
@@ -3075,6 +3223,7 @@ Used to store cron script data
       5. autoUpdateColumnQueSignature.py
       6. duplicateCurrentAffairsL3L4L5.py
       7. autoUpdateL2ArticleOverview.py
+      8. mergePassageWithQuestionStringAccordingL2Id.py
 '''
 # last_executed column has no default value as for the script which is running for the first time don't have last executed time.
 
@@ -3104,50 +3253,51 @@ CREATE TABLE eg_cron_services_log (
 
 '''
 Stores records of Books
-    • ID                    : Store the serial no.
-                              i.e. Book Id
-    • test_url              : Store the test_url
-    • isbn                  : Store the Book isbn number
-    • edition               : Store the edition
-    • orig_price            : Store the original price (Maximum Retail Price / MRP)
-    • curr_price            : Store the current price (Net Selling Price / NSP)
-    • orig_price_hard_cover : Store the original price (Maximum Retail Price / MRP)
-    • curr_price_hard_cover : Store the current price (Net Selling Price / NSP)
-    • orig_price_ebook      : Store the original price (Maximum Retail Price / MRP)
-    • curr_price_ebook      : Store the current price (Net Selling Price / NSP)
-    • book_title            : Store the book title
-    • book_subtitle         : Store book subtitle
-    • book_volume           : Store book volume
-    • cover_page_data       : Store the data which are used in book cover page
-    • about_the_exam        : Store the Content of About the exam page
-    • l1_name               : Store the Exam name
-    • exam_cutoff           : Store thr cutoff of the exam
-    • all_img_links         : Store the all img path which are generated.
-                              1. Book Front Cover
-                              2. Book After Front Cover
-                              3. Book Back Cover
-                              4. QR Code
-                              5. Amazon Demand Page
-                              6. Repro Demand Page
-    • book_data_list        : Store the json of List of all chapters hierarchy list
-    • table_of_content_list : Store the json of "Table of Content page" data
-    • created_files         : Store List of those files which are generated in Docx format
-    • date_created          : Store the Date in TIMESTAMP Format when book is created
-    • status                : Store the status in numeric format
-                              0 = Pending, 1 = Processing, 2 = Completed
-    • created_by            : Store user's id who created a book 
-    • total_pages_in_book   : Store the total number of pages in a book.
-    • all_merged_pdf_files  : Store the file path of final pdf files.
-    • flipkart_pod_status   : Store the status of flipkart POD, that a particular book is available or not at flipkart.
-    • info_last_updated     : Store the Date in TIMESTAMP Format when book information(Book Cover, Copyright page, About the exam) is updated or created.
-    • content_last_updated  : Store the Date in TIMESTAMP Format when book content is updated or created.
-    • book_type             : Store the type of book. Following are the book type with their Integer Keys:
-                                1. l2_wise     : 1
-                                2. topic_wise  : 2
-    • extra_book_details    : Store the extra book info in json format. For now we have only one key in this json.
-                              {
-                                  print_solution_in_book: 0 or 1    # Here 0 means we will not print the solution
-                              }
+    • ID                            : Store the serial no.
+                                        i.e. Book Id
+    • test_url                      : Store the test_url
+    • isbn                          : Store the Book isbn number
+    • edition                       : Store the edition
+    • orig_price                    : Store the original price (Maximum Retail Price / MRP)
+    • curr_price                    : Store the current price (Net Selling Price / NSP)
+    • orig_price_hard_cover         : Store the original price (Maximum Retail Price / MRP)
+    • curr_price_hard_cover         : Store the current price (Net Selling Price / NSP)
+    • orig_price_ebook              : Store the original price (Maximum Retail Price / MRP)
+    • curr_price_ebook              : Store the current price (Net Selling Price / NSP)
+    • book_title                    : Store the book title
+    • book_subtitle                 : Store book subtitle
+    • book_volume                   : Store book volume
+    • cover_page_data               : Store the data which are used in book cover page
+    • about_the_exam                : Store the Content of About the exam page
+    • l1_name                       : Store the Exam name
+    • exam_cutoff                   : Store thr cutoff of the exam
+    • all_img_links                 : Store the all img path which are generated.
+                                        1. Book Front Cover
+                                        2. Book After Front Cover
+                                        3. Book Back Cover
+                                        4. QR Code
+                                        5. Amazon Demand Page
+                                        6. Repro Demand Page
+    • book_data_list                : Store the json of List of all chapters hierarchy list
+    • table_of_content_list         : Store the json of "Table of Content page" data
+    • created_files                 : Store List of those files which are generated in Docx format
+    • date_created                  : Store the Date in TIMESTAMP Format when book is created
+    • status                        : Store the status in numeric format
+                                          0 = Pending, 1 = Processing, 2 = Completed
+    • created_by                    : Store user's id who created a book 
+    • total_pages_in_book           : Store the total number of pages in a book.
+    • all_merged_pdf_files          : Store the file path of final pdf files.
+    • flipkart_pod_status           : Store the status of flipkart POD, that a particular book is available or not at flipkart.
+    • info_last_updated             : Store the Date in TIMESTAMP Format when book information(Book Cover, Copyright page, About the exam) is updated or created.
+    • content_last_updated          : Store the Date in TIMESTAMP Format when book content is updated or created.
+    • book_type                     : Store the type of book. Following are the book type with their Integer Keys:
+                                        1. l2_wise     : 1
+                                        2. topic_wise  : 2
+    • extra_book_details            : Store the extra book info in json format. For now we have only one key in this json.
+                                        {
+                                            print_solution_in_book: 0 or 1    # Here 0 means we will not print the solution
+                                        }
+    • origin_book_id_for_cloning    : Store the book id of source book from where we clone the book. Generally this feature will used when we want to create a book without solution 
 '''
 eg_book_details = '''
 CREATE TABLE eg_book_details(
@@ -3184,7 +3334,9 @@ CREATE TABLE eg_book_details(
     book_type INTEGER NOT NULL,
     l2_id REFERENCES eg_exams(ID),
     extra_book_details TEXT,
+    origin_book_id_for_cloning INTEGER,
     PRIMARY KEY (ID),
+    FOREIGN KEY (origin_book_id_for_cloning) REFERENCES eg_book_details(ID),
     CONSTRAINT eg_book_details_isbn_minimum_length CHECK(LENGTH(isbn) = 13)
 );
 '''
@@ -3338,6 +3490,32 @@ CREATE TABLE eg_tracking_question_deletion (
     FOREIGN KEY (user_id) REFERENCES eg_1_users(ID)
 );
 '''
+
+'''
+This table is used to track, at which test what type of activity was performed at which time.
+    • l5_id                         : Store L5 ID
+    • user_id                       : ID of user who perform any activity at the L5
+    • activity_type                 : Store which type of operation was performed. The following are the activity with their integer keys
+                                        • Update Visibility            : 1
+                                        • Update Pricing (Free/Paid)   : 2
+    • activity_change_description   : Previous: <>
+                                      Changed to: <>
+    • date_created                  : The time at which the user perform any activity at the test
+'''
+
+eg_tracking_test_visibility_and_pricing_update = '''
+CREATE TABLE eg_tracking_test_visibility_and_pricing_update (
+    ID SERIAL NOT NULL,
+    l5_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    activity_type NUMERIC(1) NOT NULL,
+    activity_change_description TEXT NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (l5_id) REFERENCES eg_tests(ID),
+    FOREIGN KEY (user_id) REFERENCES eg_1_users(ID)
+);
+'''
 ################################################################################################################
 
 
@@ -3382,7 +3560,7 @@ CREATE TABLE eg_affiliate_client_revenue_relationship (
     razor_pay_account_id TEXT NOT NULL,
     revenue_relationship_model_code INTEGER NOT NULL,
     revenue_relationship_breakdown TEXT NOT NULL,
-    currently_active BOOLEAN NOT NULL DEFAULT FALSE,
+    currently_active BOOLEAN DEFAULT FALSE,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY(ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
@@ -3500,6 +3678,8 @@ async def addMainTables(pool):
             await connection.execute(eg_tracking_testseries_book_project_activities)
             await connection.execute(eg_tracking_l2_single_page_details)
             await connection.execute(eg_tracking_question_deletion)
+            await connection.execute(eg_tracking_test_visibility_and_pricing_update)
+            await connection.execute(eg_dtc_question_origin_source)
             await connection.execute(eg_user_tracking_for_update_solution)
             await connection.execute(eg_analytics_android_app_rating)
             await connection.execute(eg_analytics_android_app_crashes)

@@ -37,6 +37,24 @@
         vertical-align: middle;
     }
 </style>
+{% if r_data.get('id') == 369 %}
+<style>
+    .feedbk_btn {
+        background-color: #0077FF !important;
+        box-shadow: unset !important;
+    }
+    .edith .shadow-sm {
+        box-shadow: unset !important;
+    }
+    .edith .btn-primary {
+        background-color: #0077FF !important;
+        border-color: #0077FF !important;
+    }
+    .edith .text-gray-800 {
+        color: #212121 !important;
+    }
+</style>
+{% end %}
 {% end %}
 
 {% block body %}
@@ -926,6 +944,22 @@
                             </div>
                         </div>
                     </div>
+                    <div ng-if="question_source_location">
+                        <div class="ts_report_second" style="margin-top: 5px;" ng-show="show_single_data.length > 0">
+                            <div class="ts_ques_detail">
+                                <div class="ts_repo_heading">
+                                    <div class="text-center">
+                                        <h4 class="text-primary font-weight-bold">Question Source Location</h4>
+                                    </div>
+                                </div>
+                                <div class="exm_reporttabcontent text-center">
+                                    <div>
+                                        <button class="btn btn-light btn-xs" type="button" ng-click="buildQuestionOriginUrl()" ng-bind="vernacularStaticTextContent['no_show'][6]"></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    <div>
                 </div>
             </div>
         </div>
@@ -1099,33 +1133,6 @@
     window.onafterprint = function() {
         $('.full_screen_btn').show();
     };
-
-
-    jQuery(document).ready(function($){
-        $(".left-NwQs_paddle").click (function(){
-			var slideAmount = $(".NwQs_ExamName_scroll")[0].children[0].clientWidth;
-			$(".NwQs_ExamName_scroll").animate({scrollLeft: ($(".NwQs_ExamName_scroll").scrollLeft() - slideAmount) + "px"});
-		});
-		$(".right-NwQs_paddle").click (function(){
-			var slideAmount = $(".NwQs_ExamName_scroll")[0].children[0].clientWidth;
-			$(".NwQs_ExamName_scroll").animate({scrollLeft: ($(".NwQs_ExamName_scroll").scrollLeft() + slideAmount) + "px"});
-		});
-		$(".NwQs_ExamName_scroll").scroll(function(){
-			var element = $(".NwQs_ExamName_scroll");
-			if(element.scrollLeft() > 0) {
-				$(".left-NwQs_paddle").show();
-			}
-			else {
-				$(".left-NwQs_paddle").hide();
-			}
-			if(element[0].clientWidth + element.scrollLeft() < element[0].scrollWidth ) {
-				$(".right-NwQs_paddle").show();
-			}
-			else {
-				$(".right-NwQs_paddle").hide();
-			}
-        });
-    });
 
     function expandImage(el) {
         let img_scr = $(el).attr('src');

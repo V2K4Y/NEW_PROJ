@@ -6,7 +6,7 @@ from urllib.parse import urlencode
 import tornado.ioloop
 from tornado.web import authenticated, escape
 
-from settings import seo_transform, userTestAccessEligibility, getWhitelabelClientMediaLocation, sanitizePhoneNo
+from settings import seo_transform, userTestAccessEligibility, getWhitelabelClientMediaLocation, sanitizePhoneNo, checkTestAlreadySubmittedForDelayedShowResultClients
 
 from .base import BaseHandler, privdomainauthenticated
 from .sso_utils import crossDomainCookie_DELETE, autoLoginSignupSSO
@@ -62,6 +62,13 @@ class Signup(BaseHandler):
         if self.current_user is not None:
             return self.redirect("/")
         # signup.js will take care of any 'next' argument appended in url
+        singup_not_allowed_client_id = 431
+        if self.eg_hosttable_prefix == singup_not_allowed_client_id:
+            current_url = self.request.uri
+            # Replace the base url with login
+            url = current_url.replace(current_url.split('?')[0], "/login")
+            return self.redirect(url)
+
         if self.isMobile():
             self.render("mobile/signup.html", r_data=self.eg_hosttable_meta)
         else:
@@ -94,8 +101,8 @@ class Logout(BaseHandler):
 class HomePage(BaseHandler):
     def get(self):
         data = {
-                'homepage_black_strip_path': '/%s/%s.json' % (os.getenv('HOMEPAGE_BLACK_STRIP_PATH'), self.eg_hosttable_prefix)
-            }
+            'homepage_black_strip_path': '/%s/%s.json' % (os.getenv('HOMEPAGE_BLACK_STRIP_PATH'), self.eg_hosttable_prefix)
+        }
         if self.isMobile():
             return self.render('mobile/homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
         else:
@@ -184,7 +191,7 @@ class ECatalog_L2Single(BaseHandler):
                 q = '''
                     SELECT L0.ID AS l0_id, COALESCE(EES.exam_name, L0.exam_name) AS l0_name,
                            L1.ID AS l1_id, COALESCE(EES_L1.exam_name, L1.exam_name) AS l1_name, COALESCE(EES_L2.exam_name, L2.exam_name) AS l2_name,
-                           L2.seo_page_title, L2.seo_exam_name, L2.show_article_individually
+                           L2.seo_page_title, L2.seo_exam_name
                     FROM eg_exams AS L2
                     INNER JOIN eg_%s_exam_subscription AS EES_L2 ON EES_L2.ID = L2.ID
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
@@ -214,12 +221,8 @@ class ECatalog_L2Single(BaseHandler):
             'seo_l2_name': res['seo_exam_name'],
             'L2Single_desc_path': file_abspath,
             'priv_L2Single_desc_path': priv_file_abspath,
-            'current_year': datetime.now().year,
-            'show_article_individually': 1
+            'current_year': datetime.now().year
         }
-        if self.eg_hosttable_prefix == int(os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')):
-            if not res['show_article_individually']:
-                data['show_article_individually'] = 0
         if self.eg_hosttable_prefix == 489:
             data['seo_l2_name'] = res['l2_name']       # Replace seo_exam_name to exam_name
 
@@ -441,8 +444,8 @@ class TestApp(BaseHandler):
         l5_id = int(l5_id)
         ############################################################################################
         # Recritment Portal specific requirement
-        if self.eg_hosttable_prefix == self.settings['recruitment_client_id']:
-            if await testAlreadySubmitted(self, l5_id=l5_id):
+        async with self.settings['pool'].acquire() as connection:
+            if await checkTestAlreadySubmittedForDelayedShowResultClients(self, connection, l5_id=l5_id):
                 return self.redirect("/exams/recruitment_test_status")
        ############################################################################################
         # Check if user is eligible to open the test using any active package check, and occasional test allotment if classroom assistence is enabled.
@@ -554,8 +557,8 @@ class MyTests(BaseHandler):
 class MyReport(BaseHandler):
     @authenticated
     async def get(self, report_id):
-        if self.eg_hosttable_prefix == self.settings['recruitment_client_id']:
-            if await testAlreadySubmitted(self, report_id=int(report_id)):
+        async with self.settings['pool'].acquire() as connection:
+            if await checkTestAlreadySubmittedForDelayedShowResultClients(self, connection, report_id=int(report_id)):
                 return self.redirect("/exams/recruitment_test_status")
         if self.isMobile():
             self.render("mobile/test_report.html", r_data=self.eg_hosttable_meta)
@@ -566,8 +569,8 @@ class MyReport(BaseHandler):
 class MyReportPDF(BaseHandler):
     @authenticated
     async def get(self, report_id):
-        if self.eg_hosttable_prefix == self.settings['recruitment_client_id']:
-            if await testAlreadySubmitted(self, report_id=int(report_id)):
+        async with self.settings['pool'].acquire() as connection:
+            if await checkTestAlreadySubmittedForDelayedShowResultClients(self, connection, report_id=int(report_id)):
                 return self.redirect("/exams/recruitment_test_status")
         self.render("test_report_pdf.html", r_data=self.eg_hosttable_meta)
 
@@ -608,7 +611,8 @@ class LiveClasses(BaseHandler):
 
 class PackageDetails(BaseHandler):
     def get(self, pack_id):
-        if self.eg_hosttable_meta['payu_exclusive'] and not self.current_user:
+        allow_only_logged_in_user_client_id = 431
+        if (self.eg_hosttable_meta['payu_exclusive'] or self.eg_hosttable_prefix == allow_only_logged_in_user_client_id) and not self.current_user:
             # For payu_exclusive client, old payment page is used. Hence user should be signed in.
             url = self.get_login_url()
             next_url = self.request.uri
@@ -624,10 +628,7 @@ class PackageDetails(BaseHandler):
 
 class WhitelabelEnquiryLandingPage(BaseHandler):
     def get(self):
-        if self.isMobile():
-            self.render("mobile/whitelabel_landing_page.html", r_data=self.eg_hosttable_meta)
-        else:
-            self.render("whitelabel_landing_page.html", r_data=self.eg_hosttable_meta)
+        self.redirect('/test-series-solution-for-coaching-classes')
 
 class WhitelabelEnquiryNewLandingPage(BaseHandler):
     def get(self):
@@ -679,33 +680,19 @@ class UsedCouponAnalytics(BaseHandler):
     @authenticated
     async def get(self):
         '''
-        DS for clients and their users who have allowed to access Coupon Analytics
-        The first keys of DS is Client ID and second key which is value for first key is User_ID
-        The value of User_ID is the Array of Coupons realted to a particular user
-        COUPON_DS_WITH_CLIENT_AND_USER = {
-                client_id: {
-                    user_1_id : ["coupon_1", "coupon_2"],
-                    user_2_id: ["coupon_1", "coupon_2"]
-                }
-            }
+        COUPON_DATA consist of Array of Coupons realted to the particular current_user
+        COUPON_DATA = ["coupon_1", "coupon_2"]
         '''
-        COUPON_DS_WITH_CLIENT_AND_USER = {
-            1 : {
-                2029766: ['akhiledu'],
-                2107144: ['uotedug'],
-                2319213: ['iiser21'],
-                2334337: ['sg10'],
-                2372502: ['tushar21'],
-                2406983: ['tgm21'],
-                2399811: ['nimcet21'],
-                2491080: ['sahil30'],
-                2535015: ['engn21', 'gter21', 'aman21'],
-                2607006: ['krati04']
-            }
-        }
+        async with self.settings['pool'].acquire() as connection:
+            q = '''
+                SELECT coupon_code FROM eg_%s_coupons WHERE alloted_user_id = $1;
+            ''' % self.eg_hosttable_prefix
+            db_res_coupon = await connection.fetch(q, self.current_user)
+        COUPON_DATA = [res['coupon_code'] for res in db_res_coupon]
 
-        # Check client and user in ds if not present then return default 404 page
-        if (self.eg_hosttable_prefix not in COUPON_DS_WITH_CLIENT_AND_USER) or (self.current_user not in COUPON_DS_WITH_CLIENT_AND_USER[self.eg_hosttable_prefix]):
+
+        # Check coupon_code is available for the current_user if not present then return default 404 page
+        if not COUPON_DATA:
             return self.settings['default_handler_class'].get(self)
         action = self.get_argument('action', None)
 
@@ -713,12 +700,12 @@ class UsedCouponAnalytics(BaseHandler):
             return self.render('analytics/used_coupon_analytics.html', rdata=self.eg_hosttable_meta)
 
         elif action == 'get_coupon':
-            return self.write_api_response(COUPON_DS_WITH_CLIENT_AND_USER[self.eg_hosttable_prefix][self.current_user])
+            return self.write_api_response(COUPON_DATA)
 
         elif action == 'get_data':
             coupon_code = await self.sanitize_input(self.get_argument('coupon_code'))
-            # If coupon code is not found in ds then return zero data
-            if coupon_code not in COUPON_DS_WITH_CLIENT_AND_USER[self.eg_hosttable_prefix][self.current_user]:
+            # If coupon_code is not found in COUPON_DATA then return zero data
+            if coupon_code not in COUPON_DATA:
                 return self.write_api_response({'total_count': 0})
 
             page = int(self.get_argument('page', 1))
@@ -757,36 +744,6 @@ class Default404Handler(BaseHandler):
         else:
             self.render("404.html", r_data=self.eg_hosttable_meta)
 ##############################################
-
-
-async def testAlreadySubmitted(self, l5_id=None, report_id=None):
-    # For admins allow to open test independant of previous history
-    if self.access_level <= 8:
-        return False
-
-    # Allow to open test or report only of the past given test was 15 days ago
-    async with self.settings['pool'].acquire() as connection:
-        if l5_id is not None:
-            q = '''
-                SELECT COUNT(1)
-                FROM eg_%s_user_report
-                WHERE user_id=$1
-                      AND test_id=$2
-                      AND date_submitted BETWEEN NOW() - INTERVAL '15 DAY' AND NOW();
-                ''' % self.eg_hosttable_prefix
-            if not await connection.fetchval(q, self.current_user, l5_id):
-                return False
-
-        elif report_id is not None:
-            q = '''
-                SELECT COUNT(1)
-                FROM eg_%s_user_report
-                WHERE ID=$1
-                      AND date_submitted BETWEEN NOW() - INTERVAL '15 DAY' AND NOW();
-                ''' % self.eg_hosttable_prefix
-            if not await connection.fetchval(q, report_id):
-                return False
-        return True
 
 
 class AboutUs(BaseHandler):
@@ -857,11 +814,11 @@ class DisclaimerPage(BaseHandler):
 class ExamArticle(BaseHandler):
     async def get(self, url_slug):
         action = self.get_argument('action', None)
-
+        pextn = self.get_argument('pextn', None)       # This argument is used and set as 'true' when the page is opened in Android
         if action is None:
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT L0.id AS l0_id, L1.id AS l1_id, L2.id AS l2_id, L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L2.seo_page_title, EEAD.post_title
+                    SELECT L0.id AS l0_id, L2.id AS l2_id, L0.exam_name AS l0_name, L2.exam_name AS l2_name, EEAD.seo_post_title
                     FROM eg_exams AS L2
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id 
@@ -869,25 +826,29 @@ class ExamArticle(BaseHandler):
                     WHERE EEAD.post_url_slug = $1;
                     '''
                 db_result = await connection.fetchrow(q, url_slug)
-            data = dict()
+            
             if db_result:
                 data = {
                     'L0_name': db_result['l0_name'],
-                    'L1_name': db_result['l1_name'],
                     'L2_name': db_result['l2_name'],
                     'L0_id': db_result['l0_id'],
-                    'L1_id': db_result['l1_id'],
-                    'L2_id': db_result['l2_id'],
                     'L0_url': seo_transform(db_result['l0_name']),
                     'L2_url': '/tests/%s/%s' % (db_result['l2_id'], seo_transform(db_result['l2_name'])),
-                    'post_title': db_result['post_title'],
-                    'seo_page_title': db_result['seo_page_title']
+                    'seo_post_title': db_result['seo_post_title']
                 }
 
-            if self.isMobile():
-                self.render("mobile/exam_article.html", data=data, r_data=self.eg_hosttable_meta)
+                if self.isMobile():
+                    r_data = self.eg_hosttable_meta
+                    # When the page will open in android the header and footer will be hidden 
+                    if pextn:
+                        r_data = {**r_data, **{'hide_header_menu_and_popup': True, 'hide_footer': True}}
+                        
+                    self.render("mobile/exam_article.html", data=data, r_data=r_data)
+                else:
+                    self.render("exam_article.html", data=data, r_data=self.eg_hosttable_meta)
+            
             else:
-                self.render("exam_article.html", data=data, r_data=self.eg_hosttable_meta)
+                return self.settings['default_handler_class'].get(self) # Explicitly generating 404 page
 
         elif action == 'get_article_details':
             get_l2_article_links = self.get_argument('get_l2_article_links', None)
@@ -896,7 +857,7 @@ class ExamArticle(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT post_title, post_sidebar_title, post_body, last_update::TEXT
+                    SELECT post_title, post_sidebar_title, post_body, seo_post_title, last_update::TEXT
                     FROM eg_l2_exam_article_data
                     WHERE post_url_slug = $1 AND visibility = 9;
                     '''
@@ -906,7 +867,7 @@ class ExamArticle(BaseHandler):
                     q = '''
                         SELECT post_title, post_url_slug, post_sidebar_title
                         FROM eg_l2_exam_article_data
-                        WHERE l2_id = (SELECT ELEAD.l2_id FROM eg_l2_exam_article_data AS ELEAD WHERE ELEAD.post_url_slug = $1 limit 1) AND visibility = 9;
+                        WHERE l2_id = (SELECT ELEAD.l2_id FROM eg_l2_exam_article_data AS ELEAD WHERE ELEAD.post_url_slug = $1 limit 1) AND visibility = 9 ORDER BY popularity;
                         '''
                     db_result_article_links = await connection.fetch(q, url_slug)
 
@@ -918,6 +879,7 @@ class ExamArticle(BaseHandler):
                     "post_sidebar_title": db_result_article_details['post_sidebar_title'],
                     "post_body": db_result_article_details['post_body'],
                     "date_published": db_result_article_details['last_update'],
+                    "seo_post_title": db_result_article_details['seo_post_title'],
                     "author_name" : 'Aman Rai',
                     "author_pic" : '/static/images/pr.png?v=d1aa71ace92cbf282661374e0d2ca789'
                 }

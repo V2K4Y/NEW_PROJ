@@ -212,6 +212,10 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
             let html_lable = `<span style="align : center;">${client_name}</span><button class="btn btn-sm btn-primary" data-dismiss="modal" aria-label="Close" onclick="enableTPlus2('${client_name}', '${client_id}');" style="margin-left: 20px;">Enable T+2</button>`;
             $('#clients_detail_modal_label').html(html_lable);
         }
+        if(ft_allow_runtime_revenue_sharing) {
+            let html_lable = `<span style="align : center;">${client_name}</span><button class="btn btn-sm btn-primary" data-dismiss="modal" aria-label="Close" onclick="disableTPlus2('${client_id}');" style="margin-left: 20px;">Deactivate T+2</button>`;
+            $('#clients_detail_modal_label').html(html_lable);
+        }
 
         let website_details_html="", owner_details_html = "", account_details_html = "", sales_representative_details_html="", client_onboarding_transactions_html="";
         /* Website Details */
@@ -303,7 +307,7 @@ function enableTPlus2(client_name, client_id) {
                         <div class="col-md-5" style="margin: auto 0;">
                             <strong>Allow Cap Limit</strong>
                         </div>
-                        <div class="col-md-7" style="text-align: center;">
+                        <div class="col-md-7">
                             <input type="checkbox" id="allow_cap_limit">
                         </div>
                     </div>
@@ -317,6 +321,7 @@ function enableTPlus2(client_name, client_id) {
                                     <option value="empty" style="background-color:#DCD9D9;" disabled="disabled">Choose a Cap Limit Type</option>
                                     <option value="transaction_amount" style="text-align: center;">Transaction Amount</option>
                                     <option value="transaction_count" style="text-align: center;">Transaction Count</option>
+                                    <option value="cap_limit_date" style="text-align: center;">Date</option>
                                 </select>
                             </div>
                         </div>
@@ -366,8 +371,34 @@ function enableTPlus2(client_name, client_id) {
         else {
             $('#cap_limit').hide();
         }
-    })
+    });
+    $('#select_cap_limit_type').change(function() {
+        if($('#select_cap_limit_type').val() === "cap_limit_date") {
+            $('#ask_cap_limit').attr('type', 'date');
+        } 
+        else { 
+            $('#ask_cap_limit').attr('type', 'number');
+        }
+    });
 }
+
+function disableTPlus2(client_id) {
+    // function to disable T+2 for those clients who have currently active t+2 enabled client
+    if(confirm("Do you want to disable T+2 for this client ?")) {
+        let url = `/api/v1/global_user/ajax_clients?action=disable_client_t_plus_2&client_id=${parseInt(client_id)}`;
+        $.post(url, function(resp) {
+            if(resp.status) {
+                generateAlert(true, 'Successfully deactivate revenue relationship');
+                getClientsDetails();
+            } 
+            else {
+                generateAlert(false, "Something went wrong, try again later!");
+            }
+        }).fail(function() {
+            generateAlert(false, "Something went wrong");
+        });
+    }
+}               
 
 function tabAggregatedCouponsMenu() {
     // This function should correspond to the first tab in the aggregated coupons sub-menu
@@ -1198,29 +1229,34 @@ function tabClientRevenueRelationship() {
             if ('meta_value' in resp.result.data) {
                 let upcoming_revenue_relationship_details = JSON.parse(resp.result.data['meta_value']);
                 let upcoming_revenue_relationship = {
-                    'cap_limit' : upcoming_revenue_relationship_details['cap_limit'],
+                    'cap_limit' : upcoming_revenue_relationship_details['cap_limit_type'] === 'cap_limit_date' ? showFormattedDate(upcoming_revenue_relationship_details['cap_limit'], false) : upcoming_revenue_relationship_details['cap_limit'],
                     'model_code': upcoming_revenue_relationship_details['cap_limit_revenew_model']['model_code'],
                     'model_breakdown': upcoming_revenue_relationship_details['cap_limit_revenew_model']['model_breakdown'],
                     'cap_limit_type' : upcoming_revenue_relationship_details['cap_limit_type']
                 }
                 let temp_upcoming_html = generateHTMLData(upcoming_revenue_relationship);
-                let cap_limit_type = upcoming_revenue_relationship['cap_limit_type'] === 'transaction_amount' ? "Amount" : "Count";
+                let cap_limit_type_html_sub_string_mapping = {
+                    'cap_limit_date': "Date",
+                    'transaction_amount': "Total Transaction Amount",
+                    'transaction_count': "Total Transaction Count"
+                };                
+                
                 html += `
-                <div class="card" style="">
-                    <div class="card-header">
-                        <i class="fa fa-align-justify"></i>
-                        <strong>Upcoming Revenue Sharing</strong>
-                    </div>
-                    <div class="card-body">
-                        <div>
-                            <p class="text-center font-weight-bold" style="margin-bottom: 5px;">Cap Limit :  ${upcoming_revenue_relationship['cap_limit']}</p>
-                            <p class="text-center small text-muted">Cap Limit is based on Total Transaction ${cap_limit_type}</p>
+                    <div class="card" style="">
+                        <div class="card-header">
+                            <i class="fa fa-align-justify"></i>
+                            <strong>Upcoming Revenue Sharing</strong>
                         </div>
-                        <div id="upcoming_revenue_sharing">
-                            ${temp_upcoming_html}
+                        <div class="card-body">
+                            <div>
+                                <p class="text-center font-weight-bold" style="margin-bottom: 5px;">Cap Limit :  ${upcoming_revenue_relationship['cap_limit']}</p>
+                                <p class="text-center small text-muted">Cap Limit is based on ${cap_limit_type_html_sub_string_mapping[upcoming_revenue_relationship['cap_limit_type']]}</p>
+                            </div>
+                            <div id="upcoming_revenue_sharing">
+                                ${temp_upcoming_html}
+                            </div>
                         </div>
-                    </div>
-                </div>`;
+                    </div>`;
             } 
         } else {
             html = `
@@ -1249,6 +1285,10 @@ function addNewClient() {
         return
     }
 
+    if(!changeInputBorderColorByValidatingDomain()) {
+        generateAlert(false, "Enter valid domain name");
+        return;
+    }
     let url = `/api/v1/global_user/ajax_clients?action=add_new_client`;
     $('#new_clients_detail_modal button[name="add_client"]').prop('disabled', true);
     $.post(url, form_handle.serialize(), function(resp) {
@@ -1480,9 +1520,11 @@ function getStandardDate(date) {
     return date;
 }
 
-function showFormattedDate(date) {
+function showFormattedDate(date, date_in_utc = true) {
     // Generate a user friendly, readable & local time from a string version of standard timestamp
-    date = getStandardDate(date);
+    if(date_in_utc) {
+        date = getStandardDate(date);
+    }
     let options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
     return (new Date(date)).toLocaleDateString("en-US", options);
 }
@@ -1540,33 +1582,33 @@ function enableClientTplus2(id) {
     let ask_percentage = parseInt($('#ask_percentage_value').val());
     let select_revenue_model = $('#select_revenue_model').val();
     let allow_cap_limit = $('#allow_cap_limit').prop("checked");
-    let ask_cap_limit = parseFloat($('#ask_cap_limit').val());
     let ask_percentage_for_base_price = parseInt($('#ask_percentage_value_for_base_price').val());
-    let cap_limit_type = $('#select_cap_limit_type').val()
-
-    if (allow_cap_limit && $('#ask_cap_limit').val() === "" ) {
+    let cap_limit_type = $('#select_cap_limit_type').val();
+    let ask_cap_limit = cap_limit_type === "cap_limit_date" ? $('#ask_cap_limit').val() + ' 23:59:59 +0530' : parseFloat($('#ask_cap_limit').val());
+    
+    if (allow_cap_limit && !ask_cap_limit) {
         generateAlert(false, 'Please enter valid Cap Limit Value');
-        return
+        return;
     }
 
     if (select_revenue_model === "empty") {
         generateAlert(false, 'Please enter valid Revenue Model');
-        return
+        return;
     }
 
     if (ask_percentage_for_base_price < 0 || ask_percentage_for_base_price > 100 ) {
         generateAlert(false, 'Please enter valid percentage sharing for Base price');
-        return
+        return;
     }
 
     if (ask_percentage < 0 || ask_percentage > 100 ) {
         generateAlert(false, 'Please enter valid percentage sharing');
-        return
+        return;
     }
 
     if (acc_id.substring(0,4) !== 'acc_' || acc_id.length !== 18) {
         generateAlert(false, 'Please enter a valid Razor pay Id');
-        return 
+        return; 
     }
 
     data = {
@@ -1592,6 +1634,28 @@ function enableClientTplus2(id) {
         }).fail(function() {
             generateAlert(false, "Something went wrong");
         });
+}
+
+function isDomainNameValid(domain_name) {
+    let dot_present = domain_name.includes('.');
+    /* 
+    This regex restricts http/https followed by www. and special characters except dot character.Only in between of domain name dot is allowed.
+    Reference link for regex upto www\. part -> "https://stackoverflow.com/questions/18568244/url-validation-regex-url-just-valid-with-http" and rest part of regex is restricting special charcters. 
+    */
+    let regex  = /(?:http(s)?\:\/\/|www\.|\.$|^\.|\.\.|[-!@#$%^&*()_+|~=`{}\[\]:";'<>?,\/,\\])/i;
+    let domain_name_validity = !regex.test(domain_name) && dot_present;
+    return domain_name_validity;
+}
+
+function changeInputBorderColorByValidatingDomain() {
+    let domain_name = $('#client_details input[name=name_domain]').val();
+    if(isDomainNameValid(domain_name)) {
+        $('#client_details input[name=name_domain]').css('border-color', 'green');
+        return true;
+    } else {
+        $('#client_details input[name=name_domain]').css('border-color', 'red');
+        return false;
+    }
 }
 
 // ####################################################################################################
