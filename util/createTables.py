@@ -3732,6 +3732,7 @@ async def addMainTables(pool):
             await connection.execute(eg_fcm_project_id_server_key_mapping)
             await connection.execute(eg_general_configurations_data)
             await connection.execute(eg_zoom_accounts_pool)
+            await connection.execute(eg_zoom_scheduled_live_classes)
 
             # Insert all possible xda device name to eg_xda_devices
             q = "INSERT INTO eg_xda_devices(device_name) VALUES($1);"
