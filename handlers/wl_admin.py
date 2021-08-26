@@ -2705,14 +2705,6 @@ class DynamicTestCreation(BaseHandler):
                             'q_id': qid
                         }
                         question_source_location_list.append([new_l5_ds['id'], dest_sec_id, new_qid_while_conflict_on_dtc, escape.json_encode(question_source_location)])
-                        for lang_code in lang_supported:
-                            que_difficulty_level = int(que_difficulty_level) if que_difficulty_level else None
-                            que_template = raw_que['qtmpl']
-                            allowed_total_option = len(raw_ans[lang_code][0])
-                            l2_tag_duplication_list.append([l2_id, int(origin_l5_id), origin_sec_id, qid, int(lang_code)])
-                            ques_tag_duplication_list.append([int(origin_l5_id), origin_sec_id, qid, new_l5_ds['id'], dest_sec_id, int(lang_code), que_difficulty_level, que_template, allowed_total_option, raw_que.get('pid'), new_qid_while_conflict_on_dtc])
-                            qp_qc_duplication_list.append([int(origin_l5_id), origin_sec_id, qid, new_l5_ds['id'], dest_sec_id, lang_code, True, new_qid_while_conflict_on_dtc])
-
                         # Update max marks, negative marks, and order sign in destination
                         raw_que['max_marks'] = dest_pos_marks_per_que
                         raw_que['neg_marks'] = dest_neg_marks_per_que
@@ -2721,6 +2713,14 @@ class DynamicTestCreation(BaseHandler):
                         else:
                             order_sign = [0, 0]
                         raw_que['order_sign'] = order_sign
+                        for lang_code in lang_supported:
+                            que_difficulty_level = int(que_difficulty_level) if que_difficulty_level else None
+                            que_template = raw_que['qtmpl']
+                            allowed_total_option = len(raw_ans[lang_code][0])
+                            l2_tag_duplication_list.append([l2_id, int(origin_l5_id), origin_sec_id, qid, int(lang_code)])
+                            ques_tag_duplication_list.append([int(origin_l5_id), origin_sec_id, qid, new_l5_ds['id'], dest_sec_id, int(lang_code), que_difficulty_level, que_template, allowed_total_option, raw_que.get('pid'), new_qid_while_conflict_on_dtc, order_sign[1]])
+                            qp_qc_duplication_list.append([int(origin_l5_id), origin_sec_id, qid, new_l5_ds['id'], dest_sec_id, lang_code, True, new_qid_while_conflict_on_dtc])
+
                         # Update que & ans in destination
                         dest_sec_handle['sec_questions'].append(raw_que)
                         new_l5_ds['answer'][dest_sec_id][new_qid_while_conflict_on_dtc] = raw_ans
@@ -2873,8 +2873,8 @@ class DynamicTestCreation(BaseHandler):
                         await connection.executemany(q, l2_tag_duplication_list)
                         # Insert question rows in eg_global_question_tag_mapping
                         q = '''
-                            INSERT INTO eg_global_question_tag_mapping (l5_id, sec_id, q_id, que_topic_id, lang_id, difficulty_level, que_template, total_option, que_signature, pid)
-                                SELECT $4, $5, $11, que_topic_id, $6, $7, $8, $9, que_signature, $10
+                            INSERT INTO eg_global_question_tag_mapping (l5_id, sec_id, q_id, que_topic_id, lang_id, difficulty_level, que_template, total_option, que_signature, pid, order_sign_idx_1)
+                                SELECT $4, $5, $11, que_topic_id, $6, $7, $8, $9, que_signature, $10, $12
                                 FROM eg_global_question_tag_mapping
                                 WHERE l5_id = $1 AND sec_id = $2 AND q_id = $3 AND lang_id = $6;
                             '''
