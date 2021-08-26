@@ -39,19 +39,37 @@ CREATE TABLE eg_%s_user_fcm_token_mapping (
 );
 '''
 
-eg_zoom_scheduled_live_classes = '''
-CREATE TABLE eg_%s_zoom_scheduled_live_classes (
+eg_zoom_accounts_pool = '''
+CREATE TABLE eg_zoom_accounts_pool (
     ID SERIAL NOT NULL,
-    lecture_name TEXT NOT NULL,
+    account_name VARCHAR(255) NOT NULL,
+    account_email VARCHAR(255) UNIQUE NOT NULL,
+    account_password VARCHAR(255) NOT NULL,
+    date_of_birth TIMESTAMP WITH TIME ZONE NOT NULL,
+    zoom_jwt_api_key TEXT NOT NULL,
+    zoom_jwt_api_secret TEXT NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    is_meeting_active BOOLEAN,
+    PRIMARY KEY (ID)
+);
+'''
+
+eg_zoom_scheduled_live_classes = '''
+CREATE TABLE eg_zoom_scheduled_live_classes (
+    ID SERIAL NOT NULL,
+    zoom_account_id INTEGER NOT NULL,
     zoom_meeting_id TEXT NOT NULL,
     zoom_meeting_password TEXT NOT NULL,
     zoom_meeting_host_email VARCHAR(255) NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
     user_group_id INTEGER,
-    date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    lecture_name TEXT NOT NULL,
     meeting_start_date TIMESTAMP WITH TIME ZONE NOT NULL,
     duration_minutes INTEGER,
-    PRIMARY KEY (ID),
-    FOREIGN KEY (user_group_id) REFERENCES eg_%s_user_groups
+    PRIMARY KEY(ID),
+    FOREIGN KEY(zoom_account_id) REFERENCES eg_zoom_accounts_pool(ID),
+    FOREIGN KEY(origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
 );
 '''
 
@@ -72,11 +90,12 @@ async def main():
         async with connection.transaction():
             await connection.execute(eg_fcm_project_id_server_key_mapping)
             await connection.execute(eg_general_configurations_data)
+            await connection.execute(eg_zoom_accounts_pool)
+            await connection.execute(eg_zoom_scheduled_live_classes)
             wl_clients = await connection.fetch("SELECT ID, domain FROM eg_whitelabel_clients ORDER BY ID;")
             for wlc in wl_clients:
                 print('>> Adding table for domain: %s' % wlc['domain'])
                 await connection.execute(eg_user_fcm_token_mapping % (wlc['id'], wlc['id']))
-                await connection.execute(eg_zoom_scheduled_live_classes % (wlc['id'], wlc['id']))
 
 
 if __name__ == '__main__':
