@@ -9611,7 +9611,12 @@ class LiveClasses(BaseHandler):
                 url = "https://api.zoom.us/v2/meetings/%s" % meeting_id
                 async with aiohttp.ClientSession() as session:
                     resp = await session.get(url, headers=req_headers)
-                    return await resp.json()
+                    resp_json = await resp.json()
+                return {
+                    'meeting_id': str(resp_json['id']),
+                    'password': resp_json['password'],
+                    'host_email': resp_json['host_email'],
+                }
 
             '''
             Nature of the 3 body arguments accessed from request body are mention below:
@@ -9625,31 +9630,49 @@ class LiveClasses(BaseHandler):
             meeting_primary_key = int(meeting_primary_key) if meeting_primary_key else None
             user_batch_id = int(user_batch_id) if user_batch_id else None
 
-            # Retrieve the necessary JWT credentials for making API calls
-            meta_keys_array = ['zoom_jwt_api_key', 'zoom_jwt_api_secret']
-            async with self.settings['pool'].acquire() as connection:
-                q = "SELECT meta_key, meta_value FROM eg_general_configurations_data WHERE meta_key = ANY($1::TEXT[]);"
-                db_result_data = await connection.fetch(q, meta_keys_array)
-            if len(db_result_data) != len(meta_keys_array):
-                return self.write_api_response("", False, "Zoom JWT credentials not set on server")
-            # Reformat "db_result_data" for easy access
-            zoom_jwt_api_credentials = {_['meta_key']: _['meta_value'] for _ in db_result_data}
-
             # Retrieve live class URL
-            jwt_token = await IOLoop.current().run_in_executor(None, getJWTToken, zoom_jwt_api_credentials['zoom_jwt_api_key'], zoom_jwt_api_credentials['zoom_jwt_api_secret'])
             if meeting_primary_key is None:
                 # Control here implies that we are directly going live
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT ID AS zoom_account_id, zoom_jwt_api_key, zoom_jwt_api_secret
+                        FROM eg_zoom_accounts_pool
+                        WHERE is_meeting_active IS NOT true;
+                        '''
+                    db_result_zoom_account = await connection.fetchrow(q)
+                    if not db_result_zoom_account:
+                        return self.write_api_response("", False, "No active account available in the pool to schedule class")
+
+                jwt_token = await IOLoop.current().run_in_executor(None, getJWTToken, db_result_zoom_account['zoom_jwt_api_key'], db_result_zoom_account['zoom_jwt_api_secret'])
                 meeting_id = await getPersonalMeetingId(jwt_token)
                 meeting_details = await getMeetingDetails(meeting_id, jwt_token)
+                meeting_details.update({
+                    'zoom_jwt_api_key': db_result_zoom_account['zoom_jwt_api_key'],
+                    'zoom_jwt_api_secret': db_result_zoom_account['zoom_jwt_api_secret'],
+                })
+
+                # Update DB for the newly allotted schedule
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = '''
+                            INSERT INTO eg_zoom_scheduled_live_classes(origin_wl_id, user_group_id, zoom_account_id, zoom_meeting_id, zoom_meeting_password, zoom_meeting_host_email, lecture_name, meeting_start_date)
+                            VALUES($1, $2, $3, $4, $5, $6, $7, NOW() AT TIME ZONE 'UTC');
+                            '''
+                        await connection.execute(q, self.eg_hosttable_prefix, user_batch_id, db_result_zoom_account['zoom_account_id'], meeting_details['meeting_id'], meeting_details['password'], meeting_details['host_email'], lecture_name)
+                        q = "UPDATE eg_zoom_accounts_pool SET is_meeting_active = true WHERE ID = $1;"
+                        await connection.execute(q, db_result_zoom_account['zoom_account_id'])
+
             else:
                 # Control here implies that we are opening a pre-scheduled class
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
-                        SELECT lecture_name, zoom_meeting_id AS id, zoom_meeting_host_email AS host_email, zoom_meeting_password AS password, user_group_id
-                        FROM eg_%s_zoom_scheduled_live_classes
-                        WHERE ID = $1;
-                        ''' % self.eg_hosttable_prefix
-                    meeting_details = await connection.fetchrow(q, meeting_primary_key)
+                        SELECT ZAP.zoom_jwt_api_key, ZAP.zoom_jwt_api_secret, SLC.user_group_id, SLC.zoom_meeting_id AS meeting_id,
+                               SLC.zoom_meeting_password AS password, SLC.zoom_meeting_host_email AS host_email, SLC.lecture_name
+                        FROM eg_zoom_scheduled_live_classes AS SLC
+                        INNER JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.ID = SLC.zoom_account_id
+                        WHERE SLC.ID = $1 AND SLC.origin_wl_id = $2;
+                        '''
+                    meeting_details = await connection.fetchrow(q, meeting_primary_key, self.eg_hosttable_prefix)
                     # Below 2 keys are not kept inside "meeting_details" details because "meeting_details" is supposed to be of same form as received from function "getMeetingDetails()"
                     # While the below added keys can never be part of it, as they are our business logic specific.
                     user_batch_id = meeting_details['user_group_id']
@@ -9657,11 +9680,11 @@ class LiveClasses(BaseHandler):
 
             # Encode details and send back in URL
             role = "1"                      # 1 stands for "Host"
-            signature = await IOLoop.current().run_in_executor(None, getSignature, zoom_jwt_api_credentials['zoom_jwt_api_key'], zoom_jwt_api_credentials['zoom_jwt_api_secret'], meeting_details['id'], role)
+            signature = await IOLoop.current().run_in_executor(None, getSignature, meeting_details['zoom_jwt_api_key'], meeting_details['zoom_jwt_api_secret'], meeting_details['meeting_id'], role)
             url_info = {
-                'zoom_jwt_api_key': zoom_jwt_api_credentials['zoom_jwt_api_key'],
+                'zoom_jwt_api_key': meeting_details['zoom_jwt_api_key'],
                 'signature': signature,
-                'zoom_meeting_id': meeting_details['id'],
+                'zoom_meeting_id': meeting_details['meeting_id'],
                 'user_name': meeting_details['host_email'],
                 'zoom_meeting_password': meeting_details['password'],
             }
@@ -9717,27 +9740,30 @@ class LiveClasses(BaseHandler):
             duration_minutes = int(duration_minutes) if duration_minutes else None
 
             # Retrieve the necessary JWT credentials for making API calls
-            meta_keys_array = ['zoom_jwt_api_key', 'zoom_jwt_api_secret']
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT meta_key, meta_value FROM eg_general_configurations_data WHERE meta_key = ANY($1::TEXT[]);"
-                db_result_data = await connection.fetch(q, meta_keys_array)
-            if len(db_result_data) != len(meta_keys_array):
-                return self.write_api_response("", False, "Zoom JWT credentials not set on server")
-            # Reformat "db_result_data" for easy access
-            zoom_jwt_api_credentials = {_['meta_key']: _['meta_value'] for _ in db_result_data}
+                q = '''
+                    SELECT ID AS zoom_account_id, zoom_jwt_api_key, zoom_jwt_api_secret
+                    FROM eg_zoom_accounts_pool
+                    WHERE is_meeting_active IS NOT true;
+                    '''
+                db_result_zoom_account = await connection.fetchrow(q)
+            if not db_result_zoom_account:
+                return self.write_api_response("", False, "No active account available in the pool to schedule class")
 
             # Get new meeting id
-            jwt_token = await IOLoop.current().run_in_executor(None, getJWTToken, zoom_jwt_api_credentials['zoom_jwt_api_key'], zoom_jwt_api_credentials['zoom_jwt_api_secret'])
+            jwt_token = await IOLoop.current().run_in_executor(None, getJWTToken, db_result_zoom_account['zoom_jwt_api_key'], db_result_zoom_account['zoom_jwt_api_secret'])
             meeting_details = await getNewMeetingDetails(jwt_token, lecture_name, schedule_date, duration_minutes)
 
             # Update DB
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        INSERT INTO eg_%s_zoom_scheduled_live_classes(lecture_name, zoom_meeting_id, zoom_meeting_password, zoom_meeting_host_email, user_group_id, meeting_start_date, duration_minutes)
-                        VALUES($1, $2, $3, $4, $5, $6, $7);
-                        ''' % self.eg_hosttable_prefix
-                    await connection.execute(q, lecture_name, meeting_details['meeting_id'], meeting_details['password'], meeting_details['host_email'], user_batch_id, schedule_date, duration_minutes)
+                        INSERT INTO eg_zoom_scheduled_live_classes(origin_wl_id, user_group_id, zoom_account_id, zoom_meeting_id, zoom_meeting_password, zoom_meeting_host_email, lecture_name, meeting_start_date, duration_minutes)
+                        VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9);
+                        '''
+                    await connection.execute(q, self.eg_hosttable_prefix, user_batch_id, db_result_zoom_account['zoom_account_id'], meeting_details['meeting_id'], meeting_details['password'], meeting_details['host_email'], lecture_name, schedule_date, duration_minutes)
+                    q = "UPDATE eg_zoom_accounts_pool SET is_meeting_active = true WHERE ID = $1;"
+                    await connection.execute(q, db_result_zoom_account['zoom_account_id'])
 
             # Send notification to users in background
             async def slave():
@@ -9753,11 +9779,12 @@ class LiveClasses(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT SLC.ID, SLC.lecture_name, SLC.meeting_start_date::TEXT, SLC.date_created::TEXT, SLC.duration_minutes, UG.name AS batch_name
-                    FROM eg_%s_zoom_scheduled_live_classes AS SLC
+                    FROM eg_zoom_scheduled_live_classes AS SLC
                     LEFT JOIN eg_%s_user_groups AS UG ON UG.ID = SLC.user_group_id
+                    WHERE SLC.origin_wl_id = $1
                     ORDER BY date_created DESC;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                db_result_data = await connection.fetch(q)
+                    ''' % self.eg_hosttable_prefix
+                db_result_data = await connection.fetch(q, self.eg_hosttable_prefix)
             response_ds = [[_['id'], _['lecture_name'], _['meeting_start_date'], _['duration_minutes'], _['batch_name'], _['date_created']] for _ in db_result_data]
             return self.write_api_response(response_ds)
 

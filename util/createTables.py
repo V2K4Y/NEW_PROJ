@@ -551,23 +551,57 @@ CREATE TABLE eg_fcm_project_id_server_key_mapping (
 );
 '''
 
+
+'''
+This table holds a pool of all the zoom accounts created by us manually. Whenever a request to schedule a
+new live class comes we pick out an account from this pool which is not currently conducting a meeting.
+
+You will also notice some columns like "account_name" and "date_of_birth" which are currently not being used,
+but have still been included as part of the schema to come handy in situations when actual zoom account gets suspended
+and we might need any information for recovery.
+'''
+eg_zoom_accounts_pool = '''
+CREATE TABLE eg_zoom_accounts_pool (
+    ID SERIAL NOT NULL,
+    account_name VARCHAR(255) NOT NULL,
+    account_email VARCHAR(255) UNIQUE NOT NULL,
+    account_password VARCHAR(255) NOT NULL,
+    date_of_birth TIMESTAMP WITH TIME ZONE NOT NULL,
+    zoom_jwt_api_key TEXT NOT NULL,
+    zoom_jwt_api_secret TEXT NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    is_meeting_active BOOLEAN,
+    PRIMARY KEY (ID)
+);
+'''
+
+
 '''
 This table stores the scheduled live classes for the created batches.
-If the meeting is not scheduled and user selecetd to just go live then columns "duration_minutes" is NULL.
+For the purpose of making decisions on global scale, this table has been choosen not be global and keeps a refernce of "origin_wl_id".
+
+Columns details:
+    • user_group_id
+        References the primary key column "ID" in local table "eg_%s_user_groups"
+
+Note: If the meeting is not scheduled and user selecetd to just go live then columns "user_group_id" and "duration_minutes" is NULL.
 '''
 eg_zoom_scheduled_live_classes = '''
-CREATE TABLE eg_%s_zoom_scheduled_live_classes (
+CREATE TABLE eg_zoom_scheduled_live_classes (
     ID SERIAL NOT NULL,
-    lecture_name TEXT NOT NULL,
+    zoom_account_id INTEGER NOT NULL,
     zoom_meeting_id TEXT NOT NULL,
     zoom_meeting_password TEXT NOT NULL,
     zoom_meeting_host_email VARCHAR(255) NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
     user_group_id INTEGER,
-    date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    lecture_name TEXT NOT NULL,
     meeting_start_date TIMESTAMP WITH TIME ZONE NOT NULL,
     duration_minutes INTEGER,
-    PRIMARY KEY (ID),
-    FOREIGN KEY (user_group_id) REFERENCES eg_%s_user_groups
+    PRIMARY KEY(ID),
+    FOREIGN KEY(zoom_account_id) REFERENCES eg_zoom_accounts_pool(ID),
+    FOREIGN KEY(origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
 );
 '''
 
@@ -3697,6 +3731,7 @@ async def addMainTables(pool):
             await connection.execute(eg_global_question_tag_mapping)
             await connection.execute(eg_fcm_project_id_server_key_mapping)
             await connection.execute(eg_general_configurations_data)
+            await connection.execute(eg_zoom_accounts_pool)
 
             # Insert all possible xda device name to eg_xda_devices
             q = "INSERT INTO eg_xda_devices(device_name) VALUES($1);"
@@ -3810,7 +3845,6 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             await connection.execute(eg_question_quality_check_tracking % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_question_question_pass_tracking % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_user_fcm_token_mapping % (eg_hosttable_prefix, eg_hosttable_prefix))
-            await connection.execute(eg_zoom_scheduled_live_classes % (eg_hosttable_prefix, eg_hosttable_prefix))
             #=================================
 
             if add_default_user:
