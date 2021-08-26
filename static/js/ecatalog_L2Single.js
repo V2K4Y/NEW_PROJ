@@ -918,7 +918,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 				"name": "${$scope.freshPackageData[i].name}",
 				"priceCurrency": "INR",
 				"price": "${$scope.freshPackageData[i].varieties[0][0]}",
-				"priceValidUntil": "2021-05-29",
+				"priceValidUntil": "2022-08-26",
 				"availability": "http://schema.org/InStock",
 				"seller": {
 					"@type": "Organization",
