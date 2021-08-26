@@ -4924,11 +4924,25 @@ class ClassroomAssistSchedules(BaseHandler):
             # Useful to get report data of test for specific schedule
             sch_id = int(self.get_argument('sch_id'))
             test_id = int(self.get_argument('test_id'))
+
+            optional_inner_join_for_college_name = ""
+            optional_column_college_name = ""
+            optional_q = []
+            if self.eg_hosttable_prefix == 558:
+                optional_column_college_name = ", EUM.meta_value AS college_name"
+                optional_inner_join_for_college_name = "INNER JOIN eg_%s_usermeta AS EUM ON EUM.user_id = EU.id" % self.eg_hosttable_prefix
+               
+                q = "EUM.meta_key = 'school_college_name'"
+                optional_q.append(q); 
+
+            optional_q = ' AND '.join(optional_q)
+            mod_optional_q = "AND %s" % optional_q if optional_q else ""
+
             async with self.settings['pool'].acquire() as connection:
                 # Pick Only the latest test given by student in the schedule interval
                 q = '''
                     SELECT DISTINCT ON (EGUM.user_id) EGUM.user_id, ET.test_name, ETS.name AS sch_name, ETS.id AS sch_id, ETS.sch_start::TEXT, ETS.sch_end::TEXT, ETS.user_group_id,
-                        EUR.marks_scored::FLOAT, EUR.time_taken::INTEGER, EUR.test_id, EUR.date_submitted::TEXT, EUR.report_insight, UG.name AS grp_name, EU.user_name
+                    EUR.marks_scored::FLOAT, EUR.time_taken::INTEGER, EUR.test_id, EUR.date_submitted::TEXT, EUR.report_insight, UG.name AS grp_name, EU.user_name, EU.user_email %s
                     FROM eg_%s_test_schedules AS ETS
                     INNER JOIN eg_%s_group_user_map AS EGUM ON EGUM.user_group_id = ETS.user_group_id
                     INNER JOIN eg_%s_user_report AS EUR ON EUR.user_id = EGUM.user_id
@@ -4936,9 +4950,10 @@ class ClassroomAssistSchedules(BaseHandler):
                     INNER JOIN eg_%s_test_schedule_l5_map AS ETSLM ON ETSLM.sch_id = ETS.id
                     INNER JOIN eg_tests AS ET ON ET.id = ETSLM.l5_id
                     INNER JOIN eg_%s_user_groups AS UG ON UG.id = ETS.user_group_id
-                    WHERE ETS.id = $1 AND EUR.test_id=$2 AND EUR.date_submitted BETWEEN ETS.sch_start AND ETS.sch_end
+                    %s
+                    WHERE ETS.id = $1 AND EUR.test_id=$2 AND EUR.date_submitted BETWEEN ETS.sch_start AND ETS.sch_end %s
                     ORDER BY EGUM.user_id, EUR.date_submitted DESC;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    ''' % (optional_column_college_name, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, optional_inner_join_for_college_name, mod_optional_q)
                 res = await connection.fetch(q, sch_id, test_id)
             data = {'details': dict(), 'users': dict()}
             for dt in res:
@@ -4949,7 +4964,11 @@ class ClassroomAssistSchedules(BaseHandler):
                     'end_time': dt['sch_end'],
                     'batch_name': dt['grp_name']
                 }
-                data['users'][dt['user_id']] = [ dt['user_name'], dt['marks_scored'], dt['time_taken'], dt['date_submitted'], dt['report_insight'] ]
+                data['users'][dt['user_id']] = [ dt['user_name'], dt['marks_scored'], dt['time_taken'], dt['date_submitted'], dt['report_insight'] , dt['user_email']]
+
+                if self.eg_hosttable_prefix == 558:
+                    data['users'][dt['user_id']].append(dt['college_name'])
+                   
             return self.write_api_response(data)
 
         if action == 'sch_del':
