@@ -1266,7 +1266,8 @@ span.select2-container.select2-container--default.select2-container--open {
     color: #F62;
 }
 
-.ts_stars label.star:hover {
+.ts_stars > label.star:hover:before,
+.ts_stars > label.star:hover ~ label.star:before {
     color: #F2D241;
 }
 
