@@ -9,3 +9,4 @@ cd "$PROJECT_LOCATION"
 ~/Python/Python35/bin/python removeUnwantedLevels.py l3_only
 ~/Python/Python35/bin/python autoUpdateSectData.py
 ~/Python/Python35/bin/python autoUpdateColumnQueSignature.py
+~/Python/Python35/bin/python autoFreeZoomAccountsPool.py

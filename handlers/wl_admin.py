@@ -9655,10 +9655,10 @@ class LiveClasses(BaseHandler):
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
                         q = '''
-                            INSERT INTO eg_zoom_scheduled_live_classes(origin_wl_id, user_group_id, zoom_account_id, zoom_meeting_id, zoom_meeting_password, zoom_meeting_host_email, lecture_name, meeting_start_date)
-                            VALUES($1, $2, $3, $4, $5, $6, $7, NOW() AT TIME ZONE 'UTC');
+                            INSERT INTO eg_zoom_scheduled_live_classes(origin_wl_id, scheduler_user_id, user_group_id, zoom_account_id, zoom_meeting_id, zoom_meeting_password, zoom_meeting_host_email, lecture_name, meeting_start_date)
+                            VALUES($1, $2, $3, $4, $5, $6, $7, $8, NOW() AT TIME ZONE 'UTC');
                             '''
-                        await connection.execute(q, self.eg_hosttable_prefix, user_batch_id, db_result_zoom_account['zoom_account_id'], meeting_details['meeting_id'], meeting_details['password'], meeting_details['host_email'], lecture_name)
+                        await connection.execute(q, self.eg_hosttable_prefix, self.current_user, user_batch_id, db_result_zoom_account['zoom_account_id'], meeting_details['meeting_id'], meeting_details['password'], meeting_details['host_email'], lecture_name)
                         q = "UPDATE eg_zoom_accounts_pool SET is_meeting_active = true WHERE ID = $1;"
                         await connection.execute(q, db_result_zoom_account['zoom_account_id'])
 
@@ -9758,10 +9758,10 @@ class LiveClasses(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        INSERT INTO eg_zoom_scheduled_live_classes(origin_wl_id, user_group_id, zoom_account_id, zoom_meeting_id, zoom_meeting_password, zoom_meeting_host_email, lecture_name, meeting_start_date, duration_minutes)
-                        VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9);
+                        INSERT INTO eg_zoom_scheduled_live_classes(origin_wl_id, scheduler_user_id, user_group_id, zoom_account_id, zoom_meeting_id, zoom_meeting_password, zoom_meeting_host_email, lecture_name, meeting_start_date, duration_minutes)
+                        VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10);
                         '''
-                    await connection.execute(q, self.eg_hosttable_prefix, user_batch_id, db_result_zoom_account['zoom_account_id'], meeting_details['meeting_id'], meeting_details['password'], meeting_details['host_email'], lecture_name, schedule_date, duration_minutes)
+                    await connection.execute(q, self.eg_hosttable_prefix, self.current_user, user_batch_id, db_result_zoom_account['zoom_account_id'], meeting_details['meeting_id'], meeting_details['password'], meeting_details['host_email'], lecture_name, schedule_date, duration_minutes)
                     q = "UPDATE eg_zoom_accounts_pool SET is_meeting_active = true WHERE ID = $1;"
                     await connection.execute(q, db_result_zoom_account['zoom_account_id'])
 
@@ -9787,6 +9787,19 @@ class LiveClasses(BaseHandler):
                 db_result_data = await connection.fetch(q, self.eg_hosttable_prefix)
             response_ds = [[_['id'], _['lecture_name'], _['meeting_start_date'], _['duration_minutes'], _['batch_name'], _['date_created']] for _ in db_result_data]
             return self.write_api_response(response_ds)
+
+        elif action == "update_host_last_ping":
+            zoom_meeting_id = self.get_body_argument('zoom_meeting_id')
+            async with self.settings['pool'].acquire() as connection:
+                # The query is written with much extra "WHERE" arguments than just "zoom_meeting_id" because it serves as
+                # an extra security measure from exploits happening from API
+                q = '''
+                    UPDATE eg_zoom_scheduled_live_classes
+                    SET last_ping_from_host = NOW() AT TIME ZONE 'UTC'
+                    WHERE origin_wl_id = $1 AND scheduler_user_id = $2 AND zoom_meeting_id = $3;
+                    '''
+                await connection.execute(q, self.eg_hosttable_prefix, self.current_user, zoom_meeting_id)
+            return self.write_api_response(True)
 
         else:
             return self.write_api_response("", False, "Invalid action")
