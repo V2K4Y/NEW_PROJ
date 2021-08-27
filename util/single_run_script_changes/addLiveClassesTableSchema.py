@@ -57,16 +57,18 @@ CREATE TABLE eg_zoom_accounts_pool (
 eg_zoom_scheduled_live_classes = '''
 CREATE TABLE eg_zoom_scheduled_live_classes (
     ID SERIAL NOT NULL,
-    zoom_account_id INTEGER NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
+    scheduler_user_id INTEGER NOT NULL,
+    user_group_id INTEGER,
+    last_ping_from_host TIMESTAMP WITH TIME ZONE,
+    zoom_account_id INTEGER,
     zoom_meeting_id TEXT NOT NULL,
     zoom_meeting_password TEXT NOT NULL,
     zoom_meeting_host_email VARCHAR(255) NOT NULL,
-    origin_wl_id INTEGER NOT NULL,
-    user_group_id INTEGER,
-    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     lecture_name TEXT NOT NULL,
     meeting_start_date TIMESTAMP WITH TIME ZONE NOT NULL,
     duration_minutes INTEGER,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     PRIMARY KEY(ID),
     FOREIGN KEY(zoom_account_id) REFERENCES eg_zoom_accounts_pool(ID),
     FOREIGN KEY(origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
@@ -96,6 +98,8 @@ async def main():
             for wlc in wl_clients:
                 print('>> Adding table for domain: %s' % wlc['domain'])
                 await connection.execute(eg_user_fcm_token_mapping % (wlc['id'], wlc['id']))
+            q = "INSERT INTO eg_cron_services(script_name) VALUES('autoFreeZoomAccountsPool.py');"
+            await connection.execute(q)
 
 
 if __name__ == '__main__':

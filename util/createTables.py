@@ -581,24 +581,39 @@ This table stores the scheduled live classes for the created batches.
 For the purpose of making decisions on global scale, this table has been choosen not be global and keeps a refernce of "origin_wl_id".
 
 Columns details:
+    • scheduler_user_id
+        References the primary key column "ID" in local table "eg_%s_users". Idea of this is to hold internal user id of the person
+        who had scheduled the meeting.
+
     • user_group_id
         References the primary key column "ID" in local table "eg_%s_user_groups"
+
+    • last_ping_from_host
+        Idea of this column is to mark account associated with column "zoom_account_id" as available when we don't receive any pings from the hosts.
+        This is an indirect way to assess whether the meeting has ended for situations when the host exits the meeting in a non-conventional way.
+        We also went for this design because zoom doesn't have any API in the free plan to allow polling of participants.
+
+    • zoom_account_id
+        This holds the reference to the "ID" column in table "eg_zoom_accounts_pool". When the meeting is running it holds a value.
+        And when the cronservice "autoFreeZoomAccountsPool.py" concludes that the meeting is no longer active then it is made into NULL.
 
 Note: If the meeting is not scheduled and user selecetd to just go live then columns "user_group_id" and "duration_minutes" is NULL.
 '''
 eg_zoom_scheduled_live_classes = '''
 CREATE TABLE eg_zoom_scheduled_live_classes (
     ID SERIAL NOT NULL,
-    zoom_account_id INTEGER NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
+    scheduler_user_id INTEGER NOT NULL,
+    user_group_id INTEGER,
+    last_ping_from_host TIMESTAMP WITH TIME ZONE,
+    zoom_account_id INTEGER,
     zoom_meeting_id TEXT NOT NULL,
     zoom_meeting_password TEXT NOT NULL,
     zoom_meeting_host_email VARCHAR(255) NOT NULL,
-    origin_wl_id INTEGER NOT NULL,
-    user_group_id INTEGER,
-    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     lecture_name TEXT NOT NULL,
     meeting_start_date TIMESTAMP WITH TIME ZONE NOT NULL,
     duration_minutes INTEGER,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     PRIMARY KEY(ID),
     FOREIGN KEY(zoom_account_id) REFERENCES eg_zoom_accounts_pool(ID),
     FOREIGN KEY(origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
@@ -3258,6 +3273,7 @@ Used to store cron script data
       6. duplicateCurrentAffairsL3L4L5.py
       7. autoUpdateL2ArticleOverview.py
       8. mergePassageWithQuestionStringAccordingL2Id.py
+      9. autoFreeZoomAccountsPool.py
 '''
 # last_executed column has no default value as for the script which is running for the first time don't have last executed time.
 
