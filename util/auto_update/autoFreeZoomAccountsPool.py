@@ -26,8 +26,8 @@ async def main():
     CRON_ID = None
     cron_start_date = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
 
-    max_idle_wait_seconds_for_zoom_account = 90
-    datetime_maximum_allowed = cron_start_date - timedelta(seconds=max_idle_wait_seconds_for_zoom_account)
+    MAX_IDLE_SECONDS_FOR_ZOOM_ACCOUNT_WITHOUT_HOST = int(os.getenv('MAX_IDLE_SECONDS_FOR_ZOOM_ACCOUNT_WITHOUT_HOST'))
+    datetime_maximum_allowed = cron_start_date - timedelta(seconds=MAX_IDLE_SECONDS_FOR_ZOOM_ACCOUNT_WITHOUT_HOST)
 
     async with pool.acquire() as connection:
         q = "SELECT ID FROM eg_cron_services WHERE script_name = 'autoFreeZoomAccountsPool.py'"
@@ -58,9 +58,9 @@ async def main():
             # Free the reserved zoom account, if required
             if db_result_inactive_account:
                 q = "UPDATE eg_zoom_scheduled_live_classes SET zoom_account_id = NULL WHERE ID = ANY($1::INT[]);"
-                await connection.execute(q, map(lambda x: x['id'], db_result_inactive_account))
+                await connection.execute(q, (*map(lambda x: x['id'], db_result_inactive_account),))
                 q = "UPDATE eg_zoom_accounts_pool SET is_meeting_active = NULL WHERE ID = ANY($1::INT[]);"
-                await connection.execute(q, map(lambda x: x['zoom_account_id'], db_result_inactive_account))
+                await connection.execute(q, (*map(lambda x: x['zoom_account_id'], db_result_inactive_account),))
             # Update the cron last run date
             q = "INSERT INTO eg_cron_services_log (cron_id, date_created) VALUES ($1, $2);"
             await connection.execute(q, CRON_ID, cron_start_date)

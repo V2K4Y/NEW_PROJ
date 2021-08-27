@@ -9666,13 +9666,16 @@ class LiveClasses(BaseHandler):
                 # Control here implies that we are opening a pre-scheduled class
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
-                        SELECT ZAP.zoom_jwt_api_key, ZAP.zoom_jwt_api_secret, SLC.user_group_id, SLC.zoom_meeting_id AS meeting_id,
+                        SELECT ZAP.zoom_jwt_api_key, ZAP.zoom_jwt_api_secret, SLC.user_group_id, SLC.zoom_account_id, SLC.zoom_meeting_id AS meeting_id,
                                SLC.zoom_meeting_password AS password, SLC.zoom_meeting_host_email AS host_email, SLC.lecture_name
                         FROM eg_zoom_scheduled_live_classes AS SLC
                         INNER JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.ID = SLC.zoom_account_id
                         WHERE SLC.ID = $1 AND SLC.origin_wl_id = $2;
                         '''
                     meeting_details = await connection.fetchrow(q, meeting_primary_key, self.eg_hosttable_prefix)
+                    if meeting_details is None:
+                        return self.write_api_response("", False, "The meeting link has expired because it was inactive without host for %s seconds, after the start time." % os.getenv('MAX_IDLE_SECONDS_FOR_ZOOM_ACCOUNT_WITHOUT_HOST'))
+
                     # Below 2 keys are not kept inside "meeting_details" details because "meeting_details" is supposed to be of same form as received from function "getMeetingDetails()"
                     # While the below added keys can never be part of it, as they are our business logic specific.
                     user_batch_id = meeting_details['user_group_id']
