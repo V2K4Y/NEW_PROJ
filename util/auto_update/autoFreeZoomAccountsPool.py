@@ -39,8 +39,8 @@ async def main():
 
         '''
         Below query considers a reserverd "zoom_account_id" eligible to be freed for below cases:
-            CASE 1: When the meeting has been scheduled but the host hasn't started, and "meeting_start_date" became more than the threshold time "datetime_maximum_allowed"
-                    In this case "last_ping_from_host" will be NULL, and we instead refer to "meeting_start_date" to make decision.
+            CASE 1: When the meeting has been scheduled but the host hasn't started, and "meeting_scheduled_date" became more than the threshold time "datetime_maximum_allowed"
+                    In this case "last_ping_from_host" will be NULL, and we instead refer to "meeting_scheduled_date" to make decision.
         
             CASE 2: When the meetting was started properly and the host exited or the meeting was completed and the exit duration became more than "datetime_maximum_allowed"
                     In this case "last_ping_from_host" will not be NULL, and we refer to its value to make decision.
@@ -50,17 +50,17 @@ async def main():
             FROM eg_zoom_scheduled_live_classes
             WHERE zoom_account_id IS NOT NULL AND (
                 (last_ping_from_host IS NOT NULL AND last_ping_from_host < $1) OR
-                (last_ping_from_host IS NULL AND meeting_start_date < $1)
+                (last_ping_from_host IS NULL AND meeting_scheduled_date < $1)
             );
             '''
-        db_result_inactive_account = await connection.fetch(q, datetime_maximum_allowed)
+        db_result_inactive_accounts = await connection.fetch(q, datetime_maximum_allowed)
         async with connection.transaction():
             # Free the reserved zoom account, if required
-            if db_result_inactive_account:
+            if db_result_inactive_accounts:
                 q = "UPDATE eg_zoom_scheduled_live_classes SET zoom_account_id = NULL WHERE ID = ANY($1::INT[]);"
-                await connection.execute(q, (*map(lambda x: x['id'], db_result_inactive_account),))
+                await connection.execute(q, (*map(lambda x: x['id'], db_result_inactive_accounts),))
                 q = "UPDATE eg_zoom_accounts_pool SET is_meeting_active = NULL WHERE ID = ANY($1::INT[]);"
-                await connection.execute(q, (*map(lambda x: x['zoom_account_id'], db_result_inactive_account),))
+                await connection.execute(q, (*map(lambda x: x['zoom_account_id'], db_result_inactive_accounts),))
             # Update the cron last run date
             q = "INSERT INTO eg_cron_services_log (cron_id, date_created) VALUES ($1, $2);"
             await connection.execute(q, CRON_ID, cron_start_date)

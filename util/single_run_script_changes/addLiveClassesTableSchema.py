@@ -66,7 +66,7 @@ CREATE TABLE eg_zoom_scheduled_live_classes (
     zoom_meeting_password TEXT NOT NULL,
     zoom_meeting_host_email VARCHAR(255) NOT NULL,
     lecture_name TEXT NOT NULL,
-    meeting_start_date TIMESTAMP WITH TIME ZONE NOT NULL,
+    meeting_scheduled_date TIMESTAMP WITH TIME ZONE NOT NULL,
     duration_minutes INTEGER,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     PRIMARY KEY(ID),

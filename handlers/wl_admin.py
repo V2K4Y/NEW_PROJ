@@ -9655,7 +9655,7 @@ class LiveClasses(BaseHandler):
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
                         q = '''
-                            INSERT INTO eg_zoom_scheduled_live_classes(origin_wl_id, scheduler_user_id, user_group_id, zoom_account_id, zoom_meeting_id, zoom_meeting_password, zoom_meeting_host_email, lecture_name, meeting_start_date)
+                            INSERT INTO eg_zoom_scheduled_live_classes(origin_wl_id, scheduler_user_id, user_group_id, zoom_account_id, zoom_meeting_id, zoom_meeting_password, zoom_meeting_host_email, lecture_name, meeting_scheduled_date)
                             VALUES($1, $2, $3, $4, $5, $6, $7, $8, NOW() AT TIME ZONE 'UTC');
                             '''
                         await connection.execute(q, self.eg_hosttable_prefix, self.current_user, user_batch_id, db_result_zoom_account['zoom_account_id'], meeting_details['meeting_id'], meeting_details['password'], meeting_details['host_email'], lecture_name)
@@ -9761,7 +9761,7 @@ class LiveClasses(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        INSERT INTO eg_zoom_scheduled_live_classes(origin_wl_id, scheduler_user_id, user_group_id, zoom_account_id, zoom_meeting_id, zoom_meeting_password, zoom_meeting_host_email, lecture_name, meeting_start_date, duration_minutes)
+                        INSERT INTO eg_zoom_scheduled_live_classes(origin_wl_id, scheduler_user_id, user_group_id, zoom_account_id, zoom_meeting_id, zoom_meeting_password, zoom_meeting_host_email, lecture_name, meeting_scheduled_date, duration_minutes)
                         VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10);
                         '''
                     await connection.execute(q, self.eg_hosttable_prefix, self.current_user, user_batch_id, db_result_zoom_account['zoom_account_id'], meeting_details['meeting_id'], meeting_details['password'], meeting_details['host_email'], lecture_name, schedule_date, duration_minutes)
@@ -9781,14 +9781,14 @@ class LiveClasses(BaseHandler):
         elif action == "get_scheduled_classes_data":
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT SLC.ID, SLC.lecture_name, SLC.meeting_start_date::TEXT, SLC.date_created::TEXT, SLC.duration_minutes, UG.name AS batch_name
+                    SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT, SLC.date_created::TEXT, SLC.duration_minutes, UG.name AS batch_name
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     LEFT JOIN eg_%s_user_groups AS UG ON UG.ID = SLC.user_group_id
                     WHERE SLC.origin_wl_id = $1
                     ORDER BY date_created DESC;
                     ''' % self.eg_hosttable_prefix
                 db_result_data = await connection.fetch(q, self.eg_hosttable_prefix)
-            response_ds = [[_['id'], _['lecture_name'], _['meeting_start_date'], _['duration_minutes'], _['batch_name'], _['date_created']] for _ in db_result_data]
+            response_ds = [[_['id'], _['lecture_name'], _['meeting_scheduled_date'], _['duration_minutes'], _['batch_name'], _['date_created']] for _ in db_result_data]
             return self.write_api_response(response_ds)
 
         elif action == "update_host_last_ping":

@@ -7235,14 +7235,14 @@ class GenericHandler(BaseHandler):
         elif action == 'get_scheduled_live_classes_for_user':
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT SLC.lecture_name, SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.meeting_start_date::TEXT, SLC.duration_minutes
+                    SELECT SLC.lecture_name, SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.meeting_scheduled_date::TEXT, SLC.duration_minutes
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     INNER JOIN eg_%s_group_user_map AS GUM ON GUM.user_group_id = SLC.user_group_id
-                    WHERE SLC.origin_wl_id = $1 AND GUM.user_id = $2 AND SLC.meeting_start_date >= NOW() at TIME ZONE 'UTC'
-                    ORDER BY SLC.meeting_start_date;
+                    WHERE SLC.origin_wl_id = $1 AND GUM.user_id = $2 AND SLC.meeting_scheduled_date >= NOW() at TIME ZONE 'UTC'
+                    ORDER BY SLC.meeting_scheduled_date;
                     ''' % self.eg_hosttable_prefix
                 db_result_data = await connection.fetch(q, self.eg_hosttable_prefix, self.current_user)
-            response_ds = [[_['lecture_name'], _['zoom_meeting_id'], _['zoom_meeting_password'], _['meeting_start_date'], _['duration_minutes']] for _ in db_result_data]
+            response_ds = [[_['lecture_name'], _['zoom_meeting_id'], _['zoom_meeting_password'], _['meeting_scheduled_date'], _['duration_minutes']] for _ in db_result_data]
             return self.write_api_response(response_ds)
 
         else:
