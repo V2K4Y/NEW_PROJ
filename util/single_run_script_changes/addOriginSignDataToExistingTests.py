@@ -20,18 +20,24 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
     
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            q = '''
+                ALTER TABLE eg_global_question_tag_mapping 
+                DROP COLUMN order_sign_idx_1;
+                '''
+            await connection.execute(q)
+            q = '''
+                ALTER TABLE eg_global_question_tag_mapping 
+                ADD COLUMN order_sign_idx_0 INTEGER;
+                '''
+            await connection.execute(q)
     while True:
         async with pool.acquire() as connection:
-            async with connection.transaction():
-                q = '''
-                    ALTER TABLE eg_global_question_tag_mapping 
-                    ADD COLUMN IF NOT EXISTS order_sign_idx_1 INTEGER;
-                    '''
-                await connection.execute(q)
             q = '''
                 SELECT DISTINCT l5_id
                 FROM eg_global_question_tag_mapping
-                WHERE order_sign_idx_1 IS NULL
+                WHERE order_sign_idx_0 IS NULL
                 ORDER BY l5_id;
                 '''
             test_ids = await connection.fetch(q)
@@ -53,7 +59,7 @@ async def main():
                     '''
                 test_data = await connection.fetch(q, curr_batch_test_ids)
 
-            update_order_sign_idx_1_list = list()
+            update_order_sign_idx_0_list = list()
             print('Checking qdata!')
             for data in test_data:
                 l5_id = data['id']
@@ -62,17 +68,17 @@ async def main():
                     sec_id = sec_node['sec_id']
                     for que_node in sec_node['sec_questions']:
                         q_id = que_node['qid']
-                        order_sign_idx_1 = que_node['order_sign'][1]
-                        update_order_sign_idx_1_list.append([order_sign_idx_1, l5_id, sec_id, q_id])
+                        order_sign_idx_0 = que_node['order_sign'][0]
+                        update_order_sign_idx_0_list.append([order_sign_idx_0, l5_id, sec_id, q_id])
             
             async with pool.acquire() as connection:
                 async with connection.transaction():  
                     q = '''
                         UPDATE eg_global_question_tag_mapping
-                        SET order_sign_idx_1 = $1
+                        SET order_sign_idx_0 = $1
                         WHERE l5_id = $2 AND sec_id = $3 AND q_id = $4;
                         '''
-                    await connection.executemany(q, update_order_sign_idx_1_list)
+                    await connection.executemany(q, update_order_sign_idx_0_list)
                 total_fetched_test += len(curr_batch_test_ids)
                 print("%s/%s Tests Updated" % (total_fetched_test, total_tests))
                     
@@ -80,11 +86,11 @@ async def main():
         async with connection.transaction():
             q = '''
                 ALTER TABLE eg_global_question_tag_mapping 
-                ALTER COLUMN order_sign_idx_1 SET NOT NULL;
+                ALTER COLUMN order_sign_idx_0 SET NOT NULL;
                 '''
             await connection.execute(q)
-            print('order_sign_idx_1 constraint changed to not null')
-    print(">>> Updated order_sign_idx_1")
+            print('order_sign_idx_0 constraint changed to not null')
+    print(">>> Updated order_sign_idx_0")
 
 if __name__ == '__main__':
     loop = asyncio.get_event_loop()
