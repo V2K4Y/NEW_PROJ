@@ -1338,7 +1338,7 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
 
                     ################################################################
                     # STEP 2: Prepare "order_sign"
-                    order_sign = [new_q_no, prev_group_code]
+                    order_sign = [section['sec_questions'][-1]['order_sign'][0] + 1, prev_group_code]
                     ################################################################
 
                 else:
@@ -1367,7 +1367,7 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                         order_sign = [0, 0]
                     else:
                         prev_group_code = section['sec_questions'][new_q_no-1]['order_sign'][1]
-                        order_sign = [new_q_no, prev_group_code+1]
+                        order_sign = [section['sec_questions'][-1]['order_sign'][0] + 1, prev_group_code + 1]
                     ################################################################
 
                 # Prepare "question" and "answer" DS valid for all supported languages
@@ -2709,7 +2709,7 @@ class DynamicTestCreation(BaseHandler):
                         raw_que['max_marks'] = dest_pos_marks_per_que
                         raw_que['neg_marks'] = dest_neg_marks_per_que
                         if len(dest_sec_handle['sec_questions']):
-                            order_sign = [len(dest_sec_handle['sec_questions']), prev_group_code]
+                            order_sign = [dest_sec_handle['sec_questions'][-1]['order_sign'][0] + 1, prev_group_code]
                         else:
                             order_sign = [0, 0]
                         raw_que['order_sign'] = order_sign
