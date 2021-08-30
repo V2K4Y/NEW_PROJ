@@ -101,6 +101,7 @@ function directGoLive() {
     user_batch_id = user_batch_id ? user_batch_id : null;
     getLiveClasUrl(false, null, user_batch_id, form_node.find("input[name='lecture_name']").val().trim()).done(function(resp) {
         if (resp.status) {
+            updateScheduledClassesTable();
             window.open(resp.result.data, '_blank');
         } else {
             alert(resp.msg);
@@ -113,9 +114,9 @@ function directGoLive() {
     });;
 }
 
-function openScheduledClass(meeting_primary_key) {
+function openScheduledClass(live_class_schedule_id) {
     toggleLoadAnimation(document.getElementById("card_scheduled_classes"), "on");
-    getLiveClasUrl(true, meeting_primary_key).done(function(resp) {
+    getLiveClasUrl(true, live_class_schedule_id).done(function(resp) {
         if (resp.status) {
             window.open(resp.result.data, '_blank');
         } else {
@@ -128,18 +129,18 @@ function openScheduledClass(meeting_primary_key) {
     });
 }
 
-function getLiveClasUrl(opening_prescheduled=false, meeting_primary_key=null, user_batch_id=null, lecture_name=null) {
-    // If we are opening pre-scheduled classes, i.e. "opening_prescheduled", the only key that matters is "meeting_primary_key"
+function getLiveClasUrl(opening_prescheduled=false, live_class_schedule_id=null, user_batch_id=null, lecture_name=null) {
+    // If we are opening pre-scheduled classes, i.e. "opening_prescheduled", the only key that matters is "live_class_schedule_id"
     // Hence everything else apart from that case is written in "else" block of first "if"
     let request_ds = {
         action: 'get_live_class_url'
     }
     if(opening_prescheduled) {
-        if(!meeting_primary_key) {
-            alert("meeting_primary_key cannot be null for scheduled meetings");
+        if(!live_class_schedule_id) {
+            alert("live_class_schedule_id cannot be null for scheduled meetings");
             throw "JS Error";
         }
-        request_ds['meeting_primary_key'] = meeting_primary_key;
+        request_ds['live_class_schedule_id'] = live_class_schedule_id;
     } else {
         // All cases coming here implies they are for direct go live scenarios
         request_ds['lecture_name'] = lecture_name;

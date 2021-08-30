@@ -1,14 +1,15 @@
+# Internal libraries
 import os
-from dotenv import load_dotenv
-import asyncpg, asyncio
-from tornado.web import escape
+import asyncio
 from datetime import datetime, timedelta
+
+# External libraries
+from dotenv import load_dotenv
+import asyncpg, aiohttp, jwt
 from dateutil import tz
-from bs4 import BeautifulSoup
 
 dotenv_path = os.path.join(os.path.dirname(__file__), '../../.env')
 load_dotenv(dotenv_path)
-
 
 PG_CONFIG = {
     'user': os.getenv('DB_USER'),
@@ -20,15 +21,51 @@ PG_CONFIG = {
 PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'], PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
 
+def getJWTToken(api_key, api_secret):
+    payload = {
+        "iss": api_key,
+        "exp": 1496091964000
+    }
+    return jwt.encode(payload, api_secret, algorithm="HS256").decode("utf-8")
+
+
+async def endExistingMeeting(jwt_token, meeting_id):
+    # End the live session of meeting
+    req_headers = {
+        'Authorization': 'Bearer %s' % jwt_token,
+        'Content-Type': 'application/json',
+    }
+    req_body = {
+        "action": "end"
+    }
+    url = "https://api.zoom.us/v2/meetings/%s/status" % meeting_id
+    async with aiohttp.ClientSession() as session:
+        resp = await session.put(url, headers=req_headers, json=req_body)
+        print('  | endExistingMeeting:', await resp.text())
+
+    # Delete the meeting (this is important because someone can start an ended meeting as well, if not deleted)
+    req_headers = {
+        'Authorization': 'Bearer %s' % jwt_token,
+    }
+    url = "https://api.zoom.us/v2/meetings/%s" % meeting_id
+    async with aiohttp.ClientSession() as session:
+        resp = await session.delete(url, headers=req_headers)
+        print('  | deleteExistingMeeting:', await resp.text())
+
+
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
 
     CRON_ID = None
     cron_start_date = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
 
-    MAX_IDLE_SECONDS_FOR_ZOOM_ACCOUNT_WITHOUT_HOST = int(os.getenv('MAX_IDLE_SECONDS_FOR_ZOOM_ACCOUNT_WITHOUT_HOST'))
-    datetime_maximum_allowed = cron_start_date - timedelta(seconds=MAX_IDLE_SECONDS_FOR_ZOOM_ACCOUNT_WITHOUT_HOST)
+    MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST = int(os.getenv('MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST'))
+    datetime_minimum_without_host = cron_start_date - timedelta(seconds=MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST)
 
+    MAX_IDLE_SECONDS_FOR_ZOOM_ACC_AFTER_MEETING_AUTORENEW = int(os.getenv('MAX_IDLE_SECONDS_FOR_ZOOM_ACC_AFTER_MEETING_AUTORENEW'))
+    datetime_minimum_after_autorenew = cron_start_date - timedelta(seconds=MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST)
+
+    print("\n>> Cron started")
     async with pool.acquire() as connection:
         q = "SELECT ID FROM eg_cron_services WHERE script_name = 'autoFreeZoomAccountsPool.py'"
         CRON_ID = await connection.fetchval(q)
@@ -38,29 +75,57 @@ async def main():
             return
 
         '''
-        Below query considers a reserverd "zoom_account_id" eligible to be freed for below cases:
-            CASE 1: When the meeting has been scheduled but the host hasn't started, and "meeting_scheduled_date" became more than the threshold time "datetime_maximum_allowed"
+        Accumulate the reserved inactive zoom accounts for which scheduling had happened but the meeting is not going on.
+        Below query considers a reserverd inactive "zoom_account_id" eligible to be freed for below cases:
+            CASE 1: When the meeting has been scheduled but the host hasn't joined, and "meeting_scheduled_date" became more than the threshold "datetime_minimum_without_host"
                     In this case "last_ping_from_host" will be NULL, and we instead refer to "meeting_scheduled_date" to make decision.
-        
-            CASE 2: When the meetting was started properly and the host exited or the meeting was completed and the exit duration became more than "datetime_maximum_allowed"
+
+            CASE 2: When the meetting was started properly and the host exited or the meeting was completed and the exit duration became more than "datetime_minimum_without_host"
                     In this case "last_ping_from_host" will not be NULL, and we refer to its value to make decision.
         '''
         q = '''
-            SELECT ID, zoom_account_id, last_ping_from_host
-            FROM eg_zoom_scheduled_live_classes
-            WHERE zoom_account_id IS NOT NULL AND (
-                (last_ping_from_host IS NOT NULL AND last_ping_from_host < $1) OR
-                (last_ping_from_host IS NULL AND meeting_scheduled_date < $1)
-            );
+            SELECT ZAP.ID AS zoom_account_id, ZAP.zoom_jwt_api_key, ZAP.zoom_jwt_api_secret, SLC.ID AS scheduled_id, SLC.zoom_meeting_id
+            FROM eg_zoom_scheduled_live_classes AS SLC
+            INNER JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.ID = SLC.zoom_account_id
+            WHERE (last_ping_from_host IS NOT NULL AND last_ping_from_host < $1) OR
+                  (last_ping_from_host IS NULL AND meeting_scheduled_date < $1);
             '''
-        db_result_inactive_accounts = await connection.fetch(q, datetime_maximum_allowed)
+        db_result_scheduled_meeting_inactive_accounts = await connection.fetch(q, datetime_minimum_without_host)
+
+        # Accumulate the reserved inactive zoom accounts which got renewed, and are now lying idle
+        q = '''
+            SELECT ID, zoom_jwt_api_key, zoom_jwt_api_secret, zoom_meeting_id_before_autorenew, zoom_meeting_id_autorenewed_date
+            FROM eg_zoom_accounts_pool
+            WHERE zoom_meeting_id_before_autorenew IS NOT NULL AND zoom_meeting_id_autorenewed_date < $1;
+            '''
+        db_result_auto_renewed_meeting_inactive_accounts = await connection.fetch(q, datetime_minimum_after_autorenew)
+
+    # End any idle meeting refernce on cloud for the zoom account retrieved in "db_result_scheduled_meeting_inactive_accounts" and "db_result_auto_renewed_meeting_inactive_accounts"
+    for db_row_inactive_account in db_result_scheduled_meeting_inactive_accounts:
+        jwt_token = getJWTToken(db_row_inactive_account['zoom_jwt_api_key'], db_row_inactive_account['zoom_jwt_api_secret'])
+        print('>> Deleteing inactive meeting_id %s of account id: %s' % (db_row_inactive_account['zoom_meeting_id'], db_row_inactive_account['zoom_account_id']))
+        await endExistingMeeting(jwt_token, db_row_inactive_account['zoom_meeting_id'])
+    for db_row_inactive_account in db_result_auto_renewed_meeting_inactive_accounts:
+        jwt_token = getJWTToken(db_row_inactive_account['zoom_jwt_api_key'], db_row_inactive_account['zoom_jwt_api_secret'])
+        print('>> Deleteing auto-renewed meeting_id %s of account id: %s' % (db_row_inactive_account['zoom_meeting_id_before_autorenew'], db_row_inactive_account['id']))
+        await endExistingMeeting(jwt_token, db_row_inactive_account['zoom_meeting_id_before_autorenew'])
+
+    async with pool.acquire() as connection:
         async with connection.transaction():
-            # Free the reserved zoom account, if required
-            if db_result_inactive_accounts:
+            # Update DB to free the inactive zoom accounts for which scheduling had happened but the meeting is not going on.
+            if db_result_scheduled_meeting_inactive_accounts:
                 q = "UPDATE eg_zoom_scheduled_live_classes SET zoom_account_id = NULL WHERE ID = ANY($1::INT[]);"
-                await connection.execute(q, (*map(lambda x: x['id'], db_result_inactive_accounts),))
+                await connection.execute(q, (*map(lambda x: x['scheduled_id'], db_result_scheduled_meeting_inactive_accounts),))
                 q = "UPDATE eg_zoom_accounts_pool SET is_meeting_active = NULL WHERE ID = ANY($1::INT[]);"
-                await connection.execute(q, (*map(lambda x: x['zoom_account_id'], db_result_inactive_accounts),))
+                await connection.execute(q, (*map(lambda x: x['zoom_account_id'], db_result_scheduled_meeting_inactive_accounts),))
+            # Update DB to free the reserved inactive zoom accounts which got renewed, and are now lying idle
+            if db_result_auto_renewed_meeting_inactive_accounts:
+                q = '''
+                    UPDATE eg_zoom_accounts_pool
+                    SET is_meeting_active = NULL, zoom_meeting_id_before_autorenew = NULL, zoom_meeting_id_autorenewed_date = NULL
+                    WHERE ID = ANY($1::INT[]);
+                    '''
+                await connection.execute(q, (*map(lambda x: x['id'], db_result_auto_renewed_meeting_inactive_accounts),))
             # Update the cron last run date
             q = "INSERT INTO eg_cron_services_log (cron_id, date_created) VALUES ($1, $2);"
             await connection.execute(q, CRON_ID, cron_start_date)

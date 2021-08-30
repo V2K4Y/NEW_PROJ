@@ -1,4 +1,5 @@
 window.onload = init;
+const ZOOM_URL_DS = JSON.parse(atob(new URLSearchParams(window.location.search).get('digest')));
 
 function init() {
     zoomInitialize();
@@ -21,35 +22,61 @@ function zoomInitialize() {
 }
 
 function zoomJoinMeet() {
-    const url_digest = new URLSearchParams(window.location.search).get('digest');
-    const zoom_info_ds = JSON.parse(atob(url_digest));
     ZoomMtg.join({
-        signature: zoom_info_ds.signature,
-        meetingNumber: zoom_info_ds.zoom_meeting_id,
-        userName: zoom_info_ds.user_name,
-        apiKey: zoom_info_ds.zoom_jwt_api_key,
+        signature: ZOOM_URL_DS.signature,
+        meetingNumber: ZOOM_URL_DS.zoom_meeting_id,
+        userName: ZOOM_URL_DS.user_name,
+        apiKey: ZOOM_URL_DS.zoom_jwt_api_key,
         userEmail: "",
-        passWord: zoom_info_ds.zoom_meeting_password,
+        passWord: ZOOM_URL_DS.zoom_meeting_password,
         success: (success) => {
-            // Set background task to update server every 15 seconds that the host is active in the meeting
+            // Update server of the join time of the host.
+            egHostPingService("update_host_join_time");
+            // Call the "update_host_last_ping" action first time as the same action written wuth "setInterval" will not be called immediately.
+            egHostPingService("update_host_last_ping");
+            // Set background task to update server every "host_ping_duration_second" seconds that the host is active in the meeting.
             // It should be noted that we have specifically added this after the host has joinied the session and not when this page is loaded.
             setInterval(() => {
-                egHostLastPingService(zoom_info_ds.zoom_meeting_id);
-            }, 15000);
+                egHostPingService("update_host_last_ping");
+            }, ZOOM_URL_DS.host_ping_duration_second*1000);
         },
         error: (error) => {
         }
     })
 }
 
-function egHostLastPingService(zoom_meeting_id) {
+function egHostPingService(action) {
     let url = "/wl_admin/live_classes";
     let request_ds = {
-        action: 'update_host_last_ping',
-        zoom_meeting_id: zoom_meeting_id
+        action: action,
+        live_class_schedule_id: ZOOM_URL_DS.live_class_schedule_id
     }
     $.post(url, request_ds, function(resp) {
-        if(!resp.status) {
+        if(resp.status) {
+            if(action == 'update_host_last_ping') {
+                let new_meeting_id = resp.result.data;
+                if(new_meeting_id != ZOOM_URL_DS.zoom_meeting_id) {
+                    egMeetingAutoRenew();
+                }
+            }
+        } else {
+            alert(resp.msg);
+        }
+    }).fail(function() {
+        console.log("Server side error");
+    });
+}
+
+function egMeetingAutoRenew() {
+    let url = "/wl_admin/live_classes";
+    let request_ds = {
+        action: 'get_live_class_url',
+        live_class_schedule_id: ZOOM_URL_DS.live_class_schedule_id
+    }
+    $.post(url, request_ds, function(resp) {
+        if (resp.status) {
+            window.location.href = resp.result.data;
+        } else {
             alert(resp.msg);
         }
     }).fail(function() {

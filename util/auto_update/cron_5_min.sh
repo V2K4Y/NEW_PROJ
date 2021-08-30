@@ -10,3 +10,4 @@ cd "$PROJECT_LOCATION"
 ~/Python/Python35/bin/python autoUpdateSectData.py
 ~/Python/Python35/bin/python autoUpdateColumnQueSignature.py
 ~/Python/Python35/bin/python autoFreeZoomAccountsPool.py
+~/Python/Python35/bin/python autoRenewLiveZoomMeetingIDNearExpiry.py

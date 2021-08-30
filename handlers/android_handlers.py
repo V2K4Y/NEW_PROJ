@@ -350,7 +350,7 @@ class GenericHandler(BaseHandler):
                 absolute_url = "%s/exam-info/%s?pextn=true" % (self.eg_hosttable_meta['fqdn'], about_exam_url)
                 return self.write_api_response(absolute_url)
 
-        elif action == 'get_zoom_sdk_initilization_credentials':
+        elif action == 'get_zoom_sdk_initialization_credentials':
             def generateJWTToken(api_key, api_secret):
                 payload = {
                     "appKey": api_key,
