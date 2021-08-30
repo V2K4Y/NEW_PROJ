@@ -9621,17 +9621,17 @@ class LiveClasses(BaseHandler):
             '''
             Nature of the 3 body arguments accessed from request body are mention below:
                 • "user_batch_id" and "lecture_name" is exclusive to direct go live class
-                • "meeting_primary_key" is exclusive to scheduled class (becaus the first 2 are supposed to be already retrievable from "meeting_primary_key")
+                • "live_class_schedule_id" is exclusive to scheduled class (becaus the first 2 are supposed to be already retrievable from "live_class_schedule_id")
             '''
             user_batch_id = self.get_body_argument("user_batch_id", None)
             lecture_name = self.get_body_argument("lecture_name", None)
-            meeting_primary_key = self.get_body_argument("meeting_primary_key", None)
+            live_class_schedule_id = self.get_body_argument("live_class_schedule_id", None)
             # Format procured data
-            meeting_primary_key = int(meeting_primary_key) if meeting_primary_key else None
+            live_class_schedule_id = int(live_class_schedule_id) if live_class_schedule_id else None
             user_batch_id = int(user_batch_id) if user_batch_id else None
 
             # Retrieve live class URL
-            if meeting_primary_key is None:
+            if live_class_schedule_id is None:
                 # Control here implies that we are directly going live
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
@@ -9656,9 +9656,10 @@ class LiveClasses(BaseHandler):
                     async with connection.transaction():
                         q = '''
                             INSERT INTO eg_zoom_scheduled_live_classes(origin_wl_id, scheduler_user_id, user_group_id, zoom_account_id, zoom_meeting_id, zoom_meeting_password, zoom_meeting_host_email, lecture_name, meeting_scheduled_date)
-                            VALUES($1, $2, $3, $4, $5, $6, $7, $8, NOW() AT TIME ZONE 'UTC');
+                            VALUES($1, $2, $3, $4, $5, $6, $7, $8, NOW() AT TIME ZONE 'UTC')
+                            RETURNING ID;
                             '''
-                        await connection.execute(q, self.eg_hosttable_prefix, self.current_user, user_batch_id, db_result_zoom_account['zoom_account_id'], meeting_details['meeting_id'], meeting_details['password'], meeting_details['host_email'], lecture_name)
+                        live_class_schedule_id = await connection.fetchval(q, self.eg_hosttable_prefix, self.current_user, user_batch_id, db_result_zoom_account['zoom_account_id'], meeting_details['meeting_id'], meeting_details['password'], meeting_details['host_email'], lecture_name)
                         q = "UPDATE eg_zoom_accounts_pool SET is_meeting_active = true WHERE ID = $1;"
                         await connection.execute(q, db_result_zoom_account['zoom_account_id'])
 
@@ -9672,9 +9673,9 @@ class LiveClasses(BaseHandler):
                         INNER JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.ID = SLC.zoom_account_id
                         WHERE SLC.ID = $1 AND SLC.origin_wl_id = $2;
                         '''
-                    meeting_details = await connection.fetchrow(q, meeting_primary_key, self.eg_hosttable_prefix)
+                    meeting_details = await connection.fetchrow(q, live_class_schedule_id, self.eg_hosttable_prefix)
                     if meeting_details is None:
-                        return self.write_api_response("", False, "The meeting link has expired because it was inactive without host for %s seconds, after the start time." % os.getenv('MAX_IDLE_SECONDS_FOR_ZOOM_ACCOUNT_WITHOUT_HOST'))
+                        return self.write_api_response("", False, "The meeting link has expired because it was inactive without host for %s seconds, after the start time." % os.getenv('MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST'))
 
                     # Below 2 keys are not kept inside "meeting_details" details because "meeting_details" is supposed to be of same form as received from function "getMeetingDetails()"
                     # While the below added keys can never be part of it, as they are our business logic specific.
@@ -9690,6 +9691,8 @@ class LiveClasses(BaseHandler):
                 'zoom_meeting_id': meeting_details['meeting_id'],
                 'user_name': meeting_details['host_email'],
                 'zoom_meeting_password': meeting_details['password'],
+                'live_class_schedule_id': live_class_schedule_id,
+                'host_ping_duration_second': int(os.getenv('ZOOM_HOST_PING_DURATION_SECONDS')),
             }
             encoded_info = base64.b64encode(escape.json_encode(url_info).encode("utf-8")).decode("utf-8")
             live_class_url = "/wl_admin/live_classes?action=host_live_class&digest=%s" % encoded_info
@@ -9792,17 +9795,31 @@ class LiveClasses(BaseHandler):
             return self.write_api_response(response_ds)
 
         elif action == "update_host_last_ping":
-            zoom_meeting_id = self.get_body_argument('zoom_meeting_id')
+            live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))
             async with self.settings['pool'].acquire() as connection:
-                # The query is written with much extra "WHERE" arguments than just "zoom_meeting_id" because it serves as
+                # The query is written with much extra "WHERE" arguments than just "ID" because it serves as
                 # an extra security measure from exploits happening from API
                 q = '''
                     UPDATE eg_zoom_scheduled_live_classes
                     SET last_ping_from_host = NOW() AT TIME ZONE 'UTC'
-                    WHERE origin_wl_id = $1 AND scheduler_user_id = $2 AND zoom_meeting_id = $3;
+                    WHERE ID = $1 AND origin_wl_id = $2 AND scheduler_user_id = $3
+                    RETURNING zoom_meeting_id;
                     '''
-                await connection.execute(q, self.eg_hosttable_prefix, self.current_user, zoom_meeting_id)
-            return self.write_api_response(True)
+                current_zoom_meeting_id = await connection.fetchval(q, live_class_schedule_id, self.eg_hosttable_prefix, self.current_user)
+            return self.write_api_response(current_zoom_meeting_id)
+
+        elif action == "update_host_join_time":
+            live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))
+            async with self.settings['pool'].acquire() as connection:
+                # The query is written with much extra "WHERE" arguments than just "ID" because it serves as
+                # an extra security measure from exploits happening from API
+                q = '''
+                    UPDATE eg_zoom_scheduled_live_classes
+                    SET host_join_time = NOW() AT TIME ZONE 'UTC'
+                    WHERE ID = $1 AND origin_wl_id = $2 AND scheduler_user_id = $3 AND host_join_time IS NULL;
+                    '''
+                await connection.execute(q, live_class_schedule_id, self.eg_hosttable_prefix, self.current_user)
+            return self.write_api_response(1)
 
         else:
             return self.write_api_response("", False, "Invalid action")

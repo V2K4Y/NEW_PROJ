@@ -556,9 +556,22 @@ CREATE TABLE eg_fcm_project_id_server_key_mapping (
 This table holds a pool of all the zoom accounts created by us manually. Whenever a request to schedule a
 new live class comes we pick out an account from this pool which is not currently conducting a meeting.
 
-You will also notice some columns like "account_name" and "date_of_birth" which are currently not being used,
-but have still been included as part of the schema to come handy in situations when actual zoom account gets suspended
-and we might need any information for recovery.
+    • is_meeting_active
+        Primary indicator whether the zoom account has been reserved for a meeting. Its values gets updated based on the logic written
+        in the auto-update script "autoFreeZoomAccountsPool.py"
+
+    • zoom_meeting_id_before_autorenew
+        Whenever an existing zoom meeting gets auto-renewed for any schedule in table "eg_zoom_scheduled_live_classes", we save the
+        details of the old meeting id associated with the zoom account linked with that schedule, in this column "zoom_meeting_id_before_autorenew".
+        Auto-renew logic is written in script "autoRenewLiveZoomMeetingIDNearExpiry.py".
+
+    • zoom_meeting_id_autorenewed_date
+        This column holds the time when the zoom meeting was auto-renewed. This data is important to assist the script "autoFreeZoomAccountsPool.py"
+        to free the account so that it can be used for next meeting.
+
+Note: You will also notice some columns like "account_name" and "date_of_birth" which are currently not being used,
+      but have still been included as part of the schema to come handy in situations when actual zoom account gets suspended
+      and we might need any information for recovery.
 '''
 eg_zoom_accounts_pool = '''
 CREATE TABLE eg_zoom_accounts_pool (
@@ -571,6 +584,8 @@ CREATE TABLE eg_zoom_accounts_pool (
     zoom_jwt_api_secret TEXT NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     is_meeting_active BOOLEAN,
+    zoom_meeting_id_before_autorenew TEXT,
+    zoom_meeting_id_autorenewed_date TIMESTAMP WITH TIME ZONE,
     PRIMARY KEY (ID)
 );
 '''
@@ -588,6 +603,12 @@ Columns details:
     • user_group_id
         References the primary key column "ID" in local table "eg_%s_user_groups"
 
+    • host_join_time
+        This column holds the time when the meeting was joined by host. We consider this event as the actual time when the meeting started.
+        This concept also relies on the design that we don't allow the meeting to start until the host hasn't joined the meeting.
+        Based on this column value we decide how long the meeting has been going and the time when the cron "autoRenewLiveZoomMeetingIDNearExpiry.py"
+        should refersh the meeting id.
+
     • last_ping_from_host
         Idea of this column is to mark account associated with column "zoom_account_id" as available when we don't receive any pings from the hosts.
         This is an indirect way to assess whether the meeting has ended for situations when the host exits the meeting in a non-conventional way.
@@ -595,7 +616,7 @@ Columns details:
 
     • zoom_account_id
         This holds the reference to the "ID" column in table "eg_zoom_accounts_pool". When the meeting is running it holds a value.
-        And when the cronservice "autoFreeZoomAccountsPool.py" concludes that the meeting is no longer active then it is made into NULL.
+        And when the cron service "autoFreeZoomAccountsPool.py" concludes that the meeting is no longer active then it is made into NULL.
 
 Note: If the meeting is not scheduled and user selecetd to just go live then columns "user_group_id" and "duration_minutes" is NULL.
 '''
@@ -605,6 +626,7 @@ CREATE TABLE eg_zoom_scheduled_live_classes (
     origin_wl_id INTEGER NOT NULL,
     scheduler_user_id INTEGER NOT NULL,
     user_group_id INTEGER,
+    host_join_time TIMESTAMP WITH TIME ZONE,
     last_ping_from_host TIMESTAMP WITH TIME ZONE,
     zoom_account_id INTEGER,
     zoom_meeting_id TEXT NOT NULL,
@@ -3265,15 +3287,16 @@ Used to store cron script data
     • script_name       : name of script file to execute.
 
     Following cron_services are currently present in database:
-      1. autoUpdateAllQcCompletedInEgTestMetaTable.py
-      2. autoUpdateSectData.py
-      3. autoUpdateL2JsonFromDb.py
-      4. autoUpdateInvoiceToReproAPIAndUpdateOrderStatus.py
-      5. autoUpdateColumnQueSignature.py
-      6. duplicateCurrentAffairsL3L4L5.py
-      7. autoUpdateL2ArticleOverview.py
-      8. mergePassageWithQuestionStringAccordingL2Id.py
-      9. autoFreeZoomAccountsPool.py
+         1. autoUpdateAllQcCompletedInEgTestMetaTable.py
+         2. autoUpdateSectData.py
+         3. autoUpdateL2JsonFromDb.py
+         4. autoUpdateInvoiceToReproAPIAndUpdateOrderStatus.py
+         5. autoUpdateColumnQueSignature.py
+         6. duplicateCurrentAffairsL3L4L5.py
+         7. autoUpdateL2ArticleOverview.py
+         8. mergePassageWithQuestionStringAccordingL2Id.py
+         9. autoFreeZoomAccountsPool.py
+        10. autoRenewLiveZoomMeetingIDNearExpiry.py
 '''
 # last_executed column has no default value as for the script which is running for the first time don't have last executed time.
 

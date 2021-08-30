@@ -50,6 +50,8 @@ CREATE TABLE eg_zoom_accounts_pool (
     zoom_jwt_api_secret TEXT NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     is_meeting_active BOOLEAN,
+    zoom_meeting_id_before_autorenew TEXT,
+    zoom_meeting_id_autorenewed_date TIMESTAMP WITH TIME ZONE,
     PRIMARY KEY (ID)
 );
 '''
@@ -60,6 +62,7 @@ CREATE TABLE eg_zoom_scheduled_live_classes (
     origin_wl_id INTEGER NOT NULL,
     scheduler_user_id INTEGER NOT NULL,
     user_group_id INTEGER,
+    host_join_time TIMESTAMP WITH TIME ZONE,
     last_ping_from_host TIMESTAMP WITH TIME ZONE,
     zoom_account_id INTEGER,
     zoom_meeting_id TEXT NOT NULL,
@@ -99,6 +102,8 @@ async def main():
                 print('>> Adding table for domain: %s' % wlc['domain'])
                 await connection.execute(eg_user_fcm_token_mapping % (wlc['id'], wlc['id']))
             q = "INSERT INTO eg_cron_services(script_name) VALUES('autoFreeZoomAccountsPool.py');"
+            await connection.execute(q)
+            q = "INSERT INTO eg_cron_services(script_name) VALUES('autoRenewLiveZoomMeetingIDNearExpiry.py');"
             await connection.execute(q)
 
 
