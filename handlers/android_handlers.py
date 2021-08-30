@@ -334,6 +334,7 @@ class GenericHandler(BaseHandler):
         if action == 'get_about_exam_url':
             # TODO: Depreceate this "action" after updates in app are live which use the "get_homedashboard_screen_details" action
             # This action gets the first article of that exam as per the sorting decided by Content Writing team
+            # TODO: Add user login check after consulting with Android team
             l2_id = int(self.get_body_argument('l2_id'))
             async with self.settings['pool'].acquire() as connection:
                 q = '''
@@ -361,6 +362,8 @@ class GenericHandler(BaseHandler):
                 encoded_jwt  = jwt.encode(payload, api_secret, algorithm="HS256")
                 return encoded_jwt.decode()
 
+            if not self.current_user:
+                return self.write_api_response("", False, "User not logged in")
             meta_keys_array = ['zoom_android_sdk_key', 'zoom_android_sdk_secret']
             async with self.settings['pool'].acquire() as connection:
                 q = '''
@@ -375,9 +378,38 @@ class GenericHandler(BaseHandler):
                 response_ds = {_['meta_key']: _['meta_value'] for _ in db_result_data}
                 jwt_token = await IOLoop.current().run_in_executor(None, generateJWTToken, response_ds['zoom_android_sdk_key'], response_ds['zoom_android_sdk_secret'])
                 response_ds['jwt_token'] = jwt_token
+                response_ds['max_meeting_seconds_before_autorenew'] = int(os.getenv('MAX_ZOOM_MEETING_SECONDS_BEFORE_AUTORENEW'))
+                return self.write_api_response(response_ds)
+
+        elif action == 'get_renewed_zoom_meeting_credentials':
+            '''
+            This API is called by android devices after "MAX_ZOOM_MEETING_SECONDS_BEFORE_AUTORENEW" interval
+            to obatin the new zoom meeting credentials associated with the existing "live_class_schedule_id"
+            '''
+            if not self.current_user:
+                return self.write_api_response("", False, "User not logged in")
+            live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))
+            async with self.settings['pool'].acquire() as connection:
+                # The query is written with much extra "WHERE" arguments than just "ID" because it serves as
+                # an extra security measure from exploits happening by API
+                q = '''
+                    SELECT SLC.zoom_meeting_id, SLC.zoom_meeting_password
+                    FROM eg_zoom_scheduled_live_classes AS SLC
+                    INNER JOIN eg_%s_group_user_map AS GUM ON GUM.user_group_id = SLC.user_group_id
+                    WHERE SLC.ID = $1 AND GUM.user_id = $2;
+                    ''' % self.eg_hosttable_prefix
+                db_result_data = await connection.fetchrow(q, live_class_schedule_id, self.current_user)
+            if db_result_data is None:
+                return self.write_api_response("", False, "Invalid schedule data")
+            else:
+                response_ds = {
+                    'meeting_id': db_result_data['zoom_meeting_id'],
+                    'meeting_password': db_result_data['zoom_meeting_password']
+                }
                 return self.write_api_response(response_ds)
 
         elif action == 'get_l2_exam_details_on_homedashboard':
+            # TODO: Add user login check after consulting with Android team
             l2_id = int(self.get_body_argument('l2_id'))
             async with self.settings['pool'].acquire() as connection:
                 q = '''

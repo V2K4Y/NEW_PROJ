@@ -9706,7 +9706,11 @@ class LiveClasses(BaseHandler):
                     notification_title,
                     notification_body,
                     "2",
-                    {'zoom_meeting_id': url_info['zoom_meeting_id'], 'zoom_meeting_password': url_info['zoom_meeting_password']}
+                    {
+                        'zoom_meeting_id': url_info['zoom_meeting_id'],
+                        'zoom_meeting_password': url_info['zoom_meeting_password'],
+                        'schedule_id': url_info['live_class_schedule_id']
+                    }
                 )
             asyncio.ensure_future(slave())
 
