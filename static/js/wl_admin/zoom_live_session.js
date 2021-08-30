@@ -12,6 +12,7 @@ function zoomInitialize() {
     ZoomMtg.init({
         leaveUrl: "https://testseries.edugorilla.com/",
         isSupportAV: true,
+        disablePreview: true,
         success: (success) => {
             zoomJoinMeet();
         },
@@ -30,6 +31,7 @@ function zoomJoinMeet() {
         userEmail: "",
         passWord: ZOOM_URL_DS.zoom_meeting_password,
         success: (success) => {
+            egAudioAutoJoinService();
             // Update server of the join time of the host.
             egHostPingService("update_host_join_time");
             // Call the "update_host_last_ping" action first time as the same action written wuth "setInterval" will not be called immediately.
@@ -82,4 +84,31 @@ function egMeetingAutoRenew() {
     }).fail(function() {
         console.log("Server side error");
     });
+}
+
+function egAudioAutoJoinService(element_found_and_click_done=false) {
+    /*
+    Auto-select join-by-audio UI. Idea is to find the "Join-by-Audio" button in DOM, and then click on it.
+    While implementing this below things have to be addressed:
+        1. We are continuously searching for this element in DOM every 300 ms.
+        2. When we find it in DOM, then the element might not be clickable immediately.
+        3. Therefore we are keeping an additional argument "element_found_and_click_done" to function "egAudioAutoJoinService". It adds value in below way:
+           >> We need to detect when it got added in DOM and then after our clicking it disappeared.
+           >> Therefore when "egAudioAutoJoinService" is called with "element_found_and_click_done" as true, and the control enters a place
+              such that it is no longer available in DOM, it implies that we had successfully removed it.
+    */
+    let element = $("#voip-tab div button");
+    if(element.length == 0) {
+        if(!element_found_and_click_done) {
+            setTimeout(egAudioAutoJoinService, 300);
+        }
+    } else if (element.length == 1) {
+        element.click();
+        // The timeout for below can be substantially less than 300 ms, because now we just need to wait for the elemenet to become clickable.
+        setTimeout(() => {
+            egAudioAutoJoinService(true);
+        }, 150);
+    } else {
+        alert("Invalid DOM configuration");
+    }
 }
