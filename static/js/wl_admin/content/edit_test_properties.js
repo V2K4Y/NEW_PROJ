@@ -100,7 +100,7 @@ function createTestSectionCards(qdata, sect_data, custom_features) {
                 </div>
             </div>`;
 
-        if('sec_questions' in node) {
+        if('sec_questions' in node && node.sec_questions.length) {
             let max_marks = node.sec_questions[0].max_marks;
             let neg_marks = node.sec_questions[0].neg_marks;
             html += `
