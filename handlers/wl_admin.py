@@ -18,7 +18,7 @@ from settings import (broadcastUpdate, initializeWhiteLabelClientConfig,
                       externalServices, sanitizePhoneNo, requestHandlerErrorLogging, getWhitelabelClientMediaLocation, getTopicTagIdsWhichMustHasPassage, getSmsTemplates, getSupportedCustomFieldsInUserSignUp)
 
 from .api import (L2Details, awaitPaymentSuccess, razorPayPrePayment,
-                  genPaySuccessAttrs, verifyrazorPayPostPayment, zeroAmountPrePayment, getTestReportDetails)
+                  genPaySuccessAttrs, verifyrazorPayPostPayment, zeroAmountPrePayment, getTestsReportDetailsWithCollegeAssoc, getTestIdsBetweenDateWithCollegeAssoc)
 from .base import BaseHandler, userLevel5, userLevel6, userLevel7, userLevel8, privdomainauthenticated
 from .sso_utils import allotActivationKeyFunc, allotActivationKeyWithoutNetworkCall
 from .services.firebase_cloud_messaging import FCMManager
@@ -8831,11 +8831,28 @@ class SingleTestReport(BaseHandler):
             return self.render('wl_admin/single_test_result.html',  rdata=self.eg_hosttable_meta)
 
         if action == 'get_test_details':
-            test_id = int(self.get_argument('test_id'))
+            test_ids = escape.json_decode(self.get_argument('test_ids'))
+            test_ids = list(map(int, test_ids))
             from_date = self.get_argument('from_date')
             to_date = self.get_argument('to_date')
-            response_ds = await getTestReportDetails(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, test_id, from_date, to_date)
-            self.write_api_response(response_ds)
+
+            datetime_from = datetime.strptime(from_date, "%Y-%m-%dT%H:%M %z")
+            datetime_to = datetime.strptime(to_date, "%Y-%m-%dT%H:%M %z")
+            response_ds = await getTestsReportDetailsWithCollegeAssoc(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, test_ids, datetime_from, datetime_to)
+
+            return self.write_api_response(response_ds)
+
+        if action == "get_test_ids_between_date":
+            from_date = self.get_argument('from_date')
+            to_date = self.get_argument('to_date')
+
+            datetime_from = datetime.strptime(from_date, "%Y-%m-%dT%H:%M %z")
+            datetime_to = datetime.strptime(to_date, "%Y-%m-%dT%H:%M %z")
+            test_ids = await getTestIdsBetweenDateWithCollegeAssoc(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, datetime_from, datetime_to)
+
+            if not test_ids:
+                return self.write_api_response("", False, "No test available between date")
+            return self.write_api_response(test_ids)
 
 class DiscountCoupons(BaseHandler):
     def initialize(self):

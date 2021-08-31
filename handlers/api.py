@@ -196,46 +196,58 @@ async def L5Details(self, connection, L4_ids, package_bought):
     return data
 
 
-async def getTestReportDetails(pool, eg_hosttable_prefix, current_user, test_id, from_date, to_date, user_test_report_download=None):
-    utc_zone = tz.gettz('UTC')
-    local_zone = tz.gettz('Asia/Kolkata')
-
-    local_time = datetime.strptime(from_date, "%Y-%m-%dT%H:%M")
-    local_time = local_time.replace(tzinfo=local_zone)
-    utc_datetime_from = local_time.astimezone(utc_zone)
-
-    local_time = datetime.strptime(to_date, "%Y-%m-%dT%H:%M")
-    local_time = local_time.replace(tzinfo=local_zone)
-    utc_datetime_to = local_time.astimezone(utc_zone)
-    
+async def getTestsReportDetailsWithCollegeAssoc(pool, eg_hosttable_prefix, current_user, test_ids, datetime_from, datetime_to, report_download_assoc_with_college=None):
     join_user_meta_table_q = ""
     optional_q = ""
     optional_q_args = list()
-
+    default_args_count = 3
     async with pool.acquire() as connection:
-        if user_test_report_download :
+        if report_download_assoc_with_college :
             q = "SELECT meta_value FROM eg_%s_usermeta WHERE user_id = $1 AND meta_key = $2" % eg_hosttable_prefix
             db_res_coaching_branch = await connection.fetchval(q, current_user, 'school_college_name')
 
             join_user_meta_table_q = "INNER JOIN eg_%s_usermeta AS EUM on EUM.user_id = EU.id" % eg_hosttable_prefix
-            optional_q = "AND EUM.meta_value = $4" 
+            optional_q = "AND EUM.meta_value = $%s" % (len(optional_q_args) + default_args_count + 1)
             optional_q_args.append(db_res_coaching_branch)
             
         q = '''
-        SELECT RANK() over (ORDER BY EUR.marks_scored DESC) as rank, EUR.user_id, EUR.ID, EUR.marks_scored, EUR.time_taken, EU.user_name, EU.user_email, EU.user_phone
-        FROM eg_%s_user_report AS EUR
-        INNER JOIN eg_%s_users AS EU on EU.ID = EUR.user_id
-        %s
-        WHERE EUR.test_id = $1 AND EUR.date_submitted BETWEEN $2 AND $3 %s
-        ORDER BY EUR.marks_scored DESC;
-        ''' % (eg_hosttable_prefix, eg_hosttable_prefix, join_user_meta_table_q, optional_q)
-        db_result =  await connection.fetch(q, test_id, utc_datetime_from, utc_datetime_to, *optional_q_args)
-        
-    response_ds = dict()
-    response_ds['paged_results'] = [[_['user_name'], _['user_email'], _['user_phone'], float(_['marks_scored']), int(_['time_taken']), _['rank'], _['user_id'], _['id']] for _ in db_result]
+            SELECT RANK() over (ORDER BY EUR.marks_scored DESC) as rank, EUR.user_id, EUR.ID, EUR.marks_scored, EUR.time_taken, EU.user_name, EU.user_email, EU.user_phone
+            FROM eg_%s_user_report AS EUR
+            INNER JOIN eg_%s_users AS EU on EU.ID = EUR.user_id
+            %s
+            WHERE EUR.test_id = ANY($1::INT[]) AND EUR.date_submitted BETWEEN $2 AND $3 %s
+            ORDER BY EUR.marks_scored DESC;
+            ''' % (eg_hosttable_prefix, eg_hosttable_prefix, join_user_meta_table_q, optional_q)
+        db_result =  await connection.fetch(q, test_ids, datetime_from, datetime_to, *optional_q_args)
 
-    return response_ds
+    report_details_ds = [[_['user_name'], _['user_email'], _['user_phone'], float(_['marks_scored']), int(_['time_taken']), _['rank'], _['user_id'], _['id']] for _ in db_result]
 
+    return report_details_ds
+
+
+async def getTestIdsBetweenDateWithCollegeAssoc(pool, eg_hosttable_prefix, current_user, datetime_from, datetime_to, report_download_assoc_with_college=None):
+    join_user_meta_table_q = ""
+    optional_q = ""
+    optional_q_args = list()
+    default_args_count = 2
+    async with pool.acquire() as connection:
+        if report_download_assoc_with_college:
+            join_user_meta_table_q = "INNER JOIN eg_%s_usermeta AS EUM on EUM.user_id = UR.user_id" % eg_hosttable_prefix
+            optional_q = "EUM.meta_value = (SELECT meta_value FROM eg_%s_usermeta WHERE user_id = $%s AND meta_key = 'school_college_name') AND EUM.meta_key = 'school_college_name' AND" % (eg_hosttable_prefix, len(optional_q_args) + default_args_count + 1)
+            optional_q_args.append(current_user)
+
+        q = '''
+            SELECT DISTINCT ON (UR.test_id) ET.test_name, UR.test_id
+            FROM eg_tests AS ET
+            INNER JOIN eg_%s_user_report AS UR ON ET.ID=UR.test_id
+            %s
+            WHERE %s UR.date_submitted BETWEEN $1 AND $2;
+        ''' % (eg_hosttable_prefix, join_user_meta_table_q, optional_q)
+        db_result_test_ids =  await connection.fetch(q, datetime_from, datetime_to, *optional_q_args)
+
+    if db_result_test_ids:
+        test_ids = [[_['test_id'], _['test_name']] for _ in db_result_test_ids]
+        return test_ids
 
 ###########################################################################################
 ###########################################################################################
@@ -7112,9 +7124,11 @@ class GenericHandler(BaseHandler):
             return self.write_api_response(response_ds)
         
         elif action == 'download_users_report':
-            if self.eg_hosttable_prefix != 558:
-                return self.write_api_response("", False, "User has no right to access this page")
-            if not self.current_user:
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT COUNT(1) FROM eg_%s_usermeta WHERE user_id = $1 AND meta_key = $2" % self.eg_hosttable_prefix
+                db_res_college_admin = await connection.fetchval(q, self.current_user, 'college_admin')
+
+            if not self.current_user or not db_res_college_admin:
                 return self.write_api_response("", False, "User not authenticated")
             async with self.settings['pool'].acquire() as connection:
                 q = "SELECT COUNT(1) FROM eg_%s_usermeta WHERE user_id = $1 AND meta_key = $2" % self.eg_hosttable_prefix
@@ -7126,12 +7140,43 @@ class GenericHandler(BaseHandler):
                 return self.write_api_response("", False, "User has no right to access this page")
 
         elif action == 'get_user_report_deatils':
-            test_id = int(self.get_argument('test_id'))
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT COUNT(1) FROM eg_%s_usermeta WHERE user_id = $1 AND meta_key = $2" % self.eg_hosttable_prefix
+                db_res_college_admin = await connection.fetchval(q, self.current_user, 'college_admin')
+
+            if not self.current_user or not db_res_college_admin:
+                return self.write_api_response("", False, "User not authenticated")
+
+            test_ids = escape.json_decode(self.get_argument('test_ids'))
+            test_ids = list(map(int, test_ids))
             from_date = self.get_argument('from_date')
             to_date = self.get_argument('to_date')
-            user_test_report_download = self.get_argument('user_test_report_download', None)
-            response_ds = await getTestReportDetails(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, test_id, from_date, to_date, user_test_report_download=user_test_report_download)
+            report_download_assoc_with_college = self.get_argument('user_test_report_download', None)
+
+            datetime_from = datetime.strptime(from_date, "%Y-%m-%dT%H:%M %z")
+            datetime_to = datetime.strptime(to_date, "%Y-%m-%dT%H:%M %z")
+            response_ds = await getTestsReportDetailsWithCollegeAssoc(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, test_ids, datetime_from, datetime_to, report_download_assoc_with_college=report_download_assoc_with_college)
             return self.write_api_response(response_ds)
+
+        elif action == 'get_test_ids_between_date':
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT COUNT(1) FROM eg_%s_usermeta WHERE user_id = $1 AND meta_key = $2" % self.eg_hosttable_prefix
+                db_res_college_admin = await connection.fetchval(q, self.current_user, 'college_admin')
+
+            if not self.current_user or not db_res_college_admin:
+                return self.write_api_response("", False, "User not authenticated")
+
+            from_date = self.get_argument('from_date')
+            to_date = self.get_argument('to_date')
+            report_download_assoc_with_college = self.get_argument('user_test_report_download', None)
+
+            datetime_from = datetime.strptime(from_date, "%Y-%m-%dT%H:%M %z")
+            datetime_to = datetime.strptime(to_date, "%Y-%m-%dT%H:%M %z")
+            test_ids = await getTestIdsBetweenDateWithCollegeAssoc(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, datetime_from, datetime_to, report_download_assoc_with_college=report_download_assoc_with_college)
+
+            if not test_ids:
+                return self.write_api_response("", False, "No test available between date")
+            return self.write_api_response(test_ids)
 
         else:
             return self.write_api_response('', False, 'Invalid Request')
