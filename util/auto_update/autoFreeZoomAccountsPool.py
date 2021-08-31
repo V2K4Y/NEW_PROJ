@@ -63,7 +63,7 @@ async def main():
     datetime_minimum_without_host = cron_start_date - timedelta(seconds=MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST)
 
     MAX_IDLE_SECONDS_FOR_ZOOM_ACC_AFTER_MEETING_AUTORENEW = int(os.getenv('MAX_IDLE_SECONDS_FOR_ZOOM_ACC_AFTER_MEETING_AUTORENEW'))
-    datetime_minimum_after_autorenew = cron_start_date - timedelta(seconds=MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST)
+    datetime_minimum_after_autorenew = cron_start_date - timedelta(seconds=MAX_IDLE_SECONDS_FOR_ZOOM_ACC_AFTER_MEETING_AUTORENEW)
 
     print("\n>> Cron started")
     async with pool.acquire() as connection:
