@@ -3148,8 +3148,8 @@ class ExamsCalendar(BaseHandler):
                     INNER JOIN eg_exams AS L2 ON L2.ID = EEC.l2_id
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                    INNER JOIN eg_tracking_exams_calendar AS ETEC ON ETEC.exam_calender_id = EEC.ID
-                    INNER JOIN eg_%s_users AS EU ON EU.ID = ETEC.user_id
+                    LEFT JOIN eg_tracking_exams_calendar AS ETEC ON ETEC.exam_calender_id = EEC.ID
+                    LEFT JOIN eg_%s_users AS EU ON EU.ID = ETEC.user_id
                     %s
                     GROUP BY EEC.ID, L2.ID, L1.ID, L0.ID
                     ORDER BY EEC.date_start, l2_name LIMIT %s OFFSET %s;
