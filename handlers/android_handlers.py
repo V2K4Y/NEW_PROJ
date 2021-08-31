@@ -1,9 +1,9 @@
-import json, jwt
+import json, jwt, os
 from tornado import escape
 from tornado.web import authenticated
 from settings import getFormattedXDAHeaders
 from .base import BaseHandler, MULTIUSE_AUTH_MODES, XDA_MECHANISMS
-from datetime import datetime
+from datetime import datetime, timedelta
 from .api import L4Details
 
 from tornado.ioloop import IOLoop
@@ -378,8 +378,29 @@ class GenericHandler(BaseHandler):
                 response_ds = {_['meta_key']: _['meta_value'] for _ in db_result_data}
                 jwt_token = await IOLoop.current().run_in_executor(None, generateJWTToken, response_ds['zoom_android_sdk_key'], response_ds['zoom_android_sdk_secret'])
                 response_ds['jwt_token'] = jwt_token
-                response_ds['max_meeting_seconds_before_autorenew'] = int(os.getenv('MAX_ZOOM_MEETING_SECONDS_BEFORE_AUTORENEW'))
                 return self.write_api_response(response_ds)
+
+        elif action == 'get_meeting_autorenew_time':
+            if not self.current_user:
+                return self.write_api_response("", False, "User not logged in")
+            live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))
+            async with self.settings['pool'].acquire() as connection:
+                # The query is written with much extra "WHERE" arguments than just "ID" because it serves as
+                # an extra security measure from exploits happening by API
+                q = '''
+                    SELECT SLC.host_join_time
+                    FROM eg_zoom_scheduled_live_classes AS SLC
+                    INNER JOIN eg_%s_group_user_map AS GUM ON GUM.user_group_id = SLC.user_group_id
+                    WHERE SLC.ID = $1 AND GUM.user_id = $2;
+                    ''' % self.eg_hosttable_prefix
+                db_result_host_join_time = await connection.fetchrow(q, live_class_schedule_id, self.current_user)
+            if db_result_host_join_time is None:
+                return self.write_api_response("", False, "Invalid schedule data")
+            elif db_result_host_join_time['host_join_time'] is None:
+                return self.write_api_response("", False, "Please wait for host to join the meeting")
+            else:
+                meeting_autorenew_time =  db_result_host_join_time['host_join_time'] + timedelta(minutes=int(os.getenv('MAX_ZOOM_MEETING_SECONDS_BEFORE_AUTORENEW')))
+                return self.write_api_response(str(meeting_autorenew_time))
 
         elif action == 'get_renewed_zoom_meeting_credentials':
             '''
@@ -393,7 +414,7 @@ class GenericHandler(BaseHandler):
                 # The query is written with much extra "WHERE" arguments than just "ID" because it serves as
                 # an extra security measure from exploits happening by API
                 q = '''
-                    SELECT SLC.zoom_meeting_id, SLC.zoom_meeting_password
+                    SELECT SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.host_join_time
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     INNER JOIN eg_%s_group_user_map AS GUM ON GUM.user_group_id = SLC.user_group_id
                     WHERE SLC.ID = $1 AND GUM.user_id = $2;
@@ -402,11 +423,14 @@ class GenericHandler(BaseHandler):
             if db_result_data is None:
                 return self.write_api_response("", False, "Invalid schedule data")
             else:
-                response_ds = {
-                    'meeting_id': db_result_data['zoom_meeting_id'],
-                    'meeting_password': db_result_data['zoom_meeting_password']
-                }
-                return self.write_api_response(response_ds)
+                if db_result_data['host_join_time'] is None:
+                    return self.write_api_response("", False, "Please wait for host to join the meeting")
+                else:
+                    response_ds = {
+                        'meeting_id': db_result_data['zoom_meeting_id'],
+                        'meeting_password': db_result_data['zoom_meeting_password']
+                    }
+                    return self.write_api_response(response_ds)
 
         elif action == 'get_l2_exam_details_on_homedashboard':
             # TODO: Add user login check after consulting with Android team
