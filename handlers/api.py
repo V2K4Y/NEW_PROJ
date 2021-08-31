@@ -124,7 +124,7 @@ async def L5Details(self, connection, L4_ids, package_bought):
     allowed_origin_wl_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
     allowed_visiblity = [9]
     # Show reviewed tests to some users in the priviledge client portal
-    allowed_users_for_published_and_review = [303313, 1589712, 459306, 2602728, 1643538, 707928, 2490438, 2448355, 2211538, 554981, 2324339, 1824722, 2608424, 2535567, 2504042, 2212618, 351526, 1310656]
+    allowed_users_for_published_and_review = [303313, 1589712, 459306, 2602728, 1643538, 707928, 2490438, 2448355, 2211538, 554981, 2324339, 1824722, 2608424, 2535567, 2504042, 2212618, 351526, 1310656, 2694167]
 
     # clients who enabled 'ft_show_in_review_tests' toggle feature can see published and In Review tests
     q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2 "
@@ -332,7 +332,7 @@ class EC_L3(BaseHandler):
         allowed_origin_wl_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
         allowed_visiblity = [9]
         # Show reviewed tests to some users in the priviledge client portal
-        allowed_users_for_published_and_review = [303313, 1589712, 459306, 2602728, 1643538, 707928, 2490438, 2448355, 2211538, 554981, 2608424, 1824722, 2324339, 2535567, 2504042, 2212618, 351526, 1310656]
+        allowed_users_for_published_and_review = [303313, 1589712, 459306, 2602728, 1643538, 707928, 2490438, 2448355, 2211538, 554981, 2608424, 1824722, 2324339, 2535567, 2504042, 2212618, 351526, 1310656, 2694167]
 
         # clients who enabled 'ft_show_in_review_tests' toggle feature can see published and In Review tests
         async with self.settings['pool'].acquire() as connection:
@@ -1022,10 +1022,11 @@ class TestReport(BaseHandler):
                 return self.write_api_response("", False, "Result will be announced by administrator.")
             # Get current report insight from eg_user_report
             q = '''
-                SELECT ET.test_name, UR.test_id, UR.report_insight, UR.marks_scored, UR.time_taken, UR.date_submitted, UR.test_rating::INTEGER
+                SELECT ET.test_name, UR.test_id, UR.report_insight, UR.marks_scored, UR.time_taken, UR.date_submitted, UR.test_rating::INTEGER, ETM.test_free
                 FROM eg_tests AS ET
-                INNER JOIN eg_%s_user_report AS UR ON ET.ID=UR.test_id
-                WHERE UR.ID=$1;
+                INNER JOIN eg_%s_user_report AS UR ON UR.test_id = ET.ID
+                INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                WHERE UR.ID = $1;
                 ''' % self.eg_hosttable_prefix
             res_user_report = await connection.fetchrow(q, rid)
             self.settings['log'].info(" ## DB_CALL: Get current report insight from eg_user_report.")
@@ -1054,7 +1055,7 @@ class TestReport(BaseHandler):
             leaderboard = await connection.fetch(q, res_user_report['test_id'], int(os.getenv('LEADERBOARD_SIZE')))
 
             # Get topperdata from eg_user_report
-            q = "SELECT report_insight, time_taken FROM eg_%s_user_report WHERE id=$1;" % self.eg_hosttable_prefix
+            q = "SELECT report_insight, time_taken FROM eg_%s_user_report WHERE id = $1;" % self.eg_hosttable_prefix
             topper_report = await connection.fetchrow(q, leaderboard[0]['report_id'])
             self.settings['log'].info(" ## DB_CALL: Get topperdata from eg_user_report.")
 
@@ -1065,7 +1066,8 @@ class TestReport(BaseHandler):
                 'L4': '',
                 'L5': res_user_report['test_name'],
                 'avg_score': '',
-                'rating': res_user_report['test_rating']
+                'rating': res_user_report['test_rating'],
+                'test_free': res_user_report['test_free']
             },
             'overall_performance': {
                 'air': None,            # [1, 100]

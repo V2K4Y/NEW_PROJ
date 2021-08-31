@@ -124,12 +124,11 @@
 					<div class="quiz_cover" ng-repeat="quiz in quizes |  limitTo : limit : begin">
 						<div ng-class="quiz.report_id? 'quiz_paper_attempted' : 'quizzes'">
 							<div class="quiz_details">
-								<div class="quiz_name">
-									<div style="flex: none; float: left;">
-									<h4 id="quiz_heading_name" title="{{!quiz.name}}" ng-bind="quiz.name.split('Quiz')[0]+'Quiz'"></h4>
-									<h4 id="quiz_heading_name" title="{{!quiz.name}}" ng-bind="quiz.name.split('Quiz')[1]"></h4>
+								<div class="quiz_name row">
+									<div class="col-sm-10">
+										<h4 title="{{!quiz.name}}" ng-bind="quiz.name"></h4>
 									</div>
-									<div class="timer_image"  style="float: right;">
+									<div class="col-sm-2">
 										<i class="fas fa-clock"></i>
 									</div>
 								</div>

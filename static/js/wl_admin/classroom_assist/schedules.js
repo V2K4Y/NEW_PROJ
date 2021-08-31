@@ -10,11 +10,11 @@ function init() {
 
 function updateCard1() {
     // Get existing group dropdown
-    var url = "/api/v1/wl_admin/classroom_assist/groups?action=grp_get"
+    let url = "/api/v1/wl_admin/classroom_assist/groups?action=grp_get"
     $.getJSON(url, function(resp){
         if(resp.result.data.length) {
             // Update the card if at-least 1 group exists
-            var html = "";
+            let html = "";
             $.each(resp.result.data, function(idx, dt){
                 html += `<option value="${dt[0]}">${dt[1]}</option>`;
             });
@@ -22,7 +22,7 @@ function updateCard1() {
             $("#user_group").prop("selectedIndex", -1);
         } else {
             // If no group is created, there is no point of creating schedule. So notify the user for that.
-            var html = `
+            let html = `
                 <div class="text-center text-muted">
                     No user batch exists. Atleast add 1 Batch ( <a class="active" href="/wl_admin/classroom_assist/groups">
                     <i class="nav-icon icon-people"></i> Batch</a> ) before you create schedule
@@ -36,8 +36,8 @@ function updateCard1() {
 
 function updateCard2() {
     // Updating the existing or Past Schedules
-    var url = "/wl_admin/classroom_assist/schedules?action=get_all_schedules"
-    var html = "";
+    let url = "/wl_admin/classroom_assist/schedules?action=get_all_schedules"
+    let html = "";
     $.getJSON(url, function(resp){
         if(resp.result.data.length) {
             $.each(resp.result.data, function(idx, data){
@@ -90,7 +90,7 @@ function updateCard2() {
 
 function addL5Tests(obj) {
     // this add exams button in selected exams cart
-    var html = `
+    let html = `
         <button class="btn btn-outline-primary btn-md animated fadeIn mt-1" type="button" value="${obj.value}" ">
             <span style="vertical-align: middle;">${obj.name}</span>
             <i class="mt-1 nav-icon cui-circle-x" onclick="removeL5Tests(this)" style="vertical-align: middle;"></i>
@@ -105,7 +105,7 @@ function addL5Tests(obj) {
 
 function deleteSchedule(sch_id) {
     if (confirm("This will delete the schedule ! Are you sure ?")) {
-        var url = `/wl_admin/classroom_assist/schedules?action=sch_del&sch_id=${sch_id}`;
+        let url = `/wl_admin/classroom_assist/schedules?action=sch_del&sch_id=${sch_id}`;
         $.getJSON(url, function() {
             generateAlert(true, "Schedule Deleted");
             window.location = window.location.href;
@@ -115,12 +115,12 @@ function deleteSchedule(sch_id) {
 
 function scheduleDetails(obj) {
     // Fetch Tests for specific schedule
-    var NAME_SEPARATORS = ` &nbsp;<i class="icons cui-chevron-right"></i>&nbsp; `;    // The separators used for separating level names showing their location
+    let NAME_SEPARATORS = ` &nbsp;<i class="icons cui-chevron-right"></i>&nbsp; `;    // The separators used for separating level names showing their location
     $('#schedule_report_page').html('');
     $('#sch_tests_table').html('');
-    var url = `/wl_admin/classroom_assist/schedules?action=sch_tests_get&sch_id=${obj}`;
+    let url = `/wl_admin/classroom_assist/schedules?action=sch_tests_get&sch_id=${obj}`;
     $.getJSON(url, function(resp) {
-        var html = ``;
+        let html = ``;
         $.each(resp.result.data, function(idx, dt) {
             html += `
                 <tr>
@@ -133,6 +133,9 @@ function scheduleDetails(obj) {
                         </button>
                         <button class="btn btn-sm btn-success mt-1" type="button" value="${dt[0]}" onclick="generateReport(${obj}, this.value, true)" data-toggle="tooltip" title="" data-original-title="Download test report PDF of students that have attempted ${dt[1]}">
                             <i class="fa fa-cloud-download"></i> PDF
+                        </button>
+                        <button class="btn btn-sm btn-success mt-1" type="button" value="${dt[0]}" onclick="generateReport(${obj}, this.value, false, true)" data-toggle="tooltip" title="" data-original-title="Download CSV test report of students that have attempted ${dt[1]}">
+                            <i class="fa fa-cloud-download"></i> Download Csv
                         </button>
                         <button class="btn btn-sm btn-warning mt-1 send_mail_disabled" type="button" data-toggle="tooltip" title="" data-original-title="Mail test report to students that have attempted ${dt[1]}" style="opacity: 0.65;">
                         <i class="fa fa-envelope-o"></i> Send Mail
@@ -159,20 +162,22 @@ function scheduleDetails(obj) {
     });
 }
 
-function generateReport(sch_id, test_id, download_pdf=false) {
+function generateReport(sch_id, test_id, download_pdf=false, download_csv=false) {
     // Generate PDF for schedule showing report of different students according to ranks
-    var url = `/wl_admin/classroom_assist/schedules?action=sch_report_data&sch_id=${sch_id}&test_id=${test_id}`;
+    let url = `/wl_admin/classroom_assist/schedules?action=sch_report_data&sch_id=${sch_id}&test_id=${test_id}`;
     $.getJSON(url, function(resp) {
-        var raw_data = resp.result.data;
-        var html = "";
+        let raw_data = resp.result.data;
+        let html = "";
         if(Object.keys(raw_data.users).length) {
-            var data = sortAccMarkScored(raw_data.users);
-            var html_sec_th = "";
-            var count = 1;
+            let data = sortAccMarkScored(raw_data.users);
+            let html_sec_th = "";
+            let html_clg_name_th = "";
+            let count = 1;
             $.each(data, function(key, dt) {
-                var total_time_taken = convertSec2time(dt[2]);
-                var html_sec_td = "";
-                var total_marks = 0;
+                let total_time_taken = convertSec2time(dt[2]);
+                let html_sec_td = "";
+                let total_marks = 0;
+                let html_clg_name_td = ''
                 // This loop is used to fill number of sections with names and sectional marks specifically
                 $.each(JSON.parse(dt[4]), function(idx, insight) {
                     total_marks +=insight['total_marks'];
@@ -180,13 +185,19 @@ function generateReport(sch_id, test_id, download_pdf=false) {
                         html_sec_th +=`<th class="align-middle">${insight['sec_name']}</th>`;
                     html_sec_td +=`<td class="align-middle">${parseFloat(insight['marks_scored']).toFixed(2)} / ${insight['total_marks']}</td>`;
                 });
+                if(dt[6]){
+                    if(count==1) html_clg_name_th +=`<th class="align-middle">College Name</th>`;
+                    html_clg_name_td = `<td class="align-middle">${dt[6]}</td>`;
+                }
                 html += `
                     <tr>
                         <td class="align-middle">${count++}</td>
                         <td class="align-middle">${dt[0]}</td>
+                        <td class="align-middle">${dt[5]}</td>
                         ${html_sec_td}
                         <td class="align-middle">${total_time_taken}</td>
                         <td class="align-middle">${dt[1]} / ${total_marks}</td>
+                        ${html_clg_name_td}
                     </tr>`;
             });
             html = `
@@ -216,9 +227,11 @@ function generateReport(sch_id, test_id, download_pdf=false) {
                         <tr>
                             <th>Rank</th>
                             <th class="align-middle">Student Name</th>
+                            <th class="align-middle">Student Email</th>
                             ${html_sec_th}
                             <th class="align-middle">Total Time Taken</th>
                             <th class="align-middle">Total Marks Scored</th>
+                            ${html_clg_name_th}
                         </tr>
                     </thead>
                     <tbody>
@@ -228,8 +241,8 @@ function generateReport(sch_id, test_id, download_pdf=false) {
             $('#schedule_report_page').html(html);
             if(download_pdf) {
                 // Convert the table into pdf
-                var pdf = new jsPDF();
-                var pageWidth = pdf.internal.pageSize.width || pdf.internal.pageSize.getWidth();
+                let pdf = new jsPDF();
+                let pageWidth = pdf.internal.pageSize.width || pdf.internal.pageSize.getWidth();
                 pdf.setFontType("bold");
                 pdf.setFontSize(16);
                 pdf.text('Schedule Report \n', pageWidth / 2, 10, 'center');
@@ -250,6 +263,31 @@ function generateReport(sch_id, test_id, download_pdf=false) {
                     }
                 });
                 pdf.save('Schedule Report.pdf');
+            }
+            if (download_csv) {
+                let filename = `Schedule Report.csv`;
+                let csvData = "";
+                let section_name = []
+                count = 1;
+                $.each(data, function(key, dt) { 
+                    let section_data = []
+                    let total_marks = 0;
+                    // This loop is used to fill number of sections with names and sectional marks specifically
+                    $.each(JSON.parse(dt[4]), function(idx, insight) {
+                        total_marks +=insight['total_marks'];
+                        if(count==1) section_name += insight['sec_name'] + ",";
+                        section_data += `'${parseFloat(insight['marks_scored']).toFixed(2)} / ${insight['total_marks']}',`;
+                    });
+                    let marks_scored = dt[1] + " / " + total_marks;
+                    csvData += `"${count++}","${dt[0]}",${dt[5]},${section_data}"${convertSec2time(dt[2])}",'${marks_scored}', ${dt[6] ? dt[6] : ''}\n` 
+                });
+                let csvColumnNames = `Rank,Student Name,User Email,${section_name}Total Time Taken,Total Marks Scored${html_clg_name_th ? ',College Name' : ''}\n`;
+                let hiddenElement = document.createElement('a');  
+                hiddenElement.href = 'data:text/csv;charset=utf-8,' + encodeURI(csvColumnNames + csvData);  
+                hiddenElement.target = '_blank';  
+                
+                hiddenElement.download = filename;  
+                hiddenElement.click();
             }
         } else {
             // If no one has given test till now
@@ -281,11 +319,11 @@ $('#L5')[0].addEventListener('taxonomy_dropdown_updated', function() {
     // updateL5 only show the tests created by client but in classroom assistant we need all L5 which belong to the whitelabel priviledge client or the current client.
     L4_id = document.getElementById("L4").value;
     if (!L4_id) return;
-    var url = `/wl_admin/classroom_assist/schedules?action=get_l5&L4_id=${L4_id}`;
+    let url = `/wl_admin/classroom_assist/schedules?action=get_l5&L4_id=${L4_id}`;
     $.getJSON(url, function(data) {
-        var myArr = data.result.data;
-        var options = "";
-        for (var idx = 0; idx < myArr.length; ++idx) {
+        let myArr = data.result.data;
+        let options = "";
+        for (let idx = 0; idx < myArr.length; ++idx) {
             child = myArr[idx];
             options += `<option value="${child[0]}"> ${child[1]}</option>`;
         }
@@ -300,11 +338,11 @@ $('#L5')[0].addEventListener('taxonomy_dropdown_updated', function() {
             obj.selectedIndex = -1;
         }
         $('.bucket-body').parent().show();
-        var html = "";
+        let html = "";
         $("#L5 option").each(function()
         {
-            var vl = $(this).val();
-            var nm = $(this).text();
+            let vl = $(this).val();
+            let nm = $(this).text();
             html +=
                 `<label class="btn btn-light" style="margin-bottom: 0; margin: 1px;">
                     <input type="checkbox" name="${nm}" value="${vl}" id="${vl}_ids" onchange="addL5Tests(this)" style="vertical-align: middle;">
@@ -326,10 +364,10 @@ function removeL5Tests(obj) {
 
 function dateCheck() {
     // generateAlert if end_time is smaller than start_time
-    var start = $('#test_start_time').val();
-    var end = $('#test_end_time').val();
-    var eDate = new Date(end);
-    var sDate = new Date(start);
+    let start = $('#test_start_time').val();
+    let end = $('#test_end_time').val();
+    let eDate = new Date(end);
+    let sDate = new Date(start);
     if(start != '' && end != '' && sDate>= eDate) {
         generateAlert(false, "Please ensure that the 'End Time' is greater than 'StartTime'.");
         return false;
@@ -350,17 +388,17 @@ function generateAlert(status, msg) {
 }
 
 function showFormattedDate(date) {
-    var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
+    let options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
     return (new Date(date + " UTC")).toLocaleDateString("en-US", options);
 }
 
 function sortAccMarkScored(obj) {
     // Used to sort array according to marks_scored to specify ranks of students
-    var arr = [];
+    let arr = [];
     $.each(obj, function(key, data) {
         arr.push(data);
     });
-    var dt = arr.sort(function(a, b) {
+    let dt = arr.sort(function(a, b) {
         if (a[1] > b[1]) return -1;
         if (a[1] < b[1]) return 1;
         return 0;
@@ -370,15 +408,15 @@ function sortAccMarkScored(obj) {
 
 function convertSec2time(obj) {
     // Used to convert Seconds into Digital Readable Time
-    var time_taken = parseInt(obj);
-    var tt_sec = time_taken%60;
-    var tt_min = parseInt(time_taken/60);
-    var tt_hr = 0;
+    let time_taken = parseInt(obj);
+    let tt_sec = time_taken%60;
+    let tt_min = parseInt(time_taken/60);
+    let tt_hr = 0;
     if(tt_min>60) {
         tt_hr = parseInt(tt_min/60);
         tt_min = tt_min - tt_hr*60;
     }
-    var total_time_taken = "";
+    let total_time_taken = "";
     if(tt_hr<10)
         total_time_taken +=`0`;
     total_time_taken +=`${tt_hr} : `;
@@ -392,6 +430,6 @@ function convertSec2time(obj) {
 }
 
 function showFormattedDate(date) {
-    var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
+    let options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
     return (new Date(date + " UTC")).toLocaleDateString("en-US", options);
 }

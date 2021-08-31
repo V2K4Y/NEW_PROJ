@@ -840,14 +840,15 @@ async def userTestAccessEligibility(self, test_id):
             if active_subscription:
                 # If classroom assistance is enabled, then check if the user has been alloted the test. Otherwise don't allow to open even if package is bought.
                 if self.eg_hosttable_meta['ft_allow_clap']:
+                    current_datetime = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
                     q = '''
                         SELECT COUNT(1)
                         FROM eg_%s_group_user_map AS GUM
                         INNER JOIN eg_%s_test_schedules AS TS ON TS.user_group_id = GUM.user_group_id
                         INNER JOIN eg_%s_test_schedule_l5_map AS TSLM ON TSLM.sch_id = TS.ID
-                        WHERE GUM.user_id = $1 AND TSLM.l5_id = $2;
+                        WHERE GUM.user_id = $1 AND TSLM.l5_id = $2 AND $3 BETWEEN sch_start AND sch_end;
                         ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                    test_alloted = await connection.fetchval(q, self.current_user, test_id)
+                    test_alloted = await connection.fetchval(q, self.current_user, test_id, current_datetime)
                     if not test_alloted:
                         q = "SELECT COUNT(1) FROM eg_%s_classroom_assistance_open_tests as CAOT WHERE CAOT.ID = $1;" % self.eg_hosttable_prefix
                         testOpen = await connection.fetchval(q, test_id)
