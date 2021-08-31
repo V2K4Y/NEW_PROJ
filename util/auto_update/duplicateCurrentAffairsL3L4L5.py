@@ -90,7 +90,7 @@ async def getL2DataDs(connection, l2_ids, l3_id = None):
         FROM eg_exams AS L2
         INNER JOIN eg_sections AS L4 ON L4.exam_id = L2.ID
         INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
-        LEFT JOIN eg_l3_tag_name_mapping AS ELTNM ON ELTNM.l3_id = L3.ID
+        INNER JOIN eg_l3_tag_name_mapping AS ELTNM ON ELTNM.l3_id = L3.ID
         INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
         LEFT JOIN eg_tests AS L5 ON L5.section_id = L4.ID
         LEFT JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
@@ -206,7 +206,7 @@ async def main():
     cron_start_date = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], max_size=1, min_size=1)
     # L3 Source id to duplicate current affairs data(this will be unchaged) 
-    l3_id_source = 33826
+    l3_id_source = 49990
     async with pool.acquire() as connection:
         q = 'SELECT ID FROM eg_cron_services WHERE script_name = $1'
         CRON_ID = await connection.fetchval(q, 'duplicateCurrentAffairsL3L4L5.py')
