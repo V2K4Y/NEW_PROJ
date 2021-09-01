@@ -730,6 +730,7 @@ class AddQuestion(BaseHandler):
         max_marks = self.get_body_argument('max_marks')
         neg_marks = self.get_body_argument('neg_marks')
         passage = self.get_body_argument('passage')
+        sol_passage = self.get_body_argument('sol_passage')
         qstring = self.get_body_argument('question')
         explanation = self.get_body_argument('explanation')
         L1 = self.get_body_argument('L1')
@@ -746,17 +747,24 @@ class AddQuestion(BaseHandler):
         qa_difficulty_id = self.get_body_argument('qa_difficulty_id', None)
   
         '''
-        "edit_delete_passage" can be in following states:
+        "edit_delete_passage" and "edit_delete_explanation_passage" can be in following states:
             a. None     - No change to passage state
             b. 1        - Passage is edited
             c. 2        - Passage is deleted
         '''
         edit_delete_passage = self.get_body_argument('edit_delete_passage')
+        edit_delete_explanation_passage = self.get_body_argument('edit_delete_explanation_passage')
         if not edit_delete_passage:
             # When edit_delete_passage is empty, we convert it into None, for logic consistency and preciseness
             edit_delete_passage = None
         if edit_delete_passage not in [None, '1', '2']:
             return self.write("<h1>Incorrect 'edit_delete_passage'</h1>")
+        
+        if not edit_delete_explanation_passage:
+            # When edit_delete_explanation_passage is empty, we convert it into None, for logic consistency and preciseness
+            edit_delete_explanation_passage = None
+        if edit_delete_explanation_passage not in [None, '1', '2']:
+            return self.write("<h1>Incorrect 'edit_delete_explanation_passage'</h1>")
 
         options = []
         q_answer_array = []
@@ -865,6 +873,7 @@ class AddQuestion(BaseHandler):
                 qstring = replaceImage(qstring, filename, new_path)
                 options = [replaceImage(opt, filename, new_path) for opt in options]
                 explanation = replaceImage(explanation, filename, new_path)
+                sol_passage = replaceImage(sol_passage, filename, new_path)
                 ############################
 
         # General superscript / subscript replacements
@@ -872,10 +881,11 @@ class AddQuestion(BaseHandler):
         qstring = replaceSupSub(qstring)
         options = [replaceSupSub(opt) for opt in options]
         explanation = replaceSupSub(explanation)
+        sol_passage = replaceSupSub(sol_passage)
 
         if L5 and L5_Section and qstring and q_answer_array:
             try:
-                resp = await addUpdateQuestion(self, L5, L5_Section, lang_code, follows_previous, edit_delete_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks, qa_template, qa_topic_id, qa_difficulty_id)
+                resp = await addUpdateQuestion(self, L5, L5_Section, lang_code, follows_previous, edit_delete_passage, edit_delete_explanation_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks, qa_template, qa_topic_id, qa_difficulty_id, sol_passage)
                 if not resp[0]:
                     return self.write(resp[1])
             except Exception:
@@ -889,7 +899,7 @@ class AddQuestion(BaseHandler):
             return self.write("<h1>Incorrect submission</h1>")
 
 
-async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous, edit_delete_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, curr_q_no, max_marks, neg_marks, qa_template, qa_topic_id, qa_difficulty_id):
+async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous, edit_delete_passage, edit_delete_explanation_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, curr_q_no, max_marks, neg_marks, qa_template, qa_topic_id, qa_difficulty_id, explanation_passage):
     '''
     RESTRAINTS:
         1. "follows_previous"
@@ -900,7 +910,7 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
     '''
 
     q = '''
-        SELECT ET.qdata, ET.answer, ET.sect_data, ETM.lang_supported, ETM.has_passage, ETM.total_question_count
+        SELECT ET.qdata, ET.answer, ET.sect_data, ET.sol_passage, ETM.lang_supported, ETM.has_passage, ETM.has_sol_passage, ETM.total_question_count
         FROM eg_tests AS ET
         INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
         WHERE ET.ID = $1
@@ -913,8 +923,10 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
     qdata = escape.json_decode(res['qdata'])
     answer = escape.json_decode(res['answer'])
     sect_data = escape.json_decode(res['sect_data'])
+    sol_passage = escape.json_decode(res['sol_passage']) if res['sol_passage'] else dict()
     lang_supported = escape.json_decode(res['lang_supported'])
     has_passage = res['has_passage']
+    has_sol_passage = res['has_sol_passage']
     # We either take total_question_count from db or 0 is it is null in db, which implies that question is being added to newly created test.
     total_question_count = res['total_question_count'] if res['total_question_count'] else 0
     ##########################
@@ -927,6 +939,26 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
     if lang_code not in lang_supported:
         return (0, "<h1>Invalid language</h1>")
     ##########################
+
+    def getNewSolPassageId(sol_passage, sec_id):
+        # Function to cretae a new sol_passage id in "sol_passage[section_id]" node and return its id
+        # Convention is to create a sol_passage id that is 1 more than the max value of keys existing in "sol_passage[section_id]"
+        # Also it important to make sure that the "new_sol_passage_id" key is always string
+        new_sol_passage_id = None
+        if sec_id not in sol_passage:
+            sol_passage[sec_id] = dict()
+            
+        if sol_passage[sec_id].keys():
+            # Below convention assumes that all "spid" (keys) are integer strings. Whenever this constraint is changed
+            # please update the assumption below.
+            existing_max_spid = max(map(lambda x: int(x), sol_passage[sec_id].keys()))
+            new_sol_passage_id = str(existing_max_spid + 1)
+        else:
+            # We choose to return from 1 (as the sol_passage id of the first) and not 0 to keep the idea like we have for primary keys in database
+            sol_passage[sec_id] = dict()
+            new_sol_passage_id = '1'
+        sol_passage[sec_id][new_sol_passage_id] = {lg:'' for lg in lang_supported}
+        return new_sol_passage_id
 
     def getNewPassageId(section):
         # Function to cretae a new passage id in "section" node and return its id
@@ -1009,14 +1041,18 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                                     During editing, current question which was following previous question is still following it.
                                     1) STEP 1: Update for "passage" & "pid" values
                                         3 subcase variations of variable "edit_delete_passage"
-                                    2) STEP 2: Update "order_sign" values
+                                    2) STEP 2: Update for "sol_passage" & "spid" values
+                                        3 subcase variations of variable "edit_delete_explanation_passage"
+                                    3) STEP 3: Update "order_sign" values
                                         3 subcase variations of variable "edit_delete_passage"
 
                                 B. curr_group_code != prev_group_code
                                     During editing, current question which wasn't following previous question is made to follow it
                                     1) STEP 1: Update for "passage" & "pid" values
                                         3 subcase variations of variable "edit_delete_passage"
-                                    2) STEP 2: Update "order_sign" values
+                                    2) STEP 2: Update for "sol_passage" & "spid" values
+                                        3 subcase variations of variable "edit_delete_explanation_passage"
+                                    3) STEP 3: Update "order_sign" values
                                         3 subcase variations of variable "edit_delete_passage"
 
                         II. follows_previous == False
@@ -1024,14 +1060,18 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                                     During editing, current question which was following previous question is made to un-follow it
                                     1) STEP 1: Update for "passage" & "pid" values
                                         3 subcase variations of variable "edit_delete_passage"
-                                    2) STEP 2: Update "order_sign" values
+                                    2) STEP 2: Update for "sol_passage" & "spid" values
+                                        3 subcase variations of variable "edit_delete_explanation_passage"
+                                    3) STEP 3: Update "order_sign" values
                                         3 subcase variations of variable "edit_delete_passage"
 
                                 B. curr_group_code != prev_group_code
                                     During editing, current question which was not following previous question is still not following it
                                     1) STEP 1: Update for "passage" & "pid" values
                                         3 subcase variations of variable "edit_delete_passage"
-                                    2) STEP 2: Update "order_sign" values
+                                    2) STEP 2: Update for "sol_passage" & "spid" values
+                                        3 subcase variations of variable "edit_delete_explanation_passage"
+                                    3) STEP 3: Update "order_sign" values
                                         3 subcase variations of variable "edit_delete_passage"
                     '''
 
@@ -1040,8 +1080,8 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
 
                     if follows_previous:
                         prev_que_node = section['sec_questions'][curr_q_no-1]
-                        prev_group_code, prev_group_passage_id = prev_que_node['order_sign'][1], prev_que_node.get('pid')
-                        curr_group_code, curr_group_passage_id = curr_que_node['order_sign'][1], curr_que_node.get('pid')
+                        prev_group_code, prev_group_passage_id, prev_group_sol_passage_id = prev_que_node['order_sign'][1], prev_que_node.get('pid'), prev_que_node.get('spid')
+                        curr_group_code, curr_group_passage_id, curr_group_sol_passage_id = curr_que_node['order_sign'][1], curr_que_node.get('pid'), curr_que_node.get('spid')
 
                         if curr_group_code == prev_group_code:
                             ''' During editing, current question which was following previous question is still following it '''
@@ -1093,9 +1133,52 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                                     # Remove passage data
                                     section['passages'].pop(curr_group_passage_id)
                             ################################################################
+                            
+                            ################################################################
+                            # STEP 2: Update for "sol_passage" & "spid" values
+                            if edit_delete_explanation_passage is None:
+                                pass
+
+                            elif edit_delete_explanation_passage == '1':
+                                if curr_group_sol_passage_id is None:
+                                    # If sol_passage didn't exist then we have to create a new sol_passage for current section and add to all the questions of this group.
+                                    new_sol_passage_id = getNewSolPassageId(sol_passage, sec_id)
+
+                                    # Update "sol_passage" in current section id (we don't need to worry about the existence of 'sol_passage[section_id]' key in section node as its taken care by "getNewSolPassageId()")
+                                    sol_passage[sec_id][new_sol_passage_id][lang_code] = explanation_passage
+
+                                    # Update "spid" in question node
+                                    for que_node in reversed(section['sec_questions'][:curr_q_no]):
+                                        if que_node['order_sign'][1] != curr_group_code:
+                                            break
+                                        que_node['spid'] = new_sol_passage_id
+                                    for que_node in section['sec_questions'][curr_q_no:]:
+                                        if que_node['order_sign'][1] != curr_group_code:
+                                            break
+                                        que_node['spid'] = new_sol_passage_id
+                                else:
+                                    # If explanation passage already existed then we have to just edit it in the current language
+                                    sol_passage[sec_id][curr_group_sol_passage_id][lang_code] = explanation_passage
+
+                            elif edit_delete_explanation_passage == '2':
+                                # Only if solution passage existed in current question we should proceed. Else there is no point of deletion.
+                                if curr_group_sol_passage_id:
+                                    # Remove "spid" from question nodes of current group backwards
+                                    for que_node in reversed(section['sec_questions'][:curr_q_no]):
+                                        if que_node['order_sign'][1] != curr_group_code:
+                                            break
+                                        que_node.pop('spid')
+                                    # Remove "spid" from question nodes of current group ahead
+                                    for que_node in section['sec_questions'][curr_q_no:]:
+                                        if que_node['order_sign'][1] != curr_group_code:
+                                            break
+                                        que_node.pop('spid')
+                                    # Remove sol_passage data
+                                    sol_passage[sec_id].pop(curr_group_sol_passage_id)
+                            ################################################################
 
                             ################################################################
-                            # STEP 2: Update group code values (no change in group codes)
+                            # STEP 3: Update group code values (no change in group codes)
                             pass
                             ################################################################
 
@@ -1169,7 +1252,67 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                             ################################################################
 
                             ################################################################
-                            # STEP 2: Update group code values
+                            # STEP 2: Update for "sol_passage" & "spid" values
+                            if edit_delete_explanation_passage is None:
+                                for que_node in section['sec_questions'][curr_q_no:]:
+                                    if que_node['order_sign'][1] != curr_group_code:
+                                        break
+                                    # Remove current group "spid" if it existed
+                                    if curr_group_sol_passage_id:
+                                        que_node.pop('spid')
+                                    # Add previous group "spid" if it existed
+                                    if prev_group_sol_passage_id:
+                                        que_node['spid'] = prev_group_sol_passage_id
+                                # In case a explanation passage existed in current group it has to be deleted
+                                if curr_group_sol_passage_id:
+                                    sol_passage[sec_id].pop(curr_group_sol_passage_id)
+
+                            elif edit_delete_explanation_passage == '1':
+                                if prev_group_sol_passage_id:
+                                    # If explanation passage existed in previous question group then it will be inherited in current question group
+                                    # And current group explanation passage will be deleted if it existed
+                                    for que_node in section['sec_questions'][curr_q_no:]:
+                                        if que_node['order_sign'][1] != curr_group_code:
+                                            break
+                                        que_node['spid'] = prev_group_sol_passage_id
+                                    # Update the edited version of explanation passage obtained
+                                    sol_passage[sec_id][prev_group_sol_passage_id][lang_code] = explanation_passage
+                                    # Remove the actual explanation passage associated with original question group
+                                    if curr_group_sol_passage_id:
+                                        sol_passage[sec_id].pop(curr_group_sol_passage_id)
+                                else:
+                                    # If explanation passage didn't exist in previous question group, and is being edited in current question group, then there can be 2 situations:
+                                    # CASE A: Explanation passage existed in current group
+                                    #         Edit data in current language, and apply the "pids" backward
+                                    # CASE B: Explanation passage didn't exist in current group
+                                    #         Create a new explanation passage and apply the "pids" to the joint group (backward and forward)
+                                    if curr_group_sol_passage_id:
+                                        # CASE A: Explanation Passage existed in current group
+                                        sol_passage[sec_id][curr_group_sol_passage_id][lang_code] = explanation_passage
+                                        for que_node in reversed(section['sec_questions'][:curr_q_no]):
+                                            if que_node['order_sign'][1] != prev_group_code:
+                                                break
+                                            que_node['spid'] = curr_group_sol_passage_id
+                                    else:
+                                        # CASE B: Explanation Passage didn't exist in current group
+                                        new_sol_passage_id = getNewSolPassageId(sol_passage, sec_id)
+                                        sol_passage[sec_id][new_sol_passage_id][lang_code] = explanation_passage
+                                        for que_node in reversed(section['sec_questions'][:curr_q_no]):
+                                            if que_node['order_sign'][1] != prev_group_code:
+                                                break
+                                            que_node['spid'] = new_sol_passage_id
+                                        for que_node in section['sec_questions'][curr_q_no:]:
+                                            if que_node['order_sign'][1] != curr_group_code:
+                                                break
+                                            que_node['spid'] = new_sol_passage_id
+
+                            elif edit_delete_explanation_passage == '2':
+                                # Operation not allowed because a user might accidentally delete explanation passage belonging to previous group
+                                pass
+                            ################################################################
+
+                            ################################################################
+                            # STEP 3: Update group code values
                             for que_node in section['sec_questions'][curr_q_no:]:
                                 if que_node['order_sign'][1] != curr_group_code:
                                     break
@@ -1177,11 +1320,11 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                             ################################################################
 
                     else:
-                        prev_group_code, prev_group_passage_id = 0, None
-                        curr_group_code, curr_group_passage_id = curr_que_node['order_sign'][1], curr_que_node.get('pid')
+                        prev_group_code, prev_group_passage_id, prev_group_sol_passage_id = 0, None, None
+                        curr_group_code, curr_group_passage_id, curr_group_sol_passage_id = curr_que_node['order_sign'][1], curr_que_node.get('pid'), curr_que_node.get('spid')
                         if curr_q_no > 0:
                             prev_que_node = section['sec_questions'][curr_q_no-1]
-                            prev_group_code, prev_group_passage_id = prev_que_node['order_sign'][1], prev_que_node.get('pid')
+                            prev_group_code, prev_group_passage_id, prev_group_sol_passage_id = prev_que_node['order_sign'][1], prev_que_node.get('pid'), prev_que_node.get('spid')
 
                         if curr_group_code == prev_group_code:
                             ''' During editing, current question which was following the previous question is made to un-follow it '''
@@ -1217,7 +1360,35 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                             ################################################################
 
                             ################################################################
-                            # STEP 2: Update group code values
+                            # STEP 2: Update for "sol_passage" & "spid" values
+                            if edit_delete_explanation_passage in [None, '2']:
+                                # edit_delete_explanation_passage == '2' has no meaning in this situation and is almost idenatical to being 'None'.
+                                # Hence we are dealing with them together
+
+                                # Proceed only if explanation passage existed in current question group. Otherwise there will be no "spid" to remove
+                                if curr_group_sol_passage_id:
+                                    for que_node in section['sec_questions'][curr_q_no:]:
+                                        if que_node['order_sign'][1] != curr_group_code:
+                                            break
+                                        # Remove current "spid"
+                                        que_node.pop('spid')
+
+                            elif edit_delete_explanation_passage == '1':
+                                # In this case it doesn't matters whether a explanation passage alreadfy existed or not. New explanation passage will be created anyways.
+
+                                # Update new "sol_passage" in current section id
+                                new_sol_passage_id = getNewSolPassageId(sol_passage, sec_id)
+                                sol_passage[sec_id][new_sol_passage_id][lang_code] = explanation_passage
+
+                                # Update "spid" in question node
+                                for que_node in section['sec_questions'][curr_q_no:]:
+                                    if que_node['order_sign'][1] != curr_group_code:
+                                        break
+                                    que_node['spid'] = new_sol_passage_id
+                            ################################################################
+
+                            ################################################################
+                            # STEP 3: Update group code values
                             for que_node in section['sec_questions'][curr_q_no:]:
                                 if que_node['order_sign'][1] != curr_group_code:
                                     # Update the group code of all the questions coming after the current group by 1 more than original
@@ -1262,9 +1433,39 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                                         appendListIntoQueListToUpdatePidInTagMapping(que_list_to_update_pid_in_tag_mapping, L5_id, section['sec_id'], que_node['qid'], que_node.get('qd_id'), None)
                                     section['passages'].pop(curr_group_passage_id)
                             ################################################################
+                            
+                            ################################################################
+                            # STEP 2: Update for "sol_passage" & "spid" values
+                            if edit_delete_explanation_passage is None:
+                                pass
+
+                            elif edit_delete_explanation_passage == '1':
+                                if curr_group_sol_passage_id:
+                                    # Edit explanation passage in the original location
+                                    sol_passage[sec_id][curr_group_sol_passage_id][lang_code] = explanation_passage
+                                else:
+                                    # If explanation passage didn't exist it has to be attached to all the question that are ahead and belong to the same group
+                                    # We are not looking back as its not the case for "curr_group_code == prev_group_code"
+                                    new_sol_passage_id = getNewSolPassageId(sol_passage, sec_id)
+                                    sol_passage[sec_id][new_sol_passage_id][lang_code] = explanation_passage
+                                    for que_node in section['sec_questions'][curr_q_no:]:
+                                        if que_node['order_sign'][1] != curr_group_code:
+                                            break
+                                        que_node['spid'] = new_sol_passage_id
+
+                            elif edit_delete_explanation_passage == '2':
+                                # Proceed only if explanation passage existed in current question group. Otherwise there will be no "spid" to remove
+                                if curr_group_sol_passage_id:
+                                    for que_node in section['sec_questions'][curr_q_no:]:
+                                        if que_node['order_sign'][1] != curr_group_code:
+                                            break
+                                        # Remove current "spid"
+                                        que_node.pop('spid')
+                                    sol_passage[sec_id].pop(curr_group_sol_passage_id)
+                            ################################################################
 
                             ################################################################
-                            # STEP 2: Update group code values (no change in group codes)
+                            # STEP 3: Update group code values (no change in group codes)
                             pass
                             ################################################################
 
@@ -1295,7 +1496,7 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                 '''
                 # Question ID
                 new_q_no = len(section['sec_questions'])
-                new_q_id, new_q_passage_id, order_sign = uuid4().hex, None, None
+                new_q_id, new_q_passage_id, order_sign, new_sol_passage_id = uuid4().hex, None, None, None
 
                 # There shouldn't be any case when "new_q_no == 0" and "follows_previous == True" becuase such a situation makes no sense.
                 # Even if the front-end sends such cases, they are explicitly dealt by making "follows_previous" to "False"
@@ -1303,7 +1504,7 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                 # Prepare / Update "passage" and "order_sign" data
                 if follows_previous:
                     prev_que_node = section['sec_questions'][new_q_no-1]
-                    prev_group_code, prev_group_passage_id = prev_que_node['order_sign'][1], prev_que_node.get('pid')
+                    prev_group_code, prev_group_passage_id, prev_group_sol_passage_id = prev_que_node['order_sign'][1], prev_que_node.get('pid'), prev_que_node.get('spid')
 
                     ################################################################
                     # STEP 1: Update for "passage" & "pid" values
@@ -1337,7 +1538,37 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                     ################################################################
 
                     ################################################################
-                    # STEP 2: Prepare "order_sign"
+                    # STEP 2: Update for "sol_passage" & "spid" values
+                    if edit_delete_explanation_passage is None:
+                        # When "prev_group_sol_passage_id" doesn't exist, "new_sol_passage_id" will become None
+                        new_sol_passage_id = prev_group_sol_passage_id
+
+                    elif edit_delete_explanation_passage == '1':
+                        if prev_group_sol_passage_id:
+                            # Update existing sol_passage
+                            new_sol_passage_id = prev_group_sol_passage_id
+                            sol_passage[sec_id][prev_group_sol_passage_id][lang_code] = explanation_passage
+                        else:
+                            # Create new explanation passage and update "spid" in connected question group behind it
+                            new_sol_passage_id = getNewSolPassageId(sol_passage, sec_id)
+                            sol_passage[sec_id][new_sol_passage_id][lang_code] = explanation_passage
+                            if duplicate_into_other:
+                                for lg in lang_supported:
+                                    if lg != lang_code:
+                                        sol_passage[sec_id][sec_id][new_sol_passage_id][lg] = explanation_passage
+
+                            for que_node in reversed(section['sec_questions'][:new_q_no]):
+                                if que_node['order_sign'][1] != prev_group_code:
+                                    break
+                                que_node['spid'] = new_sol_passage_id
+
+                    elif edit_delete_explanation_passage == '2':
+                        # Not allowed as a user might accidentally delete the previous question group passages
+                        pass
+                    ################################################################
+                    
+                    ################################################################
+                    # STEP 3: Prepare "order_sign"
                     order_sign = [section['sec_questions'][-1]['order_sign'][0] + 1, prev_group_code]
                     ################################################################
 
@@ -1361,7 +1592,25 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                     ################################################################
 
                     ################################################################
-                    # STEP 2: Prepare "order_sign"
+                    # STEP 2: Update for "sol_passage" & "spid" values
+                    if edit_delete_explanation_passage is None:
+                        pass
+
+                    elif edit_delete_explanation_passage == '1':
+                        new_sol_passage_id = getNewSolPassageId(sol_passage, sec_id)
+                        sol_passage[sec_id][new_sol_passage_id][lang_code] = explanation_passage
+                        if duplicate_into_other:
+                            for lg in lang_supported:
+                                if lg != lang_code:
+                                    sol_passage[sec_id][new_sol_passage_id][lg] = explanation_passage
+
+                    elif edit_delete_explanation_passage == '2':
+                        # This condition makes no sense as a sol_passage cannot be deleted if it doesn't exists
+                        pass
+                    ################################################################
+
+                    ################################################################
+                    # STEP 3: Prepare "order_sign"
                     if new_q_no == 0:
                         # Default initial case
                         order_sign = [0, 0]
@@ -1401,6 +1650,9 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                 if qa_difficulty_id is not None:
                     section['sec_questions'][-1]['qd_id'] = qa_difficulty_id
 
+                if new_sol_passage_id is not None:
+                    section['sec_questions'][-1]['spid'] = new_sol_passage_id
+                
                 if new_q_passage_id is not None:
                     section['sec_questions'][-1]['pid'] = new_q_passage_id
                     appendListIntoQueListToUpdatePidInTagMapping(que_list_to_update_pid_in_tag_mapping, L5_id, section['sec_id'], section['sec_questions'][-1]['qid'], section['sec_questions'][-1].get('qd_id'), section['sec_questions'][-1]['pid'])
@@ -1433,6 +1685,7 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                   If passage count more than one then set has_passage key as true in eg_test_meta
             '''
             # Determinate to update eg_test_meta
+            # Check for update "has_passage" 
             update_passage_key_in_test_meta = False
             if edit_delete_passage == '1':
                 if not has_passage:
@@ -1452,13 +1705,31 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                 else:
                     has_passage = False
 
+            # Check for update "has_sol_passage" 
+            update_sol_passage_key_in_test_meta = False
+            has_sol_passage = False
+            if edit_delete_explanation_passage == '1':
+                if not has_sol_passage:
+                    update_sol_passage_key_in_test_meta = True
+                has_sol_passage = True
+            
+            elif edit_delete_explanation_passage == '2':
+                update_sol_passage_key_in_test_meta = True
+                # Calculate existing sol_passage id count
+                for single_section in qdata['sec_details']:
+                    # Counting total no of passages in this test
+                    if len(sol_passage[single_section['sec_id']].keys()):
+                        has_sol_passage = True
+                        break
+
             qdata = escape.json_encode(qdata)
             answer = escape.json_encode(answer)
             sect_data = escape.json_encode(sect_data)
+            sol_passage = escape.json_encode(sol_passage)
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "UPDATE eg_tests SET qdata = $1, answer = $2, sect_data = $3 WHERE ID = $4;"
-                    await connection.execute(q, qdata, answer, sect_data, L5_id)
+                    q = "UPDATE eg_tests SET qdata = $1, answer = $2, sect_data = $3, sol_passage = $4 WHERE ID = $5;"
+                    await connection.execute(q, qdata, answer, sect_data, sol_passage, L5_id)
                     q = 'UPDATE eg_test_meta SET last_updated = NOW(), total_question_count = $1 WHERE ID = $2;'
                     await connection.execute(q, total_question_count, L5_id)
                     if curr_q_no is None:
@@ -1506,11 +1777,17 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                     await connection.execute(q, self.current_user, L5_id, bool(curr_q_no is not None), sec_id, curr_q_id, lang_code)
                     self.settings['log'].info(" ## DB_CALL: UPDATED USER ANALYTICS")
                     
-                    # Update test meta
+                    # Update test meta for has_passage
                     if update_passage_key_in_test_meta:
-                        q = 'UPDATE eg_test_meta SET has_passage=$1 WHERE ID=$2;'
+                        q = 'UPDATE eg_test_meta SET has_passage = $1 WHERE ID = $2;'
                         await connection.execute(q, has_passage, L5_id)
+                    
+                    # Update test meta for has_sol_passage
+                    if update_sol_passage_key_in_test_meta:
+                        q = 'UPDATE eg_test_meta SET has_sol_passage = $1 WHERE ID = $2;'
+                        await connection.execute(q, has_sol_passage, L5_id)
                         self.settings['log'].info(" ## DB_CALL: UPDATED TEST META")
+
                     ################################################################################################
             break
     return (1, "<h1>Updated</h1>")

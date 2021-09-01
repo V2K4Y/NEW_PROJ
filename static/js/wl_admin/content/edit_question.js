@@ -29,16 +29,22 @@ function load_body() {
     */
     updateQtemplateDropdown();
 
+    if (!WHITELABEL_PRIVILEDGE_CLIENT) {
+        // Remove Explanation Passage button for non-priveledge client.
+        $('.expl_passage_button').hide();
+    }
+
     if(alreadyTrumbowyg()) {
         // Destroy
         $('#editable-passage').trumbowyg('empty');
+        $('#editable-explanation-passage').trumbowyg('empty');
         $('#editable-question').trumbowyg('empty');
         $('#editable-explanation').trumbowyg('empty');
         $('#add_options').html("");
         $('.answer').html("");
         console.log("already_trumbowyg");
     } else {
-        init_trumbowyg(['#editable-passage', '#editable-question', '#editable-explanation']);
+        init_trumbowyg(['#editable-passage', '#editable-question', '#editable-explanation', '#editable-explanation-passage']);
     }
 
     var hidden_q_obj = $('#hidden_q_no').length;
@@ -99,22 +105,22 @@ function load_body() {
                     }
                 }
 
-                add_edit_q(resp_data.last_q_no+1);                                                                                  // Update question number dropdown
-                $('#edit_q select').val(q_no);                                                                                      // Update selected question number
-                $('#load_data_from_que').show();                                                                                    // Show load data question, as its a very handy function
-                $('.disp_ques_no').hide();                                                                                          // Hide the pill which shows currently question number
-                $('#edit_q').css("margin-left","0");                                                                                // Remove the set margin as it was meant for ".disp_ques_no" only
-                $('.ques_button').html(`Question No. ${q_no+1}`)                                                                    // Show the question number in question text-box as well
-                $('#max_marks').html(update_slug(resp_data.slug_pos, resp_data.max_marks));                                         // Update slug_pos in max_marks
-                $('#neg_marks').html(update_slug(resp_data.slug_neg, resp_data.neg_marks));                                         // Update slug_neg in neg_marks
-                $('#follows_previous').prop('checked', resp_data.follows_previous);                                                 // Updating follows previous checkbox
+                add_edit_q(resp_data.last_q_no+1);                                                                                                                      // Update question number dropdown
+                $('#edit_q select').val(q_no);                                                                                                                          // Update selected question number
+                $('#load_data_from_que').show();                                                                                                                        // Show load data question, as its a very handy function
+                $('.disp_ques_no').hide();                                                                                                                              // Hide the pill which shows currently question number
+                $('#edit_q').css("margin-left","0");                                                                                                                    // Remove the set margin as it was meant for ".disp_ques_no" only
+                $('.ques_button').html(`Question No. ${q_no+1}`);                                                                                                       // Show the question number in question text-box as well
+                $('#max_marks').html(update_slug(resp_data.slug_pos, resp_data.max_marks));                                                                             // Update slug_pos in max_marks
+                $('#neg_marks').html(update_slug(resp_data.slug_neg, resp_data.neg_marks));                                                                             // Update slug_neg in neg_marks
+                $('#follows_previous').prop('checked', resp_data.follows_previous);                                                                                     // Updating follows previous checkbox
                 update_lang_supp(resp_data.lang_supported, resp_data.lang_code);
-                set_edit_template(resp_data.qtmpl, resp_data.q_option, resp_data.q_passage, resp_data.q_string, resp_data.ans_arr); // Update question template
-                updateSecTopic(resp_data.sec_topic);                                                                                // Update Question Topic Dropdown
+                set_edit_template(resp_data.qtmpl, resp_data.q_option, resp_data.q_passage, resp_data.q_string, resp_data.ans_arr, resp_data.sol_passage);              // Update question template
+                updateSecTopic(resp_data.sec_topic);                                                                                                                    // Update Question Topic Dropdown
                 TOPIC_TAG_IDS_WHICH_MUST_HAS_PASSAGE =  resp_data.topic_tag_ids_which_must_has_passage;
-                $('#qa_topic_id').val(resp_data.qa_topic_id);                                                                       // Update current question topic
-                if(resp_data.qa_difficulty_id != null) {                                                                            // Update Question Difficulty
-                    $('#qa_difficulty_id').val(resp_data.qa_difficulty_id)
+                $('#qa_topic_id').val(resp_data.qa_topic_id);                                                                                                           // Update current question topic
+                if(resp_data.qa_difficulty_id != null) {                                                                                                                // Update Question Difficulty
+                    $('#qa_difficulty_id').val(resp_data.qa_difficulty_id);
                 }
                 // Updating Edit Explanation Button if question has explantion part in answer array
                 $('#btn_add_exp span').html(resp_data.ans_arr[1] ? "Edit Explanation": "Add Explanation");
@@ -148,9 +154,9 @@ function load_body() {
     }
 }
 
-function set_edit_template(qtmpl, q_option, q_passage, q_string, ans_arr) {
+function set_edit_template(qtmpl, q_option, q_passage, q_string, ans_arr, sol_passage) {
     $('#qa_template').val(qtmpl);
-    updateQuestionAndExplanation(q_passage, q_string, ans_arr);
+    updateQuestionAndExplanation(q_passage, q_string, ans_arr, sol_passage);
     if( qtmpl == 1 ) {
         edit_update_template_1(q_option, ans_arr);
     } else if( qtmpl == 2 ) {
@@ -164,12 +170,16 @@ function set_edit_template(qtmpl, q_option, q_passage, q_string, ans_arr) {
     }
 }
 
-function updateQuestionAndExplanation(q_passage, q_string, q_ans_arr) {
+function updateQuestionAndExplanation(q_passage, q_string, q_ans_arr, sol_passage) {
     $('#editable-question').trumbowyg('html', q_string);                // Update question string
     $('#editable-explanation').trumbowyg('html', q_ans_arr[1]);         // Update question explanation
     if(q_passage) {
         $('#editable-passage').trumbowyg('html', q_passage);            // Update question passage
         $('#delete_passage_btn').fadeTo(500, 1);                        // Show Delete Button if passage exist
+    }
+    if(sol_passage){
+        $('#editable-explanation-passage').trumbowyg('html', sol_passage);            // Update explanation passage
+        $('#delete_explanation_passage_btn').fadeTo(500, 1);                        // Show Delete Button if explanation passage exist
     }
 }
 

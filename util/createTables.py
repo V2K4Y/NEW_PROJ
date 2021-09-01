@@ -101,6 +101,19 @@ CREATE TABLE eg_sections (
 '''
 
 '''
+The idea of the column name in "eg_tests"
+    • sol_passage
+        It store the explanation passage of the test if any. 
+        e.g.:
+        {
+            "<section_index>": {
+                "<spid>": {
+                    "<lang_code>": "<solution_passage_string>",
+                    "<lang_code>": "<solution_passage_string>"
+                }
+            }
+        }
+
 Note: The value of below mentioned columns will be updated from the script (util/auto_update/autoUpdateSectData.py).
   1. sect_data
 '''
@@ -110,6 +123,7 @@ CREATE TABLE eg_tests (
     test_name VARCHAR(255) NOT NULL,
     qdata TEXT NOT NULL,
     answer TEXT NOT NULL,
+    sol_passage TEXT,
     sect_data TEXT NOT NULL,
     duration VARCHAR(10) NOT NULL,
     section_id INTEGER NOT NULL,
@@ -207,6 +221,8 @@ To store meta data of tests
         }
     • topic_wise_test
         if the test is create by question topic then it should be true
+    • has_sol_passage
+        if the answer explanation holds passage in any section then it should be true
 
 Note: The value of below mentioned columns will be updated from the script (util/auto_update/autoUpdateAllQcCompletedInEgTestMetaTable.py).
       1. qp_percent
@@ -231,6 +247,7 @@ CREATE TABLE eg_test_meta (
     last_updated TIMESTAMP WITH TIME ZONE,
     custom_features JSON,
     has_passage BOOLEAN NOT NULL DEFAULT FALSE,
+    has_sol_passage BOOLEAN NOT NULL DEFAULT FALSE,
     qp_percent NUMERIC(5,2) NOT NULL DEFAULT 0,
     qp_count NUMERIC(4) NOT NULL DEFAULT 0,
     last_date_qp_activity TIMESTAMP WITH TIME ZONE,
@@ -2158,12 +2175,14 @@ CREATE TABLE eg_l3_tag_name_mapping (
 
 '''
 Holds the updated test data combined with passage and q_string whose passage was splited in original eg_test table.
-    • qdata: updated qdata where passage is combined with q_string
+    • qdata:  updated qdata where passage is combined with q_string
+    • answer: updated answer where sol_passage is combined with answer_string
 '''
 eg_temp_test_to_solve_passage_conflict = '''
 CREATE TABLE eg_temp_test_to_solve_passage_conflict (
     ID INTEGER NOT NULL,
     qdata TEXT NOT NULL,
+    answer TEXT,
     PRIMARY KEY(ID),
     FOREIGN KEY(ID) REFERENCES eg_tests(ID)
 );

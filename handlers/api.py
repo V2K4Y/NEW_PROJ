@@ -1133,11 +1133,11 @@ class TestReportSubmissionData(BaseHandler):
 
         async with self.settings['pool'].acquire() as connection:
             q = '''
-                SELECT ET.ID AS test_id, ET.qdata, ET.answer, ETM.lang_supported, UR.report_insight, UR.default_language, ETTTSPC.qdata AS updated_qdata_for_passage
+                SELECT ET.ID AS test_id, ET.qdata, ET.answer, ETM.lang_supported, UR.report_insight, UR.default_language, ETTTSPC.qdata AS updated_qdata_for_passage, ETTTSPC.answer as updated_answer_for_sol_passage
                 FROM eg_tests AS ET
                 INNER JOIN eg_%s_user_report AS UR ON ET.ID = UR.test_id
                 INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
-                LEFT JOIN eg_temp_test_to_solve_passage_conflict AS ETTTSPC ON ETTTSPC.ID=ET.ID
+                LEFT JOIN eg_temp_test_to_solve_passage_conflict AS ETTTSPC ON ETTTSPC.ID = ET.ID
                 WHERE UR.ID = $1;
                 ''' % self.eg_hosttable_prefix
             res = await connection.fetchrow(q, report_id)
@@ -1194,9 +1194,14 @@ class TestReportSubmissionData(BaseHandler):
             qdata = res['updated_qdata_for_passage']
         else:
             qdata = res['qdata']
+        
+        if res['updated_answer_for_sol_passage']:
+            answer = res['updated_answer_for_sol_passage']
+        else:
+            answer = res['answer']
 
         qdata = escape.json_decode(qdata)
-        answer = escape.json_decode(res['answer'])
+        answer = escape.json_decode(answer)
         report_insight = escape.json_decode(res['report_insight'])
         '''
         [
