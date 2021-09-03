@@ -290,7 +290,7 @@ function importUsers() {
                         return;
                     }
                     let name = element[0],
-                        email = element[1].trim(),
+                        email = (element[1].trim()).toLowerCase(),
                         phone = element[2].trim(),
                         password = element[3],
                         branch = element[4],
