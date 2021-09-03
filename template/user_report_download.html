@@ -82,7 +82,7 @@
         $.getJSON(url, test_data, function (response) {
             let json_data = response.result.data;
             let page_data = json_data;
-            let filename = `User_test_report_for_${$("#test_name").val()}.csv`;
+            let filename = `Users_test_report.csv`;
             let csvColumnNames = 'User name,User email,User phone,Marks Scored,Time taken, Rank, Link\n';
             let csvData = csvColumnNames;
             let origin = window.location.origin;
