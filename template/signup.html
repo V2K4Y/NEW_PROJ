@@ -207,6 +207,16 @@
 											<input type="text" name="father_name" ng-model="father_name" value="{{!father_name}}" autocomplete="father_name" class="form-control" placeholder="Father's Name*" required />
 										</div>
 										{% end %}
+										<div class="form-group has-error" ng-if="client_configurations.enabled_testguruonline">
+											<select class="form-control" name="state" id="state_name" ng-model="state" ng-options="state.name for state in allStates" ng-change="loadCities(state)">
+												<option value="" disabled selected>State Name</option>
+											</select>
+										</div>
+										<div class="form-group has-error" ng-if="client_configurations.enabled_testguruonline">
+											<select class="form-control" name="city" id="city_name" ng-model="city" ng-options="city.name for city in showCities">
+												<option value="" disabled selected>City Name</option>
+											</select>
+										</div>
 										<button type="submit" class="btn ts_log_btn" ng-disabled="!enableSignupButton()" ng-bind="vernacularStaticTextContent['sign_up']"><span class="rotate_icon" ng-hide="signup_ == 0"><i class="fa fa-spinner" aria-hidden="true"></i></span></button>
 									</form>
 									<form class="ts_lgForm" name="sign_up_user" ng-show="signup_process < 2 && hostName == 'recruitment.edugorilla.com'" ng-submit="signup()">

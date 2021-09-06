@@ -13,7 +13,8 @@
 		$scope.customFields = {};
 		$scope.vernacularStaticTextContent = null
 		$scope.client_configurations = {
-			"enabled_exam_campuscredentials": $scope.hostName === "exam.campuscredentials.com"
+			"enabled_exam_campuscredentials": $scope.hostName === "exam.campuscredentials.com",
+			"enabled_testguruonline": $scope.hostName === "testguruonline.com"
 		}	
 
 		$scope.load = function(){
@@ -121,6 +122,13 @@
 					coaching_name: $scope.coaching_name,
 					father_name: $scope.father_name,
 					dob: $scope.dob.toISOString().split('T')[0]
+				}
+				signup_data.custom_fields = custom_fields_data
+			}
+			if ($scope.client_configurations.enabled_testguruonline){
+				custom_fields_data = {
+					city: $("#city_name option:selected").text(),
+					state: $("#state_name option:selected").text()
 				}
 				signup_data.custom_fields = custom_fields_data
 			}
