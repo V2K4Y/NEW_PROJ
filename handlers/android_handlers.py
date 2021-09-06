@@ -399,7 +399,7 @@ class GenericHandler(BaseHandler):
             elif db_result_host_join_time['host_join_time'] is None:
                 return self.write_api_response("", False, "Please wait for host to join the meeting")
             else:
-                meeting_autorenew_time =  db_result_host_join_time['host_join_time'] + timedelta(minutes=int(os.getenv('MAX_ZOOM_MEETING_SECONDS_BEFORE_AUTORENEW')))
+                meeting_autorenew_time =  db_result_host_join_time['host_join_time'] + timedelta(seconds=int(os.getenv('MAX_ZOOM_MEETING_SECONDS_BEFORE_AUTORENEW')))
                 return self.write_api_response(str(meeting_autorenew_time))
 
         elif action == 'get_renewed_zoom_meeting_credentials':
