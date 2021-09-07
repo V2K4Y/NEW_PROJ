@@ -16,7 +16,7 @@ async def dumpTestJsonData(connection, test_ids):
         for test in eg_tests:
             qdata = escape.json_decode(test['qdata'])
             sect_data = escape.json_decode(test['sect_data'])
-            answer = test['updated_answer_for_passage'] if test['updated_answer_for_passage'] else test['qdata']
+            answer = test['updated_answer_for_passage'] if test['updated_answer_for_passage'] else test['answer']
             answer = escape.json_decode(answer)
 
             test_json_data[test_id] = dict()
@@ -26,7 +26,6 @@ async def dumpTestJsonData(connection, test_ids):
             test_insight_data = await dumpTestInsightData(connection, [test_id])
             if test_id in test_insight_data:
                 test_json_data[test_id]['test-insight'] = test_insight_data[test_id]
-
             test_score_data = await getTestScoreData(connection, test_id)
 
             total_marks = 0
