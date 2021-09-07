@@ -837,7 +837,7 @@
         $("#footer_article_heading_student").html("SCHOLARSHIP");
         $("#footer_article_heading_business").html("PARTNER WITH US");
         $("#signup_button").removeAttr("href").removeAttr("ng-href");
-        $("#signup_button").attr("href", "https://multitutor.in/home/sign_up");
+        $("#signup_button").attr("href", "https://multitutor.in/home/sign_up_multitutor");
     }
     </script>
 </body>
