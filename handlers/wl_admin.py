@@ -10003,7 +10003,7 @@ class LiveClasses(BaseHandler):
                 'zoom_jwt_api_key': meeting_details['zoom_jwt_api_key'],
                 'signature': signature,
                 'zoom_meeting_id': meeting_details['meeting_id'],
-                'user_name': meeting_details['host_email'],
+                'user_name': self.current_user_name,
                 'zoom_meeting_password': meeting_details['password'],
                 'live_class_schedule_id': live_class_schedule_id,
                 'host_ping_duration_second': int(os.getenv('ZOOM_HOST_PING_DURATION_SECONDS')),
