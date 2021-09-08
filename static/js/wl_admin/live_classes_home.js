@@ -98,8 +98,8 @@ function directGoLive() {
     toggleLoadAnimation(document.getElementById("card_live_classes"), "on");
 
     let user_batch_id = form_node.find("select[name='user_batch']").val();
-    user_batch_id = user_batch_id ? user_batch_id : null;
-    getLiveClasUrl(false, null, user_batch_id, form_node.find("input[name='lecture_name']").val().trim()).done(function(resp) {
+    let lecture_name = form_node.find("input[name='lecture_name']").val().trim();
+    getLiveClasUrl(false, null, user_batch_id, lecture_name).done(function(resp) {
         if (resp.status) {
             updateScheduledClassesTable();
             window.open(resp.result.data, '_blank');
@@ -144,10 +144,7 @@ function getLiveClasUrl(opening_prescheduled=false, live_class_schedule_id=null,
     } else {
         // All cases coming here implies they are for direct go live scenarios
         request_ds['lecture_name'] = lecture_name;
-        if (user_batch_id) {
-            // Because "user_batch_id" is optional hence we add it optionally
-            request_ds['user_batch_id'] = user_batch_id;
-        }
+        request_ds['user_batch_id'] = user_batch_id;
     }
     let url = "/wl_admin/live_classes";
     return $.post(url, request_ds);
