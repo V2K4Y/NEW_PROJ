@@ -9872,6 +9872,28 @@ class LiveClasses(BaseHandler):
             }
             return jwt.encode(payload, api_secret, algorithm="HS256").decode("utf-8")
 
+        async def getNewMeetingDetails(jwt_token, lecture_name, schedule_date, duration_minutes):
+            req_headers = {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer %s' % jwt_token
+            }
+            req_body = {
+                "type": 2,              # 2 implies "Scheduled Meeting"
+                "topic": lecture_name,
+                "timezone": "Asia/Calcutta",
+                "start_time": schedule_date.astimezone(tz.gettz('Asia/Kolkata')).strftime("%Y-%m-%dT%H:%M:00"),
+                "duration": duration_minutes,
+            }
+            url = "https://api.zoom.us/v2/users/me/meetings"
+            async with aiohttp.ClientSession() as session:
+                resp = await session.post(url, headers=req_headers, json=req_body)
+                resp_json = await resp.json()
+            return {
+                'meeting_id': str(resp_json['id']),
+                'password': resp_json['password'],
+                'host_email': resp_json['host_email'],
+            }
+
         async def sendNotificationToClassroom(pool, classroom_id, notification_title, notification_body, eg_activity_code, extra_data=dict()):
             async with pool.acquire() as connection:
                 q = '''
@@ -9911,31 +9933,6 @@ class LiveClasses(BaseHandler):
         action = self.get_body_argument('action', None)
 
         if action == "get_live_class_url":
-            async def getPersonalMeetingId(jwt_token):
-                req_headers = {
-                    'Content-Type': 'application/json',
-                    'Authorization': 'Bearer %s' % jwt_token
-                }
-                url = "https://api.zoom.us/v2/users/me"
-                async with aiohttp.ClientSession() as session:
-                    resp = await session.get(url, headers=req_headers)
-                    return (await resp.json())['pmi']
-
-            async def getMeetingDetails(meeting_id, jwt_token):
-                req_headers = {
-                    'Content-Type': 'application/json',
-                    'Authorization': 'Bearer %s' % jwt_token
-                }
-                url = "https://api.zoom.us/v2/meetings/%s" % meeting_id
-                async with aiohttp.ClientSession() as session:
-                    resp = await session.get(url, headers=req_headers)
-                    resp_json = await resp.json()
-                return {
-                    'meeting_id': str(resp_json['id']),
-                    'password': resp_json['password'],
-                    'host_email': resp_json['host_email'],
-                }
-
             '''
             Nature of the 3 body arguments accessed from request body are mention below:
                 • "user_batch_id" and "lecture_name" is exclusive to direct go live class
@@ -9962,8 +9959,7 @@ class LiveClasses(BaseHandler):
                         return self.write_api_response("", False, "No active account available in the pool to schedule class")
 
                 jwt_token = await IOLoop.current().run_in_executor(None, getJWTToken, db_result_zoom_account['zoom_jwt_api_key'], db_result_zoom_account['zoom_jwt_api_secret'])
-                meeting_id = await getPersonalMeetingId(jwt_token)
-                meeting_details = await getMeetingDetails(meeting_id, jwt_token)
+                meeting_details = await getNewMeetingDetails(jwt_token, lecture_name, getCurrentTime(), None)
                 meeting_details.update({
                     'zoom_jwt_api_key': db_result_zoom_account['zoom_jwt_api_key'],
                     'zoom_jwt_api_secret': db_result_zoom_account['zoom_jwt_api_secret'],
@@ -9995,8 +9991,8 @@ class LiveClasses(BaseHandler):
                     if meeting_details is None:
                         return self.write_api_response("", False, "The meeting link has expired because it was inactive without host for %s seconds, after the start time." % os.getenv('MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST'))
 
-                    # Below 2 keys are not kept inside "meeting_details" details because "meeting_details" is supposed to be of same form as received from function "getMeetingDetails()"
-                    # While the below added keys can never be part of it, as they are our business logic specific.
+                    # Below 2 keys are not accessed from "meeting_details" details because they are oart of our business logic, and
+                    # more importantly "meeting_details" has to be of same form as received from function "getNewMeetingDetails()" (same happens when "live_class_schedule_id" is None)
                     user_batch_id = meeting_details['user_group_id']
                     lecture_name = meeting_details['lecture_name']
 
@@ -10036,28 +10032,6 @@ class LiveClasses(BaseHandler):
             return self.write_api_response(live_class_url)
 
         elif action == "schedule_new_meeting":
-            async def getNewMeetingDetails(jwt_token, lecture_name, schedule_date, duration_minutes):
-                req_headers = {
-                    'Content-Type': 'application/json',
-                    'Authorization': 'Bearer %s' % jwt_token
-                }
-                req_body = {
-                    "type": 2,              # 2 implies "Scheduled Meeting"
-                    "topic": lecture_name,
-                    "timezone": "Asia/Calcutta",
-                    "start_time": schedule_date.astimezone(tz.gettz('Asia/Kolkata')).strftime("%Y-%m-%dT%H:%M:00"),
-                    "duration": duration_minutes,
-                }
-                url = "https://api.zoom.us/v2/users/me/meetings"
-                async with aiohttp.ClientSession() as session:
-                    resp = await session.post(url, headers=req_headers, json=req_body)
-                    resp_json = await resp.json()
-                return {
-                    'meeting_id': str(resp_json['id']),
-                    'password': resp_json['password'],
-                    'host_email': resp_json['host_email'],
-                }
-
             lecture_name = self.get_body_argument("lecture_name")
             user_batch_id = self.get_body_argument("user_batch_id")
             schedule_date = self.get_body_argument("schedule_date")
