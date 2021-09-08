@@ -294,7 +294,8 @@ class AppFeatureAndFeatureStatus(BaseHandler):
             'ft_hide_popular_exams': False,
             'ft_show_news_and_current_affairs': False,
             'ft_show_quizes': False,
-            'ft_hide_android_paid_tests': False
+            'ft_hide_android_paid_tests': False,
+            'ft_allow_live_classes': False
         }
 
         async with self.settings['pool'].acquire() as connection:
@@ -313,7 +314,7 @@ class AppFeatureAndFeatureStatus(BaseHandler):
                     response_ds['contact_email'] = row['meta_value']
 
             q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key = ANY($2::TEXT[]);"
-            meta_keys = ['ft_hide_popular_exams', 'ft_show_news_and_current_affairs', 'ft_show_quizes', 'ft_hide_android_paid_tests']
+            meta_keys = ['ft_hide_popular_exams', 'ft_show_news_and_current_affairs', 'ft_show_quizes', 'ft_hide_android_paid_tests', 'ft_allow_live_classes']
             db_result_rows_client_features = await connection.fetch(q, self.eg_hosttable_prefix, meta_keys)
             for row in db_result_rows_client_features:
                 # We are directly making the valie "True" because the design assumption of table "eg_whitelabel_client_features" is such that

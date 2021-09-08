@@ -1755,6 +1755,11 @@ Currently below are the defined feature keys:
         Idea:
             Presence of this key in table would hide the paid tests that are shown in Android app. This is done as a temporary solution
             to bypass Android Payment Policy Violation issues raised by Google, until we fully implement Google Play In-App billing method
+
+    • ft_allow_live_classes
+        Idea:
+            Presence of this key in table would enable the live classes features. Currently the features associated with
+            live classes will start reflecting in "wl_admin" and android apps.
 '''
 eg_whitelabel_client_features = '''
 CREATE TABLE eg_whitelabel_client_features (
