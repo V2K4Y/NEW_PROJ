@@ -1,6 +1,7 @@
 "use strict";
 let LANG_MAP = {}
 let PREVIOUS_PASSAGE_DATA = null;
+let PREVIOUS_EXPLANATION_PASSAGE_DATA = null;
 let TOPIC_TAG_IDS_WHICH_MUST_HAS_PASSAGE = [];
 window.onload = init_onload();
 
@@ -83,7 +84,7 @@ function init_ontrigger(data) {
 
 function addExplanationAction(obj) {
     $(obj).hide();
-    $('.explanation_textarea').fadeIn(500);
+    $('.explanation_textarea').parent().fadeIn(500);
 }
 
 function addFileAction(obj) {
@@ -226,7 +227,7 @@ function modalSubmitAction() {
         if(resp.status) {
             let data = resp.result.data;
             // Updating question template
-            set_edit_template(data.qtmpl, data.q_option, data.q_passage, data.q_string, data.ans_arr);
+            set_edit_template(data.qtmpl, data.q_option, data.q_passage, data.q_string, data.ans_arr, data.sol_passage);
         }
     });
     $('#dangerModal').modal("hide");
@@ -279,7 +280,7 @@ function add_template_1(options_length=null) {
     }
 
     $('#add_options').html(html);
-    var t_ele = ['#editable-passage', '#editable-question', '#editable-option0', '#editable-option1', '#editable-option2', '#editable-option3', '#editable-option4', '#editable-option5', '#editable-option6', '#editable-option7', '#editable-explanation'];
+    let t_ele = ['#editable-passage', '#editable-question', '#editable-option0', '#editable-option1', '#editable-option2', '#editable-option3', '#editable-option4', '#editable-option5', '#editable-option6', '#editable-option7', '#editable-explanation', '#editable-explanation-passage'];
     init_trumbowyg(t_ele);
     $(".answer").html(addAnswer(options_length));
     $('#answer').parent().show();
@@ -317,7 +318,7 @@ function add_template_3() {
     </div>`;
     $('#add_options').html("");
     $(".answer").html(html);
-    init_trumbowyg(['#editable-passage', '#editable-question', '#editable-explanation']);
+    init_trumbowyg(['#editable-passage', '#editable-question', '#editable-explanation', '#editable-explanation-passage']);
     $('#add_another_option').hide();
 }
 
@@ -353,7 +354,7 @@ function add_template_4() {
             $('#max_ans').val($('#min_ans').val());
         }
     });
-    init_trumbowyg(['#editable-passage', '#editable-question', '#editable-explanation']);
+    init_trumbowyg(['#editable-passage', '#editable-question', '#editable-explanation', '#editable-explanation-passage']);
     $('#add_another_option').hide();
 }
 
@@ -371,7 +372,7 @@ function add_template_5() {
     $('#add_options').html("");
     $(".answer").html(html);
     $(".answer").css({ "padding-left": "10%", "padding-right": "10%" });
-    init_trumbowyg(['#editable-passage', '#editable-question', '#editable-explanation']);
+    init_trumbowyg(['#editable-passage', '#editable-question', '#editable-explanation', '#editable-explanation-passage']);
     $('#add_another_option').hide();
 }
 
@@ -416,8 +417,13 @@ function updatePassageEditorFromPreviousQuestion(value) {
             $('#editable-passage').trumbowyg('html', PREVIOUS_PASSAGE_DATA);
             return;
         }
-        var cookies = getCookies();
-        var q_no = $('#edit_q select').val();
+        $('#edit_delete_explanation_passage').val('');             // Since the explanation passage is updated by previous explanation passage hence update input value to its initial value
+        if(PREVIOUS_EXPLANATION_PASSAGE_DATA != null) {
+            $('#editable-explanation-passage').trumbowyg('html', PREVIOUS_EXPLANATION_PASSAGE_DATA);
+            return;
+        }
+        let cookies = getCookies();
+        let q_no = $('#edit_q select').val();
         if(!$.isNumeric(q_no)) {
             q_no = $('#dangerModal select option:last-child').val();
         } else {
@@ -432,10 +438,28 @@ function updatePassageEditorFromPreviousQuestion(value) {
             var resp_data = resp.result.data;
             PREVIOUS_PASSAGE_DATA = resp_data.q_passage;
             $('#editable-passage').trumbowyg('html', resp_data.q_passage);
+            PREVIOUS_EXPLANATION_PASSAGE_DATA = resp_data.sol_passage;
+            $('#editable-explanation-passage').trumbowyg('html', resp_data.sol_passage);
         });
     } else {
         $('#editable-passage').trumbowyg('html', '');
     }
+}
+
+function showExplanationEditor(el) {
+    $('.explanation_passage_container').hide();                     // Hide sol_passage editor
+    $('#delete_explanation_passage_btn').parent().hide();
+    $('.explanation_container').show();                             // Show explanation editor
+    $('.expl_button').addClass('active disabled');
+    $('.expl_passage_button').removeClass('active disabled');
+}
+
+function showExplanationPassageEditor(el) {
+    $('.explanation_container').hide();                             // Hide explanation editor
+    $('.explanation_passage_container').show();                     // Show sol_passage editor
+    $('.expl_button').removeClass('active disabled');
+    $('.expl_passage_button').addClass('active disabled');
+    $('#edit_explanation_passage_btn').parent().fadeIn(500);
 }
 
 function showQuestionEditor(el) {
@@ -473,6 +497,21 @@ function checkQuesEditorValidity() {
         return;
     }
     $('#editable-passage').trumbowyg('enable');
+    $('#editable-explanation-passage').trumbowyg('enable');
+}
+
+function editDeleteExplanationPassage(value) {
+    // Enable Explanation passage editor so the changes can be done
+    $('#editable-explanation-passage').trumbowyg('enable');
+    if(value == 1) {
+        $('#edit_explanation_passage_btn').removeClass('disabled');
+        // Show Delete Explanation passage btn
+        $('#delete_explanation_passage_btn').fadeTo(500, 1);
+    } else {
+        // Enable Explanation Passage editor and clear current data of the passage
+        $('#editable-explanation-passage').trumbowyg('html', '');
+    }
+    $('#edit_delete_explanation_passage').val(value);
 }
 
 function editDeletePassage(value) {

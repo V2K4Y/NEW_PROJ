@@ -1912,6 +1912,7 @@ class updateAjaxQuePreload(BaseHandler):
             'slug_neg': None,
             'follows_previous': False,
             'q_passage': None,
+            'sol_passage': None,
             'q_string': None,
             'q_option': None,
             'qtmpl': None,
@@ -1946,7 +1947,7 @@ class updateAjaxQuePreload(BaseHandler):
                 db_result_que_tag_data = []
 
             q = '''
-                SELECT ET.qdata, ET.answer, ET.sect_data, ETM.lang_supported
+                SELECT ET.qdata, ET.answer, ET.sect_data, ET.sol_passage, ETM.lang_supported
                 FROM eg_tests AS ET
                 INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
                 WHERE ET.ID=$1 AND ETM.origin_wl_id=$2;;
@@ -1969,6 +1970,7 @@ class updateAjaxQuePreload(BaseHandler):
                 qdata = escape.json_decode(db_result_test_data['qdata'])
                 sect_data = escape.json_decode(db_result_test_data['sect_data'])
                 answer = escape.json_decode(db_result_test_data['answer'])
+                sol_passage = escape.json_decode(db_result_test_data['sol_passage']) if db_result_test_data['sol_passage'] else dict()
                 for sec_node in qdata['sec_details']:
                     if sec_node['sec_id'] == L5_Section:
 
@@ -2010,6 +2012,8 @@ class updateAjaxQuePreload(BaseHandler):
                                 q_data['follows_previous'] = sec_node['sec_questions'][q_no - 1]['order_sign'][1] == que_node['order_sign'][1]
                             if 'pid' in que_node:
                                 q_data['q_passage'] = sec_node['passages'][que_node['pid']][lang_code]
+                            if 'spid' in que_node:
+                                q_data['sol_passage'] = sol_passage[L5_Section][que_node['spid']][lang_code]
                             if 'qd_id' in que_node:
                                 q_data['qa_difficulty_id'] = que_node['qd_id']
 

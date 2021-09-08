@@ -3,7 +3,7 @@ PROJECT_LOCATION='/home/ubuntu/public_html/wl_shaman/util/auto_update'
 
 cd "$PROJECT_LOCATION"
 python ../test_qdata_fixes/test_qdata_fixes_font_issues.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
-python duplicateCurrentAffairsL3L4L5 >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
+python duplicateCurrentAffairsL3L4L5.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
 python autoUpdatePortalCachedData.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
 python autoUpdateL0L3PackageMap.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
 python autoUpdateEgAnalyticsL2ExamRating.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1

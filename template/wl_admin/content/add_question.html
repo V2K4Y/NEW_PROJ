@@ -257,12 +257,30 @@
                                     -->
                             </div>
                             <br>
-                            <div class="option">
-                                <div class="explanation_textarea" style="display: none;">
+                            <div class="option" style="display: none !important;">
+                                <div class="explanation_textarea">
                                     <div class="textbox_heading">
-                                        <button class="btn btn-sm btn-danger" type="button" disabled>Explanation</button>
+                                        <button class="expl_button btn btn-sm btn-danger active btn-danger-inactive disabled" type="button" onclick="showExplanationEditor(this)">Explanation</button>
+                                        <button class="expl_passage_button btn btn-sm btn-danger btn-danger-inactive" type="button" onclick="showExplanationPassageEditor(this)" style="margin: -3px;">Explanation Passage</button>
                                     </div>
-                                    <textarea name="explanation" id="editable-explanation"></textarea>
+                                    <div style="display: none; margin-left:-2.1em; margin-top:1.3em;">
+                                        <!-- We have explicitly removed the focus of buttons as it looks bad -->
+                                        <button class="btn btn-sm btn-primary btn-square disabled no_focus_btn" id="edit_explanation_passage_btn" type="button" onclick="editDeleteExplanationPassage(1)" title='Edit passage for the current explanation and other explanation connected to current using "Follow Previous"'>
+                                            <i class="icons cui-pencil"></i>
+                                        </button>
+                                        <br>
+                                        <!-- We have explicitly removed the focus of buttons as it looks bad -->
+                                        <button class="btn btn-sm btn-danger btn-square no_focus_btn" style="margin-top:0.1em; opacity: 0;" id="delete_explanation_passage_btn" type="button" onclick="editDeleteExplanationPassage(2)" title='Delete passage in all languages for the current explanation and other explanation connected to current using "Follow Previous"'>
+                                            <i class="fa fa-trash fa-lg"></i>
+                                        </button>
+                                    </div>
+                                    <!-- Explanation Passage and Explanation area -->
+                                    <div class="explanation_container">
+                                        <textarea name="explanation" id="editable-explanation"></textarea>
+                                    </div>
+                                    <div class="explanation_passage_container" style="display: none; margin-top: -5.4em;">
+                                        <textarea id="editable-explanation-passage" name="sol_passage" disabled></textarea>
+                                    </div>
                                 </div>
                             </div>
                             <div class="option" style="display: none;">
@@ -321,7 +339,8 @@
             If the value of this field is 1 then the changes in the passage has been done hence edit operation will be performed on the server side.
             If the value is 2 then the passage will be deleted for every language hence delete operation will be performed on the server side.
              -->
-            <input type="text" id="edit_delete_passage" name = "edit_delete_passage" style="display: none;">
+            <input type="text" id="edit_delete_passage" name="edit_delete_passage" style="display: none;">
+            <input type="text" id="edit_delete_explanation_passage" name="edit_delete_explanation_passage" style="display: none;">
             <input type="text" id="verification_type" name="verification_type" style="display: none;">
         </form>
     </div>

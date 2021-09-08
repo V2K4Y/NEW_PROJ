@@ -30,24 +30,32 @@
     <div class="justify-content-center Content_middle center-block ">
         <form id="user_report_download">
             <div class="form-group row justify-content-center">
-                <label class="col-md-3 col-sm-12 heading col-form-label text_font" for="text-input">Test Id</label>
+                <label class="col-md-3 col-sm-12 heading col-form-label text_font" for="text-input">Date from</label>
                 <div class="col-md-9 col-sm-12">
-                    <input style="height:50px" class="form-control test-id" id="test_id" type="number" name="test_id" placeholder="Test id" required>
+                    <input style="height:50px" class="form-control datetime" id="test_time_from" name="test-time" type="datetime-local" placeholder="Date from" onchange="getAllTestIDBetweenDate()" required>
                 </div>
             </div>
             <div class="form-group row justify-content-center">
-                <label class="col-md-3 col-sm-12 heading col-form-label text_font" for="text-input">Date from</label>
+                <label class="col-md-3 col-sm-12 heading col-form-label text_font" for="text-input">Date to</label>
                 <div class="col-md-9 col-sm-12">
-                    <input style="height:50px" class="form-control" id="test_time_from" name="test-time" type="datetime-local" placeholder="Date from" required></input>
+                    <input style="height:50px" class="form-control datetime" id="test_time_to" name="test-time" type="datetime-local" placeholder="Date to" onchange="getAllTestIDBetweenDate()" required>
                 </div>
             </div>
             <div class="form-group row justify-content-center">
-                <label class="col-md-3 col-sm-12 heading col-form-label text_font" for="text-input">Date from</label>
+                <label class="col-md-3 col-sm-12 heading col-form-label text_font" for="text-input">Test Name</label>
                 <div class="col-md-9 col-sm-12">
-                    <input style="height:50px" class="form-control" id="test_time_to" name="test-time" type="datetime-local" placeholder="Date to" required></input>
+                    <select class="form-control" id="test_name" multiple required>
+                    </select>
+                    <p id="not_test_found"></p>
                 </div>
             </div>
-            <button id="submit_btn" class="btn btn-primary center-block justify-content-center" type="button" name="submit_btn" onclick="createUserTestReportsDownload();" style="margin-top: 30px;">
+            <div class="form-group row justify-content-center ">
+                <label class="col-md-3 heading col-form-label" for="text-input">Select All IDs</label>
+                <div class="col-md-9">
+                    <input class="align-middle" id="select_all_ids" type="checkbox" onchange="selectAllTestIDs(this)" disabled>
+                </div>
+            </div>
+            <button id="submit_btn" class="btn btn-primary center-block justify-content-center" type="button" name="submit_btn" onclick="downloadTestsReport();" style="margin-top: 30px;">
                 <i class="fa fa-dot-circle-o"></i> <span>Submit</span>
             </button>
             <input type="submit" style="display: none;">
@@ -56,24 +64,25 @@
 
 
 <script type="text/javascript">
-    function createUserTestReportsDownload() {
+    function downloadTestsReport() {
         let form_handle = $('#user_report_download') 
         if (!form_handle[0].checkValidity()) {
             form_handle.find(':submit').click();
             return;
         }
+        let test_ids_list = $("#test_name").val();
         let test_data = {
-            'test_id' : $("#test_id").val(),
-            'from_date': $("#test_time_from").val(),
-            'to_date' : $("#test_time_to").val(),
+            'test_ids' : JSON.stringify(test_ids_list),
+            'from_date': $("#test_time_from").val() + ' +0530',
+            'to_date' : $("#test_time_to").val() + ' +0530',
             'user_test_report_download' : true
         }
         
         let url = `/api/v1/generic_handler?action=get_user_report_deatils`;
         $.getJSON(url, test_data, function (response) {
             let json_data = response.result.data;
-            let page_data = json_data['paged_results'];
-            let filename = `User_test_report_for_${$("#test_id").val()}.csv`;
+            let page_data = json_data;
+            let filename = `Users_test_report.csv`;
             let csvColumnNames = 'User name,User email,User phone,Marks Scored,Time taken, Rank, Link\n';
             let csvData = csvColumnNames;
             let origin = window.location.origin;
@@ -89,9 +98,50 @@
             //provide the name for the CSV file to be downloaded  
             hiddenElement.download = filename;  
             hiddenElement.click();  
-            location.reload();
             
         });
     }
+
+    function getAllTestIDBetweenDate() {
+        let from_date = $("#test_time_from").val();
+        let to_date = $("#test_time_to").val();
+        if (!from_date || !to_date) {
+            return
+        }
+        $('.datetime').prop('disabled', true);
+        from_date = from_date + ' +0530';
+        to_date = to_date + ' +0530';
+        let test_duration = {
+            'from_date': from_date,
+            'to_date' : to_date,
+            'user_test_report_download': true
+        }
+        let url = `/api/v1/generic_handler?action=get_test_ids_between_date`;
+        $.getJSON(url, test_duration, function (response) {
+            if (response.status){
+                let test_data = response.result.data;
+                let select = $("#test_name");
+                select.empty();
+                $.each(test_data , function(index, test) {
+                    let content=`<option value="${test[0]}"> ${test[1]} </option>'`;
+                    select.append(content);
+                });
+                $('.datetime').prop('disabled', false);
+                $("#select_all_ids").removeAttr('disabled');
+                $("#not_test_found").hide();
+            }else {
+                $("#not_test_found").text(response.msg);
+                $('.datetime').prop('disabled', false);
+            }
+        });
+    }
+
+    function selectAllTestIDs(value){
+        if(value.checked){
+            $('#test_name option').prop('selected', true);
+        } else{
+            $('#test_name option').prop('selected', false);
+        }
+    }
 </script>
-{% end %}                     
+{% end %}

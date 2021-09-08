@@ -1,35 +1,36 @@
 from tornado.web import escape
 
+
 async def dumpTestJsonData(connection, test_ids):
     # Function is used to create the dump of test json data
     test_json_data = dict()
     for test_id in test_ids:
-        sql = "SELECT qdata, answer, sect_data FROM eg_tests WHERE id = $1"
-        eg_tests = await connection.fetch(sql, test_id)
+        q = '''
+            SELECT ET.qdata, ET.answer, ET.sect_data, ETTTSPC.answer AS updated_answer_for_passage
+            FROM eg_tests AS ET
+            LEFT JOIN eg_temp_test_to_solve_passage_conflict AS ETTTSPC ON ETTTSPC.ID = ET.ID
+            WHERE ET.ID = $1;
+            '''
+        eg_tests = await connection.fetch(q, test_id)
 
         for test in eg_tests:
-            qdata = test['qdata']
-            answer = test['answer']
-            sect_data = test['sect_data']
-            sect_data_in_json = escape.json_decode(sect_data)
-            qdata_in_json = escape.json_decode(qdata)
-            answer_in_json = escape.json_decode(answer)
+            qdata = escape.json_decode(test['qdata'])
+            sect_data = escape.json_decode(test['sect_data'])
+            answer = test['updated_answer_for_passage'] if test['updated_answer_for_passage'] else test['answer']
+            answer = escape.json_decode(answer)
 
             test_json_data[test_id] = dict()
-            test_json_data[test_id]['qdata'] = qdata_in_json
-            test_json_data[test_id]['answer'] = answer_in_json
-
-            test_name = qdata_in_json['test_name']
+            test_json_data[test_id]['qdata'] = qdata
+            test_json_data[test_id]['answer'] = answer
 
             test_insight_data = await dumpTestInsightData(connection, [test_id])
             if test_id in test_insight_data:
                 test_json_data[test_id]['test-insight'] = test_insight_data[test_id]
-
             test_score_data = await getTestScoreData(connection, test_id)
 
             total_marks = 0
-            for sect_data_key in sect_data_in_json:
-                section_details = sect_data_in_json[sect_data_key]
+            for sect_data_key in sect_data:
+                section_details = sect_data[sect_data_key]
                 total_marks += section_details['max_marks']
             test_score_data['total_marks'] = total_marks
             test_json_data[test_id]['test-score-data'] = test_score_data

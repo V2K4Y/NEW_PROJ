@@ -19,8 +19,6 @@ PG_CONFIG = {
 PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'],
                                                   PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
-# Cron ID
-CRON_ID = None
 # Use prefix for l3 and l4 id key
 L3_ID_KEY_PREFIX = "###"
 # Home URL
@@ -90,7 +88,7 @@ async def getL2DataDs(connection, l2_ids, l3_id = None):
         FROM eg_exams AS L2
         INNER JOIN eg_sections AS L4 ON L4.exam_id = L2.ID
         INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
-        LEFT JOIN eg_l3_tag_name_mapping AS ELTNM ON ELTNM.l3_id = L3.ID
+        INNER JOIN eg_l3_tag_name_mapping AS ELTNM ON ELTNM.l3_id = L3.ID
         INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
         LEFT JOIN eg_tests AS L5 ON L5.section_id = L4.ID
         LEFT JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
@@ -201,33 +199,35 @@ async def duplicateCurrentAffairs(connection, l3_source_assoc_data, l2s_target_a
 
 
 async def main():
-    global CRON_ID
     print('-----------start------------')
     cron_start_date = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], max_size=1, min_size=1)
     # L3 Source id to duplicate current affairs data(this will be unchaged) 
-    l3_id_source = 33826
+    l3_id_source = 49990
     async with pool.acquire() as connection:
-        q = 'SELECT ID FROM eg_cron_services WHERE script_name = $1'
+        q = 'SELECT ID FROM eg_cron_services WHERE script_name = $1;'
         CRON_ID = await connection.fetchval(q, 'duplicateCurrentAffairsL3L4L5.py')
+        if not CRON_ID:
+            print(">>  This Script is not registered in eg_cron_services table")
+            return
+
         # L3 source assoc data
         l2_source_assoc_data = await getL2DataDs(connection, None, l3_id=l3_id_source)
         if not l2_source_assoc_data:
             print(">>  Source data not found")
-            return
+        else:
+            # Extract source L3 data ds form returned l3_source data with l2
+            l3_source_assoc_data = list(l2_source_assoc_data.values())[0]
+            # Get target l2s to duplicate current affairs
+            target_l2_ids_with_marking, l2_ids_target = await getTargetL2sWithMarking(connection)
+            if not target_l2_ids_with_marking:
+                print(">>  target exams(l2s) not found")
+            else:
+                # Get l2s target associated(l3, l4 and l5) data ds
+                l2s_target_assoc_data_ds = await getL2DataDs(connection, l2_ids_target)
+                await duplicateCurrentAffairs(connection, l3_source_assoc_data, l2s_target_assoc_data_ds, target_l2_ids_with_marking)
 
-        # Extract source L3 data ds form returned l3_source data with l2
-        l3_source_assoc_data = list(l2_source_assoc_data.values())[0]
-        # Get target l2s to duplicate current affairs
-        target_l2_ids_with_marking, l2_ids_target = await getTargetL2sWithMarking(connection)
-        if not target_l2_ids_with_marking:
-            return print(">>  target exams(l2s) not found")
-
-        # Get l2s target associated(l3, l4 and l5) data ds
-        l2s_target_assoc_data_ds = await getL2DataDs(connection, l2_ids_target)
-        await duplicateCurrentAffairs(connection, l3_source_assoc_data, l2s_target_assoc_data_ds, target_l2_ids_with_marking)
         # Update eg_cron_services_log Table
-
         async with connection.transaction():
             q = "INSERT INTO eg_cron_services_log (cron_id, date_created) VALUES ($1, $2);"
             await connection.execute(q, CRON_ID, cron_start_date)

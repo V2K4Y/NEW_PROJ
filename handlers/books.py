@@ -150,6 +150,7 @@ class ManageBookDetails(BaseHandler):
                 created_by =  self.get_body_argument('created_by')
                 book_type =  int(self.get_body_argument('book_type'))
                 print_solution_in_book =  int(self.get_body_argument('print_solution_in_book'))
+                print_chapter_article_in_book = int(self.get_body_argument('print_chapter_article_in_book'))
                 l2_id = int(re.findall("/tests/(.*)/", test_url)[0])
                 isbn = isbn if isbn else None
                 extra_book_details = dict()
@@ -169,6 +170,7 @@ class ManageBookDetails(BaseHandler):
                             db_result_extra_book_details = await connection.fetchval(q, book_id)
                             extra_book_details = escape.json_decode(db_result_extra_book_details) if db_result_extra_book_details else dict()
                             extra_book_details['print_solution_in_book'] = print_solution_in_book
+                            extra_book_details['print_chapter_article_in_book'] = print_chapter_article_in_book
 
                             q = '''
                                 UPDATE eg_book_details SET 
@@ -190,6 +192,7 @@ class ManageBookDetails(BaseHandler):
                                         about_the_exam['content'] = origin_about_the_exam.get('content')
                                     about_the_exam = escape.json_encode(about_the_exam)
                             extra_book_details['print_solution_in_book'] = print_solution_in_book
+                            extra_book_details['print_chapter_article_in_book'] = print_chapter_article_in_book
 
                             q = '''
                                 INSERT INTO eg_book_details 
