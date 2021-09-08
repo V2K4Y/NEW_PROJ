@@ -613,17 +613,22 @@ async def createL3L4(connection, data, eg_hosttable_prefix, whitelabel_priviledg
         > But when a client creates his own, it should be limited to them only.
         > After creating the ID auto-add into the subscription list
     '''
-    async with connection.transaction():
-        if data['level_val']==3:
-            q = "SELECT COUNT(1) FROM eg_sections WHERE exam_id=$1 AND section_name=$2 AND level=$3 AND origin_wl_id = ANY($4::int[]);"
-            res = await connection.fetchval(q, data['l2_id'], data['level_name'], data['level_val'], [whitelabel_priviledge_client_id, eg_hosttable_prefix])
-        elif data['level_val']==4:
-            q = "SELECT COUNT(1) FROM eg_sections WHERE parent_id=$1 AND exam_id=$2 AND section_name=$3 AND level=$4 AND origin_wl_id = ANY($5::int[]);"
-            res = await connection.fetchval(q, data['l3_id'], data['l2_id'], data['level_name'], data['level_val'], [whitelabel_priviledge_client_id, eg_hosttable_prefix])
+    if data['l2_id'] is None:      # Checking l2 id value is available or not
+        return False, "Invalid L2 Id.", None
 
-        if res > 0 :
-            return False, "Level name already exists ! Choose a different name.", None
-        else:
+    if data['level_val'] == 3:
+        q = "SELECT ID FROM eg_sections WHERE exam_id = $1 AND section_name = $2 AND level = $3 AND origin_wl_id = ANY($4::int[]);"
+        level_id = await connection.fetchval(q, data['l2_id'], data['level_name'], data['level_val'], [whitelabel_priviledge_client_id, eg_hosttable_prefix])
+    elif data['level_val'] == 4:
+        if data['l3_id'] is None:      # Checking l3 id value is available or not
+            return False, 'L3 Id cannot be "None" for level 4 creation.', None
+        q = "SELECT ID FROM eg_sections WHERE parent_id = $1 AND exam_id = $2 AND section_name = $3 AND level = $4 AND origin_wl_id = ANY($5::int[]);"
+        level_id = await connection.fetchval(q, data['l3_id'], data['l2_id'], data['level_name'], data['level_val'], [whitelabel_priviledge_client_id, eg_hosttable_prefix])
+
+    if level_id:
+        return False, "Level name already exists ! Choose a different name.", level_id
+    else:
+        async with connection.transaction():
             '''
             Below code is responsible to:
                 1. Create new L3/L4 for the client
