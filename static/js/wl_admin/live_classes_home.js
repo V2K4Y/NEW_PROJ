@@ -111,7 +111,7 @@ function directGoLive() {
     }).always(function() {
         form_node.find("input[name='checkbox_schedule_for_later']").prop('disabled', false);
         toggleLoadAnimation(document.getElementById("card_live_classes"), "off");
-    });;
+    });
 }
 
 function openScheduledClass(live_class_schedule_id) {
@@ -186,6 +186,9 @@ function scheduleForLaterSubmitBtnHandler(btn_node) {
         }
     }).fail(function() {
         alert("Server side error");
+    }).always(function() {
+        // Enable the button after API call
+        $(btn_node).prop("disabled", false);
     });
 }
 
