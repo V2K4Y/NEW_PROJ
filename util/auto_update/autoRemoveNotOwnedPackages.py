@@ -717,7 +717,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         # onlineabhyas.com
         613: {
             'allow_only_owned_packs': False,
-            'exclude_packages': [969, 981],
+            'exclude_packages': [],
             'package_owned_ranges': None
         },
         # testseries.angreziclub.com
