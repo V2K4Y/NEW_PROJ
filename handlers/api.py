@@ -7290,14 +7290,14 @@ class GenericHandler(BaseHandler):
             # have missed joining at the start, and now needs to join it again from the scheduled history.
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT SLC.ID AS schedule_id, SLC.lecture_name, SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.meeting_scheduled_date::TEXT, SLC.duration_minutes
+                    SELECT SLC.ID AS schedule_id, SLC.lecture_name, SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.meeting_scheduled_date::TEXT, SLC.duration_minutes, SLC.zoom_account_id IS NOT NULL AS is_meeting_active
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     INNER JOIN eg_%s_group_user_map AS GUM ON GUM.user_group_id = SLC.user_group_id
                     WHERE SLC.origin_wl_id = $1 AND GUM.user_id = $2 AND SLC.meeting_scheduled_date >= (NOW() at TIME ZONE 'UTC' - INTERVAL '12 HOURS')
                     ORDER BY SLC.meeting_scheduled_date DESC;
                     ''' % self.eg_hosttable_prefix
                 db_result_data = await connection.fetch(q, self.eg_hosttable_prefix, self.current_user)
-            response_ds = [[_['lecture_name'], _['zoom_meeting_id'], _['zoom_meeting_password'], _['meeting_scheduled_date'], _['duration_minutes'], _['schedule_id']] for _ in db_result_data]
+            response_ds = [[_['lecture_name'], _['zoom_meeting_id'], _['zoom_meeting_password'], _['meeting_scheduled_date'], _['duration_minutes'], _['schedule_id'], _['is_meeting_active']] for _ in db_result_data]
             return self.write_api_response(response_ds)
 
         else:
