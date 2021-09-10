@@ -52,7 +52,7 @@ HEADERS = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit
 
 
 
-def submit_question( L0, L1, L2, L3, L4, L5, L5_Section, question, options, correct_option, explanation, positiveMarks, negativeMarks, lang_code, sections_q_num, first_call, answer_type, q_passage ):
+def submit_question( L0, L1, L2, L3, L4, L5, L5_Section, question, options, correct_option, explanation, positiveMarks, negativeMarks, lang_code, sections_q_num, first_call, answer_type, q_passage, sol_passage):
 	L0 = str(L0)
 	L1 = str(L1)
 	L2 = str(L2)
@@ -123,9 +123,14 @@ def submit_question( L0, L1, L2, L3, L4, L5, L5_Section, question, options, corr
 		data[ "q_no" ] = str( sections_q_num )
 	
 	data["passage"] = q_passage
+	data["sol_passage"] = sol_passage
 	data["edit_delete_passage"] = ""
+	data["edit_delete_explanation_passage"] = ""
 	if q_passage != "":
 		data["edit_delete_passage"] = 1
+
+	if sol_passage != "":
+		data["edit_delete_explanation_passage"] = 1
 		
 	global url
 	if len( all_image_files ) > 0:
@@ -375,6 +380,11 @@ def glob_read_question( file_content, new_L4_name, new_test_name, base_api_url, 
 				else:
 					q_passage = ""
 
+				if "sol_passage" in section_questions[ q_index ]["que"][lang_id]:
+					sol_passage = section_questions[ q_index ]["que"][lang_id]["sol_passage"]
+				else:
+					sol_passage = ""
+
 				q_string = section_questions[ q_index ]["que"][lang_id][ "q_string" ]
 				q_options = section_questions[ q_index ]["que"][lang_id][ "q_option" ]
 				q_answer = section_questions[ q_index ]["que"][lang_id][ "q_answer" ]	
@@ -391,7 +401,7 @@ def glob_read_question( file_content, new_L4_name, new_test_name, base_api_url, 
 				section_default_name = current_section_name[ lang_id ]
 				section_id = get_section_id_from_section_name( L5, section_default_name )
 				# input( "Enter something" )
-				submit_question( L0, L1, L2, L3, L4, L5, section_id, q_string, q_options, correct_option, solution, positiveMarks, negativeMarks, str( lang_id ), q_index, first_submit_call, answer_type, q_passage )
+				submit_question( L0, L1, L2, L3, L4, L5, section_id, q_string, q_options, correct_option, solution, positiveMarks, negativeMarks, str( lang_id ), q_index, first_submit_call, answer_type, q_passage, sol_passage)
 				first_submit_call = False
 			q_index+=1
 		index+=1
