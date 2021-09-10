@@ -541,14 +541,16 @@
             
             
         }
-
+        
         $scope.findCityStateID = function(name, s) {
             if( s == "state" ) {
                 if($scope.statesList.length > 0) {
-                    for(var i = 0; i < $scope.statesList.length; i++) {
+                    for(let i = 0; i < $scope.statesList.length; i++) {
                        
                         if(name == $scope.statesList[i].name) {
                             return $scope.statesList[i];
+                        } else {
+                            return name;
                         }
                     }
                 }
@@ -779,11 +781,11 @@
                 coi_ids.push($scope.coiID.coi[i]);
             }
           
-            var payload = new FormData();
+            let payload = new FormData();
             ((event.target.form[0].files.length > 0) ? payload.append('profile_pic', event.target.form[0].files[0]) : "");
             payload.append('name', $scope.userName);
             payload.append('city', $scope.cityID);
-            payload.append('state', $scope.stateID.name);
+            payload.append('state', $scope.stateID.name ? $scope.stateID.name : $scope.stateID);
             payload.append('coi',  coi_ids);
             $http({method:'POST',url:'/api/v1/profile/profileupdate',data:payload,headers:{ 'Content-Type': undefined }}).then(function (response) {
 				data = response.data;
