@@ -720,6 +720,12 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'exclude_packages': [969, 981],
             'package_owned_ranges': None
         },
+        # examadda.edelta.in
+        627: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [981, 982, 3807, 1018],     # Client doesn't want mega package
+            'package_owned_ranges': None
+        },
         # testseries.angreziclub.com
         638 : {
             'allow_only_owned_packs': False,
