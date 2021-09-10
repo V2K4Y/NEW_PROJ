@@ -665,10 +665,6 @@ Because there are many setting, which are independant of clients, due to which t
 TODO: Most of the items currently kept in ".env" should be moved here.
 
 Currently listed configurations:
-    • zoom_jwt_api_key
-        Used for authorization to make LiveClass API calls for featured listed in wl_admin
-    • zoom_jwt_api_secret
-        Used for authorization to make LiveClass API calls for featured listed in wl_admin
     • zoom_android_sdk_key
         Used for initializing the Zoom SDK in Android
     • zoom_android_sdk_secret
@@ -1758,8 +1754,8 @@ Currently below are the defined feature keys:
 
     • ft_allow_live_classes
         Idea:
-            Presence of this key in table would enable the live classes features. Currently the features associated with
-            live classes will start reflecting in "wl_admin" and android apps.
+            Presence of this key in table would enable the live classes features. Its meta value, decides how many active schedules can exist in the table "eg_zoom_scheduled_live_classes" for a client.
+            If user tries to schedule live classes more than its value, an error will be shown requesting the user to get the quota increased.
 '''
 eg_whitelabel_client_features = '''
 CREATE TABLE eg_whitelabel_client_features (

@@ -9852,8 +9852,6 @@ class LiveClasses(BaseHandler):
 
     @userLevel6
     async def post(self):
-        max_allowed_schedules_per_client = 1
-
         def getSignature(api_key, api_secret, meeting_id, role):
             ts = int(round(time.time() * 1000)) - 30000
             msg = api_key + str(meeting_id) + str(ts) + str(role)
@@ -9951,17 +9949,29 @@ class LiveClasses(BaseHandler):
             if live_class_schedule_id is None:
                 # Control here implies that we are directly going live
                 async with self.settings['pool'].acquire() as connection:
-                    # Check if client has quota to host live class according to "max_allowed_schedules_per_client" value
+                    # STEP 1: Check if client has quota to host live class
                     q = '''
-                        SELECT COUNT(1)
-                        FROM eg_zoom_scheduled_live_classes
-                        WHERE origin_wl_id = $1 AND zoom_account_id IS NOT NULL;
+                        SELECT x2.max_allowed_schedules, x1.total_active_schedules >= x2.max_allowed_schedules AS live_class_quota_exhausted
+                        FROM (
+                            SELECT COUNT(1) AS total_active_schedules
+                            FROM eg_zoom_scheduled_live_classes
+                            WHERE origin_wl_id = $1 AND zoom_account_id IS NOT NULL
+                        ) AS x1, (
+                            SELECT meta_value::INTEGER AS max_allowed_schedules
+                            FROM eg_whitelabel_client_features
+                            WHERE client_id = $1 AND meta_key = 'ft_allow_live_classes'
+                        ) AS x2;
                         '''
-                    total_active_schedules = await connection.fetchval(q, self.eg_hosttable_prefix)
-                    if total_active_schedules >= max_allowed_schedules_per_client:
-                        msg = "Your plan allows having only %s active live class schedule at a time. Contact your support representative to increase this quota." % max_allowed_schedules_per_client
+                    db_result_live_class_quota = await connection.fetchrow(q, self.eg_hosttable_prefix)
+                    if db_result_live_class_quota is None:
+                        # We get "None" only when the subquery "x1" has no rows due to which the overall query "q" returns "None"
+                        # The subquery "x2" in the worst case will return 0, which will not contribute to overall query "q" returning "None"
+                        msg = "Live class is not enabled for your portal."
                         return self.write_api_response("", False, msg)
-                    # Get the next available zoom account from pool to host the live class
+                    elif db_result_live_class_quota['live_class_quota_exhausted']:
+                        msg = "Your plan allows having only %s active live class scheduled at a time. Contact your support representative to increase this quota." % db_result_live_class_quota["max_allowed_schedules"]
+                        return self.write_api_response("", False, msg)
+                    # STEP 2: Get the next available zoom account from pool to host the live class
                     q = '''
                         SELECT ID AS zoom_account_id, zoom_jwt_api_key, zoom_jwt_api_secret
                         FROM eg_zoom_accounts_pool
@@ -10057,25 +10067,37 @@ class LiveClasses(BaseHandler):
 
             # Retrieve the necessary JWT credentials for making API calls
             async with self.settings['pool'].acquire() as connection:
-                # Check if client has quota to host live class according to "max_allowed_schedules_per_client" value
+                # STEP 1: Check if client has quota to host live class
                 q = '''
-                    SELECT COUNT(1)
-                    FROM eg_zoom_scheduled_live_classes
-                    WHERE origin_wl_id = $1 AND zoom_account_id IS NOT NULL;
+                    SELECT x2.max_allowed_schedules, x1.total_active_schedules >= x2.max_allowed_schedules AS live_class_quota_exhausted
+                    FROM (
+                        SELECT COUNT(1) AS total_active_schedules
+                        FROM eg_zoom_scheduled_live_classes
+                        WHERE origin_wl_id = $1 AND zoom_account_id IS NOT NULL
+                    ) AS x1, (
+                        SELECT meta_value::INTEGER AS max_allowed_schedules
+                        FROM eg_whitelabel_client_features
+                        WHERE client_id = $1 AND meta_key = 'ft_allow_live_classes'
+                    ) AS x2;
                     '''
-                total_active_schedules = await connection.fetchval(q, self.eg_hosttable_prefix)
-                if total_active_schedules >= max_allowed_schedules_per_client:
-                    msg = "Your plan allows having only %s active live class schedule at a time. Contact your support representative to increase this quota." % max_allowed_schedules_per_client
+                db_result_live_class_quota = await connection.fetchrow(q, self.eg_hosttable_prefix)
+                if db_result_live_class_quota is None:
+                    # We get "None" only when the subquery "x1" has no rows due to which the overall query "q" returns "None"
+                    # The subquery "x2" in the worst case will return 0, which will not contribute to overall query "q" returning "None"
+                    msg = "Live class is not enabled for your portal."
                     return self.write_api_response("", False, msg)
-                # Get the next available zoom account from pool to be used for conducting the live class
+                elif db_result_live_class_quota['live_class_quota_exhausted']:
+                    msg = "Your plan allows having only %s active live class scheduled at a time. Contact your support representative to increase this quota." % db_result_live_class_quota["max_allowed_schedules"]
+                    return self.write_api_response("", False, msg)
+                # STEP 2: Get the next available zoom account from pool to host the live class
                 q = '''
                     SELECT ID AS zoom_account_id, zoom_jwt_api_key, zoom_jwt_api_secret
                     FROM eg_zoom_accounts_pool
                     WHERE is_meeting_active IS NOT true;
                     '''
                 db_result_zoom_account = await connection.fetchrow(q)
-            if not db_result_zoom_account:
-                return self.write_api_response("", False, "No active account available in the pool to schedule class")
+                if not db_result_zoom_account:
+                    return self.write_api_response("", False, "No active account available in the pool to schedule class")
 
             # Get new meeting id
             jwt_token = await IOLoop.current().run_in_executor(None, getJWTToken, db_result_zoom_account['zoom_jwt_api_key'], db_result_zoom_account['zoom_jwt_api_secret'])
