@@ -3425,6 +3425,14 @@ class Signup_ST1(BaseHandler):
             email = await self.sanitize_input(self.get_body_argument("email"))
             mobile_no = await sanitizePhoneNo(self.get_body_argument("phone"))
             password = self.get_body_argument("password")
+            custom_fields_data = self.get_body_argument("custom_fields", None)
+            if custom_fields_data:
+                custom_fields_data = escape.json_decode(custom_fields_data)
+                if 'dob' in custom_fields_data:
+                    try:
+                        custom_fields_data['dob'] = datetime.strptime(custom_fields_data['dob'], "%Y-%m-%d").strftime("%Y-%m-%d")
+                    except:
+                        return self.write_api_response("", False, 'Invalid DOB.')
             
             # Save the email in lower format
             email = email.lower()
@@ -3452,11 +3460,11 @@ class Signup_ST1(BaseHandler):
                     xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())    # Get the device type used for this session
                     q = '''
                         INSERT INTO eg_%s_signup_temp_session
-                            (token, otp, user_name, user_pass, user_email, user_phone, xda_device_id, android_app_package_version_id)
-                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+                            (token, otp, user_name, user_pass, user_email, user_phone, xda_device_id, android_app_package_version_id, custom_usermeta)
+                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
                         RETURNING ID;
                         ''' % self.eg_hosttable_prefix
-                    db_result_user_id = await connection.fetchval(q, token, otp, user_name, hpassword, email, mobile_no, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
+                    db_result_user_id = await connection.fetchval(q, token, otp, user_name, hpassword, email, mobile_no, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'], escape.json_encode(custom_fields_data))
                     self.settings['log'].info(" ## DB_CALL: Inserting temporary session data in eg_signup_temp_session.")
 
             # Send the OTP mail
@@ -3485,7 +3493,7 @@ class Signup_ST1(BaseHandler):
 
                 ip_address = getIPAddress(self.request.headers)
                 xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())    # Get the device type used for this session
-                new_user_data = await insertNewUserInDB(self, res['user_name'], res['user_email'], res['user_pass'], res['user_phone'], xda_device_ids_ds, ip_address, dont_hash_password=True, phone_verified=False)
+                new_user_data = await insertNewUserInDB(self, res['user_name'], res['user_email'], res['user_pass'], res['user_phone'], xda_device_ids_ds, ip_address, dont_hash_password=True, phone_verified=False, custom_fields_data=escape.json_decode(res['custom_usermeta']))
 
             self.auth_data_delete(mode=2)
             return self.write_api_response(1)
