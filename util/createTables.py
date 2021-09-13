@@ -2530,6 +2530,8 @@ Columns description:
             4. Both Email_id and Phone no.  : 4
     • date_created                      
         UTC time at which the user has updated the data
+    • origin_wl_id
+        whitelabel client id to which the above user_id belongs
 '''
 
 eg_tracking_edit_user_details = '''
@@ -2537,11 +2539,12 @@ eg_tracking_edit_user_details = '''
     ID SERIAL NOT NULL,
     user_id_updated  INTEGER NOT NULL,
     user_id INTEGER NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
     update_type INTEGER NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
-    FOREIGN KEY (user_id_updated) REFERENCES eg_1_users(ID),
-    FOREIGN KEY (user_id) REFERENCES eg_1_users(ID)
+    FOREIGN KEY (user_id) REFERENCES eg_1_users(ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
     );
     '''
 

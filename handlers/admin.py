@@ -335,8 +335,8 @@ class EditUserDetails(BaseHandler):
                     q = 'UPDATE eg_%s_users SET user_email = $1, user_phone = $2 WHERE ID = $3;' % wlc_id
                     await connection.execute(q, user_email, user_phone, user_id)
 
-                    q = 'INSERT INTO eg_tracking_edit_user_details(user_id_updated, user_id, update_type) VALUES($1, $2, $3);'
-                    await connection.fetchval(q, user_id, self.current_user, update_type)                    
+                    q = 'INSERT INTO eg_tracking_edit_user_details(user_id_updated, user_id, update_type, origin_wl_id) VALUES($1, $2, $3, $4);'
+                    await connection.fetchval(q, user_id, self.current_user, update_type, wlc_id)
             self.write_api_response(1)
         
         #If we want to reset password 
@@ -361,8 +361,8 @@ class EditUserDetails(BaseHandler):
                     q = "UPDATE eg_%s_users SET user_pass = $1 WHERE ID = $2;" % wlc_id
                     await connection.fetchval(q, hpassword, user_id)  
 
-                    q = 'INSERT INTO eg_tracking_edit_user_details(user_id_updated, user_id, update_type) VALUES($1, $2, $3);'
-                    await connection.fetchval(q, user_id, self.current_user, 3)  
+                    q = 'INSERT INTO eg_tracking_edit_user_details(user_id_updated, user_id, update_type, origin_wl_id) VALUES($1, $2, $3, $4);'
+                    await connection.fetchval(q, user_id, self.current_user, 3, wlc_id)
 
             await sendPassword(password, user_phone)
             self.settings['log'].info(" >> Password Sent to registered  Mobile Number.")
