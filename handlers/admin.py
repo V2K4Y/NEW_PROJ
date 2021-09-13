@@ -1798,7 +1798,7 @@ class UpdateAjaxL5(BaseHandler):
                 q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2;"
                 ft_dynamic_test_creation = await connection.fetchval(q, 'ft_dynamic_test_creation', self.eg_hosttable_prefix)
                 if ft_dynamic_test_creation:
-                    allowed_origin_ids = [1, self.eg_hosttable_prefix]
+                    allowed_origin_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
 
             async with connection.transaction():
                 q = '''
