@@ -1,0 +1,59 @@
+function updateFeaturesVisibilityInMenuBasedOnStatus() {
+    function setCookie(cookie_name, cookie_data, validity_seconds) {
+        let date = new Date();
+        date.setTime(date.getTime()+(validity_seconds*1000));
+        // A cookie value cannot contain semicolons, commas, or spaces. For this reason, we are using "encodeURIComponent" before saving.
+        document.cookie = `${cookie_name}=${encodeURIComponent(cookie_data)}; expires=${date.toGMTString()}; path=/; domain=${window.location.hostname}; secure`;
+    }
+
+    function getCookie(cookie_name) {
+        // Split cookie string and get all individual name=value pairs in an array
+        let cookie_arr = document.cookie.split(";");
+        // Loop through the array elements
+        for(let i = 0; i < cookie_arr.length; i++) {
+            let cookie_pair = cookie_arr[i].split("=");
+            // Removing whitespace at the beginning of the cookie name and compare it with the given string
+            if(cookie_name == cookie_pair[0].trim()) {
+                // Decode the cookie value and return
+                return decodeURIComponent(cookie_pair[1]);
+            }
+        }
+        // Return null if not found
+        return null;
+    }
+
+    function updateVisibilility(api_response_data) {
+        if(api_response_data['ft_allow_live_classes']) {
+            $('#li_live_classes').show();
+        } else {
+            $('#li_live_classes').remove();
+        }
+    }
+
+    // Because features are not bound to change frequently, we cache its response in a cookie and only query server after 10 minutes.
+    const features_cookie_name = "website_features_status";
+    const features_cookie_validity = 600;
+    let features_cookie_value = getCookie(features_cookie_name);
+    if(features_cookie_value != null) {
+        let api_response_data = JSON.parse(features_cookie_value);
+        updateVisibilility(api_response_data);
+    } else {
+        let url = "/api/v1/generic_handler?action=get_website_features_status";
+        $.get(url, function(resp) {
+            if(resp.status) {
+                let api_response_data = resp.result.data;
+                updateVisibilility(api_response_data);
+                setCookie(features_cookie_name, JSON.stringify(api_response_data), features_cookie_validity);
+            } else {
+                alert(resp.msg);
+            }
+        }).fail(function() {
+            console.log("Server side error");
+        });
+    }
+}
+
+/* ---------------------------------------------------------------------------------------------- */
+// We are calling the function directly, instead of mentioning it in on-load  because,
+// if the child pages (in which this "common.js" will be included) also define their onload, it will over-ride this JS file's onload.
+updateFeaturesVisibilityInMenuBasedOnStatus();

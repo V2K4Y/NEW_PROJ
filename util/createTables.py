@@ -536,6 +536,150 @@ CREATE TABLE eg_%s_usermeta (
 CREATE INDEX ON eg_%s_usermeta(user_id);
 '''
 
+'''
+This table stores the firebase token of the user.
+Currently we are not supporing the design of saving multiple FCM tokens per user due to feature release deadline constarints
+Therefore you will find a UNIQUE constraint on column "user_id"
+'''
+eg_user_fcm_token_mapping = '''
+CREATE TABLE eg_%s_user_fcm_token_mapping (
+    ID SERIAL NOT NULL,
+    user_id INTEGER UNIQUE NOT NULL,
+    fcm_token TEXT NOT NULL,
+    fcm_project_id TEXT NOT NULL,
+    date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    PRIMARY KEY (ID),
+    FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID),
+    FOREIGN KEY (fcm_project_id) REFERENCES eg_fcm_project_id_server_key_mapping(fcm_project_id)
+);
+'''
+
+
+'''
+This table stores the mapping of "server_key" associated with the FCM project. These server keys
+are used as authorization purposes when making API calls for sending notification to the devices.
+'''
+eg_fcm_project_id_server_key_mapping = '''
+CREATE TABLE eg_fcm_project_id_server_key_mapping (
+    fcm_project_id TEXT UNIQUE NOT NULL,
+    server_key TEXT NOT NULL,
+    date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    PRIMARY KEY (fcm_project_id)
+);
+'''
+
+
+'''
+This table holds a pool of all the zoom accounts created by us manually. Whenever a request to schedule a
+new live class comes we pick out an account from this pool which is not currently conducting a meeting.
+
+    • is_meeting_active
+        Primary indicator whether the zoom account has been reserved for a meeting. Its values gets updated based on the logic written
+        in the auto-update script "autoFreeZoomAccountsPool.py"
+
+    • zoom_meeting_id_before_autorenew
+        Whenever an existing zoom meeting gets auto-renewed for any schedule in table "eg_zoom_scheduled_live_classes", we save the
+        details of the old meeting id associated with the zoom account linked with that schedule, in this column "zoom_meeting_id_before_autorenew".
+        Auto-renew logic is written in script "autoRenewLiveZoomMeetingIDNearExpiry.py".
+
+    • zoom_meeting_id_autorenewed_date
+        This column holds the time when the zoom meeting was auto-renewed. This data is important to assist the script "autoFreeZoomAccountsPool.py"
+        to free the account so that it can be used for next meeting.
+
+Note: You will also notice some columns like "account_name" and "date_of_birth" which are currently not being used,
+      but have still been included as part of the schema to come handy in situations when actual zoom account gets suspended
+      and we might need any information for recovery.
+'''
+eg_zoom_accounts_pool = '''
+CREATE TABLE eg_zoom_accounts_pool (
+    ID SERIAL NOT NULL,
+    account_name VARCHAR(255) NOT NULL,
+    account_email VARCHAR(255) UNIQUE NOT NULL,
+    account_password VARCHAR(255) NOT NULL,
+    date_of_birth TIMESTAMP WITH TIME ZONE NOT NULL,
+    zoom_jwt_api_key TEXT NOT NULL,
+    zoom_jwt_api_secret TEXT NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    is_meeting_active BOOLEAN,
+    zoom_meeting_id_before_autorenew TEXT,
+    zoom_meeting_id_autorenewed_date TIMESTAMP WITH TIME ZONE,
+    PRIMARY KEY (ID)
+);
+'''
+
+
+'''
+This table stores the scheduled live classes for the created batches.
+For the purpose of making decisions on global scale, this table has been choosen not be global and keeps a refernce of "origin_wl_id".
+
+Columns details:
+    • scheduler_user_id
+        References the primary key column "ID" in local table "eg_%s_users". Idea of this is to hold internal user id of the person
+        who had scheduled the meeting.
+
+    • user_group_id
+        References the primary key column "ID" in local table "eg_%s_user_groups"
+
+    • host_join_time
+        This column holds the time when the meeting was joined by host. We consider this event as the actual time when the meeting started.
+        This concept also relies on the design that we don't allow the meeting to start until the host hasn't joined the meeting.
+        Based on this column value we decide how long the meeting has been going and the time when the cron "autoRenewLiveZoomMeetingIDNearExpiry.py"
+        should refersh the meeting id.
+
+    • last_ping_from_host
+        Idea of this column is to mark account associated with column "zoom_account_id" as available when we don't receive any pings from the hosts.
+        This is an indirect way to assess whether the meeting has ended for situations when the host exits the meeting in a non-conventional way.
+        We also went for this design because zoom doesn't have any API in the free plan to allow polling of participants.
+
+    • zoom_account_id
+        This holds the reference to the "ID" column in table "eg_zoom_accounts_pool". When the meeting is running it holds a value.
+        And when the cron service "autoFreeZoomAccountsPool.py" concludes that the meeting is no longer active then it is made into NULL.
+
+Note: If the meeting is not scheduled and user selecetd to just go live then columns "user_group_id" and "duration_minutes" is NULL.
+'''
+eg_zoom_scheduled_live_classes = '''
+CREATE TABLE eg_zoom_scheduled_live_classes (
+    ID SERIAL NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
+    scheduler_user_id INTEGER NOT NULL,
+    user_group_id INTEGER,
+    host_join_time TIMESTAMP WITH TIME ZONE,
+    last_ping_from_host TIMESTAMP WITH TIME ZONE,
+    zoom_account_id INTEGER,
+    zoom_meeting_id TEXT NOT NULL,
+    zoom_meeting_password TEXT NOT NULL,
+    zoom_meeting_host_email VARCHAR(255) NOT NULL,
+    lecture_name TEXT NOT NULL,
+    meeting_scheduled_date TIMESTAMP WITH TIME ZONE NOT NULL,
+    duration_minutes INTEGER,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    PRIMARY KEY(ID),
+    FOREIGN KEY(zoom_account_id) REFERENCES eg_zoom_accounts_pool(ID),
+    FOREIGN KEY(origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+);
+'''
+
+'''
+Idea of this table is to store the common configuration setting which are needed to run various service in the shaman project.
+Because there are many setting, which are independant of clients, due to which there was no suitable table for such use-cases.
+TODO: Most of the items currently kept in ".env" should be moved here.
+
+Currently listed configurations:
+    • zoom_android_sdk_key
+        Used for initializing the Zoom SDK in Android
+    • zoom_android_sdk_secret
+        Used for initializing the Zoom SDK in Android
+'''
+eg_general_configurations_data = '''
+CREATE TABLE eg_general_configurations_data (
+    ID SERIAL NOT NULL,
+    meta_key VARCHAR(255) UNIQUE NOT NULL,
+    meta_value TEXT NOT NULL,
+    date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    PRIMARY KEY (ID)
+);
+'''
+
 
 eg_login_session = '''
 CREATE TABLE eg_%s_login_session (
@@ -1607,6 +1751,11 @@ Currently below are the defined feature keys:
         Idea:
             Presence of this key in table would hide the paid tests that are shown in Android app. This is done as a temporary solution
             to bypass Android Payment Policy Violation issues raised by Google, until we fully implement Google Play In-App billing method
+
+    • ft_allow_live_classes
+        Idea:
+            Presence of this key in table would enable the live classes features. Its meta value, decides how many active schedules can exist in the table "eg_zoom_scheduled_live_classes" for a client.
+            If user tries to schedule live classes more than its value, an error will be shown requesting the user to get the quota increased.
 '''
 eg_whitelabel_client_features = '''
 CREATE TABLE eg_whitelabel_client_features (
@@ -3158,14 +3307,16 @@ Used to store cron script data
     • script_name       : name of script file to execute.
 
     Following cron_services are currently present in database:
-      1. autoUpdateAllQcCompletedInEgTestMetaTable.py
-      2. autoUpdateSectData.py
-      3. autoUpdateL2JsonFromDb.py
-      4. autoUpdateInvoiceToReproAPIAndUpdateOrderStatus.py
-      5. autoUpdateColumnQueSignature.py
-      6. duplicateCurrentAffairsL3L4L5.py
-      7. autoUpdateL2ArticleOverview.py
-      8. mergePassageWithQuestionStringAccordingL2Id.py
+         1. autoUpdateAllQcCompletedInEgTestMetaTable.py
+         2. autoUpdateSectData.py
+         3. autoUpdateL2JsonFromDb.py
+         4. autoUpdateInvoiceToReproAPIAndUpdateOrderStatus.py
+         5. autoUpdateColumnQueSignature.py
+         6. duplicateCurrentAffairsL3L4L5.py
+         7. autoUpdateL2ArticleOverview.py
+         8. mergePassageWithQuestionStringAccordingL2Id.py
+         9. autoFreeZoomAccountsPool.py
+        10. autoRenewLiveZoomMeetingIDNearExpiry.py
 '''
 # last_executed column has no default value as for the script which is running for the first time don't have last executed time.
 
@@ -3637,6 +3788,10 @@ async def addMainTables(pool):
             await connection.execute(eg_generated_quiz_ids_data)
             await connection.execute(eg_l2_exam_article_data)
             await connection.execute(eg_global_question_tag_mapping)
+            await connection.execute(eg_fcm_project_id_server_key_mapping)
+            await connection.execute(eg_general_configurations_data)
+            await connection.execute(eg_zoom_accounts_pool)
+            await connection.execute(eg_zoom_scheduled_live_classes)
 
             # Insert all possible xda device name to eg_xda_devices
             q = "INSERT INTO eg_xda_devices(device_name) VALUES($1);"
@@ -3749,6 +3904,7 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             await connection.execute(eg_question_input_analytics % (eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_question_quality_check_tracking % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_question_question_pass_tracking % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_user_fcm_token_mapping % (eg_hosttable_prefix, eg_hosttable_prefix))
             #=================================
 
             if add_default_user:

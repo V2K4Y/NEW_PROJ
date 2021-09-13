@@ -14,13 +14,12 @@ from Crypto.Signature import PKCS1_v1_5
 from Crypto.Hash import SHA512
 from Crypto.Util import Padding
 
-import aiohttp, asyncio
+import aiohttp, asyncio, asyncpg
 from tornado import escape
 from tornado.ioloop import IOLoop
 from tornado.web import authenticated
 
-from settings import (getCurrentTime, getFormattedXDAHeaders, genPaySuccessAttrs,
-                      sendMailNotification, seo_transform, getDeviceIdsUsingXDAHeaders,
+from settings import (getCurrentTime, getFormattedXDAHeaders, genPaySuccessAttrs, sendMailNotification, seo_transform, getDeviceIdsUsingXDAHeaders, requestHandlerErrorLogging,
                       userTestAccessEligibility, insertNewUserInDB, sanitizePhoneNo, getIPAddress, getWhitelabelClientMediaLocation, saveImageFileUsingFileHandle, sendSMS, checkTestAlreadySubmittedForDelayedShowResultClients)
 
 from .base import BaseHandler
@@ -7017,14 +7016,24 @@ class GenericHandler(BaseHandler):
             response_ds = dict(res)
             return self.write_api_response(response_ds)
 
-        elif action == 'enable_test_security_mechanism':
+        elif action == 'get_website_features_status':
+            response_ds = {
+                'ft_test_security_mechanisms': False,
+                'ft_allow_live_classes': False
+            }
+
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE meta_key = 'ft_test_security_mechanisms' AND client_id = $1;"
-                db_result = await connection.fetchval(q, self.eg_hosttable_prefix)
-            if db_result:
-                return self.write_api_response(True)
-            else:
-                return self.write_api_response(False)
+                q = '''
+                    SELECT meta_key, meta_value
+                    FROM eg_whitelabel_client_features
+                    WHERE client_id=$1 AND meta_key = ANY($2::TEXT[]);
+                    '''
+                db_result_rows_client_features = await connection.fetch(q, self.eg_hosttable_prefix, response_ds.keys())
+                for row in db_result_rows_client_features:
+                    # We are directly making the valie "True" because the design assumption of table "eg_whitelabel_client_features" is such that
+                    # the key is only present when the feature is enabled
+                    response_ds[row['meta_key']] = True
+            return self.write_api_response(response_ds)
 
         elif action == 'get_support_team_working_hours':
             def getFormattedTimeString(t_str):
@@ -7262,6 +7271,52 @@ class GenericHandler(BaseHandler):
                     await connection.execute(q, device_data, device_log_key_name, self.current_user)
             
             return self.write_api_response(1)
+
+        elif action == 'save_user_fcm_token':
+            # This handler is kept in "api.py" instead of "android_handlers.py" beacuse the FCM token can come from cross-platform devices
+            current_fcm_token = self.get_body_argument('fcm_token')
+            fcm_project_id = self.get_body_argument('fcm_project_id')
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT fcm_token
+                    FROM eg_%s_user_fcm_token_mapping
+                    WHERE user_id = $1;
+                    ''' % self.eg_hosttable_prefix
+                db_result_fcm_token = await connection.fetchval(q, self.current_user)
+                if db_result_fcm_token is None:
+                    async with connection.transaction():
+                        try:
+                            q = "INSERT INTO eg_%s_user_fcm_token_mapping(user_id, fcm_token, fcm_project_id) VALUES($1, $2, $3);" % self.eg_hosttable_prefix
+                            await connection.execute(q, self.current_user, current_fcm_token, fcm_project_id)
+                        except asyncpg.exceptions.ForeignKeyViolationError:
+                            # This condition normally arises when android sends a project id which is not save in DB. It can happen
+                            # when we registered a new firebase project, but didn't update it back in shaman DB
+                            requestHandlerErrorLogging(self, sys.exc_info())
+                            return self.write_api_response("", False, "Project id not stored in table 'eg_fcm_project_id_server_key_mapping'")
+                    return self.write_api_response("New token added")
+                elif current_fcm_token != db_result_fcm_token:
+                    async with connection.transaction():
+                        q = "UPDATE eg_%s_user_fcm_token_mapping SET fcm_token=$1, fcm_project_id=$2 WHERE user_id=$3;" % self.eg_hosttable_prefix
+                        await connection.execute(q, current_fcm_token, fcm_project_id, self.current_user)
+                    return self.write_api_response("Existing token updated")
+                else:
+                    return self.write_api_response("Token already exists")
+
+        elif action == 'get_scheduled_live_classes_for_user':
+            # In the below query we send only those schedules which were assaigned to the user within the past 12 hours.
+            # We choose 12 hours considering that a session can go max upto 12 hours from the "meeting_scheduled_date" which a user who might
+            # have missed joining at the start, and now needs to join it again from the scheduled history.
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT SLC.ID AS schedule_id, SLC.lecture_name, SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.meeting_scheduled_date::TEXT, SLC.duration_minutes, SLC.zoom_account_id IS NOT NULL AS is_meeting_active
+                    FROM eg_zoom_scheduled_live_classes AS SLC
+                    INNER JOIN eg_%s_group_user_map AS GUM ON GUM.user_group_id = SLC.user_group_id
+                    WHERE SLC.origin_wl_id = $1 AND GUM.user_id = $2 AND SLC.meeting_scheduled_date >= (NOW() at TIME ZONE 'UTC' - INTERVAL '12 HOURS')
+                    ORDER BY SLC.meeting_scheduled_date DESC;
+                    ''' % self.eg_hosttable_prefix
+                db_result_data = await connection.fetch(q, self.eg_hosttable_prefix, self.current_user)
+            response_ds = [[_['lecture_name'], _['zoom_meeting_id'], _['zoom_meeting_password'], _['meeting_scheduled_date'], _['duration_minutes'], _['schedule_id'], _['is_meeting_active']] for _ in db_result_data]
+            return self.write_api_response(response_ds)
 
         else:
             return self.write_api_response('', False, 'Invalid Request')

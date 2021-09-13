@@ -1,11 +1,10 @@
-import os, re, sys, subprocess
-import random, copy, math
-from collections import OrderedDict
+import os, re, sys, subprocess, time, base64
+import random, math, hmac, hashlib, jwt
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 from uuid import uuid4
 
-import aiohttp
+import aiohttp, asyncio
 from dateutil import tz
 from tornado.web import HTTPError, escape
 from tornado.ioloop import IOLoop
@@ -9838,3 +9837,348 @@ class Support(BaseHandler):
                 return self.write_api_response("", False, "Failed to submit your issue!")
         else:
             return self.write_api_response("", False, "Invalid request!")
+
+
+class LiveClasses(BaseHandler):
+    async def checkIfLiveClassEnabled(self):
+        async with self.settings['pool'].acquire() as connection:
+            q = '''
+                SELECT COUNT(1)
+                FROM eg_whitelabel_client_features
+                WHERE client_id = $1 AND meta_key = $2;
+                '''
+            feature_key_count = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_live_classes')
+        return feature_key_count == 1
+
+    @userLevel6
+    async def get(self):
+        if not (await self.checkIfLiveClassEnabled()):
+            return self.write_api_response("", False, "Access Denied: Feature not enabled")
+
+        action = self.get_argument("action", None)
+
+        if action is None:
+            return self.render('wl_admin/live_classes_home.html',  rdata=self.eg_hosttable_meta)
+
+        elif action == "host_live_class":
+            return self.render('wl_admin/zoom_live_session.html',  rdata=self.eg_hosttable_meta)
+
+    @userLevel6
+    async def post(self):
+        def getSignature(api_key, api_secret, meeting_id, role):
+            ts = int(round(time.time() * 1000)) - 30000
+            msg = api_key + str(meeting_id) + str(ts) + str(role)
+            message = base64.b64encode(bytes(msg, 'utf-8'))
+            secret = bytes(api_secret, 'utf-8')
+            hash = hmac.new(secret, message, hashlib.sha256)
+            hash =  base64.b64encode(hash.digest())
+            hash = hash.decode("utf-8")
+            tmpString = "%s.%s.%s.%s.%s" % (api_key, str(meeting_id), str(ts), str(role), hash)
+            signature = base64.b64encode(bytes(tmpString, "utf-8"))
+            signature = signature.decode("utf-8")
+            return signature.rstrip("=")
+
+        def getJWTToken(api_key, api_secret):
+            payload = {
+                "iss": api_key,
+                "exp": 1496091964000
+            }
+            return jwt.encode(payload, api_secret, algorithm="HS256").decode("utf-8")
+
+        async def getNewMeetingDetails(jwt_token, lecture_name, schedule_date, duration_minutes):
+            req_headers = {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer %s' % jwt_token
+            }
+            req_body = {
+                "type": 2,              # 2 implies "Scheduled Meeting"
+                "topic": lecture_name,
+                "timezone": "Asia/Calcutta",
+                "start_time": schedule_date.astimezone(tz.gettz('Asia/Kolkata')).strftime("%Y-%m-%dT%H:%M:00"),
+                "duration": duration_minutes,
+            }
+            url = "https://api.zoom.us/v2/users/me/meetings"
+            async with aiohttp.ClientSession() as session:
+                resp = await session.post(url, headers=req_headers, json=req_body)
+                resp_json = await resp.json()
+            return {
+                'meeting_id': str(resp_json['id']),
+                'password': resp_json['password'],
+                'host_email': resp_json['host_email'],
+            }
+
+        async def sendNotificationToClassroom(pool, classroom_id, notification_title, notification_body, eg_activity_code, extra_data=dict()):
+            async with pool.acquire() as connection:
+                q = '''
+                    SELECT ISKM.server_key AS fcm_server_key, FTM.fcm_token AS user_fcm_token
+                    FROM eg_%s_group_user_map AS GUM
+                    INNER JOIN eg_%s_user_fcm_token_mapping AS FTM ON FTM.user_id = GUM.user_id
+                    INNER JOIN eg_fcm_project_id_server_key_mapping AS ISKM ON ISKM.fcm_project_id = FTM.fcm_project_id
+                    WHERE GUM.user_group_id = $1;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                db_result_data = await connection.fetch(q, classroom_id)
+
+            fcm_send_url = "https://fcm.googleapis.com/fcm/send"
+            async with aiohttp.ClientSession() as session:
+                for db_result_user in db_result_data:
+                    headers = {
+                        'Authorization': "key=%s" % db_result_user['fcm_server_key'],
+                    }
+                    '''
+                    Code and their corresponding activites:
+                        • 1 - Scheduled meeting activity
+                        • 2 - LiveClass activity
+                    '''
+                    body = {
+                        "to": db_result_user['user_fcm_token'],
+                        "notification" : {
+                            "title": notification_title,
+                            "body" : notification_body,
+                        },
+                        "data": {
+                            "eg_notif_type": "eg_x",    # This parameter decides a new set of event completely independent of any old architecture and its baggage.
+                            "eg_activity_code": eg_activity_code,    # This is the code of activity (we are keeping codes instead of actual activity name in order to keep payload size less)
+                            **extra_data
+                        }
+                    }
+                    await session.post(fcm_send_url, headers=headers, json=body)
+
+        if not (await self.checkIfLiveClassEnabled()):
+            return self.write_api_response("", False, "Access Denied: Feature not enabled")
+
+        action = self.get_body_argument('action', None)
+
+        if action == "get_live_class_url":
+            '''
+            Nature of the 3 body arguments accessed from request body are mention below:
+                • "user_batch_id" and "lecture_name" is exclusive to direct go live class
+                • "live_class_schedule_id" is exclusive to scheduled class (becaus the first 2 are supposed to be already retrievable from "live_class_schedule_id")
+            '''
+            user_batch_id = self.get_body_argument("user_batch_id", None)
+            lecture_name = self.get_body_argument("lecture_name", None)
+            live_class_schedule_id = self.get_body_argument("live_class_schedule_id", None)
+            # Format procured data
+            live_class_schedule_id = int(live_class_schedule_id) if live_class_schedule_id else None
+            user_batch_id = int(user_batch_id) if user_batch_id else None
+
+            # Retrieve live class URL
+            if live_class_schedule_id is None:
+                # Control here implies that we are directly going live
+                async with self.settings['pool'].acquire() as connection:
+                    # STEP 1: Check if client has quota to host live class
+                    q = '''
+                        SELECT x2.max_allowed_schedules, x1.total_active_schedules >= x2.max_allowed_schedules AS live_class_quota_exhausted
+                        FROM (
+                            SELECT COUNT(1) AS total_active_schedules
+                            FROM eg_zoom_scheduled_live_classes
+                            WHERE origin_wl_id = $1 AND zoom_account_id IS NOT NULL
+                        ) AS x1, (
+                            SELECT meta_value::INTEGER AS max_allowed_schedules
+                            FROM eg_whitelabel_client_features
+                            WHERE client_id = $1 AND meta_key = 'ft_allow_live_classes'
+                        ) AS x2;
+                        '''
+                    db_result_live_class_quota = await connection.fetchrow(q, self.eg_hosttable_prefix)
+                    if db_result_live_class_quota is None:
+                        # We get "None" only when the subquery "x1" has no rows due to which the overall query "q" returns "None"
+                        # The subquery "x2" in the worst case will return 0, which will not contribute to overall query "q" returning "None"
+                        msg = "Live class is not enabled for your portal."
+                        return self.write_api_response("", False, msg)
+                    elif db_result_live_class_quota['live_class_quota_exhausted']:
+                        msg = "Your plan allows having only %s active live class scheduled at a time. Contact your support representative to increase this quota." % db_result_live_class_quota["max_allowed_schedules"]
+                        return self.write_api_response("", False, msg)
+                    # STEP 2: Get the next available zoom account from pool to host the live class
+                    q = '''
+                        SELECT ID AS zoom_account_id, zoom_jwt_api_key, zoom_jwt_api_secret
+                        FROM eg_zoom_accounts_pool
+                        WHERE is_meeting_active IS NOT true;
+                        '''
+                    db_result_zoom_account = await connection.fetchrow(q)
+                    if not db_result_zoom_account:
+                        return self.write_api_response("", False, "No active account available in the pool to schedule class")
+
+                jwt_token = await IOLoop.current().run_in_executor(None, getJWTToken, db_result_zoom_account['zoom_jwt_api_key'], db_result_zoom_account['zoom_jwt_api_secret'])
+                meeting_details = await getNewMeetingDetails(jwt_token, lecture_name, getCurrentTime(), None)
+                meeting_details.update({
+                    'zoom_jwt_api_key': db_result_zoom_account['zoom_jwt_api_key'],
+                    'zoom_jwt_api_secret': db_result_zoom_account['zoom_jwt_api_secret'],
+                })
+
+                # Update DB for the newly allotted schedule
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = '''
+                            INSERT INTO eg_zoom_scheduled_live_classes(origin_wl_id, scheduler_user_id, user_group_id, zoom_account_id, zoom_meeting_id, zoom_meeting_password, zoom_meeting_host_email, lecture_name, meeting_scheduled_date)
+                            VALUES($1, $2, $3, $4, $5, $6, $7, $8, NOW() AT TIME ZONE 'UTC')
+                            RETURNING ID;
+                            '''
+                        live_class_schedule_id = await connection.fetchval(q, self.eg_hosttable_prefix, self.current_user, user_batch_id, db_result_zoom_account['zoom_account_id'], meeting_details['meeting_id'], meeting_details['password'], meeting_details['host_email'], lecture_name)
+                        q = "UPDATE eg_zoom_accounts_pool SET is_meeting_active = true WHERE ID = $1;"
+                        await connection.execute(q, db_result_zoom_account['zoom_account_id'])
+
+            else:
+                # Control here implies that we are opening a pre-scheduled class
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT ZAP.zoom_jwt_api_key, ZAP.zoom_jwt_api_secret, SLC.user_group_id, SLC.zoom_account_id, SLC.zoom_meeting_id AS meeting_id,
+                               SLC.zoom_meeting_password AS password, SLC.zoom_meeting_host_email AS host_email, SLC.lecture_name
+                        FROM eg_zoom_scheduled_live_classes AS SLC
+                        INNER JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.ID = SLC.zoom_account_id
+                        WHERE SLC.ID = $1 AND SLC.origin_wl_id = $2;
+                        '''
+                    meeting_details = await connection.fetchrow(q, live_class_schedule_id, self.eg_hosttable_prefix)
+                    if meeting_details is None:
+                        return self.write_api_response("", False, "The meeting link has expired because it was inactive without host for %s seconds, after the start time." % os.getenv('MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST'))
+
+                    # Below 2 keys are not accessed from "meeting_details" details because they are oart of our business logic, and
+                    # more importantly "meeting_details" has to be of same form as received from function "getNewMeetingDetails()" (same happens when "live_class_schedule_id" is None)
+                    user_batch_id = meeting_details['user_group_id']
+                    lecture_name = meeting_details['lecture_name']
+
+            # Encode details and send back in URL
+            role = "1"                      # 1 stands for "Host"
+            signature = await IOLoop.current().run_in_executor(None, getSignature, meeting_details['zoom_jwt_api_key'], meeting_details['zoom_jwt_api_secret'], meeting_details['meeting_id'], role)
+            url_info = {
+                'zoom_jwt_api_key': meeting_details['zoom_jwt_api_key'],
+                'signature': signature,
+                'zoom_meeting_id': meeting_details['meeting_id'],
+                'user_name': self.current_user_name,
+                'zoom_meeting_password': meeting_details['password'],
+                'live_class_schedule_id': live_class_schedule_id,
+                'host_ping_duration_second': int(os.getenv('ZOOM_HOST_PING_DURATION_SECONDS')),
+            }
+            encoded_info = base64.b64encode(escape.json_encode(url_info).encode("utf-8")).decode("utf-8")
+            live_class_url = "/wl_admin/live_classes?action=host_live_class&digest=%s" % encoded_info
+
+            async def slave():
+                notification_title = "🔴 %s" % lecture_name
+                notification_body = "You class is live. Click to join now."
+                await sendNotificationToClassroom(
+                    self.settings['pool'],
+                    user_batch_id,
+                    notification_title,
+                    notification_body,
+                    "2",
+                    {
+                        'zoom_meeting_id': url_info['zoom_meeting_id'],
+                        'zoom_meeting_password': url_info['zoom_meeting_password'],
+                        'schedule_id': url_info['live_class_schedule_id'],
+                        'schedule_name': lecture_name
+                    }
+                )
+            asyncio.ensure_future(slave())
+
+            return self.write_api_response(live_class_url)
+
+        elif action == "schedule_new_meeting":
+            lecture_name = self.get_body_argument("lecture_name")
+            user_batch_id = self.get_body_argument("user_batch_id")
+            schedule_date = self.get_body_argument("schedule_date")
+            duration_minutes = self.get_body_argument("duration_minutes")
+
+            # Format procured data
+            schedule_date = datetime.strptime(schedule_date, "%Y-%m-%dT%H:%M%z")
+            user_batch_id = int(user_batch_id) if user_batch_id else None
+            duration_minutes = int(duration_minutes) if duration_minutes else None
+
+            # Retrieve the necessary JWT credentials for making API calls
+            async with self.settings['pool'].acquire() as connection:
+                # STEP 1: Check if client has quota to host live class
+                q = '''
+                    SELECT x2.max_allowed_schedules, x1.total_active_schedules >= x2.max_allowed_schedules AS live_class_quota_exhausted
+                    FROM (
+                        SELECT COUNT(1) AS total_active_schedules
+                        FROM eg_zoom_scheduled_live_classes
+                        WHERE origin_wl_id = $1 AND zoom_account_id IS NOT NULL
+                    ) AS x1, (
+                        SELECT meta_value::INTEGER AS max_allowed_schedules
+                        FROM eg_whitelabel_client_features
+                        WHERE client_id = $1 AND meta_key = 'ft_allow_live_classes'
+                    ) AS x2;
+                    '''
+                db_result_live_class_quota = await connection.fetchrow(q, self.eg_hosttable_prefix)
+                if db_result_live_class_quota is None:
+                    # We get "None" only when the subquery "x1" has no rows due to which the overall query "q" returns "None"
+                    # The subquery "x2" in the worst case will return 0, which will not contribute to overall query "q" returning "None"
+                    msg = "Live class is not enabled for your portal."
+                    return self.write_api_response("", False, msg)
+                elif db_result_live_class_quota['live_class_quota_exhausted']:
+                    msg = "Your plan allows having only %s active live class scheduled at a time. Contact your support representative to increase this quota." % db_result_live_class_quota["max_allowed_schedules"]
+                    return self.write_api_response("", False, msg)
+                # STEP 2: Get the next available zoom account from pool to host the live class
+                q = '''
+                    SELECT ID AS zoom_account_id, zoom_jwt_api_key, zoom_jwt_api_secret
+                    FROM eg_zoom_accounts_pool
+                    WHERE is_meeting_active IS NOT true;
+                    '''
+                db_result_zoom_account = await connection.fetchrow(q)
+                if not db_result_zoom_account:
+                    return self.write_api_response("", False, "No active account available in the pool to schedule class")
+
+            # Get new meeting id
+            jwt_token = await IOLoop.current().run_in_executor(None, getJWTToken, db_result_zoom_account['zoom_jwt_api_key'], db_result_zoom_account['zoom_jwt_api_secret'])
+            meeting_details = await getNewMeetingDetails(jwt_token, lecture_name, schedule_date, duration_minutes)
+
+            # Update DB
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        INSERT INTO eg_zoom_scheduled_live_classes(origin_wl_id, scheduler_user_id, user_group_id, zoom_account_id, zoom_meeting_id, zoom_meeting_password, zoom_meeting_host_email, lecture_name, meeting_scheduled_date, duration_minutes)
+                        VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10);
+                        '''
+                    await connection.execute(q, self.eg_hosttable_prefix, self.current_user, user_batch_id, db_result_zoom_account['zoom_account_id'], meeting_details['meeting_id'], meeting_details['password'], meeting_details['host_email'], lecture_name, schedule_date, duration_minutes)
+                    q = "UPDATE eg_zoom_accounts_pool SET is_meeting_active = true WHERE ID = $1;"
+                    await connection.execute(q, db_result_zoom_account['zoom_account_id'])
+
+            # Send notification to users in background
+            async def slave():
+                notification_title = "📢 Your Class Scheduled: %s" % lecture_name
+                notification_body = "📅 Date: %s\n⏰ Duration: %s minute%s" % (schedule_date.strftime("%d %b, %I:%M %p"), duration_minutes, "s" if duration_minutes > 1 else "")
+                await sendNotificationToClassroom(self.settings['pool'], user_batch_id, notification_title, notification_body, "1")
+            asyncio.ensure_future(slave())
+
+            # Return API response
+            return self.write_api_response(1)
+
+        elif action == "get_scheduled_classes_data":
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT, SLC.date_created::TEXT, SLC.duration_minutes, UG.name AS batch_name
+                    FROM eg_zoom_scheduled_live_classes AS SLC
+                    LEFT JOIN eg_%s_user_groups AS UG ON UG.ID = SLC.user_group_id
+                    WHERE SLC.origin_wl_id = $1
+                    ORDER BY date_created DESC;
+                    ''' % self.eg_hosttable_prefix
+                db_result_data = await connection.fetch(q, self.eg_hosttable_prefix)
+            response_ds = [[_['id'], _['lecture_name'], _['meeting_scheduled_date'], _['duration_minutes'], _['batch_name'], _['date_created']] for _ in db_result_data]
+            return self.write_api_response(response_ds)
+
+        elif action == "update_host_last_ping":
+            live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))
+            async with self.settings['pool'].acquire() as connection:
+                # The query is written with much extra "WHERE" arguments than just "ID" because it serves as
+                # an extra security measure from exploits happening from API
+                q = '''
+                    UPDATE eg_zoom_scheduled_live_classes
+                    SET last_ping_from_host = NOW() AT TIME ZONE 'UTC'
+                    WHERE ID = $1 AND origin_wl_id = $2 AND scheduler_user_id = $3
+                    RETURNING zoom_meeting_id;
+                    '''
+                current_zoom_meeting_id = await connection.fetchval(q, live_class_schedule_id, self.eg_hosttable_prefix, self.current_user)
+            return self.write_api_response(current_zoom_meeting_id)
+
+        elif action == "update_host_join_time":
+            live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))
+            async with self.settings['pool'].acquire() as connection:
+                # The query is written with much extra "WHERE" arguments than just "ID" because it serves as
+                # an extra security measure from exploits happening from API
+                q = '''
+                    UPDATE eg_zoom_scheduled_live_classes
+                    SET host_join_time = NOW() AT TIME ZONE 'UTC'
+                    WHERE ID = $1 AND origin_wl_id = $2 AND scheduler_user_id = $3 AND host_join_time IS NULL;
+                    '''
+                await connection.execute(q, live_class_schedule_id, self.eg_hosttable_prefix, self.current_user)
+            return self.write_api_response(1)
+
+        else:
+            return self.write_api_response("", False, "Invalid action")

@@ -1,0 +1,130 @@
+window.onload = init;
+const ZOOM_URL_DS = JSON.parse(atob(new URLSearchParams(window.location.search).get('digest')));
+
+function init() {
+    zoomInitialize();
+}
+
+function zoomInitialize() {
+    ZoomMtg.preLoadWasm();
+    ZoomMtg.prepareJssdk();
+
+    ZoomMtg.init({
+        leaveUrl: "https://testseries.edugorilla.com/",
+        isSupportAV: true,
+        disablePreview: true,
+        success: (success) => {
+            zoomJoinMeet();
+        },
+        error: (error) => {
+            console.log(error)
+        }
+    })
+}
+
+function zoomJoinMeet() {
+    ZoomMtg.join({
+        signature: ZOOM_URL_DS.signature,
+        meetingNumber: ZOOM_URL_DS.zoom_meeting_id,
+        userName: ZOOM_URL_DS.user_name,
+        apiKey: ZOOM_URL_DS.zoom_jwt_api_key,
+        userEmail: "",
+        passWord: ZOOM_URL_DS.zoom_meeting_password,
+        success: (success) => {
+            // Start the service that hide the meeting info container. This is important to prevent leaking the meeting details which can be
+            // shared to other students for joining the session
+            egServiceRemoveMeetingInfoContainer();
+            // Start service that enables auto-joining host's audio.
+            // This is very important to make the switcing experience smooth once when the meeting is auto-renewed
+            egServiceAudioAutoJoin();
+            // Update server of the join time of the host.
+            egHostPingService("update_host_join_time");
+            // Call the "update_host_last_ping" action first time as the same action written wuth "setInterval" will not be called immediately.
+            egHostPingService("update_host_last_ping");
+            // Set background task to update server every "host_ping_duration_second" seconds that the host is active in the meeting.
+            // It should be noted that we have specifically added this after the host has joinied the session and not when this page is loaded.
+            setInterval(() => {
+                egHostPingService("update_host_last_ping");
+            }, ZOOM_URL_DS.host_ping_duration_second*1000);
+        },
+        error: (error) => {
+        }
+    })
+}
+
+function egHostPingService(action) {
+    let url = "/wl_admin/live_classes";
+    let request_ds = {
+        action: action,
+        live_class_schedule_id: ZOOM_URL_DS.live_class_schedule_id
+    }
+    $.post(url, request_ds, function(resp) {
+        if(resp.status) {
+            if(action == 'update_host_last_ping') {
+                let new_meeting_id = resp.result.data;
+                if(new_meeting_id != ZOOM_URL_DS.zoom_meeting_id) {
+                    egMeetingAutoRenew();
+                }
+            }
+        } else {
+            alert(resp.msg);
+        }
+    }).fail(function() {
+        console.log("Server side error");
+    });
+}
+
+function egMeetingAutoRenew() {
+    let url = "/wl_admin/live_classes";
+    let request_ds = {
+        action: 'get_live_class_url',
+        live_class_schedule_id: ZOOM_URL_DS.live_class_schedule_id
+    }
+    $.post(url, request_ds, function(resp) {
+        if (resp.status) {
+            window.location.href = resp.result.data;
+        } else {
+            alert(resp.msg);
+        }
+    }).fail(function() {
+        console.log("Server side error");
+    });
+}
+
+function egServiceAudioAutoJoin(element_found_and_click_done=false) {
+    /*
+    Auto-select join-by-audio UI. Idea is to find the "Join-by-Audio" button in DOM, and then click on it.
+    While implementing this below things have to be addressed:
+        1. We are continuously searching for this element in DOM every 300 ms.
+        2. When we find it in DOM, then the element might not be clickable immediately.
+        3. Therefore we are keeping an additional argument "element_found_and_click_done" to function "egServiceAudioAutoJoin". It adds value in below way:
+           >> We need to detect when it got added in DOM and then after our clicking it disappeared.
+           >> Therefore when "egServiceAudioAutoJoin" is called with "element_found_and_click_done" as true, and the control enters a place
+              such that it is no longer available in DOM, it implies that we had successfully removed it.
+    */
+    let element = $("#voip-tab div button");
+    if(element.length == 0) {
+        if(!element_found_and_click_done) {
+            setTimeout(egServiceAudioAutoJoin, 300);
+        }
+    } else if (element.length == 1) {
+        element.click();
+        // The timeout for below can be substantially less than 300 ms, because now we just need to wait for the elemenet to become clickable.
+        setTimeout(() => {
+            egServiceAudioAutoJoin(true);
+        }, 150);
+    } else {
+        alert("Invalid DOM configuration");
+    }
+}
+
+function egServiceRemoveMeetingInfoContainer() {
+    let element = $(".meeting-info-container--left-side");
+    if(element.length == 0) {
+        setTimeout(egServiceAudioAutoJoin, 300);
+    } else if (element.length == 1) {
+        element.hide();
+    } else {
+        alert("Invalid DOM configuration");
+    }
+}

@@ -1,11 +1,12 @@
-import json
+import json, jwt, os
 from tornado import escape
 from tornado.web import authenticated
 from settings import getFormattedXDAHeaders
 from .base import BaseHandler, MULTIUSE_AUTH_MODES, XDA_MECHANISMS
-from datetime import datetime
+from datetime import datetime, timedelta
 from .api import L4Details
 
+from tornado.ioloop import IOLoop
 
 class CheckIfExamPrestigioius(BaseHandler):
     '''
@@ -293,7 +294,8 @@ class AppFeatureAndFeatureStatus(BaseHandler):
             'ft_hide_popular_exams': False,
             'ft_show_news_and_current_affairs': False,
             'ft_show_quizes': False,
-            'ft_hide_android_paid_tests': False
+            'ft_hide_android_paid_tests': False,
+            'ft_allow_live_classes': False
         }
 
         async with self.settings['pool'].acquire() as connection:
@@ -312,7 +314,7 @@ class AppFeatureAndFeatureStatus(BaseHandler):
                     response_ds['contact_email'] = row['meta_value']
 
             q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key = ANY($2::TEXT[]);"
-            meta_keys = ['ft_hide_popular_exams', 'ft_show_news_and_current_affairs', 'ft_show_quizes', 'ft_hide_android_paid_tests']
+            meta_keys = ['ft_hide_popular_exams', 'ft_show_news_and_current_affairs', 'ft_show_quizes', 'ft_hide_android_paid_tests', 'ft_allow_live_classes']
             db_result_rows_client_features = await connection.fetch(q, self.eg_hosttable_prefix, meta_keys)
             for row in db_result_rows_client_features:
                 # We are directly making the valie "True" because the design assumption of table "eg_whitelabel_client_features" is such that
@@ -333,6 +335,7 @@ class GenericHandler(BaseHandler):
         if action == 'get_about_exam_url':
             # TODO: Depreceate this "action" after updates in app are live which use the "get_homedashboard_screen_details" action
             # This action gets the first article of that exam as per the sorting decided by Content Writing team
+            # TODO: Add user login check after consulting with Android team
             l2_id = int(self.get_body_argument('l2_id'))
             async with self.settings['pool'].acquire() as connection:
                 q = '''
@@ -349,7 +352,89 @@ class GenericHandler(BaseHandler):
                 absolute_url = "%s/exam-info/%s?pextn=true" % (self.eg_hosttable_meta['fqdn'], about_exam_url)
                 return self.write_api_response(absolute_url)
 
+        elif action == 'get_zoom_sdk_initialization_credentials':
+            def generateJWTToken(api_key, api_secret):
+                payload = {
+                    "appKey": api_key,
+                    "iat": round(datetime.utcnow().timestamp()),
+                    "exp": round(datetime.utcnow().timestamp()) + 24*60*60,
+                    "tokenExp": round(datetime.utcnow().timestamp()) + 24*60*60,
+                }
+                encoded_jwt  = jwt.encode(payload, api_secret, algorithm="HS256")
+                return encoded_jwt.decode()
+
+            if not self.current_user:
+                return self.write_api_response("", False, "User not logged in")
+            meta_keys_array = ['zoom_android_sdk_key', 'zoom_android_sdk_secret']
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT meta_key, meta_value
+                    FROM eg_general_configurations_data
+                    WHERE meta_key = ANY($1::TEXT[]);
+                    '''
+                db_result_data = await connection.fetch(q, meta_keys_array)
+            if len(db_result_data) != len(meta_keys_array):
+                return self.write_api_response("", False, "Zoom SDK credentials not set on server")
+            else:
+                response_ds = {_['meta_key']: _['meta_value'] for _ in db_result_data}
+                jwt_token = await IOLoop.current().run_in_executor(None, generateJWTToken, response_ds['zoom_android_sdk_key'], response_ds['zoom_android_sdk_secret'])
+                response_ds['jwt_token'] = jwt_token
+                return self.write_api_response(response_ds)
+
+        elif action == 'get_meeting_autorenew_time':
+            if not self.current_user:
+                return self.write_api_response("", False, "User not logged in")
+            live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))
+            async with self.settings['pool'].acquire() as connection:
+                # The query is written with much extra "WHERE" arguments than just "ID" because it serves as
+                # an extra security measure from exploits happening by API
+                q = '''
+                    SELECT SLC.host_join_time
+                    FROM eg_zoom_scheduled_live_classes AS SLC
+                    INNER JOIN eg_%s_group_user_map AS GUM ON GUM.user_group_id = SLC.user_group_id
+                    WHERE SLC.ID = $1 AND GUM.user_id = $2;
+                    ''' % self.eg_hosttable_prefix
+                db_result_host_join_time = await connection.fetchrow(q, live_class_schedule_id, self.current_user)
+            if db_result_host_join_time is None:
+                return self.write_api_response("", False, "Invalid schedule data")
+            elif db_result_host_join_time['host_join_time'] is None:
+                return self.write_api_response("", False, "Please wait for host to join the meeting")
+            else:
+                meeting_autorenew_time =  db_result_host_join_time['host_join_time'] + timedelta(seconds=int(os.getenv('MAX_ZOOM_MEETING_SECONDS_BEFORE_AUTORENEW')))
+                return self.write_api_response(str(meeting_autorenew_time))
+
+        elif action == 'get_renewed_zoom_meeting_credentials':
+            '''
+            This API is called by android devices after "MAX_ZOOM_MEETING_SECONDS_BEFORE_AUTORENEW" interval
+            to obatin the new zoom meeting credentials associated with the existing "live_class_schedule_id"
+            '''
+            if not self.current_user:
+                return self.write_api_response("", False, "User not logged in")
+            live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))
+            async with self.settings['pool'].acquire() as connection:
+                # The query is written with much extra "WHERE" arguments than just "ID" because it serves as
+                # an extra security measure from exploits happening by API
+                q = '''
+                    SELECT SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.host_join_time
+                    FROM eg_zoom_scheduled_live_classes AS SLC
+                    INNER JOIN eg_%s_group_user_map AS GUM ON GUM.user_group_id = SLC.user_group_id
+                    WHERE SLC.ID = $1 AND GUM.user_id = $2;
+                    ''' % self.eg_hosttable_prefix
+                db_result_data = await connection.fetchrow(q, live_class_schedule_id, self.current_user)
+            if db_result_data is None:
+                return self.write_api_response("", False, "Invalid schedule data")
+            else:
+                if db_result_data['host_join_time'] is None:
+                    return self.write_api_response("", False, "Please wait for host to join the meeting")
+                else:
+                    response_ds = {
+                        'meeting_id': db_result_data['zoom_meeting_id'],
+                        'meeting_password': db_result_data['zoom_meeting_password']
+                    }
+                    return self.write_api_response(response_ds)
+
         elif action == 'get_l2_exam_details_on_homedashboard':
+            # TODO: Add user login check after consulting with Android team
             l2_id = int(self.get_body_argument('l2_id'))
             async with self.settings['pool'].acquire() as connection:
                 q = '''

@@ -1,0 +1,87 @@
+{% extends base.html %}
+
+{% block resources_header %}
+<link rel="stylesheet" type="text/css" href="{{ static_url('css/wl_admin/live_classes.css') }}" />
+{% end %}
+
+{% block main %}
+<div class="row justify-content-center">
+    <div class="col-sm-12 col-md-10">
+        <div class="card" id="card_live_classes">
+            <div class="card-header text-center">
+                <img class="img-responsive" src="{{ static_url('images/wl_admin/live_classes/live_class_header.png') }}" style="width: 10rem;">
+            </div>
+            <div class="card-body">
+                <form>
+                    <div class="row form-group justify-content-center">
+                        <label class="col-md-3 col-form-label">New Live Class Name</label>
+                        <div class="col-md-6">
+                            <input class="form-control" type="text" name="lecture_name" required>
+                        </div>
+                    </div>
+                    <div class="row form-group justify-content-center">
+                        <label class="col-md-3 col-form-label">Classroom</label>
+                        <div class="col-md-6">
+                            <select class="form-control" name="user_batch" required></select>
+                            <div class="small text-muted">All the students of the selected classroom will get automatic notifications in their app</div>
+                        </div>
+                    </div>
+                    <div class="row form-group justify-content-center mb-0" id="row_checkbox_schedule_for_later">
+                        <label class="col-md-3 col-form-label">Schedule For Later</label>
+                        <div class="col-md-6 mt-1">
+                            <label class="switch-sm switch-label switch-pill switch-primary mt-1">
+                                <input class="switch-input" type="checkbox" name="checkbox_schedule_for_later" onchange="scheduleForLaterCheckboxHandler(event)">
+                                <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="row form-group justify-content-center schedule_later_items" style="display: none;">
+                        <label class="col-md-3 col-form-label">Schedule Date</label>
+                        <div class="col-md-6">
+                            <input class="form-control" type="datetime-local" name="schedule_date">
+                        </div>
+                    </div>
+                    <div class="row form-group justify-content-center schedule_later_items mb-0" style="display: none;">
+                        <label class="col-md-3 col-form-label">Duration (minutes)</label>
+                        <div class="col-md-6">
+                            <input class="form-control" type="number" name="duration_minutes">
+                        </div>
+                    </div>
+                    <input type="submit" hidden>
+                </form>
+            </div>
+            <div class="card-footer text-center">
+                <button class="btn btn-success" type="button" id="btn_live_class" onclick="directGoLive()">
+                    <i class="fa fa-dot-circle-o"></i> <span>Go Live</span>
+                </button>
+                <button class="btn btn-warning schedule_later_items" type="button" style="display: none;" onclick="scheduleForLaterSubmitBtnHandler(this)">
+                    <i class="fa fa-dot-circle-o"></i> <span>Schedule</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-sm-12 col-md-10">
+        <div class="card" id="card_scheduled_classes" style="display: none;">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <strong>Scheduled Classes</strong>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-12">
+                        <div id="table_scheduled_classes">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% end %}
+
+{% block resources_footer %}
+<script src="{{ static_url('js/wl_admin/live_classes_home.js') }}"></script>
+{% end %}
