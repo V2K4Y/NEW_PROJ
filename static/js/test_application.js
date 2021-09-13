@@ -1258,10 +1258,10 @@
 
 		// Enable test secuirity mechanism
 		function checkAndSettingUpTestSecurityMechanism() {
-            let req = {method:"GET", url:"/api/v1/generic_handler?action=enable_test_security_mechanism", headers:{'Content-Type':'application/json'}};
+            let req = {method:"GET", url:"/api/v1/generic_handler?action=get_website_features_status", headers:{'Content-Type':'application/json'}};
 
             $http(req).then(function (response) {
-                if (response.data.result.data) {
+                if (response.data.result.data.ft_test_security_mechanisms) {
 					$scope.security = true;
 				}
 			});

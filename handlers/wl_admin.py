@@ -9840,8 +9840,21 @@ class Support(BaseHandler):
 
 
 class LiveClasses(BaseHandler):
+    async def checkIfLiveClassEnabled(self):
+        async with self.settings['pool'].acquire() as connection:
+            q = '''
+                SELECT COUNT(1)
+                FROM eg_whitelabel_client_features
+                WHERE client_id = $1 AND meta_key = $2;
+                '''
+            feature_key_count = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_live_classes')
+        return feature_key_count == 1
+
     @userLevel6
-    def get(self):
+    async def get(self):
+        if not (await self.checkIfLiveClassEnabled()):
+            return self.write_api_response("", False, "Access Denied: Feature not enabled")
+
         action = self.get_argument("action", None)
 
         if action is None:
@@ -9929,6 +9942,9 @@ class LiveClasses(BaseHandler):
                         }
                     }
                     await session.post(fcm_send_url, headers=headers, json=body)
+
+        if not (await self.checkIfLiveClassEnabled()):
+            return self.write_api_response("", False, "Access Denied: Feature not enabled")
 
         action = self.get_body_argument('action', None)
 
