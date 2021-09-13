@@ -7008,14 +7008,24 @@ class GenericHandler(BaseHandler):
             response_ds = dict(res)
             return self.write_api_response(response_ds)
 
-        elif action == 'enable_test_security_mechanism':
+        elif action == 'get_website_features_status':
+            response_ds = {
+                'ft_test_security_mechanisms': False,
+                'ft_allow_live_classes': False
+            }
+
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE meta_key = 'ft_test_security_mechanisms' AND client_id = $1;"
-                db_result = await connection.fetchval(q, self.eg_hosttable_prefix)
-            if db_result:
-                return self.write_api_response(True)
-            else:
-                return self.write_api_response(False)
+                q = '''
+                    SELECT meta_key, meta_value
+                    FROM eg_whitelabel_client_features
+                    WHERE client_id=$1 AND meta_key = ANY($2::TEXT[]);
+                    '''
+                db_result_rows_client_features = await connection.fetch(q, self.eg_hosttable_prefix, response_ds.keys())
+                for row in db_result_rows_client_features:
+                    # We are directly making the valie "True" because the design assumption of table "eg_whitelabel_client_features" is such that
+                    # the key is only present when the feature is enabled
+                    response_ds[row['meta_key']] = True
+            return self.write_api_response(response_ds)
 
         elif action == 'get_support_team_working_hours':
             def getFormattedTimeString(t_str):
