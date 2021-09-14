@@ -391,8 +391,10 @@
 						{% if r_data['id'] == 279 %}
 						<h2 class="Nhm_heading-1 Nhm_heading-2">Testimonials & Features</h2>
 						{% else %}
+						{% if len(r_data['homepage_slider']) %}
 						<h2 ng-if="!demoSite" class="Nhm_heading-1 Nhm_heading-2" ng-bind='vernacularStaticTextContent["block_4_heading_text"]'></h2>
 						<h2 ng-if="demoSite" class="Nhm_heading-1 Nhm_heading-2">Add Your Services Here</h2>
+						{% end %}
 						{% end %}
 					</div>
 					{% if r_data.get('whitelabel_priviledge_client') %}
@@ -442,6 +444,7 @@
 						</div>
 					</div>
 					{% else %}
+					{% if len(r_data['homepage_slider']) %}
 					<div class="col-xs-12 col-sm-12 col-md-12">
 						<div class="item ts_QualitySlide">
 							<ul class="NwBanner-Slider">
@@ -461,6 +464,7 @@
 							</ul>
 						</div>
 					</div>
+					{% end %}
 					{% end %}
 					{% end %}
 					
@@ -511,6 +515,7 @@
 						</div>
 					</div>
 					{% else %}
+					{% if len(r_data['homepage_banner']['descr']) %}
 					<div class="col-xs-12 col-sm-12 col-md-12">
 						<h2 class="Nhm_heading-1 Nhm_heading-2">{% raw r_data['homepage_banner']['title'] %}</h2>
 					</div>
@@ -526,6 +531,7 @@
 							</div>
 						</div>
 					</div>
+					{% end %}
 					{% end %}
 				</div>
 			</div>
