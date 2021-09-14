@@ -808,12 +808,39 @@
     </script>
     {% end %}
     <script>
+        // Get cookie
+        function getCookieValueByName(cookie_name) {
+            // Split cookie string and get all individual name=value pairs in an array
+            let cookie_arr = document.cookie.split(";");
+            // Loop through the array elements
+            for(let i = 0; i < cookie_arr.length; i++) {
+                let cookie_pair = cookie_arr[i].split("=");
+                // Removing whitespace at the beginning of the cookie name and compare it with the given string
+                if(cookie_name == cookie_pair[0].trim()) {
+                    // Decode the cookie value and return
+                    return decodeURIComponent(cookie_pair[1]);
+                }
+            }
+            // Return null if not found
+            return null;
+        }
+
+        function deleteCookie(name) {
+            if (getCookieValueByName(name)) {
+                document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:01 GMT";
+            }
+        }
+
+        function getUserProfileData() {
+            return $.get("/api/v2/mytests/profilecard");
+        }
+
         function notify_mo_engage_user_login_signup(auth_type, source, event_success, error_msg='') {
             // NOTE : This function is also used in response of google and facebook login so on removing this function keep in mind to remove from there as well.
             let next_link = getUrlArgument("next");
             let url_all_params = new URLSearchParams(window.location.search);
             if (event_success) {
-                $.get("/api/v2/mytests/profilecard", function(response){
+                getUserProfileData().done(function(response){
                     if (response.status) {
                         try {
                             Moengage.add_user_name(response.result.data.name);
@@ -866,6 +893,22 @@
                     'login_source': source
                 });
             }
+        }
+        // Set user profile picture
+        if (getCookieValueByName('eg_user')) {
+            $('#tsN_sidebar .eg_user_section img').removeAttr("data-src");
+            if (getCookieValueByName('profile_img_url')) {
+                $('#tsN_sidebar .eg_user_section img').attr("src", getCookieValueByName('profile_img_url'));
+            }
+            else {
+                getUserProfileData().done(function(response) {
+                    let profile_img_url = response.result.data.profile_image;
+                    $('#tsN_sidebar .eg_user_section img').attr("src", profile_img_url);
+                    $.cookie("profile_img_url",profile_img_url,{path:"/", secure:true});
+                });
+            }
+        } else {
+            deleteCookie('profile_img_url')
         }
 
         //Function to check whether the user is on Mobile or not
