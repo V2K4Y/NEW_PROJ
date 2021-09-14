@@ -745,6 +745,15 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 # 1 Year premium package
                 [1164, 1164]
             ]
+        },
+        # testseries.gameacademy.in
+        680 : {
+            'allow_only_owned_packs': True,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                # Client only required 6 months package
+                [1512, 1512]
+            ]
         }
     }
 
