@@ -1,5 +1,5 @@
 "use strict";
-var EXAM_CARD_COUNT = 0
+let EXAM_CARD_COUNT = 0
 const PERCENT_DROPDOWN_VALUES = [0.01, 0.05, 0.10, 0.50, 1, 5, 10, 20, 40, 60, 80, 100];
 
 window.onload = init();
@@ -13,8 +13,8 @@ function init() {
 }
 
 function resetTitleDetails() {
-    var url = "/api/v1/wl_admin/customize_website/homepage?homepage_title";
-    var card_id = "title";
+    let url = "/api/v1/wl_admin/customize_website/homepage?homepage_title";
+    let card_id = "title";
 
     $.getJSON(url, function (json_data) {
         // Update card
@@ -25,8 +25,8 @@ function resetTitleDetails() {
 
 function sendTitleDetails() {
     $('#meta_submit').prop('disabled', true);
-    var formData = new FormData($('#form_3')[0]);
-    var url = "/api/v1/wl_admin/customize_website/homepage?homepage_title";
+    let formData = new FormData($('#form_3')[0]);
+    let url = "/api/v1/wl_admin/customize_website/homepage?homepage_title";
     $.ajax({
         type: 'POST',
         url: url,
@@ -58,9 +58,9 @@ function showHideMastheadBannerDetails (e) {
 }
 
 function resetMastheadDetails () {
-    var url = "/api/v1/wl_admin/customize_website/homepage?masthead";
+    let url = "/api/v1/wl_admin/customize_website/homepage?masthead";
     $.getJSON(url, function (resp) {
-        var json_data = JSON.parse(resp['meta']);
+        let json_data = JSON.parse(resp['meta']);
         
         if(json_data.show_banner == '1') { $('#masthead_show_banner').prop('checked', true); }
         // Show or Hide Masthead Banner Details
@@ -91,7 +91,7 @@ function sendMastheadDetails () {
         $("#form_0 input[type='submit']").click();
         return;
     }
-    var formData = new FormData($('#form_0')[0]);
+    let formData = new FormData($('#form_0')[0]);
     // ############### Add missing keys #################################################
     /*
     Below keys are directly / indirectly related with "checkbox" and are not sent to the server when checkbox is in false state.
@@ -117,7 +117,7 @@ function sendMastheadDetails () {
     }
     // ##################################################################################
     // Send data
-    var url = "/api/v1/wl_admin/customize_website/homepage?masthead";
+    let url = "/api/v1/wl_admin/customize_website/homepage?masthead";
     $.ajax({
         type: 'POST',
         url: url,
@@ -135,11 +135,11 @@ function sendMastheadDetails () {
 }
 
 function resetBannerDetails() {
-    var url = "/api/v1/wl_admin/customize_website/homepage?banner";
-    var card_id = "banner";
+    let url = "/api/v1/wl_admin/customize_website/homepage?banner";
+    let card_id = "banner";
     $.getJSON(url, function (json_data) {
         // Generate Slider element
-        var html = getBlockElement(card_id, json_data['title'], json_data['descr'], json_data['img']);
+        let html = getBlockElement(card_id, json_data['title'], json_data['descr'], json_data['img']);
         // Update card
         $(`#${card_id}`).html(html);
         $(`#${card_id}`).parent().parent().parent().fadeIn(500);
@@ -147,8 +147,8 @@ function resetBannerDetails() {
 }
 
 function sendBannerDetails() {
-    var formData = new FormData($('#form_1')[0]);
-    var url = "/api/v1/wl_admin/customize_website/homepage?banner";
+    let formData = new FormData($('#form_1')[0]);
+    let url = "/api/v1/wl_admin/customize_website/homepage?banner";
     $.ajax({
         type: 'POST',
         url: url,
@@ -166,11 +166,11 @@ function sendBannerDetails() {
 }
 
 function resetSliderDetails() {
-    var url = "/api/v1/wl_admin/customize_website/homepage?slider";
-    var card_id = "slider";
+    let url = "/api/v1/wl_admin/customize_website/homepage?slider";
+    let card_id = "slider";
     $.getJSON(url, function (json_data) {
         // Generate Slider element
-        var html = "";
+        let html = "";
         $.each(json_data, function(s_idx, data) {
             html += getSlide(s_idx, data['title'], data['descr'], data['img']);
         });
@@ -184,13 +184,13 @@ function resetSliderDetails() {
 function sendSliderDetails() {
     // Ensure that the last slide is valid before generating formData (as user could just be playing with the button)
     // If only 1 slide is there, don't remove. (can happen when user emptied all the fields)
-    if (!isLastSlideValid() && $('#slider .callout').length > 1) {
+    if (!isLastSlideValid()) {
         $('#slider .callout:last-child').remove();
     }
-    var formData = new FormData($('#form_2')[0]);
-    var url = "/api/v1/wl_admin/customize_website/homepage?slider";
+    let formData = new FormData($('#form_2')[0]);
+    let url = "/api/v1/wl_admin/customize_website/homepage?slider";
     // Send the index of sliders that are present
-    var indexes_present = new Set()
+    let indexes_present = new Set()
     $.each($('#form_2').serializeArray(), function(_, node) {
         indexes_present.add(parseInt(node['name'].split('_')[1]));
     });
@@ -214,7 +214,7 @@ function sendSliderDetails() {
 }
 
 function getBlockElement(id, title, descr, img) {
-    var html = `
+    let html = `
     <div class="form-group row">
         <label class="col-md-2 col-form-label" for="text-input">Title</label>
         <div class="col-md-10 title">
@@ -247,8 +247,8 @@ function getBlockElement(id, title, descr, img) {
 }
 
 function getSlide(s_idx, title, descr, img) {
-    var id = `slider_${s_idx}`;
-    var temp = getBlockElement(id, title, descr, img);
+    let id = `slider_${s_idx}`;
+    let temp = getBlockElement(id, title, descr, img);
     return `
     <div class="callout callout-info b-t-1 b-r-1 b-b-1">
         <small class="text-muted">Slide ${s_idx+1}</small><br>
@@ -275,11 +275,11 @@ function imageChangeHandlerImageFileChoosen(input_obj) {
 }
 
 function showAddedImage(input) {
-    var file;
+    let file;
     if (file = input.files[0]) {
-        var reader = new FileReader();
+        let reader = new FileReader();
         reader.onload = function(e) {
-            var img_handle = $(input).parent().find('img');
+            let img_handle = $(input).parent().find('img');
             img_handle.attr('src', e.target.result);
             imageChangeHandlerImageFileChoosen(input);
         }
@@ -288,17 +288,14 @@ function showAddedImage(input) {
 }
 
 function deleteSlide(obj) {
-    if($('#slider .callout').length > 1) {
-        // Delete current
-        $(obj).parent().parent().remove();
-        // Update slide number for remaining
-        $('#slider .callout').each(function(idx, node) {
-            $(node).find('small').html(`Slide ${idx+1}`);
-            $(node).find('.delete_slide').html(`Delete slide ${idx+1}`);
-        });
-    } else {
-        generateAlert(false, "Atleast 1 slide should be there !");
-    }
+    // Delete current
+    $(obj).parent().parent().remove();
+    // Update slide number for remaining
+    $('#slider .callout').each(function(idx, node) {
+        $(node).find('small').html(`Slide ${idx+1}`);
+        $(node).find('.delete_slide').html(`Delete slide ${idx+1}`);
+    });
+
 }
 
 function isLastSlideValid() {
@@ -307,15 +304,20 @@ function isLastSlideValid() {
         1. Before adding new slide, it helps to verify that the last slide was valid to prevent creating un-necessary slides
         2. Before submitting the form, any garbage slide should be deleted
     */
-    var last_title = $('#slider .callout:last-child .title input').val().trim();
-    var last_description = $('#slider .callout:last-child .descr textarea').val().trim();
-    return last_title && last_description;
+    if ($('.callout:last-child').length){
+        let last_title = $('#slider .callout:last-child .title input').val().trim();
+        let last_description = $('#slider .callout:last-child .descr textarea').val().trim();
+        return last_title && last_description;
+    } else {
+        // Return true if the first slide
+        return true
+    }
 }
 
 function addSlide() {
     // Before adding, check if last slider was filled
-    var card_id = "slider";
-    var s_idx = $('#slider .callout').length;
+    let card_id = "slider";
+    let s_idx = $('#slider .callout').length;
     if (s_idx > 9) {
         generateAlert(false, "Max 10 slides allowed !");
     } else {
@@ -349,7 +351,7 @@ function usmSORadioChange(obj) {
 }
 
 function updatePercentDropdownOptions() {
-    var html = "";
+    let html = "";
     $.each(PERCENT_DROPDOWN_VALUES, function(_, node) {
         html += `<option value=${node}>${node}</option>`;
     });
@@ -357,17 +359,17 @@ function updatePercentDropdownOptions() {
 }
 
 function getClosestPercentFromCurrentCount(current_count, total) {
-    var curr_percent = (current_count/total)*100;
+    let curr_percent = (current_count/total)*100;
     // Get nearest % available from option list
     // This overcomes any approximation error, or when EG's constant value changes, and existing value of usm_cceg was calculated with previous one.
-    var closest = PERCENT_DROPDOWN_VALUES.reduce(function(prev, curr) {
+    let closest = PERCENT_DROPDOWN_VALUES.reduce(function(prev, curr) {
         return (Math.abs(curr - curr_percent) < Math.abs(prev - curr_percent) ? curr : prev);
     });
     return closest;
 };
 
 function preview_masthead_color () {
-    var current_colors = $("#masthead_background").val().split('-');
+    let current_colors = $("#masthead_background").val().split('-');
     $("#color_preview").css('background', `linear-gradient(#${current_colors[0]}, #${current_colors[0]})`);
 }
 
