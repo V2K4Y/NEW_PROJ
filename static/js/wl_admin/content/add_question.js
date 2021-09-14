@@ -506,12 +506,17 @@ function editDeleteExplanationPassage(value) {
     if(value == 1) {
         $('#edit_explanation_passage_btn').removeClass('disabled');
         // Show Delete Explanation passage btn
-        $('#delete_explanation_passage_btn').fadeTo(500, 1);
+        $('#delete_explanation_passage_btn').css('visibility', 'visible');
     } else {
         // Enable Explanation Passage editor and clear current data of the passage
         $('#editable-explanation-passage').trumbowyg('html', '');
     }
+    $('#copy_explanation_btn').css('visibility', 'visible');    // Show Copy Explanation btn
     $('#edit_delete_explanation_passage').val(value);
+}
+
+function copyExplanationContentIntoExplanationPassageEditor(){
+    $('#editable-explanation-passage').trumbowyg('html', $('#editable-explanation').val());
 }
 
 function editDeletePassage(value) {
