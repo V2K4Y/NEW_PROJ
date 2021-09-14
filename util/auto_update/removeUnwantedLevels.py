@@ -114,6 +114,7 @@ async def main():
             '''
         db_result = await connection.fetch(q, l0_ids, l2_ids, l3_ids)
 
+        l1_ids, l2_ids = list(), list()
         if primary_argument == 'l0_only':
             l1_ids = list(set(map(lambda node: node['l1_id'], db_result)))
             l2_ids = list(set(map(lambda node: node['l2_id'], db_result)))
