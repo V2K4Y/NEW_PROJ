@@ -3037,22 +3037,27 @@ class LoginHandler(BaseHandler):
 # SIGNUP HANDLERS
 class Signup_ResendOTP(BaseHandler):
     async def post(self):
+        data = escape.json_decode(self.request.body)
+        verification_type = "user_email" if data.get('email') else "user_phone"
+
         auth_data = self.auth_data_get(mode=2)
         if auth_data:
             token = auth_data[1]
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "SELECT user_phone, otp FROM eg_%s_signup_temp_session WHERE token=$1" % self.eg_hosttable_prefix
-                    res = await connection.fetchrow(q, token)
-                    self.settings['log'].info(" ## DB_CALL: Getting temporary session data from eg_signup_temp_session.")
-                    if res:
-                        msg_args_ds = {'otp': res['otp'], 'name_brand': self.eg_hosttable_meta['name_brand']}
-                        await sendSMS(self.settings['pool'], res['user_phone'], m_type=1, eg_hosttable_prefix=self.eg_hosttable_prefix, msg_args_ds=msg_args_ds)
-                        return self.write_api_response(1)
+                q = "SELECT ID, user_phone, user_email, otp FROM eg_%s_signup_temp_session WHERE token = $1;" % self.eg_hosttable_prefix
+                db_result_signup_temp_data = await connection.fetchrow(q, token)
+                self.settings['log'].info(" ## DB_CALL: Getting temporary session data from eg_signup_temp_session.")
+                if db_result_signup_temp_data:
+                    if verification_type == "user_email":
+                        await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, "SIGNUP_EMAIL_SEND_OTP", "USER", db_result_signup_temp_data['id'])
                     else:
-                        msg = "The cookie data didn't match. Please signup again."
-                        self.settings['log'].info(msg)
-                        return self.write_api_response("", False, msg)
+                        msg_args_ds = {'otp': db_result_signup_temp_data['otp'], 'name_brand': self.eg_hosttable_meta['name_brand']}
+                        await sendSMS(self.settings['pool'], db_result_signup_temp_data['user_phone'], m_type=1, eg_hosttable_prefix=self.eg_hosttable_prefix, msg_args_ds=msg_args_ds)
+                    return self.write_api_response(1)
+                else:
+                    msg = "The cookie data didn't match. Please signup again."
+                    self.settings['log'].info(msg)
+                    return self.write_api_response("", False, msg)
         else:
             msg = "No cookie exists in browser. Please signup again."
             self.settings['log'].info(msg)
