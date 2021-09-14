@@ -601,6 +601,8 @@
             $http({method:'POST',url:'/api/v1/profile/profileupdate',data:payload,headers:{ 'Content-Type': undefined }}).then(function (response) {
 				data = response.data;
 				if (data.status) {
+                    // Remove cookie of profile image
+                    $.removeCookie('profile_img_url', { path: '/' });
 					if (data.result.data == 1) {
 						$scope.ajaxLoading = false;
 						$scope.profileUPdateResult = "Success!";
