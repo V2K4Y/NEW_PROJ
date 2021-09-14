@@ -263,22 +263,26 @@
                                         <button class="expl_button btn btn-sm btn-danger active btn-danger-inactive disabled" type="button" onclick="showExplanationEditor(this)">Explanation</button>
                                         <button class="expl_passage_button btn btn-sm btn-danger btn-danger-inactive" type="button" onclick="showExplanationPassageEditor(this)" style="margin: -3px;">Explanation Passage</button>
                                     </div>
-                                    <div style="display: none; margin-left:-2.1em; margin-top:1.3em;">
+                                    <div style="display: none; margin-left:-2.2em; margin-top:1.3em;">
                                         <!-- We have explicitly removed the focus of buttons as it looks bad -->
                                         <button class="btn btn-sm btn-primary btn-square disabled no_focus_btn" id="edit_explanation_passage_btn" type="button" onclick="editDeleteExplanationPassage(1)" title='Edit passage for the current explanation and other explanation connected to current using "Follow Previous"'>
                                             <i class="icons cui-pencil"></i>
                                         </button>
                                         <br>
                                         <!-- We have explicitly removed the focus of buttons as it looks bad -->
-                                        <button class="btn btn-sm btn-danger btn-square no_focus_btn" style="margin-top:0.1em; opacity: 0;" id="delete_explanation_passage_btn" type="button" onclick="editDeleteExplanationPassage(2)" title='Delete passage in all languages for the current explanation and other explanation connected to current using "Follow Previous"'>
+                                        <button class="btn btn-sm btn-danger btn-square no_focus_btn" style="margin-top:0.1em; visibility: hidden;" id="delete_explanation_passage_btn" type="button" onclick="editDeleteExplanationPassage(2)" title='Delete passage in all languages for the current explanation and other explanation connected to current using "Follow Previous"'>
                                             <i class="fa fa-trash fa-lg"></i>
+                                        </button>
+                                        <br>
+                                        <button class="btn btn-sm btn-warning btn-square no_focus_btn" style="margin-top:0.1em; visibility: hidden;" id="copy_explanation_btn" type="button" onclick="copyExplanationContentIntoExplanationPassageEditor()" title='Copy the current explanation to explanation passage to current using "Follow Previous"'>
+                                            <i class="fa fa-copy"></i>
                                         </button>
                                     </div>
                                     <!-- Explanation Passage and Explanation area -->
                                     <div class="explanation_container">
                                         <textarea name="explanation" id="editable-explanation"></textarea>
                                     </div>
-                                    <div class="explanation_passage_container" style="display: none; margin-top: -5.4em;">
+                                    <div class="explanation_passage_container" style="display: none; margin-top: -7.4em;">
                                         <textarea id="editable-explanation-passage" name="sol_passage" disabled></textarea>
                                     </div>
                                 </div>

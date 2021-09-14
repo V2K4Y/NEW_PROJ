@@ -179,7 +179,7 @@ function updateQuestionAndExplanation(q_passage, q_string, q_ans_arr, sol_passag
     }
     if(sol_passage){
         $('#editable-explanation-passage').trumbowyg('html', sol_passage);            // Update explanation passage
-        $('#delete_explanation_passage_btn').fadeTo(500, 1);                        // Show Delete Button if explanation passage exist
+        $('#delete_explanation_passage_btn').css('visibility', 'visible');                        // Show Delete Button if explanation passage exist
     }
 }
 
