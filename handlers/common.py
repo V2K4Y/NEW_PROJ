@@ -229,7 +229,10 @@ class ECatalog_L2Single(BaseHandler):
         if self.isMobile():
             self.render('mobile/ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
         else:
-            self.render('ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
+            if self.eg_hosttable_prefix == 369:
+                self.render('cdi_iprep/ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
+            else:
+                self.render('ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
 
 
 class CampaignLandingPage(BaseHandler):
