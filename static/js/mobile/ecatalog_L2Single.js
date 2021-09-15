@@ -127,7 +127,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.show_quizes_section=0;
 	$scope.begin=0;
 	//Checking if the user is priveleged client
-	$scope.is_priveledged_client = window.location.host === 'testseries.edugorilla.com';
+	$scope.is_priveledged_client = WHITELABEL_PRIVILEDGE_CLIENT;
 	$scope.active_packages = '';
 	$scope.articles_data = [];
 	// Improve CLS score
@@ -874,7 +874,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		for(var i=0; i<7; i++) {
 			sku_raw += l2_id;
 			if (i > 3) continue;
-			var temp_ratingValue = getRangeValue(4,5);
+			let temp_ratingValue = getRangeValue(4.8, 4.9);
 			var r = `{
 				"@type": "Review",
 				"reviewRating": {
@@ -989,7 +989,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				"aggregateRating": {
 					"@type": "AggregateRating",
 					"ratingValue": "${parseFloat(((Math.random()*0.9)+4).toFixed(1))}",
-					"reviewCount": "${parseInt(str.toString().slice(2, str.length)*0.00000000009 * parseInt(l2_id))}"
+					"reviewCount": "${parseInt(l2_id / 10 * l2_id.toString().length * 2 + 1800000 + str / 100000000)}"
 				},
 				"offers": [
 					${all_offers}
@@ -1018,8 +1018,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		});
 	};
 
-	var getRangeValue = function (min, max) {
-		return Math.floor(Math.random()*(max-min+1)+min);
+	let getRangeValue = function (min, max) {
+		return Math.round((Math.random()*(max-min)+min) * 10) / 10;
 	};
 	$scope.readMore = function () {
 		$("#firstAbout").css('max-height', 'unset');
