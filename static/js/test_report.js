@@ -158,7 +158,7 @@
                 "1": ["Medium", "primary"],
                 "2": ["Hard", "danger"],
             };
-
+            $scope.is_priveledged_client = WHITELABEL_PRIVILEDGE_CLIENT;
             /* Assigning Default values to remove NaN */
             $scope.your_data["Overall"] = {
                 accuracy: 0,
