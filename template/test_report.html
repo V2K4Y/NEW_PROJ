@@ -695,19 +695,19 @@
                                                         <span class="small text-secondary" ng-bind="'Marked by: ' + qc_username"></span>
                                                     </div>
                                                 </div>
-                                                <div ng-if="root_user_data.level < 9 && !current_question_qc_checked && !current_question_qp_checked" style="vertical-align: text-top; text-align: center;transform: translatey(-3px);">
+                                                <div ng-if="root_user_data.level <= 8 && !current_question_qc_checked && !current_question_qp_checked" style="vertical-align: text-top; text-align: center;transform: translatey(-3px);">
                                                     <button class="btn btn-primary btn-xs" type="button" name="qp_pass_btn" id="qp_pass_btn" ng-disabled="qc_btn_disabled" ng-click="submitQuestionPass()" >Question Pass</button>
                                                 </div>
-                                                <div ng-if="root_user_data.level < 9 && !current_question_qc_checked && current_question_qp_checked" style="vertical-align: text-top; text-align: center;transform: translatey(-3px);">
+                                                <div ng-if="root_user_data.level <= 7 && !current_question_qc_checked && current_question_qp_checked" style="vertical-align: text-top; text-align: center;transform: translatey(-3px);">
                                                     <button class="btn btn-danger btn-xs" type="button" name="qc_fail_btn" id="qc_fail_btn" ng-disabled="qc_btn_disabled" ng-click="openQCFailModal()" ng-disabled="current_question_qc_checked">Question Fail</button>
                                                     <button class="btn btn-success btn-xs" type="button" name="qc_pass_btn" id="qc_pass_btn" ng-disabled="qc_btn_disabled" ng-click="submitQualityChecked(true)" ng-disabled="current_question_qc_checked">QC Pass</button>
                                                 </div>
-                                                <div ng-if="root_user_data.level < 9 && current_question_qc_checked && !quality_checked_data[show_single_data[12]][show_single_data[13]].qc_review_user_name" style="text-align: center;">
+                                                <div ng-if="root_user_data.level <= 6 && current_question_qc_checked && !quality_checked_data[show_single_data[12]][show_single_data[13]].qc_review_user_name" style="text-align: center;">
                                                     <button class="btn btn-warning btn-xs" type="button" name="review_qc_btn" id="review_qc_btn" ng-click="overrightQualityChecked()" ng-disabled="qc_btn_disabled">QA Fail</button>
                                                     <button class="btn btn-info btn-xs" type="button" name="proof_reading_qc_btn" id="proof_reading_qc_btn" ng-click="proofReadingQC()" ng-if="!quality_checked_data[show_single_data[12]][show_single_data[13]].proof_reading" ng-disabled="qc_btn_disabled">QA Pass</button>
                                                 </div>
                                             </div>
-                                            <div style="" class="col-xl-4 col-lg-4 col-md-4 col-sm-4 Ques_attemptTime">
+                                            <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 Ques_attemptTime">
                                                 <h4 ng-if="show_single_data[11]" class="TS_timerWatch"><span><i
                                                     class="fas fa-hourglass-half"></i> <span
                                                                 ng-bind="convert_to_timer(show_single_data[11])"></span></span>
