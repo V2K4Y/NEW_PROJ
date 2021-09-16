@@ -1155,6 +1155,7 @@ ul.TS_breadcrumb_div li a:hover {
 }
 
 .Ques_attemptTime {
+    float: right;
     text-align: right;
     padding: 12px 15px;
 }

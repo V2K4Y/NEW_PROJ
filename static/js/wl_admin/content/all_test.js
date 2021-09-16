@@ -117,7 +117,12 @@ function updateTestsTable(page_id=1) {
             let minimun_qc_review_pass_percentage = TEST_DATA['minimun_qc_review_pass_percentage'];
             let minimun_qa_failed_question_count = TEST_DATA['minimun_qa_failed_question_count'];
             $('#qa_fail_div').attr('title', `Minimun QA failed question count is ${minimun_qa_failed_question_count}`);
-            $('#qc_qcr_last_updated').html(`(QC & QCR last updated ${last_updated_date} ago)`);
+            if (WHITELABEL_PRIVILEDGE_CLIENT){
+                $('#qc_qcr_last_updated').html(`(QC & QCR last updated ${last_updated_date} ago)`);
+                $(".qp_qc_qa_checkbox").show();
+            } else {
+                $('#extra_filter_option').children('option[value="qp_pass_perform"], option[value="qp_fail_perform"], option[value="qc_pass_perform"], option[value="qa_pass_perform"], option[value="qa_fail_perform"]').remove();
+            }
             $('#qa_pass_percent_html').html(`Show >= ${minimun_qc_review_pass_percentage}% QA Passed Test(s)`);
             $('#qa_pass_percent').val(minimun_qc_review_pass_percentage);
             $('#table_data').html(html_table);                                                                 // Update table
@@ -151,9 +156,13 @@ function generateTableHTML(filter_data, total_affected_questions) {
     }
 
     $.each(filter_data, function (l5_index, da) {
-        var curr_exam_names = da.slice(0, 3).join('|');
-        var level_ids = da.slice(0, 6).join('|');
+        let curr_exam_names = da.slice(0, 3).join('|');
+        let level_ids = da.slice(0, 6).join('|');
         let extra_filter_option_value = $('#extra_filter_option').val();
+        let question_pass_history_button = "";
+        let qc_pass_history_button = "";
+        let qa_pass_history_button = "";
+        let l5_test_qc_pass_button = "";
 
         if(prev_exam_names != curr_exam_names) {
             html += `
@@ -193,7 +202,7 @@ function generateTableHTML(filter_data, total_affected_questions) {
         }
         
         let check_que_duplication_html = ''
-        if ($('#priviledge_client').text() == 'True') check_que_duplication_html = `<button class="btn dropdown-item btn-dropdown-item" onclick="checkQuestionDuplicacy(${da[3]}, ${da[5]}, 3);">Check Question Duplicacy</button>`
+        if (WHITELABEL_PRIVILEDGE_CLIENT) check_que_duplication_html = `<button class="btn dropdown-item btn-dropdown-item" onclick="checkQuestionDuplicacy(${da[3]}, ${da[5]}, 3);">Check Question Duplicacy</button>`;
         let l5_tick_html = `
             <div style="display:none;" class="small text-muted" title="Test QC Passed">
                 <i class="fa fa-check-circle text-success" aria-hidden="true"></i>
@@ -201,13 +210,16 @@ function generateTableHTML(filter_data, total_affected_questions) {
             </div>`;
         // Add test ediy history button for whitelabel client
         let test_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="showHistory('${da[5]}', '${da[11]}', 'test_edit_history');">Test Edit History</button>`;
-        let question_delete_history_button = ''
-        if ($('#priviledge_client').text() == 'True') question_delete_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="showHistory('${da[5]}', '${da[11]}', 'question_delete_history');">Deleted Questions History</button>`;
+        let question_delete_history_button = '';
+        if (WHITELABEL_PRIVILEDGE_CLIENT) question_delete_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="showHistory('${da[5]}', '${da[11]}', 'question_delete_history');">Deleted Questions History</button>`;
 
-        // Add question pass history button for whitelabel client
-        let question_pass_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="showHistory('${da[5]}', '${da[11]}', 'question_pass_history');">Question Pass History</button>`;
-        let qc_pass_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="showHistory('${da[5]}', '${da[11]}', 'qc_history');">QC History</button>`;
-        let qa_pass_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="showHistory('${da[5]}', '${da[11]}', 'qa_history');">QA History</button>`;
+        if (WHITELABEL_PRIVILEDGE_CLIENT){
+            // Add question pass history button for whitelabel client
+            question_pass_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="showHistory('${da[5]}', '${da[11]}', 'question_pass_history');">Question Pass History</button>`;
+            qc_pass_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="showHistory('${da[5]}', '${da[11]}', 'qc_history');">QC History</button>`;
+            qa_pass_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="showHistory('${da[5]}', '${da[11]}', 'qa_history');">QA History</button>`;
+            if (!da[19]) l5_test_qc_pass_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="openTestQCModal(this, ${da[5]}, ${l5_index}, ${da[3]});">L5 Test QC Pass</button>`;
+        }
 
         html += `
             <tr>
@@ -260,7 +272,7 @@ function generateTableHTML(filter_data, total_affected_questions) {
                             ${question_pass_history_button}
                             ${qc_pass_history_button}
                             ${qa_pass_history_button}
-                            ${!da[19] ? `<button class="btn dropdown-item btn-dropdown-item" onclick="openTestQCModal(this, ${da[5]}, ${l5_index}, ${da[3]});">L5 Test QC Pass</button>` : ''}
+                            ${l5_test_qc_pass_button}
                             ${check_que_duplication_html}
                             <!-- <button class="btn dropdown-item btn-dropdown-item" onclick="deleteTest(this, ${da[5]});" style="color:red;">Delete</button> -->
                         </div>
