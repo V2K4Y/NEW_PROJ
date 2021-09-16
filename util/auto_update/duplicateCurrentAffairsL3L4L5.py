@@ -45,19 +45,38 @@ async def getTargetL2sWithMarking(connection):
         FROM eg_exams
         WHERE level = 2 AND duplicate_current_affairs;
         '''
-    resp_data = await connection.fetch(q)
-    target_l2_ids_with_marking = [[_['id'], escape.json_decode(_['current_affairs_marking'])] for _ in resp_data]
-
-    # Extract target l2_ids
-    l2_ids_target = [_[0] for _ in target_l2_ids_with_marking]
-
-    return target_l2_ids_with_marking, l2_ids_target
+    db_result_l2_ids_with_marking = await connection.fetch(q)
+    target_l2_ids_with_marking = {_['id']: escape.json_decode(_['current_affairs_marking']) for _ in db_result_l2_ids_with_marking}
+    return target_l2_ids_with_marking
 
 
-def getL2sDataDsWithL3L4L5(assoc_data):
+async def getL2DataDs(connection, l2_ids, source_l3_id=None):
+    cond_q = "L2.ID = ANY($1::int[])"
+    argument = l2_ids
+    if source_l3_id:
+        # Adding extra condition for only source L3 because if the test is already available in preview or archive then no need to create
+        cond_q = " ETM.visibility = 9 AND L3.ID = $1"
+        argument = source_l3_id
+
+    # Get L2 all associated data(l3, l4 and l5)
+    q = '''
+        SELECT L2.ID AS l2_id, L3.ID AS l3_id, L3.section_name AS l3_name, L3.user_id AS l3_user_id, L4.ID AS l4_id, L4.section_name AS l4_name, L4.user_id AS l4_user_id, L5.test_name AS l5_name, L5.ID AS l5_id, ELTNM.l3_tag_id, ELTNM.question_tags 
+        FROM eg_exams AS L2
+        INNER JOIN eg_sections AS L4 ON L4.exam_id = L2.ID
+        INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
+        LEFT JOIN eg_l3_tag_name_mapping AS ELTNM ON ELTNM.l3_id = L3.ID
+        INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
+        LEFT JOIN eg_tests AS L5 ON L5.section_id = L4.ID
+        LEFT JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
+        WHERE %s
+        ORDER BY test_name;
+        ''' % (os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID'), cond_q)
+    
+    l2s_data = await connection.fetch(q, argument)
+    
     # Prepare DS for L2, L3, L4 and L5
     l2s_assoc_data_ds = dict()
-    for data in assoc_data:
+    for data in l2s_data:
         if data['l2_id'] not in l2s_assoc_data_ds:
             l2s_assoc_data_ds[data['l2_id']] = dict()
         if data['l3_name'] not in l2s_assoc_data_ds[data['l2_id']]:
@@ -74,34 +93,7 @@ def getL2sDataDsWithL3L4L5(assoc_data):
     return l2s_assoc_data_ds
 
 
-async def getL2DataDs(connection, l2_ids, l3_id = None):
-    cond_q = "L2.ID = ANY($1::int[])"
-    argument = l2_ids
-    if l3_id:
-        # Adding extra condition for only source L3 because if the test is already available in preview or archive then no need to create
-        cond_q = " ETM.visibility = 9 AND L3.ID = $1"
-        argument = l3_id
-
-    # Get L2 all associated data(l3, l4 and l5)
-    q = '''
-        SELECT L2.ID AS l2_id, L3.ID AS l3_id, L3.section_name AS l3_name, L3.user_id AS l3_user_id, L4.ID AS l4_id, L4.section_name AS l4_name, L4.user_id AS l4_user_id, L5.test_name AS l5_name, L5.ID AS l5_id, ELTNM.l3_tag_id, ELTNM.question_tags 
-        FROM eg_exams AS L2
-        INNER JOIN eg_sections AS L4 ON L4.exam_id = L2.ID
-        INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
-        INNER JOIN eg_l3_tag_name_mapping AS ELTNM ON ELTNM.l3_id = L3.ID
-        INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
-        LEFT JOIN eg_tests AS L5 ON L5.section_id = L4.ID
-        LEFT JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
-        WHERE %s
-        ORDER BY test_name;
-        ''' % (os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID'), cond_q)
-    
-    l2s_data = await connection.fetch(q, argument)
-    
-    return getL2sDataDsWithL3L4L5(l2s_data)
-
-
-async def duplicateL3(connection, destination_l2_id, l3_name, user_id, l3_tag_id, question_tags):
+async def createL3(connection, destination_l2_id, l3_name, user_id, l3_tag_id, question_tags):
     # Duplicate L3
     q = "SELECT key_value FROM eg_cached_data_per_portal WHERE key_name = 'duplicate_current_affairs_secret_key';"
     secret_key = await connection.fetchval(q)
@@ -122,7 +114,7 @@ async def duplicateL3(connection, destination_l2_id, l3_name, user_id, l3_tag_id
     return l3_id
 
 
-async def duplicateL4(connection, new_l3_id, destination_l2_id, l4_name, user_id):
+async def createL4(connection, new_l3_id, destination_l2_id, l4_name, user_id):
     # Duplicate L4
     q = "SELECT key_value FROM eg_cached_data_per_portal WHERE key_name = 'duplicate_current_affairs_secret_key';"
     secret_key = await connection.fetchval(q)
@@ -158,21 +150,29 @@ async def duplicateCurrentAffairs(connection, l3_source_assoc_data, l2s_target_a
     # Check l3, l4 and l5s in target l2s if not then insert
     for l3_name in l3_source_assoc_data.keys():
         # Get source l3_id and remove that item from dict
-        source_l3_data = l3_source_assoc_data[l3_name].pop('%s_l3_id' % L3_ID_KEY_PREFIX)[1:]
-        for target_l2 in target_l2_ids_with_marking:
-            target_l2_id = target_l2[0]
-            l5_marking_data = target_l2[1]
+        source_user_id, source_l3_tag_id, source_question_tags = l3_source_assoc_data[l3_name].pop('%s_l3_id' % L3_ID_KEY_PREFIX)[1:]
+        if source_l3_tag_id is None:
+            print('L3 Tag Id cannot be "None" for level 3 creation.')
+            return False
+
+        for target_l2_id in target_l2_ids_with_marking:
+            l5_marking_data = target_l2_ids_with_marking[target_l2_id]
             
             if target_l2_id not in l2s_target_assoc_data_ds:
                 print(">>  exam have no any section_subscription for l2_id - %s" % target_l2_id)
                 continue
             if l3_name not in l2s_target_assoc_data_ds[target_l2_id]:
                 # Insert L3 section data
-                l3_id = await duplicateL3(connection, target_l2_id, l3_name, *source_l3_data)
+                l3_id = await createL3(connection, target_l2_id, l3_name, source_user_id, source_l3_tag_id, source_question_tags)
+                print("| >> L3 Created for (L2_id: %s, L3_id: %s) %s" % (target_l2_id, l3_id, l3_name))
                 l2s_target_assoc_data_ds[target_l2_id][l3_name] = dict()
             else:
                 # Get first element which is l3 id
                 l3_id = l2s_target_assoc_data_ds[target_l2_id][l3_name]['%s_l3_id' % L3_ID_KEY_PREFIX][0]
+            
+            if l3_id is None:
+                print('L3 Id cannot be "None" for level 4 creation.')
+                return False
 
             for l4_name in l3_source_assoc_data[l3_name].keys():
                 # Extract source l4_id by copy the dict into new variable to prevent from lose of l4_id
@@ -180,13 +180,17 @@ async def duplicateCurrentAffairs(connection, l3_source_assoc_data, l2s_target_a
                 l4_user_id = l2_source_assoc_data_new.pop('%s_l4_id' % L3_ID_KEY_PREFIX)[1]
                 if l4_name not in l2s_target_assoc_data_ds[target_l2_id][l3_name]:
                     # Insert L4 section data
-                    l4_id = await duplicateL4(connection, l3_id, target_l2_id, l4_name, l4_user_id)
-                    print(" | >> L4 Duplicated for (L2_id: %s, L3_id: %s, L4_id: %s) %s" % (target_l2_id, l3_id, l4_id, l4_name))
+                    l4_id = await createL4(connection, l3_id, target_l2_id, l4_name, l4_user_id)
+                    print(" | >> L4 Created for (L2_id: %s, L3_id: %s, L4_id: %s) %s" % (target_l2_id, l3_id, l4_id, l4_name))
                     l2s_target_assoc_data_ds[target_l2_id][l3_name][l4_name] = dict()
                 else:
                     # Extract current l4_id
                     l4_id = l2s_target_assoc_data_ds[target_l2_id][l3_name][l4_name]['%s_l4_id' % L3_ID_KEY_PREFIX][0]
                 
+                if l4_id is None:
+                    print('L4 Id cannot be "None" for level 5 creation.')
+                    return False
+
                 for l5_name in l2_source_assoc_data_new.keys():
                     if l5_name not in l2s_target_assoc_data_ds[target_l2_id][l3_name][l4_name].keys():
                         # duplicate L5s
@@ -203,7 +207,7 @@ async def main():
     cron_start_date = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], max_size=1, min_size=1)
     # L3 Source id to duplicate current affairs data(this will be unchaged) 
-    l3_id_source = 49990
+    source_l3_id = 49990
     async with pool.acquire() as connection:
         q = 'SELECT ID FROM eg_cron_services WHERE script_name = $1;'
         CRON_ID = await connection.fetchval(q, 'duplicateCurrentAffairsL3L4L5.py')
@@ -212,14 +216,15 @@ async def main():
             return
 
         # L3 source assoc data
-        l2_source_assoc_data = await getL2DataDs(connection, None, l3_id=l3_id_source)
+        l2_source_assoc_data = await getL2DataDs(connection, None, source_l3_id=source_l3_id)
         if not l2_source_assoc_data:
             print(">>  Source data not found")
         else:
             # Extract source L3 data ds form returned l3_source data with l2
             l3_source_assoc_data = list(l2_source_assoc_data.values())[0]
             # Get target l2s to duplicate current affairs
-            target_l2_ids_with_marking, l2_ids_target = await getTargetL2sWithMarking(connection)
+            target_l2_ids_with_marking = await getTargetL2sWithMarking(connection)
+            l2_ids_target = list(target_l2_ids_with_marking.keys())
             if not target_l2_ids_with_marking:
                 print(">>  target exams(l2s) not found")
             else:
