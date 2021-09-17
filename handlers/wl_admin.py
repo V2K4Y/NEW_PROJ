@@ -10143,7 +10143,7 @@ class LiveClasses(BaseHandler):
 
             async def slave():
                 notification_title = "🔴 %s" % meeting_details['lecture_name']
-                notification_body = "You class is live. Click to join now."
+                notification_body = "Your class is live. Click to join now."
                 await sendNotificationToClassroom(
                     self.settings['pool'],
                     meeting_details['user_batch_id'],
