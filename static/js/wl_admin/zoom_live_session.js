@@ -10,7 +10,7 @@ function zoomInitialize() {
     ZoomMtg.prepareJssdk();
 
     ZoomMtg.init({
-        leaveUrl: "https://testseries.edugorilla.com/",
+        leaveUrl: "/static/media/zoom_close_page.html",
         isSupportAV: true,
         disablePreview: true,
         success: (success) => {
@@ -19,7 +19,7 @@ function zoomInitialize() {
         error: (error) => {
             console.log(error)
         }
-    })
+    });
 }
 
 function zoomJoinMeet() {
