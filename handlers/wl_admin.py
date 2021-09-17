@@ -15,7 +15,8 @@ from settings import (broadcastUpdate, initializeWhiteLabelClientConfig,
                       replaceSupSub, saveFileUsingFileHandle, saveImageFileUsingFileHandle, deleteImageFileUsingIdFilename, generateType3Coupons,
                       seo_transform, updateCouponPopupJSON, updateNewL3packageMap, getDeviceIdsUsingXDAHeaders,
                       updatePackInfo, sendMailNotification, lazyUpdateClientJSONFiles, getDateUnitUsingDaysgap, 
-                      externalServices, sanitizePhoneNo, requestHandlerErrorLogging, getWhitelabelClientMediaLocation, getTopicTagIdsWhichMustHasPassage, getSmsTemplates, getSupportedCustomFieldsInUserSignUp)
+                      externalServices, sanitizePhoneNo, requestHandlerErrorLogging, getWhitelabelClientMediaLocation, getTopicTagIdsWhichMustHasPassage, getSmsTemplates,
+                      getSupportedCustomFieldsInUserSignUp, generateL0L1L2ExamJsonForVerticalShow)
 
 from .api import (L2Details, awaitPaymentSuccess, razorPayPrePayment,
                   genPaySuccessAttrs, verifyrazorPayPostPayment, zeroAmountPrePayment, getTestsReportDetailsWithCollegeAssoc, getTestIdsBetweenDateWithCollegeAssoc)
@@ -4351,6 +4352,11 @@ class ExamReordering(BaseHandler):
                         VALUES ($1, $2, $3);
                         '''
                         await connection.execute(q, self.current_user, data['exam_id'], data['choosen_order_level'])
+
+                q = "SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2"
+                db_result_exam_vertical_data = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_homepage_exam_vertical_data')
+                if db_result_exam_vertical_data:
+                    await generateL0L1L2ExamJsonForVerticalShow(connection, self.eg_hosttable_prefix)
           
             return self.write_api_response(1)
 
