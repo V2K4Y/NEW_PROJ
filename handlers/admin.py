@@ -16,7 +16,7 @@ from tornado.web import HTTPError, escape
 from settings import (broadcastUpdate, externalServices,
                       privilegeClientL1L2L3L4Creation, replaceImage,
                       replaceSupSub, sendMailNotification, createMenuJson, getDateUnitUsingDaysgap, getWhitelabelClientMediaLocation, saveImageFileUsingFileHandle,
-                      seo_transform, getTopicTagIdsWhichMustHasPassage)
+                      seo_transform, getTopicTagIdsWhichMustHasPassage, generateL0L1L2ExamJsonForVerticalShow)
 
 from . import services
 from .base import (BaseHandler, adminauthenticated, privdomainauthenticated,
@@ -2279,71 +2279,11 @@ class ajaxToggleFeature(BaseHandler):
             if feature_name not in allowed_feature_keys:
                 return self.write_api_response("", False, "Invalid keys provided")
 
-            if feature_name == 'ft_homepage_exam_vertical_data' and feature_value == '0':
-                async with self.settings['pool'].acquire() as connection:
-                    q = '''
-                        SELECT L0.ID AS l0_id, COALESCE(EES.exam_name, L0.exam_name) AS l0_name,
-                                L1.ID AS l1_id, COALESCE(EES_L1.exam_name, L1.exam_name) AS l1_name,
-                                L2.ID AS l2_id, COALESCE(EES_L2.exam_name, L2.exam_name) AS l2_name
-                        FROM eg_exams AS L2
-                        INNER JOIN eg_%s_exam_subscription AS EES_L2 ON EES_L2.ID = L2.ID
-                        INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
-                        INNER JOIN eg_%s_exam_subscription AS EES_L1 ON EES_L1.ID = L1.ID
-                        INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                        INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = L0.ID
-                        ORDER BY L0.popularity, L1.popularity, L2.popularity ASC
-                        ''' % (wc_id, wc_id, wc_id)
-                    db_result_levels = await connection.fetch(q)
-
-                temp_levels_data = OrderedDict()
-                for _ in db_result_levels:
-                    if _['l0_id'] not in temp_levels_data:
-                        temp_levels_data[_['l0_id']] = OrderedDict()
-                    temp_levels_data[_['l0_id']]['id'] = _['l0_id']
-                    temp_levels_data[_['l0_id']]['name'] = _['l0_name']
-
-                    if 'L1' not in temp_levels_data[_['l0_id']]:
-                        temp_levels_data[_['l0_id']]['L1'] = OrderedDict()
-
-                    if _['l1_id'] not in temp_levels_data[_['l0_id']]['L1']:
-                        temp_levels_data[_['l0_id']]['L1'][_['l1_id']] = OrderedDict()
-
-                    temp_levels_data[_['l0_id']]['L1'][_['l1_id']]['id'] = _['l1_id']
-                    temp_levels_data[_['l0_id']]['L1'][_['l1_id']]['name'] = _['l1_name']
-
-                    if 'L2' not in temp_levels_data[_['l0_id']]['L1'][_['l1_id']]:
-                        temp_levels_data[_['l0_id']]['L1'][_['l1_id']]['L2'] = list()
-                        
-                    temp_levels_data[_['l0_id']]['L1'][_['l1_id']]['L2'].append([_['l2_name'], '/tests/%s/%s' % (_['l2_id'], seo_transform   (_['l2_name']))])
-                
-                final_levels_data = list()    
-                for l0_id in temp_levels_data:
-                    L0 = {
-                        'id': l0_id,
-                        'name': temp_levels_data[l0_id]['name'],
-                        'url': '/api/v1/ecatalog/L1/%s' % l0_id,
-                        'L1': list()
-                    }
-                    for l1_id in temp_levels_data[l0_id]['L1']:
-                        l1_name = temp_levels_data[l0_id]['L1'][l1_id]['name']
-                        L1 = {
-                            'id': temp_levels_data[l0_id]['L1'][l1_id]['id'],
-                            'name': l1_name,
-                            'url': '/ecatalog/%s/%s' % (l1_id, seo_transform(l1_name)),
-                            'L2': temp_levels_data[l0_id]['L1'][l1_id]['L2']
-                        }
-                        L0['L1'].append(L1)
-                    final_levels_data.append(L0)
-                
-                json_directory = getWhitelabelClientMediaLocation('homepage_vertical_design', wc_id)
-                if not os.path.exists(json_directory):
-                    os.makedirs(json_directory)
-                
-                with open('%s/data.json' % json_directory, 'w', encoding='utf-8') as f:
-                    f.write(escape.json_encode(final_levels_data))
-
-            # Update key in database
             async with self.settings['pool'].acquire() as connection:
+                if feature_name == 'ft_homepage_exam_vertical_data' and feature_value == '0':
+                    await generateL0L1L2ExamJsonForVerticalShow(connection, wc_id)
+
+                # Update key in database
                 async with connection.transaction():
                     if feature_value == '0':
                         q = 'INSERT INTO eg_whitelabel_client_features (meta_key, meta_value, client_id) VALUES ($1, $2, $3);'
