@@ -1,0 +1,577 @@
+
+<!DOCTYPE html>
+<html lang="en-US" prefix="og: http://ogp.me/ns#">
+    <head>
+        <base href="/">
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="icon" href="" />
+        
+        <meta name="author" content="{{ r_data['name_brand'] }}"/>
+        <meta name="language" content="English"/>
+        
+        
+        
+        
+        
+        
+        <link rel="manifest" href="/whitelabel-manifest.json">
+        
+        
+        <link defer rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto|Roboto Slab|PT+Sans:700|Montserrat" media="print" onload="this.media='all'">
+        <link defer rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
+        <link defer rel="stylesheet" href="https://use.fontawesome.com/releases/v5.12.1/css/all.css" media="print" onload="this.media='all'">
+        <link rel="stylesheet" href="/static/cdi_iprep/css/mobile/base.min.css?v=f4d72e7b436a0bcc7ded392e40e9f1cd">
+
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+        <script defer src="https://cdn.jsdelivr.net/npm/jquery.cookie@1.4.1/jquery.cookie.min.js"></script>
+        <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular.min.js" defer></script>
+        
+        <script type="text/javascript">
+            (function(i,s,o,g,r,a,m,n){i.moengage_object=r;t={};q=function(f){return function(){(i.moengage_q=i.moengage_q||[]).push({f:f,a:arguments})}};f=['track_event','add_user_attribute','add_first_name','add_last_name','add_email','add_mobile','add_user_name','add_gender','add_birthday','destroy_session','add_unique_user_id','moe_events','call_web_push','track','location_type_attribute'],h={onsite:["getData","registerCallback"]};for(k in f){t[f[k]]=q(f[k])}for(k in h)for(l in h[k]){null==t[k]&&(t[k]={}),t[k][h[k][l]]=q(k+"."+h[k][l])}a=s.createElement(o);m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m);i.moe=i.moe||function(){n=arguments[0];return t};a.onload=function(){if(n){i[r]=moe(n)}}})(window,document,'script','https://cdn.moengage.com/webpush/moe_webSdk.min.latest.js','Moengage')
+
+            
+            Moengage = moe({
+                app_id:"",
+                debug_logs: 0
+            });
+            
+        </script>
+        
+        <script src="/static/cdi_iprep/js/mobile/menu_desktop.js?v=9fe0785a8d82501abb44b287402f2103" defer></script>
+        
+        
+
+<title>{{ data['L2_name'] }} &#8211; {{ r_data['name_brand'] }}</title>
+<meta property="og:title" content="{{ data['L2_name'] }} - {{ r_data['name_brand'] }}"/>
+<meta name="twitter:title" content="{{ data['L2_name'] }} - {{ r_data['name_brand'] }}"/>
+
+
+<link rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'" href="/static/cdi_iprep/css/mobile/ecatalog_L2Single.css?v=1bf91a4d589732407a4e03368083d205">
+<link rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'" href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&display=swap">
+<script>
+Moengage.track_event("view_Category_L2", {
+"Name": "{{ data['L2_name'] }}",
+"L2_id": "{{ data['L2_id'] }}",
+"Parent_L1": "{{ data['L1_name'] }}",
+"Parent_L0": "{{ data['L0_name'] }}"
+});
+Moengage.add_user_attribute("last_viewed_l2_id", "{{ data['L2_id'] }}")
+Moengage.add_user_attribute("last_viewed_l2_url", window.location.href)
+</script>
+
+        
+        <script async src="https://www.googletagmanager.com/gtag/js?id=UA-77283231-2"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'UA-77283231-2');
+        </script>
+        
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'UA-77283231-6');
+        </script>
+        
+        
+        
+        
+    </head>
+<body ng-app="TestSeries">
+    <content>
+        <div id="ajaxLoadingSignUpBase" class="update_loading">
+                <img src="/static/images/gif/loading.gif?v=aa73183f96aa5e6acf1ed11f76680221" alt="loader_img" />
+        </div>
+        
+<div id="ng_cotroller_div" class="mob_landing_page" ng-controller="TestDetailsCtrl" ng-init="load()">
+<div ng-if="ajaxLoading" class="update_loading">
+<center><img src="/static/images/gif/loading.gif?v=aa73183f96aa5e6acf1ed11f76680221" alt="loader_img" /></center>
+</div>
+<div class="mobEx_Series_Breadcrumb">
+<div class="container">
+
+</div>
+</div>
+
+<div class="mobExm_tab" ng-if="false" >
+<button class="mobExm_tablink" ng-repeat="x in all_test.L3" ng-bind="x.name" ng-click="load_another_data(x.name, x.url)" ng-class="((sub_data.name == x.name) ? 'active' : '')"></button>
+</div>
+<div class="exam_course_pattern" >
+<div class="container">
+<div class="row exam_course_pattern_start">
+<div class="tspattern_desktop_view">
+
+    
+<div class="col-xs-12 col-sm-8 col-md-9 " style="padding-right: 0; padding-left: 0;">
+<div class="exam_course_test_section" ng-if="FirstElement.length > 0">
+<div class="getTs_About_div" id="{{!transformSpace(FirstElement[0])}}">
+<h2 class="getTs_AbtHeading" ng-bind="FirstElement[1]"></h2>
+<p id="firstAbout" class="getTs_AbtText mobile_ContentTab" ng-bind-html="toTrustedHTML(FirstElement[2])"></p>
+<span id="read_more"><a href="javascript:void(0);" ng-click="readMore()" ng-bind='vernacularStaticTextContent["read_more"]'> </a></span>
+</div>
+</div>
+
+<div class="exam_course_test_section" ng-if='!planScreen'>
+<div class="getTs_About_div" id="TS_exam_testSeries">
+<div class="tests_div" ng-show="ajaxLoading"></div>
+
+
+<div class="tab-navigation">
+    
+  
+    <div class="tab">
+      <button style="overflow: scroll;font-size: 16px; color: rgb(201, 201, 201);" class="tablinks nav-item " ng-repeat="x in all_test.L3" label="x.name" for="exam{{!$index}}" ng-bind="x.name" ng-click="load_another_data(x.name, x.url);" ng-class="((sub_data.name == x.name) ? 'active' : '')">
+          {{!x.name}}</button>
+    </div>
+</div>
+  
+<script>
+    function moveNavigation(byX) {
+      var navigation= document.getElementsByClassName("tab")[0];
+      navigation.scrollLeft= navigation.scrollLeft + byX;
+    }</script>
+
+
+<div id="physics" class="quest_topictabcontent">
+<div ng-if="zero_L5" class="tst_exam_topic_papers">
+<center><h3 ng-bind='vernacularStaticTextContent["coming"]'></h3></center>
+</div>
+<div class="tst_exam_topic_papers">
+    <div class="tst_exam_MainExam" ng-repeat="sub in sub_data.L4" ng-style="{'border':( (sub.L5.length <= 1) && (sub.L5[0][0] == sub.name || sub.L5[0][0] == null) ) ? 'unset' : ''}" ng-init="( (sub.L5.length <= 1) && (sub.L5[0][0] == sub.name) ) || (sub_data.L4.length==1 && $index==0) ? showValue=true : showValue=false" ng-show="(($index > 9) ? moreValue : true)">
+    <div class="exam_course_test_paper tst_exam_topic_name" ng-show="( (sub.L5.length <= 1) && (sub.L5[0][0] == sub.name || sub.L5[0][0] == null) ) ? false : true" ng-click="showValue=!showValue;">
+    <div class="TS_free_ribbon" ng-if="sub.free>0 && !sub_data.package_bought">
+    <span class="TS_free_content"><span ng-bind="sub.free"></span> <span ng-bind='vernacularStaticTextContent["free_test"]'></span><span ng-if="sub.free>1">s</span></span>
+    </div>
+    <div class="tst_exam_topic_name_lft">
+    <h3 title="{{!sub.name}}" ng-bind="sub.name" style="color: #212121;font-size: 14px;"></h3>
+    <p><span ng-bind="sub.L5.length"></span> <span ng-bind='vernacularStaticTextContent["test_paper"]'></span><span ng-if="sub.L5.length>1">s</span></p>
+    </div>
+    <div class="tst_exam_topic_name_right">
+    <p class="hidden-content-reveal"><i ng-class="((showValue == false) ? 'fa fa-angle-down' : 'fa fa-angle-up')"></i></p>
+    </div>
+    </div>  
+    <div class="tst_SubExam_list" ng-show="showValue" ng-style="{'border-top':( (sub.L5.length <= 1) && (sub.L5[0][0] == sub.name || sub.L5[0][0] == null) ) ? 'unset' : ''}">
+    <div class="quest_paper_nobtabcontent hidden-content {{!paper[4] == 1?'quest_paper_startBg':'quest_paper_UnlockBg'}}" ng-repeat="paper in sub.L5" style="padding-left: 4%;">
+    <div class="exam_course_test_paper" style="background-color: white;">
+    <div class="exam_course_test_paper_name">
+    
+    <h3 title="{{!paper[0]}}" ng-bind="paper[0]" style="font-size: 14px; color: #212121;"></h3>
+    <p>
+        <span ng-bind="paper[1]"></span>
+        <span ng-bind='vernacularStaticTextContent["question"]'></span>
+        &nbsp;&nbsp;
+        <span ng-bind="paper[2] | ceil"></span>
+        <span ng-bind='vernacularStaticTextContent["marks"]'></span>
+        &nbsp;&nbsp;
+        <span ng-bind="min_converter(paper[3])"></span></p>
+    </div>
+    <div class="exam_course_test_paper_start" ng-if="paper[4] == 1">
+    <p class="lang_style">
+    </p>
+    
+    <a class="tst_reAtmptLink" ng-if="paper[7] && !all_test.disallow_reattempt" target="_self" ng-href="{{!paper[5]}}" rel="nofollow" ng-click='re_attemptMoengageEvent(paper);' ng-bind='vernacularStaticTextContent["re_attempt"]'></a>
+    <a ng-if="!paper[7] || all_test.disallow_reattempt" target="_self" ng-href="{{!paper[5]}}" rel="nofollow" ng-click='freeTestMoengageEvent(paper);' ng-bind='vernacularStaticTextContent["start_test"]'></a>
+    
+    </div>
+    <div class="exam_course_test_paper_start test_paper_unlock" style="padding-left: 7%; position: relative; top: -34px;" ng-if="paper[4] != 1">
+        <a ng-click="show_pk();goToUnlock('unlockTest')" style="font-size: large;">
+            <img src="/static/cdi_iprep/images/lock.svg" alt="lock">
+            
+        </a>
+    </div>
+    </div>
+    </div>
+    </div>
+    </div>
+    </div>
+     
+    
+<div ng-show="sub_data.mt_coming && (moreValue || (sub_data.L4.length < 11 && sub_data.L4.length > 0))">
+<center class="font-weight-bold"><h4><b ng-bind='vernacularStaticTextContent["more_text_block"][0]'></b></h4></center>
+</div>
+</div>
+<div class="getTs_moreChapter" ng-if="(sub_data.L4.length > 10)" ng-click="show_all_data();updateCord();" ng-show="moreValue == false">
+<a href="" id="loadMore_test">{{!vernacularStaticTextContent["more_text_block"][1]}}<span ng-bind="sub_data.L4.length - 10"></span> <span ng-bind='vernacularStaticTextContent["more_text_block"][2]'></span><span ng-if="sub_data.L4.length > 11">s</span> +</a>
+</div>
+</div>
+</div>
+<div class="exam_course_test_section" ng-if="leftSideBar.length>0">
+<div class="getTs_About_div">
+<div id="{{!transformSpace(leftBarD[0])}}" ng-repeat="leftBarD in leftSideBar">
+<h2 class="getTs_AbtHeading getTs_headingTwo" ng-bind="leftBarD[1]"></h2>
+<p class="getTs_AbtText" ng-bind-html="toTrustedHTML(leftBarD[2])"></p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div id="footer"></div>
+</div>
+
+<div ng-if="noPackMsg">
+<h2 class="text-center" ng-bind="noPackMsg"></h2>
+</div>
+
+<span ng-if='planScreen == true'>
+    <img src="/static/cdi_iprep/images/arrow-left.svg" ng-click="hidePlan()" style="vertical-align: bottom;" height="25px" width="25px" alt="back">
+<p style="display: inline; font-size: 18px;">
+    Select your plan
+</p>
+</span>
+
+<hr>
+<div class="tsP_package" ng-if="pk && !ajaxLoadingPk && planScreen">
+    <div class="container">
+    <div class="row" id="package_section">
+    <div class="col-xs-12 col-sm-12 col-md-12">
+        <div class="tsUn_pkg_bundle">                     
+        <div ng-repeat="freshSinglePackage in freshPackageData" ng-class="currentPackageIndex == $index ? 'active' : ''"
+            ng-click="fetchSinglePackage($index)">
+        <a ng-bind="freshPackageData[$index].name" style="font-size: 16px;font-weight: bold;color: #212121; text-decoration: none;"></a>
+
+        <div class="tab-content tsUn_pkg_bundleOpen" style="border: 2px solid #0077FF; border-radius: 14px;margin-top: 12px;margin-bottom: 24px;">
+            <div class="tab-pane fade in active">
+            <div class="pkg_bundleName">
+                <div class="pkg_bundleListing" style="overflow-x: hidden;">
+                <h3 class="testSunlock_heading tsUn_pkgKey" style="font-size: 16px;"
+                ng-if="freshPackageData[$index].name == 'Mega Package'"
+                ng-bind='vernacularStaticTextContent["block_3_headings"][0]'>
+                </h3>
+                <h3 class="testSunlock_heading tsUn_pkgKey" style="font-size: 16px;"
+                    ng-if="freshPackageData[$index].name == 'Premium Package'"
+                    ng-bind='vernacularStaticTextContent["block_3_headings"][1]'>
+                </h3>
+                <div ng-if="freshSinglePackageData.bundle_id != bundlePackage.ts_package_bundle_id">
+                    <h3 class="testSunlock_heading tsUn_pkgKey" style="font-size: 16px;"
+                        ng-if="freshPackageData[$index].name != 'Mega Package' && freshPackageData[$index].name != 'Premium Package'"
+                        ng-bind='vernacularStaticTextContent["block_3_headings"][2]'>
+                    </h3>
+                </div>
+                </div>
+                <div class="tsUn_pkg_block">
+                    <div class="tsUn_pkgPrice" ng-show="data[2]==365"
+                                ng-repeat="data in freshPackageData[$index].varieties"
+                                ng-class="data[4]?'tsUn_MostPopular_div':''"
+                                >
+                                <span class="tsUn_pkgDiscTag"
+                                    ng-bind="'Save ' + pack_discount(data[0], data[1])+'%'">
+                                </span>
+                    <input style="position: relative; float: right; top: -34px; height: 16px; width: 16px;"
+                     type="radio" id="normal_{{!($index+1)}}" name="radio-group-normal" ng-model="packPrice"
+                      ng-value="data[3]" ng-change="setTestNo(packPrice)"
+                         
+                      >
+                        <label for="normal_{{!($index+1)}}" style="position: relative; top: 195px;">
+                            <p class="tsUn_pkgHeading tsUn_pkgDays" style="font-size: 12px;"><span
+                                    class="tsUn_pkgFont" ng-bind="data[2]"></span>
+                                <span
+                                    ng-bind='vernacularStaticTextContent["block_3_para_text"][3]'></span>
+                            </p>
+                            <p class="tsP_paper_price">
+                                <span class="tsP_priceless" style="font-size: 16px;" ng-bind="'₹'+data[0]"></span>
+                                <span style="font-size: 16px;" class="tsP_realprice" ng-if="data[1]>data[0]">
+                                    <span class="tsP_realprice_line">
+                                        <span ng-bind="'₹'+data[1]"></span>
+                                    </span>
+                                </span>
+                            </p>
+                        </label>
+                    </div>
+                    </div>
+                <div style="margin-top: -95px;">
+                    <p>
+                        <div class="paidPlan access">1</div>
+                        <span class="accessSpan">You get all access</span>
+                        <h6 style="color: #666666;margin-left: 30px;">Unlimited learning from industry experts.</h6>
+                    </p>
+                    <p>
+                        <div class="paidPlan courses">2</div>
+                        <span class="accessSpan">Structured courses</span>
+                        <h6 style="color: #666666;margin-left: 30px;">Unlimited learning from industry experts.</h6>
+                    </p>
+                    <p>
+                        <div class="paidPlan tests">3</div>
+                        <span class="accessSpan">Practice and Tests</span>
+                        <h6 style="color: #666666;margin-left: 30px;">Unlimited learning from industry experts.</h6>
+                    </p>
+                </div>
+            </div>
+            </div>
+        </div>
+        </div>
+        <div class="pkg_bundlePag_Select">
+            <div class="tsP_disc_getButton"><button type="button"
+                    class="btn center-block" ng-click="redirectPack()"
+                    ng-bind='vernacularStaticTextContent["block_3_para_text"][5]'></button>
+            </div>
+</div>
+
+        
+       
+        </div>
+        <div class="bundle_pack_bottomFixed" style="text-align: center;"
+            ng-if="freshSinglePackageData.bundle_id === bundlePackage.ts_package_bundle_id">
+            <div class="container">
+                <div class="row" style="background-color: #f7f7f7; font-family: 'Inter';">
+                    <div class="col-sm-12 col-md-12">
+                        <div ng-if="selectedTsPack.id !== 0 || selectedBookPack.id !== 0 || selectedPiPack.id !== 0"
+                            class="col-md-3 col-sm-3"><strong>Total: <span
+                                    style="font-size:18px;color: #57bd69;">₹<span
+                                        ng-bind="selectedTsPack.pack[0] + selectedBookPack.pack[2] + selectedPiPack.pack[2]"></span></span></strong>
+                        </div>
+                    </div>
+                </div>
+                <div class="row bundle_pack_bottomFixed_content">
+                    <div class="col-md-3 col-sm-3 footer_package_box"
+                        ng-if="selectedTsPack.id !== 0">
+                        <div><strong>Test Series</strong></div>
+                        <div><span class="selectedBundlePackagePrice">₹<span
+                                    ng-bind="selectedTsPack.pack[0]"></span></span></div>
+                    </div>
+                    <div class="col-md-1 col-sm-1 footer_package_box"
+                        ng-if="(selectedTsPack.id !== 0 && selectedBookPack.id !== 0) || (selectedTsPack.id !== 0 && selectedPiPack.id !== 0)"
+                        style="justify-content: center; font-size: 2rem; color: #57bd69; padding: 0;">
+                        <div><strong>+</strong></div>
+                    </div>
+                    <div class="col-md-3 col-sm-3 footer_package_box"
+                        ng-if="selectedBookPack.id !== 0">
+                        <div><strong>Book</strong></div>
+                        <div><span class="selectedBundlePackagePrice">₹<span
+                                    ng-bind="selectedBookPack.pack[2]"></span></span></div>
+                    </div>
+                    <div class="col-md-1 col-sm-1 footer_package_box"
+                        ng-if="(selectedBookPack.id !== 0 && selectedPiPack.id !== 0)"
+                        style="justify-content: center; font-size: 2rem; color: #57bd69; padding: 0;">
+                        <div><strong>+</strong></div>
+                    </div>
+                    <div class="col-md-3 col-sm-3 footer_package_box"
+                        ng-if="selectedPiPack.id !== 0">
+                        <div><strong>Mock Interview</strong></div>
+                        <div><span class="selectedBundlePackagePrice">₹<span
+                                    ng-bind="selectedPiPack.pack[2]"></span></span></div>
+                    </div>
+                    <div style="display: flex; flex-direction:column; justify-content:center;"
+                        class="col-md-3 col-sm-3"
+                        ng-if="selectedTsPack.id !== 0 || selectedBookPack.id !== 0 || selectedPiPack.id !== 0">
+                        <span style="float: left;vertical-align: middle;"
+                            ng-click="redirectBundlePack()"
+                            class="fa fa-arrow-circle-right fa-2x green-icon"
+                            aria-hidden="true"></span>
+                    </div>
+                    <div class="col-md-12 col-sm-12"
+                        ng-if="selectedTsPack.id === 0 && selectedBookPack.id === 0 && selectedPiPack.id === 0">
+                        <p style="margin-top:10px;">Please select atleast one pack</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div>
+
+        
+     </div>
+    </div>
+
+</div>
+
+</div>
+
+<div hidden>
+<p id="L0_id">{{ data['L0_id'] }}</p>
+<p id="L0_name">{{ data['L0_name'] }}</p>
+<p id="L1_name">{{ data['L1_name'] }}</p>
+<p id="L1_url">{{ data['L1_url'] }}</p>
+<p id="L2_name">{{ data['L2_name'] }}</p>
+<p id="seo_l2_name">{{ data['L2_name'] }} Mock Tests</p>
+<p id="descPath">/static/json/l2_single_pages/161/{{ data['L2_id'] }}.json</p>
+<p id="prevDescPath">{{ data['priv_L2Single_desc_path'] }}</p>
+<p id="brand_name">{{ r_data['name_brand'] }}</p>
+<div hidden id="L0_url">banking</div>
+<div hidden id="L0_name">{{ data['L0_name'] }}</div>
+</div>
+<script>
+jQuery(document).ready(function($){
+$('.lead_scroll').on('click', function(e){
+var scrollTopStoppingPoint = 100;
+$('html, body').animate({ scrollTop: ($('#quizes-section').offset().top - scrollTopStoppingPoint) }, 'slow');
+return false;
+});
+$("#head_div").click(function () {
+if($(this).attr("id") == "head_div"){
+if ( $( physics_quiz ).is( ":hidden" ) ) {
+$( physics_quiz ).slideDown( "slow" );
+$("#down_up_icon").attr('class', 'fa fa-caret-up');
+}
+else {
+$( physics_quiz ).slideUp( 'slow');
+$("#down_up_icon").attr('class', 'fa fa-caret-down');
+}
+}
+});
+$('#M_examPopup').show();
+var title = document.getElementById('L2_name').textContent;
+var brand_name = document.getElementById('brand_name').textContent;
+$(window).click(function(event) {
+if(event.target.id != 'showNewMenu') {
+$(".TStopic_sub_links").slideUp();
+}
+});
+$("#showNewMenu").click(function(){
+$(".TStopic_sub_links").slideToggle();
+});$('.mobEx_partner_logo_Slider').multislider({duration: 1500,interval: 5000,slideAll: false});});
+setTimeout(function(){$(".tsUn_ExamScroll").scroll(function(){var a=$(this);a[0].scrollTop+a[0].clientHeight>=a[0].scrollHeight?a[0].nextElementSibling.style.display="none":0<a[0].scrollTop?(a[0].previousElementSibling.style.display="block",a[0].nextElementSibling.style.display="block"):0==a[0].scrollTop&&(a[0].previousElementSibling.style.display="none")}),$(".un_pkg_up").click(function(){$(this).next().animate({scrollTop:"-=80px"})}),$(".un_pkg_down").click(function(){$(this).prev().animate({scrollTop:"+=80px"})})},1000);
+window.onscroll = function() {
+var header = document.getElementById("ts_contentNav");
+if(header != null)
+if (window.pageYOffset > header.offsetTop) {
+header.classList.add("ContentNav_sticky");
+} else {
+header.classList.remove("ContentNav_sticky");
+}
+};
+</script>
+
+<script src="/static/cdi_iprep/js/mobile/ecatalog_L2Single.js?v=a8fbc6bc86cfea27302355fc31ef6f8b" defer></script>
+
+    </content>
+    <script src="/static/cdi_iprep/js/mobile/multislider.min.js?v=8be3e2eac2b53e6789178fb7b9859ca7"></script>
+    
+    <script defer src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/js/bootstrap.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular-animate.min.js" defer></script>
+    <script defer type="text/javascript" src="https://cdn.jsdelivr.net/npm/lozad/dist/lozad.min.js"></script>
+    
+    <script>
+        jQuery(document).ready(function($) {
+            const observer = lozad();
+            observer.observe();
+            $(".tsN_rgt_List").css('display', 'inline-block');
+            $("head").append(`<link rel="canonical" href="${location.origin+location.pathname}">`);
+            $("#admin_li").css('display', 'block');
+            $(".alert_container").css('display', 'table-cell');
+            $(window).click(function(event) {
+                if (event.target.id == "menu_overlay") {
+                    closeNav();
+                }
+            });
+        });
+    </script>
+
+<script>
+       function openNav() {
+          document.getElementById("tsN_sidebar").style.width = "270px"; 
+          document.getElementById("menu_overlay").style.display = "block";
+        }
+
+        function closeNav() {
+            document.getElementById("tsN_sidebar").style.width = "0";
+            document.getElementById("menu_overlay").style.display = "none";
+        }
+        //phone nob
+        function mob_ts_mobNob() {
+            var popup = document.getElementById("tsN_nob_modal");
+             popup.classList.toggle("show");
+        }
+        //exam list	
+        $(".tsN_more_sublist").hide();
+        $(".tsN_more_exm_name").show();
+    
+        $('.tsN_more_exm_name').click(function(){
+            $( this ).find(".tsN_more_sublist").slideToggle();
+            $('.tsN_more_exm_list > li > a').addClass('active');
+        });
+    
+        //input box dropdown
+    
+            $("form[name=size-form]").submit(function(e) {
+                if ($(this).find("li.select").length == 0) {
+                    alert( "Please select exam" );
+                    e.preventDefault();
+                }
+            });
+    
+    </script>
+    
+    <script>
+        function notify_mo_engage_user_login_signup(auth_type, source, event_success, error_msg='') {
+            // NOTE : This function is also used in response of google and facebook login so on removing this function keep in mind to remove from there as well.
+            let next_link = getUrlArgument("next");
+            if (event_success) {
+                $.get("/api/v2/mytests/profilecard", function(response){
+                    if (response.status) {
+                        try {
+                            Moengage.add_user_name(response.result.data.name);
+                            Moengage.add_email(response.result.data.email);
+                            Moengage.add_mobile(response.result.data.phone_no);
+                            Moengage.add_user_attribute("address", response.result.data.address);
+                            Moengage.add_unique_user_id(response.result.data.user_id);
+                            Moengage.track_event(auth_type, {
+                                'type': 'success',
+                                'source': source
+                            }).then(function() {
+                                if (next_link) {
+                                    window.location.href = next_link;           
+                                }
+                                else {
+                                    window.location.reload();
+                                }
+                            });
+                        } catch(err) {
+                            console.log("Moengage Error : " + err);
+                            if (next_link) {
+                                window.location.href = next_link;           
+                            }
+                            else {
+                                window.location.reload();
+                            }
+                        }
+                    }
+                }).fail(function(error) {
+                    Moengage.track_event(auth_type, {
+                        'type': 'failed',
+                        'error': `Error HTTP Status: ${error.status}`,
+                        'source': source
+                    });
+                    console.log("Something went wrong! Please try again later!");
+                });
+            }
+            else {
+                Moengage.track_event(auth_type, {
+                    'type': 'failed',
+                    'error': error_msg,
+                    'source': source
+                });
+            }
+        }
+
+        // function to decode and get query argument in url based on key, if present
+        function getUrlArgument(arg) {
+            var vars = {};
+            var parts = window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function(m,key,value) {
+                vars[key] = value;
+            });
+            if (arg in vars) {
+                return decodeURIComponent(vars[arg]);
+            }
+            return "";
+        }
+
+		Moengage.add_user_attribute("last_viewed_url", window.location.href)
+        Moengage.add_user_attribute("dashboard", window.location.href);
+	</script>
+    <script>
+    if(window.location.host === 'app.onlinepcmb.com') {
+        // This is a very dirty solution to meet the requirements of the client that was procured without Tech team approval. Not at all proud of this solution and needs to be fixed later.
+        $('#footer_article_heading_student, #footer_article_heading_blog').html("Blogs");
+        $('#footer_article_heading_business, #footer_article_heading_advertise').html("Achievers");
+    } else if(window.location.host === "testseries.prepp.in") {
+        $("#signup_button").hide();
+    } else if(window.location.host === 'testseries.gurbiz.com') {
+        $('#phoneMenu').attr('href',($('#phoneMenu').attr('href')).replace('+91-', ''));
+    }
+    </script>
+</body>
+
+</html>
