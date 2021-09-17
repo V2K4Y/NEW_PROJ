@@ -7308,18 +7308,35 @@ class GenericHandler(BaseHandler):
                     return self.write_api_response("Token already exists")
 
         elif action == 'get_scheduled_live_classes_for_user':
-            # In the below query we send only those schedules which were assaigned to the user within the past 12 hours.
-            # We choose 12 hours considering that a session can go max upto 12 hours from the "meeting_scheduled_date" which a user who might
-            # have missed joining at the start, and now needs to join it again from the scheduled history.
+            '''
+            Major DB query requirements:
+                Don't send schedules that are older than 12 hours from current time
+                -------------------------------------------------------------------
+                We choose 12 hours considering that a session can go max upto 12 hours from the "meeting_scheduled_date" which a user who might
+                have missed joining at the start, might need to join it again from the scheduled history.
+
+                Deciding whether a schedule should be considered active
+                -------------------------------------------------------
+                The query should return an attribute "is_meeting_active", which will affect the behaviour of applications consuming this API.
+                A schedule kept in table "eg_zoom_scheduled_live_classes" is considered active only under 2 situations:
+                    1. If the value of table column "zoom_account_id" of that schedule in not NULL.
+                       This situation implies that the a class is going on, and hence we can directly conclude that the schedule as active.
+
+                    2. If the value of table column "zoom_account_id" of that schedule in NULL, but the table column "meeting_scheduled_date" is more than the variable "minimum_allowed_scheduled_time_without_host".
+                       This situation implies that the schedule belongs to a future time which has not come yet. Also do note that the value of "minimum_allowed_scheduled_time_without_host" is calculated
+                       considering the margin of "MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST" as well, to make it more realistic.
+            '''
+            minimum_allowed_scheduled_time_without_host = getCurrentTime() - timedelta(seconds=int(os.getenv('MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST')))
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT SLC.ID AS schedule_id, SLC.lecture_name, SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.meeting_scheduled_date::TEXT, SLC.duration_minutes, SLC.zoom_account_id IS NOT NULL AS is_meeting_active
+                    SELECT SLC.ID AS schedule_id, SLC.lecture_name, SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.meeting_scheduled_date::TEXT, SLC.duration_minutes, 
+                           (SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $3)) AS is_meeting_active
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     INNER JOIN eg_%s_group_user_map AS GUM ON GUM.user_group_id = SLC.user_group_id
                     WHERE SLC.origin_wl_id = $1 AND GUM.user_id = $2 AND SLC.meeting_scheduled_date >= (NOW() at TIME ZONE 'UTC' - INTERVAL '12 HOURS')
                     ORDER BY SLC.meeting_scheduled_date DESC;
                     ''' % self.eg_hosttable_prefix
-                db_result_data = await connection.fetch(q, self.eg_hosttable_prefix, self.current_user)
+                db_result_data = await connection.fetch(q, self.eg_hosttable_prefix, self.current_user, minimum_allowed_scheduled_time_without_host)
             response_ds = [[_['lecture_name'], _['zoom_meeting_id'], _['zoom_meeting_password'], _['meeting_scheduled_date'], _['duration_minutes'], _['schedule_id'], _['is_meeting_active']] for _ in db_result_data]
             return self.write_api_response(response_ds)
 

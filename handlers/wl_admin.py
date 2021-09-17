@@ -9892,27 +9892,176 @@ class LiveClasses(BaseHandler):
             }
             return jwt.encode(payload, api_secret, algorithm="HS256").decode("utf-8")
 
-        async def getNewMeetingDetails(jwt_token, lecture_name, schedule_date, duration_minutes):
+        async def assaignZoomAccountToScheduleAndGetMeetingDetails(schedule_id, user_batch_id=None, lecture_name=None):
+            '''
+            • The function's main idea is to  assaign zoom account to an existing schedule and return meeting details in a fixed format.
+              While assigning a zoom account it does below checks:
+                1. Check if live class feature is enabled
+                2. Check if the quota is available to schedule a new meeting
+                3. Check if the schedule isn't older than "minimum_allowed_scheduled_time_without_host" (which is calculated using env variable "MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST").
+                   The importance of this check is to ensure that new zoom account cannot be assigned to an old schedule which has no relevance.
+                   Hence it creates a constraint that zoom account can be scheduled to only currently allowed schedules or upcoming schedules.
+
+            • When the argument "schedule_id" is None, then a new schedule is is created in table "eg_zoom_scheduled_live_classes" based on the values passed in other arguments "user_batch_id" and "lecture_name".
+              In other cases, when "schedule_id" is not None, then we dont need any other data to be passed to this function. This design is inherent to the function.
+
+            • In some case, when "schedule_id" is not None, and zoom account has already been assaigned then we directly return meeting details.
+
+            • Function's return is a tuple of following form: (status, error_msg, meeting_details)
+              Their datatypes are mentined below:
+                • status: Boolean,
+                • error_msg: String
+                • meeting_details: {
+                    'schedule_id': Integer,                         # We are considering to add this for cases when originally it was "None" and a new schedule got created in this function
+                    'meeting_id': String,
+                    'password': String,
+                    'host_email': String,
+                    'lecture_name': String,
+                    'user_batch_id': Integer,
+                    'zoom_jwt_api_key': String,
+                    'zoom_jwt_api_secret': String
+                }
+              When "status" is false, then "meeting_details" becomes "None", and an accurate meesage is present in "error_msg" describing the issue.
+              And when "status" is true, then "error_msg" is None.
+            '''
+            async with self.settings['pool'].acquire() as connection:
+                # Return immediately if zoom account is already assaigned to the schedule.
+                # This can happen, when host might have exited the session by mistake and now trying to log back into it.
+                if schedule_id is not None:
+                    q = '''
+                        SELECT SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.zoom_meeting_host_email,
+                               SLC.lecture_name, SLC.user_group_id, ZAP.zoom_jwt_api_key, ZAP.zoom_jwt_api_secret
+                        FROM eg_zoom_scheduled_live_classes AS SLC
+                        INNER JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.ID = SLC.zoom_account_id
+                        WHERE SLC.ID = $1 AND SLC.origin_wl_id = $2;
+                        '''
+                    db_result_zoom_assigned_schedule_details = await connection.fetchrow(q, schedule_id, self.eg_hosttable_prefix)
+                    if db_result_zoom_assigned_schedule_details:
+                        meeting_details = {
+                            'schedule_id': schedule_id,
+                            'meeting_id': db_result_zoom_assigned_schedule_details['zoom_meeting_id'],
+                            'password': db_result_zoom_assigned_schedule_details['zoom_meeting_password'],
+                            'host_email': db_result_zoom_assigned_schedule_details['zoom_meeting_host_email'],
+                            'lecture_name': db_result_zoom_assigned_schedule_details['lecture_name'],
+                            'user_batch_id': db_result_zoom_assigned_schedule_details['user_group_id'],
+                            'zoom_jwt_api_key': db_result_zoom_assigned_schedule_details['zoom_jwt_api_key'],
+                            'zoom_jwt_api_secret': db_result_zoom_assigned_schedule_details['zoom_jwt_api_secret']
+                        }
+                        return True, None, meeting_details
+
+                async with connection.transaction():
+                    # STEP 1: Check if client has quota to host live class
+                    q = '''
+                        SELECT x2.max_allowed_schedules, x1.total_active_schedules >= x2.max_allowed_schedules AS live_class_quota_exhausted
+                        FROM (
+                            SELECT COUNT(1) AS total_active_schedules
+                            FROM eg_zoom_scheduled_live_classes
+                            WHERE origin_wl_id = $1 AND zoom_account_id IS NOT NULL
+                        ) AS x1, (
+                            SELECT meta_value::INTEGER AS max_allowed_schedules
+                            FROM eg_whitelabel_client_features
+                            WHERE client_id = $1 AND meta_key = 'ft_allow_live_classes'
+                        ) AS x2;
+                        '''
+                    db_result_live_class_quota = await connection.fetchrow(q, self.eg_hosttable_prefix)
+                    if db_result_live_class_quota is None:
+                        # We get "None" only when the subquery "x2" has no rows due to which the overall query "q" returns "None"
+                        # The subquery "x1" in the worst case will return 0, which will not contribute to overall query "q" returning "None"
+                        msg = "Live class is not enabled for your portal."
+                        return False, msg, None
+                    elif db_result_live_class_quota['live_class_quota_exhausted']:
+                        msg = "Your plan allows having only %s active live class at a time. Contact your support representative to increase this quota." % db_result_live_class_quota["max_allowed_schedules"]
+                        return False, msg, None
+                    # STEP 2: Get details of the schedule in order to pass genuine values to Zoom API as it will get reflected in host's browser, and attendees android apps.
+                    if schedule_id is None:
+                        # Control coming here implies that its a direct go live case
+                        if user_batch_id is None or not lecture_name:
+                            msg = "For direct go live cases, it is mandatory to pass user_batch and lecture_name"
+                            return False, msg, None
+                        meeting_schedule_date = getCurrentTime()
+                        q = '''
+                            INSERT INTO eg_zoom_scheduled_live_classes(origin_wl_id, scheduler_user_id, user_group_id, lecture_name, meeting_scheduled_date)
+                            VALUES($1, $2, $3, $4, $5)
+                            RETURNING ID;
+                            '''
+                        schedule_id = await connection.fetchval(q, self.eg_hosttable_prefix, self.current_user, user_batch_id, lecture_name, meeting_schedule_date)
+                        # The DS of "db_result_schedule_details" has to be of same form as returned by DB query for case when "schedule_id" is not None, just few lines below.
+                        db_result_schedule_details = {
+                            'user_batch_id': user_batch_id,
+                            'lecture_name': lecture_name,
+                            'meeting_scheduled_date': meeting_schedule_date,
+                            'duration_minutes': None,
+                        }
+                    else:
+                        q = '''
+                            SELECT user_group_id AS user_batch_id, lecture_name, meeting_scheduled_date, duration_minutes
+                            FROM eg_zoom_scheduled_live_classes
+                            WHERE ID = $1 AND origin_wl_id = $2;
+                            '''
+                        db_result_schedule_details = await connection.fetchrow(q, schedule_id, self.eg_hosttable_prefix)
+                        if db_result_schedule_details is None:
+                            msg = "Invalid schedule_id"
+                            return False, msg, None
+
+                        minimum_allowed_scheduled_time_without_host = getCurrentTime() - timedelta(seconds=int(os.getenv('MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST')))
+                        if db_result_schedule_details['meeting_scheduled_date'] < minimum_allowed_scheduled_time_without_host:
+                            msg = "Cannot start meeting as the schedule has expired"
+                            return False, msg, None
+
+                    # STEP 3: Get the next available zoom account from pool to host the live class and reserve it until details are updated back into "eg_zoom_scheduled_live_classes"
+                    #         We are reserving it so that during the time details are being procured, no other process hijacks it in between.
+                    q = '''
+                        SELECT ID AS zoom_account_id, zoom_jwt_api_key, zoom_jwt_api_secret
+                        FROM eg_zoom_accounts_pool
+                        WHERE is_meeting_active IS NOT true
+                        LIMIT 1;
+                        '''
+                    db_result_zoom_account = await connection.fetchrow(q)
+                    if not db_result_zoom_account:
+                        msg = "No active account available in the pool to schedule class"
+                        return False, msg, None
+                    q = "UPDATE eg_zoom_accounts_pool SET is_meeting_active = true WHERE ID = $1;"
+                    await connection.execute(q, db_result_zoom_account['zoom_account_id'])
+
+            jwt_token = await IOLoop.current().run_in_executor(None, getJWTToken, db_result_zoom_account['zoom_jwt_api_key'], db_result_zoom_account['zoom_jwt_api_secret'])
             req_headers = {
                 'Content-Type': 'application/json',
                 'Authorization': 'Bearer %s' % jwt_token
             }
             req_body = {
                 "type": 2,              # 2 implies "Scheduled Meeting"
-                "topic": lecture_name,
+                "topic": db_result_schedule_details['lecture_name'],
                 "timezone": "Asia/Calcutta",
-                "start_time": schedule_date.astimezone(tz.gettz('Asia/Kolkata')).strftime("%Y-%m-%dT%H:%M:00"),
-                "duration": duration_minutes,
+                "start_time": db_result_schedule_details['meeting_scheduled_date'].astimezone(tz.gettz('Asia/Kolkata')).strftime("%Y-%m-%dT%H:%M:00"),
+                "duration": db_result_schedule_details['duration_minutes'],
             }
             url = "https://api.zoom.us/v2/users/me/meetings"
             async with aiohttp.ClientSession() as session:
                 resp = await session.post(url, headers=req_headers, json=req_body)
                 resp_json = await resp.json()
-            return {
+
+            meeting_details = {
+                'schedule_id': schedule_id,
                 'meeting_id': str(resp_json['id']),
                 'password': resp_json['password'],
                 'host_email': resp_json['host_email'],
+                'lecture_name': db_result_schedule_details['lecture_name'],
+                'user_batch_id': db_result_schedule_details['user_batch_id'],
+                'zoom_jwt_api_key': db_result_zoom_account['zoom_jwt_api_key'],
+                'zoom_jwt_api_secret': db_result_zoom_account['zoom_jwt_api_secret']
             }
+
+            # Update the procured meeting details in table "eg_zoom_scheduled_live_classes" as well
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        UPDATE eg_zoom_scheduled_live_classes
+                        SET zoom_account_id = $1, zoom_meeting_id = $2, zoom_meeting_password = $3, zoom_meeting_host_email = $4
+                        WHERE ID = $5;
+                        '''
+                    await connection.execute(q, db_result_zoom_account['zoom_account_id'], meeting_details['meeting_id'], meeting_details['password'], meeting_details['host_email'], schedule_id)
+
+            return True, None, meeting_details
 
         async def sendNotificationToClassroom(pool, classroom_id, notification_title, notification_body, eg_activity_code, extra_data=dict()):
             async with pool.acquire() as connection:
@@ -9957,90 +10106,25 @@ class LiveClasses(BaseHandler):
 
         if action == "get_live_class_url":
             '''
-            Nature of the 3 body arguments accessed from request body are mention below:
-                • "user_batch_id" and "lecture_name" is exclusive to direct go live class
-                • "live_class_schedule_id" is exclusive to scheduled class (becaus the first 2 are supposed to be already retrievable from "live_class_schedule_id")
+            This action can accept maximum 3 body arguments: live_class_schedule_id, user_batch_id, lecture_name
+                • When "live_class_schedule_id" is available, it implies that we are openeing an existing scghedule and we don't expect arguments "user_batch_id" and "lecture_name"
+                • When "live_class_schedule_id" is not available it implies that we are directly going live, and therefore we look forward to arguments "user_batch_id" and "lecture_name"
             '''
-            user_batch_id = self.get_body_argument("user_batch_id", None)
-            lecture_name = self.get_body_argument("lecture_name", None)
             live_class_schedule_id = self.get_body_argument("live_class_schedule_id", None)
-            # Format procured data
             live_class_schedule_id = int(live_class_schedule_id) if live_class_schedule_id else None
-            user_batch_id = int(user_batch_id) if user_batch_id else None
 
             # Retrieve live class URL
             if live_class_schedule_id is None:
                 # Control here implies that we are directly going live
-                async with self.settings['pool'].acquire() as connection:
-                    # STEP 1: Check if client has quota to host live class
-                    q = '''
-                        SELECT x2.max_allowed_schedules, x1.total_active_schedules >= x2.max_allowed_schedules AS live_class_quota_exhausted
-                        FROM (
-                            SELECT COUNT(1) AS total_active_schedules
-                            FROM eg_zoom_scheduled_live_classes
-                            WHERE origin_wl_id = $1 AND zoom_account_id IS NOT NULL
-                        ) AS x1, (
-                            SELECT meta_value::INTEGER AS max_allowed_schedules
-                            FROM eg_whitelabel_client_features
-                            WHERE client_id = $1 AND meta_key = 'ft_allow_live_classes'
-                        ) AS x2;
-                        '''
-                    db_result_live_class_quota = await connection.fetchrow(q, self.eg_hosttable_prefix)
-                    if db_result_live_class_quota is None:
-                        # We get "None" only when the subquery "x1" has no rows due to which the overall query "q" returns "None"
-                        # The subquery "x2" in the worst case will return 0, which will not contribute to overall query "q" returning "None"
-                        msg = "Live class is not enabled for your portal."
-                        return self.write_api_response("", False, msg)
-                    elif db_result_live_class_quota['live_class_quota_exhausted']:
-                        msg = "Your plan allows having only %s active live class scheduled at a time. Contact your support representative to increase this quota." % db_result_live_class_quota["max_allowed_schedules"]
-                        return self.write_api_response("", False, msg)
-                    # STEP 2: Get the next available zoom account from pool to host the live class
-                    q = '''
-                        SELECT ID AS zoom_account_id, zoom_jwt_api_key, zoom_jwt_api_secret
-                        FROM eg_zoom_accounts_pool
-                        WHERE is_meeting_active IS NOT true;
-                        '''
-                    db_result_zoom_account = await connection.fetchrow(q)
-                    if not db_result_zoom_account:
-                        return self.write_api_response("", False, "No active account available in the pool to schedule class")
-
-                jwt_token = await IOLoop.current().run_in_executor(None, getJWTToken, db_result_zoom_account['zoom_jwt_api_key'], db_result_zoom_account['zoom_jwt_api_secret'])
-                meeting_details = await getNewMeetingDetails(jwt_token, lecture_name, getCurrentTime(), None)
-                meeting_details.update({
-                    'zoom_jwt_api_key': db_result_zoom_account['zoom_jwt_api_key'],
-                    'zoom_jwt_api_secret': db_result_zoom_account['zoom_jwt_api_secret'],
-                })
-
-                # Update DB for the newly allotted schedule
-                async with self.settings['pool'].acquire() as connection:
-                    async with connection.transaction():
-                        q = '''
-                            INSERT INTO eg_zoom_scheduled_live_classes(origin_wl_id, scheduler_user_id, user_group_id, zoom_account_id, zoom_meeting_id, zoom_meeting_password, zoom_meeting_host_email, lecture_name, meeting_scheduled_date)
-                            VALUES($1, $2, $3, $4, $5, $6, $7, $8, NOW() AT TIME ZONE 'UTC')
-                            RETURNING ID;
-                            '''
-                        live_class_schedule_id = await connection.fetchval(q, self.eg_hosttable_prefix, self.current_user, user_batch_id, db_result_zoom_account['zoom_account_id'], meeting_details['meeting_id'], meeting_details['password'], meeting_details['host_email'], lecture_name)
-                        q = "UPDATE eg_zoom_accounts_pool SET is_meeting_active = true WHERE ID = $1;"
-                        await connection.execute(q, db_result_zoom_account['zoom_account_id'])
-
+                lecture_name = self.get_body_argument("lecture_name")
+                user_batch_id = int(self.get_body_argument("user_batch_id"))
+                status, error_msg, meeting_details = await assaignZoomAccountToScheduleAndGetMeetingDetails(None, user_batch_id, lecture_name)
+                if not status:
+                    return self.write_api_response("", False, error_msg)
             else:
-                # Control here implies that we are opening a pre-scheduled class
-                async with self.settings['pool'].acquire() as connection:
-                    q = '''
-                        SELECT ZAP.zoom_jwt_api_key, ZAP.zoom_jwt_api_secret, SLC.user_group_id, SLC.zoom_account_id, SLC.zoom_meeting_id AS meeting_id,
-                               SLC.zoom_meeting_password AS password, SLC.zoom_meeting_host_email AS host_email, SLC.lecture_name
-                        FROM eg_zoom_scheduled_live_classes AS SLC
-                        INNER JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.ID = SLC.zoom_account_id
-                        WHERE SLC.ID = $1 AND SLC.origin_wl_id = $2;
-                        '''
-                    meeting_details = await connection.fetchrow(q, live_class_schedule_id, self.eg_hosttable_prefix)
-                    if meeting_details is None:
-                        return self.write_api_response("", False, "The meeting link has expired because it was inactive without host for %s seconds, after the start time." % os.getenv('MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST'))
-
-                    # Below 2 keys are not accessed from "meeting_details" details because they are oart of our business logic, and
-                    # more importantly "meeting_details" has to be of same form as received from function "getNewMeetingDetails()" (same happens when "live_class_schedule_id" is None)
-                    user_batch_id = meeting_details['user_group_id']
-                    lecture_name = meeting_details['lecture_name']
+                status, error_msg, meeting_details = await assaignZoomAccountToScheduleAndGetMeetingDetails(live_class_schedule_id)
+                if not status:
+                    return self.write_api_response("", False, error_msg)
 
             # Encode details and send back in URL
             role = "1"                      # 1 stands for "Host"
@@ -10051,26 +10135,26 @@ class LiveClasses(BaseHandler):
                 'zoom_meeting_id': meeting_details['meeting_id'],
                 'user_name': self.current_user_name,
                 'zoom_meeting_password': meeting_details['password'],
-                'live_class_schedule_id': live_class_schedule_id,
+                'live_class_schedule_id': meeting_details['schedule_id'],
                 'host_ping_duration_second': int(os.getenv('ZOOM_HOST_PING_DURATION_SECONDS')),
             }
             encoded_info = base64.b64encode(escape.json_encode(url_info).encode("utf-8")).decode("utf-8")
             live_class_url = "/wl_admin/live_classes?action=host_live_class&digest=%s" % encoded_info
 
             async def slave():
-                notification_title = "🔴 %s" % lecture_name
+                notification_title = "🔴 %s" % meeting_details['lecture_name']
                 notification_body = "You class is live. Click to join now."
                 await sendNotificationToClassroom(
                     self.settings['pool'],
-                    user_batch_id,
+                    meeting_details['user_batch_id'],
                     notification_title,
                     notification_body,
                     "2",
                     {
-                        'zoom_meeting_id': url_info['zoom_meeting_id'],
-                        'zoom_meeting_password': url_info['zoom_meeting_password'],
-                        'schedule_id': url_info['live_class_schedule_id'],
-                        'schedule_name': lecture_name
+                        'zoom_meeting_id': meeting_details['meeting_id'],
+                        'zoom_meeting_password': meeting_details['password'],
+                        'schedule_id': meeting_details['schedule_id'],
+                        'schedule_name': meeting_details['lecture_name']
                     }
                 )
             asyncio.ensure_future(slave())
@@ -10088,54 +10172,14 @@ class LiveClasses(BaseHandler):
             user_batch_id = int(user_batch_id) if user_batch_id else None
             duration_minutes = int(duration_minutes) if duration_minutes else None
 
-            # Retrieve the necessary JWT credentials for making API calls
-            async with self.settings['pool'].acquire() as connection:
-                # STEP 1: Check if client has quota to host live class
-                q = '''
-                    SELECT x2.max_allowed_schedules, x1.total_active_schedules >= x2.max_allowed_schedules AS live_class_quota_exhausted
-                    FROM (
-                        SELECT COUNT(1) AS total_active_schedules
-                        FROM eg_zoom_scheduled_live_classes
-                        WHERE origin_wl_id = $1 AND zoom_account_id IS NOT NULL
-                    ) AS x1, (
-                        SELECT meta_value::INTEGER AS max_allowed_schedules
-                        FROM eg_whitelabel_client_features
-                        WHERE client_id = $1 AND meta_key = 'ft_allow_live_classes'
-                    ) AS x2;
-                    '''
-                db_result_live_class_quota = await connection.fetchrow(q, self.eg_hosttable_prefix)
-                if db_result_live_class_quota is None:
-                    # We get "None" only when the subquery "x1" has no rows due to which the overall query "q" returns "None"
-                    # The subquery "x2" in the worst case will return 0, which will not contribute to overall query "q" returning "None"
-                    msg = "Live class is not enabled for your portal."
-                    return self.write_api_response("", False, msg)
-                elif db_result_live_class_quota['live_class_quota_exhausted']:
-                    msg = "Your plan allows having only %s active live class scheduled at a time. Contact your support representative to increase this quota." % db_result_live_class_quota["max_allowed_schedules"]
-                    return self.write_api_response("", False, msg)
-                # STEP 2: Get the next available zoom account from pool to host the live class
-                q = '''
-                    SELECT ID AS zoom_account_id, zoom_jwt_api_key, zoom_jwt_api_secret
-                    FROM eg_zoom_accounts_pool
-                    WHERE is_meeting_active IS NOT true;
-                    '''
-                db_result_zoom_account = await connection.fetchrow(q)
-                if not db_result_zoom_account:
-                    return self.write_api_response("", False, "No active account available in the pool to schedule class")
-
-            # Get new meeting id
-            jwt_token = await IOLoop.current().run_in_executor(None, getJWTToken, db_result_zoom_account['zoom_jwt_api_key'], db_result_zoom_account['zoom_jwt_api_secret'])
-            meeting_details = await getNewMeetingDetails(jwt_token, lecture_name, schedule_date, duration_minutes)
-
             # Update DB
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        INSERT INTO eg_zoom_scheduled_live_classes(origin_wl_id, scheduler_user_id, user_group_id, zoom_account_id, zoom_meeting_id, zoom_meeting_password, zoom_meeting_host_email, lecture_name, meeting_scheduled_date, duration_minutes)
-                        VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10);
+                        INSERT INTO eg_zoom_scheduled_live_classes(origin_wl_id, scheduler_user_id, user_group_id, lecture_name, meeting_scheduled_date, duration_minutes)
+                        VALUES($1, $2, $3, $4, $5, $6);
                         '''
-                    await connection.execute(q, self.eg_hosttable_prefix, self.current_user, user_batch_id, db_result_zoom_account['zoom_account_id'], meeting_details['meeting_id'], meeting_details['password'], meeting_details['host_email'], lecture_name, schedule_date, duration_minutes)
-                    q = "UPDATE eg_zoom_accounts_pool SET is_meeting_active = true WHERE ID = $1;"
-                    await connection.execute(q, db_result_zoom_account['zoom_account_id'])
+                    await connection.execute(q, self.eg_hosttable_prefix, self.current_user, user_batch_id, lecture_name, schedule_date, duration_minutes)
 
             # Send notification to users in background
             async def slave():

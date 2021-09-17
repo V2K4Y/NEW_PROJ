@@ -89,7 +89,7 @@ CREATE TABLE eg_general_configurations_data (
 '''
 
 async def main():
-    pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
+    pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
 
     async with pool.acquire() as connection:
         async with connection.transaction():
