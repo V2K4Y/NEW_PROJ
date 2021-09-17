@@ -7715,6 +7715,8 @@ class DeleteQuestion(BaseHandler):
                     await connection.execute(q, qdata, answer, sect_data, L5_id)
                     q = "UPDATE eg_test_meta SET total_question_count = $1 WHERE ID = $2"
                     await connection.execute(q, total_question_count, L5_id)
+                    q = "DELETE FROM eg_dtc_question_origin_source WHERE dest_l5_id = $1 AND dest_sec_id = $2 AND dest_q_id = $3;"
+                    await connection.execute(q, L5_id, L5_Section, qid)
                     q = "DELETE FROM eg_%s_question_question_pass_tracking WHERE test_id = $1 AND sec_id = $2 AND q_id = $3;" % (self.eg_hosttable_prefix)
                     await connection.execute(q, L5_id, L5_Section, qid)
                     q = "DELETE FROM eg_%s_question_quality_check_tracking WHERE test_id = $1 AND sec_id = $2 AND q_id = $3;" % (self.eg_hosttable_prefix)
