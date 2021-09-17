@@ -227,7 +227,10 @@ class ECatalog_L2Single(BaseHandler):
             data['seo_l2_name'] = res['l2_name']       # Replace seo_exam_name to exam_name
 
         if self.isMobile():
-            self.render('mobile/ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
+            if self.eg_hosttable_prefix == 369:
+                self.render('cdi_iprep/mobile/ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
+            else:
+                self.render('mobile/ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
         else:
             if self.eg_hosttable_prefix == 369:
                 self.render('cdi_iprep/ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
