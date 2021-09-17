@@ -2737,8 +2737,8 @@ class AndroidSocialLoginCredentials(BaseHandler):
                 q = '''
                     SELECT ID, package_name, social_signin_credentials FROM eg_android_app_packages WHERE
                     social_signin_credentials IS NULL OR 
-                    social_signin_credentials->>'fb_app_id' = ''
-                    OR social_signin_credentials->>'google_client_id' = ''
+                    social_signin_credentials->>'fb_app_id' = '' OR social_signin_credentials->>'google_client_id' = '' OR 
+                    NOT social_signin_credentials ? 'google_client_id' OR NOT social_signin_credentials ? 'fb_app_id';
                     '''
                 result = await connection.fetch(q)
                 
