@@ -1392,6 +1392,9 @@ class SubmitQuestionQualityCheckData(BaseHandler):
         action = self.get_argument('action')
 
         if action == 'set_question_status':
+            if self.access_level > 8:
+                return self.write_api_response("", False, "Invalid access level")
+
             status_type = self.get_argument('status_type')
 
             if status_type == 'pass':
@@ -1446,6 +1449,9 @@ class SubmitQuestionQualityCheckData(BaseHandler):
                 return self.write_api_response(return_ds)
 
         elif action == 'set_qc_status':
+            if self.access_level > 7:
+                return self.write_api_response("", False, "Invalid access level")
+
             qc_type = self.get_argument('qc_type')
             
             if qc_type == 'pass':
@@ -1507,6 +1513,9 @@ class SubmitQuestionQualityCheckData(BaseHandler):
                 return self.write_api_response(return_ds)
         
         elif action == 'set_qc_review_status':
+            if self.access_level > 6:
+                return self.write_api_response("", False, "Invalid access level")
+
             review_status = self.get_argument('review_status')
 
             if review_status == 'pass':
