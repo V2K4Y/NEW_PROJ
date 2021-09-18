@@ -92,12 +92,12 @@
 		<div class="container">
 			<div class="row exam_course_details">
 				<h1 class="exam_course_heading">{{ (data['seo_l2_name'] or data['L2_name']) if r_data.get('whitelabel_priviledge_client') else data['L2_name'] }}</h1>
-				<div class="{% if r_data['id'] in [276, 279] %}col-xs-12 col-sm-12 col-md-12{% else %}col-xs-4 col-sm-4 col-md-4{% end %} tst_user_exam_nob tst_user_exam_seprator">
+				<div class="{% if r_data['id'] in [276, 279] %}col-xs-12 col-sm-12 col-md-12{% else %}col-xs-4 col-sm-4 col-md-4{% end %} tst_user_exam_nob tst_user_exam_seprator" ng-if="host_name != 'testseries.gameacademy.in'">
 					<b ng-bind="exam_stat.test_and_quizes.toLocaleString('en-IN')"></b>
 					<p ng-bind='vernacularStaticTextContent["block_1_text"][3]' ng-show="show_quizes_section">Tests and Quizzes</p>
 					<p ng-bind='vernacularStaticTextContent["block_1_text"][0]' ng-show="!show_quizes_section">Test Available</p>
 				</div>
-				{% if r_data['id'] not in [276, 279, 586] %}
+				{% if r_data['id'] not in [276, 279, 586, 680] %}
 				<div class="col-xs-4 col-sm-4 col-md-4 tst_user_exam_nob tst_user_exam_seprator">
 					<b ng-bind="exam_stat.tests_taken.toLocaleString('en-IN')"></b>
 					<p ng-bind='vernacularStaticTextContent["block_1_text"][1]'>Tests Taken</p>
@@ -301,7 +301,7 @@
 		<div class="container">
 			<div class="row">
 				<div class="col-sm-12 col-md-12 testSunlock_quesPaper">
-					<h3 class="testSunlock_heading">{{!vernacularStaticTextContent["heading_text_1"]}}<span ng-bind="'on ' + max_discount() +'% Discount'" ng-if="max_discount() > 0"></span></h3>
+					<h3 class="testSunlock_heading">{{!vernacularStaticTextContent["heading_text_1"]}}<span ng-bind="'on ' + max_discount() +'% Discount'" ng-if="max_discount() > 0 && host_name != 'testseries.gameacademy.in'"></span></h3>
 					<p class="testSunlock_text" ng-bind='vernacularStaticTextContent["heading_1_para"]'></p>
 				</div>
 			</div>
@@ -612,7 +612,8 @@
 					<div class="tsUn_KeyFeatureDiv">
 						<div class="tsUn_KeyInfo">
 							<ul>
-								<li><i class="fa fa-star" aria-hidden="true"></i><span ng-bind='vernacularStaticTextContent["block_4_text"][0]'></span></li>
+								<li ng-if="host_name != 'testseries.gameacademy.in'"><i class="fa fa-star" aria-hidden="true"></i><span ng-bind='vernacularStaticTextContent["block_4_text"][0]'></span></li>
+								<li ng-if="host_name == 'testseries.gameacademy.in'"><i class="fa fa-star" aria-hidden="true"></i><span>Trusted by students</span></li>
 								<li><i class="fa fa-star" aria-hidden="true"></i><span ng-bind='vernacularStaticTextContent["block_4_text"][1]'></span></li>
 								<li><i class="fa fa-star" aria-hidden="true"></i><span ng-bind='vernacularStaticTextContent["block_4_text"][2]'></span></li>
 							</ul>
