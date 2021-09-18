@@ -8,7 +8,7 @@
 		$scope.verified_data = {};
 		var phone_no = "";
 		$scope.wrong_otp = $scope.resend_msg = "";
-		$scope.showCities = $scope.allStates = $scope.allCities = $scope.showCOI = [];
+		$scope.showCities = $scope.allStates = $scope.allCities = $scope.all_districts = [];
 		$scope.hostName = $location.host();
 		$scope.customFields = {};
 		$scope.vernacularStaticTextContent = null
@@ -22,19 +22,20 @@
                 document.cookie = name +'=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
             }
 			getVernacularTextContent(getLanguageCode())
-			$scope.get_states_cities('states');
+			$scope.get_states_cities_districts('states');
 			delete_cookie('gram_hatt_special_user');
 		}
-		$scope.get_states_cities = function (arg) {
-			var req = {method:"GET",url:"/static/json/" + ((arg == 'states') ? "states": "cities") + '.json',headers:{'Content-Type':'application/json'}};
+		$scope.get_states_cities_districts = function (arg) {
+			let req = {method:"GET",url:"/static/json/" + arg + '.json',headers:{'Content-Type':'application/json'}};
 			$http(req).then(function(response) {
 				if (arg == "states") {
 					$scope.allStates = JSON.parse(JSON.stringify(response.data));
-					$scope.get_states_cities('cities');
-				}
-				else {
+					$scope.get_states_cities_districts('cities');
+					$scope.get_states_cities_districts('districts');
+				} else if (arg == "cities") {
 					$scope.allCities = JSON.parse(JSON.stringify(response.data));
-					$scope.get_COI();	
+				} else {
+					$scope.all_districts = JSON.parse(JSON.stringify(response.data));
 				}
 			},
             function(error) {
@@ -127,7 +128,7 @@
 			}
 			if ($scope.client_configurations.enabled_testguruonline){
 				custom_fields_data = {
-					city: $("#city_name option:selected").text(),
+					city: $("#district_name option:selected").text(),
 					state: $("#state_name option:selected").text()
 				}
 				signup_data.custom_fields = custom_fields_data
@@ -267,6 +268,15 @@
 			}
 		}
 
+		$scope.loadDistricts = function(state){
+			$scope.show_districts = [];
+			for (let idx = 0; idx < $scope.all_districts.length; idx++) {
+				if (state.id == $scope.all_districts[idx].state_id) {
+					$scope.show_districts = $scope.all_districts[idx].districts;
+				}
+			}
+		}
+
 		// function for check all required fields are properly filled or not and password and confirm_password are same to enable the signup button  
 		$scope.enableSignupButton = function(){
 			let enable_signup = true;
@@ -285,16 +295,6 @@
 			return enable_signup;
 		}
 
-		$scope.get_COI = function () {
-			$http({method:'GET',url:'/api/v1/auth/signup/getL1',headers:{'Content-Type':'application/json'}}).then(function(response){
-				if (response.data.status) {
-					$scope.showCOI = response.data.result.data;
-				}
-			},
-			function(error) {
-				console.log("Something went wrong! Please try again later!");
-			});
-		}
 		// In case if user is in between the non-login payment state, and wants to go-back to signin, and continue with non-login signin cycle
 		$scope.createLogin = function () {
             var url = "/login"

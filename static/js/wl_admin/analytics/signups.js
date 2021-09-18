@@ -321,7 +321,7 @@ function generateTableHTML(filter_data, page_id = 1) {
     } else if (special_client == '558') {
         additional_html = `<th>Institute Name</th>`;
     } else if (special_client == '550') {
-        additional_html = `<th>City</th><th>State</th>`;
+        additional_html = `<th>District</th><th>State</th>`;
     }
 
     var html = "";
@@ -575,7 +575,7 @@ function getSignupReport() {
             } else if (special_client == '558') {
                 csvColumnTitle = 'Name,Email,Phone,Date,Institute Name\n';
             } else if (special_client == '550') {
-                csvColumnTitle = 'Name,Email,Phone,Date,City,State\n';
+                csvColumnTitle = 'Name,Email,Phone,Date,District,State\n';
             }
             let csvData = csvColumnTitle;
             data.forEach(function(row) {
