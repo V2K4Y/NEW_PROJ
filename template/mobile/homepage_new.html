@@ -181,7 +181,7 @@
 		{% end %}
 		<div class="Nw_mbHomeContent">
 			<div class="container">
-				{% if r_data['id'] != 123 %}
+				{% if r_data['id'] not in [123, 680] %}
 				<div class="row Nw_mbH_countBg" ng-if="isNotEmptyObj(analyticsData)">
 					<div class="col-xs-3 col-sm-3">
 						<div class="Nw_mbH_counter">

@@ -130,6 +130,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.is_priveledged_client = WHITELABEL_PRIVILEDGE_CLIENT;
 	$scope.active_packages = '';
 	$scope.articles_data = [];
+	$scope.host_name = window.location.host;
 	// Improve CLS score
 	$scope.exam_stat = {
 		tests_available: 0,

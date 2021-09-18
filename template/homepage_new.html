@@ -176,7 +176,7 @@
 			</div>
 		</div>
 		{% end %}
-		{% if r_data['id'] != 123 %}
+		{% if r_data['id'] not in [123, 680] %}
 		<div class="Nhm_TestCounter">
 			<div class="container">
 				<div class="row" ng-if="isNotEmptyObj(analyticsData)">
