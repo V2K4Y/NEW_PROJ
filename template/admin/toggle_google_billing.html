@@ -34,9 +34,10 @@
     LIVE_AJAX = null;
     window.onload = getGBtable();
 
-    function getGBtable(page_id=1, search=null) {
-        var url = `/admin/ajaxtogglegooglebilling?action=get_data&page=${page_id}`;
-        if (search) {
+    function getGBtable(page_id=1) {
+        let search = $("#search").val();
+        let url = `/admin/ajaxtogglegooglebilling?action=get_data&page=${page_id}`;
+        if (search !== '') {
             url += `&search=${search}`;
         }
         LIVE_AJAX = $.getJSON(url, function(resp) {
@@ -78,7 +79,7 @@
                     html_footer += `<span class="page-link dot-pagination">${data}</span>`;
                 } else {
                     html_footer += `
-                        <button onclick="getGBtable(${data}, '${search}');" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}">
+                        <button onclick="getGBtable(${data});" class="page-item ${(page_id == data || (!page_id && data == 1)) ? 'active' : ''}">
                             <span class="page-link">${data}</span>
                         </button>`;
                 }
@@ -123,9 +124,8 @@
     }
 
     function searchApp() {
-        let search = $("#search").val();
         LIVE_AJAX.abort();
-        getGBtable(1, search);
+        getGBtable(1);
     }
 
     function pagination(current, last) {
