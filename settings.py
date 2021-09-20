@@ -198,7 +198,6 @@ Hence trying to keep it as light as possible. Listed below are those functions:
     25. getIPAddress()                          : This function is used to get IP Address Of the current user during signup.
     26. createMenuJson()                        : This function will generate the json structured data for menu according to client.
     27. getTopicTagIdsWhichMustHasPassage()     : This function will return the topic_tag_ids which must has passage.
-    28. generateL0L1L2ExamJsonForVerticalShow() : Generate the ordered JSON for L0 L1 and L2 exams to show inthe vertical view on homepage.
 '''
 
 def seo_transform(x):
@@ -1600,66 +1599,3 @@ async def checkTestAlreadySubmittedForDelayedShowResultClients(self, connection,
             ''' % (self.eg_hosttable_prefix, show_test_or_test_report_after_delay_time[self.eg_hosttable_prefix])
         if await connection.fetchval(q, report_id):
             return True
-
-
-async def generateL0L1L2ExamJsonForVerticalShow(connection, wc_id):
-    q = '''
-        SELECT L0.ID AS l0_id, COALESCE(LL0.exam_name, L0.exam_name) AS l0_name,
-                L1.ID AS l1_id, COALESCE(LL1.exam_name, L1.exam_name) AS l1_name,
-                L2.ID AS l2_id, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name
-        FROM eg_exams AS L2
-        INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
-        INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
-        INNER JOIN eg_%s_exam_subscription AS LL1 ON LL1.ID = L1.ID
-        INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-        INNER JOIN eg_%s_exam_subscription AS LL0 ON LL0.ID = L0.ID
-        ORDER BY LL0.popularity, LL1.popularity, LL2.popularity ASC
-        ''' % (wc_id, wc_id, wc_id)
-    db_result_levels = await connection.fetch(q)
-
-    temp_levels_data = OrderedDict()
-    for _ in db_result_levels:
-        if _['l0_id'] not in temp_levels_data:
-            temp_levels_data[_['l0_id']] = OrderedDict()
-        temp_levels_data[_['l0_id']]['id'] = _['l0_id']
-        temp_levels_data[_['l0_id']]['name'] = _['l0_name']
-
-        if 'L1' not in temp_levels_data[_['l0_id']]:
-            temp_levels_data[_['l0_id']]['L1'] = OrderedDict()
-
-        if _['l1_id'] not in temp_levels_data[_['l0_id']]['L1']:
-            temp_levels_data[_['l0_id']]['L1'][_['l1_id']] = OrderedDict()
-
-        temp_levels_data[_['l0_id']]['L1'][_['l1_id']]['id'] = _['l1_id']
-        temp_levels_data[_['l0_id']]['L1'][_['l1_id']]['name'] = _['l1_name']
-
-        if 'L2' not in temp_levels_data[_['l0_id']]['L1'][_['l1_id']]:
-            temp_levels_data[_['l0_id']]['L1'][_['l1_id']]['L2'] = list()
-            
-        temp_levels_data[_['l0_id']]['L1'][_['l1_id']]['L2'].append([_['l2_name'], '/tests/%s/%s' % (_['l2_id'], seo_transform   (_['l2_name']))])
-
-    final_levels_data = list()    
-    for l0_id in temp_levels_data:
-        L0 = {
-            'id': l0_id,
-            'name': temp_levels_data[l0_id]['name'],
-            'url': '/api/v1/ecatalog/L1/%s' % l0_id,
-            'L1': list()
-        }
-        for l1_id in temp_levels_data[l0_id]['L1']:
-            l1_name = temp_levels_data[l0_id]['L1'][l1_id]['name']
-            L1 = {
-                'id': temp_levels_data[l0_id]['L1'][l1_id]['id'],
-                'name': l1_name,
-                'url': '/ecatalog/%s/%s' % (l1_id, seo_transform(l1_name)),
-                'L2': temp_levels_data[l0_id]['L1'][l1_id]['L2']
-            }
-            L0['L1'].append(L1)
-        final_levels_data.append(L0)
-
-    json_directory = getWhitelabelClientMediaLocation('homepage_vertical_design', wc_id)
-    if not exists(json_directory):
-        makedirs(json_directory)
-
-    with open('%s/data.json' % json_directory, 'w', encoding='utf-8') as f:
-        f.write(escape.json_encode(final_levels_data))

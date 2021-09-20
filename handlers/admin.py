@@ -16,7 +16,7 @@ from tornado.web import HTTPError, escape
 from settings import (broadcastUpdate, externalServices,
                       privilegeClientL1L2L3L4Creation, replaceImage,
                       replaceSupSub, sendMailNotification, createMenuJson, getDateUnitUsingDaysgap, getWhitelabelClientMediaLocation, saveImageFileUsingFileHandle,
-                      seo_transform, getTopicTagIdsWhichMustHasPassage, generateL0L1L2ExamJsonForVerticalShow)
+                      seo_transform, getTopicTagIdsWhichMustHasPassage)
 
 from . import services
 from .base import (BaseHandler, adminauthenticated, privdomainauthenticated,
@@ -2279,11 +2279,8 @@ class ajaxToggleFeature(BaseHandler):
             if feature_name not in allowed_feature_keys:
                 return self.write_api_response("", False, "Invalid keys provided")
 
+            # Update key in database
             async with self.settings['pool'].acquire() as connection:
-                if feature_name == 'ft_homepage_exam_vertical_data' and feature_value == '0':
-                    await generateL0L1L2ExamJsonForVerticalShow(connection, wc_id)
-
-                # Update key in database
                 async with connection.transaction():
                     if feature_value == '0':
                         q = 'INSERT INTO eg_whitelabel_client_features (meta_key, meta_value, client_id) VALUES ($1, $2, $3);'

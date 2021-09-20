@@ -7155,10 +7155,8 @@ class GenericHandler(BaseHandler):
             response_ds = dict()
             for _ in db_result_ft_allowed:
                 response_ds[_['meta_key']] = True if _['meta_value'] else False
-            if response_ds.get('ft_homepage_exam_vertical_data'):
-                response_ds['homepage_exam_vertical_data_json_url'] = "%s/data.json" % getWhitelabelClientMediaLocation('homepage_vertical_design', self.eg_hosttable_prefix)
             return self.write_api_response(response_ds)
-        
+
         elif action == 'download_users_report':
             async with self.settings['pool'].acquire() as connection:
                 q = "SELECT COUNT(1) FROM eg_%s_usermeta WHERE user_id = $1 AND meta_key = $2" % self.eg_hosttable_prefix
