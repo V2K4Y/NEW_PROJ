@@ -535,7 +535,7 @@ class FreshDeskGetQuestionDetails(BaseHandler):
 
                 # Get test data and location
                 q = '''
-                    SELECT L5.qdata, L5.answer,
+                    SELECT L5.qdata, L5.answer, L5.sol_passage,
                            L0.ID AS l0_id, L0.exam_name AS l0_name, L1.ID AS l1_id, L1.exam_name AS l1_name, L2.ID AS l2_id, L2.exam_name AS l2_name, L3.ID AS l3_id, 
                            L3.section_name AS l3_name, L4.ID AS l4_id, L4.section_name AS l4_name, L5.ID AS l5_id, L5.test_name AS l5_name, ESS.ID AS is_test_accessible
                     FROM eg_tests AS L5
@@ -593,6 +593,7 @@ class FreshDeskGetQuestionDetails(BaseHandler):
                 'question_edit_history': [],
                 'max_edit_history_rows': max_edit_history_rows,
                 'passage': None,
+                'sol_passage': None,
                 'sec_name': None,
                 'idx_que': None,
                 'q_data': None,
@@ -626,12 +627,15 @@ class FreshDeskGetQuestionDetails(BaseHandler):
                 # Update question related data
                 qdata = escape.json_decode(result_test_details['qdata'])
                 answer = escape.json_decode(result_test_details['answer'])
+                sol_passage = escape.json_decode(result_test_details['sol_passage']) if result_test_details['sol_passage'] else dict()
                 for section in qdata['sec_details']:
                     if section['sec_id'] == sec_id:
                         for idx_que, question in enumerate(section['sec_questions']):
                             if question['qid'] == qid:
                                 if question.get('pid') is not None:
                                     response_ds['passage'] = section['passages'][question['pid']]
+                                if question.get('spid') is not None:
+                                    response_ds['sol_passage'] = sol_passage[sec_id][question['spid']]
                                 response_ds['sec_name'] = section['sec_name']
                                 response_ds['idx_que'] = idx_que
                                 response_ds['q_data'] = question['que']
