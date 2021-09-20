@@ -4029,7 +4029,9 @@ class GlobalTagging(BaseHandler):
                     LIMIT %s OFFSET $4;
                     ''' % (optional_q, page_max_row)
                 db_result_exams_data = await connection.fetch(q, self.settings['whitelabel_priviledge_client_id'], tag_id, lang_id, offset, *optional_q_args)
-            response_ds = dict()
+            response_ds = {
+                'page_max_row': page_max_row
+            }
             response_ds['paged_results'] = [[_['l0_name'], _['l1_name'], _['l2_name'], _['l3_name'], _['l4_name'], _['l5_name'], _['l5_id'], _['sec_id'], _['q_id']] for _ in db_result_exams_data]
             response_ds['count'] = db_result_exams_data[0]['total_row_count']
             return self.write_api_response(response_ds)

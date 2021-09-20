@@ -194,9 +194,9 @@ function getQuestionsLocation(tag_id, lang_id, l2_id, page_id=1) {
             let json_data = resp.result.data;
             let html_table = "", html_footer = "";
             if(json_data['paged_results'].length) {
-                html_table = generateTableHTMLforTests(json_data['paged_results'], page_id);
+                html_table = generateTableHTMLforTests(json_data['paged_results'], json_data['page_max_row'], page_id);
                 // Update pagination numbers with correct URLs
-                let no_of_pages = Math.ceil(json_data['count'] / 50);
+                let no_of_pages = Math.ceil(json_data['count'] / json_data['page_max_row']);
                 if(no_of_pages > 0) {
                     // Show Pagination only if "no_of_pages" is more than 1
                     let pages_with_pagination = pagination(page_id, no_of_pages);
@@ -234,13 +234,13 @@ function getQuestionsLocation(tag_id, lang_id, l2_id, page_id=1) {
 }
 
 
-function generateTableHTMLforTests (filter_data, page_id = null) {
+function generateTableHTMLforTests (filter_data, page_max_row, page_id = null) {
     let html = "";
     let current_page = page_id || 1;
     $.each (filter_data, function (index, data) {
         html += `
             <tr>
-                <td style="vertical-align:middle;">${index + 1 + (current_page - 1) * 50}</td>
+                <td style="vertical-align:middle;">${index + 1 + (current_page - 1) * page_max_row}</td>
                 <td>${data.slice(0, 6).concat([`<u>${data[5]}</u>`]).join("<i class='glyphicon glyphicon-chevron-right' style='padding:5px;'></i>")}</td>
                 <td style="vertical-align:middle;">
                     <a style="cursor: pointer;" href="/admin/freshdesk_get_question_details?test_id=${data[6]}&sec_id=${data[7]}&qid=${data[8]}" target="_blank">Open</a>
