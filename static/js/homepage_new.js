@@ -32,7 +32,6 @@
         $scope.currentL0Data = [];
         $scope.currentL1Data = [];
         $scope.allPacks = [];
-        $scope.allVerticalData = {};
         $scope.currentL0Index = 0;
         $scope.showL2 = false;
         var currentL1Index = 0;
@@ -42,7 +41,6 @@
         $scope.vernacularStaticTextContent = null;
         $scope.ft_show_news_and_current_affairs = false;
         $scope.ft_homepage_exam_vertical_data = false;
-        $scope.homepage_exam_vertical_data_json_url = '';
         // Package id from banner click
         $scope.banner_click_ts_pack_id = null;
         $scope.banner_click_book_pack_id = null;
@@ -119,7 +117,6 @@
                 if (ref == 'popular_exams') {
                     document.getElementById("popular_exam_tracker").scrollIntoView();
                 }
-                getVerticalViewData();
             });
         };
 
@@ -155,8 +152,27 @@
             $scope.currentL0Index = l0_index_id;
         };
 
+        $scope.fetchL1L2ExamDataWithSelectedL0 = function(l0_index_id) {
+            let url = $scope.allExamsData[l0_index_id].url;
+            if ($scope.allExamsData.length == 0) return;
+            if ($scope.allExamsData[l0_index_id].L1.length == 0) {
+                $http.get(url).then(function(response) {
+                    if (response.status) {
+                        $scope.allExamsData[l0_index_id].L1 = response.data.result.data;
+                    }
+                },
+                function(error) {
+                    console.log(error);
+                })
+            }
+            $scope.currentL0Index = l0_index_id;
+        };
+
         // Fetch single L1 exam data
-        $scope.fetchSingleL1ExamData = function(l1_index_id) {
+        $scope.fetchSingleL1ExamData = function(l1_index_id, L0_index=null){
+            if (L0_index != null){
+                $scope.currentL0Index = L0_index
+            }
             $scope.currentL1OngoingIndex = l1_index_id;
             if ($scope.allExamsData.length == 0) return;
             if ($scope.allExamsData[$scope.currentL0Index].L1[l1_index_id].L2.length > 0) {
@@ -167,7 +183,7 @@
             else {
                 $scope.l1AjaxOngoing = true;
                 let url = '/api/v1/ecatalog/L2/'+$scope.allExamsData[$scope.currentL0Index].L1[l1_index_id].id;
-                // Do Ajax GET request to fetch L1 data of that L0
+                // Do Ajax GET request to fetch L2 data of that L1
                 $http.get(url).then(
                     function(response) {
                         if (response.status) {
@@ -356,7 +372,6 @@
                             }
                             if (data.ft_homepage_exam_vertical_data) {
                                 $scope.ft_homepage_exam_vertical_data = data.ft_homepage_exam_vertical_data;
-                                $scope.homepage_exam_vertical_data_json_url = data.homepage_exam_vertical_data_json_url;
                             }
                         }
                         resolve(1);
@@ -386,6 +401,7 @@
                             };
                             $scope.allExamsData = data.L0;
                             $scope.fetchSingleL0ExamData(0);
+                            $scope.fetchL1L2ExamDataWithSelectedL0(0);
                         }
                         resolve(1);
                     },
@@ -408,15 +424,6 @@
                 number = number.toLocaleString('en-IN');
             }
             return number;
-        }
-        
-        // Get JSON data for vertical view
-        function getVerticalViewData() {
-            if($scope.homepage_exam_vertical_data_json_url){
-                $http.get($scope.homepage_exam_vertical_data_json_url).then(function(response) {
-                    $scope.allVerticalData = response.data;
-                });
-            }
         }
 
         // Get text data for different languages from json file to use on page
