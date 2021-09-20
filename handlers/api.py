@@ -1389,12 +1389,14 @@ class SubmitQuestionQualityCheckData(BaseHandler):
             2. set_qc_status: QC Pass or QC Fail.
             3. qc_review_pass: QC review pass
         '''        
+        headers = self.request.headers
+        requested_page = headers['Referer'].split("/")[-1].split("?")[0] if 'Referer' in headers else ''    # Using to check from which page data is requested
         action = self.get_argument('action')
 
-        if action == 'set_question_status':
-            if self.access_level > 8:
-                return self.write_api_response("", False, "Invalid access level")
+        if self.access_level > 8:
+            return self.write_api_response("", False, "Invalid access level")
 
+        if action == 'set_question_status':
             status_type = self.get_argument('status_type')
 
             if status_type == 'pass':
@@ -1417,6 +1419,9 @@ class SubmitQuestionQualityCheckData(BaseHandler):
                 return self.write_api_response(return_ds)
             
             elif status_type == 'fail':
+                if requested_page != "add_question":
+                    return self.write_api_response("", False, "Invalid access level")
+
                 qp_id = int(self.get_body_argument('qp_id'))
                 qp_review_fail_comment = self.get_body_argument('qp_review_fail_comment', None)
                 qp_review_fail_screenshots_raw_file = self.request.files.get('qp_review_fail_screenshots')
@@ -1449,12 +1454,12 @@ class SubmitQuestionQualityCheckData(BaseHandler):
                 return self.write_api_response(return_ds)
 
         elif action == 'set_qc_status':
-            if self.access_level > 7:
-                return self.write_api_response("", False, "Invalid access level")
-
             qc_type = self.get_argument('qc_type')
             
             if qc_type == 'pass':
+                if self.access_level > 7:
+                    return self.write_api_response("", False, "Invalid access level")
+
                 test_id = int(self.get_body_argument('test_id'))
                 sec_id = await self.sanitize_input(self.get_body_argument('sec_id'))
                 q_id = await self.sanitize_input(self.get_body_argument('q_id'))
@@ -1482,6 +1487,9 @@ class SubmitQuestionQualityCheckData(BaseHandler):
                 return self.write_api_response(return_ds)
             
             elif qc_type == 'fail':
+                if self.access_level > 7 and requested_page != "add_question":
+                    return self.write_api_response("", False, "Invalid access level")
+
                 qc_id = int(self.get_body_argument('qc_id'))
                 qc_review_fail_comment = self.get_body_argument('qc_review_fail_comment', None)
                 qc_review_fail_screenshots_raw_file = self.request.files.get('qc_review_fail_screenshots')
@@ -1513,12 +1521,12 @@ class SubmitQuestionQualityCheckData(BaseHandler):
                 return self.write_api_response(return_ds)
         
         elif action == 'set_qc_review_status':
-            if self.access_level > 6:
-                return self.write_api_response("", False, "Invalid access level")
-
             review_status = self.get_argument('review_status')
 
             if review_status == 'pass':
+                if self.access_level > 6:
+                    return self.write_api_response("", False, "Invalid access level")
+
                 qc_id = int(self.get_body_argument('qc_id'))
                 async with self.settings['pool'].acquire() as connection:
                     q = "SELECT COUNT(1) FROM eg_%s_question_quality_check_tracking WHERE ID = $1 AND status;" % self.eg_hosttable_prefix
@@ -1539,6 +1547,9 @@ class SubmitQuestionQualityCheckData(BaseHandler):
                 return self.write_api_response(return_ds)
             
             elif review_status == 'fail':
+                if self.access_level > 6 and requested_page != "add_question":
+                    return self.write_api_response("", False, "Invalid access level")
+
                 qc_id = int(self.get_body_argument('qc_id'))
                 passed_qc_review_fail_comment = self.get_body_argument('passed_qc_review_fail_comment', None)
                 passed_qc_review_fail_screenshots_raw_file = self.request.files.get('passed_qc_review_fail_screenshots')
