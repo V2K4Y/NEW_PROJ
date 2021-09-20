@@ -754,6 +754,22 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 # Client only required 6 months package
                 [1512, 1512]
             ]
+        },
+        # bavanatradesedu.com
+        606 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages
+            ]
+        },
+        # no1academy.in
+        682 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages
+            ]
         }
     }
 
