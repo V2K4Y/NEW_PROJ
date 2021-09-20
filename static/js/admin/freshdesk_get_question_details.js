@@ -116,7 +116,12 @@ function updateQuestionDetailsOfSelectedLanguage() {
     $('#answer_string').html(correct_options.join(','));
 
     // Update explanation
-    $('#explanation_string').html(QUESTION_DATA['q_ans'][lang_code][1]);
+    let explanation_string = '';
+    if (QUESTION_DATA['sol_passage'] !== null) {
+        explanation_string += QUESTION_DATA['sol_passage'][lang_code];
+    }
+    explanation_string += QUESTION_DATA['q_ans'][lang_code][1];
+    $('#explanation_string').html(explanation_string);
 
     // Show or Hide QC pass button
     if (QUESTION_DATA.qc_details.includes(parseInt(lang_code))) {
