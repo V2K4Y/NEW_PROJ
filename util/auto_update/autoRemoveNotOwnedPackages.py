@@ -770,6 +770,12 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'package_owned_ranges': [
                 *premium_packages
             ]
+        },
+        # test-knowledgecafe.com
+        695 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [981, 982, 1018, 3807],     # Client doesn't want mega package
+            'package_owned_ranges': []
         }
     }
 
