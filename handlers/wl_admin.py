@@ -2917,7 +2917,31 @@ class DynamicTestCreation(BaseHandler):
                 section[data_type][new_data_id] = old_data
                 return new_data_id
 
-            def copyQuestionFromOriginalReferenceToDestination(origin_l5_id, sec_distribution, test_has_passages, prev_group_code, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list):
+            def getNewSolPassageId(sol_passage, dest_sec_id, old_sol_passage_data):
+                # Function to cretae a new sol_passage id in "sol_passage[section_id]" node and return its id
+                # Convention is to create a sol_passage id that is 1 more than the max value of keys existing in "sol_passage[section_id]"
+                # Also it important to make sure that the "new_sol_passage_id" key is always string
+                new_sol_passage_id = None
+                if dest_sec_id not in sol_passage:
+                    sol_passage[dest_sec_id] = dict()
+
+                if sol_passage[dest_sec_id].keys():
+                    # Below convention assumes that all "spid" (keys) are integer strings. Whenever this constraint is changed
+                    # please update the assumption below.
+                    existing_max_spid = max(map(lambda x: int(x), sol_passage[dest_sec_id].keys()))
+                    new_sol_passage_id = str(existing_max_spid + 1)
+                else:
+                    # We choose to return from 1 (as the sol_passage id of the first) and not 0 to keep the idea like we have for primary keys in database
+                    sol_passage[dest_sec_id] = dict()
+                    new_sol_passage_id = '1'
+                sol_passage[dest_sec_id][new_sol_passage_id] = dict()
+                for language in lang_supported:
+                    sol_passage[dest_sec_id][new_sol_passage_id][language] = ""
+                    if language in old_sol_passage_data:
+                        sol_passage[dest_sec_id][new_sol_passage_id][language] = old_sol_passage_data[language]
+                return new_sol_passage_id
+
+            def copyQuestionFromOriginalReferenceToDestination(origin_l5_id, sec_distribution, test_has_passages, prev_group_code, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list, test_has_sol_passages):
                 '''
                 Copy questions from original references to destination.
 
@@ -2940,10 +2964,12 @@ class DynamicTestCreation(BaseHandler):
                     dest_sec_index = dist_data['destination_section_id']
                     dest_sec_id = new_l5_ds['qdata']['sec_details'][dest_sec_index]['sec_id']
                     dest_sec_handle = new_l5_ds['qdata']['sec_details'][dest_sec_index]
+                    dest_sol_passage = new_l5_ds['sol_passage']
                     if test_mode != "que_topic_test":
                         dest_pos_marks_per_que = new_l5_ds['sect_data'][dest_sec_id]['slug_pos'][0]   # must be edited 
                         dest_neg_marks_per_que = new_l5_ds['sect_data'][dest_sec_id]['slug_neg'][0]   # must be edited 
                     src_sec_old_pid_new_pid_mapping = dict()
+                    src_sec_old_spid_new_spid_mapping = dict()
                     previous_passage_id = 0
                     for qid in dist_data['qid']:
                         ''' 
@@ -2981,7 +3007,19 @@ class DynamicTestCreation(BaseHandler):
                                 prev_group_code += 1
                         else:
                             prev_group_code += 1
-                            
+
+                        # Add solution passage data if present
+                        spid = raw_que.get('spid')
+                        if spid:
+                            test_has_sol_passages = True
+                            if spid not in src_sec_old_spid_new_spid_mapping:
+                                # Extract old passage data
+                                old_sol_passage_data = marked_l5s_for_duplication[origin_l5_id]['sol_passage'][origin_sec_id][spid]
+                                # Add this passage into destination section handle, and get the new passage id
+                                new_spid = getNewSolPassageId(dest_sol_passage, dest_sec_id, old_sol_passage_data)
+                                # Add the new passage id into mapping which we will use to convert into its new id and put a reference in the question node
+                                src_sec_old_spid_new_spid_mapping[spid] = new_spid
+                            raw_que['spid'] = src_sec_old_spid_new_spid_mapping[spid]
                         question_source_location = {
                             'l5_id': origin_l5_id,
                             'sec_id': origin_sec_id,
@@ -3007,13 +3045,15 @@ class DynamicTestCreation(BaseHandler):
                         # Update que & ans in destination
                         dest_sec_handle['sec_questions'].append(raw_que)
                         new_l5_ds['answer'][dest_sec_id][new_qid_while_conflict_on_dtc] = raw_ans
-                return test_has_passages, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list, prev_group_code
+                    if dest_sec_id in new_l5_ds['sol_passage']:
+                        new_l5_ds['sol_passage'][dest_sec_id] = dest_sol_passage[dest_sec_id]
+                return test_has_passages, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list, prev_group_code, test_has_sol_passages
 
             async with self.settings['pool'].acquire() as connection:
                 # Get ID of newly created test as we don't know it explicitly
                 datecreated_range = datetime.utcnow().replace(tzinfo=tz.gettz('UTC')) - timedelta(seconds=20)
                 q = '''
-                    SELECT ET.ID, ET.qdata, ET.sect_data, ET.answer, ETM.date_created, L2.ID AS l2_id, ETM.lang_supported
+                    SELECT ET.ID, ET.qdata, ET.sect_data, ET.answer, ETM.date_created, L2.ID AS l2_id, ETM.lang_supported, ET.sol_passage
                     FROM eg_tests AS ET
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
                     INNER JOIN eg_sections AS L4 ON L4.ID = ET.section_id
@@ -3034,10 +3074,11 @@ class DynamicTestCreation(BaseHandler):
                         'qdata': escape.json_decode(new_l5_ds['qdata']),
                         'answer': escape.json_decode(new_l5_ds['answer']),
                         'sect_data': escape.json_decode(new_l5_ds['sect_data']),
-                        'lang_supported': escape.json_decode(new_l5_ds['lang_supported'])
+                        'lang_supported': escape.json_decode(new_l5_ds['lang_supported']),
+                        'sol_passage': escape.json_decode(new_l5_ds['sol_passage']) if new_l5_ds['sol_passage'] else dict()
                     }
                     # Get qdata of tests that were referenced and organize them for quick data access
-                    q = "SELECT ID, qdata, sect_data, answer FROM eg_tests WHERE ID=ANY($1::int[]);"
+                    q = "SELECT ID, qdata, sect_data, answer, sol_passage FROM eg_tests WHERE ID=ANY($1::int[]);"
                     selected_l5_nodes_data = await connection.fetch(q, que_l5_id_list)
                     marked_l5s_for_duplication = OrderedDict()
                     for l5_node in selected_l5_nodes_data:
@@ -3052,22 +3093,24 @@ class DynamicTestCreation(BaseHandler):
                         marked_l5s_for_duplication[str(l5_node['id'])] = {
                             'qdata_reformed': qdata_reformed,
                             'answer': escape.json_decode(l5_node['answer']),
+                            'sol_passage': escape.json_decode(l5_node['sol_passage']) if l5_node['sol_passage'] else dict()
                         }
                     l2_tag_duplication_list = list()         # Restructuring data into list to use it into query for inserting l2 tags into eg_l2_id_global_question_tags_mapping
                     ques_tag_duplication_list = list()       # Restructuring data into list to use it into query for inserting question rows in eg_global_question_tag_mapping
                     qp_qc_duplication_list = list()          # Restructuring data into list to use it into query for inserting question rows in eg_question_question_pass_tracking, eg_question_quality_check_tracking
                     question_source_location_list = list()   # Restructuring data into list to use it into query for inserting question source location and question destination in row in eg_dtc_question_origin_source
-                    test_has_passages = False                                                # We will use this key to later update the eg_test_meta
+                    test_has_passages = False                # We will use this key to later update the eg_test_meta
+                    test_has_sol_passages = False            # We will use this key to later update the eg_test_meta
                     prev_group_code = -1    # Here we declare prev_group_code = -1, because we set the prev_group_code by adding 1
                     if test_mode == "que_topic_test":
                         # Copy questions from original references to destination
                         for sect_count in que_dist_data_json:
                             for origin_l5_id, sec_distribution in que_dist_data_json[sect_count].items():
-                                test_has_passages, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list, prev_group_code = copyQuestionFromOriginalReferenceToDestination(origin_l5_id, sec_distribution, test_has_passages, prev_group_code, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list)
+                                test_has_passages, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list, prev_group_code, test_has_sol_passages = copyQuestionFromOriginalReferenceToDestination(origin_l5_id, sec_distribution, test_has_passages, prev_group_code, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list, test_has_sol_passages)
                     else:
                         # Copy questions from original references to destination
                         for origin_l5_id, sec_distribution in que_dist_data_json.items():
-                            test_has_passages, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list, prev_group_code = copyQuestionFromOriginalReferenceToDestination(origin_l5_id, sec_distribution, test_has_passages, prev_group_code, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list)
+                            test_has_passages, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list, prev_group_code, test_has_sol_passages = copyQuestionFromOriginalReferenceToDestination(origin_l5_id, sec_distribution, test_has_passages, prev_group_code, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list, test_has_sol_passages)
 
                     # Sanitize que data, answer data and passage data i.e if newly created test has only one language and these data exist in two languages then delete the extra data.
                     for section in new_l5_ds['qdata']['sec_details']:
@@ -3144,6 +3187,7 @@ class DynamicTestCreation(BaseHandler):
                     new_l5_ds['qdata'] = escape.json_encode(new_l5_ds['qdata'])
                     new_l5_ds['answer'] = escape.json_encode(new_l5_ds['answer'])
                     new_l5_ds['sect_data'] = escape.json_encode(new_l5_ds['sect_data'])
+                    new_l5_ds['sol_passage'] = escape.json_encode(new_l5_ds['sol_passage'])
                     async with connection.transaction():
                         # Insert l2 tags into eg_l2_id_global_question_tags_mapping
                         q = '''
@@ -3181,8 +3225,8 @@ class DynamicTestCreation(BaseHandler):
                             ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                         await connection.executemany(q, qp_qc_duplication_list)
 
-                        q = "UPDATE eg_tests SET qdata = $1, answer = $2, sect_data = $3 WHERE ID = $4;"
-                        await connection.execute(q, new_l5_ds['qdata'], new_l5_ds['answer'], new_l5_ds['sect_data'], new_l5_ds['id'])
+                        q = "UPDATE eg_tests SET qdata = $1, answer = $2, sect_data = $3, sol_passage = $4 WHERE ID = $5;"
+                        await connection.execute(q, new_l5_ds['qdata'], new_l5_ds['answer'], new_l5_ds['sect_data'], new_l5_ds['sol_passage'], new_l5_ds['id'])
 
                         q = "INSERT INTO eg_dtc_question_origin_source (dest_l5_id, dest_sec_id, dest_q_id, question_source_location) VALUES($1, $2, $3, $4)"
                         await connection.executemany(q, question_source_location_list)
@@ -3192,10 +3236,10 @@ class DynamicTestCreation(BaseHandler):
                         q = "UPDATE eg_test_meta SET total_question_count = $1, topic_wise_test = $3 WHERE ID = $2;"
                         await connection.execute(q, total_question_count, new_l5_ds['id'], topic_wise_test)
 
-                        if test_has_passages:
-                            # Update "has_passage" if the test contained passages
-                            q = "UPDATE eg_test_meta SET has_passage = $1 WHERE ID = $2;"
-                            await connection.execute(q, True, new_l5_ds['id'])
+                        if test_has_passages or test_has_sol_passages:
+                            # Update "has_passage" and "has_sol_passage" if the test contained passages or explantion passage
+                            q = "UPDATE eg_test_meta SET has_passage = $1, has_sol_passage = $2 WHERE ID = $3;"
+                            await connection.execute(q, test_has_passages, test_has_sol_passages, new_l5_ds['id'])
                     return self.write_api_response(1, True, "Test Created Successfully !<br>Your newly created test is listed here. Click on render to check & then publish to make it visible on website.")
                 except Exception:
                     # Write the exception in the common error file
