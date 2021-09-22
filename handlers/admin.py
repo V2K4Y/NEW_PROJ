@@ -1798,23 +1798,33 @@ class UpdateAjaxL5(BaseHandler):
 
         allowed_origin_ids = [self.eg_hosttable_prefix]
         async with self.settings['pool'].acquire() as connection:
+            optional_q = list()
+
             if requested_page == "dynamic_test_creation" and self.eg_hosttable_prefix != self.settings['whitelabel_priviledge_client_id']:
                 q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2;"
                 ft_dynamic_test_creation = await connection.fetchval(q, 'ft_dynamic_test_creation', self.eg_hosttable_prefix)
                 if ft_dynamic_test_creation:
                     allowed_origin_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
+                    
+                    if self.settings['whitelabel_priviledge_client_id'] != self.eg_hosttable_prefix:
+                        # If test has sol_passage then we are not allowing those test to non priviledged client.
+                        q = 'ETM.has_sol_passage IS FALSE'
+                        optional_q.append(q);
 
-            async with connection.transaction():
-                q = '''
-                    SELECT ET.ID, ET.test_name
-                    FROM eg_tests AS ET
-                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
-                    WHERE ET.section_id = $1 AND ETM.origin_wl_id = ANY($2::INT[]);
-                    '''
-                res = await connection.fetch(q, L4_id, allowed_origin_ids)
-                self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL2 ajax.")
-        data = [(x['id'], x['test_name']) for x in res]
-        self.write(escape.json_encode(data))
+            # Merge the cases
+            optional_q = ' AND '.join(optional_q)
+            mod_optional_q = "AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+
+            q = '''
+                SELECT ET.ID, ET.test_name
+                FROM eg_tests AS ET
+                INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                WHERE ET.section_id = $1 AND ETM.origin_wl_id = ANY($2::INT[]) %s;
+                ''' % mod_optional_q
+            db_result_l5_data = await connection.fetch(q, L4_id, allowed_origin_ids)
+            self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL2 ajax.")
+        response_ds = [(_['id'], _['test_name']) for _ in db_result_l5_data]
+        self.write(escape.json_encode(response_ds))
 
 
 class UpdateAjaxL5_Section(BaseHandler):
