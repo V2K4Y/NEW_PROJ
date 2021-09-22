@@ -18,6 +18,8 @@
 	<div class="TestSeriesLoginPage" style="background:url('{{static_url('images/alternate_slice3-%s.png' % r_data['id'])}}') no-repeat; background-size: auto; background-position: left 25% center;">
 	{% elif r_data['id'] == 263 %}
 	<div class="TestSeriesLoginPage" style="background:url('{{static_url('images/alternate_slice3-%s.png' % r_data['id'])}}') no-repeat; background-size: auto; background-position: left center;">
+	{% elif r_data['id'] == 680 %}
+	<div class="TestSeriesLoginPage" style="background:url('{{static_url('images/alternate_slice3-%s.png' % r_data['id'])}}') no-repeat; background-size: auto; background-position: left center;">
 	{% else %}
 	<div class="TestSeriesLoginPage">
 	{% end %}	
@@ -32,9 +34,7 @@
 						<span ng-bind="vernacularStaticTextContent['para_text_2']">
 							<br>
 						</span>
-						{% elif r_data['id'] == 395 %}
-						<span></span>
-						{% elif r_data['id'] == 263 %}
+						{% elif r_data['id'] in [395, 263, 680] %}
 						<span></span>
 						{% else %}
 						<span ng-bind="vernacularStaticTextContent['para_text_1']">
