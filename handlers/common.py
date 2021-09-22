@@ -569,7 +569,10 @@ class MyReport(BaseHandler):
         if self.isMobile():
             self.render("mobile/test_report.html", r_data=self.eg_hosttable_meta)
         else:
-            self.render("test_report.html", r_data=self.eg_hosttable_meta)
+            if self.eg_hosttable_prefix == 369:
+                self.render("cdi_iprep/test_report.html", r_data=self.eg_hosttable_meta)
+            else:
+                self.render("test_report.html", r_data=self.eg_hosttable_meta)
 
 
 class MyReportPDF(BaseHandler):
