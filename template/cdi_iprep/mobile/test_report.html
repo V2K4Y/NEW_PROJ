@@ -7,17 +7,17 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <link rel="icon" href="" />
         
-        <meta name="author" content="Exam Sarathi"/>
+        <meta name="author" content="{{ r_data['name_brand'] }}"/>
         <meta name="language" content="English"/>
-        <!-- facebook meta start -->
         
         
-        <!-- facebook meta end -->
-        <!-- twitter meta start -->
+        
+        
+        
         
         <link rel="manifest" href="/whitelabel-manifest.json">
         
-        <!-- twitter meta end -->
+        
         <link defer rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto|Roboto Slab|PT+Sans:700|Montserrat" media="print" onload="this.media='all'">
         <link defer rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
         <link defer rel="stylesheet" href="https://use.fontawesome.com/releases/v5.12.1/css/all.css" media="print" onload="this.media='all'">
@@ -26,7 +26,7 @@
         <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
         <script defer src="https://cdn.jsdelivr.net/npm/jquery.cookie@1.4.1/jquery.cookie.min.js"></script>
         <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular.min.js" defer></script>
-        <!-- Mo Engage Start -->
+        
         <script type="text/javascript">
             (function(i,s,o,g,r,a,m,n){i.moengage_object=r;t={};q=function(f){return function(){(i.moengage_q=i.moengage_q||[]).push({f:f,a:arguments})}};f=['track_event','add_user_attribute','add_first_name','add_last_name','add_email','add_mobile','add_user_name','add_gender','add_birthday','destroy_session','add_unique_user_id','moe_events','call_web_push','track','location_type_attribute'],h={onsite:["getData","registerCallback"]};for(k in f){t[f[k]]=q(f[k])}for(k in h)for(l in h[k]){null==t[k]&&(t[k]={}),t[k][h[k][l]]=q(k+"."+h[k][l])}a=s.createElement(o);m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m);i.moe=i.moe||function(){n=arguments[0];return t};a.onload=function(){if(n){i[r]=moe(n)}}})(window,document,'script','https://cdn.moengage.com/webpush/moe_webSdk.min.latest.js','Moengage')
 
@@ -37,23 +37,30 @@
             });
             
         </script>
-        <!-- Mo Engage End -->
+        
         <script src="/static/cdi_iprep/js/mobile/menu_desktop.js?v=e63c5c1d687ee184228e5cbdc85179db" defer></script>
         
         
-<title>Test Report &#8211; Exam Sarathi</title>
+<title>Test Report &#8211; {{ r_data['name_brand'] }}</title>
 <link rel="stylesheet" href="/static/cdi_iprep/css/mobile/test_report.css?v=ceae015051b5acfbb50ec3944dcfd98b">
 <link rel="stylesheet" href="/static/cdi_iprep/css/select2.min.css?v=d44571114a90b9226cd654d3c7d9442c" />
 <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet">
 <link rel="stylesheet" href="/static/cdi_iprep/css/mobile/test_report_new_classes.css?v=7800b1ddb371cf9d5f64f977ea824af1" />
 <script src="/static/cdi_iprep/js/dom-to-image-custom.min.js?v=6ed71082c8158d1cca59ab9de20bc2b0"></script>
-<!-- Chrts JS -->
+
+<link rel="stylesheet" href="/static/cdi_iprep/css/mobile/progressbar.css" />
+
+
 <script src="https://cdn.jsdelivr.net/npm/chart.js@2.9.3/dist/Chart.min.js"></script>
 <script src="/static/cdi_iprep/js/shuffle.js?v=c60f3293d27255cef510b0188d259f52"></script>
 <script src="/static/cdi_iprep/js/mobile/test_report.js?v=db998343f80ab075fcf8dc9f7141ffc7" defer></script>
 <script src="/static/cdi_iprep/js/select2.full.min.js?v=cd78b47f8f1999fb4d258515099231d0"></script>
 <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
 <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100&display=swap" rel="stylesheet">
 <script>
 MathJax = {
 chtml: {
@@ -66,7 +73,7 @@ Moengage.add_user_attribute("last_viewed_test_report_url", window.location.href)
 Moengage.add_user_attribute("last_viewed_test_report_id", location.pathname.split("/")[3])
 </script>
 
-        <!-- Global site tag (gtag.js) - Google Analytics (edugorilla) -->
+        
         <script async src="https://www.googletagmanager.com/gtag/js?id=UA-77283231-2"></script>
         <script>
             window.dataLayer = window.dataLayer || [];
@@ -87,264 +94,12 @@ Moengage.add_user_attribute("last_viewed_test_report_id", location.pathname.spli
         
     </head>
 <body ng-app="TestSeries">
-     
-    <header ng-controller="MenuCtrl" ng-init="load()" >
-        
-        
-        <div class="TS_mob_menu">
-            
-            
-            <div class="mob_app_Div">
-                <div class="mobAppDesp">
-                    <div class="AppDesp-Img">
-                        <img data-src="" class="img-responsive lozad" alt="app_logo" style="margin: 0 auto; transform: translateY(-2px);">
-                    </div>
-                    <div class="AppDesp-text">
-                        <h4 class="App_text1">Get the App and Start practicing!</h4>
-                        <p class="App_text2"><span ng-bind="examsCount"></span> Exams and Unlimited Tests</p>
-                        <div class="AppDesp-rating">
-                            <img data-src="static/images/Edugorilla-app-rating.png" class="img-responsive lozad" alt="rating"><span class="AppRate-count">(4.8)</span>
-                            <a href="https://play.google.com/store/apps/details?id=com.app.testseries.examsarathi" class="get_AppLink">Get now</a>
-                        </div>
-                    </div>
-                    <div class="AppDesp-crossBtn">
-                        <span class="Mb_app_Detail app_TextClose" title="Close"> &#x2715; </span>
-                    </div>
-                </div>
-            </div>
-            
-            
-            <!-- ############################ New Design Starts from here ################################ -->
-            <!-- ######### New Menu Design ############ -->
-            <div id="menu_overlay"></div>
-            <div id="tsN_sidebar" class="tsN_sidenav lozad" data-background-image="/static/images/mobile_header/bg_all_object.png?v=283754e3c27be9e4ca8db6d13a50ea97">
-                <ul class="tsN_Slide_Menu">
-                    <li>
-                        <div class="eg_user_section">
-                            <img class="img-responsive eg_user_img lozad" data-src="/static/images/user_profile.png?v=9f51801bc14935ca1592910132e11888" alt="Profileimage"> 
-                            <div class="eg_user_info_wrapper" style="margin-top: 8%;"> 
-                                <span class="tsN_username" ng-bind="root_user_data.name != ''?root_user_data.name:'Welcome!'"></span> 
-                                <div class="tsN_user_links" ng-show="!root_user_data.name">
-                                    <a target="_self" ng-href="{{ createLogin() }}"><span  class="lang" key="login">Login</a> &nbsp;| &nbsp; 
-                                    
-                                    <a id="signup_button" target="_self" ng-href="{{ createSignup() }}">Signup</a>
-                                    
-                                </div>
-                            </div>
-                        </div>
-                    </li>
-                    <li><a target="_self" href="/"><span class="tsN_leftIcons tsN_leftIC-1"></span><span  class="lang" key="home">Home</span></a> </li>
-                    <li id="ex_exams"><a><span class="tsN_leftIcons tsN_leftIC-2"></span><span  class="lang" key="exammenu">Exam Menu</span></a></li>
-                    <li ng-show="root_user_data"><a target="_self" href="/my_profile"><span class="tsN_leftIcons tsN_leftIC-3"></span><span class="lang" key="myprofile"style="margin-left:10px;"><span>My Profile</a> </li>
-                    <li id="admin_li" ng-show="root_user_data && root_user_data.level < 9"><a target="_self" href="/wl_admin"><span class="tsN_leftIcons tsN_leftIC-2"></span><span  class="lang" key="admin">Admin Panel</span></a></li>
-                    
-                    <li><a href="javascript:void(0)" ng-click="open_redeem_promo()"><span class="tsN_leftIcons tsN_leftIC-4"></span><span  class="lang" key="activation">Activation Key</span></a> </li>
-                    
-                    <li>
-                        
-                        
-                        <a id="phoneMenu" href="tel:+91-8130317499"><span class="tsN_leftIcons tsN_leftIC-5"></span><span  class="lang" key="contactus">Contact Us</span></a>
-                        
-                        
-                    </li>
-                    <li ng-show="root_user_data.name"><a target="_self" href="/logout" onclick="Moengage.destroy_session();"><span class="tsN_leftIcons tsN_leftIC-7"></span><span  class="lang" key="logout">Logout</span></a> </li>
-                </ul>
-            </div>
-
-            <!-- ################## New Header ##################### -->
-            <div class="container-fluid exam-side-bar" style="display:none;" id="new_menu"></div>
-            <div id="tsN_main">
-                <div class="tsN_head-one" >
-                    <a class="tsN_headLogo" href="/" target="_self">
-                        <img data-src="/static/media/wl_client_images/7d2f17c0caae41e784849fef823b4996.png" alt="Exam Sarathi" class="img-responsive lozad" alt="logo">
-                    </a>
-                    <div class="tsN_rgt_List">
-                        <div class="tsN_IconNav" ng-init="showSearch = false;">
-                            <span class="H_container ">
-                                <div class="TS_search" ng-click="showSearch = true"></div>
-                            </span>
-                            <div class="srch_open" id="Slide_Div" ng-show="showSearch">
-                                <form class="mbH_exam_search">
-                                    <div class="input-group add-on">
-                                        <div class="input-group-btn">
-                                            <button class="btn btn-default Ts_Back" ng-click="showSearch = false">
-                                                <svg class="svg-icon" viewBox="0 0 20 20">
-                                                    <path fill="" d="M18.271,9.212H3.615l4.184-4.184c0.306-0.306,0.306-0.801,0-1.107c-0.306-0.306-0.801-0.306-1.107,0
-                                                    L1.21,9.403C1.194,9.417,1.174,9.421,1.158,9.437c-0.181,0.181-0.242,0.425-0.209,0.66c0.005,0.038,0.012,0.071,0.022,0.109
-                                                    c0.028,0.098,0.075,0.188,0.142,0.271c0.021,0.026,0.021,0.061,0.045,0.085c0.015,0.016,0.034,0.02,0.05,0.033l5.484,5.483
-                                                    c0.306,0.307,0.801,0.307,1.107,0c0.306-0.305,0.306-0.801,0-1.105l-4.184-4.185h14.656c0.436,0,0.788-0.353,0.788-0.788
-                                                    S18.707,9.212,18.271,9.212z"></path>
-                                                </svg>
-                                            </button>
-                                        </div>
-                                        <input type="text" class="form-control mbH_examCourseBox" placeholder="Search" ng-model="examSearchTextHead"  ng-keyup="examAjaxSearchHead(examSearchTextHead)">
-                                        <div class="testS_examSearch_list">
-                                            <div ng-show="examSearchLoadingHead">
-                                                <img class="searchLoaderImg lozad" data-src="/static/images/mobile_header/loading.gif" alt="loader_img">
-                                            </div>
-                                            <div ng-show="examSearchStatusHead && !examSearchLoadingHead">
-                                                <ul class="mbH_Exam_nameList" ng-show="searchExamResultHead.length > 0">
-                                                    <li ng-repeat = 'list in searchExamResultHead' class="Exam_name_li" data-value="{{list.name}}"><a target="_self" ng-href="{{list.url}}"><img ng-src="{{list.image_url}}" alt="icon" class="img-responsive lozad">{{list.name}}</a></li>
-                                                </ul>
-                                                <ul class="mbH_Exam_nameList" ng-show="showNoDataInSearchResult">
-                                                    <li class="Exam_name_li" data-value="{{list.name}}">No Result</li>
-                                                </ul>
-                                            </div>
-                                        </div>
-                                        <div class="input-group-btn">
-                                        <button class="btn btn-default Ts_srchIcon" ng-click="examAjaxSearchHead(examSearchTextHead)" disabled>
-                                            <svg class="svg-icon" viewBox="0 0 20 20">
-                                                <path fill="" d="M19.129,18.164l-4.518-4.52c1.152-1.373,1.852-3.143,1.852-5.077c0-4.361-3.535-7.896-7.896-7.896
-                                                    c-4.361,0-7.896,3.535-7.896,7.896s3.535,7.896,7.896,7.896c1.934,0,3.705-0.698,5.078-1.853l4.52,4.519
-                                                    c0.266,0.268,0.699,0.268,0.965,0C19.396,18.863,19.396,18.431,19.129,18.164z M8.567,15.028c-3.568,0-6.461-2.893-6.461-6.461
-                                                    s2.893-6.461,6.461-6.461c3.568,0,6.46,2.893,6.46,6.461S12.135,15.028,8.567,15.028z"></path>
-                                            </svg>
-                                        </button>
-                                        <button class="btn btn-default srch-close" style="display: none;">
-                                                &#10005;
-                                        </button>
-                                        </div>
-                                    </div>
-                                </form>
-                            </div>
-                            <span class="tsN_lang" style="display: none;">
-                                <a href="" class="changeLang tsN_eng"></a>
-                                <a href="" class="changeLang tsN_hindi" style="display: none;"></a>
-                            </span>
-                            <span class="tsN_openTab " onclick="openNav()">&#9776;</span>
-                        </div>
-                    </div>
-                </div>
-
-
-                <!--activation div open -->
-                <div class="modal fade tsN_activtModal" id="ActivationPopup" role="dialog">
-                    <div class="modal-dialog">
-                          <div class="modal-content">
-                            <div class="modal-header">
-                                  <button type="button" class="close" data-dismiss="modal">&times;</button>
-                                  <h4 class="modal-title">Please enter your 10 digit Activation Key below</h4>
-                            </div>
-                            <div class="modal-body tsN_activeForm">
-                                  <form>
-                                      <div class="form-group">
-                                          <input type="text" class="form-control" placeholder="e.g. a65hw6eg43">
-                                    </div>
-                                    <button type="button" class="btn">Submit</button>
-                                  </form>
-                            </div>
-                          </div>
-                    </div>
-                </div>
-                <!--activation div close -->
-
-                <div class="modal fade" id="phone_no_available_time">
-                    <div class="modal-dialog">
-                        <div class="modal-content">
-                            <div class="modal-body text-center">
-                                <p style="margin: 0;">Available Time: <span id="available_time"></span></p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div id="TS_coupon_modal" class="TSMoB_PromoMmodal" ng-show="rmodel" ng-click="checkCouponClick($event)">
-            <div class="TSMoB_PromoMmodal_content">
-                <div class="TSMoB_PromoMmodal_header">
-                    <span class="TSMoB_coupon_close" ng-click="close_rmodel_sub()">&times;</span>
-                </div>
-                <div class="TSMoB_PromoMmodal_body">
-                    <div class="TSMoB_promoCode_part_1" ng-show="rmodel_sub==1">
-                        <b class="TSMoB_promo_heading"><span class ="lang" key="diglogboxdata">Please enter your 10 digit Activation Key below</span></b>
-                        <form class="TSMoB_code_enter_form">
-                            <div class="form-group">
-                                <input type="text" class="form-control" placeholder="e.g. a65hw6eg43" ng-model="headerCouponCode">
-                            </div>
-                            <button  ng-disabled="!headerCouponCode" class="btn btn-primary center-block TSMoB_code_submit" ng-click="fetchRedeemPacks()"><span class ="lang" key="submit">Submit</span></button>
-                        </form>
-                        <h4 ng-if="errorMsg" class="text-danger" ng-bind="errorMsg"></h4>
-                    </div>
-                    <div class="TSMoB_promoCode_part_2" ng-show="rmodel_sub==2">
-                        <b class="TSMoB_promo_heading">Select your test package and unlock it</b>
-                        <ul class="TSMoB_unlock_test_list style_scroll">
-                            <li class="ts_unlock_test_open" ng-repeat="x in couponResponse">
-                                <input type='radio' ng-value='x[1]' name='coupon_radio_' id="{{'radio'+x[1]}}" ng-model="coupon_radio" ng-change="getPackCid(coupon_radio)"/>
-                                <label for="{{'radio'+x[1]}}" ng-click="getPackCid(coupon_radio)">
-                                    <h4 class="test_openExam_name" title="{{x[0]}}" ng-bind="x[0]" id="{{'radioH'+x[1]}}"></h4>
-                               </label>
-                            </li>
-                        </ul>
-                        <div class="TSMoB_unlock_subtest style_scroll" ng-hide="btnStatus">
-                            <div class="unlock_subtestName" ng-repeat="y in showCouponData">
-                                <h4 class="test_openExam_name" title="{{y[0]}}" ng-bind="y[0]"></h4>
-                                <p class="test_openExam_catg" title="{{sanL2(y[1])}}" ng-bind="sanL2(y[1])"></p>
-                            </div>
-                        </div>
-                        <button ng-hide="btnStatus" ng-disabled="btnStatus" class="btn btn-primary center-block TSMoB_code_submit TSMoB_code_unlock_btn" type="button" ng-click="unlockCouponCode()">Unlock now</button>
-                    </div>
-
-                    <div class="TSMoB_promoCode_part_3" ng-show="rmodel_sub==3">
-                        <p class="TSMoB_attentionText">You will not be able to change the package after this!</p>
-                        <p class="TSMoB_attentionText">Are you sure you want to unlock <span ng-bind="selectedPack[0]"></span></p>
-
-                        <form ng-if="!isLoggedIn()" method="GET" action="/payment">
-                            <input type="hidden" ng-model="afterCouponCode" name="coupon_code" ng-value="successCoupon" >
-                            <input type="hidden" ng-model="afterPackId" name="pack_id" ng-value="packageId">
-
-                            <div class="TSMoB_warningBtn">
-                                <div class="TSMoB_warningBtn_left">
-                                    <button class="btn btn-primary TSMoB_code_submit" type="submit">Yes! I am sure.</button>
-                                </div>
-                                <div class="TSMoB_warningBtn_right">
-                                    <button class="btn btn-primary TSMoB_code_submit TSMoB_Btn_think" type="button" ng-click="rmodel_sub=2">Think again!</button>
-                                </div>
-                            </div>
-                        </form>
-                        <form ng-if="isLoggedIn()" ng-submit="sendCouponConf()">
-                                <input type="hidden" id="coupon_code_header" ng-value="successCoupon" >
-                                <input type="hidden" id="pack_id_header" ng-value="packageId">
-                                <div class="TSMoB_warningBtn">
-                                    <div class="TSMoB_warningBtn_left">
-                                        <button class="btn btn-primary TSMoB_code_submit" type="submit">Yes! I am sure.</button>
-                                    </div>
-                                    <div class="TSMoB_warningBtn_right">
-                                        <button class="btn btn-primary TSMoB_code_submit TSMoB_Btn_think" type="button" ng-click="rmodel_sub=2">Think again!</button>
-                                    </div>
-                                </div>
-                            </form>
-                            <div id="activation_code_form_div"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <!--Start Alert Box-->
-        <div class="alert_container" ng-show="boughtPackageExpired">
-            <div class="alert_cell">
-                <div class="alert_ alert_red alert_add-margin">
-                    <div class="alert_content">
-                        <p class="alert_type" ng-bind="errorTitle"></p>
-                        <p class="alert_message" ng-bind="errorIMsg"></p>
-                    </div>
-                    <div class="alert_close" ng-click="setAlertBoxTimeoutClose()">
-                        <svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.642 15.642" xmlns:xlink="http://www.w3.org/1999/xlink" enable-background="new 0 0 15.642 15.642">
-                            <path fill-rule="evenodd" d="M8.882,7.821l6.541-6.541c0.293-0.293,0.293-0.768,0-1.061  c-0.293-0.293-0.768-0.293-1.061,0L7.821,6.76L1.28,0.22c-0.293-0.293-0.768-0.293-1.061,0c-0.293,0.293-0.293,0.768,0,1.061  l6.541,6.541L0.22,14.362c-0.293,0.293-0.293,0.768,0,1.061c0.147,0.146,0.338,0.22,0.53,0.22s0.384-0.073,0.53-0.22l6.541-6.541  l6.541,6.541c0.147,0.146,0.338,0.22,0.53,0.22c0.192,0,0.384-0.073,0.53-0.22c0.293-0.293,0.293-0.768,0-1.061L8.882,7.821z"></path>
-                        </svg>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <!--End Alert Box-->
-        
-        
-        
-    </header>
     <content>
         <div id="ajaxLoadingSignUpBase" class="update_loading">
                 <img src="/static/images/gif/loading.gif?v=aa73183f96aa5e6acf1ed11f76680221" alt="loader_img" />
-            </div>
+        </div>
         
-<div class="mob_performance_page" ng-app="TestReportApp" ng-controller="TestReportCtrl" ng-cloak ng-init="load()">
+<div class="mob_performance_page" style="margin-right: 0px;" ng-app="TestReportApp" ng-controller="TestReportCtrl" ng-cloak ng-init="load()">
 <div class="test_data_full">
 </div>
 <div ng-if="ajaxLoading" class="update_loading">
@@ -352,459 +107,275 @@ Moengage.add_user_attribute("last_viewed_test_report_id", location.pathname.spli
 </div>
 <div class="row mob_pf_test_perform">
 <div>
-<div class=" card header align-items-center justify-content-between mb-4 mt-4">
-<h1 class="h4 mb-0 text-gray-800 text-center"><span ng-show="show_one"><span ng-bind="vernacularStaticTextContent['content'][0]"></span> <br> </span>
-<span ng-show="!show_one"><span ng-bind="vernacularStaticTextContent['content'][1]"></span> <span ng-bind="vernacularStaticTextContent['content'][2]"></span><span class="text-primary" ng-bind="report_data.test_details.L5"></span></h1>
-</div>
-<!-- Content Row -->
-<div class="edith container">
-<div ng-show="show_one">
-<div class="row">
-<!-- Glance -->
-<div class="col-xs-6 mb-4">
-<div class="card border-left-primary shadow h-100 py-2">
-<div class="card-body">
-<div class="row no-gutters align-items-center">
-<div class="col mr-2">
-<div class="font-weight-lightbold text-primary text-uppercase mb-1" ng-bind="vernacularStaticTextContent['content'][6]">
-</div>
-<div class="h5 mb-0 text-gray-800"><span class = "t-big" ng-bind="your_data['Overall'].your_score"></span>/<span class = "t-small" ng-bind="your_data['Overall'].total_score | ceil"></div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="col-xs-6 mb-4">
-<div class="card border-left-info shadow h-100 py-2">
-<div class="card-body">
-<div class="row no-gutters align-items-center">
-<div class="col mr-2">
-<div class="text-xs font-weight-lightbold text-info text-uppercase mb-1" ng-bind="vernacularStaticTextContent['content'][7]">
-</div>
-<div class="row no-gutters align-items-center">
-<div class="col-auto">
-<div class="h5 mb-0 mr-3 text-gray-800"><span class = "t-big"
-ng-bind="your_data['Overall'].accuracy"></span><span class="t-big"></span><span>%</span>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<!-- Glance -->
-<div class="col-xs-6 mb-4">
-<div class="card border-left-success shadow h-100 py-2">
-<div class="card-body">
-<div class="row no-gutters align-items-center">
-<div class="col mr-2">
-<div class="text-xs font-weight-lightbold text-success text-uppercase mb-1"><span ng-bind="vernacularStaticTextContent['mobile_ext_text_1'][0]"></span> <span style="font-size: smaller;" ng-bind="vernacularStaticTextContent['mobile_ext_text_1'][1]"></span>
-</div>
-<div class="h5 mb-0 text-gray-800"><span class = "t-big" ng-bind="report_data.overall_performance.air[0]"></span><span ng-bind="report_data.overall_performance.air[1] > 10?'/'+report_data.overall_performance.air[1]:''"></span>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<!-- Glance -->
-<div class="col-xs-6 mb-4">
-<div class="card border-left-danger shadow h-100 py-2">
-<div class="card-body">
-<div class="row no-gutters align-items-center">
-<div class="col mr-2">
-<div class="text-xs font-weight-lightbold text-danger text-uppercase mb-1" ng-bind="vernacularStaticTextContent['content'][9]">
-</div>
-<div class="h5 mb-0 text-gray-800"><span class = "t-big" ng-bind="your_data['Overall'].percentage"></span>%</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="col-xs-6 mb-4">
-<div class="card border-left-warning shadow h-100 py-2">
-<div class="card-body">
-<div class="row no-gutters align-items-center">
-<div class="col mr-2">
-<div class="text-xs font-weight-lightbold text-warning text-uppercase mb-1" ng-bind="vernacularStaticTextContent['content'][10]">
-</div>
-<div class="h5 mb-0 text-gray-800"><span class = "t-big" ng-bind="your_data['Overall'].percentile"></span>%</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="col-xs-6 mb-4">
-<div class="card border-left-purple shadow h-100 py-2">
-<div class="card-body">
-<div class="row no-gutters align-items-center">
-<div class="col mr-2">
-<div class="text-xs font-weight-lightbold text-purple text-uppercase mb-1" ng-bind="vernacularStaticTextContent['mobile_ext_text_1'][2]">
-</div>
-<div class="h5 mb-0 text-gray-800"><span class = "" ng-bind="your_data['Overall'].avg_time"></span></div>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="row mb-4">
-<div class="col">
-<button ng-click="toogle_div('close')" ng-if="show_one" data-toggle="modal" data-target="#reviewModal" style="width: 100%;" class=" btn btn-sm btn-primary shadow-sm"><i class="fas fa-file-alt text-white-50"
-style="font-size:2rem;padding-right:8px;vertical-align:middle;"></i> <span ng-bind="vernacularStaticTextContent['content'][4]"></span> </button>
-</div>
-</div>
-<!-- Content Row -->
-<div class="row">
-<!-- LeaderBoard -->
-<div class="col-xl-4">
-<div class="card shadow mb-4">
-<h6 class="d-block card-header py-3 m-0 nunito text-primary" ng-bind="vernacularStaticTextContent['area_chart'][0]"></h6>
-<div class="collapse show" id="collapsableCardsRow1">
-<div class="card-body">
-<ul class="list-group list-group-flush customScrollBar" style="max-height: 320px; overflow-y: scroll;">
-<li ng-repeat="lead in report_data.leaderboard" class="list-group-item d-flex justify-content-between align-items-center">
-<div class="d-inline-block my-auto">
-<p class="h6 font-weight-bold" style="font-family: Nunito; margin-top: 5px;" ng-bind="lead[0]">
-</p>
-<p class="font-weight-light" style="margin-bottom: 0px;"><span ng-bind="vernacularStaticTextContent['area_chart'][1]"></span>
-<span ng-bind="lead[1]"></span>/<span ng-bind="your_data['Overall'].total_score | ceil"></p>
-</div>
-<span ng-if = "1+$index > 0 && 1+$index < 4" class="fa-stack fa-1x">
-<i class="fa fa-trophy fa-stack-2x" ng-class="[{'firstTrophy': 1+$index == 1}, {'secondTrophy': 1+$index == 2}, {'thirdTrophy': 1+$index == 3}]"></i>
-<span class="fa fa-stack-1x">
-<span class= "text-white nunito" ng-bind="1+$index" style="margin-top:-5px; display:block;">
-</span>
-</span>
-</span>
-<span ng-if = "1+$index > 3" class="badge badge-secondary badge-pill"
-style="font-size: medium;" ng-bind="1+$index"></span>
-</li>
-</ul>
-</div>
-</div>
-</div>
-</div>
-<!-- Pie Chart -->
-<div class="col-xl-4">
-<div class="card shadow mb-4">
-<h6 class="d-block card-header py-3 m-0 nunito text-primary" ng-bind="vernacularStaticTextContent['area_chart'][2]"></h6>
-<div class="collapse show" id="collapsableCardsRow1">
-<div class="card-body">
-<div class="chart-pie" style="min-height: 325px; padding: 20px;">
-<canvas id="myPieChart"></canvas>
-</div>
-<hr> <span ng-bind="vernacularStaticTextContent['area_chart'][3]"></span>
-</div>
-</div>
-</div>
-</div>
-<!-- comparision you vs topper -->
-<div class="col-xl-4">
-<div class="card shadow mb-4">
-<h6 class="d-block card-header py-3 m-0 nunito text-primary" ng-bind="vernacularStaticTextContent['score_block'][0]">
-</h6>
-<div class="collapse show" id="collapsableCardsRow1">
-<div class="card-body">
-<table class="table table-striped">
-<thead>
-<tr>
-<th scope="col" ng-bind="vernacularStaticTextContent['score_block'][1]"></th>
-<th scope="col" ng-bind="vernacularStaticTextContent['score_block'][2]"></th>
-<th scope="col" ng-bind="vernacularStaticTextContent['score_block'][3]"></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<th scope="row" ng-bind="vernacularStaticTextContent['score_block'][4]"></th>
-<td ng-bind = "your_data['Overall'].your_score"></td>
-<td ng-bind = "comparison_data.topper.score"></td>
-</tr>
-<tr>
-<th scope="row" ng-bind="vernacularStaticTextContent['score_block'][5]"></th>
-<td ng-bind = "your_data['Overall'].accuracy"></td>
-<td ng-bind = "comparison_data.topper.accuracy"></td>
-</tr>
-<tr>
-<th scope="row" ng-bind="vernacularStaticTextContent['score_block'][6]"></th>
-<td ng-bind = "your_data['Overall'].correct"></td>
-<td ng-bind = "comparison_data.topper.correct"></td>
-</tr>
-<tr>
-<th scope="row" ng-bind="vernacularStaticTextContent['score_block'][7]"></th>
-<td ng-bind = "your_data['Overall'].incorrect"></td>
-<td ng-bind = "comparison_data.topper.incorrect"></td>
-</tr>
-<tr>
-<th scope="row" ng-bind="vernacularStaticTextContent['score_block'][8]"></th>
-<td ng-bind = "your_data['Overall'].total_time"></td>
-<td ng-bind = "topper_data['Overall'].total_time"></td>
-</tr>
-</tbody>
-</table>
-</div>
-</div>
-</div>
-</div>
-</div>
-<!-- </div> -->
-<div class="row">
-<!-- Content Column -->
-<div class="col-sm-12">
-<!-- Secrion Wise table -->
-<div class="card shadow mb-4" ng-if= "bestWorstSection[0][0] != bestWorstSection[1][0]">
-<div class="card-header py-3">
-<h6 class="m-0 nunito text-primary" ng-bind="vernacularStaticTextContent['section_wise_table'][0]"></h6>
-</div>
-<div class="card-body">
-<div class="row">
-<div class="col-xs-12 mb-4">
-<div class="card border-left-success h-100 py-2 border-0">
-<div class="card-body">
-<div class="row no-gutters align-items-center">
-<div class="col mr-2">
-<div class="text-success font-weight-light text-uppercase mb-1" style="font-size: large;" ng-bind="vernacularStaticTextContent['section_wise_table'][1]">
-</div>
-<!-- <div class="h5 mb-0 font-weight-bold text-gray-800"><span ng-bind="your_data['Overall'].your_score"></span>/<span ng-bind="your_data['Overall'].total_score | ceil"></div> -->
-<div class="h5 mb-0 font-weight-lightbold text-gray-700"><span ng-bind = "bestWorstSection[0][0]"></span></div>
-</div>
-<div class="col-auto">
-<!-- <i class="fas fa-star fa-2x" style="color: limegreen;"></i> -->
-<div style="font-size: x-small; color: limegreen;">
-<span class="fa-stack fa-2x">
-<i class="fas fa-circle fa-stack-2x opacity-20"></i>
-<i class="fas fa-star fa-stack-1x "></i>
-</span>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="col-xs-12 mb-4">
-<div class="card border-left-danger h-100 py-2 border-0">
-<div class="card-body">
-<div class="row no-gutters align-items-center">
-<div class="col mr-2">
-<div class="text-danger font-weight-light text-uppercase mb-1" style="font-size: large;" ng-bind="vernacularStaticTextContent['section_wise_table'][2]">
-</div>
-<!-- <div class="h5 mb-0 font-weight-bold text-gray-800"><span ng-bind="your_data['Overall'].your_score"></span>/<span ng-bind="your_data['Overall'].total_score | ceil"></div> -->
-<div class="h5 mb-0 font-weight-lightbold text-gray-700"><span ng-bind = "bestWorstSection[1][0]"></span></div>
-</div>
-<div class="col-auto">
-<div style="font-size: x-small; color: crimson;">
-<span class="fa-stack fa-2x">
-<i class="fas fa-circle fa-stack-2x opacity-20"></i>
-<i class="fas fa-unlink fa-stack-1x"></i>
-</span>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="col-xs-12 mb-4">
-<div class="card border-left-warning h-100 py-2 border-0">
-<div class="card-body">
-<div class="row no-gutters align-items-center">
-<div class="col mr-2">
-<div class="text-warning font-weight-light text-uppercase mb-1" style="font-size: large;" ng-bind="vernacularStaticTextContent['section_wise_table'][3]">
-</div>
-<!-- <div class="h5 mb-0 font-weight-bold text-gray-800"><span ng-bind="your_data['Overall'].your_score"></span>/<span ng-bind="your_data['Overall'].total_score | ceil"></div> -->
-<div class="h5 mb-0 font-weight-lightbold text-gray-700"><span ng-bind = "fastestSection"></span></div>
-</div>
-<div class="col-auto">
-<div style="font-size: x-small; color: gold;">
-<span class="fa-stack fa-2x">
-<i class="fas fa-circle fa-stack-2x opacity-20"></i>
-<i class="fas fa-bolt fa-stack-1x"></i>
-</span>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="col-xs-12 mb-4">
-<div class="card border-left-primary h-100 py-2 border-0">
-<div class="card-body">
-<div class="row no-gutters align-items-center">
-<div class="col mr-2">
-<div class="text-primary font-weight-light text-uppercase mb-1" style="font-size: large;" ng-bind="vernacularStaticTextContent['section_wise_table'][4]">
-</div>
-<!-- <div class="h5 mb-0 font-weight-bold text-gray-800"><span ng-bind="your_data['Overall'].your_score"></span>/<span ng-bind="your_data['Overall'].total_score | ceil"></div> -->
-<div class="h5 mb-0 font-weight-lightbold text-gray-700"><span ng-bind = "slowestSection"></span></div>
-</div>
-<div class="col-auto">
-<!-- <i class="fas fa-stopwatch fa-2x" style="color: rgba(32,70,195,1) ;"></i> -->
-<div style="font-size: x-small; color: rgba(32,70,195,1);">
-<span class="fa-stack fa-2x">
-<i class="fas fa-circle fa-stack-2x opacity-20"></i>
-<i class="fas fa-stopwatch fa-stack-1x"></i>
-</span>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="card shadow mb-4">
-<div class="card-header py-3" ng-if= "bestWorstSection[0][0] == bestWorstSection[1][0]">
-<h6 class="m-0 nunito text-primary" ng-bind="vernacularStaticTextContent['section_wise_table'][0]"></h6>
-</div>
-<div class="card-body">
-<div class="lead nunito">
-<span ng-bind="vernacularStaticTextContent['section_wise_table'][5]"></span> <span class="text-success"><span ng-bind = "bestWorstSection[0][1]"></span>% <span ng-bind="vernacularStaticTextContent['section_wise_table'][6]"></span> <span ng-bind = "bestWorstSection[0][0]"></span></span>
-<span ng-if= "bestWorstSection[0][0] != bestWorstSection[1][0]"> <span ng-bind="vernacularStaticTextContent['section_wise_table'][7]"></span> <span class="text-danger"><span ng-bind = "bestWorstSection[1][1]"></span>% <span ng-bind="vernacularStaticTextContent['section_wise_table'][8]"></span> <span ng-bind = "bestWorstSection[1][0]"></span></span></span><span ng-bind="vernacularStaticTextContent['section_wise_table'][9]"></span>
-</div>
-<div class="nunito text-secondary my-3" ng-bind="vernacularStaticTextContent['detail_section'][0]"></div>
-<div style="overflow-x: scroll;">
-<table class="table table-bordered table-grid section-table customScrollBar">
-<thead>
-<tr>
-<th scope="col" ng-bind="vernacularStaticTextContent['detail_section'][1]"></th>
-<th scope="col" class="progressTr" ng-bind="vernacularStaticTextContent['detail_section'][2]"></th>
-<th scope="col" class="progressTr" ng-bind="vernacularStaticTextContent['detail_section'][3]"></th>
-<th scope="col" class="progressTr" ng-bind="vernacularStaticTextContent['detail_section'][4]"></th>
-<th scope="col" ng-bind="vernacularStaticTextContent['detail_section'][5]"></th>
-</tr>
-</thead>
-<tbody>
-<tr ng-repeat="x in report_data.scorecard">
-<th scope="row" ng-bind="x[0]"></th>
-<!-- Attempted -->
-<td>
-<div class="indicator__progress indicator indicator--attempted" style="width: {{x[4]}}%"></div>
-<div>
-<span ng-bind="x[4]"></span><span> / </span>
-<span ng-bind="x[3]"></span>
-</div>
-</td>
-<!-- Correct -->
-<td>
-<div class="indicator__progress indicator indicator--score" style="width: {{x[5]}}%"></div>
-<div>
-<span ng-bind="x[5]"></span><span> / </span>
-<span ng-bind="x[3]"></span>
-</div>
-</td>
-<!-- Accuracy -->
-<td>
-<div class="indicator__progress indicator indicator--accuracy" style="width: {{nu_ex(((x[5]*100)/x[4])).toFixed(2)+'%'}}">
-</div>
-<div ng-bind="nu_ex(((x[5]*100)/x[4])).toFixed(2)+'%'">
-</div>
-</td>
-<!-- Time -->
-<td ng-bind="convertHMS(x[8])"></td>
-</tr>
-</tbody>
-</table>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="row">
-<div class="col">
-<div class="card shadow mb-4">
-<h6 class="d-block card-header py-3 m-0 nunito text-primary" ng-bind="vernacularStaticTextContent['attempt_efficiency'][0]">
-</h6>
-<div class="collapse show" id="collapsableCardsRow1">
-<div class="card-body">
-<div class="lead nunito">
-<span ng-bind="vernacularStaticTextContent['attempt_efficiency'][6]"></span> <span class="text-warning"><span ng-bind = "wastedMinutes"></span></span> <span ng-bind="vernacularStaticTextContent['attempt_efficiency'][7]"></span>
-</div>
-<hr>
-<div class="row">
-<div class="col my-2 mx-3 py-2 px-1 text-center bg-white h-100">
-<h5 class="text-xs font-weight-bold text-lightb text-uppercase" ng-bind="vernacularStaticTextContent['attempt_efficiency'][1]"></h5>
-<h5 class="text-seag"><span ng-bind="your_data['Overall'].attempted"></span> <span ng-bind="vernacularStaticTextContent['attempt_efficiency'][2]"></span> <span ng-bind="your_data['Overall'].total_questions"></span></h5>
-</div>
-<div class="col my-2 mx-3 py-2 px-1 text-center bg-white h-100">
-<h5 class="text-xs font-weight-bold text-lightb text-uppercase" ng-bind="vernacularStaticTextContent['attempt_efficiency'][3]"></h5>
-<h5 class="text-seag"><span ng-bind="your_data['Overall'].correct"></span> <span ng-bind="vernacularStaticTextContent['attempt_efficiency'][2]"></span> <span ng-bind="your_data['Overall'].total_questions"></span></h5>
-</div>
-<div class="col my-2 mx-3 py-2 px-1 text-center bg-white h-100" style="">
-<h5 class="text-xs font-weight-bold text-lightb text-uppercase" ng-bind="vernacularStaticTextContent['attempt_efficiency'][4]"></h5>
-<h5 class="text-seag"><span ng-bind="your_data['Overall'].incorrect"></span> <span ng-bind="vernacularStaticTextContent['attempt_efficiency'][2]"></span> <span ng-bind="your_data['Overall'].total_questions"></h5>
-</div>
-</div>
-<hr>
-<div class="chart-bar">
-<canvas id="marksChart" style=""></canvas>
-</div>
-<div class="text-center small">
-<span class="mr-2">
-<i class="fas fa-circle text-pale-red"></i> <span ng-bind="vernacularStaticTextContent['attempt_efficiency'][9]"></span>
-</span>
-<span class="mr-2">
-<i class="fas fa-circle text-pale-green"></i> <span ng-bind="vernacularStaticTextContent['attempt_efficiency'][10]"></span>
-</span>
-</div>
-</div>
-</div>
-</div>
-</div>
+<div ng-if='showResult' class=" card header align-items-center justify-content-between mb-4 mt-4">
+<h1 class="h4 mb-0 text-gray-800 text-center">
+    <span ng-show="show_one">
+        
+        My Performance
+        <br> 
+    </span>
+<span ng-show="!show_one">
+    <span ng-bind="vernacularStaticTextContent['content'][1]"></span>
+    <span ng-bind="vernacularStaticTextContent['content'][2]"></span><span class="text-primary" ng-bind="report_data.test_details.L5"></span></h1>
+</div>
+
+<div class="container"  ng-if='showResult' style="padding-right: 0;">
+	<div style="margin-bottom: 8%; padding-left: 4%; display: flex; justify-content: center;">
+
+		<div class="col-sm-3 col-md-2" style="display: inline-block;">
+                <div class="progress" data-percentage="{{!your_data['Overall'].AIR}}">
+                    <span class="progress-left"><span class="progress-bar" style="border-color: #F5D244"></span></span>
+                    <span class="progress-right"><span class="progress-bar" style="border-color: #F5D244"></span></span>
+                    <div class="progress-value">
+                        <span class = "t-big" ng-bind="report_data.overall_performance.air[0]"></span>
+                    </div>
+                </div>
+            <span style="padding-left: 35%;">AIR</span>
+		</div>
+        <div class="col-sm-3 col-md-2" style="display: inline-block;">
+                <div class="progress" data-percentage="{{!your_data['Overall'].accuracy | ceil}}">
+                    <span class="progress-left"><span class="progress-bar" style="border-color: #0077FF"></span></span>
+                    <span class="progress-right"><span class="progress-bar" style="border-color: #0077FF"></span></span>
+                    <div class="progress-value">
+                        <span class = "t-big"> {{!your_data['Overall'].accuracy}}%</span>
+                    </div>
+                </div>
+            <span style="padding-left: 21%;">Accuracy</span>
+		</div>
+        <div class="col-sm-3 col-md-2" style="display: inline-block;">
+            <div class="progress" data-percentage="{{!your_data['Overall'].your_score | ceil }}">
+                <span class="progress-left"><span class="progress-bar" style="border-color: #22C59B"></span></span>
+                <span class="progress-right"><span class="progress-bar" style="border-color: #22C59B"></span></span>
+                <div class="progress-value">
+                    {{!your_data['Overall'].your_score | ceil}}
+                </div>
+            </div>
+            <span style="padding-left: 35%;">Score</span>
+		</div>
+    </div>
+
+    <div style="display: inline-block;text-align: center; margin-left: 20%;">
+        <span class = "t-big" ng-bind="your_data['Overall'].percentage"></span>%
+        <p> Percentage<br>
+            (Score)</p>
+    </div>
+
+    <div style="display: inline-block; text-align: center; margin-right: 20%; float: right;">
+        <span class = "t-big" ng-bind="your_data['Overall'].percentile"></span>%
+        <p> Percentage</p>
+    </div>
+
+    <div style="display: block; text-align: center; font-weight: bold;">Score</div>   
+    
+        
+        <div class="card shadow mb-4">
+        
+        <div class="collapse show" id="collapsableCardsRow1">
+        <div class="card-body">
+        <div class="row" style="margin-right: 0;">
+        <div class="col my-2 mx-3 py-2 px-1 text-center bg-white h-100 report" style="background-color: #ECF5FF;">
+        <h5 style="display: inline-block; float: left; font-weight: bold; text-transform: capitalize;" class="text-xs font-weight-bold text-lightb text-uppercase" ng-bind="vernacularStaticTextContent['attempt_efficiency'][1]"></h5>
+        <h5 style="display: inline-block; float: right; font-weight: bold; margin-right: 6%;" class="text-seag"><span ng-bind="your_data['Overall'].attempted"></span> <span ng-bind="vernacularStaticTextContent['attempt_efficiency'][2]"></span> <span ng-bind="your_data['Overall'].total_questions"></span></h5>
+        </div>
+
+        <div class="col my-2 mx-3 py-2 px-1 text-center bg-white h-100 report" style="background: white;">
+        <h5 style="display: inline-block; float: left; font-weight: bold; text-transform: capitalize;" class="text-xs font-weight-bold text-lightb text-uppercase" ng-bind="vernacularStaticTextContent['attempt_efficiency'][3]"></h5>
+        <h5 style="display: inline-block; float: right; font-weight: bold; margin-right: 6%;" class="text-seag"><span ng-bind="your_data['Overall'].correct"></span> <span ng-bind="vernacularStaticTextContent['attempt_efficiency'][2]"></span> <span ng-bind="your_data['Overall'].total_questions"></span></h5>
+        </div>
+        <div class="col my-2 mx-3 py-2 px-1 text-center bg-white h-100 report" style="background-color: #ECF5FF;">
+        <h5 style="display: inline-block; float: left; font-weight: bold; text-transform: capitalize;" class="text-xs font-weight-bold text-lightb text-uppercase" ng-bind="vernacularStaticTextContent['attempt_efficiency'][4]"></h5>
+        <h5 style="display: inline-block; float: right; font-weight: bold; margin-right: 6%;" class="text-seag"><span ng-bind="your_data['Overall'].incorrect"></span> <span ng-bind="vernacularStaticTextContent['attempt_efficiency'][2]"></span> <span ng-bind="your_data['Overall'].total_questions"></h5>
+        </div>
+        <div class="col my-2 mx-3 py-2 px-1 text-center bg-white h-100 report" style="background-color: white;">
+        <h5 style="display: inline-block; float: left; font-weight: bold; text-transform: capitalize;" class="text-xs font-weight-bold text-lightb text-uppercase"
+        >Not Attempted</h5>
+        <h5 style="display: inline-block; float: right; font-weight: bold; margin-right: 6%;" class="text-seag">
+            <span ng-bind="your_data['Overall'].not_attempted"></h5>
+        </div>
+
+        <div class="col my-2 mx-3 py-2 px-1 text-center bg-white h-100 report" style="background-color: #ECF5FF;">
+        <h5 style="display: inline-block; float: left; font-weight: bold; text-transform: capitalize;" class="text-xs font-weight-bold text-lightb text-uppercase">Not Visited</h5>
+        <h5 style="display: inline-block; float: right; font-weight: bold; margin-right: 6%;" class="text-seag">
+            <span ng-bind="your_data['Overall'].not_visited"></h5>
+        </div>
+
+        <div class="col my-2 mx-3 py-2 px-1 text-center bg-white h-100 report" style="background-color: white;">
+            <h5 style="display: inline-block; float: left; font-weight: bold; text-transform: capitalize;" class="text-xs font-weight-bold text-lightb text-uppercase">Time Taken / Question</h5>
+            <h5 style="display: inline-block; float: right; font-weight: bold; margin-right: 6%;" class="text-seag">
+                <span ng-bind="your_data['Overall'].avg_time"></h5>
+        </div>
+
+        <div class="col my-2 mx-3 py-2 px-1 text-center bg-white h-100 report" style="background-color: #ECF5FF;">
+            <h5 style="display: inline-block; float: left; font-weight: bold; text-transform: capitalize;" class="text-xs font-weight-bold text-lightb text-uppercase">Total Time</h5>
+            <h5 style="display: inline-block; float: right; font-weight: bold; margin-right: 6%;" class="text-seag">
+                <span ng-bind="your_data['Overall'].total_time"></h5>
+        </div>
+      
+
+        
+        </div>
+        <hr>
+        
+        
+        </div>
+        </div>
+        </div>
+        
+        
+
+
+</div>
+
+
+<div class="row mb-4" ng-if='showResult'>
+ <div class="col" style="text-align: center; padding-bottom: 36%;" >
+  <div ng-click="toogle_div('close')" ng-if="show_one" data-toggle="modal" data-target="#reviewModal" style="color: white; background-color: #0077FF; width: 160px; height: 48px; border-radius: 12px; padding-top: 3%;" class=" btn btn-sm shadow-sm ">
+    <span style="font-size: 14px;">View Results</span> </div>
+  </div>
+</div>
+
+
+<div class="col-xl-4" ng-if='scoreCard'>
+    <div class="card shadow mb-4">
+    
+    <div class="collapse show" id="collapsableCardsRow1">
+        
+        <div class="yourPerformance">
+            <p><img src="/static/cdi_iprep/images/topper.png" alt="you"></p>
+            <span scope="col" style="margin-left: 21px;" ng-bind="vernacularStaticTextContent['score_block'][2]"></span>
+        </div>
+        <div class="topperPerformance">
+            <p><img src="/static/cdi_iprep/images/topper.png" alt="you"></p>
+            <span scope="col" ng-bind="vernacularStaticTextContent['score_block'][3]"></span>
+        </div>
+        <hr>
+    <div class="card-body">
+        <div scope="row" class="score" ng-bind="vernacularStaticTextContent['score_block'][4]"></div>
+
+        <div style="width: 39%; border-right: 1px solid; display: inline-block; margin-left: 17%;">
+            <span ng-bind = "your_data['Overall'].your_score"></span>
+        </div>
+        <div style="display: inline-block; float: right; margin-right: 10%;">
+            <span ng-bind = "comparison_data.topper.score"></span>
+        </div>
+
+
+        <div scope="row" class="accuracy" ng-bind="vernacularStaticTextContent['score_block'][5]"></div>
+        <div style="width: 39%; border-right: 1px solid; display: inline-block; margin-left: 17%;">
+            <span>{{!your_data['Overall'].accuracy}}%</span>
+        </div>
+        <div style="display: inline-block; float: right; margin-right: 10%;">
+            <span>{{!comparison_data.topper.accuracy}}%</span>
+        </div>
+
+        <div scope="row" class="correct" ng-bind="vernacularStaticTextContent['score_block'][6]"></div>
+        <div style="width: 39%; border-right: 1px solid; display: inline-block; margin-left: 17%;">
+            <span>{{!your_data['Overall'].correct}}</span>
+        </div>
+        <div style="display: inline-block; float: right; margin-right: 10%;">
+            <span>{{!comparison_data.topper.correct}}</span>
+        </div>
+
+        <div scope="row" class="inCorrect" ng-bind="vernacularStaticTextContent['score_block'][7]"></div>
+        <div style="width: 39%; border-right: 1px solid; display: inline-block; margin-left: 17%;">
+            <span>{{!your_data['Overall'].incorrect}}</span>
+        </div>
+        <div style="display: inline-block; float: right; margin-right: 10%;">
+            <span>{{!comparison_data.topper.incorrect}}</span>
+        </div>
+
+        <div scope="row" class="time">Time Taken / Question</div>
+        <div style="width: 39%; border-right: 1px solid; display: inline-block; margin-left: 17%;">
+            <span>{{!your_data['Overall'].avg_time}}</span>
+        </div>
+        <div style="display: inline-block; float: right; margin-right: 10%;">
+            <span>{{!your_data['Overall'].avg_time}}</span>
+        </div>
+
+       
+
+
+
+
+
+
+    <table class="table table-striped">
+   
+    <tbody>
+  
+
+
+    </tbody>
+    </table>
+    </div>
+    </div>
+    </div>
+</div>
+
+
+<div class="col-xl-4" ng-if='leaderBoard'>
+    <div class="card shadow mb-4">
+        <div>
+            <span style="display: block;text-align: center;"><img src="/static/cdi_iprep/images/top.png" height="85px" alt="rank 1st"></span>
+            <span style="display: block;text-align: center;" ng-bind="your_data['Overall'].your_score">Score</span>
+        </div>
+    <div class="collapse show" id="collapsableCardsRow1">
+    <hr>
+    <div class="card-body">
+    <ol style="max-height: 320px; overflow-y: scroll; padding-left: 25px;">
+    <li ng-repeat="lead in report_data.leaderboard" style="border: none !important; padding-right: 15px;">
+    <div class="d-inline-block my-auto">
+    <img src="/static/cdi_iprep/images/topper.png" height="39px" width = "39px" alt="you">
+    <p class="h6 font-weight-light" style="font-family: 'Inter'; font-size: 14px; margin-top: 5px; display: inline-block; font-weight: bold;" ng-bind="lead[0]">
+    </p>
+    <p class="font-weight-bold" style="margin-bottom: 0px; display: inline-block; float: right; font-weight: bold;">
+        <span ng-bind="lead[1]"></span>
+    </div>
+    <span ng-if = "1+$index > 3" class="badge badge-secondary badge-pill"
+    style="font-size: medium;" ng-bind="1+$index"></span>
+    </li>
+    </ol>
+    </div>
+    </div>
+    </div>
 </div>
 
 </div>
-</div>
-</div>
-<!-- performance second part start -->
+
+
 <div class="col-xs-12" ng-show="!show_one" style="margin-top: 0px;">
 <div class="mob_pf_answer_view">
-<div class="edith">
-<div class="card border-bottom-primary shadow h-100 py-2" style="margin-bottom: 10px;">
-<div class="card-body">
-<div class="row no-gutters align-items-center">
-<div class="col mr-2">
-<div class="text-xs text-uppercase mb-1" ng-bind="vernacularStaticTextContent['mobile_ext_text_1'][3]">
-</div>
-</div>
-</div>
-</div>
-</div>
-<div style="width: 100%; margin-bottom: 10px;" class="btn btn-sm btn-secondary">
+
+<div class="btn btn-sm btn-secondary">
 <a ng-click="toogle_div('open'); refresh_charts();"> <i class="fas fa-caret-left"></i> <span ng-bind="vernacularStaticTextContent['TS_breadcrumb_div'][2]"></span></a>
 </div>
 <ul class="nav nav-tabs mob_pf_score_camparison_tabs" id="sol-tabs">
-<li ng-repeat="z in report_data.scorecard" ng-click="get_sec_details($index)" ng-class="$index==current_sec?'active':''">
-<a ng-bind="z[0]"></a>
+<li ng-repeat="z in report_data.scorecard" ng-click="get_sec_details($index)" ng-class="$index==current_sec?'active':''" style="color: #212121;font-size: 16px;font-weight: bold;">
+<a ng-bind="z[0]" style="border-top: none !important; border-left: none !important; border-right: none !important; padding: 0;"></a>
 </li>
 </ul>
-</div>
+
+
 <div class="mob_pf_test_series_score mob_pf_solution" id="sol-body" ng-if="show_data.length==0">
 <center>
 <h4 ng-bind="vernacularStaticTextContent['no_show'][2]"></h4>
 </center>
 </div>
 <div class="mob_pf_test_series_score mob_pf_solution" ng-show="show_data.length>0">
-<div class="mob_pf_ts_repo_heading">
-<div class="mob_pf_ts_repo_left_part">
-<h3 style="color: #36b9cc;" ng-bind="vernacularStaticTextContent['no_show'][1]"></h3>
-</div>
-</div>
+
 <div class="tab-content">
 <div id="answer_view_physics" class="tab-pane fade in active">
-<div class="mob_pf_ques_analysis_tab" style="padding-right: 5px; padding-left: 5px;">
-<button class="mob_pf_ques_analysis_links" ng-repeat="x in show_data" ng-click="next_jump($index)" ng-class="current_index==$index?'active':''"><span
-ng-bind="$index+1"></span>
-<span ng-show="x[1]!=null"
-ng-class="x[1]==1 ? 'mob_pf_ques_attempt_mark mob_pf_ques_attempt_green_mark' : 'mob_pf_ques_attempt_mark'"></span>
-</button>
+    <hr style="border: 1px solid #DEDEDE;">
+<div class="mob_pf_ques_analysis_tab" style="padding-right: 5px; padding-left: 0; color: #666666;font-size: 12px;">
+  <span>Question {{!current_index + 1}} / {{!show_data.length}}</span>
 </div>
 <div class="mob_pf_ques_analysis_content">
 <div class="mob_pf_Ts_ques_solution">
 <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12" style="padding:0;">
 <div class="row timer_section">
 <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-xs-6" style="padding:0;">
-<h3 ng-bind="vernacularStaticTextContent['no_show'][3]"> <span ng-bind="current_index+1"></span>:</h3>
-<!-- report popup start -->
+
+
 <div class="col-xs-12 col-sm-12 col-md-12 report_btn_style">
 <div id="ReportQuesModal" class="modal ts_reportQModel confSubmitModel" ng-show="showReport" style="display: block;">
 <div class="modal-dialog marginConf">
@@ -858,26 +429,13 @@ ng-bind="errorMSG"></span></span>
 </div>
 </div>
 </div>
-<!-- report popup end -->
+
 </div>
-<div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-xs-6 Ques_attemptTime">
-<h4 ng-if="show_single_data[11]" class="TS_timerWatch"><span ng-if="show_single_data[1] != null"><i
-class="fas fa-hourglass-half"></i> <span
-ng-bind="convert_to_timer(show_single_data[11])"></span></span>
-</h4>
-<div ng-if="!hideReportButton" class="NwQsExplore_modal" ng-click="showReport=true">
-<span class="icon_nob_cirle">
-<img src="/static/images/report-Icon.png?v=749bb217cfa870cdf707750212745a6d" alt="report">
-</span>
-</div>
-<div ng-if="root_user_data.level < 9" style="display: inline-block;">
-<button class="btn btn-light btn-xs" type="button" ng-click="buildQuestionEditHistoryUrl()" ng-bind="vernacularStaticTextContent['no_show'][5]"></button>
-</div>
-</div>
+
 </div>
 </div>
 <div ng-if="show_single_data[8]">
-<iframe iframe-set-dimensions-onload ng-src="{{ 'static/media/qdump/' + show_single_data[7] + '/' + show_single_data[8] }}" width="100%">
+<iframe iframe-set-dimensions-onload ng-src="{{! 'static/media/qdump/' + show_single_data[7] + '/' + show_single_data[8] }}" width="100%">
 <p ng-bind="vernacularStaticTextContent['show_single_data'][0]"></p>
 </iframe>
 </div>
@@ -887,19 +445,26 @@ ng-bind="convert_to_timer(show_single_data[11])"></span></span>
 </div>
 <p> <span class="question_class" ng-bind-html="toTrustedHTML(show_single_data[2])"></span></p>
 <ul class="mob_pf_Ts_solution_list" ng-if="show_single_data[10] == 1 || show_single_data[10] == 3">
+
 <li ng-class="($index==show_single_data[4][0]) ? 'mob_pf_ts_right_ans' : ((show_single_data[1]==0) && ($index.toString()==show_single_data[5][0]) ? 'mob_pf_ts_wrong_ans' : '')" ng-repeat="y in show_single_data[3]">
-<span class="mob_pf_solution_nob" ng-bind="'('+_toString($index)+')'"></span>&nbsp;<span class="mob_pf_TsSolution_Ans" ng-bind-html="toTrustedHTML(y)"></span>
-<span class="mob_pf_solution_right_ans" ng-if="($index==show_single_data[4][0])" ng-bind="vernacularStaticTextContent['show_single_data'][1]"></span>
-<span class="mob_pf_solution_wrong_ans" ng-if="(show_single_data[1]==0) && ($index.toString()==show_single_data[5][0])" ng-bind="vernacularStaticTextContent['show_single_data'][2]">
-</span><span class="your_ans_tag" ng-if="$index==show_single_data[5][0]"><b ng-bind="vernacularStaticTextContent['show_single_data'][3]"></b></span></li>
+        <span class="mob_pf_solution_wrong_ans" style="margin-top:-24px; margin-left:55%; background-color: white; padding-left: 0; width: 105px;" 
+            ng-if="(show_single_data[1]==0) && ($index.toString()==show_single_data[5][0])"
+            ng-bind="vernacularStaticTextContent['show_single_data'][2]">
+        </span>
+        <span class="mob_pf_solution_right_ans" style="margin-top:-24px; margin-left:55%; background-color: white; padding-left: 0; width: 122px;" ng-if="($index==show_single_data[4][0])" ng-bind="vernacularStaticTextContent['show_single_data'][1]"></span>
+        <span class="mob_pf_TsSolution_Ans" ng-bind-html="toTrustedHTML(y)"></span>
+        </li>
 </ul>
 <ul class="mob_pf_Ts_solution_list" ng-if="show_single_data[10] == 2">
+
 <li ng-class="check_right_wrong_ans_class($index, show_single_data[4], show_single_data[5])" ng-repeat="y in show_single_data[3] track by $index">
-<span class="mob_pf_solution_nob" ng-bind="'('+_toString($index)+')'"></span>&nbsp;<span class="mob_pf_TsSolution_Ans" ng-bind-html="toTrustedHTML(y)"></span><span class="mob_pf_solution_right_ans" ng-if="check_right_wrong_ans_class($index, show_single_data[4], show_single_data[5])=='mob_pf_ts_right_ans'" ng-bind="vernacularStaticTextContent['show_single_data'][1]">
-</span>
-<span class="mob_pf_solution_wrong_ans" ng-if="check_right_wrong_ans_class($index, show_single_data[4], show_single_data[5])=='mob_pf_ts_wrong_ans'" ng-bind="vernacularStaticTextContent['show_single_data'][2]">
-</span><span class="your_ans_tag" ng-if="show_single_data[5].indexOf($index.toString()) > -1"><b ng-bind="vernacularStaticTextContent['show_single_data'][3]">
-</b></span></li>
+    <span class="mob_pf_solution_wrong_ans"  ng-if="check_right_wrong_ans_class($index, show_single_data[4], show_single_data[5])=='mob_pf_ts_wrong_ans'" ng-bind="vernacularStaticTextContent['show_single_data'][2]">
+    </span>
+    <span class="mob_pf_solution_nob" ng-bind="'('+_toString($index)+')'"></span>&nbsp;
+    <span class="mob_pf_TsSolution_Ans" ng-bind-html="toTrustedHTML(y)"></span>
+    <span class="mob_pf_solution_right_ans" ng-if="check_right_wrong_ans_class($index, show_single_data[4], show_single_data[5])=='mob_pf_ts_right_ans'" ng-bind="vernacularStaticTextContent['show_single_data'][1]">
+    </span>
+</li>
 </ul>
 <ul class="mob_pf_Ts_solution_list" ng-if="show_single_data[10] == 4">
 <li ng-if="show_single_data[5]" ng-class="show_single_data[1] == 1 ? 'mob_pf_ts_right_ans' : (show_single_data[1] == 0 ? 'mob_pf_ts_wrong_ans' : '')">
@@ -909,17 +474,18 @@ ng-bind="convert_to_timer(show_single_data[11])"></span></span>
 <span class="your_ans_tag"><b ng-bind="vernacularStaticTextContent['show_single_data'][3]"></b></span>
 </li>
 <li ng-if="show_single_data[1] == 0 || !show_single_data[1]" class="mob_pf_ts_right_ans">
+    <span class="mob_pf_solution_right_ans" ng-bind="vernacularStaticTextContent['show_single_data'][1]"></span>
 <span ng-if="show_single_data[4][0] != show_single_data[4][1]"><span ng-bind="vernacularStaticTextContent['show_single_data'][4]"></span> <span ng-bind="show_single_data[4][0]"></span> <span ng-bind="vernacularStaticTextContent['show_single_data'][5]"></span> <span ng-bind="show_single_data[4][1]"></span></span>
 <span ng-if="show_single_data[4][0] == show_single_data[4][1]" ng-bind="show_single_data[4][0]"></span>
-<span class="mob_pf_solution_right_ans" ng-bind="vernacularStaticTextContent['show_single_data'][1]"></span>
+
 <span class="your_ans_tag" ng-if="show_single_data[4] == show_single_data[5]"><b ng-bind="vernacularStaticTextContent['show_single_data'][3]">
 </b></span>
 </li>
 </ul>
 <ul class="mob_pf_Ts_solution_list" ng-if="show_single_data[10] == 5">
 <li ng-if="show_single_data[5]" ng-class="show_single_data[1] == 1 ? 'mob_pf_ts_right_ans' : (show_single_data[1] == 0 ? 'mob_pf_ts_wrong_ans' : '')">
-<span ng-bind="show_single_data[5][0]"></span>
 <span class="mob_pf_solution_right_ans" ng-if="show_single_data[1] == 1" ng-bind="vernacularStaticTextContent['show_single_data'][1]"></span>
+<span ng-bind="show_single_data[5][0]"></span>
 <span class="mob_pf_solution_wrong_ans" ng-if="show_single_data[1] == 0" ng-bind="vernacularStaticTextContent['show_single_data'][2]"></span>
 <span class="your_ans_tag"><b ng-bind="vernacularStaticTextContent['show_single_data'][3]"></b></span>
 </li>
@@ -931,7 +497,7 @@ ng-bind="convert_to_timer(show_single_data[11])"></span></span>
 </li>
 </ul>
 <div class="mob_pf_Ts_ques_explanation" ng-if="show_single_data[6]">
-<h3 ng-bind="vernacularStaticTextContent['show_single_data'][6]"></h3>
+<h3 style="color: #0077FF;">Feedback</h3>
 <p> <span class="question_exp" ng-bind-html="toTrustedHTML(show_single_data[6])"></span></p>
 </div>
 </div>
@@ -940,84 +506,35 @@ ng-bind="convert_to_timer(show_single_data[11])"></span></span>
 </div>
 </div>
 <div class="mob_pf_Ts_ques_chnge_btn" ng-if="show_data.length>0">
+    
 <div class="mob_pf_ques_chnge_btn_prev" ng-style="{visibility:(current_index > 0 ? '' : 'hidden')}">
-<button type="button" class="btn btn-secondary mob_pf_ques_chnge_btn mob_pf_prev_bttn_ts" ng-click="next_jump(current_index - 1)"><i
-class="fa fa-angle-left"></i>&nbsp;<span ng-bind="vernacularStaticTextContent['show_single_data'][7]"></span></button>
+<button type="button" class="btn btn-secondary mob_pf_ques_chnge_btn mob_pf_prev_bttn_ts" style="border: none; width:25%;font-size: x-large; background-color: transparent;" ng-click="next_jump(current_index - 1)">
+    <i class="fa fa-arrow-circle-left icon-button" style="color: #C9C9C9;" aria-hidden="true"></i>
+
+</button>
 </div>
 <div class="mob_pf_ques_chnge_btn_next" ng-if="current_index < show_data.length - 1">
-<button type="button" class="btn mob_pf_ques_chnge_btn mob_pf_next_bttn_ts" ng-click="next_jump(current_index + 1)"><span ng-bind="vernacularStaticTextContent['show_single_data'][8]"></span>&nbsp;<i class="fa fa-angle-right"></i></button>
+<button type="button" class="btn MobN_reviewBtn MobN_next" style="width:25%;font-size: x-large; background-color: transparent;" ng-click="next_jump(current_index + 1)">
+    <i class="fa fa-arrow-circle-right icon-button" style="color: #C9C9C9;" aria-hidden="true"></i>
+</button>
+
+
 </div>
 </div>
 </div>
-<!-- performance second part end -->
+
 </div>
-<div class="col-xs-12 my-5">
-<div style="text-align: center; padding-bottom: 20px; padding-top: 10px;">
-<!-- <button class="btn btn-lg" style="width: 100%; color: black; font-weight: bold;" onclick="window.open('/my_report/pdf/' + location.pathname.split('/')[3])">Download Report</button> -->
-<!-- <button class="btn btn-lg" style="width: 100%; color: black; font-weight: bold;" ng-click="downloadReportPDF()" ng-disabled="ongoingDownloadPDF" ng-bind="vernacularStaticTextContent['content'][3]"></button> -->
-<button class="btn btn-lg" style="width: 100%; color: black; font-weight: bold;" ng-click="show_test_data_in_full_screen()"><i class="fas fa-expand-alt text-white-50"
-style="font-size:2rem;padding-right:8px;vertical-align:middle;"></i> Reading Mode</button>
-</div>
-</div>
-</div>
-<div id="reviewModal" class="modal fade ques_rateM" tabindex="-1" role="dialog" aria-labelledby="reviewModalLabel" aria-hidden="true" ng-if="reviewed && !report_data.test_details.rating">
-<div class="modal-dialog">
-<div class="modal-content">
-<div class="modal-header">
-<button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-<div class="tsTop-image">
-<img src="" class="img-responsive" alt="logo">
-</div>
-</div>
-<div class="modal-body">
-<form method="POST" name="reviewForm" ng-submit="send_review_data(report_data.test_details.rid, difficulty_value, rating_value, comment_value)">
-<div class="test_rating">
-<h3 class="TsRt_heading"><span ng-bind="vernacularStaticTextContent['alert'][0]"></span> <span class="theTooltip small" id="rating_required" ng-bind="vernacularStaticTextContent['alert'][1]"></span></h3>
-<div class="ts_stars">
-<input class="star star-5" id="star-5" type="radio" value="5" name="star" ng-model="rating_value" />
-<label class="star star-5" for="star-5"></label>
-<input class="star star-4" id="star-4" type="radio" value="4" name="star" ng-model="rating_value" />
-<label class="star star-4" for="star-4"></label>
-<input class="star star-3" id="star-3" type="radio" value="3" name="star" ng-model="rating_value" />
-<label class="star star-3" for="star-3"></label>
-<input class="star star-2" id="star-2" type="radio" value="2" name="star" ng-model="rating_value" />
-<label class="star star-2" for="star-2"></label>
-<input class="star star-1" id="star-1" type="radio" value="1" name="star" ng-model="rating_value" />
-<label class="star star-1" for="star-1"></label>
-</div>
-</div>
-<div class="que_Label">
-<h3 class="TsRt_heading"><span ng-bind="vernacularStaticTextContent['alert'][2]"></span> <span class="theTooltip small" id="difficulty_required" ng-bind="vernacularStaticTextContent['alert'][1]"></span></h3>
-<div class="smileyFace">
-<label class="smileyF_div">
-<span class="emoText" ng-bind="vernacularStaticTextContent['alert'][3]"></span>
-<input type="radio" name="face" value="1" ng-model="difficulty_value" />
-<span class="cnfrm_text_FTs">&#128515;</span>
-</label>
-<label class="smileyF_div">
-<span class="emoText" ng-bind="vernacularStaticTextContent['alert'][4]"></span>
-<input type="radio" name="face" value="2" ng-model="difficulty_value" />
-<span class="cnfrm_text_FTs">&#128543;</span>
-</label>
-<label class="smileyF_div">
-<span class="emoText" ng-bind="vernacularStaticTextContent['alert'][5]"></span>
-<input type="radio" name="face" value="3" ng-model="difficulty_value" />
-<span class="cnfrm_text_FTs">&#128560;</span>
-</label>
-</div>
-</div>
-<div class="tS_suggDiv">
-<div class="form-group">
-<textarea class="form-control" rows="4" placeholder="Type your feedback here..." ng-model="comment_value"></textarea>
-</div>
-</div>
-<button type="submit" class="btn feedbk_btn center-block" ng-bind="vernacularStaticTextContent['alert'][6]"></button>
-</form>
-</div>
-</div>
-</div>
-</div>
-<!-- Alert -->
+
+
+
+
+
+
+
+
+
+
+
 <div class="reportPageAlert">
 <div ng-class="postReview.status ? 'alert-success' : 'alert-danger'" class="alert alert-dismissible show" role="alert">
 <strong ng-bind="postReview.msg"></strong>
@@ -1027,10 +544,26 @@ style="font-size:2rem;padding-right:8px;vertical-align:middle;"></i> Reading Mod
 </div>
 </div>
 </div>
-<!-- Client Name -->
-<div id="wl_client_name" hidden>Exam Sarathi</div>
+
+<div class="navbar col" ng-if="showBottomBar" style="text-align: center; margin-bottom: 0;">
+    <div ng-click="nav_bar('result')" style="display: inline-block; float: left;padding-left: 62px;" >
+        <img src="/static/cdi_iprep/images/results.png" height="24px" width="24px" alt="Result">
+        <p style="font-size: 10px;">Results</p>
+    </div>
+
+    <div ng-click="nav_bar('scoreCard')" style="display: inline-block;">
+        <img src="/static/cdi_iprep/images/scorecard.svg" alt="card">
+        <p style="font-size: 10px;">Score Card</p>
+    </div>
+    <div ng-click="nav_bar('leaderBoard')" style="display: inline-block; float: right;padding-right: 39px;">
+        <img src="/static/cdi_iprep/images/leaderboard.svg" alt="leader Board">
+        <p style="font-size: 10px;">Leader Board</p>
+    </div>
+  </div>
+
+<div id="wl_client_name" hidden>{{ r_data['name_brand'] }}</div>
 <div id="wl_client_id" hidden>161</div>
-<!-- Allow test report -->
+
 <div id="allow_test_report_pdf" hidden>None</div>
 <script>
 jQuery(document).ready(function(b) {
@@ -1068,65 +601,7 @@ $('.full_screen_btn').show();
     </content>
     <script src="/static/cdi_iprep/js/mobile/multislider.min.js?v=8be3e2eac2b53e6789178fb7b9859ca7"></script>
     
-    <footer>
-        
-        <div class="school_footer"style="background-color:#282828;">
-            <h3 style="display: none;" itemprop="name">Footer</h3>
-            <div class="eg_menu_row">
-                
-                
-                
-                
-                
-                
-                <div class="eg_address_wrap">
-                     <a class="eg_footer_logo" href="" rel="home"><img data-src="/static/media/wl_client_images/7f3bdc505ffe4b23bdc9a3ab5cdd8408.png" alt="Exam Sarathi" class="logo1 lozad"></a>
-                    <div class="info"><b class="lang" key="mail">Mail:</b>  
-                        
-                        <a href="mailto:info@examsarathi.in">info@examsarathi.in</a>
-                        
-                    </div><br>
-                    <div class="info">
-                    <b style="font-size:1.5rem" class="lang" key="follow">Follow Us On</b><br><br>
-                        <ul class="eg-footer-social">
-                             
-                            
-                            
-                            
-                            
-
-                        </ul>
-                    </div>
-                    
-                        
-                        <div class="info" style="margin-top:30px;">
-                            <a target="_blank" itemprop="url" href="https://play.google.com/store/apps/details?id=com.app.testseries.examsarathi"><img  data-src="/static/images/google_play.png?v=ed2b187082a9e6ced0882a4c0c77963f" class="GoogleApp_Mob_link lozad" data-was-processed="true"></a>
-                        </div>
-                        
-                    
-                </div>
-            </div>
-            <div class="eg_copyright_section">
-                <ul class="eg_copyright_menu">
-                    
-                    <li><a target="_blank" itemprop="url" href="">Disclaimer |</a></li>
-                    <li><a target="_blank" itemprop="url" href="">Terms and Conditions |</a></li>
-                    <li><a target="_blank" itemprop="url" href="">Privacy Policy |</a></li>
-                    
-                    
-                </ul>
-                
-                <hr>
-                <div class="eg_copyright_text">
-                    
-                    <p>Copyright © <span class="p_year"></span> Exam Sarathi</p>
-                    
-                    
-                </div>
-            </div>
-        </div>
-        
-    </footer>
+    
     
     <script defer src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/js/bootstrap.min.js"></script>
     <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular-animate.min.js" defer></script>
@@ -1277,6 +752,17 @@ $('.full_screen_btn').show();
         $('#phoneMenu').attr('href',($('#phoneMenu').attr('href')).replace('+91-', ''));
     }
     </script>
+
+<script>
+    function myFunction() {
+    var x = document.getElementById("myNavbar");
+    if (x.className === "navbar") {
+        x.className += " responsive";
+    } else {
+        x.className = "navbar";
+    }
+    }
+</script>
 </body>
 
 </html>

@@ -567,6 +567,9 @@ class MyReport(BaseHandler):
             if await checkTestAlreadySubmittedForDelayedShowResultClients(self, connection, report_id=int(report_id)):
                 return self.redirect("/exams/recruitment_test_status")
         if self.isMobile():
+            if self.eg_hosttable_prefix == 369:
+                self.render("cdi_iprep/mobile/test_report.html", r_data=self.eg_hosttable_meta)
+
             self.render("mobile/test_report.html", r_data=self.eg_hosttable_meta)
         else:
             if self.eg_hosttable_prefix == 369:

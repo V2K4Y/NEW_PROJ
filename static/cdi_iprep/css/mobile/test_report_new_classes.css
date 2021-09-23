@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap');
+
 details summary::-webkit-details-marker {
     display: none;
 }
@@ -23,12 +25,11 @@ details summary::-webkit-details-marker {
 }
 
 :root {
-    --font-family-sans-serif: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-    --font-family-monospace: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    --font-family: 'Inter'; 
 }
 
 .edith {
-    font-family: sans-serif;
+    font-family: 'Inter';
 }
 
 .edith .firstTrophy {
@@ -44,7 +45,7 @@ details summary::-webkit-details-marker {
 }
 
 .edith .nunito {
-    font-family: "Nunito";
+    font-family: "Inter";
 }
 
 .edith hr {
@@ -179,7 +180,7 @@ details summary::-webkit-details-marker {
 .edith code,
 .edith kbd,
 .edith samp {
-    font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    font-family: 'Inter';
     font-size: 1em;
 }
 
@@ -2494,8 +2495,8 @@ details summary::-webkit-details-marker {
 
 .edith .btn-info-faded {
     color: #fff;
-    background-color: #7dc4cf;
-    border-color: #7dc4cf;
+    background-color: #8eb7de;
+    border-color: #8eb7de;
 }
 
 .edith .btn-info:hover {
@@ -2721,11 +2722,6 @@ details summary::-webkit-details-marker {
 .edith .btn-outline-secondary {
     color: #858796;
     border-color: #858796;
-}
-
-.edith .btn-outline-grey-faded {
-    color: lightgray;
-    border-color: lightgray;
 }
 
 .edith .btn-outline-secondary:hover {
@@ -5917,7 +5913,7 @@ details summary::-webkit-details-marker {
     z-index: 1070;
     display: block;
     margin: 0;
-    font-family: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    font-family: 'Inter';
     font-style: normal;
     font-weight: 400;
     line-height: 1.5;
@@ -6042,7 +6038,7 @@ details summary::-webkit-details-marker {
     z-index: 1060;
     display: block;
     max-width: 276px;
-    font-family: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    font-family: 'Inter';
     font-style: normal;
     font-weight: 400;
     line-height: 1.5;
@@ -9553,7 +9549,7 @@ details summary::-webkit-details-marker {
 }
 
 .edith .text-monospace {
-    font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
+    font-family: 'Inter';
 }
 
 .edith .text-justify {
@@ -9944,7 +9940,7 @@ details summary::-webkit-details-marker {
 
 .edith body {
     height: 100%;
-    font-family: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    font-family: 'Inter';
 }
 
 .edith a:focus {
@@ -9959,12 +9955,11 @@ details summary::-webkit-details-marker {
     background-color: #f8f9fc;
     width: 100%;
     overflow-x: hidden;
-    font-family: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    font-family: 'Inter';
 }
 
 .edith #content {
     flex: 1 0 auto;
-    /* font-family: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"; */
 }
 
 .edith .container,
@@ -10306,7 +10301,7 @@ details summary::-webkit-details-marker {
     border: 0;
     font-weight: 900;
     content: '\f105';
-    font-family: 'Font Awesome 5 Free';
+    font-family: 'Inter';
 }
 
 .edith .sidebar .nav-item.dropdown.show .dropdown-toggle::after,
@@ -10576,7 +10571,7 @@ details summary::-webkit-details-marker {
 .edith .sidebar #sidebarToggle::after {
     font-weight: 900;
     content: '\f104';
-    font-family: 'Font Awesome 5 Free';
+    font-family: 'Inter';
     margin-right: 0.1rem;
 }
 
@@ -10595,7 +10590,7 @@ details summary::-webkit-details-marker {
 
 .edith .sidebar.toggled #sidebarToggle::after {
     content: '\f105';
-    font-family: 'Font Awesome 5 Free';
+    font-family: 'Inter';
     margin-left: 0.25rem;
 }
 
@@ -10677,7 +10672,7 @@ details summary::-webkit-details-marker {
         border: 0;
         font-weight: 900;
         content: '\f107';
-        font-family: 'Font Awesome 5 Free';
+        font-family: 'Inter';
     }
     .edith .sidebar .nav-item .nav-link[data-toggle="collapse"].collapsed::after {
         content: '\f105';
@@ -10949,7 +10944,7 @@ details summary::-webkit-details-marker {
     line-height: 51px;
     font-weight: 900;
     content: '\f107';
-    font-family: 'Font Awesome 5 Free';
+    font-family: 'Inter';
     color: #d1d3e2;
 }
 
@@ -11563,7 +11558,7 @@ details summary::-webkit-details-marker {
 	 font-size: 30px;
 	 font-weight: 400;
 	 font-style: normal;
-	 font-family: "Roboto", helvetica, arial, sans-serif;
+	 font-family: 'Inter';
 	 text-shadow: -1px -1px 1px rgba(0, 0, 0, 0.1);
 	 text-transform: uppercase;
 }
@@ -11667,3 +11662,24 @@ details summary::-webkit-details-marker {
 	 text-align: right;
 }
  
+/* .MobN_ans_details li .green{
+    border-left: 3px solid #0077FF;
+    height: 40px;
+    font-size: 16px;
+  }
+  .MobN_ans_details li .yellow{
+    border-left: 3px solid #FDC500;
+    height: 40px;
+    font-size: 16px;
+  }
+  .MobN_ans_details li .yellow-ans{
+    border-left: 3px solid #C9C9C9;
+    height: 40px;
+    font-size: 16px;
+
+  }
+  .MobN_ans_details li .red{
+    border-left: 2px solid #FF6F6F;
+    height: 40px;
+    font-size: 16px;
+  } */
