@@ -135,6 +135,10 @@
             $scope.reportOn = false;
             $scope.vernacularStaticTextContent = null;
             $scope.ongoingDownloadPDF = false;
+            $scope.showResult = true;
+            $scope.scoreCard = false; 
+            $scope.leaderBoard = false;
+            $scope.showBottomBar = true;
             $scope.postReview = {
                 status: true,
                 msg: null
@@ -152,7 +156,9 @@
                 percentile: 0.0,
                 total_questions: 0,
                 total_score: 0,
-                your_score: 0
+                your_score: 0,
+                AIR: 0,
+                AP: '',
             };
             // Hiding report button for clients
             let hide_report_portals = ['cevtest.com', 'passkarlo.com']
@@ -526,6 +532,8 @@
                                         100) /
                                     $scope.report_data.overall_performance.air[1]
                                 ).toFixed(2),
+                                AIR: ((($scope.report_data.overall_performance.air[0] /
+                                     $scope.report_data.overall_performance.air[1]) *100 ).toFixed(0)) ,
                                 percentage: a > 0 ? ((a * 100) / b).toFixed(2) : 0,
                                 incorrect: d - e,
                                 not_attempted: c - d - f,
@@ -535,6 +543,7 @@
                                 accuracy: $scope.nu_ex(((e * 100) / d).toFixed(2)),
                                 total_time: $scope.min_converter(isFinite($scope.report_data.overall_performance.total_time) ?
                                 ($scope.report_data.overall_performance.total_time) : 0),
+                                // AP: (accuracy.toFixed(0)),
                             };
                             $scope.topper_data["Overall"] = {
                                 score: g.toFixed(2),
@@ -949,7 +958,6 @@
                     return "green";
                 }
             };
-
             $scope.send_review_data = function(
                 rid,
                 difficulty_value,
@@ -1070,9 +1078,20 @@
                 if (arg == "close") {
                     $scope.show_one = false;
                     $scope.get_sec_details(0);
+
+                    $scope.showResult = false;
+                    $scope.scoreCard = false; 
+                    $scope.leaderBoard = false;
+                    $scope.showBottomBar = false;
                 } else {
                     $scope.show_one = true;
+
+                    $scope.showResult = true;
+                    $scope.scoreCard = false; 
+                    $scope.leaderBoard = false;
+                    $scope.showBottomBar = true;
                 }
+                
             };
             $scope._toString = function(arg) {
                 return String.fromCharCode(65 + arg);
@@ -1121,6 +1140,24 @@
                 $scope.initializeSelect2();
                 // $scope.reportOn = false;
             };
+            $scope.nav_bar = function(value) {
+    
+                if(value == 'result') {
+                    $scope.showResult = true;
+                    $scope.scoreCard = false; 
+                    $scope.leaderBoard = false;
+                } else if(value == 'scoreCard'){
+                    $scope.showResult = false;
+                    $scope.scoreCard = true; 
+                    $scope.leaderBoard = false;
+                } else if(value == 'leaderBoard'){
+                    $scope.showResult = false;
+                    $scope.scoreCard = false; 
+                    $scope.leaderBoard = true; 
+                } 
+            
+            };
+
             function setMathJaxWithTimeout() {
                 $timeout(function() {
                     MathJax.typesetPromise();
