@@ -4,37 +4,28 @@ from tornado.web import escape
 async def dumpTestJsonData(connection, test_ids):
     # Function is used to create the dump of test json data
     test_json_data = dict()
-    for test_id in test_ids:
-        q = '''
-            SELECT ET.qdata, ET.answer, ET.sect_data, ETTTSPC.answer AS updated_answer_for_passage
-            FROM eg_tests AS ET
-            LEFT JOIN eg_temp_test_to_solve_passage_conflict AS ETTTSPC ON ETTTSPC.ID = ET.ID
-            WHERE ET.ID = $1;
-            '''
-        eg_tests = await connection.fetch(q, test_id)
+    q = '''
+        SELECT ID, qdata, answer, sect_data, sol_passage
+        FROM eg_tests
+        WHERE ID = ANY($1::INT[]);
+        '''
+    db_result_test_data = await connection.fetch(q, test_ids)
+    test_insight_data = await dumpTestInsightData(connection, test_ids)
+    for test in db_result_test_data:
+        test_id = test['id']
+        test_json_data[test_id] = dict()
+        test_json_data[test_id]['qdata'] = escape.json_decode(test['qdata'])
+        test_json_data[test_id]['answer'] = escape.json_decode(test['answer'])
+        test_json_data[test_id]['sol_passage'] = test['sol_passage'] if test['sol_passage'] else dict()
 
-        for test in eg_tests:
-            qdata = escape.json_decode(test['qdata'])
-            sect_data = escape.json_decode(test['sect_data'])
-            answer = test['updated_answer_for_passage'] if test['updated_answer_for_passage'] else test['answer']
-            answer = escape.json_decode(answer)
+        if test_id in test_insight_data:
+            test_json_data[test_id]['test-insight'] = test_insight_data[test_id]
 
-            test_json_data[test_id] = dict()
-            test_json_data[test_id]['qdata'] = qdata
-            test_json_data[test_id]['answer'] = answer
+        test_score_data = await getTestScoreData(connection, test_id)
 
-            test_insight_data = await dumpTestInsightData(connection, [test_id])
-            if test_id in test_insight_data:
-                test_json_data[test_id]['test-insight'] = test_insight_data[test_id]
-            test_score_data = await getTestScoreData(connection, test_id)
-
-            total_marks = 0
-            for sect_data_key in sect_data:
-                section_details = sect_data[sect_data_key]
-                total_marks += section_details['max_marks']
-            test_score_data['total_marks'] = total_marks
-            test_json_data[test_id]['test-score-data'] = test_score_data
-
+        sect_data = escape.json_decode(test['sect_data'])
+        test_score_data['total_marks'] = sum([sect_data[_]['max_marks'] for _ in sect_data])
+        test_json_data[test_id]['test-score-data'] = test_score_data
     return test_json_data
 
 
