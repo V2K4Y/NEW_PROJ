@@ -979,28 +979,53 @@ function downloadManualAllottedCouponByBatch(batch_id, validity, coupon_group_na
     $.get(url, function(resp) {
         if(resp.status) {
             let json_data = resp.result.data;
-            let csvColumnTitle = 'S. No,Coupon Code,Validity(Days)\n';
-            let csvData = csvColumnTitle;
-
+            let table_html = "";
+            let table_body_html = "";
             $.each(json_data, function(idx, row) {
-                csvData += `${idx+1},"${row[0]}",${row[1]}\n`;
+                table_body_html += `
+                    <tr>
+                        <td >${idx+1}</td>
+                        <td>${row[0]}</td>
+                        <td>${row[1]}</td>
+                    </tr>`
             });
-
-            // Check if the element is already in DOM
-            if (!document.getElementById("csvHiddenLink")) {
-                $('body').append('<a id="csvHiddenLink" hidden>hidden</a>');                        // Need to append a hidden link in present DOM
-            }
-            let hiddenElement = document.getElementById("csvHiddenLink");
-            hiddenElement.href = 'data:text/csv;charset=utf-8,' + encodeURI(csvData);               // Add the string formated payment data into the href in encoded URI format
-            hiddenElement.target = '_blank';
-            hiddenElement.download = `${coupon_group_name.replace(/ /g, '_')}`+`_${validity}_days`+`.csv`;                 // File name
-            hiddenElement.click();                                                                  // Auto click the hidden link to generate the CSV file
+            table_html = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>S. No.</th>
+                            <th>Coupon Code</th>
+                            <th>Validity(Days)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${table_body_html}
+                    </tbody>
+                </table>`
+            let pdf_file_name = `${coupon_group_name.replace(/ /g, '_')}`+`_${validity}_days`+`.pdf`;
+            exportHTMLToPDF(table_html, pdf_file_name);
         } else {
             generateAlert(false, "Something went wrong");
         }
     }).fail(function() {
         generateAlert(false, "Something went wrong");
     });
+}
+
+function exportHTMLToPDF(table_html, pdf_file_name) {
+    let pdf_obj = new jsPDF('p','pt', 'a4');
+    let specialElementHandlers = {
+        '#elementH': function (element, renderer) {
+            return true;
+        }
+    };
+    pdf_obj.fromHTML(table_html, 80, 30, {
+        width: 170,
+        autoSize: false,
+        'elementHandlers': specialElementHandlers
+    });
+    // Save the PDF
+    pdf_obj.save(pdf_file_name);
 }
 
 function manualAllotCouponFormSubmit() {
