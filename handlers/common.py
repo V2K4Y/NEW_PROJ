@@ -450,9 +450,8 @@ class TestApp(BaseHandler):
         l5_id = int(l5_id)
         ############################################################################################
         # Recritment Portal specific requirement
-        async with self.settings['pool'].acquire() as connection:
-            if await checkTestAlreadySubmittedForDelayedShowResultClients(self, connection, l5_id=l5_id):
-                return self.redirect("/exams/recruitment_test_status")
+        if await checkTestAlreadySubmittedForDelayedShowResultClients(self, l5_id=l5_id):
+            return self.redirect("/exams/recruitment_test_status")
        ############################################################################################
         # Check if user is eligible to open the test using any active package check, and occasional test allotment if classroom assistence is enabled.
         allowed_status, error_code, error_msg = await userTestAccessEligibility(self, l5_id)
@@ -563,9 +562,8 @@ class MyTests(BaseHandler):
 class MyReport(BaseHandler):
     @authenticated
     async def get(self, report_id):
-        async with self.settings['pool'].acquire() as connection:
-            if await checkTestAlreadySubmittedForDelayedShowResultClients(self, connection, report_id=int(report_id)):
-                return self.redirect("/exams/recruitment_test_status")
+        if await checkTestAlreadySubmittedForDelayedShowResultClients(self, report_id=int(report_id)):
+            return self.redirect("/exams/recruitment_test_status")
         if self.isMobile():
             self.render("mobile/test_report.html", r_data=self.eg_hosttable_meta)
         else:
@@ -578,9 +576,8 @@ class MyReport(BaseHandler):
 class MyReportPDF(BaseHandler):
     @authenticated
     async def get(self, report_id):
-        async with self.settings['pool'].acquire() as connection:
-            if await checkTestAlreadySubmittedForDelayedShowResultClients(self, connection, report_id=int(report_id)):
-                return self.redirect("/exams/recruitment_test_status")
+        if await checkTestAlreadySubmittedForDelayedShowResultClients(self, report_id=int(report_id)):
+            return self.redirect("/exams/recruitment_test_status")
         self.render("test_report_pdf.html", r_data=self.eg_hosttable_meta)
 
 
