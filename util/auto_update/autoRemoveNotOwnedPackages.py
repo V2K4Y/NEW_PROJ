@@ -146,6 +146,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                     [1556, 2114],                   # Complimentary packages with 4 days validity
                     [2157, 2159],                   # Packages for new L0 Finance
                     [2322, 2325],                   # Newly added 6 month versions of Prestigious L0s: Civil Services, Engineering Entrance, Medical, Finance
+                    [11884, 11887],                 # Newly created packages for L0 "License"
                     *np_6_month_package_range,
                     [3807, 3807]                    # Mega Pack 6 month
             ]
