@@ -278,7 +278,7 @@ class addUserForExam(BaseHandler):
 '''This handler will update user Details And reset Password'''
 class EditUserDetails(BaseHandler):
     @privdomainauthenticated
-    @userLevel6
+    @salesTeam
     async def get(self):
         action = self.get_argument("action",None)
         if action == "student_ajax_search":
