@@ -2904,8 +2904,9 @@ class UserProfileHandler(BaseHandler):
                         FROM eg_exams AS L0
                         INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
                         INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+                        INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = L2.ID
                         WHERE L2.level=2 AND L2.ID = ANY($1::int[]);
-                        '''
+                        ''' % self.eg_hosttable_prefix
                     coi_exam_name_enriched = await connection.fetch(q, coi_raw)
                     self.settings['log'].info(" ## DB_CALL: Aggregating profile info for user %s." % self.current_user)
 
@@ -2962,7 +2963,7 @@ class GetUpdateCOI(BaseHandler):
                     SELECT L0.id AS l0_id, L0.exam_name AS l0_name, ARRAY_AGG(L1.exam_name) as l1_name
                     FROM eg_exams AS L0
                     INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
-                    INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = L0.ID
+                    INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = L1.ID
                     WHERE L0.level=0
                     GROUP BY L0.id
                     ORDER BY L0.exam_name;
@@ -2980,10 +2981,11 @@ class GetUpdateCOI(BaseHandler):
                     FROM eg_exams AS L0
                     INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
                     INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+                    INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = L2.ID
                     WHERE L1.level=1 AND L0.ID = $1
                     GROUP BY L1.id
                     ORDER BY L1.exam_name;
-                    '''
+                    ''' % self.eg_hosttable_prefix
                 res = await connection.fetch(q, l0_id)
             self.settings['log'].info(" ## DB_CALL: Getting L1, L2 data for Mytest.")
             response_ds = [[_['l1_name'], _['l2_id'], _['l2_name']] for _ in res]
