@@ -1328,3 +1328,11 @@ function copySlug() {
     document.execCommand("copy");
     temp.remove();
 };
+
+// Added to fix issue of link and table in tinymce editor
+$(document).on('focusin', function(event) {
+    // For more info go ref: https://github.com/tinymce/tinymce/issues/4878
+    if ($(event.target).closest(".tox-tinymce-aux, .mce-window, .moxman-window").length) {
+        event.stopImmediatePropagation();
+    }
+});
