@@ -355,7 +355,7 @@ function generateTableHTML(filter_data, page_id = 1) {
                 `;
             } else if (special_client == '550') {
                 client_td_html = `
-                <td>${custom_meta.city || ''}</td>
+                <td>${custom_meta.district || ''}</td>
                 <td>${custom_meta.state || ''}</td>
                 `;
             }
@@ -594,7 +594,7 @@ function getSignupReport() {
                     } else if (special_client == '558') {
                         csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}",${meta.school_college_name ? meta.school_college_name : ''}\n`;
                     } else if (special_client == '550') {
-                        csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}","${meta.city ? meta.city : ''}","${meta.state ? meta.state : ''}"\n`;
+                        csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}","${meta.district ? meta.district : ''}","${meta.state ? meta.state : ''}"\n`;
                     }
                 } else {
                     csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}"\n`;

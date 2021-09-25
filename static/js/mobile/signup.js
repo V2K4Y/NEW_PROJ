@@ -127,7 +127,7 @@
 			}
 			if ($scope.client_configurations.enabled_testguruonline){
 				custom_fields_data = {
-					city: $("#district_name option:selected").text(),
+					district: $("#district_name option:selected").text(),
 					state: $("#state_name option:selected").text()
 				}
 				signup_data.custom_fields = custom_fields_data

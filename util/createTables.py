@@ -522,6 +522,7 @@ Currently defined meta_keys
     • emp_type                       - (mandatory for client: 28)
     • clg_name                       - College Name (mandatory for client: 28)
     • login_android_device_data      - Login Device Data (Optinal)
+    • District                       - District name(mandatory for client: 550)
 '''
 eg_usermeta = '''
 CREATE TABLE eg_%s_usermeta (
