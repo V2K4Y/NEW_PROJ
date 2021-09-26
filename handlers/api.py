@@ -1422,7 +1422,12 @@ class SubmitQuestionQualityCheckData(BaseHandler):
                 if requested_page != "add_question":
                     return self.write_api_response("", False, "Invalid access level")
 
-                qp_id = int(self.get_body_argument('qp_id'))
+                qp_id = self.get_body_argument('qp_id')
+                if qp_id.isnumeric():
+                    qp_ids = [int(qp_id)]       # This will be comes from the test report page
+                else:
+                    qp_ids = list(map(int, escape.json_decode(qp_id)))       # This will be comes from the wl_admin Add Edit Question page
+
                 qp_review_fail_comment = self.get_body_argument('qp_review_fail_comment', None)
                 qp_review_fail_screenshots_raw_file = self.request.files.get('qp_review_fail_screenshots')
 
@@ -1443,9 +1448,9 @@ class SubmitQuestionQualityCheckData(BaseHandler):
                         q = '''
                             UPDATE eg_%s_question_question_pass_tracking
                             SET status=$1, qp_review_fail_user_id=$2, qp_review_fail_comment=$3, qp_review_fail_screenshots=$4, qp_review_fail_date=NOW() at time zone 'utc'
-                            WHERE ID=$5;
+                            WHERE ID = ANY($5::INT[]);
                             ''' % self.eg_hosttable_prefix
-                        await connection.execute(q, None, self.current_user, qp_review_fail_comment, qp_review_fail_screenshots, qp_id)
+                        await connection.execute(q, None, self.current_user, qp_review_fail_comment, qp_review_fail_screenshots, qp_ids)
                 return_ds = {
                     'qp_review_user_name': self.current_user_name,
                     'qp_review_fail_comment': qp_review_fail_comment,
@@ -1490,7 +1495,12 @@ class SubmitQuestionQualityCheckData(BaseHandler):
                 if self.access_level > 7 and requested_page != "add_question":
                     return self.write_api_response("", False, "Invalid access level")
 
-                qc_id = int(self.get_body_argument('qc_id'))
+                qc_id = self.get_body_argument('qc_id')
+                if qc_id.isnumeric():
+                    qc_ids = [int(qc_id)]       # This will be comes from the test report page
+                else:
+                    qc_ids = list(map(int, escape.json_decode(qc_id)))       # This will be comes from the wl_admin Add Edit Question page
+
                 qc_review_fail_comment = self.get_body_argument('qc_review_fail_comment', None)
                 qc_review_fail_screenshots_raw_file = self.request.files.get('qc_review_fail_screenshots')
 
@@ -1511,9 +1521,9 @@ class SubmitQuestionQualityCheckData(BaseHandler):
                         q = '''
                             UPDATE eg_%s_question_quality_check_tracking
                             SET status=$1, qc_review_user_id=$2, qc_review_fail_comment=$3, qc_review_fail_screenshots=$4, qc_review_date=NOW() at time zone 'utc'
-                            WHERE ID=$5;
+                            WHERE ID = ANY($5::INT[]);
                             ''' % self.eg_hosttable_prefix
-                        await connection.execute(q, None, self.current_user, qc_review_fail_comment, qc_review_fail_screenshots, qc_id)
+                        await connection.execute(q, None, self.current_user, qc_review_fail_comment, qc_review_fail_screenshots, qc_ids)
                 return_ds = {
                     'qc_review_user_name': self.current_user_name,
                     'qc_review_fail_screenshots': qc_review_fail_screenshots
@@ -1550,7 +1560,12 @@ class SubmitQuestionQualityCheckData(BaseHandler):
                 if self.access_level > 6 and requested_page != "add_question":
                     return self.write_api_response("", False, "Invalid access level")
 
-                qc_id = int(self.get_body_argument('qc_id'))
+                qc_id = escape.json_decode(self.get_body_argument('qc_id'))
+                if isinstance(qc_id, str):
+                    qc_ids = [int(qc_id)]
+                elif isinstance(qc_id, list):
+                    qc_ids = list(map(int, qc_id))
+
                 passed_qc_review_fail_comment = self.get_body_argument('passed_qc_review_fail_comment', None)
                 passed_qc_review_fail_screenshots_raw_file = self.request.files.get('passed_qc_review_fail_screenshots')
 
@@ -1570,9 +1585,9 @@ class SubmitQuestionQualityCheckData(BaseHandler):
                         q = '''
                             UPDATE eg_%s_question_quality_check_tracking
                             SET status=$1, passed_qc_review_fail_user_id=$2, passed_qc_review_fail_comment=$3, passed_qc_review_fail_screenshots=$4, passed_qc_review_fail_date=NOW() at time zone 'utc'
-                            WHERE ID=$5;
+                            WHERE ID = ANY($5::INT[]);
                             ''' % self.eg_hosttable_prefix
-                        await connection.execute(q, None, self.current_user, passed_qc_review_fail_comment, passed_qc_review_fail_screenshots, qc_id)
+                        await connection.execute(q, None, self.current_user, passed_qc_review_fail_comment, passed_qc_review_fail_screenshots, qc_ids)
                 return_ds = {
                     'passed_qc_review_fail_user_name': self.current_user_name,
                     'passed_qc_review_fail_screenshots': passed_qc_review_fail_screenshots

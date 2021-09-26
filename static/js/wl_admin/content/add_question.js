@@ -152,9 +152,10 @@ function resetImages() {
 }
 
 function editNext() {
+    checkQuesEditorValidity();
     if($('#hidden_q_no').length) {
         $('#edit_next').val("1");                   // Set edit next to True
-        $('form').find('button:submit').click();    // Trigger form submit
+        $('form').find('input:submit').click();    // Trigger form submit
     } else {
         alert('Invalid Flow');
     }

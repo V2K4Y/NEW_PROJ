@@ -1,8 +1,24 @@
 "use strict";
 
+let Q_ID = null;
 let QC_ID = null;
+let DUPLICATE_QUE_DATA_LIST = [];
+let QUE_QP_QC_DATA = {
+    'qp': {
+        'msg': '',
+        'ids': []
+    },
+    'qc': {
+        'msg': '',
+        'ids': []
+     },
+    'qcr': {
+        'msg': '',
+        'ids': []
+    }
+};
 
-$(document).on('card_visible', function() {
+$(document).on('card_visible', function () {
     // This trigger implies that the question is getting edited
     console.log(">> card visible");
     load_body();
@@ -69,9 +85,75 @@ function load_body() {
             if (!resp.status) {
                 $('body').html(resp.msg);
             } else {
-                var resp_data = resp.result.data;
-                
+                let resp_data = resp.result.data;
+                Q_ID = resp_data.q_id;
+
                 let qc_details = resp_data.qc_details;
+                if (resp_data.duplicate_que_data_list) {
+                    DUPLICATE_QUE_DATA_LIST = resp_data.duplicate_que_data_list;
+                    let html_table_body = "";
+                    let icons_cui_chevron_right_html = `&nbsp; <i class="icons cui-chevron-right"></i> &nbsp;`;
+                    let icon_fa_check_html = `<i class="fa fa-check" aria-hidden="true"></i>`;
+                    let icon_fa_times_html = `<i class="fa fa-times" aria-hidden="true"></i>`;
+                    let qs_l5 = parseInt(cookies['qs_L5']);
+                    DUPLICATE_QUE_DATA_LIST.forEach(function (row_que, index) {
+                        let qp_qc_msg_html = '';
+                        let qp_qc_status_class = '';
+                        if (row_que[10]) {
+                            if (row_que[9]) {
+                                qp_qc_status_class = 'qp_pass'
+                                qp_qc_msg_html += `<b>QP Pass : &nbsp;</b> ${icon_fa_check_html}`;
+                            }
+                            else {
+                                qp_qc_msg_html += `<b>QP Pass : &nbsp;</b> ${icon_fa_times_html}`;
+                            }
+                        }
+                        if (row_que[12]) {
+                            if (row_que[11]) {
+                                qp_qc_status_class = 'qc_pass'
+                                qp_qc_msg_html += `<br/><b>QC Pass : &nbsp;</b> ${icon_fa_check_html}`;
+                            }
+                            else {
+                                qp_qc_status_class = 'qc_fail'
+                                qp_qc_msg_html += `<br/><b>QC Pass : &nbsp;</b> ${icon_fa_times_html}`;
+                            }
+                        }
+
+                        html_table_body += `
+                            <tr>
+                                <td>
+                                    ${index + 1}
+                                </td>
+                                <td>
+                                    ${row_que[0]} ${icons_cui_chevron_right_html} ${row_que[1]} ${icons_cui_chevron_right_html} ${row_que[2]} ${icons_cui_chevron_right_html} ${row_que[3]} ${icons_cui_chevron_right_html} ${row_que[4]} ${icons_cui_chevron_right_html} ${row_que[5]}
+                                </td>
+                                <td>
+                                    ${qp_qc_msg_html}
+                                </td>
+                                <td>
+                                    <a href="/admin/freshdesk_get_question_details?test_id=${row_que[6]}&sec_id=${row_que[7]}&qid=${row_que[8]}" target="_blank">Open Question</a>
+                                </td>
+                                <td>
+                                    <input type="checkbox" class="target_que_to_edit ${qp_qc_status_class}" checked ${(row_que[6] === parseInt(cookies['qs_L5']) && row_que[7] === cookies['qs_L5_Section'] && row_que[8] === Q_ID) ? "disabled" : ""} data-l5_id="${row_que[6]}" data-sec_id="${row_que[7]}" data-q_id="${row_que[8]}" data-qp_id="${row_que[10]}" data-qc_id="${row_que[12]}" />
+                                </td>
+                            </tr>`;
+                    });
+
+                    let table_html = `
+                        <table class="table table-smtable-responsive-sm table-bordered mb-0 text-center">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th class="align-middle">S. No.</th>
+                                    <th class="align-middle">Question Location</th>
+                                    <th class="align-middle" style="padding-right:25px; padding-left:25px;">QP / QC Status</th>
+                                    <th class="align-middle">Question Link</th>
+                                    <th class="align-middle">Select Questions</th>
+                                </tr>
+                            </thead>
+                            <tbody>${html_table_body}</tbody>
+                        </table>`;
+                    $('#duplicate_question_list .modal-body').html(table_html);
+                }
                 if (qc_details) {
                     // Show modal if QC is passed
                     if (qc_details.status) {
@@ -117,7 +199,7 @@ function load_body() {
                 update_lang_supp(resp_data.lang_supported, resp_data.lang_code);
                 set_edit_template(resp_data.qtmpl, resp_data.q_option, resp_data.q_passage, resp_data.q_string, resp_data.ans_arr, resp_data.sol_passage);              // Update question template
                 updateSecTopic(resp_data.sec_topic);                                                                                                                    // Update Question Topic Dropdown
-                TOPIC_TAG_IDS_WHICH_MUST_HAS_PASSAGE =  resp_data.topic_tag_ids_which_must_has_passage;
+                TOPIC_TAG_IDS_WHICH_MUST_HAS_PASSAGE = resp_data.topic_tag_ids_which_must_has_passage;
                 $('#qa_topic_id').val(resp_data.qa_topic_id);                                                                                                           // Update current question topic
                 if(resp_data.qa_difficulty_id != null) {                                                                                                                // Update Question Difficulty
                     $('#qa_difficulty_id').val(resp_data.qa_difficulty_id);
@@ -152,6 +234,122 @@ function load_body() {
         });
         $('#duplicate_into_other').parent().hide();
     }
+}
+
+function showDuplicateQuestionsListModal(submit_type) {
+    if (WHITELABEL_PRIVILEDGE_CLIENT) {
+        if (DUPLICATE_QUE_DATA_LIST.length > 1) {
+            $("#duplicate_question_list button").attr("onclick", `modalQuestionsAction('${submit_type}');`);
+            $('#duplicate_question_list').modal();
+        } else {
+            modalQuestionsAction(submit_type);
+        }
+    }
+    else {
+        modalQuestionsAction(submit_type);
+    }
+}
+
+function modalQuestionsAction(submit_type){
+    $('#duplicate_question_list').modal('hide');
+    let total_qp_pass_selected_question = $('.target_que_to_edit.qp_pass:checked').length;
+    let total_qc_pass_selected_question = $('.target_que_to_edit.qc_pass:checked').length;
+    if (total_qp_pass_selected_question || total_qc_pass_selected_question) {
+        if (total_qp_pass_selected_question && !QUE_QP_QC_DATA.qp.msg) {
+            $('#verification_type').val('qp');
+            $('#qp_qc_warning_modal_title').html('QP Warning!')
+            passedQuestionFail(0);
+            $('#qc_warning_modal').modal();
+        } else if (total_qc_pass_selected_question && !QUE_QP_QC_DATA.qc.msg) {
+            $('#verification_type').val('qc');
+            $('#qp_qc_warning_modal_title').html('QC Warning!')
+            failPreviousQC(0);
+            $('#qc_warning_modal').modal();
+        }
+        else {
+            submitForm(submit_type);
+        }
+    }
+    else {
+        submitForm(submit_type);
+    }
+}
+
+function submitForm(submit_type) {
+    enableTaxonomyDropdown();
+    let update_question_list = {};
+    let qp_qc_promise_list = [];
+    $.each($('.target_que_to_edit:checked'), function (index, elem) {
+        let l5_id = $(elem).data('l5_id');
+        let sec_id = $(elem).data('sec_id');
+        let q_id = $(elem).data('q_id');
+        if (!update_question_list[l5_id]) {
+            update_question_list[l5_id] = {};
+        }
+        if (!update_question_list[l5_id][sec_id]) {
+            update_question_list[l5_id][sec_id] = [];
+        }
+        update_question_list[l5_id][sec_id].push(q_id);
+    });
+    
+    $.each($('.target_que_to_edit.qp_pass:checked'), function (index, elem) {
+        QUE_QP_QC_DATA.qp.ids.push($(elem).data('qp_id'));
+    });
+    if (QUE_QP_QC_DATA.qp.ids.length && QUE_QP_QC_DATA.qp.msg) {
+        $('#verification_type').val('qp');
+        let promise = passedQuestionFail(2)
+        qp_qc_promise_list.push(promise)
+        promise.done(function (response) {
+            if (response.status) {
+                QUE_QP_QC_DATA.qp = {
+                    'msg': '',
+                    'ids': []
+                };
+                $('.target_que_to_edit').removeClass('qp_pass');
+            }
+        });
+    }
+    
+    $.each($('.target_que_to_edit.qc_pass:checked'), function (index, elem) {
+        QUE_QP_QC_DATA.qc.ids.push($(elem).data('qc_id'));
+    });
+    if (QUE_QP_QC_DATA.qc.ids.length && QUE_QP_QC_DATA.qc.msg) {
+        $('#verification_type').val('qc');
+        let promise = failPreviousQC(2)
+        qp_qc_promise_list.push(promise)
+        promise.done(function (response) {
+            if (response.status) {
+                QUE_QP_QC_DATA.qc = {
+                    'msg': '',
+                    'ids': []
+                };
+                $('.target_que_to_edit').removeClass('qc_pass');
+            }
+        });
+    }
+
+    $('input[name="update_question_list"]').val(JSON.stringify(update_question_list))
+
+    if (qp_qc_promise_list.length) {
+        Promise.all(qp_qc_promise_list).then(() => {
+            $('#qc_id').val('');
+            if (submit_type == 'submit_next') {
+                editNext();
+            } else {
+                checkQuesEditorValidity();
+                $('form').find('input:submit').click();    // Trigger form submit
+            }
+        });
+    }
+    else {
+        if (submit_type == 'submit_next') {
+            editNext();
+        } else {
+            checkQuesEditorValidity();
+            $('form').find('input:submit').click();    // Trigger form submit
+        }
+    }
+
 }
 
 function set_edit_template(qtmpl, q_option, q_passage, q_string, ans_arr, sol_passage) {
@@ -314,40 +512,35 @@ function failPreviousQC(step=0) {
         $('#qc_warning_modal .modal-body').html(step_1_body);
         $('#qc_warning_modal .modal-footer').html(step_1_footer);
     }
-    else {
-        let comment = $('#qc_failed_comment').val();
+    else if (step == 2) {
+        let comment = QUE_QP_QC_DATA[verification_type].msg;
         if (!comment) return;
         $('#qc_warning_modal button').prop('disabled', true);
         let url_ext = '';
         let data = {};
         if (verification_type == 'qc') {
             data = {
-                'qc_id': $('#qc_id').val(),
+                'qc_id': JSON.stringify(QUE_QP_QC_DATA[verification_type].ids),
                 'qc_review_fail_comment': comment
             };
             url_ext = 'action=set_qc_status&qc_type=fail';
         }
         else if (verification_type == 'qcr') {
             data = {
-                'qc_id': $('#qc_id').val(),
+                'qc_id': JSON.stringify(QUE_QP_QC_DATA[verification_type].ids),
                 'passed_qc_review_fail_comment': comment
             };
             url_ext = 'action=set_qc_review_status&review_status=fail';
+        } else {
+            return false;
         }
-        else {
-            return;
-        }
-        
-        $.post(`/api/v1/testapp/testreport/question_quality_check?${url_ext}`, data).done(function(response) {
-            if (response.status) {
-                $('#qc_warning_modal').modal('hide');
-                $('#qc_id').val('');
-            }
-        }).fail(function(error) {
-            console.log(error);
-        }).always(function(response) {
-            $('#qc_warning_modal button').prop('disabled', false);
-        });
+        return $.post(`/api/v1/testapp/testreport/question_quality_check?${url_ext}`, data);
+    }
+    else {
+        let comment = $('#qc_failed_comment').val();
+        if (!comment) return;
+        QUE_QP_QC_DATA[verification_type].msg = comment;
+        $('#qc_warning_modal').modal('hide');
     }
 }
 
@@ -374,7 +567,7 @@ function passedQuestionFail(step=0) {
         </div>`;
     let step_1_footer = `
         <button type="button" class="btn btn-warning" onclick="passedQuestionFail(0)">Back</button>
-        <button type="button" class="btn btn-success" onclick="passedQuestionFail(2)">Next</button>`;
+        <button type="button" class="btn btn-success" onclick="passedQuestionFail(3)">Next</button>`;
     if (step == 0) {
         $('#qc_warning_modal .modal-body').html(step_0_body);
         $('#qc_warning_modal .modal-footer').html(step_0_footer);
@@ -383,29 +576,27 @@ function passedQuestionFail(step=0) {
         $('#qc_warning_modal .modal-body').html(step_1_body);
         $('#qc_warning_modal .modal-footer').html(step_1_footer);
     }
-    else {
+    else if (step == 2) {
         let form = $('#qc_report_form');
         if(!form[0].checkValidity()) {
             form[0].reportValidity();
             return;
         }
-        let comment = $('#qc_failed_comment').val();
+        let comment = QUE_QP_QC_DATA.qp.msg;
+        if (!comment) return;
         $('#qc_warning_modal button').prop('disabled', true);
-        
+
         let data = {
-            'qp_id': $('#qc_id').val(),
+            'qp_id': JSON.stringify(QUE_QP_QC_DATA.qp.ids),
             'qp_review_fail_comment': comment
         };
-        $.post(`/api/v1/testapp/testreport/question_quality_check?action=set_question_status&status_type=fail`, data).done(function(response) {
-            if (response.status) {
-                $('#qc_warning_modal').modal('hide');
-                $('#qc_id').val('');
-            }
-        }).fail(function(error) {
-            console.log(error);
-        }).always(function(response) {
-            $('#qc_warning_modal button').prop('disabled', false);
-        });
+        return $.post(`/api/v1/testapp/testreport/question_quality_check?action=set_question_status&status_type=fail`, data);
+    }
+    else {
+        let comment = $('#qc_failed_comment').val();
+        if (!comment) return;
+        QUE_QP_QC_DATA.qp.msg = comment;
+        $('#qc_warning_modal').modal('hide');
     }
 }
 
@@ -446,9 +637,9 @@ function expandImage() {
 }
 
 function simplyEdit() {
+    $('#qc_id').val('');        // We remove qc_id in case of simply edit so that edited question can be submitted.
+    $('.target_que_to_edit').removeClass('qp_pass');
     $('#qc_warning_modal').modal('hide');
-    // We remove qc_id in case of simply edit so that edited question can be submitted.
-    $('#qc_id').val('');
 }
 
 function validateQCvalidatePassage() {

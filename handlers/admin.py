@@ -2015,12 +2015,32 @@ class updateAjaxQuePreload(BaseHandler):
 
                                     # Get data for current question tag from eg_global_question_tag_mapping
                                     q = '''
-                                        SELECT que_topic_id
+                                        SELECT que_topic_id, que_signature
                                         FROM eg_global_question_tag_mapping
                                         WHERE l5_id = $1 AND sec_id = $2 AND q_id = $3;
                                         '''
-                                    qa_topic_id = await connection.fetchval(q, L5_id, L5_Section, que_node['qid'])
-                                q_data['qa_topic_id'] = qa_topic_id
+                                    db_result_que_data = await connection.fetchrow(q, L5_id, L5_Section, que_node['qid'])
+                                    if db_result_que_data:
+                                        q_data['qa_topic_id'] = db_result_que_data['que_topic_id']
+
+                                        q = '''
+                                            SELECT DISTINCT ON (EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id, EGQTM.lang_id) L0.exam_name AS L0_name, L1.exam_name AS L1_name, L2.exam_name AS L2_name, L3.section_name AS L3_name, L4.section_name AS L4_name, 
+                                            ET.test_name AS L5_name, EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id, EQQCT.status AS qc_status, EQQCT.ID AS qc_id, EQQPT.status AS qp_status, EQQPT.ID AS qp_id
+                                            FROM eg_tests AS ET
+                                            INNER JOIN eg_sections AS L4 ON L4.ID = ET.section_id
+                                            INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
+                                            INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
+                                            INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                                            INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                                            INNER JOIN eg_global_question_tag_mapping AS EGQTM ON EGQTM.l5_id = ET.ID
+                                            INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                                            LEFT JOIN eg_%s_question_quality_check_tracking AS EQQCT ON EQQCT.test_id = EGQTM.l5_id AND EQQCT.sec_id = EGQTM.sec_id AND EQQCT.q_id = EGQTM.q_id AND EQQCT.lang_code::INT = EGQTM.lang_id
+                                            LEFT JOIN eg_%s_question_question_pass_tracking AS EQQPT ON EQQPT.test_id = EGQTM.l5_id AND EQQPT.sec_id = EGQTM.sec_id AND EQQPT.q_id = EGQTM.q_id AND EQQPT.lang_code::INT = EGQTM.lang_id
+                                            WHERE ETM.origin_wl_id = $1 AND EGQTM.que_signature = $2 AND EGQTM.lang_id = $3;
+                                            ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                                        db_result_duplicate_que_data_list = await connection.fetch(q, self.eg_hosttable_prefix, db_result_que_data['que_signature'], int(lang_code))
+                                        if db_result_duplicate_que_data_list:
+                                            q_data['duplicate_que_data_list'] = [[_['l0_name'], _['l1_name'], _['l2_name'], _['l3_name'], _['l4_name'], _['l5_name'], _['l5_id'], _['sec_id'], _['q_id'], _['qp_status'], _['qp_id'], _['qc_status'], _['qc_id']] for _ in db_result_duplicate_que_data_list]
 
                             if q_no > 0:
                                 q_data['follows_previous'] = sec_node['sec_questions'][q_no - 1]['order_sign'][1] == que_node['order_sign'][1]
@@ -2031,6 +2051,7 @@ class updateAjaxQuePreload(BaseHandler):
                             if 'qd_id' in que_node:
                                 q_data['qa_difficulty_id'] = que_node['qd_id']
 
+                            q_data['q_id']           = que_node['qid']
                             q_data['lang_supported'] = lang_supported
                             q_data['last_q_no']      = len(sec_node['sec_questions']) 
                             q_data['lang_code']      = lang_code
