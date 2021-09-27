@@ -3,7 +3,7 @@
 let Q_ID = null;
 let QC_ID = null;
 let DUPLICATE_QUE_DATA_LIST = [];
-let QUE_QP_QC_DATA = {
+let QUE_QP_QC_QCR_DATA = {
     'qp': {
         'msg': '',
         'ids': []
@@ -98,10 +98,10 @@ function load_body() {
                     let qs_l5 = parseInt(cookies['qs_L5']);
                     DUPLICATE_QUE_DATA_LIST.forEach(function (row_que, index) {
                         let qp_qc_msg_html = '';
-                        let qp_qc_status_class = '';
+                        let qp_qc_qcr_status_class = '';
                         if (row_que[10]) {
                             if (row_que[9]) {
-                                qp_qc_status_class = 'qp_pass'
+                                qp_qc_qcr_status_class = 'qp_pass';
                                 qp_qc_msg_html += `<b>QP Pass : &nbsp;</b> ${icon_fa_check_html}`;
                             }
                             else {
@@ -110,11 +110,17 @@ function load_body() {
                         }
                         if (row_que[12]) {
                             if (row_que[11]) {
-                                qp_qc_status_class = 'qc_pass'
-                                qp_qc_msg_html += `<br/><b>QC Pass : &nbsp;</b> ${icon_fa_check_html}`;
+                                if (row_que[13] !== null) {
+                                    qp_qc_qcr_status_class = 'qcr_pass';
+                                    qp_qc_msg_html += `<br/><b>QA Pass : &nbsp;</b> ${icon_fa_check_html}`;
+                                }
+                                else {
+                                    qp_qc_qcr_status_class = 'qc_pass';
+                                    qp_qc_msg_html += `<br/><b>QC Pass : &nbsp;</b> ${icon_fa_check_html}`;
+                                }
                             }
                             else {
-                                qp_qc_status_class = 'qc_fail'
+                                qp_qc_qcr_status_class = 'qc_fail';
                                 qp_qc_msg_html += `<br/><b>QC Pass : &nbsp;</b> ${icon_fa_times_html}`;
                             }
                         }
@@ -134,7 +140,7 @@ function load_body() {
                                     <a href="/admin/freshdesk_get_question_details?test_id=${row_que[6]}&sec_id=${row_que[7]}&qid=${row_que[8]}" target="_blank">Open Question</a>
                                 </td>
                                 <td>
-                                    <input type="checkbox" class="target_que_to_edit ${qp_qc_status_class}" checked ${(row_que[6] === parseInt(cookies['qs_L5']) && row_que[7] === cookies['qs_L5_Section'] && row_que[8] === Q_ID) ? "disabled" : ""} data-l5_id="${row_que[6]}" data-sec_id="${row_que[7]}" data-q_id="${row_que[8]}" data-qp_id="${row_que[10]}" data-qc_id="${row_que[12]}" />
+                                    <input type="checkbox" class="target_que_to_edit ${qp_qc_qcr_status_class}" checked ${(row_que[6] === parseInt(cookies['qs_L5']) && row_que[7] === cookies['qs_L5_Section'] && row_que[8] === Q_ID) ? "disabled" : ""} data-l5_id="${row_que[6]}" data-sec_id="${row_que[7]}" data-q_id="${row_que[8]}" data-qp_id="${row_que[10]}" data-qc_id="${row_que[12]}" />
                                 </td>
                             </tr>`;
                     });
@@ -163,16 +169,20 @@ function load_body() {
                         }
                         $('#verification_type').val(verified_type);
                         if (verified_type == 'qp') {
-                            $('#qp_qc_warning_modal_title').html('QP Warning!')
+                            $('#qp_qc_warning_modal_title').html('QP Warning!');
                             passedQuestionFail(0);
                         }
-                        else if (verified_type == 'qc' || verified_type == 'qcr') {
-                            $('#qp_qc_warning_modal_title').html('QC Warning!')
+                        else if (verified_type == 'qc') {
+                            $('#qp_qc_warning_modal_title').html('QC Warning!');
+                            failPreviousQC(0);
+                        }
+                        else if (verified_type == 'qcr') {
+                            $('#qp_qc_warning_modal_title').html('QA Warning!');
                             failPreviousQC(0);
                         }
                         $('#qc_id').val(qc_details.id);
                         if (qc_details.id) {
-                            QUE_QP_QC_DATA[verified_type]['ids'].push(qc_details.id);
+                            QUE_QP_QC_QCR_DATA[verified_type]['ids'].push(qc_details.id);
                         }
                         $('#qc_warning_modal').modal();
                     }
@@ -257,15 +267,23 @@ function modalQuestionsAction(submit_type){
     $('#duplicate_question_list').modal('hide');
     let total_qp_pass_selected_question = $('.target_que_to_edit.qp_pass:checked').length;
     let total_qc_pass_selected_question = $('.target_que_to_edit.qc_pass:checked').length;
-    if (total_qp_pass_selected_question || total_qc_pass_selected_question) {
-        if (total_qp_pass_selected_question && !QUE_QP_QC_DATA.qp.msg) {
+    let total_qcr_pass_selected_question = $('.target_que_to_edit.qcr_pass:checked').length;
+    if (total_qp_pass_selected_question || total_qc_pass_selected_question || total_qcr_pass_selected_question) {
+        if (total_qp_pass_selected_question && !QUE_QP_QC_QCR_DATA.qp.msg) {
             $('#verification_type').val('qp');
-            $('#qp_qc_warning_modal_title').html('QP Warning!')
+            $('#qp_qc_warning_modal_title').html('QP Warning!');
             passedQuestionFail(0);
             $('#qc_warning_modal').modal();
-        } else if (total_qc_pass_selected_question && !QUE_QP_QC_DATA.qc.msg) {
+        }
+        else if (total_qc_pass_selected_question && !QUE_QP_QC_QCR_DATA.qc.msg) {
             $('#verification_type').val('qc');
-            $('#qp_qc_warning_modal_title').html('QC Warning!')
+            $('#qp_qc_warning_modal_title').html('QC Warning!');
+            failPreviousQC(0);
+            $('#qc_warning_modal').modal();
+        }
+        else if (total_qcr_pass_selected_question && !QUE_QP_QC_QCR_DATA.qcr.msg) {
+            $('#verification_type').val('qcr');
+            $('#qp_qc_warning_modal_title').html('QA Warning!');
             failPreviousQC(0);
             $('#qc_warning_modal').modal();
         }
@@ -281,7 +299,7 @@ function modalQuestionsAction(submit_type){
 function submitForm(submit_type) {
     enableTaxonomyDropdown();
     let update_question_list = {};
-    let qp_qc_promise_list = [];
+    let qp_qc_qcr_promise_list = [];
     $.each($('.target_que_to_edit:checked'), function (index, elem) {
         let l5_id = $(elem).data('l5_id');
         let sec_id = $(elem).data('sec_id');
@@ -296,15 +314,15 @@ function submitForm(submit_type) {
     });
     
     $.each($('.target_que_to_edit.qp_pass:checked'), function (index, elem) {
-        QUE_QP_QC_DATA.qp.ids.push($(elem).data('qp_id'));
+        QUE_QP_QC_QCR_DATA.qp.ids.push($(elem).data('qp_id'));
     });
-    if (QUE_QP_QC_DATA.qp.ids.length && QUE_QP_QC_DATA.qp.msg) {
+    if (QUE_QP_QC_QCR_DATA.qp.ids.length && QUE_QP_QC_QCR_DATA.qp.msg) {
         $('#verification_type').val('qp');
-        let promise = passedQuestionFail(2)
-        qp_qc_promise_list.push(promise)
+        let promise = passedQuestionFail(2);
+        qp_qc_qcr_promise_list.push(promise);
         promise.done(function (response) {
             if (response.status) {
-                QUE_QP_QC_DATA.qp = {
+                QUE_QP_QC_QCR_DATA.qp = {
                     'msg': '',
                     'ids': []
                 };
@@ -314,15 +332,15 @@ function submitForm(submit_type) {
     }
     
     $.each($('.target_que_to_edit.qc_pass:checked'), function (index, elem) {
-        QUE_QP_QC_DATA.qc.ids.push($(elem).data('qc_id'));
+        QUE_QP_QC_QCR_DATA.qc.ids.push($(elem).data('qc_id'));
     });
-    if (QUE_QP_QC_DATA.qc.ids.length && QUE_QP_QC_DATA.qc.msg) {
+    if (QUE_QP_QC_QCR_DATA.qc.ids.length && QUE_QP_QC_QCR_DATA.qc.msg) {
         $('#verification_type').val('qc');
-        let promise = failPreviousQC(2)
-        qp_qc_promise_list.push(promise)
+        let promise = failPreviousQC(2);
+        qp_qc_qcr_promise_list.push(promise);
         promise.done(function (response) {
             if (response.status) {
-                QUE_QP_QC_DATA.qc = {
+                QUE_QP_QC_QCR_DATA.qc = {
                     'msg': '',
                     'ids': []
                 };
@@ -330,11 +348,29 @@ function submitForm(submit_type) {
             }
         });
     }
+    
+    $.each($('.target_que_to_edit.qcr_pass:checked'), function (index, elem) {
+        QUE_QP_QC_QCR_DATA.qcr.ids.push($(elem).data('qc_id'));
+    });
+    if (QUE_QP_QC_QCR_DATA.qcr.ids.length && QUE_QP_QC_QCR_DATA.qcr.msg) {
+        $('#verification_type').val('qcr');
+        let promise = failPreviousQC(2);
+        qp_qc_qcr_promise_list.push(promise);
+        promise.done(function (response) {
+            if (response.status) {
+                QUE_QP_QC_QCR_DATA.qcr = {
+                    'msg': '',
+                    'ids': []
+                };
+                $('.target_que_to_edit').removeClass('qcr_pass');
+            }
+        });
+    }
 
-    $('input[name="update_question_list"]').val(JSON.stringify(update_question_list))
+    $('input[name="update_question_list"]').val(JSON.stringify(update_question_list));
 
-    if (qp_qc_promise_list.length) {
-        Promise.all(qp_qc_promise_list).then(() => {
+    if (qp_qc_qcr_promise_list.length) {
+        Promise.all(qp_qc_qcr_promise_list).then(() => {
             $('#qc_id').val('');
             if (submit_type == 'submit_next') {
                 editNext();
@@ -516,21 +552,21 @@ function failPreviousQC(step=0) {
         $('#qc_warning_modal .modal-footer').html(step_1_footer);
     }
     else if (step == 2) {
-        let comment = QUE_QP_QC_DATA[verification_type].msg;
+        let comment = QUE_QP_QC_QCR_DATA[verification_type].msg;
         if (!comment) return;
         $('#qc_warning_modal button').prop('disabled', true);
         let url_ext = '';
         let data = {};
         if (verification_type == 'qc') {
             data = {
-                'qc_id': JSON.stringify(QUE_QP_QC_DATA[verification_type].ids),
+                'qc_id': JSON.stringify(QUE_QP_QC_QCR_DATA[verification_type].ids),
                 'qc_review_fail_comment': comment
             };
             url_ext = 'action=set_qc_status&qc_type=fail';
         }
         else if (verification_type == 'qcr') {
             data = {
-                'qc_id': JSON.stringify(QUE_QP_QC_DATA[verification_type].ids),
+                'qc_id': JSON.stringify(QUE_QP_QC_QCR_DATA[verification_type].ids),
                 'passed_qc_review_fail_comment': comment
             };
             url_ext = 'action=set_qc_review_status&review_status=fail';
@@ -542,7 +578,7 @@ function failPreviousQC(step=0) {
     else {
         let comment = $('#qc_failed_comment').val();
         if (!comment) return;
-        QUE_QP_QC_DATA[verification_type].msg = comment;
+        QUE_QP_QC_QCR_DATA[verification_type].msg = comment;
         $('#qc_warning_modal').modal('hide');
     }
 }
@@ -585,12 +621,12 @@ function passedQuestionFail(step=0) {
             form[0].reportValidity();
             return;
         }
-        let comment = QUE_QP_QC_DATA.qp.msg;
+        let comment = QUE_QP_QC_QCR_DATA.qp.msg;
         if (!comment) return;
         $('#qc_warning_modal button').prop('disabled', true);
 
         let data = {
-            'qp_id': JSON.stringify(QUE_QP_QC_DATA.qp.ids),
+            'qp_id': JSON.stringify(QUE_QP_QC_QCR_DATA.qp.ids),
             'qp_review_fail_comment': comment
         };
         return $.post(`/api/v1/testapp/testreport/question_quality_check?action=set_question_status&status_type=fail`, data);
@@ -598,7 +634,7 @@ function passedQuestionFail(step=0) {
     else {
         let comment = $('#qc_failed_comment').val();
         if (!comment) return;
-        QUE_QP_QC_DATA.qp.msg = comment;
+        QUE_QP_QC_QCR_DATA.qp.msg = comment;
         $('#qc_warning_modal').modal('hide');
     }
 }
