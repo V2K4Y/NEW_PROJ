@@ -171,6 +171,9 @@ function load_body() {
                             failPreviousQC(0);
                         }
                         $('#qc_id').val(qc_details.id);
+                        if (qc_details.id) {
+                            QUE_QP_QC_DATA[verified_type]['ids'].push(qc_details.id);
+                        }
                         $('#qc_warning_modal').modal();
                     }
                     else {
