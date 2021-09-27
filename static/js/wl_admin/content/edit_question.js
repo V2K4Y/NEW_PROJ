@@ -153,7 +153,7 @@ function load_body() {
                                     <th class="align-middle">Question Location</th>
                                     <th class="align-middle" style="padding-right:25px; padding-left:25px;">QP / QC Status</th>
                                     <th class="align-middle">Question Link</th>
-                                    <th class="align-middle">Select Questions</th>
+                                    <th class="align-middle"><input class="btn btn-block btn-secondary" value="Toggle" type="button" onclick="toggleQuestionSelectionAtDuplicateQuestionsList()"/></th>
                                 </tr>
                             </thead>
                             <tbody>${html_table_body}</tbody>
@@ -247,6 +247,14 @@ function load_body() {
         });
         $('#duplicate_into_other').parent().hide();
     }
+}
+
+function toggleQuestionSelectionAtDuplicateQuestionsList(){
+    $('.target_que_to_edit').each(function(index, elem) {
+        if (!$(elem).attr("disabled")){
+            $(elem).prop("checked", !$(elem).prop("checked"));
+        }
+    });
 }
 
 function showDuplicateQuestionsListModal(submit_type) {
