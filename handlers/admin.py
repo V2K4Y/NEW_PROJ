@@ -2025,7 +2025,7 @@ class updateAjaxQuePreload(BaseHandler):
 
                                         q = '''
                                             SELECT DISTINCT ON (EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id, EGQTM.lang_id) L0.exam_name AS L0_name, L1.exam_name AS L1_name, L2.exam_name AS L2_name, L3.section_name AS L3_name, L4.section_name AS L4_name, 
-                                            ET.test_name AS L5_name, EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id, EQQCT.status AS qc_status, EQQCT.ID AS qc_id, EQQPT.status AS qp_status, EQQPT.ID AS qp_id
+                                            ET.test_name AS L5_name, EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id, EQQCT.status AS qc_status, EQQCT.ID AS qc_id, EQQCT.qc_review_user_id, EQQPT.status AS qp_status, EQQPT.ID AS qp_id
                                             FROM eg_tests AS ET
                                             INNER JOIN eg_sections AS L4 ON L4.ID = ET.section_id
                                             INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
@@ -2040,7 +2040,7 @@ class updateAjaxQuePreload(BaseHandler):
                                             ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                                         db_result_duplicate_que_data_list = await connection.fetch(q, self.eg_hosttable_prefix, db_result_que_data['que_signature'], int(lang_code))
                                         if db_result_duplicate_que_data_list:
-                                            q_data['duplicate_que_data_list'] = [[_['l0_name'], _['l1_name'], _['l2_name'], _['l3_name'], _['l4_name'], _['l5_name'], _['l5_id'], _['sec_id'], _['q_id'], _['qp_status'], _['qp_id'], _['qc_status'], _['qc_id']] for _ in db_result_duplicate_que_data_list]
+                                            q_data['duplicate_que_data_list'] = [[_['l0_name'], _['l1_name'], _['l2_name'], _['l3_name'], _['l4_name'], _['l5_name'], _['l5_id'], _['sec_id'], _['q_id'], _['qp_status'], _['qp_id'], _['qc_status'], _['qc_id'], _['qc_review_user_id']] for _ in db_result_duplicate_que_data_list]
 
                             if q_no > 0:
                                 q_data['follows_previous'] = sec_node['sec_questions'][q_no - 1]['order_sign'][1] == que_node['order_sign'][1]
