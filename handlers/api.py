@@ -2916,12 +2916,13 @@ class UserProfileHandler(BaseHandler):
                 # Getting exam name as we had only ids stored
                 if coi_raw:
                     q = '''
-                        SELECT L2.ID AS l2_id, L2.exam_name AS l2_name, L2.image_url AS image_url, L0.ID AS l0_id
+                        SELECT L2.ID AS l2_id, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name, L2.image_url AS image_url, L0.ID AS l0_id
                         FROM eg_exams AS L0
                         INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
                         INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+                        INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                         WHERE L2.level=2 AND L2.ID = ANY($1::int[]);
-                        '''
+                        ''' % self.eg_hosttable_prefix
                     coi_exam_name_enriched = await connection.fetch(q, coi_raw)
                     self.settings['log'].info(" ## DB_CALL: Aggregating profile info for user %s." % self.current_user)
 
@@ -2977,8 +2978,8 @@ class GetUpdateCOI(BaseHandler):
                 q = '''
                     SELECT L0.id AS l0_id, COALESCE(LL0.exam_name, L0.exam_name) AS l0_name, ARRAY_AGG(COALESCE(LL1.exam_name, L1.exam_name)) as l1_name
                     FROM eg_exams AS L0
-                    INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
                     INNER JOIN eg_%s_exam_subscription AS LL0 ON LL0.ID = L0.ID
+                    INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
                     INNER JOIN eg_%s_exam_subscription AS LL1 ON LL1.ID = L1.ID
                     WHERE L0.level=0
                     GROUP BY L0.id, LL0.exam_name
@@ -2996,8 +2997,8 @@ class GetUpdateCOI(BaseHandler):
                     SELECT COALESCE(LL1.exam_name, L1.exam_name) as l1_name, ARRAY_AGG(L2.id) AS l2_id, ARRAY_AGG(COALESCE(LL2.exam_name, L2.exam_name)) AS l2_name
                     FROM eg_exams AS L0
                     INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
-                    INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
                     INNER JOIN eg_%s_exam_subscription AS LL1 ON LL1.ID = L1.ID
+                    INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
                     INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                     WHERE L1.level=1 AND L0.ID = $1
                     GROUP BY L1.id, LL1.exam_name
