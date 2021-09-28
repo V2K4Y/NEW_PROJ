@@ -37,7 +37,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         [1499, 1516]
     ]
 
-    # Below packages unlock all the L0s (Prestigious + Non-Prestigious)
+    # Below packages includes mega packages ids which Unlocks all Non-Prestigious L0
+    mega_packages = [
+        [981, 981],
+        [982, 982],
+        [1018, 1018],
+        [3807, 3807]
+    ]
+    # Below packages includes all premium packages ids which unlock all the L0s (Prestigious + Non-Prestigious)
     premium_packages = [
         [2256, 2256],                   # Premium Package 30 days
         [2305, 2305],                   # Premium Package 90 days
@@ -243,7 +250,8 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         # testseries.pfda.in (Vipul)
         95: {
             'allow_only_owned_packs': False,
-            'exclude_packages': [981, 982, 3807, 1018],
+            'exclude_packages': getRange(mega_packages),
+
             'package_owned_ranges': [
                 *np_6_month_package_range
             ]
@@ -343,7 +351,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         # testseries.navigateinstitute.com
         139: {
             'allow_only_owned_packs': False,
-            'exclude_packages': [981, 982, 3807, 1018, 953, 954, 994, 1512],      # Mega & Gate packages
+            'exclude_packages': [*getRange(mega_packages), 953, 954, 994, 1512],      # Mega & Gate packages
             'package_owned_ranges': [
                 *all_l2_packages,
                 [7907, 7909],                        # Extra combo packs created for this client. These packages are covered in the coupon group with group code '1063'
@@ -361,7 +369,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         # testseries.theeverestacademy.in
         145: {
             'allow_only_owned_packs': False,
-            'exclude_packages': [981, 982, 3807, 1018],     # Client doesn't want mega package
+            'exclude_packages': getRange(mega_packages),     # Client doesn't want mega package
             'package_owned_ranges': None
         },
         # testseries.gammamathsacademy.com
@@ -376,19 +384,19 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         # testseries.bigsadda.com
         149: {
             'allow_only_owned_packs': False,
-            'exclude_packages': [981, 982, 3807, 1018],     # Client doesn't want mega package
+            'exclude_packages': getRange(mega_packages),     # Client doesn't want mega package
             'package_owned_ranges': None
         },
         # testseries.tdarenwal.com
         150: {
             'allow_only_owned_packs': False,
-            'exclude_packages': [981, 982, 3807, 1018],     # Client doesn't want mega package
+            'exclude_packages': getRange(mega_packages),     # Client doesn't want mega package
             'package_owned_ranges': None
         },
         # drlokeshbali.com
         163: {
             'allow_only_owned_packs': False,
-            'exclude_packages': [981, 982, 3807, 1018],     # Client doesn't want mega package
+            'exclude_packages': getRange(mega_packages),     # Client doesn't want mega package
             'package_owned_ranges': None
         },
         # emplifyu.com
@@ -402,43 +410,43 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         # onlinetest.gatesmashers.com
         169: {
             'allow_only_owned_packs': False,
-            'exclude_packages': [981, 982, 3807, 1018],     # Client doesn't want mega package
+            'exclude_packages': getRange(mega_packages),     # Client doesn't want mega package
             'package_owned_ranges': None
         },
         # studybharat.co.in
         174: {
             'allow_only_owned_packs': False,
-            'exclude_packages': [981, 982, 3807, 1018],     # Client doesn't want mega package
+            'exclude_packages': getRange(mega_packages),     # Client doesn't want mega package
             'package_owned_ranges': None
         },
         # realonlinetest.in
         177: {
             'allow_only_owned_packs': False,
-            'exclude_packages': [981, 982, 1018, 3807],     # Client doesn't want mega package
+            'exclude_packages': getRange(mega_packages),     # Client doesn't want mega package
             'package_owned_ranges': None
         },
         # partheducation.online
         181: {
             'allow_only_owned_packs': False,
-            'exclude_packages': [981, 982, 3807, 1018],     # Client doesn't want mega package
+            'exclude_packages': getRange(mega_packages),     # Client doesn't want mega package
             'package_owned_ranges': None
         },
         # englishbyrahulsir.com
         185: {
             'allow_only_owned_packs': False,
-            'exclude_packages': [981, 982, 3807, 1018],     # Client doesn't want mega package
+            'exclude_packages': getRange(mega_packages),     # Client doesn't want mega package
             'package_owned_ranges': None
         },
         # ugcnet.live
         186: {
             'allow_only_owned_packs': False,
-            'exclude_packages': [981, 982, 3807, 1018],     # Client doesn't want mega package
+            'exclude_packages': getRange(mega_packages),     # Client doesn't want mega package
             'package_owned_ranges': None
         },
         # testseries.bsiacademy.in
         188: {
             'allow_only_owned_packs': False,
-            'exclude_packages': [981, 982, 3807, 1018],     # Client doesn't want mega package
+            'exclude_packages': getRange(mega_packages),     # Client doesn't want mega package
             'package_owned_ranges': None
         },
         # testseries.smartprepindia.com
@@ -453,13 +461,13 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         # dkgurututorial.in
         193: {
             'allow_only_owned_packs': False,
-            'exclude_packages': [981, 982, 3807, 1018],     # Client doesn't want mega package
+            'exclude_packages': getRange(mega_packages),     # Client doesn't want mega package
             'package_owned_ranges': None
         },
         # testseries.layer3education.com
         197: {
             'allow_only_owned_packs': False,
-            'exclude_packages': [981, 982, 3807, 1018],     # Client doesn't want mega package
+            'exclude_packages': getRange(mega_packages),     # Client doesn't want mega package
             'package_owned_ranges': None
         },
         # testseries.sagarbankingacademy.com
@@ -569,7 +577,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         # testseries.studypoint360.com
         405: {
             'allow_only_owned_packs': False,
-            'exclude_packages': [981, 982, 1018, 3807],           # Client wanted to remove mega packages on their portal. So I took the IDs of all the mega package which are available in this portal
+            'exclude_packages': getRange(mega_packages),           # Client wanted to remove mega packages on their portal. So I took the IDs of all the mega package which are available in this portal
             'package_owned_ranges': [
                 *premium_packages
             ]
@@ -593,7 +601,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         # testseries.rostrumlegal.com
         436: {
             'allow_only_owned_packs': False,
-            'exclude_packages': [981, 982, 1018, 3807],           # Client wanted to remove mega packages on their portal. So I took the IDs of all the mega package which are available in this portal
+            'exclude_packages': getRange(mega_packages),           # Client wanted to remove mega packages on their portal. So I took the IDs of all the mega package which are available in this portal
             'package_owned_ranges': None
         },
         # safaltadigital.com
@@ -607,7 +615,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         # test.aptienigma.com	
         456: {
             'allow_only_owned_packs': False,
-            'exclude_packages': [981, 982, 1018, 3807],     # Client doesn't want mega package
+            'exclude_packages': getRange(mega_packages),     # Client doesn't want mega package
             'package_owned_ranges': None
         },
         # tests.pracademy.co.in	
@@ -631,7 +639,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         # quantumlearning.club
         451: {
             'allow_only_owned_packs': False,
-            'exclude_packages': [981, 982, 1018, 3807],     # Client doesn't want mega package
+            'exclude_packages': getRange(mega_packages),     # Client doesn't want mega package
             'package_owned_ranges': None
         },
         # learnfromsita.com
@@ -724,7 +732,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         # examadda.edelta.in
         627: {
             'allow_only_owned_packs': False,
-            'exclude_packages': [981, 982, 3807, 1018],     # Client doesn't want mega package
+            'exclude_packages': getRange(mega_packages),     # Client doesn't want mega package
             'package_owned_ranges': None
         },
         # testseries.angreziclub.com
@@ -775,8 +783,17 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         # test-knowledgecafe.com
         695 : {
             'allow_only_owned_packs': False,
-            'exclude_packages': [981, 982, 1018, 3807],     # Client doesn't want mega package
+            'exclude_packages': getRange(mega_packages),     # Client doesn't want mega package
             'package_owned_ranges': []
+        },
+        # onlinetest.studyplanet.net
+        673 : {
+            'allow_only_owned_packs': True,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *mega_packages,
+                *all_l2_packages
+            ]
         }
     }
 
