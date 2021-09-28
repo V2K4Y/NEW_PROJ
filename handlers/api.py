@@ -1422,7 +1422,12 @@ class SubmitQuestionQualityCheckData(BaseHandler):
                 if requested_page != "add_question":
                     return self.write_api_response("", False, "Invalid access level")
 
-                qp_id = int(self.get_body_argument('qp_id'))
+                qp_id = self.get_body_argument('qp_id')
+                if qp_id.isnumeric():
+                    qp_ids = [int(qp_id)]       # This will be comes from the test report page
+                else:
+                    qp_ids = list(map(int, escape.json_decode(qp_id)))       # This will be comes from the wl_admin Add Edit Question page
+
                 qp_review_fail_comment = self.get_body_argument('qp_review_fail_comment', None)
                 qp_review_fail_screenshots_raw_file = self.request.files.get('qp_review_fail_screenshots')
 
@@ -1443,9 +1448,9 @@ class SubmitQuestionQualityCheckData(BaseHandler):
                         q = '''
                             UPDATE eg_%s_question_question_pass_tracking
                             SET status=$1, qp_review_fail_user_id=$2, qp_review_fail_comment=$3, qp_review_fail_screenshots=$4, qp_review_fail_date=NOW() at time zone 'utc'
-                            WHERE ID=$5;
+                            WHERE ID = ANY($5::INT[]);
                             ''' % self.eg_hosttable_prefix
-                        await connection.execute(q, None, self.current_user, qp_review_fail_comment, qp_review_fail_screenshots, qp_id)
+                        await connection.execute(q, None, self.current_user, qp_review_fail_comment, qp_review_fail_screenshots, qp_ids)
                 return_ds = {
                     'qp_review_user_name': self.current_user_name,
                     'qp_review_fail_comment': qp_review_fail_comment,
@@ -1490,7 +1495,12 @@ class SubmitQuestionQualityCheckData(BaseHandler):
                 if self.access_level > 7 and requested_page != "add_question":
                     return self.write_api_response("", False, "Invalid access level")
 
-                qc_id = int(self.get_body_argument('qc_id'))
+                qc_id = self.get_body_argument('qc_id')
+                if qc_id.isnumeric():
+                    qc_ids = [int(qc_id)]       # This will be comes from the test report page
+                else:
+                    qc_ids = list(map(int, escape.json_decode(qc_id)))       # This will be comes from the wl_admin Add Edit Question page
+
                 qc_review_fail_comment = self.get_body_argument('qc_review_fail_comment', None)
                 qc_review_fail_screenshots_raw_file = self.request.files.get('qc_review_fail_screenshots')
 
@@ -1511,9 +1521,9 @@ class SubmitQuestionQualityCheckData(BaseHandler):
                         q = '''
                             UPDATE eg_%s_question_quality_check_tracking
                             SET status=$1, qc_review_user_id=$2, qc_review_fail_comment=$3, qc_review_fail_screenshots=$4, qc_review_date=NOW() at time zone 'utc'
-                            WHERE ID=$5;
+                            WHERE ID = ANY($5::INT[]);
                             ''' % self.eg_hosttable_prefix
-                        await connection.execute(q, None, self.current_user, qc_review_fail_comment, qc_review_fail_screenshots, qc_id)
+                        await connection.execute(q, None, self.current_user, qc_review_fail_comment, qc_review_fail_screenshots, qc_ids)
                 return_ds = {
                     'qc_review_user_name': self.current_user_name,
                     'qc_review_fail_screenshots': qc_review_fail_screenshots
@@ -1550,7 +1560,12 @@ class SubmitQuestionQualityCheckData(BaseHandler):
                 if self.access_level > 6 and requested_page != "add_question":
                     return self.write_api_response("", False, "Invalid access level")
 
-                qc_id = int(self.get_body_argument('qc_id'))
+                qc_id = escape.json_decode(self.get_body_argument('qc_id'))
+                if isinstance(qc_id, str):
+                    qc_ids = [int(qc_id)]
+                elif isinstance(qc_id, list):
+                    qc_ids = list(map(int, qc_id))
+
                 passed_qc_review_fail_comment = self.get_body_argument('passed_qc_review_fail_comment', None)
                 passed_qc_review_fail_screenshots_raw_file = self.request.files.get('passed_qc_review_fail_screenshots')
 
@@ -1570,9 +1585,9 @@ class SubmitQuestionQualityCheckData(BaseHandler):
                         q = '''
                             UPDATE eg_%s_question_quality_check_tracking
                             SET status=$1, passed_qc_review_fail_user_id=$2, passed_qc_review_fail_comment=$3, passed_qc_review_fail_screenshots=$4, passed_qc_review_fail_date=NOW() at time zone 'utc'
-                            WHERE ID=$5;
+                            WHERE ID = ANY($5::INT[]);
                             ''' % self.eg_hosttable_prefix
-                        await connection.execute(q, None, self.current_user, passed_qc_review_fail_comment, passed_qc_review_fail_screenshots, qc_id)
+                        await connection.execute(q, None, self.current_user, passed_qc_review_fail_comment, passed_qc_review_fail_screenshots, qc_ids)
                 return_ds = {
                     'passed_qc_review_fail_user_name': self.current_user_name,
                     'passed_qc_review_fail_screenshots': passed_qc_review_fail_screenshots
@@ -2705,7 +2720,7 @@ class UserProfileHandler(BaseHandler):
                         allowed_origin_wl_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
                         exam_ids = escape.json_decode(res)
                         q = '''
-                            SELECT L0.exam_name AS l0_name, L2.id AS l2_id, l5.id AS test_id, L5.test_name AS test_name, L5.sect_data AS sect_data, L5.duration AS test_duration, ETM.lang_supported AS lang_supported
+                            SELECT COALESCE(LL0.exam_name, L0.exam_name) AS l0_name, L2.id AS l2_id, l5.id AS test_id, L5.test_name AS test_name, L5.sect_data AS sect_data, L5.duration AS test_duration, ETM.lang_supported AS lang_supported
                             FROM eg_tests AS L5
                             INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
                             INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
@@ -2713,8 +2728,9 @@ class UserProfileHandler(BaseHandler):
                             INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
                             INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                             INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                            INNER JOIN eg_%s_exam_subscription AS LL0 ON LL0.ID = L0.ID
                             WHERE L2.ID = ANY($1::int[]) AND L4.origin_wl_id = ANY($2::int[]) AND ETM.test_free
-                            ''' % (self.eg_hosttable_prefix)
+                            ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                         free_tests = await connection.fetch(q, exam_ids, allowed_origin_wl_ids)
 
                     # Re-attempt setting of the wl_client
@@ -2960,14 +2976,15 @@ class GetUpdateCOI(BaseHandler):
         if action == 'get_all_l0_l1':
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT L0.id AS l0_id, L0.exam_name AS l0_name, ARRAY_AGG(L1.exam_name) as l1_name
+                    SELECT L0.id AS l0_id, COALESCE(LL0.exam_name, L0.exam_name) AS l0_name, ARRAY_AGG(COALESCE(LL1.exam_name, L1.exam_name)) as l1_name
                     FROM eg_exams AS L0
+                    INNER JOIN eg_%s_exam_subscription AS LL0 ON LL0.ID = L0.ID
                     INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
-                    INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = L1.ID
+                    INNER JOIN eg_%s_exam_subscription AS LL1 ON LL1.ID = L1.ID
                     WHERE L0.level=0
-                    GROUP BY L0.id
+                    GROUP BY L0.id, LL0.exam_name
                     ORDER BY L0.exam_name;
-                    ''' % self.eg_hosttable_prefix
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res = await connection.fetch(q)
             self.settings['log'].info(" ## DB_CALL: Getting L0, L1 data for Mytest.")
             response_ds = [[_['l0_id'], _['l0_name'], _['l1_name']] for _ in res]
@@ -2977,15 +2994,16 @@ class GetUpdateCOI(BaseHandler):
             l0_id = int(self.get_argument('l0_id'))
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT L1.exam_name as l1_name, ARRAY_AGG(L2.id) AS l2_id, ARRAY_AGG(L2.exam_name) AS l2_name
+                    SELECT COALESCE(LL1.exam_name, L1.exam_name) as l1_name, ARRAY_AGG(L2.id) AS l2_id, ARRAY_AGG(COALESCE(LL2.exam_name, L2.exam_name)) AS l2_name
                     FROM eg_exams AS L0
                     INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+                    INNER JOIN eg_%s_exam_subscription AS LL1 ON LL1.ID = L1.ID
                     INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
-                    INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = L2.ID
+                    INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                     WHERE L1.level=1 AND L0.ID = $1
-                    GROUP BY L1.id
+                    GROUP BY L1.id, LL1.exam_name
                     ORDER BY L1.exam_name;
-                    ''' % self.eg_hosttable_prefix
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res = await connection.fetch(q, l0_id)
             self.settings['log'].info(" ## DB_CALL: Getting L1, L2 data for Mytest.")
             response_ds = [[_['l1_name'], _['l2_id'], _['l2_name']] for _ in res]

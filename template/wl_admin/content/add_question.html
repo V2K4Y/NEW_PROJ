@@ -312,10 +312,11 @@
                             </div>
                         </div>
                         <div class="card-footer text-center">
-                            <button class="btn btn-sm btn-primary" type="submit" onclick="checkQuesEditorValidity();enableTaxonomyDropdown();">
+                            <input type="hidden" name="update_question_list" value="">
+                            <button class="btn btn-sm btn-primary" type="button" onclick="showDuplicateQuestionsListModal('submit');">
                                 <i class="fa fa-dot-circle-o"></i> Submit
                             </button>
-                            <button class="btn btn-sm btn-warning" id="submit_n_edit_next" style="display:none" type="button" onclick="editNext()">
+                            <button class="btn btn-sm btn-warning" id="submit_n_edit_next" style="display:none" type="button" onclick="showDuplicateQuestionsListModal('submit_next');">
                                 <i class="fa fa-arrow-circle-right"></i>&nbsp;Submit & Edit Next
                             </button>
                         </div>
@@ -386,13 +387,32 @@
 <div class="modal fade" id="qc_warning_modal" tabindex="-1" role="dialog" data-backdrop="static">
     <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content border-warning">
-            <form id="qc_report_form" onsubmit="failPreviousQC(2);return false;">
+            <form id="qc_report_form" onsubmit="failPreviousQC(3);return false;">
                 <input type="hidden" id="qc_id">
                 <div class="modal-header bg-warning" style="transform: translate(0.3px, -1px);">
                     <h5 class="modal-title" id="qp_qc_warning_modal_title"></h5>
                 </div>
                 <div class="modal-body"></div>
                 <div class="modal-footer"></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="duplicate_question_list" tabindex="-1" role="dialog" data-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content border-primary">
+            <form id="question_status_form">
+                <div class="modal-header bg-primary" style="transform: translate(0.3px, -1px);">
+                    <h5 class="modal-title">Questions Locations</h5>
+                </div>
+                <div class="modal-body"></div>
+                <div class="question_status_modal_footer" style="text-align: center;">
+                    <ul style="list-style: none; text-align:left;">
+                        <li>* Only question, answer and passage content of duplicate questions to be updated.</li>
+                    </ul>
+                    <button class="btn btn-primary justify-content-center" style="margin-bottom: 10px; margin-top: 25px;" type="button">Submit</button>
+                </div>
             </form>
         </div>
     </div>

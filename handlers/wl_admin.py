@@ -751,7 +751,10 @@ class AddQuestion(BaseHandler):
         qa_template = int(self.get_body_argument('qa_template'))
         qa_topic_id = self.get_body_argument('qa_topic_id', None)
         qa_difficulty_id = self.get_body_argument('qa_difficulty_id', None)
-  
+        update_question_list = self.get_body_argument('update_question_list', None)
+        if update_question_list is not None:
+            update_question_list= escape.json_decode(update_question_list)
+
         '''
         "edit_delete_passage" and "edit_delete_explanation_passage" can be in following states:
             a. None     - No change to passage state
@@ -891,7 +894,53 @@ class AddQuestion(BaseHandler):
 
         if L5 and L5_Section and qstring and q_answer_array:
             try:
-                resp = await addUpdateQuestion(self, L5, L5_Section, lang_code, follows_previous, edit_delete_passage, edit_delete_explanation_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks, qa_template, qa_topic_id, qa_difficulty_id, sol_passage)
+                if len(update_question_list):
+                    update_question_l5_id_list = list(map(int, update_question_list.keys()))
+                    async with self.settings['pool'].acquire() as connection:
+                        q = 'SELECT ID, qdata, sect_data FROM eg_tests WHERE ID = ANY($1::INT[]);'
+                        db_result_l5_data = await connection.fetch(q, update_question_l5_id_list)
+                    for l5_data in db_result_l5_data:
+                        update_question_l5_id = l5_data['id']
+                        update_question_l5_q_data = escape.json_decode(l5_data['qdata'])
+                        update_question_l5_sect_data = escape.json_decode(l5_data['sect_data'])
+                        for update_question_l5_sec_node in update_question_l5_q_data['sec_details']:
+                            update_question_l5_sec_id = update_question_l5_sec_node['sec_id']
+                            if update_question_l5_sec_id in update_question_list[str(update_question_l5_id)]:
+                                for update_question_l5_que_index, update_question_l5_que_node in enumerate(update_question_l5_sec_node['sec_questions']):
+                                    for update_question_l5_q_id in update_question_list[str(update_question_l5_id)][update_question_l5_sec_id]:
+                                        if update_question_l5_id == L5 and L5_Section == update_question_l5_sec_id and update_question_l5_que_index == q_no:
+                                            resp = await addUpdateQuestion(self, L5, L5_Section, lang_code, follows_previous, edit_delete_passage, edit_delete_explanation_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks, qa_template, qa_topic_id, qa_difficulty_id, sol_passage)
+                                        elif update_question_l5_q_id == update_question_l5_que_node['qid']:
+                                            '''
+                                            The below algorithm of follows_previous can be understood very easily using the following cases:
+                                                I. update_question_l5_que_index == 0
+                                                    "follows_previous" will be False because there is no question previously available.
+                                                II. update_question_l5_que_index > 0
+                                                    A. previous_que_group_code == current_que_group_code
+                                                        "follows_previous" will be True because both questions are of the same group.
+                                                    B. previous_que_group_code != current_que_group_code
+                                                        "follows_previous" will be False because both questions arenot of the same group.
+                                            '''
+                                            if update_question_l5_que_index == 0:
+                                                follows_previous = False 
+                                            else:
+                                                previous_que_group_code = update_question_l5_sec_node['sec_questions'][update_question_l5_que_index - 1]['order_sign'][1]
+                                                current_que_group_code = update_question_l5_sec_node['sec_questions'][update_question_l5_que_index]['order_sign'][1]
+                                                follows_previous = previous_que_group_code == current_que_group_code
+
+                                            async with self.settings['pool'].acquire() as connection:
+                                                q = 'SELECT que_topic_id FROM eg_global_question_tag_mapping WHERE l5_id = $1 AND sec_id = $2 AND q_id = $3;'
+                                                update_question_l5_qa_topic_id = await connection.fetchval(q, update_question_l5_id, update_question_l5_sec_id, update_question_l5_q_id)
+
+                                            curr_qd_id = update_question_l5_que_node['qd_id'] if 'qd_id' in update_question_l5_que_node else qa_difficulty_id
+                                            curr_qa_template = update_question_l5_que_node['qtmpl'] if 'qtmpl' in update_question_l5_que_node else qa_template
+                                            curr_que_pos_marks = update_question_l5_que_node['max_marks']
+                                            curr_que_neg_marks = update_question_l5_que_node['neg_marks']
+
+                                            resp = await addUpdateQuestion(self, update_question_l5_id, update_question_l5_sec_id, lang_code, follows_previous, edit_delete_passage, edit_delete_explanation_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, update_question_l5_que_index, curr_que_pos_marks, curr_que_neg_marks, curr_qa_template, update_question_l5_qa_topic_id, curr_qd_id, sol_passage)
+                else:
+                    resp = await addUpdateQuestion(self, L5, L5_Section, lang_code, follows_previous, edit_delete_passage, edit_delete_explanation_passage, duplicate_into_other, passage, qstring, options, q_answer_array, explanation, q_no, max_marks, neg_marks, qa_template, qa_topic_id, qa_difficulty_id, sol_passage)
+
                 if not resp[0]:
                     return self.write(resp[1])
             except Exception:
@@ -1019,16 +1068,18 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                 if 0 <= curr_q_no < len(section['sec_questions']):
                     curr_que_node = section['sec_questions'][curr_q_no]
 
-                    # Check QC status of question.
-                    async with self.settings['pool'].acquire() as connection:
-                        q = '''
-                            SELECT COUNT(1)
-                            FROM eg_%s_question_quality_check_tracking
-                            WHERE test_id = $1 AND sec_id = $2 AND q_id = $3 AND lang_code = $4 AND status;
-                            ''' % self.eg_hosttable_prefix
-                        qc_status = await connection.fetchval(q, L5_id, L5_Section, curr_que_node['qid'], lang_code)
-                        if qc_status:
-                            return (0, "<h1>This question is already marked as QC Passed.<br/>You should first fail the QC mentioning the issue with it then proceed to edit.</h1>")
+                    if self.eg_hosttable_prefix in [1, 2]:
+                        # Check QC status of question.
+                        async with self.settings['pool'].acquire() as connection:
+                            q = '''
+                                SELECT status
+                                FROM eg_%s_question_quality_check_tracking
+                                WHERE test_id = $1 AND sec_id = $2 AND q_id = $3 AND lang_code = $4
+                                ORDER BY qc_date DESC;
+                                ''' % self.eg_hosttable_prefix
+                            qc_status = await connection.fetchval(q, L5_id, L5_Section, curr_que_node['qid'], lang_code)
+                            if qc_status:
+                                return (0, "<h1>This question is already marked as QC Passed.<br/>You should first fail the QC mentioning the issue with it then proceed to edit.</h1>")
 
                     curr_que_node['max_marks'] = max_marks
                     curr_que_node['neg_marks'] = neg_marks
@@ -1128,13 +1179,15 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                                     for que_node in reversed(section['sec_questions'][:curr_q_no]):
                                         if que_node['order_sign'][1] != curr_group_code:
                                             break
-                                        que_node.pop('pid')
+                                        if 'pid' in que_node:
+                                            que_node.pop('pid')
                                         appendListIntoQueListToUpdatePidInTagMapping(que_list_to_update_pid_in_tag_mapping, L5_id, section['sec_id'], que_node['qid'], que_node.get('qd_id'), None)
                                     # Remove "pid" from question nodes of current group ahead
                                     for que_node in section['sec_questions'][curr_q_no:]:
                                         if que_node['order_sign'][1] != curr_group_code:
                                             break
-                                        que_node.pop('pid')
+                                        if 'pid' in que_node:
+                                            que_node.pop('pid')
                                         appendListIntoQueListToUpdatePidInTagMapping(que_list_to_update_pid_in_tag_mapping, L5_id, section['sec_id'], que_node['qid'], que_node.get('qd_id'), None)
                                     # Remove passage data
                                     section['passages'].pop(curr_group_passage_id)
@@ -1173,12 +1226,14 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                                     for que_node in reversed(section['sec_questions'][:curr_q_no]):
                                         if que_node['order_sign'][1] != curr_group_code:
                                             break
-                                        que_node.pop('spid')
+                                        if 'spid' in que_node:
+                                            que_node.pop('spid')
                                     # Remove "spid" from question nodes of current group ahead
                                     for que_node in section['sec_questions'][curr_q_no:]:
                                         if que_node['order_sign'][1] != curr_group_code:
                                             break
-                                        que_node.pop('spid')
+                                        if 'spid' in que_node:
+                                            que_node.pop('spid')
                                     # Remove sol_passage data
                                     sol_passage[sec_id].pop(curr_group_sol_passage_id)
                             ################################################################
@@ -1199,7 +1254,8 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                                         break
                                     # Remove current group "pid" if it existed
                                     if curr_group_passage_id:
-                                        que_node.pop('pid')
+                                        if 'pid' in que_node:
+                                            que_node.pop('pid')
                                         appendListIntoQueListToUpdatePidInTagMapping(que_list_to_update_pid_in_tag_mapping, L5_id, section['sec_id'], que_node['qid'], que_node.get('qd_id'), None)
                                     # Add previous group "pid" if it existed
                                     if prev_group_passage_id:
@@ -1265,7 +1321,8 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                                         break
                                     # Remove current group "spid" if it existed
                                     if curr_group_sol_passage_id:
-                                        que_node.pop('spid')
+                                        if 'spid' in que_node:
+                                            que_node.pop('spid')
                                     # Add previous group "spid" if it existed
                                     if prev_group_sol_passage_id:
                                         que_node['spid'] = prev_group_sol_passage_id
@@ -1347,7 +1404,8 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                                         if que_node['order_sign'][1] != curr_group_code:
                                             break
                                         # Remove current "pid"
-                                        que_node.pop('pid')
+                                        if 'pid' in que_node:
+                                            que_node.pop('pid')
                                         appendListIntoQueListToUpdatePidInTagMapping(que_list_to_update_pid_in_tag_mapping, L5_id, section['sec_id'], que_node['qid'], que_node.get('qd_id'), None)
 
                             elif edit_delete_passage == '1':
@@ -1377,7 +1435,8 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                                         if que_node['order_sign'][1] != curr_group_code:
                                             break
                                         # Remove current "spid"
-                                        que_node.pop('spid')
+                                        if 'spid' in que_node:
+                                            que_node.pop('spid')
 
                             elif edit_delete_explanation_passage == '1':
                                 # In this case it doesn't matters whether a explanation passage alreadfy existed or not. New explanation passage will be created anyways.
@@ -1435,7 +1494,8 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                                         if que_node['order_sign'][1] != curr_group_code:
                                             break
                                         # Remove current "pid"
-                                        que_node.pop('pid')
+                                        if 'pid' in que_node:
+                                            que_node.pop('pid')
                                         appendListIntoQueListToUpdatePidInTagMapping(que_list_to_update_pid_in_tag_mapping, L5_id, section['sec_id'], que_node['qid'], que_node.get('qd_id'), None)
                                     section['passages'].pop(curr_group_passage_id)
                             ################################################################
@@ -1466,7 +1526,8 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                                         if que_node['order_sign'][1] != curr_group_code:
                                             break
                                         # Remove current "spid"
-                                        que_node.pop('spid')
+                                        if 'spid' in que_node:
+                                            que_node.pop('spid')
                                     sol_passage[sec_id].pop(curr_group_sol_passage_id)
                             ################################################################
 
@@ -2985,6 +3046,8 @@ class DynamicTestCreation(BaseHandler):
                         new_qid_while_conflict_on_dtc =  qid
                         raw_que = marked_l5s_for_duplication[origin_l5_id]['qdata_reformed'][origin_sec_id]['sec_questions'][qid]
                         raw_ans = marked_l5s_for_duplication[origin_l5_id]['answer'][origin_sec_id][qid]
+                        if marked_l5s_for_duplication[origin_l5_id]['sol_passage']:
+                            raw_sol_passage = marked_l5s_for_duplication[origin_l5_id]['sol_passage'][origin_sec_id]
                         que_difficulty_level = raw_que.get('qd_id')
                         if new_qid_while_conflict_on_dtc in [_['qid'] for _ in dest_sec_handle['sec_questions']]:
                             # if this qid is already added then generate a new qid for the same question. 
