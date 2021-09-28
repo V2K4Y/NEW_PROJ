@@ -2916,11 +2916,11 @@ class UserProfileHandler(BaseHandler):
                 # Getting exam name as we had only ids stored
                 if coi_raw:
                     q = '''
-                        SELECT L2.ID AS l2_id, L2.exam_name AS l2_name, L2.image_url AS image_url, L0.ID AS l0_id
+                        SELECT L2.ID AS l2_id, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name, L2.image_url AS image_url, L0.ID AS l0_id
                         FROM eg_exams AS L0
                         INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
                         INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
-                        INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = L2.ID
+                        INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                         WHERE L2.level=2 AND L2.ID = ANY($1::int[]);
                         ''' % self.eg_hosttable_prefix
                     coi_exam_name_enriched = await connection.fetch(q, coi_raw)
