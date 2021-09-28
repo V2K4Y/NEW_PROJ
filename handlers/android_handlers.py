@@ -284,6 +284,14 @@ class AppFeatureAndFeatureStatus(BaseHandler):
         xda_device = getFormattedXDAHeaders(self)
         xda_package_name = xda_device.split(" | ")[2]
 
+        # Out of the multiple feature keys in variable "response_ds", the "active_current_affairs" key primarily depends on the exam and not package name like other feature keys.
+        # This is because after exam switching feature was enabled, exam from another package can start reflecting in currently active package.
+        # Therefore when "l2_id" is passed, then we calculate the value of "active_current_affairs" according to it and not package name.
+        app_active_l2_id = self.get_argument("l2_id", None)
+        if app_active_l2_id is not None:
+            app_active_l2_id = int(app_active_l2_id)
+
+        # General response DS structure
         response_ds = {
             'active_current_affairs' : False,
             'active_google_billing' : False,
@@ -299,12 +307,28 @@ class AppFeatureAndFeatureStatus(BaseHandler):
         }
 
         async with self.settings['pool'].acquire() as connection:
-            q = "SELECT active_current_affairs, active_google_billing FROM eg_android_app_packages WHERE package_name = $1;"
-            app_data = await connection.fetchrow(q, xda_package_name)
-            response_ds['active_current_affairs'] = app_data['active_current_affairs']
-            response_ds['active_google_billing'] = app_data['active_google_billing']
+            # For calculating the value of "active_current_affairs", when l2_id is passed, then we make decision on it, otherwise we fall back to package name.
+            q = '''
+                SELECT x1.active_google_billing, x2.active_current_affairs
+                FROM (
+                    SELECT active_google_billing
+                    FROM eg_android_app_packages
+                    WHERE package_name = $1
+                ) AS x1, (
+                    SELECT active_current_affairs
+                    FROM eg_android_app_packages
+                    WHERE ($2::INT IS NOT NULL AND l2_id = $2) OR ($2::INT IS NULL AND package_name = $1)
+                ) AS x2;
+                '''
+            db_result_package_config = await connection.fetchrow(q, xda_package_name, app_active_l2_id)
+            response_ds['active_current_affairs'] = db_result_package_config['active_current_affairs']
+            response_ds['active_google_billing'] = db_result_package_config['active_google_billing']
 
-            q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key = ANY($2::TEXT[]);"
+            q = '''
+                SELECT meta_key, meta_value
+                FROM eg_whitelabel_client_meta
+                WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
+                '''
             meta_keys = ['contact_no', 'contact_email']
             db_result_rows_client_meta = await connection.fetch(q, self.eg_hosttable_prefix, meta_keys)
             for row in db_result_rows_client_meta:
@@ -313,7 +337,11 @@ class AppFeatureAndFeatureStatus(BaseHandler):
                 elif row['meta_key'] == 'contact_email' and row['meta_value'] != '':
                     response_ds['contact_email'] = row['meta_value']
 
-            q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key = ANY($2::TEXT[]);"
+            q = '''
+                SELECT meta_key, meta_value
+                FROM eg_whitelabel_client_features
+                WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
+                '''
             meta_keys = ['ft_hide_popular_exams', 'ft_show_news_and_current_affairs', 'ft_show_quizes', 'ft_hide_android_paid_tests', 'ft_allow_live_classes']
             db_result_rows_client_features = await connection.fetch(q, self.eg_hosttable_prefix, meta_keys)
             for row in db_result_rows_client_features:
@@ -321,7 +349,11 @@ class AppFeatureAndFeatureStatus(BaseHandler):
                 # the key is only present when the feature is enabled
                 response_ds[row['meta_key']] = True
 
-            q = "SELECT ft_allow_clap, ft_allow_l2_single FROM eg_whitelabel_clients WHERE id=$1"
+            q = '''
+                SELECT ft_allow_clap, ft_allow_l2_single
+                FROM eg_whitelabel_clients
+                WHERE ID = $1;
+                '''
             db_result_row_client_features_main_table = await connection.fetchrow(q, self.eg_hosttable_prefix)
             response_ds['active_classroom_assistant'] = db_result_row_client_features_main_table['ft_allow_clap']
             response_ds['ft_allow_l2_single'] = db_result_row_client_features_main_table['ft_allow_l2_single']
