@@ -293,13 +293,15 @@ To store the data for eg_l2_exam_article_data
         Its used to sort the order of exams and the idea is similar to that of a rank.
         Lower the value higher will be the position of exam
     • visibility
-        This column decides the visibility of the tests. Tests can be in the below levels of visibility:
+        This column decides the visibility of the articles. Tests can be in the below levels of visibility:
             1. Published    : Not displayed to user
                               visibility - 9
-            2. In Review    : Test just uploaded and is under review. It will not be displayed to user.
+            2. In Review    : Article just uploaded and is under review. It will not be displayed to user.
                               visibility - 7
-            3. Archieve     : Test just kept for historical purpose
+            3. Archieve     : Article just kept for historical purpose
                               visibility - 5
+            3. Delete       : Article just kept for historical purpose. If we set visibility as delete then article is not showing in UI.
+                              visibility - 3
     • meta_tags_data
         meta data related to the l2 exam
 '''
