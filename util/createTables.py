@@ -587,6 +587,10 @@ new live class comes we pick out an account from this pool which is not currentl
         This column holds the time when the zoom meeting was auto-renewed. This data is important to assist the script "autoFreeZoomAccountsPool.py"
         to free the account so that it can be used for next meeting.
 
+    • zoom_user_id
+        This column holds the user id of zoom account as retrieved from the zoom user API.
+        It is primarily needed to pass onto the android app for pinning the host video at the center.
+
 Note: You will also notice some columns like "account_name" and "date_of_birth" which are currently not being used,
       but have still been included as part of the schema to come handy in situations when actual zoom account gets suspended
       and we might need any information for recovery.
@@ -598,6 +602,7 @@ CREATE TABLE eg_zoom_accounts_pool (
     account_email VARCHAR(255) UNIQUE NOT NULL,
     account_password VARCHAR(255) NOT NULL,
     date_of_birth TIMESTAMP WITH TIME ZONE NOT NULL,
+    zoom_user_id TEXT NOT NULL,
     zoom_jwt_api_key TEXT NOT NULL,
     zoom_jwt_api_secret TEXT NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
