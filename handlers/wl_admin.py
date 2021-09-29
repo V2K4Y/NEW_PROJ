@@ -894,7 +894,7 @@ class AddQuestion(BaseHandler):
 
         if L5 and L5_Section and qstring and q_answer_array:
             try:
-                if len(update_question_list):
+                if update_question_list and len(update_question_list):
                     update_question_l5_id_list = list(map(int, update_question_list.keys()))
                     async with self.settings['pool'].acquire() as connection:
                         q = 'SELECT ID, qdata, sect_data FROM eg_tests WHERE ID = ANY($1::INT[]);'
