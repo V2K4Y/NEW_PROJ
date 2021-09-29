@@ -2017,9 +2017,9 @@ class updateAjaxQuePreload(BaseHandler):
                                     q = '''
                                         SELECT que_topic_id, que_signature
                                         FROM eg_global_question_tag_mapping
-                                        WHERE l5_id = $1 AND sec_id = $2 AND q_id = $3;
+                                        WHERE l5_id = $1 AND sec_id = $2 AND q_id = $3 AND lang_id = $4;
                                         '''
-                                    db_result_que_data = await connection.fetchrow(q, L5_id, L5_Section, que_node['qid'])
+                                    db_result_que_data = await connection.fetchrow(q, L5_id, L5_Section, que_node['qid'], int(lang_code))
                                     if db_result_que_data:
                                         q_data['qa_topic_id'] = db_result_que_data['que_topic_id']
 
