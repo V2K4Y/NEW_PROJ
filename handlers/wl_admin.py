@@ -7095,9 +7095,9 @@ class ContentUnsubscribe(BaseHandler):
                 if self.get_argument('L0_id', None) is not None:
                     L0_id = self.get_argument('L0_id')
                     q = '''
-                        SELECT EE.ID, EE.exam_name AS name
+                        SELECT EE.ID, COALESCE(LL1.exam_name, EE.exam_name) AS name
                         FROM eg_exams AS EE
-                        INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID
+                        INNER JOIN eg_%s_exam_subscription AS LL1 ON EE.ID = LL1.ID
                         WHERE EE.parent_id=$1 AND EE.level=1
                         ORDER BY EE.popularity, EE.exam_name;''' % self.eg_hosttable_prefix
                     res = await connection.fetch(q, int(L0_id))
@@ -7105,9 +7105,9 @@ class ContentUnsubscribe(BaseHandler):
                 elif self.get_argument('L1_id', None) is not None:
                     L1_id = self.get_argument('L1_id')
                     q = '''
-                        SELECT EE.ID, EE.exam_name AS name
+                        SELECT EE.ID, COALESCE(LL2.exam_name, EE.exam_name) AS name
                         FROM eg_exams AS EE
-                        INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID
+                        INNER JOIN eg_%s_exam_subscription AS LL2 ON EE.ID = LL2.ID
                         WHERE EE.parent_id=$1 AND EE.level=2
                         ORDER BY EE.popularity, EE.exam_name;''' % self.eg_hosttable_prefix
                     res = await connection.fetch(q, int(L1_id))
@@ -7115,10 +7115,10 @@ class ContentUnsubscribe(BaseHandler):
                 elif self.get_argument('L2_id', None) is not None:
                     L2_id = self.get_argument('L2_id')
                     q = '''
-                        SELECT ES.ID, ES.section_name AS name
+                        SELECT ES.ID, COALESCE(LL3.section_name, ES.section_name) AS name
                         FROM eg_sections AS ES
                         INNER JOIN eg_%s_section_subscription
-                        AS ESS ON ES.ID = ESS.ID
+                        AS LL3 ON ES.ID = LL3.ID
                         WHERE ES.exam_id=$1 AND ES.level=3
                         ORDER BY ES.popularity, ES.section_name;''' % self.eg_hosttable_prefix
                     res = await connection.fetch(q, int(L2_id))
@@ -7126,18 +7126,18 @@ class ContentUnsubscribe(BaseHandler):
                 elif self.get_argument('L3_id', None) is not None:
                     L3_id = self.get_argument('L3_id')
                     q = '''
-                        SELECT ES.ID, ES.section_name AS name
+                        SELECT ES.ID, COALESCE(LL4.section_name, ES.section_name) AS name
                         FROM eg_sections AS ES
-                        INNER JOIN eg_%s_section_subscription AS ESS ON ES.ID = ESS.ID
+                        INNER JOIN eg_%s_section_subscription AS LL4 ON ES.ID = LL4.ID
                         WHERE ES.parent_id=$1 AND ES.level=4
                         ORDER BY ES.popularity, ES.section_name;''' % self.eg_hosttable_prefix
                     res = await connection.fetch(q, int(L3_id))
                     self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L4 ajax.")
                 else:
                     q = '''
-                        SELECT EE.ID, EE.exam_name AS name
+                        SELECT EE.ID, COALESCE(LL0.exam_name, EE.exam_name) AS name
                         FROM eg_exams AS EE
-                        INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID
+                        INNER JOIN eg_%s_exam_subscription AS LL0 ON EE.ID = LL0.ID
                         WHERE EE.level=0
                         ORDER BY EE.popularity;''' % self.eg_hosttable_prefix
                     res = await connection.fetch(q)
