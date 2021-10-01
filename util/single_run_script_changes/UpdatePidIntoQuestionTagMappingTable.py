@@ -26,7 +26,7 @@ async def main():
         q = '''
             SELECT DISTINCT EGQTM.l5_id FROM eg_global_question_tag_mapping AS EGQTM
             INNER JOIN eg_test_meta AS ETM ON ETM.ID = EGQTM.l5_id
-            WHERE ETM.has_passage
+            WHERE ETM.has_passage AND EGQTM.pid IS NULL
             ORDER BY EGQTM.l5_id ASC;
             '''
         test_ids = await connection.fetch(q)
