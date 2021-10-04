@@ -667,6 +667,28 @@ CREATE TABLE eg_zoom_scheduled_live_classes (
 );
 '''
 
+
+'''
+This table stores the data for the attendees of the schedules present in table "eg_zoom_scheduled_live_classes".
+We have deliberately not kept the column "origin_wl_id" in this table, as it will be concluded from foreign key realtion of column "zoom_schedule_id".
+
+Columns details:
+    • attendee_user_id
+        References the primary key column "ID" in local table "eg_%s_users". Idea of this is to hold internal user id of the person
+        who hoad joined the session.
+'''
+eg_zoom_scheduled_class_attendee_data = '''
+CREATE TABLE eg_zoom_scheduled_class_attendee_data (
+    ID SERIAL NOT NULL,
+    zoom_schedule_id INTEGER NOT NULL,
+    attendee_user_id INTEGER NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    PRIMARY KEY(ID),
+    FOREIGN KEY(zoom_schedule_id) REFERENCES eg_zoom_scheduled_live_classes(ID)
+);
+'''
+
+
 '''
 Idea of this table is to store the common configuration setting which are needed to run various service in the shaman project.
 Because there are many setting, which are independant of clients, due to which there was no suitable table for such use-cases.
@@ -3803,6 +3825,7 @@ async def addMainTables(pool):
             await connection.execute(eg_general_configurations_data)
             await connection.execute(eg_zoom_accounts_pool)
             await connection.execute(eg_zoom_scheduled_live_classes)
+            await connection.execute(eg_zoom_scheduled_class_attendee_data)
 
             # Insert all possible xda device name to eg_xda_devices
             q = "INSERT INTO eg_xda_devices(device_name) VALUES($1);"

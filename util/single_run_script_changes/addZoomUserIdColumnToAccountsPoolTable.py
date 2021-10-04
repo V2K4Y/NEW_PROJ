@@ -1,18 +1,16 @@
-from os import getenv
-from os.path import dirname, join
+import os, asyncpg, asyncio, jwt, aiohttp
 from dotenv import load_dotenv
-import asyncpg, asyncio, jwt, aiohttp
 
-dotenv_path = join(dirname(__file__), '../../.env')
+dotenv_path = os.path.join(os.path.dirname(__file__), '../../.env')
 load_dotenv(dotenv_path)
 
 
 PG_CONFIG = {
-    'user': getenv('DB_USER'),
-    'pass': getenv('DB_PASS'),
-    'host': getenv('DB_HOST'),
-    'database': getenv('DB_NAME'),
-    'port': getenv('DB_PORT')
+    'user': os.getenv('DB_USER'),
+    'pass': os.getenv('DB_PASS'),
+    'host': os.getenv('DB_HOST'),
+    'database': os.getenv('DB_NAME'),
+    'port': os.getenv('DB_PORT')
 }
 PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'], PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
