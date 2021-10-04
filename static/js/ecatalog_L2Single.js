@@ -174,6 +174,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 			$scope.show_more_quizes = 0;
 		}
 	}
+	$scope.client_features_configurations = {
+		"hide_header_exams_details": $scope.host_name === "testseries.gameacademy.in"
+	}
 	
 	let mi_pack_name = "Mock Interviews"
 	let url_all_params = new URLSearchParams(window.location.search);

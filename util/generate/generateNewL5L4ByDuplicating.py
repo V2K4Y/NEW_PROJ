@@ -163,16 +163,22 @@ async def main(db_commit, verbose=False):
                         l4_id = await connection.fetchval(q, tid[1], l3_id_of_choice, l2['id'], min_popularity-3+idx, 4, 1)
                         await privilegeClientL1L2L3L4Creation(connection, 4, l4_id, l3_id_of_choice)
                         q = '''
-                            INSERT INTO eg_tests(test_name, qdata, answer, sect_data, duration, section_id)
-                                SELECT $1, qdata, answer, sect_data, duration, $2
-                                FROM eg_tests WHERE ID=$3
+                            INSERT INTO eg_tests(test_name, qdata, answer, sect_data, duration, section_id, sol_passage)
+                                SELECT $1, qdata, answer, sect_data, duration, $2, sol_passage
+                                FROM eg_tests WHERE ID = $3
                             RETURNING ID;
                             '''
                         l5_id = await connection.fetchval(q, tid[1], l4_id, tid[0])
                         q = '''
-                            INSERT INTO eg_test_meta(ID, test_submitted_count, test_free, visible, origin_source, popularity, lang_supported, origin_wl_id, date_created)
-                                SELECT $1, test_submitted_count, test_free, visible, origin_source, popularity, lang_supported, origin_wl_id, date_created
-                                FROM eg_test_meta WHERE ID=$2;
+                            INSERT INTO eg_test_meta(ID, test_submitted_count, test_free, visible, origin_source, popularity, lang_supported, origin_wl_id, date_created, 
+                                custom_features, has_passage, qp_percent, qp_count, last_date_qp_activity, qc_completed, qc_pass_count, last_date_qc_pass_activity, 
+                                qc_review_completed, qc_review_pass_count, last_date_qc_review_pass_activity, qc_review_fail_count, last_date_qc_review_fail_activity, 
+                                test_qc_pass, last_date_marks_updated, total_question_count, topic_wise_test, topic_wise_created_test_configuration, has_sol_passage)
+                                SELECT $1, test_submitted_count, test_free, visible, origin_source, popularity, lang_supported, origin_wl_id, date_created, 
+                                    custom_features, has_passage, qp_percent, qp_count, last_date_qp_activity, qc_completed, qc_pass_count, last_date_qc_pass_activity, 
+                                    qc_review_completed, qc_review_pass_count, last_date_qc_review_pass_activity, qc_review_fail_count, last_date_qc_review_fail_activity, 
+                                    test_qc_pass, last_date_marks_updated, total_question_count, topic_wise_test, topic_wise_created_test_configuration, has_sol_passage
+                                FROM eg_test_meta WHERE ID = $2;
                             '''
                         await connection.execute(q, l5_id, tid[0])
 

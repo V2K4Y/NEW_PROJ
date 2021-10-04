@@ -60,28 +60,28 @@ async def duplicateL5Data(connection, client_id, source_l5_id, new_l4_id, l5_mar
                 qdata['sec_details'][sec_idx]['sec_questions'][q_idx]['neg_marks'] = l5_marking_data['neg_mark']
                 qdata['sec_details'][sec_idx]['sec_questions'][q_idx]['max_marks'] = l5_marking_data['pos_mark']
 
-        return [source_l5_data['test_name'], escape.json_encode(qdata), source_l5_data['answer'], escape.json_encode(sect_data), source_l5_data['duration']]
+        return [source_l5_data['test_name'], escape.json_encode(qdata), source_l5_data['answer'], escape.json_encode(sect_data), source_l5_data['duration'], source_l5_data['sol_passage']]
 
     async with connection.transaction():
         # Update eg_tests
         if l5_marking_data is None:
             q = '''
-                INSERT INTO eg_tests(test_name, qdata, answer, sect_data, duration, section_id)
-                    SELECT test_name, qdata, answer, sect_data, duration, $2
-                    FROM eg_tests WHERE ID=$1
+                INSERT INTO eg_tests(test_name, qdata, answer, sect_data, duration, section_id, sol_passage)
+                    SELECT test_name, qdata, answer, sect_data, duration, $2, sol_passage
+                    FROM eg_tests WHERE ID = $1
                 RETURNING ID;
                 '''
             new_l5_id = await connection.fetchval(q, source_l5_id, new_l4_id)
         else:
             q = '''
-                SELECT test_name, qdata, answer, sect_data, duration
+                SELECT test_name, qdata, answer, sect_data, duration, sol_passage
                 FROM eg_tests WHERE ID = $1;
                 '''
             source_l5_data = await connection.fetchrow(q, source_l5_id)
             modified_l5_data = getUpdatedL5MarkingData(source_l5_data, l5_marking_data)
             q = '''
-                INSERT INTO eg_tests(test_name, qdata, answer, sect_data, duration, section_id)
-                    VALUES($1, $2, $3, $4, $5, $6)
+                INSERT INTO eg_tests(test_name, qdata, answer, sect_data, duration, section_id, sol_passage)
+                    VALUES($1, $2, $3, $4, $5, $6, $7)
                 RETURNING ID;
                 '''
             new_l5_id = await connection.fetchval(q, *modified_l5_data, new_l4_id)
@@ -91,11 +91,11 @@ async def duplicateL5Data(connection, client_id, source_l5_id, new_l4_id, l5_mar
             INSERT INTO eg_test_meta(ID, test_submitted_count, test_free, visibility, origin_source, popularity, lang_supported, origin_wl_id, 
                     custom_features, has_passage, qp_percent, qp_count, last_date_qp_activity, qc_completed, qc_pass_count, last_date_qc_pass_activity, 
                     qc_review_completed, qc_review_pass_count, last_date_qc_review_pass_activity, qc_review_fail_count, last_date_qc_review_fail_activity, 
-                    test_qc_pass, last_date_marks_updated, total_question_count)
+                    test_qc_pass, last_date_marks_updated, total_question_count, topic_wise_test, topic_wise_created_test_configuration, has_sol_passage)
                 SELECT $1, 0, test_free, visibility, origin_source, popularity, lang_supported, origin_wl_id, custom_features, has_passage, qp_percent, 
                     qp_count, last_date_qp_activity, qc_completed, qc_pass_count, last_date_qc_pass_activity, qc_review_completed, qc_review_pass_count, 
                     last_date_qc_review_pass_activity, qc_review_fail_count, last_date_qc_review_fail_activity, test_qc_pass, last_date_marks_updated, 
-                    total_question_count
+                    total_question_count, topic_wise_test, topic_wise_created_test_configuration, has_sol_passage
                 FROM eg_test_meta WHERE ID = $2;
             '''
         await connection.execute(q, new_l5_id, source_l5_id)
@@ -124,8 +124,8 @@ async def duplicateL5Data(connection, client_id, source_l5_id, new_l4_id, l5_mar
 
         # Update eg_global_question_tag_mapping
         q = '''
-            INSERT INTO eg_global_question_tag_mapping(l5_id, sec_id, q_id, que_topic_id, lang_id, difficulty_level, que_signature, que_template, total_option, order_sign_idx_0)
-                SELECT $1, sec_id, q_id, que_topic_id, lang_id, difficulty_level, que_signature, que_template, total_option, order_sign_idx_0
+            INSERT INTO eg_global_question_tag_mapping(l5_id, sec_id, q_id, que_topic_id, lang_id, difficulty_level, que_signature, que_template, total_option, order_sign_idx_0, pid)
+                SELECT $1, sec_id, q_id, que_topic_id, lang_id, difficulty_level, que_signature, que_template, total_option, order_sign_idx_0, pid
                 FROM eg_global_question_tag_mapping WHERE l5_id = $2;
             '''
         await connection.execute(q, new_l5_id, source_l5_id)

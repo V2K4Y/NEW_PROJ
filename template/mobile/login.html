@@ -257,11 +257,8 @@
 		SSO_NAMESPACE.CHILD_WINDOW.close();
 		window.location = SSO_NAMESPACE.PARENT_NEXT_ARG;
 	}
-	if(["testseries.prepp.in", "examprep.vcoedutech.com", "testseries.multitutor.in"].includes(window.location.host)) {
+	if(["testseries.prepp.in", "examprep.vcoedutech.com"].includes(window.location.host)) {
         $("#login_page_signup_button").hide();
-    }
-	if(["testseries.multitutor.in"].includes(window.location.host)) {
-		$('.ts_lgForm, .logPage_seprator').hide();
     }
 </script>
 {% end %}

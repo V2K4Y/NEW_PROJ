@@ -293,13 +293,15 @@ To store the data for eg_l2_exam_article_data
         Its used to sort the order of exams and the idea is similar to that of a rank.
         Lower the value higher will be the position of exam
     • visibility
-        This column decides the visibility of the tests. Tests can be in the below levels of visibility:
+        This column decides the visibility of the articles. Tests can be in the below levels of visibility:
             1. Published    : Not displayed to user
                               visibility - 9
-            2. In Review    : Test just uploaded and is under review. It will not be displayed to user.
+            2. In Review    : Article just uploaded and is under review. It will not be displayed to user.
                               visibility - 7
-            3. Archieve     : Test just kept for historical purpose
+            3. Archieve     : Article just kept for historical purpose
                               visibility - 5
+            3. Delete       : Article just kept for historical purpose. If we set visibility as delete then article is not showing in UI.
+                              visibility - 3
     • meta_tags_data
         meta data related to the l2 exam
 '''
@@ -587,6 +589,10 @@ new live class comes we pick out an account from this pool which is not currentl
         This column holds the time when the zoom meeting was auto-renewed. This data is important to assist the script "autoFreeZoomAccountsPool.py"
         to free the account so that it can be used for next meeting.
 
+    • zoom_user_id
+        This column holds the user id of zoom account as retrieved from the zoom user API.
+        It is primarily needed to pass onto the android app for pinning the host video at the center.
+
 Note: You will also notice some columns like "account_name" and "date_of_birth" which are currently not being used,
       but have still been included as part of the schema to come handy in situations when actual zoom account gets suspended
       and we might need any information for recovery.
@@ -598,6 +604,7 @@ CREATE TABLE eg_zoom_accounts_pool (
     account_email VARCHAR(255) UNIQUE NOT NULL,
     account_password VARCHAR(255) NOT NULL,
     date_of_birth TIMESTAMP WITH TIME ZONE NOT NULL,
+    zoom_user_id TEXT NOT NULL,
     zoom_jwt_api_key TEXT NOT NULL,
     zoom_jwt_api_secret TEXT NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),

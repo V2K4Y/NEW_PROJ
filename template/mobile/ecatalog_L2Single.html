@@ -75,27 +75,27 @@
 		</div>
 		<div class="TS_head_bg" style="background:url('static/images/L0_Images/{{ data['L0_id'] }}.png') no-repeat">
 			<div class="container">
-					<div class="row exam_course_details">
-							<h1 class="exam_course_heading">{{ (data['seo_l2_name'] or data['L2_name']) if r_data.get('whitelabel_priviledge_client') else data['L2_name'] }}</h1>
-							<div class="col-xs-12 col-sm-12 col-md-12 Ts_freeTest_link">
-								<button class="btn btn-primary center-block test_series_signup_btn" ng-click="goToUnlock('TS_exam_testSeries')" ng-bind='free_test_button_text'></button>
-							</div>
-							<div class="{% if r_data['id'] in [276, 279] %}col-xs-12 col-sm-12 col-md-12{% else %}col-xs-4 col-sm-4 col-md-4{% end %} tst_user_exam_nob tst_user_exam_seprator" ng-if="host_name != 'testseries.gameacademy.in'">
-								<b ng-bind="exam_stat.test_and_quizes.toLocaleString('en-IN')"></b>
-								<p ng-bind='vernacularStaticTextContent["block_1_text"][3]' ng-show="show_quizes_section==1"></p>
-								<p ng-bind='vernacularStaticTextContent["block_1_text"][0]' ng-show="show_quizes_section!=1"></p>
-							</div>
-							{% if r_data['id'] not in [276, 279, 586, 680] %}
-							<div class="col-xs-4 col-sm-4 col-md-4 tst_user_exam_nob tst_user_exam_seprator">
-									<b ng-bind="exam_stat.tests_taken.toLocaleString('en-IN')"></b>
-									<p ng-bind='vernacularStaticTextContent["block_1_text"][1]'></p>
-							</div>
-							<div class="col-xs-4 col-sm-4 col-md-4 tst_user_exam_nob">
-									<b ng-bind="exam_stat.students.toLocaleString('en-IN')"></b>
-									<p ng-bind='vernacularStaticTextContent["block_1_text"][2]'></p>
-							</div>
-							{% end %}
+				<h1 class="exam_course_heading">{{ (data['seo_l2_name'] or data['L2_name']) if r_data.get('whitelabel_priviledge_client') else data['L2_name'] }}</h1>
+				<div class="col-xs-12 col-sm-12 col-md-12 Ts_freeTest_link">
+					<button class="btn btn-primary center-block test_series_signup_btn" ng-click="goToUnlock('TS_exam_testSeries')" ng-bind='free_test_button_text'></button>
+				</div>
+				<div class="row exam_course_details" ng-if="!client_features_configurations.hide_header_exams_details">
+					<div class="{% if r_data['id'] in [276, 279] %}col-xs-12 col-sm-12 col-md-12{% else %}col-xs-4 col-sm-4 col-md-4{% end %} tst_user_exam_nob tst_user_exam_seprator">
+						<b ng-bind="exam_stat.test_and_quizes.toLocaleString('en-IN')"></b>
+						<p ng-bind='vernacularStaticTextContent["block_1_text"][3]' ng-show="show_quizes_section==1"></p>
+						<p ng-bind='vernacularStaticTextContent["block_1_text"][0]' ng-show="show_quizes_section!=1"></p>
 					</div>
+					{% if r_data['id'] not in [276, 279, 586] %}
+					<div class="col-xs-4 col-sm-4 col-md-4 tst_user_exam_nob tst_user_exam_seprator">
+							<b ng-bind="exam_stat.tests_taken.toLocaleString('en-IN')"></b>
+							<p ng-bind='vernacularStaticTextContent["block_1_text"][1]'></p>
+					</div>
+					<div class="col-xs-4 col-sm-4 col-md-4 tst_user_exam_nob">
+							<b ng-bind="exam_stat.students.toLocaleString('en-IN')"></b>
+							<p ng-bind='vernacularStaticTextContent["block_1_text"][2]'></p>
+					</div>
+					{% end %}
+				</div>
 			</div>
 	</div>
 		<div class="mobExm_tab" ng-if="false" {% if r_data.get('whitelabel_priviledge_client') %} style="display: none;" {% end %}>
