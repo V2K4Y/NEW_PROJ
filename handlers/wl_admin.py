@@ -4019,7 +4019,7 @@ class ActivityHistory(BaseHandler):
                         qid_number_mapping[sec_id + '_' + que['qid']] = idx + 1
 
             # Prepare history DS
-            qa_pass_history_data = list(map(lambda row: [row['user_name'], row['user_email'], row['sec_id'], row['q_id'], row['qc_date'], row['lang_code'], row['qc_review_date'] if not row['status'] else None], qa_pass_history))
+            qa_pass_history_data = list(map(lambda row: [row['user_name'], row['user_email'], row['sec_id'], row['q_id'], row['qc_review_date'], row['lang_code'], row['qc_review_date'] if not row['status'] else None], qa_pass_history))
 
             # Prepare response
             response_ds = {
