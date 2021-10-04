@@ -122,7 +122,9 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         # L2 based packages for exam : School Level - State Boards
         [2094, 2114], [2734, 2735], [2740, 2742], [2745, 2746], [2749, 2752], [2756, 2763], [2766, 2767], [3452, 3453], [3458, 3460], [3463, 3464], [3467, 3470], [3474, 3481], [3484, 3485], [8442, 8446], [8449, 8449], [8452, 8456], [8466, 8466], [8469, 8469], [8471, 8478], [9222, 9296], [9311, 9385], [9487, 9561], [10083, 10083], [10129, 10130], [10143, 10147], [10306, 10306], [10352, 10353], [10366, 10370], [10621, 10622], [10626, 10627], [10631, 10646], [10832, 10832], [11250, 11324], [11496, 11496], [11542, 11543], [11557, 11561], [11769, 11769], [11815, 11816], [11829, 11833],
         # L2 based packages for exams: MET and SLAT
-        [2399, 2399], [2795, 2795], [3125, 3125], [3511, 3511], [8821, 8821], [9053, 9053]
+        [2399, 2399], [2795, 2795], [3125, 3125], [3511, 3511], [8821, 8821], [9053, 9053],
+        # Complimentary packages with 4 days validity
+        [1556, 2114]
     ]
     exclusive_priviledged_client_packages = getRange(exclusive_priviledged_client_package_range)
 
@@ -150,7 +152,6 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                     [1018, 1018],                   # Mega package 90 days
                     [1270, 1272],                   # Prestigious 90 days
                     [1488, 1490],                   # Normal L0
-                    [1556, 2114],                   # Complimentary packages with 4 days validity
                     [2157, 2159],                   # Packages for new L0 Finance
                     [2322, 2325],                   # Newly added 6 month versions of Prestigious L0s: Civil Services, Engineering Entrance, Medical, Finance
                     [11884, 11887],                 # Newly created packages for L0 "License"
