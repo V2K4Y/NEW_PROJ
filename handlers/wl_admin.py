@@ -3046,8 +3046,6 @@ class DynamicTestCreation(BaseHandler):
                         new_qid_while_conflict_on_dtc =  qid
                         raw_que = marked_l5s_for_duplication[origin_l5_id]['qdata_reformed'][origin_sec_id]['sec_questions'][qid]
                         raw_ans = marked_l5s_for_duplication[origin_l5_id]['answer'][origin_sec_id][qid]
-                        if marked_l5s_for_duplication[origin_l5_id]['sol_passage']:
-                            raw_sol_passage = marked_l5s_for_duplication[origin_l5_id]['sol_passage'][origin_sec_id]
                         que_difficulty_level = raw_que.get('qd_id')
                         if new_qid_while_conflict_on_dtc in [_['qid'] for _ in dest_sec_handle['sec_questions']]:
                             # if this qid is already added then generate a new qid for the same question. 
