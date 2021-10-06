@@ -882,13 +882,13 @@
         $("#footer_article_heading_student").html("SCHOLARSHIP");
         $("#footer_article_heading_business").html("PARTNER WITH US");
     } else if(window.location.host === "mocktests.thecatalystz.com"){
-        $(".school_footer, #footer_div").css('background-color', '#0000')
+        $(".school_footer, #footer_div").css('background-color', '#000000');
         $(".info b, .footer_heading").css({
-            "color": "#dddd",
+            "color": "#dddddd",
             "font-weight": "600"
-        })
-        $(".school_footer a").css("color", "#a1a7ad")
-        $(".school_footer, .eg-footer-social, .download_app, #footer_logo").css('filter', 'invert(1)')
+        });
+        $(".school_footer a").css("color", "#a1a7ad");
+        $(".school_footer, .eg-footer-social, .download_app").css('filter', 'invert(1)');
         $(".school_footer a, sub_menu li").hover(function(){
             $(this).css("color", "#b4231e");
         }, function(){
