@@ -20,7 +20,7 @@ from settings import (broadcastUpdate, externalServices,
 
 from . import services
 from .base import (BaseHandler, adminauthenticated, privdomainauthenticated,
-                   userLevel5, userLevel6, userLevel8, userLevel7, vaibhav, techTeam, salesTeam)
+                   userLevel5, userLevel6, userLevel8, userLevel7, vaibhav, techTeam, salesTeam, customerSupport)
 
 
 # Function to send Password to registered Mobile Number
@@ -278,7 +278,7 @@ class addUserForExam(BaseHandler):
 '''This handler will update user Details And reset Password'''
 class EditUserDetails(BaseHandler):
     @privdomainauthenticated
-    @salesTeam
+    @customerSupport
     async def get(self):
         action = self.get_argument("action",None)
         if action == "student_ajax_search":
