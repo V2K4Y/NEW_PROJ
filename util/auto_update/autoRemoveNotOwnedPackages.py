@@ -785,7 +785,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         695 : {
             'allow_only_owned_packs': False,
             'exclude_packages': getRange(mega_packages),     # Client doesn't want mega package
-            'package_owned_ranges': []
+            'package_owned_ranges': None
         },
         # onlinetest.studyplanet.net
         673 : {
@@ -795,6 +795,12 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *mega_packages,
                 *all_l2_packages
             ]
+        },
+        # ugcnettbr.talentblazer.in
+        710 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [1004, 3807, 1504, 1018],     # Client doesn't want 90 and 180 days packages
+            'package_owned_ranges': None
         }
     }
 
