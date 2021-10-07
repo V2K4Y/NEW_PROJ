@@ -97,10 +97,15 @@ class HomePage(BaseHandler):
             'homepage_black_strip_path': '/%s/%s.json' % (os.getenv('HOMEPAGE_BLACK_STRIP_PATH'), self.eg_hosttable_prefix)
         }
         if self.isMobile():
-            return self.render('mobile/homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
+            if self.eg_hosttable_prefix == 369:
+                return self.render('cdi_iprep/mobile/homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
+            else:
+                return self.render('mobile/homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
         else:
-            return self.render('homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
-
+            if self.eg_hosttable_prefix == 369:
+                return self.render('cdi_iprep/homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
+            else:
+                return self.render('homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
 
 class ECatalog_L0Single(BaseHandler):
     async def get(self, L0_name, L0_id):
@@ -495,11 +500,16 @@ class TestApp(BaseHandler):
                     else:
                         return self.render("unauthorized_test_access.html", error_msg=error_msg, error_code=error_code,  r_data=self.eg_hosttable_meta)
         ############################################################################################
-                
         if self.isMobile():
-            self.render('mobile/test_application_mobile.html', r_data=self.eg_hosttable_meta)
+            if self.eg_hosttable_prefix == 369:
+                self.render('cdi_iprep/mobile/test_application_mobile.html', r_data=self.eg_hosttable_meta)
+            else:
+                self.render('mobile/test_application_mobile.html', r_data=self.eg_hosttable_meta)
         else:
-            self.render('test_application.html', r_data=self.eg_hosttable_meta)
+            if self.eg_hosttable_prefix == 369:
+                self.render('cdi_iprep/test_application.html', r_data=self.eg_hosttable_meta)
+            else:
+                self.render('test_application.html', r_data=self.eg_hosttable_meta)
 
 
 ##############################################
