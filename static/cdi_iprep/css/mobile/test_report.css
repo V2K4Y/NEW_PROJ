@@ -1598,6 +1598,7 @@ label.star:before {
 }
 .score{
     padding-left: 3%;
+    margin-top: 5%;
     width: 15%;
     background-color: #FFFBBF;
     color: #E9A300;
@@ -1607,6 +1608,7 @@ label.star:before {
 
 .accuracy{
     padding-left: 3%; 
+    margin-top: 5%;
     width: 20%; 
     background-color: #ffe3e7; 
     color: red; 
@@ -1617,6 +1619,7 @@ label.star:before {
 }
 .correct{
     padding-left: 3%; 
+    margin-top: 5%;
     width: 20%; 
     background-color: #bdfdbd; 
     color: green; 
@@ -1629,6 +1632,7 @@ label.star:before {
 
 .inCorrect{
     padding-left: 3%; 
+    margin-top: 5%;
     width: 20%; 
     background-color: #ffe3e7; 
     color: red; 
@@ -1640,7 +1644,8 @@ label.star:before {
 
 .time{
     padding-left: 3%; 
-    width: 42%; 
+    margin-top: 5%;
+    width: 44%; 
     background-color: lightblue; 
     color: blue; 
     margin-left: 2%;

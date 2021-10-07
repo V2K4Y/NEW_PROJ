@@ -7,18 +7,18 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <link rel="icon" href="" />
         
-        <meta name="author" content="Exam Sarathi"/>
+        <meta name="author" content="{{ r_data['name_brand'] }}"/>
         <meta name="language" content="English"/>
         <link href='https://fonts.googleapis.com/css?family=Poppins' rel='stylesheet'>
-        <!-- facebook meta start -->
         
         
-        <!-- facebook meta end -->
-        <!-- twitter meta start -->
+        
+        
+        
         
         <link rel="manifest" href="/whitelabel-manifest.json">
         
-        <!-- twitter meta end -->
+        
         <link defer rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto|Roboto Slab|PT+Sans|Montserrat" media="print" onload="this.media='all'">
         <link defer rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
         <link defer rel="stylesheet" href="https://use.fontawesome.com/releases/v5.12.1/css/all.css">
@@ -30,7 +30,7 @@
         <script defer type="text/javascript" src="/static/node_modules/lozad/lozad.min.js?v=dc99de0e57cfb5b77a5fea9bf7c8adaa"></script>
         <script type="text/javascript"></script>
         <link rel="stylesheet" href="/static/cdi_iprep/css/base.css?v=095ec03efc24f7aedc031cdede2ba6c1">
-        <!-- Mo Engage Start -->
+        
         <script>
             (function(i,s,o,g,r,a,m,n){i.moengage_object=r;t={};q=function(f){return function(){(i.moengage_q=i.moengage_q||[]).push({f:f,a:arguments})}};f=['track_event','add_user_attribute','add_first_name','add_last_name','add_email','add_mobile','add_user_name','add_gender','add_birthday','destroy_session','add_unique_user_id','moe_events','call_web_push','track','location_type_attribute'],h={onsite:["getData","registerCallback"]};for(k in f){t[f[k]]=q(f[k])}for(k in h)for(l in h[k]){null==t[k]&&(t[k]={}),t[k][h[k][l]]=q(k+"."+h[k][l])}a=s.createElement(o);m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m);i.moe=i.moe||function(){n=arguments[0];return t};a.onload=function(){if(n){i[r]=moe(n)}}})(window,document,'script','https://cdn.moengage.com/webpush/moe_webSdk.min.latest.js','Moengage')
 
@@ -41,31 +41,31 @@
             });
             
         </script>
-        <!-- Mo Engage End -->
+        
         <script src="/static/cdi_iprep/js/menu_desktop.js?v=462f6dd057733e4f95139913d3fbce99" defer></script>
         
         
 
 
-<title>Exam Preparation Site – Exam Sarathi</title>
+<title>Exam Preparation Site – {{ r_data['name_brand'] }}</title>
 
-<meta name="description" content="Exam Sarathi’s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us."/>
-<meta name="author" content="Exam Sarathi"/>
+<meta name="description" content="{{ r_data['name_brand'] }}’s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us."/>
+<meta name="author" content="{{ r_data['name_brand'] }}"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <meta name="language" content="English, Hindi"/>
-<meta name="classification" content=" Exam Sarathi’s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us."/>
+<meta name="classification" content=" {{ r_data['name_brand'] }}’s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us."/>
 <meta property="og:locale" content="en_US" />
-<meta property="og:title" content="Exam Preparation Site – Exam Sarathi"/>
+<meta property="og:title" content="Exam Preparation Site – {{ r_data['name_brand'] }}"/>
 <meta property="og:type" content="image"/>
 <meta property="og:url" content="http://examsarathi.in"/>
 <meta property="og:image" content=""/>
-<meta property="og:image:alt" content="Exam Preparation Site – Exam Sarathi" />
-<meta property="og:description" content=" Exam Sarathi’s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us."/>
+<meta property="og:image:alt" content="Exam Preparation Site – {{ r_data['name_brand'] }}" />
+<meta property="og:description" content=" {{ r_data['name_brand'] }}’s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us."/>
 <meta property="og:site_name" content=""/>
 <meta name="twitter:card" content="summary"/>
 <meta name="twitter:site" content=""/>
-<meta name="twitter:title" content=" Exam Preparation Site – Exam Sarathi"/>
-<meta name="twitter:description" content=" Exam Sarathi’s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us."/>
+<meta name="twitter:title" content=" Exam Preparation Site – {{ r_data['name_brand'] }}"/>
+<meta name="twitter:description" content=" {{ r_data['name_brand'] }}’s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us."/>
 <meta name="twitter:image:src" content=""/>
 
 <script src="/static/cdi_iprep/js/homepage_new.js?v=b917f48d01785a4f7714c80f91278172" defer></script>
@@ -75,7 +75,7 @@
 
 
 
-        <!-- Global site tag (gtag.js) - Google Analytics (edugorilla) -->
+        
         <script async src="https://www.googletagmanager.com/gtag/js?id=UA-77283231-2"></script>
         <script>
             window.dataLayer = window.dataLayer || [];
@@ -138,7 +138,7 @@
                                         <li class="TsH_Exam_name_li"><a class="lang" key="nrfound">No Result Found</a></li>
                                     </ul>
                                     <ul class="TsH_Exam_nameList list_full" ng-if="searchExamResultHead.length > 0">
-                                        <li ng-repeat="x in searchExamResultHead" title="{{x.name}}" class="TsH_Exam_name_li" data-value="{{x.name}}"><a target="_self" ng-href="{{x.url}}" ng-bind="x.name"></a></li>
+                                        <li ng-repeat="x in searchExamResultHead" title="{{!x.name}}" class="TsH_Exam_name_li" data-value="{{!x.name}}"><a target="_self" ng-href="{{!x.url}}" ng-bind="x.name"></a></li>
                                     </ul>
                                 </div>
                             </div>
@@ -148,9 +148,9 @@
                                 
                                     <li><a ng-click="open_redeem_promo()" ><span class="lang" key="activation">Activation Key</span></a></li>
                                 
-                                <li class=" TsH_text_seprator " ng-show="!isLoggedIn()"><a target="_self" ng-href="{{ createLogin() }}" ><span class="TsH_login "><span class="lang" key="login">Login</span></span></a>
+                                <li class=" TsH_text_seprator " ng-show="!isLoggedIn()"><a target="_self" ng-href="{{! createLogin() }}" ><span class="TsH_login "><span class="lang" key="login">Login</span></span></a>
                                     
-                                    <a id="signup_button" target="_self" ng-href="{{ createSignup() }}"> <span class="TsH_signUp"><span class="lang" key="signup">Signup</span></span></a>
+                                    <a id="signup_button" target="_self" ng-href="{{! createSignup() }}"> <span class="TsH_signUp"><span class="lang" key="signup">Signup</span></span></a>
                                     
                                 </li>
                                 <li class=" TsH_text_seprator  TsH_prof" ng-show="isLoggedIn()"><a><img data-src="/static/images/user_profile.png?v=9f51801bc14935ca1592910132e11888" class="img-responsive lozad"><span ng-bind="root_user_data.name" ></span> <i class="fa fa-angle-down"></i> </a>
@@ -171,7 +171,7 @@
                 </nav>
             </div>
             
-            <!-- Activation Key Modal Start -->
+            
             <div id="TS_coupon_modal" class="TS_PromoMmodal" ng-show="rmodel" ng-click="checkCouponClick($event)">
                 <div class="TS_PromoMmodal_content">
                     <div class="TS_PromoMmodal_header">
@@ -192,16 +192,16 @@
                             <b class="TS_promo_heading unlock_text_heading">Select your test package and unlock it</b>
                             <ul class="ts_unlock_test_list style_scroll">
                                 <li class="ts_unlock_test_open" ng-repeat="x in couponResponse">
-                                    <input type='radio' ng-value='x[1]' name='coupon_radio_' id="{{'radio'+x[1]}}" ng-model="coupon_radio" ng-change="getPackCid(coupon_radio)"/>
-                                    <label for="{{'radio'+x[1]}}" ng-click="getPackCid(coupon_radio)">
-                                        <h4 class="test_openExam_name" title="{{x[0]}}" ng-bind="x[0]" id="{{'radioH'+x[1]}}"></h4>
+                                    <input type='radio' ng-value='x[1]' name='coupon_radio_' id="{{!'radio'+x[1]}}" ng-model="coupon_radio" ng-change="getPackCid(coupon_radio)"/>
+                                    <label for="{{!'radio'+x[1]}}" ng-click="getPackCid(coupon_radio)">
+                                        <h4 class="test_openExam_name" title="{{!x[0]}}" ng-bind="x[0]" id="{{!'radioH'+x[1]}}"></h4>
                                     </label>
                                 </li>
                             </ul>
                             <div class="ts_unlock_subtest style_scroll" ng-hide="btnStatus">
                                 <div class="unlock_subtestName" ng-repeat="y in showCouponData">
-                                    <h4 class="test_openExam_name" title="{{y[0]}}" ng-bind="y[0]"></h4>
-                                    <p class="test_openExam_catg" title="{{sanL2(y[1])}}" ng-bind="sanL2(y[1])"></p>
+                                    <h4 class="test_openExam_name" title="{{!y[0]}}" ng-bind="y[0]"></h4>
+                                    <p class="test_openExam_catg" title="{{!sanL2(y[1])}}" ng-bind="sanL2(y[1])"></p>
                                 </div>
                             </div>
                             <button ng-hide="btnStatus" ng-disabled="btnStatus" class="btn btn-primary center-block Ts_code_submit Ts_code_unlock_btn" type="button" ng-click="unlockCouponCode()">Unlock now</button>
@@ -239,9 +239,9 @@
                     </div>
                 </div>
             </div>
-            <!-- Activation Key Modal End -->
+            
 
-            <!-- Package Expired Start -->
+            
             <div class="alert_container" ng-show="boughtPackageExpired">
                 <div class="alert_cell">
                     <div class="alert_ alert_red alert_add-margin">
@@ -257,12 +257,12 @@
                     </div>
                 </div>
             </div>
-            <!-- Package Expired End -->
+            
             
 
-            <!-- Google OneTap Login Start -->
             
-            <!-- Google OneTap Login End -->
+            
+            
         </div>
     
     </header>
@@ -277,8 +277,8 @@
 <ul class="NwBanner-Slider_b" id="NwBanner-Slider-Offer">
 <li ng-repeat="offer in offerData">
 <div class="Nw_offerImage">
-<a ng-if="offer[1] == 1" target="_blank" ng-click='clickBannerMoengageEvent(offer, $event);' ng-href="{{parseOfferData(offer[0], 'target_url')}}"><img data-src="{{parseOfferData(offer[0], 'image_urls')[0]}}" class="img-responsive lozad" alt="offer img" /></a>
-<a ng-if="offer[1] == 2" target="_self" ng-click='clickBannerMoengageEvent(offer, $event);' ng-href="{{generateOfferUrl(offer[2], offer[3], offer[4], parseOfferData(offer[0], 'coupon_code'))}}"><img data-src="{{parseOfferData(offer[0], 'image_urls')[0]}}" class="img-responsive lozad" alt="offer img"></a>
+<a ng-if="offer[1] == 1" target="_blank" ng-click='clickBannerMoengageEvent(offer, $event);' ng-href="{{!parseOfferData(offer[0], 'target_url')}}"><img data-src="{{!parseOfferData(offer[0], 'image_urls')[0]}}" class="img-responsive lozad" alt="offer img" /></a>
+<a ng-if="offer[1] == 2" target="_self" ng-click='clickBannerMoengageEvent(offer, $event);' ng-href="{{!generateOfferUrl(offer[2], offer[3], offer[4], parseOfferData(offer[0], 'coupon_code'))}}"><img data-src="{{!parseOfferData(offer[0], 'image_urls')[0]}}" class="img-responsive lozad" alt="offer img"></a>
 </div>
 </li>
 </ul>
@@ -345,7 +345,7 @@
 </div>
 </div>
 
-<!--WIP - To be implemented very soon-->
+
 <div class="Nhm_tsFeature" ng-if="ft_show_news_and_current_affairs">
 <div class="feat_overlay"></div>
 <div class="container">
@@ -387,9 +387,9 @@
 </div>
 <div class="col-xs-12 col-sm-12 col-md-12">
 <div class="Nhm-popularDiv" ng-repeat="popularExam in popularExamsData">
-<a target="_self" ng-href="{{popularExam.url}}" class="Nw_ExmPopular">
+<a target="_self" ng-href="{{!popularExam.url}}" class="Nw_ExmPopular">
 <span class="Nw_ExmPoprIcon">
-<img class="img-responsive lozad" data-src="{{popularExam.image}}" alt="exam icon">
+<img class="img-responsive lozad" data-src="{{!popularExam.image}}" alt="exam icon">
 </span>
 <p ng-bind="popularExam.name"></p>
 </a>
@@ -423,12 +423,12 @@
 <div class="col-sm-12 col-md-12">
 <div id="test_engg" class="exam_nametabcontent">
 <div class="test_series_exam_tab">
-<a class="tst_series_exam Vtst_series_exam l2_animation" target="_self" ng-repeat="l2Data in l1Name.L2" ng-href="{{l2Data[1]}}" style="height:{{l2Data[3]?'154px':''}}">
+<a class="tst_series_exam Vtst_series_exam l2_animation" target="_self" ng-repeat="l2Data in l1Name.L2" ng-href="{{!l2Data[1]}}" style="height:{{!l2Data[3]?'154px':''}}">
 <span>
-<img ng-src="{{l2Data[3]}}" class="img-responsive">
+<img ng-src="{{!l2Data[3]}}" class="img-responsive">
 <h4 ng-bind="l2Data[0]"></h4>
 <hr>
-<!-- <p><span ng-bind="l2Data[2]"></span> Tests</p> -->
+
 </span>
 </a>
 </div>
@@ -457,7 +457,7 @@
 <ul class="nav nav-tabs NwH_ExmTabs" id="Nhm_content">
 <li ng-repeat="examData in allExamsData" ng-class="currentL0Index == $index?'active':''" ng-click="fetchSingleL0ExamData($index);">
 <a data-toggle="tab" href="#menu1">
-<span><img class="img-responsive lozad" data-src="{{examData.image_url}}" alt="{{examData.name}} exam icon"></span> {{examData.name}}
+<span><img class="img-responsive lozad" data-src="{{!examData.image_url}}" alt="{{!examData.name}} exam icon"></span> {{!examData.name}}
 </a>
 </li>
 </ul>
@@ -477,14 +477,14 @@
 <ul class="Explore_mainList" ng-show="!l0AjaxOngoing && currentL0Data.L1.length > 0">
 <li class="parentmenu" ng-repeat="l1Data in currentL0Data.L1">
 <a href="javascript:void(0);" class="ExamName_NwH" ng-click="fetchSingleL1ExamData($index); lShowl2 = !lShowl2">
-<span class="NwH_YtName" title="{{l1Data.name}}" ng-bind="l1Data.name"></span>
+<span class="NwH_YtName" title="{{!l1Data.name}}" ng-bind="l1Data.name"></span>
 <span class="NwH_arrow"><i ng-class="lShowl2 ? 'fa fa-caret-up' : 'fa fa-caret-down'" aria-hidden="true"></i></span>
 </a>
 <div class="Explore_subExam" ng-show="l1AjaxOngoing && lShowl2 && currentL1OngoingIndex==$index">
 <img class="searchLoaderImg exams_data_loader lozad" alt="" data-src="/static/images/mobile_header/loading.gif?v=cffa9d9d88890cfcd0ae3d6dd7a6efa9">
 </div>
 <ul class="Explore_subExam" ng-show="lShowl2 && showL2" style="display: block;">
-<li ng-repeat="l2Data in currentL1Data[$index].L2"><a ng-href="{{l2Data[1]}}" ng-bind="l2Data[0]"></a></li>
+<li ng-repeat="l2Data in currentL1Data[$index].L2"><a ng-href="{{!l2Data[1]}}" ng-bind="l2Data[0]"></a></li>
 </ul>
 </li>
 </ul>
@@ -561,7 +561,7 @@
 Get this innovative learning experience only on Exam sarathi Test Series!!</p>
 </div>
 <div class="col-md-5">
-<img class="NwH_tsDetails_img lozad" data-src="/static/images/Image4_wl.png" alt="Exam Sarathi single feature" />
+<img class="NwH_tsDetails_img lozad" data-src="/static/images/Image4_wl.png" alt="{{ r_data['name_brand'] }} single feature" />
 </div>
 </div>
 </div>
@@ -720,10 +720,10 @@ slideMove:1
                     <div class="row menu_row">
                         <div class="col-xs-12 col-sm-12 col-md-3">
                             <div class="addrss">
-                                <p><a target="_self" itemprop="url" href="/" rel="home"><img data-src="/static/media/wl_client_images/7f3bdc505ffe4b23bdc9a3ab5cdd8408.png" alt="Exam Sarathi" class="logo1 lozad"></a></p>
+                                <p><a target="_self" itemprop="url" href="/" rel="home"><img data-src="/static/media/wl_client_images/7f3bdc505ffe4b23bdc9a3ab5cdd8408.png" alt="{{ r_data['name_brand'] }}" class="logo1 lozad"></a></p>
                                 <p class="info"><b class="lang" key="mail">Mail</b> &nbsp; 
                                     
-                                    <a target="_self" href="mailto:info@examsarathi.in">info@examsarathi.in</a>
+                                    <a target="_self" href="mailto:{{ r_data['contact_email'] }}">{{ r_data['contact_email'] }}</a>
                                     
                                      <br><br><br><br><b class="lang" key="follow">Follow Us On</b><br> 
                                 </p>
@@ -750,7 +750,7 @@ slideMove:1
                             
                             
                             <ul class="sub_menu">
-                                <li><br><a target="_blank" itemprop="url" href="https://play.google.com/store/apps/details?id=com.app.testseries.examsarathi"><img data-src="/static/images/google_play.png?v=ed2b187082a9e6ced0882a4c0c77963f"  class="GoogleApp_link lozad" data-was-processed="true"></a></li>
+                                <li><br><a target="_blank" itemprop="url" href="https://play.google.com/store/apps/details?id={{ r_data['android_main_app_url'] }}"><img data-src="/static/images/google_play.png?v=ed2b187082a9e6ced0882a4c0c77963f"  class="GoogleApp_link lozad" data-was-processed="true"></a></li>
                             </ul>
                             
                         </div>
@@ -764,7 +764,7 @@ slideMove:1
                 <div class="row copyright_row">
                     <div class="col-xs-12 col-sm-6 col-md-4 col-lg-4 eg_copyright_text" style="margin-top:25px;">
                         
-                        <p  style="color:#ffff;">Copyright © <span class="p_year"></span> Exam Sarathi</p>
+                        <p  style="color:#ffff;">Copyright © <span class="p_year"></span> {{ r_data['name_brand'] }}</p>
                         
                     </div>
                     <div class="col-xs-12 col-sm-6 col-md-8 col-lg-8 eg_copyright_link" style="margin-top:25px;">

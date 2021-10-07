@@ -163,7 +163,7 @@
     font-family: 'Inter';
   }
   .exam_course_test_paper_name p, .tst_exam_topic_name_lft p {
-    color: #888;
+    color: #9E9E9E;
     font-size: 14px;
     font-family: 'Inter';
   }
@@ -1935,11 +1935,8 @@
 
 /* Style the tab */
 .tab-navigation {
-  /* border: 1px solid #ccc; */
-  /* background-color: #f1f1f1; */
-
   border-bottom: 1px solid #C9C9C9;
-  padding-bottom: 5%;
+  padding-bottom: 2%;
 }
 
 .tab {
@@ -1957,7 +1954,7 @@
   border: none;
   outline: none;
   cursor: pointer;
-  padding: 10px 10px;
+  /* padding: 10px 10px; */
   transition: 0.3s;
   font-size: 14px;
 }

@@ -77,6 +77,9 @@ ul.report_breadcrumb li a:hover {
     .school_footer{
         display: none;
     }
+    .sidenav{
+        display: none;
+    }
 }
 
 .tst_report_pr_heading {
@@ -1681,3 +1684,33 @@ span.select2-container.select2-container--default.select2-container--open {
 .text-primary{
     color: #212121 !important;
 }
+
+.sidenav {
+    height: 100%;
+    width: 269px;
+    position: fixed;
+    z-index: 1;
+    top: 62 !important;
+    left: 0;
+    background-color: white;
+    overflow-x: hidden;
+    padding-top: 45px;
+    border-right: 1px solid #E6E6E6;
+  }
+  
+  .sidenav a {
+    padding: 6px 8px 6px 16px;
+    text-decoration: none;
+    font-size: 16px;
+    color: black;
+    display: block;
+  
+  }
+  
+  .sidenavTags{
+    padding-left: 16px;
+    height: 41px;
+    border-radius: 8px;
+    margin-left: 16px;
+    margin-right: 16px;
+  }

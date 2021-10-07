@@ -2,7 +2,7 @@
 <!DOCTYPE html>
 <html lang="en" ng-app="QuestionPaperApp" ng-controller="QuestionPaperCtrl" ng-cloak ng-init="load()">
 <head>
-<title ng-bind="test_name + ' - Test Paper &#8211; Exam Sarathi'"></title>
+<title ng-bind="test_name + ' - Test Paper &#8211; {{ r_data['name_brand'] }}'"></title>
 <base href="/">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -23,7 +23,7 @@
 <script src="/static/cdi_iprep/js/mobile/test_application.js?v=8382c3f341e5c6b3ad017e44a4ebd5b2"></script>
 <script src="/static/cdi_iprep/js/mobile/hammer.min.js?v=15065981497259d972918a646ab771e0"></script>
 <script src="/static/cdi_iprep/js/calculator.js?v=b095204e92180705f20973e358899b4a"></script>
-<!-- Global site tag (gtag.js) - Google Analytics -->
+
 <script async src="https://www.googletagmanager.com/gtag/js?id=UA-77283231-2"></script>
 <script>MathJax = {};</script>
 <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
@@ -89,7 +89,7 @@ Moengage.add_user_attribute("last_attempted_test_id", location.pathname.split("/
 <select class="form-control" id="sel1" ng-model="viewLangINS" ng-change="changeLangINS(viewLangINS)">
 <option value="ENG" ng-bind="vernacularStaticTextContent['view_in'][1]"></option>
 <option value="HIN" ng-bind="vernacularStaticTextContent['view_in'][2]"></option>
-<option ng-repeat="langs in allLang" value="{{langs.lang_code}}" ng-bind="langs.fullname" ng-if="$index > 1" ng-show="confAlang(langs.lang_code)"></option>
+<option ng-repeat="langs in allLang" value="{{!langs.lang_code}}" ng-bind="langs.fullname" ng-if="$index > 1" ng-show="confAlang(langs.lang_code)"></option>
 </select>
 </div>
 </div>
@@ -117,7 +117,7 @@ Moengage.add_user_attribute("last_attempted_test_id", location.pathname.split("/
 <select class="form-control" id="sel2" ng-model="viewLangINS" ng-change="changeLangINS(viewLangINS)">
 <option value="ENG" ng-bind="vernacularStaticTextContent['view_in'][1]"></option>
 <option value="HIN" ng-bind="vernacularStaticTextContent['view_in'][2]"></option>
-<option ng-repeat="langs in allLang" value="{{langs.lang_code}}" ng-bind="langs.fullname" ng-if="$index > 1" ng-show="confAlang(langs.lang_code)"></option>
+<option ng-repeat="langs in allLang" value="{{!langs.lang_code}}" ng-bind="langs.fullname" ng-if="$index > 1" ng-show="confAlang(langs.lang_code)"></option>
 </select>
 </div>
 </div>
@@ -163,38 +163,37 @@ Moengage.add_user_attribute("last_attempted_test_id", location.pathname.split("/
 </div>
 </div>
 <div ng-if="optionalCats.length > 0" id="optionalSectionDiv">
-<b class="text-danger"><span ng-bind="vernacularStaticTextContent['choose_max']">{{test_data['mx_non_comp']}}<span ng-bind="vernacularStaticTextContent['optional_section']"></span>{{test_data['mx_non_comp'] > 1 ? 's' : ''}}: &nbsp;</b>
+<b class="text-danger"><span ng-bind="vernacularStaticTextContent['choose_max']">{{!test_data['mx_non_comp']}}<span ng-bind="vernacularStaticTextContent['optional_section']"></span>{{!test_data['mx_non_comp'] > 1 ? 's' : ''}}: &nbsp;</b>
 <table>
 <tr>
 <td>
 <div class="checkbox" ng-repeat="item in optionalCats">
 <label>
-<input type="checkbox" name="mycheckbox" ng-model= "item.checked" ng-click="checkedFun(item)" ng-disabled="checkedCount >= test_data['mx_non_comp'] && !item.checked" ng-value='item.id' ng-checked='item.checked'/> {{item.name[defaultLangINT]}}
+<input type="checkbox" name="mycheckbox" ng-model= "item.checked" ng-click="checkedFun(item)" ng-disabled="checkedCount >= test_data['mx_non_comp'] && !item.checked" ng-value='item.id' ng-checked='item.checked'/> {{!item.name[defaultLangINT]}}
 </label>
 </div>
 </td>
 </tr>
 </table>
 </div>
-<!-- <b class="table-arrow table-left-arrow" id="leftArrow"><i class="fa fa-angle-left"></i></b>
-<b class="table-arrow table-right-arrow" id="rightArrow"><i class="fa fa-angle-right"></i></b> -->
+
 <ol class="ts_inst_list">
 <li ng-repeat="list in all_lang_instructions.page_2.list[viewLangINS]" ng-bind="$index == 0?list +' '+min_converter(test_data['test_time']):list"></li>
 <li class="default_lang_text" ng-if="specialHost">
-{{all_lang_instructions.page_2.special_host.ins[viewLangINS]}}
+{{!all_lang_instructions.page_2.special_host.ins[viewLangINS]}}
 <ul>
 <li ng-repeat="special in all_lang_instructions.page_2.special_host.list[viewLangINS]" ng-bind="special"></li>
 </ul>
 </li>
 <li ng-if="custom_features.show_custom_instruction">
-{{all_lang_instructions.page_2.custom_instructions[viewLangINS]}}
+{{!all_lang_instructions.page_2.custom_instructions[viewLangINS]}}
 </li>
 </ol>
 </div>
 <div class="MobN_Qs_startExam">
 <div class="MobN_lg"><span ng-if="viewLangINS=='ENG' || viewLangINS=='MAR'" ng-bind="vernacularStaticTextContent['choose_lang'][0]"></span><span ng-if="viewLangINS=='HIN'" ng-bind="vernacularStaticTextContent['choose_lang'][1]"></span><span ng-if="viewLangINS=='TEL'" ng-bind="vernacularStaticTextContent['choose_lang'][2]"></span><span ng-if="viewLangINS=='BEN'" ng-bind="vernacularStaticTextContent['choose_lang'][3]"></span> &nbsp;
 <select class="TS_exam_lang" ng-model="defaultLang" ng-change="changeDefaultLang(defaultLang)">
-<option ng-repeat="x in totalLang" value="{{x[0]}}" ng-bind="x[1]"></option>
+<option ng-repeat="x in totalLang" value="{{!x[0]}}" ng-bind="x[1]"></option>
 </select>
 </div>
 <p class="MobD_lang_text" ng-bind="all_lang_instructions.note.note_1[viewLangINS]"></p>
@@ -220,24 +219,24 @@ Moengage.add_user_attribute("last_attempted_test_id", location.pathname.split("/
 </div>
 <div class="MobN_ExamStart_2" id="wrapper" ng-show="test_status != 0">
 <div class="overlay" onclick="closeNav(true)"></div>
-<!-- Sidebar -->
+
 <nav class="navbar navbar-inverse navbar-fixed-top" id="sidebar-wrapper" role="navigation">
 <a href="#" class="close" onclick="closeNav()"><img src="/static/images/side_arrow1.png?v=bde4292204d3182b5af5cc3778b95641" class="img-responsive" alt="arrow"></a>
 <div class="row MobN_user_detail">
 <div class="MobN_user_image">
 <div class="MobN_userPic">
-<img class="img-responsive" alt="userimage" ng-src="{{user_data.profile_image}}">
+<img class="img-responsive" alt="userimage" ng-src="{{!user_data.profile_image}}">
 </div>
 <div class="MobN_userName">
 <p class="MobN_marking" ng-bind="user_data.name"></p>
 </div>
 </div>
 <ul class="MobN_ans_details">
-<li><span class="green" ng-bind="show_questions.counterN.counterAT"></span>{{vernacularStaticTextContent['ques_ans_details'][0]}}</span></li>
-<li><span class="yellow" ng-bind="show_questions.counterN.counterSL"></span>{{vernacularStaticTextContent['ques_ans_details'][1]}}</span></li>
-<li><span class="" ng-bind="show_questions.counterN.counterNV"></span>{{vernacularStaticTextContent['ques_ans_details'][2]}}</span></li>
-<li><span class="red" ng-bind="show_questions.counterN.counterNA"></span>{{vernacularStaticTextContent['ques_ans_details'][3]}}</span></li>
-<li class="Qs_tick_green Qs_tick_small" style="width:100%;"><span class="yellow" ng-bind="show_questions.counterN.counterSLA"></span>{{vernacularStaticTextContent['ques_ans_details'][4]}}</span>
+<li><span class="green" ng-bind="show_questions.counterN.counterAT"></span>{{!vernacularStaticTextContent['ques_ans_details'][0]}}</span></li>
+<li><span class="yellow" ng-bind="show_questions.counterN.counterSL"></span>{{!vernacularStaticTextContent['ques_ans_details'][1]}}</span></li>
+<li><span class="" ng-bind="show_questions.counterN.counterNV"></span>{{!vernacularStaticTextContent['ques_ans_details'][2]}}</span></li>
+<li><span class="red" ng-bind="show_questions.counterN.counterNA"></span>{{!vernacularStaticTextContent['ques_ans_details'][3]}}</span></li>
+<li class="Qs_tick_green Qs_tick_small" style="width:100%;"><span class="yellow" ng-bind="show_questions.counterN.counterSLA"></span>{{!vernacularStaticTextContent['ques_ans_details'][4]}}</span>
 <div class="Qs_checkmark Qs_mark_top">
 <div class="Qs_checkmark_stem"></div>
 <div class="Qs_checkmark_kick"></div>
@@ -262,25 +261,25 @@ Moengage.add_user_attribute("last_attempted_test_id", location.pathname.split("/
 <div class="MobN_NextBtn">
 <button type="button" ng-click="showHideInstruction()" ng-bind="vernacularStaticTextContent['feature_text'][6]"></button>
 </div>
-<button type="button" class="MobSubmit_btn" ng-click="checkOnSubmitTestConf(2)" ng-disabled="s==1">{{ s==0 ? 'Submit Test' : 'SUBMITTED!!' }}</button>
+<button type="button" class="MobSubmit_btn" ng-click="checkOnSubmitTestConf(2)" ng-disabled="s==1">{{! s==0 ? 'Submit Test' : 'SUBMITTED!!' }}</button>
 </div>
 </div>
 </nav>
 <div class="MobN_Qs_exam_hedaer MobN_QsExamStart_top">
 <div class="MobN_ExamName"><span ng-bind="test_name"></span> </div>
 <div class="MobN_timer" style="text-align:right;" ng-if="!test_data.sec_timing || test_mode" ng-style="{width: custom_features.show_calculator ? '48%' : ''}">
-<span>{{vernacularStaticTextContent['time']}} {{display_time}}</span>
+<span>{{!vernacularStaticTextContent['time']}} {{!display_time}}</span>
 </div>
-<div class="MobN_timer" ng-if="test_data.sec_timing && !test_mode"><span><span ng-bind="vernacularStaticTextContent['section_time']"></span> {{display_time}}</span> </div>
+<div class="MobN_timer" ng-if="test_data.sec_timing && !test_mode"><span><span ng-bind="vernacularStaticTextContent['section_time']"></span> {{!display_time}}</span> </div>
 <div title="calculator" ng-show="custom_features.show_calculator" class="calculator_icon_div" id=""><i class="fa fa-calculator"></i></div>
 </div>
 <div class="MobQs_ins MobQs_part">
 <div class="MobQsSet_paper">
 <div class="MobQs_paper_1">
 <div class="dropdown">
-<button class="btn btn-primary dropdown-toggle" type="button" data-toggle="dropdown">{{show_questions.sec_name[viewLangInt]}}<span class="caret"></span></button>
+<button class="btn btn-primary dropdown-toggle" type="button" data-toggle="dropdown">{{!show_questions.sec_name[viewLangInt]}}<span class="caret"></span></button>
 <ul class="dropdown-menu" style="width:100%">
-<li title="{{sec['sec_name'][viewLangInt]}}" ng-init="sec_count=0" ng-repeat="sec in sections" ng-click="load_questions(sec_count+$index)" ng-class="(show_questions.sec_id==sec.sec_id)?'active':''" ng-disabled="test_data.sec_timing && !section_timer_flag && show_questions.sec_id!=sec.sec_id">
+<li title="{{!sec['sec_name'][viewLangInt]}}" ng-init="sec_count=0" ng-repeat="sec in sections" ng-click="load_questions(sec_count+$index)" ng-class="(show_questions.sec_id==sec.sec_id)?'active':''" ng-disabled="test_data.sec_timing && !section_timer_flag && show_questions.sec_id!=sec.sec_id">
 <a>
 <i ng-if="test_data.sec_timing && !section_timer_flag && show_questions.sec_id!=sec.sec_id" class="fa fa-lock"></i>
 <span ng-bind="sec['sec_name'][viewLangInt]"></span>
@@ -292,7 +291,7 @@ Moengage.add_user_attribute("last_attempted_test_id", location.pathname.split("/
 <div class="MobQs_paper_2" ng-if="totalLang.length > 1">
 <div class="form-group">
 <select class="TS_exam_lang" ng-model="viewLang" ng-change="changeLang(viewLang)">
-<option ng-repeat="x in totalLang" value="{{x[0]}}" ng-bind="x[1]"></option>
+<option ng-repeat="x in totalLang" value="{{!x[0]}}" ng-bind="x[1]"></option>
 </select>
 </div>
 </div>
@@ -302,7 +301,7 @@ Moengage.add_user_attribute("last_attempted_test_id", location.pathname.split("/
 </div>
 <div class="MobQsSet_mark" ng-show="!insideInstruction">
 <div class="MobQs_nobs">
-<span>Q.{{q_no_count}}/{{show_questions.sec_questions.length}}</span>
+<span>Q.{{!q_no_count}}/{{!show_questions.sec_questions.length}}</span>
 </div>
 <div class="nobs_marks">
 <p class="nobs_detail">
@@ -319,12 +318,10 @@ Moengage.add_user_attribute("last_attempted_test_id", location.pathname.split("/
 </div>
 <div class="MobQs_ins_scroll" ng-show="!insideInstruction">
 <div id="page-content-wrapper">
-<!-- <button type="button" class="hamburger open-nav is-closed animated fadeInLeft">
-<img src="/static/images/side_arrow1.png?v=bde4292204d3182b5af5cc3778b95641" class="img-responsive" alt="arrow">
-</button> -->
+
 <div class="container short_margin">
 <div ng-if="show_single_question['q ue'][viewLangInt]['fname']">
-<iframe iframe-set-dimensions-onload ng-src="{{ 'static/media/qdump/' + show_single_question['fid'] + '/' + show_single_question['que'][viewLangInt]['fname'] }}" width="100%">
+<iframe iframe-set-dimensions-onload ng-src="{{! 'static/media/qdump/' + show_single_question['fid'] + '/' + show_single_question['que'][viewLangInt]['fname'] }}" width="100%">
 <p ng-bind="vernacularStaticTextContent['browser_not_support_1']"></p>
 </iframe>
 </div>
@@ -333,10 +330,10 @@ Moengage.add_user_attribute("last_attempted_test_id", location.pathname.split("/
 </div>
 <p style="margin-top:10px;" ng-bind-html="toTrustedHTML(nbspToSpace(show_single_question['que'][viewLangInt]['q_string']))"></p>
 <ul class="mobQS_quest_ans_click" ng-if="show_single_question.qtmpl == 1 || show_single_question.qtmpl == 3">
-<li ng-repeat="ans in show_single_question['que'][viewLangInt]['q_option'] track by $index"><div class="ans_li"><input type="radio" name="rdoAnswers" value="ch_{{count+$index}}" ng-checked="get_answer(show_questions.sec_id, show_single_question['qid'], count+$index)" id="ans_{{show_single_question['qid']+$index}}" /><label for="ans_{{show_single_question['qid']+$index}}" ng-bind-html="toTrustedHTML(ans)"></label></div></li>
+<li ng-repeat="ans in show_single_question['que'][viewLangInt]['q_option'] track by $index"><div class="ans_li"><input type="radio" name="rdoAnswers" value="ch_{{!count+$index}}" ng-checked="get_answer(show_questions.sec_id, show_single_question['qid'], count+$index)" id="ans_{{!show_single_question['qid']+$index}}" /><label for="ans_{{!show_single_question['qid']+$index}}" ng-bind-html="toTrustedHTML(ans)"></label></div></li>
 </ul>
 <ul class="mobQS_quest_ans_click" ng-if="show_single_question.qtmpl == 2">
-<li ng-repeat="ans in show_single_question['que'][viewLangInt]['q_option'] track by $index"><div class="ans_li"><input type="checkbox" name="checkAnswers[]" value="ch_{{count+$index}}" ng-checked="get_answer(show_questions.sec_id, show_single_question['qid'], count+$index)" id="ans_{{show_single_question['qid']+$index}}" /><label for="ans_{{show_single_question['qid']+$index}}" ng-bind-html="toTrustedHTML(ans)"></label></div></li>
+<li ng-repeat="ans in show_single_question['que'][viewLangInt]['q_option'] track by $index"><div class="ans_li"><input type="checkbox" name="checkAnswers[]" value="ch_{{!count+$index}}" ng-checked="get_answer(show_questions.sec_id, show_single_question['qid'], count+$index)" id="ans_{{!show_single_question['qid']+$index}}" /><label for="ans_{{!show_single_question['qid']+$index}}" ng-bind-html="toTrustedHTML(ans)"></label></div></li>
 </ul>
 <ul class="mobQS_quest_ans_click" ng-if="show_single_question.qtmpl == 4" style="width:100%;">
 <li style="border-bottom:unset!important"><input type="text" name="numAnswers" class="form-control" ng-value="get_answer(show_questions.sec_id, show_single_question['qid'])" oninput="this.value = this.value.replace(/[^0-9.-]/g, '').replace(/(\..*)\./g, '$1').replace(/(\--*)\-/g, '$1');" /></li>
@@ -375,7 +372,7 @@ Moengage.add_user_attribute("last_attempted_test_id", location.pathname.split("/
 </table>
 </center>
 </div>
-</div><!-- /.container -->
+</div>
 </div>
 </div>
 <div class="MobQs_ins_scroll" ng-show="insideInstruction">
@@ -430,19 +427,12 @@ Moengage.add_user_attribute("last_attempted_test_id", location.pathname.split("/
 </tr>
 </tbody>
 </table>
-<!-- <div class="MobQs_paddles">
-<div class="btn_MobQs_paddle_box left-MobQs_paddle">
-<button class="MobQs_paddle"> <i class="fa fa-angle-left" aria-hidden="true"></i> </button>
-</div>
-<div class="btn_MobQs_paddle_box right-MobQs_paddle">
-<button class="MobQs_paddle"> <i class="fa fa-angle-right" aria-hidden="true"></i> </button>
-</div>
-</div> -->
+
 </div>
 <ol class="ts_inst_list">
 <li ng-repeat="list in all_lang_instructions.page_2.list[viewLang]" ng-bind="$index == 0?list +' '+min_converter(test_data['test_time']):list"></li>
 <li class="default_lang_text" ng-if="specialHost">
-{{all_lang_instructions.page_2[viewLang].special_host.ins}}
+{{!all_lang_instructions.page_2[viewLang].special_host.ins}}
 <ul>
 <li ng-repeat="special in all_lang_instructions.page_2.special_host.list[viewLang]" ng-bind="special"></li>
 </ul>
@@ -471,7 +461,7 @@ Moengage.add_user_attribute("last_attempted_test_id", location.pathname.split("/
 </div>
 </div>
 </div>
-<!-- Modal content start -->
+
 <div class="mBques_reviewModal" ng-show="testSubmitted">
 <div class="mBques_review_modal-content">
 <div class="mBques_review_modal-header">
@@ -512,7 +502,7 @@ Moengage.add_user_attribute("last_attempted_test_id", location.pathname.split("/
 </div>
 </div>
 </div>
-<!-- Modal content end-->
+
 <div class="modal warning_div_content" ng-show="cheatingAlertStatus && s == 0">
 <div class="modal-dialog">
 <div class="modal-content">
@@ -591,7 +581,7 @@ Moengage.add_user_attribute("last_attempted_test_id", location.pathname.split("/
 </div>
 </div>
 </div>
-<!-- Calculator Start -->
+
 <div id="loadCalc" style="position: fixed; z-index: 9999999; padding-top: 1%; top: 5%; display: none;">
 <div id="keyPad" class="calc_container">
 <div id="helptopDiv">
@@ -741,8 +731,8 @@ Moengage.add_user_attribute("last_attempted_test_id", location.pathname.split("/
 </div>
 </div>
 </div>
-<!-- Calculator End -->
-<!-- Submit Modal Start -->
+
+
 <div class="modal fade" id="submitTestProgressModal" role="dialog" data-backdrop="static">
 <div class="modal-dialog modal-sm">
 <div class="modal-content">
@@ -755,9 +745,9 @@ Moengage.add_user_attribute("last_attempted_test_id", location.pathname.split("/
 </div>
 </div>
 </div>
-<!-- Submit Modal End -->
-<!-- Client Name -->
-<div id="wl_client_name" hidden>Exam Sarathi</div>
+
+
+<div id="wl_client_name" hidden>{{ r_data['name_brand'] }}</div>
 <script src="/static/cdi_iprep/js/select2.full.min.js?v=cd78b47f8f1999fb4d258515099231d0"></script>
 <script>
 jQuery(document).ready(function(b){b(document).on("contextmenu",function(a){a.preventDefault()});b(window).on("keydown",function(a){if(123==a.keyCode||a.ctrlKey&&a.shiftKey&&73==a.keyCode||a.ctrlKey&&73==a.keyCode||a.ctrlKey&&85==a.keyCode)return!1})});
