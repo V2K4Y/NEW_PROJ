@@ -76,14 +76,11 @@ jQuery(document).ready(function($) {
 		let currentValueOfRadioButton = $('input[name=coachingvalid]:checked', '#whitelabel_enquiry_form').val();		
 		if(currentValueOfRadioButton == 'Yes'){
 			$('.conditional-open').css('display', 'block');
-			$('#institutename').prop('required', true);
-			$('#studentnumber').prop('required', true);
-			
+			$('#institutename, #studentnumber').prop('required', true);
 		}
-		if(currentValueOfRadioButton == 'No'){
+		else if(currentValueOfRadioButton == 'No'){
 			$('.conditional-open').css('display', 'none');
-			$('#institutename').prop('required', false);
-			$('#studentnumber').prop('required', false);
+			$('#institutename, #studentnumber').val('').prop('required', false);
 		}	
 	});
 
@@ -111,6 +108,7 @@ jQuery(document).ready(function($) {
 			do_you_have_a_coaching_centre: $('#coaching-yes').prop('checked') ? "Yes" : "No",
 			ins_name: $('#institutename').val() ? $('#institutename').val() : '',
 			Number_of_Students: $('#studentnumber').val() ? parseInt($('#studentnumber').val()) : 0,
+			remarks: $('#remarks').val() ? $('#remarks').val() : '',
 			utm_medium: url_param.utm_medium ? url_param.utm_medium : (isMobile() ? 'MWeb' : 'Web'),
 			utm_source: url_param.utm_source ? url_param.utm_source : 'B2B Enquiry',
 			utm_campaign: url_param.utm_campaign ? url_param.utm_campaign : 'Organic Search',

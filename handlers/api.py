@@ -6436,6 +6436,7 @@ class GenLeadsquaredLead(BaseHandler):
             do_you_have_a_coaching_centre = self.get_body_argument("do_you_have_a_coaching_centre")
             ins_name = self.get_body_argument("ins_name")
             Number_of_Students = self.get_body_argument("Number_of_Students")
+            remarks = self.get_body_argument("remarks")
             utm_medium = self.get_body_argument("utm_medium")
             utm_source = self.get_body_argument("utm_source")
             utm_campaign = self.get_body_argument("utm_campaign")
@@ -6471,6 +6472,9 @@ class GenLeadsquaredLead(BaseHandler):
                 }, {
                     "Attribute": "mx_Number_of_Students",
                     "Value": Number_of_Students
+                }, {
+                    "Attribute": "Notes",
+                    "Value": remarks
                 }, {
                     "Attribute": "SourceMedium",
                     "Value": utm_medium
