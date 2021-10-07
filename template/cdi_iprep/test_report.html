@@ -118,7 +118,7 @@ vertical-align: middle;
             
             <div class="menu_overlay_coupon" id="promo_code_back" ng-show="rmodel" ng-click="close_rmodel_sub()"></div>
             <div class="Ts_headerFull_W">
-                <nav class="navbar navbar-default TsH_Navigation" id="Tst_Fixed_navbar" >
+                <nav class="navbar navbar-default TsH_Navigation" id="Tst_Fixed_navbar" style="position: fixed;width: 100%;z-index: 999999;" >
                     <div class="TsH_toolbar">
                         <div class="TsH_logo_image">
                             <a target="_self" href="/">
@@ -225,6 +225,28 @@ vertical-align: middle;
         </div>
     
     </header>
+    <div class="sidenav" style="position: fixed; top: 64px;">
+        <a href="#" class="sidenavTags" style="background-color: #D9EAFF;">Home</a>
+        <a href="#" class="sidenavTags">Your Batches</a>
+        <div style="padding-left: 16px; padding-bottom: 16px;">
+            <img src="/static/cdi_iprep/images/saved.svg" style="width:25px; height: 25px; display: inline-block;" alt="userimage">
+            <a style="display: inline; padding: 0;" href="#" class="sidenavTags">Saved</a>
+        </div>
+        <hr>
+        <div style="padding-left: 16px; padding-bottom: 16px;">
+            <img src="/static/cdi_iprep/images/sideNavUser.png" style="width:25px; height: 25px; display: inline-block;" alt="userimage">
+            <a style="display: inline; padding: 0;" href="#" class="sidenavTags">Profile</a>
+        </div>
+        <div style="padding-left: 16px; padding-bottom: 16px;">
+            <img src="/static/cdi_iprep/images/upgradePlan.svg" style="width:25px; height: 25px; display: inline-block;" alt="userimage">
+            <a style="display: inline; padding: 0;" href="#" class="sidenavTags">Upgrade Plan</a>
+        </div>
+        <div style="padding-left: 16px; padding-bottom: 16px;">
+            <img src="/static/cdi_iprep/images/reports.svg" style="width:25px; height: 25px; display: inline-block;" alt="userimage">
+            <a style="display: inline; padding: 0;" href="#" class="sidenavTags">My Reports</a>
+        </div>
+    </div>
+
     <content>
         <div id="ajaxLoadingSignUpBase" class="update_loading">
             <img src="/static/images/gif/loading.gif?v=aa73183f96aa5e6acf1ed11f76680221" alt="loader_img" />
@@ -237,7 +259,7 @@ vertical-align: middle;
 <center><img src="/static/images/gif/loading.gif?v=aa73183f96aa5e6acf1ed11f76680221" /></center>
 </div>
 
-<div class="TSeries_Breadcrumb">
+<div class="TSeries_Breadcrumb" style="top: 60px;position: relative;left: 99px;">
 <div class="container">
 <div class="row">
 <div class="col-xs-12 col-sm-12 col-md-12">
@@ -253,22 +275,19 @@ vertical-align: middle;
 </div>
 
 
-<div class="test_report_start">
+<div class="test_report_start" style="position: relative;left: 114px;top: 46px;">
 <div class="container">
 <div id="content" class="edith" style="font-family: Inter;">
 <div class="d-flex align-items-center justify-content-between mb-4 mt-2 top-bar">
 <h1 class="mt-3 h4 mb-0 text-gray-800 text-center top-bar-title"><span ng-show="show_one"><span ng-bind="vernacularStaticTextContent['content'][0]"></span></span> <span ng-show="!show_one" ng-bind="vernacularStaticTextContent['content'][1]"></span> <span ng-bind="vernacularStaticTextContent['content'][2]"></span> <span class="text-primary" ng-bind="report_data.test_details.L5"></span></h1>
 <div>
-<button class="mt-3 d-sm-inline-block btn btn-sm btn-white shadow-sm" ng-click="show_test_data_in_full_screen()"><i
-class="fas fa-expand-alt" style="font-size:2rem;padding-right:8px;vertical-align:middle;"></i>
+<button class="mt-3 d-sm-inline-block btn btn-sm btn-white shadow-sm" style="border: 1px solid #9E9E9E; color: #9E9E9E;" ng-click="show_test_data_in_full_screen()">
 <span>Reading Mode</span> </button>
 
 
-<button ng-click="toogle_div('close');" ng-if="show_one" data-toggle="modal" data-target="#reviewModal" class="mt-3 d-sm-inline-block btn btn-sm btn-primary shadow-sm"><i
-class="fas fa-file-alt text-white-50" style="font-size:2rem;padding-right:8px;vertical-align:middle;"></i>
+<button ng-click="toogle_div('close');" style="background-color: white; color: #0070FF;" ng-if="show_one" data-toggle="modal" data-target="#reviewModal" class="mt-3 d-sm-inline-block btn btn-sm btn-primary shadow-sm">
 <span ng-bind="vernacularStaticTextContent['content'][4]"></span> </button>
-<button ng-click="toogle_div('open'); refresh_charts();" ng-if="!show_one" class="mt-3 d-sm-inline-block btn btn-sm btn-primary shadow-sm"><i
-class="fas fa-chart-pie text-white-50" style="font-size: 2rem; padding-right: 8px;"></i>
+<button ng-click="toogle_div('open'); refresh_charts();" ng-if="!show_one" class="mt-3 d-sm-inline-block btn btn-sm btn-primary shadow-sm">
 <span ng-bind="vernacularStaticTextContent['content'][5]"></span> </button>
 </div>
 </div>
@@ -619,93 +638,7 @@ style="font-size: medium;" ng-bind="1+$index"></span>
 </div>
 
 <div class="card-body">
-<div class="row">
-<div class="col mb-4 px-4">
-<div class="card h-100 py-2 border-0">
-<div class="card-body">
-<div class="row no-gutters align-items-center">
-<div class="col mr-2">
-<div class="text-info font-weight-light text-uppercase mb-1" style="font-size: large;" ng-bind="vernacularStaticTextContent['attempt_efficiency'][1]">
-</div>
-<div class="h5 mb-0 font-weight-lightbold text-gray-700"><span ng-bind="your_data['Overall'].attempted"></span> <span ng-bind="vernacularStaticTextContent['attempt_efficiency'][2]"></span> <span ng-bind="your_data['Overall'].total_questions"></span></div>
-</div>
-<div class="col-auto">
-<div class="text-info" style="font-size: x-small; ">
-<span class="fa-stack fa-2x">
-<i class="fas fa-circle fa-stack-2x opacity-20"></i>
-<i class="fas fa-pencil-alt fa-stack-1x "></i>
-</span>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="col mb-4 px-4">
-<div class="card h-100 py-2 border-0">
-<div class="card-body">
-<div class="row no-gutters align-items-center">
-<div class="col mr-2">
-<div class="text-success font-weight-light text-uppercase mb-1" style="font-size: large;" ng-bind="vernacularStaticTextContent['attempt_efficiency'][3]">
-</div>
 
-<div class="h5 mb-0 font-weight-lightbold text-gray-700"><span ng-bind="your_data['Overall'].correct"></span> <span ng-bind="vernacularStaticTextContent['attempt_efficiency'][2]"></span> <span ng-bind="your_data['Overall'].total_questions"></span></div>
-</div>
-<div class="col-auto">
-<div class="text-success" style="font-size: x-small;">
-<span class="fa-stack fa-2x">
-<i class="fas fa-circle fa-stack-2x opacity-20"></i>
-<i class="fas fa-check fa-stack-1x "></i>
-</span>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="col mb-4 px-4">
-<div class="card h-100 py-2 border-0">
-<div class="card-body">
-<div class="row no-gutters align-items-center">
-<div class="col mr-2">
-<div class="text-danger font-weight-light text-uppercase mb-1" style="font-size: large;" ng-bind="vernacularStaticTextContent['attempt_efficiency'][4]">Incorrect
-</div>
-<div class="h5 mb-0 font-weight-lightbold text-gray-700"><span ng-bind="your_data['Overall'].incorrect"></span> <span ng-bind="vernacularStaticTextContent['attempt_efficiency'][2]"></span> <span ng-bind="your_data['Overall'].total_questions"></div>
-</div>
-<div class="col-auto">
-<div class="text-danger" style="font-size: x-small;">
-<span class="fa-stack fa-2x">
-<i class="fas fa-circle fa-stack-2x opacity-20"></i>
-<i class="fas fa-times fa-stack-1x"></i>
-</span>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="col mb-4 px-4">
-<div class="card h-100 py-2 border-0">
-<div class="card-body">
-<div class="row no-gutters align-items-center">
-<div class="col mr-2">
-<div class="text-warning font-weight-light text-uppercase mb-1" style="font-size: large;" ng-bind="vernacularStaticTextContent['attempt_efficiency'][5]">
-</div>
-<div class="h5 mb-0 font-weight-lightbold text-gray-700"><span ng-bind="your_data['Overall'].avg_time"></span></div>
-</div>
-<div class="col-auto">
-<div class="text-warning" style="font-size: x-small;">
-<span class="fa-stack fa-2x">
-<i class="fas fa-circle fa-stack-2x opacity-20"></i>
-<i class="fas fa-hourglass-half fa-stack-1x"></i>
-</span>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
 <div class="row">
 <div class="col-xs-12">
 <div class="lead nunito">
@@ -782,11 +715,7 @@ style="font-size: medium;" ng-bind="1+$index"></span>
 </div>
 <div id="Physics1" class="exm_reporttabcontent" ng-if="show_data.length>0">
 <div class="ques_analysis_tab" id="qnum_button">
-<button class="ques_analysis_links" ng-repeat="x in show_data" ng-click="next_jump($index)" ng-class="current_index==$index?'active':''"><span
-ng-bind="$index+1"></span>
-<span ng-show="x[1]!=null"
-ng-class="x[1]==1 ? 'ques_attempt_mark ques_attempt_green_mark' : 'ques_attempt_mark'"></span>
-</button>
+
 
 </div>
 <div>
@@ -906,8 +835,8 @@ ng-bind="errorMSG"></span></span>
 </div>
 <p> <span class="question_class" ng-bind-html="toTrustedHTML(show_single_data[2])"></span></p>
 <ul class="Ts_solution_list" ng-if="show_single_data[10] == 1 || show_single_data[10] == 3">
-<li ng-class="($index==show_single_data[4][0]) ? 'ts_right_ans' : ((show_single_data[1]==0) && ($index.toString()==show_single_data[5][0]) ? 'ts_wrong_ans' : '')" ng-repeat="y in show_single_data[3] track by $index"><span class="solution_nob" ng-bind="'('+_toString($index)+')'"></span>&nbsp;<span class="TsSolution_Ans" ng-bind-html="toTrustedHTML(y)"></span>
-<span class="solution_right_ans" ng-if="($index==show_single_data[4][0])" ng-bind="vernacularStaticTextContent['show_single_data'][1]"></span>
+<li style="border-radius: 12px;" ng-class="($index==show_single_data[4][0]) ? 'ts_right_ans' : ((show_single_data[1]==0) && ($index.toString()==show_single_data[5][0]) ? 'ts_wrong_ans' : '')" ng-repeat="y in show_single_data[3] track by $index"><span class="solution_nob" ng-bind="'('+_toString($index)+')'"></span>&nbsp;<span class="TsSolution_Ans" ng-bind-html="toTrustedHTML(y)"></span>
+
 <span class="solution_wrong_ans" ng-if="(show_single_data[1]==0) && ($index.toString()==show_single_data[5][0])" ng-bind="vernacularStaticTextContent['show_single_data'][2]">
 </span><span class="your_ans_tag" ng-if="$index==show_single_data[5][0]"><b ng-bind="vernacularStaticTextContent['show_single_data'][3]"></b></span>
 </li>
@@ -960,12 +889,20 @@ ng-bind="show_single_data[4][0]"></span> <span ng-bind="vernacularStaticTextCont
 </div>
 <div class="Ts_ques_chnge_btn mt-3" ng-if="show_data.length>0">
 <div class="ques_chnge_btn_prev" ng-style="{visibility:(current_index > 0 ? '' : 'hidden')}">
-<button type="button" class="btn btn-secondary btn-sm my-2" ng-click="next_jump(current_index - 1)"><i
-class="fa fa-angle-left"></i>&nbsp;<span ng-bind="vernacularStaticTextContent['show_single_data'][7]"></span></button>
+<button type="button" class="btn btn-secondary btn-sm my-2" style="background-color: white; border: none;" ng-click="next_jump(current_index - 1)">
+
+<img style="margin-bottom: 4px; border: 1px solid #C9C9C9; border-radius: 26px;"
+ src="/static/cdi_iprep/images/report-arrow-left.svg" alt="close">
+
+
+</button>
 </div>
 <div class="ques_chnge_btn_next" ng-if="current_index < show_data.length - 1">
-<button type="button" class=" btn btn-info btn-sm my-2" ng-click="next_jump(current_index + 1)"><span ng-bind="vernacularStaticTextContent['show_single_data'][8]"></span>&nbsp;<i
-class="fa fa-angle-right"></i></button>
+<button type="button" class=" btn btn-info btn-sm my-2" style="background-color: white; border: none;" ng-click="next_jump(current_index + 1)">
+    
+<img style="margin-bottom: 4px; border: 1px solid #C9C9C9; border-radius: 26px;"
+ src="/static/cdi_iprep/images/report-arrow-right.svg" alt="close">
+</button>
 </div>
 </div>
 </div>

@@ -10217,6 +10217,8 @@ details summary::-webkit-details-marker {
 
 .edith .border-left-success {
     border-left: 1rem solid #FFF0B4 !important;
+    border-radius: 12px;
+    border: 2px solid #FFF0B4 ;
 }
 
 .edith .border-bottom-success {
@@ -10235,6 +10237,8 @@ details summary::-webkit-details-marker {
 
 .edith .border-left-warning {
     border-left: 1rem solid #FFD8B7 !important;
+    border-radius: 12px;
+    border: 2px solid #FFD8B7 ;
 }
 
 .edith .border-bottom-warning {
@@ -10243,6 +10247,8 @@ details summary::-webkit-details-marker {
 
 .edith .border-left-danger {
     border-left: 1rem solid #F6BAFF !important;
+    border-radius: 12px;
+    border: 2px solid #F6BAFF ;
 }
 
 .edith .border-bottom-danger {

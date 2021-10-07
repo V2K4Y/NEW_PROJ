@@ -80,6 +80,7 @@
 		$scope.test_data = [];
 		$scope.user_input_arr = [];
 		$scope.q_no_count = 1;
+		$scope.ans_Id = "";
 		$scope.t_con = $scope.test_status = $scope.s = $scope.ins_step = 0;
 		$scope.ajaxLoading = false;
 		$scope.user_data = {};
@@ -102,6 +103,7 @@
 		$scope.section_timer_flag = false;
 		$scope.test_mode = false;
 		$scope.security = false;
+		$scope.CloseNav = true;
 		//Security Variables
 		$scope.consoleOpenStatus = false;
 		$scope.hideFocus = false;
@@ -173,6 +175,18 @@
 			if (index_id > -1) {
 				$scope.viewLangInt = index_id + 1;
 			}
+		}
+
+		$scope.closeSideNavBar = function(){
+			document.getElementById('mySidenav').style.width = '0px';
+			document.getElementById('main').style.cssText = "position: relative; left: 18px; width: 100%; top: -47px";
+			$scope.CloseNav = false;
+		}
+
+		$scope.openSideNavBar = function(){
+			document.getElementById('mySidenav').style.width = '300px';
+			$scope.CloseNav = true;
+			document.getElementById('main').style.cssText = "position: relative; left: 300px;";
 		}
 
 		$scope.changeLangINS = function (arg) {
@@ -757,7 +771,8 @@
 								}
 							}
 						}
-					}
+					}					
+					
 					return false;
 				}
 				else if ($scope.show_single_question.qtmpl == 4 || $scope.show_single_question.qtmpl == 5) {
@@ -771,7 +786,32 @@
 					}
 					return "";
 				}
+
+				
 			} catch (e) {}
+		}
+
+		$scope.selectOption = function(id){
+
+			var bgColor = document.getElementById(id.currentTarget.id);
+			bgColor.style.backgroundColor = "#F3F9FF";
+
+			if($scope.ans_Id != ""){
+				if($scope.ans_Id != id.currentTarget.id){
+				var bgColor = document.getElementById($scope.ans_Id);
+				bgColor.style.backgroundColor = "white";
+				$scope.ans_Id = id.currentTarget.id;
+				}
+					
+			}
+			else{
+				$scope.ans_Id = id.currentTarget.id;
+			}
+
+
+			// $scope.ans_Id = id.currentTarget.id;
+			// document.getElementById(id.currentTarget.id
+
 		}
 	
 		
@@ -783,25 +823,24 @@
 				if (index_id > -1) {
 					if ($scope.user_input_arr[sec_index_id].sec_data[index_id].hasOwnProperty('ans_arr')) {
 						if($scope.user_input_arr[sec_index_id].sec_data[index_id]['q_state'] == 0) {
-							state = '#57bd72';
+							state = '#ECF5FF';
 						}
 						else {
-							state = '#eeca38';
+							state = '#F3F3F3';
 						}
 					}
 					else {
 						if ($scope.user_input_arr[sec_index_id].sec_data[index_id]['q_state'] == 0) {
-							state = '#da5450';
+							state = '#FFE4E4'; // not answered
 						}
 						else {
-							state = '#eeca38';
+							state = '#FFF8DF'; // marked
 						}
 					}
 				}
 				else {
-					state = 'white';
-				}
-		
+					state = '#F3F3F3'; // not visited
+				}		
 				var return_style = {};
 				if (state == '#57bd72' || state == '#da5450') {
 					return_style = {
@@ -814,12 +853,32 @@
 						"background" : state,
 					};
 				}
-				if(state == 'white') {
-					return_style['border'] = '1px solid #00000082';
-					return_style['color'] = 'black';
+
+				if(state == '#F3F3F3') {
+					return_style['border'] = '1px solid #C9C9C9';
+					return_style['border-radius'] = '4px';
+					return_style['color'] = 'F3F3F3';
+
 				}
+				if(state == '#ECF5FF'){
+					return_style['border'] = '1px solid #0077FF';
+					return_style['border-radius'] = '4px';
+				}
+				if(state == '#FFE4E4'){
+					return_style['border'] = '1px solid #FF6F6F';
+					return_style['border-radius'] = '4px';
+				}
+				if(state == '#FFF8DF'){
+					return_style['border'] = '1px solid #FFF8DF';
+					return_style['border-radius'] = '4px';
+				}
+				if(state == '#FFF8DF'){
+					return_style['border'] = '1px solid #FDC500';
+					return_style['border-radius'] = '4px';
+				}
+
 				if($scope.show_single_question.qid == qid) {
-					return_style['border-radius'] = '15px';
+					// return_style['border-radius'] = '15px';
 				}
 				return return_style;
 			} catch (e) {}
