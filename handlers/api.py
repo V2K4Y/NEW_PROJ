@@ -2457,11 +2457,12 @@ class MyTestsProfileCard(BaseHandler):
                 phone_no = '000%s' % random.randint(1000000,9999999)
         elif version == '2':
             phone_no = res[0]['user_phone']
+        city_or_district_name = meta['district'] if meta.get('district') else meta['city']
         DS = {
             'user_id'       : self.current_user,
             'name'          : res[0]['user_name'],
             'qualification' : meta['qualification'],
-            'address'       : "%s, %s" % (meta['city'], meta['state']),
+            'address'       : "%s, %s" % (city_or_district_name, meta['state']),
             'coi'           : [x['exam_name'] for x in coi],
             "profile_image" : "%s/%s" % (os.getenv('USER_MEDIA_IMAGE_PATH'), meta['profile_pic']) if meta['profile_pic'] else "/static/images/user_profile.png",
             'email'         : res[0]['user_email'],
@@ -2941,11 +2942,11 @@ class UserProfileHandler(BaseHandler):
                     ds_sms_cred_and_templates = escape.json_decode(db_result_sms_service_data)
                     if ds_sms_cred_and_templates['sms_template_ids'].get('1'):
                         allow_user_to_update_phone_no = True
-
+            city_or_district_name = meta_dictionary['district'] if meta_dictionary.get('district') else meta_dictionary['city']
             response_ds = {
                 'name'          : user_meta[0]['user_name'],
                 'qualification' : meta_dictionary['qualification'],
-                'address'       : "%s, %s" % (meta_dictionary['city'], meta_dictionary['state']),
+                'address'       : "%s, %s" % (city_or_district_name, meta_dictionary['state']),
                 'coi'           : [[_['l2_id'], _['l2_name'], _['l0_id'], _['image_url']] for _ in coi_exam_name_enriched],
                 "profile_image" : "%s/%s" % (os.getenv('USER_MEDIA_IMAGE_PATH'), meta_dictionary['profile_pic']) if meta_dictionary['profile_pic'] else "/static/images/user_profile.png",
                 'email'         : user_meta[0]['user_email'],
