@@ -3034,9 +3034,9 @@ class DynamicTestCreation(BaseHandler):
                     previous_passage_id = 0
                     for qid in dist_data['qid']:
                         ''' 
-                            In case of que_topic_test creation the +ve marks and the -ve marks are sended with the qid in a list 
-                            in that case the format of the qid is qid = ['qid', [+ve, -ve]]
-                            In other cases the format of the qid is qid = 'qid'
+                        In case of que_topic_test creation the +ve marks and the -ve marks are sended with the qid in a list 
+                        in that case the format of the qid is qid = ['qid', [+ve, -ve]]
+                        In other cases the format of the qid is qid = 'qid'
                         '''
                         if test_mode == "que_topic_test":
                             dest_pos_marks_per_que, dest_neg_marks_per_que = qid[1]
@@ -3198,7 +3198,7 @@ class DynamicTestCreation(BaseHandler):
                             lang_delete = list(set(lang_supported) ^ set(lang_available))
                             for lang in lang_delete:
                                 answer.pop(lang)
-                                
+
                     # Ones everything is done. Update the sec_data and total_question_count for the test
                     total_question_count = 0
                     for sec in new_l5_ds['qdata']['sec_details']:
@@ -9969,6 +9969,9 @@ class LiveClasses(BaseHandler):
             return self.render('wl_admin/live_classes_home.html',  rdata=self.eg_hosttable_meta)
 
         elif action == "host_live_class":
+            self.set_header("cross-origin-resource-policy", "*")
+            self.set_header("Cross-Origin-Embedder-Policy", "require-corp")
+            self.set_header("Cross-Origin-Opener-Policy", "same-origin")
             return self.render('wl_admin/zoom_live_session.html',  rdata=self.eg_hosttable_meta)
 
     @userLevel6
