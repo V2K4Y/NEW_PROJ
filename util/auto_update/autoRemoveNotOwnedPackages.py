@@ -77,18 +77,23 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         [1524, 1525],
         [1527, 1528],
         [1554, 1555],
-        [2136, 2144],
-        [2169, 2171],
-        [2263, 2265],
-        [2293, 2298],
         [2353, 3785],
         [7813, 7906],
-        [7911, 9397],
+        [7911, 7911],
+        [7913, 9397],
         [9408, 9443],
         [9452, 9466],
         [9475, 9561],
         [9563, 9567],
         [9921, 11867],
+    ]
+
+    l2_based_combo_packages = [
+        [2136, 2144],
+        [2169, 2171],
+        [2263, 2265],
+        [2293, 2298],
+        [7912, 7912]
     ]
 
     all_l3_packages = [
@@ -103,6 +108,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
     # Hence we are defining here exclusively such that its not part of the basic packages, but gets added to the list when we are updating for "priviledged_client"
     exclusive_priviledged_client_package_range = [
         *premium_packages,
+        *l2_based_combo_packages,   # L2 based combo packages : 'PT_11'
         [2121, 2135],               # Combo/Tri L2 packages
         [2145, 2153],               # Combo/Tri L2 packages
         [2163, 2168],               # Combo/Tri L2 packages
