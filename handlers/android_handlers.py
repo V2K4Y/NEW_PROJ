@@ -452,6 +452,21 @@ class GenericHandler(BaseHandler):
                     WHERE SLC.ID = $1 AND GUM.user_id = $2;
                     ''' % self.eg_hosttable_prefix
                 db_result_meeting_data = await connection.fetchrow(q, live_class_schedule_id, self.current_user)
+
+                # Update the attendee count in the table
+                q = '''
+                    SELECT COUNT(1)
+                    FROM eg_zoom_scheduled_class_attendee_data
+                    WHERE zoom_schedule_id = $1 AND attendee_user_id = $2;
+                    '''
+                user_already_added = await connection.fetchval(q, live_class_schedule_id, self.current_user)
+                if not user_already_added:
+                    q = '''
+                        INSERT INTO eg_zoom_scheduled_class_attendee_data(zoom_schedule_id, attendee_user_id)
+                        VALUES($1, $2);
+                        '''
+                    await connection.execute(q, live_class_schedule_id, self.current_user)
+
             if db_result_meeting_data is None:
                 return self.write_api_response("", False, "Invalid schedule data")
             elif db_result_meeting_data['host_join_time'] is None:
@@ -459,7 +474,7 @@ class GenericHandler(BaseHandler):
             else:
                 meeting_autorenew_time =  db_result_meeting_data['host_join_time'] + timedelta(seconds=int(os.getenv('MAX_ZOOM_MEETING_SECONDS_BEFORE_AUTORENEW')))
                 response_ds = {
-                    'zoom_user_id': db_result_meeting_data['zoom_user_id'],
+                    'host_zoom_user_id': db_result_meeting_data['zoom_user_id'],
                     'meeting_autorenew_time': str(meeting_autorenew_time)
                 }
                 return self.write_api_response(response_ds)
