@@ -9969,7 +9969,10 @@ class LiveClasses(BaseHandler):
             return self.render('wl_admin/live_classes_home.html',  rdata=self.eg_hosttable_meta)
 
         elif action == "host_live_class":
-            self.set_header("cross-origin-resource-policy", "*")
+            # Adding the below headers is important to enable "cross-origin isolation" so that zoom web client can use
+            # "SharedArrayBuffer" feature in Google chrome. Otherwise not adding them leads to host video not being visible to the host.
+            # Reference: https://marketplace.zoom.us/docs/sdk/overview/improve-performance
+            self.set_header("Cross-Origin-Resource-Policy", "*")
             self.set_header("Cross-Origin-Embedder-Policy", "require-corp")
             self.set_header("Cross-Origin-Opener-Policy", "same-origin")
             return self.render('wl_admin/zoom_live_session.html',  rdata=self.eg_hosttable_meta)
