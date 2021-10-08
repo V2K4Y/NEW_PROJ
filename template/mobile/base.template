@@ -962,7 +962,7 @@
         $(".school_footer a, sub_menu li").hover(function(){
             $(this).css("color", "#b4231e");
         }, function(){
-            $(this).css("color", "#dddddd");
+            $(this).css("color", "#a1a7ad");
         });
     }
     </script>
