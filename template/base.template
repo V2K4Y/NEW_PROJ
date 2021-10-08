@@ -415,7 +415,7 @@
                     <div class="row menu_row">
                         <div class="col-xs-12 col-sm-12 col-md-3">
                             <div class="addrss">
-                                <p id="eg_footer_logo"><a target="_self" itemprop="url" href="/" rel="home"><img data-src="{{ r_data['logo_footer'] }}" alt="{{ r_data['name_brand'] }}" class="logo1 lozad"></a></p>
+                                <p class="eg_footer_logo"><a target="_self" itemprop="url" href="/" rel="home"><img data-src="{{ r_data['logo_footer'] }}" alt="{{ r_data['name_brand'] }}" class="logo1 lozad"></a></p>
                                 <p class="info"><b class="lang" key="mail">Mail</b> &nbsp; 
                                     {% if r_data.get('whitelabel_priviledge_client') %}
                                     <a target="_self" onclick="ga.getAll()[0].send('event', 'Hyperlink - Email', 'Click', 'Not a Lead');" href="mailto:{{ r_data['contact_email'] }}">{{ r_data['contact_email'] }}</a>
@@ -888,7 +888,7 @@
             "font-weight": "600"
         });
         $(".school_footer a").css("color", "#a1a7ad");
-        $(".school_footer, #eg_footer_logo, .eg-footer-social, .download_app").css('filter', 'invert(1)');
+        $(".school_footer, .eg_footer_logo, .eg-footer-social, .download_app").css('filter', 'invert(1)');
         $(".school_footer a, sub_menu li").hover(function(){
             $(this).css("color", "#b4231e");
         }, function(){
