@@ -601,7 +601,7 @@
                     </div>
                     {% else %}
                         {% if r_data.get('android_main_app_url') %}
-                        <div class="info" style="margin-top:30px;">
+                        <div class="info download_app" style="margin-top:30px;">
                             <a target="_blank" itemprop="url" href="{{ r_data['android_main_app_url'] }}"><img  data-src="{{ static_url('images/google_play.png') }}" class="GoogleApp_Mob_link lozad" data-was-processed="true"></a>
                         </div>
                         {% end %}
@@ -951,6 +951,19 @@
         $("#footer_item_about_us").html("Services");
         $("#footer_article_heading_student").html("SCHOLARSHIP");
         $("#footer_article_heading_business").html("PARTNER WITH US");
+    } else if(window.location.host === "mocktests.thecatalystz.com"){
+        $(".school_footer").css('background-color', '#000000');
+        $(".info b, .footer_heading").css({
+            "color": "#dddddd",
+            "font-weight": "600"
+        });
+        $(".school_footer a").css("color", "#a1a7ad");
+        $(".school_footer, .eg-footer-social, .download_app, .eg_footer_logo").css('filter', 'invert(1)');
+        $(".school_footer a, sub_menu li").hover(function(){
+            $(this).css("color", "#b4231e");
+        }, function(){
+            $(this).css("color", "#a1a7ad");
+        });
     }
     </script>
 </body>
