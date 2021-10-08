@@ -927,11 +927,12 @@ function genrateSectionDataHtmlForTestConfiguration() {
     $('#ajax_loader').fadeIn();
     setTimeout(() => {
         let test_config_sections_data = PARSED_TEST_CONFIG_DATA['sections'];
-        let selected_section_indexes = [];
+        let selected_section_indexes = {};
         $('#fetch_test_config_modal input[type="checkbox"]:checked').each(function(){
-            selected_section_indexes.push($(this).val());
+            let sec_idx = $(this).val();
+            selected_section_indexes[sec_idx] = $(`input[name="custom_sec_time_${sec_idx}"]`).val();
         });
-        if (selected_section_indexes.length == 0) {
+        if (Object.keys(selected_section_indexes).length == 0) {
             $('#ajax_loader').fadeOut();
             $('#no_section_selected_error_msg').html('Select atleast one section').fadeIn(1000).delay(2000).fadeOut();
             return;
@@ -940,18 +941,20 @@ function genrateSectionDataHtmlForTestConfiguration() {
         PARSED_TEST_CONFIG_DATA['sections'] = {};
         let section_index = 0;
         $.each(test_config_sections_data, function(sec_indx, sec_data) {
-            if(selected_section_indexes.includes(sec_indx)){
+            if (Object.hasOwn(selected_section_indexes, sec_indx)) {
                 PARSED_TEST_CONFIG_DATA['sections'][section_index] = sec_data;
                 section_index += 1;
             }
         });
         let error_in_prev_sec = false;
         let test_lang_supported = PARSED_TEST_CONFIG_DATA.lang_supported;
-        let test_sec_timing = PARSED_TEST_CONFIG_DATA.sec_timing;
+        let test_sec_timing = PARSED_TEST_CONFIG_DATA.sec_timing || $('#enable_sec_timing').prop("checked");
         $('#duration').val(parseInt(PARSED_TEST_CONFIG_DATA.duration)/60);
         $('#lang_supported').val(test_lang_supported);
         if(test_sec_timing) {
-            $('#enable_sec_timing').trigger('click');
+            if (!$('#enable_sec_timing').prop("checked")) { // Here we check this condition because user can already check this feature manually. If we click again then this feature will be disabled
+                $('#enable_sec_timing').trigger('click');
+            }
         }
         let current_que_tag_row_index = QUE_TAG_COUNT;    // It is used for the count of available question tag rows added in all sections
         $.each(PARSED_TEST_CONFIG_DATA.sections, function(sec_index, sec_details) {
@@ -997,7 +1000,8 @@ function genrateSectionDataHtmlForTestConfiguration() {
             $(`#sec_que_template_${current_sec_index}`).val(sec_details.sec_qtmpl_list).trigger('change');
             $(`#sec_total_option_${current_sec_index}`).val(sec_details.total_option).trigger('change');
             if (test_sec_timing) {
-                $(`#sec_time_${current_sec_index}`).val(sec_details.sec_time / 60).trigger('change');
+                let sec_time = selected_section_indexes[current_sec_index] !== undefined ? selected_section_indexes[current_sec_index] : (sec_details.sec_time / 60);
+                $(`#sec_time_${current_sec_index}`).val(sec_time).trigger('change');
             }
 
             for (let tag_row_index = 0; tag_row_index < sec_details.topic_tag.length; tag_row_index++) {
@@ -1086,10 +1090,6 @@ function genrateSectionDataHtmlForTestConfiguration() {
 }
 
 function fetchTestConfiguration() {
-    if (!$(`#import_test_config_modal form`)[0].checkValidity()) {
-        $(`#import_test_config_modal form`).find(':submit').click();
-        return;
-    }
     $('#import_test_config_modal').modal('hide');
     $('#ajax_loader').fadeIn();
     let url = `/wl_admin/content/add_test?action=get_topic_wise_created_test_configuration_data&test_id=${$(`input[name="import_test_id"]`).val()}`;
@@ -1098,18 +1098,21 @@ function fetchTestConfiguration() {
             PARSED_TEST_CONFIG_DATA = JSON.parse(response.result.data);
             let section_data = PARSED_TEST_CONFIG_DATA['sections'];
             let sec_count = (Object.keys(section_data)).length;
+            let enable_sec_timing = $('#enable_sec_timing').prop("checked");
             let html = `
                 <tr>
-                    <th style="padding:1px 20px; text-align:center;">S.No.</th>
-                    <th style="padding:1px 20px; text-align:center;">Section Name</th>
-                    <th style="padding:1px 20px; text-align:center;">Select Section</th>
+                    <th>S.No.</th>
+                    <th>Section Name</th>
+                    ${enable_sec_timing ? '<th>Section time in minutes</th>' : ''}
+                    <th>Select Section</th>
                 </tr>`
             for(let sec_index = 0; sec_index < sec_count; sec_index++){
                 html += `
                     <tr>
-                        <td style="padding:2px 30px; text-align:center;">${sec_index + 1}</td>
-                        <td style="padding:2px 70px; text-align:center;">${section_data[sec_index]['sect_name'][1]}</td>
-                        <td style="padding:2px 70px; text-align:center;"><input type="checkbox" value="${sec_index}" checked></td>
+                        <td>${sec_index + 1}</td>
+                        <td>${section_data[sec_index]['sect_name'][1]}</td>
+                        ${enable_sec_timing ? `<td><input type="number" class="form-control" name="custom_sec_time_${sec_index}" value="${section_data[sec_index].sec_time / 60}" required /></td>` : ``}
+                        <td><input type="checkbox" value="${sec_index}" checked></td>
                     </tr>`;
             }
             $('#fetch_test_config_modal table').html(html);
