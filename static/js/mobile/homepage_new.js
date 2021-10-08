@@ -272,7 +272,7 @@
         }
 
         $scope.showTestseriesCard = function () {
-            let clients_portal = ["visankhya.com", "testseries.multitutor.in", "theperfectlearning.com", "mocktests.thecatalystz.com"];
+            let clients_portal = ["visankhya.com", "testseries.multitutor.in", "theperfectlearning.com"];
             return clients_portal.includes(window.location.host) ? false : true
         }
 
