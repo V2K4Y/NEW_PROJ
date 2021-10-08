@@ -888,7 +888,7 @@
             "font-weight": "600"
         });
         $(".school_footer a").css("color", "#a1a7ad");
-        $(".school_footer, .eg-footer-social, .download_app").css('filter', 'invert(1)');
+        $(".school_footer, #footer_logo a, .eg-footer-social, .download_app").css('filter', 'invert(1)');
         $(".school_footer a, sub_menu li").hover(function(){
             $(this).css("color", "#b4231e");
         }, function(){
