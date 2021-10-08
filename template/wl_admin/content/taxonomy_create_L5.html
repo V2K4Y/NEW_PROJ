@@ -52,6 +52,10 @@
         width: 3%;
         margin-top: 25%;
     }
+    th, td {
+        vertical-align: middle;
+        text-align: center;
+    }
 
 </style>
 <script src="https://html2canvas.hertzen.com/dist/html2canvas.js"></script>
@@ -307,10 +311,9 @@
                 <div class="modal-body">
                     <div>
                         <label for="test_id">Enter Test ID</label>
-                        <form>
+                        <form onsubmit="fetchTestConfiguration(); return false;">
                             <input type="number" class="form-control" name="import_test_id" min="1" required />
-                            <input type="submit" style="display:none;">
-                            <button class="btn btn-sm btn-primary mt-3" type="button" onclick="fetchTestConfiguration()">
+                            <button class="btn btn-sm btn-primary mt-3" type="submit">
                                 <i class="fa fa-dot-circle-o"></i>&nbsp; Submit
                             </button>
                         </form>
@@ -352,10 +355,12 @@
                     </button>
                 </div>
                 <div class="modal-body">
-                    <table class="table table-bordered" style="width:100%;">
-                    </table>
-                    <div id="no_section_selected_error_msg" style="color: red; align-self: center; font-weight: bold;" ></div>
-                    <button class="btn btn-sm btn-primary mt-3" type="button" onclick="genrateSectionDataHtmlForTestConfiguration()">Import Test</button>
+                    <form onsubmit="genrateSectionDataHtmlForTestConfiguration(); return false;">
+                        <table class="table table-bordered" style="width:100%;">
+                        </table>
+                        <div id="no_section_selected_error_msg" style="color: red; align-self: center; font-weight: bold;" ></div>
+                        <button class="btn btn-sm btn-primary mt-3" type="submit">Import Test</button>
+                    </form>
                 </div>
             </div>
         </div>
