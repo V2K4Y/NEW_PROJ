@@ -300,14 +300,17 @@ function generateQuestionTagRowHtml(sec_index) {
 
 function addMoreL4Tags(sec_index) {
     return `<div id='add_more_l4_tags_${sec_index}'>
-                <div class="form-group row" id="que_tag_selected_l2_${SEC_LEVEL_ROW_COUNT}">
+                <div class="form-group row" id="que_tag_selected_l2_${SEC_LEVEL_ROW_COUNT}_${sec_index}">
                     <div class="col-md-4">
                         <div>
                             <label class="text-center hide-label-${SEC_LEVEL_ROW_COUNT}" style="font-weight: bold;">Search Level 2 Exams</label>
                         </div>
                         <div>
-                            <select class="form-control disable_${SEC_LEVEL_ROW_COUNT}_${sec_index}" id="select_l2_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}" name="selected_l2_exams_${sec_index}" onchange="generateL3SelectTagAtSectionLevelForTopicWise(${sec_index})" required>
+                            <select class="form-control disable_${SEC_LEVEL_ROW_COUNT}_${sec_index}" id="select_l2_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}" name="${getSelectedL2L3L4RowInputName('selected_l2_exams', SEC_LEVEL_ROW_COUNT, sec_index)}" onchange="generateL3SelectTagAtSectionLevelForTopicWise(${sec_index})" required>
                             </select>
+                        </div>
+                        <div>
+                            <input type="checkbox" class="mt-3 disable_${SEC_LEVEL_ROW_COUNT}_${sec_index}" id="check_all_L2_${SEC_LEVEL_ROW_COUNT}_${sec_index}" onclick="enableDisableL3L4('${SEC_LEVEL_ROW_COUNT}', '${sec_index}', 2)" name="${getSelectedL2L3L4RowInputName('check_all_L2', SEC_LEVEL_ROW_COUNT, sec_index)}" disabled>
                         </div>
                     </div>
                     <div class="col-md-4">
@@ -315,16 +318,20 @@ function addMoreL4Tags(sec_index) {
                             <label class="text-center hide-label-${SEC_LEVEL_ROW_COUNT}" style="font-weight: bold;">Search Level 3 Exams</label>
                         </div>
                         <div>
-                            <select class="form-control disable_${SEC_LEVEL_ROW_COUNT}_${sec_index}" id="select_l3_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}" name="selected_l3_exams_${sec_index}" onchange="generateL4SelectTagAtSectionLevelForTopicWise(${sec_index})" required disabled>
+                            <select class="form-control disable_${SEC_LEVEL_ROW_COUNT}_${sec_index}" id="select_l3_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}" name="${getSelectedL2L3L4RowInputName('selected_l3_exams', SEC_LEVEL_ROW_COUNT, sec_index)}" onchange="generateL4SelectTagAtSectionLevelForTopicWise(${sec_index})" required disabled>
                             </select>
-                        </div> 
+                        </div>
+                        <div>
+                            <input type="checkbox" class="mt-3 disable_${SEC_LEVEL_ROW_COUNT}_${sec_index}" id="check_all_L3_${SEC_LEVEL_ROW_COUNT}_${sec_index}" name="${getSelectedL2L3L4RowInputName('check_all_L3', SEC_LEVEL_ROW_COUNT, sec_index)}" onclick="enableDisableL3L4('${SEC_LEVEL_ROW_COUNT}', '${sec_index}', 3)" disabled>
+                        </div>
                     </div>
                     <div class="col-md-3">
                         <div>
                             <label class="text-center hide-label-${SEC_LEVEL_ROW_COUNT}" style="font-weight: bold;">Search Level 4 Exams</label>
                         </div>
                         <div>
-                            <select class="form-control"  id="select_l4_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}" name="selected_l4_exams_${sec_index}" required disabled>
+                            <input type="hidden" name="selected_levels_in_section_${sec_index}" value="${SEC_LEVEL_ROW_COUNT}">
+                            <select class="form-control disable_${SEC_LEVEL_ROW_COUNT}_${sec_index}"  id="select_l4_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}" name="${getSelectedL2L3L4RowInputName('selected_l4_exams', SEC_LEVEL_ROW_COUNT, sec_index)}" required disabled>
                             </select>
                         </div>
                     </div>
@@ -363,7 +370,7 @@ function initializeTopicTagSelect2(html_node_id, data = []) {
 function initializeSectionalL2ExamSelect2(html_node_id, data = []) {
     let options = {
         ajax: {
-            url: "/wl_admin/content/add_test?action=get_l2_exams",
+            url: `/wl_admin/content/add_test?action=get_l2_exams`,
             type: "GET",
             delay: 400,    //This is used to stop ajax calling on every key press.
             data: function (params) {
@@ -372,8 +379,17 @@ function initializeSectionalL2ExamSelect2(html_node_id, data = []) {
                 };
             },
             processResults: function (response, params) {
+                let l2_exams_data = response.result.data;
+                if (Object.keys(VISITED_L2_AND_L3_IN_SECTION[SEC_COUNT - 1]).length){
+                    Object.keys(VISITED_L2_AND_L3_IN_SECTION[SEC_COUNT - 1]).forEach(function(L2_id, idx) {
+                        if (VISITED_L2_AND_L3_IN_SECTION[SEC_COUNT - 1][L2_id]['allow_all_selected_l2']){
+                            let index = l2_exams_data.findIndex(exam => exam.id == L2_id);
+                            l2_exams_data.splice(index,1);
+                        }
+                    })
+                }
                 return {
-                    results: response.result.data
+                    results: l2_exams_data
                 };
             },
         },
@@ -385,45 +401,111 @@ function initializeSectionalL2ExamSelect2(html_node_id, data = []) {
         templateSelection: formatTagsInputSelection
     }
     $(html_node_id).select2(options);
+    if ($(`#check_all_L2_${SEC_LEVEL_ROW_COUNT}_${SEC_COUNT-1}`).is(":checked")){
+        $(`#select_l2_exams_${SEC_LEVEL_ROW_COUNT}_${SEC_COUNT-1}`).attr('onchange', `enableAddMoreL4AndEnableQueTag(${SEC_COUNT-1})`);
+    }
 }
 
 function getTagRowInputName(name_prefix, sec_index, que_tag_row_index) {
     return `${name_prefix}_${sec_index}_${que_tag_row_index}`;
 }
 
+function getSelectedL2L3L4RowInputName(name_prefix, row_number, sec_index) {
+    return `${name_prefix}_${row_number}_${sec_index}`;
+}
 
 function generateL3SelectTagAtSectionLevelForTopicWise(sec_index){
+    $(`#select_l2_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).on('select2:selecting', function (evt) {
+        let previous_L2_id = $(this).val();
+        if (previous_L2_id in VISITED_L2_AND_L3_IN_SECTION[sec_index]){
+            if (VISITED_L2_AND_L3_IN_SECTION[sec_index][previous_L2_id]['allow_all_selected_l2'] || Object.keys(VISITED_L2_AND_L3_IN_SECTION[sec_index][previous_L2_id]).length === 1){
+                delete VISITED_L2_AND_L3_IN_SECTION[sec_index][previous_L2_id];
+            } else {
+                let L3_id = $(`#select_l3_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).val();
+                if (Object.keys(VISITED_L2_AND_L3_IN_SECTION[sec_index][previous_L2_id]).length || L3_id){
+                    delete VISITED_L2_AND_L3_IN_SECTION[sec_index][previous_L2_id][L3_id];
+                }
+            }
+        }
+    });
     let L2_id = $(`#select_l2_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).val();
+    $(`#check_all_L3_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).prop('checked', false);
+    if (!L2_id || $(`#check_all_L2_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).is(":checked")){
+        return false;
+    }
+    if (!(L2_id in VISITED_L2_AND_L3_IN_SECTION[sec_index])){
+        $(`#check_all_L2_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).removeAttr("disabled");
+    }
+
     if(!(L2_id in VISITED_L2_AND_L3_IN_SECTION[sec_index])){
-        VISITED_L2_AND_L3_IN_SECTION[sec_index][L2_id] = {};
+        VISITED_L2_AND_L3_IN_SECTION[sec_index][L2_id] = {
+            "allow_all_selected_l2" : false
+        };
     }
     $.ajax({
         type: 'GET',
         url: `/admin/updateAjaxL3?L2_id=${L2_id}`,
         async: false,
         success: function (resp) {
-            let visited_l3s = [];
-            $.each(VISITED_L2_AND_L3_IN_SECTION[sec_index][L2_id], function(L3, L4_list) {
-                if (L4_list.length) {
-                    visited_l3s.push(L3);
-                }
-            }); 
+            let visited_l3s = Object.keys(VISITED_L2_AND_L3_IN_SECTION[sec_index][L2_id]);
             let data = [];
             $.each(JSON.parse(resp), function(index, val) {
                 if(!(visited_l3s.includes(String(val[0])))) {
                     data.push({id: val[0], text: val[1]})
                 }
             });
+            $(`#select_l3_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).empty().trigger('change')
             $(`#select_l3_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).select2({placeholder: "Search Level 3 Exam Name", data: data});
         }
     });
     $(`#select_l3_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).val('').trigger('change');
     $(`#select_l3_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).removeAttr('disabled');
+    $(`#check_all_L3_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).prop("disabled", true);
+}
+
+function enableDisableL3L4(level_selection_row_count, sec_index, level){
+    let L2_id = $(`#select_l2_exams_${level_selection_row_count}_${sec_index}`).val();
+    if ($(`#check_all_L${level}_${level_selection_row_count}_${sec_index}`).is(":checked")){
+        for (let i = level+1; i <= 4; i++){
+            $(`#select_l${i}_exams_${level_selection_row_count}_${sec_index}`).val("").trigger('change');
+            $(`#select_l${i}_exams_${level_selection_row_count}_${sec_index}`).attr("disabled", true);
+        }
+        if (level == 2){
+            $(`#check_all_L3_${level_selection_row_count}_${sec_index}`).attr("disabled", true);
+            $(`#check_all_L3_${level_selection_row_count}_${sec_index}`).prop('checked', false);
+            VISITED_L2_AND_L3_IN_SECTION[sec_index][L2_id] = {};
+            VISITED_L2_AND_L3_IN_SECTION[sec_index][L2_id]['allow_all_selected_l2'] = true;
+        } else {
+            let L3_id = $(`#select_l3_exams_${level_selection_row_count}_${sec_index}`).val();
+            VISITED_L2_AND_L3_IN_SECTION[sec_index][L2_id][L3_id] = [];
+        }
+        $(`#que_tags_${QUE_TAG_COUNT - 1}`).removeAttr('disabled');
+        $(`#add_more_L4`).prop('disabled', false).fadeIn();
+    } else{
+        if ($(`#select_l2_exams_${level_selection_row_count}_${sec_index}`).val() != null){
+            $(`#select_l${level+1}_exams_${level_selection_row_count}_${sec_index}`).removeAttr('disabled');
+            if (level == 2){
+                VISITED_L2_AND_L3_IN_SECTION[sec_index][L2_id]['allow_all_selected_l2'] = false;
+                generateL3SelectTagAtSectionLevelForTopicWise(sec_index);
+            } else if (level == 3) {
+                generateL4SelectTagAtSectionLevelForTopicWise(sec_index);
+            }
+        }
+        if (level_selection_row_count == 0){
+            $(`#add_more_L4`).prop('disabled', false).fadeOut();
+        }
+        $(`#que_tags_${QUE_TAG_COUNT - 1}`).prop('disabled', true);
+    }
 }
 
 function generateL4SelectTagAtSectionLevelForTopicWise(sec_index){
+    let L2_id = $(`#select_l2_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).val();
     let L3_id = $(`#select_l3_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).val();
-    if(!L3_id){
+    $(`#check_all_L3_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).removeAttr("disabled");
+    if(L3_id && !(L3_id in VISITED_L2_AND_L3_IN_SECTION[sec_index][L2_id])){
+        VISITED_L2_AND_L3_IN_SECTION[sec_index][L2_id][L3_id] = [];
+    }
+    if(!L3_id || $(`#check_all_L3_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).is(":checked")){
         return false;
     }
     $.ajax({
@@ -440,29 +522,45 @@ function generateL4SelectTagAtSectionLevelForTopicWise(sec_index){
     });
     $(`#select_l4_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).val('').trigger('change');
     $(`#select_l4_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).removeAttr('disabled');
-    $(`#select_l4_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).attr('onchange', "enableAddMoreL4AndEnableQueTag()");
+    $(`#select_l4_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).attr('onchange', `enableAddMoreL4AndEnableQueTag(${SEC_COUNT-1})`);
 }
 
-function enableAddMoreL4AndEnableQueTag(){
-    $(`#add_more_L4`).prop('disabled', true);    
+function enableAddMoreL4AndEnableQueTag(sec_index){
+    let L2_id = $(`#select_l2_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).val();
+    let L3_id = $(`#select_l3_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).val();
+    $(`#add_more_L4`).prop('disabled', true);
     $(`#que_tags_${QUE_TAG_COUNT - 1}`).prop('disabled', true);
-    if (!$('#myForm')[0].checkValidity()) {
-        $('#myForm input[type="submit"]').click();
-        return;
-    } else {
+    if ($('#myForm')[0].checkValidity()) {
         $(`#que_tags_${QUE_TAG_COUNT - 1}`).removeAttr('disabled');
         $(`#add_more_L4`).prop('disabled', false).fadeIn();
     }
+    VISITED_L2_AND_L3_IN_SECTION[sec_index][L2_id][L3_id] = $(`#select_l4_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).val();
 }
 
 function addMoreRowInputTags(sec_index){
     let L2_id = $(`#select_l2_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).val();
     let L3_id = $(`#select_l3_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).val();
-    if(L2_id && L3_id) {
-        if(!(L3_id in VISITED_L2_AND_L3_IN_SECTION[sec_index][L2_id])){
-            VISITED_L2_AND_L3_IN_SECTION[sec_index][L2_id][L3_id] = [];
+    if ($(`#check_all_L2_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).is(":checked")){
+        $(`#select_l2_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}, #check_all_L2_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).prop('disabled', 'true');
+        if (!(L2_id in VISITED_L2_AND_L3_IN_SECTION[sec_index])){
+            VISITED_L2_AND_L3_IN_SECTION[sec_index][L2_id] = {
+                'allow_all_selected_l2': true
+            };
+        } else {
+            VISITED_L2_AND_L3_IN_SECTION[sec_index][L2_id] = {};
+            VISITED_L2_AND_L3_IN_SECTION[sec_index][L2_id]['allow_all_selected_l2'] = true;
         }
-        VISITED_L2_AND_L3_IN_SECTION[sec_index][L2_id][L3_id] = $(`#select_l4_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).val();
+    } else if ($(`#check_all_L3_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).is(":checked")){
+        $(`#select_l2_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}, #check_all_L2_${SEC_LEVEL_ROW_COUNT}_${sec_index}, #select_l3_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}, #check_all_L3_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).prop('disabled', 'true');
+        VISITED_L2_AND_L3_IN_SECTION[sec_index][L2_id][L3_id] = []
+    } else {
+        $(`.disable_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).prop('disabled', 'true');
+        if (L2_id && L3_id){
+            if(!(L3_id in VISITED_L2_AND_L3_IN_SECTION[sec_index][L2_id])){
+                VISITED_L2_AND_L3_IN_SECTION[sec_index][L2_id][L3_id] = [];
+            }
+            VISITED_L2_AND_L3_IN_SECTION[sec_index][L2_id][L3_id] = $(`#select_l4_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).val();
+        }
     }
     $(`.disable_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).prop('disabled', true);  // disable L2 $ L3 for previous tag , user only change l4 now
     SEC_LEVEL_ROW_COUNT += 1;
@@ -474,6 +572,7 @@ function addMoreRowInputTags(sec_index){
         </button>`;
     $(`#cross_button_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).append(html);
     $(`.hide-label-${SEC_LEVEL_ROW_COUNT}`).remove();
+    $(`#cross_button_${SEC_LEVEL_ROW_COUNT-1}_${sec_index}`).children().prop('disabled', true)
     $(`#add_more_L4`).prop('disabled', true);
     $(`#que_tags_${QUE_TAG_COUNT - 1}`).prop('disabled', true);
     initializeSectionalL2ExamSelect2(`#select_l2_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}`);
@@ -488,7 +587,7 @@ function addInputFieldsInTagRow(sec_index) {
     if(Object.keys(TAG_DIFFICULTY_MAPPING).length === ($('#que_tags_0 option').length - 1) && Object.keys(TAG_DIFFICULTY_MAPPING).length != 0) {
         return generateAlert(false, `All "Question Tags" already selected!`);
     }
-        
+
     let tag_row_html = `
         <div class="form-group row" id="que_tag_div_${QUE_TAG_COUNT}">
             <div class="col-md-2">
@@ -553,8 +652,7 @@ function addInputFieldsInTagRow(sec_index) {
 }
 
 function updateQuestions(tag_row, sec_index) {
-    $(`#add_more_l4_tags_${sec_index} select`).attr('disabled', 'disabled');
-    $(`#add_more_l4_tags_${sec_index} button`).attr('disabled', 'disabled');
+    $(`#add_more_l4_tags_${sec_index} select, #add_more_l4_tags_${sec_index} input, #add_more_l4_tags_${sec_index} button`).attr('disabled', 'disabled');
     $('#add_more_L4').remove();
     $(`.topic_tag_details_${QUE_TAG_COUNT - 1}`).removeAttr('disabled');   // remove attribute disabled when any topic tag is selected 
     $(`#select_l2_exams_${sec_index}`).attr("disabled", true);
@@ -568,12 +666,20 @@ function updateQuestions(tag_row, sec_index) {
     let que_template = $(`#que_template_${tag_row}`).val();
     let allowed_total_max_option = $(`#total_option_${tag_row}`).val();
     let selected_l4_exams = [];
+    let selected_l3_exams = [];
+    let selected_l2_exams = [];
     if (!$(`#check_all_exam_${sec_index}`).prop('checked')){
-        $(`select[name=selected_l4_exams_${sec_index}]`).each(function() {
-            $(this).val().forEach(function(l4_id){
-                selected_l4_exams.push(parseInt(l4_id));
-            });
-        });
+        for (let i = 0; i <= SEC_LEVEL_ROW_COUNT; i++){
+            if ($(`#check_all_L2_${i}_${sec_index}`).is(":checked")){
+                selected_l2_exams.push(parseInt($(`select[name=selected_l2_exams_${i}_${sec_index}]`).val()));
+            } else if ($(`#check_all_L3_${i}_${sec_index}`).is(":checked")){
+                selected_l3_exams.push(parseInt($(`select[name=selected_l3_exams_${i}_${sec_index}]`).val()));
+            } else { 
+                $(`select[name=selected_l4_exams_${i}_${sec_index}]`).each(function() {
+                    selected_l4_exams.concat($(this).val().map(Number));
+                });
+            }
+        }
     }
     let difficulty_level = $(`#que_difficulty_${tag_row}`).val();
     let lang_supported = $('#lang_supported').val();
@@ -584,9 +690,17 @@ function updateQuestions(tag_row, sec_index) {
         "allowed_total_max_option": allowed_total_max_option,
         "l2_id": $('#L2').val(),
         "l3_id": $('#L3').val(),
-        "que_template": JSON.stringify(que_template),
-        "selected_l4_exams": JSON.stringify(selected_l4_exams)
+        "que_template": JSON.stringify(que_template)
     };
+    if (selected_l2_exams){
+        data["selected_l2_exams"] = JSON.stringify(selected_l2_exams);
+    }
+    if (selected_l3_exams){
+        data["selected_l3_exams"] = JSON.stringify(selected_l3_exams);
+    }
+    if (selected_l4_exams){
+        data["selected_l4_exams"] = JSON.stringify(selected_l4_exams);
+    }
 
     if (que_template) {
         if (!que_template.includes("1") && !que_template.includes("2")){
@@ -652,23 +766,48 @@ function confirmQuestion(tag_row) {
     }
 }
 
-function removeL4TagRow(CUR_SEC_LEVEL_ROW_COUNT, sec_index){
-    let L2_id = $(`#select_l2_exams_${CUR_SEC_LEVEL_ROW_COUNT}_${sec_index}`).val();
-    let L3_id = $(`#select_l3_exams_${CUR_SEC_LEVEL_ROW_COUNT}_${sec_index}`).val();
-    $(`#que_tag_selected_l2_${CUR_SEC_LEVEL_ROW_COUNT}`).remove();
+function removeL4TagRow(cur_sec_level_row_count, sec_index){
+    let L2_id = $(`#select_l2_exams_${cur_sec_level_row_count}_${sec_index}`).val();
+    let L3_id = $(`#select_l3_exams_${cur_sec_level_row_count}_${sec_index}`).val();
+    $(`#que_tag_selected_l2_${cur_sec_level_row_count}_${sec_index}`).remove();
     $(`#add_more_L4`).prop('disabled', false).fadeIn();
-    if(L2_id && L3_id) {
-        VISITED_L2_AND_L3_IN_SECTION[sec_index][L2_id][L3_id] = [];
-    }
-    if($(`select[name=selected_l4_exams_${sec_index}]`).length === 1) {
-        $(`.disable_0_${sec_index}`).removeAttr('disabled');          // enable if there are only one l4_tag_row
-    }
-    if (!$('#myForm')[0].checkValidity()) {
-        $('#myForm input[type="submit"]').click();
-        return;
+    if ($(`#check_all_L2_${cur_sec_level_row_count}_${sec_index}`).is(":checked")){
+        delete VISITED_L2_AND_L3_IN_SECTION[sec_index][L2_id];
+    } else if ($(`#check_all_L3_${cur_sec_level_row_count}_${sec_index}`).is(":checked")){
+        delete VISITED_L2_AND_L3_IN_SECTION[sec_index][L2_id][L3_id];
     } else {
-        $(`#que_tags_${QUE_TAG_COUNT - 1}`).removeAttr('disabled');
+        if (L2_id && L3_id) {
+            if (Object.keys(VISITED_L2_AND_L3_IN_SECTION[sec_index][L2_id]).length <= 2){
+                delete VISITED_L2_AND_L3_IN_SECTION[sec_index][L2_id];
+            } else {
+                delete VISITED_L2_AND_L3_IN_SECTION[sec_index][L2_id][L3_id];
+            }
+        } else if (L2_id){
+            if (L2_id in VISITED_L2_AND_L3_IN_SECTION[sec_index]){
+                if (Object.keys(VISITED_L2_AND_L3_IN_SECTION[sec_index][L2_id]).length === 1){
+                    delete VISITED_L2_AND_L3_IN_SECTION[sec_index][L2_id];
+                }
+            }
+        }
     }
+    if ($(`#check_all_L2_${cur_sec_level_row_count-1}_${sec_index}`).is(":checked")){
+        $(`#select_l2_exams_${cur_sec_level_row_count-1}_${sec_index}, #check_all_L2_${cur_sec_level_row_count-1}_${sec_index}`).removeAttr('disabled');
+    } else if ($(`#check_all_L3_${cur_sec_level_row_count-1}_${sec_index}`).is(":checked")){
+        $(`#select_l2_exams_${cur_sec_level_row_count-1}_${sec_index}, #check_all_L2_${cur_sec_level_row_count-1}_${sec_index}, #select_l3_exams_${cur_sec_level_row_count-1}_${sec_index}, #check_all_L3_${cur_sec_level_row_count-1}_${sec_index}`).removeAttr('disabled')
+    } else {
+        $(`.disable_${cur_sec_level_row_count-1}_${sec_index}`).removeAttr('disabled');
+    }
+    $(`#cross_button_${SEC_LEVEL_ROW_COUNT-1}_${sec_index}`).children().removeAttr('disabled');
+    $(`#que_tags_${QUE_TAG_COUNT - 1}`).removeAttr('disabled');
+    let prev_L2_id = $(`#select_l2_exams_${cur_sec_level_row_count - 1}_${sec_index}`).val();
+    if (!VISITED_L2_AND_L3_IN_SECTION[sec_index][prev_L2_id].allow_all_selected_l2){
+        for (let added_l3_ids in VISITED_L2_AND_L3_IN_SECTION[sec_index][prev_L2_id]){
+            if (VISITED_L2_AND_L3_IN_SECTION[sec_index][prev_L2_id][added_l3_ids] instanceof Array && VISITED_L2_AND_L3_IN_SECTION[sec_index][prev_L2_id][added_l3_ids].length === 0){
+                $(`#check_all_L2_${cur_sec_level_row_count-1}_${sec_index}`).prop('disabled', true);
+            }
+        }
+    }
+    SEC_LEVEL_ROW_COUNT -= 1
 }
 
 function removeTagRow(tag_row, sec_index) {
@@ -1020,7 +1159,7 @@ function genrateSectionDataHtmlForTestConfiguration() {
                     if (selected_l2_ids.length) {
                         l4_tag_count = 0;
                         $.each(selected_source_exams, function(l2, l3_ids){
-                            $.each(l3_ids, function(l3, l4_ids){
+                            if (Object.keys(l3_ids).length === 0){
                                 if(l4_tag_count !== 0){
                                     $(`#add_more_L4`).trigger('click');
                                 }
@@ -1038,15 +1177,42 @@ function genrateSectionDataHtmlForTestConfiguration() {
                                         data = resp.result.data
                                     );
                                     $(l2_exams_select_node).val(l2).trigger('change');
-                                    // select L3
-                                    let l3_exams_select_node = `#select_l3_exams_${l4_tag_count}_${current_sec_index}`;
-                                    $(l3_exams_select_node).val(l3).trigger('change');
-                                    // select L4
-                                    let l4_exams_select_node = `#select_l4_exams_${l4_tag_count}_${current_sec_index}`;
-                                    $(l4_exams_select_node).val(l4_ids).trigger('change');
                                 });
+                                $(`#check_all_L2_${l4_tag_count}_${current_sec_index}`).prop('checked', true);
                                 l4_tag_count += 1;
-                            });
+                            } else {
+                                $.each(l3_ids, function(l3, l4_ids){
+                                    if(l4_tag_count !== 0){
+                                        $(`#add_more_L4`).trigger('click');
+                                    }
+                                    // select L2
+                                    $.ajax({
+                                        url: `/wl_admin/content/add_test?action=get_l2_name`,
+                                        data: {
+                                            'l2_ids': JSON.stringify(selected_l2_ids)
+                                        },
+                                        async: false
+                                    }).done(function(resp) {
+                                        let l2_exams_select_node = `#select_l2_exams_${l4_tag_count}_${current_sec_index}`;
+                                        initializeSectionalL2ExamSelect2(
+                                            l2_exams_select_node,
+                                            data = resp.result.data
+                                        );
+                                        $(l2_exams_select_node).val(l2).trigger('change');
+                                        // select L3
+                                        let l3_exams_select_node = `#select_l3_exams_${l4_tag_count}_${current_sec_index}`;
+                                        $(l3_exams_select_node).val(l3).trigger('change');
+                                        // select L4
+                                        if (l4_ids.length !== 0){
+                                            let l4_exams_select_node = `#select_l4_exams_${l4_tag_count}_${current_sec_index}`;
+                                            $(l4_exams_select_node).val(l4_ids).trigger('change');
+                                        } else{
+                                            $(`#check_all_L3_${l4_tag_count}_${current_sec_index}`).prop('checked', true);
+                                        }
+                                    });
+                                    l4_tag_count += 1;
+                                });
+                            }
                         });
                     }
                 }
