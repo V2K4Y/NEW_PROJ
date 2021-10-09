@@ -107,7 +107,9 @@ async def addLanguageCodeInL5s(db_commit):
 
         qdata = json.dumps(qdata)
         answers = json.dumps(answers)
-        lang_supported = json.dumps(list(set(lang_supported)))
+        lang_supported = list(set(lang_supported))
+        lang_supported.sort()
+        lang_supported = json.dumps(lang_supported)
         sol_passage = json.dumps(sol_passage) if sol_passage else None
 
         if db_commit:
