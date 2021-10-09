@@ -927,12 +927,15 @@ function genrateSectionDataHtmlForTestConfiguration() {
     $('#ajax_loader').fadeIn();
     setTimeout(() => {
         let test_config_sections_data = PARSED_TEST_CONFIG_DATA['sections'];
-        let selected_section_indexes = {};
+        let selected_section_index_and_sec_time_mapping = {};
+        let final_selected_section_order_list = [];
+
         $('#fetch_test_config_modal input[type="checkbox"]:checked').each(function(){
             let sec_idx = $(this).val();
-            selected_section_indexes[sec_idx] = $(`input[name="custom_sec_time_${sec_idx}"]`).val();
+            selected_section_index_and_sec_time_mapping[sec_idx] = $(`input[name="custom_sec_time_${sec_idx}"]`).val();
+            final_selected_section_order_list.push(sec_idx);
         });
-        if (Object.keys(selected_section_indexes).length == 0) {
+        if (Object.keys(selected_section_index_and_sec_time_mapping).length == 0) {
             $('#ajax_loader').fadeOut();
             $('#no_section_selected_error_msg').html('Select atleast one section').fadeIn(1000).delay(2000).fadeOut();
             return;
@@ -940,12 +943,13 @@ function genrateSectionDataHtmlForTestConfiguration() {
         $('#fetch_test_config_modal').modal('hide');
         PARSED_TEST_CONFIG_DATA['sections'] = {};
         let section_index = 0;
-        $.each(test_config_sections_data, function(sec_indx, sec_data) {
-            if (Object.hasOwn(selected_section_indexes, sec_indx)) {
-                PARSED_TEST_CONFIG_DATA['sections'][section_index] = sec_data;
+        for (let i = 0; i < final_selected_section_order_list.length; i++) {
+            let sec_indx = final_selected_section_order_list[i];
+            if (Object.hasOwn(test_config_sections_data, sec_indx)) {
+                PARSED_TEST_CONFIG_DATA['sections'][section_index] = test_config_sections_data[sec_indx];
                 section_index += 1;
             }
-        });
+        }
         let error_in_prev_sec = false;
         let test_lang_supported = PARSED_TEST_CONFIG_DATA.lang_supported;
         let test_sec_timing = PARSED_TEST_CONFIG_DATA.sec_timing || $('#enable_sec_timing').prop("checked");
@@ -1000,7 +1004,7 @@ function genrateSectionDataHtmlForTestConfiguration() {
             $(`#sec_que_template_${current_sec_index}`).val(sec_details.sec_qtmpl_list).trigger('change');
             $(`#sec_total_option_${current_sec_index}`).val(sec_details.total_option).trigger('change');
             if (test_sec_timing) {
-                let sec_time = selected_section_indexes[current_sec_index] !== undefined ? selected_section_indexes[current_sec_index] : (sec_details.sec_time / 60);
+                let sec_time = selected_section_index_and_sec_time_mapping[current_sec_index] !== undefined ? selected_section_index_and_sec_time_mapping[current_sec_index] : (sec_details.sec_time / 60);
                 $(`#sec_time_${current_sec_index}`).val(sec_time).trigger('change');
             }
 
@@ -1116,6 +1120,8 @@ function fetchTestConfiguration() {
                     </tr>`;
             }
             $('#fetch_test_config_modal table').html(html);
+            $("#fetch_test_config_modal table").tableDnD();
+
             $('#fetch_test_config_modal h4').html(`Select Sections to Import (Test ID: ${$(`input[name="import_test_id"]`).val()})`)
             $('#fetch_test_config_modal').modal();
         }

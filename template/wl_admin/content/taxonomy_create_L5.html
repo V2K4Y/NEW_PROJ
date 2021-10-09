@@ -355,6 +355,10 @@
                     </button>
                 </div>
                 <div class="modal-body">
+                    <button class="btn btn-ghost-light active mb-2">
+                        <i class="fa fa-lightbulb-o" style="color: #4dbd74;"></i>&nbsp;
+                        Drag and Drop sections in the below table first column to reorder
+                    </button>
                     <form onsubmit="genrateSectionDataHtmlForTestConfiguration(); return false;">
                         <table class="table table-bordered" style="width:100%;">
                         </table>
@@ -381,6 +385,7 @@
 
 
 {% block resources_footer %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/TableDnD/1.0.3/jquery.tablednd.min.js"></script>
 <script src="{{ static_url('js/wl_admin/qs_taxonomy_update.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/content/taxonomy_create_L5.js') }}"></script>
 <script src="{{ static_url('js/select2.full.min.js') }}"></script>
