@@ -1862,7 +1862,7 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
 
 class TaxonomyCreateL5(BaseHandler):
     # this function fetch all the questions count and it's details at test by question topic 
-    async def fetchQuestionsByQuestionsTopicId(self, l2_id, l3_id, difficulty_level, question_from_selected_l4_ids, tag_id, lang_supported, que_template, allowed_total_max_option, show_count = False, limit = 0) :        
+    async def fetchQuestionsByQuestionsTopicId(self, l2_id, l3_id, difficulty_level, question_from_selected_l2_ids, question_from_selected_l3_ids, question_from_selected_l4_ids, tag_id, lang_supported, que_template, allowed_total_max_option, show_count = False, limit = 0):
         current_affairs_tag_id = 443
         # CASE: Need questions data list for tag_id 443 ( Current Affairs )
         q_group_by_test_date_created, q_order_by_test_date_created, q_join_test_meta = "", "", ""
@@ -1886,12 +1886,25 @@ class TaxonomyCreateL5(BaseHandler):
 
         # CASE: limit
         q_limit = "LIMIT %s" % limit if limit else ''
+        optional_q_selected_exam_levels = list()
+
+        # CASE: Selective Level 2 exams
+        if question_from_selected_l2_ids:
+            question_from_selected_l2_ids = list(map(int, question_from_selected_l2_ids))
+            q = "L3.exam_id = ANY($%s::INT[])" % (len(optional_q_args) + optional_argument_start_idx)
+            optional_q_selected_exam_levels.append(q); optional_q_args.append(question_from_selected_l2_ids)
+
+        # CASE: Selective Level 3 exams
+        if question_from_selected_l3_ids:
+            question_from_selected_l3_ids = list(map(int, question_from_selected_l3_ids))
+            q = "L3.ID = ANY($%s::INT[])" % (len(optional_q_args) + optional_argument_start_idx)
+            optional_q_selected_exam_levels.append(q); optional_q_args.append(question_from_selected_l3_ids)
 
         # CASE: Selective Level 4 exams
         if question_from_selected_l4_ids:
             question_from_selected_l4_ids = list(map(int, question_from_selected_l4_ids))
             q = "L4.ID = ANY($%s::INT[])" % (len(optional_q_args) + optional_argument_start_idx)
-            optional_q.append(q); optional_q_args.append(question_from_selected_l4_ids)
+            optional_q_selected_exam_levels.append(q); optional_q_args.append(question_from_selected_l4_ids)
 
         # CASE: difficulty_level
         if isinstance(difficulty_level, int):
@@ -1923,6 +1936,8 @@ class TaxonomyCreateL5(BaseHandler):
             optional_q.append(q); optional_q_args.append(que_signatures)
             
         # Merge the cases
+        if optional_q_selected_exam_levels:
+            optional_q.append("(%s)" % (' OR '.join(optional_q_selected_exam_levels)))
         optional_q = ' AND '.join(optional_q)
         mod_optional_q = " AND %s" % optional_q if optional_q else ""    
         
@@ -1949,8 +1964,8 @@ class TaxonomyCreateL5(BaseHandler):
                             INNER JOIN eg_tests AS L5 ON L5.ID = EGQTM.l5_id
                             INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
                             INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
-                            INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
-                            INNER JOIN eg_l2_id_global_question_tags_mapping AS EGL2GQTM ON EGL2GQTM.l2_id = L2.ID
+                            INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
+                            INNER JOIN eg_l2_id_global_question_tags_mapping AS EGL2GQTM ON EGL2GQTM.l2_id = L3.exam_id
                             WHERE ETM.origin_wl_id = ANY($5::INT[]) AND ETM.qc_completed = 100 AND ETM.qc_review_completed >= 20 AND ETM.topic_wise_test IS NULL AND EGQTM.que_topic_id = $1 AND EGQTM.lang_id = ANY($2::INT[]) AND EGQTM.que_signature IS NOT NULL %s
                             GROUP BY EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id
                             HAVING COUNT(distinct EGQTM.lang_id) = $3
@@ -2036,6 +2051,8 @@ class TaxonomyCreateL5(BaseHandler):
             l2_id = int(self.get_argument('l2_id'))
             l3_id = int(self.get_argument('l3_id'))
             tag_id = int(self.get_argument('tag_id'))
+            question_from_selected_l2_ids = escape.json_decode(self.get_argument('selected_l2_exams'))
+            question_from_selected_l3_ids = escape.json_decode(self.get_argument('selected_l3_exams'))
             question_from_selected_l4_ids = escape.json_decode(self.get_argument('selected_l4_exams'))
             que_template = escape.json_decode(self.get_argument('que_template'))
             difficulty_level = self.get_argument('difficulty_level', None)
@@ -2046,7 +2063,7 @@ class TaxonomyCreateL5(BaseHandler):
                 allowed_total_max_option = int(allowed_total_max_option)
             
             # fetch questions count
-            que_count = await self.fetchQuestionsByQuestionsTopicId(l2_id, l3_id, difficulty_level, question_from_selected_l4_ids, tag_id, lang_supported, que_template, allowed_total_max_option, show_count=True) 
+            que_count = await self.fetchQuestionsByQuestionsTopicId(l2_id, l3_id, difficulty_level, question_from_selected_l2_ids, question_from_selected_l3_ids, question_from_selected_l4_ids, tag_id, lang_supported, que_template, allowed_total_max_option, show_count=True) 
             return self.write_api_response(que_count)
 
         elif action == 'get_l2_exams':
@@ -2063,7 +2080,7 @@ class TaxonomyCreateL5(BaseHandler):
 
             primary_search_keyword = '%'+primary_search_keyword.lower()+'%'
             async with self.settings['pool'].acquire() as connection:
-                q = 'SELECT ID, exam_name FROM eg_exams WHERE level = 2 and exam_name ILIKE $1;'
+                q = 'SELECT ID, exam_name FROM eg_exams WHERE level = 2 AND exam_name ILIKE $1;'
                 match_l2_exams = await connection.fetch(q, primary_search_keyword)
 
             # Create and return API response
@@ -2136,7 +2153,6 @@ class TaxonomyCreateL5(BaseHandler):
         '''
         mode = self.get_body_argument('mode', None)
 
-
         if mode == 'test_by_question_topic':
             lang_supported = list(map(int, self.get_arguments('lang_supported')))
             test_duration = int(self.get_body_argument('duration'))
@@ -2179,7 +2195,9 @@ class TaxonomyCreateL5(BaseHandler):
             }
             while True:
                 tag_ids_in_section = self.get_body_arguments('tag_ids_in_section_%s' % (sect_index))
-               
+                selected_levels_in_section = self.get_body_arguments('selected_levels_in_section_%s' % (sect_index))
+                question_from_selected_l2_ids, question_from_selected_l3_ids, question_from_selected_l4_ids = list(), list(), list()
+
                 # It is also possible that user made the test from this mode but didn't select any question tag so we break the loop at starting if no tag is found
                 if len(tag_ids_in_section) == 0:
                     break
@@ -2189,22 +2207,24 @@ class TaxonomyCreateL5(BaseHandler):
                         'topic_tag': list(),
                         'selected_source_exams': dict()
                     }
+                question_from_selected_l2_l3_l4_ids = dict()
+                # selected_levels_in_section is used to check the conditional arguement which is only present when user want questions from selected exams otherwise by default it will select from all exams
+                for row in selected_levels_in_section:
+                    selected_l2_exams = self.get_body_arguments("selected_l2_exams_%s_%s" % (row, sect_index))
+                    selected_l3_exams = self.get_body_arguments("selected_l3_exams_%s_%s" % (row, sect_index))
+                    selected_l4_exams = self.get_body_arguments("selected_l4_exams_%s_%s" % (row, sect_index))
 
-                selected_l4_exams = "selected_l4_exams_%s" % (sect_index)    #selected_l4_exams is used to check the conditional arguement which is only present when user want questions from selected exams otherwise by default it will select from all exams
-                if selected_l4_exams in self.request.arguments:
-                    question_from_selected_l4_ids = list(map(int, self.get_body_arguments(selected_l4_exams)))
-                    question_from_selected_l2_l3_l4_ids = dict()
-                    async with self.settings['pool'].acquire() as connection:
-                        q = "SELECT parent_id, exam_id, ARRAY_AGG(ID) AS l4_ids FROM eg_sections WHERE ID = ANY($1::INT[]) GROUP BY parent_id, exam_id;"
-                        db_result_L2_L3_L4_mapping_details = await connection.fetch(q, question_from_selected_l4_ids)
+                    question_from_selected_l2_ids = question_from_selected_l2_ids + selected_l2_exams
+                    question_from_selected_l3_ids = question_from_selected_l3_ids + selected_l3_exams
+                    question_from_selected_l4_ids = question_from_selected_l4_ids + selected_l4_exams
 
-                    for _ in db_result_L2_L3_L4_mapping_details :
-                        if _['exam_id'] not in question_from_selected_l2_l3_l4_ids :
-                            question_from_selected_l2_l3_l4_ids[_['exam_id']] = dict() 
-                        question_from_selected_l2_l3_l4_ids[_['exam_id']][_['parent_id']] = _['l4_ids']
+                    for selected_l2_id in selected_l2_exams:
+                        if selected_l2_id not in question_from_selected_l2_l3_l4_ids:
+                            question_from_selected_l2_l3_l4_ids[selected_l2_id] = dict()
+                        for selected_l3_id in selected_l3_exams:
+                            question_from_selected_l2_l3_l4_ids[selected_l2_id][selected_l3_id] = selected_l4_exams
 
-                    topic_wise_created_test_configuration['sections'][sect_index]['selected_source_exams'] = question_from_selected_l2_l3_l4_ids
-
+                topic_wise_created_test_configuration['sections'][sect_index]['selected_source_exams'] = question_from_selected_l2_l3_l4_ids
 
                 sect_name = {ls: self.get_body_argument('sect_name_%s_%s' % (sect_index, ls)) for ls in lang_supported}
                 pos_marks_list =  list(map(float, self.get_body_arguments('mark_pos_%s' % (sect_index))))
@@ -2254,7 +2274,7 @@ class TaxonomyCreateL5(BaseHandler):
                     }
                     topic_wise_created_test_configuration['sections'][sect_index]['topic_tag'].append(tag_details)
                     # fetch questions details
-                    db_result_questions_data = await self.fetchQuestionsByQuestionsTopicId(L2_id, L3_id, difficulty_level, question_from_selected_l4_ids, que_tag, lang_supported, que_template_list, total_options_allowed, limit=required_questions) # pass count = 0 as we need the question details
+                    db_result_questions_data = await self.fetchQuestionsByQuestionsTopicId(L2_id, L3_id, difficulty_level, question_from_selected_l2_ids, question_from_selected_l3_ids, question_from_selected_l4_ids, que_tag, lang_supported, que_template_list, total_options_allowed, limit=required_questions) # pass count = 0 as we need the question details
                     # In this loop we restructure data as per que_dist_json as used in DynamicTestCreation
                     for row in db_result_questions_data:
                         if row['l5_id'] not in temp_que_dist_data_json:
