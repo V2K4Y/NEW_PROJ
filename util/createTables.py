@@ -2834,6 +2834,7 @@ CREATE TABLE eg_l2_user_mapping (
                                     4 : Subjective Numeric
                                     5 : Subjective Non-Numeric
     • total_option             : Total options in question
+    • last_updated             : Store the Date in TIMESTAMP Format when question is updated or created.
 '''
 eg_global_question_tag_mapping = '''
 CREATE TABLE eg_global_question_tag_mapping (

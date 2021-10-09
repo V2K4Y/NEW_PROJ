@@ -67,9 +67,10 @@ async def main():
                                 que_hash = getHashedString(que_node, answer, que_data, lang_key, sec_node)
                                 hashed_questions_data.append([l5_id, sec_id, q_id, int(lang_key), que_hash])
 
+                print(">>> Updating que_signature")
                 q = '''
                     UPDATE eg_global_question_tag_mapping
-                    SET que_signature = $5, last_updated = NOW() AT TIME ZONE 'UTC'
+                    SET que_signature = $5
                     WHERE l5_id = $1 AND sec_id = $2 AND q_id = $3 AND lang_id = $4;
                     '''
                 await connection.executemany(q, hashed_questions_data)
