@@ -7387,7 +7387,7 @@ class GenericHandler(BaseHandler):
                     LEFT JOIN eg_zoom_scheduled_class_attendee_data AS SCAD ON SCAD.zoom_schedule_id = SLC.ID
                     WHERE SLC.origin_wl_id = $1 AND GUM.user_id = $2 AND SLC.meeting_scheduled_date BETWEEN $4 AND $5
                     GROUP BY SLC.ID, EU.user_name
-                    ORDER BY SLC.meeting_scheduled_date DESC;
+                    ORDER BY SLC.meeting_scheduled_date;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 db_result_data = await connection.fetch(q, self.eg_hosttable_prefix, self.current_user, minimum_allowed_scheduled_time_without_host, schedule_date_start, schedule_date_end)
             response_ds = [
