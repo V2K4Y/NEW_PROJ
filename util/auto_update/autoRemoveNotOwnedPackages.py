@@ -793,6 +793,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'exclude_packages': getRange(mega_packages),     # Client doesn't want mega package
             'package_owned_ranges': None
         },
+        # exam.studyathome.org
+        672 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
         # onlinetest.studyplanet.net
         673 : {
             'allow_only_owned_packs': True,
