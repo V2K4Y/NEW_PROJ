@@ -7,11 +7,9 @@
     html [type="button"] {
         -webkit-appearance: none;
     }
-
     select {
         border: none;
     }
-    
     .egAlertTop {
         position: fixed;
         top: 60px;
@@ -19,11 +17,9 @@
         left: 50%;
         transform: translateX(-50%);
     }
-
     .modal-body li {
         margin-bottom: 10px;
     }
-
     @media (min-width: 768px) {
         .pull-left-md {
             float: left;
@@ -53,8 +49,8 @@
         margin-top: 25%;
     }
     th, td {
-        vertical-align: middle;
-        text-align: center;
+        vertical-align: middle !important;
+        text-align: center !important;
     }
 
 </style>
@@ -310,9 +306,9 @@
                 </div>
                 <div class="modal-body">
                     <div>
-                        <label for="test_id">Enter Test ID</label>
+                        <label for="import_test_id">Enter Test ID</label>
                         <form onsubmit="fetchTestConfiguration(); return false;">
-                            <input type="number" class="form-control" name="import_test_id" min="1" required />
+                            <input type="number" class="form-control" id="import_test_id" min="1" required />
                             <button class="btn btn-sm btn-primary mt-3" type="submit">
                                 <i class="fa fa-dot-circle-o"></i>&nbsp; Submit
                             </button>
@@ -346,7 +342,7 @@
 <!-- fetch test configuration modal -->
 <div class="row" style="z-index: 1;">
     <div class="modal fade" id="fetch_test_config_modal" tabindex="-1" role="dialog" aria-labelledby="fetch_test_config_modal" style="display: none;" aria-hidden="true">
-        <div class="modal-dialog modal-info" role="document">
+        <div class="modal-dialog modal-info modal-lg" role="document">
             <div class="modal-content">
                 <div class="modal-header">
                     <h4 class="modal-title"></h4>
@@ -355,10 +351,10 @@
                     </button>
                 </div>
                 <div class="modal-body">
-                    <button class="btn btn-ghost-light active mb-2">
+                    <div class="col-md-12 alert alert-info text-center mb-2">
                         <i class="fa fa-lightbulb-o" style="color: #4dbd74;"></i>&nbsp;
                         Drag and Drop sections in the below table first column to reorder
-                    </button>
+                    </div>
                     <form onsubmit="genrateSectionDataHtmlForTestConfiguration(); return false;">
                         <table class="table table-bordered" style="width:100%;">
                         </table>
