@@ -13,20 +13,17 @@ LISTENING_AGENTS_PORTS = ['8001', '8002', '8003']
 PYTHON_PATH = 'python'
 MAX_PLUGGABLE_IMPORT_PROCESSES = 5
 
+import subprocess
+import logging, os, asyncio
+from datetime import datetime, timedelta
+
+import aiohttp
 from dotenv import load_dotenv
 import tornado.ioloop
 from tornado.web import RequestHandler
-import aiohttp
-from aiohttp.client_exceptions import ClientConnectionError
-import logging
-from os.path import dirname, join, exists
-import os, glob
-import subprocess
-import asyncio
-from datetime import datetime, timedelta
 from dateutil import tz
 
-dotenv_path = join(dirname(__file__), '.env')
+dotenv_path = os.path.join(os.path.dirname(__file__), '.env')
 load_dotenv(dotenv_path)
 
 logging.basicConfig(format='[%(asctime)s] p%(thread)s {%(filename)s:%(lineno)d} %(levelname)s - %(message)s',
@@ -50,7 +47,7 @@ class BroadcaseUpdateToAppServers(RequestHandler):
                     logger.info('Broadasting upstream at: %s' % upstream_url)
                     await session.post(upstream_url, data=payload)
                     logger.info('  | Success')
-                except ClientConnectionError as err:
+                except aiohttp.client_exceptions.ClientConnectionError as err:
                     logger.error(' | %s', err.strerror)
 
 
@@ -72,10 +69,10 @@ class PluggableImportProcess(RequestHandler):
 class ImportDocxProcess(RequestHandler):
     async def post(self):
         ##############################################################
-        import_id       = self.get_body_argument('import_id')
-        user_cookie    = self.get_body_argument('user_cookie')
-        testDataJson    = self.get_body_argument('testDataJson')
-        PYTHON_PATH     = 'python'
+        import_id    = self.get_body_argument('import_id')
+        user_cookie  = self.get_body_argument('user_cookie')
+        testDataJson = self.get_body_argument('testDataJson')
+        PYTHON_PATH  = 'python'
         #############################################################
         service_file = 'handlers/services/import_docx.py'
         cmd = [PYTHON_PATH, service_file, import_id, user_cookie , testDataJson]
@@ -156,6 +153,7 @@ async def cronService():
     # Sleeping for a minute then calling the cronService again
     await asyncio.sleep(60)
     tornado.ioloop.IOLoop.current().add_callback(cronService)
+
 
 if __name__ == '__main__':
     application = Application(os.getenv('BROADCAST_AGENT_PORT'))
