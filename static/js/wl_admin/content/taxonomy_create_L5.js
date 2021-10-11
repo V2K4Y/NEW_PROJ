@@ -609,10 +609,10 @@ function addInputFieldsInTagRow(sec_index) {
                 <input class="form-control topic_tag_details_${QUE_TAG_COUNT}" id="que_required_${QUE_TAG_COUNT}" name="${getTagRowInputName('que_required', sec_index, QUE_TAG_COUNT)}" type="number" min="1" required>
             </div>
             <div class="col-md-1">
-                <select class="form-control select topic_tag_details_${QUE_TAG_COUNT}" id="pos_mark_${QUE_TAG_COUNT}" name="${getTagRowInputName('pos_mark', sec_index, QUE_TAG_COUNT)}" required></select>
+                <select class="form-control select topic_tag_marks topic_tag_details_${QUE_TAG_COUNT}" id="pos_mark_${QUE_TAG_COUNT}" name="${getTagRowInputName('pos_mark', sec_index, QUE_TAG_COUNT)}"></select>
             </div>
             <div class="col-md-1">
-                <select class="form-control select topic_tag_details_${QUE_TAG_COUNT}" id="neg_mark_${QUE_TAG_COUNT}" name="${getTagRowInputName('neg_mark', sec_index, QUE_TAG_COUNT)}" required></select>
+                <select class="form-control select topic_tag_marks topic_tag_details_${QUE_TAG_COUNT}" id="neg_mark_${QUE_TAG_COUNT}" name="${getTagRowInputName('neg_mark', sec_index, QUE_TAG_COUNT)}"></select>
             </div>
             <div class="col-md-1">
                 <input type="hidden" name="tag_ids_in_section_${sec_index}" value="${QUE_TAG_COUNT}"/>
@@ -755,7 +755,7 @@ function confirmQuestion(tag_row) {
         return;
     }
     // Disable the input fiels
-    $(`.topic_tag_details_${tag_row}, #que_tags_${tag_row}`).prop('disabled', true);
+    $(`.topic_tag_details_${tag_row}, #que_tags_${tag_row}`).not('.topic_tag_marks').prop('disabled', true);
     $(`.remove_button`).removeAttr('disabled');
     // Add tag and difficulty  to TAG_DIFFICULTY_MAPPING so that we can check for unique difficulty while adding more questions
     if (TAG_DIFFICULTY_MAPPING[selected_tag]) {
@@ -928,6 +928,9 @@ function getSectName(sec_index) {
 }
 
 function submitCheck() {
+    if (MODE === "test_by_question_topic") {
+        $('.topic_tag_marks').attr('required', true);
+    }
     if ( !$('#myForm')[0].checkValidity() ) {
         $("#myForm input[type='submit']").click();
         return;
@@ -1066,15 +1069,19 @@ function genrateSectionDataHtmlForTestConfiguration() {
     $('#ajax_loader').fadeIn();
     setTimeout(() => {
         let test_config_sections_data = PARSED_TEST_CONFIG_DATA['sections'];
-        let selected_section_index_and_sec_time_mapping = {};
+        let selected_section_index_and_sec_details_mapping = {};
         let final_selected_section_order_list = [];
 
         $('#fetch_test_config_modal input[type="checkbox"]:checked').each(function(){
             let sec_idx = $(this).val();
-            selected_section_index_and_sec_time_mapping[sec_idx] = $(`input[name="custom_sec_time_${sec_idx}"]`).val();
+            selected_section_index_and_sec_details_mapping[sec_idx] = {
+                'sec_time': $(`input[name="custom_sec_time_${sec_idx}"]`).val(),
+                'pos_marks_list': $(`#custom_sec_pos_marks_${sec_idx}`).val().map(Number),
+                'neg_marks_list': $(`#custom_sec_neg_marks_${sec_idx}`).val().map(Number)
+            }
             final_selected_section_order_list.push(sec_idx);
         });
-        if (Object.keys(selected_section_index_and_sec_time_mapping).length == 0) {
+        if (Object.keys(selected_section_index_and_sec_details_mapping).length == 0) {
             $('#ajax_loader').fadeOut();
             $('#no_section_selected_error_msg').html('Select atleast one section').fadeIn(1000).delay(2000).fadeOut();
             return;
@@ -1105,6 +1112,8 @@ function genrateSectionDataHtmlForTestConfiguration() {
                 return;
             }
             let current_sec_index = SEC_COUNT;
+            let pos_marks_list = selected_section_index_and_sec_details_mapping[current_sec_index]['pos_marks_list'] ? selected_section_index_and_sec_details_mapping[current_sec_index]['pos_marks_list'] : sec_details.pos_marks_list;
+            let neg_marks_list = selected_section_index_and_sec_details_mapping[current_sec_index]['neg_marks_list'] ? selected_section_index_and_sec_details_mapping[current_sec_index]['neg_marks_list'] : sec_details.neg_marks_list;
             let pos_marks_json = [];
             let neg_marks_json = [];
 
@@ -1115,7 +1124,7 @@ function genrateSectionDataHtmlForTestConfiguration() {
                 $(`input[name="sect_name_${current_sec_index}_${lang_code}"]`).val(sect_name);
             });
 
-            $.each(sec_details.pos_marks_list, function(idx, mark_pos) {
+            $.each(pos_marks_list, function(idx, mark_pos) {
                 pos_marks_json.push({
                     id: mark_pos,
                     text: mark_pos,
@@ -1124,7 +1133,7 @@ function genrateSectionDataHtmlForTestConfiguration() {
             });
             $(`#mark_pos_${current_sec_index}`).select2({ data: pos_marks_json});
 
-            $.each(sec_details.neg_marks_list, function(idx, mark_neg) {
+            $.each(neg_marks_list, function(idx, mark_neg) {
                 neg_marks_json.push({
                     id: mark_neg,
                     text: mark_neg,
@@ -1143,7 +1152,7 @@ function genrateSectionDataHtmlForTestConfiguration() {
             $(`#sec_que_template_${current_sec_index}`).val(sec_details.sec_qtmpl_list).trigger('change');
             $(`#sec_total_option_${current_sec_index}`).val(sec_details.total_option).trigger('change');
             if (test_sec_timing) {
-                let sec_time = selected_section_index_and_sec_time_mapping[current_sec_index] !== undefined ? selected_section_index_and_sec_time_mapping[current_sec_index] : (sec_details.sec_time / 60);
+                let sec_time = selected_section_index_and_sec_details_mapping[current_sec_index]['sec_time'] !== undefined ? selected_section_index_and_sec_details_mapping[current_sec_index]['sec_time'] : (sec_details.sec_time / 60);
                 $(`#sec_time_${current_sec_index}`).val(sec_time).trigger('change');
             }
 
@@ -1262,7 +1271,7 @@ function genrateSectionDataHtmlForTestConfiguration() {
 function fetchTestConfiguration() {
     $('#import_test_config_modal').modal('hide');
     $('#ajax_loader').fadeIn();
-    let url = `/wl_admin/content/add_test?action=get_topic_wise_created_test_configuration_data&test_id=${$(`input[name="import_test_id"]`).val()}`;
+    let url = `/wl_admin/content/add_test?action=get_topic_wise_created_test_configuration_data&test_id=${$(`#import_test_id`).val()}`;
     $.get(url, function(response) {
         if(response.status) {
             PARSED_TEST_CONFIG_DATA = JSON.parse(response.result.data);
@@ -1274,22 +1283,38 @@ function fetchTestConfiguration() {
                     <th>S.No.</th>
                     <th>Section Name</th>
                     ${enable_sec_timing ? '<th>Section time in minutes</th>' : ''}
+                    <th>+ve marks</th>
+                    <th>-ve marks</th>
                     <th>Select Section</th>
                 </tr>`
+
             for(let sec_index = 0; sec_index < sec_count; sec_index++){
+                let pos_marks_select_tag_opt_html = '';
+                let neg_marks_select_tag_opt_html = '';
+                let pos_marks_list = section_data[sec_index].pos_marks_list;
+                let neg_marks_list = section_data[sec_index].neg_marks_list;
+                for (let i=0; i<pos_marks_list.length; i++ ) {
+                    pos_marks_select_tag_opt_html += `<option value="${pos_marks_list[i]}" selected>${pos_marks_list[i]}</option>`;
+                }
+                for (let i=0; i<neg_marks_list.length; i++ ) {
+                    neg_marks_select_tag_opt_html += `<option value="${neg_marks_list[i]}" selected>${neg_marks_list[i]}</option>`;
+                }
                 html += `
                     <tr>
                         <td>${sec_index + 1}</td>
                         <td>${section_data[sec_index]['sect_name'][1]}</td>
                         ${enable_sec_timing ? `<td><input type="number" class="form-control" name="custom_sec_time_${sec_index}" value="${section_data[sec_index].sec_time / 60}" required /></td>` : ``}
+                        <td><select class="form-control question_marks" multiple="true" id="custom_sec_pos_marks_${sec_index}" required>${pos_marks_select_tag_opt_html}</select></td>
+                        <td><select class="form-control question_marks" multiple="true" id="custom_sec_neg_marks_${sec_index}" required>${pos_marks_select_tag_opt_html}</select></td>
                         <td><input type="checkbox" value="${sec_index}" checked></td>
                     </tr>`;
             }
             $('#fetch_test_config_modal table').html(html);
             $("#fetch_test_config_modal table").tableDnD();
 
-            $('#fetch_test_config_modal h4').html(`Select Sections to Import (Test ID: ${$(`input[name="import_test_id"]`).val()})`)
+            $('#fetch_test_config_modal h4').html(`Select Sections to Import (Test ID: ${$(`#import_test_id`).val()})`)
             $('#fetch_test_config_modal').modal();
+            initializeSelect2();
         }
         else{
             generateAlert(false, response.msg);
