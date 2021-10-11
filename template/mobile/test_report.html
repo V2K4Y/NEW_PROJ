@@ -163,9 +163,10 @@
             </div>
 
             <div class="row mb-4">
-                <div class="col">
-                    <button ng-click="toogle_div('close')" ng-if="show_one" data-toggle="modal" data-target="#reviewModal" style="width: 100%;" class=" btn btn-sm btn-primary shadow-sm"><i class="fas fa-file-alt text-white-50"
-									style="font-size:2rem;padding-right:8px;vertical-align:middle;"></i> <span ng-bind="vernacularStaticTextContent['content'][4]"></span> </button>
+                <div class="col" ng-if="!hide_view_solution_section">
+                    <button ng-click="toogle_div('close')" ng-if="show_one" data-toggle="modal" data-target="#reviewModal" style="width: 100%;" class=" btn btn-sm btn-primary shadow-sm">
+                        <i class="fas fa-file-alt text-white-50" style="font-size:2rem;padding-right:8px;vertical-align:middle;"></i> <span ng-bind="vernacularStaticTextContent['content'][4]"></span>
+                    </button>
                 </div>
             </div>
 
@@ -708,7 +709,7 @@
         </div>
         <!-- performance second part end -->
     </div>
-    <div class="col-xs-12 my-5">
+    <div class="col-xs-12 my-5" ng-if="!hide_view_solution_section">
         <div style="text-align: center; padding-bottom: 20px; padding-top: 10px;">
             <!-- <button class="btn btn-lg" style="width: 100%; color: black; font-weight: bold;" onclick="window.open('/my_report/pdf/' + location.pathname.split('/')[3])">Download Report</button> -->
             <!-- <button class="btn btn-lg" style="width: 100%; color: black; font-weight: bold;" ng-click="downloadReportPDF()" ng-disabled="ongoingDownloadPDF" ng-bind="vernacularStaticTextContent['content'][3]"></button> -->
