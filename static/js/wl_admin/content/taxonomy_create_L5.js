@@ -1305,7 +1305,7 @@ function fetchTestConfiguration() {
                         <td>${section_data[sec_index]['sect_name'][1]}</td>
                         ${enable_sec_timing ? `<td><input type="number" class="form-control" name="custom_sec_time_${sec_index}" value="${section_data[sec_index].sec_time / 60}" required /></td>` : ``}
                         <td><select class="form-control question_marks" multiple="true" id="custom_sec_pos_marks_${sec_index}" required>${pos_marks_select_tag_opt_html}</select></td>
-                        <td><select class="form-control question_marks" multiple="true" id="custom_sec_neg_marks_${sec_index}" required>${pos_marks_select_tag_opt_html}</select></td>
+                        <td><select class="form-control question_marks" multiple="true" id="custom_sec_neg_marks_${sec_index}" required>${neg_marks_select_tag_opt_html}</select></td>
                         <td><input type="checkbox" value="${sec_index}" checked></td>
                     </tr>`;
             }
