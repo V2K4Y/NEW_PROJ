@@ -2730,7 +2730,7 @@ class UserProfileHandler(BaseHandler):
                             INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                             INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
                             INNER JOIN eg_%s_exam_subscription AS LL0 ON LL0.ID = L0.ID
-                            WHERE L2.ID = ANY($1::int[]) AND L4.origin_wl_id = ANY($2::int[]) AND ETM.test_free
+                            WHERE L2.ID = ANY($1::int[]) AND L4.origin_wl_id = ANY($2::int[]) AND ETM.origin_wl_id = ANY($2::int[]) AND ETM.visibility = 9 AND ETM.test_free;
                             ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                         free_tests = await connection.fetch(q, exam_ids, allowed_origin_wl_ids)
 
