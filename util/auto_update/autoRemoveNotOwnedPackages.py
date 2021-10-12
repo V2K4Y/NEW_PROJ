@@ -810,6 +810,12 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *all_l2_packages
             ]
         },
+        # mocktests.thecatalystz.com
+        709 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [937, 939, 941, 943, 945, 947, 949, 951, 953, 955, 957, 959, 961, 965, 967, 969, 971, 973, 978, 981, 1488, 2157, 11884],     # Client doesn't want 30 days packages
+            'package_owned_ranges': None
+        },
         # ugcnettbr.talentblazer.in
         710 : {
             'allow_only_owned_packs': False,
