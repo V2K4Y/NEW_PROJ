@@ -416,6 +416,9 @@ body {
   height: 100%;
   padding: 0 0 0 5px;
 }
+.exams_description a {
+  cursor: pointer;
+}
 /*new css end*/
 @media (min-width: 280px) and (max-width: 767px) {
   #sidebar,#sidebar.fixed {
