@@ -1655,6 +1655,12 @@ CREATE TABLE eg_whitelabel_clients (
 );
 '''
 
+'''
+Optional key added in table:
+    • url_refund_policy
+        Used to save the URL of refund policy page.
+'''
+
 eg_whitelabel_client_meta = '''
 CREATE TABLE eg_whitelabel_client_meta (
     ID SERIAL NOT NULL,

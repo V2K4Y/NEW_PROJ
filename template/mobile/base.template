@@ -611,17 +611,20 @@
             <div class="eg_copyright_section">
                 <ul class="eg_copyright_menu">
                     {% if r_data.get('whitelabel_priviledge_client') %}
-                    <li><a target="_blank" itemprop="url" href="https://edugorilla.com/disclaimer/" class="lang" key="disclaimer">Disclaimer</a><span class="dividersMobo">|</span></li>
-                    <li><a target="_blank" itemprop="url" href="https://edugorilla.com/terms-and-conditions/" class="lang" key="TndC">Terms and Conditions</a><span class="dividersMobo">|</span></li>
-                    <li><a target="_blank" itemprop="url" href="https://edugorilla.com/our-code-of-ethics/" class="lang" key="ethics">Our Code of ethics</a><span class="dividersMobo">|</span></li>
-                    <li><a target="_blank" itemprop="url" href="https://edugorilla.com/privacy-policy-2/" class="lang" key="privacypolicy">Privacy Policy</a><span class="dividersMobo">|</span></li>
-                    <li><a target="_blank" itemprop="url" href="https://edugorilla.com/copyright-2/" class="lang" key="copyright">Copyright</a><span class="dividersMobo">|</span></li>
-                    <li><a target="_blank" itemprop="url" href="https://edugorilla.com/return-refund-policy/" class="lang" key="returnpolicy">Return Policy</a><span class="dividersMobo">|</span></li>
+                    <li><a target="_blank" itemprop="url" href="https://edugorilla.com/disclaimer/" class="lang" key="disclaimer">Disclaimer</a></li>
+                    <li><a target="_blank" itemprop="url" href="https://edugorilla.com/terms-and-conditions/" class="lang" key="TndC">Terms and Conditions</a></li>
+                    <li><a target="_blank" itemprop="url" href="https://edugorilla.com/our-code-of-ethics/" class="lang" key="ethics">Our Code of ethics</a></li>
+                    <li><a target="_blank" itemprop="url" href="https://edugorilla.com/privacy-policy-2/" class="lang" key="privacypolicy">Privacy Policy</a></li>
+                    <li><a target="_blank" itemprop="url" href="https://edugorilla.com/copyright-2/" class="lang" key="copyright">Copyright</a></li>
+                    <li><a target="_blank" itemprop="url" href="https://edugorilla.com/return-refund-policy/" class="lang" key="returnpolicy">Return Policy</a></li>
                     <li><a target="_blank" itemprop="url" href="/sitemap.xml" class="lang" key="sitemap" >Sitemap</a></li>
                     {% else %}
-                    <li><a target="_blank" itemprop="url" href="{{ r_data['url_disclaimer'] }}">Disclaimer</a><span class="dividersMobo">|</span></li>
-                    <li><a target="_blank" itemprop="url" href="{{ r_data['url_terms_and_conditions'] }}">Terms and Conditions</a><span class="dividersMobo">|</span></li>
-                    <li><a target="_blank" itemprop="url" href="{{ r_data['url_privacy_policy'] }}">Privacy Policy</a>{% if r_data.get('url_sitemap')%}<span class="dividersMobo">|</span>{% end %}</li>
+                    <li><a target="_blank" itemprop="url" href="{{ r_data['url_disclaimer'] }}">Disclaimer</a></li>
+                    <li><a target="_blank" itemprop="url" href="{{ r_data['url_terms_and_conditions'] }}">Terms and Conditions</a></li>
+                    <li><a target="_blank" itemprop="url" href="{{ r_data['url_privacy_policy'] }}">Privacy Policy</a></li>
+                    {% if r_data.get('url_refund_policy')%}
+                    <li><a target="_blank" itemprop="url" href="{{ r_data['url_refund_policy'] }}">Refund Policy</a></li>
+                    {% end %}
                     {% if r_data.get('url_sitemap')%}
                     <li><a target="_blank" itemprop="url" href="{{ r_data['url_sitemap'] }}">Sitemap</a></li>
                     {% end %}
@@ -937,6 +940,10 @@
     <script>
     // This constant variable is used to check that current client is priviledged client or not.
     const WHITELABEL_PRIVILEDGE_CLIENT = {{'true' if r_data.get('whitelabel_priviledge_client') else 'false'}};
+    // This is done to add separator between footer items like Disclaimer, Terms & Conditions, etc
+    $.each($(".eg_copyright_menu li").not(":last"), function(index, elem) {
+        $(elem).append('<span class="dividersMobo">|</span>');
+    });
     if(window.location.host === 'app.onlinepcmb.com') {
         // This is a very dirty solution to meet the requirements of the client that was procured without Tech team approval. Not at all proud of this solution and needs to be fixed later.
         $('#footer_article_heading_student, #footer_article_heading_blog').html("Blogs");
