@@ -646,6 +646,9 @@
                     <p>Copyright © <span class="p_year"></span> {{ r_data['name_registered'] }}</p>
                     {% end %}
                     {% if r_data['show_poweredby'] %}
+                    <div class="text-center">
+                        <a href="#"><img class="tst_powered lozad" data-src="{{ static_url('images/pbe.png') }}" /></a>
+                    </div>
                     {% end %}
                 </div>
             </div>

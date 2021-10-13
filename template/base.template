@@ -581,6 +581,11 @@
                             {% end %}
                         </ul>
                     </div>
+                    {% if r_data['show_poweredby'] %}
+                    <div class="col-xs-12 col-sm-12 col-md-12">
+                        <a href="#" style="float:right"><img class="tst_powered lozad" data-src="{{ static_url('images/pbe.png') }}" /></a>
+                    </div>
+                    {% end %}
                 </div>
             </div>
         </div>
