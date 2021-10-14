@@ -16,7 +16,8 @@
 			"enabled_exam_campuscredentials": $scope.hostName === "exam.campuscredentials.com",
 			"enabled_testguruonline": $scope.hostName === "testguruonline.com"
 		}	
-
+        $scope.hide_text = ["app.onlinepcmb.com", "testseries.iitianschoice.com", "testseries.gameacademy.in"].includes($scope.hostName);
+        $scope.custom_text_vernacular_key = "testseries.ugcnetcoaching.in" === $scope.hostName ? 'para_text_2' : 'para_text_1';
 		$scope.load = function(){
 			function delete_cookie(name) {
                 document.cookie = name +'=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';

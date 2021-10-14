@@ -13,6 +13,9 @@
         $scope.load = function () {
             $scope.loadder();
         }
+        $scope.host_name = window.location.host;
+        $scope.hide_text = ["app.onlinepcmb.com", "testseries.iitianschoice.com", "testseries.gameacademy.in"].includes($scope.host_name);
+        $scope.custom_text_vernacular_key = "testseries.ugcnetcoaching.in" === $scope.hostName ? 'para_text_2' : 'para_text_1';
         $scope.loadder = function () {
             function delete_cookie(name) {
                 document.cookie = name +'=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';

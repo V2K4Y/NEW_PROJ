@@ -615,10 +615,6 @@ width: 19px;
 .TestSeriesLoginPage {
 	padding: 60px 0px;
 	background-color: #f2f9ff !important;
-	background: url(../images/slice2.png) no-repeat;
-	background-size: auto;
-	background-position: left bottom;
-	height: 100vh;
 }
 .ts_lgSide_image span {
 	color: #7db0df;
@@ -728,12 +724,16 @@ width: 19px;
 	width: 73%;
 }
 .ts_lg_leftPart {
-	width: 60%;
+  height: auto;
+	width: 100%;
+  background: url(../images/slice2.png) no-repeat center;
+  background-size: contain;
+  background-position: center bottom -100px;
+  margin-right: -10px;
 }
 .ts_lg_rightPart, .ts_lg_leftPart {
 	display: inline-block;
 	float: left;
-	padding: 0 10px;
 }
 .ts_lg_rightPart {
 	width: 38%;
@@ -859,7 +859,7 @@ width: 19px;
   height: calc(100% - 120px);
 }
 .ts_lgSide_image span {    
-  margin: 28px auto 0px;
+  margin: 25px auto 610px;
 }
 
 .TestSeriesLoginPage {
@@ -890,7 +890,7 @@ width: 19px;
 }
 
 .ts_lgSide_image span {
-  margin-top: 4%;
+  margin-top: 2%;
 }
 .ts_lg_rightPart, .ts_lg_leftPart {
   vertical-align: top;

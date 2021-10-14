@@ -12,37 +12,18 @@
 
 {% block body %}
 <div class="content" ng-controller="loginCtrl" ng-cloak ng-init="load()">
-	{% if r_data['id'] == 116 %}
-	<div class="TestSeriesLoginPage" style="background:url('{{static_url('images/alternate_slice3-%s.png' % r_data['id'])}}') no-repeat; background-size: auto; background-position: left bottom;">
-	{% elif r_data['id'] == 395 %}
-	<div class="TestSeriesLoginPage" style="background:url('{{static_url('images/alternate_slice3-%s.png' % r_data['id'])}}') no-repeat; background-size: auto; background-position: left 25% center;">
-	{% elif r_data['id'] == 263 %}
-	<div class="TestSeriesLoginPage" style="background:url('{{static_url('images/alternate_slice3-%s.png' % r_data['id'])}}') no-repeat; background-size: auto; background-position: left center;">
-	{% elif r_data['id'] == 680 %}
-	<div class="TestSeriesLoginPage" style="background:url('{{static_url('images/alternate_slice3-%s.png' % r_data['id'])}}') no-repeat; background-size: auto; background-position: left top;">
-	{% else %}
 	<div class="TestSeriesLoginPage">
-	{% end %}	
-		<div class="container-fluid">
+		<div>
 			<div id="ajaxLoadingSignUp" class="update_loading">
 				<center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
 			</div>
-			<div class="row">
-				<div class="ts_lg_leftPart">
+			<div class="row justify-content-center" style="display: flex; margin-right: 0px">
+				<div class="ts_lg_leftPart col-8" {% if r_data['id'] in [116, 395, 263, 680] %} style="background:url('{{static_url('images/alternate_slice3-%s.png' % r_data['id'])}}') no-repeat center; background-position: center center; background-size: contain;" {% end %}>
 					<div class="ts_lgSide_image">
-						{% if r_data['id'] == 116 %}
-						<span ng-bind="vernacularStaticTextContent['para_text_2']">
-							<br>
-						</span>
-						{% elif r_data['id'] in [395, 263, 680] %}
-						<span></span>
-						{% else %}
-						<span ng-bind="vernacularStaticTextContent['para_text_1']">
-						</span>
-						{% end %}
+						<span ng-if="!hide_text" ng-bind="vernacularStaticTextContent[custom_text_vernacular_key]"></span>
 					</div>
 				</div>
-				<div class="ts_lg_rightPart ts_resize_form">
+				<div class="ts_lg_rightPart ts_resize_form col-4">
 					<div class="tS_center_form">
 						<div class="tS_Form_Scroll">
 							<div class="Ts_loginPage">
