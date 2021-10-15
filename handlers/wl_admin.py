@@ -2088,21 +2088,42 @@ class TaxonomyCreateL5(BaseHandler):
             return self.write_api_response(response_ds)
         
         elif action == 'get_topic_wise_created_test_configuration_data':
-            test_id = int(self.get_argument('test_id'))
+            blueprint_id = int(self.get_argument('blueprint_id'))
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT topic_wise_created_test_configuration AS config_data
-                    FROM eg_test_meta
+                    SELECT sec_timing_enabled, duration, lang_supported, section_configuration
+                    FROM eg_topic_wise_test_configuration_blue_print
                     WHERE ID = $1;
                     '''
-                db_result_test_config_data = await connection.fetchrow(q, test_id)
+                db_result_test_config_data = await connection.fetchrow(q, blueprint_id)
 
             if db_result_test_config_data:
-                if db_result_test_config_data['config_data']:
-                    return self.write_api_response(db_result_test_config_data['config_data'])
-                else:
-                    return self.write_api_response("", False, "Configuration data not found")
+                response_ds = {
+                    'lang_supported': db_result_test_config_data['lang_supported'],
+                    'duration': db_result_test_config_data['duration'],
+                    'sec_timing': db_result_test_config_data['sec_timing_enabled'],
+                    'sections': db_result_test_config_data['section_configuration']
+                }
+                return self.write_api_response(response_ds)
+            else:
+                return self.write_api_response("", False, "Invalid Blueprint")
+
+        elif action == 'get_blueprint_list':
+            l3_id = int(self.get_argument('l3_id'))
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT ID, blueprint_name, sec_timing_enabled, duration, lang_supported
+                    FROM eg_topic_wise_test_configuration_blue_print
+                    WHERE l3_id = $1;
+                    '''
+                db_result_bluepint_data = await connection.fetch(q, l3_id)
+
+            response_ds = list()
+            if db_result_bluepint_data:
+                response_ds = [[_['id'], _['blueprint_name'], _['sec_timing_enabled'], _['duration'], _['lang_supported']] for _ in db_result_bluepint_data]
+                return self.write_api_response(response_ds)
             else:
                 return self.write_api_response("", False, "Test ID not found")
 
@@ -2120,7 +2141,35 @@ class TaxonomyCreateL5(BaseHandler):
                 q = 'SELECT ID, exam_name FROM eg_exams WHERE ID = ANY($1::INT[]);'
                 db_result_l2_details = await connection.fetch(q, l2_ids)
             response_ds = [{'id': _['id'], 'text': _['exam_name']} for _ in db_result_l2_details]
+            return self.write_api_response(response_ds)
 
+        elif action == 'get_parent_data_of_l3_id':
+            l3_ids = escape.json_decode(self.get_argument('l3_ids'))
+            l3_ids = list(map(int, l3_ids))
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT L3.ID AS l3_id, L2.ID AS l2_id, L2.exam_name
+                    FROM eg_sections AS L3
+                    INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
+                    WHERE L3.ID = ANY($1::INT[]);
+                    '''
+                db_result_l2_details = await connection.fetch(q, l3_ids)
+            response_ds = {_['l3_id']: [{'id': _['l2_id'], 'text': _['exam_name']}] for _ in db_result_l2_details}
+            return self.write_api_response(response_ds)
+
+        elif action == 'get_parent_data_of_l4_id':
+            l4_ids = escape.json_decode(self.get_argument('l4_ids'))
+            l4_ids = list(map(int, l4_ids))
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT L2.ID AS l2_id, L2.exam_name, L4.parent_id AS l3_id, ARRAY_AGG(L4.ID) AS l4_ids
+                    FROM eg_sections AS L4
+                    INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
+                    WHERE L4.ID = ANY($1::INT[])
+                    GROUP BY L2.ID, L4.parent_id;
+                    '''
+                db_result_l2_details = await connection.fetch(q, l4_ids)
+            response_ds = {_['l2_id']: {'l2_data': [{'id': _['l2_id'], 'text': _['exam_name']}], 'l3_id': _['l3_id'], 'l4_ids': _['l4_ids']} for _ in db_result_l2_details}
             return self.write_api_response(response_ds)
 
     @userLevel7
@@ -2153,7 +2202,7 @@ class TaxonomyCreateL5(BaseHandler):
         '''
         mode = self.get_body_argument('mode', None)
 
-        if mode == 'test_by_question_topic':
+        if mode in ['test_by_question_topic', 'create_blueprint']:
             lang_supported = list(map(int, self.get_arguments('lang_supported')))
             test_duration = int(self.get_body_argument('duration'))
             enable_sec_timing = self.get_body_argument('enable_sec_timing', None) == "1"
@@ -2162,37 +2211,37 @@ class TaxonomyCreateL5(BaseHandler):
             body_arguments['lang_supported'] = list(map(str, lang_supported))
             L2_id = int(body_arguments['L2'])
             L3_id = int(body_arguments['L3'])
+            blueprint_name = self.get_body_argument('test_name') if mode == 'test_by_question_topic' else self.get_body_argument('blueprint_name')
             del body_arguments['mode']
-            L4_id = body_arguments['L4']
             question_from_selected_l4_ids = list()
 
-            # CHECK 1: L4 id should be numeric 
-            if not L4_id.isdigit():
-                return self.write("<h1>Invalid L4_id</h1>")
-
-            # CHECK 2: Verify all the keys in languages supported, with existing allowed
+            # CHECK 1: Verify all the keys in languages supported, with existing allowed
             for lang in lang_supported :
                 if not all(map(lambda x: x in self.settings['languages_supported'], str(lang))):
                     return self.write("<h1>Invalid language choosen</h1>")
 
-            # CHECK 3: Test name should be unique in that L4. Uniqueness of test in a L4 is also used in "DynamicTestCreation" to get the test ID using name
-            L4_id = int(L4_id)
-            async with self.settings['pool'].acquire() as connection:
-                q = "SELECT COUNT(1) FROM eg_tests WHERE test_name = $1 AND section_id = $2;"
-                count = await connection.fetchval(q, body_arguments['test_name'], L4_id)
-                self.settings['log'].info(" ## DB_CALL: Uniqueness check for test_name: %s" % body_arguments['test_name'])
-                if count > 0:
-                    return self.write("<h1>L5_name '%s' already exists for L4_id: %s</h1>" % (body_arguments['test_name'], L4_id))
+            '''
+            CHECK 2: If mode is test_by_question_topic 
+                L4 id should be numeric and Test name should be unique in that L4.
+                Uniqueness of test in a L4 is also used in "DynamicTestCreation" to get the test ID using name.
+            '''
+            if mode == 'test_by_question_topic':
+                L4_id = body_arguments['L4']
+                if not L4_id.isdigit():
+                    return self.write("<h1>Invalid L4_id</h1>")
+
+                L4_id = int(L4_id)
+                async with self.settings['pool'].acquire() as connection:
+                    q = "SELECT COUNT(1) FROM eg_tests WHERE test_name = $1 AND section_id = $2;"
+                    count = await connection.fetchval(q, body_arguments['test_name'], L4_id)
+                    self.settings['log'].info(" ## DB_CALL: Uniqueness check for test_name: %s" % body_arguments['test_name'])
+                    if count > 0:
+                        return self.write("<h1>L5_name '%s' already exists for L4_id: %s</h1>" % (body_arguments['test_name'], L4_id))
                         
             # If we get mode as 'test_by_question_topic' we prepare que_dist_json ds accordingly and pass that to DynamicTestCreation handler to complete the test creation process.
             section_wise_que_dist_data_json = dict()          # Organize dictionary with section count, l5, section, and question ids to forward to DynamicTestCreation
             sect_index = 0
-            topic_wise_created_test_configuration = {
-                'lang_supported':  lang_supported,
-                'duration':  test_duration,
-                'sec_timing':  enable_sec_timing,
-                'sections': dict()
-            }
+            section_configuration = dict()
             while True:
                 tag_ids_in_section = self.get_body_arguments('tag_ids_in_section_%s' % (sect_index))
                 selected_levels_in_section = self.get_body_arguments('selected_levels_in_section_%s' % (sect_index))
@@ -2202,29 +2251,29 @@ class TaxonomyCreateL5(BaseHandler):
                 if len(tag_ids_in_section) == 0:
                     break
                 
-                if sect_index not in topic_wise_created_test_configuration:
-                    topic_wise_created_test_configuration['sections'][sect_index] = {
+                if sect_index not in section_configuration:
+                    section_configuration[sect_index] = {
                         'topic_tag': list(),
-                        'selected_source_exams': dict()
+                        'selected_l2_ids': list(),
+                        'selected_l3_ids': list(),
+                        'selected_l4_ids': list()
                     }
-                question_from_selected_l2_l3_l4_ids = dict()
                 # selected_levels_in_section is used to check the conditional arguement which is only present when user want questions from selected exams otherwise by default it will select from all exams
                 for row in selected_levels_in_section:
                     selected_l2_exams = self.get_body_arguments("selected_l2_exams_%s_%s" % (row, sect_index))
                     selected_l3_exams = self.get_body_arguments("selected_l3_exams_%s_%s" % (row, sect_index))
                     selected_l4_exams = self.get_body_arguments("selected_l4_exams_%s_%s" % (row, sect_index))
 
-                    question_from_selected_l2_ids = question_from_selected_l2_ids + selected_l2_exams
-                    question_from_selected_l3_ids = question_from_selected_l3_ids + selected_l3_exams
-                    question_from_selected_l4_ids = question_from_selected_l4_ids + selected_l4_exams
+                    if selected_l4_exams:
+                        question_from_selected_l4_ids.extend(selected_l4_exams)
+                    elif selected_l3_exams:
+                        question_from_selected_l3_ids.extend(selected_l3_exams)
+                    elif selected_l2_exams:
+                        question_from_selected_l2_ids.extend(selected_l2_exams)
 
-                    for selected_l2_id in selected_l2_exams:
-                        if selected_l2_id not in question_from_selected_l2_l3_l4_ids:
-                            question_from_selected_l2_l3_l4_ids[selected_l2_id] = dict()
-                        for selected_l3_id in selected_l3_exams:
-                            question_from_selected_l2_l3_l4_ids[selected_l2_id][selected_l3_id] = selected_l4_exams
-
-                topic_wise_created_test_configuration['sections'][sect_index]['selected_source_exams'] = question_from_selected_l2_l3_l4_ids
+                section_configuration[sect_index]['selected_l2_ids'] = question_from_selected_l2_ids
+                section_configuration[sect_index]['selected_l3_ids'] = question_from_selected_l3_ids
+                section_configuration[sect_index]['selected_l4_ids'] = question_from_selected_l4_ids
 
                 sect_name = {ls: self.get_body_argument('sect_name_%s_%s' % (sect_index, ls)) for ls in lang_supported}
                 pos_marks_list =  list(map(float, self.get_body_arguments('mark_pos_%s' % (sect_index))))
@@ -2236,13 +2285,13 @@ class TaxonomyCreateL5(BaseHandler):
 
                 if enable_sec_timing:
                     sec_time = int(self.get_body_argument('sec_time_%s' % (sect_index)))
-                    topic_wise_created_test_configuration['sections'][sect_index]['sec_time'] = sec_time
+                    section_configuration[sect_index]['sec_time'] = sec_time
 
-                topic_wise_created_test_configuration['sections'][sect_index]['sect_name'] = sect_name
-                topic_wise_created_test_configuration['sections'][sect_index]['pos_marks_list'] = pos_marks_list
-                topic_wise_created_test_configuration['sections'][sect_index]['neg_marks_list'] = neg_marks_list
-                topic_wise_created_test_configuration['sections'][sect_index]['sec_qtmpl_list'] = sec_qtmpl_list
-                topic_wise_created_test_configuration['sections'][sect_index]['total_option'] = sec_total_option
+                section_configuration[sect_index]['sect_name'] = sect_name
+                section_configuration[sect_index]['pos_marks_list'] = pos_marks_list
+                section_configuration[sect_index]['neg_marks_list'] = neg_marks_list
+                section_configuration[sect_index]['sec_qtmpl_list'] = sec_qtmpl_list
+                section_configuration[sect_index]['total_option'] = sec_total_option
                 body_arguments['mark_pos_%s' % (sect_index)] = list()
                 body_arguments['mark_neg_%s' % (sect_index)] = list()
 
@@ -2272,41 +2321,60 @@ class TaxonomyCreateL5(BaseHandler):
                         'pos_marks': pos_marks,
                         'neg_marks': neg_marks
                     }
-                    topic_wise_created_test_configuration['sections'][sect_index]['topic_tag'].append(tag_details)
+                    section_configuration[sect_index]['topic_tag'].append(tag_details)
                     # fetch questions details
-                    db_result_questions_data = await self.fetchQuestionsByQuestionsTopicId(L2_id, L3_id, difficulty_level, question_from_selected_l2_ids, question_from_selected_l3_ids, question_from_selected_l4_ids, que_tag, lang_supported, que_template_list, total_options_allowed, limit=required_questions) # pass count = 0 as we need the question details
-                    # In this loop we restructure data as per que_dist_json as used in DynamicTestCreation
-                    for row in db_result_questions_data:
-                        if row['l5_id'] not in temp_que_dist_data_json:
-                            temp_que_dist_data_json[row['l5_id']] = dict()
+                    if mode == 'test_by_question_topic':
+                        db_result_questions_data = await self.fetchQuestionsByQuestionsTopicId(L2_id, L3_id, difficulty_level, question_from_selected_l2_ids, question_from_selected_l3_ids, question_from_selected_l4_ids, que_tag, lang_supported, que_template_list, total_options_allowed, limit=required_questions) # pass count = 0 as we need the question details
+                        # In this loop we restructure data as per que_dist_json as used in DynamicTestCreation
+                        for row in db_result_questions_data:
+                            if row['l5_id'] not in temp_que_dist_data_json:
+                                temp_que_dist_data_json[row['l5_id']] = dict()
 
-                        if row['sec_id'] not in temp_que_dist_data_json[row['l5_id']]:
-                            temp_que_dist_data_json[row['l5_id']][row['sec_id']] = {
-                                "destination_section_id": sect_index,
-                                "qid": list(),
-                                "allowed_total_option": total_options_allowed
-                            }
-                        row['qid'] = [[_, [pos_marks, neg_marks]] for _ in row['qid']]
-                        temp_que_dist_data_json[row['l5_id']][row['sec_id']]['qid'].extend(row['qid'])
+                            if row['sec_id'] not in temp_que_dist_data_json[row['l5_id']]:
+                                temp_que_dist_data_json[row['l5_id']][row['sec_id']] = {
+                                    "destination_section_id": sect_index,
+                                    "qid": list(),
+                                    "allowed_total_option": total_options_allowed
+                                }
+                            row['qid'] = [[_, [pos_marks, neg_marks]] for _ in row['qid']]
+                            temp_que_dist_data_json[row['l5_id']][row['sec_id']]['qid'].extend(row['qid'])
 
-                section_wise_que_dist_data_json[sect_index] = temp_que_dist_data_json
+                if mode == 'test_by_question_topic':
+                    section_wise_que_dist_data_json[sect_index] = temp_que_dist_data_json
 
                 sect_index += 1
 
             # Add que_dist_data_json to body_arguments and send request to DynamicTestCreation
-            body_arguments['que_dist_data_json'] = escape.json_encode(section_wise_que_dist_data_json)
-            body_arguments['topic_wise_created_test_configuration'] = escape.json_encode(topic_wise_created_test_configuration)
-            dynamic_test_creation_url = "%s/wl_admin/content/dynamic_test_creation?action=test_create&test_mode=que_topic_test" % self.eg_hosttable_meta['fqdn']
-            cookie = {"eg_user": self.get_cookie("eg_user")}
-            async with aiohttp.ClientSession(cookies=cookie) as session:
-                resp = await session.post(dynamic_test_creation_url, data=body_arguments, allow_redirects=False)
-                if resp.status == 200:
-                    res_data = await resp.json()
-                    if res_data["status"] == False:
-                        return self.write(res_data["msg"])
-                    self.redirect("/wl_admin/content/add_test?mode=test_by_question_topic")
+            section_configuration = escape.json_encode(section_configuration)
+            auto_created = True if mode == 'test_by_question_topic' else False
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    # Update eg_tests
+                    q = '''
+                        INSERT INTO eg_topic_wise_test_configuration_blue_print (user_id, l3_id, blueprint_name, section_configuration, sec_timing_enabled, duration, lang_supported, auto_created)
+                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+                        RETURNING ID;
+                        '''
+                    blueprint_id = await connection.fetchval(q, self.current_user, L3_id, blueprint_name, section_configuration, enable_sec_timing, test_duration, escape.json_encode(lang_supported), auto_created)
+
+            if mode == 'create_blueprint':
+                if blueprint_id:
+                    self.redirect("/wl_admin/content/add_test?mode=create_blueprint")
                 else:
-                    return self.write("<h1>Something went wrong while creating test, please try again later.</h1>")
+                    return self.write("<h1>Something went wrong while creating blueprint, please try again later.</h1>")
+            elif mode == 'test_by_question_topic':
+                body_arguments['que_dist_data_json'] = escape.json_encode(section_wise_que_dist_data_json)
+                dynamic_test_creation_url = "%s/wl_admin/content/dynamic_test_creation?action=test_create&test_mode=que_topic_test" % self.eg_hosttable_meta['fqdn']
+                cookie = {"eg_user": self.get_cookie("eg_user")}
+                async with aiohttp.ClientSession(cookies=cookie) as session:
+                    resp = await session.post(dynamic_test_creation_url, data=body_arguments, allow_redirects=False)
+                    if resp.status == 200:
+                        res_data = await resp.json()
+                        if res_data["status"] == False:
+                            return self.write(res_data["msg"])
+                        self.redirect("/wl_admin/content/add_test?mode=test_by_question_topic")
+                    else:
+                        return self.write("<h1>Something went wrong while creating test, please try again later.</h1>")
 
         else:
             # Follow old flow if mode argument is blank or None
@@ -2320,7 +2388,6 @@ class TaxonomyCreateL5(BaseHandler):
             enable_optional_sec = self.get_body_argument('enable_optional_sec', None) == '1'
             mn_non_comp = self.get_body_argument('mn_non_comp', None)
             mx_non_comp = self.get_body_argument('mx_non_comp', None)
-            topic_wise_created_test_configuration = self.get_body_argument('topic_wise_created_test_configuration', None)
             # Bevioural change based on "origin_source"
             if origin_source is None:
                 '''
@@ -2492,8 +2559,8 @@ class TaxonomyCreateL5(BaseHandler):
                     new_l5_id = await connection.fetchval(q, L5_DATA['test_name'], L5_DATA['qdata'], L5_DATA['answer'], L5_DATA['sect_data'], L5_DATA['duration'], L4_id)
                     self.settings['log'].info(" ## DB_CALL: Create new Test with ID: %s" % new_l5_id)
                     # Update eg_testmeta
-                    q = "INSERT INTO eg_test_meta(ID, origin_source, origin_wl_id, visibility, lang_supported, topic_wise_created_test_configuration) VALUES($1, $2, $3, $4, $5, $6);"
-                    await connection.execute(q, new_l5_id, origin_source, self.eg_hosttable_prefix, test_visibilty, escape.json_encode(lang_supported), topic_wise_created_test_configuration)
+                    q = "INSERT INTO eg_test_meta(ID, origin_source, origin_wl_id, visibility, lang_supported) VALUES($1, $2, $3, $4, $5);"
+                    await connection.execute(q, new_l5_id, origin_source, self.eg_hosttable_prefix, test_visibilty, escape.json_encode(lang_supported))
                     self.settings['log'].info(" ## DB_CALL: Updated eg_test_meta with new Test ID: %s" % new_l5_id)
 
             # This redirect behaviour is checked in the handler DynamicTestCreation as a sign of success.

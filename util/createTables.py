@@ -183,42 +183,6 @@ To store meta data of tests
         Store the last date when marks for all questions of a test were updated
     • total_question_count
         Store the total no. of questions in a test
-    • topic_wise_created_test_configuration
-        Store the data for topic wise test creation:
-        e.g.:
-        {
-            "lang_supported": <list>,       # all supported language
-            "duration": <int>,              # duration in second
-            "sec_timing": <Boolean>,              # sec_timing either True or False
-            "sections": {
-                "<section_index>": {
-                    "topic_tag": [
-                        {
-                            "tag_id": <int>,            #This id is the primary key of eg_global_question_tags table
-                            "qtmpl_list": <list>,     # code of all selected q_tmpl
-                            "total_options_allowed": <int>,
-                            "difficulty_level": <int>,  # code of all selected qd_id
-                            "total_questions_added": <int>,
-                            "pos_marks": <float>,
-                            "neg_marks": <float>
-                        }
-                    ],
-                    "selected_source_exams": {
-                        <l2_id>: {
-                            <l3_id>: [l4_ids]
-                        }
-                    },
-                    "sect_name": {
-                        <str_lang_code>: <str>        # key is lang_code and value is section name
-                    },
-                    "pos_marks_list": <list>,     # store all +ve marks
-                    "neg_marks_list": <list>,     # store all -ve marks
-                    "sec_qtmpl_list": <list>,
-                    "total_option": <int>,
-                    "sec_time":  <int>            # sec_time in second
-                }
-            }
-        }
     • topic_wise_test
         if the test is create by question topic then it should be true
     • has_sol_passage
@@ -262,13 +226,70 @@ CREATE TABLE eg_test_meta (
     test_qc_pass BOOLEAN NOT NULL DEFAULT FALSE,
     last_date_marks_updated TIMESTAMP WITH TIME ZONE,
     total_question_count INTEGER DEFAULT NULL,
-    topic_wise_created_test_configuration TEXT,
     topic_wise_test BOOLEAN,
     PRIMARY KEY (ID),
     FOREIGN KEY (ID) REFERENCES eg_tests(ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
 );
 '''
+
+
+'''
+    • user_id                     : Store the id of that user who create the blueprint.
+    • l3_id                       : Store the L3 id
+    • blueprint_name              : Store the Blueprint name
+    • section_configuration       : Store the configuration of topic wise test's sections
+                                    e.g.
+                                    {
+                                        "<section_index>": {
+                                                "topic_tags": [
+                                                    {
+                                                        "tag_id": <int>,            #This id is the primary key of eg_global_question_tags table
+                                                        "qtmpl_list": <list>,     # code of all selected q_tmpl
+                                                        "total_options_allowed": <int>,
+                                                        "difficulty_level": <int>,  # code of all selected qd_id
+                                                        "total_questions_added": <int>,
+                                                        "pos_marks": <float>,
+                                                        "neg_marks": <float>
+                                                    }
+                                                ],
+                                                "selected_l2_id": [l2_ids],
+                                                "selected_l3_id": [l3_ids],
+                                                "selected_l4_id": [l4_ids],
+                                                "sect_name": {
+                                                    <str_lang_code>: <str>        # key is lang_code and value is section name
+                                                },
+                                                "pos_marks_list": <list>,     # store all +ve marks
+                                                "neg_marks_list": <list>,     # store all -ve marks
+                                                "sec_qtmpl_list": <list>,
+                                                "total_option": <int>,
+                                                "sec_time":  <int>            # sec_time in second
+                                            },
+                                    }
+    • sec_timing_enabled          : Store the boolean value that section time will enable or not in any test that will be created by blueprint
+    • duration                    : Store the duration of the test
+    • lang_supported              : Store the ids of languages that the current blueprint is support
+    • auto_created                : Store the boolean value if value is true the blueprint is created by tibbet feature otherwise created by blue print feature.
+
+'''
+eg_topic_wise_test_configuration_blue_print = '''
+CREATE TABLE eg_topic_wise_test_configuration_blue_print (
+    ID SERIAL NOT NULL,
+    user_id INTEGER NOT NULL,
+    l3_id INTEGER NOT NULL,
+    blueprint_name VARCHAR(255) NOT NULL,
+    section_configuration TEXT NOT NULL,
+    sec_timing_enabled BOOLEAN,
+    duration INTEGER NOT NULL,
+    lang_supported VARCHAR(255) NOT NULL,
+    auto_created BOOLEAN,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY(ID),
+    FOREIGN KEY(user_id) REFERENCES eg_1_users(ID),
+    FOREIGN KEY (l3_id) REFERENCES eg_sections(ID)
+);
+'''
+
 
 '''
 To store the data for eg_l2_exam_article_data
@@ -3764,6 +3785,7 @@ async def addMainTables(pool):
             await connection.execute(eg_sections)
             await connection.execute(eg_tests)
             await connection.execute(eg_test_meta)
+            await connection.execute(eg_topic_wise_test_configuration_blue_print)
             await connection.execute(eg_exam_packages)
             await connection.execute(eg_l3_id_package_map)
             await connection.execute(eg_coupon_groups)
