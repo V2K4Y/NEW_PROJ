@@ -52,6 +52,10 @@
         vertical-align: middle !important;
         text-align: center !important;
     }
+    .que_tag_row {
+        display: flex;
+        justify-content: center;
+    }
 
 </style>
 <script src="https://html2canvas.hertzen.com/dist/html2canvas.js"></script>
@@ -67,56 +71,11 @@
             <div class="row justify-content-center">
                 <div class="col-sm-12 col-md-11">
                     <!-- TAXONOMY CARD -->
-                    <div class="card text-center card_001" style="display: none;">
+                    <div class="card text-center card_001" id="step_create_test" style="display: none;">
                         <div class="card-header">
                             <i class="fa fa-align-justify"></i> Taxonomy
                         </div>
-                        <div class="card-body">
-                            <div class="btn-group mb-1 animated_long fadeIn">
-                                <div class="btn-group-vertical">
-                                    <button class="btn btn-sm btn-danger" type="button" disabled>Level 0</button>
-                                    <div class="btn btn-sm btn-light taxonomy_body " type="button">
-                                        <select id='L0' name='L0' onchange="resetCardOnTaxonomyChange(); Order(this.value, 'qs_L0');" required>
-                                        </select>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="btn-group mb-1 animated_long fadeIn">
-                                <div class="btn-group-vertical">
-                                    <button class="btn btn-sm btn-danger" type="button" disabled>Level 1</button>
-                                    <div class="btn btn-sm btn-light taxonomy_body" type="button">
-                                        <select id='L1' name='L1' onchange="resetCardOnTaxonomyChange(); Order(this.value, 'qs_L1');" required>
-                                        </select>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="btn-group mb-1 animated_long fadeIn">
-                                <div class="btn-group-vertical">
-                                    <button class="btn btn-sm btn-danger" type="button" disabled>Level 2</button>
-                                    <div class="btn btn-sm btn-light taxonomy_body" type="button">
-                                        <select id='L2' name='L2' onchange="resetCardOnTaxonomyChange(); Order(this.value, 'qs_L2');" required>
-                                        </select>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="btn-group mb-1 animated_long fadeIn">
-                                <div class="btn-group-vertical">
-                                    <button class="btn btn-sm btn-danger" type="button" disabled>Level 3</button>
-                                    <div class="btn btn-sm btn-light taxonomy_body" type="button">
-                                        <select id='L3' name='L3' onchange="resetCardOnTaxonomyChange(); Order(this.value, 'qs_L3');" required>
-                                        </select>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="btn-group mb-1 animated_long fadeIn">
-                                <div class="btn-group-vertical">
-                                    <button class="btn btn-sm btn-danger" type="button" disabled>Level 4</button>
-                                    <div class="btn btn-sm btn-light taxonomy_body" type="button">
-                                        <select id='L4' name='L4' onchange="resetCardOnTaxonomyChange(); Order(this.value, 'qs_L4');" required>
-                                        </select>
-                                    </div>
-                                </div>
-                            </div>
+                        <div class="card-body taxonomy_band">
                         </div>
                     </div>
                 </div>
@@ -127,7 +86,7 @@
                             <i class="fa fa-edit"></i> Test Details
                         </div>
                         <div class="card-body">
-                            <div class="form-group row">
+                            <div class="form-group row" id="test_or_blueprint_name_div">
                                 <label class="col-md-3 col-form-label">Test Name</label>
                                 <div class="col-md-9">
                                     <input class="form-control" type="text" name="test_name" placeholder="Enter name" required>
@@ -189,9 +148,7 @@
                             <button class="btn btn-sm btn-warning" id="add_section_btn" type="button" onclick="addSection()">
                                 <i class="fa fa-plus-circle"></i>&nbsp; <span id="add_section_btn_txt">Add Section</span>
                             </button>
-                            <button class="btn btn-sm btn-warning ml-2" id="import_test_config_btn" type="button" onclick="openImportTestConfigModal();">
-                                <i class="fa fa-plus-circle"></i>&nbsp; Import Test Configuration by Test Id
-                            </button>
+                            <button class="btn btn-sm btn-warning ml-2" id="import_test_config_btn" type="button" onclick="openBluePrintListModal();"></button>
                         </div>
                     </div>
                     <div class="card text-center card_003" style="display: none;">
@@ -207,9 +164,7 @@
                         </div>
                         <div class="card-footer text-center">
                             <input type="submit" style="display:none;">
-                            <button class="btn btn-sm btn-primary" type="button" onclick="submitCheck()">
-                                <i class="fa fa-dot-circle-o"></i>&nbsp; Submit
-                            </button>
+                            <button class="btn btn-sm btn-primary" id="submit_btn" type="button" onclick="submitCheck()"></button>
                             <button class="btn btn-sm btn-primary" id="total_added_questions_popup_btn" type="button" onclick="showTotalQuesModal()">
                                 <i class="fa fa-dot-circle-o"></i>&nbsp; Get Total Added Questions 
                             </button>
@@ -294,25 +249,28 @@
 </div>
 
 <div class="row" style="z-index: 1;">
-    <div class="modal fade" id="import_test_config_modal" tabindex="-1" role="dialog" aria-labelledby="import_test_config_modal" style="display: none;"
+    <div class="modal fade" id="blueprint_list_modal" tabindex="-1" role="dialog" aria-labelledby="blueprint_list_modal" style="display: none; background-color: rgba(0,0,0,0.9);"
         aria-hidden="true">
-        <div class="modal-dialog modal-info" role="document">
+        <div class="modal-dialog modal-info modal-lg" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h4 class="modal-title">Import Test Configuration By Test ID</h4>
+                    <h4 class="modal-title">Import Test Configuration By Blueprint</h4>
                     <button class="close" type="button" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">×</span>
                     </button>
                 </div>
                 <div class="modal-body">
-                    <div>
-                        <label for="import_test_id">Enter Test ID</label>
-                        <form onsubmit="fetchTestConfiguration(); return false;">
-                            <input type="number" class="form-control" id="import_test_id" min="1" required />
-                            <button class="btn btn-sm btn-primary mt-3" type="submit">
-                                <i class="fa fa-dot-circle-o"></i>&nbsp; Submit
-                            </button>
-                        </form>
+                    <div class="card text-center" id="step_select_l3_from_taxonomy">
+                        <div class="card-body taxonomy_band">
+                        </div>
+                        <div class="card-body">
+                            <form onsubmit="fetchTestConfiguration(); return false;">
+                                <table id="blueprint_list_table" class="table table-bordered" style="width:100%;"></table>
+                                <button class="btn btn-sm btn-primary mt-3" type="submit">
+                                    <i class="fa fa-dot-circle-o"></i>&nbsp; Submit
+                                </button>
+                            </form>
+                        </div>
                     </div>
                 </div>
             </div>

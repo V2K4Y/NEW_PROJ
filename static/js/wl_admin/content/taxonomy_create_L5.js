@@ -7,13 +7,15 @@ let VISITED_L2_AND_L3_IN_SECTION = {};
 let MODE = "";
 let TAG_DIFFICULTY_MAPPING = {};
 let PARSED_TEST_CONFIG_DATA = {};
-
+let LAST_TAXONOMY_ID_AT_CURR_PAGE = "L4";
 window.onload = init;
 // ###################################
 
 function init() {
     modeSelector();
-    updateL0("L4");
+    generateTaxonomyBand('step_create_test');               // Generate teaxonomy band for New Test creation location
+    generateTaxonomyBand('step_select_l3_from_taxonomy');   // Generate teaxonomy band to help pick tests from different locations
+    initializeTaxonomyBand('step_create_test')
     $('.card_001').fadeIn(500);
     $.getJSON('/static/json/languages_map.json', function(json_data) {
         for(var key in json_data)
@@ -24,6 +26,8 @@ function init() {
 
 function modeSelector() {
     // In this function we check in which mode the test creation page is loaded and accordingly hide some elements from the page
+    let fa_plus_circle_icon_html = `<i class="fa fa-plus-circle"></i>`;
+    let page_submit_btn_html = 'Create Test';
     let urlParams = new URLSearchParams(window.location.search);
     MODE = urlParams.get('mode');
     if (MODE === "test_by_question_topic") {
@@ -31,10 +35,149 @@ function modeSelector() {
         $('.hide_for_test_by_question_topic').hide();
         $('#test_by_question_topic').addClass('active');         // Change active nav link as coreui handles that automatically.
         $('#test').removeClass('active');
+        $('#import_test_config_btn').html(`${fa_plus_circle_icon_html} Import Test Configuration by Test Id`);
+    }
+    else if (MODE === "create_blueprint") {
+        page_submit_btn_html = 'Create Blue Print';
+        LAST_TAXONOMY_ID_AT_CURR_PAGE = 'L3';
+        $('#test_or_blueprint_name_div label').html('Blueprint Name');
+        $('#submitModal h4').html('This will create a new blueprint !');
+        $('#test_or_blueprint_name_div input').attr('name', 'blueprint_name');
+        $('#test_or_blueprint_name_div > div > div').html('Name of blue print displayed to user.');
+        $('#mode').val("create_blueprint");
+        $('.hide_for_test_by_question_topic').hide();
+        $('#create_blueprint').addClass('active');         // Change active nav link as coreui handles that automatically.
+        $('#test').removeClass('active');
+        $('#import_test_config_btn').html(`${fa_plus_circle_icon_html} Import Test Blueprint`);
     }
     else {
         $('#import_test_config_btn, #total_added_questions_popup_btn').remove();
     }
+    $('#submit_btn').html(`<i class="fa fa-dot-circle-o"></i> ${page_submit_btn_html}`);
+}
+
+function generateTaxonomyBand(card_id) {
+    let level_4_select_tag_div_html = '';
+    let reset_card_function_call = card_id == 'step_create_test' ? 'resetCardOnTaxonomyChange();' : '';
+    if (MODE !== "create_blueprint" && card_id !== "step_select_l3_from_taxonomy") {
+        level_4_select_tag_div_html = `
+            <div class="btn-group mb-1 animated_long fadeIn">
+                <div class="btn-group-vertical">
+                    <button class="btn btn-sm btn-danger" type="button" disabled>Level 4</button>
+                    <button class="btn btn-sm btn-light taxonomy_body" type="button">
+                        <select name='L4' onchange="${reset_card_function_call} Order(this.value, 'qs_L4');" required>
+                        </select>
+                    </button>
+                </div>
+            </div>`;
+    }
+    let html = `
+        <div class="btn-group mb-1 animated_long fadeIn">
+            <div class="btn-group-vertical">
+                <button class="btn btn-sm btn-danger" type="button" disabled>Level 0</button>
+                <button class="btn btn-sm btn-light taxonomy_body " type="button">
+                    <select name='L0' onchange="${reset_card_function_call} Order(this.value, 'qs_L0');" required>
+                    </select>
+                </button>
+            </div>
+        </div>
+        <div class="btn-group mb-1 animated_long fadeIn">
+            <div class="btn-group-vertical">
+                <button class="btn btn-sm btn-danger" type="button" disabled>Level 1</button>
+                <button class="btn btn-sm btn-light taxonomy_body" type="button">
+                    <select name='L1' onchange="${reset_card_function_call} Order(this.value, 'qs_L1');" required>
+                    </select>
+                </button>
+            </div>
+        </div>
+        <div class="btn-group mb-1 animated_long fadeIn">
+            <div class="btn-group-vertical">
+                <button class="btn btn-sm btn-danger" type="button" disabled>Level 2</button>
+                <button class="btn btn-sm btn-light taxonomy_body" type="button">
+                    <select name='L2' onchange="${reset_card_function_call} Order(this.value, 'qs_L2');" required>
+                    </select>
+                </button>
+            </div>
+        </div>
+        <div class="btn-group mb-1 animated_long fadeIn">
+            <div class="btn-group-vertical">
+                <button class="btn btn-sm btn-danger" type="button" disabled>Level 3</button>
+                <button class="btn btn-sm btn-light taxonomy_body" type="button">
+                    <select name='L3' onchange="${reset_card_function_call} Order(this.value, 'qs_L3'); ${card_id == 'step_select_l3_from_taxonomy' ? 'fetchAndGenerateBlueprintList(this.value);' : ''}" required>
+                    </select>
+                </button>
+            </div>
+        </div>
+        ${level_4_select_tag_div_html}`;
+    $(`#${card_id} .taxonomy_band`).html(html);
+}
+
+function initializeTaxonomyBand(card_id) {
+    /*
+    This function has following responsibilities:
+        1. Remove L0, L1, L2 ... ids from all taxonomy bands "select" tags defined in "taxonomy_band_modes" except "card_id"
+        2. Add L0, L1, L2 ... id to the "select" tag of "card_id"
+        3. Initialize the "card_id" taxonomy band
+    
+    This is done because we have when the update logic was written in ""qs_taxonomy_update.js", it didn't consider the situation,
+    when multiple taxonomy bands could be present in the same page.
+    So we keep "ID" attributes on the currently active taxonomy band only and remove from others.
+    */
+    let taxonomy_band_modes = ['step_create_test', 'step_select_l3_from_taxonomy'];
+    $.each(taxonomy_band_modes, function(_, curr_card_id) {
+        if(curr_card_id == card_id) {
+            $(`#${curr_card_id} .taxonomy_band select`).each(function(_, select_node) {
+                $(select_node).attr('id', select_node.name);
+            });
+        } else {
+            $(`#${curr_card_id} .taxonomy_band select`).removeAttr('id');
+        }
+    });
+    if (card_id === 'step_select_l3_from_taxonomy') {
+        LAST_TAXONOMY_ID_AT_CURR_PAGE = 'L3';
+    }
+    // Start the chain update process as programmed in "qs_taxonomy_update.js"
+    // It will now automatically pick the right taxonomy band
+    updateL0(LAST_TAXONOMY_ID_AT_CURR_PAGE);
+}
+
+function fetchAndGenerateBlueprintList(l3_id) {
+    let url = `/wl_admin/content/add_test?action=get_blueprint_list&l3_id=${l3_id}`;
+    $.get(url, function(response) {
+        let html = ``;
+        if(response.status) {
+            $.each(response.result.data, function (index, row) { 
+                let lang_suuported_html = '';
+                $.each(JSON.parse(row[4]), function(index, lang_code) {
+                    lang_suuported_html += `<li style="text-align:left;">${LANG_MAP[lang_code]}</li>`;
+                });
+                html += `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td>${row[1]}</td>
+                        <td>${row[2] ? 'Yes' : 'No'}</td>
+                        <td>${row[3] / 60}</td>
+                        <td><ul>${lang_suuported_html}</ul></td>
+                        <td><input type="radio" name="blue_print_id" value="${row[0]}" /></td>
+                    </tr>`;
+            });
+        }
+        else {
+            html += '<tr><td colspan="6">No Blueprint Available</td></tr>';
+        }
+        html = `
+            <tr>
+                <th>Sr. No.</th>
+                <th>Name</th>
+                <th>Section Time Enabled</th>
+                <th>Test Duration in minutes</th>
+                <th>language Supported</th>
+                <th>#</th>
+            </tr>
+            ${html}
+            `;
+        $('#blueprint_list_table').html(html);
+    });
 }
 
 function updateLanguage() {
@@ -59,7 +202,7 @@ function addSection() {
         }
     }
     let selected_languages = $('#lang_supported').val();
-    if (MODE === "test_by_question_topic") {
+    if (MODE === "test_by_question_topic" || MODE === "create_blueprint") {
         for (let sec_index = 0; sec_index < SEC_COUNT; sec_index++){
             let total_question_in_section = getTotalQuestionCount(sec_index)
             if (total_question_in_section == 0) {
@@ -126,7 +269,7 @@ function addSection() {
                         <select class="form-control question_marks" multiple="true" id="mark_pos_${SEC_COUNT}" name="mark_pos_${SEC_COUNT}" required>
                         </select>
                     </div>
-                    <div class="text-muted small" style="text-align:left">Marks for correct answer. ${MODE === 'test_by_question_topic' ? '' : 'You can enter multiple values here. Multiple marks can be created by entering the marks and then pressing enter key.'} Positive marks provided here will later be shown in the Question Edit / Insert interface.</div>
+                    <div class="text-muted small" style="text-align:left">Marks for correct answer. ${MODE === 'test_by_question_topic' || MODE === 'create_blueprint' ? '' : 'You can enter multiple values here. Multiple marks can be created by entering the marks and then pressing enter key.'} Positive marks provided here will later be shown in the Question Edit / Insert interface.</div>
                 </div>
             </div>`;
 
@@ -139,11 +282,11 @@ function addSection() {
                         <select class="form-control question_marks" multiple="true" id="mark_neg_${SEC_COUNT}" name="mark_neg_${SEC_COUNT}" required>
                         </select>
                     </div>
-                    <div class="text-muted small" style="text-align:left">Marks deducted for wrong answer. ${MODE === 'test_by_question_topic' ? '' : 'You can enter multiple values here. Multiple marks can be created by entering the marks and then pressing enter key.'} Negative marks provided here will later be shown in the Question Edit / Insert interface.</div>
+                    <div class="text-muted small" style="text-align:left">Marks deducted for wrong answer. ${MODE === 'test_by_question_topic' || MODE === 'create_blueprint' ? '' : 'You can enter multiple values here. Multiple marks can be created by entering the marks and then pressing enter key.'} Negative marks provided here will later be shown in the Question Edit / Insert interface.</div>
                 </div>
             </div>`;
 
-        if (MODE === "test_by_question_topic") {
+        if (MODE === "test_by_question_topic" || MODE === "create_blueprint") {
             html += `
                 <div class="form-group row">
                     <label class="col-md-3 col-form-label">Get Questions From All Exams</label>
@@ -221,16 +364,26 @@ function generateQuestionTagRowHtml(sec_index) {
     // We add the header row html only if add Topic button is clicked first time
     $(document).off('keypress', '.select2-search__field');
     if($(`input[name="tag_ids_in_section_${sec_index}"]`).length == 0) {
+        let available_que_in_selected_tag_heading_html = '';
         question_tags_header_html += '<hr id="que_tag_hr" style="margin-top:20px; margin-bottom:20px;">';
         if (!$(`#check_all_exam_${sec_index}`).prop('checked')){
             question_tags_header_html += addMoreL4Tags(sec_index);
-        }    
+        }
+        if (MODE !== "create_blueprint") {
+            available_que_in_selected_tag_heading_html = `
+                <label class="col-md-1 text-center">
+                    <div>
+                        <b>Available questions in selected tag</b>
+                    </div>
+                </label>
+                `;
+        }
 
         question_tags_header_html += `
             <button id="add_more_L4" class="btn btn-sm btn-warning" type="button" style="margin-bottom:10px; display: none;" onclick="addMoreRowInputTags('${sec_index}');" >
                 <i class="fa fa-plus"></i>&nbsp; Add More L4
             </button>
-            <div class="form-group row" id="que_tag_header">
+            <div class="form-group row que_tag_row" id="que_tag_header">
                 <label class="col-md-2 text-center">
                     <div>
                         <b>Tag names</b>
@@ -251,11 +404,7 @@ function generateQuestionTagRowHtml(sec_index) {
                         <b>Difficulty level</b>
                     </div>
                 </label>
-                <label class="col-md-1 text-center">
-                    <div>
-                        <b>Available questions in selected tag</b>
-                    </div>
-                </label>
+                ${available_que_in_selected_tag_heading_html}
                 <label class="col-md-1 text-center">
                     <div>
                         <b>Questions to add in test</b>
@@ -580,6 +729,7 @@ function addMoreRowInputTags(sec_index){
 
 function addInputFieldsInTagRow(sec_index) {
     let disable_tag_name_attr = $(`input[name="tag_ids_in_section_${sec_index}"]`).length == 0 ? 'disabled' : '';
+    let available_que_in_selected_tag_input_field_html = '';
     if($('.test_detail .btn-primary:last').prop('disabled') === false) {        // Checking for false here beacuse if we check for not i.e ! it can also execute for undefined.
         return generateAlert(false, "Please submit previous question selections first.");
     }
@@ -587,9 +737,16 @@ function addInputFieldsInTagRow(sec_index) {
     if(Object.keys(TAG_DIFFICULTY_MAPPING).length === ($('#que_tags_0 option').length - 1) && Object.keys(TAG_DIFFICULTY_MAPPING).length != 0) {
         return generateAlert(false, `All "Question Tags" already selected!`);
     }
+    if (MODE !== "create_blueprint") {
+        available_que_in_selected_tag_input_field_html = `
+            <div class="col-md-1">
+                <input class="form-control" id="que_total_${QUE_TAG_COUNT}" name="${getTagRowInputName('que_total', sec_index, QUE_TAG_COUNT)}" disabled>
+            </div>
+            `;
+    }
 
     let tag_row_html = `
-        <div class="form-group row" id="que_tag_div_${QUE_TAG_COUNT}">
+        <div class="form-group row que_tag_row" id="que_tag_div_${QUE_TAG_COUNT}">
             <div class="col-md-2">
                 <select class="form-control" id="que_tags_${QUE_TAG_COUNT}" name="${getTagRowInputName('que_tags', sec_index, QUE_TAG_COUNT)}" onchange="addQuestionDifficultyDropdownOption('${QUE_TAG_COUNT}', ${sec_index});" required  ${disable_tag_name_attr}></select>
             </div>
@@ -602,9 +759,7 @@ function addInputFieldsInTagRow(sec_index) {
             <div class="col-md-2">
                 <select class="form-control topic_tag_details_${QUE_TAG_COUNT}" id="que_difficulty_${QUE_TAG_COUNT}" name="${getTagRowInputName('que_difficulty', sec_index, QUE_TAG_COUNT)}" onchange="updateQuestions('${QUE_TAG_COUNT}', ${sec_index});"></select>
             </div>
-            <div class="col-md-1">
-                <input class="form-control" id="que_total_${QUE_TAG_COUNT}" name="${getTagRowInputName('que_total', sec_index, QUE_TAG_COUNT)}" disabled>
-            </div>
+            ${available_que_in_selected_tag_input_field_html}
             <div class="col-md-1">
                 <input class="form-control topic_tag_details_${QUE_TAG_COUNT}" id="que_required_${QUE_TAG_COUNT}" name="${getTagRowInputName('que_required', sec_index, QUE_TAG_COUNT)}" type="number" min="1" required>
             </div>
@@ -656,6 +811,10 @@ function updateQuestions(tag_row, sec_index) {
     $('#add_more_L4').remove();
     $(`.topic_tag_details_${QUE_TAG_COUNT - 1}`).removeAttr('disabled');   // remove attribute disabled when any topic tag is selected 
     $(`#select_l2_exams_${sec_index}`).attr("disabled", true);
+    if(MODE === "create_blueprint") {
+        $(`#que_required_${tag_row}`).removeAttr("disabled");
+        return;
+    }
     let url = `/wl_admin/content/add_test?action=get_question_count`;
     let tag_id = $(`#que_tags_${tag_row}`).val();
     if (tag_id === null) {
@@ -737,16 +896,18 @@ function confirmQuestion(tag_row) {
     let selected_tag = $(`#que_tags_${tag_row}`).val();
     let selected_difficulty = $(`#que_difficulty_${tag_row}`).val();
     let total_questions = 0;
-    let total_questions_input_text = $(`#que_total_${tag_row}`).val();
-    if(total_questions_input_text) {
-        total_questions = total_questions_input_text.match(/\d+/)[0];     // We are apply regex to get only total questions from input text
-    } else {
-        generateAlert(false, "Please select a tag first to view total available questions.");
-        return;
-    }
-    if(total_questions === "0") {
-        generateAlert(false, "This tag combination does not have any questions, please select a different tag or combination.");
-        return;
+    if (MODE !== "create_blueprint") {
+        let total_questions_input_text = $(`#que_total_${tag_row}`).val();
+        if(total_questions_input_text) {
+            total_questions = total_questions_input_text.match(/\d+/)[0];     // We are apply regex to get only total questions from input text
+        } else {
+            generateAlert(false, "Please select a tag first to view total available questions.");
+            return;
+        }
+        if(total_questions === "0") {
+            generateAlert(false, "This tag combination does not have any questions, please select a different tag or combination.");
+            return;
+        }
     }
 
     let selected_questions = $(`#que_required_${tag_row}`).val().trim();
@@ -841,7 +1002,7 @@ function removeTagRow(tag_row, sec_index) {
 
 function initializeSelect2() { 
     let multiple_allow = true;
-    if(MODE === "test_by_question_topic") {
+    if(MODE === "test_by_question_topic" || MODE === "create_blueprint") {
         $(`.sec_que_templates`).select2({placeholder: "Select Common Question Type"});
     }
     $('.question_marks').select2({               // Initialize Select2
@@ -928,14 +1089,14 @@ function getSectName(sec_index) {
 }
 
 function submitCheck() {
-    if (MODE === "test_by_question_topic") {
+    if (MODE === "test_by_question_topic" || MODE === "create_blueprint") {
         $('.topic_tag_marks').attr('required', true);
     }
     if ( !$('#myForm')[0].checkValidity() ) {
         $("#myForm input[type='submit']").click();
         return;
     }
-    if (MODE === "test_by_question_topic") {
+    if (MODE === "test_by_question_topic" || MODE === "create_blueprint") {
         if($('.test_detail .btn-primary:last').prop('disabled') === false) {        // Checking for false here beacuse if we check for not i.e ! it can also execute for undefined.
             generateAlert(false, "Please submit previous question selections first.");
             return ;
@@ -1056,19 +1217,20 @@ function showTotalQuesModal() {
     $('#total_question_count_modal').modal();
 }
 
-function openImportTestConfigModal() {
-    if ($('input[name="test_name"]').val() === '') {
-        generateAlert(false, 'Please enter the Test Name!');
-        $('input[name="test_name"]').focus();
+function openBluePrintListModal() {
+    if ($('#test_or_blueprint_name_div input').val() === '') {
+        $('#myForm input[type="submit"]').click();
         return;
     }
-    $('#import_test_config_modal').modal('show');
+    $('#blueprint_list_modal').modal('show');
+    $('#step_create_test select').prop('disabled', true);
+    initializeTaxonomyBand('step_select_l3_from_taxonomy');
 }
 
 function genrateSectionDataHtmlForTestConfiguration() {
     $('#ajax_loader').fadeIn();
     setTimeout(() => {
-        let test_config_sections_data = PARSED_TEST_CONFIG_DATA['sections'];
+        let test_config_sections_data = JSON.parse(PARSED_TEST_CONFIG_DATA['sections']);
         let selected_section_index_and_sec_details_mapping = {};
         let final_selected_section_order_list = [];
 
@@ -1097,7 +1259,7 @@ function genrateSectionDataHtmlForTestConfiguration() {
             }
         }
         let error_in_prev_sec = false;
-        let test_lang_supported = PARSED_TEST_CONFIG_DATA.lang_supported;
+        let test_lang_supported = JSON.parse(PARSED_TEST_CONFIG_DATA.lang_supported);
         let test_sec_timing = PARSED_TEST_CONFIG_DATA.sec_timing || $('#enable_sec_timing').prop("checked");
         $('#duration').val(parseInt(PARSED_TEST_CONFIG_DATA.duration)/60);
         $('#lang_supported').val(test_lang_supported);
@@ -1143,9 +1305,11 @@ function genrateSectionDataHtmlForTestConfiguration() {
             $(`#mark_neg_${current_sec_index}`).select2({ data: neg_marks_json});
 
             let selected_source_exams = sec_details.selected_source_exams;
-            let selected_l2_ids = Object.keys(selected_source_exams);
+            let selected_l2_ids = sec_details.selected_l2_ids;
+            let selected_l3_ids = sec_details.selected_l3_ids;
+            let selected_l4_ids = sec_details.selected_l4_ids;
             
-            if (selected_l2_ids.length) {
+            if (selected_l2_ids.length || selected_l3_ids.length || selected_l4_ids.length) {
                 $(`#check_all_exam_${current_sec_index}`).removeAttr('checked');
             }
 
@@ -1165,63 +1329,81 @@ function genrateSectionDataHtmlForTestConfiguration() {
                 $(`#add_questions_${current_sec_index}`).trigger('click');
 
                 if (tag_row_index == 0) {
+                    let l4_tag_count = 0;
                     if (selected_l2_ids.length) {
-                        l4_tag_count = 0;
-                        $.each(selected_source_exams, function(l2, l3_ids){
-                            if (Object.keys(l3_ids).length === 0){
+                        $.ajax({
+                            url: `/wl_admin/content/add_test?action=get_l2_name`,
+                            data: {
+                                'l2_ids': JSON.stringify(selected_l2_ids)
+                            },
+                            async: false
+                        }).done(function(resp) {
+                            $.each(selected_l2_ids, function(index, l2_id){
                                 if(l4_tag_count !== 0){
                                     $(`#add_more_L4`).trigger('click');
                                 }
-                                // select L2
-                                $.ajax({
-                                    url: `/wl_admin/content/add_test?action=get_l2_name`,
-                                    data: {
-                                        'l2_ids': JSON.stringify(selected_l2_ids)
-                                    },
-                                    async: false
-                                }).done(function(resp) {
-                                    let l2_exams_select_node = `#select_l2_exams_${l4_tag_count}_${current_sec_index}`;
-                                    initializeSectionalL2ExamSelect2(
-                                        l2_exams_select_node,
-                                        data = resp.result.data
-                                    );
-                                    $(l2_exams_select_node).val(l2).trigger('change');
-                                });
-                                $(`#check_all_L2_${l4_tag_count}_${current_sec_index}`).prop('checked', true);
+                                let l2_exams_select_node = `#select_l2_exams_${l4_tag_count}_${current_sec_index}`;
+                                initializeSectionalL2ExamSelect2(
+                                    l2_exams_select_node,
+                                    data = resp.result.data
+                                );
+                                $(l2_exams_select_node).val(l2_id).trigger('change');
+                                $(`#check_all_L2_${l4_tag_count}_${current_sec_index}`).trigger('click');
                                 l4_tag_count += 1;
-                            } else {
-                                $.each(l3_ids, function(l3, l4_ids){
-                                    if(l4_tag_count !== 0){
-                                        $(`#add_more_L4`).trigger('click');
-                                    }
-                                    // select L2
-                                    $.ajax({
-                                        url: `/wl_admin/content/add_test?action=get_l2_name`,
-                                        data: {
-                                            'l2_ids': JSON.stringify(selected_l2_ids)
-                                        },
-                                        async: false
-                                    }).done(function(resp) {
-                                        let l2_exams_select_node = `#select_l2_exams_${l4_tag_count}_${current_sec_index}`;
-                                        initializeSectionalL2ExamSelect2(
-                                            l2_exams_select_node,
-                                            data = resp.result.data
-                                        );
-                                        $(l2_exams_select_node).val(l2).trigger('change');
-                                        // select L3
-                                        let l3_exams_select_node = `#select_l3_exams_${l4_tag_count}_${current_sec_index}`;
-                                        $(l3_exams_select_node).val(l3).trigger('change');
-                                        // select L4
-                                        if (l4_ids.length !== 0){
-                                            let l4_exams_select_node = `#select_l4_exams_${l4_tag_count}_${current_sec_index}`;
-                                            $(l4_exams_select_node).val(l4_ids).trigger('change');
-                                        } else{
-                                            $(`#check_all_L3_${l4_tag_count}_${current_sec_index}`).prop('checked', true);
-                                        }
-                                    });
-                                    l4_tag_count += 1;
-                                });
-                            }
+                            });
+                        });
+                    }
+                    if (selected_l3_ids.length) {
+                        $.ajax({
+                            url: `/wl_admin/content/add_test?action=get_parent_data_of_l3_id`,
+                            data: {
+                                'l3_ids': JSON.stringify(selected_l3_ids)
+                            },
+                            async: false
+                        }).done(function(resp) {
+                            $.each(selected_l3_ids, function(index, l3_id){
+                                if(l4_tag_count !== 0){
+                                    $(`#add_more_L4`).trigger('click');
+                                }
+                                let data = resp.result.data;
+                                let l2_exams_select_node = `#select_l2_exams_${l4_tag_count}_${current_sec_index}`;
+                                let l3_exams_select_node = `#select_l3_exams_${l4_tag_count}_${current_sec_index}`;
+                                let l2_id_and_name = data[l3_id.toString()];
+                                initializeSectionalL2ExamSelect2(
+                                    l2_exams_select_node,
+                                    data = l2_id_and_name
+                                );
+                                $(l2_exams_select_node).val(l2_id_and_name[0].id).trigger('change');
+                                $(l3_exams_select_node).val(l3_id).trigger('change');
+                                $(`#check_all_L3_${l4_tag_count}_${current_sec_index}`).trigger('click');
+                                l4_tag_count += 1;
+                            });
+                        });
+                    }
+                    if (selected_l4_ids.length) {
+                        $.ajax({
+                            url: `/wl_admin/content/add_test?action=get_parent_data_of_l4_id`,
+                            data: {
+                                'l4_ids': JSON.stringify(selected_l4_ids)
+                            },
+                            async: false
+                        }).done(function(resp) {
+                            $.each(resp.result.data, function(l2_id, l2_details){
+                                if(l4_tag_count !== 0){
+                                    $(`#add_more_L4`).trigger('click');
+                                }
+                                let l2_exams_select_node = `#select_l2_exams_${l4_tag_count}_${current_sec_index}`;
+                                let l3_exams_select_node = `#select_l3_exams_${l4_tag_count}_${current_sec_index}`;
+                                let l4_exams_select_node = `#select_l4_exams_${l4_tag_count}_${current_sec_index}`;
+                                initializeSectionalL2ExamSelect2(
+                                    l2_exams_select_node,
+                                    data = l2_details['l2_data']
+                                );
+                                $(l2_exams_select_node).val(l2_id).trigger('change');
+                                $(l3_exams_select_node).val(l2_details['l3_id']).trigger('change');
+                                $(l4_exams_select_node).val(l2_details['l4_ids']).trigger('change');
+                                l4_tag_count += 1;
+                            });
                         });
                     }
                 }
@@ -1269,13 +1451,13 @@ function genrateSectionDataHtmlForTestConfiguration() {
 }
 
 function fetchTestConfiguration() {
-    $('#import_test_config_modal').modal('hide');
+    $('#blueprint_list_modal').modal('hide');
     $('#ajax_loader').fadeIn();
-    let url = `/wl_admin/content/add_test?action=get_topic_wise_created_test_configuration_data&test_id=${$(`#import_test_id`).val()}`;
+    let url = `/wl_admin/content/add_test?action=get_topic_wise_created_test_configuration_data&blueprint_id=${$('input[name=blue_print_id]:checked').val()}`;
     $.get(url, function(response) {
         if(response.status) {
-            PARSED_TEST_CONFIG_DATA = JSON.parse(response.result.data);
-            let section_data = PARSED_TEST_CONFIG_DATA['sections'];
+            PARSED_TEST_CONFIG_DATA = response.result.data;
+            let section_data = JSON.parse(PARSED_TEST_CONFIG_DATA['sections']);
             let sec_count = (Object.keys(section_data)).length;
             let enable_sec_timing = $('#enable_sec_timing').prop("checked");
             let html = `
@@ -1312,7 +1494,7 @@ function fetchTestConfiguration() {
             $('#fetch_test_config_modal table').html(html);
             $("#fetch_test_config_modal table").tableDnD();
 
-            $('#fetch_test_config_modal h4').html(`Select Sections to Import (Test ID: ${$(`#import_test_id`).val()})`)
+            $('#fetch_test_config_modal h4').html(`Select Sections to Import`);
             $('#fetch_test_config_modal').modal();
             initializeSelect2();
         }
@@ -1401,7 +1583,7 @@ function resetCardOnTaxonomyChange() {
     $('.card_002, .card_003').fadeOut(500);    // Hide cards for Test name and section details
     $('.test_detail').html('');    // Clear section details HTML
     $('#add_section_btn_txt').html('Add sections');    // Rename button as it will changed to "Add More Sections" when section is created
-    $("input[name=test_name], input[name=duration], select[name=lang_supported], #mn_non_comp, #mx_non_comp").val("");    // Reset values in test details card
+    $("input[name=test_name], input[name=blueprint_name], input[name=duration], select[name=lang_supported], #mn_non_comp, #mx_non_comp").val("");    // Reset values in test details card
     $('#duration').parent().parent().show();
     $("input[name=disable_partial_marking], input[name=enable_sec_timing], input[name=enable_optional_sec]").prop('checked', false);
     $('#mn_non_comp, #mx_non_comp').parent().parent().css('display', "none");
