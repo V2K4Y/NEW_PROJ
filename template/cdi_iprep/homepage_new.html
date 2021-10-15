@@ -30,6 +30,9 @@
         <script defer type="text/javascript" src="/static/node_modules/lozad/lozad.min.js?v=dc99de0e57cfb5b77a5fea9bf7c8adaa"></script>
         <script type="text/javascript"></script>
         <link rel="stylesheet" href="/static/cdi_iprep/css/base.css?v=095ec03efc24f7aedc031cdede2ba6c1">
+
+        <script src="https://www.gstatic.com/firebasejs/7.15.5/firebase-app.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/7.15.5/firebase-database.js"></script>
         
         <script>
             (function(i,s,o,g,r,a,m,n){i.moengage_object=r;t={};q=function(f){return function(){(i.moengage_q=i.moengage_q||[]).push({f:f,a:arguments})}};f=['track_event','add_user_attribute','add_first_name','add_last_name','add_email','add_mobile','add_user_name','add_gender','add_birthday','destroy_session','add_unique_user_id','moe_events','call_web_push','track','location_type_attribute'],h={onsite:["getData","registerCallback"]};for(k in f){t[f[k]]=q(f[k])}for(k in h)for(l in h[k]){null==t[k]&&(t[k]={}),t[k][h[k][l]]=q(k+"."+h[k][l])}a=s.createElement(o);m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m);i.moe=i.moe||function(){n=arguments[0];return t};a.onload=function(){if(n){i[r]=moe(n)}}})(window,document,'script','https://cdn.moengage.com/webpush/moe_webSdk.min.latest.js','Moengage')
@@ -73,8 +76,6 @@
 <link rel="stylesheet" href="/static/cdi_iprep/css/homepage_new.css?v=443a89e0ede77c4f2475d9ca32ee30d3">
 <link rel="stylesheet" href="/static/node_modules/lightslider/css/lightslider.css?v=9bd6e6060e07c0471bf1e233ca337029"/>
 
-
-
         
         <script async src="https://www.googletagmanager.com/gtag/js?id=UA-77283231-2"></script>
         <script>
@@ -97,7 +98,6 @@
         
     </head>
 <body ng-app="TestSeries">
-    
     <header>
         
         <div ng-controller="MenuCtrl" ng-init="header_init()">
@@ -115,40 +115,22 @@
             
             <div class="menu_overlay_coupon" id="promo_code_back" ng-show="rmodel" ng-click="close_rmodel_sub()"></div>
             <div class="Ts_headerFull_W">
-                <nav class="navbar navbar-default TsH_Navigation" id="Tst_Fixed_navbar" >
-                    <div class="TsH_toolbar">
+                <nav class="navbar navbar-default TsH_Navigation" style="position: fixed; width: 100%; z-index: 99999; border-bottom: 1px solid #E6E6E6;" id="Tst_Fixed_navbar" >
+                     <div class="TsH_toolbar">
                         <div class="TsH_logo_image">
-                            <a target="_self" href="/"><span class="lg_logPopup_Logo" style="display: block;background: url(/static/media/wl_client_images/7d2f17c0caae41e784849fef823b4996.png) no-repeat;height: 50px;background-size: contain;background-position: center;"></span></a>
+                            <a target="_self" href="/">
+                                <span class="lg_logPopup_Logo"
+                                 style="display: block;background: url(/static/cdi_iprep/images/logo.svg) no-repeat;
+                                 height: 50px;background-size: contain;background-position: center;"></span>
+                            </a>
+                            
                         </div>
-                        <div class="TsH_searchBar">
-                            <div class="TsH_searchList">
-                                <div class="input-group TsH_searchView">
-                                    
-                                        <input type="text" ng-model="examSearchTextHead" ng-keyup="examAjaxSearchHead(examSearchTextHead, $event)" class="form-control TsH_examCourseBox" placeholder="Search Exams" ng-value="currentSearchTitle" />
-                                    
-                                    <div class="input-group-btn">
-                                        <button class="btn btn-default" type="button" ng-click="examAjaxSearchHead(examSearchTextHead, $event)">
-                                            <i class="glyphicon glyphicon-search"></i>
-                                        </button>
-                                    </div>
-                                </div>
 
-                                <div class="TsH_examSearch_list" ng-show="examSearchStatusHead">
-                                    <ul class="TsH_Exam_nameList" ng-if="searchExamResultHead.length == 0">
-                                        <li class="TsH_Exam_name_li"><a class="lang" key="nrfound">No Result Found</a></li>
-                                    </ul>
-                                    <ul class="TsH_Exam_nameList list_full" ng-if="searchExamResultHead.length > 0">
-                                        <li ng-repeat="x in searchExamResultHead" title="{{!x.name}}" class="TsH_Exam_name_li" data-value="{{!x.name}}"><a target="_self" ng-href="{{!x.url}}" ng-bind="x.name"></a></li>
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
                         <div class="TsH_rightMenu_nav">
-                            <ul class="nav navbar-nav navbar-right TsH_rgtMenu_link">
-                                
-                                    <li><a ng-click="open_redeem_promo()" ><span class="lang" key="activation">Activation Key</span></a></li>
-                                
-                                <li class=" TsH_text_seprator " ng-show="!isLoggedIn()"><a target="_self" ng-href="{{! createLogin() }}" ><span class="TsH_login "><span class="lang" key="login">Login</span></span></a>
+                            <ul class="nav navbar-nav navbar-right TsH_rgtMenu_link" style="margin-right: -75%; display: none;">
+                               
+                                <li class=" TsH_text_seprator " ng-show="!isLoggedIn()">
+                                    <a target="_self" ng-href="{{! createLogin() }}" ><span class="TsH_login "><span class="lang" key="login">Login</span></span></a>
                                     
                                     <a id="signup_button" target="_self" ng-href="{{! createSignup() }}"> <span class="TsH_signUp"><span class="lang" key="signup">Signup</span></span></a>
                                     
@@ -159,116 +141,48 @@
                                         <li id="admin_li" ng-show="root_user_data && root_user_data.level < 9"><a target="_self" href="/wl_admin"><i class="fa fa-user-secret" aria-hidden="true"></i><span class="lang" key="admin" style="margin-left:10px;">Admin Panel</span></a> </li>
                                         <li onclick="delete_cookie('vle_buy_package')"><a target="_self" href="/logout" onclick="Moengage.destroy_session();"><i class="fas fa-sign-out-alt" aria-hidden="true"></i><span class="lang" key="logout" style="margin-left:10px;">Logout</span></a></li>
                                     </ul>
-                                </li>
-                                
-                                
-                                <li class="tS_Phone_modal"><a id="phoneMenu" href="tel:+91-8130317499" ><i class="fa fa-phone-alt" aria-hidden="true"></i> +91-8130317499</a></li>
-                                
+                                </li>                               
                                 
                             </ul>
                         </div>
                     </div>
                 </nav>
-            </div>
-            
-            
-            <div id="TS_coupon_modal" class="TS_PromoMmodal" ng-show="rmodel" ng-click="checkCouponClick($event)">
-                <div class="TS_PromoMmodal_content">
-                    <div class="TS_PromoMmodal_header">
-                        <span class="coupon_close" ng-click="close_rmodel_sub()">&times;</span>
-                    </div>
-                    <div class="TS_PromoMmodal_body">
-                        <div class="TS_promoCode_part_1" ng-show="rmodel_sub==1">
-                            <b class="TS_promo_heading"><span  class="lang" key="diglogboxdata">Please enter your 10 digit Activation Key below</span></b>
-                            <form class="TS_code_enter_form">
-                                <div class="form-group">
-                                    <input type="text" class="form-control" placeholder="e.g. a65hw6eg43" ng-model="headerCouponCode">
-                                </div>
-                                    <button ng-disabled="!headerCouponCode" class="btn btn-primary center-block Ts_code_submit" ng-click="fetchRedeemPacks()"><span  class="lang" key="submit">Submit</span></button>
-                            </form>
-                            <h4 ng-if="errorMsg" class="text-danger" ng-bind="errorMsg"></h4>
-                        </div>
-                        <div class="TS_promoCode_part_2" ng-show="rmodel_sub==2">
-                            <b class="TS_promo_heading unlock_text_heading">Select your test package and unlock it</b>
-                            <ul class="ts_unlock_test_list style_scroll">
-                                <li class="ts_unlock_test_open" ng-repeat="x in couponResponse">
-                                    <input type='radio' ng-value='x[1]' name='coupon_radio_' id="{{!'radio'+x[1]}}" ng-model="coupon_radio" ng-change="getPackCid(coupon_radio)"/>
-                                    <label for="{{!'radio'+x[1]}}" ng-click="getPackCid(coupon_radio)">
-                                        <h4 class="test_openExam_name" title="{{!x[0]}}" ng-bind="x[0]" id="{{!'radioH'+x[1]}}"></h4>
-                                    </label>
-                                </li>
-                            </ul>
-                            <div class="ts_unlock_subtest style_scroll" ng-hide="btnStatus">
-                                <div class="unlock_subtestName" ng-repeat="y in showCouponData">
-                                    <h4 class="test_openExam_name" title="{{!y[0]}}" ng-bind="y[0]"></h4>
-                                    <p class="test_openExam_catg" title="{{!sanL2(y[1])}}" ng-bind="sanL2(y[1])"></p>
-                                </div>
-                            </div>
-                            <button ng-hide="btnStatus" ng-disabled="btnStatus" class="btn btn-primary center-block Ts_code_submit Ts_code_unlock_btn" type="button" ng-click="unlockCouponCode()">Unlock now</button>
-                        </div>
-
-                        <div class="TS_promoCode_part_3" ng-show="rmodel_sub==3">
-                            <p class="attentionText">You will not be able to change the package after this!</p>
-                            <p class="attentionText">Are you sure you want to unlock <span ng-bind="selectedPack[0]"></span></p>
-                            <form ng-if="!isLoggedIn()" method="GET" action="/payment">
-                                <input type="hidden" ng-model="afterCouponCode" name="coupon_code" ng-value="successCoupon" >
-                                <input type="hidden" ng-model="afterPackId" name="pack_id" ng-value="packageId">
-                                <div class="Ts_warningBtn">
-                                    <div class="Ts_warningBtn_left">
-                                        <button class="btn btn-primary Ts_code_submit" type="submit">Yes! I am sure.</button>
-                                    </div>
-                                    <div class="Ts_warningBtn_right">
-                                        <button class="btn btn-primary Ts_code_submit Ts_Btn_think" type="button" ng-click="rmodel_sub=2">Think again!</button>
-                                    </div>
-                                </div>
-                            </form>
-                            <form ng-if="isLoggedIn()" ng-submit="sendCouponConf()">
-                                <input type="hidden" id="coupon_code_header" ng-value="successCoupon" >
-                                <input type="hidden" id="pack_id_header" ng-value="packageId">
-                                <div class="Ts_warningBtn">
-                                    <div class="Ts_warningBtn_left">
-                                        <button class="btn btn-primary Ts_code_submit" type="submit">Yes! I am sure.</button>
-                                    </div>
-                                    <div class="Ts_warningBtn_right">
-                                        <button class="btn btn-primary Ts_code_submit Ts_Btn_think" type="button" ng-click="rmodel_sub=2">Think again!</button>
-                                    </div>
-                                </div>
-                            </form>
-                            <div id="activation_code_form_div"></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-
-            
-            <div class="alert_container" ng-show="boughtPackageExpired">
-                <div class="alert_cell">
-                    <div class="alert_ alert_red alert_add-margin">
-                        <div class="alert_content">
-                            <p class="alert_type" ng-bind="errorTitle"></p>
-                            <p class="alert_message" ng-bind="errorIMsg"></p>
-                        </div>
-                        <div class="alert_close" ng-click="setAlertBoxTimeoutClose()">
-                            <svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.642 15.642" xmlns:xlink="http://www.w3.org/1999/xlink" enable-background="new 0 0 15.642 15.642">
-                                <path fill-rule="evenodd" d="M8.882,7.821l6.541-6.541c0.293-0.293,0.293-0.768,0-1.061  c-0.293-0.293-0.768-0.293-1.061,0L7.821,6.76L1.28,0.22c-0.293-0.293-0.768-0.293-1.061,0c-0.293,0.293-0.293,0.768,0,1.061  l6.541,6.541L0.22,14.362c-0.293,0.293-0.293,0.768,0,1.061c0.147,0.146,0.338,0.22,0.53,0.22s0.384-0.073,0.53-0.22l6.541-6.541  l6.541,6.541c0.147,0.146,0.338,0.22,0.53,0.22c0.192,0,0.384-0.073,0.53-0.22c0.293-0.293,0.293-0.768,0-1.061L8.882,7.821z"></path>
-                            </svg>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            
-
-            
-            
-            
+            </div>            
         </div>
     
     </header>
     <content>
         <div id="ajaxLoadingSignUpBase" class="update_loading">
             <img src="/static/images/gif/loading.gif?v=aa73183f96aa5e6acf1ed11f76680221" alt="loader_img" />
+        </div>
+
+        <div class="sidenav" style="position: fixed; top: 64px;">
+            <div style="margin-bottom: 8px;margin-bottom: 8px;padding-left: 16px;padding-bottom: 10px;padding-top: 8px;background-color: #D9EAFF;
+                border-radius: 8px;margin-left: 8px;margin-right: 8px" >
+                <img src="/static/cdi_iprep/images/homeSelected.svg" style="width:25px; height: 25px; display: inline-block;margin-left: -9px" alt="Home">
+                <a style="display: inline; padding: 0; margin: 8px;margin-left: 18px;" href="#" class="sidenavTags">Home</a>
+            </div>
+            <div style="padding-left: 16px; padding-bottom: 16px;">
+                <img src="/static/cdi_iprep/images/my_batch_icon.png" style="width:25px; height: 25px; display: inline-block;" alt="Home">
+                <a style="display: inline; padding: 0;" href="#" class="sidenavTags">Your Batches</a>
+            </div>
+            <div style="padding-left: 16px; padding-bottom: 16px;">
+                <img src="/static/cdi_iprep/images/saved.svg" style="width:25px; height: 25px; display: inline-block;" alt="userimage">
+                <a style="display: inline; padding: 0;" href="#" class="sidenavTags">Saved</a>
+            </div>
+            <hr>
+            <div style="padding-left: 16px; padding-bottom: 16px;">
+                <img src="/static/cdi_iprep/images/sideNavUser.png" style="width:25px; height: 25px; display: inline-block;" alt="userimage">
+                <a style="display: inline; padding: 0;" href="#" class="sidenavTags">Profile</a>
+            </div>
+            <div style="padding-left: 16px; padding-bottom: 16px;">
+                <img src="/static/cdi_iprep/images/upgradePlan.svg" style="width:25px; height: 25px; display: inline-block;" alt="userimage">
+                <a style="display: inline; padding: 0;" href="#" class="sidenavTags">Upgrade Plan</a>
+            </div>
+            <div style="padding-left: 16px; padding-bottom: 16px;">
+                <img src="/static/cdi_iprep/images/reports.svg" style="width:25px; height: 25px; display: inline-block;" alt="userimage">
+                <a style="display: inline; padding: 0;" href="#" class="sidenavTags">My Reports</a>
+            </div>
         </div>
         
 <div class="New_homePage" ng-controller="NewHomePageController" ng-cloak ng-init="initialLoading()">
@@ -282,66 +196,6 @@
 </div>
 </li>
 </ul>
-</div>
-</div>
-
-
-<div class="testSeies_head"  style="background: linear-gradient(#00b09b, #96c93d);" >
-
-<div class="container">
-
-<h3 class="tst_banner_text" >LEARN WITH EXAM SARATHI</h3>
-
-<div ng-if="!hideTstExploreText" class="tst_explore_text">
-<div class="tst_banner_text_seprator">
-<p ng-bind='vernacularStaticTextContent["tst_explore_text"][0]'></p>
-</div>
-<div class="vertical_line"></div>
-<div class="tst_banner_text_seprator">
-<p ng-bind='vernacularStaticTextContent["tst_explore_text"][1]'></p>
-</div>
-<div class="vertical_line"></div>
-<div class="tst_banner_text_seprator1">
-<p ng-bind='vernacularStaticTextContent["tst_explore_text"][2]'></p>
-</div>
-</div>
-
-</div>
-</div>
-
-
-<div class="Nhm_TestCounter">
-<div class="container">
-<div class="row" ng-if="isNotEmptyObj(analyticsData)">
-<div class="col-xs-3 col-sm-3 col-md-3">
-<div class="Nhm_countNob Nhm_rightLine">
-<span class="countIcon nobs_icon-1"></span>
-<h3 ng-bind="analyticsData.users"></h3>
-<p ng-bind='vernacularStaticTextContent["analytics_data_text"][0]'></p>
-</div>
-</div>
-<div class="col-xs-3 col-sm-3 col-md-3">
-<div class="Nhm_countNob Nhm_rightLine">
-<span class="countIcon nobs_icon-2"></span>
-<h3 ng-bind="analyticsData.questions_attempted"></h3>
-<p ng-bind='vernacularStaticTextContent["analytics_data_text"][1]'></p>
-</div>
-</div>
-<div class="col-xs-3 col-sm-3 col-md-3">
-<div class="Nhm_countNob Nhm_rightLine">
-<span class="countIcon nobs_icon-3"></span>
-<h3 ng-bind="analyticsData.exams"></h3>
-<p ng-bind='vernacularStaticTextContent["analytics_data_text"][2]'></p>
-</div>
-</div>
-<div class="col-xs-3 col-sm-3 col-md-3">
-<div class="Nhm_countNob">
-<span class="countIcon nobs_icon-4"></span>
-<h3 ng-bind="analyticsData.tests"></h3>
-<p ng-bind='vernacularStaticTextContent["analytics_data_text"][3]'></p>
-</div>
-</div>
-</div>
 </div>
 </div>
 
@@ -379,24 +233,80 @@
 </div>
 
 <div id="popular_exam_tracker"></div>
-<div class="Nhm_popularExam" ng-if="popularExamsData.length > 0">
-<div class="container">
-<div class="row">
-<div class="col-xs-12 col-sm-12 col-md-12">
-<h2 class="Nhm_heading-1 Nhm_heading-2" ng-bind='vernacularStaticTextContent["block_2_heading_text"]'></h2>
+<div class="Nhm_popularExam mainContent">
+    <div class="row">
+    <div class="col-xs-12 col-sm-12 col-md-12">
+    <h2 class="Nhm_heading-1 Nhm_heading-2" style="display: inline-block;">Test Prep</h2>
+
+
+    <div ng-controller="MenuCtrl" ng-init="header_init()">
+
+        <div class="TsH_searchBar" style="position: relative; float: right; top: -55px;">
+            <div class="TsH_searchList">
+                <div class="input-group TsH_searchView" style="border-radius: 10px;">
+                    <div class="input-group-btn">
+                        <button style="background: none;top: 1px; width: 31px;" class="btn btn-default" type="button" ng-click="examAjaxSearchHead(examSearchTextHead, $event)">
+                            <i class="glyphicon glyphicon-search"></i>
+                        </button>
+                    </div>
+                    <input type="text" style="width: 256px;" ng-model="examSearchTextHead" ng-keyup="examAjaxSearchHead(examSearchTextHead, $event)" class="form-control TsH_examCourseBox" placeholder="Search Exams" ng-value="currentSearchTitle" />
+                </div>
+                <div class="TsH_examSearch_list" ng-show="examSearchStatusHead">
+                    <ul class="TsH_Exam_nameList" ng-if="searchExamResultHead.length == 0">
+                        <li class="TsH_Exam_name_li"><a class="lang" key="nrfound">No Result Found</a></li>
+                    </ul>
+                    <ul class="TsH_Exam_nameList list_full" ng-if="searchExamResultHead.length > 0">
+                        <li ng-repeat="x in searchExamResultHead" title="{{!x.name}}" class="TsH_Exam_name_li" data-value="{{!x.name}}"><a target="_self" ng-href="{{!x.url}}" ng-bind="x.name"></a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    
+    
+    </div>
+    <div class="col-xs-12 col-sm-12 col-md-12" style="margin-top: -33px;margin-left: -6px;">
+    
+    <div class="Nhm-popularDiv categories" ng-if="index > 0 && index < 5" ng-repeat="(index,examData) in firebaseData">
+    <span>
+        <a target="_self" ng-href="{{!examData[0].href}}" class="Nw_ExmPopular">
+    <img class="img-responsive lozad" 
+        width="18px"
+        height="16px" 
+        data-src="{{!examData[0].icon}}" 
+        alt="icon">
+    </span>&nbsp;&nbsp;
+    <p ng-bind="examData[0].name"></p>
+    </a>
+    </div>
+    <select class="form-control mbH_examCourseBox" onchange="javascript:location.href = this.value"
+    style="width: 13%;font-size: 12px;display: initial;float: right;">
+       <option value="Categories">Categories</option>
+       <option ng-if="index > 0" value="{{!examData[0].href}}" ng-repeat="(index,examData) in firebaseData">{{!examData[0].name}}</option>    
+   </select>
+
+    </div>
+    </div>
 </div>
-<div class="col-xs-12 col-sm-12 col-md-12">
-<div class="Nhm-popularDiv" ng-repeat="popularExam in popularExamsData">
-<a target="_self" ng-href="{{!popularExam.url}}" class="Nw_ExmPopular">
-<span class="Nw_ExmPoprIcon">
-<img class="img-responsive lozad" data-src="{{!popularExam.image}}" alt="exam icon">
-</span>
-<p ng-bind="popularExam.name"></p>
-</a>
-</div>
-</div>
-</div>
-</div>
+
+
+<div class="Nhm_popularExam" style="display: block !important;position: relative !important;max-width: 80%;min-width: 80%;">
+    <div class="row" ng-repeat="data in firebaseData">
+    <div class="col-xs-12 col-sm-12 col-md-12">
+    <h2 class="Nhm_heading-1 Nhm_heading-2" style="display: inline-block;" >{{!data[0].name}}</h2>
+    <span class="expMore" ng-click="showCategoryWiseData();" >Explore More</span>
+    </div>
+    <div class="col-xs-12 col-sm-12 col-md-12" style="margin-bottom: 2%;">
+    <div class="Nhm-popularDiv" ng-repeat="categories in data[0].sub_category">
+        
+     <a target="_self" ng-href="{{!categories.href}}" class="Nw_ExmPopular">
+    <span class="Nw_ExmPoprIcon">
+    <img class="img-responsive lozad" data-src="{{!categories.icon}}" alt="exam icon">
+    </span>&nbsp;&nbsp;
+    <p ng-bind="categories.name"></p>
+    </a> 
+    </div>
+    </div>
+    </div>
 </div>
 
 <div ng-if="ft_homepage_exam_vertical_data" class="Nhm_examList">
@@ -440,136 +350,8 @@
 </div>
 </div>
 </div>
-<div ng-if="!ft_homepage_exam_vertical_data" class="Nhm_examList">
-<div class="container">
-<div class="row">
-<div class="col-xs-12 col-sm-12 col-md-12">
-<h2 class="Nhm_heading-1 Nhm_heading-2" ng-bind='vernacularStaticTextContent["block_3_heading_text"]'></h2>
-</div>
-<div class="col-xs-12 col-sm-12 col-md-12">
-<div class="Nhm_ExlistSlide">
-<div class="Nhm_tsleft Nhm_arrowBtn">
-<button id="left-button">
-<i class="fa fa-angle-double-left"></i>
-</button>
-</div>
-<div class="Nhm_Tabscenter">
-<ul class="nav nav-tabs NwH_ExmTabs" id="Nhm_content">
-<li ng-repeat="examData in allExamsData" ng-class="currentL0Index == $index?'active':''" ng-click="fetchSingleL0ExamData($index);">
-<a data-toggle="tab" href="#menu1">
-<span><img class="img-responsive lozad" data-src="{{!examData.image_url}}" alt="{{!examData.name}} exam icon"></span> {{!examData.name}}
-</a>
-</li>
-</ul>
-</div>
-<div class="Nhm_tsright Nhm_arrowBtn">
-<button id="right-button">
-<i class="fa fa-angle-double-right"></i>
-</button>
-</div>
-</div>
-<div class="tab-content NwH_Exm-content" ng-init="lShowl2 = false">
-<div id="menu1" class="tab-pane fade in active">
-<div class="NwH_ExmExplore">
-<div class="Explore_mainList" ng-show="l0AjaxOngoing">
-<img class="searchLoaderImg exams_data_loader lozad" alt="" data-src="/static/images/mobile_header/loading.gif?v=cffa9d9d88890cfcd0ae3d6dd7a6efa9">
-</div>
-<ul class="Explore_mainList" ng-show="!l0AjaxOngoing && currentL0Data.L1.length > 0">
-<li class="parentmenu" ng-repeat="l1Data in currentL0Data.L1">
-<a href="javascript:void(0);" class="ExamName_NwH" ng-click="fetchSingleL1ExamData($index); lShowl2 = !lShowl2">
-<span class="NwH_YtName" title="{{!l1Data.name}}" ng-bind="l1Data.name"></span>
-<span class="NwH_arrow"><i ng-class="lShowl2 ? 'fa fa-caret-up' : 'fa fa-caret-down'" aria-hidden="true"></i></span>
-</a>
-<div class="Explore_subExam" ng-show="l1AjaxOngoing && lShowl2 && currentL1OngoingIndex==$index">
-<img class="searchLoaderImg exams_data_loader lozad" alt="" data-src="/static/images/mobile_header/loading.gif?v=cffa9d9d88890cfcd0ae3d6dd7a6efa9">
-</div>
-<ul class="Explore_subExam" ng-show="lShowl2 && showL2" style="display: block;">
-<li ng-repeat="l2Data in currentL1Data[$index].L2"><a ng-href="{{!l2Data[1]}}" ng-bind="l2Data[0]"></a></li>
-</ul>
-</li>
-</ul>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="Nhm_popularExam">
-<div class="container">
-<div class="row">
-
-<div class="col-xs-12 col-sm-12 col-md-12">
-
-<h2 ng-if="!demoSite" class="Nhm_heading-1 Nhm_heading-2" ng-bind='vernacularStaticTextContent["block_4_heading_text"]'></h2>
-<h2 ng-if="demoSite" class="Nhm_heading-1 Nhm_heading-2">Add Your Services Here</h2>
-
-</div>
-<div class="col-xs-12 col-sm-12 col-md-12">
-<div class="item ts_QualitySlide">
-<ul class="NwBanner-Slider">
-
-<li>
-<div class="row NwH_Quality">
-<div class="col-xs-12 col-sm-6 col-md-6">
-<h4>Get Free Tests!</h4>
-<p>Take a leap in your career by unlocking an extensive collection of test series covering the top exams of India. All this for free!</p>
-</div>
-<div class="col-xs-12 col-sm-6 col-md-6">
-<img class="img-responsive lozad" data-src="/static/images/Image1_wl.png" alt="Get Free Tests! image">
-</div>
-</div>
-</li>
-
-<li>
-<div class="row NwH_Quality">
-<div class="col-xs-12 col-sm-6 col-md-6">
-<h4>Solutions Offered!</h4>
-<p>Not just correct answers get a detailed explanation of all the questions. You can re-attempt the tests and work upon your weak areas. In addition, our interactive forum will provide you the platform to discuss all the typical questions.</p>
-</div>
-<div class="col-xs-12 col-sm-6 col-md-6">
-<img class="img-responsive lozad" data-src="/static/images/Image2_wl.png" alt="Solutions Offered! image">
-</div>
-</div>
-</li>
-
-<li>
-<div class="row NwH_Quality">
-<div class="col-xs-12 col-sm-6 col-md-6">
-<h4>No compromise with Quality!</h4>
-<p>We believe that it’s not just enough to aim you must hit your target. That’s why we bring the best quality tests thoroughly designed and tested by IIT-IIM alumni.</p>
-</div>
-<div class="col-xs-12 col-sm-6 col-md-6">
-<img class="img-responsive lozad" data-src="/static/images/Image3.png" alt="No compromise with Quality! image">
-</div>
-</div>
-</li>
-
-</ul>
-</div>
-</div>
 
 
-<div class="col-xs-12 col-sm-12 col-md-12">
-<h2 class="Nhm_heading-1 Nhm_heading-2">PERSONALIZED PERFORMANCE ANALYSIS</h2>
-</div>
-<div class="col-xs-12 col-sm-12 col-md-12">
-<div class="row NwH_ExmExplore NwH_Ts-about">
-<div class="NwH_tsDetails">
-<div class="col-md-7">
-<p>Get Personalized Learning Outcomes for everyone. An in-depth performance analysis, where you can know your strong and weak points, your all India rank, your state rank etc. You will also get a virtual tutor who is completely dedicated to bringing out the best in you. It will prioritize your concepts, chapters, topics, and questions through machine learning.
-Get this innovative learning experience only on Exam sarathi Test Series!!</p>
-</div>
-<div class="col-md-5">
-<img class="NwH_tsDetails_img lozad" data-src="/static/images/Image4_wl.png" alt="{{ r_data['name_brand'] }} single feature" />
-</div>
-</div>
-</div>
-</div>
-
-</div>
-</div>
-</div>
 
 </div>
 <script src="/static/cdi_iprep/js/multislider.js?v=4ae0bbca19886e8c435b66b4b915df2b"></script>
@@ -712,79 +494,39 @@ slideMove:1
     </content>
     <script src="/static/cdi_iprep/js/multislider.js?v=4ae0bbca19886e8c435b66b4b915df2b"></script>
     
-    <footer>
-        
-        <div class="school_footer" style="font-family: 'Poppins';">
-            <div  style="background-color: #282828;">
-                <div class="container">
-                    <div class="row menu_row">
-                        <div class="col-xs-12 col-sm-12 col-md-3">
-                            <div class="addrss">
-                                <p><a target="_self" itemprop="url" href="/" rel="home"><img data-src="/static/media/wl_client_images/7f3bdc505ffe4b23bdc9a3ab5cdd8408.png" alt="{{ r_data['name_brand'] }}" class="logo1 lozad"></a></p>
-                                <p class="info"><b class="lang" key="mail">Mail</b> &nbsp; 
-                                    
-                                    <a target="_self" href="mailto:{{ r_data['contact_email'] }}">{{ r_data['contact_email'] }}</a>
-                                    
-                                     <br><br><br><br><b class="lang" key="follow">Follow Us On</b><br> 
-                                </p>
-                                <div class="eg-footer-social">
-                                    <ul class="social_link" style="height:38px; width:38px; display: flex;">
-                                        
-                                        
-                                        
-                                        
-                                        
-                                    </ul>
-                                </div>
-                                
-                                <div id="google_translate_element"></div>      
-                            </div>                
-                        </div> 
-                        
-                        
-                        
-                        
-                        
-                        <div class="col-xs-12 col-sm-3 col-md-2">          
-                            <p class="footer_heading" id="footer_article_heading_business">BUSINESS</p>
-                            
-                            
-                            <ul class="sub_menu">
-                                <li><br><a target="_blank" itemprop="url" href="https://play.google.com/store/apps/details?id={{ r_data['android_main_app_url'] }}"><img data-src="/static/images/google_play.png?v=ed2b187082a9e6ced0882a4c0c77963f"  class="GoogleApp_link lozad" data-was-processed="true"></a></li>
-                            </ul>
-                            
-                        </div>
-                        
-                        
-                    </div>
-                </div>
-            </div>
-          
-            <div class="container">
-                <div class="row copyright_row">
-                    <div class="col-xs-12 col-sm-6 col-md-4 col-lg-4 eg_copyright_text" style="margin-top:25px;">
-                        
-                        <p  style="color:#ffff;">Copyright © <span class="p_year"></span> {{ r_data['name_brand'] }}</p>
-                        
-                    </div>
-                    <div class="col-xs-12 col-sm-6 col-md-8 col-lg-8 eg_copyright_link" style="margin-top:25px;">
-                        <ul class="copyright_menu">
-                            
-                            <li><a target="_blank" itemprop="url" href="" >Disclaimer</a><span class="dividers">|</span></li>
-                            <li><a target="_blank" itemprop="url" href="" >Terms and Conditions</a><span class="dividers">|</span></li>
-                            <li><a target="_blank" itemprop="url" href="" >Privacy Policy</a></li>
-                            
-                            
-                        </ul>
-                    </div>
-                </div>
-            </div>
-        </div>
-        
-    </footer>
     
     
     <script>
+
+// var arr = [];
+//         var categoriesData = {};
+//             const firebaseConfig = {
+//                 apiKey: "AIzaSyC5CfgoBpjI09nel7ON4m-JfM9n_pM9MAI",
+//                 authDomain: "testprep-96355.firebaseapp.com",
+//                 databaseURL: "https://testprep-96355-default-rtdb.firebaseio.com",
+//                 projectId: "testprep-96355",
+//                 storageBucket: "testprep-96355.appspot.com",
+//                 messagingSenderId: "746715371704",
+//                 appId: "1:746715371704:web:8c2725e067901ec028bc4d",
+//                 measurementId: "G-P4DB4S55KQ"
+//             };
+        
+//             firebase.initializeApp(firebaseConfig); 
+        
+//             var messagesRef = firebase.database().ref('cbse');
+//             var newMessageRef = messagesRef.once('value').then((snapshot) => {
+//             Object.keys(snapshot.val()).forEach((key) => {
+//                 arr.push(snapshot.val().english[1]);
+//                 console.log('Array...!' , arr[0])
+//                 categoriesData = arr[0];
+//             });
+//         });
+
+
+
+
+
+
         jQuery(document).ready(function($) {
             const observer = lozad();
             observer.observe();
@@ -934,7 +676,8 @@ slideMove:1
         $("#footer_article_heading_student").html("SCHOLARSHIP");
         $("#footer_article_heading_business").html("PARTNER WITH US");
     }
-    </script>
+
+   </script>
 </body>
 
 </html>

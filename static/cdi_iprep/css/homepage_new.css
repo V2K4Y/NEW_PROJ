@@ -3,7 +3,7 @@ html {
 }
 
 .New_homePage{
-    font-family: 'Roboto';
+    font-family: 'Inter';
 }
 .Nw_offerImage {
     height: 300px;
@@ -52,7 +52,7 @@ html {
   background-color: #dddddd;
 }
 .Nhm_countNob h3 {
-    font-family: 'Roboto Slab';
+    font-family: 'Inter';
     color: #e73f3f;
     font-size: 30px;
     margin: 0 0 0 0;
@@ -68,7 +68,7 @@ html {
   padding-bottom: 20px;
 }
 .features-slider-cnt .NwH_Quality h4{
-  font-family: inherit !important;
+  font-family: 'Inter' !important;
 }
 
 .Nhm_explore.daily-news-card {
@@ -114,12 +114,13 @@ html {
 .Nhm_heading-1 {
     color: #000000;
     font-size: 37px;
-    font-family: 'Roboto';
+    font-family: 'Inter';
+
     margin: 32px 0 32px 0;
 }
 .Nhm_heading-2 {
     color: #282828;
-    font-size: 33px;
+    font-size: 22px;
     text-align: left;
     margin: 40px 0 25px 0;
 }
@@ -193,30 +194,35 @@ html {
     font-size: 17px;
 }
 .Nhm_popularExam {
-    background: #f9f9f9;
-    padding: 21px 0 50px 0;
+    /* background: #f9f9f9; */
+    /* padding: 21px 0 50px 0; */
 }
 .Nhm-popularDiv {
     text-align: center;
-    width: 208px;
+    width: 292px;
     display: inline-flex;
-    padding: 18px 11px;
+    /* padding: 18px 11px; */
     background: white;
     border: 1px solid #e5e5e5;
     border-radius: 3px;
     margin: 2px 8px 5px 8px;
-    box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.14), 0 6px 20px 0 rgba(0, 0, 0, 0.08);
+    border-radius: 10px;
+    padding-left: 14px;
+    padding-top: 18px;
+    padding-bottom: 18px;
+    /* box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.14), 0 6px 20px 0 rgba(0, 0, 0, 0.08); */
 }
 .Nhm-popularDiv .Nw_ExmPopular {
-    display: block;
+    display: inline-flex;
+    align-items: center;
     width: 100%;
     text-decoration: none;
     outline: none;
 }
 .Nw_ExmPoprIcon img {
-    margin: 0px auto 7px;
-    height: 54px;
-    width: 54px;
+    /* margin: 0px auto 7px; */
+    height: 44px;
+    width: 44px;
 }
 .Nw_ExmPopular p {
     color: #262626;
@@ -303,7 +309,7 @@ html {
     white-space: nowrap;
     width: 92%;
     font-size: 16px;
-    font-family: 'Roboto';
+    font-family: 'Inter';
 }
 .NwH_arrow {
     width: 7%;
@@ -653,7 +659,7 @@ html {
   color: #c04d4d;
   margin: 0 0 25px 0;
   font-size: 28px;
-  font-family: 'Roboto-Medium';
+  font-family: 'Inter';
 }
 .NwH_Quality p {
   color: #707070;
@@ -882,7 +888,7 @@ img.searchLoaderImg.exams_data_loader {
 .tst_series_exam:hover.tst_series_exam h4 {
   color: #fff
 }
-media(min-width:768px) and (max-width:1024px) {
+@media(min-width:768px) and (max-width:1024px) {
   .tst_explore_text {
     width: 49%!important
   }
@@ -907,7 +913,7 @@ media(min-width:768px) and (max-width:1024px) {
   text-align: center;
   box-shadow: 0 4px 8px 0 rgba(95,95,95,.2),0 6px 20px 0 rgba(146,146,146,.2);
   background-color: #fff;
-  font-family: 'raleway-semibold';
+  font-family: 'Inter';
   border-radius: 6px;
   padding: 10px;
   transition: all .3s ease-in;
@@ -966,7 +972,7 @@ text-decoration: none !important;
 }
 .Jp_heading {
   color: #060817;
-  font-family: 'Raleway-Medium';
+  font-family: 'Inter';
   font-size: 20px;
   border: 1px solid #d2d2d4;
   margin: 0 0 0 0;
@@ -981,7 +987,7 @@ text-decoration: none !important;
 
 .Jp_heading {
   color: #060817;
-  font-family: 'Raleway-Medium';
+  font-family: 'Inter';
   font-size: 20px;
   border: 1px solid #d2d2d4;
   margin: 0 0 0 0;
@@ -1034,7 +1040,7 @@ text-decoration: none !important;
   .TstCo_details {
 	padding: 8px 10px;
 	background: #fff;
-	font-family: 'Roboto';
+	font-family: 'Inter';
   }
   .TstCo_name {
 	margin: 12px 0 12px 0;
@@ -1086,7 +1092,7 @@ text-decoration: none !important;
 }
 
 h3.tst_banner_text {
-  font-family: Roboto Slab;
+  font-family: 'Inter';
   font-size: 45px;
   text-transform: uppercase;
   letter-spacing: 3px;
@@ -1135,7 +1141,7 @@ h3.tst_banner_text {
 }
 .testS_exam_search .form-control::placeholder {
   color: #b3b3b3;
-  font-family: 'Raleway-Medium';
+  font-family: 'Inter';
   font-size: 16px;
   letter-spacing: 2px;
 }
@@ -1324,4 +1330,92 @@ h3.tst_banner_text {
 .testSeies_head, .Nhm_TestCounter, .Nhm_tsFeature, .Nhm_popularExam,
 .Nhm_examList, .Nh_whIblDiv, .Nhm_Media, .Nhm_partners, footer {
   display: none;
+}
+
+  /* New Css */
+  .sidenav {
+    height: 100%;
+    width: 269px;
+    position: fixed;
+    z-index: 1;
+    top: 62 !important;
+    left: 0;
+    background-color: white;
+    overflow-x: hidden;
+    padding-top: 45px;
+    border-right: 1px solid #E6E6E6;
+  }
+  
+  .sidenav a {
+    padding: 6px 8px 6px 16px;
+    text-decoration: none;
+    font-size: 16px;
+    color: black;
+    display: block;
+  
+  }
+  
+  .sidenavTags{
+    padding-left: 16px;
+    height: 41px;
+    border-radius: 8px;
+    margin-left: 16px;
+    margin-right: 16px;
+  }
+
+
+
+.main {
+  margin-left: 160px; /* Same as the width of the sidenav */
+  font-size: 28px; /* Increased text to enable scrolling */
+  padding: 0px 10px;
+}
+
+@media screen and (max-height: 450px) {
+  .sidenav {padding-top: 15px;}
+  .sidenav a {font-size: 18px;}
+}
+
+.mainContent{
+  display: block !important;
+  position: relative !important;
+  left: 300px !important;
+  top: 60px; 
+  max-width: 80%;
+  min-width: 80%;
+}
+
+.categories{
+  width: auto !important;
+  height: 37px !important;
+  border-radius: 8px !important;
+  padding-bottom: 6.38px !important;
+  padding-top: 7px !important;
+  padding-right: 6px !important;
+}
+
+@media (max-width: 400px) {
+  .sidenav {
+      display: none;
+  }
+}
+
+.expMore{
+  color: #0077FF;
+  font-size: 14px;
+  display: inline-block;
+  width: 133px;
+  background-color: #0077FF0F;
+  text-align: center;
+  border-radius: 17px;
+  margin-left: 20px;
+}
+
+@media (max-width: 767px) {
+  .New_homePage {
+   display: none;
+  }   
+  .sidenav{
+    display: none;      
+  }
 }

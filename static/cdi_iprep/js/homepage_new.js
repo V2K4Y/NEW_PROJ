@@ -21,7 +21,7 @@
 
     // Homepage controller
     TestSeries.controller('NewHomePageController', ['$scope', '$rootScope', '$http', '$timeout', '$q', function ($scope, $rootScope, $http, $timeout, $q){
-        
+
         // Initialized variables inside '$scope'
         $scope.offerData = {};
         $scope.analyticsData = {};
@@ -31,24 +31,25 @@
         $scope.featureSlidersData = [];
         $scope.currentL0Data = [];
         $scope.currentL1Data = [];
+        $scope.examL1Data = [];
+        $scope.firebaseData = [];
         $scope.allPacks = [];
-        $scope.allVerticalData = {};
         $scope.currentL0Index = 0;
         $scope.showL2 = false;
         var currentL1Index = 0;
         $scope.l0AjaxOngoing = false;
+        $scope.showCategoryData = false;
+        
         $scope.l1AjaxOngoing = false;
         $scope.currentL1OngoingIndex = null;
         $scope.vernacularStaticTextContent = null;
-        $scope.ft_show_news_and_current_affairs = false;
-        $scope.ft_homepage_exam_vertical_data = false;
-        $scope.homepage_exam_vertical_data_json_url = '';
+        $scope.show_news_and_current_affairs = false;
         // Package id from banner click
         $scope.banner_click_ts_pack_id = null;
         $scope.banner_click_book_pack_id = null;
         $scope.banner_click_mi_pack_id = null;
         //Checking if the user is priveleged client
-        $scope.is_priveledged_client = window.location.host ==='testseries.edugorilla.com';
+	    $scope.is_priveledged_client = window.location.host ==='testseries.edugorilla.com';
         const observer = lozad();
         observer.observe();
         //Hide the contents of the tst_explore_test if the client is listed in the array below
@@ -65,61 +66,87 @@
         $scope.rating = selection_rating_data.rating;
         $scope.total_selections = selection_rating_data.total_selections;
         CUSTOM_MOENGAGE_NAMESPACE.selection_rating = { 'selection': $scope.total_selections, 'rating': $scope.rating };
-       
+
         //############################ EXTERNAL FUNCTIONS ############################
 
         // Auto invoked after page load
-        $scope.initialLoading = function() {
+        $scope.initialLoading = async function() {
             if ($scope.is_priveledged_client) {
                 // If user logged in then trigger the event
                 if(getCookie('eg_user')) {
                     CUSTOM_MOENGAGE_NAMESPACE.moengageCampaignUserSignedin(error_msg=null);
                 }
             }
+
+            var arr = [];
+            const firebaseConfig = {
+                apiKey: "AIzaSyC5CfgoBpjI09nel7ON4m-JfM9n_pM9MAI",
+                authDomain: "testprep-96355.firebaseapp.com",
+                databaseURL: "https://testprep-96355-default-rtdb.firebaseio.com",
+                projectId: "testprep-96355",
+                storageBucket: "testprep-96355.appspot.com",
+                messagingSenderId: "746715371704",
+                appId: "1:746715371704:web:8c2725e067901ec028bc4d",
+                measurementId: "G-P4DB4S55KQ"
+            };
+        
+            firebase.initializeApp(firebaseConfig); 
+        
+            var messagesRef = firebase.database().ref('cbse');
+
+            var newMessageRef = await messagesRef.once('value').then((snapshot) => {
+             Object.keys(snapshot.val()).forEach((key) => {
+                arr.push(snapshot.val().english);
+                $scope.firebaseData = arr[0];    
+                return $scope.firebaseData;
+            });
+        });
+
             getVernacularTextContent(getLanguageCode());
             let promise1 = getOffersData().then(function(_){return _;});
             let promise2 = getPopularExamsData().then(function(_){return _;});
             let promise3 = getAllExamsData().then(function(_){return _;});
             let promise4 = checkNewsAndCurrentAffairs().then(function(_){return _;});
             $q.all([promise1, promise2, promise3, promise4]).then(function(_){
-                observer.observe();
-                // To reduce CLS score we are just hiding all block & showing those according from top to bottom
-                angular.element('.testSeies_head').slideDown(50);
-                angular.element('.Nhm_TestCounter').slideDown(60);
-                angular.element('.Nhm_tsFeature').slideDown(70);
-                angular.element('.Nhm_popularExam').slideDown(100);
-                angular.element('.Nhm_examList').slideDown(200);
-                angular.element('.Nh_whIblDiv').slideDown(200);
-                angular.element('.Nhm_Media').slideDown(200);
-                angular.element('.Nhm_partners').slideDown(200);
-                angular.element('footer').slideDown(200);
-                $("#NwBanner_offer").lightSlider({loop:true, keyPress:true, item:4, auto:true, speed:500, pauseOnHover:true, pager:false});
-                $(".NwBanner-Slider").lightSlider({loop:true, keyPress:true, item:1, auto:true, speed:500, pauseOnHover:true});
-                // EduG TS features slider
-                $("#EduG_features_slider").lightSlider({loop:true, keyPress:true, item:1, auto:true, speed:500, controls:false, pause: 3000, pauseOnHover:true, pager:true});
-                // exam list Slide
-                $('#right-button').click(function(event) {
-                    event.preventDefault();
-                    $('#Nhm_content').animate({
-                        scrollLeft:"+=300px"
-                    }, "fast");
-                });
-                $('#left-button').click(function(event) {
-                    event.preventDefault();
-                    $('#Nhm_content').animate({
-                        scrollLeft:"-=300px"
-                    }, "fast");
-                });
-                //partner slide
-                $(".NwPartnerSlider").lightSlider({loop:true, keyPress:true, item:7, auto:true, speed:500, pauseOnHover:true});
-                //comment slide
-                $("#NwH_partner_slider").lightSlider({ loop:true, keyPress:true, item:3, auto:true, speed:500, pauseOnHover:true, responsive:[{ breakpoint:480, settings: { item:1, slideMove:1}}]});
-                
                 let ref = new URLSearchParams(window.location.search).get('ref');
                 if (ref == 'popular_exams') {
                     document.getElementById("popular_exam_tracker").scrollIntoView();
                 }
-                getVerticalViewData();
+                observer.observe();
+                angular.element('.mbH_testSeies_head').show(50);
+                angular.element('.Nw_mbHomeContent').show(100);
+                angular.element('footer').slideDown(200);
+                $timeout(function() {
+                    $(".NwBanner-Slider").lightSlider({
+                        loop:true,
+                        keyPress:true,
+                        item:1,
+                        controls: true,
+                        auto:true,
+                        speed:1000,
+                        pauseOnHover:true
+                    });
+        
+                    // EduG TS features slider
+                    $("#EduG_features_slider_list").lightSlider({
+                        loop:true,
+                        keyPress:true,
+                        item:1,
+                        auto:true,
+                        speed:500,
+                        controls: false,
+                        pause: 3000,
+                        pauseOnHover: true,
+                        pager: true,
+                    });
+                    $(".NwPartnerSlider").lightSlider({
+                        loop:true,
+                        keyPress:true,
+                        item:5,
+                        auto:true,
+                        speed:500
+                    });
+                }, 300);
             });
         };
 
@@ -132,19 +159,26 @@
         $scope.fetchSingleL0ExamData = function(l0_index_id) {
             if ($scope.allExamsData.length == 0) return;
             $scope.showL2 = false;
-            if ($scope.allExamsData[l0_index_id].L1.length > 0) {
-                $scope.currentL0Data = $scope.allExamsData[l0_index_id];
+                 if ($scope.allExamsData[l0_index_id].L1.length > 0) {
+                $scope.currentL0Data[l0_index_id] = $scope.allExamsData[l0_index_id];
+                if($scope.currentL0Data.length > 0){
+                for(var i=0; i<$scope.allExamsData[l0_index_id].L1.length; i++){
+                    $scope.fetchSingleL1ExamData(i);
+                }
             }
-            else {
-                $scope.l0AjaxOngoing = true;
+            }else{
                 let url = $scope.allExamsData[l0_index_id].url;
-                // Do Ajax GET request to fetch L1 data of that L0
                 $http.get(url).then(
                     function(response) {
                         if (response.status) {
                             $scope.allExamsData[l0_index_id].L1 = response.data.result.data;
-                            $scope.currentL0Data = $scope.allExamsData[l0_index_id];
-                        }
+                            $scope.currentL0Data[l0_index_id] = $scope.allExamsData[l0_index_id];
+                            if($scope.currentL0Data.length > 0){
+                        //     for(var j=0; j<$scope.currentL0Data[i].L1.length; j++){
+                        //      $scope.fetchSingleL1ExamData(j)
+                        // }
+                    }
+                    }
                         $scope.l0AjaxOngoing = false;
                     },
                     function(error) {
@@ -152,15 +186,40 @@
                     }
                 );
             }
-            $scope.currentL0Index = l0_index_id;
+
+            // if ($scope.allExamsData[l0_index_id].L1.length > 0) {
+            //     $scope.currentL0Data = $scope.allExamsData[l0_index_id];
+            // }
+            // else {
+            //     $scope.l0AjaxOngoing = true;
+            //     let url = $scope.allExamsData[l0_index_id].url;
+            //     // Do Ajax GET request to fetch L1 data of that L0
+            //     $http.get(url).then(
+            //         function(response) {
+            //             if (response.status) {
+            //                 $scope.allExamsData[l0_index_id].L1 = response.data.result.data;
+            //                 $scope.currentL0Data = $scope.allExamsData[l0_index_id];
+            //             }
+            //             $scope.l0AjaxOngoing = false;
+            //         },
+            //         function(error) {
+            //             console.log(error);
+            //         }
+            //     );
+            // }
+            // $scope.currentL0Index = l0_index_id;
         };
+
+        $scope.showCategoryWiseData = function() {
+            $scope.showCategoryData = true;
+        }
 
         // Fetch single L1 exam data
         $scope.fetchSingleL1ExamData = function(l1_index_id) {
             $scope.currentL1OngoingIndex = l1_index_id;
             if ($scope.allExamsData.length == 0) return;
             if ($scope.allExamsData[$scope.currentL0Index].L1[l1_index_id].L2.length > 0) {
-                $scope.currentL1Data[l1_index_id] = $scope.allExamsData[$scope.currentL0Index].L1[l1_index_id];
+                $scope.examL1Data[l1_index_id] = $scope.allExamsData[$scope.currentL0Index].L1[l1_index_id];
                 $scope.showL2 = true;
                 modifyAtagForIframe();
             }
@@ -172,7 +231,7 @@
                     function(response) {
                         if (response.status) {
                             $scope.allExamsData[$scope.currentL0Index].L1[l1_index_id].L2 = response.data.result.data;
-                            $scope.currentL1Data[l1_index_id] = $scope.allExamsData[$scope.currentL0Index].L1[l1_index_id];
+                            $scope.examL1Data[l1_index_id] = $scope.allExamsData[$scope.currentL0Index].L1[l1_index_id];
                             $scope.showL2 = true;
                         }
                         $scope.l1AjaxOngoing = false;
@@ -194,7 +253,7 @@
                 url = "?source=homepage_banner";
             }
             // for 'priviledge_client' url structure is different 
-            if ($('.testSeies_head').hasClass('priviledge_client') === true){
+            if ($('.mbH_testSeies_head').hasClass('priviledge_client') === true) {
                 url = "/cart/exam_package/0" + url;
                 if(ts_pack_id){
                     url += `&ts_pack_id=${ts_pack_id}`;
@@ -224,15 +283,15 @@
             if ($scope.is_priveledged_client) {
                 let parsed_offer_data = JSON.parse(offer[0]);
                 let coupon_code = parsed_offer_data.coupon_code ? parsed_offer_data.coupon_code : null;
-                let desktop_banner_image_url = parsed_offer_data.image_urls[0];
+                let mobile_banner_image_url = parsed_offer_data.image_urls[1];
                 $scope.banner_click_ts_pack_id = offer[2];
                 $scope.banner_click_book_pack_id = offer[3];
                 $scope.banner_click_mi_pack_id = offer[4];
                 $scope.coupon_code = coupon_code;
-                $scope.banner_name = desktop_banner_image_url;
-                CUSTOM_MOENGAGE_NAMESPACE.moengageClickBanner($scope.coupon_code, $scope.banner_name).then((_) => {
-                    location.href = $(event.currentTarget)[0].href;
-                }).catch((err) => {
+                $scope.banner_name = mobile_banner_image_url;
+                CUSTOM_MOENGAGE_NAMESPACE.moengageClickBanner($scope.coupon_code,$scope.banner_name).then((value)=>{
+                    location.href = $(event.currentTarget)[0].href;			
+                }).catch((err)=> {
                     return err;
                 });
             }
@@ -291,16 +350,13 @@
                             $scope.offerData = response.data.result.data;
                             $timeout(function(){
                                 if ($scope.offerData.length > 1) {
-                                   let offer_slide = $("#NwBanner-Slider-Offer").lightSlider({
-                                        loop:true, keyPress:true, item:1, controls:true, auto:true, speed:1500, pause:5000, pauseOnHover: true, pager: true
+                                    $("#NwBanner-Slider-Offer").lightSlider({
+                                        loop:true, keyPress:true, item:1, controls:true, auto:true, speed:1500, pause:5000, pauseOnHover: true, pager:true
                                     });
-
-                                    window.addEventListener("focus", offer_slide.play);
-                                    window.addEventListener("blur", offer_slide.pause);
                                 }
                                 else {
                                     $("#NwBanner-Slider-Offer").lightSlider({
-                                        loop:false, keyPress:false, item:1, controls: false, auto:false, speed:2000, enableTouch:false, pager: false, enableDrag: false
+                                        loop:false, keyPress:false, item:1, controls: false, auto:false, speed:2000, enableTouch:false, pager:false
                                     });
                                 }
                             });
@@ -325,7 +381,7 @@
                         if (response.data.status) {
                             if ('trending_l2s' in response.data.result.data) {
                                 let exams_for_web_view = JSON.parse(response.data.result.data.trending_l2s);
-                                $scope.popularExamsData = exams_for_web_view.slice(0,10);
+                                $scope.popularExamsData = exams_for_web_view.slice(0,10)
                             }
                         }
                         modifyAtagForIframe();
@@ -341,19 +397,12 @@
         // check to enable or disable news and current affairs
         function checkNewsAndCurrentAffairs() {
             return new Promise(function(resolve, reject) {
-                let url = '/api/v1/generic_handler?action=news_and_current_affairs_and_homepage_vertical_data';
+                let url = '/api/v1/generic_handler?action=news_and_current_affairs';
                 // Do Ajax GET request
                 $http.get(url).then(
                     function(response) {        // Success response
                         if (response.data.status) {
-                            let data = response.data.result.data;
-                            if (data.ft_show_news_and_current_affairs) {
-                                $scope.ft_show_news_and_current_affairs = data.ft_show_news_and_current_affairs;
-                            }
-                            if (data.ft_homepage_exam_vertical_data) {
-                                $scope.ft_homepage_exam_vertical_data = data.ft_homepage_exam_vertical_data;
-                                $scope.homepage_exam_vertical_data_json_url = data.homepage_exam_vertical_data_json_url;
-                            }
+                            $scope.show_news_and_current_affairs = response.data.result.data;
                         }
                         resolve(1);
                     },
@@ -381,7 +430,9 @@
                                 'users': convertToIndianNumberSystem(data.users_month)
                             };
                             $scope.allExamsData = data.L0;
-                            $scope.fetchSingleL0ExamData(0);
+                            for(var i=0; i<$scope.allExamsData.length; i++){
+                            $scope.fetchSingleL0ExamData(i);
+                        }
                         }
                         resolve(1);
                     },
@@ -391,6 +442,7 @@
                 );
             });
         }
+
 
         // Convert count into indian number system format
         function convertToIndianNumberSystem(number) {
@@ -404,15 +456,6 @@
                 number = number.toLocaleString('en-IN');
             }
             return number;
-        }
-        
-        // Get JSON data for vertical view
-        function getVerticalViewData() {
-            if($scope.homepage_exam_vertical_data_json_url){
-                $http.get($scope.homepage_exam_vertical_data_json_url).then(function(response) {
-                    $scope.allVerticalData = response.data;
-                });
-            }
         }
 
         // Get text data for different languages from json file to use on page
@@ -459,7 +502,7 @@
             return keyValue ? keyValue[2].replace(/"/g, '') : null;
         }
 
-        CUSTOM_MOENGAGE_NAMESPACE.commonAttributeUpdaterFunction = function () {
+        CUSTOM_MOENGAGE_NAMESPACE.commonAttributeUpdaterFunction = function() {
             return {
                 'type': "success",
                 'custom_platform': isMobile() ? "mweb" : "web",
@@ -470,7 +513,7 @@
             }
         };
 
-        CUSTOM_MOENGAGE_NAMESPACE.commonAttributeUpdaterPackageFunction = function () {
+        CUSTOM_MOENGAGE_NAMESPACE.commonAttributeUpdaterPackageFunction = function() {
             return {
                 'exam_id': null,
                 'exam_name': null,
@@ -485,7 +528,6 @@
                 'amount': null,
                 'package_name': null,
             }
-        }
-
+        } 
     }]);
 })(angular);
