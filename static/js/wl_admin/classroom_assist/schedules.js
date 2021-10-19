@@ -276,10 +276,10 @@ function generateReport(sch_id, test_id, download_pdf=false, download_csv=false)
                     $.each(JSON.parse(dt[4]), function(idx, insight) {
                         total_marks +=insight['total_marks'];
                         if(count==1) section_name += insight['sec_name'] + ",";
-                        section_data += `'${parseFloat(insight['marks_scored']).toFixed(2)} / ${insight['total_marks']}',`;
+                        section_data += `${parseFloat(insight['marks_scored']).toFixed(2)} / ${insight['total_marks']},`;
                     });
                     let marks_scored = dt[1] + " / " + total_marks;
-                    csvData += `"${count++}","${dt[0]}",${dt[5]},${section_data}"${convertSec2time(dt[2])}",'${marks_scored}', ${dt[6] ? dt[6] : ''}\n` 
+                    csvData += `"${count++}","${dt[0]}",${dt[5]},${section_data}"${convertSec2time(dt[2])}",${marks_scored}, ${dt[6] ? dt[6] : ''}\n`
                 });
                 let csvColumnNames = `Rank,Student Name,User Email,${section_name}Total Time Taken,Total Marks Scored${html_clg_name_th ? ',College Name' : ''}\n`;
                 let hiddenElement = document.createElement('a');  
