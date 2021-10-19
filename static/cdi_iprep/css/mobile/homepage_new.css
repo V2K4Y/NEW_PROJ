@@ -31,16 +31,18 @@
 	font-size: 11px;
 }
 .Nw_mbHomeContent {
-	background: #f3f8fe;
+	/* background: #f3f8fe; */
 }
 .Nw_mbH_countBg, .Nw_mbH_explore, .Nw_ExmPopular,.NwH_tsDetails {
 	background: #fff;
 }
 .Nw_mbH-heading {
 	font-family: 'Roboto';
-	color: #1f1f1f;
-	margin: 20px 0 10px 0;
-	line-height: 25px;
+    font-size: 18px;
+    font-weight: bold;
+    margin: 20px 0 10px 0;
+    line-height: 25px;
+    color: #212121;
 }
 .NwH-bottomLine {
 	background: #dd4645;
@@ -239,9 +241,11 @@
 }
 .Nw_ExmPopular {
 	display: block;
-	box-shadow: 1px 2px 5px 1px rgba(0, 0, 0, 0.12);
+	/* box-shadow: 1px 2px 5px 1px rgba(0, 0, 0, 0.12); */
 	margin: 8px -4px 10px -4px;
 	padding: 11px 6px;
+	border: 1px solid #DEDEDE;
+    border-radius: 10px;
 }
 .Nw_ExmPoprIcon {
 	width: 23%;
@@ -254,11 +258,12 @@
 	width: 71%;
 }
 .Nw_ExmPopr-Name p {
-	color: #272727;
-	margin: 0 0 0 3px;
-	text-overflow: ellipsis;
-	overflow: hidden;
-	white-space: nowrap;
+	color: #212121;
+    margin: 0 0 0 3px;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+    font-size: 14px;
 }
 .NwH_tsDetails {
 	padding: 15px 15px;
