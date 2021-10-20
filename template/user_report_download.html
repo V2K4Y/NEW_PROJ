@@ -42,21 +42,20 @@
                 </div>
             </div>
             <div class="form-group row justify-content-center">
-                <label class="col-md-3 col-sm-12 heading col-form-label text_font" for="text-input">Test Name</label>
+                <label class="col-md-3 col-sm-12 heading col-form-label text_font" for="text-input">Tests Between Selected Dates</label>
                 <div class="col-md-9 col-sm-12">
-                    <select class="form-control" id="test_name" multiple required>
-                    </select>
+                    <select class="form-control" id="test_name" onclick="toggleDownloadReportType()" multiple required></select>
                     <p id="not_test_found"></p>
                 </div>
             </div>
-            <div class="form-group row justify-content-center ">
-                <label class="col-md-3 heading col-form-label" for="text-input">Select All IDs</label>
+            <div class="form-group row justify-content-center">
+                <label class="col-md-3 heading col-form-label" for="text-input">Select All Tests</label>
                 <div class="col-md-9">
                     <input class="align-middle" id="select_all_ids" type="checkbox" onchange="selectAllTestIDs(this)" disabled>
                 </div>
             </div>
             <button id="submit_btn" class="btn btn-primary center-block justify-content-center" type="button" name="submit_btn" onclick="downloadTestsReport();" style="margin-top: 30px;">
-                <i class="fa fa-dot-circle-o"></i> <span>Submit</span>
+                <i class="fa fa-dot-circle-o"></i> <span>Download Report</span>
             </button>
             <input type="submit" style="display: none;">
         </form>
@@ -83,16 +82,29 @@
             let json_data = response.result.data;
             let page_data = json_data;
             let filename = `Users_test_report.csv`;
-            let csvColumnNames = 'User name,User email,User phone,Marks Scored,Time taken, Rank, Link\n';
-            let csvData = csvColumnNames;
+            let section_name = [];
+            let csvData = "";
             let origin = window.location.origin;
+            let count = 0;
             for (let values of page_data) {
                 let link = new URL(`${origin}/my_report/${values[6]}/${values[7]}?user=${values[0]}`);
-                
-                csvData += `"${values[0]}","${values[1]}","${values[2]}","${values[3]}","${values[4]}", ${values[5]}, ${link.href}\n` 
+                let section_data = [];
+                let total_marks = 0;
+                let marks_scored = values[3];
+                if (test_ids_list.length === 1){
+                    $.each(JSON.parse(values[8]), function(idx, insight) {
+                        total_marks +=insight['total_marks'];
+                        if(count == 0) section_name += insight['sec_name'] + ",";
+                        section_data += `${parseFloat(insight['marks_scored']).toFixed(2)} / ${insight['total_marks']},`;
+                    });
+                    count += 1;
+                    marks_scored = values[3] + " / " + total_marks;
+                }
+                csvData += `"${values[0]}","${values[1]}", ${values[2]}, ${section_data} ${marks_scored},"${values[4]}", ${values[5]}, ${link.href}\n`;
             }
+            let csvColumnNames = `User name,User email, User phone, ${section_name} Marks Scored, Time taken, Rank, Link\n`;
             let hiddenElement = document.createElement('a');  
-            hiddenElement.href = 'data:text/csv;charset=utf-8,' + encodeURI(csvData);  
+            hiddenElement.href = 'data:text/csv;charset=utf-8,' + encodeURI(csvColumnNames + csvData);
             hiddenElement.target = '_blank';  
             
             //provide the name for the CSV file to be downloaded  
@@ -141,6 +153,16 @@
             $('#test_name option').prop('selected', true);
         } else{
             $('#test_name option').prop('selected', false);
+        }
+        toggleDownloadReportType();
+    }
+
+    function toggleDownloadReportType(){
+        let selected_test = $('#test_name').val();
+        if (selected_test.length === 1){
+            $('#submit_btn span').html('Download Sectional Report');
+        } else {
+            $('#submit_btn span').html('Download Report');
         }
     }
 </script>
