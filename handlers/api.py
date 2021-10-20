@@ -210,7 +210,7 @@ async def getTestsReportDetailsWithCollegeAssoc(pool, eg_hosttable_prefix, curre
             optional_q_args.append(db_res_coaching_branch)
             
         q = '''
-            SELECT RANK() over (ORDER BY EUR.marks_scored DESC) as rank, EUR.user_id, EUR.ID, EUR.marks_scored, EUR.time_taken, EU.user_name, EU.user_email, EU.user_phone
+            SELECT RANK() over (ORDER BY EUR.marks_scored DESC) as rank, EUR.user_id, EUR.ID, EUR.marks_scored, EUR.time_taken, EU.user_name, EU.user_email, EU.user_phone, EUR.report_insight::TEXT as report_insight
             FROM eg_%s_user_report AS EUR
             INNER JOIN eg_%s_users AS EU on EU.ID = EUR.user_id
             %s
@@ -219,7 +219,7 @@ async def getTestsReportDetailsWithCollegeAssoc(pool, eg_hosttable_prefix, curre
             ''' % (eg_hosttable_prefix, eg_hosttable_prefix, join_user_meta_table_q, optional_q)
         db_result =  await connection.fetch(q, test_ids, datetime_from, datetime_to, *optional_q_args)
 
-    report_details_ds = [[_['user_name'], _['user_email'], _['user_phone'], float(_['marks_scored']), int(_['time_taken']), _['rank'], _['user_id'], _['id']] for _ in db_result]
+    report_details_ds = [[_['user_name'], _['user_email'], _['user_phone'], float(_['marks_scored']), int(_['time_taken']), _['rank'], _['user_id'], _['id'], _['report_insight']] for _ in db_result]
 
     return report_details_ds
 

@@ -41,15 +41,14 @@
 						</div>
 					</div>
 					<div class="form-group row justify-content-center ">
-						<label class="col-md-3 heading col-form-label" for="text-input">Test Id</label>
+						<label class="col-md-3 heading col-form-label" for="text-input">Tests Between Selected Dates</label>
 						<div class="col-md-9">
-							<select class="form-control" placeholder="Test id" id="test_name" multiple required>
-							</select>
+							<select class="form-control" placeholder="Test id" id="test_name" onclick="toggleDownloadReportType()" multiple required></select>
 							<p id="not_test_found"></p>
 						</div>
 					</div>
-					<div class="form-group row justify-content-center ">
-						<label class="col-md-3 heading col-form-label" for="text-input">Select All IDs</label>
+					<div class="form-group row justify-content-center">
+						<label class="col-md-3 heading col-form-label" for="text-input">Select All Tests</label>
 						<div class="col-md-9">
 							<input class="align-middle" id="select_all_ids" type="checkbox" onchange="selectAllTestIDs(this)" disabled></input>
 						</div>
@@ -57,7 +56,7 @@
 				</div>
 				<div class="card-footer text-center">
 					<button id="submit_btn" class="btn btn-sm btn-primary" type="button" name="submit_btn" onclick="createTestReport();">
-						<i class="fa fa-dot-circle-o"></i> <span>Submit</span>
+						<i class="fa fa-dot-circle-o"></i> <span>Download Report</span>
 					</button>
 				</div>
 				<input type="submit" style="display: none;">
