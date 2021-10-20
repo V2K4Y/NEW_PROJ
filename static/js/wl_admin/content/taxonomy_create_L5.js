@@ -15,7 +15,8 @@ function init() {
     modeSelector();
     generateTaxonomyBand('step_create_test');               // Generate teaxonomy band for New Test creation location
     generateTaxonomyBand('step_select_l3_from_taxonomy');   // Generate teaxonomy band to help pick tests from different locations
-    initializeTaxonomyBand('step_create_test')
+    initializeTaxonomyBand('step_create_test');
+    attachL3UpdateEventListener();
     $('.card_001').fadeIn(500);
     $.getJSON('/static/json/languages_map.json', function(json_data) {
         for(var key in json_data)
@@ -35,7 +36,7 @@ function modeSelector() {
         $('.hide_for_test_by_question_topic').hide();
         $('#test_by_question_topic').addClass('active');         // Change active nav link as coreui handles that automatically.
         $('#test').removeClass('active');
-        $('#import_test_config_btn').html(`${fa_plus_circle_icon_html} Import Test Configuration by Test Id`);
+        $('#import_test_config_btn').html(`${fa_plus_circle_icon_html} Import Test Configuration by Blueprint`);
     }
     else if (MODE === "create_blueprint") {
         page_submit_btn_html = 'Create Blue Print';
@@ -141,26 +142,36 @@ function initializeTaxonomyBand(card_id) {
     updateL0(LAST_TAXONOMY_ID_AT_CURR_PAGE);
 }
 
+function attachL3UpdateEventListener() {
+    $('#blueprint_list_modal select[name="L3"]')[0].addEventListener('taxonomy_dropdown_updated', function() {
+        fetchAndGenerateBlueprintList($(this).val());
+    });
+}
+
 function fetchAndGenerateBlueprintList(l3_id) {
     let url = `/wl_admin/content/add_test?action=get_blueprint_list&l3_id=${l3_id}`;
+    $('#blueprint_list_modal form button').css('display', 'none');
     $.get(url, function(response) {
         let html = ``;
         if(response.status) {
-            $.each(response.result.data, function (index, row) { 
-                let lang_suuported_html = '';
-                $.each(JSON.parse(row[4]), function(index, lang_code) {
-                    lang_suuported_html += `<li style="text-align:left;">${LANG_MAP[lang_code]}</li>`;
+            if (response.result.data.length) {
+                $.each(response.result.data, function (index, row) { 
+                    let lang_suuported_html = '';
+                    $.each(JSON.parse(row[4]), function(index, lang_code) {
+                        lang_suuported_html += `<li style="text-align:left;">${LANG_MAP[lang_code]}</li>`;
+                    });
+                    html += `
+                        <tr>
+                            <td>${index + 1}</td>
+                            <td>${row[1]}</td>
+                            <td>${row[2] ? 'Yes' : 'No'}</td>
+                            <td>${row[3] / 60}</td>
+                            <td><ul>${lang_suuported_html}</ul></td>
+                            <td><input type="radio" name="blue_print_id" value="${row[0]}" required /></td>
+                        </tr>`;
                 });
-                html += `
-                    <tr>
-                        <td>${index + 1}</td>
-                        <td>${row[1]}</td>
-                        <td>${row[2] ? 'Yes' : 'No'}</td>
-                        <td>${row[3] / 60}</td>
-                        <td><ul>${lang_suuported_html}</ul></td>
-                        <td><input type="radio" name="blue_print_id" value="${row[0]}" /></td>
-                    </tr>`;
-            });
+                $('#blueprint_list_modal button').css('display', 'unset');
+            }
         }
         else {
             html += '<tr><td colspan="6">No Blueprint Available</td></tr>';
@@ -1503,6 +1514,10 @@ function fetchTestConfiguration() {
             $('#infoModal').modal("hide");
         }
         $('#ajax_loader').fadeOut();
+    })
+    .fail(function() {
+        $('#ajax_loader').fadeOut();
+        generateAlert(false, "Server side error.");
     });
 }
 
