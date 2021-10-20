@@ -66,13 +66,40 @@
         //############################ EXTERNAL FUNCTIONS ############################
 
         // Auto invoked after page load
-        $scope.initialLoading = function() {
+        $scope.initialLoading = async function() {
             if ($scope.is_priveledged_client) {
                 // If user logged in then trigger the event
                 if(getCookie('eg_user')) {
                     CUSTOM_MOENGAGE_NAMESPACE.moengageCampaignUserSignedin(error_msg=null);
                 }
             }
+
+            var arr = [];
+            const firebaseConfig = {
+                apiKey: "AIzaSyC5CfgoBpjI09nel7ON4m-JfM9n_pM9MAI",
+                authDomain: "testprep-96355.firebaseapp.com",
+                databaseURL: "https://testprep-96355-default-rtdb.firebaseio.com",
+                projectId: "testprep-96355",
+                storageBucket: "testprep-96355.appspot.com",
+                messagingSenderId: "746715371704",
+                appId: "1:746715371704:web:8c2725e067901ec028bc4d",
+                measurementId: "G-P4DB4S55KQ"
+            };
+        
+            firebase.initializeApp(firebaseConfig); 
+        
+            var messagesRef = firebase.database().ref('cbse');
+
+            var newMessageRef = await messagesRef.once('value').then((snapshot) => {
+             Object.keys(snapshot.val()).forEach((key) => {
+                arr.push(snapshot.val().english);
+                console.log('Array...!' , arr[0])
+                $scope.firebaseData = arr[0];    
+                console.log('Firebase data',$scope.firebaseData )
+                return $scope.firebaseData;
+            });
+        });
+
             getVernacularTextContent(getLanguageCode());
             let promise1 = getOffersData().then(function(_){return _;});
             let promise2 = getPopularExamsData().then(function(_){return _;});
