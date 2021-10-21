@@ -706,7 +706,7 @@ class TestLoad(BaseHandler):
 
                 # Get data
                 q = '''
-                    SELECT ET.test_name, ET.qdata, ET.sect_data, ETM.lang_supported, ETM.custom_features, ETTTSPC.qdata AS updated_qdata_for_passage
+                    SELECT ET.test_name, ET.qdata, ET.sect_data, ETM.lang_supported, ETM.custom_features, ETTTSPC.qdata AS updated_qdata_for_passage, ETM.test_free
                     FROM eg_tests AS ET
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
                     LEFT JOIN eg_temp_test_to_solve_passage_conflict AS ETTTSPC ON ETTTSPC.ID=ET.ID
@@ -735,6 +735,7 @@ class TestLoad(BaseHandler):
           The test_name that exists as column should be used, all the time.
         '''
         data[0]['test_id'] = test_id
+        data[0]['test_free'] = res['test_free']
         data[0]['test_name'] = res['test_name']
         # Setting cookie
         self.auth_data_set(self.current_user, token, mode=3)
