@@ -1245,14 +1245,14 @@ function genrateSectionDataHtmlForTestConfiguration() {
         let selected_section_index_and_sec_details_mapping = {};
         let final_selected_section_order_list = [];
 
-        $('#fetch_test_config_modal input[type="checkbox"]:checked').each(function(){
-            let sec_idx = $(this).val();
-            selected_section_index_and_sec_details_mapping[sec_idx] = {
-                'sec_time': $(`input[name="custom_sec_time_${sec_idx}"]`).val(),
-                'pos_marks_list': $(`#custom_sec_pos_marks_${sec_idx}`).val().map(Number),
-                'neg_marks_list': $(`#custom_sec_neg_marks_${sec_idx}`).val().map(Number)
+        $('#fetch_test_config_modal input[type="checkbox"]:checked').each(function(new_sec_idx, elem){
+            let sec_idx_import_from_blueprint = $(elem).val();
+            selected_section_index_and_sec_details_mapping[new_sec_idx] = {
+                'sec_time': $(`input[name="custom_sec_time_${sec_idx_import_from_blueprint}"]`).val(),
+                'pos_marks_list': $(`#custom_sec_pos_marks_${sec_idx_import_from_blueprint}`).val().map(Number),
+                'neg_marks_list': $(`#custom_sec_neg_marks_${sec_idx_import_from_blueprint}`).val().map(Number)
             }
-            final_selected_section_order_list.push(sec_idx);
+            final_selected_section_order_list.push(sec_idx_import_from_blueprint);
         });
         if (Object.keys(selected_section_index_and_sec_details_mapping).length == 0) {
             $('#ajax_loader').fadeOut();
