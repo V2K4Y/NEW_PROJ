@@ -534,7 +534,7 @@ html {
   margin: 0px auto 0px;
 }
 .Nwh_showPartnr .lSAction > a {
-  background-image: url('../images/new_desktop_homepage/controls1.png');
+  background-image: url('/static/images/new_desktop_homepage/controls1.png');
 }
 .Nwh_showPartnr .lSAction > a {
   width: 25px;
@@ -1300,31 +1300,31 @@ h3.tst_banner_text {
 /*Partners CSSSprites*/
 .bg-youngtutorials {
     width: 103px; height: 103px;
-    background: url('../images/Partners_image.png') -644px -2px;
+    background: url('/static/images/Partners_image.png') -644px -2px;
 }
 .bg-wda {
   width: 103px; height: 103px;
-  background: url('../images/Partners_image.png') -537px -2px;
+  background: url('/static/images/Partners_image.png') -537px -2px;
 }
 .bg-sarthak {
   width: 103px; height: 103px;
-  background: url('../images/Partners_image.png') -430px -2px;
+  background: url('/static/images/Partners_image.png') -430px -2px;
 }
 .bg-kendrika {
     width: 103px; height: 103px;
-    background: url('../images/Partners_image.png') -323px -2px;
+    background: url('/static/images/Partners_image.png') -323px -2px;
 }
 .bg-cc {
   width: 103px; height: 103px;
-  background: url('../images/Partners_image.png') -216px -2px;
+  background: url('/static/images/Partners_image.png') -216px -2px;
 }
 .bg-ca {
   width: 103px; height: 103px;
-  background: url('../images/Partners_image.png') -109px -2px;
+  background: url('/static/images/Partners_image.png') -109px -2px;
 }
 .bg-apriksha {
     width: 103px; height: 103px;
-    background: url('../images/Partners_image.png') -2px -2px;
+    background: url('/static/images/Partners_image.png') -2px -2px;
 }
 /* CLS issue fixes */
 .testSeies_head, .Nhm_TestCounter, .Nhm_tsFeature, .Nhm_popularExam,
