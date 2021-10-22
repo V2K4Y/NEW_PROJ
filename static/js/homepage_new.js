@@ -153,8 +153,8 @@
         };
 
         $scope.fetchL1L2ExamDataWithSelectedL0 = function(l0_index_id) {
-            let url = $scope.allExamsData[l0_index_id].url;
             if ($scope.allExamsData.length == 0) return;
+            let url = $scope.allExamsData[l0_index_id].url;
             if ($scope.allExamsData[l0_index_id].L1.length == 0) {
                 $http.get(url).then(function(response) {
                     if (response.status) {
