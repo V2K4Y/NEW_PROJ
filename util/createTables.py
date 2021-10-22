@@ -1055,6 +1055,7 @@ For testpackages that will be offered
         • PT_9 : Unlock multiple L0: Bank-Insurance-SSC-Railway (Type 2) : Client needed to allot different test limit on same
         • PT_10: Unlock multiple L3: Unlock L3s for SBI Mains (L3_ids: 14677, 14679)
         • PT_11: Unlock multiple L2: Currently used for combo packs like IBPS SO + Infosys
+        • PT_40: Unlock L0 (Online test) only for particular client (678)
 
 "bundle_id"
     • This column is meant to identify packages that belong to the same "group".
