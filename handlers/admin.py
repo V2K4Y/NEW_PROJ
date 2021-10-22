@@ -80,7 +80,7 @@ async def duplicateL5Data(connection, client_id, source_l5_id, new_l4_id, l5_mar
             source_l5_data = await connection.fetchrow(q, source_l5_id)
             modified_l5_data = getUpdatedL5MarkingData(source_l5_data, l5_marking_data)
             q = '''
-                INSERT INTO eg_tests(test_name, qdata, answer, sect_data, duration, section_id, sol_passage)
+                INSERT INTO eg_tests(test_name, qdata, answer, sect_data, duration, sol_passage, section_id)
                     VALUES($1, $2, $3, $4, $5, $6, $7)
                 RETURNING ID;
                 '''
