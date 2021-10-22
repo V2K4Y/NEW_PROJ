@@ -266,9 +266,9 @@
 			</div>
 		</div>
 		{% end %}
-		<div ng-if="ft_homepage_exam_vertical_data" class="Nhm_examList">				
+		<div ng-if="ft_homepage_exam_vertical_data && allExamsData.length > 0" class="Nhm_examList">
 			<div class="container">
-				<div class="row" ng-show="allExamsData.length>0">
+				<div class="row">
 					<div class="col-xs-12 col-sm-12 col-md-12">
 						<h2 class="Nhm_heading-1 Nhm_heading-2 exam-ex-head" ng-bind='vernacularStaticTextContent["block_3_heading_text"]'></h2>
 					</div>
@@ -308,7 +308,7 @@
 				</div>
 			</div>
 		</div>
-		<div ng-if="!ft_homepage_exam_vertical_data" class="Nhm_examList">
+		<div ng-if="!ft_homepage_exam_vertical_data && allExamsData.length > 0" class="Nhm_examList">
 			<div class="container">
 				<div class="row">
 					<div class="col-xs-12 col-sm-12 col-md-12">
