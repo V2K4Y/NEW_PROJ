@@ -2397,15 +2397,17 @@ CREATE TABLE eg_temp_test_to_solve_passage_conflict (
 
 '''
 Holds all topic tags.
-    • tag_name         : Topic/Tag name
-    • date_created     : Date the tag was created
-    • article_data_1   : Article data in English for the tag
-    • article_data_2   : Article data in Hindi for the tag
+    • tag_name                      : Topic/Tag name
+    • passage_required_in_question  : If the value is true then it denotes that the question must have passage
+    • date_created                  : Date the tag was created
+    • article_data_1                : Article data in English for the tag
+    • article_data_2                : Article data in Hindi for the tag
 '''
 eg_global_question_tags = '''
 CREATE TABLE eg_global_question_tags (
     ID SERIAL NOT NULL,
     tag_name VARCHAR(255) NOT NULL,
+    passage_required_in_question BOOLEAN,
     user_id INETGER NOT NULL REFERENCES eg_1_users(ID),
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     article_data_1 TEXT,

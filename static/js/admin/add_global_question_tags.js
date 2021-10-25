@@ -90,12 +90,14 @@ function getTagsData(page_id=1) {
                         ${dt[0]}
                         <br/>
                         <span class="created_date">Tag Created: ${localDatetimeString(dt[1])}</span>
+                        <br/>
+                        <span class="passage_mandatory">* Passage${dt[5] === true ? ' ' : ' not ' }mandatory</span>
                     </td>
                     ${total_question_lang_wise_html}
                     ${article_availability_html}
                     <td><button type="button" onclick="showAddEditArticleCard(${tag_id}, '${encodeDataToString(dt[0])}', ${dt[2]})">${article_button_text}</button></td>
                     <td>
-                        <i class="far fa-edit action_icons" title="Edit Tag Name" style="color: #3d83c1;" onclick="showEditTagModal(${tag_id}, '${encodeDataToString(dt[0])}')"></i>
+                        <i class="far fa-edit action_icons" title="Edit Tag" style="color: #3d83c1;" onclick="showEditTagModal(${tag_id}, '${encodeDataToString(dt[0])}', ${dt[5]})"></i>
                         <i class="fas fa-exchange-alt action_icons" title="Replace and Delete Tag" style="color: #eea53e;" onclick="deleteDuplicateTag(${tag_id}, '${encodeDataToString(dt[0])}');"></i>
                         ${delete_btn_html}
                     </td>
@@ -148,9 +150,13 @@ function getTagsData(page_id=1) {
 function submitTag() {
     let url = `/admin/global_tagging?action=save_global_tags`;
     let tags = $('#tag_name').val();
+    let passage_required_in_question = $('#passage_required_in_question').val();
     let data = {
-        'tags': JSON.stringify(tags)
+        'tags': JSON.stringify(tags),
     };
+    if (passage_required_in_question) {
+        data['passage_required_in_question'] = passage_required_in_question;
+    }
     if(tags[0].length == 0) {
         alert('Please enter tag names');
         return;
@@ -183,20 +189,26 @@ function showArticleEditer(){
     init_trumbowyg(['#article_textarea'], true);
 }
 
-function showEditTagModal(tag_id, tag_name) {
+function showEditTagModal(tag_id, tag_name, passage_required_in_question) {
+    passage_required_in_question = passage_required_in_question === true ? 1 : 0;
     tag_name = decodeStringToObject(tag_name);
     $('#edit_tag_new_name').val(tag_name);
+    $('#edit_tag_passage_required_in_question').val(passage_required_in_question);
     $('#edit_tag_new_name').data('tag_id', tag_id);
     $('#edit_tag_name-modal').modal('show');
 }
 
 function submitEditTagNameForm(){
-    let url = `/admin/global_tagging?action=edit_tag_name`;
+    let url = `/admin/global_tagging?action=edit_tag_details`;
     let tag_name = $('#edit_tag_new_name').val();
+    let passage_required_in_question = $('#edit_tag_passage_required_in_question').val();
     let data = {
         'tag_name': tag_name,
         'tag_id': $('#edit_tag_new_name').data('tag_id')
     };
+    if (passage_required_in_question) {
+        data['passage_required_in_question'] = passage_required_in_question;
+    }
 
     if(hasNumber(tag_name)) {
         alert('Numbers are not allowed');

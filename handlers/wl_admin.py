@@ -1862,7 +1862,7 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
 
 class TaxonomyCreateL5(BaseHandler):
     # this function fetch all the questions count and it's details at test by question topic 
-    async def fetchQuestionsByQuestionsTopicId(self, l2_id, l3_id, difficulty_level, question_from_selected_l2_ids, question_from_selected_l3_ids, question_from_selected_l4_ids, tag_id, lang_supported, que_template, allowed_total_max_option, show_count = False, limit = 0):
+    async def fetchQuestionsByQuestionsTopicId(self, l2_id, l3_id, difficulty_level, question_from_selected_l2_ids, question_from_selected_l3_ids, question_from_selected_l4_ids, tag_id, lang_supported, que_template, allowed_total_max_option, show_count = False, limit = 0, show_next_available_passage_group_que_count = False):
         current_affairs_tag_id = 443
         # CASE: Need questions data list for tag_id 443 ( Current Affairs )
         q_group_by_test_date_created, q_order_by_test_date_created, q_join_test_meta = "", "", ""
@@ -1877,15 +1877,17 @@ class TaxonomyCreateL5(BaseHandler):
             In other cases questions data list will be sorted in decreasing order according to the questions count in the same pid  
         '''
         # CASE: Need questions count or data list
-        q_select_column = "COUNT(1) OVER()" if show_count else "EGQTMPL.l5_id, EGQTMPL.sec_id, ARRAY_AGG(EGQTMPL.q_id ORDER BY EGQTMPL.order_sign_idx_0 ASC) as qid,  EGQTMPL.pid, COUNT(EGQTMPL.q_id)"
-        q_group_by = "GROUP BY (EGQTMPL.l5_id, EGQTMPL.sec_id, EGQTMPL.q_id)" if show_count else "GROUP BY (EGQTMPL.l5_id, EGQTMPL.sec_id, EGQTMPL.pid %s)" % q_group_by_test_date_created
+        q_select_column = "EGQTMPL.l5_id, EGQTMPL.sec_id, ARRAY_AGG(EGQTMPL.q_id ORDER BY EGQTMPL.order_sign_idx_0 ASC) as qid,  EGQTMPL.pid, COUNT(EGQTMPL.q_id)"
+        if show_count:
+            q_select_column = "SUM(COUNT(EGQTMPL.q_id)) OVER() AS total_questions"
+            if show_next_available_passage_group_que_count:
+                q_select_column += ", SUM(COUNT(EGQTMPL.q_id)) OVER(ORDER BY COUNT(EGQTMPL.q_id) ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS total_que_upto_curr_row"
+
+        q_group_by = "GROUP BY (EGQTMPL.l5_id, EGQTMPL.sec_id, EGQTMPL.pid %s)" % q_group_by_test_date_created
         q_order_by = "" if show_count else "ORDER BY %s COUNT(EGQTMPL.q_id) DESC" % q_order_by_test_date_created
 
         optional_q, optional_q_args = list(), list()
         optional_argument_start_idx = 6
-
-        # CASE: limit
-        q_limit = "LIMIT %s" % limit if limit else ''
         optional_q_selected_exam_levels = list()
 
         # CASE: Selective Level 2 exams
@@ -1934,6 +1936,15 @@ class TaxonomyCreateL5(BaseHandler):
         if len(que_signatures) > 0:
             q = "EGQTM.que_signature != ALL($%s)" % (len(optional_q_args) + optional_argument_start_idx)
             optional_q.append(q); optional_q_args.append(que_signatures)
+
+        # CASE: passage required for current selected tag
+        passage_required_in_question = False
+        async with self.settings['pool'].acquire() as connection:
+            q = "SELECT passage_required_in_question FROM eg_global_question_tags WHERE ID = $1;"
+            passage_required_in_question = await connection.fetchval(q, tag_id)
+            if passage_required_in_question:
+                passage_required_in_question = True
+                optional_q.append('EGQTM.pid IS NOT NULL')
             
         # Merge the cases
         if optional_q_selected_exam_levels:
@@ -1973,33 +1984,43 @@ class TaxonomyCreateL5(BaseHandler):
                     WHERE EGQTMP.lang_id = $4
                 ) AS EGQTMPL
                 %s
-                %s %s %s
-                ''' % (q_select_column, mod_optional_q, q_join_test_meta, q_group_by, q_order_by, q_limit) 
+                %s
+                %s
+                ''' % (q_select_column, mod_optional_q, q_join_test_meta, q_group_by, q_order_by)
 
             if show_count:
-                db_result_data = await connection.fetchval(q, tag_id, lang_supported, len(lang_supported), lang_supported[0], allowed_origin_wl_ids, *optional_q_args)
-                db_result_data = db_result_data if db_result_data else 0
-                
+                if show_next_available_passage_group_que_count:
+                    total_questions = limit
+                    if passage_required_in_question:
+                        db_result_data = await connection.fetch(q, tag_id, lang_supported, len(lang_supported), lang_supported[0], allowed_origin_wl_ids, *optional_q_args)
+                        for row in db_result_data:
+                            total_questions = int(row['total_que_upto_curr_row'])
+                            if row['total_que_upto_curr_row'] >= limit:
+                                break
+                    return total_questions
+                else:
+                    total_questions = await connection.fetchval(q, tag_id, lang_supported, len(lang_supported), lang_supported[0], allowed_origin_wl_ids, *optional_q_args)
+                    return int(total_questions) if total_questions else 0
             else:
-                db_result_data_temp = await connection.fetch(q, tag_id, lang_supported, len(lang_supported), lang_supported[0], allowed_origin_wl_ids, *optional_q_args)
-                q_count = 0                     # it count total number of questions added in db_result_data
-                db_result_data = list()
-                for _ in db_result_data_temp:
+                db_result_data_qid_data = await connection.fetch(q, tag_id, lang_supported, len(lang_supported), lang_supported[0], allowed_origin_wl_ids, *optional_q_args)
+                q_count = 0                     # it count total number of questions added in q_ids_data_list 
+                q_ids_data_list  = list()
+                for row in db_result_data_qid_data:
                     res = {
-                        'l5_id' : _['l5_id'],
-                        'sec_id' : _['sec_id'],
-                        'qid' : _['qid'][: (limit - q_count)],
-                        'pid' : _['pid']
+                        'l5_id' : row['l5_id'],
+                        'sec_id' : row['sec_id'],
+                        'qid' : row['qid'][: (limit - q_count)],
+                        'pid' : row['pid']
                     }
                     '''
                     As a pid can contain manyquestions in qid and if we have to select a particular amount of element from a particular pid which contain more then that number in qid
                     then we add in 'res' as per our requirements    
                     '''
-                    db_result_data.append(res)
+                    q_ids_data_list.append(res)
                     q_count += len(res['qid'])
                     if q_count == limit:     # if we reach our limit then break 
                         break
-        return db_result_data
+                return q_ids_data_list 
 
     async def getUsedTopicTaggedQueSignature(self, l2_id, l3_id, que_topic_id):
         '''
@@ -2056,14 +2077,16 @@ class TaxonomyCreateL5(BaseHandler):
             question_from_selected_l4_ids = escape.json_decode(self.get_argument('selected_l4_exams'))
             que_template = escape.json_decode(self.get_argument('que_template'))
             difficulty_level = self.get_argument('difficulty_level', None)
+            limit = int(self.get_argument('limit', 0))
             difficulty_level = int(difficulty_level) if difficulty_level.isdigit() else difficulty_level
             lang_supported = list(map(int, escape.json_decode(self.get_argument('lang_supported'))))
             allowed_total_max_option = self.get_argument('allowed_total_max_option')
             if allowed_total_max_option:
                 allowed_total_max_option = int(allowed_total_max_option)
-            
+            show_next_available_passage_group_que_count = self.get_argument('show_next_available_passage_group_que_count', None) is not None
+
             # fetch questions count
-            que_count = await self.fetchQuestionsByQuestionsTopicId(l2_id, l3_id, difficulty_level, question_from_selected_l2_ids, question_from_selected_l3_ids, question_from_selected_l4_ids, tag_id, lang_supported, que_template, allowed_total_max_option, show_count=True) 
+            que_count = await self.fetchQuestionsByQuestionsTopicId(l2_id, l3_id, difficulty_level, question_from_selected_l2_ids, question_from_selected_l3_ids, question_from_selected_l4_ids, tag_id, lang_supported, que_template, allowed_total_max_option, show_count=True, limit=limit, show_next_available_passage_group_que_count=show_next_available_passage_group_que_count) 
             return self.write_api_response(que_count)
 
         elif action == 'get_l2_exams':

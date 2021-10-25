@@ -8,6 +8,7 @@ let MODE = "";
 let TAG_DIFFICULTY_MAPPING = {};
 let PARSED_TEST_CONFIG_DATA = {};
 let LAST_TAXONOMY_ID_AT_CURR_PAGE = "L4";
+let CREATE_SECTION_BY_IMPORT_BLUEPRINT = false;
 window.onload = init;
 // ###################################
 
@@ -37,8 +38,7 @@ function modeSelector() {
         $('#test_by_question_topic').addClass('active');         // Change active nav link as coreui handles that automatically.
         $('#test').removeClass('active');
         $('#import_test_config_btn').html(`${fa_plus_circle_icon_html} Import Test Configuration by Blueprint`);
-    }
-    else if (MODE === "create_blueprint") {
+    } else if (MODE === "create_blueprint") {
         page_submit_btn_html = 'Create Blue Print';
         LAST_TAXONOMY_ID_AT_CURR_PAGE = 'L3';
         $('#test_or_blueprint_name_div label').html('Blueprint Name');
@@ -50,8 +50,7 @@ function modeSelector() {
         $('#create_blueprint').addClass('active');         // Change active nav link as coreui handles that automatically.
         $('#test').removeClass('active');
         $('#import_test_config_btn').html(`${fa_plus_circle_icon_html} Import Test Blueprint`);
-    }
-    else {
+    } else {
         $('#import_test_config_btn, #total_added_questions_popup_btn').remove();
     }
     $('#submit_btn').html(`<i class="fa fa-dot-circle-o"></i> ${page_submit_btn_html}`);
@@ -172,8 +171,7 @@ function fetchAndGenerateBlueprintList(l3_id) {
                 });
                 $('#blueprint_list_modal button').css('display', 'unset');
             }
-        }
-        else {
+        } else {
             html += '<tr><td colspan="6">No Blueprint Available</td></tr>';
         }
         html = `
@@ -181,12 +179,11 @@ function fetchAndGenerateBlueprintList(l3_id) {
                 <th>Sr. No.</th>
                 <th>Name</th>
                 <th>Section Time Enabled</th>
-                <th>Test Duration in minutes</th>
-                <th>language Supported</th>
+                <th>Test Duration in Minutes</th>
+                <th>Language Supported</th>
                 <th>#</th>
             </tr>
-            ${html}
-            `;
+            ${html}`;
         $('#blueprint_list_table').html(html);
     });
 }
@@ -386,8 +383,7 @@ function generateQuestionTagRowHtml(sec_index) {
                     <div>
                         <b>Available questions in selected tag</b>
                     </div>
-                </label>
-                `;
+                </label>`;
         }
 
         question_tags_header_html += `
@@ -752,8 +748,7 @@ function addInputFieldsInTagRow(sec_index) {
         available_que_in_selected_tag_input_field_html = `
             <div class="col-md-1">
                 <input class="form-control" id="que_total_${QUE_TAG_COUNT}" name="${getTagRowInputName('que_total', sec_index, QUE_TAG_COUNT)}" disabled>
-            </div>
-            `;
+            </div>`;
     }
 
     let tag_row_html = `
@@ -781,8 +776,9 @@ function addInputFieldsInTagRow(sec_index) {
                 <select class="form-control select topic_tag_marks topic_tag_details_${QUE_TAG_COUNT}" id="neg_mark_${QUE_TAG_COUNT}" name="${getTagRowInputName('neg_mark', sec_index, QUE_TAG_COUNT)}"></select>
             </div>
             <div class="col-md-1">
-                <input type="hidden" name="tag_ids_in_section_${sec_index}" value="${QUE_TAG_COUNT}"/>
-                <button class="btn btn-sm btn-primary confirm_buttton topic_tag_details_${QUE_TAG_COUNT}" id="que_confirm_btn_${QUE_TAG_COUNT}" name="${getTagRowInputName('que_confirm_btn', sec_index, QUE_TAG_COUNT)}" type="button" onclick="confirmQuestion('${QUE_TAG_COUNT}');">
+                <input type="hidden" name="tag_ids_in_section_${sec_index}" value="${QUE_TAG_COUNT}" />
+                <input type="hidden" id="next_available_passage_group_que_count_${QUE_TAG_COUNT}" />
+                <button class="btn btn-sm btn-primary confirm_buttton topic_tag_details_${QUE_TAG_COUNT}" id="que_confirm_btn_${QUE_TAG_COUNT}" name="${getTagRowInputName('que_confirm_btn', sec_index, QUE_TAG_COUNT)}" type="button" onclick="confirmQuestion('${QUE_TAG_COUNT}', ${sec_index});">
                     <i class="fa fa-check" aria-hidden="true"></i>
                 </button>
                 <button class="btn btn-sm btn-danger remove_button" type="button" onclick="removeTagRow('${QUE_TAG_COUNT}', '${sec_index}')">
@@ -817,7 +813,7 @@ function addInputFieldsInTagRow(sec_index) {
     $(`#neg_mark_${QUE_TAG_COUNT}`).html(neg_marks_dropdown_options_html);
 }
 
-function updateQuestions(tag_row, sec_index) {
+function updateQuestions(tag_row, sec_index, show_next_available_passage_group_que_count = false) {
     $(`#add_more_l4_tags_${sec_index} select, #add_more_l4_tags_${sec_index} input, #add_more_l4_tags_${sec_index} button`).attr('disabled', 'disabled');
     $('#add_more_L4').remove();
     $(`.topic_tag_details_${QUE_TAG_COUNT - 1}`).removeAttr('disabled');   // remove attribute disabled when any topic tag is selected 
@@ -862,6 +858,10 @@ function updateQuestions(tag_row, sec_index) {
         "l3_id": $('#L3').val(),
         "que_template": JSON.stringify(que_template)
     };
+    if (show_next_available_passage_group_que_count) {
+        data['limit'] = $(`#que_required_${tag_row}`).val();
+        data['show_next_available_passage_group_que_count'] = show_next_available_passage_group_que_count;
+    }
     if (selected_l2_exams){
         data["selected_l2_exams"] = JSON.stringify(selected_l2_exams);
     }
@@ -887,23 +887,30 @@ function updateQuestions(tag_row, sec_index) {
     }).done(function(response) {
         if(response.status) {
             let total_available_que = response.result.data;
-            if (total_available_que == 0) {
+            if (total_available_que === 0) {
                 $(`#que_required_${tag_row}`).val('').attr("disabled", true);
-            }
-            else {
+            } else {
                 $(`#que_required_${tag_row}`).removeAttr("disabled");
             }
-            $(`#que_total_${tag_row}`).val(`${total_available_que}`);
-            $(`#que_required_${tag_row}`).attr("max", total_available_que);
+            if (show_next_available_passage_group_que_count) {
+                $(`#next_available_passage_group_que_count_${tag_row}`).val(total_available_que);
+            } else {
+                $(`#que_total_${tag_row}`).val(`${total_available_que}`);
+                $(`#que_required_${tag_row}`).attr("max", total_available_que);
+            }
         }
     });
 }
 
-function confirmQuestion(tag_row) {
+function confirmQuestion(tag_row, sec_index) {
     if (!$('#myForm')[0].checkValidity()) {
         $('#myForm input[type="submit"]').click();
         return;
     }
+    let que_confirm_btn_elem = $(`#que_confirm_btn_${tag_row}`);
+    que_confirm_btn_elem.prop('disabled', true);
+
+    let total_required_questions = $(`#que_required_${tag_row}`).val().trim();
     let selected_tag = $(`#que_tags_${tag_row}`).val();
     let selected_difficulty = $(`#que_difficulty_${tag_row}`).val();
     let total_questions = 0;
@@ -921,10 +928,27 @@ function confirmQuestion(tag_row) {
         }
     }
 
-    let selected_questions = $(`#que_required_${tag_row}`).val().trim();
-    if(selected_questions === "") {
+    if(total_required_questions === "") {
         generateAlert(false, "Please enter number of questions to include in test.");
         return;
+    }
+    updateQuestions(tag_row, sec_index, show_next_available_passage_group_que_count = true);
+    let next_match_available_que_count = parseInt($(`#next_available_passage_group_que_count_${tag_row}`).val());
+    if (next_match_available_que_count) {
+        if (next_match_available_que_count != total_required_questions) {
+            if (CREATE_SECTION_BY_IMPORT_BLUEPRINT) {
+                let highlighted_msg_html = `
+                    <div class="col-md-12" style="text-align: center; margin-bottom: 10px;">
+                        <small style="color: red; font-weight: bold;">* Increased question count from "${total_required_questions}" to "${next_match_available_que_count}".</small>
+                    </div>`;
+                $(`#que_tag_div_${tag_row}`).prepend(highlighted_msg_html).addClass('passage_que_count_conflict_highlight');
+                $(`#que_required_${tag_row}`).val(next_match_available_que_count);
+            } else {
+                que_confirm_btn_elem.prop('disabled', false);
+                generateAlert(false, `You should use ${next_match_available_que_count} question, otherwise some question will be missed from the passsage.`);
+                return;
+            }
+        }
     }
     // Disable the input fiels
     $(`.topic_tag_details_${tag_row}, #que_tags_${tag_row}`).not('.topic_tag_marks').prop('disabled', true);
@@ -932,8 +956,7 @@ function confirmQuestion(tag_row) {
     // Add tag and difficulty  to TAG_DIFFICULTY_MAPPING so that we can check for unique difficulty while adding more questions
     if (TAG_DIFFICULTY_MAPPING[selected_tag]) {
         TAG_DIFFICULTY_MAPPING[selected_tag].push(selected_difficulty);
-    }
-    else {
+    } else {
         TAG_DIFFICULTY_MAPPING[selected_tag] = [selected_difficulty];
     }
 }
@@ -1239,6 +1262,7 @@ function openBluePrintListModal() {
 }
 
 function genrateSectionDataHtmlForTestConfiguration() {
+    CREATE_SECTION_BY_IMPORT_BLUEPRINT = true;
     $('#ajax_loader').fadeIn();
     setTimeout(() => {
         let test_config_sections_data = JSON.parse(PARSED_TEST_CONFIG_DATA['sections']);
@@ -1458,6 +1482,9 @@ function genrateSectionDataHtmlForTestConfiguration() {
             }
         });
         $('#ajax_loader').fadeOut();
+        if ($('.passage_que_count_conflict_highlight').length) {
+            alert('Question count of some topic tags has been increased from the actual blueprint requirement so that all questions belonging to passages are picked up.\nSuch affected topic tag rows have been highlighted with a red border for clarity.');
+        }
     }, 1000);
 }
 
@@ -1508,8 +1535,7 @@ function fetchTestConfiguration() {
             $('#fetch_test_config_modal h4').html(`Select Sections to Import`);
             $('#fetch_test_config_modal').modal();
             initializeSelect2();
-        }
-        else{
+        } else {
             generateAlert(false, response.msg);
             $('#infoModal').modal("hide");
         }
@@ -1546,8 +1572,7 @@ function addQuestionDifficultyDropdownOption(tag_row, sec_index) {
             $(`.topic_tag_details_${tag_row}`).prop('disabled', true);
             generateAlert(false, `You have already selected all possible combination of that "Tag" and "Que Difficulty", Please change the "Question tag" to continue.`);
             return;
-        }
-        else {
+        } else {
             $.each(TAG_DIFFICULTY_MAPPING[current_que_tag], function(id, difficulty) {
                 delete difficulty_dropdown_option_maping[difficulty];
             });
