@@ -5,6 +5,14 @@ let QUE_TAG_COUNT = 0;
 let SEC_LEVEL_ROW_COUNT = 0;
 let VISITED_L2_AND_L3_IN_SECTION = {};
 let MODE = "";
+/*
+    Structure of TAG_DIFFICULTY_MAPPING
+    {
+        <tag_id> : [0, 1, 2, ''],
+        <tag_id> : [0, 1, 2, ''],
+        <tag_id> : [0, 1, 2, '']
+    }
+*/
 let TAG_DIFFICULTY_MAPPING = {};
 let PARSED_TEST_CONFIG_DATA = {};
 let LAST_TAXONOMY_ID_AT_CURR_PAGE = "L4";
@@ -15,7 +23,7 @@ window.onload = init;
 function init() {
     modeSelector();
     generateTaxonomyBand('step_create_test');               // Generate teaxonomy band for New Test creation location
-    generateTaxonomyBand('step_select_l3_from_taxonomy');   // Generate teaxonomy band to help pick tests from different locations
+    generateTaxonomyBand('step_select_l3_to_choose_blueprint');   // Generate teaxonomy band to help pick tests from different locations
     initializeTaxonomyBand('step_create_test');
     attachL3UpdateEventListener();
     $('.card_001').fadeIn(500);
@@ -59,7 +67,7 @@ function modeSelector() {
 function generateTaxonomyBand(card_id) {
     let level_4_select_tag_div_html = '';
     let reset_card_function_call = card_id == 'step_create_test' ? 'resetCardOnTaxonomyChange();' : '';
-    if (MODE !== "create_blueprint" && card_id !== "step_select_l3_from_taxonomy") {
+    if (MODE !== "create_blueprint" && card_id !== "step_select_l3_to_choose_blueprint") {
         level_4_select_tag_div_html = `
             <div class="btn-group mb-1 animated_long fadeIn">
                 <div class="btn-group-vertical">
@@ -103,7 +111,7 @@ function generateTaxonomyBand(card_id) {
             <div class="btn-group-vertical">
                 <button class="btn btn-sm btn-danger" type="button" disabled>Level 3</button>
                 <button class="btn btn-sm btn-light taxonomy_body" type="button">
-                    <select name='L3' onchange="${reset_card_function_call} Order(this.value, 'qs_L3'); ${card_id == 'step_select_l3_from_taxonomy' ? 'fetchAndGenerateBlueprintList(this.value);' : ''}" required>
+                    <select name='L3' onchange="${reset_card_function_call} Order(this.value, 'qs_L3'); ${card_id == 'step_select_l3_to_choose_blueprint' ? 'fetchAndGenerateBlueprintList(this.value);' : ''}" required>
                     </select>
                 </button>
             </div>
@@ -123,7 +131,7 @@ function initializeTaxonomyBand(card_id) {
     when multiple taxonomy bands could be present in the same page.
     So we keep "ID" attributes on the currently active taxonomy band only and remove from others.
     */
-    let taxonomy_band_modes = ['step_create_test', 'step_select_l3_from_taxonomy'];
+    let taxonomy_band_modes = ['step_create_test', 'step_select_l3_to_choose_blueprint'];
     $.each(taxonomy_band_modes, function(_, curr_card_id) {
         if(curr_card_id == card_id) {
             $(`#${curr_card_id} .taxonomy_band select`).each(function(_, select_node) {
@@ -133,7 +141,7 @@ function initializeTaxonomyBand(card_id) {
             $(`#${curr_card_id} .taxonomy_band select`).removeAttr('id');
         }
     });
-    if (card_id === 'step_select_l3_from_taxonomy') {
+    if (card_id === 'step_select_l3_to_choose_blueprint') {
         LAST_TAXONOMY_ID_AT_CURR_PAGE = 'L3';
     }
     // Start the chain update process as programmed in "qs_taxonomy_update.js"
@@ -1258,7 +1266,7 @@ function openBluePrintListModal() {
     }
     $('#blueprint_list_modal').modal('show');
     $('#step_create_test select').prop('disabled', true);
-    initializeTaxonomyBand('step_select_l3_from_taxonomy');
+    initializeTaxonomyBand('step_select_l3_to_choose_blueprint');
 }
 
 function genrateSectionDataHtmlForTestConfiguration() {
