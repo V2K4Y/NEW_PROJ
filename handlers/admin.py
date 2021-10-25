@@ -3923,7 +3923,7 @@ class GlobalTagging(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT ID, tag_name, date_created, article_data_1 IS NULL AS article_data_1_is_null, article_data_2 IS NULL AS article_data_2_is_null, COUNT(1) OVER() AS total_row_count
+                    SELECT ID, tag_name, date_created, article_data_1 IS NULL AS article_data_1_is_null, article_data_2 IS NULL AS article_data_2_is_null, passage_required_in_question, COUNT(1) OVER() AS total_row_count
                     FROM eg_global_question_tags
                     %s
                     ORDER BY tag_name
@@ -3933,7 +3933,7 @@ class GlobalTagging(BaseHandler):
 
             tag_data = dict()
             for _ in db_result_tag_data:
-                tag_data[_['id']] = [_['tag_name'], str(_['date_created']), _['article_data_1_is_null'], _['article_data_2_is_null'], list()]
+                tag_data[_['id']] = [_['tag_name'], str(_['date_created']), _['article_data_1_is_null'], _['article_data_2_is_null'], list(), _['passage_required_in_question']]
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
@@ -4076,17 +4076,18 @@ class GlobalTagging(BaseHandler):
 
         if action == 'save_global_tags':
             tags_list = escape.json_decode(self.get_body_argument('tags'))
+            passage_required_in_question = True if self.get_body_argument('passage_required_in_question', None) == '1' else None
             update_data = [tag.strip() for tag in tags_list]
             added_data = 0
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     for tag in update_data:
                         q = '''
-                            INSERT INTO eg_global_question_tags(tag_name, user_id)
-                            VALUES($1, $2)
+                            INSERT INTO eg_global_question_tags(tag_name, user_id, passage_required_in_question)
+                            VALUES($1, $2, $3)
                             ON CONFLICT (tag_name) DO NOTHING;
                             '''
-                        res = await connection.execute(q, tag, self.current_user)
+                        res = await connection.execute(q, tag, self.current_user, passage_required_in_question)
                         added_data += (int(res[-1]))
             if added_data < len(update_data):
                 if len(update_data) == 1:
@@ -4252,14 +4253,15 @@ class GlobalTagging(BaseHandler):
                     await connection.execute(q, duplicate_tag_id)
             return self.write_api_response(1)
 
-        elif action == 'edit_tag_name':
+        elif action == 'edit_tag_details':
             tag_id = int(self.get_body_argument('tag_id'))
             tag_name = self.get_body_argument('tag_name')
+            passage_required_in_question = True if self.get_body_argument('passage_required_in_question', None) == '1' else None
 
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "UPDATE eg_global_question_tags SET tag_name = $1 WHERE ID = $2;"
-                    await connection.execute(q, tag_name, tag_id)
+                    q = "UPDATE eg_global_question_tags SET tag_name = $1, passage_required_in_question = $3 WHERE ID = $2;"
+                    await connection.execute(q, tag_name, tag_id, passage_required_in_question)
             return self.write_api_response(1)
 
         elif action == 'delete_tag':
