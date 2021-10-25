@@ -1471,15 +1471,7 @@ function fetchTestConfiguration() {
             let section_data = JSON.parse(PARSED_TEST_CONFIG_DATA['sections']);
             let sec_count = (Object.keys(section_data)).length;
             let enable_sec_timing = $('#enable_sec_timing').prop("checked");
-            let html = `
-                <tr>
-                    <th>S.No.</th>
-                    <th>Section Name</th>
-                    ${enable_sec_timing ? '<th>Section time in minutes</th>' : ''}
-                    <th>+ve marks</th>
-                    <th>-ve marks</th>
-                    <th>Select Section</th>
-                </tr>`
+            let html = ``;
 
             for(let sec_index = 0; sec_index < sec_count; sec_index++){
                 let pos_marks_select_tag_opt_html = '';
@@ -1502,8 +1494,22 @@ function fetchTestConfiguration() {
                         <td><input type="checkbox" value="${sec_index}" checked></td>
                     </tr>`;
             }
+            html = `
+                <thead>
+                    <tr>
+                        <th>S.No.</th>
+                        <th>Section Name</th>
+                        ${enable_sec_timing ? '<th>Section time in minutes</th>' : ''}
+                        <th>+ve marks</th>
+                        <th>-ve marks</th>
+                        <th>Select Section</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${html}
+                </tbody>`;
             $('#fetch_test_config_modal table').html(html);
-            $("#fetch_test_config_modal table").tableDnD();
+            $("#fetch_test_config_modal table tbody").tableDnD();
 
             $('#fetch_test_config_modal h4').html(`Select Sections to Import`);
             $('#fetch_test_config_modal').modal();
