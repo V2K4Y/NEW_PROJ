@@ -2359,7 +2359,7 @@ class TaxonomyCreateL5(BaseHandler):
                                     "qid": list(),
                                     "allowed_total_option": total_options_allowed
                                 }
-                            row['qid'] = [[_, [pos_marks, neg_marks]] for _ in row['qid']]
+                            row['qid'] = [[_, [pos_marks, neg_marks], row['pid'], que_tag] for _ in row['qid']]
                             temp_que_dist_data_json[row['l5_id']][row['sec_id']]['qid'].extend(row['qid'])
 
                 if mode == 'test_by_question_topic':
@@ -3111,8 +3111,88 @@ class DynamicTestCreation(BaseHandler):
                     if language in old_sol_passage_data:
                         sol_passage[dest_sec_id][new_sol_passage_id][language] = old_sol_passage_data[language]
                 return new_sol_passage_id
+            
+            def restructuredQueDistDataJsonForTopicWise(que_dist_data_json):
+                '''
+                This function is used to recreate the que_dist_data_json dictionary after sorting the qid based on pid and topic tag id.
 
-            def copyQuestionFromOriginalReferenceToDestination(origin_l5_id, sec_distribution, test_has_passages, prev_group_code, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list, test_has_sol_passages):
+                We mention the DS of final_restructured_que_dist_data_json is mentioned
+                final_restructured_que_dist_data_json = {
+                    <sec_index> : {
+                        <tag_id>: {
+                            <origin_l5_id>: {
+                                <origin_sec_id>: {
+                                    'destination_section_id': <integer value>,
+                                    'allowed_total_option':  <integer value>,
+                                    'qid': [
+                                        [qid, [+ve marks, -ve marks]],
+                                        [qid, [+ve marks, -ve marks]],
+                                        [qid, [+ve marks, -ve marks]],
+                                        .....
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+                '''
+                final_restructured_que_dist_data_json = dict()
+                for sect_count in que_dist_data_json:
+                    que_sec_id_tag_id_and_qid_list_mapping = dict()
+                    for origin_l5_id, sec_distribution in que_dist_data_json[sect_count].items():
+                        for origin_sec_id in sec_distribution:
+                            temp_passage_que_sec_id_tag_id_and_qid_list_mapping = dict()
+                            for qid_details in sec_distribution[origin_sec_id]['qid']:
+                                que_pid = qid_details[2]
+                                que_topic_tag_id = qid_details[3]
+
+                                qid_details = qid_details[:2]   # Store only qid and [+ve marks, --ve marks]
+
+                                if que_topic_tag_id not in que_sec_id_tag_id_and_qid_list_mapping:
+                                    que_sec_id_tag_id_and_qid_list_mapping[que_topic_tag_id] = dict()
+                                if origin_l5_id not in que_sec_id_tag_id_and_qid_list_mapping[que_topic_tag_id]:
+                                    que_sec_id_tag_id_and_qid_list_mapping[que_topic_tag_id][origin_l5_id] = dict()
+                                if origin_sec_id not in que_sec_id_tag_id_and_qid_list_mapping[que_topic_tag_id][origin_l5_id]:
+                                    que_sec_id_tag_id_and_qid_list_mapping[que_topic_tag_id][origin_l5_id][origin_sec_id] = {
+                                        'destination_section_id':sec_distribution[origin_sec_id]['destination_section_id'],
+                                        'allowed_total_option':sec_distribution[origin_sec_id]['allowed_total_option'],
+                                        'qid': list()
+                                    }
+
+                                if que_pid is None:
+                                    que_sec_id_tag_id_and_qid_list_mapping[que_topic_tag_id][origin_l5_id][origin_sec_id]['qid'].append(qid_details)
+                                else:
+                                    if que_pid not in temp_passage_que_sec_id_tag_id_and_qid_list_mapping:
+                                        temp_passage_que_sec_id_tag_id_and_qid_list_mapping[que_pid] = dict()
+                                    if que_topic_tag_id not in temp_passage_que_sec_id_tag_id_and_qid_list_mapping[que_pid]:
+                                        temp_passage_que_sec_id_tag_id_and_qid_list_mapping[que_pid][que_topic_tag_id] = list()
+                                    temp_passage_que_sec_id_tag_id_and_qid_list_mapping[que_pid][que_topic_tag_id].append(qid_details)
+
+                            mixed_tag_id_key = 'mixed_tag_id'   # This is a custom key, in this key we stores all qids that have the passage and cover multiple topic tag 
+                            for pid_key in temp_passage_que_sec_id_tag_id_and_qid_list_mapping:
+                                tag_id_list = list(temp_passage_que_sec_id_tag_id_and_qid_list_mapping[pid_key].keys())
+                                if len(tag_id_list) == 1:
+                                    temp_tag_id = tag_id_list[0]
+                                    for q_ids_list in temp_passage_que_sec_id_tag_id_and_qid_list_mapping[pid_key][temp_tag_id]:
+                                        que_sec_id_tag_id_and_qid_list_mapping[temp_tag_id][origin_l5_id][origin_sec_id]['qid'].append(q_ids_list)
+                                else:
+                                    if mixed_tag_id_key not in que_sec_id_tag_id_and_qid_list_mapping:
+                                        que_sec_id_tag_id_and_qid_list_mapping[mixed_tag_id_key] = dict()
+                                    if origin_l5_id not in que_sec_id_tag_id_and_qid_list_mapping[mixed_tag_id_key]:
+                                        que_sec_id_tag_id_and_qid_list_mapping[mixed_tag_id_key][origin_l5_id] = dict()
+                                    if origin_sec_id not in que_sec_id_tag_id_and_qid_list_mapping[mixed_tag_id_key][origin_l5_id]:
+                                        que_sec_id_tag_id_and_qid_list_mapping[mixed_tag_id_key][origin_l5_id][origin_sec_id] = {
+                                            'destination_section_id':sec_distribution[origin_sec_id]['destination_section_id'],
+                                            'allowed_total_option':sec_distribution[origin_sec_id]['allowed_total_option'],
+                                            'qid': list()
+                                        }
+                                    for temp_tag_id in temp_passage_que_sec_id_tag_id_and_qid_list_mapping[pid_key]:
+                                        for q_ids_list in temp_passage_que_sec_id_tag_id_and_qid_list_mapping[pid_key][temp_tag_id]:
+                                            que_sec_id_tag_id_and_qid_list_mapping[mixed_tag_id_key][origin_l5_id][origin_sec_id]['qid'].append(q_ids_list)
+                    final_restructured_que_dist_data_json[sect_count] = que_sec_id_tag_id_and_qid_list_mapping
+                return final_restructured_que_dist_data_json
+
+            def copyQuestionFromOriginalReferenceToDestination(origin_l5_id, sec_distribution, test_has_passages, prev_group_code, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list, test_has_sol_passages, src_sec_old_pid_new_pid_mapping, src_sec_old_spid_new_spid_mapping):
                 '''
                 Copy questions from original references to destination.
 
@@ -3139,8 +3219,13 @@ class DynamicTestCreation(BaseHandler):
                     if test_mode != "que_topic_test":
                         dest_pos_marks_per_que = new_l5_ds['sect_data'][dest_sec_id]['slug_pos'][0]   # must be edited 
                         dest_neg_marks_per_que = new_l5_ds['sect_data'][dest_sec_id]['slug_neg'][0]   # must be edited 
-                    src_sec_old_pid_new_pid_mapping = dict()
-                    src_sec_old_spid_new_spid_mapping = dict()
+
+                    if dest_sec_id not in src_sec_old_pid_new_pid_mapping:
+                        src_sec_old_pid_new_pid_mapping[dest_sec_id] = dict()
+
+                    if dest_sec_id not in src_sec_old_spid_new_spid_mapping:
+                        src_sec_old_spid_new_spid_mapping[dest_sec_id] = dict()
+
                     previous_passage_id = 0
                     for qid in dist_data['qid']:
                         ''' 
@@ -3165,16 +3250,16 @@ class DynamicTestCreation(BaseHandler):
                         pid = raw_que.get('pid')
                         if pid:
                             test_has_passages = True
-                            if pid not in src_sec_old_pid_new_pid_mapping:
+                            if pid not in src_sec_old_pid_new_pid_mapping[dest_sec_id]:
                                 # Extract old passage data
                                 old_passage_data = marked_l5s_for_duplication[origin_l5_id]['qdata_reformed'][origin_sec_id]['passages'][pid]
                                 # Add this passage into destination section handle, and get the new passage id
                                 new_pid = getNewTopicAndPassageId(dest_sec_handle, old_passage_data, 'passages')
                                 # Add the new passage id into mapping which we will use to convert into its new id and put a reference in the question node
-                                src_sec_old_pid_new_pid_mapping[pid] = new_pid
-                            raw_que['pid'] = src_sec_old_pid_new_pid_mapping[pid]
-                            if previous_passage_id != src_sec_old_pid_new_pid_mapping[pid]:
-                                previous_passage_id = src_sec_old_pid_new_pid_mapping[pid]
+                                src_sec_old_pid_new_pid_mapping[dest_sec_id][pid] = new_pid
+                            raw_que['pid'] = src_sec_old_pid_new_pid_mapping[dest_sec_id][pid]
+                            if previous_passage_id != src_sec_old_pid_new_pid_mapping[dest_sec_id][pid]:
+                                previous_passage_id = src_sec_old_pid_new_pid_mapping[dest_sec_id][pid]
                                 prev_group_code += 1
                         else:
                             prev_group_code += 1
@@ -3183,14 +3268,14 @@ class DynamicTestCreation(BaseHandler):
                         spid = raw_que.get('spid')
                         if spid:
                             test_has_sol_passages = True
-                            if spid not in src_sec_old_spid_new_spid_mapping:
+                            if spid not in src_sec_old_spid_new_spid_mapping[dest_sec_id]:
                                 # Extract old passage data
                                 old_sol_passage_data = marked_l5s_for_duplication[origin_l5_id]['sol_passage'][origin_sec_id][spid]
                                 # Add this passage into destination section handle, and get the new passage id
                                 new_spid = getNewSolPassageId(dest_sol_passage, dest_sec_id, old_sol_passage_data)
                                 # Add the new passage id into mapping which we will use to convert into its new id and put a reference in the question node
-                                src_sec_old_spid_new_spid_mapping[spid] = new_spid
-                            raw_que['spid'] = src_sec_old_spid_new_spid_mapping[spid]
+                                src_sec_old_spid_new_spid_mapping[dest_sec_id][spid] = new_spid
+                            raw_que['spid'] = src_sec_old_spid_new_spid_mapping[dest_sec_id][spid]
                         question_source_location = {
                             'l5_id': origin_l5_id,
                             'sec_id': origin_sec_id,
@@ -3218,7 +3303,7 @@ class DynamicTestCreation(BaseHandler):
                         new_l5_ds['answer'][dest_sec_id][new_qid_while_conflict_on_dtc] = raw_ans
                     if dest_sec_id in new_l5_ds['sol_passage']:
                         new_l5_ds['sol_passage'][dest_sec_id] = dest_sol_passage[dest_sec_id]
-                return test_has_passages, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list, prev_group_code, test_has_sol_passages
+                return test_has_passages, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list, prev_group_code, test_has_sol_passages, src_sec_old_pid_new_pid_mapping, src_sec_old_spid_new_spid_mapping
 
             async with self.settings['pool'].acquire() as connection:
                 # Get ID of newly created test as we don't know it explicitly
@@ -3273,15 +3358,19 @@ class DynamicTestCreation(BaseHandler):
                     test_has_passages = False                # We will use this key to later update the eg_test_meta
                     test_has_sol_passages = False            # We will use this key to later update the eg_test_meta
                     prev_group_code = -1    # Here we declare prev_group_code = -1, because we set the prev_group_code by adding 1
+                    src_sec_old_pid_new_pid_mapping = dict()
+                    src_sec_old_spid_new_spid_mapping = dict()
                     if test_mode == "que_topic_test":
                         # Copy questions from original references to destination
-                        for sect_count in que_dist_data_json:
-                            for origin_l5_id, sec_distribution in que_dist_data_json[sect_count].items():
-                                test_has_passages, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list, prev_group_code, test_has_sol_passages = copyQuestionFromOriginalReferenceToDestination(origin_l5_id, sec_distribution, test_has_passages, prev_group_code, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list, test_has_sol_passages)
+                        restructured_que_dist_data_json = restructuredQueDistDataJsonForTopicWise(que_dist_data_json)
+                        for sect_count in restructured_que_dist_data_json:
+                            for que_tag_id in restructured_que_dist_data_json[sect_count]:
+                                for origin_l5_id, sec_distribution in restructured_que_dist_data_json[sect_count][que_tag_id].items():
+                                    test_has_passages, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list, prev_group_code, test_has_sol_passages, src_sec_old_pid_new_pid_mapping, src_sec_old_spid_new_spid_mapping = copyQuestionFromOriginalReferenceToDestination(origin_l5_id, sec_distribution, test_has_passages, prev_group_code, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list, test_has_sol_passages, src_sec_old_pid_new_pid_mapping, src_sec_old_spid_new_spid_mapping)
                     else:
                         # Copy questions from original references to destination
                         for origin_l5_id, sec_distribution in que_dist_data_json.items():
-                            test_has_passages, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list, prev_group_code, test_has_sol_passages = copyQuestionFromOriginalReferenceToDestination(origin_l5_id, sec_distribution, test_has_passages, prev_group_code, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list, test_has_sol_passages)
+                            test_has_passages, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list, prev_group_code, test_has_sol_passages, src_sec_old_pid_new_pid_mapping, src_sec_old_spid_new_spid_mapping = copyQuestionFromOriginalReferenceToDestination(origin_l5_id, sec_distribution, test_has_passages, prev_group_code, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list, test_has_sol_passages, src_sec_old_pid_new_pid_mapping, src_sec_old_spid_new_spid_mapping)
 
                     # Sanitize que data, answer data and passage data i.e if newly created test has only one language and these data exist in two languages then delete the extra data.
                     for section in new_l5_ds['qdata']['sec_details']:
