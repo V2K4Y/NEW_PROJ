@@ -289,12 +289,7 @@ class CampaignLandingPage(BaseHandler):
                     response_ds['package_ts'] = [[_['pack_name'], _['description'], _['pack_curr_price'], _['pack_orig_price'], _['validity'], _['id']] for _ in db_result_package_ts]
 
                 if db_result_package_pi:
-                    PI_SESSIONS_ACTUAL_AND_CURR_PRICE_DIFF = {
-                        1: 300,
-                        3: 800,
-                        5: 1300
-                    }
-                    response_ds['package_pi'] = [[_['id'], _['pi_sessions_count'], _['curr_price'], (PI_SESSIONS_ACTUAL_AND_CURR_PRICE_DIFF[_['pi_sessions_count']] + _['curr_price'])] for _ in db_result_package_pi]
+                    response_ds['package_pi'] = [[_['id'], _['pi_sessions_count'], _['curr_price'], _['orig_price']] for _ in db_result_package_pi]
 
                 if db_result_book_details:
                     # Here we hard code the actual price of the book by adding 100 in book_price. We follow this idea because at this time we have only current_price of the book.
