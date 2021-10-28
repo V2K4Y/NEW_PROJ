@@ -6090,7 +6090,7 @@ class ExamNameAjaxSearch(BaseHandler):
                     INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID
                     LEFT JOIN eg_exams_tag_name_mapping AS ETNM ON ETNM.exam_id = EE.ID
                     LEFT JOIN eg_exams_tag_name AS ETN ON ETN.ID = ETNM.tag_id
-                    WHERE EE.ID != ANY($1::int[]) AND COALESCE(EES.exam_name, EE.exam_name) ILIKE $2 OR ETN.search_name LIKE $3
+                    WHERE EE.ID != ALL($1::int[]) AND COALESCE(EES.exam_name, EE.exam_name) ILIKE $2 OR ETN.search_name LIKE $3
                     ORDER BY EE.level DESC
                     ''' % self.eg_hosttable_prefix
                 search_results = await connection.fetch(q, IDS_TO_SKIP, primary_search_keyword, tag_search_keyword)
