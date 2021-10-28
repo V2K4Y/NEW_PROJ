@@ -90,8 +90,7 @@ function getTagsData(page_id=1) {
                         ${dt[0]}
                         <br/>
                         <span class="created_date">Tag Created: ${localDatetimeString(dt[1])}</span>
-                        <br/>
-                        <span class="passage_mandatory">* Passage${dt[5] === true ? ' ' : ' not ' }mandatory</span>
+                        ${dt[5] === true ? '<br/><span class="passage_mandatory">* Passage mandatory</span>' : '' }
                     </td>
                     ${total_question_lang_wise_html}
                     ${article_availability_html}
