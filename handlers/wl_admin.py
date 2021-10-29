@@ -16,7 +16,7 @@ from settings import (broadcastUpdate, initializeWhiteLabelClientConfig,
                       seo_transform, updateCouponPopupJSON, updateNewL3packageMap, getDeviceIdsUsingXDAHeaders,
                       updatePackInfo, sendMailNotification, lazyUpdateClientJSONFiles, getDateUnitUsingDaysgap, 
                       externalServices, sanitizePhoneNo, requestHandlerErrorLogging, getWhitelabelClientMediaLocation, getTopicTagIdsWhichMustHasPassage, getSmsTemplates,
-                      getSupportedCustomFieldsInUserSignUp)
+                      getSupportedCustomFieldsInUserSignUp, createMenuJson)
 
 from .api import (L2Details, awaitPaymentSuccess, razorPayPrePayment,
                   genPaySuccessAttrs, verifyrazorPayPostPayment, zeroAmountPrePayment, getTestsReportDetailsWithCollegeAssoc, getTestIdsBetweenDateWithCollegeAssoc)
@@ -7946,6 +7946,9 @@ class RenameCategories(BaseHandler):
                 # If unique then update
                 q = "UPDATE %s SET %s = $1 WHERE ID = $2;"  % (table_requirements[0], table_requirements[1])
                 await connection.execute(q, new_name, int(rename_level_id))
+
+            await createMenuJson(self.settings['pool'], self.eg_hosttable_prefix)
+            await lazyUpdateClientJSONFiles(self.settings['pool'], self.eg_hosttable_prefix)    # Added to update name in packages data
         return self.write_api_response("", True, msg="Renamed Successfully")
 
 class DeleteQuestion(BaseHandler):
