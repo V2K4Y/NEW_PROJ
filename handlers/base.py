@@ -482,12 +482,11 @@ def vaibhav(method):
         else:
             # Check access level for the logged in user
             # 1         - Shashwat
-            # 47        - Dayamoy
             # 120       - Rohit Manglik
             # 41385     - Anusar Srivastava
             # 2751923   - Raghav Jha
             # 3067158   - Shweta Dwivedi
-            if self.current_user in [1, 47, 120, 41385, 2751923, 3067158]:
+            if self.current_user in [1, 120, 41385, 2751923, 3067158]:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper
@@ -515,10 +514,9 @@ def techTeam(method):
         else:
             # Check access level for the logged in user
             # 1   - Shashwat
-            # 47  - Dayamoy
             # 901 - Kshitij
             # 1150874 - rbharti
-            if self.current_user in [1, 47, 901, 1150874]:
+            if self.current_user in [1, 901, 1150874]:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper
