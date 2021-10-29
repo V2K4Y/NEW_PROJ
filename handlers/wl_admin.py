@@ -7116,10 +7116,19 @@ class ImportFromEduGorilla(BaseHandler):
                     res = await connection.fetch(q, int(L3_id), [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])
                     self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L4 ajax.")
                 else:
-                    q = "SELECT ID, exam_name AS name FROM eg_exams WHERE level=0 ORDER BY popularity;"
-                    res = await connection.fetch(q)
+                    q = 'SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key=$1 AND client_id=$2;'
+                    allow_online_tests = await connection.fetchval(q, 'ft_allow_online_tests', self.eg_hosttable_prefix)
+                    optional_q = ''
+                    optional_q_args = []
+                    excluded_l0_id = 574    # L0 id for online exam
+                    # Online exam is only shown when it is allowed from toggle feature
+                    if not allow_online_tests:
+                        optional_q = 'ID != $%s AND' % str(len(optional_q_args) + 1)
+                        optional_q_args.append(excluded_l0_id)
+                    q = "SELECT ID, exam_name AS name FROM eg_exams WHERE %s level=0 ORDER BY popularity;" % optional_q
+                    db_result_l0_exams = await connection.fetch(q, *optional_q_args)
                     self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L0 ajax.")
-            data = [(x['id'], x['name']) for x in res]
+            data = [(_['id'], _['name']) for _ in db_result_l0_exams]
             self.set_header("Content-Type", "application/json; charset=UTF-8")
         self.write(escape.json_encode(data))
 
