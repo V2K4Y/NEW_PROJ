@@ -59,7 +59,8 @@ function ToggleLevel(element){
         'L1': 'Level 1',
         'L2': 'Level 2',
         'L3': 'Level 3',
-        'L4': 'Level 4'
+        'L4': 'Level 4',
+        'L5': 'Level 5'
     };
     $('#label_text').text(level_name_map[SELECTED_LEVEL]);
     $('#rename_item .btn-group').hide();
@@ -81,6 +82,10 @@ function ToggleLevel(element){
         $("#hidden_card_l0 select, #hidden_card_l1 select, #hidden_card_l2 select, #hidden_card_l3 select").prop('required', true);
     }
     else if (SELECTED_LEVEL === 'L4') {
+        $("#hidden_card_l0, #hidden_card_l1, #hidden_card_l2, #hidden_card_l3, #hidden_card_l4").show();
+        $('#hidden_card_l0 select, #hidden_card_l1 select, #hidden_card_l2 select, #hidden_card_l3 select, #hidden_card_l4 select').prop('required', true);
+    }
+    else if (SELECTED_LEVEL === 'L5') {
         $('#rename_item .btn-group').show();
         $('#rename_item .btn-group select').prop('required', true);
     }
@@ -106,6 +111,24 @@ function populateLevel(next_level) {
             populateLevel('L4');
         }
     });
+}
+
+function populateL5(next_level) {
+    if (SELECTED_LEVEL === 'L4') {
+        showLevelName();
+    } else {
+        let url = `/wl_admin/content/rename_categories?action=populate_l5_test&level_id=${$(`#L4`).val()}`;
+        $.get(url, function (response) {
+            let data = response.result.data;
+            let options = "";
+            for (let idx = 0; idx < data.length; ++idx) {
+                child = data[idx];
+                options += `<option value="${child[0]}"> ${child[1]}</option>`;
+            }
+            $(`#${next_level}`).html(options);
+            showLevelName();
+        });
+    }
 }
 
 function generateAlert(status, msg) {

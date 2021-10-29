@@ -474,15 +474,21 @@ class TestApp(BaseHandler):
                         await connection.execute(q, self.current_user)
             else:
                 async with self.settings['pool'].acquire() as connection:
-                    q = "SELECT test_name FROM eg_tests WHERE ID=$1;"
+                    q = '''
+                        SELECT COALESCE(LL5.test_name, L5.test_name) AS test_name
+                        FROM eg_tests AS L5
+                        LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
+                        WHERE L5.ID = $1;
+                        ''' % self.eg_hosttable_prefix
                     current_test_name = await connection.fetchval(q, l5_id)
                     q = '''
-                        SELECT ET.test_name, ETS.date_created::TEXT
+                        SELECT COALESCE(LL5.test_name, L5.test_name) AS test_name, ETS.date_created::TEXT
                         FROM eg_%s_test_session AS ETS
-                        INNER JOIN eg_tests AS ET ON ET.ID=ETS.test_id
-                        WHERE user_id=$1
+                        INNER JOIN eg_tests AS L5 ON L5.ID = ETS.test_id
+                        LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
+                        WHERE user_id = $1
                         ORDER BY ETS.date_created DESC;
-                        ''' % self.eg_hosttable_prefix
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                     previous_test = await connection.fetchrow(q, self.current_user)
                 if previous_test:
                     date_created_utc = datetime.strptime(previous_test['date_created'], '%Y-%m-%d %H:%M:%S.%f')
