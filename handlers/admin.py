@@ -20,7 +20,7 @@ from settings import (broadcastUpdate, externalServices,
 
 from . import services
 from .base import (BaseHandler, adminauthenticated, privdomainauthenticated,
-                   userLevel5, userLevel6, userLevel8, userLevel7, vaibhav, techTeam, salesTeam, customerSupport)
+                   userLevel5, userLevel6, userLevel8, userLevel7, vaibhav, techTeam, salesTeam, customerSupport, dmTeam)
 
 
 # Function to send Password to registered Mobile Number
@@ -1065,12 +1065,12 @@ require package name updates, which content team is not aware of.
 '''
 class TaxonomyRenameL1(BaseHandler):
     @privdomainauthenticated
-    @adminauthenticated
+    @dmTeam
     def get(self):
         self.render("admin/taxonomy/taxonomy_rename_L1.html")
 
     @privdomainauthenticated
-    @adminauthenticated
+    @dmTeam
     async def post(self):
         L0_id = self.get_body_argument('L0')
         L1_id = self.get_body_argument('L1')
@@ -1102,12 +1102,12 @@ class TaxonomyRenameL1(BaseHandler):
 
 class TaxonomyRenameL2(BaseHandler):
     @privdomainauthenticated
-    @adminauthenticated
+    @dmTeam
     def get(self):
         self.render("admin/taxonomy/taxonomy_rename_L2.html")
 
     @privdomainauthenticated
-    @adminauthenticated
+    @dmTeam
     async def post(self):
         L1_id = self.get_body_argument('L1')
         L2_id = self.get_body_argument('L2')
