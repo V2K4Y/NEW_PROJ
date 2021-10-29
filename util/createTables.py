@@ -395,6 +395,20 @@ CREATE TABLE eg_%s_section_subscription (
 );
 '''
 
+'''
+    • ID            :   Store the section id.
+    • test_name     :   Stores the test name.
+                        This test name will be used by the clients if test name is not present then will be taken from the global table means eg_tests
+'''
+eg_test_subscription = '''
+CREATE TABLE eg_%s_test_subscription (
+    ID INTEGER UNIQUE NOT NULL,
+    test_name VARCHAR(255) DEFAULT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (ID) REFERENCES eg_tests(ID)
+);
+'''
+
 ################################################################################################################
 # Tables for classroom assistance program
 
@@ -3943,6 +3957,7 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             # Create remaining tables
             await connection.execute(eg_exam_subscription % eg_hosttable_prefix)
             await connection.execute(eg_section_subscription % eg_hosttable_prefix)
+            await connection.execute(eg_test_subscription % eg_hosttable_prefix)
             await connection.execute(eg_users % eg_hosttable_prefix)
             await connection.execute(eg_usermeta % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_exam_package_wl_client % eg_hosttable_prefix)

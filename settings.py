@@ -340,7 +340,7 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
         elif level_applicable == 3:
             # Get the subscribed L5s with their parnet relationship whose name will come in description
             q = '''
-                SELECT COALESCE(LL3.section_name, L3.section_name) AS JA, COALESCE(LL4.section_name, L4.section_name) AS JB, L5.test_name AS JC, L3.id AS count_param
+                SELECT COALESCE(LL3.section_name, L3.section_name) AS JA, COALESCE(LL4.section_name, L4.section_name) AS JB, COALESCE(LL5.test_name, L5.test_name) AS JC, L3.id AS count_param
                 FROM eg_sections AS L3
                 INNER JOIN eg_%s_section_subscription AS LL3 ON LL3.ID = L3.ID
                 INNER JOIN eg_l3_id_package_map AS LIPM ON  LIPM.l3_id = L3.ID
@@ -348,6 +348,7 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
                 INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
                 INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
                 INNER JOIN eg_test_meta AS ETM ON L5.ID = ETM.ID
+                LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
                 WHERE LIPM.package_id = $1 AND ETM.visibility = 9
                 ORDER BY L3.popularity, L4.popularity, ETM.popularity;
                 ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
@@ -356,11 +357,12 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
             # Currently no L4 package is defined. But sometimes a given L3 package is treated as L4 only for the sake of extracting name.
             # This is well defined at the start of this function.
             q = '''
-                SELECT COALESCE(LL4.section_name, L4.section_name) AS JA, L5.test_name AS JB, L5.test_name AS JC, L4.id AS count_param
+                SELECT COALESCE(LL4.section_name, L4.section_name) AS JA, COALESCE(LL5.test_name, L5.test_name) AS JB, COALESCE(LL5.test_name, L5.test_name) AS JC, L4.id AS count_param
                 FROM eg_sections AS L4
                 INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
                 INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
                 INNER JOIN eg_test_meta AS ETM ON L5.ID = ETM.ID
+                LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
                 WHERE L4.ID IN (
                     SELECT _L4.ID
                     FROM eg_l3_id_package_map AS LIPM
@@ -369,7 +371,7 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
                     WHERE LIPM.package_id = $1
                 )
                 ORDER BY L4.popularity, ETM.popularity;
-                ''' % (eg_hosttable_prefix)
+                ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
 
         else:
             continue
@@ -482,7 +484,7 @@ async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
                     ''' % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix)
             elif grp['level_applicable'] == 3:
                 q = '''
-                    SELECT COALESCE(LL3.section_name, L3.section_name) AS JA, COALESCE(LL4.section_name, L4.section_name) AS JB, L5.test_name AS JC, X.package_id, X.pack_name
+                    SELECT COALESCE(LL3.section_name, L3.section_name) AS JA, COALESCE(LL4.section_name, L4.section_name) AS JB, COALESCE(LL5.test_name, L5.test_name) AS JC, X.package_id, X.pack_name
                     FROM (
                         SELECT EPM.package_id, EPM.l3_id, EEPWC.pack_name
                         FROM eg_coupongroup_package_map AS CPM
@@ -494,9 +496,10 @@ async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
                     INNER JOIN eg_%s_section_subscription AS LL3 ON LL3.ID = L3.ID
                     INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
                     INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
+                    LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
                     INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
                     ORDER BY L3.popularity, L4.popularity;
-                    ''' % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix)
+                    ''' % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix)
             else:
                 continue
             res = await connection.fetch(q, grp['id'])

@@ -146,17 +146,18 @@ async def L5Details(self, connection, L4_ids, package_bought):
 
     else: 
         q = '''
-            SELECT ET.ID, ET.section_id, ET.test_name, ET.sect_data, ET.duration, ETM.test_free, ETM.lang_supported, UR.test_id IS NOT NULL AS attempted
-            FROM eg_tests AS ET
-            INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+            SELECT L5.ID, L5.section_id, COALESCE(LL5.test_name, L5.test_name) AS test_name, L5.sect_data, L5.duration, ETM.test_free, ETM.lang_supported, UR.test_id IS NOT NULL AS attempted
+            FROM eg_tests AS L5
+            LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
+            INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
             LEFT JOIN (
                 SELECT DISTINCT test_id
                 FROM eg_%s_user_report
                 WHERE user_id=$2
-            ) AS UR ON UR.test_id = ET.ID
-            WHERE ET.section_id = ANY($1::int[]) AND ETM.visibility = ANY($3::INT[]) AND ETM.origin_wl_id = ANY($4::int[])
-            ORDER BY  ETM.popularity, ET.test_name;
-            ''' % self.eg_hosttable_prefix
+            ) AS UR ON UR.test_id = L5.ID
+            WHERE L5.section_id = ANY($1::int[]) AND ETM.visibility = ANY($3::INT[]) AND ETM.origin_wl_id = ANY($4::int[])
+            ORDER BY  ETM.popularity, L5.test_name;
+            ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
         L5_res = await connection.fetch(q, L4_ids, self.current_user, allowed_visiblity, allowed_origin_wl_ids)
 
         L5_ids = [_['id'] for _ in L5_res]
@@ -236,12 +237,13 @@ async def getTestIdsBetweenDateWithCollegeAssoc(pool, eg_hosttable_prefix, curre
             optional_q_args.append(current_user)
 
         q = '''
-            SELECT DISTINCT ON (UR.test_id) ET.test_name, UR.test_id
-            FROM eg_tests AS ET
-            INNER JOIN eg_%s_user_report AS UR ON ET.ID=UR.test_id
+            SELECT DISTINCT ON (UR.test_id) COALESCE(LL5.test_name, L5.test_name) AS test_name, UR.test_id
+            FROM eg_tests AS L5
+            LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
+            INNER JOIN eg_%s_user_report AS UR ON L5.ID = UR.test_id
             %s
             WHERE %s UR.date_submitted BETWEEN $1 AND $2;
-        ''' % (eg_hosttable_prefix, join_user_meta_table_q, optional_q)
+        ''' % (eg_hosttable_prefix, eg_hosttable_prefix, join_user_meta_table_q, optional_q)
         db_result_test_ids =  await connection.fetch(q, datetime_from, datetime_to, *optional_q_args)
 
     if db_result_test_ids:
@@ -502,15 +504,16 @@ class EC_L4(BaseHandler):
 async def L2_L5(self,L2_id):
     async with self.settings['pool'].acquire() as connection:
         q='''
-            SELECT ET.ID, ET.section_id, ET.test_name, ET.sect_data, ET.duration, ETM.test_free, ETM.lang_supported
-            FROM eg_tests AS ET
-            INNER JOIN eg_test_meta AS ETM ON ET.ID=ETM.ID
-            INNER JOIN eg_sections AS L4 ON ET.section_id=L4.ID
-            INNER JOIN eg_sections AS L3 ON L4.parent_id=L3.ID
+            SELECT L5.ID, L5.section_id, COALESCE(LL5.test_name, L5.test_name) AS test_name, L5.sect_data, L5.duration, ETM.test_free, ETM.lang_supported
+            FROM eg_tests AS L5
+            LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
+            INNER JOIN eg_test_meta AS ETM ON L5.ID=ETM.ID
+            INNER JOIN eg_sections AS L4 ON L5.section_id = L4.ID
+            INNER JOIN eg_sections AS L3 ON L4.parent_id = L3.ID
             INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
-            WHERE L3.exam_id=$1 AND ETM.test_free
+            WHERE L3.exam_id = $1 AND ETM.test_free
             ORDER BY ETM.popularity DESC LIMIT 5
-            '''% self.eg_hosttable_prefix
+            '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
         L5_res = await connection.fetch(q, L2_id)
     data = dict()
     for lr in L5_res:
@@ -634,14 +637,15 @@ class ClassroomAssistance(BaseHandler):
             If two or more schedules have same start and end time then sch_id is used for ordering the result
             '''
             q = '''
-                SELECT ETS.ID AS sch_id, ETS.name AS sch_name, ETS.description AS sch_desp, ETS.sch_start::TEXT, ETS.sch_end::TEXT, T.id as test_id, T.test_name
+                SELECT ETS.ID AS sch_id, ETS.name AS sch_name, ETS.description AS sch_desp, ETS.sch_start::TEXT, ETS.sch_end::TEXT, L5.id as test_id, COALESCE(LL5.test_name, L5.test_name) AS test_name
                 FROM eg_%s_group_user_map AS GUM
                 INNER JOIN eg_%s_test_schedules AS ETS ON ETS.user_group_id = GUM.user_group_id
                 INNER JOIN eg_%s_test_schedule_l5_map AS ETSLM ON ETSLM.sch_id = ETS.id
-                INNER JOIN eg_tests AS T ON T.id = ETSLM.l5_id
-                WHERE GUM.user_id=$1 AND sch_start >= $2 AND sch_end <= $3
+                INNER JOIN eg_tests AS L5 ON L5.id = ETSLM.l5_id
+                LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
+                WHERE GUM.user_id = $1 AND sch_start >= $2 AND sch_end <= $3
                 ORDER BY sch_start DESC, sch_end ASC, sch_id ASC;
-                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
             schedules = await connection.fetch(q, self.current_user, date_start, date_end)
 
         DS = []
@@ -706,12 +710,13 @@ class TestLoad(BaseHandler):
 
                 # Get data
                 q = '''
-                    SELECT ET.test_name, ET.qdata, ET.sect_data, ETM.lang_supported, ETM.custom_features, ETTTSPC.qdata AS updated_qdata_for_passage, ETM.test_free
-                    FROM eg_tests AS ET
-                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
-                    LEFT JOIN eg_temp_test_to_solve_passage_conflict AS ETTTSPC ON ETTTSPC.ID=ET.ID
-                    WHERE ET.ID=$1;
-                    '''
+                    SELECT COALESCE(LL5.test_name, L5.test_name) AS test_name, L5.qdata, L5.sect_data, ETM.lang_supported, ETM.custom_features, ETTTSPC.qdata AS updated_qdata_for_passage, ETM.test_free
+                    FROM eg_tests AS L5
+                    LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
+                    LEFT JOIN eg_temp_test_to_solve_passage_conflict AS ETTTSPC ON ETTTSPC.ID = L5.ID
+                    WHERE L5.ID = $1;
+                    ''' % self.eg_hosttable_prefix
                 res = await connection.fetchrow(q, test_id)
                 self.settings['log'].info(" ## DB_CALL: Got test question data for test_id = %s" % test_id)
 
@@ -1035,12 +1040,13 @@ class TestReport(BaseHandler):
                 return self.write_api_response("", False, "Result will be announced by administrator.")
             # Get current report insight from eg_user_report
             q = '''
-                SELECT ET.test_name, UR.test_id, UR.report_insight, UR.marks_scored, UR.time_taken, UR.date_submitted, UR.test_rating::INTEGER, ETM.test_free
-                FROM eg_tests AS ET
-                INNER JOIN eg_%s_user_report AS UR ON UR.test_id = ET.ID
-                INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                SELECT COALESCE(LL5.test_name, L5.test_name) AS test_name, UR.test_id, UR.report_insight, UR.marks_scored, UR.time_taken, UR.date_submitted, UR.test_rating::INTEGER, ETM.test_free
+                FROM eg_tests AS L5
+                LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
+                INNER JOIN eg_%s_user_report AS UR ON UR.test_id = L5.ID
+                INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
                 WHERE UR.ID = $1;
-                ''' % self.eg_hosttable_prefix
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
             res_user_report = await connection.fetchrow(q, rid)
             self.settings['log'].info(" ## DB_CALL: Get current report insight from eg_user_report.")
             '''
@@ -1611,12 +1617,13 @@ class TestReportDataForPdf(BaseHandler):
         if not os.path.exists(report_file_path):
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT ET.test_name, ET.qdata, ET.answer, ETM.lang_supported, UR.report_insight, UR.default_language
-                    FROM eg_tests AS ET
-                    INNER JOIN eg_%s_user_report AS UR ON ET.ID = UR.test_id
-                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                    SELECT COALESCE(LL5.test_name, L5.test_name) AS test_name, L5.qdata, L5.answer, ETM.lang_supported, UR.report_insight, UR.default_language
+                    FROM eg_tests AS L5
+                    LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
+                    INNER JOIN eg_%s_user_report AS UR ON L5.ID = UR.test_id
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
                     WHERE UR.ID = $1;
-                    ''' % self.eg_hosttable_prefix
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res = await connection.fetchrow(q, report_id)
             qdata = escape.json_decode(res['qdata'])
             answer = escape.json_decode(res['answer'])
@@ -2639,12 +2646,13 @@ class UserProfileHandler(BaseHandler):
         async def attempted_test(offset: int):
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT ET.ID AS test_id, ET.test_name, ET.sect_data, ET.duration, UR.ID AS report_id, UR.date_submitted
-                    FROM eg_tests AS ET
-                    INNER JOIN eg_%s_user_report AS UR ON UR.test_id=ET.ID
-                    WHERE UR.user_id=$1
+                    SELECT L5.ID AS test_id, COALESCE(LL5.test_name, L5.test_name) AS test_name, L5.sect_data, L5.duration, UR.ID AS report_id, UR.date_submitted
+                    FROM eg_tests AS L5
+                    LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
+                    INNER JOIN eg_%s_user_report AS UR ON UR.test_id = L5.ID
+                    WHERE UR.user_id = $1
                     ORDER BY UR.date_submitted DESC LIMIT 10 OFFSET $2;
-                    ''' % self.eg_hosttable_prefix
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 result = await connection.fetch(q,self.current_user,offset)
                 return result
         
@@ -2722,8 +2730,9 @@ class UserProfileHandler(BaseHandler):
                         allowed_origin_wl_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
                         exam_ids = escape.json_decode(res)
                         q = '''
-                            SELECT COALESCE(LL0.exam_name, L0.exam_name) AS l0_name, L2.id AS l2_id, l5.id AS test_id, L5.test_name AS test_name, L5.sect_data AS sect_data, L5.duration AS test_duration, ETM.lang_supported AS lang_supported
+                            SELECT COALESCE(LL0.exam_name, L0.exam_name) AS l0_name, L2.id AS l2_id, l5.id AS test_id, COALESCE(LL5.test_name, L5.test_name) AS test_name, L5.sect_data AS sect_data, L5.duration AS test_duration, ETM.lang_supported AS lang_supported
                             FROM eg_tests AS L5
+                            LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
                             INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
                             INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
                             INNER JOIN eg_%s_section_subscription AS ESS ON L4.ID = ESS.ID
@@ -2732,7 +2741,7 @@ class UserProfileHandler(BaseHandler):
                             INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
                             INNER JOIN eg_%s_exam_subscription AS LL0 ON LL0.ID = L0.ID
                             WHERE L2.ID = ANY($1::int[]) AND L4.origin_wl_id = ANY($2::int[]) AND ETM.origin_wl_id = ANY($2::int[]) AND ETM.visibility = 9 AND ETM.test_free;
-                            ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                            ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                         free_tests = await connection.fetch(q, exam_ids, allowed_origin_wl_ids)
 
                     # Re-attempt setting of the wl_client
@@ -7135,12 +7144,13 @@ class GenericHandler(BaseHandler):
                 offset = (page_no - 1) * max_row_per_page
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
-                        SELECT ET.ID AS test_id, ET.test_name, ET.sect_data, ET.duration, UR.ID AS report_id, UR.date_submitted
-                        FROM eg_tests AS ET
-                        INNER JOIN eg_%s_user_report AS UR ON UR.test_id=ET.ID
+                        SELECT L5.ID AS test_id, (LL5.test_name, L5.test_name) AS test_name, L5.sect_data, L5.duration, UR.ID AS report_id, UR.date_submitted
+                        FROM eg_tests AS L5
+                        LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
+                        INNER JOIN eg_%s_user_report AS UR ON UR.test_id = L5.ID
                         WHERE UR.user_id = $1
                         ORDER BY UR.date_submitted DESC LIMIT 10 OFFSET $2;
-                        ''' % self.eg_hosttable_prefix
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                     db_result_user_attempted_tests = await connection.fetch(q,self.current_user,offset)
                 # Form tests attempted DS: [test_name, total_questions, test_duartion, report_page_link, test_submitted_date]
                 attemped_test_ds = []

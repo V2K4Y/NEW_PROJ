@@ -1816,11 +1816,12 @@ class UpdateAjaxL5(BaseHandler):
             mod_optional_q = "AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
 
             q = '''
-                SELECT ET.ID, ET.test_name
-                FROM eg_tests AS ET
-                INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
-                WHERE ET.section_id = $1 AND ETM.origin_wl_id = ANY($2::INT[]) %s;
-                ''' % mod_optional_q
+                SELECT L5.ID, COALESCE(LL5.test_name, L5.test_name) AS test_name
+                FROM eg_tests AS L5
+                LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
+                INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
+                WHERE L5.section_id = $1 AND ETM.origin_wl_id = ANY($2::INT[]) %s;
+                ''' % (self.eg_hosttable_prefix, mod_optional_q)
             db_result_l5_data = await connection.fetch(q, L4_id, allowed_origin_ids)
             self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL2 ajax.")
         response_ds = [(_['id'], _['test_name']) for _ in db_result_l5_data]
