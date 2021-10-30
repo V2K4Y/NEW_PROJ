@@ -2987,6 +2987,7 @@ class SocialLogin_SSO(BaseHandler):
                 client_sso_login_endpoint = self.get_body_argument('client_sso_login_endpoint')
                 client_login_cookie_name = self.get_body_argument('client_login_cookie_name')
                 client_cookie_authentication_endpoint = self.get_body_argument('client_cookie_authentication_endpoint')
+                forgot_password_url = self.get_body_argument('forgot_password_url')
             elif website_framework == '1':
                 # For wordpress
                 wordpress_resource_enpoints = {
@@ -3010,13 +3011,14 @@ class SocialLogin_SSO(BaseHandler):
                     q = '''
                         UPDATE eg_oauth2_clients
                         SET 
-                            client_sso_login_endpoint=$1,
-                            client_cookie_authentication_endpoint=$2,
-                            client_login_cookie_name=$3
+                            client_sso_login_endpoint = $1,
+                            client_cookie_authentication_endpoint = $2,
+                            client_login_cookie_name = $3,
+                            forgot_password_url = $4
                         WHERE
-                            origin_wl_id=$4;
+                            origin_wl_id=$5;
                         '''
-                    await connection.execute(q, client_sso_login_endpoint, client_cookie_authentication_endpoint, client_login_cookie_name, self.eg_hosttable_prefix)
+                    await connection.execute(q, client_sso_login_endpoint, client_cookie_authentication_endpoint, client_login_cookie_name, forgot_password_url, self.eg_hosttable_prefix)
             self.write_api_response(1)
 
 
