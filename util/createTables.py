@@ -396,7 +396,7 @@ CREATE TABLE eg_%s_section_subscription (
 '''
 
 '''
-    • ID            :   Store the section id.
+    • ID            :   Store the ID which is primary key in eg_tests table.
     • test_name     :   Stores the test name.
                         This test name will be used by the clients if test name is not present then will be taken from the global table means eg_tests
 '''

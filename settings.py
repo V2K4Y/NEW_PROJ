@@ -351,7 +351,7 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
                 LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
                 WHERE LIPM.package_id = $1 AND ETM.visibility = 9
                 ORDER BY L3.popularity, L4.popularity, ETM.popularity;
-                ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
+                ''' % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix)
 
         elif level_applicable == 4:
             # Currently no L4 package is defined. But sometimes a given L3 package is treated as L4 only for the sake of extracting name.
