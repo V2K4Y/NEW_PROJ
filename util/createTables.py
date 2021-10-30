@@ -3441,7 +3441,6 @@ Stores records of Books
     • date_created                  : Store the Date in TIMESTAMP Format when book is created
     • status                        : Store the status in numeric format
                                           0 = Pending, 1 = Processing, 2 = Completed
-    • created_by                    : Store user's id who created a book 
     • total_pages_in_book           : Store the total number of pages in a book.
     • all_merged_pdf_files          : Store the file path of final pdf files.
     • flipkart_pod_status           : Store the status of flipkart POD, that a particular book is available or not at flipkart.
@@ -3482,7 +3481,6 @@ CREATE TABLE eg_book_details(
     created_files TEXT,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     status INTEGER,
-    created_by TEXT,
     total_pages_in_book INTEGER,
     all_merged_pdf_files TEXT,
     flipkart_pod_status BOOLEAN,
