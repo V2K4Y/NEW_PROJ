@@ -7977,10 +7977,13 @@ class RenameCategories(BaseHandler):
                     return self.write_api_response("", False, msg="Name Already Exists")
                 # If unique then update
                 if selected_level == 'L5':
-                    q = '''
-                        INSERT INTO %s(ID, %s)
-                        VALUES($1, $2)
-                        ON CONFLICT(ID) DO UPDATE SET test_name = $2;
+                    if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                        q = "UPDATE eg_tests SET test_name = $2 WHERE ID = $1;"
+                    else:
+                        q = '''
+                            INSERT INTO %s (ID, %s)
+                            VALUES($1, $2)
+                            ON CONFLICT(ID) DO UPDATE SET test_name = $2;
                         ''' % (table_requirements[0], table_requirements[1])
                     await connection.execute(q, int(rename_level_id), new_name)
                 else:
