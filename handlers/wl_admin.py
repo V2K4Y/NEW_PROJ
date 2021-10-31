@@ -2939,7 +2939,7 @@ class SocialLogin_SSO(BaseHandler):
             # Get client SSO data
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT client_sso_login_endpoint, client_cookie_authentication_endpoint, client_login_cookie_name
+                    SELECT client_sso_login_endpoint, client_cookie_authentication_endpoint, client_login_cookie_name, forgot_password_url
                     FROM eg_oauth2_clients WHERE origin_wl_id=$1;
                     '''
                 resp = await connection.fetchrow(q, self.eg_hosttable_prefix)
