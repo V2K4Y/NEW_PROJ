@@ -4045,7 +4045,7 @@ async def getPackageDetails(self, version, L3_id):
             # Get data for PI packages. PI packages are unique to an exam.
             # Hence its guaranteed that if multiple come, it will be covering only the current L2.
             q = '''
-                SELECT PIP.ID, PIP.pi_sessions_count, PIP.curr_price::FLOAT
+                SELECT PIP.ID, PIP.pi_sessions_count, PIP.curr_price::FLOAT, PIP.orig_price::FLOAT
                 FROM eg_personal_interview_packages AS PIP
                 INNER JOIN eg_exams AS L2 ON L2.ID = PIP.l2_id
                 INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
@@ -4053,7 +4053,6 @@ async def getPackageDetails(self, version, L3_id):
                 ORDER BY PIP.curr_price;
                 '''
             db_result_pi_packages = await connection.fetch(q, L3_id)
-
             q = '''
                 SELECT BD.ID, BD.book_title AS book_title, BD.book_subtitle AS book_subtitle, BD.curr_price::FLOAT, BD.orig_price::FLOAT, BD.all_img_links
                 FROM eg_book_details AS BD
