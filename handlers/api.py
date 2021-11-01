@@ -4045,7 +4045,7 @@ async def getPackageDetails(self, version, L3_id):
             # Get data for PI packages. PI packages are unique to an exam.
             # Hence its guaranteed that if multiple come, it will be covering only the current L2.
             q = '''
-                SELECT PIP.ID, PIP.pi_sessions_count, PIP.curr_price::FLOAT
+                SELECT PIP.ID, PIP.pi_sessions_count, PIP.curr_price::FLOAT, PIP.orig_price::FLOAT
                 FROM eg_personal_interview_packages AS PIP
                 INNER JOIN eg_exams AS L2 ON L2.ID = PIP.l2_id
                 INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
@@ -4168,7 +4168,7 @@ class EC_UnlockAjax(BaseHandler):
             if version == '2':
                 DS['new_multi_type_bundle'] = {
                     'ts_package_bundle_id': ts_package_bundle_id,
-                    'pi_packages': [[_['id'], _['pi_sessions_count'], float(_['curr_price'])] for _ in db_result_pi_packages],
+                    'pi_packages': [[_['id'], _['pi_sessions_count'], float(_['curr_price']), float(_['orig_price'])] for _ in db_result_pi_packages],
                     'books': [[_['id'], '%s %s' % (_['book_title'], _['book_subtitle']), float(_['curr_price']), _['all_img_links'], float(_['orig_price'])] for _ in db_result_books]
                 }
                 
