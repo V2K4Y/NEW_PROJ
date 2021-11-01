@@ -31,59 +31,97 @@ function updateUserBatchDetailsDropdown() {
     });
 }
 
-function updateScheduledClassesTable() {
+function updateScheduledClassesTable(page_id=1) {
     let url = "/wl_admin/live_classes";
     let request_ds = {
         action: 'get_scheduled_classes_data',
+        page_id: `${page_id}`
     }
     $.post(url, request_ds, function(resp) {
         if(resp.status) {
-            if(resp.result.data.length > 0) {
-                let html = "";
-                $.each(resp.result.data, function(idx, row) {
-                    html += `
-                        <tr>
-                            <td>${idx+1}</td>
-                            <td>${row[1]}</td>
-                            <td>${showFormattedDate(row[2], true)}</td>
-                            <td>${row[3] ? row[3] + (" minute" + (row[3] <= 1 ? "" : "s")) : '-'}</td>
-                            <td>${row[4] ? row[4]: '-'}</td>
-                            <td>
-                            <div>${showFormattedDate(row[5])}</div>
-                            <div class="small text-muted">${getTimeDifference(row[5])}</div>
-                            </td>
-                            <td>
-                                <button class="btn btn-sm btn-primary" type="button" onclick="openScheduledClass(${row[0]})">
-                                    <i class="fa fa-dot-circle-o"></i> <span>Start Now</span>
-                                </button>
-                            </td>
-                        </tr>`
-                });
-                html = `
-                    <table class="table table-responsive-sm table-bordered animated fadeIn" style="text-align: center;">
-                        <thead class="thead-light">
-                            <tr>
-                                <th>#</th>
-                                <th>Lecture Name</th>
-                                <th>Start Date</th>
-                                <th>Duration</th>
-                                <th>Classroom</th>
-                                <th>Date Created</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>${html}</tbody>
-                    </table>`;
-                $("#table_scheduled_classes").html(html);
-                $("#card_scheduled_classes").fadeIn();
+            let pagination_html = "", schedule_class_html = "";
+            let json_data = resp.result.data
+            if(json_data['count'] > 0){
+                schedule_class_html = getScheduledClassesDataHTML(json_data['data'], page_id);
+                let no_of_pages = Math.ceil(json_data['count'] / json_data['max_row_per_page']);
+                if(no_of_pages > 1) {                                                               // Show pagination only if number of pages is greater than 1
+                    let pages_with_pagination = getPaginationArrayWithDots(page_id, no_of_pages);
+                    $.each(pages_with_pagination, function(_, data){     
+                        if(isNaN(data)) {
+                            pagination_html += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
+                        } else {
+                            pagination_html += `
+                                <li onclick="updateScheduledClassesTable(${data});" class="page-item ${(page_id == data) ? 'active' : ''}">
+                                    <a class="page-link">${data}</a>
+                                </li>`;
+                        }
+                    });
+                    pagination_html = `
+                        <div class="row justify-content-center">
+                            <nav aria-label="...">
+                                <ul class="pagination justify-content-center">
+                                    ${pagination_html}
+                                </ul>
+                            </nav>
+                        </div>`;
+                }
+                    
+            } else {
+                schedule_class_html ='<center><h4 class="text-danger">No Data available</h4></center>';
             }
+            $("#table_scheduled_classes").html(schedule_class_html);
+            $('#footer').html(pagination_html);
+            $("#card_scheduled_classes").fadeIn(); 
         } else {
             alert(resp.msg);
         }
-    }).fail(function() {
-        console.log("Server side error");
+}).fail(function() {
+    console.log("Server side error");
     });
 }
+
+function getScheduledClassesDataHTML(dataset, page_id){
+    let html = "";  
+    if(dataset.length > 0) {
+        $.each(dataset, function(idx, row) {
+            html += `
+                <tr>
+                    <td>${idx+1}</td>
+                    <td>${row[1]}</td>
+                    <td>${showFormattedDate(row[2], true)}</td>
+                    <td>${row[3] ? row[3] + (" minute" + (row[3] <= 1 ? "" : "s")) : '-'}</td>
+                    <td>${row[4] ? row[4]: '-'}</td>
+                    <td>
+                    <div>${showFormattedDate(row[5])}</div>
+                    <div class="small text-muted">${getTimeDifference(row[5])}</div>
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" type="button" onclick="openScheduledClass(${row[0]})">
+                            <i class="fa fa-dot-circle-o"></i> <span>Start Now</span>
+                        </button>
+                    </td>
+                </tr>`
+        });
+        html = `
+            <table class="table table-responsive-sm table-bordered animated fadeIn" style="text-align: center;">
+                <thead class="thead-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Lecture Name</th>
+                        <th>Start Date</th>
+                        <th>Duration</th>
+                        <th>Classroom</th>
+                        <th>Date Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>${html}</tbody>
+            </table>`;
+        
+    }
+    return html;
+};
+
 
 function directGoLive() {
     let form_node = $("#card_live_classes form");
@@ -268,4 +306,20 @@ function getTimeDifference(date) {
         unit_val = Math.round(difference_ms / CONST_DAY);
         return `${unit_val} day${unit_val > 1 ? 's':''} ago`;
     }
+}
+
+
+function getPaginationArrayWithDots(current, last) {
+    // Pagination system with dot
+    var diff = 3, left = current - diff, right = current + diff + 1, paginationData = [], prev_i;
+    for (var i = 1; i <= last; i++) {
+        if (i == 1 || i == last || i >= left && i < right) {
+            if (prev_i && i - prev_i != 1) {
+                paginationData.push(' . . . . ');
+            }
+            paginationData.push(i);
+            prev_i = i;
+        }
+    }
+    return paginationData;
 }
