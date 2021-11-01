@@ -4167,7 +4167,7 @@ class EC_UnlockAjax(BaseHandler):
             if version == '2':
                 DS['new_multi_type_bundle'] = {
                     'ts_package_bundle_id': ts_package_bundle_id,
-                    'pi_packages': [[_['id'], _['pi_sessions_count'], float(_['curr_price'])] for _ in db_result_pi_packages],
+                    'pi_packages': [[_['id'], _['pi_sessions_count'], float(_['curr_price']), float(_['orig_price'])] for _ in db_result_pi_packages],
                     'books': [[_['id'], '%s %s' % (_['book_title'], _['book_subtitle']), float(_['curr_price']), _['all_img_links'], float(_['orig_price'])] for _ in db_result_books]
                 }
                 
