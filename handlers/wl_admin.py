@@ -574,7 +574,7 @@ class PiPackages(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT PIP.ID AS id, PIP.l2_id, PIP.pi_sessions_count, PIP.description, PIP.curr_price::FLOAT, PIP.active, EE.exam_name, COUNT(1) OVER() AS pack_count
+                    SELECT PIP.ID AS id, PIP.l2_id, PIP.pi_sessions_count, PIP.description, PIP.curr_price::FLOAT, PIP.active, EE.exam_name, PIP.orig_price::FLOAT, COUNT(1) OVER() AS pack_count
                     FROM eg_personal_interview_packages AS PIP
                     INNER JOIN eg_exams AS EE ON EE.ID = PIP.l2_id
                     %s
@@ -583,7 +583,7 @@ class PiPackages(BaseHandler):
                 pi_packages_data = await connection.fetch(q, *optional_q_args)
 
             response_ds = dict()
-            response_ds['paged_results'] = [[_['id'], _['exam_name'], _['l2_id'], _['pi_sessions_count'], _['description'], _['curr_price'], _['active']] for _ in pi_packages_data]
+            response_ds['paged_results'] = [[_['id'], _['exam_name'], _['l2_id'], _['pi_sessions_count'], _['description'], _['curr_price'], _['active'], _['orig_price']] for _ in pi_packages_data]
             response_ds['page_count'] = math.ceil(pi_packages_data[0]['pack_count']/max_items_per_page) if pi_packages_data else 0
             self.write_api_response(response_ds)
 
@@ -594,13 +594,14 @@ class PiPackages(BaseHandler):
         if action == 'update_pi_price':
             # For updatin PI packages price and active status
             pack_id = int(self.get_body_argument('pack_id'))
-            price = float(self.get_body_argument('price'))
+            curr_price = float(self.get_body_argument('price'))
             active = int(self.get_body_argument('active'))
+            original_price = float(self.get_body_argument('orig_price'))
             active = True if active else False
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "UPDATE eg_personal_interview_packages SET curr_price = $1, active = $2 WHERE ID = $3;"
-                    await connection.execute(q, price, active, pack_id)
+                    q = "UPDATE eg_personal_interview_packages SET curr_price = $1, active = $2, orig_price=$3 WHERE ID = $4;"
+                    await connection.execute(q, curr_price, active, original_price, pack_id)
             self.write_api_response(1)
 
 
