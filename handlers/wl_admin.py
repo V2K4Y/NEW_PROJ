@@ -8817,7 +8817,7 @@ class SignupsAnalytics(BaseHandler):
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
                     WHERE UR.user_id = $1
-                    GROUP BY UR.ID, L5.ID, L0.ID, L1.ID, L2.ID, L3.ID, L4.ID
+                    GROUP BY UR.ID, L5.ID, LL5.ID, L0.ID, L1.ID, L2.ID, L3.ID, L4.ID
                     ORDER BY UR.date_submitted DESC LIMIT %s OFFSET $2;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, page_max_row)
                 res = await connection.fetch(q, user_id, offset)
