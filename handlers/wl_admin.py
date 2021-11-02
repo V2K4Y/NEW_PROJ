@@ -10418,11 +10418,12 @@ class LiveClasses(BaseHandler):
             offset = (page - 1) * max_rows_per_page
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT, SLC.date_created::TEXT, SLC.duration_minutes, UG.name AS batch_name ,COUNT(1) OVER() AS total_row_count
+                    SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT, SLC.date_created::TEXT, SLC.duration_minutes, UG.name AS batch_name, COUNT(1) OVER() AS total_row_count
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     LEFT JOIN eg_%s_user_groups AS UG ON UG.ID = SLC.user_group_id
                     WHERE SLC.origin_wl_id = $1
-                    ORDER BY date_created DESC LIMIT $2 OFFSET $3;
+                    ORDER BY date_created DESC 
+                    LIMIT $2 OFFSET $3;
                     ''' % self.eg_hosttable_prefix
                 db_result_data = await connection.fetch(q, self.eg_hosttable_prefix, max_rows_per_page, offset)
             response_ds = { 

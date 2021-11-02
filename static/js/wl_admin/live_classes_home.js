@@ -64,19 +64,21 @@ function updateScheduledClassesTable(page_id=1) {
                                 </ul>
                             </nav>
                         </div>`;
-                }
-                    
-            } else {
+                }     
+            } 
+            else {
                 schedule_class_html ='<center><h4 class="text-danger">No Data available</h4></center>';
             }
             $("#table_scheduled_classes").html(schedule_class_html);
             $('#footer').html(pagination_html);
             $("#card_scheduled_classes").fadeIn(); 
-        } else {
+        } 
+        else {
             alert(resp.msg);
         }
-}).fail(function() {
-    console.log("Server side error");
+
+    }).fail(function() {
+        console.log("Server side error");
     });
 }
 
@@ -86,7 +88,7 @@ function getScheduledClassesDataHTML(dataset, page_id){
         $.each(dataset, function(idx, row) {
             html += `
                 <tr>
-                    <td>${idx+1}</td>
+                    <td>${idx + 1 + (page_id - 1) * 20}</td>
                     <td>${row[1]}</td>
                     <td>${showFormattedDate(row[2], true)}</td>
                     <td>${row[3] ? row[3] + (" minute" + (row[3] <= 1 ? "" : "s")) : '-'}</td>
@@ -116,8 +118,7 @@ function getScheduledClassesDataHTML(dataset, page_id){
                     </tr>
                 </thead>
                 <tbody>${html}</tbody>
-            </table>`;
-        
+            </table>`; 
     }
     return html;
 };
