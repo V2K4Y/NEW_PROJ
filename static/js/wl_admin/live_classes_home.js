@@ -65,20 +65,17 @@ function updateScheduledClassesTable(page_id=1) {
                             </nav>
                         </div>`;
                 }     
-            } 
-            else {
+            } else {
                 schedule_class_html ='<center><h4 class="text-danger">No Data available</h4></center>';
             }
             $("#table_scheduled_classes").html(schedule_class_html);
             $('#footer').html(pagination_html);
             $("#card_scheduled_classes").fadeIn(); 
-        } 
-        else {
+        } else {
             alert(resp.msg);
         }
-
     }).fail(function() {
-        console.log("Server side error");
+        alert("Server side error");
     });
 }
 
