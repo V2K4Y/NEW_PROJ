@@ -20,7 +20,7 @@ from settings import (broadcastUpdate, externalServices,
 
 from . import services
 from .base import (BaseHandler, adminauthenticated, privdomainauthenticated,
-                   userLevel5, userLevel6, userLevel8, userLevel7, vaibhav, techTeam, salesTeam, customerSupport, dmTeam)
+                   userLevel5, userLevel6, userLevel8, userLevel7, vaibhav, techTeam, salesTeam, customerSupport, contentTeam)
 
 
 # Function to send Password to registered Mobile Number
@@ -1022,12 +1022,12 @@ class TaxonomyCreateL1(BaseHandler):
 
 class TaxonomyCreateL2(BaseHandler):
     @privdomainauthenticated
-    @adminauthenticated
+    @contentTeam
     def get(self):
         self.render("admin/taxonomy/taxonomy_create_L2.html")
 
     @privdomainauthenticated
-    @adminauthenticated
+    @contentTeam
     async def post(self):
         L1_id = self.get_body_argument('L1')
         L2_name = self.get_body_argument('L2_name')
@@ -1065,12 +1065,12 @@ require package name updates, which content team is not aware of.
 '''
 class TaxonomyRenameL1(BaseHandler):
     @privdomainauthenticated
-    @dmTeam
+    @contentTeam
     def get(self):
         self.render("admin/taxonomy/taxonomy_rename_L1.html")
 
     @privdomainauthenticated
-    @dmTeam
+    @contentTeam
     async def post(self):
         L0_id = self.get_body_argument('L0')
         L1_id = self.get_body_argument('L1')
@@ -1102,12 +1102,12 @@ class TaxonomyRenameL1(BaseHandler):
 
 class TaxonomyRenameL2(BaseHandler):
     @privdomainauthenticated
-    @dmTeam
+    @contentTeam
     def get(self):
         self.render("admin/taxonomy/taxonomy_rename_L2.html")
 
     @privdomainauthenticated
-    @dmTeam
+    @contentTeam
     async def post(self):
         L1_id = self.get_body_argument('L1')
         L2_id = self.get_body_argument('L2')
