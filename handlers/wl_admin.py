@@ -3568,8 +3568,12 @@ class DuplicateCurrentAffairs(BaseHandler):
                 res = await connection.fetch(q, *optional_q_args)
 
                 # Get last updated date from eg_cron_services_log
-                last_update = 'SELECT MAX(date_created)::TEXT FROM eg_cron_services_log WHERE cron_id = $1;'
-                current_affairs_last_update = await connection.fetchval(last_update, 3)
+                q = '''
+                    SELECT MAX(ECSL.date_created)::TEXT FROM eg_cron_services_log AS ECSL
+                    INNER JOIN eg_cron_services AS ECS ON ECS.ID = ECSL.cron_id
+                    WHERE ECS.script_name = $1;
+                    '''
+                current_affairs_last_update = await connection.fetchval(q, 'duplicateCurrentAffairsL3L4L5.py')
             
             response_ds = {"l2_info": [], 'count': 0}
             if res:
