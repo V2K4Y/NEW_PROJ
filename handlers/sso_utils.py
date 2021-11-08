@@ -28,7 +28,7 @@ def verifiedSSORespToOIDCFmt(sso_response):
     This function is created to bridge the gap between different datastructure structures used by 2 players so that
     the common function "autoLoginSignupSSO()" can be used by both. Below description describes this difference.
 
-        a) Player 1: "OIDC Provider" running at oauth.edugorilla.com
+        a) Player 1: "OIDC Provider" running at oauth.preparetestseries.com
             Project: https://bitbucket.org/edugorilla/oidc-provider/src/master/
 
             This can been seen by a call in file "handlers/openid_client.py" inside class "SSO_Auth_Callback"
