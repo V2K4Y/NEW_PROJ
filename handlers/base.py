@@ -587,9 +587,9 @@ def customerSupport(method):
     return wrapper
 
 
-def dmTeam(method):
+def contentTeam(method):
     '''
-    This decorator is for dm team to allow access to specific tasks.
+    This decorator is for content team to allow access to specific tasks.
     '''
     @functools.wraps(method)
     def wrapper(self, *args, **kwargs):
@@ -609,9 +609,9 @@ def dmTeam(method):
             # Check access level for logged in user
             # 1         - Shashwat
             # 901       - Kshitij
-            # 41385     - Anusar
+            # 124663    - Atif Zaheer Khan
             # 1150874   - Rohit Kumar Bharti
-            if self.current_user in [1, 901, 41385, 1150874]:
+            if self.current_user in [1, 901, 124663, 1150874]:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper
