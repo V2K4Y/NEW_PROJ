@@ -65,6 +65,8 @@ async def main():
     MAX_IDLE_SECONDS_FOR_ZOOM_ACC_AFTER_MEETING_AUTORENEW = int(os.getenv('MAX_IDLE_SECONDS_FOR_ZOOM_ACC_AFTER_MEETING_AUTORENEW'))
     datetime_minimum_after_autorenew = cron_start_date - timedelta(seconds=MAX_IDLE_SECONDS_FOR_ZOOM_ACC_AFTER_MEETING_AUTORENEW)
 
+    db_result_scheduled_meeting_inactive_accounts, db_result_auto_renewed_meeting_inactive_accounts, db_result_errored_inactive_accounts = [], [], []
+
     print("\n>> Cron started")
     async with pool.acquire() as connection:
         q = "SELECT ID FROM eg_cron_services WHERE script_name = 'autoFreeZoomAccountsPool.py'"
@@ -100,6 +102,16 @@ async def main():
             '''
         db_result_auto_renewed_meeting_inactive_accounts = await connection.fetch(q, datetime_minimum_after_autorenew)
 
+        # Sometimes due to API call error an account can get marked as "is_meeting_active" but it wasn't alloted to any schedule in "eg_zoom_scheduled_live_classes"
+        # We accumulate such IDs below and delete them
+        q = '''
+            SELECT ZAP.ID
+            FROM eg_zoom_accounts_pool AS ZAP
+            LEFT JOIN eg_zoom_scheduled_live_classes AS SLC ON SLC.zoom_account_id = ZAP.ID
+            WHERE SLC.zoom_account_id IS NULL AND is_meeting_active AND zoom_meeting_id_before_autorenew IS NULL;
+            '''
+        db_result_errored_inactive_accounts = await connection.fetch(q)
+
     # End any idle meeting refernce on cloud for the zoom account retrieved in "db_result_scheduled_meeting_inactive_accounts" and "db_result_auto_renewed_meeting_inactive_accounts"
     for db_row_inactive_account in db_result_scheduled_meeting_inactive_accounts:
         jwt_token = getJWTToken(db_row_inactive_account['zoom_jwt_api_key'], db_row_inactive_account['zoom_jwt_api_secret'])
@@ -126,6 +138,15 @@ async def main():
                     WHERE ID = ANY($1::INT[]);
                     '''
                 await connection.execute(q, (*map(lambda x: x['id'], db_result_auto_renewed_meeting_inactive_accounts),))
+            if db_result_errored_inactive_accounts:
+                q = '''
+                    UPDATE eg_zoom_accounts_pool
+                    SET is_meeting_active = NULL, zoom_meeting_id_before_autorenew = NULL, zoom_meeting_id_autorenewed_date = NULL
+                    WHERE ID = ANY($1::INT[]);
+                    '''
+                await connection.execute(q, [_['id'] for _ in db_result_errored_inactive_accounts])
+                print('>> Freed errored account id:', len(db_result_errored_inactive_accounts))
+
             # Update the cron last run date
             q = "INSERT INTO eg_cron_services_log (cron_id, date_created) VALUES ($1, $2);"
             await connection.execute(q, CRON_ID, cron_start_date)
