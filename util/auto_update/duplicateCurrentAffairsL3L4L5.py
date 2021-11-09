@@ -51,7 +51,7 @@ async def getTargetL2sWithMarking(connection):
 
 
 async def getL2DataDs(connection, l2_ids, source_l3_id=None):
-    cond_q = "L2.ID = ANY($1::INT[])"
+    cond_q = "L2.ID = ANY($1::int[])"
     argument = l2_ids
     if source_l3_id:
         # Adding extra condition for only source L3 because if the test is already available in preview or archive then no need to create
@@ -62,14 +62,14 @@ async def getL2DataDs(connection, l2_ids, source_l3_id=None):
     q = '''
         SELECT L2.ID AS l2_id, L3.ID AS l3_id, L3.section_name AS l3_name, L3.user_id AS l3_user_id, L4.ID AS l4_id, L4.section_name AS l4_name, L4.user_id AS l4_user_id, L5.test_name AS l5_name, L5.ID AS l5_id, ELTNM.l3_tag_id, ELTNM.question_tags 
         FROM eg_exams AS L2
-        LEFT JOIN eg_sections AS L4 ON L4.exam_id = L2.ID
-        LEFT JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
-        LEFT JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
+        INNER JOIN eg_sections AS L4 ON L4.exam_id = L2.ID
+        INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
         LEFT JOIN eg_l3_tag_name_mapping AS ELTNM ON ELTNM.l3_id = L3.ID
+        INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
         LEFT JOIN eg_tests AS L5 ON L5.section_id = L4.ID
         LEFT JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
         WHERE %s
-        ORDER BY L5.test_name;
+        ORDER BY test_name;
         ''' % (os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID'), cond_q)
     
     l2s_data = await connection.fetch(q, argument)
