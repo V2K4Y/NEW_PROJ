@@ -91,11 +91,11 @@ async def duplicateL5Data(connection, client_id, source_l5_id, new_l4_id, l5_mar
             INSERT INTO eg_test_meta(ID, test_submitted_count, test_free, visibility, origin_source, popularity, lang_supported, origin_wl_id, 
                     custom_features, has_passage, qp_percent, qp_count, last_date_qp_activity, qc_completed, qc_pass_count, last_date_qc_pass_activity, 
                     qc_review_completed, qc_review_pass_count, last_date_qc_review_pass_activity, qc_review_fail_count, last_date_qc_review_fail_activity, 
-                    test_qc_pass, last_date_marks_updated, total_question_count, topic_wise_test, topic_wise_created_test_configuration, has_sol_passage)
+                    test_qc_pass, last_date_marks_updated, total_question_count, topic_wise_test, has_sol_passage)
                 SELECT $1, 0, test_free, visibility, origin_source, popularity, lang_supported, origin_wl_id, custom_features, has_passage, qp_percent, 
                     qp_count, last_date_qp_activity, qc_completed, qc_pass_count, last_date_qc_pass_activity, qc_review_completed, qc_review_pass_count, 
                     last_date_qc_review_pass_activity, qc_review_fail_count, last_date_qc_review_fail_activity, test_qc_pass, last_date_marks_updated, 
-                    total_question_count, topic_wise_test, topic_wise_created_test_configuration, has_sol_passage
+                    total_question_count, topic_wise_test, has_sol_passage
                 FROM eg_test_meta WHERE ID = $2;
             '''
         await connection.execute(q, new_l5_id, source_l5_id)
