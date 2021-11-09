@@ -1,13 +1,14 @@
 {% extends base.html %}
 
 {% block resources_header %}
-<link rel="stylesheet" type="text/css" href="{{ static_url('css/wl_admin/live_classes.css') }}" />
+<link rel="stylesheet" href="https://cdn.plyr.io/3.6.9/plyr.css" />
+<link rel="stylesheet" type="text/css" href="{{ static_url('css/wl_admin/live_classes_home.css') }}" />
 {% end %}
 
 {% block main %}
 <div class="row justify-content-center">
     <div class="col-sm-12 col-md-10">
-        <div class="card" id="card_live_classes">
+        <div class="card" id="card_live_classes" style="display: none;">
             <div class="card-header text-center">
                 <img class="img-responsive" src="{{ static_url('images/wl_admin/live_classes/live_class_header.png') }}" style="width: 10rem;">
             </div>
@@ -24,6 +25,15 @@
                         <div class="col-md-6">
                             <select class="form-control" name="user_batch" required></select>
                             <div class="small text-muted">All the students of the selected classroom will get automatic notifications in their app</div>
+                        </div>
+                    </div>
+                    <div class="row form-group justify-content-center mb-0" id="row_checkbox_recording_enabled">
+                        <label class="col-md-3 col-form-label">Enable Recording</label>
+                        <div class="col-md-6 mt-1">
+                            <label class="switch-sm switch-label switch-pill switch-primary mt-1">
+                                <input class="switch-input" type="checkbox" name="checkbox_enable_recording">
+                                <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
+                            </label>
                         </div>
                     </div>
                     <div class="row form-group justify-content-center mb-0" id="row_checkbox_schedule_for_later">
@@ -80,8 +90,24 @@
         </div>
     </div>
 </div>
+
+<!-- Recorded Video Player Modal -->
+<div class="modal fade" id="video_player_modal" tabindex="-1">
+    <!-- Adding a 60% width allowd proper sizing of the modal. It was arrived after experimenting with Plyr JS as well. -->
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 60%;">
+        <div class="modal-content">
+            <div class="modal-header text-center">
+                <!-- Adding w-100 allows to center the title of the modal -->
+                <h5 class="modal-title w-100"></h5>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body"></div>
+        </div>
+    </div>
+</div>
 {% end %}
 
 {% block resources_footer %}
+<script src="https://cdn.plyr.io/3.6.9/plyr.polyfilled.js"></script>
 <script src="{{ static_url('js/wl_admin/live_classes_home.js') }}"></script>
 {% end %}

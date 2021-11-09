@@ -50,6 +50,7 @@ async def getNewMeetingDetails(jwt_token, lecture_name, schedule_date, duration_
     return {
         'meeting_id': str(resp_json['id']),
         'password': resp_json['password'],
+        'start_url': resp_json['start_url']
     }
 
 
@@ -110,10 +111,10 @@ async def main():
                 # Note: We should also reset the column "host_join_time" so that its aligned with the concept of "MAX_ZOOM_MEETING_SECONDS_BEFORE_AUTORENEW"
                 q = '''
                     UPDATE eg_zoom_scheduled_live_classes
-                    SET host_join_time = NULL, zoom_account_id = $1, zoom_meeting_id = $2, zoom_meeting_password = $3
-                    WHERE ID = $4;
+                    SET host_join_time = NULL, zoom_account_id = $1, zoom_meeting_id = $2, zoom_meeting_password = $3, zoom_meeting_start_url = $4
+                    WHERE ID = $5;
                     '''
-                await connection.execute(q, db_result_free_zoom_account['id'], meeting_details['meeting_id'], meeting_details['password'], db_row_active_schedule['id'])
+                await connection.execute(q, db_result_free_zoom_account['id'], meeting_details['meeting_id'], meeting_details['password'], meeting_details['start_url'], db_row_active_schedule['id'])
                 # Update the old meeting details asscocited with the zoom account in table "eg_zoom_accounts_pool" so that it can be later freed by script "autoFreeZoomAccountsPool.py"
                 q = '''
                     UPDATE eg_zoom_accounts_pool

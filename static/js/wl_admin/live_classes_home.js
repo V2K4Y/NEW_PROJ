@@ -1,23 +1,49 @@
 "use strict";
 
 const CONST_SEC = 1000;
-const CONST_MIN = CONST_SEC*60;
-const CONST_HOUR = CONST_MIN*60;
-const CONST_DAY = CONST_HOUR*24;
+const CONST_MIN = CONST_SEC * 60;
+const CONST_HOUR = CONST_MIN * 60;
+const CONST_DAY = CONST_HOUR * 24;
+
+let VIDEO_PLAYER_INSTANCE = null;
 
 window.onload = init;
 
 function init() {
+    showScheduleNewClassCard();
+    showUpdateScheduledClassesCard();
+}
+
+function showScheduleNewClassCard() {
+    // Update the user batch dropdown
     updateUserBatchDetailsDropdown();
-    updateScheduledClassesTable();
+    // Check if recording switch has to be shown in UI, then show the card accordingly
+    let url = "/wl_admin/live_classes";
+    let request_ds = {
+        action: 'check_if_recording_feature_enabled',
+    }
+    $.post(url, request_ds, function (resp) {
+        if (resp.status) {
+            if (resp.result.data) {
+                $("#row_checkbox_recording_enabled").show();
+            } else {
+                $("#row_checkbox_recording_enabled").hide();
+            }
+            $("#card_live_classes").fadeIn();
+        } else {
+            alert(resp.msg);
+        }
+    }).fail(function () {
+        alert("Server side error");
+    });
 }
 
 function updateUserBatchDetailsDropdown() {
     let url = "/api/v1/wl_admin/classroom_assist/groups?action=grp_get";
-    $.get(url, function(resp) {
-        if(resp.status) {
+    $.get(url, function (resp) {
+        if (resp.status) {
             let batches_data = resp.result.data, html = ``;
-            $.each(batches_data, function(_, node) {
+            $.each(batches_data, function (_, node) {
                 html += `<option value="${node[0]}">${node[1]}</option>`;
             });
             let form_node = $("#card_live_classes form");
@@ -26,38 +52,52 @@ function updateUserBatchDetailsDropdown() {
         } else {
             alert(resp.msg);
         }
-    }).fail(function() {
-        console.log("Server side error");
+    }).fail(function () {
+        alert("Server side error");
     });
 }
 
-function updateScheduledClassesTable() {
+function showUpdateScheduledClassesCard() {
     let url = "/wl_admin/live_classes";
     let request_ds = {
         action: 'get_scheduled_classes_data',
     }
-    $.post(url, request_ds, function(resp) {
-        if(resp.status) {
-            if(resp.result.data.length > 0) {
+    $.post(url, request_ds, function (resp) {
+        if (resp.status) {
+            let scheduled_classes = resp.result.data;
+            if (scheduled_classes.length > 0) {
                 let html = "";
-                $.each(resp.result.data, function(idx, row) {
+                $.each(scheduled_classes, function (idx, row) {
+                    let html_recording_button = "";
+                    if (row[7]) {
+                        // Control here implies that this schedule had recording option enabled
+                        if (row[6]) {
+                            // Control here implies that there is already a recording available for this class
+                            html_recording_button = `&nbsp;&nbsp;<i class="fa fa-lg fa-play-circle" style="cursor: pointer; font-weight: bold; color: #2196f3" data-toggle="tooltip" data-original-title="Play recorded video" onclick="playLiveClassRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')"></i>`;
+                        } else {
+                            // We will only show red dot in HTML, for classes which have not expired. Otherwise it can confuse users that a live class is going on.
+                            if (!row[8]) {
+                                html_recording_button = `&nbsp;&nbsp;<i class="fa fa-circle" style="font-weight: bold; color: red" data-toggle="tooltip" data-original-title="Recording is enabled for this schedule"></i>`;
+                            }
+                        }
+                    }
                     html += `
                         <tr>
-                            <td>${idx+1}</td>
-                            <td>${row[1]}</td>
+                            <td>${idx + 1}</td>
+                            <td>${row[1]}${html_recording_button}</td>
                             <td>${showFormattedDate(row[2], true)}</td>
                             <td>${row[3] ? row[3] + (" minute" + (row[3] <= 1 ? "" : "s")) : '-'}</td>
-                            <td>${row[4] ? row[4]: '-'}</td>
+                            <td>${row[4] ? row[4] : '-'}</td>
                             <td>
-                            <div>${showFormattedDate(row[5])}</div>
-                            <div class="small text-muted">${getTimeDifference(row[5])}</div>
+                                <div>${showFormattedDate(row[5])}</div>
+                                <div class="small text-muted">${getTimeDifference(row[5])}</div>
                             </td>
                             <td>
-                                <button class="btn btn-sm btn-primary" type="button" onclick="openScheduledClass(${row[0]})">
-                                    <i class="fa fa-dot-circle-o"></i> <span>Start Now</span>
+                                <button class="btn btn-sm btn-primary" type="button" ${row[8] ? 'disabled' : 'onclick="openScheduledClass(' + row[0] + ')"'}>
+                                    <i class="fa fa-dot-circle-o"></i> <span>${row[8] ? "Class Over" : "Start Now"}</span>
                                 </button>
                             </td>
-                        </tr>`
+                        </tr>`;
                 });
                 html = `
                     <table class="table table-responsive-sm table-bordered animated fadeIn" style="text-align: center;">
@@ -74,69 +114,71 @@ function updateScheduledClassesTable() {
                         </thead>
                         <tbody>${html}</tbody>
                     </table>`;
-                $("#table_scheduled_classes").html(html);
-                $("#card_scheduled_classes").fadeIn();
+                $("#table_scheduled_classes").html(html);                               // Update HTML
+                $('[data-toggle="tooltip"]').tooltip({ trigger: "hover" });               // Enable tooltips in general
+                $('[data-toggle="tooltip"]').on('click', function () {                  // Hide the tooltip once the user has clicked on it. This is needed because once the user has clicks, a file-upload window opens, and the tooltip remains visible during that period, which doesn't looks good.
+                    $(this).tooltip('hide')
+                });
+                $("#card_scheduled_classes").fadeIn();                                  // Fade-in the scheduled classes card
             }
         } else {
             alert(resp.msg);
         }
-    }).fail(function() {
-        console.log("Server side error");
+    }).fail(function () {
+        alert("Server side error");
     });
 }
 
 function directGoLive() {
     let form_node = $("#card_live_classes form");
-    if(!form_node[0].checkValidity()) {
+    if (!form_node[0].checkValidity()) {
         form_node.find(':submit').click();
         return;
     }
 
-    // Disable the schedule later switch slider as it keeps showing over the toggle animation
-    form_node.find("input[name='checkbox_schedule_for_later']").prop('disabled', true);
     // Start load animation
     toggleLoadAnimation(document.getElementById("card_live_classes"), "on");
 
     let user_batch_id = form_node.find("select[name='user_batch']").val();
     let lecture_name = form_node.find("input[name='lecture_name']").val().trim();
-    getLiveClasUrl(false, null, user_batch_id, lecture_name).done(function(resp) {
+    let recording_enabled = form_node.find("input[name='checkbox_enable_recording']").is(':checked');
+    getLiveClasUrl(false, null, user_batch_id, lecture_name, recording_enabled).done(function (resp) {
         if (resp.status) {
-            updateScheduledClassesTable();
+            showUpdateScheduledClassesCard();
             window.open(resp.result.data, '_blank');
         } else {
             alert(resp.msg);
         }
-    }).fail(function() {
+    }).fail(function () {
         alert("Server side error");
-    }).always(function() {
-        form_node.find("input[name='checkbox_schedule_for_later']").prop('disabled', false);
+    }).always(function () {
         toggleLoadAnimation(document.getElementById("card_live_classes"), "off");
     });
 }
 
 function openScheduledClass(live_class_schedule_id) {
     toggleLoadAnimation(document.getElementById("card_scheduled_classes"), "on");
-    getLiveClasUrl(true, live_class_schedule_id).done(function(resp) {
+    getLiveClasUrl(true, live_class_schedule_id).done(function (resp) {
         if (resp.status) {
             window.open(resp.result.data, '_blank');
         } else {
             alert(resp.msg);
         }
-    }).fail(function() {
+    }).fail(function () {
         alert("Server side error");
-    }).always(function() {
+    }).always(function () {
         toggleLoadAnimation(document.getElementById("card_scheduled_classes"), "off");
     });
 }
 
-function getLiveClasUrl(opening_prescheduled=false, live_class_schedule_id=null, user_batch_id=null, lecture_name=null) {
+function getLiveClasUrl(opening_prescheduled = false, live_class_schedule_id = null, user_batch_id = null, lecture_name = null, recording_enabled = null) {
     // If we are opening pre-scheduled classes, i.e. "opening_prescheduled", the only key that matters is "live_class_schedule_id"
     // Hence everything else apart from that case is written in "else" block of first "if"
     let request_ds = {
         action: 'get_live_class_url'
     }
-    if(opening_prescheduled) {
-        if(!live_class_schedule_id) {
+    if (opening_prescheduled) {
+        if (!live_class_schedule_id) {
             alert("live_class_schedule_id cannot be null for scheduled meetings");
             throw "JS Error";
         }
@@ -145,6 +187,10 @@ function getLiveClasUrl(opening_prescheduled=false, live_class_schedule_id=null,
         // All cases coming here implies they are for direct go live scenarios
         request_ds['lecture_name'] = lecture_name;
         request_ds['user_batch_id'] = user_batch_id;
+        if (recording_enabled) {
+            // This is an optional argument in back-end, and decision is made according to its presence. Hence we add it conditionally.
+            request_ds['recording_enabled'] = 1;
+        }
     }
     let url = "/wl_admin/live_classes";
     return $.post(url, request_ds);
@@ -152,7 +198,7 @@ function getLiveClasUrl(opening_prescheduled=false, live_class_schedule_id=null,
 
 function scheduleForLaterSubmitBtnHandler(btn_node) {
     let form_node = $("#card_live_classes form");
-    if(!form_node[0].checkValidity()) {
+    if (!form_node[0].checkValidity()) {
         form_node.find(':submit').click();
         return;
     }
@@ -168,10 +214,14 @@ function scheduleForLaterSubmitBtnHandler(btn_node) {
         schedule_date: form_node.find("input[name='schedule_date']").val() + "+0530",
         duration_minutes: form_node.find("input[name='duration_minutes']").val(),
     }
+    if (form_node.find("input[name='checkbox_enable_recording']").is(':checked')) {
+        // This is an optional argument in back-end, and decision is made according to its presence. Hence we add it conditionally.
+        request_ds['recording_enabled'] = 1;
+    }
 
-    $.post(url, request_ds, function(resp) {
+    $.post(url, request_ds, function (resp) {
         if (resp.status) {
-            updateScheduledClassesTable();
+            showUpdateScheduledClassesCard();
             // This is a special case in which we are enabling button only for success cases,
             // as this API call has a very small rate-limit.
             $(btn_node).prop("disabled", false);
@@ -181,33 +231,84 @@ function scheduleForLaterSubmitBtnHandler(btn_node) {
             form_node.find("input[name='schedule_date']").val("");
             form_node.find("input[name='duration_minutes']").val("");
             form_node.find("input[name='checkbox_schedule_for_later']").click();
+            // If recording was enabled then, click to disable it, as the default state should be off
+            if (form_node.find("input[name='checkbox_enable_recording']").is(':checked')) {
+                form_node.find("input[name='checkbox_enable_recording']").click();
+            }
         } else {
             alert(resp.msg);
         }
-    }).fail(function() {
+    }).fail(function () {
         alert("Server side error");
-    }).always(function() {
+    }).always(function () {
         // Enable the button after API call
         $(btn_node).prop("disabled", false);
     });
 }
 
 function scheduleForLaterCheckboxHandler(event) {
-    if(event.target.checked) {
+    if (event.target.checked) {
         $("#row_checkbox_schedule_for_later").removeClass("mb-0");  // Show standard padding at bottom
         $(".schedule_later_items input").prop('required', true);
-        $("#btn_live_class").fadeOut(200, function() {
+        $("#btn_live_class").fadeOut(200, function () {
             $(".schedule_later_items").fadeIn();
         });
     } else {
         $("#row_checkbox_schedule_for_later").addClass("mb-0");     // Remove extra padding at bottom which gets shown when switch is not enabed
         $(".schedule_later_items input").prop('required', false);
-        $(".schedule_later_items").fadeOut(200, function() {
+        $(".schedule_later_items").fadeOut(200, function () {
             $("#btn_live_class").fadeIn();
         })
     }
 }
 
+function playLiveClassRecordedVideo(html_play_button_node, live_class_schedule_id, encoded_lecture_name) {
+    function updatePlayerHTML(api_response_data) {
+        let lecture_name = decodeStringToObject(encoded_lecture_name);
+        let html = `
+            <video>
+                <source src="${api_response_data.temp_link}" type="video/${api_response_data.container_format}" />
+            </video>`;
+        $("#video_player_modal .modal-title").html(lecture_name);
+        $("#video_player_modal .modal-body").html(html);
+        VIDEO_PLAYER_INSTANCE = new Plyr($("#video_player_modal video")[0], {
+            'title': lecture_name,
+            'duration': api_response_data.duration_seconds
+        });
+        $('#video_player_modal').modal("show");
+    }
+    // Start load animation
+    toggleLoadAnimation(document.getElementById("card_scheduled_classes"), "on");
+
+    let api_response_cache_attribute_name = "video-data-response-cache";
+    let api_response_encoded_data = $(html_play_button_node).attr(api_response_cache_attribute_name);
+    if (api_response_encoded_data) {
+        updatePlayerHTML(decodeStringToObject(api_response_encoded_data));
+        toggleLoadAnimation(document.getElementById("card_scheduled_classes"), "off");
+    } else {
+        // Make API call and get data
+        let url = "/wl_admin/live_classes";
+        let request_ds = {
+            action: 'get_dropbox_recorded_video_data',
+            live_class_schedule_id: live_class_schedule_id
+        }
+        $.post(url, request_ds, function (resp) {
+            if (resp.status) {
+                let data = resp.result.data;
+                // Add API response to the HTML node so that it can be cached response can be used to reduce API call
+                $(html_play_button_node).attr(api_response_cache_attribute_name, encodeDataToString(data));
+                // Update video player in HTML
+                updatePlayerHTML(data);
+            } else {
+                alert(resp.msg);
+            }
+        }).fail(function () {
+            alert("Server side error");
+        }).always(function () {
+            toggleLoadAnimation(document.getElementById("card_scheduled_classes"), "off");
+        });;
+    }
+}
 
 //################################### UTILITY FUNCTIONS ###############################################
 
@@ -241,12 +342,12 @@ function getStandardDate(date) {
     return date;
 }
 
-function showFormattedDate(date, include_time=false) {
+function showFormattedDate(date, include_time = false) {
     // Generate a user friendly, readable & local time from a string version of standard timestamp
     date = getStandardDate(date);
     let options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-    if(include_time) {
-        Object.assign(options, {hour: 'numeric', minute: 'numeric', hour12: true});
+    if (include_time) {
+        Object.assign(options, { hour: 'numeric', minute: 'numeric', hour12: true });
     }
     return (new Date(date)).toLocaleDateString("en-US", options);
 }
@@ -255,17 +356,36 @@ function getTimeDifference(date) {
     date = getStandardDate(date);
     let difference_ms = (new Date()).getTime() - (new Date(date)).getTime();
     let unit_val = 0;
-    if(difference_ms < CONST_MIN) {
+    if (difference_ms < CONST_MIN) {
         unit_val = Math.round(difference_ms / CONST_SEC);
-        return `${unit_val} second${unit_val > 1 ? 's':''} ago`;
-    } else if(difference_ms < CONST_HOUR) {
+        return `${unit_val} second${unit_val > 1 ? 's' : ''} ago`;
+    } else if (difference_ms < CONST_HOUR) {
         unit_val = Math.round(difference_ms / CONST_MIN);
-        return `${unit_val} minute${unit_val > 1 ? 's':''} ago`;
-    } else if(difference_ms < CONST_DAY) {
+        return `${unit_val} minute${unit_val > 1 ? 's' : ''} ago`;
+    } else if (difference_ms < CONST_DAY) {
         unit_val = Math.round(difference_ms / CONST_HOUR);
-        return `${unit_val} hour${unit_val > 1 ? 's':''} ago`;
+        return `${unit_val} hour${unit_val > 1 ? 's' : ''} ago`;
     } else {
         unit_val = Math.round(difference_ms / CONST_DAY);
-        return `${unit_val} day${unit_val > 1 ? 's':''} ago`;
+        return `${unit_val} day${unit_val > 1 ? 's' : ''} ago`;
     }
 }
+
+function encodeDataToString(custom_object) {
+    let json_str = JSON.stringify(custom_object);
+    // We need to escape the UTF-8 sequences as "btoa" only deals with ASCII
+    return btoa(unescape(encodeURIComponent(json_str)));
+}
+
+function decodeStringToObject(str) {
+    let json_str = decodeURIComponent(escape(atob(str)));
+    return JSON.parse(json_str);
+}
+
+//############################## EVENT LISTENER FUNCTIONS #############################################
+
+// Attach event listener to destroy video player instance when modal is getting closed
+$('#video_player_modal').on('hide.bs.modal', function (e) {
+    VIDEO_PLAYER_INSTANCE.destroy();
+    $("#video_player_modal .modal-body").html("");
+})

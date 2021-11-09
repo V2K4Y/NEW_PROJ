@@ -1,0 +1,251 @@
+"use strict";
+
+window.onload = init;
+
+let EG_MEDIA_STREAMS = {
+    media_stream: null,
+    media_recorder: null,
+    start_time: null
+}
+let DROPBOX_VARS = {
+    'access_token': null,
+    'upload_directory': null
+}
+
+function init() {
+    // Update the title of the page
+    updatePageTitle();
+
+    // Update iframe URL to start the zoom session
+    let url = window.location.href;
+    let url_for_iframe = getIframeURLFromOriginal(url);
+    $("body iframe").attr("src", url_for_iframe);
+
+    // Set iFrame message event listener
+    let event_method = window.addEventListener ? "addEventListener" : "attachEvent";
+    let eventer = window[event_method];
+    let message_event = event_method == "attachEvent" ? "onmessage" : "message";
+    eventer(message_event, function (e) {
+        if (e.data.if_action == 'meeting_autorenew_reload_iframe') {
+            $("body iframe").attr("src", getIframeURLFromOriginal(e.data.if_data));
+        } else if (e.data.if_action == 'start_recording') {
+            // Before starting to record, we are doing extra checks that recording was not already going on.
+            // Such a situation can arise, when the current live session gets renewed.
+            if (EG_MEDIA_STREAMS.media_recorder == null) {
+                if (DROPBOX_VARS.access_token === null) {
+                    updateDropboxConfig(function () {
+                        egRecordingStart();
+                    });
+                } else {
+                    // There won't be a situation when control will come to below line based on existing user-journey, yet it is written for robustness sake.
+                    egRecordingStart();
+                }
+            }
+        } else if (e.data.if_action == 'meeting_ended') {
+            // Stop EduGorilla recording service if it was running
+            if (EG_MEDIA_STREAMS.media_recorder !== null) {
+                egRecordingStop();
+            } else {
+                // When recording is not enabled then we directly close the window as meeting is ended
+                window.close();
+            }
+        }
+    }, false);
+}
+
+function updateDropboxConfig(callback) {
+    let url = "/wl_admin/live_classes";
+    let request_ds = {
+        action: 'get_dropbox_config_data',
+    }
+    $.post(url, request_ds, function (resp) {
+        if (resp.status) {
+            DROPBOX_VARS.access_token = resp.result.data.dropbox_access_token;
+            DROPBOX_VARS.upload_directory = resp.result.data.media_dump_path;
+            callback();
+        } else {
+            alert(resp.msg);
+        }
+    }).fail(function () {
+        alert("Server side error");
+    });
+}
+
+function updatePageTitle() {
+    $("title").html(JSON.parse(atob(new URLSearchParams(window.location.search).get('digest')))['lecture_name']);
+}
+
+function egRecordingStart() {
+    // Access the camera and microphone
+    navigator.mediaDevices.getUserMedia({ audio: true, video: true }).then((media_stream) => {
+        EG_MEDIA_STREAMS.media_stream = media_stream;
+        // Create a new MediaRecorder instance. We prefer "webm" with "vp9" codec as it has better compression than "mp4" with "H.264" codec thereby reducing the bandwidth requirements.
+        // Also do note that it is important to mention the codec explicitly otherwise, browsers start to take their respective default value, creating issues while playing the video.
+        const media_recorder = new MediaRecorder(media_stream, { mimeType: "video/webm;codecs=vp9" });
+        EG_MEDIA_STREAMS.media_recorder = media_recorder;
+        EG_MEDIA_STREAMS.start_time = Date.now();
+
+        let chunks = [];
+        media_recorder.ondataavailable = (e) => {
+            if (e.data.size > 0) {
+                chunks.push(e.data);
+            }
+        };
+        media_recorder.onstop = () => {
+            let video_duration_seconds = (Date.now() - EG_MEDIA_STREAMS.start_time)/1000;
+            const blob = new Blob(chunks, { type: "video/webm" });
+            uploadFileToDropBox(blob, video_duration_seconds, true);
+            chunks = [];
+        };
+        media_recorder.start();
+    });
+}
+
+function egRecordingStop() {
+    // Stop the recording
+    EG_MEDIA_STREAMS.media_recorder.stop();
+    // Stop the media streams
+    EG_MEDIA_STREAMS.media_stream.getTracks().forEach((track) => {
+        track.stop();
+    });
+}
+
+function uploadFileToDropBox(original_video_blob, video_duration_seconds, over_ride_ui_with_file_progress = false) {
+    function updateProgressBarWidth(width_percentage) {
+        if (width_percentage >= 1) {
+            // The default width is set to 1% for progress bar. Hence we shoudn't be setting any width less than that.
+            document.getElementById("progress_bar").style.width = width_percentage + "%";
+        }
+    }
+
+    function verticalCenterElement(element_id) {
+        let element_node = $("#" + element_id);
+        let screen_height = window.innerHeight;
+        let padding_needed = Math.round((screen_height - element_node.height()) / 2);
+        element_node.css('padding-top', `${padding_needed - 100}px`);                // Slight adjustment to make it look more in center
+        element_node.css('padding-bottom', `${padding_needed}px`);
+        element_node.fadeIn();
+    }
+
+    function updateEgServerOfDropboxUploadSuccess(dropbox_file_path, dropbox_file_id, live_class_schedule_id) {
+        let url = "/wl_admin/live_classes";
+        let request_ds = {
+            action: 'update_dropbox_file_upload_data',
+            live_class_schedule_id: live_class_schedule_id,
+            dropbox_file_id: dropbox_file_id,
+            dropbox_file_path: dropbox_file_path
+        }
+        $.post(url, request_ds, function (resp) {
+            if (resp.status) {
+                if (over_ride_ui_with_file_progress) {
+                    // In this case we are showing update ~2 second, because the progress transition gets completed to 100% after 2 second.
+                    setTimeout(() => {
+                        $("#overall_file_upload_progress_area").fadeOut(200, () => {
+                            // Below snippet taken from: https://stackoverflow.com/questions/41078478/css-animated-checkmark#fromHistory
+                            let html = `
+                                <svg class="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+                                    <circle class="checkmark_circle" cx="26" cy="26" r="25" fill="none" />
+                                    <path class="checkmark_check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8" />
+                                </svg>
+                                <br/><br/>
+                                <h3 style="margin-top: 0; color: #4e3f3f;">Done! Closing window in 5 seconds.</h3>`;
+                            $("#overall_file_upload_progress_area").html(html).show();
+                            setTimeout(() => {
+                                window.close();
+                            }, 5000);
+                        });
+                    }, 1850);
+                }
+            } else {
+                alert(resp.msg);
+            }
+        }).fail(function () {
+            alert("Server side error");
+        });
+    }
+
+    // Check if UI needs to be over-riden with file progress
+    if (over_ride_ui_with_file_progress) {
+        // Remove iframe so that progress area can be aligned properly
+        $("body iframe").remove();
+        // Align progress area in middle and make it visible
+        verticalCenterElement("overall_file_upload_progress_area");
+        $("#overall_file_upload_progress_area").fadeIn();
+    }
+
+    // Initialize dropbox service. This code is taken from the official dropbox JS SDK documentation: https://github.com/dropbox/dropbox-sdk-js/blob/main/examples/javascript/upload/index.html
+    let live_class_schedule_id = JSON.parse(atob(new URLSearchParams(window.location.search).get('digest')))['live_class_schedule_id'];
+    // The naming convention used below has assumptions used in the back-end handlers present in wl_admin to derive information like duration from filename.
+    // So make sure to change them as well in case any changes are made here.
+    let video_blob_name = `${Date.now()} - ${video_duration_seconds}.webm`;
+    let dropbox_file_path = `/${DROPBOX_VARS.upload_directory}/${live_class_schedule_id}/${video_blob_name}`;
+    let dbx = new Dropbox.Dropbox({ accessToken: DROPBOX_VARS.access_token });
+
+    // Initialize file upload
+    const UPLOAD_FILE_SIZE_LIMIT = 20 * 1024 * 1024;
+    if (original_video_blob.size < UPLOAD_FILE_SIZE_LIMIT) {
+        // File is smaller than 20 Mb - use filesUpload API
+        if (over_ride_ui_with_file_progress) {
+            updateProgressBarWidth(50);
+        }
+        dbx.filesUpload({ path: dropbox_file_path, contents: original_video_blob })
+            .then(function (response) {
+                if (over_ride_ui_with_file_progress) {
+                    updateProgressBarWidth(100);
+                }
+                updateEgServerOfDropboxUploadSuccess(dropbox_file_path, response.result.id, live_class_schedule_id);
+            }).catch(function (error) {
+                alert("Error uploading file");
+            });
+    } else {
+        // File is bigger than 20 Mb - use filesUploadSession API
+        const max_blob = 5 * 1000 * 1000; // 5Mb - Dropbox JavaScript API suggested max file / chunk size
+        let work_items = [], offset = 0;
+        while (offset < original_video_blob.size) {
+            let chunk_size = Math.min(max_blob, original_video_blob.size - offset);
+            work_items.push(original_video_blob.slice(offset, offset + chunk_size));
+            offset += chunk_size;
+        }
+
+        const task = work_items.reduce((acc, blob, idx, items) => {
+            if (idx == 0) {
+                // Starting multipart upload of file
+                return acc.then(function () {
+                    return dbx.filesUploadSessionStart({ close: false, contents: blob })
+                        .then(response => response.result.session_id)
+                });
+            } else if (idx < items.length - 1) {
+                // Append part to the upload session
+                return acc.then(function (session_id) {
+                    if (over_ride_ui_with_file_progress) {
+                        let progress_width_percent = Math.round(idx * 100 / work_items.length);
+                        updateProgressBarWidth(progress_width_percent);
+                    }
+                    let cursor = { session_id: session_id, offset: idx * max_blob };
+                    return dbx.filesUploadSessionAppendV2({ cursor: cursor, close: false, contents: blob }).then(() => session_id);
+                });
+            } else {
+                // Last chunk of data, close session
+                return acc.then(function (session_id) {
+                    if (over_ride_ui_with_file_progress) {
+                        updateProgressBarWidth(100);
+                    }
+                    let cursor = { session_id: session_id, offset: original_video_blob.size - blob.size };
+                    let commit = { path: dropbox_file_path, mode: 'add', autorename: true, mute: false };
+                    return dbx.filesUploadSessionFinish({ cursor: cursor, commit: commit, contents: blob });
+                });
+            }
+        }, Promise.resolve());
+
+        task.then(function (response) {
+            updateEgServerOfDropboxUploadSuccess(dropbox_file_path, response.result.id, live_class_schedule_id);
+        }).catch(function (error) {
+            alert("Error uploading file");
+        });
+    }
+    return false;
+}
+
+function getIframeURLFromOriginal(url) {
+    return url.replace("action=host_live_class&", "action=zoom_live_session_iframe&");
+}
