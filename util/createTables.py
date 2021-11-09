@@ -678,6 +678,20 @@ Columns details:
         This holds the reference to the "ID" column in table "eg_zoom_accounts_pool". When the meeting is running it holds a value.
         And when the cron service "autoFreeZoomAccountsPool.py" concludes that the meeting is no longer active then it is made into NULL.
 
+    • zoom_meeting_start_url
+        This URL should only be used by the host of the meeting and should not be shared with anyone other than the host of the meeting
+        as anyone with this URL will be able to login to the Zoom Client as the host of the meeting.
+
+    • recording_enabled
+        When its value is True, then the recording of zoom schedule starts automatically during the session
+
+    • dropbox_recorded_video_path
+        The path of the uploaded video inside the Dropbox cloud. Its only available once the user has uploaded the video from the wl_admin.
+
+    • dropbox_recorded_video_id
+        Unique dropbox identifier of the file uploaded at "dropbox_recorded_video_path".
+        This ID returned by file upload function present in Dropbox Javascript SDK, and the definition of this ID can be found here: https://dropbox.github.io/dropbox-sdk-js/global.html#FilesFileMetadata
+
 Note: If the meeting is not scheduled and user selecetd to just go live then columns "user_group_id" and "duration_minutes" is NULL.
 '''
 eg_zoom_scheduled_live_classes = '''
@@ -690,8 +704,12 @@ CREATE TABLE eg_zoom_scheduled_live_classes (
     last_ping_from_host TIMESTAMP WITH TIME ZONE,
     zoom_account_id INTEGER,
     zoom_meeting_id TEXT,
+    zoom_meeting_start_url TEXT,
     zoom_meeting_password TEXT,
     zoom_meeting_host_email VARCHAR(255),
+    recording_enabled BOOLEAN DEFAULT NULL,
+    dropbox_recorded_video_path TEXT,
+    dropbox_recorded_video_id TEXT,
     lecture_name TEXT NOT NULL,
     meeting_scheduled_date TIMESTAMP WITH TIME ZONE NOT NULL,
     duration_minutes INTEGER,
@@ -734,6 +752,8 @@ Currently listed configurations:
         Used for initializing the Zoom SDK in Android
     • zoom_android_sdk_secret
         Used for initializing the Zoom SDK in Android
+    • dropbox_live_class_video_upload_access_token
+        Used for uploading live class recorded lectures on Dropbox
 '''
 eg_general_configurations_data = '''
 CREATE TABLE eg_general_configurations_data (
@@ -1825,6 +1845,11 @@ Currently below are the defined feature keys:
             to bypass Android Payment Policy Violation issues raised by Google, until we fully implement Google Play In-App billing method
 
     • ft_allow_live_classes
+        Idea:
+            Presence of this key in table would enable the live classes features. Its meta value, decides how many active schedules can exist in the table "eg_zoom_scheduled_live_classes" for a client.
+            If user tries to schedule live classes more than its value, an error will be shown requesting the user to get the quota increased.
+
+    • ft_allow_live_class_recording
         Idea:
             Presence of this key in table would enable the live classes features. Its meta value, decides how many active schedules can exist in the table "eg_zoom_scheduled_live_classes" for a client.
             If user tries to schedule live classes more than its value, an error will be shown requesting the user to get the quota increased.

@@ -89,7 +89,8 @@ class AppVersionCheck(BaseHandler):
 
         async with self.settings['pool'].acquire() as connection:
             q = '''
-                SELECT EAFUVD.version_code, EAFUVD.version_name, EAFUVD.version_feature FROM eg_android_force_update_version_detail AS EAFUVD
+                SELECT EAFUVD.version_code, EAFUVD.version_name, EAFUVD.version_feature
+                FROM eg_android_force_update_version_detail AS EAFUVD
                 INNER JOIN eg_android_app_packages AS EAAP ON EAFUVD.ID = EAAP.force_update_version_id
                 WHERE EAAP.package_name = $1
                 '''
