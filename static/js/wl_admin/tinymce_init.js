@@ -126,7 +126,7 @@ function initializeTinyMCE(id, plugins="", overview_temp_tool=false) {
     tinymce.init({
         selector: `#${id}`,
         plugins: 'table advlist lists paste charmap link textcolor' + plugins,
-        toolbar: 'bold italic underline strikethrough fontsizeselect forecolor | superscript subscript | numlist bullist | alignleft aligncenter alignright alignjustify | charmap | table | link | examDetails',
+        toolbar: 'bold italic underline strikethrough formatselect fontsizeselect forecolor | superscript subscript | numlist bullist | alignleft aligncenter alignright alignjustify | charmap | table | link | examDetails',
         menubar: false,
         statusbar: false,
         branding: false,
