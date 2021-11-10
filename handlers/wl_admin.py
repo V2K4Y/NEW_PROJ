@@ -84,7 +84,7 @@ class ImportFromDoc(BaseHandler):
         1. Rendor Client's Import Status Page in wl_admin
         2. Generate JSON of Client's Imports Details
     '''
-    @userLevel6
+    @userLevel7
     async def get(self):
         '''
         Below code is responsible to:
@@ -124,7 +124,7 @@ class ImportFromDoc(BaseHandler):
                 all_imports.append(temp_dict)
             return self.write(escape.json_encode(all_imports))
 
-    @userLevel6
+    @userLevel7
     async def post(self):
         action = self.get_argument('action', None)
         if action == "update_import_status":
