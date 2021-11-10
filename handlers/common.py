@@ -830,7 +830,7 @@ class ExamArticle(BaseHandler):
         if action is None:
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT L0.id AS l0_id, L2.id AS l2_id, L0.exam_name AS l0_name, L2.exam_name AS l2_name, EEAD.seo_post_title
+                    SELECT L0.id AS l0_id, L2.id AS l2_id, L0.exam_name AS l0_name, L2.exam_name AS l2_name, EEAD.seo_post_title, EEAD.visibility
                     FROM eg_exams AS L2
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id 
@@ -840,12 +840,18 @@ class ExamArticle(BaseHandler):
                 db_result = await connection.fetchrow(q, url_slug)
             
             if db_result:
+                l2_url = '/tests/%s/%s' % (db_result['l2_id'], seo_transform(db_result['l2_name']))
+
+                # If article is not published then we redirect to respective L2 page
+                if db_result['visibility'] != 9:
+                    return self.redirect(l2_url)
+
                 data = {
                     'L0_name': db_result['l0_name'],
                     'L2_name': db_result['l2_name'],
                     'L0_id': db_result['l0_id'],
                     'L0_url': seo_transform(db_result['l0_name']),
-                    'L2_url': '/tests/%s/%s' % (db_result['l2_id'], seo_transform(db_result['l2_name'])),
+                    'L2_url': l2_url,
                     'seo_post_title': db_result['seo_post_title']
                 }
 
