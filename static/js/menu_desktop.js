@@ -627,6 +627,10 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
         }
 
         function generateHTMLforMenu(exam_data) {
+            let custom_header_class = '';
+            if ($('#Tst_Fixed_navbar').css("background-color") !== 'rgb(255, 255, 255)'){
+                custom_header_class = 'custom_header'
+            }
             let html = '',
                 main_menu_html = '',
                 sub_menu_html = '',
@@ -668,7 +672,7 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
 
                 html = `
                     <li class="dropdown menu-large">
-                        <a class="dropdown-toggle exam-head" data-toggle="dropdown"> Exams
+                        <a class="dropdown-toggle exam-head ${custom_header_class}" data-toggle="dropdown"> Exams
                             <span style="padding-left: 5px;">
                                 <i class="fa fa-chevron-right fa-rotate-90" aria-hidden="true" style="font-size: 10px;"></i>
                             </span>
