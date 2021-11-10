@@ -869,7 +869,7 @@ class ExamArticle(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT post_title, post_sidebar_title, post_body, seo_post_title, last_update::TEXT
+                    SELECT post_title, post_sidebar_title, post_body, seo_post_title, meta_tags_data, last_update::TEXT
                     FROM eg_l2_exam_article_data
                     WHERE post_url_slug = $1 AND visibility = 9;
                     '''
@@ -892,6 +892,7 @@ class ExamArticle(BaseHandler):
                     "post_body": db_result_article_details['post_body'],
                     "date_published": db_result_article_details['last_update'],
                     "seo_post_title": db_result_article_details['seo_post_title'],
+                    "meta_tags_data": db_result_article_details['meta_tags_data'],
                     "author_name" : 'Aman Rai',
                     "author_pic" : '/static/images/pr.png?v=d1aa71ace92cbf282661374e0d2ca789'
                 }
