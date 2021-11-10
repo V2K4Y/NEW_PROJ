@@ -415,6 +415,7 @@ body {
 .exams_description {
   height: 100%;
   padding: 0 0 0 5px;
+  font-family: 'Roboto';
 }
 .exams_description a {
   cursor: pointer;
