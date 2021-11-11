@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdn.plyr.io/3.6.9/plyr.css" />
+    <style>
+        body {
+            margin: auto;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="video_container">
+    </div>
+</body>
+<script src="https://cdn.plyr.io/3.6.9/plyr.polyfilled.js"></script>
+<script>
+    window.onload = createLiveClassPlayer;
+    function createLiveClassPlayer() {
+        const digest = JSON.parse(atob(new URLSearchParams(window.location.search).get('digest')));
+        let html = `
+            <video>
+                <source src="${digest.temp_link}" type="video/${digest.container_format}" />
+            </video>`;
+        document.getElementById('video_container').innerHTML = html;
+        let player = new Plyr(document.getElementsByTagName("video")[0], {
+            'duration': digest.duration_seconds,
+            /*
+            We have explicitly removed 2 controls: "fullscreen" and "pip" for below reasons:
+                • "fullscreen" has been removed because now we are explicitly setting the height of the container such that it
+                  will look like video is already in full screen. This was required because the defualt height of the container
+                  was getting more than the height of the screen and wouldn't look good until user switched to the full-screen mode.
+
+                • "pip" is also removed because it wouldn't make sense when opened in android web-view.
+            */
+            'controls': ['play-large', 'play', 'progress', 'current-time', 'mute', 'volume', 'captions', 'settings', 'airplay']
+        });
+        player.on('ready', event => {
+            // Explicitly set the height of the container to full screen to improve WebView opening experience in Android.
+            // The default library behaviour set the height larger than the size of the screen.
+            document.getElementsByClassName("plyr__video-wrapper")[0].style.height = `${window.innerHeight}px`;
+        });
+    }
+</script>
+
+</html>
