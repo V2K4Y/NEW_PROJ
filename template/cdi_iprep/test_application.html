@@ -72,23 +72,27 @@ Moengage.add_user_attribute("last_attempted_test_id", location.pathname.split("/
 </div>
 </div>
 <div class="NwQs_ExamTopic NwQs_ExTiming NwQs_exam_hedaer" style="border-bottom: 1px solid #E6E6E6; z-index: 999999;">
-<div class="NwQs_ExamNameTab" style="width:40%;padding-top: 11px;">
+<div class="NwQs_ExamNameTab" style="width:42%;padding-top: 11px;">
 <a class="NwQs_logo_image" href="#"> <img src="/static/cdi_iprep/images/logo.svg" class="img-responsive" alt="logo"></a>
 <span class="NwQs_QuesPaperName NwQs_marking" style="font-weight: bold;" ng-bind="test_name"></span>
 <img ng-if="insideInstruction" src="/static/cdi_iprep/images/notification.svg" style="float: right;
 position: relative;left: 149%;" class="img-responsive" alt="notification"></a>
 </div>
-<div style="position: relative; left: 40%; top: 3px;" ng-if="test_status != 0 && display_time && (!test_data.sec_timing || test_mode)" class="NwQs_marking_time">
+<div style="position: relative; left: 38%; top: 3px;" ng-if="test_status != 0 && display_time && (!test_data.sec_timing || test_mode)" class="NwQs_marking_time">
     <img style="position: relative; top: -4px;" src="/static/cdi_iprep/images/timer.svg" alt="timer"></a>
-    <span ng-bind="display_time" style="color: #FF6F6F; display: inline-block; font-size: 18px;">
-        
-      </span>
+    <span ng-if="!isShowRed" style="color: #C9C9C9; display: inline-block; font-size: 18px;">
+        {{!display_time}} 
+    </span>
+    <span ng-if="isShowRed" style="color: #FF6F6F; display: inline-block; font-size: 18px;">
+      {{!display_time}} 
+  </span>
+
     
 </div>
 <p ng-if="test_status != 0 && display_time && (test_data.sec_timing && !test_mode)" class="NwQs_marking_time"><span ng-bind="vernacularStaticTextContent['feature_text'][1]"></span><span ng-bind="display_time"></span></p>
 <div class="NwQs_langS" style="float: right; position: relative; top: 10px;" ng-show="test_status != 0">
 <a class="NwQs_marking toogleScrBtn calculator-icon" ng-show="custom_features.show_calculator" ng-bind="vernacularStaticTextContent['feature_text'][2]"></a>
-<a ng-click="toggleFullScreen(document.documentElement)" class="NwQs_marking toogleScrBtn"><span ng-if="!isFullScreen()" style="font-size: 16px;" ng-bind="vernacularStaticTextContent['feature_text'][3]"></span><span ng-if="isFullScreen()" ng-bind="vernacularStaticTextContent['feature_text'][4]"></span></a>
+<a ng-click="toggleFullScreen(document.documentElement)" style="margin: 0; padding-left: 0; padding-right: 0;" class="NwQs_marking toogleScrBtn"><span ng-if="!isFullScreen()" style="font-size: 16px;color: #212121;font-weight: 500;" ng-bind="vernacularStaticTextContent['feature_text'][3]"></span><span ng-if="isFullScreen()" ng-bind="vernacularStaticTextContent['feature_text'][4]"></span></a>
 </div>
 </div>
 <div class="SectionFirst" ng-show="test_status != 0">  
@@ -104,21 +108,21 @@ position: relative;left: 149%;" class="img-responsive" alt="notification"></a>
 
 </div>
 <div class="section_name_class">
-<p ng-bind="vernacularStaticTextContent['feature_text'][5]" style="font-size: 18px; display: inline;"></p>
- <span ng-bind="show_questions.sec_name[defaultLangINT]" style="font-size: 18px; font-weight: bold;"></span>
+<p ng-bind="vernacularStaticTextContent['feature_text'][5]" style="font-size: 18px; display: inline; font-family: inter;"></p>
+ <span ng-bind="show_questions.sec_name[defaultLangINT]" style="font-size: 18px; font-weight: bold; font-family: inter;"></span>
 </div>
 <div class="quest_nobs_details">
-<ul class="question_nob_list" style="width: 102%; position: relative;">
+<ul class="question_nob_list" style="width: 107%; position: relative; border-bottom: 1px solid #C9C9C9; height: 168px;">
 <li ng-init="in = 1" ng-repeat="q_i_count in show_questions['sec_questions']" ng-class="get_SLA_question(show_questions.sec_id, q_i_count['qid'])" ng-style="get_stat_of_question(show_questions.sec_id, q_i_count['qid'])" ng-click="show_pin_q(in + $index, show_questions.sec_id, q_i_count['qid'])" ng-bind="in + $index"></li>
 </ul>
-<ul class="ques_ans_details" style="margin-bottom: 48%;">
+<ul class="ques_ans_details" style="margin-bottom: 22%;">
     <li><span class="green" ng-bind="user_input_arr[currentSecIndex].counterN.counterAT"></span>
-      <p style="position: relative; top: -22px;font-size: 16px;left: 11px;">{{!vernacularStaticTextContent['ques_ans_details'][0]}}</p>
+      <p style="position: relative; top: -22px;font-size: 16px;left: 11px; color: #212121;">{{!vernacularStaticTextContent['ques_ans_details'][0]}}</p>
     </li>
-    <li><span class="yellow" ng-bind="user_input_arr[currentSecIndex].counterN.counterSL"></span><p style="position: relative; top: -22px;font-size: 16px;left: 11px;">{{!vernacularStaticTextContent['ques_ans_details'][1]}}</p></li></span></li>
-    <li><span class="red" ng-bind="user_input_arr[currentSecIndex].counterN.counterNA"></span><p style="position: relative; top: -22px;font-size: 16px;left: 11px;">{{!vernacularStaticTextContent['ques_ans_details'][3]}}</p></span></li>
-    <li><span class="yellow-ans" ng-bind="user_input_arr[currentSecIndex].counterN.counterNV"></span><p style="position: relative; top: -22px;font-size: 16px;left: 11px;">{{!vernacularStaticTextContent['ques_ans_details'][2]}}</p></span></li>
-    <li style="width:100%;"><span class="yellow-ans" ng-bind="user_input_arr[currentSecIndex].counterN.counterSLA"></span><p style="position: relative; top: -22px;font-size: 16px;left: 11px;">{{!vernacularStaticTextContent['ques_ans_details'][4]}}</p></span></li>
+    <li><span class="yellow" ng-bind="user_input_arr[currentSecIndex].counterN.counterSL"></span><p style="position: relative; top: -22px;font-size: 16px;left: 11px;color: #212121;">{{!vernacularStaticTextContent['ques_ans_details'][1]}}</p></li></span></li>
+    <li><span class="red" ng-bind="user_input_arr[currentSecIndex].counterN.counterNA"></span><p style="position: relative; top: -22px;font-size: 16px;left: 11px;color: #212121;">{{!vernacularStaticTextContent['ques_ans_details'][3]}}</p></span></li>
+    <li><span class="yellow-ans" ng-bind="user_input_arr[currentSecIndex].counterN.counterNV"></span><p style="position: relative; top: -22px;font-size: 16px;left: 11px;color: #212121;">{{!vernacularStaticTextContent['ques_ans_details'][2]}}</p></span></li>
+    <li style="width:100%;"><span class="yellow-ans" ng-bind="user_input_arr[currentSecIndex].counterN.counterSLA"></span><p style="position: relative; top: -22px;font-size: 16px;left: 11px;color: #212121;">{{!vernacularStaticTextContent['ques_ans_details'][4]}}</p></span></li>
     </ul>
 <div class="NwQs_report_submit">
 <div class="question_NextBtn">
@@ -133,11 +137,11 @@ position: relative;left: 149%;" class="img-responsive" alt="notification"></a>
 <div id="main" style="position: relative; left: 300px;">
 <div class="NwQs_ExamTopic">
 <div class="NwQs_ExamNameTab">
-<span class="NwQs_sectionText" style="font-weight: 18px;" ng-bind="vernacularStaticTextContent['feature_text'][7]"></span>
+<span class="NwQs_sectionText" style="font-size: 18px;color: #212121;font-family: 'Inter' !important;" ng-bind="vernacularStaticTextContent['feature_text'][7]"></span>
 <div class="NwQs_ExamName_scroll">
 <button class="NwQs_Exname" title="{{!sec['sec_name'][viewLangInt]}}" ng-init="sec_count=0" ng-repeat="sec in sections" ng-click="load_questions(sec_count+$index)" ng-class="(show_questions.sec_id==sec.sec_id)?'active':''" ng-disabled="test_data.sec_timing && !section_timer_flag && show_questions.sec_id!=sec.sec_id">
 <i ng-if="test_data.sec_timing && !section_timer_flag && show_questions.sec_id!=sec.sec_id" class="fa fa-lock"></i>
-<span ng-bind="sec['sec_name'][viewLangInt]"></span>
+<span ng-bind="sec['sec_name'][viewLangInt]" style="font-weight: bold; font: size 18px;"></span>
 </button>
 </div>
 <div class="NwQs_paddles">
@@ -162,15 +166,15 @@ position: relative;left: 149%;" class="img-responsive" alt="notification"></a>
 <div class="NwQs_ExamTopic NwQs_ExTiming" style="padding:1px; background: #F3F3F3 !important" ng-show="!insideInstruction">
 <div class="NwQs_ExamNameTab">
 <ul class="ques_paper_breadcrumb" style="padding:0px 23px;">
-<li><h4><b><span ng-bind="vernacularStaticTextContent['feature_text'][9]"></span><span ng-bind="q_no_count"></span>:</b></h4></li>
+<li><h4><b style="font-size: 18px;font-family: Inter !important;color: #212121;"><span ng-bind="vernacularStaticTextContent['feature_text'][9]"></span><span ng-bind="q_no_count"></span>:</b></h4></li>
 
 </ul>
 </div>
 <div class="NwQs_langS">
-<p class="NwQs_marking" style="font-size: 16px;"><span ng-bind="vernacularStaticTextContent['feature_text'][10]"></span><span style="font-family:Inter;" ng-bind="questionTimer"></span></p>
-<p class="NwQs_marking" style="font-size: 16px;"><span ng-bind="vernacularStaticTextContent['feature_text'][11]"></span><span class="NwQs_posMark" ng-bind="'+'+show_single_question['max_marks']"></span> <span class="NwQs_negMark" ng-bind="'-'+show_single_question['neg_marks']"></span></p>
+<p class="NwQs_marking" style="font-size: 16px;font-weight: 500;"><span ng-bind="vernacularStaticTextContent['feature_text'][10]"></span><span style="font-family:Inter;" ng-bind="questionTimer"></span></p>
+<p class="NwQs_marking" style="font-size: 16px; font-weight: 500;"><span ng-bind="vernacularStaticTextContent['feature_text'][11]"></span><span class="NwQs_posMark" ng-bind="'+'+show_single_question['max_marks']"></span> <span class="NwQs_negMark" ng-bind="'-'+show_single_question['neg_marks']"></span></p>
 <div ng-if="!hideReportButton" class="NwQsExplore_modal" ng-click="showReport=true">
-    <span style="font-size: 16px;" class="NwQs_marking" ng-bind="vernacularStaticTextContent['feature_text'][12]"></span></div>
+    <span style="font-size: 16px; font-weight: 500;" class="NwQs_marking" ng-bind="vernacularStaticTextContent['feature_text'][12]"></span></div>
 </div>
 </div>
 <div class="NwQs_ExamTopic NwQs_ExTiming text-center" style="padding:1px;" ng-show="insideInstruction">
@@ -185,7 +189,7 @@ position: relative;left: 149%;" class="img-responsive" alt="notification"></a>
 <p class="ques_heading_text" ng-bind-html="toTrustedHTML(nbspToSpace(show_single_question['que'][viewLangInt]['q_string']))"></p>
 <ul class="quest_ans_click" ng-if="show_single_question.qtmpl == 1 || show_single_question.qtmpl == 3">
 <li style="margin-right: 3%; margin-top: 3%;" id="ch_{{!count+$index}}" ng-click="selectOption($event)" ng-repeat="ans in show_single_question['que'][viewLangInt]['q_option'] track by $index">
-  <label style="padding-top: 10px; padding-bottom: 9px;">
+  <label style="padding-top: 10px; padding-bottom: 9px;" id="{{!show_single_question['qid']}}">
     <input type="radio"
      style="position: relative;top: 29px; left: -6px;"
     name="rdoAnswers" value="ch_{{!count+$index}}" ng-checked="get_answer(show_questions.sec_id, show_single_question['qid'], count+$index)" id="ans_{{!show_single_question['qid']+$index}}" />
@@ -196,13 +200,13 @@ position: relative;left: 149%;" class="img-responsive" alt="notification"></a>
   </label></li>
 </ul>
 <ul class="quest_ans_click" ng-if="show_single_question.qtmpl == 2">
-<li ng-repeat="ans in show_single_question['que'][viewLangInt]['q_option'] track by $index">
+<li style="margin-right: 3%; margin-top: 3%;" id="ch_{{!count+$index}}" ng-click="selectOption($event)" ng-repeat="ans in show_single_question['que'][viewLangInt]['q_option'] track by $index">
 <label style="padding-top: 10px; padding-bottom: 9px;">
-  <input type="checkbox" name="checkAnswers[]" value="ch_{{!count+$index}}" ng-checked="get_answer(show_questions.sec_id, show_single_question['qid'], count+$index)" id="ans_{{!show_single_question['qid']+$index}}" />
+  <input type="radio" style="position: relative;top: 29px; left: -6px;" name="checkAnswers[]" value="ch_{{!count+$index}}" ng-checked="get_answer(show_questions.sec_id, show_single_question['qid'], count+$index)" id="ans_{{!show_single_question['qid']+$index}}" />
   <span style="position: relative;top: 22px; left: -25px; ">
     {{!$index == 0 ? 'a' : $index == 1 ? 'b' : $index == 2 ? 'c' : $index == 3 ? 'd' : 'e'}}
     </span>
-  <label for="ans_{{!show_single_question['qid']+$index}}" ng-bind-html="toTrustedHTML(ans)"></label></label>
+  <label style="padding-left: 5%;" for="ans_{{!show_single_question['qid']+$index}}" ng-bind-html="toTrustedHTML(ans)"></label></label>
 </li>
 </ul>
 <ul class="quest_ans_click" ng-if="show_single_question.qtmpl == 4">
@@ -250,7 +254,7 @@ position: relative;left: 149%;" class="img-responsive" alt="notification"></a>
 <div class="NwQs_QuesFormatTwo" ng-if="show_single_question['que'][viewLangInt]['fname'] || show_single_question['pid']" >
 <div class="NwQs_FormatLeftPart" ng-if="show_single_question['que'][viewLangInt]['fname']">
 <h5><b><u ng-bind="vernacularStaticTextContent['comprehension']"></u></b></h5>
-<iframe iframe-set-dimensions-onload ng-src="{{! 'static/media/qdump/' + show_single_question['fid'] + '/' + show_single_question['que'][viewLangInt]['fname'] }}" width="100%">
+<iframe iframe-set-dimensions-onload ng-src="{{! 'static/media/qdump/' + show_single_question['fid'] + '/' + show_single_question['que'][viewLangInt]['fname'] }}" width="50%">
 <p ng-bind="vernacularStaticTextContent['browser_not_support_1']"></p>
 </iframe>
 </div>
@@ -262,12 +266,21 @@ position: relative;left: 149%;" class="img-responsive" alt="notification"></a>
 <h5 class=""><b><u ng-bind="vernacularStaticTextContent['question']"></u></b></h5>
 <p class="ques_heading_text" ng-bind-html="toTrustedHTML(nbspToSpace(show_single_question['que'][viewLangInt]['q_string']))"></p>
 <ul class="quest_ans_click" ng-if="show_single_question.qtmpl == 1 || show_single_question.qtmpl == 3">
-<li ng-repeat="ans in show_single_question['que'][viewLangInt]['q_option'] track by $index"><label style="padding-top: 10px; padding-bottom: 9px;"><input type="radio" name="rdoAnswers" value="ch_{{!count+$index}}" ng-checked="get_answer(show_questions.sec_id, show_single_question['qid'], count+$index)" id="ans_{{!show_single_question['qid']+$index}}" /><label for="ans_{{!show_single_question['qid']+$index}}" ng-bind-html="toTrustedHTML(ans)"></label></label></li>
+<li style="margin-right: 3%; margin-top: 3%;" id="ch_{{!count+$index}}" ng-click="selectOption($event)" ng-repeat="ans in show_single_question['que'][viewLangInt]['q_option'] track by $index">
+  <label style="padding-top: 10px; padding-bottom: 9px;">
+    <input type="radio" style="position: relative;top: 29px; left: -6px;" name="rdoAnswers" value="ch_{{!count+$index}}" ng-checked="get_answer(show_questions.sec_id, show_single_question['qid'], count+$index)" id="ans_{{!show_single_question['qid']+$index}}" />
+    <span style="position: relative;top: 22px; left: -25px; ">
+      {{!$index == 0 ? 'a' : $index == 1 ? 'b' : $index == 2 ? 'c' : $index == 3 ? 'd' : 'e'}}
+      </span>
+    <label style="padding-left: 5%;" for="ans_{{!show_single_question['qid']+$index}}" ng-bind-html="toTrustedHTML(ans)"></label>
+  </label>
+</li>
 </ul>
 <ul class="quest_ans_click" ng-if="show_single_question.qtmpl == 2">
 <li ng-repeat="ans in show_single_question['que'][viewLangInt]['q_option'] track by $index">
 <label style="padding-top: 10px; padding-bottom: 9px;">
-  <input type="checkbox" name="checkAnswers[]" value="ch_{{!count+$index}}" ng-checked="get_answer(show_questions.sec_id, show_single_question['qid'], count+$index)" id="ans_{{!show_single_question['qid']+$index}}" /><label for="ans_{{!show_single_question['qid']+$index}}" ng-bind-html="toTrustedHTML(ans)"></label></label>
+  <input type="checkbox" name="checkAnswers[]" value="ch_{{!count+$index}}" ng-checked="get_answer(show_questions.sec_id, show_single_question['qid'], count+$index)" id="ans_{{!show_single_question['qid']+$index}}" />
+  <label for="ans_{{!show_single_question['qid']+$index}}" ng-bind-html="toTrustedHTML(ans)"></label></label>
 </li>
 </ul>
 <ul class="quest_ans_click" ng-if="show_single_question.qtmpl == 4">
@@ -324,16 +337,26 @@ position: relative;left: 149%;" class="img-responsive" alt="notification"></a>
 <div class="NwQs_Content_Open">
 <div class="scrollIns_Section_first" ng-show="instructionPage == 1">
 <div>
-<ol class="ts_inst_list">
-<li ng-repeat="list1 in all_lang_instructions.page_1.list_1[viewLang]" ng-bind="$index==0?list1+' ' + min_converter(test_data['test_time']):list1"></li>
-</ol>
-<ul class="ts_inst_quest_instrcn">
-<li ng-repeat="list2 in all_lang_instructions.page_1.list_2[viewLang]">
-    <span ng-style="{'background-color': $index==0?'#57bd72':$index==1?'#da5450':$index==4?'white':'#eeca38'}" class="iid" ng-class="$index==3?'yellow-iid':''"></span><span ng-bind="list2"></span></li>
+  <ol class="ts_inst_list">
+    <li ng-repeat="list1 in all_lang_instructions.page_1.list_1[viewLangINS]" ng-bind="$index==0?list1+' ' + test_time_default:list1"></li>
+    </ol>
+    <ul class="ts_inst_quest_instrcn">
+    <li ng-repeat="list2 in all_lang_instructions.page_1.list_2[viewLangINS]">
+        
+        <span 
+        ng-style="$index==0 ? {'background-color':'#F8FFFD','border': '1px solid #22C59B','border-radius': '4px'} : 
+                $index==1 ? {'background-color':'#f7ecee','border': '1px solid #FF7575','border-radius': '4px'} :
+                $index==2 ? {'background-color':'#FFF8DF','border': '1px solid #FDC500','border-radius': '4px'} : 
+                $index==3 ? {'background-color':'#F8FFFD','border': '1px solid #22C59B','border-radius': '4px'} :
+                {'background-color':'#F3F3F3','border': '1px solid #C9C9C9','border-radius': '4px'}" class="iid"></span>
+    
+        <span ng-bind="list2"></span>
+    
+    </li>
+    </ul>
 
-</ul>
 </div>
-</div>
+</div>  
 <div class="scrollIns_Section_Second" ng-show="instructionPage == 2">
 <div class="Second_pgInstruction">
 <p class="ques_heading_text" ng-bind="all_lang_instructions.page_2.ins_1[viewLang]"></p>
@@ -382,18 +405,18 @@ position: relative;left: 149%;" class="img-responsive" alt="notification"></a>
 </div>
 </div>
 </div>
-<div class="NwQs_stickyDiv" ng-show="!insideInstruction" style="left: 300px;">
+<div class="NwQs_stickyDiv" id="NwQs_footer" ng-show="!insideInstruction" style="left: 300px;">
 <div class="row">
 <div class="stickyDiv_left" style="position: relative; left: 2%;">
-<button type="button" style="width: 286px;" class="btn markButtons" ng-click="solve_q_later(show_questions.sec_id, q_no_count - 1, show_single_question['qid'], show_single_question['q_option'].length)" ng-bind="vernacularStaticTextContent['change_inst_page'][0]"></button>
-<button type="button" style="width: 190px; border: 1px solid #9E9E9E;color: #9E9E9E;" class="btn markButtons" ng-click="clear_response(show_single_question.qtmpl)" ng-bind="vernacularStaticTextContent['change_inst_page'][1]"></button>
+<button type="button" style="width: 286px; font-size: 20px;font-weight: 500;" class="btn markButtons" ng-click="solve_q_later(show_questions.sec_id, q_no_count - 1, show_single_question['qid'], show_single_question['q_option'].length)">Mark for Review and Next</button>
+<button type="button" style="width: 190px; font-size: 20px;font-weight: 500; border: 1px solid #9E9E9E;color: #9E9E9E;" class="btn markButtons" ng-click="clear_response(show_single_question.qtmpl)" ng-bind="vernacularStaticTextContent['change_inst_page'][1]"></button>
 </div>
 <div class="stickyDiv_right" style="padding-right: 3%;">
-<button type="button" class="btn NwQs_ResponseBtn save_next_ques" ng-click="save_next(show_questions.sec_id, q_no_count - 1, show_single_question['qid'], show_single_question['q_option'].length)" ng-bind="vernacularStaticTextContent['change_inst_page'][2]"></button>
+<button type="button" style="font-family: inter; font-size: 20px;font-weight: 500;" class="btn NwQs_ResponseBtn save_next_ques" ng-click="save_next(show_questions.sec_id, q_no_count - 1, show_single_question['qid'], show_single_question['q_option'].length)">Save and Next</button>
 </div>
 </div>
 </div>
-<div class="NwQs_stickyDiv" ng-show="insideInstruction">
+<div class="NwQs_stickyDiv" style="left: 300px;" ng-show="insideInstruction">
 <div class="row">
 <div class="stickyDiv_left">
 <button type="button" class="btn NwQs_ResponseBtn" ng-click="changeInstructionPage(1)" ng-disabled="!(instructionPage == 2)" ng-bind="vernacularStaticTextContent['change_inst_page'][3]"></button>
@@ -459,8 +482,8 @@ position: relative;left: 149%;" class="img-responsive" alt="notification"></a>
 </div>
 <div class="report_submit testConf">
 
-<button class="no_conf" style="width: 70px;border-radius: 8px;background-color: #FFDCDC;color: #FF0000;border: none;" type="button" ng-click="checkOnSubmitTestConf(0)" ng-bind="vernacularStaticTextContent['section_text'][5]"></button>
-<button class="yes_conf yes" style="width: 70px;border-radius: 8px;background-color: #F3F9FF;color: #0070FF;border: none;" type="submit" ng-bind="vernacularStaticTextContent['section_text'][4]"></button>
+<button class="no_conf" style="width: 70px;border-radius: 8px;background-color: #FFDCDC;color: #FF0000;border: none; font-size: 20px; font-weight: 500;" type="button" ng-click="checkOnSubmitTestConf(0)" ng-bind="vernacularStaticTextContent['section_text'][5]"></button>
+<button class="yes_conf yes" style="width: 70px;border-radius: 8px;background-color: #F3F9FF;color: #0070FF;border: none; font-size: 20px; font-weight: 500;" type="submit" ng-bind="vernacularStaticTextContent['section_text'][4]"></button>
 
 </div>
 </form>
@@ -473,36 +496,36 @@ position: relative;left: 149%;" class="img-responsive" alt="notification"></a>
 <div class="ques_reviewModal" ng-if="testSubmitted">
 <div class="ques_review_modal-content" style="width: 651px;height: 453px;">
 <div class="ques_review_modal-header">
-<h3 style="font-size: 18px;" ng-bind="vernacularStaticTextContent['section_text'][6]"></h3>
-<p style="font-size: 16px;" ng-bind="vernacularStaticTextContent['section_text'][7]">
+<h3 style="font-size: 18px; font-weight: 500;" ng-bind="vernacularStaticTextContent['section_text'][6]"></h3>
+<p style="font-size: 16px; color: #666666; width: 522px;" ng-bind="vernacularStaticTextContent['section_text'][7]">
 </p>
 </div>
 <div class="ques_review_modal-body">
 <table class="table ques_review_tabel">
 <tbody>
 <tr>
-<th style="font-size: 16px;" ng-bind="vernacularStaticTextContent['ques_review'][0]"></th>
-<td><span ng-bind="total_counter.total"></span></td>
+<th style="font-size: 16px; color: #212121; float: right; width: 69%;" ng-bind="vernacularStaticTextContent['ques_review'][0]"></th>
+<td style="font-size: 16px;font-weight: bold;"><span ng-bind="total_counter.total"></span></td>
 </tr>
 <tr>
-<th style="font-size: 16px;" ng-bind="vernacularStaticTextContent['ques_review'][1]"></th>
-<td><span ng-bind="total_counter.attempted"></span></td>
+<th style="font-size: 16px; color: #212121; float: right;width: 69%;" ng-bind="vernacularStaticTextContent['ques_review'][1]"></th>
+<td style="font-size: 16px;font-weight: bold;"><span ng-bind="total_counter.attempted"></span></td>
 </tr>
 <tr>
-<th style="font-size: 16px;" ng-bind="vernacularStaticTextContent['ques_review'][2]"></th>
-<td><span ng-bind="total_counter.not_attempted"></span></td>
+<th style="font-size: 16px;color: #212121; float: right; width: 69%;" ng-bind="vernacularStaticTextContent['ques_review'][2]"></th>
+<td style="font-size: 16px;font-weight: bold;"><span ng-bind="total_counter.not_attempted"></span></td>
 </tr>
 <tr>
-<th style="font-size: 16px;" ng-bind="vernacularStaticTextContent['ques_review'][3]"></th>
-<td><span ng-bind="total_counter.solve_later"></span></td>
+<th style="font-size: 16px;color: #212121; float: right; width: 69%;" ng-bind="vernacularStaticTextContent['ques_review'][3]"></th>
+<td style="font-size: 16px;font-weight: bold;"><span ng-bind="total_counter.solve_later"></span></td>
 </tr>
 <tr>
-<th style="font-size: 16px;" ng-bind="vernacularStaticTextContent['ques_review'][4]"></th>
-<td><span ng-bind="total_counter.solve_later_answered"></span></td>
+<th style="font-size: 16px; color: #212121; float: right; width: 69%;" ng-bind="vernacularStaticTextContent['ques_review'][4]"></th>
+<td style="font-size: 16px;font-weight: bold;"><span ng-bind="total_counter.solve_later_answered"></span></td>
 </tr>
 <tr>
-<th style="font-size: 16px;" ng-bind="vernacularStaticTextContent['ques_review'][5]"></th>
-<td><span ng-bind="total_counter.not_visited"></span></td>
+<th style="font-size: 16px; color: #212121;float: right; width: 69%;" ng-bind="vernacularStaticTextContent['ques_review'][5]"></th>
+<td style="font-size: 16px;font-weight: bold;"><span ng-bind="total_counter.not_visited"></span></td>
 </tr>
 </tbody>
 </table>

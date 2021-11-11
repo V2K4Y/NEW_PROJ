@@ -10173,7 +10173,7 @@ details summary::-webkit-details-marker {
 }
 
 .edith .text-gray-800 {
-    color: #5a5c69 !important;
+    /* color: #5a5c69 !important; */
 }
 
 .edith .text-gray-900 {

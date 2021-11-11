@@ -176,9 +176,15 @@ class ECatalog_L1Single(BaseHandler):
             'current_year': datetime.now().year
         }
         if self.isMobile():
-            self.render('mobile/ecatalog_L1Single.html', data=data, r_data=self.eg_hosttable_meta)
+            if self.eg_hosttable_prefix == 369:
+                self.render('cdi_iprep/mobile/ecatalog_L1Single.html', data=data, r_data=self.eg_hosttable_meta)
+            else:
+                self.render('mobile/ecatalog_L1Single.html', data=data, r_data=self.eg_hosttable_meta)
         else:
-            self.render('ecatalog_L1Single.html', data=data, r_data=self.eg_hosttable_meta)
+            if self.eg_hosttable_prefix == 369:
+                self.render('cdi_iprep/ecatalog_L1Single.html', data=data, r_data=self.eg_hosttable_meta)
+            else:
+                self.render('ecatalog_L1Single.html', data=data, r_data=self.eg_hosttable_meta)
 
 
 class ECatalog_L2Single(BaseHandler):

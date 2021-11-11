@@ -417,7 +417,11 @@
             }
 
             $scope.show_test_data_in_full_screen = async function() {
+                
+                var sidebar = document.getElementById('reportsidenav')
+			    sidebar.style.display = "none";
                 $('header').hide();
+                $('reportsidenav').hide();
                 $('footer').hide();
                 $('.TSeries_Breadcrumb').hide();
                 $('.test_report_start').hide();
@@ -760,8 +764,7 @@
 
 
                         // CHARTS
-                        (Chart.defaults.global.defaultFontFamily = "Nunito"),
-                        '-apple-system,system-ui,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
+                        (Chart.defaults.global.defaultFontFamily = "Inter");
                         Chart.defaults.global.defaultFontColor = "#858796";
                         Chart.defaults.global.legend.labels.usePointStyle = true;
                         // Donut chart
