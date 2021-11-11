@@ -321,3 +321,15 @@ function getPaginationArrayWithDots(current, last) {
     }
     return paginationData;
 }
+function decodeStringToObject(str) {
+    let json_str = decodeURIComponent(escape(atob(str)));
+    return JSON.parse(json_str);
+}
+
+//############################## EVENT LISTENER FUNCTIONS #############################################
+
+// Attach event listener to destroy video player instance when modal is getting closed
+$('#video_player_modal').on('hide.bs.modal', function (e) {
+    VIDEO_PLAYER_INSTANCE.destroy();
+    $("#video_player_modal .modal-body").html("");
+})
