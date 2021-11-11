@@ -136,43 +136,18 @@ function directGoLive() {
         return;
     }
 
-    // Start load animation
-    toggleLoadAnimation(document.getElementById("card_live_classes"), "on");
-
     let user_batch_id = form_node.find("select[name='user_batch']").val();
     let lecture_name = form_node.find("input[name='lecture_name']").val().trim();
     let recording_enabled = form_node.find("input[name='checkbox_enable_recording']").is(':checked');
-    getLiveClasUrl(false, null, user_batch_id, lecture_name, recording_enabled).done(function (resp) {
-        if (resp.status) {
-            showUpdateScheduledClassesCard();
-            window.open(resp.result.data, '_blank');
-        } else {
-            alert(resp.msg);
-        }
-    }).fail(function () {
-        alert("Server side error");
-    }).always(function () {
-        toggleLoadAnimation(document.getElementById("card_live_classes"), "off");
-    });
+    openLiveClass(false, null, user_batch_id, lecture_name, recording_enabled);
 }
 
 function openScheduledClass(live_class_schedule_id) {
-    toggleLoadAnimation(document.getElementById("card_scheduled_classes"), "on");
-    getLiveClasUrl(true, live_class_schedule_id).done(function (resp) {
-        if (resp.status) {
-            window.open(resp.result.data, '_blank');
-        } else {
-            alert(resp.msg);
-        }
-    }).fail(function () {
-        alert("Server side error");
-    }).always(function () {
-        toggleLoadAnimation(document.getElementById("card_scheduled_classes"), "off");
-    });
+    openLiveClass(true, live_class_schedule_id);
 }
 
-function getLiveClasUrl(opening_prescheduled = false, live_class_schedule_id = null, user_batch_id = null, lecture_name = null, recording_enabled = null) {
-    // If we are opening pre-scheduled classes, i.e. "opening_prescheduled", the only key that matters is "live_class_schedule_id"
+function openLiveClass(opening_prescheduled = false, live_class_schedule_id = null, user_batch_id = null, lecture_name = null, recording_enabled = null) {
+    // If we are opening pre-scheduled classes, i.e. "opening_prescheduled" is "true", the only key that matters is "live_class_schedule_id"
     // Hence everything else apart from that case is written in "else" block of first "if"
     let request_ds = {
         action: 'get_live_class_url'
@@ -192,8 +167,40 @@ function getLiveClasUrl(opening_prescheduled = false, live_class_schedule_id = n
             request_ds['recording_enabled'] = 1;
         }
     }
+    // If the window was opened inside the WebView, then it should be passed in the request, so that correct response data-structure can be obtained as per the requirement.
+    if (IS_ANDROID_WEBVIEW) {
+        // Also checking if the necessary interface exists to start the Zoom meeting from WebView. Otherwise if the developer has not implemented it, there is no point to do an API call as well.
+        if (typeof startZoomMeetingFromWebView !== "function") {
+            return alert("Required function interface to start the meeting not found.");
+        }
+        request_ds['is_android_webview'] = true;
+    }
+
+    // Start load animation
+    let toggle_animation_card_id = opening_prescheduled ? 'card_scheduled_classes' : 'card_live_classes';
+    toggleLoadAnimation(document.getElementById(toggle_animation_card_id), "on");
+
     let url = "/wl_admin/live_classes";
-    return $.post(url, request_ds);
+    $.post(url, request_ds, function (resp) {
+        if (resp.status) {
+            if(!opening_prescheduled) {
+                // When we were not opening a pre-scheduled class, this implies that we were directly going live, and hence we should update the scheduled classes card as well.
+                showUpdateScheduledClassesCard();
+            }
+            if (IS_ANDROID_WEBVIEW) {
+                let data = resp.result.data;
+                startZoomMeetingFromWebView(data['zoom_meeting_id'], data['zoom_user_id'], data['zak_token']);
+            } else {
+                window.open(resp.result.data, '_blank');
+            }
+        } else {
+            alert(resp.msg);
+        }
+    }).fail(function () {
+        alert("Server side error");
+    }).always(function () {
+        toggleLoadAnimation(document.getElementById(toggle_animation_card_id), "off");
+    });
 }
 
 function scheduleForLaterSubmitBtnHandler(btn_node) {

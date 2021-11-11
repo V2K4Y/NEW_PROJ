@@ -10234,7 +10234,14 @@ class LiveClasses(BaseHandler):
         action = self.get_argument("action", None)
 
         if action is None:
-            return self.render('wl_admin/live_classes_home.html',  rdata=self.eg_hosttable_meta)
+            # If the request came from the WebView then the Webpage needs to be rendered differently.
+            # Currently for such cases we are hiding the header, footer and sidebar.
+            sso_webview_device = self.request.headers.get('X-Device-WebView-Identifier', None)
+            if sso_webview_device is not None:
+                r_data = {**self.eg_hosttable_meta, **{'hide_header_footer_sidebar': True, 'android_webview': True}}
+            else:
+                r_data = self.eg_hosttable_meta
+            return self.render('wl_admin/live_classes_home.html',  rdata=r_data)
 
         elif action == "host_live_class":
             # Adding the below headers is important to enable "cross-origin isolation" so that zoom web client can use
@@ -10313,9 +10320,10 @@ class LiveClasses(BaseHandler):
                     'recording_enabled': True / None,
                     'lecture_name': String,
                     'user_batch_id': Integer,
+                    'zoom_user_id': String,
                     'zoom_jwt_api_key': String,
                     'zoom_jwt_api_secret': String
-                }
+                 }
               When "status" is false, then "meeting_details" becomes "None", and an accurate meesage is present in "error_msg" describing the issue.
               And when "status" is true, then "error_msg" is None.
             '''
@@ -10330,8 +10338,8 @@ class LiveClasses(BaseHandler):
                         '''
                     recording_enabled_at_website_level = await connection.fetchval(q, self.eg_hosttable_prefix)
                     q = '''
-                        SELECT SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.zoom_meeting_host_email, SLC.zoom_meeting_start_url,
-                               SLC.lecture_name, SLC.user_group_id, SLC.recording_enabled, ZAP.zoom_jwt_api_key, ZAP.zoom_jwt_api_secret
+                        SELECT SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.zoom_meeting_host_email, SLC.zoom_meeting_start_url, SLC.lecture_name,
+                               SLC.user_group_id, SLC.recording_enabled, ZAP.zoom_user_id, ZAP.zoom_jwt_api_key, ZAP.zoom_jwt_api_secret, ZAP.zoom_user_id
                         FROM eg_zoom_scheduled_live_classes AS SLC
                         INNER JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.ID = SLC.zoom_account_id
                         WHERE SLC.ID = $1 AND SLC.origin_wl_id = $2;
@@ -10351,6 +10359,7 @@ class LiveClasses(BaseHandler):
                             'recording_enabled': db_result_zoom_assigned_schedule_details['recording_enabled'],
                             'lecture_name': db_result_zoom_assigned_schedule_details['lecture_name'],
                             'user_batch_id': db_result_zoom_assigned_schedule_details['user_group_id'],
+                            'zoom_user_id': db_result_zoom_assigned_schedule_details['zoom_user_id'],
                             'zoom_jwt_api_key': db_result_zoom_assigned_schedule_details['zoom_jwt_api_key'],
                             'zoom_jwt_api_secret': db_result_zoom_assigned_schedule_details['zoom_jwt_api_secret']
                         }
@@ -10427,7 +10436,7 @@ class LiveClasses(BaseHandler):
                     # STEP 3: Get the next available zoom account from pool to host the live class and reserve it until details are updated back into "eg_zoom_scheduled_live_classes"
                     #         We are reserving it so that during the time details are being procured, no other process hijacks it in between.
                     q = '''
-                        SELECT ID AS zoom_account_id, zoom_jwt_api_key, zoom_jwt_api_secret
+                        SELECT ID AS zoom_account_id, zoom_user_id, zoom_jwt_api_key, zoom_jwt_api_secret
                         FROM eg_zoom_accounts_pool
                         WHERE is_meeting_active IS NOT true
                         LIMIT 1;
@@ -10465,6 +10474,7 @@ class LiveClasses(BaseHandler):
                 'recording_enabled': db_result_schedule_details['recording_enabled'],
                 'lecture_name': db_result_schedule_details['lecture_name'],
                 'user_batch_id': db_result_schedule_details['user_batch_id'],
+                'zoom_user_id': db_result_zoom_account['zoom_user_id'],
                 'zoom_jwt_api_key': db_result_zoom_account['zoom_jwt_api_key'],
                 'zoom_jwt_api_secret': db_result_zoom_account['zoom_jwt_api_secret']
             }
@@ -10529,6 +10539,8 @@ class LiveClasses(BaseHandler):
                 • When "live_class_schedule_id" is not available it implies that we are directly going live, and therefore we look forward to arguments "user_batch_id", "lecture_name" and "recording_enabled"
             '''
             live_class_schedule_id = self.get_body_argument("live_class_schedule_id", None)
+            is_android_webview = self.get_body_argument("is_android_webview", None)
+
             live_class_schedule_id = int(live_class_schedule_id) if live_class_schedule_id else None
 
             # Retrieve live class URL
@@ -10551,24 +10563,42 @@ class LiveClasses(BaseHandler):
                 if not status:
                     return self.write_api_response("", False, error_msg)
 
-            # Encode details and send back in URL
-            role = "1"                      # 1 stands for "Host"
-            signature = await IOLoop.current().run_in_executor(None, getSignature, meeting_details['zoom_jwt_api_key'], meeting_details['zoom_jwt_api_secret'], meeting_details['meeting_id'], role)
-            url_info = {
-                'zoom_jwt_api_key': meeting_details['zoom_jwt_api_key'],
-                'signature': signature,
-                'zoom_meeting_id': meeting_details['meeting_id'],
-                'user_name': self.current_user_name,
-                'zoom_meeting_password': meeting_details['password'],
-                'zoom_start_url': meeting_details['start_url'],
-                'live_class_schedule_id': meeting_details['schedule_id'],
-                'lecture_name': meeting_details['lecture_name'],
-                'recording_enabled': meeting_details['recording_enabled'],
-                'host_ping_duration_second': int(os.getenv('ZOOM_HOST_PING_DURATION_SECONDS')),
-            }
-            encoded_info = base64.b64encode(escape.json_encode(url_info).encode("utf-8")).decode("utf-8")
-            live_class_url = "/wl_admin/live_classes?action=host_live_class&digest=%s" % encoded_info
+            if is_android_webview is None:
+                # Encode details and send back in URL for desktop browsers, as they it will be conducetd from the browser itself.
+                role = "1"                      # 1 stands for "Host"
+                signature = await IOLoop.current().run_in_executor(None, getSignature, meeting_details['zoom_jwt_api_key'], meeting_details['zoom_jwt_api_secret'], meeting_details['meeting_id'], role)
+                url_info = {
+                    'zoom_jwt_api_key': meeting_details['zoom_jwt_api_key'],
+                    'signature': signature,
+                    'zoom_meeting_id': meeting_details['meeting_id'],
+                    'user_name': self.current_user_name,
+                    'zoom_meeting_password': meeting_details['password'],
+                    'zoom_start_url': meeting_details['start_url'],
+                    'live_class_schedule_id': meeting_details['schedule_id'],
+                    'lecture_name': meeting_details['lecture_name'],
+                    'recording_enabled': meeting_details['recording_enabled'],
+                    'host_ping_duration_second': int(os.getenv('ZOOM_HOST_PING_DURATION_SECONDS')),
+                }
+                encoded_info = base64.b64encode(escape.json_encode(url_info).encode("utf-8")).decode("utf-8")
+                response_ds = "/wl_admin/live_classes?action=host_live_class&digest=%s" % encoded_info
+            else:
+                # For android WebView we will only pass the details that will be needed by the Andorid SDK to start the session
+                jwt_token = await IOLoop.current().run_in_executor(None, getJWTToken, meeting_details['zoom_jwt_api_key'], meeting_details['zoom_jwt_api_secret'])
+                req_headers = {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer %s' % jwt_token
+                }
+                url = "https://api.zoom.us/v2/users/%s/token" % meeting_details["zoom_user_id"]
+                async with aiohttp.ClientSession() as session:
+                    resp = await session.get(url, headers=req_headers)
+                    resp_json = await resp.json()
+                response_ds = {
+                    'zoom_meeting_id': meeting_details["meeting_id"],
+                    'zoom_user_id': meeting_details["zoom_user_id"],
+                    'zak_token': resp_json['token']
+                }
 
+            # Send notification to users that class has started
             async def slave():
                 notification_title = "🔴 %s" % meeting_details['lecture_name']
                 notification_body = "Your class is live. Click to join now."
@@ -10587,7 +10617,7 @@ class LiveClasses(BaseHandler):
                 )
             asyncio.ensure_future(slave())
 
-            return self.write_api_response(live_class_url)
+            return self.write_api_response(response_ds)
 
         elif action == "schedule_new_meeting":
             lecture_name = self.get_body_argument("lecture_name")
