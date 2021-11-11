@@ -108,6 +108,7 @@
 {% end %}
 
 {% block resources_footer %}
+<script>const IS_ANDROID_WEBVIEW = {{'true' if rdata.get('android_webview') else 'false'}};</script>
 <script src="https://cdn.plyr.io/3.6.9/plyr.polyfilled.js"></script>
 <script src="{{ static_url('js/wl_admin/live_classes_home.js') }}"></script>
 {% end %}
