@@ -7390,6 +7390,7 @@ class GenericHandler(BaseHandler):
                 q = '''
                     SELECT SLC.ID AS schedule_id, SLC.lecture_name, SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.meeting_scheduled_date::TEXT, SLC.duration_minutes, 
                            (SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $3)) AS is_schedule_active,
+                           SLC.dropbox_recorded_video_id IS NOT NULL AS dropbox_video_available,
                            EU.user_name AS scheduler_user_name, COUNT(SCAD.attendee_user_id) AS attendee_count
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     INNER JOIN eg_%s_users AS EU ON EU.ID = SLC.scheduler_user_id
@@ -7411,6 +7412,7 @@ class GenericHandler(BaseHandler):
                     _['is_schedule_active'],
                     _['scheduler_user_name'],
                     _['attendee_count'],
+                    _['dropbox_video_available']
                 ] for _ in db_result_data
             ]
             return self.write_api_response(response_ds)
