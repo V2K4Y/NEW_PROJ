@@ -155,7 +155,7 @@ async def get_config():
         'languages_supported': getSupportedLanguages(),
         'log': logging.getLogger(),
         'default_handler_class': common.Default404Handler,
-        'grm_haat_secret_key': grm_haat_secret_key,
+        'grm_haat_secret_key': grm_haat_secret_key
     }
 ################################################################################################################################
 
