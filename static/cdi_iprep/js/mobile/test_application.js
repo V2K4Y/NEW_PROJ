@@ -78,6 +78,8 @@
 	
 	QuestionPaper.controller('QuestionPaperCtrl', ['$scope', '$interval', '$http', '$timeout', '$window', '$location', function($scope, $interval, $http, $timeout, $window, $location){
 	
+		$scope.temp_ans_arr2 = [];
+		$scope.counter = 0;
 		$scope.test_data = [];
 		$scope.user_input_arr = [];
 		$scope.q_no_count = 1;
@@ -85,6 +87,7 @@
 		$scope.ajaxLoading = false;
 		$scope.user_data = {};
 		$scope.test_name = "";
+		$scope.ans_Id = "";
 		$scope.test_submit_error = "";
 		var typeAns = "";
 		$scope.testSubmitted = false;
@@ -99,6 +102,8 @@
 		$scope.defaultLang = "ENG";
 		$scope.defaultLangINT = "1";
 		$scope.onSubmitTestConf = false;
+		$scope.onChangeSection = false;
+		$scope.showTestReport = false;
 		$scope.openSide = false;
 		$scope.section_timer_flag = false;
 		$scope.test_mode = false;
@@ -136,8 +141,11 @@
 		$scope.current_question_index = 0;
 		$scope.showPauseButton = true;
 		$scope.availablePausedTest = false;
+		$scope.pauseTime = false;
+		$scope.pauseAlert = false;
 		$scope.remaining_test_time = 0;
 		$scope.original_test_time = 0;
+		$scope.timer = "";
 		let localstorage_key = 'test_backup';
 
 		angular.forEach($scope.items, function(item) {
@@ -248,7 +256,21 @@
 				$scope.user_input_arr[$scope.currentSecIndex].remaining_sec_time = test_time;
 
 				$scope.display_time = $scope.add_zero_front(hours) + ":" + $scope.add_zero_front(min) + ":" + $scope.add_zero_front(sec);
+
+				
 			}, 1000);
+		}
+
+
+		$scope.pauseTimmer = function(timer) {
+			$scope.pauseTime = true;
+			$scope.timer = timer;
+			$scope.pauseAlert = true;
+		}
+
+		$scope.resumeTimer = function(timer) {
+			$scope.pauseTime = false;
+			$scope.pauseAlert = false;
 		}
 		
 		$scope.checkedFun = function(item) {
@@ -267,7 +289,7 @@
         	$scope.ajaxLoading = true;
 			$scope.moengageEvent("start_test");
         	$http({method:'POST',url:'/api/v1/testapp/teststart',headers:{'Content-Type':'application/json'}}).then(function (response) {
-        		if (response.data.status) {
+				if (response.data.status) {
 					$scope.test_status = 1;
 					$scope.watchCheater();
 					$scope.ajaxLoading = false;
@@ -293,6 +315,19 @@
 					}
 					else {
 						$scope.current_question_index = $scope.user_input_arr[$scope.nonEmptySectionIndexExceptFirst].current_question - 1;
+						var index = $scope.user_input_arr[0].sec_data.length;
+						if($scope.user_input_arr[0].sec_data.length > 0){
+							
+						for(var i = 0; i< index; i++){
+						let count = $scope.user_input_arr[0].sec_data[i].ans_arr == undefined ? 
+						-1 : $scope.user_input_arr[0].sec_data[i].ans_arr[0];
+						
+						if(count > -1){
+						let ans = 'ch_'+count;
+					}
+					}
+					}
+						
 					}
 					
 					$scope.show_questions = $scope.sections[$scope.nonEmptySectionIndexExceptFirst];
@@ -321,22 +356,35 @@
 					}
 					if (!$scope.test_data.sec_timing || $scope.test_mode) {
 						var test_time = $scope.test_data['test_time'];
+						var time = 0;
 						$scope.interval_count = $interval(function() {
+	
 							if (test_time <= 0 || $scope.s == 1) {
 								$interval.cancel($scope.interval_count);
 								if ($scope.s == 0) {
 									$scope.submit_test();
 								}
 							}
-							var hours = Math.floor(test_time/3600);
-							var min_left = Math.floor(test_time - (hours*3600));
-							var min = Math.floor(min_left/60);
-							var sec = Math.floor(min_left - (min*60));
-							test_time --;
-							$scope.remaining_test_time = test_time;
-							$scope.t_con = $scope.test_data['test_time'] - test_time;
-							$scope.display_time = $scope.add_zero_front(hours) + ":" + $scope.add_zero_front(min) + ":" + $scope.add_zero_front(sec);
-						}, 1000);
+							else if($scope.pauseTime){
+								time = test_time;
+								// test_time = $scope.timer;
+								$scope.display_time = $scope.timer;
+								// $interval.cancel($scope.interval_count);
+							}
+
+							if(!$scope.pauseTime){
+								var hours = Math.floor(test_time/3600);
+								var min_left = Math.floor(test_time - (hours*3600));
+								var min = Math.floor(min_left/60);
+								var sec = Math.floor(min_left - (min*60));
+								test_time --;
+								$scope.remaining_test_time = test_time;
+								$scope.t_con = $scope.test_data['test_time'] - test_time;
+								$scope.display_time = $scope.add_zero_front(hours) + ":" + $scope.add_zero_front(min) + ":" + $scope.add_zero_front(sec);
+
+							}	
+						},
+						 1000);
 					}
 					else {
 						let test_time = 0;
@@ -364,7 +412,7 @@
 				}
 		        jQuery(document).ready(function($) {
 			  		$('.Select_report').select2({
-			    		placeholder: "Select your problem",
+			    		placeholder: "Please select an option",
 			    		dropdownParent: $("#mobQS_ReportQuesModal")
 					});
 			  	});
@@ -554,6 +602,7 @@
 	
 		//loading questions
 		$scope.load_questions = function (arg) {
+
 			if ((!$scope.section_timer_flag && !$scope.show_questions.sec_time) || ($scope.section_timer_flag && $scope.show_questions.sec_time) || ($scope.section_timer_flag && !$scope.show_questions.sec_time)) {
 				if(!$scope.cheatingAlertStatus) {
 					$scope.show_questions = $scope.sections[arg];
@@ -573,9 +622,46 @@
 					}
 				}
 			}
+			$scope.onChangeSection = false;
 		}
 	
 		$scope.show_pin_q = function(q_index, sec_id, qid) {
+			let quesIndex = q_index;
+			if($scope.user_input_arr[0].sec_data.length > q_index){
+
+			let count = $scope.user_input_arr[0].sec_data[quesIndex -1].ans_arr == undefined ? 
+			-1 : $scope.user_input_arr[0].sec_data[quesIndex -1].ans_arr[0];
+			
+			var ans =''
+			if(count >= 0 ){
+			ans = 'ch_'+ count; 
+				let bgColor = document.getElementById(ans);
+				bgColor.style.backgroundColor = "#F3F9FF";
+				bgColor.style.border = "1px solid #0077FF";
+			}
+
+			var length = $scope.user_input_arr[0].sec_data.length;
+			for(var i = 0; i< 4 ; i++){
+				if(ans != 'ch_'+ i ){
+					let otherLiStyles = 'ch_'+ i; 
+					let bgColor2 = document.getElementById(otherLiStyles);
+					bgColor2.style.backgroundColor = "white";
+					bgColor2.style.border = "1px solid #DEDEDE";
+				}
+			}
+		}
+		else {
+			for(var i = 0; i< 4 ; i++){
+					let nextQus = 'ch_'+ i; 
+					let bgColor3 = document.getElementById(nextQus);
+					bgColor3.style.backgroundColor = "white";
+					bgColor3.style.border = "1px solid #DEDEDE";
+				}
+			}
+
+
+
+
 			if(!$scope.cheatingAlertStatus) {
 				$scope.show_single_question = $scope.show_questions['sec_questions'][q_index-1];
 				$scope.q_no_count = q_index;
@@ -591,8 +677,26 @@
 				$scope.showHideInstruction(true);
 			}
 		}
+
+		$scope.changeSection = function(value){
+			if(value == true){
+				$scope.onChangeSection = true;
+			}
+		}
+
+		$scope.testReport = function(value) {
+			if(value == true){
+				$scope.showTestReport = true;
+			}
+		}
+
+		$scope.exitPause = function() {
+			$scope.pauseAlert = false;
+			$scope.testReport(true);
+		}
 	
 		$scope.save_next = function(sec_id, arg, question_id, ans_count, save_on = 0) {
+			
 			if(!$scope.cheatingAlertStatus) {
 				$scope.answer_key = "ch_none";
 				if (save_on == 1) {
@@ -600,6 +704,10 @@
 				}
 				if (document.querySelector('input[name = rdoAnswers]:checked')) {
 					$scope.answer_key = document.querySelector('input[name = rdoAnswers]:checked').value;
+					// var bgColor = document.getElementById($scope.answer_key);
+					// bgColor.style.backgroundColor = "#F3F9FF";
+					// bgColor.style.border = "1px solid #0077FF";
+					$scope.selectNextOption($scope.answer_key)
 				}
 				else if(document.getElementsByName('checkAnswers[]').length > 0) {
 					var checkboxes = document.getElementsByName('checkAnswers[]');
@@ -662,14 +770,38 @@
 			}
 		}
 	
-		$scope.q_prev = function(arg) {
+		$scope.q_prev = function(sec_id, arg, question_id, ans_count, save_on = 0) {
+		
+			var ans = 'ch_';
+			var count = $scope.user_input_arr[0].sec_data[arg -1].ans_arr == undefined ? 
+			-1 : $scope.user_input_arr[0].sec_data[arg -1].ans_arr[0];
+
+			var ansid = '';
+			if(count >= 0 ){
+			ansid = ans+count; 
+				let bgColor = document.getElementById(ansid);
+				bgColor.style.backgroundColor = "#F3F9FF";
+				bgColor.style.border = "1px solid #0077FF";
+			}
+
+			for(var i = 0; i< 4 ; i++){
+				if(ansid != 'ch_'+ i ){
+					let otherLiStyles = 'ch_'+ i; 
+					let bgColor2 = document.getElementById(otherLiStyles);
+					bgColor2.style.backgroundColor = "white";
+					bgColor2.style.border = "1px solid #DEDEDE";
+				}
+			}
+
 			$scope.show_single_question = $scope.show_questions['sec_questions'][arg-1];
 			$scope.change_counter('dec');
 			$scope.sections[$scope.sections.findIndex(akey=>akey.sec_id===sec_id)].lastCounter = arg;
+			$scope.counter = $scope.counter +1;
 		}
 	
 		$scope.save_answers = function(sec_id, question_id, answer_key, ans_type) {
 			$scope.reportOn = false;
+		
 			if ($scope.show_single_question.qtmpl == 1 || $scope.show_single_question.qtmpl == 3) {
 				$scope.answer_key = answer_key.replace('ch_', '');
 			}
@@ -694,6 +826,7 @@
 				}
 				else {
 					$scope.temp_ans_arr.push($scope.answer_key);
+					$scope.temp_ans_arr2.push($scope.answer_key);
 				}
 				if (ans_type == 'MRA') {
 					var save_data = {'qid': question_id, 'ans_arr': $scope.temp_ans_arr, 'q_state': 1, 'lang_code': $scope.viewLangInt.toString(), 'qtmpl': $scope.show_single_question.qtmpl, 'ques_timer': 0};
@@ -705,6 +838,32 @@
 				}
 			}
 	
+			var arg = answer_key.replaceAll('ch_', '')
+			if($scope.user_input_arr[0].sec_data.length > arg){
+			var ans = 'ch_';
+			var id = parseInt(arg); 
+			if($scope.user_input_arr[0].sec_data[id + 1] != undefined){
+			var count = $scope.user_input_arr[0].sec_data[id + 1].ans_arr == undefined ? 
+			-1 : $scope.user_input_arr[0].sec_data[id + 1].ans_arr[0];
+			
+			var ansid = '';
+			if(count >= 0 ){
+			ansid = ans+count; 
+				let bgColor = document.getElementById(ansid);
+				bgColor.style.backgroundColor = "#F3F9FF";
+				bgColor.style.border = "1px solid #0077FF";
+			}
+
+			for(var i = 0; i< 4 ; i++){
+				if(ansid != 'ch_'+ i ){
+					let otherLiStyles = 'ch_'+ i; 
+					let bgColor2 = document.getElementById(otherLiStyles);
+					bgColor2.style.backgroundColor = "white";
+					bgColor2.style.border = "1px solid #DEDEDE";
+				}
+			}
+		}
+	}
 			var sec_index_id = $scope.user_input_arr.findIndex(a_key => a_key.sec_id === sec_id);
 			var index_id = $scope.user_input_arr[sec_index_id].sec_data.findIndex(a_key => a_key.qid === question_id);
 			if ( index_id > -1 ) {
@@ -796,36 +955,57 @@
 				if (index_id > -1) {
 					if ($scope.user_input_arr[sec_index_id].sec_data[index_id].hasOwnProperty('ans_arr')) {
 						if($scope.user_input_arr[sec_index_id].sec_data[index_id]['q_state'] == 0) {
-							state = '#57bd72';
+							state = '#ECF5FF'; // answered
 						}
 						else {
-							state = '#eeca38';
+							state = '#FFF8DF'; // solve later
 						}
 					}
 					else {
 						if ($scope.user_input_arr[sec_index_id].sec_data[index_id]['q_state'] == 0) {
-							state = '#da5450';
+							state = '#FFE4E4'; //not answered
 						}
 						else {
-							state = '#eeca38';
+							state = '#FFF8DF';
 						}
 					}
 				}
 				else {
-					state = 'white';
+					state = '#F3F3F3';  // yet to attempt
 				}
 		
 				var return_style = {};
 				if (state == '#57bd72' || state == '#da5450') {
 					return_style = {
 						"background" : state,
-						"color" : "white"
+						"color" : "white",
+						"border": "1px solid " + state,
+						"border-radius": "4px"
 					};
 				}
 				else {
 					return_style = {
 						"background" : state,
 					};
+				}
+
+				if(state == '#ECF5FF'){
+					return_style['border'] = '1px solid #0077FF';
+					return_style['border-radius'] = '4px';
+
+				}
+				if(state == '#FFE4E4'){
+					return_style['border'] = '1px solid #FF6F6F';
+					return_style['border-radius'] = '4px';
+				}
+				if(state == '#FFF8DF'){
+					return_style['border'] = '1px solid #FDC500';
+					return_style['border-radius'] = '4px';
+				}
+				if(state == '#F3F3F3'){
+					return_style['border'] = '1px solid #9E9E9E';
+					return_style['border-radius'] = '4px';
+
 				}
 				return return_style;
 			} catch (e) {}
@@ -843,6 +1023,32 @@
 				return '';
 			} catch (e) {
 				return '';
+			}
+		}
+
+		$scope.selectNextOption = function(id){
+			var bgColor = document.getElementById(id);
+				bgColor.style.backgroundColor = "white";
+				bgColor.style.border = "1px solid #DEDEDE";
+				// $scope.ans_Id = id.currentTarget.id;
+		}
+
+		$scope.selectOption = function(id){
+			var bgColor = document.getElementById(id.currentTarget.id);
+			bgColor.style.backgroundColor = "#F3F9FF";
+			bgColor.style.border = "1px solid #0077FF";
+
+			if($scope.ans_Id != ""){
+				if($scope.ans_Id != id.currentTarget.id){
+				var bgColor = document.getElementById($scope.ans_Id);
+				bgColor.style.backgroundColor = "white";
+				bgColor.style.border = "1px solid #DEDEDE";
+				$scope.ans_Id = id.currentTarget.id;
+				}
+					
+			}
+			else{
+				$scope.ans_Id = id.currentTarget.id;
 			}
 		}
 	
@@ -885,6 +1091,7 @@
 			}
 		}
 		$scope.checkOnSubmitTestConf = function(arg) {
+			$scope.showTestReport = false;
 			$scope.openSide = false;
 			if (arg == 1) {
 				$scope.submit_test();
@@ -1245,6 +1452,7 @@
 				$scope.instructionPage = 1;
 			}, 100);
 			closeNav(true);
+			$scope.showTestReport = false;
 		}
 		$scope.checkOptionalSectionChecked = function () {
 			if($scope.optionalCats.length > 0) {

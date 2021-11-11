@@ -1532,7 +1532,7 @@ padding: 0 0 0 27px;
     padding: 0 0 0 20px;
   }
   .exam_course_test_paper_name {
-    width: 73%;
+    width: 68%;
   }
   .exam_course_test_paper_start {
     /* width: 32%; */
@@ -2888,7 +2888,7 @@ label.star:before {
 .tab {
   overflow-x: auto;
   white-space: nowrap;
-  margin-left: 30px;
+  margin-left: 16px;
   margin-right: 30px;
 }
 
