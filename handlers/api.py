@@ -6876,10 +6876,14 @@ class CryptCBCLogin(BaseHandler):
                 f.write(lines)
             return self.write_api_response("", False, "Invalid data")
 
+        # The idea of "logged_in_user_token" is to allow simultaneous login of same user on another system, without logging-out from the current system. You can find more about it by looking into its usage in "base.py" function "set_current_user".
+        # When "logged_in_user_token" is avaiable in the ciphertext, the only difference its creating is to prevent logging out existing user, and everything else remains the same.
+        # Currently as its an experimental feature, its usage inside the ciphertext "ct" is not published in any of the SSO documentation. Its only being used by EduGorilla's android apps.
+        logged_in_user_token = decrypted_json.get('user_token')
         # Check the user is already not logged in then call the sso function
         if not self.current_user:
             # Auto login or signup the user
-            await autoLoginSignupSSO(self, user_details)
+            await autoLoginSignupSSO(self, user_details, logged_in_user_token=logged_in_user_token)
         else:
             # Check if the already logged in user and the currently logging in user are the same or not.
             # If they are not the same, then auto login the new user
@@ -6887,7 +6891,7 @@ class CryptCBCLogin(BaseHandler):
                 q = "SELECT user_email FROM eg_%s_users WHERE ID=$1;" % self.eg_hosttable_prefix
                 already_logged_user_email = await connection.fetchval(q, self.current_user)
             if already_logged_user_email != user_details['user_email']:
-                await autoLoginSignupSSO(self, user_details)
+                await autoLoginSignupSSO(self, user_details, logged_in_user_token=logged_in_user_token)
 
         # If the "redirect_url" was not passed, then open the homepage of the client
         if redirect_url is None:
