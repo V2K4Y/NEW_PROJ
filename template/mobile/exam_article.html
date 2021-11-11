@@ -36,7 +36,8 @@
 		<div class="article_poster_heading">
 			<ul class="bread_crumb">
 				<li><a target="_self" href="/">Home</a></li>
-				<li><a target="_self" href="/exams/{{ data['L0_url'] }}/{{ data['L0_id'] }}">{{ data['L0_name'] }}</a></li>
+				<li><a target="_self" href="{{ data['L0_url'] }}">{{ data['L0_name'] }}</a></li>
+				<li><a target="_self" href="{{ data['L1_url'] }}">{{ data['L1_name'] }}</a></li>
 				<li><a target="_self" href="{{ data['L2_url'] }}">{{ data['L2_name'] }}</a></li>
 				<li><a target="_self" ng-bind="breadCrumb_title" ></a></li>
 			</ul>
