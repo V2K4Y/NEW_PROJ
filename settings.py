@@ -140,7 +140,7 @@ async def get_config():
     return {
         'template_path': join(dirname(__file__), 'template'),
         'static_path': join(dirname(__file__), 'static'),
-        'pool': await asyncpg.create_pool(PG_CONFIG['dsn'], max_size=2, min_size=1),
+        'pool': await asyncpg.create_pool(PG_CONFIG['dsn']),
         'cookie_secret': getenv('COOKIE_SECRET'),
         'l2_ids_that_must_show_only_l2_package': L2_IDS_THAT_MUST_SHOW_ONLY_L2_PACKAGE,
         'l0_ids_that_must_not_show_mega_pack': {529, 949},          # The idea is that these L0 belonged to Non-Prestigious category and were eventually moved into Prestigiou. However the package mapping isn't updated due to some business problems. Hence we are explicitly not showing "Mega Package" in them.
@@ -156,7 +156,6 @@ async def get_config():
         'log': logging.getLogger(),
         'default_handler_class': common.Default404Handler,
         'grm_haat_secret_key': grm_haat_secret_key,
-        'debug' : True
     }
 ################################################################################################################################
 
