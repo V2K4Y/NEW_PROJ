@@ -6131,7 +6131,7 @@ class ajaxL2SinglePageDescription(BaseHandler):
                     return self.write_api_response("", False, "Something went wrong.")
                 else:
                     return self.write_api_response("", msg="Status Updated")
-        
+
         elif  action == 'delete_article':
             # delete article in database
             article_id = int(self.get_body_argument('article_id'))
@@ -10613,10 +10613,27 @@ class LiveClasses(BaseHandler):
             return self.write_api_response(1)
 
         elif action == "get_scheduled_classes_data":
+            '''
+            DB query requirements: Deciding whether a schedule should be considered active
+            ------------------------------------------------------------------------------
+            The query should return an attribute "is_schedule_active", which will affect the behaviour of applications consuming this API.
+            A schedule kept in table "eg_zoom_scheduled_live_classes" is considered active only under 2 situations:
+                1. If the value of table column "zoom_account_id" of that schedule in not NULL.
+                    This situation implies that the a class is going on, and hence we can directly conclude that the schedule as active.
+
+                2. If the value of table column "zoom_account_id" of that schedule in NULL, but the table column "meeting_scheduled_date" is more than the variable "minimum_allowed_scheduled_time_without_host".
+                    This situation implies that the schedule belongs to a future time which has not come yet. Also do note that the value of "minimum_allowed_scheduled_time_without_host" is calculated
+                    considering the margin of "MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST" as well, to make it more realistic.
+
+            Note: Same logic has been used when schedules are being retuned to general user in "api.py" class "GenericHandler" for action "get_scheduled_live_classes_for_user" in
+            '''
+            minimum_allowed_scheduled_time_without_host = getCurrentTime() - timedelta(seconds=int(os.getenv('MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST')))
+
             async with self.settings['pool'].acquire() as connection:
                 # Get scheduled classes data
                 q = '''
-                    SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date, SLC.date_created::TEXT, SLC.zoom_account_id,
+                    SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT, SLC.date_created::TEXT,
+                           (SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $2)) AS is_schedule_active,
                            SLC.duration_minutes, SLC.recording_enabled, SLC.dropbox_recorded_video_id IS NOT NULL AS dropbox_video_available,
                            UG.name AS batch_name
                     FROM eg_zoom_scheduled_live_classes AS SLC
@@ -10624,21 +10641,19 @@ class LiveClasses(BaseHandler):
                     WHERE SLC.origin_wl_id = $1
                     ORDER BY date_created DESC;
                     ''' % self.eg_hosttable_prefix
-                db_result_scheduled_classes = await connection.fetch(q, self.eg_hosttable_prefix)
+                db_result_scheduled_classes = await connection.fetch(q, self.eg_hosttable_prefix, minimum_allowed_scheduled_time_without_host)
 
-            minimum_allowed_scheduled_time_without_host = getCurrentTime() - timedelta(seconds=int(os.getenv('MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST')))
             response_ds = [
                 [
                     _['id'],
                     _['lecture_name'],
-                    str(_['meeting_scheduled_date']),
+                    _['meeting_scheduled_date'],
                     _['duration_minutes'],
                     _['batch_name'],
                     _['date_created'],
                     _['dropbox_video_available'],
                     _['recording_enabled'],
-                    # Below will be "True" if the session has expired, and "False" when the session is still active
-                    _['zoom_account_id'] is None and _['meeting_scheduled_date'] < minimum_allowed_scheduled_time_without_host
+                    _['is_schedule_active']
                 ] for _ in db_result_scheduled_classes
             ]
             return self.write_api_response(response_ds)

@@ -76,7 +76,7 @@ function showUpdateScheduledClassesCard() {
                             html_recording_button = `&nbsp;&nbsp;<i class="fa fa-lg fa-play-circle" style="cursor: pointer; font-weight: bold; color: #2196f3" data-toggle="tooltip" data-original-title="Play recorded video" onclick="playLiveClassRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')"></i>`;
                         } else {
                             // We will only show red dot in HTML, for classes which have not expired. Otherwise it can confuse users that a live class is going on.
-                            if (!row[8]) {
+                            if (row[8]) {
                                 html_recording_button = `&nbsp;&nbsp;<i class="fa fa-circle" style="font-weight: bold; color: red" data-toggle="tooltip" data-original-title="Recording is enabled for this schedule"></i>`;
                             }
                         }
@@ -93,8 +93,8 @@ function showUpdateScheduledClassesCard() {
                                 <div class="small text-muted">${getTimeDifference(row[5])}</div>
                             </td>
                             <td>
-                                <button class="btn btn-sm btn-primary" type="button" ${row[8] ? 'disabled' : 'onclick="openScheduledClass(' + row[0] + ')"'}>
-                                    <i class="fa fa-dot-circle-o"></i> <span>${row[8] ? "Class Over" : "Start Now"}</span>
+                                <button class="btn btn-sm btn-primary" type="button" ${row[8] ? 'onclick="openScheduledClass(' + row[0] + ')"' : 'disabled'}>
+                                    <i class="fa fa-dot-circle-o"></i> <span>${row[8] ? "Start Now" : "Class Over"}</span>
                                 </button>
                             </td>
                         </tr>`;

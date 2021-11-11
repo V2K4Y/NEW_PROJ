@@ -7362,17 +7362,18 @@ class GenericHandler(BaseHandler):
 
         elif action == 'get_scheduled_live_classes_for_user':
             '''
-            Major DB query requirements:
-                Deciding whether a schedule should be considered active
-                -------------------------------------------------------
-                The query should return an attribute "is_schedule_active", which will affect the behaviour of applications consuming this API.
-                A schedule kept in table "eg_zoom_scheduled_live_classes" is considered active only under 2 situations:
-                    1. If the value of table column "zoom_account_id" of that schedule in not NULL.
-                       This situation implies that the a class is going on, and hence we can directly conclude that the schedule as active.
+            DB query requirements: Deciding whether a schedule should be considered active
+            ------------------------------------------------------------------------------
+            The query should return an attribute "is_schedule_active", which will affect the behaviour of applications consuming this API.
+            A schedule kept in table "eg_zoom_scheduled_live_classes" is considered active only under 2 situations:
+                1. If the value of table column "zoom_account_id" of that schedule in not NULL.
+                    This situation implies that the a class is going on, and hence we can directly conclude that the schedule as active.
 
-                    2. If the value of table column "zoom_account_id" of that schedule in NULL, but the table column "meeting_scheduled_date" is more than the variable "minimum_allowed_scheduled_time_without_host".
-                       This situation implies that the schedule belongs to a future time which has not come yet. Also do note that the value of "minimum_allowed_scheduled_time_without_host" is calculated
-                       considering the margin of "MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST" as well, to make it more realistic.
+                2. If the value of table column "zoom_account_id" of that schedule in NULL, but the table column "meeting_scheduled_date" is more than the variable "minimum_allowed_scheduled_time_without_host".
+                    This situation implies that the schedule belongs to a future time which has not come yet. Also do note that the value of "minimum_allowed_scheduled_time_without_host" is calculated
+                    considering the margin of "MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST" as well, to make it more realistic.
+
+            Note: Same logic has been used when schedules are being retuned in admin user in "wl_admin.py" class "LiveClasses" for action "get_scheduled_classes_data"
             '''
             minimum_allowed_scheduled_time_without_host = getCurrentTime() - timedelta(seconds=int(os.getenv('MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST')))
 
