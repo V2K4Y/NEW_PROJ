@@ -35,7 +35,7 @@
 									</div>
 									<form class="ts_lgForm" id="sign_in_user" method="post" name="sign_in_user" ng-submit="signin(sign_in_user)">
 										<h4 class="text-danger" ng-show="logedin==2" ng-bind="vernacularStaticTextContent['text_danger']"></h4>
-										{% if r_data.get('ft_allow_sso') %}
+										{% if r_data.get('ft_allow_sso') and not r_data.get('whitelabel_priviledge_client') %}
 										<p class="text-danger" ng-show="logedin==2">(Or try to login using "Login with {{r_data['name_brand']}}" if you have registered via {{r_data['name_brand']}})</p>
 										{% end %}
 										<div class="form-group">
