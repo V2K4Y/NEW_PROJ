@@ -3,15 +3,6 @@
 {% block resources_header %}
 <link rel="stylesheet" href="{{ static_url('css/wl_admin/homepage.css') }}">
 <style>
-	.heading {
-		text-align: center;
-	}
-
-	@media (max-width:767px) {
-		.heading {
-			text-align: left;
-		}
-	}
 	.testid-text{
 		cursor: pointer;
 	}
@@ -29,34 +20,35 @@
 			<form id="support_form">
 				<div class="card-body">
 					<div class="form-group row justify-content-center ">
-						<label class="col-md-3 heading col-form-label" for="text-input">Date from</label>
+						<label class="col-md-3 col-form-label" for="text-input">Date from</label>
 						<div class="col-md-9">
 							<input style="height:50px" class="form-control datetime" id="test_time_from" name="test-time" type="datetime-local" placeholder="Date from" onchange="getAllTestIDBetweenDate()" required></input>
 						</div>
 					</div>
                     <div class="form-group row justify-content-center ">
-						<label class="col-md-3 heading col-form-label" for="text-input">Date To</label>
+						<label class="col-md-3 col-form-label" for="text-input">Date To</label>
 						<div class="col-md-9">
 							<input style="height:50px" class="form-control datetime" id="test_time_to" name="test-time" type="datetime-local" placeholder="Date to" required onchange="getAllTestIDBetweenDate()"></input>
 						</div>
 					</div>
 					<div class="form-group row justify-content-center ">
-						<label class="col-md-3 heading col-form-label" for="text-input">Tests Between Selected Dates</label>
+						<label class="col-md-3 col-form-label" for="text-input">Tests Between Selected Dates</label>
 						<div class="col-md-9">
 							<select class="form-control" placeholder="Test id" id="test_name" onclick="toggleDownloadReportType()" multiple required></select>
+							<small class="text-muted">**Select multiple tests to download Consolidated Report</small>
 							<p id="not_test_found"></p>
 						</div>
 					</div>
 					<div class="form-group row justify-content-center">
-						<label class="col-md-3 heading col-form-label" for="text-input">Select All Tests</label>
+						<label class="col-md-3 col-form-label" for="text-input">Select All Tests</label>
 						<div class="col-md-9">
-							<input class="align-middle" id="select_all_ids" type="checkbox" onchange="selectAllTestIDs(this)" disabled></input>
+							<input id="select_all_ids" type="checkbox" onchange="selectAllTestIDs(this)" style="margin-top: 10px;" disabled></input>
 						</div>
 					</div>
 				</div>
 				<div class="card-footer text-center">
 					<button id="submit_btn" class="btn btn-sm btn-primary" type="button" name="submit_btn" onclick="createTestReport();">
-						<i class="fa fa-dot-circle-o"></i> <span>Download Report</span>
+						<i class="fa fa-dot-circle-o"></i> <span>Download Sectional Report</span>
 					</button>
 				</div>
 				<input type="submit" style="display: none;">
