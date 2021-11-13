@@ -176,9 +176,15 @@ class ECatalog_L1Single(BaseHandler):
             'current_year': datetime.now().year
         }
         if self.isMobile():
-            self.render('mobile/ecatalog_L1Single.html', data=data, r_data=self.eg_hosttable_meta)
+            if self.eg_hosttable_prefix == 369:
+                self.render('cdi_iprep/mobile/ecatalog_L1Single.html', data=data, r_data=self.eg_hosttable_meta)
+            else:
+                self.render('mobile/ecatalog_L1Single.html', data=data, r_data=self.eg_hosttable_meta)
         else:
-            self.render('ecatalog_L1Single.html', data=data, r_data=self.eg_hosttable_meta)
+            if self.eg_hosttable_prefix == 369:
+                self.render('cdi_iprep/ecatalog_L1Single.html', data=data, r_data=self.eg_hosttable_meta)
+            else:
+                self.render('ecatalog_L1Single.html', data=data, r_data=self.eg_hosttable_meta)
 
 
 class ECatalog_L2Single(BaseHandler):
@@ -289,12 +295,7 @@ class CampaignLandingPage(BaseHandler):
                     response_ds['package_ts'] = [[_['pack_name'], _['description'], _['pack_curr_price'], _['pack_orig_price'], _['validity'], _['id']] for _ in db_result_package_ts]
 
                 if db_result_package_pi:
-                    PI_SESSIONS_ACTUAL_AND_CURR_PRICE_DIFF = {
-                        1: 300,
-                        3: 800,
-                        5: 1300
-                    }
-                    response_ds['package_pi'] = [[_['id'], _['pi_sessions_count'], _['curr_price'], (PI_SESSIONS_ACTUAL_AND_CURR_PRICE_DIFF[_['pi_sessions_count']] + _['curr_price'])] for _ in db_result_package_pi]
+                    response_ds['package_pi'] = [[_['id'], _['pi_sessions_count'], _['curr_price'], _['orig_price']] for _ in db_result_package_pi]
 
                 if db_result_book_details:
                     # Here we hard code the actual price of the book by adding 100 in book_price. We follow this idea because at this time we have only current_price of the book.
@@ -474,15 +475,21 @@ class TestApp(BaseHandler):
                         await connection.execute(q, self.current_user)
             else:
                 async with self.settings['pool'].acquire() as connection:
-                    q = "SELECT test_name FROM eg_tests WHERE ID=$1;"
+                    q = '''
+                        SELECT COALESCE(LL5.test_name, L5.test_name) AS test_name
+                        FROM eg_tests AS L5
+                        LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
+                        WHERE L5.ID = $1;
+                        ''' % self.eg_hosttable_prefix
                     current_test_name = await connection.fetchval(q, l5_id)
                     q = '''
-                        SELECT ET.test_name, ETS.date_created::TEXT
+                        SELECT COALESCE(LL5.test_name, L5.test_name) AS test_name, ETS.date_created::TEXT
                         FROM eg_%s_test_session AS ETS
-                        INNER JOIN eg_tests AS ET ON ET.ID=ETS.test_id
-                        WHERE user_id=$1
+                        INNER JOIN eg_tests AS L5 ON L5.ID = ETS.test_id
+                        LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
+                        WHERE user_id = $1
                         ORDER BY ETS.date_created DESC;
-                        ''' % self.eg_hosttable_prefix
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                     previous_test = await connection.fetchrow(q, self.current_user)
                 if previous_test:
                     date_created_utc = datetime.strptime(previous_test['date_created'], '%Y-%m-%d %H:%M:%S.%f')
@@ -829,7 +836,7 @@ class ExamArticle(BaseHandler):
         if action is None:
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT L0.id AS l0_id, L2.id AS l2_id, L0.exam_name AS l0_name, L2.exam_name AS l2_name, EEAD.seo_post_title
+                    SELECT L0.id AS l0_id, L0.exam_name AS l0_name, L1.id AS l1_id, L1.exam_name AS l1_name, L2.id AS l2_id, L2.exam_name AS l2_name, EEAD.seo_post_title, EEAD.visibility
                     FROM eg_exams AS L2
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id 
@@ -839,11 +846,18 @@ class ExamArticle(BaseHandler):
                 db_result = await connection.fetchrow(q, url_slug)
             
             if db_result:
+                l2_url = '/tests/%s/%s' % (db_result['l2_id'], seo_transform(db_result['l2_name']))
+
+                # If article is not published then we redirect to respective L2 page
+                if db_result['visibility'] != 9:
+                    return self.redirect(l2_url)
+
                 data = {
                     'L0_name': db_result['l0_name'],
+                    'L1_name': db_result['l1_name'],
                     'L2_name': db_result['l2_name'],
-                    'L0_id': db_result['l0_id'],
-                    'L0_url': seo_transform(db_result['l0_name']),
+                    'L0_url': '/exams/%s/%s' % (seo_transform(db_result['l0_name']), db_result['l0_id']),
+                    'L1_url': '/ecatalog/%s/%s' % (db_result['l1_id'], seo_transform(db_result['l1_name'])),
                     'L2_url': '/tests/%s/%s' % (db_result['l2_id'], seo_transform(db_result['l2_name'])),
                     'seo_post_title': db_result['seo_post_title']
                 }
@@ -868,7 +882,7 @@ class ExamArticle(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT post_title, post_sidebar_title, post_body, seo_post_title, last_update::TEXT
+                    SELECT post_title, post_sidebar_title, post_body, seo_post_title, meta_tags_data, last_update::TEXT
                     FROM eg_l2_exam_article_data
                     WHERE post_url_slug = $1 AND visibility = 9;
                     '''
@@ -891,6 +905,7 @@ class ExamArticle(BaseHandler):
                     "post_body": db_result_article_details['post_body'],
                     "date_published": db_result_article_details['last_update'],
                     "seo_post_title": db_result_article_details['seo_post_title'],
+                    "meta_tags_data": db_result_article_details['meta_tags_data'],
                     "author_name" : 'Aman Rai',
                     "author_pic" : '/static/images/pr.png?v=d1aa71ace92cbf282661374e0d2ca789'
                 }

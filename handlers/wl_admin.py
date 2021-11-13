@@ -16,7 +16,7 @@ from settings import (broadcastUpdate, initializeWhiteLabelClientConfig,
                       seo_transform, updateCouponPopupJSON, updateNewL3packageMap, getDeviceIdsUsingXDAHeaders,
                       updatePackInfo, sendMailNotification, lazyUpdateClientJSONFiles, getDateUnitUsingDaysgap, 
                       externalServices, sanitizePhoneNo, requestHandlerErrorLogging, getWhitelabelClientMediaLocation, getTopicTagIdsWhichMustHasPassage, getSmsTemplates,
-                      getSupportedCustomFieldsInUserSignUp)
+                      getSupportedCustomFieldsInUserSignUp, createMenuJson)
 
 from .api import (L2Details, awaitPaymentSuccess, razorPayPrePayment,
                   genPaySuccessAttrs, verifyrazorPayPostPayment, zeroAmountPrePayment, getTestsReportDetailsWithCollegeAssoc, getTestIdsBetweenDateWithCollegeAssoc)
@@ -84,7 +84,7 @@ class ImportFromDoc(BaseHandler):
         1. Rendor Client's Import Status Page in wl_admin
         2. Generate JSON of Client's Imports Details
     '''
-    @userLevel6
+    @userLevel7
     async def get(self):
         '''
         Below code is responsible to:
@@ -124,7 +124,7 @@ class ImportFromDoc(BaseHandler):
                 all_imports.append(temp_dict)
             return self.write(escape.json_encode(all_imports))
 
-    @userLevel6
+    @userLevel7
     async def post(self):
         action = self.get_argument('action', None)
         if action == "update_import_status":
@@ -574,7 +574,7 @@ class PiPackages(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT PIP.ID AS id, PIP.l2_id, PIP.pi_sessions_count, PIP.description, PIP.curr_price::FLOAT, PIP.active, EE.exam_name, COUNT(1) OVER() AS pack_count
+                    SELECT PIP.ID AS id, PIP.l2_id, PIP.pi_sessions_count, PIP.description, PIP.curr_price::FLOAT, PIP.active, EE.exam_name, PIP.orig_price::FLOAT, COUNT(1) OVER() AS pack_count
                     FROM eg_personal_interview_packages AS PIP
                     INNER JOIN eg_exams AS EE ON EE.ID = PIP.l2_id
                     %s
@@ -583,7 +583,7 @@ class PiPackages(BaseHandler):
                 pi_packages_data = await connection.fetch(q, *optional_q_args)
 
             response_ds = dict()
-            response_ds['paged_results'] = [[_['id'], _['exam_name'], _['l2_id'], _['pi_sessions_count'], _['description'], _['curr_price'], _['active']] for _ in pi_packages_data]
+            response_ds['paged_results'] = [[_['id'], _['exam_name'], _['l2_id'], _['pi_sessions_count'], _['description'], _['curr_price'], _['active'], _['orig_price']] for _ in pi_packages_data]
             response_ds['page_count'] = math.ceil(pi_packages_data[0]['pack_count']/max_items_per_page) if pi_packages_data else 0
             self.write_api_response(response_ds)
 
@@ -594,13 +594,14 @@ class PiPackages(BaseHandler):
         if action == 'update_pi_price':
             # For updatin PI packages price and active status
             pack_id = int(self.get_body_argument('pack_id'))
-            price = float(self.get_body_argument('price'))
+            curr_price = float(self.get_body_argument('price'))
             active = int(self.get_body_argument('active'))
+            original_price = float(self.get_body_argument('orig_price'))
             active = True if active else False
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "UPDATE eg_personal_interview_packages SET curr_price = $1, active = $2 WHERE ID = $3;"
-                    await connection.execute(q, price, active, pack_id)
+                    q = "UPDATE eg_personal_interview_packages SET curr_price = $1, active = $2, orig_price=$3 WHERE ID = $4;"
+                    await connection.execute(q, curr_price, active, original_price, pack_id)
             self.write_api_response(1)
 
 
@@ -2359,7 +2360,7 @@ class TaxonomyCreateL5(BaseHandler):
                                     "qid": list(),
                                     "allowed_total_option": total_options_allowed
                                 }
-                            row['qid'] = [[_, [pos_marks, neg_marks]] for _ in row['qid']]
+                            row['qid'] = [[_, [pos_marks, neg_marks], row['pid'], que_tag] for _ in row['qid']]
                             temp_que_dist_data_json[row['l5_id']][row['sec_id']]['qid'].extend(row['qid'])
 
                 if mode == 'test_by_question_topic':
@@ -2794,7 +2795,8 @@ class AddExamImages(BaseHandler):
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
                     WHERE %s IS NOT NULL %s
-                    ORDER BY L0.exam_name, L1.exam_name, L2.exam_name LIMIT %s OFFSET %s;
+                    ORDER BY L0.exam_name, L1.exam_name, L2.exam_name
+                    LIMIT %s OFFSET %s;
                     ''' % (self.eg_hosttable_prefix, get_exam_image_q, mod_optional_q, max_row_per_page, offset)
 
                 paged_results = await connection.fetch(q_data, *optional_q_args)
@@ -2939,7 +2941,7 @@ class SocialLogin_SSO(BaseHandler):
             # Get client SSO data
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT client_sso_login_endpoint, client_cookie_authentication_endpoint, client_login_cookie_name
+                    SELECT client_sso_login_endpoint, client_cookie_authentication_endpoint, client_login_cookie_name, forgot_password_url
                     FROM eg_oauth2_clients WHERE origin_wl_id=$1;
                     '''
                 resp = await connection.fetchrow(q, self.eg_hosttable_prefix)
@@ -2987,6 +2989,7 @@ class SocialLogin_SSO(BaseHandler):
                 client_sso_login_endpoint = self.get_body_argument('client_sso_login_endpoint')
                 client_login_cookie_name = self.get_body_argument('client_login_cookie_name')
                 client_cookie_authentication_endpoint = self.get_body_argument('client_cookie_authentication_endpoint')
+                forgot_password_url = self.get_body_argument('forgot_password_url')
             elif website_framework == '1':
                 # For wordpress
                 wordpress_resource_enpoints = {
@@ -3010,13 +3013,14 @@ class SocialLogin_SSO(BaseHandler):
                     q = '''
                         UPDATE eg_oauth2_clients
                         SET 
-                            client_sso_login_endpoint=$1,
-                            client_cookie_authentication_endpoint=$2,
-                            client_login_cookie_name=$3
+                            client_sso_login_endpoint = $1,
+                            client_cookie_authentication_endpoint = $2,
+                            client_login_cookie_name = $3,
+                            forgot_password_url = $4
                         WHERE
-                            origin_wl_id=$4;
+                            origin_wl_id=$5;
                         '''
-                    await connection.execute(q, client_sso_login_endpoint, client_cookie_authentication_endpoint, client_login_cookie_name, self.eg_hosttable_prefix)
+                    await connection.execute(q, client_sso_login_endpoint, client_cookie_authentication_endpoint, client_login_cookie_name, forgot_password_url, self.eg_hosttable_prefix)
             self.write_api_response(1)
 
 
@@ -3041,7 +3045,12 @@ class DynamicTestCreation(BaseHandler):
         if action == 'get_l5_data':
             l5_ids = escape.json_decode(self.request.body)
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT ID, test_name, qdata FROM eg_tests WHERE id = ANY($1::int[]);"
+                q = '''
+                    SELECT L5.ID, COALESCE(LL5.test_name, L5.test_name) AS test_name, L5.qdata
+                    FROM eg_tests AS L5
+                    LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
+                    WHERE L5.ID = ANY($1::int[]);
+                    ''' % self.eg_hosttable_prefix
                 results = await connection.fetch(q, l5_ids)
             data = {res['id']: [res['test_name'], res['qdata']] for res in results}
             return self.write_api_response(data)
@@ -3111,8 +3120,88 @@ class DynamicTestCreation(BaseHandler):
                     if language in old_sol_passage_data:
                         sol_passage[dest_sec_id][new_sol_passage_id][language] = old_sol_passage_data[language]
                 return new_sol_passage_id
+            
+            def restructuredQueDistDataJsonForTopicWise(que_dist_data_json):
+                '''
+                This function is used to recreate the que_dist_data_json dictionary after sorting the qid based on pid and topic tag id.
 
-            def copyQuestionFromOriginalReferenceToDestination(origin_l5_id, sec_distribution, test_has_passages, prev_group_code, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list, test_has_sol_passages):
+                We mention the DS of final_restructured_que_dist_data_json is mentioned
+                final_restructured_que_dist_data_json = {
+                    <sec_index> : {
+                        <tag_id>: {
+                            <origin_l5_id>: {
+                                <origin_sec_id>: {
+                                    'destination_section_id': <integer value>,
+                                    'allowed_total_option':  <integer value>,
+                                    'qid': [
+                                        [qid, [+ve marks, -ve marks]],
+                                        [qid, [+ve marks, -ve marks]],
+                                        [qid, [+ve marks, -ve marks]],
+                                        .....
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+                '''
+                final_restructured_que_dist_data_json = dict()
+                for sect_count in que_dist_data_json:
+                    que_sec_id_tag_id_and_qid_list_mapping = dict()
+                    for origin_l5_id, sec_distribution in que_dist_data_json[sect_count].items():
+                        for origin_sec_id in sec_distribution:
+                            temp_passage_que_sec_id_tag_id_and_qid_list_mapping = dict()
+                            for qid_details in sec_distribution[origin_sec_id]['qid']:
+                                que_pid = qid_details[2]
+                                que_topic_tag_id = qid_details[3]
+
+                                qid_details = qid_details[:2]   # Store only qid and [+ve marks, --ve marks]
+
+                                if que_topic_tag_id not in que_sec_id_tag_id_and_qid_list_mapping:
+                                    que_sec_id_tag_id_and_qid_list_mapping[que_topic_tag_id] = dict()
+                                if origin_l5_id not in que_sec_id_tag_id_and_qid_list_mapping[que_topic_tag_id]:
+                                    que_sec_id_tag_id_and_qid_list_mapping[que_topic_tag_id][origin_l5_id] = dict()
+                                if origin_sec_id not in que_sec_id_tag_id_and_qid_list_mapping[que_topic_tag_id][origin_l5_id]:
+                                    que_sec_id_tag_id_and_qid_list_mapping[que_topic_tag_id][origin_l5_id][origin_sec_id] = {
+                                        'destination_section_id':sec_distribution[origin_sec_id]['destination_section_id'],
+                                        'allowed_total_option':sec_distribution[origin_sec_id]['allowed_total_option'],
+                                        'qid': list()
+                                    }
+
+                                if que_pid is None:
+                                    que_sec_id_tag_id_and_qid_list_mapping[que_topic_tag_id][origin_l5_id][origin_sec_id]['qid'].append(qid_details)
+                                else:
+                                    if que_pid not in temp_passage_que_sec_id_tag_id_and_qid_list_mapping:
+                                        temp_passage_que_sec_id_tag_id_and_qid_list_mapping[que_pid] = dict()
+                                    if que_topic_tag_id not in temp_passage_que_sec_id_tag_id_and_qid_list_mapping[que_pid]:
+                                        temp_passage_que_sec_id_tag_id_and_qid_list_mapping[que_pid][que_topic_tag_id] = list()
+                                    temp_passage_que_sec_id_tag_id_and_qid_list_mapping[que_pid][que_topic_tag_id].append(qid_details)
+
+                            mixed_tag_id_key = 'mixed_tag_id'   # This is a custom key, in this key we stores all qids that have the passage and cover multiple topic tag 
+                            for pid_key in temp_passage_que_sec_id_tag_id_and_qid_list_mapping:
+                                tag_id_list = list(temp_passage_que_sec_id_tag_id_and_qid_list_mapping[pid_key].keys())
+                                if len(tag_id_list) == 1:
+                                    temp_tag_id = tag_id_list[0]
+                                    for q_ids_list in temp_passage_que_sec_id_tag_id_and_qid_list_mapping[pid_key][temp_tag_id]:
+                                        que_sec_id_tag_id_and_qid_list_mapping[temp_tag_id][origin_l5_id][origin_sec_id]['qid'].append(q_ids_list)
+                                else:
+                                    if mixed_tag_id_key not in que_sec_id_tag_id_and_qid_list_mapping:
+                                        que_sec_id_tag_id_and_qid_list_mapping[mixed_tag_id_key] = dict()
+                                    if origin_l5_id not in que_sec_id_tag_id_and_qid_list_mapping[mixed_tag_id_key]:
+                                        que_sec_id_tag_id_and_qid_list_mapping[mixed_tag_id_key][origin_l5_id] = dict()
+                                    if origin_sec_id not in que_sec_id_tag_id_and_qid_list_mapping[mixed_tag_id_key][origin_l5_id]:
+                                        que_sec_id_tag_id_and_qid_list_mapping[mixed_tag_id_key][origin_l5_id][origin_sec_id] = {
+                                            'destination_section_id':sec_distribution[origin_sec_id]['destination_section_id'],
+                                            'allowed_total_option':sec_distribution[origin_sec_id]['allowed_total_option'],
+                                            'qid': list()
+                                        }
+                                    for temp_tag_id in temp_passage_que_sec_id_tag_id_and_qid_list_mapping[pid_key]:
+                                        for q_ids_list in temp_passage_que_sec_id_tag_id_and_qid_list_mapping[pid_key][temp_tag_id]:
+                                            que_sec_id_tag_id_and_qid_list_mapping[mixed_tag_id_key][origin_l5_id][origin_sec_id]['qid'].append(q_ids_list)
+                    final_restructured_que_dist_data_json[sect_count] = que_sec_id_tag_id_and_qid_list_mapping
+                return final_restructured_que_dist_data_json
+
+            def copyQuestionFromOriginalReferenceToDestination(origin_l5_id, sec_distribution, test_has_passages, prev_group_code, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list, test_has_sol_passages, src_sec_old_pid_new_pid_mapping, src_sec_old_spid_new_spid_mapping):
                 '''
                 Copy questions from original references to destination.
 
@@ -3139,8 +3228,13 @@ class DynamicTestCreation(BaseHandler):
                     if test_mode != "que_topic_test":
                         dest_pos_marks_per_que = new_l5_ds['sect_data'][dest_sec_id]['slug_pos'][0]   # must be edited 
                         dest_neg_marks_per_que = new_l5_ds['sect_data'][dest_sec_id]['slug_neg'][0]   # must be edited 
-                    src_sec_old_pid_new_pid_mapping = dict()
-                    src_sec_old_spid_new_spid_mapping = dict()
+
+                    if dest_sec_id not in src_sec_old_pid_new_pid_mapping:
+                        src_sec_old_pid_new_pid_mapping[dest_sec_id] = dict()
+
+                    if dest_sec_id not in src_sec_old_spid_new_spid_mapping:
+                        src_sec_old_spid_new_spid_mapping[dest_sec_id] = dict()
+
                     previous_passage_id = 0
                     for qid in dist_data['qid']:
                         ''' 
@@ -3165,16 +3259,16 @@ class DynamicTestCreation(BaseHandler):
                         pid = raw_que.get('pid')
                         if pid:
                             test_has_passages = True
-                            if pid not in src_sec_old_pid_new_pid_mapping:
+                            if pid not in src_sec_old_pid_new_pid_mapping[dest_sec_id]:
                                 # Extract old passage data
                                 old_passage_data = marked_l5s_for_duplication[origin_l5_id]['qdata_reformed'][origin_sec_id]['passages'][pid]
                                 # Add this passage into destination section handle, and get the new passage id
                                 new_pid = getNewTopicAndPassageId(dest_sec_handle, old_passage_data, 'passages')
                                 # Add the new passage id into mapping which we will use to convert into its new id and put a reference in the question node
-                                src_sec_old_pid_new_pid_mapping[pid] = new_pid
-                            raw_que['pid'] = src_sec_old_pid_new_pid_mapping[pid]
-                            if previous_passage_id != src_sec_old_pid_new_pid_mapping[pid]:
-                                previous_passage_id = src_sec_old_pid_new_pid_mapping[pid]
+                                src_sec_old_pid_new_pid_mapping[dest_sec_id][pid] = new_pid
+                            raw_que['pid'] = src_sec_old_pid_new_pid_mapping[dest_sec_id][pid]
+                            if previous_passage_id != src_sec_old_pid_new_pid_mapping[dest_sec_id][pid]:
+                                previous_passage_id = src_sec_old_pid_new_pid_mapping[dest_sec_id][pid]
                                 prev_group_code += 1
                         else:
                             prev_group_code += 1
@@ -3183,14 +3277,14 @@ class DynamicTestCreation(BaseHandler):
                         spid = raw_que.get('spid')
                         if spid:
                             test_has_sol_passages = True
-                            if spid not in src_sec_old_spid_new_spid_mapping:
+                            if spid not in src_sec_old_spid_new_spid_mapping[dest_sec_id]:
                                 # Extract old passage data
                                 old_sol_passage_data = marked_l5s_for_duplication[origin_l5_id]['sol_passage'][origin_sec_id][spid]
                                 # Add this passage into destination section handle, and get the new passage id
                                 new_spid = getNewSolPassageId(dest_sol_passage, dest_sec_id, old_sol_passage_data)
                                 # Add the new passage id into mapping which we will use to convert into its new id and put a reference in the question node
-                                src_sec_old_spid_new_spid_mapping[spid] = new_spid
-                            raw_que['spid'] = src_sec_old_spid_new_spid_mapping[spid]
+                                src_sec_old_spid_new_spid_mapping[dest_sec_id][spid] = new_spid
+                            raw_que['spid'] = src_sec_old_spid_new_spid_mapping[dest_sec_id][spid]
                         question_source_location = {
                             'l5_id': origin_l5_id,
                             'sec_id': origin_sec_id,
@@ -3218,7 +3312,7 @@ class DynamicTestCreation(BaseHandler):
                         new_l5_ds['answer'][dest_sec_id][new_qid_while_conflict_on_dtc] = raw_ans
                     if dest_sec_id in new_l5_ds['sol_passage']:
                         new_l5_ds['sol_passage'][dest_sec_id] = dest_sol_passage[dest_sec_id]
-                return test_has_passages, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list, prev_group_code, test_has_sol_passages
+                return test_has_passages, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list, prev_group_code, test_has_sol_passages, src_sec_old_pid_new_pid_mapping, src_sec_old_spid_new_spid_mapping
 
             async with self.settings['pool'].acquire() as connection:
                 # Get ID of newly created test as we don't know it explicitly
@@ -3273,15 +3367,19 @@ class DynamicTestCreation(BaseHandler):
                     test_has_passages = False                # We will use this key to later update the eg_test_meta
                     test_has_sol_passages = False            # We will use this key to later update the eg_test_meta
                     prev_group_code = -1    # Here we declare prev_group_code = -1, because we set the prev_group_code by adding 1
+                    src_sec_old_pid_new_pid_mapping = dict()
+                    src_sec_old_spid_new_spid_mapping = dict()
                     if test_mode == "que_topic_test":
                         # Copy questions from original references to destination
-                        for sect_count in que_dist_data_json:
-                            for origin_l5_id, sec_distribution in que_dist_data_json[sect_count].items():
-                                test_has_passages, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list, prev_group_code, test_has_sol_passages = copyQuestionFromOriginalReferenceToDestination(origin_l5_id, sec_distribution, test_has_passages, prev_group_code, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list, test_has_sol_passages)
+                        restructured_que_dist_data_json = restructuredQueDistDataJsonForTopicWise(que_dist_data_json)
+                        for sect_count in restructured_que_dist_data_json:
+                            for que_tag_id in restructured_que_dist_data_json[sect_count]:
+                                for origin_l5_id, sec_distribution in restructured_que_dist_data_json[sect_count][que_tag_id].items():
+                                    test_has_passages, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list, prev_group_code, test_has_sol_passages, src_sec_old_pid_new_pid_mapping, src_sec_old_spid_new_spid_mapping = copyQuestionFromOriginalReferenceToDestination(origin_l5_id, sec_distribution, test_has_passages, prev_group_code, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list, test_has_sol_passages, src_sec_old_pid_new_pid_mapping, src_sec_old_spid_new_spid_mapping)
                     else:
                         # Copy questions from original references to destination
                         for origin_l5_id, sec_distribution in que_dist_data_json.items():
-                            test_has_passages, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list, prev_group_code, test_has_sol_passages = copyQuestionFromOriginalReferenceToDestination(origin_l5_id, sec_distribution, test_has_passages, prev_group_code, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list, test_has_sol_passages)
+                            test_has_passages, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list, prev_group_code, test_has_sol_passages, src_sec_old_pid_new_pid_mapping, src_sec_old_spid_new_spid_mapping = copyQuestionFromOriginalReferenceToDestination(origin_l5_id, sec_distribution, test_has_passages, prev_group_code, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list, test_has_sol_passages, src_sec_old_pid_new_pid_mapping, src_sec_old_spid_new_spid_mapping)
 
                     # Sanitize que data, answer data and passage data i.e if newly created test has only one language and these data exist in two languages then delete the extra data.
                     for section in new_l5_ds['qdata']['sec_details']:
@@ -3471,8 +3569,12 @@ class DuplicateCurrentAffairs(BaseHandler):
                 res = await connection.fetch(q, *optional_q_args)
 
                 # Get last updated date from eg_cron_services_log
-                last_update = 'SELECT MAX(date_created)::TEXT FROM eg_cron_services_log WHERE cron_id = $1;'
-                current_affairs_last_update = await connection.fetchval(last_update, 3)
+                q = '''
+                    SELECT MAX(ECSL.date_created)::TEXT FROM eg_cron_services_log AS ECSL
+                    INNER JOIN eg_cron_services AS ECS ON ECS.ID = ECSL.cron_id
+                    WHERE ECS.script_name = $1;
+                    '''
+                current_affairs_last_update = await connection.fetchval(q, 'duplicateCurrentAffairsL3L4L5.py')
             
             response_ds = {"l2_info": [], 'count': 0}
             if res:
@@ -5348,11 +5450,12 @@ class ClassroomAssistSchedules(BaseHandler):
             
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT ET.ID, ET.test_name
-                    FROM eg_tests AS ET
-                    INNER JOIN eg_test_meta AS ETM ON ETM.ID=ET.ID
-                    WHERE ET.section_id=$1 AND ETM.origin_wl_id=ANY($2::INT[]);
-                    '''
+                    SELECT L5.ID, COALESCE(LL5.test_name, L5.test_name) AS test_name
+                    FROM eg_tests AS L5
+                    LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID=L5.ID
+                    WHERE L5.section_id=$1 AND ETM.origin_wl_id=ANY($2::INT[]);
+                    ''' % self.eg_hosttable_prefix
                 res = await connection.fetch(q, int(L4_id), allowed_origin_wl_ids)
             data = [(x['id'], x['test_name']) for x in res]
             return self.write_api_response(data)
@@ -5374,14 +5477,15 @@ class ClassroomAssistSchedules(BaseHandler):
             # Get specific schedule details to be edited
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT TS.name as sch_name, TS.description, TS.sch_start::TEXT, TS.sch_end::TEXT, TS.user_group_id, UG.name AS group_name, TSL5M.l5_id, L5.test_name
+                    SELECT TS.name as sch_name, TS.description, TS.sch_start::TEXT, TS.sch_end::TEXT, TS.user_group_id, UG.name AS group_name, TSL5M.l5_id, COALESCE(LL5.test_name, L5.test_name) AS test_name
                     FROM eg_%s_test_schedules AS TS
                     INNER JOIN eg_%s_test_schedule_l5_map AS TSL5M ON TSL5M.sch_id = TS.id
                     INNER JOIN eg_%s_user_groups AS UG ON UG.id = TS.user_group_id
                     INNER JOIN eg_tests AS L5 ON L5.id = TSL5M.l5_id
+                    LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
                     WHERE TS.id = $1
                     ORDER BY TS.sch_start, TS.sch_end;
-                    '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res = await connection.fetch(q, sch_id)
             DS = [
                 res[0]['sch_name'],
@@ -5403,8 +5507,9 @@ class ClassroomAssistSchedules(BaseHandler):
             sch_id = int(self.get_argument('sch_id'))
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT L5.id, L5.test_name AS l5_name, L4.section_name AS l4_name, L3.section_name AS l3_name, L2.exam_name AS l2_name, L1.exam_name AS l1_name, L0.exam_name AS l0_name
+                    SELECT L5.id, COALESCE(LL5.test_name, L5.test_name) AS l5_name, L4.section_name AS l4_name, L3.section_name AS l3_name, L2.exam_name AS l2_name, L1.exam_name AS l1_name, L0.exam_name AS l0_name
                     FROM eg_tests AS L5
+                    LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
                     INNER JOIN eg_%s_test_schedule_l5_map AS ETSLM ON ETSLM.l5_id = L5.ID
                     INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
                     INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
@@ -5412,7 +5517,7 @@ class ClassroomAssistSchedules(BaseHandler):
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
                     WHERE ETSLM.sch_id = $1;
-                    '''% self.eg_hosttable_prefix
+                    '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res = await connection.fetch(q, sch_id)
             data = [[_['id'], _['l5_name'], _['l4_name'], _['l3_name'], _['l2_name'], _['l1_name'], _['l0_name']] for _ in res ]
             return self.write_api_response(data)
@@ -5438,19 +5543,20 @@ class ClassroomAssistSchedules(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 # Pick Only the latest test given by student in the schedule interval
                 q = '''
-                    SELECT DISTINCT ON (EGUM.user_id) EGUM.user_id, ET.test_name, ETS.name AS sch_name, ETS.id AS sch_id, ETS.sch_start::TEXT, ETS.sch_end::TEXT, ETS.user_group_id,
+                    SELECT DISTINCT ON (EGUM.user_id) EGUM.user_id, COALESCE(LL5.test_name, L5.test_name)  AS test_name, ETS.name AS sch_name, ETS.id AS sch_id, ETS.sch_start::TEXT, ETS.sch_end::TEXT, ETS.user_group_id,
                     EUR.marks_scored::FLOAT, EUR.time_taken::INTEGER, EUR.test_id, EUR.date_submitted::TEXT, EUR.report_insight, UG.name AS grp_name, EU.user_name, EU.user_email %s
                     FROM eg_%s_test_schedules AS ETS
                     INNER JOIN eg_%s_group_user_map AS EGUM ON EGUM.user_group_id = ETS.user_group_id
                     INNER JOIN eg_%s_user_report AS EUR ON EUR.user_id = EGUM.user_id
                     INNER JOIN eg_%s_users AS EU ON EU.id = EGUM.user_id
                     INNER JOIN eg_%s_test_schedule_l5_map AS ETSLM ON ETSLM.sch_id = ETS.id
-                    INNER JOIN eg_tests AS ET ON ET.id = ETSLM.l5_id
+                    INNER JOIN eg_tests AS L5 ON L5.id = ETSLM.l5_id
+                    LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
                     INNER JOIN eg_%s_user_groups AS UG ON UG.id = ETS.user_group_id
                     %s
                     WHERE ETS.id = $1 AND EUR.test_id=$2 AND EUR.date_submitted BETWEEN ETS.sch_start AND ETS.sch_end %s
                     ORDER BY EGUM.user_id, EUR.date_submitted DESC;
-                    ''' % (optional_column_college_name, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, optional_inner_join_for_college_name, mod_optional_q)
+                    ''' % (optional_column_college_name, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, optional_inner_join_for_college_name, mod_optional_q)
                 res = await connection.fetch(q, sch_id, test_id)
             data = {'details': dict(), 'users': dict()}
             for dt in res:
@@ -5544,15 +5650,16 @@ class ClassroomAssistAddOpenTests(BaseHandler):
             allowed_origin_wl_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT L4.section_name AS l4_name, L5.ID AS test_id, L5.test_name AS test_name, CAOT.ID IS NOT NULL AS open_test
+                    SELECT L4.section_name AS l4_name, L5.ID AS test_id, COALESCE(LL5.test_name, L5.test_name) AS test_name, CAOT.ID IS NOT NULL AS open_test
                     FROM eg_tests AS L5
-                    INNER JOIN eg_test_meta AS LL5 ON LL5.ID = L5.ID
+                    LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
                     INNER JOIN eg_sections AS L4 ON L5.section_id = L4.ID
                     INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
                     LEFT JOIN eg_%s_classroom_assistance_open_tests AS CAOT ON CAOT.ID = L5.ID
-                    WHERE L4.parent_id = $1 AND LL5.origin_wl_id = ANY($2::INT[]) AND NOT LL5.test_free
+                    WHERE L4.parent_id = $1 AND ETM.origin_wl_id = ANY($2::INT[]) AND NOT ETM.test_free
                     ORDER BY LL4.popularity;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res = await connection.fetch(q, L3_id, allowed_origin_wl_ids)
             response_ds = [[_['test_id'], _['test_name'], _['open_test'], _['l4_name']] for _ in res]
             return self.write_api_response(response_ds)
@@ -6024,7 +6131,7 @@ class ajaxL2SinglePageDescription(BaseHandler):
                     return self.write_api_response("", False, "Something went wrong.")
                 else:
                     return self.write_api_response("", msg="Status Updated")
-        
+
         elif  action == 'delete_article':
             # delete article in database
             article_id = int(self.get_body_argument('article_id'))
@@ -7027,10 +7134,19 @@ class ImportFromEduGorilla(BaseHandler):
                     res = await connection.fetch(q, int(L3_id), [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])
                     self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L4 ajax.")
                 else:
-                    q = "SELECT ID, exam_name AS name FROM eg_exams WHERE level=0 ORDER BY popularity;"
-                    res = await connection.fetch(q)
+                    q = 'SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key=$1 AND client_id=$2;'
+                    allow_online_tests = await connection.fetchval(q, 'ft_allow_online_tests', self.eg_hosttable_prefix)
+                    optional_q = ''
+                    optional_q_args = []
+                    excluded_l0_id = 574    # L0 id for online exam
+                    # Online exam is only shown when it is allowed from toggle feature
+                    if not allow_online_tests:
+                        optional_q = 'ID != $%s AND' % str(len(optional_q_args) + 1)
+                        optional_q_args.append(excluded_l0_id)
+                    q = "SELECT ID, exam_name AS name FROM eg_exams WHERE %s level=0 ORDER BY popularity;" % optional_q
+                    db_result_l0_exams = await connection.fetch(q, *optional_q_args)
                     self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L0 ajax.")
-            data = [(x['id'], x['name']) for x in res]
+            data = [(_['id'], _['name']) for _ in db_result_l0_exams]
             self.set_header("Content-Type", "application/json; charset=UTF-8")
         self.write(escape.json_encode(data))
 
@@ -7596,13 +7712,14 @@ class ContentAllTest(BaseHandler):
 
                 q_data = '''
                     SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L3.section_name AS l3_name, L4.section_name AS l4_name,
-                           L5.test_name AS l5_name, L0.id AS l0_id, L1.id AS l1_id, L2.id AS l2_id, L3.id AS l3_id, L4.id AS l4_id, L5.ID AS l5_id,
+                           COALESCE(LL5.test_name, L5.test_name) AS l5_name, L0.id AS l0_id, L1.id AS l1_id, L2.id AS l2_id, L3.id AS l3_id, L4.id AS l4_id, L5.ID AS l5_id,
                            ETM.visibility::INTEGER, ETM.date_created::text,L5.duration, L5.sect_data, ETM.lang_supported, ETM.test_free::INTEGER,
                            ETM.qc_completed::FLOAT, ETM.test_qc_pass, ETM.qc_review_completed::FLOAT, SUM(ETM.total_question_count) OVER() as total_question_count %s
                     FROM eg_tests AS L5
+                    LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
                     %s
                     ORDER BY l0_name, l1_name, l2_name, LL3.popularity, LL4.popularity, ETM.popularity LIMIT %s OFFSET %s;
-                    ''' % (extra_question_activity_filter_affected_question_column, q_condition, 50, offset)
+                    ''' % (extra_question_activity_filter_affected_question_column, self.eg_hosttable_prefix, q_condition, 50, offset)
                 q_data_res = await connection.fetch(q_data, self.eg_hosttable_prefix, *optional_q_args)
 
             response_ds['count'] = total_l5_count
@@ -7827,6 +7944,22 @@ class RenameCategories(BaseHandler):
             response_ds = [(_['id'], _['section_name']) for _ in db_data]
             return self.write_api_response(response_ds)
 
+        elif action == 'populate_l5_test':
+            level_id = int(self.get_argument('level_id'))
+            allowed_origin_wl_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT L5.ID, COALESCE(LL5.test_name, L5.test_name) AS test_name
+                    FROM eg_tests AS L5
+                    LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
+                    WHERE ETM.origin_wl_id = ANY($1::int[]) AND L5.section_id = $2;
+                    ''' % (self.eg_hosttable_prefix)
+                db_data = await connection.fetch(q, allowed_origin_wl_ids, level_id)
+            response_ds = [(_['id'], _['test_name']) for _ in db_data]
+            return self.write_api_response(response_ds)
+
         else:
             return self.write_api_response("", False, "Invalid action")
 
@@ -7840,6 +7973,11 @@ class RenameCategories(BaseHandler):
                 table_requirements = ("eg_sections", "section_name")
             else:
                 table_requirements = ("eg_%s_section_subscription" % self.eg_hosttable_prefix, "section_name")
+        elif selected_level in ('L5'):
+            if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                table_requirements = ("eg_tests", "test_name")
+            else:
+                table_requirements = ("eg_%s_test_subscription" % self.eg_hosttable_prefix, "test_name")
         else:
             if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
                 table_requirements = ("eg_exams", "exam_name")
@@ -7855,8 +7993,22 @@ class RenameCategories(BaseHandler):
                 if count > 0:
                     return self.write_api_response("", False, msg="Name Already Exists")
                 # If unique then update
-                q = "UPDATE %s SET %s = $1 WHERE ID = $2;"  % (table_requirements[0], table_requirements[1])
-                await connection.execute(q, new_name, int(rename_level_id))
+                if selected_level == 'L5':
+                    if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                        q = "UPDATE eg_tests SET test_name = $2 WHERE ID = $1;"
+                    else:
+                        q = '''
+                            INSERT INTO %s (ID, %s)
+                            VALUES($1, $2)
+                            ON CONFLICT(ID) DO UPDATE SET test_name = $2;
+                        ''' % (table_requirements[0], table_requirements[1])
+                    await connection.execute(q, int(rename_level_id), new_name)
+                else:
+                    q = "UPDATE %s SET %s = $1 WHERE ID = $2;"  % (table_requirements[0], table_requirements[1])
+                    await connection.execute(q, new_name, int(rename_level_id))
+
+            await createMenuJson(self.settings['pool'], self.eg_hosttable_prefix)
+            await lazyUpdateClientJSONFiles(self.settings['pool'], self.eg_hosttable_prefix)    # Added to update name in packages data
         return self.write_api_response("", True, msg="Renamed Successfully")
 
 class DeleteQuestion(BaseHandler):
@@ -8669,19 +8821,20 @@ class SignupsAnalytics(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT L0.exam_name AS L0_name, L1.exam_name AS L1_name, L2.exam_name AS L2_name, L3.section_name AS L3_name, L4.section_name AS L4_name,
-                           ET.test_name, UR.marks_scored::FLOAT, UR.date_submitted::TEXT, UR.id, UR.user_id, UR.test_id, COUNT(1) OVER() AS total_row_count, MAX(ER.marks_scored)::FLOAT AS topper_score
+                           COALESCE(LL5.test_name, L5.test_name) AS test_name, UR.marks_scored::FLOAT, UR.date_submitted::TEXT, UR.id, UR.user_id, UR.test_id, COUNT(1) OVER() AS total_row_count, MAX(ER.marks_scored)::FLOAT AS topper_score
                     FROM eg_%s_user_report AS UR
-                    LEFT JOIN eg_tests AS ET ON ET.id = UR.test_id
-                    LEFT JOIN eg_%s_ranker AS ER ON ER.test_id = ET.ID
-                    INNER JOIN eg_sections AS L4 ON L4.ID = ET.section_id
+                    LEFT JOIN eg_tests AS L5 ON L5.id = UR.test_id
+                    LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
+                    LEFT JOIN eg_%s_ranker AS ER ON ER.test_id = L5.ID
+                    INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
                     INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
                     INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
                     WHERE UR.user_id = $1
-                    GROUP BY UR.ID, ET.ID, L0.ID, L1.ID, L2.ID, L3.ID, L4.ID
+                    GROUP BY UR.ID, L5.ID, LL5.ID, L0.ID, L1.ID, L2.ID, L3.ID, L4.ID
                     ORDER BY UR.date_submitted DESC LIMIT %s OFFSET $2;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, page_max_row)
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, page_max_row)
                 res = await connection.fetch(q, user_id, offset)
             response_ds = dict()
             response_ds['paged_results'] = [[_['test_name'], _['marks_scored'], _['topper_score'], _['date_submitted'], _['id'], _['user_id'], _['l0_name'], _['l1_name'], _['l2_name'], _['l3_name'], _['l4_name']] for _ in res]
@@ -9920,16 +10073,17 @@ class L2ExamSummary(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT EU.user_name, L3.section_name AS l3_name, L4.section_name AS l4_name, L5.test_name, UR.test_comment, UR.date_submitted::TEXT, COUNT(1) OVER() AS total_row_count
+                    SELECT EU.user_name, L3.section_name AS l3_name, L4.section_name AS l4_name, COALESCE(LL5.test_name, L5.test_name) AS test_name, UR.test_comment, UR.date_submitted::TEXT, COUNT(1) OVER() AS total_row_count
                     FROM eg_%s_user_report AS UR
                     INNER JOIN eg_%s_users AS EU ON EU.ID = UR.user_id
                     INNER JOIN eg_tests AS L5 ON L5.ID = UR.test_id
+                    LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
                     INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
                     INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
                     INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
                     WHERE L2.ID = $1 AND UR.test_comment IS NOT NULL %s
                     ORDER BY UR.ID DESC LIMIT $2 OFFSET $3;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
                 res = await connection.fetch(q, l2_id, max_rows_per_page, offset, *optional_q_args)
 
             response_ds = {
@@ -10080,7 +10234,14 @@ class LiveClasses(BaseHandler):
         action = self.get_argument("action", None)
 
         if action is None:
-            return self.render('wl_admin/live_classes_home.html',  rdata=self.eg_hosttable_meta)
+            # If the request came from the WebView then the Webpage needs to be rendered differently.
+            # Currently for such cases we are hiding the header, footer and sidebar.
+            sso_webview_device = self.request.headers.get('X-Device-WebView-Identifier', None)
+            if sso_webview_device is not None:
+                r_data = {**self.eg_hosttable_meta, **{'hide_header_footer_sidebar': True, 'android_webview': True}}
+            else:
+                r_data = self.eg_hosttable_meta
+            return self.render('wl_admin/live_classes_home.html',  rdata=r_data)
 
         elif action == "host_live_class":
             # Adding the below headers is important to enable "cross-origin isolation" so that zoom web client can use
@@ -10089,7 +10250,25 @@ class LiveClasses(BaseHandler):
             self.set_header("Cross-Origin-Resource-Policy", "*")
             self.set_header("Cross-Origin-Embedder-Policy", "require-corp")
             self.set_header("Cross-Origin-Opener-Policy", "same-origin")
-            return self.render('wl_admin/zoom_live_session.html',  rdata=self.eg_hosttable_meta)
+            return self.render('wl_admin/host_live_class.html', rdata=self.eg_hosttable_meta)
+
+        elif action == "zoom_live_session_iframe":
+            # Adding the below headers is important to enable "cross-origin isolation" so that zoom web client can use
+            # "SharedArrayBuffer" feature in Google chrome. Otherwise not adding them leads to host video not being visible to the host.
+            # Reference: https://marketplace.zoom.us/docs/sdk/overview/improve-performance
+            self.set_header("Cross-Origin-Resource-Policy", "*")
+            self.set_header("Cross-Origin-Embedder-Policy", "require-corp")
+            self.set_header("Cross-Origin-Opener-Policy", "same-origin")
+            return self.render('wl_admin/zoom_live_session_iframe.html')
+
+        elif action == "zoom_close_page_iframe":
+            # Adding the below headers is important to enable "cross-origin isolation" so that zoom web client can use
+            # "SharedArrayBuffer" feature in Google chrome. Otherwise not adding them leads to host video not being visible to the host.
+            # Reference: https://marketplace.zoom.us/docs/sdk/overview/improve-performance
+            self.set_header("Cross-Origin-Resource-Policy", "*")
+            self.set_header("Cross-Origin-Embedder-Policy", "require-corp")
+            self.set_header("Cross-Origin-Opener-Policy", "same-origin")
+            return self.render('wl_admin/zoom_close_page_iframe.html')
 
     @userLevel6
     async def post(self):
@@ -10113,7 +10292,7 @@ class LiveClasses(BaseHandler):
             }
             return jwt.encode(payload, api_secret, algorithm="HS256").decode("utf-8")
 
-        async def assaignZoomAccountToScheduleAndGetMeetingDetails(schedule_id, user_batch_id=None, lecture_name=None):
+        async def assaignZoomAccountToScheduleAndGetMeetingDetails(schedule_id, user_batch_id=None, lecture_name=None, recording_enabled=None):
             '''
             • The function's main idea is to  assaign zoom account to an existing schedule and return meeting details in a fixed format.
               While assigning a zoom account it does below checks:
@@ -10123,7 +10302,7 @@ class LiveClasses(BaseHandler):
                    The importance of this check is to ensure that new zoom account cannot be assigned to an old schedule which has no relevance.
                    Hence it creates a constraint that zoom account can be scheduled to only currently allowed schedules or upcoming schedules.
 
-            • When the argument "schedule_id" is None, then a new schedule is is created in table "eg_zoom_scheduled_live_classes" based on the values passed in other arguments "user_batch_id" and "lecture_name".
+            • When the argument "schedule_id" is None, then a new schedule is is created in table "eg_zoom_scheduled_live_classes" based on the values passed in other arguments "user_batch_id", "lecture_name" and "recording_enabled".
               In other cases, when "schedule_id" is not None, then we dont need any other data to be passed to this function. This design is inherent to the function.
 
             • In some case, when "schedule_id" is not None, and zoom account has already been assaigned then we directly return meeting details.
@@ -10137,11 +10316,14 @@ class LiveClasses(BaseHandler):
                     'meeting_id': String,
                     'password': String,
                     'host_email': String,
+                    'start_url': String,
+                    'recording_enabled': True / None,
                     'lecture_name': String,
                     'user_batch_id': Integer,
+                    'zoom_user_id': String,
                     'zoom_jwt_api_key': String,
                     'zoom_jwt_api_secret': String
-                }
+                 }
               When "status" is false, then "meeting_details" becomes "None", and an accurate meesage is present in "error_msg" describing the issue.
               And when "status" is true, then "error_msg" is None.
             '''
@@ -10150,21 +10332,34 @@ class LiveClasses(BaseHandler):
                 # This can happen, when host might have exited the session by mistake and now trying to log back into it.
                 if schedule_id is not None:
                     q = '''
-                        SELECT SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.zoom_meeting_host_email,
-                               SLC.lecture_name, SLC.user_group_id, ZAP.zoom_jwt_api_key, ZAP.zoom_jwt_api_secret
+                        SELECT COUNT(1) > 0 AS recording_enabled_at_website_level
+                        FROM eg_whitelabel_client_features
+                        WHERE client_id = $1 AND meta_key = 'ft_allow_live_class_recording';
+                        '''
+                    recording_enabled_at_website_level = await connection.fetchval(q, self.eg_hosttable_prefix)
+                    q = '''
+                        SELECT SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.zoom_meeting_host_email, SLC.zoom_meeting_start_url, SLC.lecture_name,
+                               SLC.user_group_id, SLC.recording_enabled, ZAP.zoom_user_id, ZAP.zoom_jwt_api_key, ZAP.zoom_jwt_api_secret, ZAP.zoom_user_id
                         FROM eg_zoom_scheduled_live_classes AS SLC
                         INNER JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.ID = SLC.zoom_account_id
                         WHERE SLC.ID = $1 AND SLC.origin_wl_id = $2;
                         '''
                     db_result_zoom_assigned_schedule_details = await connection.fetchrow(q, schedule_id, self.eg_hosttable_prefix)
                     if db_result_zoom_assigned_schedule_details:
+                        if not recording_enabled_at_website_level and db_result_zoom_assigned_schedule_details['recording_enabled']:
+                            msg = "Recording feature is not enabled for your website, but current schedule is marked to do recording."
+                            return False, msg, None
+
                         meeting_details = {
                             'schedule_id': schedule_id,
                             'meeting_id': db_result_zoom_assigned_schedule_details['zoom_meeting_id'],
                             'password': db_result_zoom_assigned_schedule_details['zoom_meeting_password'],
                             'host_email': db_result_zoom_assigned_schedule_details['zoom_meeting_host_email'],
+                            'start_url': db_result_zoom_assigned_schedule_details['zoom_meeting_start_url'],
+                            'recording_enabled': db_result_zoom_assigned_schedule_details['recording_enabled'],
                             'lecture_name': db_result_zoom_assigned_schedule_details['lecture_name'],
                             'user_batch_id': db_result_zoom_assigned_schedule_details['user_group_id'],
+                            'zoom_user_id': db_result_zoom_assigned_schedule_details['zoom_user_id'],
                             'zoom_jwt_api_key': db_result_zoom_assigned_schedule_details['zoom_jwt_api_key'],
                             'zoom_jwt_api_secret': db_result_zoom_assigned_schedule_details['zoom_jwt_api_secret']
                         }
@@ -10173,7 +10368,7 @@ class LiveClasses(BaseHandler):
                 async with connection.transaction():
                     # STEP 1: Check if client has quota to host live class
                     q = '''
-                        SELECT x2.max_allowed_schedules, x1.total_active_schedules >= x2.max_allowed_schedules AS live_class_quota_exhausted
+                        SELECT x2.max_allowed_schedules, x1.total_active_schedules >= x2.max_allowed_schedules AS live_class_quota_exhausted, x3.recording_enabled_at_website_level
                         FROM (
                             SELECT COUNT(1) AS total_active_schedules
                             FROM eg_zoom_scheduled_live_classes
@@ -10182,17 +10377,25 @@ class LiveClasses(BaseHandler):
                             SELECT meta_value::INTEGER AS max_allowed_schedules
                             FROM eg_whitelabel_client_features
                             WHERE client_id = $1 AND meta_key = 'ft_allow_live_classes'
-                        ) AS x2;
+                        ) AS x2, (
+                            SELECT COUNT(1) > 0 AS recording_enabled_at_website_level
+                            FROM eg_whitelabel_client_features
+                            WHERE client_id = $1 AND meta_key = 'ft_allow_live_class_recording'
+                        ) AS x3;
                         '''
-                    db_result_live_class_quota = await connection.fetchrow(q, self.eg_hosttable_prefix)
-                    if db_result_live_class_quota is None:
+                    db_result_live_class_client_config = await connection.fetchrow(q, self.eg_hosttable_prefix)
+                    if db_result_live_class_client_config is None:
                         # We get "None" only when the subquery "x2" has no rows due to which the overall query "q" returns "None"
                         # The subquery "x1" in the worst case will return 0, which will not contribute to overall query "q" returning "None"
                         msg = "Live class is not enabled for your portal."
                         return False, msg, None
-                    elif db_result_live_class_quota['live_class_quota_exhausted']:
-                        msg = "Your plan allows having only %s active live class at a time. Contact your support representative to increase this quota." % db_result_live_class_quota["max_allowed_schedules"]
+                    if db_result_live_class_client_config['live_class_quota_exhausted']:
+                        msg = "Your plan allows having only %s active live class at a time. Contact your support representative to increase this quota." % db_result_live_class_client_config["max_allowed_schedules"]
                         return False, msg, None
+                    if not db_result_live_class_client_config['recording_enabled_at_website_level'] and recording_enabled:
+                        msg = "Recording feature is not enabled for your website, but current schedule is marked to do recording."
+                        return False, msg, None
+
                     # STEP 2: Get details of the schedule in order to pass genuine values to Zoom API as it will get reflected in host's browser, and attendees android apps.
                     if schedule_id is None:
                         # Control coming here implies that its a direct go live case
@@ -10201,21 +10404,22 @@ class LiveClasses(BaseHandler):
                             return False, msg, None
                         meeting_schedule_date = getCurrentTime()
                         q = '''
-                            INSERT INTO eg_zoom_scheduled_live_classes(origin_wl_id, scheduler_user_id, user_group_id, lecture_name, meeting_scheduled_date)
-                            VALUES($1, $2, $3, $4, $5)
+                            INSERT INTO eg_zoom_scheduled_live_classes(origin_wl_id, scheduler_user_id, user_group_id, lecture_name, meeting_scheduled_date, recording_enabled)
+                            VALUES($1, $2, $3, $4, $5, $6)
                             RETURNING ID;
                             '''
-                        schedule_id = await connection.fetchval(q, self.eg_hosttable_prefix, self.current_user, user_batch_id, lecture_name, meeting_schedule_date)
+                        schedule_id = await connection.fetchval(q, self.eg_hosttable_prefix, self.current_user, user_batch_id, lecture_name, meeting_schedule_date, recording_enabled)
                         # The DS of "db_result_schedule_details" has to be of same form as returned by DB query for case when "schedule_id" is not None, just few lines below.
                         db_result_schedule_details = {
                             'user_batch_id': user_batch_id,
                             'lecture_name': lecture_name,
                             'meeting_scheduled_date': meeting_schedule_date,
                             'duration_minutes': None,
+                            'recording_enabled': recording_enabled,
                         }
                     else:
                         q = '''
-                            SELECT user_group_id AS user_batch_id, lecture_name, meeting_scheduled_date, duration_minutes
+                            SELECT user_group_id AS user_batch_id, lecture_name, meeting_scheduled_date, duration_minutes, recording_enabled
                             FROM eg_zoom_scheduled_live_classes
                             WHERE ID = $1 AND origin_wl_id = $2;
                             '''
@@ -10232,7 +10436,7 @@ class LiveClasses(BaseHandler):
                     # STEP 3: Get the next available zoom account from pool to host the live class and reserve it until details are updated back into "eg_zoom_scheduled_live_classes"
                     #         We are reserving it so that during the time details are being procured, no other process hijacks it in between.
                     q = '''
-                        SELECT ID AS zoom_account_id, zoom_jwt_api_key, zoom_jwt_api_secret
+                        SELECT ID AS zoom_account_id, zoom_user_id, zoom_jwt_api_key, zoom_jwt_api_secret
                         FROM eg_zoom_accounts_pool
                         WHERE is_meeting_active IS NOT true
                         LIMIT 1;
@@ -10266,8 +10470,11 @@ class LiveClasses(BaseHandler):
                 'meeting_id': str(resp_json['id']),
                 'password': resp_json['password'],
                 'host_email': resp_json['host_email'],
+                'start_url': resp_json['start_url'],
+                'recording_enabled': db_result_schedule_details['recording_enabled'],
                 'lecture_name': db_result_schedule_details['lecture_name'],
                 'user_batch_id': db_result_schedule_details['user_batch_id'],
+                'zoom_user_id': db_result_zoom_account['zoom_user_id'],
                 'zoom_jwt_api_key': db_result_zoom_account['zoom_jwt_api_key'],
                 'zoom_jwt_api_secret': db_result_zoom_account['zoom_jwt_api_secret']
             }
@@ -10277,10 +10484,10 @@ class LiveClasses(BaseHandler):
                 async with connection.transaction():
                     q = '''
                         UPDATE eg_zoom_scheduled_live_classes
-                        SET zoom_account_id = $1, zoom_meeting_id = $2, zoom_meeting_password = $3, zoom_meeting_host_email = $4
-                        WHERE ID = $5;
+                        SET zoom_account_id = $1, zoom_meeting_id = $2, zoom_meeting_password = $3, zoom_meeting_host_email = $4, zoom_meeting_start_url = $5
+                        WHERE ID = $6;
                         '''
-                    await connection.execute(q, db_result_zoom_account['zoom_account_id'], meeting_details['meeting_id'], meeting_details['password'], meeting_details['host_email'], schedule_id)
+                    await connection.execute(q, db_result_zoom_account['zoom_account_id'], meeting_details['meeting_id'], meeting_details['password'], meeting_details['host_email'], meeting_details['start_url'], schedule_id)
 
             return True, None, meeting_details
 
@@ -10328,18 +10535,27 @@ class LiveClasses(BaseHandler):
         if action == "get_live_class_url":
             '''
             This action can accept maximum 3 body arguments: live_class_schedule_id, user_batch_id, lecture_name
-                • When "live_class_schedule_id" is available, it implies that we are openeing an existing scghedule and we don't expect arguments "user_batch_id" and "lecture_name"
-                • When "live_class_schedule_id" is not available it implies that we are directly going live, and therefore we look forward to arguments "user_batch_id" and "lecture_name"
+                • When "live_class_schedule_id" is available, it implies that we are openeing an existing scghedule and we don't expect arguments "user_batch_id", "lecture_name" and "recording_enabled"
+                • When "live_class_schedule_id" is not available it implies that we are directly going live, and therefore we look forward to arguments "user_batch_id", "lecture_name" and "recording_enabled"
             '''
             live_class_schedule_id = self.get_body_argument("live_class_schedule_id", None)
+            is_android_webview = self.get_body_argument("is_android_webview", None)
+
             live_class_schedule_id = int(live_class_schedule_id) if live_class_schedule_id else None
 
             # Retrieve live class URL
             if live_class_schedule_id is None:
                 # Control here implies that we are directly going live
                 lecture_name = self.get_body_argument("lecture_name")
-                user_batch_id = int(self.get_body_argument("user_batch_id"))
-                status, error_msg, meeting_details = await assaignZoomAccountToScheduleAndGetMeetingDetails(None, user_batch_id, lecture_name)
+                user_batch_id = self.get_body_argument("user_batch_id")
+                recording_enabled = self.get_body_argument("recording_enabled", None)
+
+                # Format procured data
+                recording_enabled = True if recording_enabled is not None else None
+                user_batch_id = int(user_batch_id)
+
+                # Get live class URL
+                status, error_msg, meeting_details = await assaignZoomAccountToScheduleAndGetMeetingDetails(None, user_batch_id, lecture_name, recording_enabled)
                 if not status:
                     return self.write_api_response("", False, error_msg)
             else:
@@ -10347,21 +10563,42 @@ class LiveClasses(BaseHandler):
                 if not status:
                     return self.write_api_response("", False, error_msg)
 
-            # Encode details and send back in URL
-            role = "1"                      # 1 stands for "Host"
-            signature = await IOLoop.current().run_in_executor(None, getSignature, meeting_details['zoom_jwt_api_key'], meeting_details['zoom_jwt_api_secret'], meeting_details['meeting_id'], role)
-            url_info = {
-                'zoom_jwt_api_key': meeting_details['zoom_jwt_api_key'],
-                'signature': signature,
-                'zoom_meeting_id': meeting_details['meeting_id'],
-                'user_name': self.current_user_name,
-                'zoom_meeting_password': meeting_details['password'],
-                'live_class_schedule_id': meeting_details['schedule_id'],
-                'host_ping_duration_second': int(os.getenv('ZOOM_HOST_PING_DURATION_SECONDS')),
-            }
-            encoded_info = base64.b64encode(escape.json_encode(url_info).encode("utf-8")).decode("utf-8")
-            live_class_url = "/wl_admin/live_classes?action=host_live_class&digest=%s" % encoded_info
+            if is_android_webview is None:
+                # Encode details and send back in URL for desktop browsers, as they it will be conducetd from the browser itself.
+                role = "1"                      # 1 stands for "Host"
+                signature = await IOLoop.current().run_in_executor(None, getSignature, meeting_details['zoom_jwt_api_key'], meeting_details['zoom_jwt_api_secret'], meeting_details['meeting_id'], role)
+                url_info = {
+                    'zoom_jwt_api_key': meeting_details['zoom_jwt_api_key'],
+                    'signature': signature,
+                    'zoom_meeting_id': meeting_details['meeting_id'],
+                    'user_name': self.current_user_name,
+                    'zoom_meeting_password': meeting_details['password'],
+                    'zoom_start_url': meeting_details['start_url'],
+                    'live_class_schedule_id': meeting_details['schedule_id'],
+                    'lecture_name': meeting_details['lecture_name'],
+                    'recording_enabled': meeting_details['recording_enabled'],
+                    'host_ping_duration_second': int(os.getenv('ZOOM_HOST_PING_DURATION_SECONDS')),
+                }
+                encoded_info = base64.b64encode(escape.json_encode(url_info).encode("utf-8")).decode("utf-8")
+                response_ds = "/wl_admin/live_classes?action=host_live_class&digest=%s" % encoded_info
+            else:
+                # For android WebView we will only pass the details that will be needed by the Andorid SDK to start the session
+                jwt_token = await IOLoop.current().run_in_executor(None, getJWTToken, meeting_details['zoom_jwt_api_key'], meeting_details['zoom_jwt_api_secret'])
+                req_headers = {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer %s' % jwt_token
+                }
+                url = "https://api.zoom.us/v2/users/%s/token" % meeting_details["zoom_user_id"]
+                async with aiohttp.ClientSession() as session:
+                    resp = await session.get(url, headers=req_headers)
+                    resp_json = await resp.json()
+                response_ds = {
+                    'zoom_meeting_id': meeting_details["meeting_id"],
+                    'zoom_user_id': meeting_details["zoom_user_id"],
+                    'zak_token': resp_json['token']
+                }
 
+            # Send notification to users that class has started
             async def slave():
                 notification_title = "🔴 %s" % meeting_details['lecture_name']
                 notification_body = "Your class is live. Click to join now."
@@ -10380,27 +10617,29 @@ class LiveClasses(BaseHandler):
                 )
             asyncio.ensure_future(slave())
 
-            return self.write_api_response(live_class_url)
+            return self.write_api_response(response_ds)
 
         elif action == "schedule_new_meeting":
             lecture_name = self.get_body_argument("lecture_name")
             user_batch_id = self.get_body_argument("user_batch_id")
             schedule_date = self.get_body_argument("schedule_date")
             duration_minutes = self.get_body_argument("duration_minutes")
+            recording_enabled = self.get_body_argument("recording_enabled", None)
 
             # Format procured data
             schedule_date = datetime.strptime(schedule_date, "%Y-%m-%dT%H:%M%z")
             user_batch_id = int(user_batch_id) if user_batch_id else None
             duration_minutes = int(duration_minutes) if duration_minutes else None
+            recording_enabled = True if recording_enabled is not None else None
 
             # Update DB
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        INSERT INTO eg_zoom_scheduled_live_classes(origin_wl_id, scheduler_user_id, user_group_id, lecture_name, meeting_scheduled_date, duration_minutes)
-                        VALUES($1, $2, $3, $4, $5, $6);
+                        INSERT INTO eg_zoom_scheduled_live_classes(origin_wl_id, scheduler_user_id, user_group_id, lecture_name, meeting_scheduled_date, duration_minutes, recording_enabled)
+                        VALUES($1, $2, $3, $4, $5, $6, $7);
                         '''
-                    await connection.execute(q, self.eg_hosttable_prefix, self.current_user, user_batch_id, lecture_name, schedule_date, duration_minutes)
+                    await connection.execute(q, self.eg_hosttable_prefix, self.current_user, user_batch_id, lecture_name, schedule_date, duration_minutes, recording_enabled)
 
             # Send notification to users in background
             async def slave():
@@ -10416,48 +10655,180 @@ class LiveClasses(BaseHandler):
             page = int(self.get_argument('page_id', 1))
             max_rows_per_page = 20
             offset = (page - 1) * max_rows_per_page
+            '''
+            DB query requirements: Deciding whether a schedule should be considered active
+            ------------------------------------------------------------------------------
+            The query should return an attribute "is_schedule_active", which will affect the behaviour of applications consuming this API.
+            A schedule kept in table "eg_zoom_scheduled_live_classes" is considered active only under 2 situations:
+                1. If the value of table column "zoom_account_id" of that schedule in not NULL.
+                    This situation implies that the a class is going on, and hence we can directly conclude that the schedule as active.
+
+                2. If the value of table column "zoom_account_id" of that schedule in NULL, but the table column "meeting_scheduled_date" is more than the variable "minimum_allowed_scheduled_time_without_host".
+                    This situation implies that the schedule belongs to a future time which has not come yet. Also do note that the value of "minimum_allowed_scheduled_time_without_host" is calculated
+                    considering the margin of "MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST" as well, to make it more realistic.
+
+            Note: Same logic has been used when schedules are being retuned to general user in "api.py" class "GenericHandler" for action "get_scheduled_live_classes_for_user" in
+            '''
+            minimum_allowed_scheduled_time_without_host = getCurrentTime() - timedelta(seconds=int(os.getenv('MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST')))
+
             async with self.settings['pool'].acquire() as connection:
+                # Get scheduled classes data
                 q = '''
-                    SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT, SLC.date_created::TEXT, SLC.duration_minutes, UG.name AS batch_name, COUNT(1) OVER() AS total_row_count
+                    SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT, SLC.date_created::TEXT,
+                           (SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $2)) AS is_schedule_active,
+                           SLC.duration_minutes, SLC.recording_enabled, SLC.dropbox_recorded_video_id IS NOT NULL AS dropbox_video_available,
+                           UG.name AS batch_name, COUNT(1) OVER() AS total_row_count
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     LEFT JOIN eg_%s_user_groups AS UG ON UG.ID = SLC.user_group_id
                     WHERE SLC.origin_wl_id = $1
-                    ORDER BY date_created DESC 
-                    LIMIT $2 OFFSET $3;
+                    ORDER BY date_created DESC
+                    LIMIT $3 OFFSET $4;
                     ''' % self.eg_hosttable_prefix
-                db_result_data = await connection.fetch(q, self.eg_hosttable_prefix, max_rows_per_page, offset)
-            response_ds = { 
+                db_result_scheduled_classes = await connection.fetch(q, self.eg_hosttable_prefix, minimum_allowed_scheduled_time_without_host, max_rows_per_page, offset)
+
+            response_ds = {
                 'max_row_per_page' : max_rows_per_page,
-                'count' : db_result_data[0]['total_row_count'] if db_result_data else 0,
-                'data' : [[_['id'], _['lecture_name'], _['meeting_scheduled_date'], _['duration_minutes'], _['batch_name'], _['date_created']] for _ in db_result_data]}
+                'count' : db_result_scheduled_classes[0]['total_row_count'] if db_result_scheduled_classes else 0,
+                'class_data' : [[_['id'],
+                                _['lecture_name'],
+                                _['meeting_scheduled_date'],
+                                _['duration_minutes'],
+                                _['batch_name'],
+                                _['date_created'],
+                                _['dropbox_video_available'],
+                                _['recording_enabled'],
+                                _['is_schedule_active'],
+                            ] for _ in db_result_scheduled_classes]
+            }
             return self.write_api_response(response_ds)
+
+        elif action == "check_if_recording_feature_enabled":
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT COUNT(1) > 0 AS recording_enabled_at_website_level
+                    FROM eg_whitelabel_client_features
+                    WHERE client_id = $1 AND meta_key = 'ft_allow_live_class_recording'
+                    '''
+                recording_enabled_at_website_level = await connection.fetchval(q, self.eg_hosttable_prefix)
+                return self.write_api_response(recording_enabled_at_website_level)
+
+        elif action == "get_dropbox_config_data":
+            async with self.settings['pool'].acquire() as connection:
+                # Check if recording enabled, and get dropbox token data
+                q = '''
+                    SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.recording_ft_enabled
+                    FROM (
+                        SELECT meta_value
+                        FROM eg_general_configurations_data
+                        WHERE meta_key = 'dropbox_live_class_video_upload_access_token'
+                    ) AS x1, (
+                        SELECT COUNT(1) > 0 AS recording_ft_enabled
+                        FROM eg_whitelabel_client_features
+                        WHERE client_id = $1 AND meta_key = 'ft_allow_live_class_recording'
+                    ) AS x2;
+                    '''
+                # Below query result can be "None" in cases when the meta key "dropbox_live_class_video_upload_access_token" is not set
+                # Hence do a None is check before accessing this variable.
+                db_result_class_recording_feature = await connection.fetchrow(q, self.eg_hosttable_prefix)
+            if db_result_class_recording_feature:
+                if db_result_class_recording_feature['recording_ft_enabled']:
+                    response_ds = {
+                        'media_dump_path': getWhitelabelClientMediaLocation('dropbox_live_class_video', self.eg_hosttable_prefix),
+                        'dropbox_access_token': db_result_class_recording_feature['dropbox_live_class_video_upload_access_token']
+                    }
+                    return self.write_api_response(response_ds)
+                else:
+                    return self.write_api_response("", False, "Recoding feature not enabled. Cannot get uploading server config.")
+            else:
+                return self.write_api_response("", False, "Recording cannot be done as uploading server config not set.")
 
         elif action == "update_host_last_ping":
             live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))
             async with self.settings['pool'].acquire() as connection:
-                # The query is written with much extra "WHERE" arguments than just "ID" because it serves as
-                # an extra security measure from exploits happening from API
-                q = '''
-                    UPDATE eg_zoom_scheduled_live_classes
-                    SET last_ping_from_host = NOW() AT TIME ZONE 'UTC'
-                    WHERE ID = $1 AND origin_wl_id = $2 AND scheduler_user_id = $3
-                    RETURNING zoom_meeting_id;
-                    '''
-                current_zoom_meeting_id = await connection.fetchval(q, live_class_schedule_id, self.eg_hosttable_prefix, self.current_user)
+                async with connection.transaction():
+                    # The query is written with much extra "WHERE" arguments than just "ID" because it serves as
+                    # an extra security measure from exploits happening from API
+                    q = '''
+                        UPDATE eg_zoom_scheduled_live_classes
+                        SET last_ping_from_host = NOW() AT TIME ZONE 'UTC'
+                        WHERE ID = $1 AND origin_wl_id = $2 AND scheduler_user_id = $3
+                        RETURNING zoom_meeting_id;
+                        '''
+                    current_zoom_meeting_id = await connection.fetchval(q, live_class_schedule_id, self.eg_hosttable_prefix, self.current_user)
             return self.write_api_response(current_zoom_meeting_id)
 
         elif action == "update_host_join_time":
             live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))
             async with self.settings['pool'].acquire() as connection:
-                # The query is written with much extra "WHERE" arguments than just "ID" because it serves as
-                # an extra security measure from exploits happening from API
-                q = '''
-                    UPDATE eg_zoom_scheduled_live_classes
-                    SET host_join_time = NOW() AT TIME ZONE 'UTC'
-                    WHERE ID = $1 AND origin_wl_id = $2 AND scheduler_user_id = $3 AND host_join_time IS NULL;
-                    '''
-                await connection.execute(q, live_class_schedule_id, self.eg_hosttable_prefix, self.current_user)
+                async with connection.transaction():
+                    # The query is written with much extra "WHERE" arguments than just "ID" because it serves as
+                    # an extra security measure from exploits happening from API
+                    q = '''
+                        UPDATE eg_zoom_scheduled_live_classes
+                        SET host_join_time = NOW() AT TIME ZONE 'UTC'
+                        WHERE ID = $1 AND origin_wl_id = $2 AND scheduler_user_id = $3 AND host_join_time IS NULL;
+                        '''
+                    await connection.execute(q, live_class_schedule_id, self.eg_hosttable_prefix, self.current_user)
             return self.write_api_response(1)
+
+        elif action == "update_dropbox_file_upload_data":
+            live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))
+            dropbox_recorded_video_path = self.get_body_argument('dropbox_file_path')
+            dropbox_recorded_video_id = self.get_body_argument('dropbox_file_id')
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    # The query is written with much extra "WHERE" arguments than just "ID" because it serves as
+                    # an extra security measure from exploits happening from API
+                    q = '''
+                        UPDATE eg_zoom_scheduled_live_classes
+                        SET dropbox_recorded_video_path = $3, dropbox_recorded_video_id = $4
+                        WHERE ID = $1 AND origin_wl_id = $2;
+                        '''
+                    await connection.execute(q, live_class_schedule_id, self.eg_hosttable_prefix, dropbox_recorded_video_path, dropbox_recorded_video_id)
+            return self.write_api_response(1)
+
+        elif action == "get_dropbox_recorded_video_data":
+            live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.dropbox_recorded_video_path
+                    FROM (
+                        SELECT meta_value
+                        FROM eg_general_configurations_data
+                        WHERE meta_key = 'dropbox_live_class_video_upload_access_token'
+                    ) AS x1, (
+                        SELECT dropbox_recorded_video_path
+                        FROM eg_zoom_scheduled_live_classes
+                        WHERE ID = $1 AND origin_wl_id = $2
+                    ) AS x2;
+                    '''
+                db_row_dropbox_data = await connection.fetchrow(q, live_class_schedule_id, self.eg_hosttable_prefix)
+            if db_row_dropbox_data is None:
+                return self.write_api_response("", False, "Invalid schedule")
+            else:
+                if db_row_dropbox_data['dropbox_recorded_video_path'] is None:
+                    return self.write_api_response("", False, "Video not recorded for this class")
+                # Extract information encoded in filename
+                file_name_properties = re.search("- ([0-9.]+)\.([a-zA-Z0-9]+)", db_row_dropbox_data['dropbox_recorded_video_path'])
+                video_duration_seconds = float(file_name_properties.group(1))
+                video_container_format = file_name_properties.group(2)
+                # Get temporary share link for the video
+                async with aiohttp.ClientSession() as session:
+                    url = "https://api.dropboxapi.com/2/files/get_temporary_link"
+                    req_headers = {
+                        'Authorization': 'Bearer %s' % db_row_dropbox_data['dropbox_live_class_video_upload_access_token']
+                    }
+                    data = {
+                        "path": db_row_dropbox_data['dropbox_recorded_video_path']
+                    }
+                    resp = await session.post(url, json=data, headers=req_headers)
+                    resp_json = await resp.json()
+                response_ds = {
+                    'duration_seconds': video_duration_seconds,
+                    'container_format': video_container_format,
+                    'temp_link': resp_json['link']
+                }
+                return self.write_api_response(response_ds)
 
         else:
             return self.write_api_response("", False, "Invalid action")

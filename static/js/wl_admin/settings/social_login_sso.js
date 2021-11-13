@@ -162,8 +162,18 @@ function addCustomWebFramewrokFieldsHTML(caution_html) {
             <div class="col-md-9" style="margin: auto;">
                 <input class="form-control" type="text" id="client_sso_login_endpoint" name="client_sso_login_endpoint" required>
                 <div class="small text-muted">
-                    <div>Absolute URL of this endpoint</div>
+                    <div>Absolute URL for login endpoint that will be used by SSO pop-up window</div>
                     <div>E.g.: ${abs_url_primary_hostname}/api/v1/login</div>
+                </div>
+            </div>
+        </div>
+        <div class="form-group row">
+            <label class="col-md-3 col-form-label" for="text-input">Forget Password URL</label>
+            <div class="col-md-9" style="margin: auto;">
+                <input class="form-control" type="text" id="forgot_password_url" name="forgot_password_url">
+                <div class="small text-muted">
+                    <div>Absolute URL for "Forgot Password" link that will be shown in SSO pop-up window</div>
+                    <div>E.g.: ${abs_url_primary_hostname}/forgot-password</div>
                 </div>
             </div>
         </div>
@@ -179,7 +189,7 @@ function addCustomWebFramewrokFieldsHTML(caution_html) {
             <div class="col-md-9" style="margin: auto;">
                 <input class="form-control" type="text" id="client_cookie_authentication_endpoint" name="client_cookie_authentication_endpoint" required>
                 <div class="small text-muted">
-                    <div>Absolute URL of this endpoint</div>
+                    <div>Absolute URL for authentication endpoint of auto-login via the cookie</div>
                     <div>E.g.: ${abs_url_primary_hostname}/api/v1/cookie_auth</div>
                 </div>
             </div>

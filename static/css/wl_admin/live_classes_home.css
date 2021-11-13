@@ -12,6 +12,11 @@ th, td {
     left: 0;
     right: 0;
     bottom: 0;
+    /*
+      This is kept 1 more than the default layers (1) already available on HTML so that they get over-shadowed.
+      But it is kept 1 less than the ".load-animation" class, as it has to be shown on top of this.
+    */
+    z-index: 2;
 }
 
 .load-animation {
@@ -27,6 +32,10 @@ th, td {
     border-top: 4px solid #3498db;
     border-radius: 50%;
     animation: spin 1s linear infinite;
+    /*
+      This is kept 1 more than ".load-amination-modal" class, as it has to be shown on top of it.
+    */
+    z-index: 3;
 }
 
 @keyframes spin {

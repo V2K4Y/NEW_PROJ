@@ -52,6 +52,9 @@
                                     <button class="btn btn-outline-primary btn-md animated fadeIn" type="button" onclick="ToggleLevel(this)" value="L4">
                                         Rename Level 4
                                     </button>
+                                    <button class="btn btn-outline-primary btn-md animated fadeIn" type="button" onclick="ToggleLevel(this)" value="L5">
+                                        Rename Level 5
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -94,8 +97,15 @@
                                         <div class="btn-group-vertical">
                                             <button class="btn btn-sm btn-danger" type="button" disabled>Level 4</button>
                                             <div class="btn btn-sm btn-light taxonomy_body" type="button">
-                                                <select id='L4' onchange="showLevelName();" onfocus="this.selectedIndex = -1;" required></select>
-                                                </select>
+                                                <select id='L4' onchange="populateL5('L5');" onfocus="this.selectedIndex = -1;" required></select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="btn-group mb-1 animated_long fadeIn" id="hidden_card_l5" style="display: none;">
+                                        <div class="btn-group-vertical">
+                                            <button class="btn btn-sm btn-danger" type="button" disabled>Level 5</button>
+                                            <div class="btn btn-sm btn-light taxonomy_body" type="button">
+                                                <select id='L5' onchange="showLevelName();" onfocus="this.selectedIndex = -1;" required></select>
                                             </div>
                                         </div>
                                     </div>

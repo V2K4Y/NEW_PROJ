@@ -395,6 +395,20 @@ CREATE TABLE eg_%s_section_subscription (
 );
 '''
 
+'''
+    • ID            :   Store the ID which is primary key in eg_tests table.
+    • test_name     :   Stores the test name.
+                        This test name will be used by the clients if test name is not present then will be taken from the global table means eg_tests
+'''
+eg_test_subscription = '''
+CREATE TABLE eg_%s_test_subscription (
+    ID INTEGER UNIQUE NOT NULL,
+    test_name VARCHAR(255) DEFAULT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (ID) REFERENCES eg_tests(ID)
+);
+'''
+
 ################################################################################################################
 # Tables for classroom assistance program
 
@@ -664,6 +678,20 @@ Columns details:
         This holds the reference to the "ID" column in table "eg_zoom_accounts_pool". When the meeting is running it holds a value.
         And when the cron service "autoFreeZoomAccountsPool.py" concludes that the meeting is no longer active then it is made into NULL.
 
+    • zoom_meeting_start_url
+        This URL should only be used by the host of the meeting and should not be shared with anyone other than the host of the meeting
+        as anyone with this URL will be able to login to the Zoom Client as the host of the meeting.
+
+    • recording_enabled
+        When its value is True, then the recording of zoom schedule starts automatically during the session
+
+    • dropbox_recorded_video_path
+        The path of the uploaded video inside the Dropbox cloud. Its only available once the user has uploaded the video from the wl_admin.
+
+    • dropbox_recorded_video_id
+        Unique dropbox identifier of the file uploaded at "dropbox_recorded_video_path".
+        This ID returned by file upload function present in Dropbox Javascript SDK, and the definition of this ID can be found here: https://dropbox.github.io/dropbox-sdk-js/global.html#FilesFileMetadata
+
 Note: If the meeting is not scheduled and user selecetd to just go live then columns "user_group_id" and "duration_minutes" is NULL.
 '''
 eg_zoom_scheduled_live_classes = '''
@@ -676,8 +704,12 @@ CREATE TABLE eg_zoom_scheduled_live_classes (
     last_ping_from_host TIMESTAMP WITH TIME ZONE,
     zoom_account_id INTEGER,
     zoom_meeting_id TEXT,
+    zoom_meeting_start_url TEXT,
     zoom_meeting_password TEXT,
     zoom_meeting_host_email VARCHAR(255),
+    recording_enabled BOOLEAN DEFAULT NULL,
+    dropbox_recorded_video_path TEXT,
+    dropbox_recorded_video_id TEXT,
     lecture_name TEXT NOT NULL,
     meeting_scheduled_date TIMESTAMP WITH TIME ZONE NOT NULL,
     duration_minutes INTEGER,
@@ -720,6 +752,8 @@ Currently listed configurations:
         Used for initializing the Zoom SDK in Android
     • zoom_android_sdk_secret
         Used for initializing the Zoom SDK in Android
+    • dropbox_live_class_video_upload_access_token
+        Used for uploading live class recorded lectures on Dropbox
 '''
 eg_general_configurations_data = '''
 CREATE TABLE eg_general_configurations_data (
@@ -1811,6 +1845,11 @@ Currently below are the defined feature keys:
             to bypass Android Payment Policy Violation issues raised by Google, until we fully implement Google Play In-App billing method
 
     • ft_allow_live_classes
+        Idea:
+            Presence of this key in table would enable the live classes features. Its meta value, decides how many active schedules can exist in the table "eg_zoom_scheduled_live_classes" for a client.
+            If user tries to schedule live classes more than its value, an error will be shown requesting the user to get the quota increased.
+
+    • ft_allow_live_class_recording
         Idea:
             Presence of this key in table would enable the live classes features. Its meta value, decides how many active schedules can exist in the table "eg_zoom_scheduled_live_classes" for a client.
             If user tries to schedule live classes more than its value, an error will be shown requesting the user to get the quota increased.
@@ -3441,7 +3480,6 @@ Stores records of Books
     • date_created                  : Store the Date in TIMESTAMP Format when book is created
     • status                        : Store the status in numeric format
                                           0 = Pending, 1 = Processing, 2 = Completed
-    • created_by                    : Store user's id who created a book 
     • total_pages_in_book           : Store the total number of pages in a book.
     • all_merged_pdf_files          : Store the file path of final pdf files.
     • flipkart_pod_status           : Store the status of flipkart POD, that a particular book is available or not at flipkart.
@@ -3482,7 +3520,6 @@ CREATE TABLE eg_book_details(
     created_files TEXT,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     status INTEGER,
-    created_by TEXT,
     total_pages_in_book INTEGER,
     all_merged_pdf_files TEXT,
     flipkart_pod_status BOOLEAN,
@@ -3943,6 +3980,7 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             # Create remaining tables
             await connection.execute(eg_exam_subscription % eg_hosttable_prefix)
             await connection.execute(eg_section_subscription % eg_hosttable_prefix)
+            await connection.execute(eg_test_subscription % eg_hosttable_prefix)
             await connection.execute(eg_users % eg_hosttable_prefix)
             await connection.execute(eg_usermeta % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_exam_package_wl_client % eg_hosttable_prefix)

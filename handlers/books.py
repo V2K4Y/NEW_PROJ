@@ -147,7 +147,6 @@ class ManageBookDetails(BaseHandler):
                 table_of_content_list =  self.get_body_argument('table_of_content_list')
                 created_files =  self.get_body_argument('created_files')
                 status =  int(self.get_body_argument('status', 0))
-                created_by =  self.get_body_argument('created_by')
                 book_type =  int(self.get_body_argument('book_type'))
                 print_solution_in_book =  int(self.get_body_argument('print_solution_in_book'))
                 print_chapter_article_in_book = int(self.get_body_argument('print_chapter_article_in_book'))
@@ -196,11 +195,11 @@ class ManageBookDetails(BaseHandler):
 
                             q = '''
                                 INSERT INTO eg_book_details 
-                                    (test_url, isbn, edition, orig_price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, exam_cutoff, book_data_list, table_of_content_list, created_files, status, created_by, book_volume, l2_id, book_type, curr_price, extra_book_details, orig_price_hard_cover, curr_price_hard_cover, orig_price_ebook, curr_price_ebook, origin_book_id_for_cloning) 
-                                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25) 
+                                    (test_url, isbn, edition, orig_price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, exam_cutoff, book_data_list, table_of_content_list, created_files, status, book_volume, l2_id, book_type, curr_price, extra_book_details, orig_price_hard_cover, curr_price_hard_cover, orig_price_ebook, curr_price_ebook, origin_book_id_for_cloning) 
+                                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24) 
                                 RETURNING ID;
                                 '''
-                            book_id = await connection.fetchval(q, test_url, isbn, edition, orig_price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, exam_cutoff, book_data_list, table_of_content_list, created_files, status, created_by, book_volume, l2_id, book_type, curr_price, escape.json_encode(extra_book_details), orig_price_hard_cover, curr_price_hard_cover, orig_price_ebook, curr_price_ebook, origin_book_id_for_cloning)
+                            book_id = await connection.fetchval(q, test_url, isbn, edition, orig_price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, exam_cutoff, book_data_list, table_of_content_list, created_files, status, book_volume, l2_id, book_type, curr_price, escape.json_encode(extra_book_details), orig_price_hard_cover, curr_price_hard_cover, orig_price_ebook, curr_price_ebook, origin_book_id_for_cloning)
 
                             if origin_book_id_for_cloning:
                                 q = '''
@@ -265,7 +264,7 @@ class ManageBookOperations(BaseHandler):
 
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
-                        SELECT ID, test_url, isbn, edition, orig_price::FLOAT, curr_price::FLOAT, orig_price_hard_cover::FLOAT, curr_price_hard_cover::FLOAT, orig_price_ebook::FLOAT, curr_price_ebook::FLOAT, book_title, book_subtitle, book_volume, cover_page_data, about_the_exam, l1_name, exam_cutoff::TEXT, all_img_links, book_data_list, table_of_content_list, created_files, date_created::TEXT, status, created_by, total_pages_in_book, all_merged_pdf_files, info_last_updated::TEXT, content_last_updated::TEXT, book_type, extra_book_details 
+                        SELECT ID, test_url, isbn, edition, orig_price::FLOAT, curr_price::FLOAT, orig_price_hard_cover::FLOAT, curr_price_hard_cover::FLOAT, orig_price_ebook::FLOAT, curr_price_ebook::FLOAT, book_title, book_subtitle, book_volume, cover_page_data, about_the_exam, l1_name, exam_cutoff::TEXT, all_img_links, book_data_list, table_of_content_list, created_files, date_created::TEXT, status, total_pages_in_book, all_merged_pdf_files, info_last_updated::TEXT, content_last_updated::TEXT, book_type, extra_book_details 
                         FROM eg_book_details 
                         WHERE %s
                         ''' %(optional_q)
@@ -293,7 +292,6 @@ class ManageBookOperations(BaseHandler):
                         'created_files': res['created_files'],
                         'date_created': res['date_created'],
                         'status': res['status'],
-                        'created_by': res['created_by'],
                         'cover_page_data': '',
                         'about_the_exam': '',
                         'all_img_links': '',
@@ -334,7 +332,7 @@ class ManageBookOperations(BaseHandler):
                 response_ds = []
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
-                        SELECT ID, isbn, book_title, book_subtitle, book_volume, edition, orig_price::FLOAT, curr_price::FLOAT, orig_price_hard_cover::FLOAT, curr_price_hard_cover::FLOAT, orig_price_ebook::FLOAT, curr_price_ebook::FLOAT, cover_page_data, exam_cutoff::TEXT, all_img_links, book_data_list, date_created::TEXT, status, created_by, total_pages_in_book, all_merged_pdf_files, info_last_updated::TEXT, content_last_updated::TEXT 
+                        SELECT ID, isbn, book_title, book_subtitle, book_volume, edition, orig_price::FLOAT, curr_price::FLOAT, orig_price_hard_cover::FLOAT, curr_price_hard_cover::FLOAT, orig_price_ebook::FLOAT, curr_price_ebook::FLOAT, cover_page_data, exam_cutoff::TEXT, all_img_links, book_data_list, date_created::TEXT, status, total_pages_in_book, all_merged_pdf_files, info_last_updated::TEXT, content_last_updated::TEXT 
                         FROM eg_book_details 
                         '''
                     if book_status is not None:
@@ -374,7 +372,6 @@ class ManageBookOperations(BaseHandler):
                         'book_data_list': book_data_list,
                         'date_created': book_row['date_created'],
                         'status': book_row['status'],
-                        'created_by': book_row['created_by'],
                         'total_pages_in_book': book_row['total_pages_in_book'],
                         'all_merged_pdf_files': all_merged_pdf_files,
                         'info_last_updated': book_row['info_last_updated'],

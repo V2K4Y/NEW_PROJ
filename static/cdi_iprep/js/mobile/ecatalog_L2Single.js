@@ -101,6 +101,7 @@
 		$scope.top = "";
 		$scope.footTop = "";
 		$scope.maxY = "";
+		$scope.categoryName = "";
 		$scope.maxDiscount = 0;
 		$scope.quest_paper_tab_scrollWidth = "";
 		$scope.quest_paper_tab_clientWidth = "";
@@ -175,6 +176,10 @@
 				console.log(error);
 			});
 		};
+
+		$scope.isLoggedIn = function () {
+            return getCookie('eg_user') ? true : false;
+        }
 	
 		$scope.get_test_details = function(req_method, req_url, subject_name) {
 			var req = {
@@ -186,6 +191,9 @@
 			};
 			$http(req).then(function(result){
 				var data = result.data;
+				if(data.result.data.name != null){
+					$scope.categoryName = data.result.data.name; 
+				}
 				if (data.status) {
 					data = data.result.data;
 					if (subject_name == "all") {

@@ -132,34 +132,51 @@ class BaseHandler(RequestHandler):
             await SSOUsingCrossDomainCookie(self)
 
 
-    async def set_current_user(self, user_id, user_name, access_level):
+    async def set_current_user(self, user_id, user_name, access_level, logged_in_user_token=None):
         '''
-        As long as its guaranteed that LoginHandler is only responsible to call set_current_user,
-        there can be no tampering done with access_level being kept in eg_login_session.
-        This is kept for 1 reason:
-            1. To prevent additional database lookup on table "eg_user" when our primary lookup was on "eg_login_session".
-               Now it will be done during the same authentication check to the latter.
-        This has 2 implications:
-            1. As eg_login_sessison is only set at login.
-               So any changes (like name, access_leve) to the eg_user, will be visible only after logout & login.
-               (In almost all cases the username shouldn't be picked from the one present in eg_login_session. This is kept mostly for the menu regions,
-                that need to display user name on almost all pages.
-                For example in user_profile page, the user_name along with other details will be picked from eg_usermeta.
-                Hence its should be understood very clearly why the user_name is explicitly stored in eg_login_session.
-                Later for quick name changes to get reflected in client menu as well, profile update should update "eg_user" along with "eg_login_session")
-            2. Its very important that set_current_user, is only called by LoginHandler, otherwise it can be a security risk.
+        • As long as its guaranteed that LoginHandler is only responsible to call set_current_user,
+          there can be no tampering done with access_level being kept in eg_login_session.
+          This is kept for 1 reason:
+              1. To prevent additional database lookup on table "eg_user" when our primary lookup was on "eg_login_session".
+                 Now it will be done during the same authentication check to the latter.
+          This has 2 implications:
+              1. As eg_login_sessison is only set at login.
+                 So any changes (like name, access_leve) to the eg_user, will be visible only after logout & login.
+                 (In almost all cases the username shouldn't be picked from the one present in eg_login_session. This is kept mostly for the menu regions,
+                  that need to display user name on almost all pages.
+                  For example in user_profile page, the user_name along with other details will be picked from eg_usermeta.
+                  Hence its should be understood very clearly why the user_name is explicitly stored in eg_login_session.
+                  Later for quick name changes to get reflected in client menu as well, profile update should update "eg_user" along with "eg_login_session")
+              2. Its very important that set_current_user, is only called by LoginHandler, otherwise it can be a security risk.
+
+        • The idea of "logged_in_user_token" is to allow simultaneous login of same user on another system, without logging-out from the current system.
+          Currently this is needed for a small but important Android use-case, when an already logged in user in an Android device,
+          opens a WebView in which the user needed to be logged in, without logging out from the Android device.
         '''
-        # This sets the session in database, and auth data on client device.
-        # Username is kept in table to prevent a query lookup of name from user_id
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                # Delete any pre-existing token for that user
-                q = "DELETE FROM eg_%s_login_session WHERE user_id=$1;" % self.eg_hosttable_prefix
-                await connection.execute(q, user_id)
-                # Set new token for user
-                token = uuid4().hex
-                q = "INSERT INTO eg_%s_login_session (user_id, user_name, token, access_level) VALUES($1, $2, $3, $4);" % self.eg_hosttable_prefix
-                await connection.execute(q, user_id, user_name, token, access_level)
+                if logged_in_user_token is not None:
+                    '''
+                    If the login token was provided we can eliminate deleting the existing session from the table,
+                    and proceed toward setting the same session again in the new device.
+                    '''
+                    q = "SELECT user_id FROM eg_%s_login_session WHERE token = $1;" % self.eg_hosttable_prefix
+                    user_id = await connection.fetchval(q, logged_in_user_token)
+                    if user_id is None:
+                        raise HTTPError(403, "Invalid token")
+                    else:
+                        token = logged_in_user_token
+                else:
+                    '''
+                    This sets the session in database, and auth data on client device. "user_name" is kept in table to prevent a query lookup of name from user_id
+                    '''
+                    # Delete any pre-existing token for that user
+                    q = "DELETE FROM eg_%s_login_session WHERE user_id=$1;" % self.eg_hosttable_prefix
+                    await connection.execute(q, user_id)
+                    # Set new token for user
+                    token = uuid4().hex
+                    q = "INSERT INTO eg_%s_login_session (user_id, user_name, token, access_level) VALUES($1, $2, $3, $4);" % self.eg_hosttable_prefix
+                    await connection.execute(q, user_id, user_name, token, access_level)
         self.auth_data_set(user_id, token, mode=1)
 
     async def logout_current_user(self):
@@ -482,12 +499,11 @@ def vaibhav(method):
         else:
             # Check access level for the logged in user
             # 1         - Shashwat
-            # 47        - Dayamoy
             # 120       - Rohit Manglik
             # 41385     - Anusar Srivastava
             # 2751923   - Raghav Jha
             # 3067158   - Shweta Dwivedi
-            if self.current_user in [1, 47, 120, 41385, 2751923, 3067158]:
+            if self.current_user in [1, 120, 41385, 2751923, 3067158]:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper
@@ -515,10 +531,9 @@ def techTeam(method):
         else:
             # Check access level for the logged in user
             # 1   - Shashwat
-            # 47  - Dayamoy
             # 901 - Kshitij
             # 1150874 - rbharti
-            if self.current_user in [1, 47, 901, 1150874]:
+            if self.current_user in [1, 901, 1150874]:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper
@@ -549,7 +564,8 @@ def salesTeam(method):
             # 25        - Prashant Srivastava
             # 1955      - Vipul Mishra
             # 1150874   - Rohit Kumar Bharti
-            if self.current_user in [1, 901, 25, 1955, 1150874]:
+            # 2751923   - Raghav jha
+            if self.current_user in [1, 901, 25, 1955, 1150874, 2751923]:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper
@@ -583,6 +599,36 @@ def customerSupport(method):
             # 709975    - Mudassir Usman
             # 1150874   - Rohit Kumar Bharti
             if self.current_user in [1, 25, 901, 1955, 448481, 709975, 1150874]:
+                return method(self, *args, **kwargs)
+            raise HTTPError(403, "Not admin authenticated")
+    return wrapper
+
+
+def contentTeam(method):
+    '''
+    This decorator is for content team to allow access to specific tasks.
+    '''
+    @functools.wraps(method)
+    def wrapper(self, *args, **kwargs):
+        if not self.current_user:
+            # If user is not logged in, redirect to login page
+            url = self.settings['login_url']
+            if "?" not in url:
+                if urllib.parse.urlsplit(url).scheme:
+                    # If login url is absolute, make next absolute too
+                    next_url = self.request.full_url()
+                else:
+                    assert self.request.url is not None
+                    next_url = self.request.uri
+                url += "?" + urlencode(dict(next_url))
+            self.redirect(url)
+        else:
+            # Check access level for logged in user
+            # 1         - Shashwat
+            # 901       - Kshitij
+            # 124663    - Atif Zaheer Khan
+            # 1150874   - Rohit Kumar Bharti
+            if self.current_user in [1, 901, 124663, 1150874]:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper

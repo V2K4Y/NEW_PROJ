@@ -277,7 +277,7 @@
     border-radius: unset !important;
   }
   .NwQs_ExamNameTab button.active,.NwQs_ExamNameTab button:hover{
-        color: black;
+        /* color: black; */
         border-bottom: 3px solid #0077FF;
   }
   .NwQs_show_Ques{
@@ -773,6 +773,7 @@
     }
     .marginConf {
       margin-top: 20%;
+      margin-left: 40%;
     }
     .Ts_report_input .form-control {
       margin: 27px 0 0 0;
@@ -862,7 +863,7 @@
   }
   .review_close:hover,
   .review_close:focus {
-    color: #000;
+    /* color: #000; */
     text-decoration: none;
     cursor: pointer;
   }
@@ -1064,7 +1065,7 @@
     bottom: 10px;
     width: 299px;
     position: relative;
-    top: -120px;
+    /* top: -120px; */
     /* box-shadow: 2px -4px 5px #b5dcef85; */
     margin: 0px -8px 0 -11px;
   }
@@ -1308,6 +1309,10 @@
     border-radius: 12px;
     margin-top: 2%; 
     margin-bottom: 2%;
+  }
+
+  .markButtons:hover{
+    color: #0070FF;
   }
 
   @media (max-width: 767px) {

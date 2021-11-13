@@ -58,7 +58,8 @@ WHITELABEL_CLIENT_MEDIA_TYPES_FOLDER_NAME_MAPPING = {
     'crypt_cbc_private_key': 'cbc_private_key',
     'global_question_tag_article_images': 'global_question_tag_article_images',
     'book_quary': 'book_quary_image',
-    'homepage_vertical_design': 'homepage_vertical_design'
+    'homepage_vertical_design': 'homepage_vertical_design',
+    'dropbox_live_class_video': 'dropbox_live_class_video'
 }
 
 def getWhitelabelClientMediaLocation(category, eg_hosttable_prefix):
@@ -286,11 +287,13 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
         if level_applicable == 0:
             # Get the subscribed L2s with their parnet relationship whose name will come in description
             q = '''
-                SELECT L0.exam_name as JA, L1.exam_name AS JB, L2.exam_name AS JC, L2.ID AS count_param
+                SELECT COALESCE(LL0.exam_name, L0.exam_name) as JA, COALESCE(LL1.exam_name, L1.exam_name) AS JB, COALESCE(LL2.exam_name, L2.exam_name) AS JC, L2.ID AS count_param
                 FROM eg_exams AS L0
+                INNER JOIN eg_%s_exam_subscription AS LL0 ON LL0.ID = L0.ID
                 INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+                INNER JOIN eg_%s_exam_subscription AS LL1 ON LL1.ID = L1.ID
                 INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
-                INNER JOIN eg_%s_exam_subscription AS ES ON ES.ID = L2.ID
+                INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                 WHERE L2.ID IN (
                     SELECT _L3.exam_id
                     FROM eg_l3_id_package_map AS LIPM
@@ -298,62 +301,69 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
                     WHERE LIPM.package_id = $1
                 ) %s
                 ORDER BY L1.popularity, L1.exam_name, L2.popularity;
-                ''' % (eg_hosttable_prefix, priviledge_client_l2_id_exclusion_query_condition)
+                ''' % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix, priviledge_client_l2_id_exclusion_query_condition)
 
         elif level_applicable == 1:
             # Get the subscribed L2s with their parnet relationship whose name will come in description
             # Currently no L1 package is defined. But sometimes a given L0 package is treated as L1 only for the sake of extracting name.
             # This is well defined at the start of this function.
             q = '''
-                SELECT L1.exam_name AS JA, L2.exam_name AS JB, L3.section_name AS JC, L2.ID AS count_param
+                SELECT COALESCE(LL1.exam_name, L1.exam_name) AS JA, COALESCE(LL2.exam_name, L2.exam_name) AS JB, COALESCE(LL3.section_name, L3.section_name) AS JC, L2.ID AS count_param
                 FROM eg_exams AS L1
+                INNER JOIN eg_%s_exam_subscription AS LL1 ON LL1.ID = L1.ID
                 INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+                INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                 INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
-                INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L3.ID
+                INNER JOIN eg_%s_section_subscription AS LL3 ON LL3.ID = L3.ID
                 WHERE L3.ID IN (
                     SELECT l3_id
                     FROM eg_l3_id_package_map AS LIPM
                     WHERE LIPM.package_id = $1
                 ) %s
                 ORDER BY L1.popularity, L2.popularity, L3.popularity;
-                ''' % (eg_hosttable_prefix, priviledge_client_l2_id_exclusion_query_condition)
+                ''' % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix, priviledge_client_l2_id_exclusion_query_condition)
 
         elif level_applicable == 2:
             # Get the subscribed L4s with their parnet relationship whose name will come in description
             q = '''
-                SELECT L2.exam_name AS JA, L3.section_name AS JB, L4.section_name AS JC, L2.ID AS count_param
+                SELECT COALESCE(LL2.exam_name, L2.exam_name) AS JA, COALESCE(LL3.section_name, L3.section_name) AS JB, COALESCE(LL4.section_name, L4.section_name) AS JC, L2.ID AS count_param
                 FROM eg_exams AS L2
+                INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                 INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
+                INNER JOIN eg_%s_section_subscription AS LL3 ON LL3.ID = L3.ID
                 INNER JOIN eg_l3_id_package_map AS LIPM ON  LIPM.l3_id = L3.ID
                 INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
-                INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
+                INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
                 WHERE LIPM.package_id = $1 %s
                 ORDER BY L3.popularity, L4.popularity;
-                ''' % (eg_hosttable_prefix, priviledge_client_l2_id_exclusion_query_condition)
+                ''' % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix, priviledge_client_l2_id_exclusion_query_condition)
 
         elif level_applicable == 3:
             # Get the subscribed L5s with their parnet relationship whose name will come in description
             q = '''
-                SELECT L3.section_name AS JA, L4.section_name AS JB, L5.test_name AS JC, L3.id AS count_param
+                SELECT COALESCE(LL3.section_name, L3.section_name) AS JA, COALESCE(LL4.section_name, L4.section_name) AS JB, COALESCE(LL5.test_name, L5.test_name) AS JC, L3.id AS count_param
                 FROM eg_sections AS L3
+                INNER JOIN eg_%s_section_subscription AS LL3 ON LL3.ID = L3.ID
                 INNER JOIN eg_l3_id_package_map AS LIPM ON  LIPM.l3_id = L3.ID
                 INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
-                INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
+                INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
                 INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
                 INNER JOIN eg_test_meta AS ETM ON L5.ID = ETM.ID
+                LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
                 WHERE LIPM.package_id = $1 AND ETM.visibility = 9
                 ORDER BY L3.popularity, L4.popularity, ETM.popularity;
-                ''' % (eg_hosttable_prefix)
+                ''' % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix)
 
         elif level_applicable == 4:
             # Currently no L4 package is defined. But sometimes a given L3 package is treated as L4 only for the sake of extracting name.
             # This is well defined at the start of this function.
             q = '''
-                SELECT L4.section_name AS JA, L5.test_name AS JB, L5.test_name AS JC, L4.id AS count_param
+                SELECT COALESCE(LL4.section_name, L4.section_name) AS JA, COALESCE(LL5.test_name, L5.test_name) AS JB, COALESCE(LL5.test_name, L5.test_name) AS JC, L4.id AS count_param
                 FROM eg_sections AS L4
-                INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
+                INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
                 INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
                 INNER JOIN eg_test_meta AS ETM ON L5.ID = ETM.ID
+                LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
                 WHERE L4.ID IN (
                     SELECT _L4.ID
                     FROM eg_l3_id_package_map AS LIPM
@@ -362,7 +372,7 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
                     WHERE LIPM.package_id = $1
                 )
                 ORDER BY L4.popularity, ETM.popularity;
-                ''' % (eg_hosttable_prefix)
+                ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
 
         else:
             continue
@@ -434,7 +444,7 @@ async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
             '''
             if grp['level_applicable'] == 0:
                 q = '''
-                    SELECT L0.exam_name AS JA, L1.exam_name AS JB, L2.exam_name AS JC, X.package_id, X.pack_name
+                    SELECT COALESCE(LL0.exam_name, L0.exam_name) AS JA, COALESCE(LL1.exam_name, L1.exam_name) AS JB, COALESCE(LL2.exam_name, L2.exam_name) AS JC, X.package_id, X.pack_name
                     FROM (
                         SELECT EPM.package_id, EEPWC.pack_name, _L2.ID AS l2_id
                         FROM eg_coupongroup_package_map AS CPM
@@ -444,17 +454,19 @@ async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
                         INNER JOIN eg_exams as _L2 ON _L2.ID = _L3.exam_id
                         WHERE CPM.coupongroup_id=$1
                     ) AS X
-                    INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = X.l2_id
-                    INNER JOIN eg_exams AS L2 ON L2.ID = EES.ID
+                    INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = X.l2_id
+                    INNER JOIN eg_exams AS L2 ON L2.ID = LL2.ID
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                    INNER JOIN eg_%s_exam_subscription AS LL1 ON LL1.ID = L1.ID
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                    INNER JOIN eg_%s_exam_subscription AS LL0 ON LL0.ID = L0.ID
                     ORDER BY L0.popularity, L1.exam_name, L1.popularity, L2.popularity;
-                    ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
+                    ''' % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix)
             elif grp['level_applicable'] == 2:
                 # Below we have given an "INNER JOIN" on "Level 1" exams just for the sake of "ORDER BY" so that we can
                 # make all L2s belonging to the same L1 appear together in the popup JSON
                 q = '''
-                    SELECT L2.exam_name AS JA, L3.section_name AS JB, L4.section_name AS JC, X.package_id, X.pack_name
+                    SELECT COALESCE(LL2.exam_name, L2.exam_name) AS JA, COALESCE(LL3.section_name, L3.section_name) AS JB, COALESCE(LL4.section_name, L4.section_name) AS JC, X.package_id, X.pack_name
                     FROM (
                         SELECT EPM.package_id, EPM.l3_id, EEPWC.pack_name
                         FROM eg_coupongroup_package_map AS CPM
@@ -463,15 +475,17 @@ async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
                         WHERE CPM.coupongroup_id=$1
                     ) AS X
                     INNER JOIN eg_sections AS L3 ON L3.ID = X.l3_id
+                    INNER JOIN eg_%s_section_subscription AS LL3 ON LL3.ID = L3.ID
                     INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
                     INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
+                    INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
-                    INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
+                    INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
                     ORDER BY L1.popularity, L1.ID, L2.popularity, L3.popularity, L4.popularity;
-                    ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
+                    ''' % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix)
             elif grp['level_applicable'] == 3:
                 q = '''
-                    SELECT L3.section_name AS JA, L4.section_name AS JB, L5.test_name AS JC, X.package_id, X.pack_name
+                    SELECT COALESCE(LL3.section_name, L3.section_name) AS JA, COALESCE(LL4.section_name, L4.section_name) AS JB, COALESCE(LL5.test_name, L5.test_name) AS JC, X.package_id, X.pack_name
                     FROM (
                         SELECT EPM.package_id, EPM.l3_id, EEPWC.pack_name
                         FROM eg_coupongroup_package_map AS CPM
@@ -480,11 +494,13 @@ async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
                         WHERE CPM.coupongroup_id=$1
                     ) AS X
                     INNER JOIN eg_sections AS L3 ON L3.ID = X.l3_id
+                    INNER JOIN eg_%s_section_subscription AS LL3 ON LL3.ID = L3.ID
                     INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
                     INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
-                    INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
+                    LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
+                    INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
                     ORDER BY L3.popularity, L4.popularity;
-                    ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
+                    ''' % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix)
             else:
                 continue
             res = await connection.fetch(q, grp['id'])
@@ -1450,9 +1466,11 @@ async def createMenuJson(pool, eg_hosttable_prefix):
             return
         
         q = '''
-            SELECT L0.ID AS l0_id, L0.exam_name AS l0_name, L0.image_url AS l0_image, L1.ID AS l1_id, L1.exam_name AS l1_name, L2.ID AS l2_id, L2.exam_name AS l2_name
+            SELECT L0.ID AS l0_id, COALESCE(LL0.exam_name, L0.exam_name) AS l0_name, L0.image_url AS l0_image, L1.ID AS l1_id, COALESCE(LL1.exam_name, L1.exam_name) AS l1_name, L2.ID AS l2_id, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name
             FROM eg_exams AS L0
+            INNER JOIN eg_%s_exam_subscription AS LL0 ON LL0.ID = L0.ID
             INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+            INNER JOIN eg_%s_exam_subscription AS LL1 ON LL1.ID = L1.ID
             INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
             INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
             INNER JOIN eg_sections AS L4 ON L4.exam_id = L2.ID
@@ -1460,9 +1478,9 @@ async def createMenuJson(pool, eg_hosttable_prefix):
             INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
             INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
             WHERE ETM.visibility=9
-            GROUP BY (L0.ID, L1.ID, L2.ID)
+            GROUP BY (L0.ID, LL0.ID, L1.ID, LL1.ID, L2.ID, LL2.ID)
             ORDER BY L0.popularity;
-            ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
+            ''' % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix)
         exams = await connection.fetch(q)
 
     restructured_exams = {}

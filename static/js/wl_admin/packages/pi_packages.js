@@ -65,9 +65,11 @@ function getCardElement(l2_name, l2_id) {
                                 <th>Package No.</th>
                                 <th>Interview Count</th>
                                 <th>Description</th>
+                                <th>Original Price</th>
                                 <th>Current Price</th>
                                 <th>Active</th>
-                                <th>New Price</th>
+                                <th>New Original Price</th>
+                                <th>New Current Price</th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -87,8 +89,15 @@ function getTableRow(idx, node) {
             <td>${idx}.</td>
             <td>${node[3]}</td>
             <td>${node[4]}</td>
+            <td>&#8377; ${node[7]}</td>
             <td>&#8377; ${node[5]}</td>
             <td><input type="checkbox" name="active" ${node[6] ? 'value ="1" checked' : 'value="0"'}></td>
+            <td style="min-width:100px;">
+            <form>
+                <input class="form-control" type="number" name="orig_price" min="1" value="${node[7]}" step="0.01" required>
+                <input type="submit" style="display:none;">
+            </form>
+            </td>
             <td style="min-width:100px;">
                 <form>
                     <input class="form-control" type="number" name="price" min="1" value="${node[5]}" step="0.01" required>
@@ -116,27 +125,35 @@ function updatePrice(obj) {
             return false;
         }
     });
-    let new_price = parseFloat(tr_handle.find("input[name=price]").val());
-    let old_price = parseFloat(tr_handle.find("td:eq(3)").text().split(" ")[1]);
+    let new_curr_price = parseFloat(tr_handle.find("input[name=price]").val());
+    let new_orig_price = parseFloat(tr_handle.find("input[name=orig_price]").val());
+    let old_curr_price = parseFloat(tr_handle.find("td:eq(4)").text().split(" ")[1]);
+    let old_orig_price = parseFloat(tr_handle.find("td:eq(3)").text().split(" ")[1]);
     // Old active is taken by the value of checkbox which is set according to the status recieved from backend.
     // We define this value in this way to check that when user clicks submit, we can check that the data is changed from old data.
     let old_active = Number(tr_handle.find("input[name=active]").val());
     request_ds['active'] = tr_handle.find("input[name=active]").prop("checked") ? 1 : 0;
-    request_ds['price'] = new_price;
-    if (old_active === request_ds['active'] && old_price === new_price) {
+    request_ds['price'] = new_curr_price;
+    request_ds['orig_price'] = new_orig_price;
+    if ((old_active === request_ds['active']) && (old_curr_price == new_curr_price) && (old_orig_price == new_orig_price)) {
         form_valid = false;
         generateAlert(false, "New data same as original, please update a field to submit!");
         resetFormData(tr_handle);
-    };
+    } else if (new_orig_price < new_curr_price) {
+        form_valid = false;
+        generateAlert(false, "Original price cannot be less than current price");
+        resetFormData(tr_handle);  
+    }
     // Submit form data
     if(!form_valid) return false;
     let url = `wl_admin/packages/pi_packages?action=update_pi_price`;
     $.post(url, request_ds).done(function(resp) {
         if (resp.status) {
             generateAlert(true, "Succesfully Updated");
-            tr_handle.find("td:eq(3)").html(`&#8377; ${new_price}`);
+            tr_handle.find("td:eq(4)").html(`&#8377; ${new_curr_price}`);
+            tr_handle.find("td:eq(3)").html(`&#8377; ${new_orig_price}`);
             tr_handle.find("input[name=active]").val(request_ds['active']);
-        }
+        }        
         else {
             generateAlert(false, resp.msg);
             resetFormData(tr_handle);

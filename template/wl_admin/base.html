@@ -37,7 +37,7 @@
 </head>
 
 <body class="app header-fixed sidebar-fixed aside-menu-fixed sidebar-lg-show">
-    <header class="app-header navbar">
+    <header class="app-header navbar {% if rdata.get('hide_header_footer_sidebar') %}d-none{% end %}">
         <button class="navbar-toggler sidebar-toggler d-lg-none mr-auto" type="button" data-toggle="sidebar-show">
             <span class="navbar-toggler-icon"></span>
         </button>
@@ -50,8 +50,8 @@
             <span class="navbar-toggler-icon"></span>
         </button>
     </header>
-    <div class="app-body">
-        <div class="sidebar">
+    <div class="app-body {% if rdata.get('hide_header_footer_sidebar') %}mt-0{% end %}">
+        <div class="sidebar {% if rdata.get('hide_header_footer_sidebar') %}d-none{% end %}">
             <nav class="sidebar-nav">
                 <ul class="nav">
                     <li class="nav-item">
@@ -449,7 +449,7 @@
             </nav>
             <button class="sidebar-minimizer brand-minimizer" type="button"></button>
         </div>
-        <main class="main">
+        <main class="main {% if rdata.get('hide_header_footer_sidebar') %}ml-0{% end %}">
             <br>
             <div class="container-fluid">
                 <div class="animated fadeIn">
@@ -459,7 +459,7 @@
             </div>
         </main>
     </div>
-    <footer class="app-footer">
+    <footer class="app-footer {% if rdata.get('hide_header_footer_sidebar') %}d-none{% end %}">
         {% if rdata['show_poweredby'] %}
         <div class="ml-auto">
             <span>Powered by</span>

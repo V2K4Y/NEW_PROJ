@@ -139,6 +139,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.maxDiscount = 0;
 	$scope.ft_allow_package_l5_test_limit = false;
 	$scope.packMinPrice = '';
+	$scope.categoryName = '';	
 	$scope.schemaGenerated = false;
 	$scope.langObj = {};
 	// Unlock packge data
@@ -212,6 +213,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		};
 		$http(req).then(function(result) {
 			let data = result.data;
+			if(data.result.data.name != null){
+				$scope.categoryName = data.result.data.name; 
+			}
 			if (data.status) {
 				data = data.result.data;
 				if (subject_name === "all") {

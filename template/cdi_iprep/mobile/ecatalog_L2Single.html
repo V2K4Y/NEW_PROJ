@@ -117,13 +117,17 @@ Moengage.add_user_attribute("last_viewed_l2_url", window.location.href)
 <div class="exam_course_test_section" ng-if='!planScreen'>
 <div class="getTs_About_div" id="TS_exam_testSeries">
 <div class="tests_div" ng-show="ajaxLoading"></div>
-
+<a target="_self" href="/" style="font-size: large;display: inline; padding-left: 10px; position: relative; top: 6px;">
+    <img src="/static/cdi_iprep/images/arrow-left.svg" alt="back">
+</a>
+<div style="display: inline; position: relative; top: -19px; left: 40px; white-space: pre-line">
+    <span style="font-size: 18px; font-weight: 500;"> {{!categoryName}}</span>
+</div> 
 
 <div class="tab-navigation">
-    
-  
+ 
     <div class="tab">
-      <button style="overflow: scroll;font-size: 16px; color: rgb(201, 201, 201);" class="tablinks nav-item " ng-repeat="x in all_test.L3" label="x.name" for="exam{{!$index}}" ng-bind="x.name" ng-click="load_another_data(x.name, x.url);" ng-class="((sub_data.name == x.name) ? 'active' : '')">
+      <button style="overflow: scroll;font-size: 16px; font-weight: bold; margin-right: 7%; margin-top: 8%; color: rgb(201, 201, 201); padding-left: 0;" class="tablinks nav-item " ng-repeat="x in all_test.L3" label="x.name" for="exam{{!$index}}" ng-bind="x.name" ng-click="load_another_data(x.name, x.url);" ng-class="((sub_data.name == x.name) ? 'active' : '')">
           {{!x.name}}</button>
     </div>
 </div>
@@ -141,20 +145,22 @@ Moengage.add_user_attribute("last_viewed_l2_url", window.location.href)
 </div>
 <div class="tst_exam_topic_papers">
     <div class="tst_exam_MainExam" ng-repeat="sub in sub_data.L4" ng-style="{'border':( (sub.L5.length <= 1) && (sub.L5[0][0] == sub.name || sub.L5[0][0] == null) ) ? 'unset' : ''}" ng-init="( (sub.L5.length <= 1) && (sub.L5[0][0] == sub.name) ) || (sub_data.L4.length==1 && $index==0) ? showValue=true : showValue=false" ng-show="(($index > 9) ? moreValue : true)">
-    <div class="exam_course_test_paper tst_exam_topic_name" ng-show="( (sub.L5.length <= 1) && (sub.L5[0][0] == sub.name || sub.L5[0][0] == null) ) ? false : true" ng-click="showValue=!showValue;">
-    <div class="TS_free_ribbon" ng-if="sub.free>0 && !sub_data.package_bought">
-    <span class="TS_free_content"><span ng-bind="sub.free"></span> <span ng-bind='vernacularStaticTextContent["free_test"]'></span><span ng-if="sub.free>1">s</span></span>
-    </div>
-    <div class="tst_exam_topic_name_lft">
-    <h3 title="{{!sub.name}}" ng-bind="sub.name" style="color: #212121;font-size: 14px;"></h3>
-    <p><span ng-bind="sub.L5.length"></span> <span ng-bind='vernacularStaticTextContent["test_paper"]'></span><span ng-if="sub.L5.length>1">s</span></p>
+    <div class="exam_course_test_paper tst_exam_topic_name" style="margin-bottom: -32px;" ng-show="( (sub.L5.length <= 1) && (sub.L5[0][0] == sub.name || sub.L5[0][0] == null) ) ? false : true" ng-click="showValue=!showValue;">
+    
+    <div class="tst_exam_topic_name_lft" style="padding-top: 4%;">
+    <h3 title="{{!sub.name}}" ng-bind="sub.name" style="margin-bottom: 5px;color: #212121;font-size: 14px;font-weight: 500;padding-bottom: 0;"></h3>
+    <p style="font-size: 10px;color: #9E9E9E;"><span ng-bind="sub.L5.length"></span> <span ng-bind='vernacularStaticTextContent["test_paper"]'></span><span ng-if="sub.L5.length>1">s</span></p>
     </div>
     <div class="tst_exam_topic_name_right">
-    <p class="hidden-content-reveal"><i ng-class="((showValue == false) ? 'fa fa-angle-down' : 'fa fa-angle-up')"></i></p>
+    <p class="hidden-content-reveal" style="position: relative;top: -13; ">
+        
+        <img ng-if="showValue == true" src="/static/cdi_iprep/images/arrow-up.svg" alt="arrow">
+        <img ng-if="showValue == false" src="/static/cdi_iprep/images/arrow-down.svg" alt="arrow">
+    </p>
     </div>
     </div>  
     <div class="tst_SubExam_list" ng-show="showValue" ng-style="{'border-top':( (sub.L5.length <= 1) && (sub.L5[0][0] == sub.name || sub.L5[0][0] == null) ) ? 'unset' : ''}">
-    <div class="quest_paper_nobtabcontent hidden-content {{!paper[4] == 1?'quest_paper_startBg':'quest_paper_UnlockBg'}}" ng-repeat="paper in sub.L5" style="padding-left: 4%;">
+    <div class="quest_paper_nobtabcontent hidden-content {{!paper[4] == 1?'quest_paper_startBg':'quest_paper_UnlockBg'}}" ng-repeat="paper in sub.L5" style="padding-left: 3%;">
     <div class="exam_course_test_paper" style="background-color: white;">
     <div class="exam_course_test_paper_name">
     
@@ -173,8 +179,7 @@ Moengage.add_user_attribute("last_viewed_l2_url", window.location.href)
     </p>
     
     <a class="tst_reAtmptLink" ng-if="paper[7] && !all_test.disallow_reattempt" target="_self" ng-href="{{!paper[5]}}" rel="nofollow" ng-click='re_attemptMoengageEvent(paper);' ng-bind='vernacularStaticTextContent["re_attempt"]'></a>
-    <a ng-if="!paper[7] || all_test.disallow_reattempt" target="_self" ng-href="{{!paper[5]}}" rel="nofollow" ng-click='freeTestMoengageEvent(paper);' ng-bind='vernacularStaticTextContent["start_test"]'></a>
-    
+    <a ng-if="isLoggedIn() && !paper[7] || all_test.disallow_reattempt" target="_self" ng-href="{{!paper[5]}}" rel="nofollow" ng-click='freeTestMoengageEvent(paper);' ng-bind='vernacularStaticTextContent["start_test"]'></a>
     </div>
     <div class="exam_course_test_paper_start test_paper_unlock" style="padding-left: 7%; position: relative; top: -34px;" ng-if="paper[4] != 1">
         <a ng-click="show_pk();goToUnlock('unlockTest')" style="font-size: large;">
@@ -303,7 +308,7 @@ Moengage.add_user_attribute("last_viewed_l2_url", window.location.href)
             </div>
         </div>
         </div>
-        <div class="pkg_bundlePag_Select">
+        <div class="pkg_bundlePag_Select" style="padding-bottom: 20%;">
             <div class="tsP_disc_getButton"><button type="button"
                     class="btn center-block" ng-click="redirectPack()"
                     ng-bind='vernacularStaticTextContent["block_3_para_text"][5]'></button>

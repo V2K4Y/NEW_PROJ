@@ -20,7 +20,7 @@ from settings import (broadcastUpdate, externalServices,
 
 from . import services
 from .base import (BaseHandler, adminauthenticated, privdomainauthenticated,
-                   userLevel5, userLevel6, userLevel8, userLevel7, vaibhav, techTeam, salesTeam, customerSupport)
+                   userLevel5, userLevel6, userLevel8, userLevel7, vaibhav, techTeam, salesTeam, customerSupport, contentTeam)
 
 
 # Function to send Password to registered Mobile Number
@@ -91,11 +91,11 @@ async def duplicateL5Data(connection, client_id, source_l5_id, new_l4_id, l5_mar
             INSERT INTO eg_test_meta(ID, test_submitted_count, test_free, visibility, origin_source, popularity, lang_supported, origin_wl_id, 
                     custom_features, has_passage, qp_percent, qp_count, last_date_qp_activity, qc_completed, qc_pass_count, last_date_qc_pass_activity, 
                     qc_review_completed, qc_review_pass_count, last_date_qc_review_pass_activity, qc_review_fail_count, last_date_qc_review_fail_activity, 
-                    test_qc_pass, last_date_marks_updated, total_question_count, topic_wise_test, topic_wise_created_test_configuration, has_sol_passage)
+                    test_qc_pass, last_date_marks_updated, total_question_count, topic_wise_test, has_sol_passage)
                 SELECT $1, 0, test_free, visibility, origin_source, popularity, lang_supported, origin_wl_id, custom_features, has_passage, qp_percent, 
                     qp_count, last_date_qp_activity, qc_completed, qc_pass_count, last_date_qc_pass_activity, qc_review_completed, qc_review_pass_count, 
                     last_date_qc_review_pass_activity, qc_review_fail_count, last_date_qc_review_fail_activity, test_qc_pass, last_date_marks_updated, 
-                    total_question_count, topic_wise_test, topic_wise_created_test_configuration, has_sol_passage
+                    total_question_count, topic_wise_test, has_sol_passage
                 FROM eg_test_meta WHERE ID = $2;
             '''
         await connection.execute(q, new_l5_id, source_l5_id)
@@ -1022,12 +1022,12 @@ class TaxonomyCreateL1(BaseHandler):
 
 class TaxonomyCreateL2(BaseHandler):
     @privdomainauthenticated
-    @adminauthenticated
+    @contentTeam
     def get(self):
         self.render("admin/taxonomy/taxonomy_create_L2.html")
 
     @privdomainauthenticated
-    @adminauthenticated
+    @contentTeam
     async def post(self):
         L1_id = self.get_body_argument('L1')
         L2_name = self.get_body_argument('L2_name')
@@ -1065,12 +1065,12 @@ require package name updates, which content team is not aware of.
 '''
 class TaxonomyRenameL1(BaseHandler):
     @privdomainauthenticated
-    @adminauthenticated
+    @contentTeam
     def get(self):
         self.render("admin/taxonomy/taxonomy_rename_L1.html")
 
     @privdomainauthenticated
-    @adminauthenticated
+    @contentTeam
     async def post(self):
         L0_id = self.get_body_argument('L0')
         L1_id = self.get_body_argument('L1')
@@ -1102,12 +1102,12 @@ class TaxonomyRenameL1(BaseHandler):
 
 class TaxonomyRenameL2(BaseHandler):
     @privdomainauthenticated
-    @adminauthenticated
+    @contentTeam
     def get(self):
         self.render("admin/taxonomy/taxonomy_rename_L2.html")
 
     @privdomainauthenticated
-    @adminauthenticated
+    @contentTeam
     async def post(self):
         L1_id = self.get_body_argument('L1')
         L2_id = self.get_body_argument('L2')
@@ -1816,11 +1816,12 @@ class UpdateAjaxL5(BaseHandler):
             mod_optional_q = "AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
 
             q = '''
-                SELECT ET.ID, ET.test_name
-                FROM eg_tests AS ET
-                INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
-                WHERE ET.section_id = $1 AND ETM.origin_wl_id = ANY($2::INT[]) %s;
-                ''' % mod_optional_q
+                SELECT L5.ID, COALESCE(LL5.test_name, L5.test_name) AS test_name
+                FROM eg_tests AS L5
+                LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
+                INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
+                WHERE L5.section_id = $1 AND ETM.origin_wl_id = ANY($2::INT[]) %s;
+                ''' % (self.eg_hosttable_prefix, mod_optional_q)
             db_result_l5_data = await connection.fetch(q, L4_id, allowed_origin_ids)
             self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL2 ajax.")
         response_ds = [(_['id'], _['test_name']) for _ in db_result_l5_data]

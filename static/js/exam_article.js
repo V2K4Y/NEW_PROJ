@@ -35,6 +35,7 @@
 					$scope.breadCrumb_title = $scope.api_result_ds.post_sidebar_title;
 					article_slug ? $scope.sidebar_title = response.data.result.data.article_links : "";
 					$("title").html($scope.api_result_ds.seo_post_title);
+					$("head").append($scope.api_result_ds.meta_tags_data);
 				}
 			},
 				function (error) {

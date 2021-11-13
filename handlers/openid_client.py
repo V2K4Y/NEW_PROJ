@@ -16,9 +16,9 @@ _state_tpl = '_authlib_state_{}'
 
 
 class OPENID_PROVIDER:
-    ACCESS_TOKEN_ENDPOINT = "https://oauth.edugorilla.com/oauth/token"
-    AUTHORIZATION_ENDPOINT = "https://oauth.edugorilla.com/oauth/authorize"
-    USER_INFO_ENDPOINT = "https://oauth.edugorilla.com/api/userinfo"
+    ACCESS_TOKEN_ENDPOINT = "https://oauth.preparetestseries.com/oauth/token"
+    AUTHORIZATION_ENDPOINT = "https://oauth.preparetestseries.com/oauth/authorize"
+    USER_INFO_ENDPOINT = "https://oauth.preparetestseries.com/api/userinfo"
 
 
 

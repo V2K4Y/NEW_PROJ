@@ -28,7 +28,7 @@ def verifiedSSORespToOIDCFmt(sso_response):
     This function is created to bridge the gap between different datastructure structures used by 2 players so that
     the common function "autoLoginSignupSSO()" can be used by both. Below description describes this difference.
 
-        a) Player 1: "OIDC Provider" running at oauth.edugorilla.com
+        a) Player 1: "OIDC Provider" running at oauth.preparetestseries.com
             Project: https://bitbucket.org/edugorilla/oidc-provider/src/master/
 
             This can been seen by a call in file "handlers/openid_client.py" inside class "SSO_Auth_Callback"
@@ -56,25 +56,29 @@ def verifiedSSORespToOIDCFmt(sso_response):
     return user_info
 
 
-async def autoLoginSignupSSO(self, oidc_fmt_user_info, just_get_user_id=False):
+async def autoLoginSignupSSO(self, oidc_fmt_user_info, just_get_user_id=False, logged_in_user_token=None):
     """
     AUTO-LOGIN / AUTO-SIGNUP
 
-    This function is meant to AUTO-LOGIN user if already exists, or AUTO-SIGNUP and LOGIN if its the first time.
-    Hence its very important that "oidc_fmt_user_info" passed here should has been verified and in proper format.
-    As of now its guaranteed that:
-        1. For "OIDC Provider", DS directly used
-           This can been seen by a call in file "handlers/openid_client.py" inside class "SSO_Auth_Callback"
+    • This function is meant to AUTO-LOGIN user if already exists, or AUTO-SIGNUP and LOGIN if its the first time.
+      Hence its very important that "oidc_fmt_user_info" passed here should has been verified and in proper format.
+      As of now its guaranteed that:
+          1. For "OIDC Provider", DS directly used
+             This can been seen by a call in file "handlers/openid_client.py" inside class "SSO_Auth_Callback"
+  
+          2. For "SSO Client endpoint" DS is treated with:
+                  "validateSSOLoginEndpointResponse()"
+                  "verifiedSSORespToOIDCFmt()"
+            This can been seen by a call in current file inside function "SSOUsingCrossDomainCookie()"
 
-        2. For "SSO Client endpoint" DS is treated with:
-                "validateSSOLoginEndpointResponse()"
-                "verifiedSSORespToOIDCFmt()"
-          This can been seen by a call in current file inside function "SSOUsingCrossDomainCookie()"
+    • Function argument: "just_get_user_id".
+      It is used in cases when we are just interested in getting the user id after after creating a new user or getting
+      id based on the passed user details.
+      In such cases no cookie will be set and only "user_id" will be returened by this function.
 
-    You will also notice a flag "just_get_user_id".
-    It is used in cases when we are just interested in getting the user id after after creating a new user or getting
-    id based on the passed user details.
-    In such cases no cookie will be set and only "user_id" will be returened by this function.
+    • Function argument: "logged_in_user_token".
+      The idea of "logged_in_user_token" is to allow simultaneous login of same user on another system, without logging-out from the current system.
+      You can find more about it by looking into its usage in "base.py" function "set_current_user"
     """
     ######################################################
     # Email should always be in lower case because that is how they are stored in database and uniquness check is applied with that convention.
@@ -101,7 +105,7 @@ async def autoLoginSignupSSO(self, oidc_fmt_user_info, just_get_user_id=False):
             return user_data['id']
         else:
             # AUTO-LOGIN
-            await self.set_current_user(user_data['id'], user_data['user_name'], user_data['access_level'])
+            await self.set_current_user(user_data['id'], user_data['user_name'], user_data['access_level'], logged_in_user_token)
     else:
         # AUTO-SIGNUP
         """
@@ -146,7 +150,7 @@ async def autoLoginSignupSSO(self, oidc_fmt_user_info, just_get_user_id=False):
             return uid
         else:
             # AUTO-LOGIN
-            await self.set_current_user(uid, oidc_fmt_user_info['user_name'], 9)
+            await self.set_current_user(uid, oidc_fmt_user_info['user_name'], 9, logged_in_user_token)
 
 
 def validateSSOLoginEndpointResponse(sso_resp):

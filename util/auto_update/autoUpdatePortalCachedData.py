@@ -77,7 +77,7 @@ async def fetchL2Details(pool, wlc, limit, for_last_four_days=False, escape_l2_i
         optional_q.append(q)
     
     if len(escape_l2_ids) > 0:
-        q = "L2.ID != ANY($%s::INT[])" % (len(optional_q_args) + 1)
+        q = "L2.ID != ALL($%s::INT[])" % (len(optional_q_args) + 1)
         optional_q.append(q); optional_q_args.append(escape_l2_ids)
 
     # Merge the cases

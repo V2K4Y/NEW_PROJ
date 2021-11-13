@@ -10,7 +10,7 @@ function zoomInitialize() {
     ZoomMtg.prepareJssdk();
 
     ZoomMtg.init({
-        leaveUrl: "/static/media/zoom_close_page.html",
+        leaveUrl: "/wl_admin/live_classes?action=zoom_close_page_iframe",
         isSupportAV: true,
         disablePreview: true,
         success: (success) => {
@@ -46,6 +46,13 @@ function zoomJoinMeet() {
             setInterval(() => {
                 egHostPingService("update_host_last_ping");
             }, ZOOM_URL_DS.host_ping_duration_second*1000);
+            // Send signal to start recording, if it was enabled for the schedule
+            if (ZOOM_URL_DS.recording_enabled) {
+                let msg_parent = {
+                    'if_action': 'start_recording'
+                }
+                parent.postMessage(msg_parent, "*");
+            }
         },
         error: (error) => {
         }
@@ -82,7 +89,11 @@ function egMeetingAutoRenew() {
     }
     $.post(url, request_ds, function(resp) {
         if (resp.status) {
-            window.location.href = resp.result.data;
+            let msg_parent = {
+                'if_action': 'meeting_autorenew_reload_iframe',
+                'if_data': resp.result.data
+            }
+            parent.postMessage(msg_parent, "*");
         } else {
             alert(resp.msg);
         }

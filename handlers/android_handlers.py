@@ -1,4 +1,4 @@
-import json, jwt, os
+import json, jwt, os, re, aiohttp, base64
 from tornado import escape
 from tornado.web import authenticated
 from settings import getFormattedXDAHeaders
@@ -89,7 +89,8 @@ class AppVersionCheck(BaseHandler):
 
         async with self.settings['pool'].acquire() as connection:
             q = '''
-                SELECT EAFUVD.version_code, EAFUVD.version_name, EAFUVD.version_feature FROM eg_android_force_update_version_detail AS EAFUVD
+                SELECT EAFUVD.version_code, EAFUVD.version_name, EAFUVD.version_feature
+                FROM eg_android_force_update_version_detail AS EAFUVD
                 INNER JOIN eg_android_app_packages AS EAAP ON EAFUVD.ID = EAAP.force_update_version_id
                 WHERE EAAP.package_name = $1
                 '''
@@ -570,6 +571,55 @@ class GenericHandler(BaseHandler):
             else:
                 return self.write_api_response("", False, "Invalid cookie data")
 
+        elif action == 'get_dropbox_recorded_video_play_url':
+            if not self.current_user:
+                return self.write_api_response("", False, "User not logged in")
+
+            live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.dropbox_recorded_video_path
+                    FROM (
+                        SELECT meta_value
+                        FROM eg_general_configurations_data
+                        WHERE meta_key = 'dropbox_live_class_video_upload_access_token'
+                    ) AS x1, (
+                        SELECT SLC.dropbox_recorded_video_path
+                        FROM eg_zoom_scheduled_live_classes AS SLC
+                        INNER JOIN eg_%s_group_user_map AS GUM ON GUM.user_group_id = SLC.user_group_id
+                        WHERE SLC.ID = $1 AND SLC.origin_wl_id = $2 AND GUM.user_id = $3
+                    ) AS x2;
+                    ''' % self.eg_hosttable_prefix
+                db_row_dropbox_data = await connection.fetchrow(q, live_class_schedule_id, self.eg_hosttable_prefix, self.current_user)
+            if db_row_dropbox_data is None:
+                return self.write_api_response("", False, "Invalid schedule data")
+            else:
+                if db_row_dropbox_data['dropbox_recorded_video_path'] is None:
+                    return self.write_api_response("", False, "Video not recorded for this class")
+                # Extract information encoded in filename
+                file_name_properties = re.search("- ([0-9.]+)\.([a-zA-Z0-9]+)", db_row_dropbox_data['dropbox_recorded_video_path'])
+                video_duration_seconds = float(file_name_properties.group(1))
+                video_container_format = file_name_properties.group(2)
+                # Get temporary share link for the video
+                async with aiohttp.ClientSession() as session:
+                    url = "https://api.dropboxapi.com/2/files/get_temporary_link"
+                    req_headers = {
+                        'Authorization': 'Bearer %s' % db_row_dropbox_data['dropbox_live_class_video_upload_access_token']
+                    }
+                    data = {
+                        "path": db_row_dropbox_data['dropbox_recorded_video_path']
+                    }
+                    resp = await session.post(url, json=data, headers=req_headers)
+                    resp_json = await resp.json()
+                url_info = {
+                    'duration_seconds': video_duration_seconds,
+                    'container_format': video_container_format,
+                    'temp_link': resp_json['link']
+                }
+                encoded_info = base64.b64encode(escape.json_encode(url_info).encode("utf-8")).decode("utf-8")
+                url = "%s/static/media/dropbox_live_class_recording_player_android_webview.html?digest=%s" % (self.eg_hosttable_meta['fqdn'], encoded_info)
+                return self.write_api_response(url)
+
         else:
             return self.write_api_response("", False, "Invalid action")
 
@@ -631,6 +681,7 @@ class GetL0DetailFromL2(BaseHandler):
 
         response_ds = {'l0_id': l0_id}
         self.write_api_response(response_ds)
+
 
 class MyTestsList(BaseHandler):
     '''
