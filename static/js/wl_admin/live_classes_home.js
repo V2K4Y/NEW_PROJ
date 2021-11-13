@@ -170,7 +170,7 @@ function openLiveClass(opening_prescheduled = false, live_class_schedule_id = nu
     // If the window was opened inside the WebView, then it should be passed in the request, so that correct response data-structure can be obtained as per the requirement.
     if (IS_ANDROID_WEBVIEW) {
         // Also checking if the necessary interface exists to start the Zoom meeting from WebView. Otherwise if the developer has not implemented it, there is no point to do an API call as well.
-        if (typeof startZoomMeetingFromWebView !== "function") {
+        if (typeof Android === "undefined" || typeof Android.startZoomMeetingFromWebView !== "function") {
             return alert("Required function interface to start the meeting not found.");
         }
         request_ds['is_android_webview'] = true;
@@ -189,7 +189,7 @@ function openLiveClass(opening_prescheduled = false, live_class_schedule_id = nu
             }
             if (IS_ANDROID_WEBVIEW) {
                 let data = resp.result.data;
-                startZoomMeetingFromWebView(data['zoom_meeting_id'], data['zoom_user_id'], data['zak_token']);
+                Android.startZoomMeetingFromWebView(data['zoom_meeting_id'], data['zoom_user_id'], data['zak_token']);
             } else {
                 window.open(resp.result.data, '_blank');
             }
