@@ -7116,22 +7116,22 @@ class ImportFromEduGorilla(BaseHandler):
                 if self.get_argument('L0_id', None) is not None:
                     L0_id = self.get_argument('L0_id')
                     q = "SELECT ID, exam_name AS name FROM eg_exams WHERE parent_id=$1 AND level=1 ORDER BY popularity, exam_name;"
-                    res = await connection.fetch(q, int(L0_id))
+                    db_result = await connection.fetch(q, int(L0_id))
                     self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L1 ajax.")
                 elif self.get_argument('L1_id', None) is not None:
                     L1_id = self.get_argument('L1_id')
                     q = "SELECT ID, exam_name AS name FROM eg_exams WHERE parent_id=$1 AND level=2 ORDER BY popularity, exam_name;"
-                    res = await connection.fetch(q, int(L1_id))
+                    db_result = await connection.fetch(q, int(L1_id))
                     self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L2 ajax.")
                 elif self.get_argument('L2_id', None) is not None:
                     L2_id = self.get_argument('L2_id')
                     q = "SELECT ID, section_name AS name FROM eg_sections WHERE exam_id=$1 AND origin_wl_id = ANY($2::int[]) AND level=3 ORDER BY popularity, section_name;"
-                    res = await connection.fetch(q, int(L2_id), [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])
+                    db_result = await connection.fetch(q, int(L2_id), [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])
                     self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L3 ajax.")
                 elif self.get_argument('L3_id', None) is not None:
                     L3_id = self.get_argument('L3_id')
                     q = "SELECT ID, section_name AS name FROM eg_sections WHERE parent_id=$1 AND origin_wl_id = ANY($2::int[]) AND level=4 ORDER BY popularity, section_name;"
-                    res = await connection.fetch(q, int(L3_id), [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])
+                    db_result = await connection.fetch(q, int(L3_id), [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])
                     self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L4 ajax.")
                 else:
                     q = 'SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key=$1 AND client_id=$2;'
@@ -7144,9 +7144,9 @@ class ImportFromEduGorilla(BaseHandler):
                         optional_q = 'ID != $%s AND' % str(len(optional_q_args) + 1)
                         optional_q_args.append(excluded_l0_id)
                     q = "SELECT ID, exam_name AS name FROM eg_exams WHERE %s level=0 ORDER BY popularity;" % optional_q
-                    db_result_l0_exams = await connection.fetch(q, *optional_q_args)
+                    db_result = await connection.fetch(q, *optional_q_args)
                     self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L0 ajax.")
-            data = [(_['id'], _['name']) for _ in db_result_l0_exams]
+            data = [(_['id'], _['name']) for _ in db_result]
             self.set_header("Content-Type", "application/json; charset=UTF-8")
         self.write(escape.json_encode(data))
 
