@@ -45,6 +45,7 @@
                 <label class="col-md-3 col-sm-12 heading col-form-label text_font" for="text-input">Tests Between Selected Dates</label>
                 <div class="col-md-9 col-sm-12">
                     <select class="form-control" id="test_name" onclick="toggleDownloadReportType()" multiple required></select>
+                    <small class="text-muted">**Select multiple tests to download Consolidated Report</small>
                     <p id="not_test_found"></p>
                 </div>
             </div>
@@ -55,7 +56,7 @@
                 </div>
             </div>
             <button id="submit_btn" class="btn btn-primary center-block justify-content-center" type="button" name="submit_btn" onclick="downloadTestsReport();" style="margin-top: 30px;">
-                <i class="fa fa-dot-circle-o"></i> <span>Download Report</span>
+                <i class="fa fa-dot-circle-o"></i> <span>Download Sectional Report</span>
             </button>
             <input type="submit" style="display: none;">
         </form>
@@ -79,38 +80,81 @@
         
         let url = `/api/v1/generic_handler?action=get_user_report_deatils`;
         $.getJSON(url, test_data, function (response) {
-            let json_data = response.result.data;
-            let page_data = json_data;
-            let filename = `Users_test_report.csv`;
-            let section_name = [];
-            let csvData = "";
+            let page_data = response.result.data;
+            let filename = `given_exam_details.csv`;
+            let section_name = [], test_name = [], csvData= "", csvColumnNames = "";
             let origin = window.location.origin;
             let count = 0;
+            let students_with_attemped_test_ds = {};
             for (let values of page_data) {
                 let link = new URL(`${origin}/my_report/${values[6]}/${values[7]}?user=${values[0]}`);
                 let section_data = [];
                 let total_marks = 0;
                 let marks_scored = values[3];
                 if (test_ids_list.length === 1){
-                    $.each(JSON.parse(values[8]), function(idx, insight) {
+                    $.each(JSON.parse(values[9]), function(idx, insight) {
                         total_marks +=insight['total_marks'];
                         if(count == 0) section_name += insight['sec_name'] + ",";
                         section_data += `${parseFloat(insight['marks_scored']).toFixed(2)} / ${insight['total_marks']},`;
                     });
                     count += 1;
                     marks_scored = values[3] + " / " + total_marks;
+                    csvData += `"${values[0]}","${values[1]}", ${values[2]}, ${section_data} ${marks_scored},"${values[4]}", ${values[5]}, ${link.href}\n`;
+                } else {
+                    /*Creating a structured DS to filter the students attempted the multiple exams
+                    Sample DS:
+                    students_with_attemped_test_ds = {
+                        abc123@email.com : [[name, phone, marks1, exam_name_1], [name, phone, marks2, exam_name_2]]
+                    }
+                    */
+                    if (values[1] in students_with_attemped_test_ds){
+                        students_with_attemped_test_ds[values[1]].push([values[0], values[2], values[3], values[8]]);     // if email already attempted other exam then append a new list 
+                    } else {
+                        students_with_attemped_test_ds[values[1]] = [];     // If users is is not in ds then add email as key and list of list as value. In list we have to add user attempted exam related details.
+                        students_with_attemped_test_ds[values[1]].push([values[0], values[2], values[3], values[8]]);
+                    }
+                    // Creating column name and a list of exams selected.
+                    if (!section_name.includes(values[8])) {
+                        test_name.push(values[8]);
+                        section_name += values[8] + ',';
+                    }
                 }
-                csvData += `"${values[0]}","${values[1]}", ${values[2]}, ${section_data} ${marks_scored},"${values[4]}", ${values[5]}, ${link.href}\n`;
             }
-            let csvColumnNames = `User name,User email, User phone, ${section_name} Marks Scored, Time taken, Rank, Link\n`;
-            let hiddenElement = document.createElement('a');  
+            if (test_ids_list.length === 1){
+                csvColumnNames = `User name,User email, User phone, ${section_name} Marks Scored, Time taken, Rank, Link\n`;
+            } else {
+                Object.keys(students_with_attemped_test_ds).forEach(function(student_email) {
+                    let temp_list = [];
+                    let attempted_test_count = 0;
+                    //  Creating rows for csv data
+                    test_name.forEach( function(test, idx) {
+                        let test_attempted_by_user = false;
+                        if (idx === 0){
+                            temp_list = [students_with_attemped_test_ds[student_email][idx][0], student_email, students_with_attemped_test_ds[student_email][idx][1]];
+                        }
+                        students_with_attemped_test_ds[student_email].forEach( function(attempted_test){
+                            // checking if test is attempted by the user or not. If attempted then append marks in csv row else it will be NA.
+                            if (students_with_attemped_test_ds[student_email][attempted_test_count] && attempted_test.includes(test)){
+                                temp_list.push(students_with_attemped_test_ds[student_email][attempted_test_count][2]);
+                                attempted_test_count += 1;
+                                test_attempted_by_user = true;
+                            }
+                        });
+                        if (!test_attempted_by_user){
+                            temp_list.push('NA');
+                        }
+                    });
+                    csvData += `${temp_list.join(',')} \n`;
+                });
+                csvColumnNames = `User name,User email, User phone, ${section_name} \n`;
+            }
+            let hiddenElement = document.createElement('a');
             hiddenElement.href = 'data:text/csv;charset=utf-8,' + encodeURI(csvColumnNames + csvData);
             hiddenElement.target = '_blank';  
             
             //provide the name for the CSV file to be downloaded  
             hiddenElement.download = filename;  
             hiddenElement.click();  
-            
         });
     }
 
@@ -159,10 +203,10 @@
 
     function toggleDownloadReportType(){
         let selected_test = $('#test_name').val();
-        if (selected_test.length === 1){
+        if (selected_test.length <= 1){
             $('#submit_btn span').html('Download Sectional Report');
         } else {
-            $('#submit_btn span').html('Download Report');
+            $('#submit_btn span').html('Download Consolidated Report');
         }
     }
 </script>
