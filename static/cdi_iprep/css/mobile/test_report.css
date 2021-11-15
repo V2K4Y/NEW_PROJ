@@ -34,7 +34,7 @@ body {
 }
 
 .mob_performance_page {
-    padding-top: 55px;
+    padding-top: 30px;
 }
 
 .mob_pf_mob_performance_page {
@@ -617,7 +617,7 @@ label.star:before {
 }
 
 .mob_pf_answer_view {
-    margin-top: 27px;
+    margin-top: 7px;
 }
 
 .mob_pf_Ts_solution_list>li>span {

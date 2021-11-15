@@ -19,10 +19,12 @@
         };
     }]);
 
+
     // Homepage controller
     TestSeries.controller('NewHomePageController', ['$scope', '$rootScope', '$http', '$timeout', '$q', function ($scope, $rootScope, $http, $timeout, $q){
 
         // Initialized variables inside '$scope'
+        $scope.userdata = {};
         $scope.offerData = {};
         $scope.analyticsData = {};
         $scope.popularExamsData = [];
@@ -39,7 +41,9 @@
         var currentL1Index = 0;
         $scope.l0AjaxOngoing = false;
         $scope.showCategoryData = false;
-        
+        $scope.seeAllCategoryName = '';
+        $scope.isShownSeeAll = false;
+    
         $scope.l1AjaxOngoing = false;
         $scope.currentL1OngoingIndex = null;
         $scope.vernacularStaticTextContent = null;
@@ -210,8 +214,13 @@
             // $scope.currentL0Index = l0_index_id;
         };
 
-        $scope.showCategoryWiseData = function() {
-            $scope.showCategoryData = true;
+        // $scope.showCategoryWiseData = function() {
+        //     $scope.showCategoryData = true;
+        // }
+
+        $scope.showAllData = function (event) {
+            $scope.seeAllCategoryName = event;
+            $scope.isShownSeeAll = true;
         }
 
         // Fetch single L1 exam data

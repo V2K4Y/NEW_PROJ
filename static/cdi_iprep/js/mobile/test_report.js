@@ -132,6 +132,7 @@
             $scope.reportType = "";
             $scope.commentBox = "";
             $scope.errorMSG = "";
+            $scope.reportHeading = "";
             $scope.reportOn = false;
             $scope.vernacularStaticTextContent = null;
             $scope.ongoingDownloadPDF = false;
@@ -469,6 +470,7 @@
                     function(response) {
                         if (response.data.status) {
                             $scope.report_data = response.data.result.data;
+                            $scope.reportHeading = $scope.report_data.test_details.L5;
                             $rootScope.root_user_data = response.data.result.user;
                             for (var i = 0; i < $scope.report_data.scorecard.length; i++) {
                                 $scope.p_analytics_data[i] = {
@@ -663,26 +665,26 @@
                             };
                             
                             var ctx = document.getElementById("marksChart");
-                            var myChart = new Chart(ctx, {
-                                type: 'horizontalBar',
-                                data: {
-                                    labels: dataArray[0],
+                            // var myChart = new Chart(ctx, {
+                            //     type: 'horizontalBar',
+                            //     data: {
+                            //         labels: dataArray[0],
                                     
-                                    datasets: [{
-                                        data: dataArray[2].map(x => (x/60).toFixed(2)),
-                                        label: 'Time wasted',
-                                        backgroundColor: "#f19292",
-                                        barPercentage: 1
-                                    },{
-                                        data: dataArray[1].map(x => (x/60).toFixed(2)),
-                                        label: 'Time Utilised',
-                                        backgroundColor: "#baf1a1",
-                                        barPercentage: 1
-                                    }]
-                                },
+                            //         datasets: [{
+                            //             data: dataArray[2].map(x => (x/60).toFixed(2)),
+                            //             label: 'Time wasted',
+                            //             backgroundColor: "#f19292",
+                            //             barPercentage: 1
+                            //         },{
+                            //             data: dataArray[1].map(x => (x/60).toFixed(2)),
+                            //             label: 'Time Utilised',
+                            //             backgroundColor: "#baf1a1",
+                            //             barPercentage: 1
+                            //         }]
+                            //     },
                             
-                                options: barOptions_stacked,
-                            });
+                            //     options: barOptions_stacked,
+                            // });
                         }, 500);
 
 
@@ -693,102 +695,102 @@
                         Chart.defaults.global.legend.labels.usePointStyle = true;
                         // Donut chart
                         var ctx = document.getElementById("myPieChart");
-                        let myPieChart = new Chart(ctx, {
-                            type: "doughnut",
-                            data: {
-                                labels: ["Correct", "Wrong", "Unattempted", "Not Visited"],
-                                datasets: [{
-                                    data: [
-                                        $scope.your_data["Overall"].correct,
-                                        $scope.your_data["Overall"].incorrect,
-                                        $scope.your_data["Overall"].not_attempted,
-                                        $scope.your_data["Overall"].not_visited
+                        // let myPieChart = new Chart(ctx, {
+                        //     type: "doughnut",
+                        //     data: {
+                        //         labels: ["Correct", "Wrong", "Unattempted", "Not Visited"],
+                        //         datasets: [{
+                        //             data: [
+                        //                 $scope.your_data["Overall"].correct,
+                        //                 $scope.your_data["Overall"].incorrect,
+                        //                 $scope.your_data["Overall"].not_attempted,
+                        //                 $scope.your_data["Overall"].not_visited
 
-                                    ],
-                                    backgroundColor: [
-                                        "rgba(28, 200, 138, 0.75)",
-                                        "rgba(231, 74, 59, 0.75)",
-                                        "rgba(133, 135, 150, 0.75)",
-                                        "rgba(255, 211, 36, 0.65)"
-                                    ],
-                                    borderColor: [
-                                        "rgba(28, 200, 138, 0.9)",
-                                        "rgba(231, 74, 59, 0.9)",
-                                        "rgba(133, 135, 150, 0.9)",
-                                        "rgba(255, 211, 36, 0.9)"
-                                    ],
-                                    hoverBackgroundColor: [
-                                        "rgba(28, 200, 138, 0.9)",
-                                        "rgba(231, 74, 59, 0.9)",
-                                        "rgba(133, 135, 150, 0.9)",
-                                        "rgba(255, 211, 36, 0.9)"
-                                    ],
-                                    hoverBorderColor: [
-                                        "rgba(28, 200, 138)",
-                                        "rgba(231, 74, 59)",
-                                        "rgba(133, 135, 150)",
-                                        "rgba(255, 211, 36)"
-                                    ]
-                                }]
-                            },
-                            options: {
-                                animation: {
-                                    duration: 500,
-                                    easing: "easeOutQuart",
-                                    onComplete: function () {
-                                      var ctx = this.chart.ctx;
-                                      ctx.font = ctx.font = "13px Nunito";
-                                      ctx.textAlign = 'center';
-                                      ctx.textBaseline = 'bottom';
+                        //             ],
+                        //             backgroundColor: [
+                        //                 "rgba(28, 200, 138, 0.75)",
+                        //                 "rgba(231, 74, 59, 0.75)",
+                        //                 "rgba(133, 135, 150, 0.75)",
+                        //                 "rgba(255, 211, 36, 0.65)"
+                        //             ],
+                        //             borderColor: [
+                        //                 "rgba(28, 200, 138, 0.9)",
+                        //                 "rgba(231, 74, 59, 0.9)",
+                        //                 "rgba(133, 135, 150, 0.9)",
+                        //                 "rgba(255, 211, 36, 0.9)"
+                        //             ],
+                        //             hoverBackgroundColor: [
+                        //                 "rgba(28, 200, 138, 0.9)",
+                        //                 "rgba(231, 74, 59, 0.9)",
+                        //                 "rgba(133, 135, 150, 0.9)",
+                        //                 "rgba(255, 211, 36, 0.9)"
+                        //             ],
+                        //             hoverBorderColor: [
+                        //                 "rgba(28, 200, 138)",
+                        //                 "rgba(231, 74, 59)",
+                        //                 "rgba(133, 135, 150)",
+                        //                 "rgba(255, 211, 36)"
+                        //             ]
+                        //         }]
+                        //     },
+                        //     options: {
+                        //         animation: {
+                        //             duration: 500,
+                        //             easing: "easeOutQuart",
+                        //             onComplete: function () {
+                        //               var ctx = this.chart.ctx;
+                        //               ctx.font = ctx.font = "13px Nunito";
+                        //               ctx.textAlign = 'center';
+                        //               ctx.textBaseline = 'bottom';
                                 
-                                      this.data.datasets.forEach(function (dataset) {
+                        //               this.data.datasets.forEach(function (dataset) {
                                 
-                                        for (var i = 0; i < dataset.data.length; i++) {
-                                          var model = dataset._meta[Object.keys(dataset._meta)[0]].data[i]._model,
-                                              total = dataset._meta[Object.keys(dataset._meta)[0]].total,
-                                              mid_radius = model.innerRadius + (model.outerRadius - model.innerRadius)/2,
-                                              start_angle = model.startAngle,
-                                              end_angle = model.endAngle,
-                                              mid_angle = start_angle + (end_angle - start_angle)/2;
+                        //                 for (var i = 0; i < dataset.data.length; i++) {
+                        //                   var model = dataset._meta[Object.keys(dataset._meta)[0]].data[i]._model,
+                        //                       total = dataset._meta[Object.keys(dataset._meta)[0]].total,
+                        //                       mid_radius = model.innerRadius + (model.outerRadius - model.innerRadius)/2,
+                        //                       start_angle = model.startAngle,
+                        //                       end_angle = model.endAngle,
+                        //                       mid_angle = start_angle + (end_angle - start_angle)/2;
                                 
-                                          var x = mid_radius * Math.cos(mid_angle);
-                                          var y = mid_radius * Math.sin(mid_angle);
+                        //                   var x = mid_radius * Math.cos(mid_angle);
+                        //                   var y = mid_radius * Math.sin(mid_angle);
                                 
-                                          ctx.fillStyle = '#fff';
-                                          if (i == 3){ // Darker text color for lighter background
-                                            ctx.fillStyle = '#444';
-                                          }
-                                          var percent = String(Math.round(dataset.data[i]/total*100)) + "%";      
-                                          //Don't Display If Legend is hide or value is 0
-                                          if(dataset.data[i] != 0 && dataset._meta[0].data[i].hidden != true) {
-                                            // ctx.fillText(dataset.data[i], model.x + x, model.y + y);
-                                            // Display percent in another line, line break doesn't work for fillText
-                                            if (Math.round(dataset.data[i]/total*100) > 3)
-                                                ctx.fillText(percent, model.x + x, model.y + y+10);
-                                          }
-                                        }
-                                      });               
-                                    }
-                                  },
-                                maintainAspectRatio: false,
-                                tooltips: {
-                                    backgroundColor: "rgb(255,255,255)",
-                                    bodyFontColor: "#858796",
-                                    borderColor: "#dddfeb",
-                                    borderWidth: 1,
-                                    xPadding: 15,
-                                    yPadding: 15,
-                                    displayColors: false,
-                                    caretPadding: 10
-                                },
-                                legend: {
-                                    display: true,
-                                    position: "bottom",
-                                    usePointStyle: true
-                                },
-                                cutoutPercentage: 55
-                            }
-                        });
+                        //                   ctx.fillStyle = '#fff';
+                        //                   if (i == 3){ // Darker text color for lighter background
+                        //                     ctx.fillStyle = '#444';
+                        //                   }
+                        //                   var percent = String(Math.round(dataset.data[i]/total*100)) + "%";      
+                        //                   //Don't Display If Legend is hide or value is 0
+                        //                   if(dataset.data[i] != 0 && dataset._meta[0].data[i].hidden != true) {
+                        //                     // ctx.fillText(dataset.data[i], model.x + x, model.y + y);
+                        //                     // Display percent in another line, line break doesn't work for fillText
+                        //                     if (Math.round(dataset.data[i]/total*100) > 3)
+                        //                         ctx.fillText(percent, model.x + x, model.y + y+10);
+                        //                   }
+                        //                 }
+                        //               });               
+                        //             }
+                        //           },
+                        //         maintainAspectRatio: false,
+                        //         tooltips: {
+                        //             backgroundColor: "rgb(255,255,255)",
+                        //             bodyFontColor: "#858796",
+                        //             borderColor: "#dddfeb",
+                        //             borderWidth: 1,
+                        //             xPadding: 15,
+                        //             yPadding: 15,
+                        //             displayColors: false,
+                        //             caretPadding: 10
+                        //         },
+                        //         legend: {
+                        //             display: true,
+                        //             position: "bottom",
+                        //             usePointStyle: true
+                        //         },
+                        //         cutoutPercentage: 55
+                        //     }
+                        // });
 
                         $scope.refresh_charts = function() {
                             myPieChart.update();
