@@ -68,7 +68,7 @@ function showUpdateScheduledClassesCard(page_id=1) {
             let pagination_html = "", schedule_class_html = "";
             let json_data = resp.result.data
             if(json_data['count'] > 0){
-                schedule_class_html = getScheduledClassesDataHTML(json_data['class_data'], page_id);
+                schedule_class_html = getScheduledClassesDataHTML(json_data['scheduled_live_classes_data'], page_id);
                 let no_of_pages = Math.ceil(json_data['count'] / json_data['max_row_per_page']);
                 if(no_of_pages > 1) {                                                               // Show pagination only if number of pages is greater than 1
                     let pages_with_pagination = getPaginationArrayWithDots(page_id, no_of_pages);
@@ -85,7 +85,7 @@ function showUpdateScheduledClassesCard(page_id=1) {
                     pagination_html = `
                         <div class="row justify-content-center">
                             <nav aria-label="...">
-                                <ul class="pagination justify-content-center">
+                                <ul class="pagination justify-content-center" style="margin: auto;">
                                     ${pagination_html}
                                 </ul>
                             </nav>
@@ -413,7 +413,6 @@ function getTimeDifference(date) {
     }
 }
 
-
 function getPaginationArrayWithDots(current, last) {
     // Pagination system with dot
     let diff = 3, left = current - diff, right = current + diff + 1, paginationData = [], prev_i;
@@ -428,6 +427,7 @@ function getPaginationArrayWithDots(current, last) {
     }
     return paginationData;
 }
+
 function encodeDataToString(custom_object) {
     let json_str = JSON.stringify(custom_object);
     // We need to escape the UTF-8 sequences as "btoa" only deals with ASCII

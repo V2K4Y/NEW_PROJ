@@ -10689,16 +10689,19 @@ class LiveClasses(BaseHandler):
             response_ds = {
                 'max_row_per_page' : max_rows_per_page,
                 'count' : db_result_scheduled_classes[0]['total_row_count'] if db_result_scheduled_classes else 0,
-                'class_data' : [[_['id'],
-                                _['lecture_name'],
-                                _['meeting_scheduled_date'],
-                                _['duration_minutes'],
-                                _['batch_name'],
-                                _['date_created'],
-                                _['dropbox_video_available'],
-                                _['recording_enabled'],
-                                _['is_schedule_active'],
-                            ] for _ in db_result_scheduled_classes]
+                'scheduled_live_classes_data' : [
+                    [
+                        _['id'],
+                        _['lecture_name'],
+                        _['meeting_scheduled_date'],
+                        _['duration_minutes'],
+                        _['batch_name'],
+                        _['date_created'],
+                        _['dropbox_video_available'],
+                        _['recording_enabled'],
+                        _['is_schedule_active'],
+                    ] for _ in db_result_scheduled_classes
+                ]
             }
             return self.write_api_response(response_ds)
 
