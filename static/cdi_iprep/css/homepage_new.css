@@ -72,12 +72,12 @@ html {
 }
 
 .Nhm_explore.daily-news-card {
-	background: linear-gradient(to right,#ffffff61 0%,#ffffff61 100%),url(/static/images/new_desktop_homepage/world-md.png) no-repeat; 
+	background: linear-gradient(to right,#ffffff61 0%,#ffffff61 100%),url(/static/cdi_iprep/images/new_desktop_homepage/world-md.png) no-repeat; 
   background-size: cover;
   background-blend-mode: overlay;
 }
 .Nhm_explore.test-series-card {
-	background: url(/static/images/new_desktop_homepage/xybr-grey-sm.png) no-repeat; 
+	background: url(/static/cdi_iprep/images/new_desktop_homepage/xybr-grey-sm.png) no-repeat; 
 	background-size: cover;
 }
 .sec-card-icon {
@@ -85,13 +85,13 @@ html {
   height: auto;
 }
 .Nhm_explore.ca-card {
-	background: linear-gradient(to right,#ffffff61 0%,#ffffff61 100%),url(/static/images/new_desktop_homepage/book-globe.png) no-repeat; 
+	background: linear-gradient(to right,#ffffff61 0%,#ffffff61 100%),url(/static/cdi_iprep/images/new_desktop_homepage/book-globe.png) no-repeat; 
   background-size: cover;
   background-blend-mode: overlay;
 }
 .countIcon {
   display: block;
-  background: url(/static/images/new_desktop_homepage/top-Icons.png) no-repeat;
+  background: url(/static/cdi_iprep/images/new_desktop_homepage/top-Icons.png) no-repeat;
   overflow: hidden;
   text-indent: -9999px;
   text-align: left;
@@ -125,7 +125,7 @@ html {
     margin: 40px 0 25px 0;
 }
 .Nhm_tsFeature {
-  background: url(/static/images/new_desktop_homepage/Bgimage.png) no-repeat;
+  background: url(/static/cdi_iprep/images/new_desktop_homepage/Bgimage.png) no-repeat;
   position: relative;
   height: auto;
   padding-top: 28px;
@@ -176,7 +176,7 @@ html {
 }
 .Nw_explore-Icon {
   display: block;
-  background: url(/static/images/new_desktop_homepage/feature-top.png) no-repeat;
+  background: url(/static/cdi_iprep/images/new_desktop_homepage/feature-top.png) no-repeat;
   overflow: hidden;
   text-indent: -9999px;
   text-align: left;
@@ -199,7 +199,7 @@ html {
 }
 .Nhm-popularDiv {
     text-align: center;
-    width: 292px;
+    width: 282px;
     display: inline-flex;
     /* padding: 18px 11px; */
     background: white;
@@ -381,7 +381,7 @@ html {
   margin: 20px 0 21px 0;
 }
 .tsDQ_watchImg {
-    background: url(/static/images/new_desktop_homepage/quiz_time.png) no-repeat;
+    background: url(/static/cdi_iprep/images/new_desktop_homepage/quiz_time.png) no-repeat;
     display: block;
     height: 30px;
     width: 31px;
@@ -534,7 +534,7 @@ html {
   margin: 0px auto 0px;
 }
 .Nwh_showPartnr .lSAction > a {
-  background-image: url('/static/images/new_desktop_homepage/controls1.png');
+  background-image: url('/static/cdi_iprep/images/new_desktop_homepage/controls1.png');
 }
 .Nwh_showPartnr .lSAction > a {
   width: 25px;
@@ -614,7 +614,7 @@ html {
 }
 .NwH_featIcon {
   display: block;
-  background: url(/static/images/new_desktop_homepage/why-edugorilla.png) no-repeat;
+  background: url(/static/cdi_iprep/images/new_desktop_homepage/why-edugorilla.png) no-repeat;
   overflow: hidden;
   text-indent: -9999px;
   text-align: left;
@@ -1149,7 +1149,7 @@ h3.tst_banner_text {
   font-size: unset;
 }
 .testS_exam_search .form-control.loading {
-  background: url(/static/images/loadingInput.gif) no-repeat right center;
+  background: url(/static/cdi_iprep/images/loadingInput.gif) no-repeat right center;
   background-color: #fff !important;
 }
 /*dropdown List Start*/
@@ -1300,31 +1300,31 @@ h3.tst_banner_text {
 /*Partners CSSSprites*/
 .bg-youngtutorials {
     width: 103px; height: 103px;
-    background: url('/static/images/Partners_image.png') -644px -2px;
+    background: url('/static/cdi_iprep/images/Partners_image.png') -644px -2px;
 }
 .bg-wda {
   width: 103px; height: 103px;
-  background: url('/static/images/Partners_image.png') -537px -2px;
+  background: url('/static/cdi_iprep/images/Partners_image.png') -537px -2px;
 }
 .bg-sarthak {
   width: 103px; height: 103px;
-  background: url('/static/images/Partners_image.png') -430px -2px;
+  background: url('/static/cdi_iprep/images/Partners_image.png') -430px -2px;
 }
 .bg-kendrika {
     width: 103px; height: 103px;
-    background: url('/static/images/Partners_image.png') -323px -2px;
+    background: url('/static/cdi_iprep/images/Partners_image.png') -323px -2px;
 }
 .bg-cc {
   width: 103px; height: 103px;
-  background: url('/static/images/Partners_image.png') -216px -2px;
+  background: url('/static/cdi_iprep/images/Partners_image.png') -216px -2px;
 }
 .bg-ca {
   width: 103px; height: 103px;
-  background: url('/static/images/Partners_image.png') -109px -2px;
+  background: url('/static/cdi_iprep/images/Partners_image.png') -109px -2px;
 }
 .bg-apriksha {
     width: 103px; height: 103px;
-    background: url('/static/images/Partners_image.png') -2px -2px;
+    background: url('/static/cdi_iprep/images/Partners_image.png') -2px -2px;
 }
 /* CLS issue fixes */
 .testSeies_head, .Nhm_TestCounter, .Nhm_tsFeature, .Nhm_popularExam,

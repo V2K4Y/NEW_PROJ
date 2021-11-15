@@ -99,16 +99,27 @@ Moengage.add_user_attribute("last_viewed_test_report_id", location.pathname.spli
                 <img src="/static/images/gif/loading.gif?v=aa73183f96aa5e6acf1ed11f76680221" alt="loader_img" />
         </div>
         
-<div class="mob_performance_page" style="margin-right: 0px;" ng-app="TestReportApp" ng-controller="TestReportCtrl" ng-cloak ng-init="load()">
+<div class="mob_performance_page" style="margin-right: 0px; overflow: hidden; width: 100%;" ng-app="TestReportApp" ng-controller="TestReportCtrl" ng-cloak ng-init="load()">
 <div class="test_data_full">
 </div>
 <div ng-if="ajaxLoading" class="update_loading">
 <center><img src="/static/images/gif/loading.gif?v=aa73183f96aa5e6acf1ed11f76680221" /></center>
 </div>
+<div ng-if="show_one"  style="font-size: 16px;font-weight: 500;color: #212121; letter-spacing: 0.05px;">
+    <span>
+        <a target="_self" ng-href="/" >
+        <img src="/static/cdi_iprep/images/arrow-left.svg" style="position: relative; top: -2px;" alt="arrow"></span></a>
+    {{!reportHeading}}
+</div>
+<div ng-if="!show_one" ng-click="toogle_div('open'); refresh_charts();" style="font-size: 16px;font-weight: 500;color: #212121; letter-spacing: 0.05px;">
+    <span> <img src="/static/cdi_iprep/images/arrow-left.svg" style="position: relative; top: -2px;" alt="arrow"></span>
+    {{!reportHeading}}
+</div>
+
 <div class="row mob_pf_test_perform">
 <div>
-<div ng-if='showResult' class=" card header align-items-center justify-content-between mb-4 mt-4">
-<h1 class="h4 mb-0 text-gray-800 text-center">
+<div ng-if='showResult' style="padding-left: 10%; padding-top: 30px;font-size: 16px;font-weight: 500;color: #212121; letter-spacing: 0.05px;">
+<h1 class="h4 text-gray-800 text-center">
     <span ng-show="show_one">
         
         My Performance
@@ -119,10 +130,10 @@ Moengage.add_user_attribute("last_viewed_test_report_id", location.pathname.spli
     <span ng-bind="vernacularStaticTextContent['content'][2]"></span><span class="text-primary" ng-bind="report_data.test_details.L5"></span></h1>
 </div>
 
-<div class="container"  ng-if='showResult' style="padding-right: 0;">
-	<div style="margin-bottom: 8%; padding-left: 4%; display: flex; justify-content: center;">
+<div class="container" ng-if='showResult' style="padding-right: 0; padding-top: 21px; padding-left: 0;">
+	<div style="margin-bottom: 8%; display: flex; justify-content: center;">
 
-		<div class="col-sm-3 col-md-2" style="display: inline-block;">
+		<div class="col-sm-4 col-xs-4 col-md-4" style="display: inline-block;">
                 <div class="progress" data-percentage="{{!your_data['Overall'].AIR}}">
                     <span class="progress-left"><span class="progress-bar" style="border-color: #F5D244"></span></span>
                     <span class="progress-right"><span class="progress-bar" style="border-color: #F5D244"></span></span>
@@ -130,7 +141,7 @@ Moengage.add_user_attribute("last_viewed_test_report_id", location.pathname.spli
                         <span class = "t-big" ng-bind="report_data.overall_performance.air[0]"></span>
                     </div>
                 </div>
-            <span style="padding-left: 35%;">AIR</span>
+            <span style="padding-left: 35%;font-size: 14px;color: #666666;">AIR</span>
 		</div>
         <div class="col-sm-3 col-md-2" style="display: inline-block;">
                 <div class="progress" data-percentage="{{!your_data['Overall'].accuracy | ceil}}">
@@ -140,7 +151,7 @@ Moengage.add_user_attribute("last_viewed_test_report_id", location.pathname.spli
                         <span class = "t-big"> {{!your_data['Overall'].accuracy}}%</span>
                     </div>
                 </div>
-            <span style="padding-left: 21%;">Accuracy</span>
+            <span style="padding-left: 21%; font-size: 14px;color: #666666;">Accuracy</span>
 		</div>
         <div class="col-sm-3 col-md-2" style="display: inline-block;">
             <div class="progress" data-percentage="{{!your_data['Overall'].your_score | ceil }}">
@@ -150,7 +161,7 @@ Moengage.add_user_attribute("last_viewed_test_report_id", location.pathname.spli
                     {{!your_data['Overall'].your_score | ceil}}
                 </div>
             </div>
-            <span style="padding-left: 35%;">Score</span>
+            <span style="padding-left: 35%; font-size: 14px;color: #666666;">Score</span>
 		</div>
     </div>
 
@@ -236,7 +247,7 @@ Moengage.add_user_attribute("last_viewed_test_report_id", location.pathname.spli
 
 
 <div class="col-xl-4" ng-if='scoreCard'>
-    <div class="card shadow mb-4">
+    <div class="card shadow mb-4" style="padding-top: 37px;">
     
     <div class="collapse show" id="collapsableCardsRow1">
         
@@ -316,7 +327,7 @@ Moengage.add_user_attribute("last_viewed_test_report_id", location.pathname.spli
 <div class="col-xl-4" ng-if='leaderBoard'>
     <div class="card shadow mb-4">
         <div>
-            <span style="display: block;text-align: center;"><img src="/static/cdi_iprep/images/top.png" height="85px" alt="rank 1st"></span>
+            <span style="display: block;text-align: center; padding-top: 37px;"><img src="/static/cdi_iprep/images/top.png" height="85px" alt="rank 1st"></span>
             <span style="display: block;text-align: center;" ng-bind="your_data['Overall'].your_score">Score</span>
         </div>
     <div class="collapse show" id="collapsableCardsRow1">
@@ -349,7 +360,7 @@ Moengage.add_user_attribute("last_viewed_test_report_id", location.pathname.spli
 <div class="btn btn-sm btn-secondary">
 <a ng-click="toogle_div('open'); refresh_charts();">
     
-    <img style="margin-bottom: 4px;" src="/static/cdi_iprep/images/arrow-left.svg" alt="close">
+    
 </a>
 </div>
 <ul class="nav nav-tabs mob_pf_score_camparison_tabs" id="sol-tabs">
@@ -554,16 +565,19 @@ ng-bind="errorMSG"></span></span>
 
 <div class="navbar col" ng-if="showBottomBar" style="text-align: center; margin-bottom: 0;">
     <div ng-click="nav_bar('result')" style="display: inline-block; float: left;padding-left: 62px;" >
-        <img src="/static/cdi_iprep/images/results.png" height="24px" width="24px" alt="Result">
+        <img ng-if="showResult" src="/static/cdi_iprep/images/resultSelected.png" height="24px" width="24px" alt="Result">
+        <img ng-if="!showResult" src="/static/cdi_iprep/images/result.png" height="24px" width="40px" alt="Result">
         <p style="font-size: 10px;">Results</p>
     </div>
 
     <div ng-click="nav_bar('scoreCard')" style="display: inline-block;">
-        <img src="/static/cdi_iprep/images/scorecard.svg" alt="card">
+        <img ng-if="scoreCard" src="/static/cdi_iprep/images/scorecardSelected.svg" height="24px" width="24px" alt="card">
+        <img ng-if="!scoreCard" src="/static/cdi_iprep/images/scorecard.svg" height="24px" width="24px" alt="card">
         <p style="font-size: 10px;">Score Card</p>
     </div>
     <div ng-click="nav_bar('leaderBoard')" style="display: inline-block; float: right;padding-right: 39px;">
-        <img src="/static/cdi_iprep/images/leaderboard.svg" alt="leader Board">
+        <img ng-if="leaderBoard" src="/static/cdi_iprep/images/leaderboardSelected.svg" height="24px" width="24px" alt="leader Board">
+        <img ng-if="!leaderBoard" src="/static/cdi_iprep/images/leaderboard.svg" height="28px" width="30px" alt="leader Board">
         <p style="font-size: 10px;">Leader Board</p>
     </div>
   </div>

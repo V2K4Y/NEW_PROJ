@@ -261,9 +261,8 @@
                 </div>
             </div>
         </div>
-    
-    
     </div>
+
     <div class="col-xs-12 col-sm-12 col-md-12" style="margin-top: -33px;margin-left: -6px;">
     
     <div class="Nhm-popularDiv categories" ng-if="index > 0 && index < 5" ng-repeat="(index,examData) in firebaseData">
@@ -289,15 +288,18 @@
 </div>
 
 
-<div class="Nhm_popularExam" style="display: block !important;position: relative !important;max-width: 80%;min-width: 80%;">
+<div class="Nhm_popularExam" ng-if="!isShownSeeAll" style="display: block !important;position: relative !important;min-width: 80%;">
     <div class="row" ng-repeat="data in firebaseData">
     <div class="col-xs-12 col-sm-12 col-md-12">
     <h2 class="Nhm_heading-1 Nhm_heading-2" style="display: inline-block;" >{{!data[0].name}}</h2>
-    <span class="expMore" ng-click="showCategoryWiseData();" >Explore More</span>
+    <span class="expMore" ng-if="data[0].name == 'Popular exams'" ng-click="showAllData(data[0].name);" >Explore More</span>
+    
+    <span class="expMore" ng-if="data[0].name != 'Popular exams'" 
+        style="float: right;position: relative; top: 48px;" ng-click="showAllData(data[0].name);" >See All</span>
+
     </div>
     <div class="col-xs-12 col-sm-12 col-md-12" style="margin-bottom: 2%;">
     <div class="Nhm-popularDiv" ng-repeat="categories in data[0].sub_category">
-        
      <a target="_self" ng-href="{{!categories.href}}" class="Nw_ExmPopular">
     <span class="Nw_ExmPoprIcon">
     <img class="img-responsive lozad" data-src="{{!categories.icon}}" alt="exam icon">
@@ -308,6 +310,24 @@
     </div>
     </div>
 </div>
+
+<div class="row" style="margin-top: 5%;" ng-show="isShownSeeAll && !showCategoryData && data[0].name == seeAllCategoryName"
+            ng-repeat="data in firebaseData">
+            <div class="col-xs-12 col-sm-12 col-md-12">
+                <h2 class="Nhm_heading-1 Nhm_heading-2" style="display: inline-block;" >{{!data[0].name}}</h2>
+                </div>
+        <div class="col-xs-12 col-sm-12 Nhm-popularDiv" ng-repeat="categories in data[0].sub_category">
+            <a target="_self" ng-href="{{!categories.href}}" class="Nw_ExmPopular">
+                <span class="Nw_ExmPoprIcon">
+                    <img class="img-responsive lozad" data-src="{{!categories.icon}}" alt="exam icon">
+                </span>&nbsp;
+                <p ng-bind="categories.name"></p>
+            </a>
+        </div>
+    </div> 
+
+
+
 
 <div ng-if="ft_homepage_exam_vertical_data" class="Nhm_examList">
 <div class="container">
