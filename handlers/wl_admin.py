@@ -10652,6 +10652,9 @@ class LiveClasses(BaseHandler):
             return self.write_api_response(1)
 
         elif action == "get_scheduled_classes_data":
+            page = int(self.get_argument('page_id', 1))
+            max_rows_per_page = 20
+            offset = (page - 1) * max_rows_per_page
             '''
             DB query requirements: Deciding whether a schedule should be considered active
             ------------------------------------------------------------------------------
@@ -10674,27 +10677,32 @@ class LiveClasses(BaseHandler):
                     SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT, SLC.date_created::TEXT,
                            (SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $2)) AS is_schedule_active,
                            SLC.duration_minutes, SLC.recording_enabled, SLC.dropbox_recorded_video_id IS NOT NULL AS dropbox_video_available,
-                           UG.name AS batch_name
+                           UG.name AS batch_name, COUNT(1) OVER() AS total_row_count
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     LEFT JOIN eg_%s_user_groups AS UG ON UG.ID = SLC.user_group_id
                     WHERE SLC.origin_wl_id = $1
-                    ORDER BY date_created DESC;
+                    ORDER BY date_created DESC
+                    LIMIT $3 OFFSET $4;
                     ''' % self.eg_hosttable_prefix
-                db_result_scheduled_classes = await connection.fetch(q, self.eg_hosttable_prefix, minimum_allowed_scheduled_time_without_host)
+                db_result_scheduled_classes = await connection.fetch(q, self.eg_hosttable_prefix, minimum_allowed_scheduled_time_without_host, max_rows_per_page, offset)
 
-            response_ds = [
-                [
-                    _['id'],
-                    _['lecture_name'],
-                    _['meeting_scheduled_date'],
-                    _['duration_minutes'],
-                    _['batch_name'],
-                    _['date_created'],
-                    _['dropbox_video_available'],
-                    _['recording_enabled'],
-                    _['is_schedule_active']
-                ] for _ in db_result_scheduled_classes
-            ]
+            response_ds = {
+                'max_row_per_page' : max_rows_per_page,
+                'count' : db_result_scheduled_classes[0]['total_row_count'] if db_result_scheduled_classes else 0,
+                'scheduled_live_classes_data' : [
+                    [
+                        _['id'],
+                        _['lecture_name'],
+                        _['meeting_scheduled_date'],
+                        _['duration_minutes'],
+                        _['batch_name'],
+                        _['date_created'],
+                        _['dropbox_video_available'],
+                        _['recording_enabled'],
+                        _['is_schedule_active'],
+                    ] for _ in db_result_scheduled_classes
+                ]
+            }
             return self.write_api_response(response_ds)
 
         elif action == "check_if_recording_feature_enabled":
