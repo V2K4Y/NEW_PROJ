@@ -479,36 +479,6 @@ def userLevel5(method):
     return wrapper
 
 
-def vaibhav(method):
-    # We are defining custome handlers for people for specific jobs as the current authentication methods cannot allow single person role access
-    # without creating a new level for it. And we are currently short of levels
-    @functools.wraps(method)
-    def wrapper(self, *args, **kwargs):
-        if not self.current_user:
-            # If user is not logged in, redirect to login page
-            url = self.settings['login_url']
-            if "?" not in url:
-                if urllib.parse.urlsplit(url).scheme:
-                    # if login url is absolute, make next absolute too
-                    next_url = self.request.full_url()
-                else:
-                    assert self.request.uri is not None
-                    next_url = self.request.uri
-                url += "?" + urlencode(dict(next=next_url))
-            self.redirect(url)
-        else:
-            # Check access level for the logged in user
-            # 1         - Shashwat
-            # 120       - Rohit Manglik
-            # 41385     - Anusar Srivastava
-            # 2751923   - Raghav Jha
-            # 3067158   - Shweta Dwivedi
-            if self.current_user in [1, 120, 41385, 2751923, 3067158]:
-                return method(self, *args, **kwargs)
-            raise HTTPError(403, "Not admin authenticated")
-    return wrapper
-
-
 def techTeam(method):
     '''
     We are defining custome handlers for people for specific jobs as the current authentication methods cannot 
@@ -560,12 +530,17 @@ def salesTeam(method):
         else:
             # Check access level for logged in user
             # 1         - Shashwat
-            # 901       - Kshitij
             # 25        - Prashant Srivastava
+            # 120       - Rohit Manglik
+            # 901       - Kshitij
             # 1955      - Vipul Mishra
+            # 41385     - Anusar Srivastava
             # 1150874   - Rohit Kumar Bharti
             # 2751923   - Raghav jha
-            if self.current_user in [1, 901, 25, 1955, 1150874, 2751923]:
+            # 3067158   - Shweta Dwivedi
+
+
+            if self.current_user in [1, 25, 120, 901, 1955, 41385, 1150874, 2751923, 3067158]:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper
