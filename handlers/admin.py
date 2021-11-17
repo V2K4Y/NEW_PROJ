@@ -4510,3 +4510,53 @@ class ReportedQuestionsAnalytics(BaseHandler):
                 response_ds['date_unit'] = date_unit
                 response_ds['data'] = [(str(row[0]), row[1]) for row in sorted(ratio_data.items(), key=lambda x: x[0])]
             self.write_api_response(response_ds)
+
+
+class TechTeam(BaseHandler):
+    @privdomainauthenticated
+    @techTeam
+    async def get(self):
+        action = self.get_argument('action', None)
+
+        if action is None:
+            return self.render("admin/tech_team/homepage.html")
+
+        elif action == 'assign_shaman_pr_gitlab':
+            return self.render("admin/tech_team/assign_shaman_pr_gitlab.html")
+
+        else:
+            return self.write_api_response("", False, "Invalid action")
+
+    @privdomainauthenticated
+    @techTeam
+    async def post(self):
+        action = self.get_argument('action')
+
+        if action == 'assign_shaman_pr_gitlab':
+            # Process body arguments
+            pr_id = int(self.get_body_argument('pr_id'))
+            assignee_id = int(self.get_body_argument('assignee_id'))
+            # Retrieve Gitlab access token from server
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT meta_value
+                    FROM eg_general_configurations_data
+                    WHERE meta_key = 'gitlab_assign_pr_access_token';
+                    '''
+                gitlab_assign_pr_access_token = await connection.fetchval(q)
+            if gitlab_assign_pr_access_token is None:
+                return self.write_api_response("", False, "Gitlab access token not set on server")
+            # Assign PR on Gitlab
+            req_headers = {
+                'Authorization': 'Bearer %s' % gitlab_assign_pr_access_token
+            }
+            url = "https://gitlab.com/api/v4/projects/13692488/merge_requests/%s?assignee_id=%s" % (pr_id, assignee_id)
+            async with aiohttp.ClientSession() as session:
+                resp = await session.put(url, headers=req_headers)
+                if resp.status != 200:
+                    return self.write_api_response("", False, "Invalid details")
+            # Revert back with positive response
+            return self.write_api_response(1)
+
+        else:
+            return self.write_api_response("", False, "Invalid action")

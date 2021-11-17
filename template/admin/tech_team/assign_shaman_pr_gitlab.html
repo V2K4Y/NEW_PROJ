@@ -1,0 +1,73 @@
+{% extends ..\admin_base.html %}
+
+{% block head %}
+<style>
+    li {
+        padding-top: 20px;
+    }
+
+    .text-center {
+        text-align: center;
+    }
+</style>
+{% end %}
+
+{% block body %}
+<div class="text-center">
+    <form>
+        <table align="center">
+            <tr>
+                <td>PR Number</td>
+                <td><input name="pr_id" required></td>
+            </tr>
+            <tr>
+                <td>Assignee</td>
+                <td>
+                    <select name="assignee_id" required>
+                        <option value="2816491">Kshitij Srivastava</option>
+                        <option value="4962917">Rohit Bharti</option>
+                    </select>
+                </td>
+            </tr>
+        </table>
+        <p><input type="button" value="Assign" onclick="assaignPR()"></p>
+        <input type="submit" hidden>
+    </form>
+</div>
+
+{% end %}
+
+{% block footer %}
+<script>
+    // Un-select the assignee list dropdown because by default it will have the first item selected
+    $('select[name="assignee_id"')[0].selectedIndex = -1;
+
+    /* ---------------------- Functions ------------------- */
+    function assaignPR() {
+        if (!$('form')[0].checkValidity()) {
+            $('input[type="submit"]').click();
+            return;
+        }
+        let url = "/admin/tech_team"
+        let request_ds = {
+            'action': 'assign_shaman_pr_gitlab',
+            'pr_id': $('input[name="pr_id"]').val(),
+            'assignee_id': $('select[name="assignee_id"]').val()
+        }
+        $.post(url, request_ds, function (resp) {
+            if (resp.status) {
+                // Show update to user
+                alert("Assigned PR to " + $('select[name="assignee_id"] option:selected').text());
+                // Empty the input fields
+                $('select[name="assignee_id"')[0].selectedIndex = -1;
+                $('input[name="pr_id"]').val("");
+            } else {
+                alert(resp.msg);
+            }
+        }).fail(function () {
+            alert("Server side error");
+        });
+    }
+
+</script>
+{% end %}
