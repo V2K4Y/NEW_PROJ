@@ -17,12 +17,13 @@
 			"enabled_testguruonline": $scope.hostName === "testguruonline.com"
 		}	
         $scope.hide_text = ["app.onlinepcmb.com", "testseries.iitianschoice.com", "testseries.gameacademy.in"].includes($scope.hostName);
-        $scope.custom_text_vernacular_key = "testseries.ugcnetcoaching.in" === $scope.hostName ? 'para_text_2' : 'para_text_1';
+        $scope.custom_vernacular_text = "testseries.ugcnetcoaching.in" === $scope.hostName;
 		$scope.load = function(){
 			function delete_cookie(name) {
                 document.cookie = name +'=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
             }
 			getVernacularTextContent(getLanguageCode())
+			getTotalExamsCount()
 			$scope.get_states_cities_districts('states');
 			delete_cookie('gram_hatt_special_user');
 		}
@@ -94,6 +95,22 @@
 	            });
 			}
 		}
+
+        function getTotalExamsCount() {
+            let url = '/api/v1/generic_handler?action=get_total_exams_count';
+            $http.get(url).then(
+                function(response) {        // Success response
+                    if (response.data.status) {
+                        $scope.total_exams_count = response.data.result.data;
+                    } else {
+                        $scope.total_exams_count = 0
+                    }
+                },
+                function(error) {           // Error response
+                    console.log(error);
+                }
+            );
+        }
 
 		function userAllSignUpDetails() {
 			let signup_data = {
