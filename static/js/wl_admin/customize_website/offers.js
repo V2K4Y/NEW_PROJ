@@ -536,7 +536,6 @@ function offerTypeChange() {
         });
         /* UPDATE "required" ATTRIBUTE */
         $('.offer_type_2 select').removeAttr('required');       // Remove "required" attributed from "offer_type_2" fields as it will create issues on form submission
-        $('.offer_type_1 input').prop('required', true);        // Add required attribute to "offer_type_1" fields
         $('#offer_image_upload input').prop('required', true);  // Add required attribute to image fields. They might have been removed when offer type 2 is selected as we support auto-image generation
         $('#android_only_offer').removeAttr('hidden');           // show mobile only offer for the offer_type = 1 
     } else if (offer_type == '2') {
@@ -567,7 +566,6 @@ function offerTypeChange() {
             }
         });
         /* UPDATE "required" ATTRIBUTE */
-        $('.offer_type_1 input').removeAttr('required');        // Remove "required" attributed from "offer_type_1" fields as it will create issues on form submission
         $('#offer_image_upload input').removeAttr('required');  // Remove required attribute to image fields. They might have been set when offer type 1 was selected as it needs manual image upload. "required" attribute will be set again when user chooses to set for manual image.
     }
     /* CLEAN "input" and "preview" states */
