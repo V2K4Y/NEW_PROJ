@@ -61,6 +61,12 @@ class Signup(BaseHandler):
         # If user already logged in, redirect to homepage
         if self.current_user is not None:
             return self.redirect("/")
+        singup_not_allowed_client_id = 740
+        if self.eg_hosttable_prefix == singup_not_allowed_client_id:
+            current_url = self.request.uri
+            # Replace the base url with login
+            url = current_url.replace(current_url.split('?')[0], "/login")
+            return self.redirect(url)
         # signup.js will take care of any 'next' argument appended in url
         if self.isMobile():
             self.render("mobile/signup.html", r_data=self.eg_hosttable_meta)
@@ -630,7 +636,8 @@ class LiveClasses(BaseHandler):
 
 class PackageDetails(BaseHandler):
     def get(self, pack_id):
-        if self.eg_hosttable_meta['payu_exclusive'] and not self.current_user:
+        allow_only_logged_in_user_client_id = 740
+        if (self.eg_hosttable_meta['payu_exclusive'] or self.eg_hosttable_prefix == allow_only_logged_in_user_client_id) and not self.current_user:
             # For payu_exclusive client, old payment page is used. Hence user should be signed in.
             url = self.get_login_url()
             next_url = self.request.uri
