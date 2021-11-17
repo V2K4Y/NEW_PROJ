@@ -20,7 +20,7 @@ from settings import (broadcastUpdate, externalServices,
 
 from . import services
 from .base import (BaseHandler, adminauthenticated, privdomainauthenticated,
-                   userLevel5, userLevel6, userLevel8, userLevel7, vaibhav, techTeam, salesTeam, customerSupport, contentTeam)
+                   userLevel5, userLevel6, userLevel8, userLevel7, techTeam, salesTeam, customerSupport, contentTeam)
 
 
 # Function to send Password to registered Mobile Number
@@ -2759,7 +2759,7 @@ class LocalServiceDownloadTestConfigData(BaseHandler):
 
 class AndroidSocialLoginCredentials(BaseHandler):
     @privdomainauthenticated
-    @vaibhav
+    @salesTeam
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -2797,7 +2797,7 @@ class AndroidSocialLoginCredentials(BaseHandler):
                 return self.write_api_response(response_ds)
 
     @privdomainauthenticated
-    @vaibhav
+    @salesTeam
     async def post(self):
         action = self.get_argument("action")
 
