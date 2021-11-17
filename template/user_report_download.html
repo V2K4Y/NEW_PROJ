@@ -82,7 +82,7 @@
         $.getJSON(url, test_data, function (response) {
             let page_data = response.result.data;
             let filename = `given_exam_details.csv`;
-            let section_name = [], test_name = [], csvData= "", csvColumnNames = "";
+            let column_name = [], all_attempted_test_ids = [], csvData= "", csvColumnNames = "";
             let origin = window.location.origin;
             let count = 0;
             let students_with_attemped_test_ds = {};
@@ -94,7 +94,7 @@
                 if (test_ids_list.length === 1){
                     $.each(JSON.parse(values[9]), function(idx, insight) {
                         total_marks +=insight['total_marks'];
-                        if(count == 0) section_name += insight['sec_name'] + ",";
+                        if(count == 0) column_name += insight['sec_name'] + ",";    // Used to add section name as name of column.
                         section_data += `${parseFloat(insight['marks_scored']).toFixed(2)} / ${insight['total_marks']},`;
                     });
                     count += 1;
@@ -108,26 +108,26 @@
                     }
                     */
                     if (values[1] in students_with_attemped_test_ds){
-                        students_with_attemped_test_ds[values[1]].push([values[0], values[2], values[3], values[8]]);     // if email already attempted other exam then append a new list 
+                        students_with_attemped_test_ds[values[1]].push([values[0], values[2], values[3], values[10]]);     // if email already attempted other exam then append a new list
                     } else {
                         students_with_attemped_test_ds[values[1]] = [];     // If users is is not in ds then add email as key and list of list as value. In list we have to add user attempted exam related details.
-                        students_with_attemped_test_ds[values[1]].push([values[0], values[2], values[3], values[8]]);
+                        students_with_attemped_test_ds[values[1]].push([values[0], values[2], values[3], values[10]]);
                     }
                     // Creating column name and a list of exams selected.
-                    if (!section_name.includes(values[8])) {
-                        test_name.push(values[8]);
-                        section_name += values[8] + ',';
+                    if (!all_attempted_test_ids.includes(values[10])) {
+                        all_attempted_test_ids.push(values[10]);                // Used to test ids of attempted tests which are later used for adding row data
+                        column_name += values[8].replace(/,/g, " ") + ',';     // Used to add test name as name of column. Adding regex to ignore issue of added unwanted column if test name contains comma.
                     }
                 }
             }
             if (test_ids_list.length === 1){
-                csvColumnNames = `User name,User email, User phone, ${section_name} Marks Scored, Time taken, Rank, Link\n`;
+                csvColumnNames = `User name,User email, User phone, ${column_name} Marks Scored, Time taken, Rank, Link\n`;
             } else {
                 Object.keys(students_with_attemped_test_ds).forEach(function(student_email) {
                     let temp_list = [];
                     let attempted_test_count = 0;
                     //  Creating rows for csv data
-                    test_name.forEach( function(test, idx) {
+                    all_attempted_test_ids.forEach( function(test, idx) {
                         let test_attempted_by_user = false;
                         if (idx === 0){
                             temp_list = [students_with_attemped_test_ds[student_email][idx][0], student_email, students_with_attemped_test_ds[student_email][idx][1]];
@@ -146,7 +146,7 @@
                     });
                     csvData += `${temp_list.join(',')} \n`;
                 });
-                csvColumnNames = `User name,User email, User phone, ${section_name} \n`;
+                csvColumnNames = `User name,User email, User phone, ${column_name} \n`;
             }
             let hiddenElement = document.createElement('a');
             hiddenElement.href = 'data:text/csv;charset=utf-8,' + encodeURI(csvColumnNames + csvData);
