@@ -224,7 +224,7 @@ function openLiveClass(opening_prescheduled = false, live_class_schedule_id = nu
             }
             if (IS_ANDROID_WEBVIEW) {
                 let data = resp.result.data;
-                Android.startZoomMeetingFromWebView(data['zoom_meeting_id'], data['zoom_user_id'], data['zak_token']);
+                Android.startZoomMeetingFromWebView(data['live_class_schedule_id'], data['zoom_meeting_id'], data['zoom_account_email'], data['zoom_account_password'], data['host_ping_duration_second']);
             } else {
                 window.open(resp.result.data, '_blank');
             }
