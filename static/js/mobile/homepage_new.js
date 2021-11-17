@@ -45,7 +45,7 @@
         $scope.banner_click_book_pack_id = null;
         $scope.banner_click_mi_pack_id = null;
         //Checking if the user is priveleged client
-	    $scope.is_priveledged_client = window.location.host ==='testseries.edugorilla.com';
+	    $scope.is_priveledged_client = WHITELABEL_PRIVILEDGE_CLIENT;
         const observer = lozad();
         observer.observe();
         //Hide the contents of the tst_explore_test if the client is listed in the array below
@@ -219,6 +219,10 @@
         //Moengage event to open when clicked on banner
         $scope.clickBannerMoengageEvent = function (offer, event) {
             event.preventDefault();
+            let url = $(event.currentTarget)[0].href;
+            if (url === '') {
+                return false;
+            }
             if ($scope.is_priveledged_client) {
                 let parsed_offer_data = JSON.parse(offer[0]);
                 let coupon_code = parsed_offer_data.coupon_code ? parsed_offer_data.coupon_code : null;
@@ -229,13 +233,13 @@
                 $scope.coupon_code = coupon_code;
                 $scope.banner_name = mobile_banner_image_url;
                 CUSTOM_MOENGAGE_NAMESPACE.moengageClickBanner($scope.coupon_code,$scope.banner_name).then((value)=>{
-                    location.href = $(event.currentTarget)[0].href;			
+                    location.href = url;			
                 }).catch((err)=> {
                     return err;
                 });
             }
             else {
-                location.href = $(event.currentTarget)[0].href;
+                location.href = url;
             }
         }
 
