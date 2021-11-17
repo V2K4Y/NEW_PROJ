@@ -750,10 +750,15 @@ TODO: Most of the items currently kept in ".env" should be moved here.
 Currently listed configurations:
     • zoom_android_sdk_key
         Used for initializing the Zoom SDK in Android
+
     • zoom_android_sdk_secret
         Used for initializing the Zoom SDK in Android
+
     • dropbox_live_class_video_upload_access_token
         Used for uploading live class recorded lectures on Dropbox
+
+    • gitlab_assign_pr_access_token
+        Used for automating the task of assigning PR on Gitlab via admin panel
 '''
 eg_general_configurations_data = '''
 CREATE TABLE eg_general_configurations_data (

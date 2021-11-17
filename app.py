@@ -264,6 +264,7 @@ class Application(tornado.web.Application):
             (r"/admin/freshdesk_get_question_details", handlers.admin.FreshDeskGetQuestionDetails),
             (r"/admin/freshdesk_get_client_details", handlers.admin.FreshDeskGetClientDetails),
             (r"/admin/android_social_login_credentials", handlers.admin.AndroidSocialLoginCredentials),
+            (r"/admin/tech_team", handlers.admin.TechTeam),
             # Admin AJAX Handlers
             (r"/admin/updateAjaxL0", handlers.admin.UpdateAjaxL0),
             (r"/admin/updateAjaxL1", handlers.admin.UpdateAjaxL1),
