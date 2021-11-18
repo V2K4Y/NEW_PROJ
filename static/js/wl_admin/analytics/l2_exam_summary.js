@@ -82,12 +82,25 @@ function updateUserReviews(page_id=1) {
 
     function generateUserReviewHTML(filter_data) {
         let html = "";
+        
         $.each(filter_data, function(idx, node) {
+            let rating = "";
+            let difficulty_id_and_emoji_mapping = {
+                0 : ["-", ""],
+                1 : ["😃", "Easy"],
+                2 : ["😟", "Medium"],
+                3 : ["😰", "Hard"]
+            };
+
+            for(let i = 0; i < 5; i++) {
+                rating += (i < node[7] ? '<span class="fa fa-star star-checked"></span>' : '<span class="fa fa-star"></span>');
+            }
+
             html += `
                 <div class="col-sm-12 col-md-12">
                     <div class="card">
                         <div class="card-body p-3 d-flex align-items-center">
-                            <div class="bg-info p-2" style="margin-right: 1em">
+                            <div class="bg-info p-3 text-center rounded" style="margin: 0 2em 0 1em; width: 4em;">
                                 <h5 class="mb-0"><span><strong>${node[0].trim()[0].toUpperCase()}</strong></span></h5>
                             </div>
                             <div>
@@ -95,6 +108,10 @@ function updateUserReviews(page_id=1) {
                                     ${node[3]} <i class="icons cui-chevron-right"></i> ${node[4]} <i class="icons cui-chevron-right"></i> ${node[5]}
                                 </div>
                                 <div>
+                                    <span class="mr-2" style="display:inline-block;">${rating}</span>
+                                    <span class="border-left pl-2" title=${difficulty_id_and_emoji_mapping[node[6]][1]}>${difficulty_id_and_emoji_mapping[node[6]][0]}</span>
+                                </div>
+                                <div class="mb-1">
                                     ${node[1]}
                                 </div>
                                 <div class="text-muted small">
