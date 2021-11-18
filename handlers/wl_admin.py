@@ -10073,7 +10073,7 @@ class L2ExamSummary(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT EU.user_name, L3.section_name AS l3_name, L4.section_name AS l4_name, COALESCE(LL5.test_name, L5.test_name) AS test_name, UR.test_comment, UR.date_submitted::TEXT, COUNT(1) OVER() AS total_row_count
+                    SELECT EU.user_name, L3.section_name AS l3_name, L4.section_name AS l4_name, COALESCE(LL5.test_name, L5.test_name) AS test_name, UR.test_comment, UR.date_submitted::TEXT, COUNT(1) OVER() AS total_row_count, UR.test_difficulty::INT, UR.test_rating::INT
                     FROM eg_%s_user_report AS UR
                     INNER JOIN eg_%s_users AS EU ON EU.ID = UR.user_id
                     INNER JOIN eg_tests AS L5 ON L5.ID = UR.test_id
@@ -10089,7 +10089,7 @@ class L2ExamSummary(BaseHandler):
             response_ds = {
                 'max_rows_per_page': max_rows_per_page,
                 'count': res[0]['total_row_count'] if res else 0,
-                'data': [(_['user_name'], _['test_comment'], _['date_submitted'], _['l3_name'],_['l4_name'], _['test_name']) for _ in res]
+                'data': [(_['user_name'], _['test_comment'], _['date_submitted'], _['l3_name'],_['l4_name'], _['test_name'], _['test_difficulty'], _['test_rating']) for _ in res]
             }
             
             return self.write_api_response(response_ds)

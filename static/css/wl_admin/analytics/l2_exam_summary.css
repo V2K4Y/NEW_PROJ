@@ -106,6 +106,10 @@
     vertical-align: middle;
 }
 
+/************************* Review Star *******************************/
+.star-checked {
+    color: gold;
+}
 
 /* Small devices  (767px and low) */
 @media (max-width: 767px) {
