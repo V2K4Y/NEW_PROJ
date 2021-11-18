@@ -796,6 +796,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *premium_packages
             ]
         },
+        # testprep24x7.com
+        690 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages
+            ]
+        },
         # test-knowledgecafe.com
         695 : {
             'allow_only_owned_packs': False,
