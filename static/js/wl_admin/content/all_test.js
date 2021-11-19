@@ -163,6 +163,7 @@ function generateTableHTML(filter_data, total_affected_questions) {
         let qc_pass_history_button = "";
         let qa_pass_history_button = "";
         let l5_test_qc_pass_button = "";
+        let delete_test_buttton = `<button class="btn dropdown-item btn-dropdown-item" onclick="deleteTest(this, ${da[5]});" style="color:red;">Delete</button>`;
 
         if(prev_exam_names != curr_exam_names) {
             html += `
@@ -219,6 +220,7 @@ function generateTableHTML(filter_data, total_affected_questions) {
             qc_pass_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="showHistory('${da[5]}', '${da[11]}', 'qc_history');">QC History</button>`;
             qa_pass_history_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="showHistory('${da[5]}', '${da[11]}', 'qa_history');">QA History</button>`;
             if (!da[19]) l5_test_qc_pass_button = `<button class="btn dropdown-item btn-dropdown-item" onclick="openTestQCModal(this, ${da[5]}, ${l5_index}, ${da[3]});">L5 Test QC Pass</button>`;
+            delete_test_buttton = "";
         }
 
         html += `
@@ -274,7 +276,7 @@ function generateTableHTML(filter_data, total_affected_questions) {
                             ${qa_pass_history_button}
                             ${l5_test_qc_pass_button}
                             ${check_que_duplication_html}
-                            <!-- <button class="btn dropdown-item btn-dropdown-item" onclick="deleteTest(this, ${da[5]});" style="color:red;">Delete</button> -->
+                            ${delete_test_buttton}
                         </div>
                     </div>
                 </td>
@@ -323,25 +325,19 @@ function editTestProperties(l5_id) {
 
 function deleteTest(el, l5_id) {
     // This function delete test of given l5_id
-    var url = `/wl_admin/content/all_test?action=delete_l5_test`;
-    var request_ds = {
+    let url = `/wl_admin/content/all_test?action=delete_l5_test`;
+    let request_ds = {
         'l5_id': l5_id,
     };
     $.post(url, request_ds).done(function(resp) {
         if(resp.status) {
             generateAlert(true, resp.msg);
-            if($('table tbody tr:visible').length == 3) {
-                noDataAction();
-            } else {
-                $(el).parent().parent().fadeOut(500);
-            }
+            $(el).parent().parent().parent().parent().fadeOut(500);
         } else {
             generateAlert(false, resp.msg);
         }
     }).fail(function() {
-        // This needs to be updated after the access right changes are merged. Because currently error is
-        // being raise on server. Ideally it should fall in above "done" block with "resp.status" being "false"
-        generateAlert(false, "Access not allowed");
+        generateAlert(false, "Something went wrong!");
     });
 }
 

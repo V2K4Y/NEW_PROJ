@@ -7403,6 +7403,45 @@ class ContentAllTest(BaseHandler):
             'all': None             # This key has no counterpart for DB. Its just kept for convenience when a keyword has to come from front-end thats represents all cases
         }
 
+    async def deleteTestCreatedByClient(self, connection, L5_test_id):
+        if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+            return False
+        # Delete the test traces for all whitelabel clients
+        q = "DELETE FROM eg_%s_ranker WHERE test_id = $1;" % self.eg_hosttable_prefix
+        await connection.execute(q, L5_test_id)
+        q = "DELETE FROM eg_%s_test_session WHERE test_id = $1;" % self.eg_hosttable_prefix
+        await connection.execute(q, L5_test_id)
+        q = "DELETE FROM eg_%s_user_report WHERE test_id = $1;" % self.eg_hosttable_prefix
+        await connection.execute(q, L5_test_id)
+        q = "DELETE FROM eg_%s_report_question WHERE test_id = $1;" % self.eg_hosttable_prefix
+        await connection.execute(q, L5_test_id)
+        q = "DELETE FROM eg_%s_classroom_assistance_open_tests WHERE ID = $1;" % self.eg_hosttable_prefix
+        await connection.execute(q, L5_test_id)
+        q = "DELETE FROM eg_%s_question_input_analytics WHERE test_id = $1;" % self.eg_hosttable_prefix
+        await connection.execute(q, L5_test_id)
+        # Delete from "eg_user_tracking_for_update_solution" (The creator of the table hasn't documented why was this created)
+        q = "DELETE FROM eg_user_tracking_for_update_solution WHERE test_id = $1;"
+        await connection.execute(q, L5_test_id)
+        # Delete entry from quiz table that might have been created
+        q = "DELETE FROM eg_generated_quiz_ids_data WHERE test_id = $1;"
+        await connection.execute(q, L5_test_id)
+        # Delete test
+        q = "DELETE FROM eg_test_meta WHERE ID = $1;"
+        await connection.execute(q, L5_test_id)
+        q = "DELETE FROM eg_global_question_tag_mapping WHERE l5_id = $1;"
+        await connection.execute(q, L5_test_id)
+        q = "DELETE FROM eg_tracking_question_deletion WHERE l5_id = $1;"
+        await connection.execute(q, L5_test_id)
+        q = "DELETE FROM eg_temp_test_to_solve_passage_conflict WHERE ID = $1;"
+        await connection.execute(q, L5_test_id)
+        q = "DELETE FROM eg_all_imports WHERE l5_id = $1;"
+        await connection.execute(q, L5_test_id)
+        q = "DELETE FROM eg_dtc_question_origin_source WHERE dest_l5_id = $1;"
+        await connection.execute(q, L5_test_id)
+        q = "DELETE FROM eg_tests WHERE ID = $1;"
+        await connection.execute(q, L5_test_id)
+        return True
+
     @userLevel8
     async def get(self):
         action = self.get_argument('action', None)
@@ -7894,7 +7933,12 @@ class ContentAllTest(BaseHandler):
             else:
                 l5_id = int(l5_id)
 
-            return self.write_api_response("", False, msg="Test not deleted. This feature will be available soon !")
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    test_delete_status = await self.deleteTestCreatedByClient(connection, l5_id)
+                if test_delete_status:
+                    return self.write_api_response("", True, "Test Deleted Successfully!")
+            return self.write_api_response("", False, "Access not allowed!")
 
         elif action == 'pass_test_qc':
             l5_id = self.get_body_argument('l5_id')
