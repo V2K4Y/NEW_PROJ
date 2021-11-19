@@ -72,7 +72,7 @@ function showUpdateScheduledClassesCard(page_id=1) {
                 let no_of_pages = Math.ceil(json_data['count'] / json_data['max_row_per_page']);
                 if(no_of_pages > 1) {                                                               // Show pagination only if number of pages is greater than 1
                     let pages_with_pagination = getPaginationArrayWithDots(page_id, no_of_pages);
-                    $.each(pages_with_pagination, function(_, data){     
+                    $.each(pages_with_pagination, function(_, data) {     
                         if(isNaN(data)) {
                             pagination_html += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
                         } else {
@@ -92,10 +92,10 @@ function showUpdateScheduledClassesCard(page_id=1) {
                         </div>`;
                 }     
             } else {
-                schedule_class_html ='<center><h4 class="text-danger">No Data available</h4></center>';
+                schedule_class_html ='<center><h4 class="text-danger">No classes scheduled till now</h4></center>';
             }
             $("#table_scheduled_classes").html(schedule_class_html);
-            $('#footer').html(pagination_html);
+            $('#card_scheduled_classes .card-footer').html(pagination_html);
             $("#card_scheduled_classes").fadeIn(); 
             $('[data-toggle="tooltip"]').tooltip({ trigger: "hover" });               // Enable tooltips in general
             $('[data-toggle="tooltip"]').on('click', function () {                  // Hide the tooltip once the user has clicked on it. This is needed because once the user has clicks, a file-upload window opens, and the tooltip remains visible during that period, which doesn't looks good.
@@ -114,18 +114,18 @@ function getScheduledClassesDataHTML(dataset, page_id){
     if(dataset.length > 0) {
         $.each(dataset, function(idx, row) {
             let html_recording_button = "";
-                    if (row[7]) {
-                        // Control here implies that this schedule had recording option enabled
-                        if (row[6]) {
-                            // Control here implies that there is already a recording available for this class
-                            html_recording_button = `&nbsp;&nbsp;<i class="fa fa-lg fa-play-circle" style="cursor: pointer; font-weight: bold; color: #2196f3" data-toggle="tooltip" data-original-title="Play recorded video" onclick="playLiveClassRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')"></i>`;
-                        } else {
-                            // We will only show red dot in HTML, for classes which have not expired. Otherwise it can confuse users that a live class is going on.
-                            if (row[8]) {
-                                html_recording_button = `&nbsp;&nbsp;<i class="fa fa-circle" style="font-weight: bold; color: red" data-toggle="tooltip" data-original-title="Recording is enabled for this schedule"></i>`;
-                            }
-                        }
+            if (row[7]) {
+                // Control here implies that this schedule had recording option enabled
+                if (row[6]) {
+                    // Control here implies that there is already a recording available for this class
+                    html_recording_button = `&nbsp;&nbsp;<i class="fa fa-lg fa-play-circle" style="cursor: pointer; font-weight: bold; color: #2196f3" data-toggle="tooltip" data-original-title="Play recorded video" onclick="playLiveClassRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')"></i>`;
+                } else {
+                    // We will only show red dot in HTML, for classes which have not expired. Otherwise it can confuse users that a live class is going on.
+                    if (row[8]) {
+                        html_recording_button = `&nbsp;&nbsp;<i class="fa fa-circle" style="font-weight: bold; color: red" data-toggle="tooltip" data-original-title="Recording is enabled for this schedule"></i>`;
                     }
+                }
+            }
             html += `
                 <tr>
                     <td>${idx + 1 + (page_id - 1) * 20}</td>

@@ -10699,7 +10699,7 @@ class LiveClasses(BaseHandler):
                         _['date_created'],
                         _['dropbox_video_available'],
                         _['recording_enabled'],
-                        _['is_schedule_active'],
+                        _['is_schedule_active']
                     ] for _ in db_result_scheduled_classes
                 ]
             }
