@@ -711,6 +711,15 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'exclude_packages': [937, 1271, 2322],
             'package_owned_ranges': None
         },
+        # awareness.findmyclarity.in
+        556: {
+            'allow_only_owned_packs': True,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                # Client only want 12months(365 days) validity packages
+                [950, 950], [964, 964], [968, 968], [979, 979], [982, 982]
+            ]
+        },
         # exam.campuscredentials.com
         558: {
             'allow_only_owned_packs': False,
