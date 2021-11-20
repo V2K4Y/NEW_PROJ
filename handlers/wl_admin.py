@@ -3231,9 +3231,17 @@ class DynamicTestCreation(BaseHandler):
 
                     if dest_sec_id not in src_sec_old_pid_new_pid_mapping:
                         src_sec_old_pid_new_pid_mapping[dest_sec_id] = dict()
+                    if origin_l5_id not in src_sec_old_pid_new_pid_mapping[dest_sec_id]:
+                        src_sec_old_pid_new_pid_mapping[dest_sec_id][origin_l5_id] = dict()
+                    if origin_sec_id not in src_sec_old_pid_new_pid_mapping[dest_sec_id][origin_l5_id]:
+                        src_sec_old_pid_new_pid_mapping[dest_sec_id][origin_l5_id][origin_sec_id] = dict()
 
                     if dest_sec_id not in src_sec_old_spid_new_spid_mapping:
                         src_sec_old_spid_new_spid_mapping[dest_sec_id] = dict()
+                    if origin_l5_id not in src_sec_old_spid_new_spid_mapping[dest_sec_id]:
+                        src_sec_old_spid_new_spid_mapping[dest_sec_id][origin_l5_id] = dict()
+                    if origin_sec_id not in src_sec_old_spid_new_spid_mapping[dest_sec_id][origin_l5_id]:
+                        src_sec_old_spid_new_spid_mapping[dest_sec_id][origin_l5_id][origin_sec_id] = dict()
 
                     previous_passage_id = 0
                     for qid in dist_data['qid']:
@@ -3259,16 +3267,16 @@ class DynamicTestCreation(BaseHandler):
                         pid = raw_que.get('pid')
                         if pid:
                             test_has_passages = True
-                            if pid not in src_sec_old_pid_new_pid_mapping[dest_sec_id]:
+                            if pid not in src_sec_old_pid_new_pid_mapping[dest_sec_id][origin_l5_id][origin_sec_id]:
                                 # Extract old passage data
                                 old_passage_data = marked_l5s_for_duplication[origin_l5_id]['qdata_reformed'][origin_sec_id]['passages'][pid]
                                 # Add this passage into destination section handle, and get the new passage id
                                 new_pid = getNewTopicAndPassageId(dest_sec_handle, old_passage_data, 'passages')
                                 # Add the new passage id into mapping which we will use to convert into its new id and put a reference in the question node
-                                src_sec_old_pid_new_pid_mapping[dest_sec_id][pid] = new_pid
-                            raw_que['pid'] = src_sec_old_pid_new_pid_mapping[dest_sec_id][pid]
-                            if previous_passage_id != src_sec_old_pid_new_pid_mapping[dest_sec_id][pid]:
-                                previous_passage_id = src_sec_old_pid_new_pid_mapping[dest_sec_id][pid]
+                                src_sec_old_pid_new_pid_mapping[dest_sec_id][origin_l5_id][origin_sec_id][pid] = new_pid
+                            raw_que['pid'] = src_sec_old_pid_new_pid_mapping[dest_sec_id][origin_l5_id][origin_sec_id][pid]
+                            if previous_passage_id != src_sec_old_pid_new_pid_mapping[dest_sec_id][origin_l5_id][origin_sec_id][pid]:
+                                previous_passage_id = src_sec_old_pid_new_pid_mapping[dest_sec_id][origin_l5_id][origin_sec_id][pid]
                                 prev_group_code += 1
                         else:
                             prev_group_code += 1
@@ -3277,14 +3285,14 @@ class DynamicTestCreation(BaseHandler):
                         spid = raw_que.get('spid')
                         if spid:
                             test_has_sol_passages = True
-                            if spid not in src_sec_old_spid_new_spid_mapping[dest_sec_id]:
+                            if spid not in src_sec_old_spid_new_spid_mapping[dest_sec_id][origin_l5_id][origin_sec_id]:
                                 # Extract old passage data
                                 old_sol_passage_data = marked_l5s_for_duplication[origin_l5_id]['sol_passage'][origin_sec_id][spid]
                                 # Add this passage into destination section handle, and get the new passage id
                                 new_spid = getNewSolPassageId(dest_sol_passage, dest_sec_id, old_sol_passage_data)
                                 # Add the new passage id into mapping which we will use to convert into its new id and put a reference in the question node
-                                src_sec_old_spid_new_spid_mapping[dest_sec_id][spid] = new_spid
-                            raw_que['spid'] = src_sec_old_spid_new_spid_mapping[dest_sec_id][spid]
+                                src_sec_old_spid_new_spid_mapping[dest_sec_id][origin_l5_id][origin_sec_id][spid] = new_spid
+                            raw_que['spid'] = src_sec_old_spid_new_spid_mapping[dest_sec_id][origin_l5_id][origin_sec_id][spid]
                         question_source_location = {
                             'l5_id': origin_l5_id,
                             'sec_id': origin_sec_id,
@@ -3367,6 +3375,33 @@ class DynamicTestCreation(BaseHandler):
                     test_has_passages = False                # We will use this key to later update the eg_test_meta
                     test_has_sol_passages = False            # We will use this key to later update the eg_test_meta
                     prev_group_code = -1    # Here we declare prev_group_code = -1, because we set the prev_group_code by adding 1
+
+                    '''
+                    DS for src_sec_old_pid_new_pid_mapping and src_sec_old_spid_new_spid_mapping:
+                    src_sec_old_pid_new_pid_mapping = {
+                        des_sec_id: {
+                            origin_l5_id: {
+                                origin_sec_id: {
+                                    origin_pid1: dest_pid1,
+                                    origin_pid2: dest_pid2,
+                                    ........
+                                }
+                            }
+                        }
+                    }
+
+                    src_sec_old_spid_new_spid_mapping = {
+                        des_sec_id: {
+                            origin_l5_id: {
+                                origin_sec_id: {
+                                    origin_pid1: dest_pid1,
+                                    origin_pid2: dest_pid2,
+                                    ........
+                                }
+                            }
+                        }
+                    }
+                    '''
                     src_sec_old_pid_new_pid_mapping = dict()
                     src_sec_old_spid_new_spid_mapping = dict()
                     if test_mode == "que_topic_test":
