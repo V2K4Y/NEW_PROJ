@@ -15,12 +15,13 @@
         }
         $scope.host_name = window.location.host;
         $scope.hide_text = ["app.onlinepcmb.com", "testseries.iitianschoice.com", "testseries.gameacademy.in"].includes($scope.host_name);
-        $scope.custom_text_vernacular_key = "testseries.ugcnetcoaching.in" === $scope.hostName ? 'para_text_2' : 'para_text_1';
+        $scope.custom_vernacular_text = "testseries.ugcnetcoaching.in" === $scope.hostName;
         $scope.loadder = function () {
             function delete_cookie(name) {
                 document.cookie = name +'=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
             }
             getVernacularTextContent(getLanguageCode())
+            getTotalExamsCount();
             $scope.logedin = $scope.fp = $scope.rot = $scope.rot_r = $scope.rot_v = $scope.sl = $scope.ph = 0;
             $scope.timer = '(60)';
             $scope.s = $scope.wrong_otp = '';
@@ -43,6 +44,23 @@
             }
             return "";
         }
+
+        function getTotalExamsCount() {
+            let url = '/api/v1/generic_handler?action=get_total_exams_count';
+            $http.get(url).then(
+                function(response) {        // Success response
+                    if (response.data.status) {
+                        $scope.total_exams_count = response.data.result.data;
+                    } else {
+                        $scope.total_exams_count = 0
+                    }
+                },
+                function(error) {           // Error response
+                    console.log(error);
+                }
+            );
+        }
+
         $scope.signin = function() {
             if($scope.username && $scope.password && $scope.sl == 0) {
                 $scope.sl = 1;

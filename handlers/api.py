@@ -7263,6 +7263,14 @@ class GenericHandler(BaseHandler):
                 return self.write_api_response("", False, "No test available between date")
             return self.write_api_response(test_ids)
 
+        elif action == 'get_total_exams_count':
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT COUNT(1) AS total_exams FROM eg_%s_exam_subscription WHERE level = 2" % self.eg_hosttable_prefix
+                db_result_exams_count = await connection.fetchval(q)
+            if not db_result_exams_count:
+                return self.write_api_response(False)
+            return self.write_api_response(db_result_exams_count)
+
         else:
             return self.write_api_response('', False, 'Invalid Request')
     
