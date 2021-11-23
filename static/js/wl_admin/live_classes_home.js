@@ -17,25 +17,30 @@ function init() {
 function showScheduleNewClassCard() {
     // Update the user batch dropdown
     updateUserBatchDetailsDropdown();
-    // Check if recording switch has to be shown in UI, then show the card accordingly
-    let url = "/wl_admin/live_classes";
-    let request_ds = {
-        action: 'check_if_recording_feature_enabled',
-    }
-    $.post(url, request_ds, function (resp) {
-        if (resp.status) {
-            if (resp.result.data) {
-                $("#row_checkbox_recording_enabled").show();
-            } else {
-                $("#row_checkbox_recording_enabled").hide();
-            }
-            $("#card_live_classes").fadeIn();
-        } else {
-            alert(resp.msg);
+    // For Android WebView we don't support recording
+    if (IS_ANDROID_WEBVIEW) {
+        // Check if recording switch has to be shown in UI, then show the card accordingly
+        let url = "/wl_admin/live_classes";
+        let request_ds = {
+            action: 'check_if_recording_feature_enabled',
         }
-    }).fail(function () {
-        alert("Server side error");
-    });
+        $.post(url, request_ds, function (resp) {
+            if (resp.status) {
+                if (resp.result.data) {
+                    $("#row_checkbox_recording_enabled").show();
+                } else {
+                    $("#row_checkbox_recording_enabled").hide();
+                }
+                $("#card_live_classes").fadeIn();
+            } else {
+                alert(resp.msg);
+            }
+        }).fail(function () {
+            alert("Server side error");
+        });
+    } else {
+        $("#card_live_classes").fadeIn();
+    }
 }
 
 function updateUserBatchDetailsDropdown() {
@@ -57,7 +62,7 @@ function updateUserBatchDetailsDropdown() {
     });
 }
 
-function showUpdateScheduledClassesCard(page_id=1) {
+function showUpdateScheduledClassesCard(page_id = 1) {
     let url = "/wl_admin/live_classes";
     let request_ds = {
         action: 'get_scheduled_classes_data',
@@ -67,13 +72,13 @@ function showUpdateScheduledClassesCard(page_id=1) {
         if (resp.status) {
             let pagination_html = "", schedule_class_html = "";
             let json_data = resp.result.data
-            if(json_data['count'] > 0){
+            if (json_data['count'] > 0) {
                 schedule_class_html = getScheduledClassesDataHTML(json_data['scheduled_live_classes_data'], page_id);
                 let no_of_pages = Math.ceil(json_data['count'] / json_data['max_row_per_page']);
-                if(no_of_pages > 1) {                                                               // Show pagination only if number of pages is greater than 1
+                if (no_of_pages > 1) {                                                               // Show pagination only if number of pages is greater than 1
                     let pages_with_pagination = getPaginationArrayWithDots(page_id, no_of_pages);
-                    $.each(pages_with_pagination, function(_, data) {     
-                        if(isNaN(data)) {
+                    $.each(pages_with_pagination, function (_, data) {
+                        if (isNaN(data)) {
                             pagination_html += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
                         } else {
                             pagination_html += `
@@ -90,13 +95,13 @@ function showUpdateScheduledClassesCard(page_id=1) {
                                 </ul>
                             </nav>
                         </div>`;
-                }     
+                }
             } else {
-                schedule_class_html ='<center><h4 class="text-danger">No classes scheduled till now</h4></center>';
+                schedule_class_html = '<center><h4 class="text-danger">No classes scheduled till now</h4></center>';
             }
             $("#table_scheduled_classes").html(schedule_class_html);
             $('#card_scheduled_classes .card-footer').html(pagination_html);
-            $("#card_scheduled_classes").fadeIn(); 
+            $("#card_scheduled_classes").fadeIn();
             $('[data-toggle="tooltip"]').tooltip({ trigger: "hover" });               // Enable tooltips in general
             $('[data-toggle="tooltip"]').on('click', function () {                  // Hide the tooltip once the user has clicked on it. This is needed because once the user has clicks, a file-upload window opens, and the tooltip remains visible during that period, which doesn't looks good.
                 $(this).tooltip('hide')
@@ -109,10 +114,22 @@ function showUpdateScheduledClassesCard(page_id=1) {
     });
 }
 
-function getScheduledClassesDataHTML(dataset, page_id){
-    let html = "";  
-    if(dataset.length > 0) {
-        $.each(dataset, function(idx, row) {
+function getScheduledClassesDataHTML(dataset, page_id) {
+    let html = "";
+    if (dataset.length > 0) {
+        $.each(dataset, function (idx, row) {
+            `
+            "row" DS is an array having below indexes:
+                0: schedule id
+                1: lecture_name
+                2: meeting_scheduled_date
+                3: duration_minutes
+                4: batch_name
+                5: date_created
+                6: dropbox_video_available
+                7: recording_enabled
+                8: is_schedule_active
+            `
             let html_recording_button = "";
             if (row[7]) {
                 // Control here implies that this schedule had recording option enabled
@@ -158,7 +175,7 @@ function getScheduledClassesDataHTML(dataset, page_id){
                     </tr>
                 </thead>
                 <tbody>${html}</tbody>
-            </table>`; 
+            </table>`;
     }
     return html;
 };
@@ -218,7 +235,7 @@ function openLiveClass(opening_prescheduled = false, live_class_schedule_id = nu
     let url = "/wl_admin/live_classes";
     $.post(url, request_ds, function (resp) {
         if (resp.status) {
-            if(!opening_prescheduled) {
+            if (!opening_prescheduled) {
                 // When we were not opening a pre-scheduled class, this implies that we were directly going live, and hence we should update the scheduled classes card as well.
                 showUpdateScheduledClassesCard();
             }

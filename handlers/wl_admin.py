@@ -10371,7 +10371,7 @@ class LiveClasses(BaseHandler):
             }
             return jwt.encode(payload, api_secret, algorithm="HS256").decode("utf-8")
 
-        async def assaignZoomAccountToScheduleAndGetMeetingDetails(schedule_id, user_batch_id=None, lecture_name=None, recording_enabled=None):
+        async def assaignZoomAccountToScheduleAndGetMeetingDetails(schedule_id, user_batch_id=None, lecture_name=None, recording_enabled=None, is_android=False):
             '''
             • The function's main idea is to  assaign zoom account to an existing schedule and return meeting details in a fixed format.
               While assigning a zoom account it does below checks:
@@ -10429,6 +10429,10 @@ class LiveClasses(BaseHandler):
                         if not recording_enabled_at_website_level and db_result_zoom_assigned_schedule_details['recording_enabled']:
                             msg = "Recording feature is not enabled for your website, but current schedule is marked to do recording."
                             return False, msg, None
+                        # Currently we don't support recording of live classes in Android. Once the feature is developed, this check will be removed.
+                        if db_result_zoom_assigned_schedule_details['recording_enabled'] and is_android:
+                            msg = "Class with recording feature enabled cannot be started from Android"
+                            return False, msg, None
 
                         meeting_details = {
                             'schedule_id': schedule_id,
@@ -10445,6 +10449,11 @@ class LiveClasses(BaseHandler):
                             'zoom_jwt_api_secret': db_result_zoom_assigned_schedule_details['zoom_jwt_api_secret']
                         }
                         return True, None, meeting_details
+
+                # Currently we don't support recording of live classes in Android. Once the feature is developed, this check will be removed.
+                if recording_enabled and is_android:
+                    msg = "Class with recording feature enabled cannot be started from Android"
+                    return False, msg, None
 
                 async with connection.transaction():
                     # STEP 1: Check if client has quota to host live class
@@ -10644,11 +10653,11 @@ class LiveClasses(BaseHandler):
                 user_batch_id = int(user_batch_id)
 
                 # Get live class URL
-                status, error_msg, meeting_details = await assaignZoomAccountToScheduleAndGetMeetingDetails(None, user_batch_id, lecture_name, recording_enabled)
+                status, error_msg, meeting_details = await assaignZoomAccountToScheduleAndGetMeetingDetails(None, user_batch_id, lecture_name, recording_enabled, is_android)
                 if not status:
                     return self.write_api_response("", False, error_msg)
             else:
-                status, error_msg, meeting_details = await assaignZoomAccountToScheduleAndGetMeetingDetails(live_class_schedule_id)
+                status, error_msg, meeting_details = await assaignZoomAccountToScheduleAndGetMeetingDetails(live_class_schedule_id, is_android=is_android)
                 if not status:
                     return self.write_api_response("", False, error_msg)
 
