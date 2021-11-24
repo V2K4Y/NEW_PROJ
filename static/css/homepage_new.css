@@ -1225,9 +1225,6 @@ h3.tst_banner_text {
 .Nh_whIblDiv {
   padding: 5px 0px 55px 0px;
 }
-.whIblDiv-right, .whIblDiv-left {
-  padding: 14px 0 14px 0;
-}
 .whtlbl-point {
   padding: 0 0 0 0;
   list-style: none;
@@ -1260,9 +1257,6 @@ h3.tst_banner_text {
   color: #555555;
   font-size: 20px;
   margin: 14px 0 14px 0;
-}
-.whIblDiv-left img {
-  margin: 40px auto 15px;
 }
 .Nhm_Media {
   background: #F9F9F9;
