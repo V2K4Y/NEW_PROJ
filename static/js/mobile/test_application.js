@@ -1057,7 +1057,7 @@
 		$scope.isFullScreen = function () {
 			return (document.fullScreenElement && document.fullScreenElement !== null)
 				|| document.mozFullScreen
-				|| document.webkitIsFullScreen;
+				|| document.webkitIsFullScreen || navigator.userAgent.includes('iPhone') ? true : false;
 		}
 		var requestFullScreen = function (element) {
 			if (element.requestFullscreen)
@@ -1090,7 +1090,8 @@
 		// Security Feature
 		$scope.findConsoleStatus = function () {
 			if($window.outerWidth - $window.innerWidth > 160 || $window.outerHeight - $window.innerHeight > 160) {
-				$scope.consoleOpenStatus = true;
+				// Skip this for iphone users
+				$scope.consoleOpenStatus = navigator.userAgent.includes('iPhone') ? false : true;
 			}
 			else {
 				$scope.consoleOpenStatus = false;
