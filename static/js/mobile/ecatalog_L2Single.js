@@ -887,7 +887,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					"bestRating": "5"
 				},
 				"author": {
-					"@type": "Person"
+					"@type": "Person",
+					"name": "${getReviewPersonName(l2_id, i)}"
 				}
 			},`;
 			all_reviews += r;
@@ -1025,6 +1026,14 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	let getRangeValue = function (min, max) {
 		return Math.round((Math.random()*(max-min)+min) * 10) / 10;
 	};
+
+	let getReviewPersonName = function (l2_id, review_index) {
+		let random_user_name_list = ['Aarav', 'Aarush', 'Aayush', 'Avyaan', 'Advik', 'Akarsh', 'Anay', 'Atharva', 'Arhaan', 'Ahaan', 'Arnav', 'Adhrit', 'Aryaman', 'Bhaavik', 'Bhavin', 'Chitaksh', 'Daksh', 'Darshit', 'Devansh', 'Dhanuk'];
+		let name_index = (l2_id%10) + review_index;
+		name_index = name_index > name_index.length ? name_index.length - 1 : name_index;
+		return random_user_name_list[name_index];
+	};
+
 	$scope.readMore = function () {
 		$("#firstAbout").css('max-height', 'unset');
 		$('#read_more').hide();
