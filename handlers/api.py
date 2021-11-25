@@ -7263,6 +7263,78 @@ class GenericHandler(BaseHandler):
                 return self.write_api_response("", False, "No test available between date")
             return self.write_api_response(test_ids)
 
+        elif action == 'get_package_details_using_exam_id':
+            category_id = int(self.get_argument('category_id'))
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE meta_key = 'ft_hide_packages' AND client_id = $1;"
+                db_result = await connection.fetchval(q, self.eg_hosttable_prefix)
+                if db_result:
+                    return self.write_api_response("", False, "No packages available")
+
+                q = "SELECT level FROM eg_exams WHERE ID = $1;"
+                category_level = await connection.fetchval(q, category_id)
+                if category_level is None:
+                    return self.write_api_response("", False, "Exam ID is not available")
+                required_exam_ids = [category_id]
+                if category_level in [1, 2]:
+                    q = '''
+                        SELECT L0.ID
+                        FROM eg_exams AS L0
+                        INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+                        INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+                        WHERE L%s.ID = $1
+                        LIMIT 1;
+                        ''' % category_level
+                    l0_id = await connection.fetchval(q, category_id)
+                    required_exam_ids.append(l0_id)
+
+                q = '''
+                    SELECT EP.ID, EPWL.pack_name, EP.bundle_id, EP.pack_type, EPWL.pack_orig_price::FLOAT, EPWL.pack_curr_price::FLOAT, EP.validity::INTEGER, EPWL.l5_test_count, EPWL.pack_descr AS description, EPWL.l5_nonfree_tests_allowed
+                    FROM eg_exam_packages AS EP
+                    INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
+                    WHERE EP.ID IN (
+                        SELECT LIPM.package_id
+                        FROM eg_l3_id_package_map AS LIPM
+                        INNER JOIN eg_sections AS L3 ON L3.ID = LIPM.l3_id
+                        INNER JOIN eg_examid_package_map_theoretical AS EPMT ON EPMT.package_id = LIPM.package_id
+                        WHERE EPMT.exam_id = ANY($1::INT[])
+                    ) AND EP.visibility = 9
+                    ORDER BY EPWL.pack_name, EP.validity;
+                    ''' % self.eg_hosttable_prefix
+                db_result_ts_packages = await connection.fetch(q, required_exam_ids)
+                self.settings['log'].info(" ## DB_CALL: Getting Pakage information for tagged for L2_id %s." % category_id)
+
+            response_ds = dict()
+            if db_result_ts_packages:
+                # When the feature "ft_allow_package_l5_test_limit" is enabled, allowed test count will be shown by the count l5_nonfree_tests_allowed
+                # Otherwise it should be picked from the "meta" key
+                response_ds = {
+                    'meta': dict(),     # Following keys are present: name, desc, test_total
+                    'data': [],         # [pack_curr_price, pack_orig_price, validity, purchase_url, popular, bundle_id, l5_nonfree_tests_allowed],
+                    'ft_allow_package_l5_test_limit': self.eg_hosttable_meta['ft_allow_package_l5_test_limit']
+                }
+                max_element = [0, db_result_ts_packages[0]['pack_curr_price']]
+                for idx_pack, pack in enumerate(db_result_ts_packages):
+                    info = [pack['pack_curr_price'], pack['pack_orig_price'], pack['validity'], "/cart/exam_package/%s" % pack['id'], False, pack['bundle_id'], pack['l5_nonfree_tests_allowed']]
+                    # Description is unique to package type. Clubbing it into "bundle_id" key to reduce request size
+                    if pack['bundle_id'] not in response_ds['meta']:
+                        response_ds['meta'][pack['bundle_id']] = {
+                            'name': pack['pack_name'],
+                            'desc': pack['description'],
+                            'test_total': pack['l5_test_count'],
+                        }
+
+                    response_ds['data'].append(info)
+                    if info[0] > max_element[1]:
+                        max_element = [idx_pack, pack['pack_curr_price']]
+                # Set the max price package as the most popular
+                response_ds['data'][max_element[0]][4] = True
+
+            if db_result_ts_packages:
+                return self.write_api_response(response_ds)
+            else:
+                return self.write_api_response("", False, "No packages available.")
+
         elif action == 'get_total_exams_count':
             async with self.settings['pool'].acquire() as connection:
                 q = "SELECT COUNT(1) AS total_exams FROM eg_%s_exam_subscription WHERE level = 2" % self.eg_hosttable_prefix
