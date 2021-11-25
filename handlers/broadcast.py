@@ -13,10 +13,22 @@ from settings import initializeWhiteLabelClientConfig
 
 class WLClientRefresh(RequestHandler):
     async def post(self):
-        self.settings['log'].info('>> Received broadcast')
-        key = self.get_body_argument('key')
-        origin_hosttable_prefix = self.get_body_argument('origin_hosttable_prefix')
-        if key == 'lo&behold' and origin_hosttable_prefix.isdigit():
-            await initializeWhiteLabelClientConfig(self.settings, int(origin_hosttable_prefix))
-        else:
+        security_key = self.get_body_argument('key')
+        action = self.get_body_argument("action")
+        eg_hosttable_prefix = self.get_body_argument('eg_hosttable_prefix')
+
+        # Basic check
+        # TODO: Remove hard-coding security key and retrieve it dynamically from table "eg_general_configurations_data" like it has been done for other documented keys in that table
+        if security_key != 'lo&behold' or not eg_hosttable_prefix.isdigit():
             raise HTTPError(403, "Not Authenticated")
+
+        # Type conversion for consistency
+        eg_hosttable_prefix = int(eg_hosttable_prefix)
+
+        # Action based handling
+        if action == "update_origin_wl_id":
+            await initializeWhiteLabelClientConfig(self.settings, eg_hosttable_prefix)
+            return self.write("1")
+
+        else:
+            raise HTTPError(403, "Ivalid Action")

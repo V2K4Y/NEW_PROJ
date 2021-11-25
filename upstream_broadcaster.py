@@ -9,7 +9,7 @@ Architecture for broadcasting changes from 1 app server to all app servers
 '''
 
 REFRESH_ROUTE_URL = 'http://localhost:%s/wl_admin/memrefresh/wlclient'
-LISTENING_AGENTS_PORTS = ['8001', '8002', '8003']
+LISTENING_AGENTS_PORTS = ['8001']
 PYTHON_PATH = 'python'
 MAX_PLUGGABLE_IMPORT_PROCESSES = 5
 
@@ -38,10 +38,18 @@ class BroadcaseUpdateToAppServers(RequestHandler):
     Requests all app servers registered here to refresh their memory data for a WL Client
     '''
     async def post(self):
-        eg_hosttable_prefix = self.get_body_argument('eg_hosttable_prefix')
+        # Retrieve body arguments
+        action = self.get_body_argument('action')
+        eg_hosttable_prefix = int(self.get_body_argument('eg_hosttable_prefix'))
+        # Update all app servers
         async with aiohttp.ClientSession() as session:
             urls = [REFRESH_ROUTE_URL%port for port in LISTENING_AGENTS_PORTS]
-            payload = {'key': 'lo&behold', 'origin_hosttable_prefix': eg_hosttable_prefix}
+            # TODO: Remove hard-coding security key and retrieve it dynamically from table "eg_general_configurations_data" like it has been done for other documented keys in that table
+            payload = {
+                'key': 'lo&behold',
+                'action': action,
+                'eg_hosttable_prefix': eg_hosttable_prefix
+            }
             for upstream_url in urls:
                 try:
                     logger.info('Broadasting upstream at: %s' % upstream_url)

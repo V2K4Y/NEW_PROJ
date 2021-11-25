@@ -521,8 +521,17 @@ async def updateCouponPopupJSON(connection, eg_hosttable_prefix):
             with open('static/json/coupon_menu/coupgrp_%s_%s.json' % (eg_hosttable_prefix, grp['id']), 'w') as f: 
                 f.write(json.dumps(dmp_data))
 
-async def broadcastUpdate(log, eg_hosttable_prefix):
-    data = {'eg_hosttable_prefix': eg_hosttable_prefix}
+async def broadcastUpdate(log, eg_hosttable_prefix, action='update_origin_wl_id'):
+    '''
+    We have kept the default action as "update_origin_wl_id" because of below reasons:
+        • This function has historically been used for that, and majority of the calls to this function are for the default action
+        • Keep the usage of function "broadcastUpdate()" simple by keeping the mandatory arguments minimal
+        • The name of default action is also intutively closer to the function's meaning
+    '''
+    data = {
+        'eg_hosttable_prefix': eg_hosttable_prefix,
+        'action': action
+    }
     agent_url = 'http://localhost:%s/broadcast_update' % getenv('BROADCAST_AGENT_PORT')
     async with aiohttp.ClientSession() as session:
         log.info('Calling broadcast agent at: %s' % agent_url)
