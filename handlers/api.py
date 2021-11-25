@@ -1,4 +1,4 @@
-import os, sys, re, random, calendar, urllib, imghdr, traceback
+import os, sys, re, random, calendar, urllib, imghdr, traceback, math
 from base64 import b64encode, urlsafe_b64decode, urlsafe_b64encode, b64decode
 from collections import OrderedDict
 
@@ -250,6 +250,59 @@ async def getTestIdsBetweenDateWithCollegeAssoc(pool, eg_hosttable_prefix, curre
     if db_result_test_ids:
         test_ids = [[_['test_id'], _['test_name']] for _ in db_result_test_ids]
         return test_ids
+
+async def getStudentPackagePurchaseDetails(self, page_no, mod_optional_q, *optional_q_args):
+    max_items_per_page = 50
+    offset = (page_no - 1) * max_items_per_page
+    response_ds = dict()
+
+    if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+        q_optional_joins = '''
+            LEFT JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id
+            LEFT JOIN eg_book_details AS EBD ON EBD.ID = PT.book_id
+            LEFT JOIN eg_personal_interview_packages AS PIP ON PIP.ID = PT.pi_package_id
+            LEFT JOIN eg_exams AS L2 ON L2.ID = PIP.l2_id
+            '''
+        q_optional_select_column = ", EBD.book_title as book_title, L2.exam_name as l2_name, PT.extra_order_data"
+        response_ds['priviledge_client'] = True
+    else:
+        q_optional_joins = "INNER JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id"
+        q_optional_select_column = ""
+        response_ds['priviledge_client'] = False
+
+    async with self.settings['pool'].acquire() as connection:
+        q_count = '''
+            SELECT COUNT(1)
+            FROM eg_%s_payment_transactions AS PT
+            LEFT JOIN eg_%s_coupons AS EC ON PT.coupon_id = EC.ID
+            INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
+            INNER JOIN eg_xda_devices AS XDA ON XDA.ID = PT.xda_device_id
+            LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID = PT.android_app_package_version_id
+            LEFT JOIN eg_android_app_packages AS APP ON APP.ID = APV.app_package_id
+            %s
+            %s
+            ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, q_optional_joins, mod_optional_q)
+        q_data = '''
+            SELECT PT.txnid, PT.amount::FLOAT, PT.date_created::TEXT, EU.user_name, EU.user_email, EU.user_phone, EEP.pack_name, EEP.validity::INTEGER, PT.gateway_type, XDA.device_name, APP.package_name AS android_package_name, EC.coupon_code %s
+            FROM eg_%s_payment_transactions AS PT
+            LEFT JOIN eg_%s_coupons AS EC ON PT.coupon_id = EC.ID
+            INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
+            INNER JOIN eg_xda_devices AS XDA ON XDA.ID = PT.xda_device_id
+            LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID = PT.android_app_package_version_id
+            LEFT JOIN eg_android_app_packages AS APP ON APP.ID = APV.app_package_id
+            %s
+            %s
+            ORDER BY PT.date_created DESC LIMIT %s OFFSET %s;
+            ''' % (q_optional_select_column, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, q_optional_joins, mod_optional_q, max_items_per_page, offset)
+        paged_results = await connection.fetch(q_data, *optional_q_args)
+        count = await connection.fetchval(q_count, *optional_q_args)
+
+    if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+        response_ds['paged_results'] = [[_['user_name'], _['user_phone'], _['user_email'], _['amount'], _['txnid'], _['gateway_type'], _['date_created'], _['pack_name'], _['validity'], _['device_name'], _['android_package_name'], _['coupon_code'], _['book_title'], _['l2_name'], _['extra_order_data']] for _ in paged_results]
+    else:
+        response_ds['paged_results'] = [[_['user_name'], _['user_phone'], _['user_email'], _['amount'], _['txnid'], _['gateway_type'], _['date_created'], _['pack_name'], _['validity'], _['device_name'], _['android_package_name'], _['coupon_code']] for _ in paged_results]
+    response_ds['page_count'] = math.ceil(count / max_items_per_page) if count else 0
+    return response_ds
 
 ###########################################################################################
 ###########################################################################################
@@ -7263,6 +7316,78 @@ class GenericHandler(BaseHandler):
                 return self.write_api_response("", False, "No test available between date")
             return self.write_api_response(test_ids)
 
+        elif action == 'get_package_details_using_exam_id':
+            category_id = int(self.get_argument('category_id'))
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE meta_key = 'ft_hide_packages' AND client_id = $1;"
+                db_result = await connection.fetchval(q, self.eg_hosttable_prefix)
+                if db_result:
+                    return self.write_api_response("", False, "No packages available")
+
+                q = "SELECT level FROM eg_exams WHERE ID = $1;"
+                category_level = await connection.fetchval(q, category_id)
+                if category_level is None:
+                    return self.write_api_response("", False, "Exam ID is not available")
+                required_exam_ids = [category_id]
+                if category_level in [1, 2]:
+                    q = '''
+                        SELECT L0.ID
+                        FROM eg_exams AS L0
+                        INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+                        INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+                        WHERE L%s.ID = $1
+                        LIMIT 1;
+                        ''' % category_level
+                    l0_id = await connection.fetchval(q, category_id)
+                    required_exam_ids.append(l0_id)
+
+                q = '''
+                    SELECT EP.ID, EPWL.pack_name, EP.bundle_id, EP.pack_type, EPWL.pack_orig_price::FLOAT, EPWL.pack_curr_price::FLOAT, EP.validity::INTEGER, EPWL.l5_test_count, EPWL.pack_descr AS description, EPWL.l5_nonfree_tests_allowed
+                    FROM eg_exam_packages AS EP
+                    INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
+                    WHERE EP.ID IN (
+                        SELECT LIPM.package_id
+                        FROM eg_l3_id_package_map AS LIPM
+                        INNER JOIN eg_sections AS L3 ON L3.ID = LIPM.l3_id
+                        INNER JOIN eg_examid_package_map_theoretical AS EPMT ON EPMT.package_id = LIPM.package_id
+                        WHERE EPMT.exam_id = ANY($1::INT[])
+                    ) AND EP.visibility = 9
+                    ORDER BY EPWL.pack_name, EP.validity;
+                    ''' % self.eg_hosttable_prefix
+                db_result_ts_packages = await connection.fetch(q, required_exam_ids)
+                self.settings['log'].info(" ## DB_CALL: Getting Pakage information for tagged for L2_id %s." % category_id)
+
+            response_ds = dict()
+            if db_result_ts_packages:
+                # When the feature "ft_allow_package_l5_test_limit" is enabled, allowed test count will be shown by the count l5_nonfree_tests_allowed
+                # Otherwise it should be picked from the "meta" key
+                response_ds = {
+                    'meta': dict(),     # Following keys are present: name, desc, test_total
+                    'data': [],         # [pack_curr_price, pack_orig_price, validity, purchase_url, popular, bundle_id, l5_nonfree_tests_allowed],
+                    'ft_allow_package_l5_test_limit': self.eg_hosttable_meta['ft_allow_package_l5_test_limit']
+                }
+                max_element = [0, db_result_ts_packages[0]['pack_curr_price']]
+                for idx_pack, pack in enumerate(db_result_ts_packages):
+                    info = [pack['pack_curr_price'], pack['pack_orig_price'], pack['validity'], "/cart/exam_package/%s" % pack['id'], False, pack['bundle_id'], pack['l5_nonfree_tests_allowed']]
+                    # Description is unique to package type. Clubbing it into "bundle_id" key to reduce request size
+                    if pack['bundle_id'] not in response_ds['meta']:
+                        response_ds['meta'][pack['bundle_id']] = {
+                            'name': pack['pack_name'],
+                            'desc': pack['description'],
+                            'test_total': pack['l5_test_count'],
+                        }
+
+                    response_ds['data'].append(info)
+                    if info[0] > max_element[1]:
+                        max_element = [idx_pack, pack['pack_curr_price']]
+                # Set the max price package as the most popular
+                response_ds['data'][max_element[0]][4] = True
+
+            if db_result_ts_packages:
+                return self.write_api_response(response_ds)
+            else:
+                return self.write_api_response("", False, "No packages available.")
+
         elif action == 'get_total_exams_count':
             async with self.settings['pool'].acquire() as connection:
                 q = "SELECT COUNT(1) AS total_exams FROM eg_%s_exam_subscription WHERE level = 2" % self.eg_hosttable_prefix
@@ -7592,3 +7717,43 @@ class ManageBookQuery(BaseHandler):
                 return self.write_api_response(question_string)
         else:
             return self.write_api_response("", False, "Invalid action")
+
+
+class EdugorillaClientsAPI(BaseHandler):
+    async def post(self):
+        #####################################################################
+        # Check request authorization
+        authorization_key = self.request.headers.get("Authorization")
+        if not authorization_key:
+            self.set_status(401)
+            return self.write_api_response("", False, "Unauthorized")
+
+        async with self.settings['pool'].acquire() as connection:
+            q = "SELECT COUNT(1) FROM eg_whitelabel_clients WHERE ID = $1 AND api_key = $2;"
+            resp = await connection.fetchval(q, self.eg_hosttable_prefix, authorization_key)
+        if not resp:
+            self.set_status(401)
+            return self.write_api_response("", False, "Unauthorized")
+        ###################################################
+
+        action = self.get_body_argument('action', None)
+        if action == "package_purchased_details":
+            from_date = self.get_body_argument('from_date') 
+            to_date = self.get_body_argument('to_date')
+            page_no = int(self.get_body_argument('page', 1))
+
+            optional_q, optional_q_args = [], []
+            if from_date:
+                q = 'PT.date_created >= $%s' % str(len(optional_q)+1)
+                from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
+                optional_q.append(q); optional_q_args.append(from_date)
+            if to_date:
+                q = 'PT.date_created <= $%s' % str(len(optional_q)+1)
+                to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
+                optional_q.append(q); optional_q_args.append(to_date)
+            optional_q = ' AND '.join(optional_q)
+            mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+            ###################################################
+
+            response_ds = await getStudentPackagePurchaseDetails(self, page_no, mod_optional_q, *optional_q_args)
+            return self.write_api_response(response_ds)
