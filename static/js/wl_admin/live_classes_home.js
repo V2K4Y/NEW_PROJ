@@ -18,7 +18,7 @@ function showScheduleNewClassCard() {
     // Update the user batch dropdown
     updateUserBatchDetailsDropdown();
     // For Android WebView we don't support recording
-    if (IS_ANDROID_WEBVIEW) {
+    if (!IS_ANDROID_WEBVIEW) {
         // Check if recording switch has to be shown in UI, then show the card accordingly
         let url = "/wl_admin/live_classes";
         let request_ds = {
