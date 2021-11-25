@@ -18,7 +18,7 @@ from settings import (broadcastUpdate, initializeWhiteLabelClientConfig,
                       externalServices, sanitizePhoneNo, requestHandlerErrorLogging, getWhitelabelClientMediaLocation, getTopicTagIdsWhichMustHasPassage, getSmsTemplates,
                       getSupportedCustomFieldsInUserSignUp, createMenuJson)
 
-from .api import (L2Details, awaitPaymentSuccess, razorPayPrePayment,
+from .api import (L2Details, awaitPaymentSuccess, razorPayPrePayment, getStudentPackagePurchaseDetails,
                   genPaySuccessAttrs, verifyrazorPayPostPayment, zeroAmountPrePayment, getTestsReportDetailsWithCollegeAssoc, getTestIdsBetweenDateWithCollegeAssoc)
 from .base import BaseHandler, userLevel5, userLevel6, userLevel7, userLevel8, privdomainauthenticated
 from .sso_utils import allotActivationKeyFunc, allotActivationKeyWithoutNetworkCall
@@ -8769,56 +8769,7 @@ class PaymentAnalytics(BaseHandler):
 
         if action == 'get_table_data':
             page_no = int(self.get_body_argument('page'))
-            max_items_per_page = 50
-            offset = (page_no - 1) * max_items_per_page
-            response_ds = dict()
-
-            if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
-                q_optional_joins = '''
-                    LEFT JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id
-                    LEFT JOIN eg_book_details AS EBD ON EBD.ID = PT.book_id
-                    LEFT JOIN eg_personal_interview_packages AS PIP ON PIP.ID = PT.pi_package_id
-                    LEFT JOIN eg_exams AS L2 ON L2.ID = PIP.l2_id
-                    '''
-                q_optional_select_column = ", EBD.book_title as book_title, L2.exam_name as l2_name, PT.extra_order_data"
-                response_ds['priviledge_client'] = True
-            else:
-                q_optional_joins = "INNER JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id"
-                q_optional_select_column = ""
-                response_ds['priviledge_client'] = False
-
-            async with self.settings['pool'].acquire() as connection:
-                q_count = '''
-                    SELECT COUNT(1)
-                    FROM eg_%s_payment_transactions AS PT
-                    LEFT JOIN eg_%s_coupons AS EC ON PT.coupon_id = EC.ID
-                    INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
-                    INNER JOIN eg_xda_devices AS XDA ON XDA.ID = PT.xda_device_id
-                    LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID = PT.android_app_package_version_id
-                    LEFT JOIN eg_android_app_packages AS APP ON APP.ID = APV.app_package_id
-                    %s
-                    %s
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, q_optional_joins, mod_optional_q)
-                q_data = '''
-                    SELECT PT.txnid, PT.amount::FLOAT, PT.date_created::TEXT, EU.user_name, EU.user_email, EU.user_phone, EEP.pack_name, EEP.validity::INTEGER, PT.gateway_type, XDA.device_name, APP.package_name AS android_package_name, EC.coupon_code %s
-                    FROM eg_%s_payment_transactions AS PT
-                    LEFT JOIN eg_%s_coupons AS EC ON PT.coupon_id = EC.ID
-                    INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
-                    INNER JOIN eg_xda_devices AS XDA ON XDA.ID = PT.xda_device_id
-                    LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID = PT.android_app_package_version_id
-                    LEFT JOIN eg_android_app_packages AS APP ON APP.ID = APV.app_package_id
-                    %s
-                    %s
-                    ORDER BY PT.date_created DESC LIMIT %s OFFSET %s;
-                    ''' % (q_optional_select_column, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, q_optional_joins, mod_optional_q, max_items_per_page, offset)
-                paged_results = await connection.fetch(q_data, *optional_q_args)
-                count = await connection.fetchval(q_count, *optional_q_args)
-
-            if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
-                response_ds['paged_results'] = [[_['user_name'], _['user_phone'], _['user_email'], _['amount'], _['txnid'], _['gateway_type'], _['date_created'], _['pack_name'], _['validity'], _['device_name'], _['android_package_name'], _['coupon_code'], _['book_title'], _['l2_name'], _['extra_order_data']] for _ in paged_results]
-            else:
-                response_ds['paged_results'] = [[_['user_name'], _['user_phone'], _['user_email'], _['amount'], _['txnid'], _['gateway_type'], _['date_created'], _['pack_name'], _['validity'], _['device_name'], _['android_package_name'], _['coupon_code']] for _ in paged_results]
-            response_ds['page_count'] = math.ceil(count / max_items_per_page) if count else 0
+            response_ds = await getStudentPackagePurchaseDetails(self, page_no, mod_optional_q, *optional_q_args)
         self.write_api_response(response_ds)
 
 
