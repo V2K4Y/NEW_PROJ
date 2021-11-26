@@ -7390,10 +7390,13 @@ class GenericHandler(BaseHandler):
 
         elif action == 'get_total_exams_count':
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT COUNT(1) AS total_exams FROM eg_%s_exam_subscription WHERE level = 2" % self.eg_hosttable_prefix
-                db_result_exams_count = await connection.fetchval(q)
-            if not db_result_exams_count:
-                return self.write_api_response(False)
+                q = "SELECT key_value FROM eg_cached_data_per_portal WHERE origin_wl_id = $1 AND key_name = $2;"
+                db_result_exams_count = await connection.fetchval(q, self.eg_hosttable_prefix, 'total_exams')
+                if db_result_exams_count is None:
+                    q = "SELECT COUNT(1) FROM eg_%s_exam_subscription WHERE level = 2;" % self.eg_hosttable_prefix
+                    db_result_exams_count = await connection.fetchval(q)
+                    if not db_result_exams_count:
+                        return self.write_api_response('', False, "Exams not available")
             return self.write_api_response(db_result_exams_count)
 
         else:
