@@ -7324,10 +7324,15 @@ class GenericHandler(BaseHandler):
                 if db_result:
                     return self.write_api_response("", False, "No packages available")
 
-                q = "SELECT level FROM eg_exams WHERE ID = $1;"
+                q = '''
+                    SELECT L.level
+                    FROM eg_exams AS L
+                    INNER JOIN eg_%s_exam_subscription AS LL ON LL.ID = L.ID
+                    WHERE L.ID = $1;
+                    ''' % self.eg_hosttable_prefix
                 category_level = await connection.fetchval(q, category_id)
                 if category_level is None:
-                    return self.write_api_response("", False, "Exam ID is not available")
+                    return self.write_api_response("", False, "Exam not found for given category id")
                 required_exam_ids = [category_id]
                 if category_level in [1, 2]:
                     q = '''
@@ -7335,14 +7340,17 @@ class GenericHandler(BaseHandler):
                         FROM eg_exams AS L0
                         INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
                         INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+                        INNER JOIN eg_%s_exam_subscription AS LL0 ON LL0.ID = L0.ID
+                        INNER JOIN eg_%s_exam_subscription AS LL1 ON LL1.ID = L1.ID
+                        INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                         WHERE L%s.ID = $1
                         LIMIT 1;
-                        ''' % category_level
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, category_level)
                     l0_id = await connection.fetchval(q, category_id)
                     required_exam_ids.append(l0_id)
 
                 q = '''
-                    SELECT EP.ID, EPWL.pack_name, EP.bundle_id, EP.pack_type, EPWL.pack_orig_price::FLOAT, EPWL.pack_curr_price::FLOAT, EP.validity::INTEGER, EPWL.l5_test_count, EPWL.pack_descr AS description, EPWL.l5_nonfree_tests_allowed
+                    SELECT EP.ID, EPWL.pack_name, EP.bundle_id, EP.pack_type, EPWL.pack_orig_price::FLOAT, EPWL.pack_curr_price::FLOAT, EP.validity::INTEGER, EPWL.l5_test_count, EPWL.pack_descr AS description
                     FROM eg_exam_packages AS EP
                     INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
                     WHERE EP.ID IN (
@@ -7359,22 +7367,18 @@ class GenericHandler(BaseHandler):
 
             response_ds = dict()
             if db_result_ts_packages:
-                # When the feature "ft_allow_package_l5_test_limit" is enabled, allowed test count will be shown by the count l5_nonfree_tests_allowed
-                # Otherwise it should be picked from the "meta" key
                 response_ds = {
-                    'meta': dict(),     # Following keys are present: name, desc, test_total
-                    'data': [],         # [pack_curr_price, pack_orig_price, validity, purchase_url, popular, bundle_id, l5_nonfree_tests_allowed],
-                    'ft_allow_package_l5_test_limit': self.eg_hosttable_meta['ft_allow_package_l5_test_limit']
+                    'meta': dict(),     # Following keys are present: name, desc
+                    'data': []          # [pack_curr_price, pack_orig_price, validity, purchase_url, popular, bundle_id],
                 }
                 max_element = [0, db_result_ts_packages[0]['pack_curr_price']]
                 for idx_pack, pack in enumerate(db_result_ts_packages):
-                    info = [pack['pack_curr_price'], pack['pack_orig_price'], pack['validity'], "/cart/exam_package/%s" % pack['id'], False, pack['bundle_id'], pack['l5_nonfree_tests_allowed']]
+                    info = [pack['pack_curr_price'], pack['pack_orig_price'], pack['validity'], "/cart/exam_package/%s" % pack['id'], False, pack['bundle_id']]
                     # Description is unique to package type. Clubbing it into "bundle_id" key to reduce request size
                     if pack['bundle_id'] not in response_ds['meta']:
                         response_ds['meta'][pack['bundle_id']] = {
                             'name': pack['pack_name'],
-                            'desc': pack['description'],
-                            'test_total': pack['l5_test_count'],
+                            'desc': pack['description']
                         }
 
                     response_ds['data'].append(info)
