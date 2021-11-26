@@ -16,6 +16,7 @@
         $scope.host_name = window.location.host;
         $scope.hide_text = ["app.onlinepcmb.com", "testseries.iitianschoice.com", "testseries.gameacademy.in"].includes($scope.host_name);
         $scope.custom_vernacular_text = "testseries.ugcnetcoaching.in" === $scope.hostName;
+        $scope.total_exams_count = 0;
         $scope.loadder = function () {
             function delete_cookie(name) {
                 document.cookie = name +'=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
@@ -51,8 +52,6 @@
                 function(response) {        // Success response
                     if (response.data.status) {
                         $scope.total_exams_count = response.data.result.data;
-                    } else {
-                        $scope.total_exams_count = 0
                     }
                 },
                 function(error) {           // Error response

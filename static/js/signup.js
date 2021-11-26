@@ -12,6 +12,7 @@
 		$scope.hostName = $location.host();
 		$scope.customFields = {};
 		$scope.vernacularStaticTextContent = null
+		$scope.total_exams_count = 0;
 		$scope.client_configurations = {
 			"enabled_exam_campuscredentials": $scope.hostName === "exam.campuscredentials.com",
 			"enabled_testguruonline": $scope.hostName === "testguruonline.com"
@@ -102,8 +103,6 @@
                 function(response) {        // Success response
                     if (response.data.status) {
                         $scope.total_exams_count = response.data.result.data;
-                    } else {
-                        $scope.total_exams_count = 0
                     }
                 },
                 function(error) {           // Error response
