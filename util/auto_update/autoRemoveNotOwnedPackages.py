@@ -772,15 +772,6 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 [2305, 2305], [1164, 1164]
             ]
         },
-        # exams24.in
-        678 : {
-            'allow_only_owned_packs': False,
-            'exclude_packages': [],
-            'package_owned_ranges': [
-                # L0 (Online test) based package only for particular client
-                [11888, 11890]
-            ]
-        },
         # testseries.gameacademy.in
         680 : {
             'allow_only_owned_packs': True,
