@@ -822,7 +822,7 @@
                                                 <span class="your_ans_tag"><b ng-bind="vernacularStaticTextContent['show_single_data'][3]"></b></span>
                                             </li>
                                             <li ng-if="show_single_data[1] == 0 || !show_single_data[1]" class="ts_right_ans">
-                                                <span ng-bind="show_single_data[4][0]"></span>
+                                                <p><span ng-bind-html="toTrustedHTML(show_single_data[4][0])"></span></p>
                                                 <span class="solution_right_ans" ng-bind="vernacularStaticTextContent['show_single_data'][1]"></span>
                                                 <span class="your_ans_tag" ng-if="show_single_data[4] == show_single_data[5]"><b ng-bind="vernacularStaticTextContent['show_single_data'][3]">
                                                             </b></span>
