@@ -1382,6 +1382,99 @@ class TaxonomyDeleteL3L4(BaseHandler):
                 return self.write_api_response(1)
 
 
+#################################################
+#################################################
+# Add Language to L5
+
+class AddLanguageToL5(BaseHandler):
+    @privdomainauthenticated
+    @techTeam
+    async def get(self):
+        return self.render('admin/taxonomy/add_language_L5.html')
+    
+    @privdomainauthenticated
+    @techTeam
+    async def post(self):
+        l5_id = self.get_body_argument('L5')
+        lang_code = self.get_body_argument('lang_code')
+
+        #checks
+        if not l5_id.isdigit():
+            return self.write_api_response('', False, "Invalid L5 ID")
+        if not lang_code.isdigit():
+            return self.write_api_response('', False, "Invalid Language Code")
+        #conversion
+        l5_id = int(l5_id)
+
+        async with self.settings['pool'].acquire() as connection:
+            q = '''
+                SELECT ET.ID, ET.test_name, ET.qdata, ET.answer, ET.sol_passage, ET.sect_data, ET.duration, ET.section_id, ETM.lang_supported, ETM.origin_wl_id
+                FROM eg_tests AS ET
+                INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                WHERE ET.ID = $1;
+                '''
+            result_test_data = await connection.fetchrow(q, l5_id)
+        
+        if not result_test_data:
+            return self.write_api_response('', False, "L5 not found! l5_id: %s"%(l5_id))
+        
+        origin_wl_id = result_test_data['origin_wl_id']
+        lang_supported = escape.json_decode(result_test_data['lang_supported'])
+
+        if lang_code in lang_supported:
+            return self. write_api_response('', False, 'This test already supports the selected Language')
+
+        lang_supported.append(lang_code)
+
+        qdata = escape.json_decode(result_test_data['qdata'])
+        answers = escape.json_decode(result_test_data['answer'])
+
+        sol_passage = dict()
+        if result_test_data['sol_passage']:
+            sol_passage = escape.json_decode(result_test_data['sol_passage'])
+            # Duplicate solution passage level data
+            for sec_id in sol_passage:
+                for spid in sol_passage[sec_id]:
+                    sol_passage[sec_id][spid][lang_code] = sol_passage[sec_id][spid][lang_supported[0]]
+            
+        for sec_node in qdata['sec_details']:
+            # Duplicate section name
+            sec_node['sec_name'][lang_code] = sec_node['sec_name'][lang_supported[0]]
+
+            # Duplicate passage level data
+            if 'passages' in sec_node:
+                for pid in sec_node['passages']:
+                    sec_node['passages'][pid][lang_code] = sec_node['passages'][pid][lang_supported[0]]
+
+            # Duplicate question level data
+            for que_node in sec_node['sec_questions']:
+                # Duplicate question
+                existing_que = que_node['que'][lang_supported[0]]
+                que_node['que'][lang_code] = existing_que
+                # Duplicate answer
+                existing_ans = answers[sec_node['sec_id']][que_node['qid']][lang_supported[0]]
+                answers[sec_node['sec_id']][que_node['qid']][lang_code] = existing_ans
+
+        qdata = escape.json_encode(qdata)
+        answers = escape.json_encode(answers)
+
+        lang_supported = list(set(lang_supported))
+        lang_supported.sort()
+        lang_supported = escape.json_encode(lang_supported)
+        sol_passage = escape.json_encode(sol_passage) if sol_passage else None
+        
+        async with self.settings['pool'].acquire() as connection:
+            async with connection.transaction():
+                q = "UPDATE eg_tests SET qdata = $1, answer = $2, sol_passage = $3 WHERE ID = $4;"
+                await connection.execute(q, qdata, answers, sol_passage, l5_id)
+
+                q = "UPDATE eg_test_meta SET lang_supported = $1 WHERE ID = $2;"
+                await connection.execute(q, lang_supported, l5_id)
+
+                q = "UPDATE eg_%s_question_quality_check_tracking SET force_recheck = TRUE WHERE test_id = $1;" % origin_wl_id
+                await connection.execute(q, l5_id)
+
+        return self.write_api_response('', True, "Language successfully added")
 
 class TaxonomyDeleteL5(BaseHandler):
     @privdomainauthenticated

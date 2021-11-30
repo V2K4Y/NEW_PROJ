@@ -1,0 +1,64 @@
+{% extends ../admin_base.html %}
+
+{% block head %}
+<style>
+    .band {
+        text-align: center;
+        padding-bottom: 50px;
+    }
+</style>
+{% end %}
+
+{% block body %}
+<div style="text-align: center;">
+    <div>
+        <h3>Add Language to L5</h3>
+    </div>
+    <form>
+        <div class="taxonomy_band band">
+            <table border="1" width="1000" align="center" style="text-align: center;">
+                <tr>
+                    <th style="text-align: center;">Level 0</th>
+                    <th style="text-align: center;">Level 1</th>
+                    <th style="text-align: center;">Level 2</th>
+                    <th style="text-align: center;">Level 3</th>
+                    <th style="text-align: center;">Level 4</th>
+                    <th style="text-align: center;">Level 5</th>
+                </tr>
+                <tr>
+                    <td><select id='L0' name='L0' onchange="Order(this.value, 'qs_L0');" onfocus="this.selectedIndex = -1;" required></select></td>
+                    <td><select id='L1' name='L1' onchange="Order(this.value, 'qs_L1');" onfocus="this.selectedIndex = -1;" required></select></td>
+                    <td><select id='L2' name='L2' onchange="Order(this.value, 'qs_L2');" onfocus="this.selectedIndex = -1;" required></select></td>
+                    <td><select id='L3' name='L3' onchange="Order(this.value, 'qs_L3');" onfocus="this.selectedIndex = -1;" required></select></td>
+                    <td><select id='L4' name='L4' onchange="Order(this.value, 'qs_L4');" onfocus="this.selectedIndex = -1;" required></select></td>
+                    <td><select id='L5' name='L5' onfocus="this.selectedIndex = -1;" required></select></td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="band" style="display: inline-block;">
+            <div>
+                L5 new Language Name: 
+                <select id="language-code" style="min-width: 6em; padding: 0.25em" required>
+                </select>
+            </div>
+            <div id="response-msg">
+                <span id="response-loading" hidden>
+                    <img src="{{ static_url('images/gif/spinner.gif') }}" alt="loading..." />
+                </span>
+            </div>
+        </div>
+
+        <div>
+            <button id="button-add-lang" type="button" onclick="formSubmit()">Add Language</button>
+            <input type="submit" style="display: none;">
+        </div>
+    </form>
+</div>
+
+{% end %}
+
+{% block footer %}
+<script src="{{ static_url('js/admin/question_submit_taxonomy_update.js') }}"></script>
+<script src="{{ static_url('js/admin/add_language_L5.js') }}"></script>
+{% end %}
