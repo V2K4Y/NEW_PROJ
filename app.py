@@ -261,6 +261,7 @@ class Application(tornado.web.Application):
             (r"/admin/taxonomy_delete/L5", handlers.admin.TaxonomyDeleteL5),
             (r"/admin/taxonomy_duplicate", handlers.admin.TaxonomyDuplicate),
             (r"/admin/taxonomy_relocate", handlers.admin.TaxonomyRelocate),
+            (r"/admin/taxonomy_add_language_L5", handlers.admin.AddLanguageToL5),
             # Admin
             (r"/admin/notification", handlers.admin.NotificationHome),
             (r"/admin/freshdesk_get_question_details", handlers.admin.FreshDeskGetQuestionDetails),
