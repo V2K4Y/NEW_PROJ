@@ -564,13 +564,12 @@ def customerSupport(method):
         else:
             # Check access level for logged in user
             # 1         - Shashwat
-            # 25        - Prashant Srivastava
             # 901       - Kshitij
             # 1955      - Vipul Mishra
             # 448481    - Nidhi Prajapati
             # 709975    - Mudassir Usman
             # 1150874   - Rohit Kumar Bharti
-            if self.current_user in [1, 25, 901, 1955, 448481, 709975, 1150874]:
+            if self.current_user in [1, 901, 1955, 448481, 709975, 1150874]:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper
