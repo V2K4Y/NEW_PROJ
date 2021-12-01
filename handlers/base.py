@@ -530,18 +530,14 @@ def salesTeam(method):
         else:
             # Check access level for logged in user
             # 1         - Shashwat
-            # 25        - Prashant Srivastava
             # 120       - Rohit Manglik
             # 901       - Kshitij
             # 1955      - Vipul Mishra
             # 41385     - Anusar Srivastava
             # 1150874   - Rohit Kumar Bharti
-            # 2751923   - Raghav jha
             # 3067158   - Shweta Dwivedi
             # 3492911   - Abhishek ratna
-
-
-            if self.current_user in [1, 25, 120, 901, 1955, 41385, 1150874, 2751923, 3067158, 3492911]:
+            if self.current_user in [1, 120, 901, 1955, 41385, 1150874, 3067158, 3492911]:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper
