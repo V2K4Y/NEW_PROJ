@@ -37,7 +37,8 @@ function createOption(id, global_tagging_customized_option) {
             ['symbols'],
             ['removeformat'],
             ['mathml'],
-            ['latexInput']
+            ['latexInput'],
+            ['link']
         ],
         btnsDef: {
             symbols: {

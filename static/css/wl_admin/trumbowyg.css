@@ -1,9 +1,6 @@
 html [type="button"] {
     -webkit-appearance: none;
 }
-.trumbowyg-modal {
-    display: none !important;
-}
 .mathMlContainer {
     position: relative;
     border: 1px dotted;
