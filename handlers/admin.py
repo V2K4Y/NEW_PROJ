@@ -3486,7 +3486,6 @@ class SwitchPackageRefundPayment(BaseHandler):
 
         if action == 'switch_package':
             origin_wl_client_id = int(self.get_body_argument('wl_client_id'))
-            old_package_id = int(self.get_body_argument('old_package_id'))
             new_package_id = int(self.get_body_argument('new_package_id'))
             user_email = await self.sanitize_input(self.get_body_argument('user_email'))
             txn_id = await self.sanitize_input(self.get_body_argument('txn_id'))
@@ -3496,11 +3495,11 @@ class SwitchPackageRefundPayment(BaseHandler):
                     q = '''
                         UPDATE eg_%s_payment_transactions 
                         SET package_id=$1 
-                        WHERE package_id=$2 AND txnid=$3 AND user_id = (
-                            SELECT ID FROM eg_%s_users WHERE user_email=$4
+                        WHERE txnid=$2 AND user_id = (
+                            SELECT ID FROM eg_%s_users WHERE user_email=$3
                         ) RETURNING ID;
                         ''' % (origin_wl_client_id, origin_wl_client_id)
-                    transaction_id = await connection.fetchval(q, new_package_id, old_package_id, txn_id, user_email)
+                    transaction_id = await connection.fetchval(q, new_package_id, txn_id, user_email)
                     q = 'UPDATE eg_%s_user_id_package_map SET package_id=$1 WHERE transaction_id=$2;' % origin_wl_client_id
                     await connection.execute(q, new_package_id, transaction_id)
             
