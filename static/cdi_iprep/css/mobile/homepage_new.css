@@ -66,17 +66,20 @@
 	border-radius: 5px;
 }
 .Nw_sec-card.dn-card {
-	background: linear-gradient(to right,#ffffff61 0%,#ffffff61 100%), url(/static/images/mobile_homepage/world-sm.png) no-repeat center;
+	background: linear-gradient(to right,#ffffff61 0%,#ffffff61 100%);
+	 /* url(/static/images/mobile_homepage/world-sm.png) no-repeat center; */
 	background-size: cover;
 	background-blend-mode: overlay;
 }
 .Nw_sec-card.ca-card {
-	background: linear-gradient(to right,#ffffff61 0%,#ffffff61 100%), url(/static/images/mobile_homepage/book-globe.png) no-repeat center;
+	background: linear-gradient(to right,#ffffff61 0%,#ffffff61 100%);
+	/* url(/static/images/mobile_homepage/book-globe.png) no-repeat center; */
 	background-size: cover;
 	background-blend-mode: overlay;
 }
 .Nw_sec-card.ts-card {
-	background: linear-gradient(to right,#ffffff0d 0%,#ffffff0d 100%), url(/static/images/mobile_homepage/xybr-grey-sm.png) no-repeat center;
+	background: linear-gradient(to right,#ffffff0d 0%,#ffffff0d 100%);
+	/* url(/static/images/mobile_homepage/xybr-grey-sm.png) no-repeat center; */
 	background-size: cover;
 	background-blend-mode: overlay;
 }
@@ -134,11 +137,11 @@
 	height: auto;
 }
 .Nw_mbH_explore.daily-news-card {
-	background: url(/static/images/mobile_homepage/world-sm.png) no-repeat; 
+	background: url(/static/cdi_iprep/images/mobile_homepage/world-sm.png) no-repeat; 
 	background-size: cover;
 }
 .Nw_mbH_explore.CA_card {
-	background: url(/static/images/mobile_homepage/book-globe.png) no-repeat; 
+	background: url(/static/cdi_iprep/images/mobile_homepage/book-globe.png) no-repeat; 
 	background-size: cover;
 }
 .Nw_News_Icon {
@@ -273,7 +276,7 @@
 }
 .NwH_featIcon {
 	display: block;
-	background: url(/static/images/mobile_homepage/why-edugorilla.png) no-repeat;
+	background: url(/static/cdi_iprep/images/mobile_homepage/why-edugorilla.png) no-repeat;
 	overflow: hidden;
 	text-indent: -9999px;
 	text-align: left;
@@ -743,7 +746,7 @@ h3.mbH_tst_banner_text {
    color: #000;
   }
   .mbH_testS_exam_search_new .form-control.loading {
-	  background: url(/static/images/loadingInput.gif) no-repeat right center;
+	  background: url(/static/cdi_iprep/images/loadingInput.gif) no-repeat right center;
 	  background-color: #fff !important;
   }
   .NwBannerSlider .lSPager.lSpg {
@@ -838,32 +841,42 @@ h3.mbH_tst_banner_text {
 /*Partners CSSSprites*/
 .bg-wda {
     width: 50px; height: 50px;
-    background: url('/static/images/Partners_image_mob.png') -1px -1px;
+    background: url('/static/cdi_iprep/images/Partners_image_mob.png') -1px -1px;
 }
 .bg-sarthak {
     width: 50px; height: 50px;
-    background: url('/static/images/Partners_image_mob.png') -53px -1px;
+    background: url('/static/cdi_iprep/images/Partners_image_mob.png') -53px -1px;
 }
 .bg-kendrika {
     width: 50px; height: 50px;
-    background: url('/static/images/Partners_image_mob.png') -105px -1px;
+    background: url('/static/cdi_iprep/images/Partners_image_mob.png') -105px -1px;
 }
 .bg-ca {
     width: 50px; height: 50px;
-    background: url('/static/images/Partners_image_mob.png') -157px -1px;
+    background: url('/static/cdi_iprep/images/Partners_image_mob.png') -157px -1px;
 }
 .bg-apriksha {
     width: 50px; height: 50px;
-    background: url('/static/images/Partners_image_mob.png') -209px -1px;
+    background: url('/static/cdi_iprep/images/Partners_image_mob.png') -209px -1px;
 }
 .bg-cc {
     width: 50px; height: 50px;
-    background: url('/static/images/Partners_image_mob.png') -261px -1px;
+    background: url('/static/cdi_iprep/images/Partners_image_mob.png') -261px -1px;
 }
 .bg-youngtutorials {
     width: 50px; height: 50px;
-    background: url('/static/images/Partners_image_mob.png') -313px -1px;
+    background: url('/static/cdi_iprep/images/Partners_image_mob.png') -313px -1px;
 }
 .mbH_testSeies_head, .Nw_mbHomeContent, footer {
 	display: none;
 }
+.buyNow{
+    width: 74px;
+    border: 1px solid #0077FF;
+    color: white;
+    background-color: #0077FF;
+    border-radius: 4px;
+    height: 28px;
+    float: right;
+    /* display: inline-block; */
+  }
