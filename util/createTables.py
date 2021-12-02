@@ -2719,6 +2719,32 @@ CREATE TABLE eg_generated_quiz_ids_data (
 ########################################## DATA TRACKING TABLES #######################################################
 
 '''
+This table is used to track, which level was creeated or edited at which time.
+    • exam_id              : Store the L0/L1/L2 ID
+    • user_id              : ID of user who perform any activity
+    • activity_type        : Store which type of operation was performed. The following are the activity with their integer keys
+                                1. Add Level      : 1
+                                2. Update Level   : 2
+    • curr_name            : Store the level name.
+    • updated_name         : Store the level name. When we add new level then this column will be blank and when we update the level then new name will be store in this column
+    • date_created         : The time at which the user perform any activity at any level
+'''
+eg_tracking_exams_add_update = '''
+CREATE TABLE eg_tracking_exams_add_update (
+    ID SERIAL NOT NULL,
+    exam_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    activity_type NUMERIC(1) NOT NULL,
+    curr_name TEXT NOT NULL,
+    updated_name TEXT,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (NOW() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (user_id) REFERENCES eg_1_users(ID),
+    FOREIGN KEY (exam_id) REFERENCES eg_exams(ID)
+);
+'''
+
+'''
 This table is used to monitor which user has downloaded config file for which l5_ids. Downloaded files are used to generated docx files.
     • l5_ids        : Store list of Level 5 ids
     • l5_count      : Store length of l5_ids
@@ -3867,6 +3893,7 @@ async def addMainTables(pool):
             await connection.execute(eg_l2_id_global_question_tags_mapping)
             await connection.execute(eg_global_tracking_allot_new_coupons)
             await connection.execute(eg_analytics_l2_exam_rating)
+            await connection.execute(eg_tracking_exams_add_update)
             await connection.execute(eg_tracking_edit_user_details)
             await connection.execute(eg_tracking_student_leads)
             await connection.execute(eg_tracking_whitelabel_allowed_features_toggle)

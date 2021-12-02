@@ -1208,6 +1208,17 @@ async def generateType3Coupons(connection, eg_hosttable_prefix, coupongroup_id, 
     return date_created
 
 
+async def trackL0L1L2AddUpdateOperation(connection, exam_id, user_id, activity_type, curr_name, updated_name=None):
+    '''
+    This Function is used to Update eg_tracking_exams_add_update table when L0/L1/L2 is added/updated
+    '''
+    q = '''
+        INSERT INTO eg_tracking_exams_add_update (exam_id, user_id, activity_type, curr_name, updated_name)
+            VALUES($1, $2, $3, $4, $5);
+        '''
+    await connection.execute(q, exam_id, user_id, activity_type, curr_name, updated_name)
+
+
 ################################################################################################################################
 
 
