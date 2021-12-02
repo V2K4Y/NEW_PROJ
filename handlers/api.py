@@ -6491,7 +6491,7 @@ class GenLeadsquaredLead(BaseHandler):
     '''
     Class having APIs to create various tickets for leadsquared
     '''
-    async def post(self):    
+    async def post(self):
         action = self.get_body_argument('action', None)
 
         if action == 'whitelabel_enquiry':
@@ -6564,6 +6564,61 @@ class GenLeadsquaredLead(BaseHandler):
 
             async with aiohttp.ClientSession() as session:
                 resp = await session.post(url, headers = headers, data = escape.json_encode(data))
+                if resp.status != 200:
+                    # Error handling documentation reference: https://apidocs.leadsquared.com/error-handling/
+                    resp_json = await resp.json()
+                    return self.write_api_response("", False, resp_json['ExceptionMessage'])
+            return self.write_api_response(1)
+
+        elif action == 'gibbon_ppc_landing_page':
+            # Setting CORS header as API request will come from another domain
+            self.set_header("Access-Control-Allow-Origin", "https://gibbon.edugorilla.com")
+
+            # Accumulate data from request body
+            try:
+                request_data = {
+                    "Source": self.get_body_argument("Source"),
+                    "SourceCampaign": self.get_body_argument("SourceCampaign"),
+                    "SourceMedium": self.get_body_argument("SourceMedium"),
+                    "mx_Source_URL": self.get_body_argument("mx_Source_URL"),
+                    "FirstName": self.get_body_argument("FirstName"),
+                    "EmailAddress": self.get_body_argument("EmailAddress"),
+                    "Mobile": self.get_body_argument("Mobile"),
+                    "JobTitle": self.get_body_argument("JobTitle"),
+                    "mx_City": self.get_body_argument("mx_City"),
+                    "mx_Do_You_Have_a_Coaching_Centre": self.get_body_argument("mx_Do_You_Have_a_Coaching_Centre"),
+                    "mx_Number_of_students": self.get_body_argument("mx_Number_of_students"),
+                    "Note": self.get_body_argument("Note")
+                }
+            except Exception:
+                return self.write_api_response("", False, "Required form keys missing")
+
+            # Get leadsquared API keys data from DB to later make server calls
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT key_name, key_value
+                    FROM eg_cached_data_per_portal
+                    WHERE origin_wl_id = $1 AND key_name = ANY($2::TEXT[]);
+                    '''
+                db_result_leadsqured_server_keys = await connection.fetch(q, self.eg_hosttable_prefix, ['leadsquared_access_key', 'leadsquared_secret_key'])
+            leadsqured_server_keys = dict()
+            for db_row in db_result_leadsqured_server_keys :
+                leadsqured_server_keys[db_row['key_name']] = db_row['key_value']
+
+            # Prepare and send data to leadsquared
+            url = "https://api-in21.leadsquared.com/v2/LeadManagement.svc/Lead.Capture?accessKey=%s&secretKey=%s" % (leadsqured_server_keys['leadsquared_access_key'], leadsqured_server_keys['leadsquared_secret_key'])
+            leadsquared_req_data = [
+                {
+                    "Attribute": key,
+                    "Value": value
+                }
+                for key, value in request_data.items()
+            ]
+            headers = {
+                "Content-Type": "application/json"
+            }
+            async with aiohttp.ClientSession() as session:
+                resp = await session.post(url, headers = headers, data = escape.json_encode(leadsquared_req_data))
                 if resp.status != 200:
                     # Error handling documentation reference: https://apidocs.leadsquared.com/error-handling/
                     resp_json = await resp.json()
