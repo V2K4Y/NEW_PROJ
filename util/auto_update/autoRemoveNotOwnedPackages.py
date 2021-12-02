@@ -130,9 +130,13 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         # L2 based packages for exams: MET and SLAT
         [2399, 2399], [2795, 2795], [3125, 3125], [3511, 3511], [8821, 8821], [9053, 9053],
         # Complimentary packages with 4 days validity
-        [1556, 2114]
+        [1556, 2114],
+        [11892, 11892]              # Newly created packages for L0 "Medical" with 3 years validity
     ]
     exclusive_priviledged_client_packages = getRange(exclusive_priviledged_client_package_range)
+
+    # This list is helpful when we need to exclude any package for the priviledged clients.
+    priviledged_client_exclude_packages = [942]
 
     '''
     The idea of various variable found below is:
@@ -907,7 +911,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 # If its the "priviledge_client" then append packages that are exclusively needed by it
                 if wlc['id'] == priviledge_client_id:
                     allowed_packages.extend(exclusive_priviledged_client_packages)
-
+                    allowed_packages = list(filter(lambda x: x not in priviledged_client_exclude_packages, allowed_packages))
                 # Delete packages not belonging to "allowed_packages"
                 if db_commit:
                     '''
