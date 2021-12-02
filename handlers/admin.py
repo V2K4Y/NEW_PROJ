@@ -16,7 +16,7 @@ from tornado.web import HTTPError, escape
 from settings import (broadcastUpdate, externalServices,
                       privilegeClientL1L2L3L4Creation, replaceImage,
                       replaceSupSub, sendMailNotification, createMenuJson, getDateUnitUsingDaysgap, getWhitelabelClientMediaLocation, saveImageFileUsingFileHandle,
-                      seo_transform, getTopicTagIdsWhichMustHasPassage)
+                      seo_transform, getTopicTagIdsWhichMustHasPassage, trackL0L1L2AddUpdateOperation)
 
 from . import services
 from .base import (BaseHandler, adminauthenticated, privdomainauthenticated,
@@ -1017,6 +1017,9 @@ class TaxonomyCreateL1(BaseHandler):
                 # When privileged client creates an L1, update all WL clients that have the parent L0 subscribed.
                 # Because of the check defined by "privdomainauthenticated", explicitly its not getting checked again
                 await privilegeClientL1L2L3L4Creation(connection, 1, L1_id, L0_id, include_priv_client=True)
+
+                await trackL0L1L2AddUpdateOperation(connection, L1_id, self.current_user, 1, L1_name)
+
         self.redirect("/admin/taxonomy_home")
 
 
@@ -1052,6 +1055,8 @@ class TaxonomyCreateL2(BaseHandler):
                 # When privileged client creates an L2, update all WL clients that have the parent L1 subscribed.
                 # Because of the check defined by "privdomainauthenticated", explicitly its not getting checked again
                 await privilegeClientL1L2L3L4Creation(connection, 2, L2_id, L1_id, include_priv_client=True)
+
+                await trackL0L1L2AddUpdateOperation(connection, L2_id, self.current_user, 1, L2_name)
         self.redirect("/admin/taxonomy_home")
 
 
@@ -1094,9 +1099,15 @@ class TaxonomyRenameL1(BaseHandler):
                 if count > 0:
                     return self.write("<h1>L2_name '%s' already exists for L1_id: %s</h1>" % (L1_new_name, L0_id))
 
+                # Get old L1 Name
+                q = "SELECT exam_name FROM eg_exams WHERE ID = $1;"
+                L1_old_name = await connection.fetchval(q, L1_id)
+
                 # If unique then add
                 q = "UPDATE eg_exams SET exam_name=$1 WHERE ID=$2;"
                 await connection.execute(q, L1_new_name, L1_id)
+
+                await trackL0L1L2AddUpdateOperation(connection, L1_id, self.current_user, 2, L1_old_name, L1_new_name)
         self.redirect("/admin/taxonomy_rename/L1")
 
 
@@ -1131,9 +1142,15 @@ class TaxonomyRenameL2(BaseHandler):
                 if count > 0:
                     return self.write("<h1>L2_name '%s' already exists for L1_id: %s</h1>" % (L2_new_name, L1_id))
 
+                # Get old L2 Name
+                q = "SELECT exam_name FROM eg_exams WHERE ID = $1;"
+                L2_old_name = await connection.fetchval(q, L2_id)
+
                 # If unique then add
                 q = "UPDATE eg_exams SET exam_name=$1 WHERE ID=$2;"
                 await connection.execute(q, L2_new_name, L2_id)
+
+                await trackL0L1L2AddUpdateOperation(connection, L2_id, self.current_user, 2, L2_old_name, L2_new_name)
         self.redirect("/admin/taxonomy_rename/L2")
 
 
