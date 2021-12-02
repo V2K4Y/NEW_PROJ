@@ -117,12 +117,15 @@ Moengage.add_user_attribute("last_viewed_l2_url", window.location.href)
 <div class="exam_course_test_section" ng-if='!planScreen'>
 <div class="getTs_About_div" id="TS_exam_testSeries">
 <div class="tests_div" ng-show="ajaxLoading"></div>
-<a target="_self" href="/" style="font-size: large;display: inline; padding-left: 10px; position: relative; top: 6px;">
+<a target="_self" href="/" style="font-size: large;display: inline; padding-left: 10px; position: relative; top: -16px;">
     <img src="/static/cdi_iprep/images/arrow-left.svg" alt="back">
 </a>
-<div style="display: inline; position: relative; top: -19px; left: 40px; white-space: pre-line">
+
+
+<div style="display: inline-block;position: relative;width: 84%;word-break: break-all;">
     <span style="font-size: 18px; font-weight: 500;"> {{!categoryName}}</span>
 </div> 
+
 
 <div class="tab-navigation">
  
@@ -164,7 +167,14 @@ Moengage.add_user_attribute("last_viewed_l2_url", window.location.href)
     <div class="exam_course_test_paper" style="background-color: white;">
     <div class="exam_course_test_paper_name">
     
-    <h3 title="{{!paper[0]}}" ng-bind="paper[0]" style="font-size: 14px; color: #212121;"></h3>
+    <a target="_self" ng-href="{{!paper[5]}}" rel="nofollow" style="text-decoration: none;"
+        ng-click='freeTestMoengageEvent(paper);'>
+    <h3 title="{{!paper[0]}}" ng-bind="paper[0]"
+    target="_self" ng-href="{{!paper[5]}}" rel="nofollow"
+     ng-href="{{!paper[5]}}" ng-click='freeTestMoengageEvent(paper);'
+     style="font-size: 14px; color: #212121;">   
+    </h3>
+</a>
     <p>
         <span ng-bind="paper[1]"></span>
         <span ng-bind='vernacularStaticTextContent["question"]'></span>
@@ -179,7 +189,9 @@ Moengage.add_user_attribute("last_viewed_l2_url", window.location.href)
     </p>
     
     <a class="tst_reAtmptLink" ng-if="paper[7] && !all_test.disallow_reattempt" target="_self" ng-href="{{!paper[5]}}" rel="nofollow" ng-click='re_attemptMoengageEvent(paper);' ng-bind='vernacularStaticTextContent["re_attempt"]'></a>
-    <a ng-if="isLoggedIn() && !paper[7] || all_test.disallow_reattempt" target="_self" ng-href="{{!paper[5]}}" rel="nofollow" ng-click='freeTestMoengageEvent(paper);' ng-bind='vernacularStaticTextContent["start_test"]'></a>
+    <a ng-if="isLoggedIn() && !paper[7] || all_test.disallow_reattempt"  style="background: #0077FF;color: white;border-radius: 14px;"
+        target="_self" ng-href="{{!paper[5]}}" rel="nofollow"
+        ng-click='freeTestMoengageEvent(paper);' ng-bind='vernacularStaticTextContent["start_test"]'></a>
     </div>
     <div class="exam_course_test_paper_start test_paper_unlock" style="padding-left: 7%; position: relative; top: -34px;" ng-if="paper[4] != 1">
         <a ng-click="show_pk();goToUnlock('unlockTest')" style="font-size: large;">
@@ -391,8 +403,8 @@ Moengage.add_user_attribute("last_viewed_l2_url", window.location.href)
 <p id="L1_url">{{ data['L1_url'] }}</p>
 <p id="L2_name">{{ data['L2_name'] }}</p>
 <p id="seo_l2_name">{{ data['L2_name'] }} Mock Tests</p>
-<p id="descPath">{{ data['L2Single_desc_path'] }}</p>
-<p id="prevDescPath">{{ data['priv_L2Single_desc_path'] }}</p>
+<p id="descPath">/static/json/l2_single_pages/161/{{ data['L2_id'] }}.json</p>
+<p id="prevDescPath">/static/json/l2_single_pages/1/{{ data['L2_id'] }}.json</p>
 <p id="brand_name">{{ r_data['name_brand'] }}</p>
 <div hidden id="L0_url">banking</div>
 <div hidden id="L0_name">{{ data['L0_name'] }}</div>

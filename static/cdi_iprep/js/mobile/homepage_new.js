@@ -33,6 +33,8 @@
         $scope.currentL1Data = [];
         $scope.allPacks = [];
         $scope.currentL0Index = 0;
+        $scope.seeAllCategoryName = '';
+        $scope.isShownSeeAll = false;
         $scope.showL2 = false;
         var currentL1Index = 0;
         $scope.l0AjaxOngoing = false;
@@ -210,6 +212,14 @@
             }
         };
 
+        $scope.updateCategories = function(){
+            var x = document.getElementById("mySelect").value;
+            if(x != 'Categories') {
+            $scope.seeAllCategoryName = x;
+            $scope.isShownSeeAll = true;
+            }
+        }
+
         $scope.generateOfferUrl = function(ts_pack_id, book_pack_id, pi_pack_id, coupon_code) {
             let url = "";
             if(coupon_code) {
@@ -282,6 +292,8 @@
             }
         }
 
+
+
         //Trigger when the user click on Daily New tab
         $scope.dailyNewsMoengageEvent = function (event) {
             event.preventDefault();
@@ -296,6 +308,11 @@
             else {
                 location.href = daily_news_url;
             }
+        }
+
+        $scope.showAllData = function (event) {
+            $scope.seeAllCategoryName = event;
+            $scope.isShownSeeAll = true;
         }
 
         //############################################################################

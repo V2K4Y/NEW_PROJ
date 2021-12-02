@@ -331,17 +331,9 @@
 
 
             
-            <div ng-show="showCategoryData" style="position: absolute; top: 33px; width: 100%;"> 
-            <div class="col-xs-8 col-sm-8" style="display: flex;justify-content: flex-start;">
-                <span style="font-size: 20px;">
-                    <i class="fa fa-arrow-left" ng-click="showCategoryData = false" aria-hidden="true"></i>&nbsp;&nbsp;Medical Exams</span>
-            </div>
-                <div class="col-xs-4 col-sm-4" style="display: flex;justify-content: flex-end;">
-                    <button style="text-align: inherit; background-color: #0077FF;color: white; display: flex; justify-content: flex-end;border: none;">Buy Now</button>
-                </div>
-            </div>
+            
                 
-            <div class="Nw_mbHomeContent" style="position: relative; top: -34px;">
+            <div class="Nw_mbHomeContent" ng-if="!isShownSeeAll" style="position: relative; top: -34px;">
                 <img src="/static/cdi_iprep/images/arrow-left.svg"
                 style="width:25px; height: 25px; display: inline-block; margin-left: 16px;" alt="back">
                
@@ -358,13 +350,13 @@
                         style="width:75px; height: 86px; display: inline-block; float: right;" alt="home">   
                     </div>
                 </div>
-                </div>
+            </div>
                 
                 <div class="container">
 
                     <div id="tsN_main">
                         <div ng-controller="MenuCtrl" ng-init="load()">
-                            <div class="tsN_rgt_List">
+                            <div class="tsN_rgt_List " ng-if="!isShownSeeAll">
                                 <div class="tsN_IconNav" ng-init="showSearch = true;">
                                     <span class="H_container ">
                                     </span>
@@ -379,9 +371,9 @@
                                                 ng-model="examSearchTextHead"
                                                 ng-keyup="examAjaxSearchHead(examSearchTextHead)">
 
-                                                <select ng-show="!showCategoryData" onchange="javascript:location.href = this.value" class="form-control mbH_examCourseBox" style="width: 33%; background-color: #F8F8F8; color: #9E9E9E; height: 42px;font-size: 12px; border-radius: 4px; margin-right: 16px;">
+                                                <select ng-show="!showCategoryData" id="mySelect" ng-click="updateCategories()" class="form-control mbH_examCourseBox" style="width: 33%; background-color: #F8F8F8; color: #9E9E9E; height: 42px;font-size: 12px; border-radius: 4px; margin-right: 16px;">
                                                     <option value="Categories">Categories</option>
-                                                    <option ng-if="index > 0" value="{{!data[0].href}}" ng-repeat="(index,data) in firebaseData">
+                                                    <option ng-if="index > 0" value="{{!data[0].name}}" ng-repeat="(index,data) in firebaseData">
                                                         {{!data[0].name}}
                                                     </option>    
                                                 </select>
@@ -528,15 +520,129 @@
 
                     <div id="popular_exam_tracker"></div>
                     
-                     <div class="row" ng-if="firebaseData.length > 0" ng-show="!showCategoryData" ng-repeat="data in firebaseData">
+                     
+
+                    <div class="row" ng-if="videoSliderData.length > 0">
+                        <div class="col-xs-12 col-sm-12">
+                            <h4 class="text-center Nw_mbH-heading"
+                                ng-bind='vernacularStaticTextContent["android_ext_text"]'></h4>
+                            <div class="NwH-bottomLine"></div>
+                        </div>
+                        <div class="col-xs-12 col-sm-12">
+                            <div class="item NwH_vdoDiv">
+                                <ul id="NwVideos" class="NwVideos_Slider">
+                                    <li ng-repeat="videoSlider in videoSliderData">
+                                        <div class="NwH_VideosList">
+                                            <div class="NwH_video-img">
+                                                <img data-src="{{!videoSlider.image}}" class="img-responsive lozad"
+                                                    alt="video">
+                                                <div class="Nw2_overlay">
+                                                    <a href="#" class="Nw2_icon">
+                                                        <i class="fa fa-youtube-play"></i>
+                                                    </a>
+                                                </div>
+                                            </div>
+                                            <div class="NwH_videoContent">
+                                                <p class="NwH_reletedCourse" ng-bind="videoSlider.exam_name"></p>
+                                                <a href="" class="NwH_videoLink" ng-bind="videoSlider.title"></a>
+                                                <a href="" class="NwH_MoreLink">
+                                                    <span ng-repeat="videoTag in videoSlider.tags"
+                                                        ng-bind="'#'+videoTag "></span>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    
+
+
+                    
+
+
+                </div>
+
+                <div class="container"  >
+                    <div style="position: relative; top: -32px;" ng-if="isShownSeeAll" >
+                        <a target="_self" href="/" style="font-size: large;display: inline; position: relative; top: 6px;">
+                            <img src="/static/cdi_iprep/images/arrow-left.svg" alt="back">
+                        </a>
+                        <div style="display: inline; position: relative; top: -19px; left: 33px; white-space: pre-line">
+                            <span style="font-size: 18px; font-weight: 500; color: #212121;"> {{!seeAllCategoryName}}</span>
+                        </div>
+                        <div style="display: inline;display: inline;position: relative;top: -48px;">
+                        
+                        </div>
+                    </div>
+
+                    <div id="tsN_main" ng-if="isShownSeeAll">
+                        
+                            <div class="tsN_rgt_List">
+                                <div class="tsN_IconNav" ng-init="showSearch = true;">
+                                    <span class="H_container ">
+                                    </span>
+                                    <div class="srch_open" id="Slide_Div" ng-show="showSearch" style="box-shadow: none; margin-top: 22%; border-bottom: 1px solid #DEDEDE;">
+                                        <form class="mbH_exam_search">
+                                            <div class="add-on" style="display: flex;">
+                                                <input type="text" ng-show="!showCategoryData" class="form-control mbH_examCourseBox" style="width: 98%; margin-right: 1%; background-color: #F8F8F8; height: 42px; font-size: 12px; border-radius: 4px; margin-left: 16px;" placeholder="Search iPrep"
+                                                    ng-model="examSearchTextHead"
+                                                    ng-keyup="examAjaxSearchHead(examSearchTextHead)">
+                                                
+                                                <input type="text" ng-show="showCategoryData" class="form-control mbH_examCourseBox" style="width: 100%; margin-right: 1%; background-color: #F8F8F8; border-radius: 4px;" placeholder="Search iPrep"
+                                                ng-model="examSearchTextHead"
+                                                ng-keyup="examAjaxSearchHead(examSearchTextHead)">
+
+                                                <div class="testS_examSearch_list">
+                                                    <div ng-show="examSearchLoadingHead">
+                                                        <img class="searchLoaderImg lozad"
+                                                            data-src="/static/images/mobile_header/loading.gif"
+                                                            alt="loader_img">
+                                                    </div>
+                                                    <div ng-show="examSearchStatusHead && !examSearchLoadingHead">
+                                                        <ul class="mbH_Exam_nameList" ng-show="searchExamResultHead.length > 0">
+                                                            <li ng-repeat='list in searchExamResultHead' class="Exam_name_li"
+                                                                data-value="{{!list.name}}"><a target="_self"
+                                                                    ng-href="{{!list.url}}"><img ng-src="{{!list.image_url}}"
+                                                                        alt="icon"
+                                                                        class="img-responsive lozad">{{!list.name}}</a></li>
+                                                        </ul>
+                                                        <ul class="mbH_Exam_nameList" ng-show="showNoDataInSearchResult">
+                                                            <li class="Exam_name_li" data-value="{{!list.name}}">No Result</li>
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </form>
+                                    </div>
+                                    <span class="tsN_lang" style="display: none;">
+                                        <a href="" class="changeLang tsN_eng"></a>
+                                        <a href="" class="changeLang tsN_hindi" style="display: none;"></a>
+                                    </span>
+                                </div>
+                            </div>
+                        
+    
+                    </div> 
+
+
+
+                    <div id="popular_exam_tracker"></div>
+                    
+                     <div class="row" ng-if="firebaseData.length > 0" ng-show="!showCategoryData && !isShownSeeAll" ng-repeat="data in firebaseData">
                         <div class="col-xs-8 col-sm-8">
                             <p class="text-center Nw_mbH-heading" style="text-align: inherit;">{{!data[0].name}}</p>
                         </div>
-                        <div class="col-xs-3 col-sm-3">
-                            <p class="text-center Nw_mbH-heading" style="text-align: inherit; color: #0077FF; font-size: 10px; display: flex; justify-content: flex-end;">Explore More</p>
-
+                        <div class="col-xs-4 col-sm-3" ng-if="data[0].name == 'Popular exams'" ng-click="showAllData(data[0].name);">
+                            <p class="text-center Nw_mbH-heading" style="text-align: inherit; color: #0077FF; font-size: 10px; display: flex; justify-content: flex-end;">Explore More</p>                        
                         </div>
-                        <div class="col-xs-6 col-sm-5" ng-repeat="categories in data[0].sub_category">
+                        <div class="col-xs-4 col-sm-3" ng-if="data[0].name != 'Popular exams'" ng-click="showAllData(data[0].name);">
+                            <p class="text-center Nw_mbH-heading" style="text-align: inherit; color: #0077FF; font-size: 10px; display: flex; justify-content: flex-end;">See All</p>                        
+                        </div>
+
+                        <div class="col-xs-6 col-sm-6" style="width: 48%;" ng-repeat="categories in data[0].sub_category">
                             <a target="_self" ng-href="{{!categories.href}}" class="Nw_ExmPopular">
                                 <span class="Nw_ExmPoprIcon">
                                     <img class="img-responsive lozad" data-src="{{!categories.icon}}" alt="exam icon">
@@ -545,21 +651,30 @@
                                     <p ng-bind="categories.name"></p>
                                     <p style="font-size: 12px; color: #9E9E9E;">&nbsp; </p>
                                     
-                                    
                                 </span>                               
                             </a>
                         </div>
                     </div> 
 
                     
+                    <div class="row" style="margin-top: 5%;" ng-show="isShownSeeAll && !showCategoryData && data[0].name == seeAllCategoryName"
+                         ng-repeat="data in firebaseData">
+                        <div class="col-xs-12 col-sm-12" ng-repeat="categories in data[0].sub_category">
+                            <a target="_self" ng-href="{{!categories.href}}" class="Nw_ExmPopular">
+                                <span class="Nw_ExmPoprIcon">
+                                    <img class="img-responsive lozad" data-src="{{!categories.icon}}" alt="exam icon">
+                                </span>
+                                <span class="Nw_ExmPopr-Name">
+                                    <p ng-bind="categories.name"></p>
+                                    <p style="font-size: 12px; color: #9E9E9E;">&nbsp; </p>
+                                    
+                                </span>                               
+                            </a>
+                        </div>
+                    </div> 
+ 
 
 
-
-                    
-
-                 
-                    
-                    
                     <div class="row" ng-if="videoSliderData.length > 0">
                         <div class="col-xs-12 col-sm-12">
                             <h4 class="text-center Nw_mbH-heading"
