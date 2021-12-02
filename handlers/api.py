@@ -6487,12 +6487,14 @@ class SocialSigninCredentials(BaseHandler):
 
         return self.write_api_response(response_ds)
 
-# Create ticket in leadsquared
 class GenLeadsquaredLead(BaseHandler):
+    '''
+    Class having APIs to create various tickets for leadsquared
+    '''
     async def post(self):    
-        page = self.get_argument('page', None)
+        action = self.get_body_argument('action', None)
 
-        if page == 'whitelable_enquiry':
+        if action == 'whitelabel_enquiry':
             name = self.get_body_argument("name")
             email = self.get_body_argument("email")
             phone = self.get_body_argument("phone")
@@ -6509,7 +6511,7 @@ class GenLeadsquaredLead(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 q = 'SELECT key_name, key_value FROM eg_cached_data_per_portal WHERE origin_wl_id = $1 AND key_name = ANY($2::TEXT[]);'
                 result = await connection.fetch(q, self.eg_hosttable_prefix, ['leadsquared_access_key', 'leadsquared_secret_key'])
-        
+
             leadsqured_keys = dict()
             for res in result :
                 leadsqured_keys[res['key_name']] = res['key_value']
@@ -6561,10 +6563,13 @@ class GenLeadsquaredLead(BaseHandler):
             }
 
             async with aiohttp.ClientSession() as session:
-                await session.post(url, headers = headers, data = escape.json_encode(data))
-                
+                resp = await session.post(url, headers = headers, data = escape.json_encode(data))
+                if resp.status != 200:
+                    # Error handling documentation reference: https://apidocs.leadsquared.com/error-handling/
+                    resp_json = await resp.json()
+                    return self.write_api_response("", False, resp_json['ExceptionMessage'])
             return self.write_api_response(1)
-            
+
         else:
             return self.write_api_response("", False, "Invalid request!")
 

@@ -101,6 +101,7 @@ jQuery(document).ready(function($) {
 		let form_submit_btn = $("#whitelabel_enquiry_form button[type='submit']");
 		form_submit_btn.attr('disabled', true);
 		let postData = {
+			action: "whitelabel_enquiry",
 			name: $('#name').val(),
 			email: $('#email').val(),
 			phone: $('#mobile').val(),
@@ -114,7 +115,7 @@ jQuery(document).ready(function($) {
 			utm_campaign: url_param.utm_campaign ? url_param.utm_campaign : 'Organic Search',
 			mx_Source_URL: window.location.href
 		};
-		let url = '/api/v1/gen_leadsquared_lead?page=whitelable_enquiry';
+		let url = '/api/v1/gen_leadsquared_lead';
 		let response_message = '';
 		$('.alert').removeClass('alert-success');
 		$('.alert').removeClass('alert-danger');
