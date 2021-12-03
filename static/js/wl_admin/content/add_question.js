@@ -359,13 +359,13 @@ function add_template_4() {
     $('#add_another_option').hide();
 }
 
-function add_template_5() {
-    var html = `
-    <div class="form-group row">
-        <label class="col-md-3 col-form-label" for="ans">
+function add_template_5() { 
+    let html = `
+    <div>
+        <div class="textbox_heading">
             <button class="btn btn-sm btn-danger" type="button" disabled>ANSWER :</button>
-        </label>
-        <div class="col-md-9" style="text-align: left;">
+        </div>
+        <div style="text-align: left;">
             <div class="answer_inputarea">
                 <textarea placeholder="Enter the Subjective Answer" name="ans" id="ans" required></textarea>
             </div>
@@ -374,7 +374,7 @@ function add_template_5() {
     </div>`;
     $('#add_options').html("");
     $(".answer").html(html);
-    $(".answer").css({ "padding-left": "10%", "padding-right": "10%" });
+    $(".answer").css({ "padding-left": "20%", "padding-right": "20%" });
     init_trumbowyg(['#editable-passage', '#editable-question', '#editable-explanation', '#editable-explanation-passage', '#ans']);
     $('#add_another_option').hide();
 }
