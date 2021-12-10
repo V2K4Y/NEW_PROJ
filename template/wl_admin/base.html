@@ -297,18 +297,25 @@
                     <li class="nav-item nav-dropdown">
                         <a class="nav-title nav-link nav-dropdown-toggle" href="#">Customize Website</a>
                         <ul class="nav-dropdown-items">
-                            <li class="nav-item">
-                                <a class="nav-link" href="/wl_admin/customize_website/homepage">
-                                    <i class="nav-icon icon-home"></i>Customize Homepage
+                            <li class="nav-item nav-dropdown">
+                                <a class="nav-link nav-dropdown-toggle" href="#">
+                                    <i class="nav-icon fa fa-edit"></i>Customize Web Pages
                                 </a>
+                                <ul class="nav-dropdown-items">
+                                    <li class="nav-item">
+                                        <a class="nav-link" id="customize_homepage" href="/wl_admin/customize_website/customize_web_pages?action=render_customize_homepage">
+                                            <i class="nav-icon icon-home"></i>Customize Homepage
+                                        </a>
+                                    </li>
+                                    {% if rdata['ft_allow_l2_single'] %}
+                                    <li class="nav-item">
+                                        <a class="nav-link" id="customize_exampage" href="/wl_admin/customize_website/customize_web_pages?action=render_customize_exampage">
+                                            <i class="nav-icon icon-layers"></i>Customize Exampage
+                                        </a>
+                                    </li>
+                                    {% end %}
+                                </ul>
                             </li>
-                            {% if rdata['ft_allow_l2_single'] %}
-                            <li class="nav-item">
-                                <a class="nav-link" href="/wl_admin/customize_website/l2_singlepage">
-                                    <i class="nav-icon icon-layers"></i>Customize Exampage
-                                </a>
-                            </li>
-                            {% end %}
                             {% if rdata.get('whitelabel_priviledge_client') %}
                             <li class="nav-item">
                                 <a class="nav-link" href="/api/v1/wl_admin/ajax_current_affairs">
