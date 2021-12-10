@@ -4509,12 +4509,12 @@ class GlobalTagging(BaseHandler):
 
 class ActivateAllTests(BaseHandler):
     @privdomainauthenticated
-    @techTeam
+    @salesTeam
     def get(self):
         return self.render("admin/activate_all_tests.html")
 
     @privdomainauthenticated
-    @techTeam
+    @salesTeam
     async def post(self):
         wl_client_id = int(self.get_body_argument('wl_client_id'))
         user_email = await self.sanitize_input(self.get_body_argument('user_email'))
@@ -4549,6 +4549,13 @@ class ActivateAllTests(BaseHandler):
                 transaction_id = await connection.fetchval(q, user_id, package_id, txnid, txnid, gateway_type, amount, xda_device_id)
                 q = "INSERT INTO eg_%s_user_id_package_map (user_id, package_id, transaction_id) VALUES ($1, $2, $3);" % wl_client_id
                 await connection.execute(q, user_id, package_id, transaction_id)
+
+                q = '''
+                    INSERT INTO eg_tracking_activate_all_tests
+                        (user_id, wl_origin_id, user_id_activated)
+                    VALUES ($1, $2, $3);
+                    '''
+                await connection.execute(q, self.current_user, wl_client_id, user_id)
 
         return self.write_api_response(1)
 

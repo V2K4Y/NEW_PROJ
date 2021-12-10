@@ -2957,6 +2957,26 @@ CREATE TABLE eg_global_question_tag_mapping (
     UNIQUE (l5_id, sec_id, q_id, lang_id)
 );
 '''
+
+'''
+This table is used to monitor which user has activated all tests for which portal and user.
+    • user_id                   : Store id of user who activated all tests.
+    • wl_origin_id              : Store the client id.
+    • user_id_activated         : Store id of user for whom all tests are activated.
+    • date_created              : Date at which all tests are activated.
+'''
+eg_tracking_activate_all_tests = '''
+CREATE TABLE eg_tracking_activate_all_tests (
+    ID SERIAL NOT NULL,
+    user_id INTEGER NOT NULL,
+    wl_origin_id INTEGER NOT NULL,
+    user_id_activated INTEGER NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (user_id) REFERENCES eg_1_users(ID)
+    FOREIGN KEY (wl_origin_id) REFERENCES eg_whitelabel_clients(ID),
+);
+'''
 ######################################### UPCOMING EXAMS TABLES ################################################
 
 '''
@@ -3906,6 +3926,7 @@ async def addMainTables(pool):
             await connection.execute(eg_tracking_l2_single_page_details)
             await connection.execute(eg_tracking_question_deletion)
             await connection.execute(eg_tracking_test_visibility_and_pricing_update)
+            await connection.execute(eg_tracking_activate_all_tests)
             await connection.execute(eg_dtc_question_origin_source)
             await connection.execute(eg_user_tracking_for_update_solution)
             await connection.execute(eg_analytics_android_app_rating)
