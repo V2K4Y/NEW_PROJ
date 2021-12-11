@@ -843,17 +843,21 @@ function updateQuestions(tag_row, sec_index, show_next_available_passage_group_q
     let selected_l3_exams = [];
     let selected_l2_exams = [];
     if (!$(`#check_all_exam_${sec_index}`).prop('checked')) {
-        for (let i = 0; i <= SEC_LEVEL_ROW_COUNT; i++) {
-            if ($(`#check_all_L2_${i}_${sec_index}`).is(":checked")) {
-                selected_l2_exams.push(parseInt($(`select[name=selected_l2_exams_${i}_${sec_index}]`).val()));
-            } else if ($(`#check_all_L3_${i}_${sec_index}`).is(":checked")) {
-                selected_l3_exams.push(parseInt($(`select[name=selected_l3_exams_${i}_${sec_index}]`).val()));
-            } else { 
-                $(`select[name=selected_l4_exams_${i}_${sec_index}]`).each(function() {
-                    selected_l4_exams.concat($(this).val().map(Number));
-                });
+        $.each($(`input[name="selected_levels_in_section_${sec_index}"]`), function (elem_index, elem) { 
+            let selected_l4_exams_in_row = $(`select[name=selected_l4_exams_${elem.value}_${sec_index}]`).val();
+            let selected_l3_exams_in_row = $(`select[name=selected_l3_exams_${elem.value}_${sec_index}]`).val();
+            let selected_l2_exams_in_row = $(`select[name=selected_l2_exams_${elem.value}_${sec_index}]`).val();
+    
+            if (selected_l4_exams_in_row !== null && selected_l4_exams_in_row.length) {
+                selected_l4_exams = selected_l4_exams.concat(selected_l4_exams_in_row.map(Number));
             }
-        }
+            else if (selected_l3_exams_in_row !== null) {
+                selected_l3_exams.push(parseInt(selected_l3_exams_in_row));
+            }
+            else if (selected_l2_exams_in_row !== null) {
+                selected_l2_exams.push(parseInt(selected_l2_exams_in_row));
+            }
+        });
     }
     let difficulty_level = $(`#que_difficulty_${tag_row}`).val();
     let lang_supported = $('#lang_supported').val();
