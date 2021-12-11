@@ -10302,12 +10302,15 @@ class CustomizeWebPages(BaseHandler):
             'archived': 5
         }
 
-    @userLevel5
+    @userLevel8
     async def get(self):
         action = self.get_argument("action")
 
         if action == 'render_customize_homepage':
-            return self.render("wl_admin/customize_website/homepage.html", rdata=self.eg_hosttable_meta)
+            if self.access_level < 6:
+                return self.render("wl_admin/customize_website/homepage.html", rdata=self.eg_hosttable_meta)
+            else:
+                raise HTTPError(403, "Not admin authenticated")
 
         elif action == 'render_customize_exampage':
             return self.render("wl_admin/customize_website/l2_singlepage.html", rdata = self.eg_hosttable_meta)
@@ -10535,7 +10538,7 @@ class CustomizeWebPages(BaseHandler):
                 }
                 return self.write_api_response(return_ds)
 
-    @userLevel5
+    @userLevel8
     async def post(self):
         def saveJSONFile(file_abspath, fl):
             with open(file_abspath, 'w', encoding='utf-8') as f:
