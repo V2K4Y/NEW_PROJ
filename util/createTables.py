@@ -250,7 +250,8 @@ CREATE TABLE eg_test_meta (
                                                         "difficulty_level": <int>,  # code of all selected qd_id
                                                         "total_questions_added": <int>,
                                                         "pos_marks": <float>,
-                                                        "neg_marks": <float>
+                                                        "neg_marks": <float>,
+                                                        "non_compulsory": <boolean>
                                                     }
                                                 ],
                                                 "selected_l2_id": [l2_ids],
@@ -267,6 +268,13 @@ CREATE TABLE eg_test_meta (
                                             },
                                     }
     • sec_timing_enabled          : Store the boolean value that section time will enable or not in any test that will be created by blueprint
+    • optional_sec_enabled        : Store the boolean value that optional section will be available or not in any test
+    • min_max_non_comp            : Store the total minimum and maximum non compulsory section in JSON format
+                                    e.g.
+                                    {
+                                        "mn_non_comp": <int>,
+                                        "mx_non_comp": <int>
+                                    }
     • duration                    : Store the duration of the test
     • lang_supported              : Store the ids of languages that the current blueprint is support
     • auto_created                : Store the boolean value if value is true the blueprint is created by tibbet feature otherwise created by blue print feature.
@@ -280,6 +288,8 @@ CREATE TABLE eg_topic_wise_test_configuration_blue_print (
     blueprint_name VARCHAR(255) NOT NULL,
     section_configuration TEXT NOT NULL,
     sec_timing_enabled BOOLEAN,
+    optional_sec_enabled BOOLEAN,
+    min_max_non_comp TEXT,
     duration INTEGER NOT NULL,
     lang_supported VARCHAR(255) NOT NULL,
     auto_created BOOLEAN,
