@@ -1090,7 +1090,7 @@ For testpackages that will be offered
         • PT_5 : Unlocks 1 L3
         • PT_6 : Unlocks all L0
         • PT_7 : Unlock multiple L3: All the Prelims exam in Banking & Insurance (L3_ids: 14672, 14670, 16760, 14676, 14678, 1815, 15821, 1753, 4210, 4273)
-        • PT_8 : Unlock multiple L0: Bank-Insurance-SSC-Railway (Type 1) : Client needed to allot different test limit on same
+        • PT_8 : Unlock multiple L0: Bank-Insurance-SSC-Railway (Type 1) : Client needed to allot different test limit on same (Prefere this pack type to unlock multiple L0 untill the PT_8 & PT_9 not get merged)
         • PT_9 : Unlock multiple L0: Bank-Insurance-SSC-Railway (Type 2) : Client needed to allot different test limit on same
         • PT_10: Unlock multiple L3: Unlock L3s for SBI Mains (L3_ids: 14677, 14679)
         • PT_11: Unlock multiple L2: Currently used for combo packs like IBPS SO + Infosys
