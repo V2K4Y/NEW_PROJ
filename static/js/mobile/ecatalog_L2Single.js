@@ -162,7 +162,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		}
 	}
 	$scope.client_features_configurations = {
-		"hide_header_exams_details": $scope.host_name === "testseries.gameacademy.in"
+		"hide_header_exams_details": $scope.host_name === "testseries.gameacademy.in",
+		"hide_test_taken_students_count" : ["testseriespoint.com", "testseries.ferenceo.com", "testseries.marvelprofs.com"].includes($scope.host_name)
 	}
 
 	let mi_pack_name = "Mock Interviews"
