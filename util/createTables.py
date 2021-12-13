@@ -1703,7 +1703,7 @@ CREATE TABLE eg_whitelabel_clients (
     ft_allow_sso BOOLEAN NOT NULL DEFAULT FALSE,
     ft_allow_l2_single BOOLEAN NOT NULL DEFAULT FALSE,
     ft_allow_package_l5_test_limit BOOLEAN NOT NULL DEFAULT FALSE,
-    show_poweredby BOOLEAN NOT NULL DEFAULT TRUE,
+    show_poweredby BOOLEAN NOT NULL DEFAULT FALSE,
     affiliate_id INTEGER NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
