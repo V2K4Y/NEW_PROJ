@@ -88,7 +88,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         [9921, 11867],
     ]
 
-    l2_based_combo_packages = [
+    multiple_l2_based_packages  = [
         [2136, 2144],
         [2169, 2171],
         [2263, 2265],
@@ -108,16 +108,16 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
     # Hence we are defining here exclusively such that its not part of the basic packages, but gets added to the list when we are updating for "priviledged_client"
     exclusive_priviledged_client_package_range = [
         *premium_packages,
-        *l2_based_combo_packages,   # L2 based combo packages : 'PT_11'
-        [2121, 2135],               # Combo/Tri L2 packages
-        [2145, 2153],               # Combo/Tri L2 packages
-        [2163, 2168],               # Combo/Tri L2 packages
-        [2172, 2183],               # Combo/Tri L2 packages
-        [2257, 2262],               # Combo/Tri L2 packages
-        [2266, 2292],               # Combo/Tri L2 packages
-        [2299, 2301],               # Combo/Tri L2 packages
-        [2306, 2320],               # Combo/Tri L2 packages
-        [3792, 3806],               # Combo/Tri L2 packages
+        *multiple_l2_based_packages,   # L2 based combo packages : 'PT_11'
+        [2121, 2135],                  # Combo/Tri L2 packages
+        [2145, 2153],                  # Combo/Tri L2 packages
+        [2163, 2168],                  # Combo/Tri L2 packages
+        [2172, 2183],                  # Combo/Tri L2 packages
+        [2257, 2262],                  # Combo/Tri L2 packages
+        [2266, 2292],                  # Combo/Tri L2 packages
+        [2299, 2301],                  # Combo/Tri L2 packages
+        [2306, 2320],                  # Combo/Tri L2 packages
+        [3792, 3806],                  # Combo/Tri L2 packages
         # Below are the L2 packages of validity 30, 90, 365 days for SNAP (l2_id: 8), TISS-NET (l2_id: 255), TISS-MAT (l2_id: 1909), NIMCET (l2_id: 255), JAIIB (l2_id: 2), IISER  (l2_id: 693), MHT CET - LLB (3 Years) (l2_id: 1710), CLAT (UG) (l2_id: 234), NEET MDS (298), NEET PG (1215), NEET UG (300), NCHM JEE (24), IIT JEE (290), BITSAT (289)
         # Currently its added because we are experimenting with custom L2 packages for them.
         [2398, 2398], [2619, 2619], [2687, 2687], [2689, 2689], [3046, 3046], [3124, 3124], [3342, 3342], [3407, 3407], [3409, 3409], [3754, 3754], [8690, 8690], [8737, 8737], [8907, 8907], [9056, 9056], [9118, 9118], [9467, 9469], [9472, 9474], [8481, 8481], [2566, 2566], [3290, 3290], [2566, 2566], [2625, 2625], [2725, 2725], [2916, 2916], [3290, 3290], [3348, 3348], [3444, 3444], [3624, 3624], [8481, 8481], [8885, 8887], [2561, 2561], [3285, 3285], [8883, 8883], [8744, 8744], [2536, 2536], [3260, 3260], [2553, 2553], [3277, 3277], [8381, 8381],
