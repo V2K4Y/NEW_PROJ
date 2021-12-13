@@ -339,17 +339,17 @@ function addSection() {
             html += getInputBox(input_name, text_visible, text_placeholder, type = "number");
         }
 
+        if ($('#enable_optional_sec').prop("checked")) {
+            // Mark as non-compulsory
+            input_name = `non_compulsory_${SEC_COUNT}`;
+            text_visible = `Mark as Non-Compulsory`;
+            html += getInputBox(input_name, text_visible, '', 'checkbox');
+        }
         if(MODE === null) {
             // Show shuffling only if test creation mode is old one.
             input_name = `disable_shuffling_${SEC_COUNT}`;
             text_visible = `Disable Shuffling`;
             html += getInputBox(input_name, text_visible, '', 'checkbox');
-            if ($('#enable_optional_sec').prop("checked")) {
-                // Mark as non-compulsory
-                input_name = `non_compulsory_${SEC_COUNT}`;
-                text_visible = `Mark as Non-Compulsory`;
-                html += getInputBox(input_name, text_visible, '', 'checkbox');
-            }
         } else {
             // Add Topic button
             html += `
@@ -1310,10 +1310,16 @@ function genrateSectionDataHtmlForTestConfiguration() {
         let test_sec_timing = PARSED_TEST_CONFIG_DATA.sec_timing || $('#enable_sec_timing').prop("checked");
         $('#duration').val(parseInt(PARSED_TEST_CONFIG_DATA.duration)/60);
         $('#lang_supported').val(test_lang_supported);
-        if(test_sec_timing) {
+        if (test_sec_timing) {
             if (!$('#enable_sec_timing').prop("checked")) { // Here we check this condition because user can already check this feature manually. If we click again then this feature will be disabled
                 $('#enable_sec_timing').trigger('click');
             }
+        }
+        if (PARSED_TEST_CONFIG_DATA.optional_sec === true) {
+            let min_max_non_comp = JSON.parse(PARSED_TEST_CONFIG_DATA.min_max_non_comp);
+            $('#enable_optional_sec').trigger('click');
+            $('#mn_non_comp').val(min_max_non_comp.mn_non_comp);
+            $('#mx_non_comp').val(min_max_non_comp.mx_non_comp);
         }
         let current_que_tag_row_index = QUE_TAG_COUNT;    // It is used for the count of available question tag rows added in all sections
         $.each(PARSED_TEST_CONFIG_DATA.sections, function(sec_index, sec_details) {
@@ -1351,7 +1357,6 @@ function genrateSectionDataHtmlForTestConfiguration() {
             });
             $(`#mark_neg_${current_sec_index}`).select2({ data: neg_marks_json});
 
-            let selected_source_exams = sec_details.selected_source_exams;
             let selected_l2_ids = sec_details.selected_l2_ids;
             let selected_l3_ids = sec_details.selected_l3_ids;
             let selected_l4_ids = sec_details.selected_l4_ids;
@@ -1365,6 +1370,11 @@ function genrateSectionDataHtmlForTestConfiguration() {
             if (test_sec_timing) {
                 let sec_time = selected_section_index_and_sec_details_mapping[current_sec_index]['sec_time'] !== undefined ? selected_section_index_and_sec_details_mapping[current_sec_index]['sec_time'] : (sec_details.sec_time / 60);
                 $(`#sec_time_${current_sec_index}`).val(sec_time).trigger('change');
+            }
+            if (PARSED_TEST_CONFIG_DATA.optional_sec === true) {
+                if (sec_details.non_compulsory === true) {
+                    $(`#non_compulsory_${current_sec_index}`).trigger('click');
+                }
             }
 
             for (let tag_row_index = 0; tag_row_index < sec_details.topic_tag.length; tag_row_index++) {

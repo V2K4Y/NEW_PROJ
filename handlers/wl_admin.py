@@ -2105,7 +2105,7 @@ class TaxonomyCreateL5(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT sec_timing_enabled, duration, lang_supported, section_configuration
+                    SELECT sec_timing_enabled, optional_sec_enabled, min_max_non_comp, duration, lang_supported, section_configuration
                     FROM eg_topic_wise_test_configuration_blue_print
                     WHERE ID = $1;
                     '''
@@ -2116,6 +2116,8 @@ class TaxonomyCreateL5(BaseHandler):
                     'lang_supported': db_result_test_config_data['lang_supported'],
                     'duration': db_result_test_config_data['duration'],
                     'sec_timing': db_result_test_config_data['sec_timing_enabled'],
+                    'optional_sec': db_result_test_config_data['optional_sec_enabled'],
+                    'min_max_non_comp': db_result_test_config_data['min_max_non_comp'],
                     'sections': db_result_test_config_data['section_configuration']
                 }
                 return self.write_api_response(response_ds)
@@ -2219,6 +2221,7 @@ class TaxonomyCreateL5(BaseHandler):
             lang_supported = list(map(int, self.get_arguments('lang_supported')))
             test_duration = int(self.get_body_argument('duration'))
             enable_sec_timing = self.get_body_argument('enable_sec_timing', None) == "1"
+            enable_optional_sec = self.get_body_argument('enable_optional_sec', None) == "1"
             # We save all form arguments sent in request and delete mode key from it, and add que_dist_data_json so that DynamicTestCreation can handle the request.
             body_arguments = dict((key, value[0].decode("utf-8")) for key, value in self.request.arguments.items())
             body_arguments['lang_supported'] = list(map(str, lang_supported))
@@ -2227,6 +2230,14 @@ class TaxonomyCreateL5(BaseHandler):
             blueprint_name = self.get_body_argument('test_name') if mode == 'test_by_question_topic' else self.get_body_argument('blueprint_name')
             del body_arguments['mode']
             question_from_selected_l4_ids = list()
+
+            min_max_non_comp = None
+            if enable_optional_sec:
+                min_max_non_comp = {
+                    "mn_non_comp": int(self.get_body_argument('mn_non_comp')),
+                    "mx_non_comp": int(self.get_body_argument('mx_non_comp'))
+                }
+                min_max_non_comp = escape.json_encode(min_max_non_comp)
 
             # CHECK 1: Verify all the keys in languages supported, with existing allowed
             for lang in lang_supported :
@@ -2300,6 +2311,10 @@ class TaxonomyCreateL5(BaseHandler):
                     sec_time = int(self.get_body_argument('sec_time_%s' % (sect_index)))
                     section_configuration[sect_index]['sec_time'] = sec_time
 
+                if enable_optional_sec:
+                    non_compulsory = self.get_body_argument('non_compulsory_%s' % (sect_index), None) == "1"
+                    section_configuration[sect_index]['non_compulsory'] = non_compulsory
+
                 section_configuration[sect_index]['sect_name'] = sect_name
                 section_configuration[sect_index]['pos_marks_list'] = pos_marks_list
                 section_configuration[sect_index]['neg_marks_list'] = neg_marks_list
@@ -2364,11 +2379,11 @@ class TaxonomyCreateL5(BaseHandler):
                 async with connection.transaction():
                     # Update eg_tests
                     q = '''
-                        INSERT INTO eg_topic_wise_test_configuration_blue_print (user_id, l3_id, blueprint_name, section_configuration, sec_timing_enabled, duration, lang_supported, auto_created)
-                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+                        INSERT INTO eg_topic_wise_test_configuration_blue_print (user_id, l3_id, blueprint_name, section_configuration, sec_timing_enabled, optional_sec_enabled, min_max_non_comp, duration, lang_supported, auto_created)
+                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
                         RETURNING ID;
                         '''
-                    blueprint_id = await connection.fetchval(q, self.current_user, L3_id, blueprint_name, section_configuration, enable_sec_timing, test_duration, escape.json_encode(lang_supported), auto_created)
+                    blueprint_id = await connection.fetchval(q, self.current_user, L3_id, blueprint_name, section_configuration, enable_sec_timing, enable_optional_sec, min_max_non_comp, test_duration, escape.json_encode(lang_supported), auto_created)
 
             if mode == 'create_blueprint':
                 if blueprint_id:
