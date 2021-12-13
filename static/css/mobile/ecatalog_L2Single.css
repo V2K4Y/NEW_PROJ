@@ -2429,3 +2429,8 @@ border-radius: 0;
 footer {
   display: none;
 }
+
+.exam_course_details{
+  display: flex;
+  justify-content: center;
+}
