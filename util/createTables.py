@@ -1718,8 +1718,16 @@ CREATE TABLE eg_whitelabel_clients (
 
 '''
 Optional key added in table:
+    • url_disclaimer
+        Used to save the URL of disclaimer page.
+    • url_terms_and_conditions
+        Used to save the URL of terms and conditions page.
+    • url_privacy_policy
+        Used to save the URL of privacy policy page.
     • url_refund_policy
         Used to save the URL of refund policy page.
+    • url_sitemap
+        Used to save the URL of sitemap page.
 '''
 
 eg_whitelabel_client_meta = '''
@@ -3970,9 +3978,6 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             ['logo_favicon', ''],
             ['url_about_us', ''],
             ['url_contact_us', ''],
-            ['url_disclaimer', ''],
-            ['url_terms_and_conditions', ''],
-            ['url_privacy_policy', ''],
             ['url_blog', ''],
             ['url_advertise_with_us', ''],
             ['android_main_app_url', ''],
@@ -3981,7 +3986,6 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             ['url_youtube', ''],
             ['url_linkedin', ''],
             ['url_instagram', ''],
-            ['url_sitemap', ''],
             ['payu_merchant_key', ''],
             ['payu_salt', ''],
             ['bank_ac_holder_name', ''],
