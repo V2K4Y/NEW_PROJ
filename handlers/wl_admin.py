@@ -2184,7 +2184,17 @@ class TaxonomyCreateL5(BaseHandler):
                     GROUP BY L2.ID, L4.parent_id;
                     '''
                 db_result_l2_details = await connection.fetch(q, l4_ids)
-            response_ds = {_['l2_id']: {'l2_data': [{'id': _['l2_id'], 'text': _['exam_name']}], 'l3_id': _['l3_id'], 'l4_ids': _['l4_ids']} for _ in db_result_l2_details}
+            response_ds = dict()
+            for row in db_result_l2_details:
+                if row['l2_id'] not in response_ds:
+                    response_ds[row['l2_id']] = dict()
+                if 'L3' not in response_ds[row['l2_id']]:
+                    response_ds[row['l2_id']]['L3'] = dict()
+                if row['l3_id'] not in response_ds[row['l2_id']]['L3']:
+                    response_ds[row['l2_id']]['L3'][row['l3_id']] = dict()
+
+                response_ds[row['l2_id']]['l2_data'] = [{'id': row['l2_id'], 'text': row['exam_name']}]
+                response_ds[row['l2_id']]['L3'][row['l3_id']] = row['l4_ids']
             return self.write_api_response(response_ds)
 
     @userLevel7
