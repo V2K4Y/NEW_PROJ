@@ -1446,20 +1446,22 @@ function genrateSectionDataHtmlForTestConfiguration() {
                             async: false
                         }).done(function(resp) {
                             $.each(resp.result.data, function(l2_id, l2_details) {
-                                if(l4_tag_count !== 0) {
-                                    $(`#add_more_L4`).trigger('click');
-                                }
-                                let l2_exams_select_node = `#select_l2_exams_${l4_tag_count}_${current_sec_index}`;
-                                let l3_exams_select_node = `#select_l3_exams_${l4_tag_count}_${current_sec_index}`;
-                                let l4_exams_select_node = `#select_l4_exams_${l4_tag_count}_${current_sec_index}`;
-                                initializeSectionalL2ExamSelect2(
-                                    l2_exams_select_node,
-                                    data = l2_details['l2_data']
-                                );
-                                $(l2_exams_select_node).val(l2_id).trigger('change');
-                                $(l3_exams_select_node).val(l2_details['l3_id']).trigger('change');
-                                $(l4_exams_select_node).val(l2_details['l4_ids']).trigger('change');
-                                l4_tag_count += 1;
+                                $.each(l2_details.L3, function (l3_id, l4_ids) { 
+                                    if(l4_tag_count !== 0) {
+                                        $(`#add_more_L4`).trigger('click');
+                                    }
+                                    let l2_exams_select_node = `#select_l2_exams_${l4_tag_count}_${current_sec_index}`;
+                                    let l3_exams_select_node = `#select_l3_exams_${l4_tag_count}_${current_sec_index}`;
+                                    let l4_exams_select_node = `#select_l4_exams_${l4_tag_count}_${current_sec_index}`;
+                                    initializeSectionalL2ExamSelect2(
+                                        l2_exams_select_node,
+                                        data = l2_details['l2_data']
+                                    );
+                                    $(l2_exams_select_node).val(l2_id).trigger('change');
+                                    $(l3_exams_select_node).val(l3_id).trigger('change');
+                                    $(l4_exams_select_node).val(l4_ids).trigger('change');
+                                    l4_tag_count += 1;
+                                });
                             });
                         });
                     }
