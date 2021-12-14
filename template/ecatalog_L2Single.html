@@ -215,7 +215,12 @@
 									</div>
 								</div>
 								<div ng-show="sub_data.mt_coming && (moreValue || (sub_data.L4.length < 11 && sub_data.L4.length > 0))">
-									<span class="text-center font-weight-bold"><h4><b ng-bind='vernacularStaticTextContent["more_text_block"][0]'></b></h4></span>
+									<span class="text-center font-weight-bold">
+										<h4>
+											<a ng-if="is_priveledged_client" href="https://docs.google.com/forms/d/e/1FAIpQLSca_FQfSHGPAm0Ue9gS8mI4KUB1JVM9dD0RH4WOB1-NAvhALg/viewform" target="_blank"><b ng-bind='vernacularStaticTextContent["more_text_block"][4]'></b></a>
+											<b ng-if="!is_priveledged_client" ng-bind='vernacularStaticTextContent["more_text_block"][0]'></b>
+										</h4>
+									</span>
 								</div>
 								<div class="test_exam_load_more" ng-if="(sub_data.L4.length > 10)" ng-click="show_all_data();updateCord();" ng-show="moreValue == false">
 									<a href="" id="loadMore_test">{{!vernacularStaticTextContent["more_text_block"][1]}}<span ng-bind="sub_data.L4.length - 10"></span> <span ng-bind='vernacularStaticTextContent["more_text_block"][2]'></span><span ng-if="sub_data.L4.length > 11">s</span> +</a>

@@ -5,6 +5,7 @@ TestSeries.controller('SingleCtrl', ['$scope', '$http', '$rootScope', function($
 	$scope.showData = {};
 	$scope.currentIndex = 0;
 	$scope.ajaxLoading = true;
+	$scope.whitelabel_priviledge_client = WHITELABEL_PRIVILEDGE_CLIENT;
 
 	$scope.load = function () {
 		$scope.getData();
