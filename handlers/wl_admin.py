@@ -6637,6 +6637,14 @@ class ImportFromEduGorilla(BaseHandler):
             raise HTTPError(500)
         else:
             await chain_subscribe(self.settings['pool'], self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix, data)
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        INSERT INTO eg_whitelabel_client_features (client_id, meta_key, meta_value)
+                        VALUES ($1, $2, $3)
+                        ON CONFLICT DO NOTHING;
+                        '''
+                    await connection.execute(q, self.eg_hosttable_prefix, 'ft_update_sitemap', '1')
             return self.write("1")
 
 
@@ -6854,6 +6862,14 @@ class ContentUnsubscribe(BaseHandler):
         if data:
             parent_recursive_delete_happened = await chain_delete(self.settings['pool'], self.eg_hosttable_prefix, data)
             resp['status'] = 1
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        INSERT INTO eg_whitelabel_client_features (client_id, meta_key, meta_value)
+                        VALUES ($1, $2, $3)
+                        ON CONFLICT DO NOTHING;
+                        '''
+                    await connection.execute(q, self.eg_hosttable_prefix, 'ft_update_sitemap', '1')
             if parent_recursive_delete_happened:
                 # In general page is not reloaded when a delete button is triggered, so that user can delete in continuity.
                 # However, in some cases when parents also start getting deleted, then page reload gets triggered.

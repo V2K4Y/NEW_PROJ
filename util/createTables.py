@@ -1782,12 +1782,6 @@ Currently below are the defined feature keys:
             Presence of this key in this table would prevent the user to give a test multiple times.
             Value of this key is of no importance.
 
-    • ft_allow_sitemap
-        Feature (ft) allow sitemap
-        Idea:
-            Presence of this key in this table would allow to create & update sitemap of the wl_client.
-            Value of this key is of no importance.
-
     • ft_allow_coupon_menu
         Feature (ft) allow coupon menu
         Idea:
@@ -1876,6 +1870,11 @@ Currently below are the defined feature keys:
         Idea:
             Presence of this key in table would enable the live classes features. Its meta value, decides how many active schedules can exist in the table "eg_zoom_scheduled_live_classes" for a client.
             If user tries to schedule live classes more than its value, an error will be shown requesting the user to get the quota increased.
+
+    • ft_update_sitemap
+        Idea:
+            Presence of this key in this table would allow to create & update sitemap of the wl_client.
+            This key is added to table when client Import or Unsubscribe exams from wl_admin panel.
 '''
 eg_whitelabel_client_features = '''
 CREATE TABLE eg_whitelabel_client_features (

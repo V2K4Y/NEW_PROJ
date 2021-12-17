@@ -74,11 +74,10 @@ async def main():
         q = '''
             SELECT EWCF.client_id AS id, EWC.fqdn AS base_url
             FROM eg_whitelabel_client_features AS EWCF
-            INNER JOIN eg_whitelabel_clients AS EWC ON EWC.ID=EWCF.client_id
-            WHERE EWCF.meta_key ='ft_allow_sitemap';
+            INNER JOIN eg_whitelabel_clients AS EWC ON EWC.ID = EWCF.client_id
+            WHERE EWCF.meta_key = $1 and EWCF.meta_value = $2;
             '''
-        wl_clients = await connection.fetch(q)
-    
+        wl_clients = await connection.fetch(q, 'ft_update_sitemap', '1')
 
     # Site Map for Each Client
     for wlc in wl_clients:
@@ -181,6 +180,10 @@ async def main():
             async with connection.transaction():
                 q = "UPDATE eg_whitelabel_client_meta SET meta_value=$1 WHERE client_id=$2 AND meta_key ='url_sitemap';"
                 await connection.execute(q, url_sitemap_value, wlc['id'])
+
+                q = "DELETE FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
+                await connection.execute(q, wlc['id'], 'ft_update_sitemap')
+
 
 if __name__ == '__main__':
     loop = asyncio.get_event_loop()
