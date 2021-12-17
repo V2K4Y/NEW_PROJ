@@ -840,6 +840,7 @@ class ExamArticle(BaseHandler):
     async def get(self, url_slug):
         action = self.get_argument('action', None)
         pextn = self.get_argument('pextn', None)       # This argument is used and set as 'true' when the page is opened in Android
+        render = self.get_argument('render', None)
         if action is None:
             async with self.settings['pool'].acquire() as connection:
                 q = '''
@@ -855,8 +856,8 @@ class ExamArticle(BaseHandler):
             if db_result:
                 l2_url = '/tests/%s/%s' % (db_result['l2_id'], seo_transform(db_result['l2_name']))
 
-                # If article is not published then we redirect to respective L2 page
-                if db_result['visibility'] != 9:
+                # If article is not published and not open in preview mode then we redirect to respective L2 page
+                if db_result['visibility'] != 9 and render != 'preview':
                     return self.redirect(l2_url)
 
                 data = {
@@ -887,20 +888,22 @@ class ExamArticle(BaseHandler):
             if not url_slug:
                 return self.write_api_response('', False, 'Not found article ')
 
+            mod_optional_q = ' AND visibility = 9' if render != 'preview' else ''
+
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT post_title, post_sidebar_title, post_body, seo_post_title, meta_tags_data, last_update::TEXT
                     FROM eg_l2_exam_article_data
-                    WHERE post_url_slug = $1 AND visibility = 9;
-                    '''
+                    WHERE post_url_slug = $1 %s;
+                    ''' % mod_optional_q
                 db_result_article_details = await connection.fetchrow(q, url_slug)
 
                 if get_l2_article_links:
                     q = '''
                         SELECT post_title, post_url_slug, post_sidebar_title
                         FROM eg_l2_exam_article_data
-                        WHERE l2_id = (SELECT ELEAD.l2_id FROM eg_l2_exam_article_data AS ELEAD WHERE ELEAD.post_url_slug = $1 limit 1) AND visibility = 9 ORDER BY popularity;
-                        '''
+                        WHERE l2_id = (SELECT ELEAD.l2_id FROM eg_l2_exam_article_data AS ELEAD WHERE ELEAD.post_url_slug = $1 limit 1) %s ORDER BY popularity;
+                        ''' % mod_optional_q
                     db_result_article_links = await connection.fetch(q, url_slug)
 
             

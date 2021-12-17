@@ -10432,15 +10432,15 @@ class CustomizeWebPages(BaseHandler):
                 async with self.settings['pool'].acquire() as connection:
                     # Get all articles available in the L2
                     q = '''
-                        SELECT ID, post_title, visibility::INT, last_update::TEXT, COUNT(1) OVER() AS total_row_count
+                        SELECT ID, post_title, visibility::INT, last_update::TEXT, COUNT(1) OVER() AS total_row_count, post_url_slug
                         FROM eg_l2_exam_article_data
                         WHERE l2_id = $1 AND visibility != 3
                         ORDER BY popularity;
                         '''
-                    articles_data_db = await connection.fetch(q, l2_id)
+                    db_result_articles_data = await connection.fetch(q, l2_id)
 
                 response_ds = dict()
-                response_ds['paged_results'] = [[_['id'], _['post_title'], _['visibility'], _['last_update']] for _ in articles_data_db]
+                response_ds['paged_results'] = [[_['id'], _['post_title'], _['visibility'], _['last_update'], _['post_url_slug']] for _ in db_result_articles_data]
 
             if article_id:
                 article_id = int(article_id)
@@ -10451,9 +10451,9 @@ class CustomizeWebPages(BaseHandler):
                         FROM eg_l2_exam_article_data
                         WHERE ID = $1;
                         '''
-                    articles_data_db = await connection.fetchrow(q, article_id)
+                    db_result_articles_data = await connection.fetchrow(q, article_id)
 
-                response_ds = [articles_data_db['post_title'], articles_data_db['post_sidebar_title'], articles_data_db['post_body'], articles_data_db['meta_tags_data'], articles_data_db['post_url_slug'], articles_data_db['seo_post_title']]
+                response_ds = [db_result_articles_data['post_title'], db_result_articles_data['post_sidebar_title'], db_result_articles_data['post_body'], db_result_articles_data['meta_tags_data'], db_result_articles_data['post_url_slug'], db_result_articles_data['seo_post_title']]
             return self.write_api_response(response_ds)
 
         elif action == 'get_faq_data':
