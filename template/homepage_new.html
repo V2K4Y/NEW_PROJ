@@ -285,7 +285,7 @@
 						<div class="tab-content jp_content" ng-show="showVerticleData">
 							<div class="tab-pane fade in active" ng-repeat="l1Name in vDataL0.L1" >
 								<a class="col-sm-12 col-md-12 ExamName_NwH" ng-click="fetchSingleL1ExamData($index, vDataL0Index); toggleShowAndHideL1Exams(this); collapsed=!collapsed"  ng-model="collapsed" style="cursor: pointer;">
-									<span class="NwH_YtName"><h4><b ng-bind="l1Name.name"></b></h4></span>
+									<span class="NwH_YtName"><h4><p ng-bind="l1Name.name"></p></h4></span>
 									<span class="NwH_arrow"><i ng-class="collapsed ? 'fa fa-caret-up' : 'fa fa-caret-down'" aria-hidden="true"></i></span>
 								</a>
 								<div class="col-sm-12 col-md-12 ">
