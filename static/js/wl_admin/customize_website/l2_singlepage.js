@@ -3,7 +3,7 @@
 let CLIENT_JSON_BASE_FOLDER = null;     // Base JSON folder path will be used to form the full path of the JSON using the L2 id
 let NAME_SEPARATORS = ` &nbsp;<i class="icons cui-chevron-right"></i>&nbsp; `;    // The separators used for separating level names showing their location
 let PRIVILEDGE_CLIENT = false;
-let URL_SLUG_PREFIX = "https://testseries.edugorilla.com/exam-info/";
+let URL_SLUG_PREFIX = `${window.location.origin}/exam-info/`;
 
 const CONST_SEC = 1000;
 const CONST_MIN = CONST_SEC*60;
@@ -186,7 +186,7 @@ function examDetails(l2_id, l2_extra_info, current_page) {
             </div>`;
     $('#modal_exam_details .modal-content').html(html);
     $('#modal_exam_details').modal();
-    };
+}
 
 function submitExtraexamDetails(l2_id, extra_data_keys, current_page) {
     let form_handle = $('.extra_exam_input').parent().parent().parent();
@@ -1021,8 +1021,9 @@ function generateArticlesHtml(articles_data, l2_id, l2_name) {
                     <input style="display:none" value="${article[0]}">
                 </td>
                 <td style="display: flex; justify-content: space-between; ">
-                    <button class="btn" type="button" onclick="prepareArticleEditingCard(${l2_id}, ${article[0]}, true)"><i class="fa fa-pencil-square-o" style='align:center;font-size:24px;color:blue' aria-hidden="true"></i></button>
-                    <button class="btn" id="delete_btn" type="button" onclick="deleteArticle(${article[0]})" data-l2_id="${l2_id}" data-l2_name="${l2_name}"><i class="fa fa-trash-o"  style='align:center;font-size:24px;color:red' aria-hidden="true"></i></button>
+                    <button class="btn" type="button" onclick="prepareArticleEditingCard(${l2_id}, ${article[0]}, true);"><i class="fa fa-pencil-square-o" style='align:center; font-size:24px; color:blue;' aria-hidden="true"></i></button>
+                    <button class="btn" id="delete_btn" type="button" onclick="deleteArticle(${article[0]});" data-l2_id="${l2_id}" data-l2_name="${l2_name}"><i class="fa fa-trash-o" style='align:center; font-size:24px; color:red;' aria-hidden="true"></i></button>
+                    <button class="btn" type="button" title="Article Preview" style="margin-left: 5px;" onclick="previewArticle('${article[4]}');"><i class="fa fa-external-link"  style='align:center; font-size:24px; color:blue;' aria-hidden="true"></i></button>
                     <input name="article_hidden_id" type="text" value="${article[0]}" style="display: none;">
                 </td>
                 <td style="vertical-align: inherit;">
@@ -1214,6 +1215,11 @@ function deleteArticle(article_id) {
             generateAlert(false, "Server Side Error.");
         })   
     }
+}
+
+function previewArticle(post_url_slug) {
+    // This function is used to open the article in preview mode 
+    window.open(`${URL_SLUG_PREFIX}${post_url_slug}?render=preview`);
 }
 
 function initializeSelectPicker() {

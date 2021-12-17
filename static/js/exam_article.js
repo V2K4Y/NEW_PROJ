@@ -18,12 +18,21 @@
 		// get sidebar links with article 
 		$scope.get_article_details = function (url_slug, article_slug = false, scroll=false) {
 			$scope.selected_article_slug = url_slug;
+			let url_all_params = new URLSearchParams(window.location.search);
+			let render = url_all_params.get('render');
 			let url = `/exam-info/${url_slug}?action=get_article_details`;
 			if (!article_slug) {
-				history.pushState({}, null, `/exam-info/${url_slug}`);
+				let page_url = `/exam-info/${url_slug}`;
+				if(render === 'preview') {
+					page_url += `?render=preview`;
+				}
+				history.pushState({}, null, page_url);
 			}
 			if (article_slug) {
 				url += "&get_l2_article_links=1";
+			}
+			if(render === 'preview') {
+				url += `&render=preview`;
 			}
 			if (scroll) {
 				scrollToSelectedArticle(url_slug);
