@@ -1,11 +1,11 @@
 "use strict";
 
-var NEW_CREATED_L5_DS = {};             // Used to capture the configuration of the newly created L5 at first step
-var BUCKET_L5_QDATA_MAP = {};           // Hold the store the raw QDATA string for the selected L5
-var L5_SELECTION_DS = {};               // Used to capture the question selection made for each L5
-var LANG_MAP = {};                      // Keeps the JSON data of language map obtained in API call
-var ROW_CBOX_FUNC_PREV_CALL_TIME = 0    // Usage is extensively documented in function "rowClickHighlightCheckbox()"
-
+let NEW_CREATED_L5_DS = {};             // Used to capture the configuration of the newly created L5 at first step
+let BUCKET_L5_QDATA_MAP = {};           // Hold the store the raw QDATA string for the selected L5
+let L5_SELECTION_DS = {};               // Used to capture the question selection made for each L5
+let LANG_MAP = {};                      // Keeps the JSON data of language map obtained in API call
+let ROW_CBOX_FUNC_PREV_CALL_TIME = 0;  // Usage is extensively documented in function "rowClickHighlightCheckbox()"
+let SEC_COUNT = 0;
 window.onload = init();
 
 function init() {
@@ -51,11 +51,26 @@ function nextButtonClick(curr_card_id) {
     }
     else if(curr_card_id == 'step_selected_l5_overview') {
         // Ensure form check before proceeding
-        var form_handle = $(`#${curr_card_id} form`);
+        let form_handle = $(`#${curr_card_id} form`);
         if (!form_handle[0].checkValidity() ) {
             form_handle.find(':submit').click();
             return;
         }
+
+        let curr_duration_min_value = 0;
+        if ($('#enable_sec_timing').prop("checked")) {
+            // When sectional timing is enabled, calculate from individual section time
+            for (let i = 0; i <= SEC_COUNT; ++i) {
+                let curr_sec_time_minutes = parseInt($(`input[name=sec_time_${i}]`).val());
+                curr_duration_min_value += curr_sec_time_minutes;
+            }
+        } else {
+            // When no sectional time enabled, directly convert the total time
+            curr_duration_min_value = parseInt($('#step_create_test input[name="duration"]').val());
+        }
+        
+        $('#step_create_test input[name="duration"]').val(curr_duration_min_value);
+        
         $(`#${curr_card_id}`).fadeOut(400, function() {
             changeStepInProgressBar(curr_card_id, 'step_final_test_overview');
             showFinalTestOverview();
@@ -94,25 +109,33 @@ function backButtonClick(curr_card_id) {
     }
 }
 
+function toggleTestDuration() {
+    $('#duration').parent().parent().toggle(600, function () {
+        // For form check to complete, its import to put a default value
+        $('#duration').val(0);
+    });
+}
+
 function addNewL5Section() {
     // General existing form checks
     if (!$('form')[0].checkValidity()) {
         $('form').find(':submit').click();
         return; 
     }
-    var sec_count = $('#new_l5_added_sections .card-body .row').length;
-    var max_allowed_sections = 10;
+    SEC_COUNT = $('#new_l5_added_sections .card-body .row').length;
+    let max_allowed_sections = 10;
     // First section click actions
-    if (sec_count == 0) {
+    if (SEC_COUNT == 0) {
         $('#infoModal').modal("show");                          // Show instructions in modal
         $('#lang_supported').attr("disabled", true);            // Disable further language selection
+        $('#enable_sec_timing').attr("disabled", true);         // Disable sectional timing toggle
         $('#add_section_btn_txt').html('Add more sections');    // Update the text for "Add Section"
         $('#new_l5_added_sections').fadeIn();                   // Unhide section card
     }
     // General section add
-    if (sec_count < max_allowed_sections) {
-        function getInputBox(class_name, input_name, text_visible, text_placeholder, type = 'text', min_val=0, max_val=5) {
-            var elem = "";
+    if (SEC_COUNT < max_allowed_sections) {
+        function getInputBox(class_name, input_name, text_visible, text_placeholder, type = 'text', min_val = 0, max_val = 5) {
+            let elem = "";
             if (type == 'text') {
                 // Required
                 elem = `<input class="form-control ${class_name}" type="text" name="${input_name}" placeholder="${text_placeholder}" required>`;
@@ -130,11 +153,11 @@ function addNewL5Section() {
                     ${elem}
                 </div>`;
         }
-        var selected_languages = getL5SelectedLanguages();
-        var html = "";
-        var input_name = null; var text_visible = null; var text_placeholder = null;
+        let selected_languages = getL5SelectedLanguages();
+        let html = "";
+        let input_name = null; var text_visible = null; var text_placeholder = null;
         $.each(selected_languages, function(_, lang_code) {
-            input_name = `sect_name_${sec_count}_${lang_code}`;
+            input_name = `sect_name_${SEC_COUNT}_${lang_code}`;
             text_visible = `${LANG_MAP[lang_code]['fullname']} Sect. Name`;
             text_placeholder = "Enter name";
             html += getInputBox('new_sect_name', input_name, text_visible, text_placeholder);
@@ -142,16 +165,23 @@ function addNewL5Section() {
 
         // +ve marks
         text_placeholder = "Enter Marks";
-        input_name = `mark_pos_${sec_count}`;
+        input_name = `mark_pos_${SEC_COUNT}`;
         text_visible = `+ve Mark (per question)`;
         html += getInputBox('new_sect_pos_marks', input_name, text_visible, text_placeholder, "number");
         // -ve marks
         text_placeholder = "Enter Marks";
-        input_name = `mark_neg_${sec_count}`;
+        input_name = `mark_neg_${SEC_COUNT}`;
         text_visible = `-ve Mark (per question)`;
         html += getInputBox('new_sect_neg_marks', input_name, text_visible, text_placeholder, "number");
+        // Section time (optional)
+        if ($('#enable_sec_timing').prop("checked")) {
+            text_placeholder = "Maximum time in minutes";
+            input_name = `sec_time_${SEC_COUNT}`;
+            text_visible = `Section time`;
+            html += getInputBox('new_sect_sec_time', input_name, text_visible, text_placeholder, "number", 0, 240);
+        }
         // append html
-        html = `<div class="form-group row" id="sec_detail_${sec_count}" style="padding: 1em 0; border: 1px dashed;">${html}</div>`;
+        html = `<div class="form-group row" id="sec_detail_${SEC_COUNT}" style="padding: 1em 0; border: 1px dashed;">${html}</div>`;
         $('#new_l5_added_sections .card-body').append(html);
     } else {
         alert(`Max allowed section is ${max_allowed_sections}`);
@@ -426,22 +456,32 @@ function submitTestCreation() {
     // and language selection. Otherwise its form elements won't be submitted with the form
     $('#step_create_test .taxonomy_band select').removeAttr('disabled');
     $('#lang_supported').removeAttr("disabled");
+    $('#enable_sec_timing').removeAttr("disabled");
     // Convert the Set() object into Array before submit. Otherwise JSON.stringify will ignore it/
     // Then revert back the changes as well to prevent corrupting the global variable
     $.each(L5_SELECTION_DS, function(l5_id, l5_data) {
         $.each(l5_data, function(sec_id, sec_data) { sec_data['qid'] = Array.from(sec_data['qid']) });
     });
-    var que_dist_data_json = JSON.stringify(L5_SELECTION_DS);
+    let que_dist_data_json = JSON.stringify(L5_SELECTION_DS);
     $.each(L5_SELECTION_DS, function(l5_id, l5_data) {
         $.each(l5_data, function(sec_id, sec_data) { sec_data['qid'] = new Set(sec_data['qid']) });
     });
-    // Convert the time captured in seconds to minutes
-    var curr_duration_min_value = parseInt($('#step_create_test input[name="duration"]').val());
+
+    if ($('#enable_sec_timing').prop("checked")) {
+        // When sectional timing is enabled, calculate from individual section time
+        for (let i = 0; i <= SEC_COUNT; ++i) {
+            let curr_sec_time_minutes = parseInt($(`input[name=sec_time_${i}]`).val());
+            $(`input[name=sec_time_${i}]`).val(curr_sec_time_minutes*60);
+        }
+    }
+
+    let curr_duration_min_value = parseInt($('#step_create_test input[name="duration"]').val());
     $('#step_create_test input[name="duration"]').val(curr_duration_min_value * 60);
+
     // Form submit
-    var formData = new FormData($('#step_create_test form')[0]);
+    let formData = new FormData($('#step_create_test form')[0]);
     formData.append('que_dist_data_json', que_dist_data_json);
-    var url = '/wl_admin/content/dynamic_test_creation?action=test_create';
+    let url = '/wl_admin/content/dynamic_test_creation?action=test_create';
     $.ajax({
         type: 'POST',
         url: url,
