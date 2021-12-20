@@ -7463,6 +7463,14 @@ class GenericHandler(BaseHandler):
                         return self.write_api_response('', False, "Exams not available")
             return self.write_api_response(db_result_exams_count)
 
+        elif action == 'get_login_singup_image_url':
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
+                db_result_background_image = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_login_signup_img')
+                if db_result_background_image is not None:
+                    return self.write_api_response(db_result_background_image)
+                return self.write_api_response('', False, "Background image is not added!")
+
         else:
             return self.write_api_response('', False, 'Invalid Request')
     

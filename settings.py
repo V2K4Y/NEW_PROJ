@@ -54,6 +54,7 @@ WHITELABEL_CLIENT_MEDIA_TYPES_FOLDER_NAME_MAPPING = {
     'qc_screenshots': 'qc_screenshots',
     'emam_menu': 'exam_menu',
     'custom_html_pages': 'custom_html_pages',
+    'login_signup_images': 'login_signup_images',
     'l2_exam_images': 'l2_exam_images',
     'crypt_cbc_private_key': 'cbc_private_key',
     'global_question_tag_article_images': 'global_question_tag_article_images',

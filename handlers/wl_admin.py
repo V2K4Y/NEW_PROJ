@@ -10356,6 +10356,10 @@ class CustomizeWebPages(BaseHandler):
         elif action == 'render_customize_exampage':
             return self.render("wl_admin/customize_website/l2_singlepage.html", rdata = self.eg_hosttable_meta)
 
+        elif action == 'render_customize_login_signup_page':
+            return self.render("wl_admin/customize_website/customize_login_signup.html", rdata=self.eg_hosttable_meta)
+
+
         ##################### Customize Exampage #####################
         if action == "get_l2_single_desc":
             exam_name = self.get_argument('exam_name', None)
@@ -10578,6 +10582,14 @@ class CustomizeWebPages(BaseHandler):
                     "image_url": image_url
                 }
                 return self.write_api_response(return_ds)
+
+        elif action == 'get_login_signup_image':
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_login_signup_img';"
+                image_location = await connection.fetchval(q, self.eg_hosttable_prefix)
+            if image_location is not None:
+                return self.write_api_response(image_location)
+            return self.write_api_response('', False, "Image not found!")
 
     @userLevel8
     async def post(self):
@@ -10913,3 +10925,22 @@ class CustomizeWebPages(BaseHandler):
                 file_abspath = os.getenv("HOMEPAGE_BLACK_STRIP_PATH") + "/%s.json" % self.eg_hosttable_prefix
                 saveJSONFile(file_abspath, data)
                 return self.write_api_response(1)
+
+        elif action == 'login_signup_img':
+            directory_location = saveImageFileUsingFileHandle('login_signup_images', self.eg_hosttable_prefix, self.request.files["login_signup_img"][0])
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2"
+                previous_image_path = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_login_signup_img')
+
+                async with connection.transaction():
+                    q = '''
+                        INSERT INTO eg_whitelabel_client_features(client_id, meta_key, meta_value)
+                        VALUES($1, 'ft_login_signup_img', $2)
+                        ON CONFLICT(client_id, meta_key) DO UPDATE SET meta_value = $2;
+                        '''
+                    if await connection.execute(q, self.eg_hosttable_prefix, directory_location):
+                        if previous_image_path:
+                            image_file_name = previous_image_path.split("/")[-1]
+                            deleteImageFileUsingIdFilename('login_signup_images', self.eg_hosttable_prefix, image_file_name)
+                        return self.write_api_response("", True, "Successfully Updated!")
+                return self.write_api_response("", False, "Something went wrong, Try again later!")
