@@ -19,7 +19,9 @@
 		}	
         $scope.hide_text = ["app.onlinepcmb.com", "testseries.iitianschoice.com", "testseries.gameacademy.in"].includes($scope.hostName);
         $scope.custom_vernacular_text = "testseries.ugcnetcoaching.in" === $scope.hostName;
+		$scope.login_signup_image_style = {}
 		$scope.load = function(){
+			getBackgroundImage();
 			function delete_cookie(name) {
                 document.cookie = name +'=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
             }
@@ -109,6 +111,23 @@
                     console.log(error);
                 }
             );
+        }
+
+		function getBackgroundImage() {
+			let url = '/api/v1/generic_handler?action=get_login_singup_image_url';
+			$.get(url, function(response) {
+				if (response.status) {
+					$scope.login_signup_image_style = {
+						"width": "100%",
+						"background": `url('${response.result.data}') no-repeat center`,
+						"background-position": "center center",
+						"background-size": "contain",
+						"margin-right": "-10px"
+					}
+				} else {
+                    $('#background_img').addClass('ts_lg_leftPart')
+                }
+			});
         }
 
 		function userAllSignUpDetails() {

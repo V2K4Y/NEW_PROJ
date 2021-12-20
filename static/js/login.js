@@ -11,8 +11,10 @@
         $scope.msg = '';
         $scope.vernacularStaticTextContent = null;
         $scope.load = function () {
+            getBackgroundImage();
             $scope.loadder();
         }
+        $scope.login_signup_image_style = {}
         $scope.host_name = window.location.host;
         $scope.hide_text = ["app.onlinepcmb.com", "testseries.iitianschoice.com", "testseries.gameacademy.in"].includes($scope.host_name);
         $scope.custom_vernacular_text = "testseries.ugcnetcoaching.in" === $scope.hostName;
@@ -58,6 +60,22 @@
                     console.log(error);
                 }
             );
+        }
+
+        function getBackgroundImage() {
+			let url = '/api/v1/generic_handler?action=get_login_singup_image_url';
+			$.get(url, function(response) {
+				if (response.status) {
+					$scope.login_signup_image_style = {
+                        "width": "100%",
+						"background": `url('${response.result.data}') no-repeat center`,
+						"background-position": "center center",
+						"background-size": "contain"
+					}
+				} else {
+                    $('#background_img').addClass('ts_lg_leftPart')
+                }
+			});
         }
 
         $scope.signin = function() {
