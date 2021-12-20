@@ -7207,13 +7207,16 @@ class ContentAllTest(BaseHandler):
                     INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
                     INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
                     INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
+                    INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                    INNER JOIN eg_%s_exam_subscription AS LL1 ON LL1.ID =  L1.ID
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                    INNER JOIN eg_%s_exam_subscription AS LL0 ON LL0.ID = L0.ID
                     INNER JOIN eg_%s_section_subscription LL3 ON LL3.ID = L3.ID
                     INNER JOIN eg_%s_section_subscription LL4 ON LL4.ID = L4.ID
                     %s
                     WHERE ETM.origin_wl_id=$1 %s
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, extra_question_activity_filter_query_inner_join, mod_optional_q)
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, extra_question_activity_filter_query_inner_join, mod_optional_q)
 
                 q_count = '''
                     SELECT COUNT(1)
@@ -7223,7 +7226,7 @@ class ContentAllTest(BaseHandler):
                 total_l5_count = await connection.fetchval(q_count, self.eg_hosttable_prefix, *optional_q_args)
 
                 q_data = '''
-                    SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L3.section_name AS l3_name, L4.section_name AS l4_name,
+                    SELECT COALESCE(LL0.exam_name, L0.exam_name) AS l0_name, COALESCE(LL1.exam_name, L1.exam_name) AS l1_name, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name, COALESCE(LL3.section_name, L3.section_name) AS l3_name, COALESCE(LL4.section_name, L4.section_name) AS l4_name,
                            COALESCE(LL5.test_name, L5.test_name) AS l5_name, L0.id AS l0_id, L1.id AS l1_id, L2.id AS l2_id, L3.id AS l3_id, L4.id AS l4_id, L5.ID AS l5_id,
                            ETM.visibility::INTEGER, ETM.date_created::text,L5.duration, L5.sect_data, ETM.lang_supported, ETM.test_free::INTEGER,
                            ETM.qc_completed::FLOAT, ETM.test_qc_pass, ETM.qc_review_completed::FLOAT, SUM(ETM.total_question_count) OVER() as total_question_count %s
