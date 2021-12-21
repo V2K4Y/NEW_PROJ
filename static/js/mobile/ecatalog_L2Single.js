@@ -138,6 +138,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		students: 0,
 		test_and_quizes: 0
 	};
+	$scope.l2_id = $window.location.href.split('/tests/')[1].split('/')[0];
 	$scope.free_test_button_text = 'Start free test';
 	const observer = lozad();
     observer.observe();
@@ -190,8 +191,11 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		if ($scope.is_priveledged_client) {
 			CUSTOM_MOENGAGE_NAMESPACE.moengageViewExamPage();
 			// If user logged in then trigger the event
-			if(getCookie('eg_user')) {
+			if (getCookie('eg_user')) {
 				CUSTOM_MOENGAGE_NAMESPACE.moengageCampaignUserSignedin(error_msg=null);
+			}
+			if ($scope.l2_id == '167') {
+				$('head').append('<script src="https://www.kenyt.ai/botapp/ChatbotUI/dist/js/bot-loader.js" type="text/javascript" data-bot="282570386"></script>');
 			}
 		}
 	}
@@ -671,7 +675,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	}
 	$scope.redirectPack = function () {
 		function redirectPack() {
-			let l2_id = $window.location.href.split('/tests/')[1].split('/')[0];
 			let val = $("input:radio[name=radio-group-normal]:checked").val();
 			let redirect_cookie = getCookie('gram_hatt_special_user') || getCookie('vle_buy_package');
 			if (redirect_cookie) {
@@ -681,10 +684,10 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			}
 			else {
 				if (val.includes('?')) {
-					val += "&source=exam&id="+l2_id;
+					val += "&source=exam&id="+$scope.l2_id;
 				}
 				else {
-					val += "?source=exam&id="+l2_id;
+					val += "?source=exam&id="+$scope.l2_id;
 				}
 			}
 			if(val){
@@ -706,7 +709,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		let testSeriesPackId = $scope.selectedTsPack.id;
 		let bookPackId = $scope.selectedBookPack.id;
 		let piPackId = $scope.selectedPiPack.id;
-		let l2_id = $window.location.href.split('/tests/')[1].split('/')[0];
 		function encodeQueryData(query) {
 			let url_param = [];
 			for (let i in query)
@@ -723,7 +725,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		if(piPackId !== 0) {
 			query_parameters['pi_pack_id'] = piPackId;
 		}
-		let url = `/cart/exam_package/0?source=exam&id=${l2_id}&${encodeQueryData(query_parameters)}`;
+		let url = `/cart/exam_package/0?source=exam&id=${$scope.l2_id}&${encodeQueryData(query_parameters)}`;
 		CUSTOM_MOENGAGE_NAMESPACE.moengageBuyNow().then(_ => location.href = url).catch(err => err);
 	}	
 	let refreshData = function(html) {
@@ -870,17 +872,16 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 
 	var generateStructureData = function () {
 		if ($scope.schemaGenerated) return;
-		var title = document.getElementById('L2_name').textContent;
-		var brand_name = document.getElementById('brand_name').textContent;
-		var l2_id = document.getElementById('L2_id').innerText;
-		var sku_raw = '';
-		var all_reviews = '';
-		var all_offers = '';
-		for(var i=0; i<7; i++) {
-			sku_raw += l2_id;
+		let title = document.getElementById('L2_name').textContent;
+		let brand_name = document.getElementById('brand_name').textContent;
+		let sku_raw = '';
+		let all_reviews = '';
+		let all_offers = '';
+		for(let i=0; i<7; i++) {
+			sku_raw += $scope.l2_id;
 			if (i > 3) continue;
 			let temp_ratingValue = getRangeValue(4.8, 4.9);
-			var r = `{
+			let r = `{
 				"@type": "Review",
 				"reviewRating": {
 					"@type": "Rating",
@@ -889,7 +890,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				},
 				"author": {
 					"@type": "Person",
-					"name": "${getReviewPersonName(l2_id, i)}"
+					"name": "${getReviewPersonName($scope.l2_id, i)}"
 				}
 			},`;
 			all_reviews += r;
@@ -912,9 +913,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			all_offers += f;
 		}
 		all_offers = all_offers.slice(0, all_offers.length-1);
-		var sku = Math.abs(sku_raw).toString(32);
-		var str = new Date().getTime();
-		var a = `<script type = "application/ld+json" > {
+		let sku = Math.abs(sku_raw).toString(32);
+		let str = new Date().getTime();
+		let a = `<script type = "application/ld+json" > {
 			"@context": "https://schema.org/",
 			"@graph": [
 				{
@@ -934,7 +935,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 						"position": 2,
 						"item": {
 						"@type": "WebPage",
-						"@id": "${location.origin + '/exams/' + document.getElementById('L0_url').innerText + '/' + l2_id}",
+						"@id": "${location.origin + '/exams/' + document.getElementById('L0_url').innerText + '/' + $scope.l2_id}",
 						"name": "${document.getElementById('L0_name').innerText}"
 						}
 					},
@@ -980,7 +981,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				"@type": "Product",
 				"name": "${$scope.all_test.name}",
 				"image": [
-					"${location.origin}/static/images/L0_Images/${l2_id}.png"
+					"${location.origin}/static/images/L0_Images/${$scope.l2_id}.png"
 				],
 				"description": "Prepare for ${title} with India's Best Online Test Series based on latest pattern. Get Free Mock Tests, Sample Papers and Study Materials. Boost your Preparation with ${brand_name} & Attempt your first test absolutely free, enroll now.",
 				"sku": "${sku}",
@@ -995,7 +996,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				"aggregateRating": {
 					"@type": "AggregateRating",
 					"ratingValue": "${parseFloat(((Math.random()*0.9)+4).toFixed(1))}",
-					"reviewCount": "${parseInt(l2_id / 10 * l2_id.toString().length * 2 + 1800000 + str / 100000000)}"
+					"reviewCount": "${parseInt($scope.l2_id / 10 * $scope.l2_id.toString().length * 2 + 1800000 + str / 100000000)}"
 				},
 				"offers": [
 					${all_offers}
