@@ -341,6 +341,17 @@ function playLiveClassRecordedVideo(html_play_button_node, live_class_schedule_i
             'title': lecture_name,
             'duration': api_response_data.duration_seconds
         });
+        // If its being opened in mobile view ("xs" and "sm"), then enable video in full screen because the modal doesn't scales properly in mobile view
+        // Also it makes more sense to open video in full screen mobile view compared to desktop view
+        const screen_width = Math.max(document.documentElement.clientWidth, window.innerWidth || 0);
+        if(screen_width <= 768) {
+            // Trigger full-screen by default
+            VIDEO_PLAYER_INSTANCE.fullscreen.enter();
+            // Add event listener on "VIDEO_PLAYER_INSTANCE" to also hide the modal when exiting full screen
+            VIDEO_PLAYER_INSTANCE.on("exitfullscreen", function() {
+                $('#video_player_modal').modal("hide");
+            });
+        }
         $('#video_player_modal').modal("show");
     }
     // Start load animation
