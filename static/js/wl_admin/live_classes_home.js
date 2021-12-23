@@ -345,12 +345,18 @@ function playLiveClassRecordedVideo(html_play_button_node, live_class_schedule_i
         // Also it makes more sense to open video in full screen mobile view compared to desktop view
         const screen_width = Math.max(document.documentElement.clientWidth, window.innerWidth || 0);
         if(screen_width <= 768) {
+            // We need to explicitly make the modal width 100% otherwise full-screen doesn't occupies the full-width inside Android WebView
+            $("#video_player_modal .modal-dialog").css("max-width", "100%");
             // Trigger full-screen by default
             VIDEO_PLAYER_INSTANCE.fullscreen.enter();
             // Add event listener on "VIDEO_PLAYER_INSTANCE" to also hide the modal when exiting full screen
             VIDEO_PLAYER_INSTANCE.on("exitfullscreen", function() {
                 $('#video_player_modal').modal("hide");
             });
+        } else {
+            // For desktop view, we open the video first in modal and then user can choose to go full screen, which is an optimal experience given the large screen size.
+            // Adding a 60% width to modal allows proper sizing of the modal. It was arrived after experimenting with Plyr JS as well.
+            $("#video_player_modal .modal-dialog").css("max-width", "60%");
         }
         $('#video_player_modal').modal("show");
     }
