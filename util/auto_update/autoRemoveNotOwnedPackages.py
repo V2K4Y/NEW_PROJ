@@ -602,6 +602,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 [9573, 9573],
             ]
         },
+        # livetestseries.com
+        425: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                [11894, 11897]
+            ]
+        },
         # onlinebankgyan.com
         427: {
             'allow_only_owned_packs': False,
