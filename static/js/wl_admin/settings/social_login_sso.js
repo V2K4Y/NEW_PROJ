@@ -193,6 +193,16 @@ function addCustomWebFramewrokFieldsHTML(caution_html) {
                     <div>E.g.: ${abs_url_primary_hostname}/api/v1/cookie_auth</div>
                 </div>
             </div>
+        </div>
+        <div class="form-group row mb-0">
+            <label class="col-md-3 col-form-label" for="text-input">API Key</label>
+            <div class="col-md-9" style="margin: auto;">
+                <input class="form-control" type="text" id="client_api_key" name="client_api_key" placeholder="Optional">
+                <div class="small text-muted">
+                    <div>API Key for security purpose. Key length should be less than or equal 32 characters.</div>
+                    <div>E.g.: 94e8e546aeed68899bde0fdc5ce9ac1b</div>
+                </div>
+            </div>
         </div>${caution_html}`;
     $('#custom_web_framework_fields').html(html);
 }

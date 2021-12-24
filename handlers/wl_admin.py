@@ -2955,7 +2955,7 @@ class SocialLogin_SSO(BaseHandler):
             # Get client SSO data
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT client_sso_login_endpoint, client_cookie_authentication_endpoint, client_login_cookie_name, forgot_password_url
+                    SELECT client_sso_login_endpoint, client_cookie_authentication_endpoint, client_login_cookie_name, forgot_password_url, client_api_key
                     FROM eg_oauth2_clients WHERE origin_wl_id=$1;
                     '''
                 resp = await connection.fetchrow(q, self.eg_hosttable_prefix)
@@ -2999,6 +2999,8 @@ class SocialLogin_SSO(BaseHandler):
         elif action == 'sso_config_info':
             # Aggregate data
             website_framework = self.get_body_argument('website_framework')
+            client_api_key = self.get_body_argument('client_api_key', '').strip()
+            client_api_key = client_api_key if client_api_key else None
             if website_framework == '0':
                 client_sso_login_endpoint = self.get_body_argument('client_sso_login_endpoint')
                 client_login_cookie_name = self.get_body_argument('client_login_cookie_name')
@@ -3030,11 +3032,12 @@ class SocialLogin_SSO(BaseHandler):
                             client_sso_login_endpoint = $1,
                             client_cookie_authentication_endpoint = $2,
                             client_login_cookie_name = $3,
-                            forgot_password_url = $4
+                            forgot_password_url = $4,
+                            client_api_key = $5
                         WHERE
-                            origin_wl_id=$5;
+                            origin_wl_id=$6;
                         '''
-                    await connection.execute(q, client_sso_login_endpoint, client_cookie_authentication_endpoint, client_login_cookie_name, forgot_password_url, self.eg_hosttable_prefix)
+                    await connection.execute(q, client_sso_login_endpoint, client_cookie_authentication_endpoint, client_login_cookie_name, forgot_password_url, client_api_key, self.eg_hosttable_prefix)
             self.write_api_response(1)
 
 
