@@ -220,14 +220,15 @@ async def SSOUsingCrossDomainCookie(self):
     """
     # Get "client_login_cookie_name" and "client_cookie_authentication_endpoint" infromation from database
     async with self.settings['pool'].acquire() as connection:
-        q = "SELECT client_login_cookie_name, client_cookie_authentication_endpoint FROM eg_oauth2_clients WHERE origin_wl_id=$1;"
-        resp = await connection.fetchrow(q, self.eg_hosttable_prefix)
-    if not resp:
+        q = "SELECT client_login_cookie_name, client_cookie_authentication_endpoint, client_api_key FROM eg_oauth2_clients WHERE origin_wl_id=$1;"
+        db_result_sso_details = await connection.fetchrow(q, self.eg_hosttable_prefix)
+    if not db_result_sso_details:
         # This can happen if the sso feature was enabled but the client wasn't registered from oauth page
         return
 
-    client_login_cookie_name = resp['client_login_cookie_name']
-    client_cookie_authentication_endpoint = resp['client_cookie_authentication_endpoint']
+    client_login_cookie_name = db_result_sso_details['client_login_cookie_name']
+    client_cookie_authentication_endpoint = db_result_sso_details['client_cookie_authentication_endpoint']
+    client_api_key = db_result_sso_details['client_api_key']
 
     if not client_login_cookie_name or not client_cookie_authentication_endpoint:
         # This can happen if the client was registered from the oauth page, but its cookie authentication endpoint
@@ -252,6 +253,8 @@ async def SSOUsingCrossDomainCookie(self):
                 "Content-Type": "application/json",
                 "Cookie": "%s=%s" % (client_login_cookie_name, client_logged_in_cookie[client_login_cookie_name])
             }
+            if client_api_key:
+                headers['Authorization'] = client_api_key
             http_client = AsyncHTTPClient()
             try:
                 resp = await http_client.fetch(client_cookie_authentication_endpoint, method='POST', headers=headers, body='')
@@ -263,8 +266,13 @@ async def SSOUsingCrossDomainCookie(self):
                 sso_resp = dict()
 
         else :
+            headers = {
+                "Content-Type": "application/json"
+            }
+            if client_api_key:
+                headers['Authorization'] = client_api_key
             # Query the endpoint for user data
-            async with aiohttp.ClientSession(cookies=client_logged_in_cookie) as session:
+            async with aiohttp.ClientSession(cookies=client_logged_in_cookie, headers=headers) as session:
                 try:
                     resp = await session.post(client_cookie_authentication_endpoint)
                     sso_resp = await resp.json()
