@@ -450,7 +450,7 @@ class L3Tagging(BaseHandler):
             l2_id = int(self.get_argument('l2_id'))
 
             async with self.settings['pool'].acquire() as connection:
-                q = 'SELECT tag_name, ID FROM eg_l3_tags;'
+                q = 'SELECT tag_name_1 AS l3_tag_name_in_eng, ID FROM eg_l3_tags;'
                 l3_tags = await connection.fetch(q)
                 q = '''
                     SELECT ES.ID AS l3_id, ES.section_name AS l3_name, ELTNM.l3_tag_id AS l3_tag_id
@@ -462,7 +462,7 @@ class L3Tagging(BaseHandler):
                 l3_tag_id_data = await connection.fetch(q, l2_id)
 
             response_ds = dict()
-            response_ds['l3_tags'] = [[_['id'], _['tag_name']] for _ in l3_tags]
+            response_ds['l3_tags'] = [[_['id'], _['l3_tag_name_in_eng']] for _ in l3_tags]
             response_ds['l3_data'] = [[_['l3_id'], _['l3_name'], _['l3_tag_id'] if _['l3_tag_id'] else None] for _ in l3_tag_id_data]
 
             return self.write_api_response(response_ds)

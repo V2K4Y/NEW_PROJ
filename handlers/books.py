@@ -264,52 +264,59 @@ class ManageBookOperations(BaseHandler):
 
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
-                        SELECT ID, test_url, isbn, edition, orig_price::FLOAT, curr_price::FLOAT, orig_price_hard_cover::FLOAT, curr_price_hard_cover::FLOAT, orig_price_ebook::FLOAT, curr_price_ebook::FLOAT, book_title, book_subtitle, book_volume, cover_page_data, about_the_exam, l1_name, exam_cutoff::TEXT, all_img_links, book_data_list, table_of_content_list, created_files, date_created::TEXT, status, total_pages_in_book, all_merged_pdf_files, info_last_updated::TEXT, content_last_updated::TEXT, book_type, extra_book_details 
+                        SELECT ID, test_url, isbn, edition, orig_price::FLOAT, curr_price::FLOAT, orig_price_hard_cover::FLOAT, curr_price_hard_cover::FLOAT, orig_price_ebook::FLOAT, curr_price_ebook::FLOAT,
+                            book_title, book_subtitle, book_volume, cover_page_data, about_the_exam, l1_name, exam_cutoff::TEXT, all_img_links, book_data_list, table_of_content_list, created_files,
+                            date_created::TEXT, status, total_pages_in_book, all_merged_pdf_files, info_last_updated::TEXT, content_last_updated::TEXT, book_type, extra_book_details 
                         FROM eg_book_details 
                         WHERE %s
                         ''' %(optional_q)
-                    res = await connection.fetchrow(q, *optional_q_args)
-
-                if res is not None:
+                    db_result_book_details = await connection.fetchrow(q, *optional_q_args)
+                    q = 'SELECT ID, tag_name_1, tag_name_2 FROM eg_l3_tags;'
+                    db_result_l3_tags = await connection.fetch(q)
+                
+                if db_result_book_details is not None:
                     response_ds = {
-                        'book_id': res['id'],
-                        'test_url': res['test_url'],
-                        'isbn': res['isbn'],
-                        'edition': res['edition'],
-                        'orig_price': res['orig_price'],
-                        'curr_price': res['curr_price'],
-                        'orig_price_hard_cover': res['orig_price_hard_cover'],
-                        'curr_price_hard_cover': res['curr_price_hard_cover'],
-                        'orig_price_ebook': res['orig_price_ebook'],
-                        'curr_price_ebook': res['curr_price_ebook'],
-                        'book_title': res['book_title'],
-                        'book_subtitle': res['book_subtitle'],
-                        'book_volume': res['book_volume'],
-                        'l1_name': res['l1_name'],
-                        'exam_cutoff': res['exam_cutoff'],
-                        'book_data_list': res['book_data_list'],
-                        'table_of_content_list': res['table_of_content_list'],
-                        'created_files': res['created_files'],
-                        'date_created': res['date_created'],
-                        'status': res['status'],
+                        'book_id': db_result_book_details['id'],
+                        'test_url': db_result_book_details['test_url'],
+                        'isbn': db_result_book_details['isbn'],
+                        'edition': db_result_book_details['edition'],
+                        'orig_price': db_result_book_details['orig_price'],
+                        'curr_price': db_result_book_details['curr_price'],
+                        'orig_price_hard_cover': db_result_book_details['orig_price_hard_cover'],
+                        'curr_price_hard_cover': db_result_book_details['curr_price_hard_cover'],
+                        'orig_price_ebook': db_result_book_details['orig_price_ebook'],
+                        'curr_price_ebook': db_result_book_details['curr_price_ebook'],
+                        'book_title': db_result_book_details['book_title'],
+                        'book_subtitle': db_result_book_details['book_subtitle'],
+                        'book_volume': db_result_book_details['book_volume'],
+                        'l1_name': db_result_book_details['l1_name'],
+                        'exam_cutoff': db_result_book_details['exam_cutoff'],
+                        'book_data_list': db_result_book_details['book_data_list'],
+                        'table_of_content_list': db_result_book_details['table_of_content_list'],
+                        'created_files': db_result_book_details['created_files'],
+                        'date_created': db_result_book_details['date_created'],
+                        'status': db_result_book_details['status'],
                         'cover_page_data': '',
                         'about_the_exam': '',
                         'all_img_links': '',
-                        'total_pages_in_book': res['total_pages_in_book'],
+                        'total_pages_in_book': db_result_book_details['total_pages_in_book'],
                         'all_merged_pdf_files': '',
-                        'info_last_updated': res['info_last_updated'],
-                        'content_last_updated': res['content_last_updated'],
-                        'book_type': res['book_type'],
-                        'extra_book_details': res['extra_book_details']
+                        'info_last_updated': db_result_book_details['info_last_updated'],
+                        'content_last_updated': db_result_book_details['content_last_updated'],
+                        'book_type': db_result_book_details['book_type'],
+                        'extra_book_details': db_result_book_details['extra_book_details']
                     }
-                    if res['cover_page_data'] != "":
-                        response_ds['cover_page_data'] = escape.json_decode(res['cover_page_data'])
-                    if res['about_the_exam'] != "":
-                        response_ds['about_the_exam'] = escape.json_decode(res['about_the_exam'])
-                    if res['all_img_links'] != "":
-                        response_ds['all_img_links'] = escape.json_decode(res['all_img_links'])
-                    if res['all_merged_pdf_files'] is not None:
-                        response_ds['all_merged_pdf_files'] = escape.json_decode(res['all_merged_pdf_files'])
+                    if db_result_book_details['cover_page_data'] != "":
+                        response_ds['cover_page_data'] = escape.json_decode(db_result_book_details['cover_page_data'])
+                    if db_result_book_details['about_the_exam'] != "":
+                        response_ds['about_the_exam'] = escape.json_decode(db_result_book_details['about_the_exam'])
+                    if db_result_book_details['all_img_links'] != "":
+                        response_ds['all_img_links'] = escape.json_decode(db_result_book_details['all_img_links'])
+                    if db_result_book_details['all_merged_pdf_files'] is not None:
+                        response_ds['all_merged_pdf_files'] = escape.json_decode(db_result_book_details['all_merged_pdf_files'])
+
+                    if db_result_l3_tags:
+                        response_ds['l3_tag_id_and_name_mapping'] = {_['id']: [_['tag_name_1'], _['tag_name_2']] for _ in db_result_l3_tags}
 
                 return self.write_api_response(response_ds)
 
@@ -465,12 +472,19 @@ class ManageBookOperations(BaseHandler):
                 async with self.settings['pool'].acquire() as connection:
                     q = "SELECT tag_name, article_data_%s AS article_data FROM eg_global_question_tags WHERE ID = $1;" % lang_id
                     db_result_article_data = await connection.fetchrow(q, tag_id)
-
                 response_ds = dict()
                 if db_result_article_data != None:
                     response_ds['tag_name'] = db_result_article_data['tag_name']
                     response_ds['article_data'] = db_result_article_data['article_data']
+                return self.write_api_response(response_ds)
 
+            elif action == 'get_l3_tags':
+                response_ds = dict()
+                async with self.settings['pool'].acquire() as connection:
+                    q = 'SELECT ID, tag_name_1, tag_name_2 FROM eg_l3_tags;'
+                    db_result_l3_tags = await connection.fetch(q)
+                if db_result_l3_tags:
+                    response_ds = {_['id']: [_['tag_name_1'], _['tag_name_2']] for _ in db_result_l3_tags}
                 return self.write_api_response(response_ds)
 
             return self.write_api_response('', False, 'Invalid data!')

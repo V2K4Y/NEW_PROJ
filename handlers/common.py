@@ -309,7 +309,7 @@ class CampaignLandingPage(BaseHandler):
 
                 # Get tests count and total questions count grouped by L3.
                 l3_data_q = '''
-                    SELECT L2.exam_name AS l2_name, L3.section_name AS l3_name, EGLT.tag_name as l3_tag, COUNT(L5.ID) AS test_count, SUM(ETM.total_question_count) AS total_questions, ETM.lang_supported
+                    SELECT L2.exam_name AS l2_name, L3.section_name AS l3_name, EGLT.tag_name_1 AS l3_tag_name_in_eng, COUNT(L5.ID) AS test_count, SUM(ETM.total_question_count) AS total_questions, ETM.lang_supported
                     FROM eg_exams AS L2
                     INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
                     LEFT JOIN eg_l3_tag_name_mapping AS ELTNM ON ELTNM.l3_id = L3.ID
@@ -319,7 +319,7 @@ class CampaignLandingPage(BaseHandler):
                     INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
                     INNER JOIN eg_test_meta AS ETM ON L5.ID = ETM.ID
                     WHERE ETM.visibility = 9 AND L2.ID = $1 AND L4.origin_wl_id = $2
-                    GROUP BY L2.ID, L3.ID, l3_tag, ETM.lang_supported;
+                    GROUP BY L2.ID, L3.ID, EGLT.tag_name_1, ETM.lang_supported;
                     ''' % self.eg_hosttable_prefix
                 db_result_l3_data = await connection.fetch(l3_data_q, exam_id, self.eg_hosttable_prefix)
 
@@ -331,7 +331,7 @@ class CampaignLandingPage(BaseHandler):
                 response_ds['l2_name'] = db_result_l3_data[0]['l2_name']
                 for row in db_result_l3_data:
                     if row['l3_name'] not in response_ds['l3_data']:
-                        response_ds['l3_data'][row['l3_name']] = [row['l3_name'], row['test_count'], row['total_questions'], row['l3_tag'], escape.json_decode(row['lang_supported'])]
+                        response_ds['l3_data'][row['l3_name']] = [row['l3_name'], row['test_count'], row['total_questions'], row['l3_tag_name_in_eng'], escape.json_decode(row['lang_supported'])]
                     else:
                         response_ds['l3_data'][row['l3_name']][1] += row['test_count']
                         if row['total_questions'] is not None:
@@ -409,7 +409,7 @@ class CampaignNewLandingPage(BaseHandler):
 
                 # Get tests count and total questions count grouped by L3.
                 l3_data_q = '''
-                    SELECT L2.exam_name AS l2_name, L3.section_name AS l3_name, EGLT.tag_name as l3_tag, COUNT(L5.ID) AS test_count, SUM(ETM.total_question_count) AS total_questions, ETM.lang_supported
+                    SELECT L2.exam_name AS l2_name, L3.section_name AS l3_name, COUNT(L5.ID) AS test_count, SUM(ETM.total_question_count) AS total_questions, ETM.lang_supported
                     FROM eg_exams AS L2
                     INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
                     LEFT JOIN eg_l3_tag_name_mapping AS ELTNM ON ELTNM.l3_id = L3.ID
