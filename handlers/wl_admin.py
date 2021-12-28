@@ -674,10 +674,10 @@ class TaxonomyCreateL3L4(BaseHandler):
 
         elif action == "get_l3_tag_ids":
             async with self.settings['pool'].acquire() as connection:
-                q = 'SELECT tag_name, ID FROM eg_l3_tags;'
+                q = 'SELECT tag_name_1 AS l3_tag_name_in_eng, ID FROM eg_l3_tags;'
                 l3_tags = await connection.fetch(q)
             response_ds = dict()
-            response_ds['l3_tags'] = [[_['id'], _['tag_name']] for _ in l3_tags]
+            response_ds['l3_tags'] = [[_['id'], _['l3_tag_name_in_eng']] for _ in l3_tags]
             return self.write_api_response(response_ds)
 
     @userLevel7

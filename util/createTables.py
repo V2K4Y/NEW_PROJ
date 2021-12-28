@@ -2413,18 +2413,22 @@ CREATE TABLE eg_exams_tag_name_mapping (
 '''
 This table created to store all tags for L3 section. It will be used in l3 tagging
 Table have following columns:
-    • tag_name   : tag name for l3 some L3 tags are
-                    . Mock Test
-                    . Sectional Test
-                    . Topic-Wise Test
-                    . Previous Year Paper
-                    . Current Affairs
-                    . Practice Test
+    • tag_name_1   : tag name for l3 in english version.
+    • tag_name_2   : tag name for l3 in hindi version.
+
+Some L3 tags are
+    . Mock Test
+    . Sectional Test
+    . Topic-Wise Test
+    . Previous Year Paper
+    . Current Affairs
+    . Practice Test
 '''
 eg_l3_tags = '''
 CREATE TABLE eg_l3_tags (
     ID SERIAL NOT NULL,
-    tag_name VARCHAR(255) NOT NULL,
+    tag_name_1 VARCHAR(255) NOT NULL,
+    tag_name_2 VARCHAR(255) NOT NULL,
     PRIMARY KEY(ID),
     UNIQUE (tag_name)
 );
