@@ -26,6 +26,7 @@ async def deleteTestCreatedByClient(connection, client_id):
     test_ids_created_by_client = await connection.fetch(q, client_id)
     L5_test_ids = [_['id'] for _ in test_ids_created_by_client]
 
+    # We are adding extra query for getting L5 id as meta data of some tests added by client is not available in 'eg_test_meta' table.
     q = '''
         SELECT L5.ID
         FROM eg_tests AS L5
@@ -78,7 +79,7 @@ async def deleteSectionMapping(connection, client_id):
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
 
-    client_id = 159
+    client_id = None      # Should be changed according to requirement.
     global_tables_with_client_references = [
         "eg_sections",
         "eg_test_meta",
