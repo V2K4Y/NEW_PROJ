@@ -13,15 +13,21 @@ function init() {
 
 function resetLoginSignupImage() {
     let url = "/wl_admin/customize_website/customize_web_pages?action=get_login_signup_image";
-    $.get(url, function (response) {
-        if (response.status){
-            $('#selected_image').prop('src', response.result.data);
-        } else {
-            $('#selected_image').prop('src', '/static/images/slice2.png')
-        }
-    }).fail(function () {
-        alert("Server side error");
-    });
+    if ($('#previous_image_path').val() === ''){
+        $.get(url, function (response) {
+            if (response.status){
+                $('#previous_image_path').val(response.result.data)
+                $('#selected_image').prop('src', response.result.data);
+            } else {
+                $('#previous_image_path').val('/static/images/slice2.png')
+                $('#selected_image').prop('src', '/static/images/slice2.png')
+            }
+        }).fail(function () {
+            alert("Server side error");
+        });
+    } else {
+        $('#selected_image').prop('src', $('#previous_image_path').val())
+    }
 }
 
 

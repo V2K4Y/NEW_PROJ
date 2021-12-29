@@ -10588,7 +10588,7 @@ class CustomizeWebPages(BaseHandler):
 
         elif action == 'get_login_signup_image':
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_login_signup_img';"
+                q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_login_signup_img_path';"
                 image_location = await connection.fetchval(q, self.eg_hosttable_prefix)
             if image_location is not None:
                 return self.write_api_response(image_location)
@@ -10933,12 +10933,12 @@ class CustomizeWebPages(BaseHandler):
             directory_location = saveImageFileUsingFileHandle('login_signup_images', self.eg_hosttable_prefix, self.request.files["login_signup_img"][0])
             async with self.settings['pool'].acquire() as connection:
                 q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2"
-                previous_image_path = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_login_signup_img')
+                previous_image_path = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_login_signup_img_path')
 
                 async with connection.transaction():
                     q = '''
                         INSERT INTO eg_whitelabel_client_features(client_id, meta_key, meta_value)
-                        VALUES($1, 'ft_login_signup_img', $2)
+                        VALUES($1, 'ft_login_signup_img_path', $2)
                         ON CONFLICT(client_id, meta_key) DO UPDATE SET meta_value = $2;
                         '''
                     if await connection.execute(q, self.eg_hosttable_prefix, directory_location):
