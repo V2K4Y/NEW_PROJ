@@ -7677,7 +7677,7 @@ class ajaxPackages(BaseHandler):
                         _['pack_orig_price'],
                         _['pack_curr_price'],
                         # For some client's having special agreements, we are allowing minimum price to be 10
-                        10 if self.eg_hosttable_prefix in [438, 454, 505, 490, 586, 638, 556, 637, 672, 709] else _['min_curr_price'],
+                        10 if self.eg_hosttable_prefix in [438, 454, 505, 490, 586, 638, 556, 637, 672, 709, 812] else _['min_curr_price'],
                         _['l5_nonfree_tests_allowed'
                     ]
                 ] for _ in res]
