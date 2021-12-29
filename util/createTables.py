@@ -1871,7 +1871,7 @@ Currently below are the defined feature keys:
             Presence of this key in table would enable the live classes features. Its meta value, decides how many active schedules can exist in the table "eg_zoom_scheduled_live_classes" for a client.
             If user tries to schedule live classes more than its value, an error will be shown requesting the user to get the quota increased.
 
-    • ft_login_signup_img
+    • ft_login_signup_img_path
         Idea:
             It is used to store the location login/signup image added by the client.
 

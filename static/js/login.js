@@ -75,7 +75,9 @@
 				} else {
                     $('#background_img').addClass('ts_lg_leftPart')
                 }
-			});
+			}).fail(function () {
+                alert("Server side error");
+            });
         }
 
         $scope.signin = function() {
