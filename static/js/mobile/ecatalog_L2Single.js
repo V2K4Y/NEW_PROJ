@@ -75,8 +75,27 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		$timeout(function(){
 			$location.hash(arg);
 			anchorSmoothScroll.scrollTo(arg);
-			$scope.scrollToSelectedNavigation('navi_bar_' + arg)
+			$scope.scrollToSelectedNavigation('nav_bar_' + arg)
 		}, t);
+	}
+	$scope.current_article_id = null;
+	$scope.slide_to_next_heading = function (id) {
+		$(".navbar_about").removeClass("active");
+		$(`#nav_bar_${id}`).addClass("active");
+		$scope.goToUnlock(id);
+		$scope.$evalAsync(function() {
+			$scope.current_article_id = id;
+		});
+	}
+	$scope.slide_to = function(id){
+		$(".navbar_about").removeClass("active");
+		$(`#nav_bar_${id}`).addClass("active");
+		$scope.goToUnlock("exam_course_test_section_id")
+		// Here use $evalAsync to update the variable without angular event calling
+		// For more info visit: https://stackoverflow.com/questions/23128220/angularjs-scope-apply-gives-this-error-error-rootscopeinprog/33585706
+		$scope.$evalAsync(function() {
+			$scope.current_article_id = id;
+		});
 	}
 
 	$scope.min_converter = function(sec_) {
@@ -126,6 +145,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.show_more_quizes=1;
 	$scope.show_quizes_section=0;
 	$scope.begin=0;
+	$scope.show_article_individually = false;
+	$scope.article_mapping_with_nav_bar_ids = null;
 	//Checking if the user is priveleged client
 	$scope.is_priveledged_client = WHITELABEL_PRIVILEDGE_CLIENT;
 	$scope.active_packages = '';
@@ -229,6 +250,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 						students: $scope.all_test.students,
 						test_and_quizes: ($scope.all_test.tests_available + $scope.all_test.quizes.length)
 					};
+					if ($scope.is_priveledged_client) { 
+						$scope.show_article_individually = $scope.all_test.show_article_individually;
+					}
 					$scope.quizes=$scope.all_test.quizes;
 					if ($scope.quizes.length>0)
 					{
@@ -794,11 +818,10 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			if (page_data[0]) {
 				$scope.FirstElement = [page_data[0].sidebar_title, page_data[0].card_title, getModifiedArticleDesc(page_data[0])];
 				angular.forEach(page_data, function(value, index) {
-					if(index > 0) {
-						$scope.leftSideBar.push([value.sidebar_title, value.card_title, getModifiedArticleDesc(value)]);
-					}
+					$scope.leftSideBar.push([value.sidebar_title, value.card_title, getModifiedArticleDesc(value)]);
 				});
 			}
+			getArticleDataMappingWithId();
 			if (response.data.page_title) {
 		        $('title').text(response.data.page_title);
 			}
@@ -829,6 +852,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.parseYourJSON = function (arg) {
 		return arg ? JSON.parse(arg) : arg;
 	}
+	//Scrolling paddles for navigation bar start
 	angular.element('.quest_paper_tab').bind("scroll", function(e) {
 		$timeout(function() {
 			var elmnt = document.getElementsByClassName("quest_paper_tab");
@@ -838,7 +862,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			else {
 				$scope.quest_paper_tab_l_button = false;
 			}
-	
 			if(elmnt[0].clientWidth + elmnt[0].scrollLeft < elmnt[0].scrollWidth) {
 				$scope.quest_paper_tab_r_button = true;
 			}
@@ -853,6 +876,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.right_scroll_ques = function() {
 		$(".quest_paper_tab").animate( { scrollLeft: '+=150' }, 500);
 	}
+	//Scrolling paddles for navigation bar end
 	$scope.scrollClick = function(name) {
 		$scope.scrollClickName = name;
 	}
@@ -1024,6 +1048,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			$(item).attr('src',`${img_url}`);			
 		});
 	};
+	
 
 	let getRangeValue = function (min, max) {
 		return Math.round((Math.random()*(max-min)+min) * 10) / 10;
@@ -1040,7 +1065,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		$("#firstAbout").css('max-height', 'unset');
 		$('#read_more').hide();
 	};
-
 	// Get text data for different languages from json file to use on page
 	function getVernacularTextContent(lang_code) {
 		var json_file_path= 'static/json/final_static_text_json/ecatalog_L2Single_'+lang_code+'.json'
@@ -1165,6 +1189,17 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			selected_packs_price += $scope.selectedBookPack.pack[2];
 		}
 		return selected_packs_price;
+	}
+
+	function getArticleDataMappingWithId() {
+		let mapping_data = {};
+		angular.forEach($scope.leftSideBar, function(data, idx) {
+			if (idx == 0) {
+				$scope.current_article_id = $scope.transformSpace(data[0]);
+			}
+			mapping_data[$scope.transformSpace(data[0])] = data;
+		});
+		$scope.article_mapping_with_nav_bar_ids = mapping_data;
 	}
 
 	function isMobile() {

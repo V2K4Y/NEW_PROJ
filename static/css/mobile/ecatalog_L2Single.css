@@ -36,11 +36,6 @@ body{
     color: #fff;
     cursor: auto;
 }
-
-
-
-
-
 .quiz_paper_attempted{
   background: #eaffa9;
   border: 1px solid #f0e7e8;
@@ -1499,12 +1494,21 @@ padding: 0 0 0 27px;
     background: transparent;
     min-height: unset;
   }
+  .dropdown, .dropup{
+    position: inherit;
+  } 
+  .dropdown-menu {
+    position: absolute;
+    margin-left : 6.5em;
+    margin-top: -1.5rem;
+    top:auto;
+  } 
   .quest_topictablinks {
     display: inline-block;
     font-size: 14px;
     width: auto;
     color: #fff;
-    padding: 14px 11px;
+    padding: 7px 11px;
   }
   .quest_topictablinks:hover {
     color: #fff;
@@ -1520,7 +1524,7 @@ padding: 0 0 0 27px;
     margin-bottom: 42px;
   }
   .getTs_About_div {
-    padding: 20px 8px;
+    padding: 10px 8px 3px 8px;
   }
   .getTs_AbtHeading,.getTs_headingTwo {
     font-size: 18px;
@@ -1743,8 +1747,9 @@ padding: 0 0 0 27px;
   border: 1px solid #45c35f;
 }
 #firstAbout {
-  max-height: 64px;
+  max-height: 500px;
   overflow: hidden;
+  
 }
 .custom_L2_table {
   display: block;
