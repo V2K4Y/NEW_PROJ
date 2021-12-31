@@ -80,7 +80,7 @@
         <!-- End Google Tag Manager -->
         {% end %}
         {% block head %}{% end %}
-        <!-- Global site tag (gtag.js) - Google Analytics (edugorilla) -->
+        <!-- Global site tag (gtag.js) - Google Analytics -->
         <script async src="https://www.googletagmanager.com/gtag/js?id=UA-77283231-2"></script>
         <script>
             window.dataLayer = window.dataLayer || [];
