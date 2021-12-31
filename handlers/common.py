@@ -57,22 +57,41 @@ class Login(BaseHandler):
 
 
 class Signup(BaseHandler):
-    def get(self):
-        # If user already logged in, redirect to homepage
-        if self.current_user is not None:
-            return self.redirect("/")
-        singup_not_allowed_client_id = 740
-        if self.eg_hosttable_prefix == singup_not_allowed_client_id:
-            current_url = self.request.uri
-            # Replace the base url with login
-            url = current_url.replace(current_url.split('?')[0], "/login")
-            return self.redirect(url)
-        # signup.js will take care of any 'next' argument appended in url
-        if self.isMobile():
-            self.render("mobile/signup.html", r_data=self.eg_hosttable_meta)
-        else:
-            self.render("signup.html", r_data=self.eg_hosttable_meta)
+    async def get(self):
+        action = self.get_argument('action', None)
+        if action is None:
+            # If user already logged in, redirect to homepage
+            if self.current_user is not None:
+                return self.redirect("/")
+            singup_not_allowed_client_id = 740
+            if self.eg_hosttable_prefix == singup_not_allowed_client_id:
+                current_url = self.request.uri
+                # Replace the base url with login
+                url = current_url.replace(current_url.split('?')[0], "/login")
+                return self.redirect(url)
+            # signup.js will take care of any 'next' argument appended in url
+            if self.isMobile():
+                self.render("mobile/signup.html", r_data=self.eg_hosttable_meta)
+            else:
+                self.render("signup.html", r_data=self.eg_hosttable_meta)
 
+        elif action == 'get_login_singup_tag_line':
+            response_data = dict()
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
+                db_result_tag_line = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_login_signup_tag_line')
+                if db_result_tag_line is not None:
+                    response_data['tag_line'] = db_result_tag_line
+                else:
+                    q = "SELECT key_value FROM eg_cached_data_per_portal WHERE origin_wl_id = $1 AND key_name = $2;"
+                    db_result_exams_count = await connection.fetchval(q, self.eg_hosttable_prefix, 'total_exams')
+                    if db_result_exams_count is None:
+                        q = "SELECT COUNT(1) FROM eg_%s_exam_subscription WHERE level = 2;" % self.eg_hosttable_prefix
+                        db_result_exams_count = await connection.fetchval(q)
+                        if db_result_exams_count is None:
+                            return self.write_api_response('', False, "Exams and Tagline is not available")
+                    response_data['total_exams'] = db_result_exams_count
+                return self.write_api_response(response_data)
 
 class Logout(BaseHandler):
     @authenticated

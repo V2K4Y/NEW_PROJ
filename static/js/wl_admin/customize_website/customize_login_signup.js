@@ -5,6 +5,7 @@ window.onload = init;
 
 function init() {
     resetLoginSignupImage();
+    resetLoginSignupText();
     $('#customize_login_signup').parent().parent().parent().parent().parent().addClass('open');
     $('#customize_login_signup').parent().parent().parent().addClass('open');
     $('#customize_login_signup').addClass('active');
@@ -32,12 +33,12 @@ function resetLoginSignupImage() {
 
 
 function submitLoginSignupBackgroundImage() {
-    if(!$('#form')[0].checkValidity()) {
+    if(!$('#form_background_img')[0].checkValidity()) {
         generateAlert(false, "Please select image!");
         return false;
     }
     let url = "/wl_admin/customize_website/customize_web_pages?action=login_signup_img";
-    let form_data = new FormData($('#form')[0]);
+    let form_data = new FormData($('#form_background_img')[0]);
     $.ajax({
         type: 'POST',
         url: url,
@@ -82,6 +83,50 @@ function showAddedImage(input) {
             changeSelectedImage(input);
         }
         reader.readAsDataURL(file);
+    }
+}
+
+function submitTaglineText() {
+    let url = "/wl_admin/customize_website/customize_web_pages?action=login_signup_tag_line"
+    if(!$('#form_tagline')[0].checkValidity() || $('#previous_tag_line').val() === $('#login_signup_tag_line').val()) {
+        generateAlert(false, "Please enter tag line!");
+        return false;
+    }
+    let form_data = new FormData($('#form_tagline')[0]);
+    $.ajax({
+        type: 'POST',
+        url: url,
+        data: form_data,
+        processData: false,
+        contentType: false,
+        cache: false,
+        success: function (response) {
+            if(response.status) {
+                generateAlert(true, response.msg);
+                $('#previous_tag_line').val($('#login_signup_tag_line').val());
+            } else {
+                generateAlert(false, response.msg);
+            }
+        },
+        error: function (xhr, status, err) {
+            generateAlert(false, "Something went wrong!");
+        }
+    });
+}
+
+function resetLoginSignupText() {
+    let url = "/wl_admin/customize_website/customize_web_pages?action=get_login_signup_tag_line";
+    if ($('#previous_tag_line').val() == '') {
+        $.get(url, function (response) {
+            if (response.status){
+                $('#login_signup_tag_line').val(response.result.data);
+                $('#previous_tag_line').val(response.result.data);
+            }
+        }).fail(function () {
+            alert("Server side error");
+        });
+    } else {
+        $('#login_signup_tag_line').val($('#previous_tag_line').val());
     }
 }
 

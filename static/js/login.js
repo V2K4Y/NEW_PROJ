@@ -18,13 +18,11 @@
         $scope.host_name = window.location.host;
         $scope.hide_text = ["app.onlinepcmb.com", "testseries.iitianschoice.com", "testseries.gameacademy.in"].includes($scope.host_name);
         $scope.custom_vernacular_text = "testseries.ugcnetcoaching.in" === $scope.hostName;
-        $scope.total_exams_count = 0;
         $scope.loadder = function () {
             function delete_cookie(name) {
                 document.cookie = name +'=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
             }
             getVernacularTextContent(getLanguageCode())
-            getTotalExamsCount();
             $scope.logedin = $scope.fp = $scope.rot = $scope.rot_r = $scope.rot_v = $scope.sl = $scope.ph = 0;
             $scope.timer = '(60)';
             $scope.s = $scope.wrong_otp = '';
@@ -35,6 +33,7 @@
                 $interval.cancel($scope.interval_count);
             }
             delete_cookie('gram_hatt_special_user');
+            setTaglineTextOnBackgroundImage();
         }
         // function to decode and get query argument in url based on key, if present
         function getUrlArgument(arg) {
@@ -46,20 +45,6 @@
                 return decodeURIComponent(vars[arg]);
             }
             return "";
-        }
-
-        function getTotalExamsCount() {
-            let url = '/api/v1/generic_handler?action=get_total_exams_count';
-            $http.get(url).then(
-                function(response) {        // Success response
-                    if (response.data.status) {
-                        $scope.total_exams_count = response.data.result.data;
-                    }
-                },
-                function(error) {           // Error response
-                    console.log(error);
-                }
-            );
         }
 
         function getBackgroundImage() {
@@ -78,6 +63,23 @@
 			}).fail(function () {
                 alert("Server side error");
             });
+        }
+
+        function setTaglineTextOnBackgroundImage() {
+            let url = '/signup?action=get_login_singup_tag_line';
+            let total_exams_count = 0
+            $.get(url, function(response) {
+				if (response.status) {
+                    response_data = response.result.data
+                    if ('tag_line' in response_data){
+                        $('#tag_line').html(response_data['tag_line'])
+                    } else{
+                        $('#tag_line').html($scope.vernacularStaticTextContent['para_text_1'][0] + response_data['total_exams'] + $scope.vernacularStaticTextContent['para_text_1'][1]);
+                    }
+				} else {
+                    $('#tag_line').html($scope.vernacularStaticTextContent['para_text_1'][0] + total_exams_count + $scope.vernacularStaticTextContent['para_text_1'][1]);
+				}
+			});
         }
 
         $scope.signin = function() {
