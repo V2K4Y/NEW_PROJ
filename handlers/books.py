@@ -271,8 +271,6 @@ class ManageBookOperations(BaseHandler):
                         WHERE %s
                         ''' %(optional_q)
                     db_result_book_details = await connection.fetchrow(q, *optional_q_args)
-                    q = 'SELECT ID, tag_name_1, tag_name_2 FROM eg_l3_tags;'
-                    db_result_l3_tags = await connection.fetch(q)
                 
                 if db_result_book_details is not None:
                     response_ds = {
@@ -314,9 +312,6 @@ class ManageBookOperations(BaseHandler):
                         response_ds['all_img_links'] = escape.json_decode(db_result_book_details['all_img_links'])
                     if db_result_book_details['all_merged_pdf_files'] is not None:
                         response_ds['all_merged_pdf_files'] = escape.json_decode(db_result_book_details['all_merged_pdf_files'])
-
-                    if db_result_l3_tags:
-                        response_ds['l3_tag_id_and_name_mapping'] = {_['id']: [_['tag_name_1'], _['tag_name_2']] for _ in db_result_l3_tags}
 
                 return self.write_api_response(response_ds)
 
