@@ -12,7 +12,6 @@
 		$scope.hostName = $location.host();
 		$scope.customFields = {};
 		$scope.vernacularStaticTextContent = null
-		$scope.total_exams_count = 0;
 		$scope.client_configurations = {
 			"enabled_exam_campuscredentials": $scope.hostName === "exam.campuscredentials.com",
 			"enabled_testguruonline": $scope.hostName === "testguruonline.com"
@@ -25,10 +24,10 @@
 			function delete_cookie(name) {
                 document.cookie = name +'=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
             }
-			getVernacularTextContent(getLanguageCode())
-			getTotalExamsCount()
+			getVernacularTextContent(getLanguageCode());
 			$scope.get_states_cities_districts('states');
 			delete_cookie('gram_hatt_special_user');
+			setTaglineTextOnBackgroundImage();
 		}
 		$scope.get_states_cities_districts = function (arg) {
 			let req = {method:"GET",url:"/static/json/" + arg + '.json',headers:{'Content-Type':'application/json'}};
@@ -99,20 +98,6 @@
 			}
 		}
 
-        function getTotalExamsCount() {
-            let url = '/api/v1/generic_handler?action=get_total_exams_count';
-            $http.get(url).then(
-                function(response) {        // Success response
-                    if (response.data.status) {
-                        $scope.total_exams_count = response.data.result.data;
-                    }
-                },
-                function(error) {           // Error response
-                    console.log(error);
-                }
-            );
-        }
-
 		function getBackgroundImage() {
 			let url = '/api/v1/generic_handler?action=get_login_singup_image_url';
 			$.get(url, function(response) {
@@ -129,6 +114,23 @@
                 }
 			}).fail(function () {
 				alert("Server side error");
+			});
+        }
+
+		function setTaglineTextOnBackgroundImage() {
+            let url = '/signup?action=get_login_singup_tag_line';
+            let total_exams_count = 0
+            $.get(url, function(response) {
+				if (response.status) {
+                    response_data = response.result.data
+                    if ('tag_line' in response_data){
+                        $('#tag_line').html(response_data['tag_line'])
+                    } else{
+                        $('#tag_line').html($scope.vernacularStaticTextContent['para_text_1'][0] + response_data['total_exams'] + $scope.vernacularStaticTextContent['para_text_1'][1]);
+                    }
+				} else {
+                    $('#tag_line').html($scope.vernacularStaticTextContent['para_text_1'][0] + total_exams_count + $scope.vernacularStaticTextContent['para_text_1'][1]);
+				}
 			});
         }
 

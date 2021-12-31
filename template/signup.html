@@ -22,8 +22,7 @@
 			<div class="row justify-content-center" style="display: flex; margin-right: 0px">
 				<div id="background_img" class="col-8" ng-style="login_signup_image_style">
 					<div class="ts_lgSide_image col-8">
-						<span ng-if="!hide_text && custom_vernacular_text" ng-bind="vernacularStaticTextContent['para_text_2']"></span>
-						<span ng-if="!hide_text && !custom_vernacular_text" ng-bind="vernacularStaticTextContent['para_text_1'][0] + total_exams_count + vernacularStaticTextContent['para_text_1'][1]"></span>
+						<span id="tag_line"></span>
 					</div>
 				</div>
 				<div class="ts_lg_rightPart ts_resize_form  col-4">

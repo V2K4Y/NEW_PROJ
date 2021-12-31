@@ -30,7 +30,7 @@
                 <i class="fa fa-align-justify"></i>
                 <b>Background Image</b>
             </div>
-            <form class="form-horizontal" action="" method="post" enctype="multipart/form-data" id="form">
+            <form class="form-horizontal" action="" method="post" enctype="multipart/form-data" id="form_background_img">
                 <div class="card-body">
                     <div class="form-group row">
                         <label class="col-md-2 col-form-label" for="text-input">Image</label>
@@ -51,6 +51,29 @@
                         <i class="fa fa-dot-circle-o"></i> Submit</button>
                     <button class="btn btn-sm btn-danger" type="button" onclick="resetLoginSignupImage();">
                         <i class="fa fa-ban"></i> Reset</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="col-md-10 col-sm-10">
+        <div class="card">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <b>Login/Signup Tag Line</b>
+            </div>
+            <form class="form-horizontal" action="" method="post" enctype="multipart/form-data" id="form_tagline">
+                <div class="card-body">
+                    <div class="form-group row">
+                        <label class="col-md-2 col-form-label" for="text-input">Tag Line</label>
+                        <div class="col-md-10">
+                            <textarea class="form-control" rows="2" name="login_signup_tag_line" id="login_signup_tag_line" placeholder="Enter tag line..." required></textarea>
+                            <input type="text" id="previous_tag_line" hidden>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button class="btn btn-sm btn-primary" type="button" onclick="submitTaglineText();"><i class="fa fa-dot-circle-o"></i> Submit</button>
+                    <button class="btn btn-sm btn-danger" type="button" onclick="resetLoginSignupText();"><i class="fa fa-ban"></i> Reset</button>
                 </div>
             </form>
         </div>

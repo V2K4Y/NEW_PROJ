@@ -10597,6 +10597,14 @@ class CustomizeWebPages(BaseHandler):
                 return self.write_api_response(image_location)
             return self.write_api_response('', False, "Image not found!")
 
+        elif action == 'get_login_signup_tag_line':
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_login_signup_tag_line';"
+                tag_line = await connection.fetchval(q, self.eg_hosttable_prefix)
+            if tag_line is not None:
+                return self.write_api_response(tag_line)
+            return self.write_api_response('', False, "Tag line not found!")
+
     @userLevel8
     async def post(self):
         def saveJSONFile(file_abspath, fl):
@@ -10948,5 +10956,18 @@ class CustomizeWebPages(BaseHandler):
                         if previous_image_path:
                             image_file_name = previous_image_path.split("/")[-1]
                             deleteImageFileUsingIdFilename('login_signup_images', self.eg_hosttable_prefix, image_file_name)
+                        return self.write_api_response("", True, "Successfully Updated!")
+                return self.write_api_response("", False, "Something went wrong, Try again later!")
+
+        elif action == 'login_signup_tag_line':
+            new_tag_line = self.get_body_argument('login_signup_tag_line')
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        INSERT INTO eg_whitelabel_client_features(client_id, meta_key, meta_value)
+                        VALUES($1, 'ft_login_signup_tag_line', $2)
+                        ON CONFLICT(client_id, meta_key) DO UPDATE SET meta_value = $2;
+                        '''
+                    if await connection.execute(q, self.eg_hosttable_prefix, new_tag_line):
                         return self.write_api_response("", True, "Successfully Updated!")
                 return self.write_api_response("", False, "Something went wrong, Try again later!")
