@@ -380,7 +380,7 @@ function sendHeaderDetails() {
     $('#submit_header_color, #reset_header_color').prop('disabled', true);
     let formData = new FormData($('#form_4')[0]);
     // Send data
-    let url = "/wl_admin/customize_website/customize_web_pages?action=custom_header";
+    let url = "/wl_admin/customize_website/customize_web_pages?action=header_background_color";
     $.ajax({
         type: 'POST',
         url: url,
