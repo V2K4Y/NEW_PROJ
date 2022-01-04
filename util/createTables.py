@@ -1868,8 +1868,7 @@ Currently below are the defined feature keys:
 
     • ft_allow_live_class_recording
         Idea:
-            Presence of this key in table would enable the live classes features. Its meta value, decides how many active schedules can exist in the table "eg_zoom_scheduled_live_classes" for a client.
-            If user tries to schedule live classes more than its value, an error will be shown requesting the user to get the quota increased.
+            Presence of this key in table would enable the recording of live classes that is enabled by feature key "ft_allow_live_classes".
 
     • ft_login_signup_img_path
         Idea:
