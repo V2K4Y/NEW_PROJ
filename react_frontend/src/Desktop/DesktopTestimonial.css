@@ -1,0 +1,140 @@
+:root {
+    --gutter: 10px;
+}
+
+.desktop_testimonial_app {
+    padding: var(--gutter) 0;
+    display: grid;
+    align-content: start;
+    grid-gap: var(--gutter) 0;
+    grid-template-columns: var(--gutter) 1fr var(--gutter);
+    margin-left: -5%;
+}
+
+.desktop_testimonial_app>* {
+    grid-column: 2 / -2;
+}
+
+.desktop_testimonial_app>.full {
+    grid-column: 1 / -1;
+}
+
+.desktop_scrollbar {
+    display: grid;
+    grid-gap: calc(var(--gutter) / 2);
+    grid-template-columns: 0px;
+    grid-template-rows: minmax(150px, 1fr);
+    grid-auto-flow: column;
+    grid-auto-columns: calc(45% - var(--gutter) * 1);
+    scroll-snap-type: x mandatory;
+    padding-bottom: calc(.75 * var(--gutter));
+    margin-bottom: calc(-.25 * var(--gutter));
+}
+
+.desktop_scrollbar:before, .scrollbar:after {
+    content: '';
+    width: 20%;
+}
+
+ul {
+    list-style: none;
+    padding: 0;
+}
+
+.desktop_testimonial_app {
+    width: auto;
+    height: auto;
+    background: #FFFFFF;
+    overflow-x: auto;
+    margin-top: -1.5%;
+    margin-bottom: 4em;
+}
+
+.testimonial_slider-arrow {
+    all: unset;
+    cursor: pointer;
+    font-size: 200%;
+    margin-left: 0.3em;
+
+}
+
+.desktop_scrollbar>li, .item {
+    scroll-snap-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: left;
+    background: #FFFFFF;
+    padding: 10%;
+}
+
+.no-scrollbar {
+    scrollbar-width: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.desktop_testimonial_app::-webkit-scrollbar {
+    display: none;
+}
+
+.desktop_testimonial_img_container {
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    max-width: 150px;
+    border-radius: 50%;
+    align-items: center;
+    background-color: #ffffff;
+    margin-top: 5%;
+    margin-bottom: 2%;
+}
+
+.desktop_testimonial_img {
+    width: 100px;
+    height: auto;
+}
+
+.desktop_testimonial_text {
+    font-style: normal;
+    font-weight: normal;
+    font-size: 0.7em;
+    color: #ffffff;
+    text-align: center;
+    height: 5em;
+
+}
+
+.desktop_testimonial_video_icon_container {
+    background-color: #FFFFFF;
+    margin-bottom: 3em;
+    margin-left: 15em;
+    margin-right: 15em;
+    padding-left: 2em;
+    padding-right: 2em;
+    padding-top: 1em;
+    padding-bottom: 1em;
+    display: grid;
+    align-items: left;
+}
+
+.desktop_testimonial_video_icon_text {
+    color: #000000;
+    font-size: 0.8em;
+    text-align: center;
+    font-weight: bold;
+}
+
+.desktop_testimonial_heading {
+    font-size: 2.9em;
+    color: #F0512C;
+    font-weight: 600;
+    text-align: left;
+
+}
+
+.desktop_testimonial_client_heading {
+    color: "#ffffff";
+    font-size: 1.5em;
+    text-align: center;
+    color: #ffff;
+}

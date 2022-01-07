@@ -1,0 +1,18 @@
+import React from 'react'
+import './DesktopFooter.css'
+
+function DesktopFooter() {
+    return (
+        <div className="footer_row ">
+            <div className="desktop_main_container  row">
+                <div className=" col-sm-5">
+                    Copyright ©2021 EduGorilla Community Pvt. Ltd.
+                </div>
+                <div className="col-sm-7">
+                    Disclaimer | Terms and Conditions | Our Code of ethics | Privacy Policy | Copyright | Return Policy | Sitemap
+                </div>
+            </div>
+        </div>
+    )
+}
+export default DesktopFooter

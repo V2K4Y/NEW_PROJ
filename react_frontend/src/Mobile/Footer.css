@@ -1,0 +1,11 @@
+.gibbon_footer {
+    background-color: #000000;
+}
+
+.gibbon_footer_text {
+    font-size: 3vw;
+    text-align: center;
+    color: #FFFFFF;
+    margin-right: 10%;
+    margin-left: 10%;
+}

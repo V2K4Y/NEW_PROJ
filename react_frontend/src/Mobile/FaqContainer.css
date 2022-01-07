@@ -1,0 +1,28 @@
+.faqs_container {
+    display: grid;
+    grid-template-columns: 13% 87%;
+    padding: 5%;
+}
+
+.faq_item {
+    text-align: left;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 6vw;
+    line-height: 6.5vw;
+    color: #2B5AA9;
+}
+
+.question_content {
+    font-style: normal;
+    font-weight: 600;
+    font-size: 4vw;
+    color: #000000;
+}
+
+.answer_content {
+    font-style: normal;
+    font-weight: normal;
+    font-size: 4vw;
+    color: #666666;
+}
