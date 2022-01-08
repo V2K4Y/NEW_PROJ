@@ -125,7 +125,7 @@
 										</div>
 										{% if r_data['id'] == 189 %}
 										<div class="form-group has-error">
-											<select class="form-control" ng-model="$parent.coaching_branch" required>
+											<select class="form-control" ng-model="$parent.coaching_name" required>
 												<option value="" disabled selected ng-bind="vernacularStaticTextContent['select_branch_text'][0]"></option>
 												<option value="Kohat (Pitampura/Rohini)" ng-bind="vernacularStaticTextContent['select_branch_text'][1]"></option>
 												<option value="Vikaspuri" ng-bind="vernacularStaticTextContent['select_branch_text'][2]"></option>
@@ -135,8 +135,8 @@
 												<option value="Other" ng-bind="vernacularStaticTextContent['select_branch_text'][6]"></option>
 											</select>
 										</div>
-										<div class="form-group has-error" ng-if="coaching_branch == 'Other'">
-											<input type="text" class="form-control" name="custom_coaching_branch" ng-model="$parent.$parent.custom_coaching_branch" placeholder="Specify the branch name" required />
+										<div class="form-group has-error" ng-if="coaching_name == 'Other'">
+											<input type="text" class="form-control" name="custom_coaching_name" ng-model="$parent.$parent.custom_coaching_name" placeholder="Specify the branch name" required />
 										</div>
 										<div class="form-group has-error">
 											<input type="text" class="form-control" name="school_college_name" ng-model="$parent.school_college_name" placeholder="School / College Name" required />

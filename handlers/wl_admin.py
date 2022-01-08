@@ -5264,7 +5264,7 @@ class ajaxClassroomCreateUser(BaseHandler):
             }
             
             if user_branch:
-                user_meta_key_value_pair['coaching_branch'] = await self.sanitize_input(user_branch)
+                user_meta_key_value_pair['coaching_name'] = await self.sanitize_input(user_branch)
             if user_school_college:
                 user_meta_key_value_pair['school_college_name'] = await self.sanitize_input(user_school_college)
             if user_course:
@@ -5342,7 +5342,7 @@ class ajaxClassroomCreateUser(BaseHandler):
                 user_email = await self.sanitize_input(single_user[1].lower())
                 user_phone = await sanitizePhoneNo(single_user[2])
                 user_pass = await self.sanitize_input(single_user[3])
-                coaching_branch = await self.sanitize_input(single_user[4])
+                coaching_name = await self.sanitize_input(single_user[4])
                 school_college_name = await self.sanitize_input(single_user[5])
                 course_enrolled_for = await self.sanitize_input(single_user[6])
                 qualification = await self.sanitize_input(single_user[7])
@@ -5363,7 +5363,7 @@ class ajaxClassroomCreateUser(BaseHandler):
                     continue
 
                 # Save the validated data
-                single_user[0], single_user[1], single_user[2], single_user[3], single_user[4], single_user[5], single_user[6], single_user[7], single_user[8] = user_name, user_email, user_phone, user_pass, coaching_branch, school_college_name, course_enrolled_for, qualification, coupon_group_code
+                single_user[0], single_user[1], single_user[2], single_user[3], single_user[4], single_user[5], single_user[6], single_user[7], single_user[8] = user_name, user_email, user_phone, user_pass, coaching_name, school_college_name, course_enrolled_for, qualification, coupon_group_code
                 # Aggregating the valid email & phone no to check if that email or phone no already is in database or not
                 aggregate_all_user_emails.append(user_email)
                 aggregate_all_user_phones.append(user_phone)
@@ -5430,7 +5430,7 @@ class ajaxClassroomCreateUser(BaseHandler):
                         user_phone = single_user[2]
                         user_pass = single_user[3]
                         hpassword = self.hash_password(user_pass)
-                        coaching_branch = single_user[4]
+                        coaching_name = single_user[4]
                         school_college_name = single_user[5]
                         course_enrolled_for = single_user[6]
                         qualification = single_user[7]
@@ -5450,12 +5450,12 @@ class ajaxClassroomCreateUser(BaseHandler):
                                 ($1, 'state', $3),
                                 ($1, 'coi', $4),
                                 ($1, 'profile_pic', $5),
-                                ($1, 'coaching_branch', $6),
+                                ($1, 'coaching_name', $6),
                                 ($1, 'school_college_name', $7),
                                 ($1, 'course_enrolled_for', $8),
                                 ($1, 'qualification', $9);
                             ''' % self.eg_hosttable_prefix
-                        await connection.execute(q, uid, city, state, coi, profile_pic, coaching_branch, school_college_name, course_enrolled_for, qualification)
+                        await connection.execute(q, uid, city, state, coi, profile_pic, coaching_name, school_college_name, course_enrolled_for, qualification)
 
                         # Get package id using the coupon group code
                         q = '''

@@ -337,7 +337,7 @@ function generateTableHTML(filter_data, page_id = 1) {
             }
             if (special_client == '189') {
                 client_td_html = `
-                <td>${custom_meta.coaching_branch || ''}</td>
+                <td>${custom_meta.coaching_name || ''}</td>
                 <td>${custom_meta.school_college_name || ''}</td>
                 <td>${custom_meta.course_enrolled_for || ''}</td>
                 <td>${custom_meta.qualification == '_ _ _' ? '' : custom_meta.qualification || ''}</td>
@@ -588,7 +588,7 @@ function getSignupReport() {
                         });
                     }
                     if (special_client == '189') {
-                        csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}",${meta.coaching_branch || ''},${meta.school_college_name || ''},${meta.course_enrolled_for || ''},${meta.qualification || ''}\n`;
+                        csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}",${meta.coaching_name || ''},${meta.school_college_name || ''},${meta.course_enrolled_for || ''},${meta.qualification || ''}\n`;
                     } else if (special_client == '479') {
                         csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}",${meta['class_name'] || ''},${meta.coaching_name || ''},${meta.whatsapp_no || ''},${meta.dob ? meta.dob : ''}\n`;
                     } else if (special_client == '558') {
