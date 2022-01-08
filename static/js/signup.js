@@ -142,9 +142,9 @@
 				'password':$scope.password,
 				'conf_pass':$scope.confirm_password
 			};
-			if ($scope.coaching_branch && $scope.school_college_name && $scope.course_enrolled_for && $scope.qualification) {
+			if ($scope.coaching_name && $scope.school_college_name && $scope.course_enrolled_for && $scope.qualification) {
 				custom_fields_data = {
-					coaching_branch: ($scope.coaching_branch == 'Other') ? $scope.custom_coaching_branch : $scope.coaching_branch,
+					coaching_name: ($scope.coaching_name == 'Other') ? $scope.custom_coaching_name : $scope.coaching_name,
 					school_college_name: $scope.school_college_name,
 					course_enrolled_for: $scope.course_enrolled_for,
 					qualification: $scope.qualification
