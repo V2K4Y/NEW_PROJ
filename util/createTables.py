@@ -2904,6 +2904,26 @@ CREATE TABLE eg_tracking_whitelabel_allowed_features_toggle (
 '''
 
 '''
+This table is used to monitor which user has activated all tests for which portal and user.
+    • user_id                   : Store id of user who activated all tests.
+    • origin_wl_id              : Store the client id.
+    • user_id_activated         : Store id of user for whom all tests are activated.
+    • date_created              : Date at which all tests are activated.
+'''
+eg_tracking_activate_all_tests = '''
+CREATE TABLE eg_tracking_activate_all_tests (
+    ID SERIAL NOT NULL,
+    user_id INTEGER NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
+    user_id_activated INTEGER NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (user_id) REFERENCES eg_1_users(ID)
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
+);
+'''
+
+'''
 This table stores L1 exam id with user id here one l1 exam can have only one user
 l1_id   - L1 exam id
 user_id - User id
@@ -2978,26 +2998,6 @@ CREATE TABLE eg_global_question_tag_mapping (
     FOREIGN KEY (l5_id) REFERENCES eg_tests(ID),
     FOREIGN KEY (que_topic_id) REFERENCES eg_global_question_tags(ID),
     UNIQUE (l5_id, sec_id, q_id, lang_id)
-);
-'''
-
-'''
-This table is used to monitor which user has activated all tests for which portal and user.
-    • user_id                   : Store id of user who activated all tests.
-    • wl_origin_id              : Store the client id.
-    • user_id_activated         : Store id of user for whom all tests are activated.
-    • date_created              : Date at which all tests are activated.
-'''
-eg_tracking_activate_all_tests = '''
-CREATE TABLE eg_tracking_activate_all_tests (
-    ID SERIAL NOT NULL,
-    user_id INTEGER NOT NULL,
-    wl_origin_id INTEGER NOT NULL,
-    user_id_activated INTEGER NOT NULL,
-    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
-    PRIMARY KEY (ID),
-    FOREIGN KEY (user_id) REFERENCES eg_1_users(ID)
-    FOREIGN KEY (wl_origin_id) REFERENCES eg_whitelabel_clients(ID),
 );
 '''
 ######################################### UPCOMING EXAMS TABLES ################################################
