@@ -1,0 +1,128 @@
+th, td {
+    vertical-align: middle !important;
+}
+
+.img_loading_background {
+    min-height: 4em;
+    background: url('/static/images/wl_admin/iphone-spinner.gif');
+    background-position: center;
+    background-repeat: no-repeat;
+    min-width: 3em;
+}
+
+.disabled {
+    background-color: #e4e7ea;
+    opacity: 1;
+}
+
+  
+/**************************** Load animation related CSS ***********************/
+
+.load-amination-modal {
+    background-color: black;
+    opacity: 0.6;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    /*
+    This is kept 1 more than the default layers (1) already available on HTML so that they get over-shadowed.
+    But it is kept 1 less than the ".load-animation" class, as it has to be shown on top of this.
+    */
+    z-index: 2;
+}
+
+.load-animation {
+    /* This has been intentionally emptied because in the modal the rortating circle was unable to come at center when we have scrolled down into the modal */
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+/*******************************************************************************/
+
+/******************************************/
+
+/* Progress bar animation properties */
+
+#progress_bar_area {
+    width: 80%;
+    margin: 0 auto;
+    background-color: #80808094;
+}
+
+#progress_bar {
+    width: 1%;
+    height: 30px;
+    background-color: #4eb0ff;
+    transition-property: width;
+    transition-duration: 2s;
+}
+
+.checkmark_circle {
+    stroke-dasharray: 166;
+    stroke-dashoffset: 166;
+    stroke-width: 2;
+    stroke-miterlimit: 10;
+    stroke: #7ac142;
+    fill: none;
+    animation: stroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+}
+
+/******************************************/
+
+/* Success checkmark animation properties */
+
+.checkmark {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: block;
+    stroke-width: 2;
+    stroke: #fff;
+    stroke-miterlimit: 10;
+    margin: auto;
+    box-shadow: inset 0px 0px 0px #7ac142;
+    animation: fill .4s ease-in-out .4s forwards, scale .3s ease-in-out .9s both;
+}
+
+.checkmark_check {
+    transform-origin: 50% 50%;
+    stroke-dasharray: 48;
+    stroke-dashoffset: 48;
+    animation: stroke 0.3s cubic-bezier(0.65, 0, 0.45, 1) 0.8s forwards;
+}
+
+@keyframes stroke {
+    100% {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes scale {
+
+    0%,
+    100% {
+        transform: none;
+    }
+
+    50% {
+        transform: scale3d(1.1, 1.1, 1);
+    }
+}
+
+@keyframes fill {
+    100% {
+        box-shadow: inset 0px 0px 0px 30px #7ac142;
+    }
+}
+
+/******************************************/

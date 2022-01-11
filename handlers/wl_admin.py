@@ -4516,7 +4516,7 @@ class CurrentAffairs(BaseHandler):
                         q = "INSERT INTO eg_current_affairs (title, content, origin_source, origin_wl_id) VALUES ($1, $2, $3, $4);"
                         await connection.execute(q, title, content, origin_source, self.eg_hosttable_prefix)
             return self.write_api_response(1)
-        
+
         elif action == 'delete_current_affair':
             # Delete a single current affair
             current_affair_id = int(self.get_body_argument('current_affair_id'))
@@ -10296,13 +10296,13 @@ class LiveClasses(BaseHandler):
             live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.dropbox_recorded_video_path
+                    SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.dropbox_recorded_video_path, x2.dropbox_video_thumbnail_preview_url
                     FROM (
                         SELECT meta_value
                         FROM eg_general_configurations_data
                         WHERE meta_key = 'dropbox_live_class_video_upload_access_token'
                     ) AS x1, (
-                        SELECT dropbox_recorded_video_path
+                        SELECT dropbox_recorded_video_path, dropbox_video_thumbnail_preview_url
                         FROM eg_zoom_scheduled_live_classes
                         WHERE ID = $1 AND origin_wl_id = $2
                     ) AS x2;
@@ -10329,6 +10329,8 @@ class LiveClasses(BaseHandler):
                     resp = await session.post(url, json=data, headers=req_headers)
                     resp_json = await resp.json()
                 response_ds = {
+                    'dropbox_file_path': db_row_dropbox_data['dropbox_recorded_video_path'],                            # This data is not needed at the moment in live class wl_admin UI, but needed in video course UI which uses this API
+                    'dropbox_video_thumbnail_preview_url': db_row_dropbox_data['dropbox_video_thumbnail_preview_url'],  # This data is not needed at the moment in live class wl_admin UI, but needed in video course UI which uses this API
                     'duration_seconds': video_duration_seconds,
                     'container_format': video_container_format,
                     'temp_link': resp_json['link']
@@ -10971,3 +10973,456 @@ class CustomizeWebPages(BaseHandler):
                     if await connection.execute(q, self.eg_hosttable_prefix, new_tag_line):
                         return self.write_api_response("", True, "Successfully Updated!")
                 return self.write_api_response("", False, "Something went wrong, Try again later!")
+
+
+class VideoCoursePackages(BaseHandler):
+    @userLevel8
+    async def get(self):
+        return self.render("wl_admin/packages/video_course_packages.html", rdata=self.eg_hosttable_meta)
+
+    @userLevel8
+    async def post(self):
+        action = self.get_body_argument('action')
+        
+        if action == "get_uploaded_videos":
+            page = int(self.get_body_argument('page_id', 1))
+            max_rows_per_page = 15
+            offset = (page - 1) * max_rows_per_page
+            # Get exam filter args
+            exam_filter_level = self.get_body_argument('exam_filter_level', None)
+            if exam_filter_level is not None:
+                exam_filter_level = int(exam_filter_level)
+                exam_filter_level_id = int(self.get_body_argument("exam_filter_level_id"))
+            # Get video name args
+            video_name = self.get_body_argument('video_name', None)
+
+            # Start preparing the optional query args structure
+            optional_argument_start_idx = 4
+            optional_q, optional_q_args = [], []
+            # Add optional fiter "exam_filter_level"
+            if exam_filter_level is not None:
+                q = "L%s.ID = $%s" % (exam_filter_level, len(optional_q_args) + optional_argument_start_idx)
+                optional_q.append(q)
+                optional_q_args.append(exam_filter_level_id)
+            # Add optional fiter "video_name"
+            if video_name is not None:
+                q = "RCV.video_name ILIKE $%s" % (len(optional_q_args) + optional_argument_start_idx)
+                optional_q.append(q)
+                optional_q_args.append("%%%s%%" % video_name.strip())
+
+            optional_q = ' AND '.join(optional_q)
+            mod_optional_q = " AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT RCV.ID, RCV.video_name, RCV.dropbox_video_thumbnail_preview_url, RCV.duration::FLOAT, RCV.date_created::TEXT, COUNT(1) OVER() AS total_row_count
+                    FROM eg_video_courses_dropbox_videos AS RCV
+                    LEFT JOIN eg_exams AS L2 ON L2.ID = RCV.l2_id
+                    LEFT JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                    LEFT JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                    WHERE origin_wl_id = $1 %s
+                    ORDER BY date_created DESC
+                    LIMIT $2 OFFSET $3;
+                    ''' % mod_optional_q
+                db_result_videos = await connection.fetch(q, self.eg_hosttable_prefix, max_rows_per_page, offset, *optional_q_args)
+            response_ds = {
+                'max_row_per_page' : max_rows_per_page,
+                'count': db_result_videos[0]['total_row_count'] if db_result_videos else 0,
+                'videos_data': [
+                    [
+                        row['id'],
+                        row['video_name'],
+                        row['dropbox_video_thumbnail_preview_url'],
+                        row['duration'],
+                        row['date_created']
+                    ] for row in db_result_videos
+                ],
+            }
+            return self.write_api_response(response_ds)
+
+        if action == "get_live_class_recorded_videos":
+            page = int(self.get_body_argument('page_id', 1))
+            max_rows_per_page = 15
+            offset = (page - 1) * max_rows_per_page
+
+            def extractLiveClassVideoDurationFromFilePath(file_path):
+                # For live classes our format for dumping duration in filename is fixed, and we are relying on that formatting below
+                file_name_properties = re.search("- ([0-9.]+)\.([a-zA-Z0-9]+)", file_path)
+                video_duration_seconds = float(file_name_properties.group(1))
+                return video_duration_seconds
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT, SLC.dropbox_recorded_video_path, SLC.dropbox_video_thumbnail_preview_url, UG.name AS batch_name, COUNT(1) OVER() AS total_row_count
+                    FROM eg_zoom_scheduled_live_classes AS SLC
+                    LEFT JOIN eg_%s_user_groups AS UG ON UG.ID = SLC.user_group_id
+                    WHERE SLC.origin_wl_id = $1 AND SLC.dropbox_recorded_video_path IS NOT NULL
+                    ORDER BY SLC.meeting_scheduled_date DESC
+                    LIMIT $2 OFFSET $3;
+                    ''' % self.eg_hosttable_prefix
+                db_result_videos = await connection.fetch(q, self.eg_hosttable_prefix, max_rows_per_page, offset)
+            response_ds = {
+                'max_row_per_page' : max_rows_per_page,
+                'count': db_result_videos[0]['total_row_count'] if db_result_videos else 0,
+                'videos_data': [
+                    [
+                        row['id'],
+                        row['lecture_name'],
+                        row['meeting_scheduled_date'],
+                        extractLiveClassVideoDurationFromFilePath(row['dropbox_recorded_video_path']),
+                        row['dropbox_video_thumbnail_preview_url'],
+                        row['batch_name']
+                    ] for row in db_result_videos
+                ],
+            }
+            return self.write_api_response(response_ds)
+
+        elif action == "get_existing_courses":
+            page = int(self.get_body_argument('page_id', 1))
+            max_rows_per_page = 15
+            offset = (page - 1) * max_rows_per_page
+            # Get exam filter args
+            exam_filter_level = self.get_body_argument('exam_filter_level', None)
+            if exam_filter_level is not None:
+                exam_filter_level = int(exam_filter_level)
+                exam_filter_level_id = int(self.get_body_argument("exam_filter_level_id"))
+            # Get video name args
+            course_name = self.get_body_argument('course_name', None)
+
+            # Start preparing the optional query args structure
+            optional_argument_start_idx = 4
+            optional_q, optional_q_args = [], []
+            # Add optional fiter "exam_filter_level"
+            if exam_filter_level is not None:
+                q = "L%s.ID = $%s" % (exam_filter_level, len(optional_q_args) + optional_argument_start_idx)
+                optional_q.append(q)
+                optional_q_args.append(exam_filter_level_id)
+            # Add optional fiter "course_name"
+            if course_name is not None:
+                q = "VC.course_name ILIKE $%s" % (len(optional_q_args) + optional_argument_start_idx)
+                optional_q.append(q)
+                optional_q_args.append("%%%s%%" % course_name.strip())
+
+            optional_q = ' AND '.join(optional_q)
+            mod_optional_q = " AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT VC.ID, VC.course_name, VC.course_logo_desktop, VC.orig_price::FLOAT, VC.curr_price::FLOAT, VC.active, VC.date_created::TEXT, COUNT(1) AS total_videos, COUNT(1) OVER() AS total_row_count
+                    FROM eg_video_courses AS VC
+                    INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
+                    INNER JOIN eg_exams AS L2 ON L2.ID = VC.l2_id
+                    INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
+                    INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                    INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                    WHERE origin_wl_id = $1 %s
+                    GROUP BY VC.ID
+                    ORDER BY date_created DESC
+                    LIMIT $2 OFFSET $3;
+                    ''' % (self.eg_hosttable_prefix, mod_optional_q)
+                db_result_courses = await connection.fetch(q, self.eg_hosttable_prefix, max_rows_per_page, offset, *optional_q_args)
+            response_ds = {
+                'max_row_per_page' : max_rows_per_page,
+                'count': db_result_courses[0]['total_row_count'] if db_result_courses else 0,
+                'courses_data': [
+                    [
+                        row['id'],
+                        row['course_name'],
+                        row['course_logo_desktop'],
+                        row['orig_price'],
+                        row['curr_price'],
+                        row['active'],
+                        row['total_videos'],
+                        row['date_created']
+                    ] for row in db_result_courses
+                ],
+            }
+            return self.write_api_response(response_ds)
+
+        elif action == "get_video_details_in_course":
+            course_id = int(self.get_body_argument("course_id"))
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT CDV.ID, CDV.video_name, CDV.dropbox_video_thumbnail_preview_url, CDV.duration::FLOAT, CDV.date_created::TEXT, CVM.is_free IS TRUE AS is_free
+                    FROM eg_video_courses AS VC
+                    INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
+                    INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
+                    WHERE VC.origin_wl_id = $1 AND VC.ID = $2
+                    ORDER BY CVM.ID;
+                    '''
+                db_result_videos = await connection.fetch(q, self.eg_hosttable_prefix, course_id)
+            if len(db_result_videos) == 0:
+                return self.write_api_response("", False, "Invalid course id")
+            else:
+                response_ds = [[row['id'], row['video_name'], row['dropbox_video_thumbnail_preview_url'], row['duration'], row['date_created'], row['is_free']] for row in db_result_videos]
+                return self.write_api_response(response_ds)
+
+        elif action == "get_play_video_data_by_id":
+            video_id = int(self.get_body_argument("video_id"))
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.dropbox_video_path, x2.duration
+                    FROM (
+                        SELECT meta_value
+                        FROM eg_general_configurations_data
+                        WHERE meta_key = 'dropbox_live_class_video_upload_access_token'
+                    ) AS x1, (
+                        SELECT dropbox_video_path, duration::FLOAT
+                        FROM eg_video_courses_dropbox_videos
+                        WHERE ID = $1 AND origin_wl_id = $2
+                    ) AS x2;
+                    '''
+                db_row_dropbox_data = await connection.fetchrow(q, video_id, self.eg_hosttable_prefix)
+            if db_row_dropbox_data is None:
+                return self.write_api_response("", False, "Invalid video id")
+
+            # Get temporary share link for the video
+            async with aiohttp.ClientSession() as session:
+                url = "https://api.dropboxapi.com/2/files/get_temporary_link"
+                req_headers = {
+                    'Authorization': 'Bearer %s' % db_row_dropbox_data['dropbox_live_class_video_upload_access_token']
+                }
+                data = {
+                    "path": db_row_dropbox_data['dropbox_video_path']
+                }
+                resp = await session.post(url, json=data, headers=req_headers)
+                resp_json = await resp.json()
+
+                response_ds = {
+                    'duration_seconds': db_row_dropbox_data['duration'],
+                    'container_format': db_row_dropbox_data['dropbox_video_path'].rsplit(".", 1)[1],
+                    'temp_link': resp_json['link']
+                }
+                return self.write_api_response(response_ds)
+
+        elif action == 'get_temp_dropbox_upload_config':
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT x1.meta_value AS dropbox_temp_data_upload_access_token
+                    FROM (
+                        SELECT meta_value
+                        FROM eg_general_configurations_data
+                        WHERE meta_key = 'dropbox_temp_data_upload_access_token'
+                    ) AS x1, (
+                        SELECT meta_value
+                        FROM eg_general_configurations_data
+                        WHERE meta_key = 'dropbox_move_data_from_temp_to_live_video_folder_access_token'
+                    ) AS x2;
+                    '''
+                dropbox_temp_data_upload_access_token = await connection.fetchval(q)
+            if not dropbox_temp_data_upload_access_token:
+                return self.write_api_response("", False, "Upload video configuration not set")
+
+            response_ds = {
+                'dropbox_access_token': dropbox_temp_data_upload_access_token,
+                'media_dump_path': getWhitelabelClientMediaLocation('dropbox_uploaded_video', self.eg_hosttable_prefix)
+            }
+            return self.write_api_response(response_ds)
+
+        elif action == 'finalize_temp_uploaded_video':
+            video_title = self.get_body_argument("video_title")
+            video_duration = float(self.get_body_argument("video_duration"))
+            dropbox_video_file_path = self.get_body_argument("dropbox_video_file_path")
+            dropbox_video_file_id = self.get_body_argument("dropbox_video_file_id")
+            dropbox_thumbnail_file_path = self.get_body_argument("dropbox_thumbnail_file_path")
+            dropbox_thumbnail_file_id = self.get_body_argument("dropbox_thumbnail_file_id")
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT meta_value
+                    FROM eg_general_configurations_data
+                    WHERE meta_key = 'dropbox_move_data_from_temp_to_live_video_folder_access_token';
+                    '''
+                dropbox_move_data_from_temp_to_live_video_folder_access_token = await connection.fetchval(q)
+            if dropbox_move_data_from_temp_to_live_video_folder_access_token is None:
+                return self.write_api_response("", False, "Upload video configuration not set")
+
+            # Move files to permanent dropbox location and return thumbnail preview URL
+            dropbox_video_thumbnail_preview_url = None
+            async with aiohttp.ClientSession() as session:
+                base_folder_path_temp_video = "/Apps/edugorilla-testseries-temp-video-upload"
+                base_folder_path_live_video = "/Apps/edugorilla-testseries-live-class-video-upload"
+                for dropbox_file_path in [dropbox_video_file_path, dropbox_thumbnail_file_path]:
+                    url = "https://api.dropboxapi.com/2/files/move_v2"
+                    req_headers = {
+                        'Authorization': 'Bearer %s' % dropbox_move_data_from_temp_to_live_video_folder_access_token
+                    }
+                    data = {
+                        "from_path": base_folder_path_temp_video + dropbox_file_path,
+                        "to_path": base_folder_path_live_video + dropbox_file_path
+                    }
+                    resp = await session.post(url, json=data, headers=req_headers)
+                    resp_json = await resp.json()
+                # Create thumbnail preview URL
+                url = "https://api.dropboxapi.com/2/sharing/create_shared_link_with_settings"
+                req_headers = {
+                    'Authorization': 'Bearer %s' % dropbox_move_data_from_temp_to_live_video_folder_access_token
+                }
+                data = {
+                    "path": base_folder_path_live_video + dropbox_thumbnail_file_path
+                }
+                resp = await session.post(url, json=data, headers=req_headers)
+                resp_json = await resp.json()
+                if "error" in resp_json:
+                    if "shared_link_already_exists" in resp_json["error"]:
+                        dropbox_video_thumbnail_preview_url = resp_json["error"]["shared_link_already_exists"]["metadata"]["url"].replace("?dl=0", "?dl=1")
+                    else:
+                        raise Exception("Unknown file sharing error")
+                else:
+                    dropbox_video_thumbnail_preview_url = resp_json["url"].replace("?dl=0", "?dl=1")
+
+            # Insert the new video entry in DB
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        INSERT INTO eg_video_courses_dropbox_videos(origin_wl_id, video_name, dropbox_video_path, dropbox_video_file_id, dropbox_video_thumbnail_path, dropbox_video_thumbnail_file_id, dropbox_video_thumbnail_preview_url, duration)
+                        VALUES($1, $2, $3, $4, $5, $6, $7, $8)
+                        RETURNING ID;
+                        '''
+                    uploaded_video_id = await connection.fetchval(q, self.eg_hosttable_prefix, video_title, dropbox_video_file_path, dropbox_video_file_id, dropbox_thumbnail_file_path, dropbox_thumbnail_file_id, dropbox_video_thumbnail_preview_url, video_duration)
+                response_ds = {
+                    "video_id": uploaded_video_id,
+                    "dropbox_video_thumbnail_preview_url": dropbox_video_thumbnail_preview_url,
+                }
+                return self.write_api_response(response_ds)
+
+        elif action == 'update_live_class_thumbnail_from_temp_location':
+            live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))
+            dropbox_thumbnail_file_path = self.get_body_argument("dropbox_thumbnail_file_path")
+            dropbox_thumbnail_file_id = self.get_body_argument("dropbox_thumbnail_file_id")
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT meta_value
+                    FROM eg_general_configurations_data
+                    WHERE meta_key = 'dropbox_move_data_from_temp_to_live_video_folder_access_token';
+                    '''
+                dropbox_move_data_from_temp_to_live_video_folder_access_token = await connection.fetchval(q)
+            if dropbox_move_data_from_temp_to_live_video_folder_access_token is None:
+                return self.write_api_response("", False, "Upload video configuration not set")
+
+            # Move files to permanent dropbox location and return thumbnail preview URL
+            dropbox_video_thumbnail_preview_url = None
+            async with aiohttp.ClientSession() as session:
+                base_folder_path_temp_video = "/Apps/edugorilla-testseries-temp-video-upload"
+                base_folder_path_live_video = "/Apps/edugorilla-testseries-live-class-video-upload"
+                url = "https://api.dropboxapi.com/2/files/move_v2"
+                req_headers = {
+                    'Authorization': 'Bearer %s' % dropbox_move_data_from_temp_to_live_video_folder_access_token
+                }
+                data = {
+                    "from_path": base_folder_path_temp_video + dropbox_thumbnail_file_path,
+                    "to_path": base_folder_path_live_video + dropbox_thumbnail_file_path
+                }
+                resp = await session.post(url, json=data, headers=req_headers)
+                resp_json = await resp.json()
+                # Create thumbnail preview URL
+                url = "https://api.dropboxapi.com/2/sharing/create_shared_link_with_settings"
+                req_headers = {
+                    'Authorization': 'Bearer %s' % dropbox_move_data_from_temp_to_live_video_folder_access_token
+                }
+                data = {
+                    "path": base_folder_path_live_video + dropbox_thumbnail_file_path
+                }
+                resp = await session.post(url, json=data, headers=req_headers)
+                resp_json = await resp.json()
+                if "error" in resp_json:
+                    if "shared_link_already_exists" in resp_json["error"]:
+                        dropbox_video_thumbnail_preview_url = resp_json["error"]["shared_link_already_exists"]["metadata"]["url"].replace("?dl=0", "?dl=1")
+                    else:
+                        raise Exception("Unknown file sharing error")
+                else:
+                    dropbox_video_thumbnail_preview_url = resp_json["url"].replace("?dl=0", "?dl=1")
+
+            # Update live class thumbnail
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        UPDATE eg_zoom_scheduled_live_classes
+                        SET dropbox_video_thumbnail_path = $1, dropbox_video_thumbnail_file_id = $2, dropbox_video_thumbnail_preview_url = $3
+                        WHERE ID = $4 AND origin_wl_id = $5;
+                        '''
+                    await connection.execute(q, dropbox_thumbnail_file_path, dropbox_thumbnail_file_id, dropbox_video_thumbnail_preview_url, live_class_schedule_id, self.eg_hosttable_prefix)
+            return self.write_api_response(1)
+
+        elif action == 'link_live_class_video_in_video_courses':
+            def extractLiveClassVideoDurationFromFilePath(file_path):
+                # For live classes our format for dumping duration in filename is fixed, and we are relying on that formatting below
+                file_name_properties = re.search("- ([0-9.]+)\.([a-zA-Z0-9]+)", file_path)
+                video_duration_seconds = float(file_name_properties.group(1))
+                return video_duration_seconds
+
+            video_title = self.get_body_argument("video_title")
+            live_class_schedule_id = int(self.get_body_argument("live_class_schedule_id"))
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        SELECT dropbox_recorded_video_path, dropbox_recorded_video_id, dropbox_video_thumbnail_path, dropbox_video_thumbnail_file_id, dropbox_video_thumbnail_preview_url
+                        FROM eg_zoom_scheduled_live_classes
+                        WHERE ID = $1 AND origin_wl_id = $2;
+                        '''
+                    db_row_live_class_data = await connection.fetchrow(q, live_class_schedule_id, self.eg_hosttable_prefix)
+                    if db_row_live_class_data is None:
+                        return self.write_api_response("", False, "Invalid live class id")
+
+                    video_duration = extractLiveClassVideoDurationFromFilePath(db_row_live_class_data['dropbox_recorded_video_path'])
+                    q = '''
+                        INSERT INTO eg_video_courses_dropbox_videos(origin_wl_id, video_name, dropbox_video_path, dropbox_video_file_id, dropbox_video_thumbnail_path, dropbox_video_thumbnail_file_id, dropbox_video_thumbnail_preview_url, duration, linked_live_class_schedule_id)
+                        VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9)
+                        RETURNING ID;
+                        '''
+                    uploaded_video_id = await connection.fetchval(q, self.eg_hosttable_prefix, video_title, db_row_live_class_data['dropbox_recorded_video_path'], db_row_live_class_data['dropbox_recorded_video_id'], db_row_live_class_data['dropbox_video_thumbnail_path'], db_row_live_class_data['dropbox_video_thumbnail_file_id'], db_row_live_class_data['dropbox_video_thumbnail_preview_url'], video_duration, live_class_schedule_id)
+            response_ds = {
+                "video_id": uploaded_video_id,
+                "video_duration": video_duration,
+                "dropbox_video_thumbnail_preview_url": db_row_live_class_data['dropbox_video_thumbnail_preview_url'],
+            }
+            return self.write_api_response(response_ds)
+
+        elif action == 'create_video_course':
+            l2_id = int(self.get_body_argument("l2_id"))
+            course_name = self.get_body_argument("course_name")
+            original_price = float(self.get_body_argument("original_price"))
+            current_price = float(self.get_body_argument("current_price"))
+            attached_video_data = escape.json_decode(self.get_body_argument("attached_video_data"))
+
+            raw_file_course_image_desktop = self.request.files.get("course_image_desktop")[0]
+            raw_file_course_image_mobile = self.request.files.get("course_image_mobile")[0]
+            file_path_course_image_desktop = saveImageFileUsingFileHandle("video_course_images", self.eg_hosttable_prefix, raw_file_course_image_desktop)
+            file_path_course_image_mobile = saveImageFileUsingFileHandle("video_course_images", self.eg_hosttable_prefix, raw_file_course_image_mobile)
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        INSERT INTO eg_video_courses(origin_wl_id, l2_id, course_name, course_logo_desktop, course_logo_mobile, orig_price, curr_price)
+                        VALUES ($1, $2, $3, $4, $5, $6, $7)
+                        RETURNING ID;
+                        '''
+                    video_course_id = await connection.fetchval(q, self.eg_hosttable_prefix, l2_id, course_name, file_path_course_image_desktop, file_path_course_image_mobile, original_price, current_price)
+                    q = '''
+                        INSERT INTO eg_video_course_and_video_mapping (course_id, video_id, is_free)
+                        VALUES ($1, $2, $3);
+                        '''
+                    await connection.executemany(q, [[video_course_id, row[0], row[1]] for row in attached_video_data])
+            return self.write_api_response(1)
+
+        elif action == 'save_edited_video_course_details':
+            course_id = int(self.get_body_argument("course_id"))
+            course_name = self.get_body_argument("course_name")
+            curr_price = float(self.get_body_argument("curr_price"))
+            orig_price = float(self.get_body_argument("orig_price"))
+            is_active = self.get_body_argument("is_active") == "1"
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        UPDATE eg_video_courses
+                        SET course_name = $1, curr_price =  $2, orig_price = $3, active = $4
+                        WHERE origin_wl_id = $5 AND ID = $6;
+                        '''
+                    await connection.execute(q, course_name, curr_price, orig_price, is_active, self.eg_hosttable_prefix, course_id)
+            return self.write_api_response(1)
+
+        else:
+            return self.write_api_response("", False, "Invalid action")

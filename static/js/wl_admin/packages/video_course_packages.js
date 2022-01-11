@@ -1,0 +1,1319 @@
+"use strict";
+
+const CONST_SEC = 1000;
+const CONST_MIN = CONST_SEC * 60;
+const CONST_HOUR = CONST_MIN * 60;
+const CONST_DAY = CONST_HOUR * 24;
+
+let VIDEO_PLAYER_INSTANCE = null;
+let TEMP_DROPBOX_UPLOAD_CONFIG = null;
+
+window.onload = init;
+
+function init() {
+    showCreateNewCourseCard();
+    resetExistingCoursesFilters(1);
+
+    // For desktop view, we need the modal to be larger than achievable from "modal-lg". Hence we are setting it manually below.
+    const screen_width = Math.max(document.documentElement.clientWidth, window.innerWidth || 0);
+    if (screen_width > 768) {
+        $("#modal_add_video_from_gallery .modal-dialog").css("max-width", "60%");
+        $("#modal_new_video_upload .modal-dialog").css("max-width", "60%");
+    }
+}
+
+function showCreateNewCourseCard() {
+    $(".create_video_course_step_1_items").show();
+    $(".create_video_course_step_2_items").hide();
+    $("#card_create_new_video_course").fadeIn();
+    updateNextTaxonomyDropdownLevels("new_course_target", -1, null);
+}
+
+function updateExistingCoursesCard(page_id) {
+    let selcted_l0_id = $(`#existing_courses_L0 option:selected`).val();
+    let selcted_l1_id = $(`#existing_courses_L1 option:selected`).val();
+    let selcted_l2_id = $(`#existing_courses_L2 option:selected`).val();
+    let exam_filter_level = selcted_l2_id ? 2 : (selcted_l1_id ? 1 : (selcted_l0_id ? 0 : null));
+    let exam_filter_level_id = selcted_l2_id ? selcted_l2_id : (selcted_l1_id ? selcted_l1_id : selcted_l0_id);
+    let course_name = $("#modal_add_video_from_gallery input[name='video_name']").val().trim();
+    let request_ds = {
+        'action': 'get_existing_courses',
+        'page_id': page_id,
+    }
+
+    // Adding optional filters in DS
+    if (exam_filter_level !== null) {
+        request_ds['exam_filter_level'] = exam_filter_level;
+        request_ds['exam_filter_level_id'] = exam_filter_level_id;
+    }
+    if (course_name) {
+        request_ds['course_name'] = course_name;
+    }
+
+    let url = "/wl_admin/packages/video_course_packages";
+    $.post(url, request_ds, function (resp) {
+        if (resp.status) {
+            let html_pagiation = "", html_existing_courses = "";
+            let json_data = resp.result.data;
+            if (json_data['count'] > 0) {
+                html_existing_courses = getExistingCoursesHTML(json_data['courses_data'], json_data['max_row_per_page'], page_id);
+                html_pagiation = getPaginationHTML(json_data['count'], json_data['max_row_per_page'], page_id, "updateExistingCoursesCard");
+            } else {
+                html_existing_courses = `
+                    <div class="text-center">
+                        <div class="text-muted">
+                            No course created
+                        </div>
+                        <div>
+                            <i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i>
+                        </div>
+                    </div>`;
+            }
+            let html = `<div class="mt-4">${html_existing_courses}</div>`;
+            if (html_pagiation) {
+                html += `<div class="mt-1">${html_pagiation}</div>`
+            }
+            $("#table_existing_classes").html(html);        // Add HTML to DOM
+            $('[data-toggle="tooltip"]').tooltip();         // Enable the tooltip present in the HTML
+            $("#card_existing_courses").fadeIn();           // Fade in the card
+        } else {
+            alert(resp.msg);
+        }
+    }).fail(function () {
+        alert("Server side error");
+    });
+}
+
+function nextStepAddVideos() {
+    // Check form validity
+    let form_node = $("#form_create_video_course_step_1");
+    let orig_price = parseFloat(form_node.find("input[name='original_price']").val());
+    let curr_price = parseFloat(form_node.find("input[name='current_price']").val());
+    form_node.find("input[name='original_price']").attr("min", curr_price);
+    form_node.find("input[name='current_price']").attr("max", orig_price);
+    if (!form_node[0].checkValidity()) {
+        form_node.find(':submit').click();
+        return;
+    }
+    // Proceed to step 2
+    $("html, body").animate({ scrollTop: 0 }, "slow");      // Scroll to top as the page remains little lower in step 1 and user expects it to goto top.
+    $(".create_video_course_step_1_items").fadeOut(400, function () {
+        // If no slides were there in step 2 then add a slide, otherwise it looks empty
+        if ($("#create_video_course_step_2 .callout").length === 0) {
+            appendVideoUploadHTML();
+        }
+        $(".create_video_course_step_2_items").fadeIn();
+    });
+}
+
+function previousStepEditCourseDetails() {
+    $("html, body").animate({ scrollTop: 0 }, "fast");      // Scroll to top as the page remains little lower in step 2 and user expects it to goto top.
+    $(".create_video_course_step_2_items").fadeOut(400, function () {
+        $(".create_video_course_step_1_items").fadeIn();
+    });
+}
+
+function sendNewVideoCourseDetailsToServer(btn_node) {
+    // Make sure that there is at-lesst 1 video added to the course.
+    let slides_count = $("#create_video_course_step_2 .finalized_video_selection").length;
+    if (slides_count === 0) {
+        alert("Please add at-least 1 video to create the course.")
+        return;
+    }
+    toggleLoadAnimation(btn_node, "on");
+    // Prepare form data
+    let attached_video_data = [];
+    $.each($(".new_course_video_callout"), function (_, video_callout_node) {
+        let video_id = parseInt($(video_callout_node).find("img").attr("thumbnail_video_id"));
+        let is_active = $(video_callout_node).find("input[name='is_free']").is(":checked");
+        attached_video_data.push([video_id, is_active]);
+    });
+    let form_node_step_1 = $("#form_create_video_course_step_1");
+    let request_ds = {
+        'action': 'create_video_course',
+        'l2_id': parseInt($("#new_course_target_L2").val()),
+        'course_name': form_node_step_1.find("input[name='course_name']").val().trim(),
+        'original_price': parseFloat(form_node_step_1.find("input[name='original_price']").val()),
+        'current_price': parseFloat(form_node_step_1.find("input[name='current_price']").val()),
+        'course_image_desktop': form_node_step_1.find("input[name='course_image_desktop']")[0].files[0],
+        'course_image_mobile': form_node_step_1.find("input[name='course_image_mobile']")[0].files[0],
+        'attached_video_data': JSON.stringify(attached_video_data)
+    }
+    let form_data = new FormData();
+    $.each(request_ds, function (key, value) {
+        form_data.append(key, value);
+    });
+    // Upload to server
+    let url = "/wl_admin/packages/video_course_packages"
+    $.ajax({
+        url: url,
+        type: "POST",
+        data: form_data,
+        contentType: false,
+        processData: false,
+        success: function (resp) {
+            if (resp.status) {
+                // Empty the contents of step 1
+                form_node_step_1.find("input[name='course_name']").val("");
+                form_node_step_1.find("input[name='original_price']").val("");
+                form_node_step_1.find("input[name='current_price']").val("");
+                resetUploadedImage("course_image_desktop");
+                resetUploadedImage("course_image_mobile");
+                updateNextTaxonomyDropdownLevels("new_course_target", -1, null);
+                // Empty the contents of step 2
+                $("#create_video_course_step_2").html("");
+                // Hide step 2 and show step 1
+                $(".create_video_course_step_2_items").fadeOut(400, function () {
+                    $(".create_video_course_step_1_items").fadeIn();
+                });
+                // Update the existing video courses card
+                resetExistingCoursesFilters();
+                // Alert user of the update
+                alert('New video course created successfully.');
+            }
+            else {
+                alert(resp.msg);
+            }
+            toggleLoadAnimation(btn_node, "off");
+        },
+        error: function () {
+            alert("Server side error");
+            toggleLoadAnimation(btn_node, "off");
+        }
+    });
+}
+
+function uploadNewVideo(slide_index, trigger_file_select) {
+    let form_node = $(`#new_course_video_callout_slide_${slide_index} form`);
+    // Make if new video is getting uploaded, then entering title is mandatory
+    form_node.find('input[name="video_title"]').attr("required", true).attr("minlength", 6);
+    // Check form validity
+    if (!form_node[0].checkValidity()) {
+        form_node.find(':submit').click();
+        return;
+    }
+
+    let file_node = form_node.find('input[name="new_video_file"]');
+    if (trigger_file_select) {
+        // Before triggering file select, make sure that we have obtaoned the dropbox file upload configuration
+        if (TEMP_DROPBOX_UPLOAD_CONFIG === null) {
+            updateTempDropBoxConfigVariable(function () {
+                file_node.click();
+            });
+        } else {
+            file_node.click();
+        }
+    } else {
+        // Get handle to video file
+        let video_file_object = file_node[0].files[0];
+        // Read video file, generate its thumbnail and then upload video+thumbnail to dropbox
+        getThumbnailFromVideoAndDoCallback(video_file_object, function (thumbnail_file_object, video_duration) {
+            let video_title = form_node.find('input[name="video_title"]').val().trim();
+            uploadFileToDropBox(video_file_object, video_duration, video_title, thumbnail_file_object, function (video_id, video_thumbnail_preview_url) {
+                finalizeVideoSelectionInCallout(slide_index, video_id, video_title, video_duration, video_thumbnail_preview_url);
+            });
+        })
+    }
+}
+
+function useVideoFromGallery() {
+    $("#modal_add_video_from_gallery").modal("show");
+}
+
+function useVideoFromLiveClass(slide_index) {
+    let form_node = $(`#new_course_video_callout_slide_${slide_index} form`);
+    // Make if new video is getting uploaded, then entering title is mandatory
+    form_node.find('input[name="video_title"]').attr("required", true).attr("minlength", 6);
+    // Check form validity
+    if (!form_node[0].checkValidity()) {
+        form_node.find(':submit').click();
+        return;
+    }
+    $("#modal_add_video_from_live_class_recordings").modal("show");
+}
+
+function resetSearchGalleryVideoFilters() {
+    updateNextTaxonomyDropdownLevels("search_video", -1, null);
+    $("#modal_add_video_from_gallery input[name='video_name']").val("");
+    applySearchVideoFromGalleryFilters(1);
+}
+
+function resetExistingCoursesFilters() {
+    updateNextTaxonomyDropdownLevels("existing_courses", -1, null);
+    $("#card_existing_courses input[name='course_name']").val("");
+    updateExistingCoursesCard(1);
+}
+
+//################################### UTILITY FUNCTIONS ###############################################
+
+function getThumbnailFromVideoAndDoCallback(video_file_object_or_url, callback) {
+    function getVideoThumbnail(video_element) {
+        // When creating thumbnail, make sure that its size doesn't increase more than 400 pixel in size
+        let max_image_width = 400;
+        let temp_canvas_element = document.createElement('canvas');
+        let adjusted_width = Math.min(video_element.videoWidth, max_image_width);
+        let adjusted_height = Math.round(video_element.videoHeight * adjusted_width / video_element.videoWidth);
+        temp_canvas_element.width = adjusted_width;
+        temp_canvas_element.height = adjusted_height;
+        let ctx = temp_canvas_element.getContext("2d");
+        temp_canvas_element.style.display = 'inline';
+        ctx.drawImage(video_element, 0, 0, adjusted_width, adjusted_height);
+        return temp_canvas_element.toDataURL("image/jpeg");
+    }
+
+    function loadedVideoDataCallback(video_element) {
+        let base64_img = getVideoThumbnail(video_element);
+        // We are checking if the thumbnail obtained was correct by seeing the length of the base64 image obtained.
+        // Additionally we also check if current time has elapsed by more than 3 seconds, because in some cases the image size can be less than our assumed threshold due to poor video quality and we might end up in infinite loop.
+        // Finally we also check for "first_frame_read" because by the time we stop the video, the event "ontimeupdate" would have called "loadedVideoDataCallback" twice.
+        let empty_image_threshold = 25000;
+        let success = base64_img.length > empty_image_threshold;
+        if ((success || video_element.currentTime > 3) && !first_frame_read) {
+            first_frame_read = true;
+            video_element.pause();
+            window.URL.revokeObjectURL(video_element.src);
+            // Convert base64 to File to support uploading on dropbox
+            fetch(base64_img).then(res => res.blob()).then(function (thumbnail_blob_object) {
+                let thumbnail_file_object = new File([thumbnail_blob_object], `${Date.now()}.jpg`, { lastModified: new Date().getTime(), type: thumbnail_blob_object.type });
+                callback(thumbnail_file_object, video_element.duration);
+            });
+        }
+    }
+
+    let first_frame_read = false;
+    let temp_video_element = document.createElement('video');
+    temp_video_element.crossOrigin = "anonymous";
+    temp_video_element.ontimeupdate = () => { loadedVideoDataCallback(temp_video_element) };
+    temp_video_element.onerror = function (event) {
+        if (video_file_object_or_url instanceof File && video_file_object_or_url.name.split(".").pop().toLocaleLowerCase().includes("mp4")) {
+            alert("Invalid MP4 file.");
+        } else {
+            alert("Only MP4 video file is supported.");
+        }
+    };
+    if (video_file_object_or_url instanceof File) {
+        temp_video_element.src = URL.createObjectURL(video_file_object_or_url);
+    } else {
+        temp_video_element.src = video_file_object_or_url;
+    }
+    temp_video_element.muted = true;
+    temp_video_element.playsInline = true;
+    temp_video_element.play();
+}
+
+function applySearchVideoFromGalleryFilters(page_id) {
+    function getExamTaggedVideoDataHTML(dataset, max_entries_per_page, current_selected_page) {
+        let html = "";
+        if (dataset.length > 0) {
+            $.each(dataset, function (idx, row) {
+                `
+                "row" DS is an array having below indexes:
+                    0: id
+                    1: video_name
+                    2: video_thumbnail_url
+                    3: duration
+                    4: date_created
+                `
+                let html_play_button = `&nbsp;&nbsp;<i class="fa fa-lg fa-play-circle" style="cursor: pointer; font-weight: bold; color: #2196f3" data-toggle="tooltip" data-original-title="Play recorded video" onclick="playRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')"></i>`;
+                let html_img = row[2] ? `<img src="${row[2]}" style="max-width: 9em; cursor: pointer;" onclick="playRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')"/>` : "";
+                html += `
+                    <tr>
+                        <td>${idx + 1 + (current_selected_page - 1) * max_entries_per_page}</td>
+                        <td>${row[1]}${html_play_button}</td>
+                        <td>${new Date(row[3] * 1000).toISOString().substr(11, 8)}</td>
+                        <td>${showFormattedDate(row[4], true)}</td>
+                        <td>
+                            <div class="img_loading_background">
+                                ${html_img}
+                            </div>
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-primary" type="button" onclick="videoSelectionFromExamTaggedVideoModal('${encodeDataToString(row)}')">
+                                <i class="fa fa-dot-circle-o"></i> <span>Select</span>
+                            </button>
+                        </td>
+                    </tr>`
+            });
+            html = `
+                <table class="table table-responsive-sm table-bordered animated fadeIn" style="text-align: center;">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Name</th>
+                            <th>Duration</th>
+                            <th>Date Created</th>
+                            <th>Click Image to Play Video</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>${html}</tbody>
+                </table>`;
+        }
+        return html;
+    }
+
+    let selcted_l0_id = $(`#search_video_L0 option:selected`).val();
+    let selcted_l1_id = $(`#search_video_L1 option:selected`).val();
+    let selcted_l2_id = $(`#search_video_L2 option:selected`).val();
+    let exam_filter_level = selcted_l2_id ? 2 : (selcted_l1_id ? 1 : (selcted_l0_id ? 0 : null));
+    let exam_filter_level_id = selcted_l2_id ? selcted_l2_id : (selcted_l1_id ? selcted_l1_id : selcted_l0_id);
+    let video_name = $("#modal_add_video_from_gallery input[name='video_name']").val().trim();
+    let request_ds = {
+        'action': 'get_uploaded_videos',
+        'page_id': page_id,
+    }
+
+    // Adding optional filters in DS
+    if (exam_filter_level !== null) {
+        request_ds['exam_filter_level'] = exam_filter_level;
+        request_ds['exam_filter_level_id'] = exam_filter_level_id;
+    }
+    if (video_name) {
+        request_ds['video_name'] = video_name;
+    }
+
+    let url = "/wl_admin/packages/video_course_packages";
+    $.post(url, request_ds, function (resp) {
+        if (resp.status) {
+            let html_pagiation = "", html_existing_videos = "";
+            let json_data = resp.result.data;
+            if (json_data['count'] > 0) {
+                html_existing_videos = getExamTaggedVideoDataHTML(json_data['videos_data'], json_data['max_row_per_page'], page_id);
+                html_pagiation = getPaginationHTML(json_data['count'], json_data['max_row_per_page'], page_id, "applySearchVideoFromGalleryFilters");
+            } else {
+                html_existing_videos = `
+                    <div class="text-center">
+                        <div class="text-muted">
+                            No videos available
+                        </div>
+                        <div>
+                            <i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i>
+                        </div>
+                    </div>`;
+            }
+            let html = `<div class="mt-4">${html_existing_videos}</div>`;
+            if (html_pagiation) {
+                html += `<div class="mt-1">${html_pagiation}</div>`
+            }
+            $("#table_tagged_l2_videos").html(html);
+            $('[data-toggle="tooltip"]').tooltip();         // Enable the tooltip present in the HTML
+        } else {
+            alert(resp.msg);
+        }
+    }).fail(function () {
+        alert("Server side error");
+    });
+}
+
+function updateLiveClassRecodedDataInModal(page_id) {
+    function getLiveClassVideoDataHTML(dataset, max_entries_per_page, current_selected_page) {
+        let html = "";
+        if (dataset.length > 0) {
+            $.each(dataset, function (idx, row) {
+                `
+                "row" DS is an array having below indexes:
+                    0: id
+                    1: lecture_name
+                    2: meeting_scheduled_date
+                    3: duration
+                    4: video_thumbnail_preview_url
+                    5: batch_name
+                `
+                let html_recording_button = `&nbsp;&nbsp;<i class="fa fa-lg fa-play-circle" style="cursor: pointer; font-weight: bold; color: #2196f3" data-toggle="tooltip" data-original-title="Play recorded video" onclick="playRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}', true)"></i>`;
+                html += `
+                    <tr>
+                        <td>${idx + 1 + (current_selected_page - 1) * max_entries_per_page}</td>
+                        <td>${row[1]}${html_recording_button}</td>
+                        <td>${row[5]}</td>
+                        <td>${showFormattedDate(row[2], true)}</td>
+                        <td>${new Date(row[3] * 1000).toISOString().substr(11, 8)}</td>
+                        <td>
+                            <button class="btn btn-sm btn-primary" type="button" onclick="videoSelectionFromLiveClassRecordedVideoModal('${encodeDataToString(row)}')">
+                                <i class="fa fa-dot-circle-o"></i> <span>Select</span>
+                            </button>
+                        </td>
+                    </tr>`;
+            });
+            html = `
+                <table class="table table-responsive-sm table-bordered animated fadeIn" style="text-align: center;">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Lecture Name</th>
+                            <th>Classroom</th>
+                            <th>Live Class Scheduled Date</th>
+                            <th>Video Duration</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>${html}</tbody>
+                </table>`;
+        }
+        return html;
+    }
+
+    let request_ds = {
+        'action': 'get_live_class_recorded_videos',
+        'page_id': page_id,
+    }
+    let url = "/wl_admin/packages/video_course_packages";
+    $.post(url, request_ds, function (resp) {
+        if (resp.status) {
+            let html_pagiation = "", html_live_class_videos = "";
+            let json_data = resp.result.data;
+            if (json_data['count'] > 0) {
+                html_live_class_videos = getLiveClassVideoDataHTML(json_data['videos_data'], json_data['max_row_per_page'], page_id);
+                html_pagiation = getPaginationHTML(json_data['count'], json_data['max_row_per_page'], page_id, "updateLiveClassRecodedDataInModal");
+            } else {
+                html_live_class_videos = `
+                    <div class="text-center">
+                        <div class="text-muted">
+                            No live class recordings available
+                        </div>
+                        <div>
+                            <i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i>
+                        </div>
+                    </div>`;
+            }
+            let html = `<div class="mt-4">${html_live_class_videos}</div>`;
+            if (html_pagiation) {
+                html += `<div class="mt-1">${html_pagiation}</div>`
+            }
+            html = `
+                <div class="row">
+                    <div class="col-12">${html}</div>
+                </div>`;
+            $("#modal_add_video_from_live_class_recordings .modal-body").html(html);
+            $('[data-toggle="tooltip"]').tooltip();         // Enable the tooltip present in the HTML
+        } else {
+            alert(resp.msg);
+        }
+    }).fail(function () {
+        alert("Server side error");
+    });
+}
+
+function appendVideoUploadHTML() {
+    let slide_index = $("#create_video_course_step_2 .callout").length;
+    // Check normnal form validity
+    let form_node = $("#create_video_course_step_2 .callout:last").find("form");
+    if (form_node.length && !form_node[0].checkValidity()) {
+        form_node.find(':submit').click();
+        return;
+    }
+    // Check if video was attahced to the previosly added slide before adding a new slide
+    if (form_node.length && !form_node.find(".finalized_video_selection").length) {
+        alert(`Please select a file for "Video ${slide_index}" from the video source.`);
+        return;
+    }
+
+    let html = `
+        <div class="callout callout-info b-t-1 b-r-1 b-b-1 new_course_video_callout" id="new_course_video_callout_slide_${slide_index}">
+            <form>
+                <div class="form-group row mt-1">
+                    <div class="col-md-12 text-center">
+                        <span class="small text-muted">Video ${slide_index + 1}</span>
+                    </div>
+                </div>
+                <div class="row form-group justify-content-center">
+                    <label class="col-md-3 col-form-label">Video Title :</label>
+                    <div class="col-md-6">
+                        <input class="form-control" type="text" name="video_title" minlength="6" required>
+                    </div>
+                </div>
+                <div class="row form-group justify-content-center row_video_source">
+                    <label class="col-md-3 col-form-label">Video Source :</label>
+                    <div class="col-md-6">
+                        <button class="btn btn-sm btn-primary mb-1" type="button" onclick="useVideoFromGallery()">
+                            <i class="fa fa-folder-open"></i>&nbsp;<span>My Uploaded Videos</span>
+                        </button>
+                        <button class="btn btn-sm btn-primary mb-1" type="button" onclick="uploadNewVideo(${slide_index}, true)">
+                            <i class="fa fa-cloud-upload"></i>&nbsp;<span>Upload New</span>
+                        </button>
+                        <button class="btn btn-sm btn-primary mb-1" type="button" onclick="useVideoFromLiveClass(${slide_index}, 1)">
+                            <i class="fa fa-street-view"></i>&nbsp;<span>Live Class Rec. Video</span>
+                        </button>
+                        <input type="file" name="new_video_file" onchange="uploadNewVideo(${slide_index}, false)" style="display: none;">
+                    </div>
+                </div>
+                <input type="submit" style="display: none;">
+            </form>
+        </div>`;
+    if (slide_index == 0) {
+        html += `
+            <div class="row mt-2">
+                <div class="col-md-12 text-center">
+                    <button class="btn btn-sm btn-warning" type="button" onclick="appendVideoUploadHTML()">
+                        <i class="fa fa-plus-circle"></i>&nbsp;Add Another Video
+                    </button>
+                </div>
+            </div>`;
+        $("#create_video_course_step_2").append(html)
+    } else {
+        $(html).insertAfter("#create_video_course_step_2 .callout:last");
+    }
+}
+
+function finalizeVideoSelectionInCallout(slide_index, video_id, video_title, video_duration, video_thumbnail_preview_url) {
+    let form_node = $(`#new_course_video_callout_slide_${slide_index} form`);
+    form_node.find('input[name="video_title"]').attr("disabled", true).val(video_title);
+    form_node.find('input[name="video_title"]').attr("disabled", true);
+    form_node.find('.row_video_source').remove();
+    form_node.find('button').attr("disabled", true);
+    let html = `
+        <div class="row form-group justify-content-center finalized_video_selection">
+            <label class="col-md-3 col-form-label">Preview :</label>
+            <div class="col-md-6">
+                <div class="img_loading_background" style="max-width: 20%";>
+                    <img src="${video_thumbnail_preview_url}" style="max-width: 100%; cursor: pointer;" onclick="playRecordedVideo(this, ${video_id}, '${encodeDataToString(video_title)}')" thumbnail_video_id="${video_id}"/>
+                </div>
+                <div class="small text-muted">Click on image to play video</div>
+            </div>
+        </div>
+        <div class="row form-group justify-content-center">
+            <label class="col-md-3 col-form-label">Duration :</label>
+            <div class="col-md-6">
+                <div class="form-control disabled">${new Date(video_duration * 1000).toISOString().substr(11, 8)}</div>
+            </div>
+        </div>
+        <div class="row form-group justify-content-center">
+            <label class="col-md-3 col-form-label">Free to watch:</label>
+            <div class="col-md-6">
+                <input type="checkbox" name="is_free">
+                <div class="small text-muted">If the video is not marked free, then user needs to buy the course to watch it.</div>
+            </div>
+        </div>`;
+    form_node.append(html);
+}
+
+function showImagePreview(input_object) {
+    // This function update the "preview_container" to show the uploaded image
+    function getPreviewImageHTML(img_src) {
+        let html = `
+            <div class="row">
+                <div class="col-md-12">
+                    <img class="img-responsive" src="${img_src}" style="max-width: 100%;"/>
+                    <button class="btn btn-sm btn-warning" type="button" onclick="resetUploadedImage('${input_object.name}')">Change Image</button>
+                </div>
+            </div>`;
+        return html;
+    }
+
+    let file = null;
+    if (file = input_object.files[0]) {
+        let reader = new FileReader();
+        reader.onload = function (e) {
+            let html = getPreviewImageHTML(e.target.result);
+            let preview_container = getInputPreviewContainerByName(input_object.name);
+            preview_container.html(html);                           // Update preview container HTML
+            $(input_object).parent().fadeOut(400, function () {      // Fade out upolad input container
+                preview_container.fadeIn();                         // Fade in preview container
+            });
+        };
+        reader.readAsDataURL(file);
+    }
+}
+
+function resetUploadedImage(input_object_name) {
+    let input_object = $(`input[name="${input_object_name}"]`);
+    input_object.prop('required', true);                            // We add "required" because if offer type 2 was used, then "required" attribute is removed because we are generating image automatically
+    let preview_container = getInputPreviewContainerByName(input_object_name);
+    preview_container.fadeOut(400, function () {                     // Fade out preview container
+        preview_container.html('');                                 // Empty preview container HTML
+        input_object.val('');                                       // Delete the original file in input container
+        input_object.parent().fadeIn();                             // Fade in input container
+    });
+}
+
+function getInputPreviewContainerByName(input_object_name) {
+    // Function to return the preview container of the input object. This preview container is placed inside the parent of parent where the
+    // "input_object_name" resides. In case this convention changes, only this function needs to be modified.
+    return $(`input[name="${input_object_name}"]`).parent().parent().find('.preview_image_container');
+}
+
+function toggleLoadAnimation(html_click_node, state) {
+    // Below we have choosen to show animation in the entire "card" where the button is placed, or the entire "modal".
+    // As there can be multiple "cards" in a "modal" we have given preference to to "card".
+    let cn = $(html_click_node).parents(".card");
+    if (cn.length == 0) {
+        cn = $(html_click_node).parents(".modal");
+    }
+    /*  Add remove loading animation on the given "container_node" */
+    if (state == 'off') {
+        // Fade-Out loader and remove from DOM
+        let loder_elements = [cn.find('.load-amination-modal'), cn.find('.load-animation')];
+        loder_elements.map(element => {
+            element.fadeOut(400, function () {
+                element.remove();
+            });
+        });
+    } else if (state == 'on') {
+        // Add loader (the classes used in the nodes below are explicitly defined in "analytics.css"). Later they would be moved to their separate file.
+        let html = `<div class="load-amination-modal" style="display: none;"></div><div class="load-animation" style="display: none;"></div>`;
+        cn.append(html);
+        let loder_elements = [cn.find('.load-amination-modal'), cn.find('.load-animation')];
+        loder_elements.map(element => { element.fadeIn() });
+    }
+}
+
+function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_page) {
+    let html = "";
+    if (dataset.length > 0) {
+        $.each(dataset, function (idx, row) {
+            `
+            "row" DS is an array having below indexes:
+                0: id
+                1: course_name
+                2: course_logo_desktop
+                3: orig_price
+                4: curr_price
+                5: active
+                6: total_videos
+                7: date_created
+            `
+            html += `
+                <tr id="tr_existing_course_id_${row[0]}">
+                    <td>${idx + 1 + (current_selected_page - 1) * max_entries_per_page}</td>
+                    <td>
+                        <input class="form-control" type="text" name="course_name" value="${row[1]}" required disabled>
+                    </td>
+                    <td>
+                        <input class="form-control" type="number" name="orig_price" min="1" value="${row[3]}" step="0.01" required disabled>
+                    </td>
+                    <td>
+                        <input class="form-control" type="number" name="curr_price" min="1" value="${row[4]}" step="0.01" required disabled>
+                    </td>
+                    <td><input type="checkbox" name="active" value="1" ${row[5] ? "checked" : ""} disabled></td>
+                    <td>${row[6]}</td>
+                    <td>
+                        <div class="img_loading_background">
+                            <img src="${row[2]}" style="max-width: 9em; cursor: pointer;"/>
+                        </div>
+                    </td>
+                    <td>
+                        <div>${showFormattedDate(row[7], true)}</div>
+                        <div class="small text-muted">${getTimeDifference(row[7])}</div>
+                    </td>
+                    <td>
+                        <!-- We have given mb-1 to each button because when screen is small and alignemnet becomes vertical, then their boundaries overlap -->
+                        <button class="btn btn-sm btn-primary mb-1" type="button" onclick="showVideosInSelectedCourse(this, ${row[0]}, '${encodeDataToString(row[1])}')" data-toggle="tooltip" data-placement="top" data-original-title="See videos added to the course">
+                            <i class="fa fa-film"></i> <span>Videos</span>
+                        </button>
+                        <button class="btn btn-sm btn-warning edit_course_details mb-1" type="button" onclick="editSelectedCourseDetails(${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Edit course details">
+                            <i class="fa fa-pencil"></i>
+                        </button>
+                        <button class="btn btn-sm btn-success save_course_details mb-1" type="button" onclick="saveEditedCourseDetails(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Save edited course details" style="display: none;">
+                            <i class="fa fa-save"></i>
+                        </button>
+                    </td>
+                </tr>`;
+        });
+        html = `
+            <form>
+                <table class="table table-responsive-sm table-bordered animated fadeIn" style="text-align: center;">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Name</th>
+                            <th>Original Price</th>
+                            <th>Current Price</th>
+                            <th>Active</th>
+                            <th>Total Videos</th>
+                            <th>Course Image</th>
+                            <th>Date Created</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>${html}</tbody>
+                </table>
+                <input type="submit" style="display: none;">
+            </form>`;
+    }
+    return html;
+}
+
+function editSelectedCourseDetails(course_id) {
+    let tr_handle = $(`#tr_existing_course_id_${course_id}`)
+    // Enable the disabled input fields
+    tr_handle.find("input").attr("disabled", false);
+    // Show the save button
+    tr_handle.find(".edit_course_details").hide();
+    tr_handle.find(".save_course_details").show();
+}
+
+function saveEditedCourseDetails(btn_node, course_id) {
+    let tr_handle = $(`#tr_existing_course_id_${course_id}`);
+    let course_name = tr_handle.find("input[name='course_name']").val().trim();
+    let orig_price = parseFloat(tr_handle.find("input[name='orig_price']").val());
+    let curr_price = parseFloat(tr_handle.find("input[name='curr_price']").val());
+    let is_active = tr_handle.find("input[name='active']").is(":checked");
+    // Validate input
+    tr_handle.find("input[name='orig_price']").attr("min", curr_price);
+    tr_handle.find("input[name='curr_price']").attr("max", orig_price);
+    let form_node = tr_handle.parents("form");
+    if (!form_node[0].checkValidity()) {
+        form_node.find(':submit').click();
+        return;
+    }
+
+    // Disable button to prevent repeated inputs
+    $(btn_node).attr("disabled", true);
+    let request_ds = {
+        "action": "save_edited_video_course_details",
+        "course_id": course_id,
+        "course_name": course_name,
+        "orig_price": orig_price,
+        "curr_price": curr_price,
+        "is_active": is_active ? 1 : 0
+    }
+    let url = "/wl_admin/packages/video_course_packages";
+    $.post(url, request_ds, function (resp) {
+        if (resp.status) {
+            // Disable the input fields again
+            tr_handle.find("input").attr("disabled", true);
+            // Hide the save button and show edit button
+            tr_handle.find(".save_course_details").hide();
+            tr_handle.find(".edit_course_details").show();
+            alert("Successfully updated!");
+        } else {
+            alert(resp.msg);
+        }
+    }).fail(function () {
+        alert("Server side error");
+    }).always(function () {
+        // Enable the disabled button
+        $(btn_node).attr("disabled", false);
+    });
+
+}
+
+function showVideosInSelectedCourse(html_btn_node, course_id, encoded_course_name) {
+    function getVideosListHTML(dataset) {
+        let html = "";
+        if (dataset.length > 0) {
+            $.each(dataset, function (idx, row) {
+                `
+                "row" DS is an array having below indexes:
+                    0: id
+                    1: video_name
+                    2: video_thumbnail_url
+                    3: duration
+                    4: date_created
+                    5: is_free
+                `
+                let html_img = row[2] ? `<img src="${row[2]}" style="max-width: 9em; cursor: pointer;" onclick="playRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')"/>` : "";
+                html += `
+                    <tr>
+                        <td>${idx + 1}</td>
+                        <td>${row[1]}</td>
+                        <td>${new Date(row[3] * 1000).toISOString().substr(11, 8)}</td>
+                        <td><input type="checkbox" value="1" ${row[5] ? "checked" : ""} disabled></td>
+                        <td>${showFormattedDate(row[4], true)}</td>
+                        <td>
+                            <div class="img_loading_background">
+                                ${html_img}
+                            </div>
+                        </td>
+                    </tr>`
+            });
+            html = `
+                <table class="table table-responsive-sm table-bordered animated fadeIn" style="text-align: center;">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Name</th>
+                            <th>Duration</th>
+                            <th>Free</th>
+                            <th>Date Created</th>
+                            <th>Click Image to Play Video</th>
+                        </tr>
+                    </thead>
+                    <tbody>${html}</tbody>
+                </table>`;
+        }
+        return html;
+    }
+
+    toggleLoadAnimation(html_btn_node, "on");
+
+    let url = "/wl_admin/packages/video_course_packages";
+    let request_ds = {
+        'action': 'get_video_details_in_course',
+        'course_id': course_id
+    }
+    $.post(url, request_ds, function (resp) {
+        if (resp.status) {
+            $("#modal_existing_video_in_selected_course .modal-title").html(decodeStringToObject(encoded_course_name));
+            $("#modal_existing_video_in_selected_course .modal-body").html(getVideosListHTML(resp.result.data));
+            $("#modal_existing_video_in_selected_course").modal("show");
+        }
+    }).fail(function () {
+        alert("Server side error");
+    }).always(function () {
+        toggleLoadAnimation(html_btn_node, "off");
+    })
+}
+
+function videoSelectionFromExamTaggedVideoModal(encoded_data) {
+    /*
+    Below we have assumed that the selection is happening in the latest slide for 2 reasons:
+        1. We don't allow adding new slide until the previous one is updated
+        2. We don't allow editing the data added in existing slide
+    */
+    let latest_slide_index = $("#create_video_course_step_2 .callout").length - 1;
+    let row = decodeStringToObject(encoded_data);
+    finalizeVideoSelectionInCallout(latest_slide_index, row[0], row[1], row[3], row[2]);
+    $("#modal_add_video_from_gallery").modal("hide");
+}
+
+function videoSelectionFromLiveClassRecordedVideoModal(encoded_data) {
+    function linkLiveClassVideoToCourse() {
+        /*
+        Below we have assumed that the selection is happening in the latest slide for 2 reasons:
+            1. We don't allow adding new slide until the previous one is updated
+            2. We don't allow editing the data added in existing slide
+        */
+        let latest_slide_index = $("#create_video_course_step_2 .callout").length - 1;
+        let video_title = $(`#new_course_video_callout_slide_${latest_slide_index} form`).find('input[name="video_title"]').val().trim();
+        let url = "/wl_admin/packages/video_course_packages";
+        let request_ds = {
+            action: 'link_live_class_video_in_video_courses',
+            live_class_schedule_id: live_class_schedule_id,
+            video_title: video_title
+        }
+        $.post(url, request_ds, function (resp) {
+            if (resp.status) {
+                let data = resp.result.data;
+                finalizeVideoSelectionInCallout(latest_slide_index, data.video_id, video_title, data.video_duration, data.dropbox_video_thumbnail_preview_url);
+                $("#modal_add_video_from_live_class_recordings").modal("hide");
+            } else {
+                alert(resp.msg);
+            }
+            toggleLoadAnimation($("#modal_add_video_from_live_class_recordings .modal-dialog"), "off");
+        }).fail(function () {
+            alert("Server side error");
+            toggleLoadAnimation($("#modal_add_video_from_live_class_recordings .modal-dialog"), "off");
+        });
+    }
+
+    function updateLiveClassVideoThumbnail(callback) {
+        let url = "/wl_admin/live_classes";
+        let request_ds = {
+            action: 'get_dropbox_recorded_video_data',
+            live_class_schedule_id: row[0]
+        }
+        $.post(url, request_ds, function (resp) {
+            if (resp.status) {
+                let live_class_video_data = resp.result.data;
+                getThumbnailFromVideoAndDoCallback(live_class_video_data.temp_link, function (thumbnail_file_object, video_duration) {
+                    let dbx = new Dropbox.Dropbox({ accessToken: TEMP_DROPBOX_UPLOAD_CONFIG.dropbox_access_token });
+                    let dropbox_thumbnail_file_path = getThumbnailPathFromVideoPath(live_class_video_data.dropbox_file_path);
+                    dbx.filesUpload({ path: dropbox_thumbnail_file_path, contents: thumbnail_file_object }).then(function (dbx_response) {
+                        let url = "/wl_admin/packages/video_course_packages";
+                        let request_ds = {
+                            action: 'update_live_class_thumbnail_from_temp_location',
+                            live_class_schedule_id: row[0],
+                            dropbox_thumbnail_file_path: dropbox_thumbnail_file_path,
+                            dropbox_thumbnail_file_id: dbx_response.result.id
+                        }
+                        $.post(url, request_ds, function (resp) {
+                            if (resp.status) {
+                                callback();
+                            } else {
+                                alert(resp.msg);
+                                toggleLoadAnimation($("#modal_add_video_from_live_class_recordings .modal-dialog"), "off");
+                            }
+                        }).fail(function () {
+                            alert("Server side error");
+                            toggleLoadAnimation($("#modal_add_video_from_live_class_recordings .modal-dialog"), "off");
+                        });
+                    }).catch(function (error) {
+                        console.log(error);
+                        alert("Error uploading thumbnail");
+                        toggleLoadAnimation($("#modal_add_video_from_live_class_recordings .modal-dialog"), "off");
+                    });
+                });
+            } else {
+                alert(resp.msg);
+                toggleLoadAnimation($("#modal_add_video_from_live_class_recordings .modal-dialog"), "off");
+            }
+        }).fail(function () {
+            alert("Server side error");
+            toggleLoadAnimation($("#modal_add_video_from_live_class_recordings .modal-dialog"), "off");
+        });
+
+    }
+
+    toggleLoadAnimation($("#modal_add_video_from_live_class_recordings .modal-dialog"), "on");
+    // DS of below "row" is described in function "getLiveClassVideoDataHTML", because its actually originating from there.
+    let row = decodeStringToObject(encoded_data);
+    let live_class_schedule_id = row[0], video_thumbnail_preview_url = row[4];
+    // When a live class video is getting used for the first time, then we will not be having its thumbnail.
+    // For such cases we first generate the thumbnail, and then link to the course.
+    if (video_thumbnail_preview_url) {
+        linkLiveClassVideoToCourse();
+    } else {
+        // Before uploading data to dropbox we should also check if Dropbox uploading config was available.
+        // If it wasn't we should first retrieve it and then call update the server to link with live class video
+        if (TEMP_DROPBOX_UPLOAD_CONFIG === null) {
+            updateTempDropBoxConfigVariable(function () {
+                updateLiveClassVideoThumbnail(function () {
+                    linkLiveClassVideoToCourse();
+                });
+            });
+        } else {
+            updateLiveClassVideoThumbnail(function () {
+                linkLiveClassVideoToCourse();
+            });
+        }
+    }
+}
+
+function getPaginationHTML(total_entries, max_entries_per_page, current_selected_page, callback_function_name) {
+    function getPaginationArrayWithDots(current, last) {
+        // Pagination system with dot
+        let diff = 3, left = current - diff, right = current + diff + 1, paginationData = [], prev_i;
+        for (let i = 1; i <= last; i++) {
+            if (i == 1 || i == last || i >= left && i < right) {
+                if (prev_i && i - prev_i != 1) {
+                    paginationData.push(' . . . . ');
+                }
+                paginationData.push(i);
+                prev_i = i;
+            }
+        }
+        return paginationData;
+    }
+
+    let no_of_pages = Math.ceil(total_entries / max_entries_per_page);
+    let html_pagiation = "";
+    if (no_of_pages > 1) {                                                               // Show pagination only if number of pages is greater than 1
+        let pages_with_pagination = getPaginationArrayWithDots(current_selected_page, no_of_pages);
+        $.each(pages_with_pagination, function (_, page_value) {
+            if (isNaN(page_value)) {
+                html_pagiation += `<li class="page-item"><a class="page-link dot-pagination">${page_value}</a></li>`;
+            } else {
+                html_pagiation += `
+                <li onclick="${callback_function_name}(${page_value});" class="page-item ${(current_selected_page == page_value) ? 'active' : ''}">
+                    <a class="page-link">${page_value}</a>
+                </li>`;
+            }
+        });
+        html_pagiation = `
+        <div class="row justify-content-center">
+            <nav aria-label="...">
+                <ul class="pagination justify-content-center" style="margin: auto;">
+                    ${html_pagiation}
+                </ul>
+            </nav>
+        </div>`;
+    }
+    return html_pagiation;
+}
+
+function getStandardDate(date) {
+    // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
+    // browser, on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
+    // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
+    // be omitted.
+    date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+    return date;
+}
+
+function showFormattedDate(date, include_time = false) {
+    // Generate a user friendly, readable & local time from a string version of standard timestamp
+    date = getStandardDate(date);
+    let options = { year: 'numeric', month: 'long', day: 'numeric' };
+    if (include_time) {
+        Object.assign(options, { hour: 'numeric', minute: 'numeric', hour12: true });
+    }
+    return (new Date(date)).toLocaleDateString("en-US", options);
+}
+
+function getTimeDifference(date) {
+    date = getStandardDate(date);
+    let difference_ms = (new Date()).getTime() - (new Date(date)).getTime();
+    let unit_val = 0;
+    if (difference_ms < CONST_MIN) {
+        unit_val = Math.round(difference_ms / CONST_SEC);
+        return `${unit_val} second${unit_val > 1 ? 's' : ''} ago`;
+    } else if (difference_ms < CONST_HOUR) {
+        unit_val = Math.round(difference_ms / CONST_MIN);
+        return `${unit_val} minute${unit_val > 1 ? 's' : ''} ago`;
+    } else if (difference_ms < CONST_DAY) {
+        unit_val = Math.round(difference_ms / CONST_HOUR);
+        return `${unit_val} hour${unit_val > 1 ? 's' : ''} ago`;
+    } else {
+        unit_val = Math.round(difference_ms / CONST_DAY);
+        return `${unit_val} day${unit_val > 1 ? 's' : ''} ago`;
+    }
+}
+
+function encodeDataToString(custom_object) {
+    let json_str = JSON.stringify(custom_object);
+    // We need to escape the UTF-8 sequences as "btoa" only deals with ASCII
+    return btoa(unescape(encodeURIComponent(json_str)));
+}
+
+function decodeStringToObject(str) {
+    let json_str = decodeURIComponent(escape(atob(str)));
+    return JSON.parse(json_str);
+}
+
+function updateNextTaxonomyDropdownLevels(id_prefix, selected_level, selected_level_value) {
+    function cascadeClear() {
+        // In case any dropdown is updated, this call the concerned update, and clears the subsequent selections.
+        for (let temp_level = 0; temp_level <= 2; temp_level++) {
+            if (temp_level > selected_level + 1) {
+                $(`#${id_prefix}_L${temp_level}`).html('').prop('disabled', true);
+            }
+        }
+    }
+
+    var url = `/admin/updateAjaxL${selected_level + 1}?L${selected_level}_id=${selected_level_value}`;
+    var html = '';
+    $.getJSON(url, function (data) {
+        $.each(data, function (_, value) {
+            html += `<option value="${value[0]}">${value[1]}</option>`;
+        });
+        $(`#${id_prefix}_L${selected_level + 1}`).prop('disabled', false).html(html);
+        $(`#${id_prefix}_L${selected_level + 1}`)[0].selectedIndex = -1;
+        cascadeClear();
+    });
+}
+
+function round2DecimalPlaces(value) {
+    return Number(Math.round(value + 'e2') + 'e-2');
+}
+
+function uploadFileToDropBox(video_file_object, video_duration, video_title, thumbnail_file_object, callback = null) {
+    function updateProgressBarWidth(width_percentage) {
+        if (width_percentage >= 1) {
+            // The default width is set to 1% for progress bar. Hence we shoudn't be setting any width less than that.
+            document.getElementById("progress_bar").style.width = width_percentage + "%";
+        }
+    }
+
+    function uploadVideoThumbnail(dbx, dropbox_video_file_path, dropbox_video_file_id, dropbox_thumbnail_file_path) {
+        $("#overall_file_upload_progress_area h2").html("Generating thumbnail and finalizing upload.");
+        dbx.filesUpload({ path: dropbox_thumbnail_file_path, contents: thumbnail_file_object }).then(function (response) {
+            updateEgServerOfDropboxUploadSuccess(dropbox_video_file_path, dropbox_video_file_id, dropbox_thumbnail_file_path, response.result.id);
+        }).catch(function (error) {
+            console.log(error);
+            alert("Error uploading file");
+        });
+    }
+
+    function updateEgServerOfDropboxUploadSuccess(dropbox_video_file_path, dropbox_video_file_id, dropbox_thumbnail_file_path, dropbox_thumbnail_file_id) {
+        let url = "/wl_admin/packages/video_course_packages"
+        let request_ds = {
+            action: 'finalize_temp_uploaded_video',
+            video_title: video_title,
+            video_duration: video_duration,
+            dropbox_video_file_path: dropbox_video_file_path,
+            dropbox_video_file_id: dropbox_video_file_id,
+            dropbox_thumbnail_file_path: dropbox_thumbnail_file_path,
+            dropbox_thumbnail_file_id: dropbox_thumbnail_file_id
+        }
+        $.post(url, request_ds, function (resp) {
+            if (resp.status) {
+                let video_id = resp.result.data.video_id;
+                let dropbox_video_thumbnail_preview_url = resp.result.data.dropbox_video_thumbnail_preview_url;
+                // In this case we are showing update ~2 second, because the progress transition gets completed to 100% after 2 second.
+                setTimeout(() => {
+                    $("#overall_file_upload_progress_area").fadeOut(200, () => {
+                        // Below snippet taken from: https://stackoverflow.com/questions/41078478/css-animated-checkmark#fromHistory
+                        let html = `
+                            <svg class="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+                                <circle class="checkmark_circle" cx="26" cy="26" r="25" fill="none" />
+                                <path class="checkmark_check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8" />
+                            </svg>
+                            <br/>
+                            <h3 style="margin-top: 0; color: #4e3f3f;">Done! Closing pop-up in 5 seconds.</h3>`;
+                        $("#overall_file_upload_progress_area").html(html).show();
+                        setTimeout(() => {
+                            if (callback !== null) {
+                                callback(video_id, dropbox_video_thumbnail_preview_url);
+                            }
+                            $("#modal_new_video_upload").modal("hide");
+                        }, 5000);
+                    });
+                }, 1850);
+            } else {
+                alert(resp.msg);
+            }
+        }).fail(function () {
+            alert("Server side error");
+        });
+    }
+
+    // Update modal HTML and show it
+    let html = `
+        <h2 style="margin-top: 0; color: #4e3f3f;">Uploading file. Please wait!</h2>
+        <div class="mt-4 mb-4" id="progress_bar_area">
+            <div id="progress_bar"></div>
+        </div>`;
+    $("#overall_file_upload_progress_area").html(html);
+    $("#modal_new_video_upload").modal("show");
+
+    // Initialize dropbox service. This code is taken from the official dropbox JS SDK documentation: https://github.com/dropbox/dropbox-sdk-js/blob/main/examples/javascript/upload/index.html
+    let dropbox_video_file_path = `/${TEMP_DROPBOX_UPLOAD_CONFIG.media_dump_path}/${Date.now()} - ${video_file_object.name}`;
+    let dropbox_thumbnail_file_path = getThumbnailPathFromVideoPath(dropbox_video_file_path);
+    let dbx = new Dropbox.Dropbox({ accessToken: TEMP_DROPBOX_UPLOAD_CONFIG.dropbox_access_token });
+
+    // Initialize video file upload
+    const UPLOAD_FILE_SIZE_LIMIT = 10 * 1024 * 1024;
+    if (video_file_object.size < UPLOAD_FILE_SIZE_LIMIT) {
+        // File is smaller than 10 Mb - use filesUpload API
+        updateProgressBarWidth(50);
+        dbx.filesUpload({ path: dropbox_video_file_path, contents: video_file_object })
+            .then(function (response) {
+                updateProgressBarWidth(100);
+                uploadVideoThumbnail(dbx, dropbox_video_file_path, response.result.id, dropbox_thumbnail_file_path);
+            }).catch(function (error) {
+                alert("Error uploading file");
+            });
+    } else {
+        // File is bigger than 10 Mb - use filesUploadSession API
+        const max_blob = 5 * 1000 * 1000; // 5Mb - Dropbox JavaScript API suggested max file / chunk size
+        let work_items = [], offset = 0;
+        while (offset < video_file_object.size) {
+            let chunk_size = Math.min(max_blob, video_file_object.size - offset);
+            work_items.push(video_file_object.slice(offset, offset + chunk_size));
+            offset += chunk_size;
+        }
+
+        const task = work_items.reduce((acc, blob, idx, items) => {
+            if (idx == 0) {
+                // Starting multipart upload of file
+                return acc.then(function () {
+                    return dbx.filesUploadSessionStart({ close: false, contents: blob })
+                        .then(response => response.result.session_id)
+                });
+            } else if (idx < items.length - 1) {
+                // Append part to the upload session
+                return acc.then(function (session_id) {
+                    let progress_width_percent = Math.round(idx * 100 / work_items.length);
+                    updateProgressBarWidth(progress_width_percent);
+                    let cursor = { session_id: session_id, offset: idx * max_blob };
+                    return dbx.filesUploadSessionAppendV2({ cursor: cursor, close: false, contents: blob }).then(() => session_id);
+                });
+            } else {
+                // Last chunk of data, close session
+                return acc.then(function (session_id) {
+                    updateProgressBarWidth(100);
+                    let cursor = { session_id: session_id, offset: video_file_object.size - blob.size };
+                    let commit = { path: dropbox_video_file_path, mode: 'add', autorename: true, mute: false };
+                    return dbx.filesUploadSessionFinish({ cursor: cursor, commit: commit, contents: blob });
+                });
+            }
+        }, Promise.resolve());
+
+        task.then(function (response) {
+            uploadVideoThumbnail(dbx, dropbox_video_file_path, response.result.id, dropbox_thumbnail_file_path);
+        }).catch(function (error) {
+            alert("Error uploading file");
+        });
+    }
+    return false;
+}
+
+function playRecordedVideo(html_play_button_node, video_id_or_live_class_schedule_id, encoded_video_name, is_video_id_live_class_schedule_id = false) {
+    function updatePlayerHTML(api_response_data) {
+        let lecture_name = decodeStringToObject(encoded_video_name);
+        let html = `
+            <video>
+                <source src="${api_response_data.temp_link}" type="video/${api_response_data.container_format}" />
+            </video>`;
+        $("#full_screen_video_player_container").html(html);
+        VIDEO_PLAYER_INSTANCE = new Plyr($("#full_screen_video_player_container video")[0], {
+            'title': lecture_name,
+            'duration': api_response_data.duration_seconds
+        });
+        VIDEO_PLAYER_INSTANCE.fullscreen.enter();
+        VIDEO_PLAYER_INSTANCE.on("exitfullscreen", function () {
+            VIDEO_PLAYER_INSTANCE.destroy();
+            $('#full_screen_video_player_container').html("").hide();
+        });
+        $('#full_screen_video_player_container').show();
+    }
+    // Start load animation
+    toggleLoadAnimation(html_play_button_node, "on");
+
+    let api_response_cache_attribute_name = "video-data-response-cache";
+    let api_response_encoded_data = $(html_play_button_node).attr(api_response_cache_attribute_name);
+    if (api_response_encoded_data) {
+        updatePlayerHTML(decodeStringToObject(api_response_encoded_data));
+        toggleLoadAnimation(html_play_button_node, "off");
+    } else {
+        // Make API call and get data
+        let url, request_ds;
+        if (is_video_id_live_class_schedule_id) {
+            url = "/wl_admin/live_classes";
+            request_ds = {
+                action: 'get_dropbox_recorded_video_data',
+                live_class_schedule_id: video_id_or_live_class_schedule_id
+            }
+        } else {
+            url = "/wl_admin/packages/video_course_packages";
+            request_ds = {
+                action: 'get_play_video_data_by_id',
+                video_id: video_id_or_live_class_schedule_id
+            }
+        }
+        $.post(url, request_ds, function (resp) {
+            if (resp.status) {
+                let data = resp.result.data;
+                // Add API response to the HTML node so that it can be cached response can be used to reduce API call
+                $(html_play_button_node).attr(api_response_cache_attribute_name, encodeDataToString(data));
+                // Update video player in HTML
+                updatePlayerHTML(data);
+            } else {
+                alert(resp.msg);
+            }
+        }).fail(function () {
+            alert("Server side error");
+        }).always(function () {
+            toggleLoadAnimation(html_play_button_node, "off");
+        });;
+    }
+}
+
+function getThumbnailPathFromVideoPath(file_path) {
+    let file_path_parts = file_path.split("/");
+    file_path_parts[file_path_parts.length - 1] = `EG_TBN - ${file_path_parts[file_path_parts.length - 1]}.jpg`
+    return file_path_parts.join("/");
+}
+
+
+function updateTempDropBoxConfigVariable(callback) {
+    let url = "/wl_admin/packages/video_course_packages"
+    let request_ds = {
+        action: 'get_temp_dropbox_upload_config'
+    }
+    $.post(url, request_ds, function (resp) {
+        if (resp.status) {
+            TEMP_DROPBOX_UPLOAD_CONFIG = {
+                'dropbox_access_token': resp["result"]["data"]["dropbox_access_token"],
+                'media_dump_path': resp["result"]["data"]["media_dump_path"]
+            }
+            callback();
+        } else {
+            alert(resp.msg);
+        }
+    }).fail(function () {
+        alert("Server side error");
+    });
+}
+
+//############################## EVENT LISTENER FUNCTIONS #############################################
+
+// Attach event listener to get existing videos when modal is getting opened
+$('#modal_add_video_from_gallery').on('show.bs.modal', function (e) {
+    resetSearchGalleryVideoFilters();
+});
+
+// Attach event listener to get existing live class recorded videos when modal is getting opened
+$('#modal_add_video_from_live_class_recordings').on('show.bs.modal', function (e) {
+    updateLiveClassRecodedDataInModal(1);
+});

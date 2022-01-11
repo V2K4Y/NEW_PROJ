@@ -1,0 +1,270 @@
+{% extends ../base.html %}
+
+{% block resources_header %}
+<link rel="stylesheet" href="https://cdn.plyr.io/3.6.9/plyr.css" />
+<link rel="stylesheet" type="text/css" href="{{ static_url('css/wl_admin/packages/video_course_packages.css') }}" />
+{% end %}
+
+{% block main %}
+<div class="row justify-content-center">
+    <div class="col-12">
+        <div class="card" id="card_create_new_video_course" style="display: none;">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <strong>Create New Video Course</strong>
+            </div>
+            <div class="card-body">
+                <form id="form_create_video_course_step_1" class="create_video_course_step_1_items">
+                    <div class="row form-group justify-content-center">
+                        <label class="col-md-3 col-form-label">Course Name :</label>
+                        <div class="col-md-6">
+                            <input class="form-control" type="text" name="course_name" minlength="4" required>
+                        </div>
+                    </div>
+                    <div class="row form-group justify-content-center">
+                        <label class="col-md-3 col-form-label">Original Price :</label>
+                        <div class="col-md-6">
+                            <input class="form-control" type="number" min="1" step="0.01" name="original_price" required>
+                        </div>
+                    </div>
+                    <div class="row form-group justify-content-center">
+                        <label class="col-md-3 col-form-label">Current Price :</label>
+                        <div class="col-md-6">
+                            <input class="form-control" type="number" min="1" step="0.01" name="current_price" required>
+                        </div>
+                    </div>
+                    <div class="form-group row justify-content-center" id="offer_image_upload">
+                        <label class="col-md-3 col-form-label">Upload Course Banner Image :</label>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <!-- In case you relocate the position of "preview_image_container" please update the logic of function "getInputPreviewContainerByName()" defined in JS -->
+                                <div class="preview_image_container" style="display: none;"></div>
+                                <div class="input_image_container">
+                                    <input class="form-control-file" type="file" name="course_image_desktop"
+                                        onchange="showImagePreview(this)" required>
+                                    <span class="small text-muted">Desktop screen image (Recommended size: 1920 x
+                                        300)</span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <!-- In case you relocate the position of "preview_image_container" please update the logic of function "getInputPreviewContainerByName()" defined in JS -->
+                                <div class="preview_image_container" style="display: none;"></div>
+                                <div class="input_image_container">
+                                    <input class="form-control-file" type="file" name="course_image_mobile"
+                                        onchange="showImagePreview(this)" required>
+                                    <span class="small text-muted">Mobile screen image (Recommended size: 600 x
+                                        300)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row form-group justify-content-center">
+                        <label class="col-md-3 col-form-label mt-1" style="display: flex; align-items: center;">Choose target exam for this course :</label>
+                        <div class="col-md-6" id="create_new_course_l2_selection">
+                            <div class="row">
+                                <div class="col-sm-12 col-md-4">
+                                    <small class="text-muted" style="display: flex; justify-content: center;">Level 0</small>
+                                    <select class="form-control" id="new_course_target_L0" onchange="updateNextTaxonomyDropdownLevels('new_course_target', 0, this.value);" required disabled>
+                                    </select>
+                                </div>
+                                <div class="col-sm-12 col-md-4">
+                                    <small class="text-muted" style="display: flex; justify-content: center;">Level 1</small>
+                                    <select class="form-control" id="new_course_target_L1" onchange="updateNextTaxonomyDropdownLevels('new_course_target', 1, this.value);" required disabled>
+                                    </select>
+                                </div>
+                                <div class="col-sm-12 col-md-4">
+                                    <small class="text-muted" style="display: flex; justify-content: center;">Level 2</small>
+                                    <select class="form-control" id="new_course_target_L2" required disabled>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <input type="submit" hidden>
+                </form>
+                <div id="create_video_course_step_2" class="create_video_course_step_2_items">
+                </div>
+            </div>
+            <div class="card-footer text-center">
+                <button class="btn btn-sm btn-primary create_video_course_step_1_items" type="button" onclick="nextStepAddVideos()">
+                    <span>Next Step</span>&nbsp;&nbsp;<i class="fa fa-arrow-right"></i>
+                </button>
+                <button class="btn btn-sm btn-primary create_video_course_step_2_items" type="button" onclick="previousStepEditCourseDetails()">
+                    <i class="fa fa-arrow-left"></i>&nbsp;&nbsp;<span>Go Back</span>
+                </button>
+                <button class="btn btn-sm btn-success create_video_course_step_2_items" type="button" onclick="sendNewVideoCourseDetailsToServer(this)">
+                    <i class="fa fa-dot-circle-o"></i>&nbsp;&nbsp;<span>Create Course</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-12">
+        <div class="card" id="card_existing_courses" style="display: none;">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <strong>Existing Video Courses</strong>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-sm-12 col-md-4">
+                        <div class="callout callout-info">
+                            <small class="text-muted">Search By Level 0</small>
+                            <select class="form-control" id="existing_courses_L0" onchange="updateNextTaxonomyDropdownLevels('existing_courses', 0, this.value);" disabled>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-sm-12 col-md-4">
+                        <div class="callout callout-info">
+                            <small class="text-muted">Search By Level 1</small>
+                            <select class="form-control" id="existing_courses_L1" onchange="updateNextTaxonomyDropdownLevels('existing_courses', 1, this.value);" disabled>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-sm-12 col-md-4">
+                        <div class="callout callout-info">
+                            <small class="text-muted">Search By Level 2</small>
+                            <select class="form-control" id="existing_courses_L2" disabled>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="row justify-content-center">
+                    <div class="col-sm-12 col-md-4">
+                        <div class="callout callout-info">
+                            <small class="text-muted">Search By Name</small>
+                            <input class="form-control" type="text" name="course_name">
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-12 text-center">
+                        <button type="button" class="btn btn-brand btn-github btn-sm"
+                            onclick="updateExistingCoursesCard(1)">Apply</button>
+                        <button type="button" class="btn btn-brand btn-youtube btn-sm"
+                            onclick="resetExistingCoursesFilters()">Reset</button>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-12">
+                        <div id="table_existing_classes">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal (Upload Video from Gallery) -->
+<div class="modal fade" id="modal_add_video_from_gallery" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-info">
+        <div class="modal-content">
+            <div class="modal-header">
+                <!-- Adding w-100 allows to center the title of the modal -->
+                <h5 class="modal-title">My Uploaded Videos</h5>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-sm-12 col-md-4">
+                        <div class="callout callout-info">
+                            <small class="text-muted">Search By Level 0</small>
+                            <select class="form-control" id="search_video_L0" onchange="updateNextTaxonomyDropdownLevels('search_video', 0, this.value);" disabled>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-sm-12 col-md-4">
+                        <div class="callout callout-info">
+                            <small class="text-muted">Search By Level 1</small>
+                            <select class="form-control" id="search_video_L1" onchange="updateNextTaxonomyDropdownLevels('search_video', 1, this.value);" disabled>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-sm-12 col-md-4">
+                        <div class="callout callout-info">
+                            <small class="text-muted">Search By Level 2</small>
+                            <select class="form-control" id="search_video_L2" disabled>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="row justify-content-center">
+                    <div class="col-sm-12 col-md-4">
+                        <div class="callout callout-info">
+                            <small class="text-muted">Search By Name</small>
+                            <input class="form-control" type="text" name="video_name">
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-12 text-center">
+                        <button type="button" class="btn btn-brand btn-github btn-sm"
+                            onclick="applySearchVideoFilters(1)">Apply</button>
+                        <button type="button" class="btn btn-brand btn-youtube btn-sm"
+                            onclick="resetSearchVideoFilters()">Reset</button>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-12">
+                        <div id="table_tagged_l2_videos">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal (Upload Video from Live Class Recordings) -->
+<div class="modal fade" id="modal_add_video_from_live_class_recordings" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-info">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Live Class Recordings</h5>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal (Show videos available in existing course) -->
+<div class="modal fade" id="modal_existing_video_in_selected_course" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-info">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"></h5>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- New Video Upload Modal -->
+<div class="modal fade" id="modal_new_video_upload" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body mt-3">
+                <div id="overall_file_upload_progress_area" style="text-align: center;">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="full_screen_video_player_container" style="display: none;">
+</div>
+
+{% end %}
+
+{% block resources_footer %}
+<script src="https://cdn.plyr.io/3.6.9/plyr.polyfilled.js"></script>
+<script src="{{ static_url('js/wl_admin/Dropbox-sdk.min.js') }}"></script>
+<script src="{{ static_url('js/wl_admin/packages/video_course_packages.js') }}"></script>
+{% end %}

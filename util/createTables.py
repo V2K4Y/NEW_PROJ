@@ -719,6 +719,9 @@ CREATE TABLE eg_zoom_scheduled_live_classes (
     recording_enabled BOOLEAN DEFAULT NULL,
     dropbox_recorded_video_path TEXT,
     dropbox_recorded_video_id TEXT,
+    dropbox_video_thumbnail_path TEXT,
+    dropbox_video_thumbnail_file_id TEXT,
+    dropbox_video_thumbnail_preview_url TEXT,
     lecture_name TEXT NOT NULL,
     meeting_scheduled_date TIMESTAMP WITH TIME ZONE NOT NULL,
     duration_minutes INTEGER,
@@ -765,6 +768,14 @@ Currently listed configurations:
 
     • dropbox_live_class_video_upload_access_token
         Used for uploading live class recorded lectures on Dropbox
+
+    • dropbox_temp_data_upload_access_token
+        Used for uploading videos in the temporary folder of dropbox. We need in order to prevent exposing the sensitive credentials in "dropbox_live_class_video_upload_access_token".
+        And after the video has been dumped in the temporary folder, server moves it to the required folder.
+
+    • dropbox_move_data_from_temp_to_live_video_folder_access_token
+        Used for moving the video dumped in the temporary folder to the actual folder.
+        Its only used at the backend and never exposed to frontend.
 
     • gitlab_assign_pr_access_token
         Used for automating the task of assigning PR on Gitlab via admin panel
@@ -1065,6 +1076,81 @@ CREATE TABLE eg_%s_coupons (
 '''
 
 
+eg_video_courses = '''
+CREATE TABLE eg_video_courses (
+    ID SERIAL NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
+    l2_id INTEGER NOT NULL,
+    course_name TEXT NOT NULL,
+    course_logo_desktop TEXT NOT NULL,
+    course_logo_mobile TEXT NOT NULL,
+    orig_price NUMERIC(7, 2) NOT NULL,
+    curr_price NUMERIC(7, 2) NOT NULL,
+    active BOOLEAN DEFAULT TRUE,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (l2_id) REFERENCES eg_exams(ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+);
+'''
+
+'''
+This table stores the mapping between the courses created in table "eg_video_courses" and the raw videos save in table "eg_video_courses_dropbox_videos".
+Important columns:
+    • is_free
+      It decides whether a video is free to watch in the course. We are deliberately keeping this information in this table instead of "eg_video_courses_dropbox_videos",
+      because we want to have that flexibility at a course level and not keep that at video level. This allows to mark a particular video as paid/free depending on the course.
+      When its value is not marked "TRUE", then by defual we assume that the video needs subscription to play.
+'''
+eg_video_course_and_video_mapping = '''
+CREATE TABLE eg_video_course_and_video_mapping (
+    ID SERIAL NOT NULL,
+    course_id INTEGER NOT NULL,
+    video_id INTEGER NOT NULL,
+    is_free BOOLEAN,
+    PRIMARY KEY (ID),
+    UNIQUE(course_id, video_id),
+    FOREIGN KEY (course_id) REFERENCES eg_video_courses(ID),
+    FOREIGN KEY (video_id) REFERENCES eg_video_courses_dropbox_videos(ID)
+);
+'''
+
+'''
+This table stores the video information that will later be used in the mapping with the recorded courses in table "eg_video_course_and_video_mapping".
+Column details:
+    • origin_wl_id          : Owner id of the video. All video ownership will be associated with that client.
+    • duration              : Total video time in seconds.
+    • l2_id                 : L2 id for which this video is relevant. Refres to entry in "eg_exams"
+    • question_topic_tag_id : Question topic tag for which this video is relevant. Refers to the entry in "eg_global_question_tags"
+    • language_id           : Language ID that has primarily been used for voice in the video. The definition of the language ID comes from the file "static/json/languages_map.json"
+                              We have kept it to have "NULL" to not impose any strict contraints on the people uploading the video.
+    • dropbox_video_file_id : Every file that is uploaded on dropbox has a unique ID associated with it. After uplaoding the file on dropbox we save
+                              its reference as well for later internal use if needed.
+'''
+eg_video_courses_dropbox_videos = '''
+CREATE TABLE eg_video_courses_dropbox_videos (
+    ID SERIAL NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
+    video_name TEXT NOT NULL,
+    dropbox_video_path TEXT NOT NULL,
+    dropbox_video_file_id TEXT,
+    dropbox_video_thumbnail_path TEXT,
+    dropbox_video_thumbnail_file_id TEXT,
+    dropbox_video_thumbnail_preview_url TEXT,
+    duration NUMERIC(7, 2) NOT NULL,
+    language_id INTEGER,
+    l2_id INTEGER,
+    linked_live_class_schedule_id INTEGER,
+    question_topic_tag_id INTEGER,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
+    FOREIGN KEY (l2_id) REFERENCES eg_exams(ID),
+    FOREIGN KEY (question_topic_tag_id) REFERENCES eg_global_question_tags(ID),
+    FOREIGN KEY (linked_live_class_schedule_id) REFERENCES eg_zoom_scheduled_live_classes(ID)
+);
+'''
+
 '''
 This table stores the packages that are designed for personal interviews.
 As this feature is experimental we are keeping it global for exclusive use by priviledge client.
@@ -1285,6 +1371,7 @@ CREATE TABLE eg_%s_payment_temp_session (
     package_id INTEGER,
     pi_package_id INTEGER,
     book_id INTEGER,
+    video_course_id INTEGER,
     extra_order_data TEXT,
     amount NUMERIC(7, 2),
     client_earning NUMERIC(7, 2),
@@ -1298,6 +1385,7 @@ CREATE TABLE eg_%s_payment_temp_session (
     FOREIGN KEY (coupon_id) REFERENCES eg_%s_coupons(ID),
     FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID),
     FOREIGN KEY (pi_package_id) REFERENCES eg_personal_interview_packages(ID),
+    FOREIGN KEY (video_course_id) REFERENCES eg_video_courses(ID),
     FOREIGN KEY (book_id) REFERENCES eg_book_details(ID),
     FOREIGN KEY (xda_device_id) REFERENCES eg_xda_devices(ID),
     FOREIGN KEY (android_app_package_version_id) REFERENCES eg_android_app_package_versions(ID),
@@ -1328,6 +1416,7 @@ The idea of the following fields are expressed below:
     • package_id                   : Package purchased in the transaction (Currently it only signifies testseries package)
     • pi_package_id                : Personal interview package bought by user in the transaction
     • book_id                      : Book purchased in the transaction
+    • video_course_id              : Video course purchased in the transaction
     • coupon_id                    : Its optional as a coupon might not be used to purchase a particular package (Currently its only applicable on testseries)
     • txnid                        : Local transaction id for edugorilla shared to users
     • gateway_txnid                : Payment gateway transaction id that may be required for any verification purpose
@@ -1373,7 +1462,8 @@ The idea of the following fields are expressed below:
                               packages_price: {
                                   'ts': <float>,                        # 'ts' key will only be there if Testseries package was purchases
                                   'pi': <float>,                        # 'pi' key will only be there if Personal Interview package was purchases
-                                  'book': <float>                       # 'book' key will only be there if book was purchased
+                                  'book': <float>,                      # 'book' key will only be there if book was purchased
+                                  'vdco': <float>,                      # 'vdco' key will only be there if video course was purchased
                               },
                               pi_session_info: {                        # 'pi_session_info' key will be created after an unpdate regarding pi is recieved for the first time from order status page
                                   'pi_session_no': <scheduled date>     # 'pi_session_no' will be incrementing integer based on updation from order status page. it's value will store the session scheduled date
@@ -1393,6 +1483,7 @@ CREATE TABLE eg_%s_payment_transactions (
     package_id INTEGER,
     pi_package_id INTEGER,
     book_id INTEGER,
+    video_course_id INTEGER,
     extra_order_data TEXT,
     coupon_id INTEGER,
     txnid VARCHAR(255) UNIQUE NOT NULL,
@@ -1414,6 +1505,7 @@ CREATE TABLE eg_%s_payment_transactions (
     FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID),
     FOREIGN KEY (pi_package_id) REFERENCES eg_personal_interview_packages(ID),
     FOREIGN KEY (book_id) REFERENCES eg_book_details(ID),
+    FOREIGN KEY (video_course_id) REFERENCES eg_video_courses(ID),
     FOREIGN KEY (coupon_id) REFERENCES eg_%s_coupons(ID),
     FOREIGN KEY (xda_device_id) REFERENCES eg_xda_devices(ID),
     FOREIGN KEY (android_app_package_version_id) REFERENCES eg_android_app_package_versions(ID),
@@ -3971,6 +4063,9 @@ async def addMainTables(pool):
             await connection.execute(eg_zoom_accounts_pool)
             await connection.execute(eg_zoom_scheduled_live_classes)
             await connection.execute(eg_zoom_scheduled_class_attendee_data)
+            await connection.execute(eg_video_courses)
+            await connection.execute(eg_video_courses_dropbox_videos)
+            await connection.execute(eg_video_course_and_video_mapping)
 
             # Insert all possible xda device name to eg_xda_devices
             q = "INSERT INTO eg_xda_devices(device_name) VALUES($1);"

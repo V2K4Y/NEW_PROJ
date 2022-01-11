@@ -304,7 +304,9 @@ class AppFeatureAndFeatureStatus(BaseHandler):
             'ft_show_news_and_current_affairs': False,
             'ft_show_quizes': False,
             'ft_hide_android_paid_tests': False,
-            'ft_allow_live_classes': False
+            'ft_allow_live_classes': False,
+            'ft_allow_live_class_recording': False,
+            'video_course_id': None,
         }
 
         async with self.settings['pool'].acquire() as connection:
@@ -343,7 +345,7 @@ class AppFeatureAndFeatureStatus(BaseHandler):
                 FROM eg_whitelabel_client_features
                 WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
                 '''
-            meta_keys = ['ft_hide_popular_exams', 'ft_show_news_and_current_affairs', 'ft_show_quizes', 'ft_hide_android_paid_tests', 'ft_allow_live_classes']
+            meta_keys = ['ft_hide_popular_exams', 'ft_show_news_and_current_affairs', 'ft_show_quizes', 'ft_hide_android_paid_tests', 'ft_allow_live_classes', 'ft_allow_live_class_recording']
             db_result_rows_client_features = await connection.fetch(q, self.eg_hosttable_prefix, meta_keys)
             for row in db_result_rows_client_features:
                 # We are directly making the valie "True" because the design assumption of table "eg_whitelabel_client_features" is such that
@@ -358,6 +360,17 @@ class AppFeatureAndFeatureStatus(BaseHandler):
             db_result_row_client_features_main_table = await connection.fetchrow(q, self.eg_hosttable_prefix)
             response_ds['active_classroom_assistant'] = db_result_row_client_features_main_table['ft_allow_clap']
             response_ds['ft_allow_l2_single'] = db_result_row_client_features_main_table['ft_allow_l2_single']
+
+            if response_ds['ft_allow_live_class_recording'] and app_active_l2_id:
+                # In this case we have intentionally connected video courses with the live classes feature as it's not sure
+                # at the moment how we will bundle it and we just want to enable it with live classes feature
+                q = '''
+                    SELECT ID
+                    FROM eg_video_courses
+                    WHERE origin_wl_id = $1 AND l2_id = $2 AND active;
+                    '''
+                response_ds['video_course_id'] = await connection.fetchval(q, self.eg_hosttable_prefix, app_active_l2_id)
+
         self.write_api_response(response_ds)
 
 
@@ -576,6 +589,8 @@ class GenericHandler(BaseHandler):
                 return self.write_api_response("", False, "User not logged in")
 
             live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))
+            start_time = float(self.get_body_argument('start_time', 0))            # This value is in second and can have decimal values
+
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.dropbox_recorded_video_path
@@ -614,7 +629,66 @@ class GenericHandler(BaseHandler):
                 url_info = {
                     'duration_seconds': video_duration_seconds,
                     'container_format': video_container_format,
-                    'temp_link': resp_json['link']
+                    'temp_link': resp_json['link'],
+                    'start_time': start_time
+                }
+                encoded_info = base64.b64encode(escape.json_encode(url_info).encode("utf-8")).decode("utf-8")
+                url = "%s/static/media/dropbox_live_class_recording_player_android_webview.html?digest=%s" % (self.eg_hosttable_meta['fqdn'], encoded_info)
+                return self.write_api_response(url)
+
+        elif action == 'get_video_course_selected_video_play_url':
+            if not self.current_user:
+                return self.write_api_response("", False, "User not logged in")
+
+            course_id = int(self.get_body_argument('course_id'))
+            video_id = int(self.get_body_argument('video_id'))
+            start_time = float(self.get_body_argument('start_time', 0))            # This value is in second and can have decimal values
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.is_free, x2.dropbox_video_path, x2.duration::FLOAT
+                    FROM (
+                        SELECT meta_value
+                        FROM eg_general_configurations_data
+                        WHERE meta_key = 'dropbox_live_class_video_upload_access_token'
+                    ) AS x1, (
+                        SELECT CVM.is_free IS TRUE AS is_free, CDV.dropbox_video_path, CDV.duration
+                        FROM eg_video_courses AS VC
+                        INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
+                        INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
+                        WHERE VC.origin_wl_id = $1 AND VC.ID = $2 AND CDV.ID = $3
+                    ) AS x2;
+                    '''
+                db_row_dropbox_data = await connection.fetchrow(q, self.eg_hosttable_prefix, course_id, video_id)
+                if db_row_dropbox_data is None:
+                    return self.write_api_response("", False, "Invalid video and course id")
+                else:
+                    # If the video is not free then check if the use has bought the course
+                    if not db_row_dropbox_data["is_free"]:
+                        q = '''
+                            SELECT COUNT(1)
+                            FROM eg_%s_payment_transactions AS PT
+                            WHERE video_course_id = $1 AND user_id = $2;
+                            ''' % self.eg_hosttable_prefix
+                        user_has_subscription = await connection.fetchval(q, course_id, self.current_user)
+                        if not user_has_subscription:
+                            return self.write_api_response("", False, "Video is not free and you don't have the subscription to play.")
+                # Get temporary share link for the video
+                async with aiohttp.ClientSession() as session:
+                    url = "https://api.dropboxapi.com/2/files/get_temporary_link"
+                    req_headers = {
+                        'Authorization': 'Bearer %s' % db_row_dropbox_data['dropbox_live_class_video_upload_access_token']
+                    }
+                    data = {
+                        "path": db_row_dropbox_data['dropbox_video_path']
+                    }
+                    resp = await session.post(url, json=data, headers=req_headers)
+                    resp_json = await resp.json()
+                url_info = {
+                    'duration_seconds': db_row_dropbox_data["duration"],
+                    'container_format': db_row_dropbox_data['dropbox_video_path'].rsplit(".", 1)[1],
+                    'temp_link': resp_json['link'],
+                    'start_time': start_time
                 }
                 encoded_info = base64.b64encode(escape.json_encode(url_info).encode("utf-8")).decode("utf-8")
                 url = "%s/static/media/dropbox_live_class_recording_player_android_webview.html?digest=%s" % (self.eg_hosttable_meta['fqdn'], encoded_info)
