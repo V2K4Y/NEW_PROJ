@@ -193,13 +193,12 @@ html {
     color: #4e4e4e;
     font-size: 17px;
 }
-.Nhm_popularExam {
-    /* background: #f9f9f9; */
-    /* padding: 21px 0 50px 0; */
-}
+/* .Nhm_popularExam {
+    background: #f9f9f9;
+    padding: 21px 0 50px 0;
+} */
 .Nhm-popularDiv {
     text-align: center;
-    width: 282px;
     display: inline-flex;
     /* padding: 18px 11px; */
     background: white;
@@ -210,6 +209,7 @@ html {
     padding-left: 14px;
     padding-top: 18px;
     padding-bottom: 18px;
+    width: 270px;
     /* box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.14), 0 6px 20px 0 rgba(0, 0, 0, 0.08); */
 }
 .Nhm-popularDiv .Nw_ExmPopular {
@@ -221,8 +221,8 @@ html {
 }
 .Nw_ExmPoprIcon img {
     /* margin: 0px auto 7px; */
-    height: 44px;
-    width: 44px;
+    min-width: 40px;
+    max-width: 40px;
 }
 .Nw_ExmPopular p {
     color: #262626;
@@ -1333,7 +1333,7 @@ h3.tst_banner_text {
 }
 
   /* New Css */
-  .sidenav {
+  /* .sidenav {
     height: 100%;
     width: 269px;
     position: fixed;
@@ -1366,23 +1366,24 @@ h3.tst_banner_text {
 
 
 .main {
-  margin-left: 160px; /* Same as the width of the sidenav */
-  font-size: 28px; /* Increased text to enable scrolling */
+  margin-left: 160px;
+  font-size: 28px;
   padding: 0px 10px;
 }
 
 @media screen and (max-height: 450px) {
   .sidenav {padding-top: 15px;}
   .sidenav a {font-size: 18px;}
-}
+} */
 
 .mainContent{
   display: block !important;
   position: relative !important;
-  left: 300px !important;
+  /* left: 300px !important;
   top: 60px; 
   max-width: 80%;
-  min-width: 80%;
+  min-width: 80%; */
+  padding: 60px 2rem 0 2rem;
 }
 
 .categories{
@@ -1404,11 +1405,11 @@ h3.tst_banner_text {
   color: #0077FF;
   font-size: 14px;
   display: inline-block;
-  width: 133px;
   background-color: #0077FF0F;
   text-align: center;
   border-radius: 17px;
   margin-left: 20px;
+  padding: 0 1rem;
 }
 
 @media (max-width: 767px) {
