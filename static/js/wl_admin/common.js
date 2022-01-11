@@ -28,6 +28,11 @@ function updateFeaturesVisibilityInMenuBasedOnStatus() {
         } else {
             $('#li_live_classes').remove();
         }
+        if(api_response_data['ft_allow_live_class_recording']) {
+            $('#li_recorded_classes').show();
+        } else {
+            $('#li_recorded_classes').remove();
+        }
     }
 
     // Because features are not bound to change frequently, we cache its response in a cookie and only query server after 10 minutes.

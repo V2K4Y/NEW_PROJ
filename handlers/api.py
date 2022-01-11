@@ -4246,12 +4246,15 @@ class PackageDetailsAjax(BaseHandler):
             ts_pack_id = self.get_argument('ts_pack_id', None) 
             book_id = self.get_argument('book_id', None)
             pi_pack_id = self.get_argument('pi_pack_id', None)
+            vdco_id = self.get_argument('vdco_id', None)
             if ts_pack_id:
                 ts_pack_id = int(ts_pack_id)
             if book_id:
                 book_id = int(book_id)
             if pi_pack_id:
                 pi_pack_id = int(pi_pack_id)
+            if vdco_id:
+                vdco_id = int(vdco_id)
 
         else:
             return self.write_api_response("", False, "Invalid version")
@@ -4298,6 +4301,28 @@ class PackageDetailsAjax(BaseHandler):
                         WHERE ID = $1;
                         '''
                     db_result_book_details = await connection.fetchrow(q, book_id)
+                if vdco_id:
+                    # Get video course details
+                    q = '''
+                        SELECT VC.ID, VC.course_name, VC.course_logo_desktop, VC.course_logo_mobile, VC.orig_price::FLOAT, VC.curr_price::FLOAT, ARRAY_AGG(CDV.ID ORDER BY CVM.ID) AS video_ids, ARRAY_AGG(CDV.video_name ORDER BY CVM.ID) AS video_names, ARRAY_AGG(CDV.duration::FLOAT ORDER BY CVM.ID) AS video_durations, ARRAY_AGG(CDV.dropbox_video_thumbnail_preview_url ORDER BY CVM.ID) AS video_thumbnails, ARRAY_AGG(CVM.is_free IS TRUE ORDER BY CVM.ID) AS video_free_status
+                        FROM eg_video_courses AS VC
+                        INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
+                        INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
+                        WHERE VC.ID = $1 AND VC.origin_wl_id = $2
+                        GROUP BY VC.ID;
+                        '''
+                    db_result_video_course_details = await connection.fetchrow(q, vdco_id, self.eg_hosttable_prefix)
+                    if db_result_video_course_details is None:
+                        return self.write_api_response("", False, "Invalid video course id")
+                    video_course_purchased = False
+                    if self.current_user:
+                        # Check if video course purchased by user
+                        q = '''
+                            SELECT COUNT(1)
+                            FROM eg_%s_payment_transactions
+                            WHERE video_course_id = $1 AND user_id = $2;
+                            ''' % self.eg_hosttable_prefix
+                        video_course_purchased = bool(await connection.fetchval(q, vdco_id, self.current_user))
  
         # Restructure the payment gateway status
         payment_gateway_status = {value: True if key not in [_['meta_key'] for _ in payment_gateway_data] else False for (key,value) in payment_gateway_metas.items()}
@@ -4320,6 +4345,26 @@ class PackageDetailsAjax(BaseHandler):
                 book_details = [db_result_book_details['id'], '%s %s' % (db_result_book_details['book_title'], db_result_book_details['book_subtitle']), float(db_result_book_details['curr_price']), db_result_book_details['all_img_links'], float(db_result_book_details['orig_price'])]
                 response_ds['book_details'] = book_details
                 final_package_name_parts.append(db_result_book_details['book_title'] + " Book")
+            if vdco_id:
+                response_ds['video_course_details'] = [
+                    db_result_video_course_details["id"],
+                    db_result_video_course_details["course_name"],
+                    db_result_video_course_details["course_logo_desktop"],
+                    db_result_video_course_details["course_logo_mobile"],
+                    db_result_video_course_details["curr_price"],
+                    db_result_video_course_details["orig_price"],
+                    [
+                        [
+                            db_result_video_course_details["video_ids"][idx_row],
+                            db_result_video_course_details["video_names"][idx_row],
+                            db_result_video_course_details["video_durations"][idx_row],
+                            db_result_video_course_details["video_thumbnails"][idx_row],
+                            db_result_video_course_details["video_free_status"][idx_row]
+                        ]
+                        for idx_row in range(len(db_result_video_course_details["video_ids"]))
+                    ],
+                    video_course_purchased
+                ]
 
             response_ds['final_package_name'] = ' + '.join(final_package_name_parts)
             response_ds['payment_gateway_data'] = payment_gateway_status
@@ -4713,13 +4758,14 @@ class PaymentHandler(BaseHandler):
         ts_package_id = payment_req.get('pack_id')                          # Testseries package id
         pi_package_id = payment_req.get('pi_package_id')                    # Personal Interview package id
         book_id = payment_req.get('book_id')                                # Book id
+        vdco_id = payment_req.get('vdco_id')                                # Video course id
         shipping_details = payment_req.get('shipping_details')
         ##############################################################
 
         # 'extra_order_data' will be None, if only Testseries package is purchased. In other cases it will become 'dict'
         # Its DS is extensively documented in createTables.py in table "eg_payment_transactions"
         extra_order_data = None
-        if pi_package_id is not None or book_id is not None:
+        if pi_package_id is not None or book_id is not None or vdco_id is not None:
             extra_order_data = dict()
 
         if shipping_details is not None:
@@ -4748,11 +4794,14 @@ class PaymentHandler(BaseHandler):
         if book_id is not None:
             # TODO: Remove the below integer conversion, after maiing sure that all devices send it as integer only. Its remnant from an old code.
             book_id = int(book_id)
+        if vdco_id is not None:
+            # TODO: Remove the below integer conversion, after maiing sure that all devices send it as integer only. Its remnant from an old code.
+            vdco_id = int(vdco_id)
 
         # Below variables are defined here so that they have a default value, and optionally they can get updated based on intermediate logic
         coupon_id, coupon_discount = None, 0
         allow_runtime_revenue_sharing, affiliate_client_revenue_relationship = False, None
-        amount_ts_package, amount_pi_package, amount_book = 0, 0, 0
+        amount_ts_package, amount_pi_package, amount_book, amount_vdco = 0, 0, 0, 0
         # "final_package_name_parts" array is used to dynamically create the package name that will be sent to the payment gateways to help people understand what was being purchased.
         final_package_name_parts = []
 
@@ -4819,8 +4868,20 @@ class PaymentHandler(BaseHandler):
                     amount_book = float(db_result_book['curr_price'])
                     final_package_name_parts.append(db_result_book['book_title'] + " Book")
 
+            # Video course package details
+            if vdco_id is not None:
+                q = '''
+                    SELECT course_name, curr_price::FLOAT
+                    FROM eg_video_courses
+                    WHERE ID = $1;
+                    '''
+                db_result_vdco = await connection.fetchrow(q, vdco_id)
+                if db_result_vdco:
+                    amount_vdco = db_result_vdco['curr_price']
+                    final_package_name_parts.append(db_result_vdco['course_name'] + " Video Course")
+
         # Calculate final amount
-        final_amount = max(0, amount_ts_package + amount_pi_package + amount_book)
+        final_amount = max(0, amount_ts_package + amount_pi_package + amount_book + amount_vdco)
         final_amount -= coupon_discount
         final_package_name = ' + '.join(final_package_name_parts)
 
@@ -4835,6 +4896,8 @@ class PaymentHandler(BaseHandler):
                 extra_order_data['packages_price']['pi'] = amount_pi_package
             if book_id is not None:
                 extra_order_data['packages_price']['book'] = amount_book
+            if vdco_id is not None:
+                extra_order_data['packages_price']['vdco'] = amount_vdco
 
         ###########################################################################################################
         '''
@@ -4854,8 +4917,8 @@ class PaymentHandler(BaseHandler):
         if gateway_type == 'razor' and affiliate_client_revenue_relationship is not None:
             # Currently runtime payment settlement should only be calculated when only Testseries package price is being purchased, as the revenue relationship discussed with WL Clients is limited to that.
             # Therefore we are doing an extra check that the "final_amount" does not include any other package amount than Testseries
-            if pi_package_id is not None or book_id is not None:
-                return self.write_api_response("", False, "Runtime settlement not allowed when packages include PI and Books")
+            if pi_package_id is not None or book_id is not None or vdco_id is not None:
+                return self.write_api_response("", False, "Runtime settlement not allowed when packages include PI, Books and Video Courses")
 
             client_revenue, revenue_relationship_breakdown = 0, escape.json_decode(affiliate_client_revenue_relationship['revenue_relationship_breakdown'])
             payment_gateway_charge = 0.02 * final_amount            # 2% payment gateway charge
@@ -4933,22 +4996,13 @@ class PaymentHandler(BaseHandler):
                     client_earning = razor_pay_route_ds['client_revenue']
                     client_earning_relationship_id = affiliate_client_revenue_relationship['id']
 
-                # Update details in "eg_payment_temp_session" (The columns of multi-type bundle is only defined for client 1 (whitelabel_priviledge_client_id at the time of generation).
-                # Hence the query incorporating it is separate than the standard one. We are directly referecning "1" instead of "whitelabel_priviledge_client_id" because the table schema is will not automatically generalize with it.
-                if self.eg_hosttable_prefix == 1:
-                    q = '''
-                        INSERT INTO eg_%s_payment_temp_session
-                            (txnid, gateway_txnid, amount, client_earning, client_earning_relationship_id, gateway_type, user_id, coupon_id, package_id, pi_package_id, book_id, extra_order_data, xda_device_id, android_app_package_version_id, ref_user_id)
-                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15);
-                        ''' % self.eg_hosttable_prefix
-                    await connection.execute(q, txnid, gateway_txnid, final_amount, client_earning, client_earning_relationship_id, gateway_type, allot_package_user_id, coupon_id, ts_package_id, pi_package_id, book_id, extra_order_data, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'], ref_user_id)
-                else:
-                    q = '''
-                        INSERT INTO eg_%s_payment_temp_session
-                            (txnid, gateway_txnid, amount, client_earning, client_earning_relationship_id, gateway_type, user_id, coupon_id, package_id, xda_device_id, android_app_package_version_id, ref_user_id)
-                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12);
-                        ''' % self.eg_hosttable_prefix
-                    await connection.execute(q, txnid, gateway_txnid, final_amount, client_earning, client_earning_relationship_id, gateway_type, allot_package_user_id, coupon_id, ts_package_id, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'], ref_user_id)
+                # Update details in "eg_payment_temp_session"
+                q = '''
+                    INSERT INTO eg_%s_payment_temp_session
+                        (txnid, gateway_txnid, amount, client_earning, client_earning_relationship_id, gateway_type, user_id, coupon_id, package_id, pi_package_id, book_id, video_course_id, extra_order_data, xda_device_id, android_app_package_version_id, ref_user_id)
+                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16);
+                    ''' % self.eg_hosttable_prefix
+                await connection.execute(q, txnid, gateway_txnid, final_amount, client_earning, client_earning_relationship_id, gateway_type, allot_package_user_id, coupon_id, ts_package_id, pi_package_id, book_id, vdco_id, extra_order_data, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'], ref_user_id)
 
                 if gateway_type != '-':
                     # Update "eg_payment_webhook_temp_session" only for non-zero payment gateways, i.e. : gateways that are not '-'
@@ -5925,7 +5979,7 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
         6. Send response based on the payment gateways
     '''
     ############################################### TRANSACTION ########################################################
-    ts_package_id, txnid, book_id, pi_package_id = None, None, None, None
+    ts_package_id, txnid, book_id, pi_package_id, vdco_id = None, None, None, None, None
     gateway_type, transaction_id, client_earning_initiated_by_edugorilla = None, None, None
     payment_already_completed = False
 
@@ -5935,27 +5989,17 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
             q = "DELETE FROM eg_%s_payment_temp_session WHERE gateway_txnid=$1 RETURNING *;" % eg_hosttable_prefix
             temp_session = await connection.fetchrow(q, gateway_txnid)
             if temp_session:
-                ts_package_id, txnid, book_id, pi_package_id = temp_session['package_id'], temp_session['txnid'], temp_session['book_id'], temp_session['pi_package_id']
+                ts_package_id, txnid, book_id, pi_package_id, vdco_id = temp_session['package_id'], temp_session['txnid'], temp_session['book_id'], temp_session['pi_package_id'], temp_session['video_course_id']
                 # Obtain gateway type
                 gateway_type = temp_session['gateway_type']
                 # Updaing eg_payment_transactions
-                if eg_hosttable_prefix == 1:
-                    # Multi type bundle is currently only supported for client ID 1. Hence the specific query is written for it.
-                    q = '''
-                        INSERT INTO eg_%s_payment_transactions
-                            (user_id, package_id, pi_package_id, book_id, extra_order_data, coupon_id, txnid, gateway_txnid, gateway_type, amount, client_earning, client_earning_relationship_id, xda_device_id, android_app_package_version_id, ref_user_id)
-                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
-                        RETURNING ID;
-                        ''' % eg_hosttable_prefix
-                    transaction_id = await connection.fetchval(q, temp_session['user_id'], temp_session['package_id'], temp_session['pi_package_id'], temp_session['book_id'], temp_session['extra_order_data'], temp_session['coupon_id'], temp_session['txnid'], temp_session['gateway_txnid'], gateway_type, amount, temp_session['client_earning'], temp_session['client_earning_relationship_id'], temp_session['xda_device_id'], temp_session['android_app_package_version_id'], temp_session['ref_user_id'])
-                else:
-                    q = '''
-                        INSERT INTO eg_%s_payment_transactions
-                            (user_id, package_id, coupon_id, txnid, gateway_txnid, gateway_type, amount, client_earning, client_earning_relationship_id, xda_device_id, android_app_package_version_id, ref_user_id)
-                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
-                        RETURNING ID;
-                        ''' % eg_hosttable_prefix
-                    transaction_id = await connection.fetchval(q, temp_session['user_id'], temp_session['package_id'], temp_session['coupon_id'], temp_session['txnid'], temp_session['gateway_txnid'], gateway_type, amount, temp_session['client_earning'], temp_session['client_earning_relationship_id'], temp_session['xda_device_id'], temp_session['android_app_package_version_id'], temp_session['ref_user_id'])
+                q = '''
+                    INSERT INTO eg_%s_payment_transactions
+                        (user_id, package_id, pi_package_id, book_id, video_course_id, extra_order_data, coupon_id, txnid, gateway_txnid, gateway_type, amount, client_earning, client_earning_relationship_id, xda_device_id, android_app_package_version_id, ref_user_id)
+                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
+                    RETURNING ID;
+                    ''' % eg_hosttable_prefix
+                transaction_id = await connection.fetchval(q, temp_session['user_id'], temp_session['package_id'], temp_session['pi_package_id'], temp_session['book_id'], temp_session['video_course_id'], temp_session['extra_order_data'], temp_session['coupon_id'], temp_session['txnid'], temp_session['gateway_txnid'], gateway_type, amount, temp_session['client_earning'], temp_session['client_earning_relationship_id'], temp_session['xda_device_id'], temp_session['android_app_package_version_id'], temp_session['ref_user_id'])
 
                 if temp_session['client_earning']:
                     # We check before converting it into float, because if the T+2 is not enabled, then this can be None
@@ -7196,7 +7240,8 @@ class GenericHandler(BaseHandler):
         elif action == 'get_website_features_status':
             response_ds = {
                 'ft_test_security_mechanisms': False,
-                'ft_allow_live_classes': False
+                'ft_allow_live_classes': False,
+                'ft_allow_live_class_recording': False
             }
 
             async with self.settings['pool'].acquire() as connection:
@@ -7764,7 +7809,7 @@ class ManageBookQuery(BaseHandler):
                 if str(test_id) in l5_details:
                     supported_lang = l5_details[test_id]['supported_lang']
                     break
-                
+
             question_string = ''
             for _ in db_result_test_data:
                 if db_result_test_data:

@@ -60,7 +60,9 @@ WHITELABEL_CLIENT_MEDIA_TYPES_FOLDER_NAME_MAPPING = {
     'global_question_tag_article_images': 'global_question_tag_article_images',
     'book_quary': 'book_quary_image',
     'homepage_vertical_design': 'homepage_vertical_design',
-    'dropbox_live_class_video': 'dropbox_live_class_video'
+    'dropbox_live_class_video': 'dropbox_live_class_video',
+    'dropbox_uploaded_video': 'dropbox_uploaded_video',
+    'video_course_images': 'video_course_images'
 }
 
 def getWhitelabelClientMediaLocation(category, eg_hosttable_prefix):
