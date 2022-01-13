@@ -4551,8 +4551,7 @@ class ActivateAllTests(BaseHandler):
                 await connection.execute(q, user_id, package_id, transaction_id)
 
                 q = '''
-                    INSERT INTO eg_tracking_activate_all_tests
-                        (user_id, wl_origin_id, user_id_activated)
+                    INSERT INTO eg_tracking_activate_all_tests (user_id, origin_wl_id, user_id_activated)
                     VALUES ($1, $2, $3);
                     '''
                 await connection.execute(q, self.current_user, wl_client_id, user_id)
