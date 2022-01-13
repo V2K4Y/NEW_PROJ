@@ -138,6 +138,8 @@
 		$scope.availablePausedTest = false;
 		$scope.remaining_test_time = 0;
 		$scope.original_test_time = 0;
+		$scope.test_start_clock_time = 0;
+		$scope.que_clock_time_update = 0;
 		let localstorage_key = 'test_backup';
 
 		angular.forEach($scope.items, function(item) {
@@ -219,16 +221,18 @@
 			}, 1000);
 		}
 		function sec_time_clock (getTime) {
-			var test_time = getTime;
+			$scope.test_start_clock_time = currentTimeInSeconds();
+			let total_sec_time = getTime;
 			$interval.cancel($scope.interval_count);
 			$scope.interval_count = $interval(function() {
+				let test_time = total_sec_time - (currentTimeInSeconds() - $scope.test_start_clock_time);
 				if (test_time <= 0 || $scope.s == 1) {
 					if($scope.s == 1) {
 						$interval.cancel($scope.interval_count);	
 					}
 					else {
 						$interval.cancel($scope.interval_count);
-						var sectionIndex = $scope.sections.findIndex(a_key => a_key.sec_id==$scope.show_questions.sec_id);	
+						let sectionIndex = $scope.sections.findIndex(a_key => a_key.sec_id==$scope.show_questions.sec_id);	
 						if($scope.sections.length == sectionIndex + 1 && $scope.s == 0) {
 							$scope.submit_test();
 						}
@@ -240,14 +244,8 @@
 						}
 					}
 				}
-				var hours = Math.floor(test_time/3600);
-				var min_left = Math.floor(test_time - (hours*3600));
-				var min = Math.floor(min_left/60);
-				var sec = Math.floor(min_left - (min*60));
-				test_time --;
 				$scope.user_input_arr[$scope.currentSecIndex].remaining_sec_time = test_time;
-
-				$scope.display_time = $scope.add_zero_front(hours) + ":" + $scope.add_zero_front(min) + ":" + $scope.add_zero_front(sec);
+				updateDisplayTime(test_time);
 			}, 1000);
 		}
 		
@@ -319,23 +317,20 @@
         			if ($scope.test_mode) {
 						$scope.section_timer_flag = true;
 					}
+					$scope.test_start_clock_time = currentTimeInSeconds();
 					if (!$scope.test_data.sec_timing || $scope.test_mode) {
-						var test_time = $scope.test_data['test_time'];
+						let total_test_time = $scope.test_data['test_time'];
 						$scope.interval_count = $interval(function() {
+							let test_time = total_test_time - (currentTimeInSeconds() - $scope.test_start_clock_time);
 							if (test_time <= 0 || $scope.s == 1) {
 								$interval.cancel($scope.interval_count);
 								if ($scope.s == 0) {
 									$scope.submit_test();
 								}
 							}
-							var hours = Math.floor(test_time/3600);
-							var min_left = Math.floor(test_time - (hours*3600));
-							var min = Math.floor(min_left/60);
-							var sec = Math.floor(min_left - (min*60));
-							test_time --;
 							$scope.remaining_test_time = test_time;
 							$scope.t_con = $scope.test_data['test_time'] - test_time;
-							$scope.display_time = $scope.add_zero_front(hours) + ":" + $scope.add_zero_front(min) + ":" + $scope.add_zero_front(sec);
+							updateDisplayTime(test_time);
 						}, 1000);
 					}
 					else {
@@ -1218,16 +1213,18 @@
 				}
 			}
 		}
-		var per_question_timer = function() {
-			var question_timer_interval = $interval(function(){
+		let per_question_timer = function() {
+			$scope.que_clock_time_update = currentTimeInSeconds();
+			let question_timer_interval = $interval(function(){
 				if ($scope.s ==1) {
 					$interval.cancel(question_timer_interval);
 				}
-				var index_id = $scope.user_input_arr[$scope.currentSecIndex].sec_data.findIndex(a_key => a_key.qid == $scope.show_single_question.qid)
-				var time_add = index_id > -1 ? ($scope.user_input_arr[$scope.currentSecIndex].sec_data[index_id].ques_timer ? $scope.user_input_arr[$scope.currentSecIndex].sec_data[index_id].ques_timer : 0) : 0;
+				let index_id = $scope.user_input_arr[$scope.currentSecIndex].sec_data.findIndex(a_key => a_key.qid == $scope.show_single_question.qid)
+				let time_add = index_id > -1 ? ($scope.user_input_arr[$scope.currentSecIndex].sec_data[index_id].ques_timer ? $scope.user_input_arr[$scope.currentSecIndex].sec_data[index_id].ques_timer : 0) : 0;
 				convert_to_timer(time_add);
-				time_add ++;
-				$scope.user_input_arr[$scope.currentSecIndex].sec_data[index_id].ques_timer = time_add;
+				let current_time_in_sec = currentTimeInSeconds();
+				$scope.user_input_arr[$scope.currentSecIndex].sec_data[index_id].ques_timer = time_add + (current_time_in_sec - $scope.que_clock_time_update);
+				$scope.que_clock_time_update = current_time_in_sec;
 			}, 1000);
 		}
 
@@ -1300,6 +1297,19 @@
 			return languageCode
 		}
 		
+		function currentTimeInSeconds() {
+			return Date.now() / 1000;
+		}
+
+		function updateDisplayTime(time_in_sec) {
+			if (time_in_sec < 0) return;
+			let hours = Math.floor(time_in_sec/3600);
+			let min_left = Math.floor(time_in_sec - (hours*3600));
+			let min = Math.floor(min_left/60);
+			let sec = Math.floor(min_left - (min*60));
+			$scope.display_time = $scope.add_zero_front(hours) + ":" + $scope.add_zero_front(min) + ":" + $scope.add_zero_front(sec);
+		}
+
 		$scope.moengageEvent = function(event_name) {
 			if (Object.keys(parent_data).length < 1) {
 				$http({method:'GET',url:'/api/v1/get_parent_data?level_id='+location.pathname.split('/')[2], headers:{'Cache-Control': 'no-cache'}}).then(function(response) {
