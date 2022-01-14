@@ -6632,6 +6632,7 @@ class GenLeadsquaredLead(BaseHandler):
                     "mx_City": self.get_body_argument("mx_City"),
                     "mx_Do_You_Have_a_Coaching_Centre": self.get_body_argument("mx_Do_You_Have_a_Coaching_Centre"),
                     "mx_Number_of_students": self.get_body_argument("mx_Number_of_students"),
+                    "mx_InterestedIn": self.get_body_argument("mx_InterestedIn"),
                     "Note": self.get_body_argument("Note")
                 }
             except Exception:
