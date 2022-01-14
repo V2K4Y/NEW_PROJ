@@ -10,7 +10,7 @@ from dateutil import tz
 from tornado.web import HTTPError, escape
 from tornado.ioloop import IOLoop
 
-from settings import (broadcastUpdate, initializeWhiteLabelClientConfig,
+from settings import (broadcastUpdate, getDropboxAppsBasePaths, initializeWhiteLabelClientConfig,
                       privilegeClientL1L2L3L4Creation, replaceImage, getCurrentTime,
                       replaceSupSub, saveFileUsingFileHandle, saveImageFileUsingFileHandle, deleteImageFileUsingIdFilename, generateType3Coupons,
                       seo_transform, updateCouponPopupJSON, updateNewL3packageMap, getDeviceIdsUsingXDAHeaders,
@@ -10217,29 +10217,29 @@ class LiveClasses(BaseHandler):
                 recording_enabled_at_website_level = await connection.fetchval(q, self.eg_hosttable_prefix)
                 return self.write_api_response(recording_enabled_at_website_level)
 
-        elif action == "get_dropbox_config_data":
+        elif action == "get_temp_dropbox_upload_config":
             async with self.settings['pool'].acquire() as connection:
                 # Check if recording enabled, and get dropbox token data
                 q = '''
-                    SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.recording_ft_enabled
+                    SELECT x1.meta_value AS dropbox_temp_data_upload_access_token, x2.recording_ft_enabled
                     FROM (
                         SELECT meta_value
                         FROM eg_general_configurations_data
-                        WHERE meta_key = 'dropbox_live_class_video_upload_access_token'
+                        WHERE meta_key = 'dropbox_temp_data_upload_access_token'
                     ) AS x1, (
                         SELECT COUNT(1) > 0 AS recording_ft_enabled
                         FROM eg_whitelabel_client_features
                         WHERE client_id = $1 AND meta_key = 'ft_allow_live_class_recording'
                     ) AS x2;
                     '''
-                # Below query result can be "None" in cases when the meta key "dropbox_live_class_video_upload_access_token" is not set
+                # Below query result can be "None" in cases when the meta key "dropbox_temp_data_upload_access_token" is not set
                 # Hence do a None is check before accessing this variable.
                 db_result_class_recording_feature = await connection.fetchrow(q, self.eg_hosttable_prefix)
             if db_result_class_recording_feature:
                 if db_result_class_recording_feature['recording_ft_enabled']:
                     response_ds = {
                         'media_dump_path': getWhitelabelClientMediaLocation('dropbox_live_class_video', self.eg_hosttable_prefix),
-                        'dropbox_access_token': db_result_class_recording_feature['dropbox_live_class_video_upload_access_token']
+                        'dropbox_access_token': db_result_class_recording_feature['dropbox_temp_data_upload_access_token']
                     }
                     return self.write_api_response(response_ds)
                 else:
@@ -10280,6 +10280,33 @@ class LiveClasses(BaseHandler):
             live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))
             dropbox_recorded_video_path = self.get_body_argument('dropbox_file_path')
             dropbox_recorded_video_id = self.get_body_argument('dropbox_file_id')
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT meta_value
+                    FROM eg_general_configurations_data
+                    WHERE meta_key = 'dropbox_move_data_from_temp_to_live_video_folder_access_token';
+                    '''
+                dropbox_move_data_from_temp_to_live_video_folder_access_token = await connection.fetchval(q)
+            if dropbox_move_data_from_temp_to_live_video_folder_access_token is None:
+                return self.write_api_response("", False, "Upload video configuration not set")
+
+            # Move files to permanent dropbox location. For security reasons we never expose the live folder access token.
+            # Hence on server side we need to do the movements, after uploading to the temp folder on client side.
+            async with aiohttp.ClientSession() as session:
+                dropbox_path_config = getDropboxAppsBasePaths()
+                url = "https://api.dropboxapi.com/2/files/move_v2"
+                req_headers = {
+                    'Authorization': 'Bearer %s' % dropbox_move_data_from_temp_to_live_video_folder_access_token
+                }
+                data = {
+                    "from_path": dropbox_path_config["dropbox_base_path_temp_folder"] + dropbox_recorded_video_path,
+                    "to_path": dropbox_path_config["dropbox_base_path_live_folder"] + dropbox_recorded_video_path
+                }
+                resp = await session.post(url, json=data, headers=req_headers)
+                resp_json = await resp.json()
+
+            # Update the recording data in server
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     # The query is written with much extra "WHERE" arguments than just "ID" because it serves as
@@ -10976,11 +11003,11 @@ class CustomizeWebPages(BaseHandler):
 
 
 class VideoCoursePackages(BaseHandler):
-    @userLevel8
-    async def get(self):
+    @userLevel6
+    def get(self):
         return self.render("wl_admin/packages/video_course_packages.html", rdata=self.eg_hosttable_meta)
 
-    @userLevel8
+    @userLevel6
     async def post(self):
         action = self.get_body_argument('action')
         
@@ -11241,16 +11268,15 @@ class VideoCoursePackages(BaseHandler):
             # Move files to permanent dropbox location and return thumbnail preview URL
             dropbox_video_thumbnail_preview_url = None
             async with aiohttp.ClientSession() as session:
-                base_folder_path_temp_video = "/Apps/edugorilla-testseries-temp-video-upload"
-                base_folder_path_live_video = "/Apps/edugorilla-testseries-live-class-video-upload"
+                dropbox_path_config = getDropboxAppsBasePaths()
                 for dropbox_file_path in [dropbox_video_file_path, dropbox_thumbnail_file_path]:
                     url = "https://api.dropboxapi.com/2/files/move_v2"
                     req_headers = {
                         'Authorization': 'Bearer %s' % dropbox_move_data_from_temp_to_live_video_folder_access_token
                     }
                     data = {
-                        "from_path": base_folder_path_temp_video + dropbox_file_path,
-                        "to_path": base_folder_path_live_video + dropbox_file_path
+                        "from_path": dropbox_path_config["dropbox_base_path_temp_folder"] + dropbox_file_path,
+                        "to_path": dropbox_path_config["dropbox_base_path_live_folder"] + dropbox_file_path
                     }
                     resp = await session.post(url, json=data, headers=req_headers)
                     resp_json = await resp.json()
@@ -11260,7 +11286,7 @@ class VideoCoursePackages(BaseHandler):
                     'Authorization': 'Bearer %s' % dropbox_move_data_from_temp_to_live_video_folder_access_token
                 }
                 data = {
-                    "path": base_folder_path_live_video + dropbox_thumbnail_file_path
+                    "path": dropbox_path_config["dropbox_base_path_live_folder"] + dropbox_thumbnail_file_path
                 }
                 resp = await session.post(url, json=data, headers=req_headers)
                 resp_json = await resp.json()
@@ -11305,15 +11331,14 @@ class VideoCoursePackages(BaseHandler):
             # Move files to permanent dropbox location and return thumbnail preview URL
             dropbox_video_thumbnail_preview_url = None
             async with aiohttp.ClientSession() as session:
-                base_folder_path_temp_video = "/Apps/edugorilla-testseries-temp-video-upload"
-                base_folder_path_live_video = "/Apps/edugorilla-testseries-live-class-video-upload"
+                dropbox_path_config = getDropboxAppsBasePaths()
                 url = "https://api.dropboxapi.com/2/files/move_v2"
                 req_headers = {
                     'Authorization': 'Bearer %s' % dropbox_move_data_from_temp_to_live_video_folder_access_token
                 }
                 data = {
-                    "from_path": base_folder_path_temp_video + dropbox_thumbnail_file_path,
-                    "to_path": base_folder_path_live_video + dropbox_thumbnail_file_path
+                    "from_path": dropbox_path_config["dropbox_base_path_temp_folder"] + dropbox_thumbnail_file_path,
+                    "to_path": dropbox_path_config["dropbox_base_path_live_folder"] + dropbox_thumbnail_file_path
                 }
                 resp = await session.post(url, json=data, headers=req_headers)
                 resp_json = await resp.json()
@@ -11323,7 +11348,7 @@ class VideoCoursePackages(BaseHandler):
                     'Authorization': 'Bearer %s' % dropbox_move_data_from_temp_to_live_video_folder_access_token
                 }
                 data = {
-                    "path": base_folder_path_live_video + dropbox_thumbnail_file_path
+                    "path": dropbox_path_config["dropbox_base_path_live_folder"] + dropbox_thumbnail_file_path
                 }
                 resp = await session.post(url, json=data, headers=req_headers)
                 resp_json = await resp.json()

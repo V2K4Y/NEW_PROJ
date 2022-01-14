@@ -65,6 +65,17 @@ WHITELABEL_CLIENT_MEDIA_TYPES_FOLDER_NAME_MAPPING = {
     'video_course_images': 'video_course_images'
 }
 
+def getDropboxAppsBasePaths():
+    '''
+    For security reason we never expose the credentials of dropbox app of live folder. Hence to achieve uploading on dropbox from
+    client side, we first dump it in a temporary folder, and then from server side we move it into the actual folder. And to do that,
+    the main dropbox app needs the root locations of both the apps, which is right now hard-coded below.
+    '''
+    return {
+        "dropbox_base_path_temp_folder": "/Apps/edugorilla-testseries-temp-video-upload",
+        "dropbox_base_path_live_folder": "/Apps/edugorilla-testseries-live-class-video-upload"
+    }
+
 def getWhitelabelClientMediaLocation(category, eg_hosttable_prefix):
     eg_hosttable_prefix_hashed = eg_hosttable_prefix + 251994        # We add a random number offset to prevent exposing original client id in URL
     media_folder_name = WHITELABEL_CLIENT_MEDIA_TYPES_FOLDER_NAME_MAPPING.get(category)
