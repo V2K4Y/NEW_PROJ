@@ -1126,31 +1126,29 @@ async def insertNewUserInDB(self, user_name, user_email, password, user_phone, x
         if l2_id:
             coi.append(l2_id)    
     coi = json.dumps(coi)   
-    user_meta_key_value_pair = {
+    user_meta_key_value_pair_default_dict = {
         'city': 'Lucknow',
         'state': 'Uttar Pradesh',
         'qualification': '_ _ _',
         'coi': coi,
         'profile_pic': ''
     }
+    user_meta_key_value_list = []
     if custom_fields_data:
         supported_custom_fields = getSupportedCustomFieldsInUserSignUp()
         for (key, value) in custom_fields_data.items():
             if key in supported_custom_fields:
-                user_meta_key_value_pair[key] = await self.sanitize_input(value)
+                user_meta_key_value_list.append([key, await self.sanitize_input(value)])
     
-    optional_q = []
-    for (key, value) in user_meta_key_value_pair.items():
-        optional_q.append("({0}, '%s', '%s')" % (key, value))
+    for (key, value) in user_meta_key_value_pair_default_dict.items():
+        user_meta_key_value_list.append([key, value])
 
     async with self.settings['pool'].acquire() as connection:
         async with connection.transaction():
             q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, xda_device_id, android_app_package_version_id, phone_verified, ip_address) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING ID, access_level;" % self.eg_hosttable_prefix
             new_user_data = await connection.fetchrow(q, user_name, user_email, password_hash, user_phone, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'], phone_verified, user_ip_address)
-            
-            optional_q = ', '.join(optional_q).format(new_user_data['id'])
-            q1 = "INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value) VALUES %s;" % (self.eg_hosttable_prefix, optional_q)
-            await connection.execute(q1)
+            q = "INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value) VALUES (%s, $1, $2);" % (self.eg_hosttable_prefix, new_user_data['id'])
+            await connection.executemany(q, user_meta_key_value_list)
     return new_user_data
 
 def getSupportedCustomFieldsInUserSignUp(): 
