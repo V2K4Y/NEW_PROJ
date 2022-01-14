@@ -56,7 +56,7 @@ function init() {
 function updateDropboxConfig(callback) {
     let url = "/wl_admin/live_classes";
     let request_ds = {
-        action: 'get_dropbox_config_data',
+        action: 'get_temp_dropbox_upload_config',
     }
     $.post(url, request_ds, function (resp) {
         if (resp.status) {
