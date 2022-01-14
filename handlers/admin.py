@@ -3073,6 +3073,7 @@ class LocalServiceOperation(BaseHandler):
             return self.write_api_response(response_ds)
 
         elif action == 'get_l0_id_from_l2_id':
+            # TODO: This API was being used in the app-generator service. However usage of this API has been removed from there. Now just it has to be verified from Android team in case they might be using it from within the app, and if not this action can be removed.
             l2_id = self.get_argument('l2_id', None)
 
             if l2_id is None:
