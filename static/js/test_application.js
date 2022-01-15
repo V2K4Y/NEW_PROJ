@@ -138,6 +138,7 @@
 		$scope.showReport = false;
 		$scope.test_start_clock_time = 0;
 		$scope.que_clock_time_update = 0;
+		$scope.test_submit_auto = false;
 		let localstorage_key = 'test_backup';
 
 		angular.forEach($scope.items, function(item) {
@@ -889,47 +890,54 @@
 		}
 		//submit test
 		$scope.submit_test = function() {
-			$scope.moengageEvent("submit_test");
-			angular.element('#submitTestProgressModal').modal('show');
+			// If state is 0 means the test is not submitted so we can proceed to submit the test
+			if ($scope.s != 0) return;
 			$scope.onGoingTestSubmit = true;
-			var data = {
+			$scope.s = 1;
+			$scope.moengageEvent("submit_test");
+			if ($scope.test_submit_auto === true) {
+				$('#submitTestProgressModal .modal-body p').text("Auto Submitting Test Due To Cheating. Please Wait.")
+			}
+			angular.element('#submitTestProgressModal').modal('show');
+			let data = {
 				"test_id": $scope.test_data['test_id'],
 				"eg_user": "",
 				"test_time": $scope.t_con,
 				"user_input": $scope.user_input_arr,
 				"default_language": $scope.defaultLangINT
 			};
-			if ($scope.s == 0) {
-				var req = {
-					method: 'POST',
-					url: '/api/v1/testapp/testsubmit',
-					data: angular.toJson(data),
-					headers: {
-						'Content-Type': 'application/json'
-					}
+			let req = {
+				method: 'POST',
+				url: '/api/v1/testapp/testsubmit',
+				data: angular.toJson(data),
+				headers: {
+					'Content-Type': 'application/json'
 				}
-				$http(req).then(function(response) {
-					$scope.onGoingTestSubmit = false;
-					var data = response.data;
-					if (response.data.status) {
-						data = data.result.data;
-						$scope.s = 1;
-						$scope.reviewSecData();
-						$scope.testSubmitted = true;
-						$scope.rid = data.rid;
-						localStorage.removeItem(localstorage_key);
-					}
-					else {
-						$scope.test_submit_error = data.msg;
-					}
-					angular.element('#submitTestProgressModal').modal('hide');
-				},
-	            function(error) {
-					angular.element('#submitTestProgressModal').modal('hide');
-	            	$scope.test_submit_error = "Something went wrong! Please try again!";
-	                console.log("Something went wrong! Please try again later!");
-	            });	
 			}
+			$http(req).then(function(response) {
+				let data = response.data;
+				if (response.data.status) {
+					data = data.result.data;
+					$scope.reviewSecData();
+					$scope.testSubmitted = true;
+					$scope.rid = data.rid;
+					localStorage.removeItem(localstorage_key);
+				}
+				else {
+					$scope.test_submit_error = data.msg;
+					$scope.s = 0;
+				}
+				angular.element('#submitTestProgressModal').modal('hide');
+				$scope.onGoingTestSubmit = false;
+			},
+			function(error) {
+				angular.element('#submitTestProgressModal').modal('hide');
+				$scope.test_submit_error = "Something went wrong! Please try again!";
+				console.log($scope.test_submit_error);
+				$scope.onGoingTestSubmit = false;
+				$scope.s = 0;
+				
+			});	
 		}
 		$scope.proceedToMyTest = function () {
 			var test_mode_switch = 'render=test_mode';
@@ -1135,6 +1143,7 @@
 					}
 					else {
 						if($scope.warning_timer == 0) {
+							$scope.test_submit_auto = true;
 							$scope.submit_test();
 							// console.log(1);
 						}
@@ -1161,6 +1170,7 @@
 					$scope.warning_timer = time;
 				}
 				if(time <= 0) {
+					$scope.test_submit_auto = true;
 					$scope.submit_test();
 					$interval.cancel(setInterval);
 				}
