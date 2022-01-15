@@ -96,12 +96,15 @@ class AppVersionCheck(BaseHandler):
                 '''
             app_version_detail = await connection.fetchrow(q, xda_package_name)
 
-        return_ds = {
-            'features_updated': json.loads(app_version_detail['version_feature']),
-            'latest_version': app_version_detail['version_name'],
-            'build_number': int(app_version_detail['version_code'])
-        }
-        self.write_api_response(return_ds)
+        if app_version_detail is not None:
+            return_ds = {
+                'features_updated': json.loads(app_version_detail['version_feature']),
+                'latest_version': app_version_detail['version_name'],
+                'build_number': int(app_version_detail['version_code'])
+            }
+            self.write_api_response(return_ds)
+        else:
+            self.write_api_response("", False, "Force update not needed")
 
 
 class AndroidLandingAfterAuthentication(BaseHandler):
