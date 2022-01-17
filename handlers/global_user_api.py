@@ -3,10 +3,8 @@ from .global_user_base import userAccessRoleManager
 from tornado.web import escape, HTTPError
 from tornado.web import escape
 
-from uuid import uuid4
 from datetime import datetime, timedelta, timezone
-from dateutil import tz
-import calendar, math
+import calendar, math, os
 from collections import OrderedDict
 import subprocess, aiohttp
 from tornado.ioloop import IOLoop
@@ -551,7 +549,13 @@ class Clients(GlobalUser_BaseHandler):
                 # front-end JS reforms it into a dictionary of values. Also the meta keys in table "eg_whitelabel_client_features" always starts with "ft_", so its also hard for anu kind of key clash.
                 clients_meta.extend([(fm['client_id'], fm['meta_key'], True) for fm in features_meta])
 
-            data = {'clients': clients, 'clients_meta': clients_meta, 'count': count}
+            data = {
+                'clients': clients,
+                'clients_meta': clients_meta,
+                'count': count,
+                # TODO: Its not optimal to send below key as part of this API and there should have been a separate API from which this should have been retrieved. It is because for all pages this valie will remain the same.
+                'video_course_pack_type': os.getenv('VIDEO_COURSE_PACK_TYPE')
+            }
             return self.write_api_response(data)
 
 
@@ -621,6 +625,10 @@ class Clients(GlobalUser_BaseHandler):
                         ('180', 599 * ask_percentage_for_base_price),
                         ('365', 699 * ask_percentage_for_base_price)
                     ))),
+                    # Video Course Package
+                    (os.getenv('VIDEO_COURSE_PACK_TYPE'), OrderedDict((
+                        ('365', 100 * ask_percentage_for_base_price),
+                    )))
                 ))
             }
 
