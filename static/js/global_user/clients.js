@@ -1,9 +1,11 @@
 "use strict";
 
-var CONST_SEC = 1000;
-var CONST_MIN = CONST_SEC*60;
-var CONST_HOUR = CONST_MIN*60;
-var CONST_DAY = CONST_HOUR*24;
+const CONST_SEC = 1000;
+const CONST_MIN = CONST_SEC*60;
+const CONST_HOUR = CONST_MIN*60;
+const CONST_DAY = CONST_HOUR*24;
+
+let VIDEO_COURSE_PACK_TYPE = null;
 
 var GRAPH = {                                       // Store Instance of Transaction and Coupon Usage Graph.
     'tab_payment_transactions': null,
@@ -81,6 +83,7 @@ function getClientsDetails(page_id = 1) {
     $.get(url, request_ds, function(resp) {
         var json_data = resp.result.data;
         var html_table = "", html_footer = "";
+        VIDEO_COURSE_PACK_TYPE = json_data.video_course_pack_type;
         if(json_data['count']) {
             // Draw paginated data on table
             html_table = generateTableHTML(json_data, page_id);
@@ -1180,11 +1183,12 @@ function tabClientRevenueRelationship() {
                         </tr>
                         `;
                 });
+                let video_course_suffix = pack_type === VIDEO_COURSE_PACK_TYPE ? " (Video Course)" : "";
                 table_html = `
                     <table class="table table-sm table-hover table-bordered text-center">
                     <thead class="thead-light">
                     <tr>
-                        <th colspan="2">Package Type ${pack_type.split('_')[1]}<div class="small text-muted">Code: ${pack_type}</div></th>
+                        <th colspan="2">Package Type ${pack_type.split('_')[1]}${video_course_suffix}<div class="small text-muted">Code: ${pack_type}</div></th>
                     </tr>
                     </thead>
                     <thead>

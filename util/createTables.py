@@ -1190,6 +1190,9 @@ For testpackages that will be offered
         • PT_10: Unlock multiple L3: Unlock L3s for SBI Mains (L3_ids: 14677, 14679)
         • PT_11: Unlock multiple L2: Currently used for combo packs like IBPS SO + Infosys
         • PT_40: Unlock L0 (Online test) only for particular client (678)
+        
+        Note: PT_1000: This is a special pack type which is reserved for video courses present in table "eg_video_courses". Hence no package should be created in this table of that pack type as it holds a special meaning.
+              Currently this value of "PT_1000" is only hard-coded in .env, and rest all places inherits value from there.
 
 "bundle_id"
     • This column is meant to identify packages that belong to the same "group".

@@ -4813,7 +4813,7 @@ class PaymentHandler(BaseHandler):
                 coupon_discount = DS['discount']
 
         # Get user, Testseries, PI, and Book package details and check if runtime payment settlement is needed.
-        # Currently runtime payment settlement is only calculated from Testseries package as the revenue relationship discussed with WL Clients is limited to that.
+        # Currently runtime payment settlement is only calculated from Testseries and Video courses as the revenue relationship discussed with WL Clients is limited to that.
         async with self.settings['pool'].acquire() as connection:
             q = "SELECT * FROM eg_%s_users WHERE ID=$1;" % self.eg_hosttable_prefix
             user = await connection.fetchrow(q, allot_package_user_id)
@@ -4832,17 +4832,6 @@ class PaymentHandler(BaseHandler):
                 if db_result_ts_package:
                     amount_ts_package = float(db_result_ts_package['pack_curr_price'])
                     final_package_name_parts.append(db_result_ts_package['pack_name'])
-
-                # Revenue relation ship details (As mentioned its only calculated from Testseries package. Hence only calculated when we have it.)
-                q = "SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key='ft_allow_runtime_revenue_sharing';"
-                allow_runtime_revenue_sharing = await connection.fetchval(q, self.eg_hosttable_prefix)
-                if allow_runtime_revenue_sharing:
-                    q = '''
-                        SELECT ID, revenue_relationship_model_code, revenue_relationship_breakdown, razor_pay_account_id
-                        FROM eg_affiliate_client_revenue_relationship
-                        WHERE origin_wl_id=$1 AND currently_active=true;
-                        '''
-                    affiliate_client_revenue_relationship = await connection.fetchrow(q, self.eg_hosttable_prefix)
 
             # PI package details
             if pi_package_id is not None:
@@ -4880,6 +4869,18 @@ class PaymentHandler(BaseHandler):
                     amount_vdco = db_result_vdco['curr_price']
                     final_package_name_parts.append(db_result_vdco['course_name'] + " Video Course")
 
+            # Revenue relationship details (As mentioned its only calculated when we have Testseries and Video course)
+            if vdco_id is not None or ts_package_id is not None:
+                q = "SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key='ft_allow_runtime_revenue_sharing';"
+                allow_runtime_revenue_sharing = await connection.fetchval(q, self.eg_hosttable_prefix)
+                if allow_runtime_revenue_sharing:
+                    q = '''
+                        SELECT ID, revenue_relationship_model_code, revenue_relationship_breakdown, razor_pay_account_id
+                        FROM eg_affiliate_client_revenue_relationship
+                        WHERE origin_wl_id=$1 AND currently_active=true;
+                        '''
+                    affiliate_client_revenue_relationship = await connection.fetchrow(q, self.eg_hosttable_prefix)
+
         # Calculate final amount
         final_amount = max(0, amount_ts_package + amount_pi_package + amount_book + amount_vdco)
         final_amount -= coupon_discount
@@ -4915,21 +4916,27 @@ class PaymentHandler(BaseHandler):
         '''
         razor_pay_route_ds = None
         if gateway_type == 'razor' and affiliate_client_revenue_relationship is not None:
-            # Currently runtime payment settlement should only be calculated when only Testseries package price is being purchased, as the revenue relationship discussed with WL Clients is limited to that.
+            # Currently runtime payment settlement should only be calculated when Testseries package or video courses are getting purchased, as the revenue relationship discussed with WL Clients is limited to that.
             # Therefore we are doing an extra check that the "final_amount" does not include any other package amount than Testseries
-            if pi_package_id is not None or book_id is not None or vdco_id is not None:
+            if pi_package_id is not None or book_id is not None:
                 return self.write_api_response("", False, "Runtime settlement not allowed when packages include PI, Books and Video Courses")
 
             client_revenue, revenue_relationship_breakdown = 0, escape.json_decode(affiliate_client_revenue_relationship['revenue_relationship_breakdown'])
             payment_gateway_charge = 0.02 * final_amount            # 2% payment gateway charge
 
             if affiliate_client_revenue_relationship['revenue_relationship_model_code'] == 1:
+                overall_transaction_base_price = 0
                 # Base Price Model
-                ts_package_type, ts_package_validity = db_result_ts_package['pack_type'], str(db_result_ts_package['validity'])
-                if ts_package_validity not in revenue_relationship_breakdown.get(ts_package_type, dict()):
-                    return self.write_api_response("", False, "Package settlement not mentioned in revenue relationship. Cannot proceed.")
-                curr_pack_base_price = revenue_relationship_breakdown[ts_package_type][ts_package_validity]
-                client_revenue = max(0, final_amount - payment_gateway_charge - curr_pack_base_price)
+                if ts_package_id:
+                    ts_package_type, ts_package_validity = db_result_ts_package['pack_type'], str(db_result_ts_package['validity'])
+                    if ts_package_validity not in revenue_relationship_breakdown.get(ts_package_type, dict()):
+                        return self.write_api_response("", False, "Package settlement not mentioned in revenue relationship. Cannot proceed.")
+                    overall_transaction_base_price += revenue_relationship_breakdown[ts_package_type][ts_package_validity]
+                if vdco_id:
+                    if os.getenv('VIDEO_COURE_DEFAULT_VALIDITY') not in revenue_relationship_breakdown.get(os.getenv('VIDEO_COURSE_PACK_TYPE'), dict()):
+                        return self.write_api_response("", False, "Video course settlement not mentioned in revenue relationship. Cannot proceed.")
+                    overall_transaction_base_price += revenue_relationship_breakdown[os.getenv('VIDEO_COURSE_PACK_TYPE')][os.getenv('VIDEO_COURE_DEFAULT_VALIDITY')]
+                client_revenue = max(0, final_amount - payment_gateway_charge - overall_transaction_base_price)
             elif affiliate_client_revenue_relationship['revenue_relationship_model_code'] == 2:
                 # % Sharing Model
                 client_revenue = (final_amount - payment_gateway_charge) * revenue_relationship_breakdown * 0.01
