@@ -140,6 +140,7 @@ class ManageBookDetails(BaseHandler):
                 book_subtitle =  self.get_body_argument('book_subtitle')
                 book_volume =  int(self.get_body_argument('book_volume', 0))
                 cover_page_data =  self.get_body_argument('cover_page_data')
+                extra_book_details =  self.get_body_argument('extra_book_details')
                 about_the_exam =  self.get_body_argument('about_the_exam')
                 l1_name =  self.get_body_argument('l1_name')
                 exam_cutoff =  float(self.get_body_argument('exam_cutoff', 0))
@@ -148,11 +149,8 @@ class ManageBookDetails(BaseHandler):
                 created_files =  self.get_body_argument('created_files')
                 status =  int(self.get_body_argument('status', 0))
                 book_type =  int(self.get_body_argument('book_type'))
-                print_solution_in_book =  int(self.get_body_argument('print_solution_in_book'))
-                print_chapter_article_in_book = int(self.get_body_argument('print_chapter_article_in_book'))
                 l2_id = int(re.findall("/tests/(.*)/", test_url)[0])
                 isbn = isbn if isbn else None
-                extra_book_details = dict()
                 '''
                 Here we use the origin_book_id_for_cloning variable for cloning functionality of the book.
                 If origin_book_id_for_cloning is not None, it means the current request is for cloning the book.
@@ -165,18 +163,12 @@ class ManageBookDetails(BaseHandler):
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
                         if book_id is not None:
-                            q = "SELECT extra_book_details FROM eg_book_details WHERE ID = $1;"
-                            db_result_extra_book_details = await connection.fetchval(q, book_id)
-                            extra_book_details = escape.json_decode(db_result_extra_book_details) if db_result_extra_book_details else dict()
-                            extra_book_details['print_solution_in_book'] = print_solution_in_book
-                            extra_book_details['print_chapter_article_in_book'] = print_chapter_article_in_book
-
                             q = '''
                                 UPDATE eg_book_details SET 
                                 test_url = $1, isbn = $2, edition = $3, orig_price = $4, book_title = $5, book_subtitle = $6, cover_page_data = $7, about_the_exam = $8, l1_name = $9, exam_cutoff = $10, book_data_list = $11, table_of_content_list = $12, created_files = $13, status = $14, book_type = $15, book_volume = $16, l2_id = $17, curr_price = $18, extra_book_details = $20, orig_price_hard_cover = $21, curr_price_hard_cover = $22, orig_price_ebook = $23, curr_price_ebook = $24 
                                 WHERE ID = $19;
                                 '''                                
-                            await connection.execute(q, test_url, isbn, edition, orig_price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, exam_cutoff, book_data_list, table_of_content_list, created_files, status, book_type, book_volume, l2_id, curr_price, book_id, escape.json_encode(extra_book_details), orig_price_hard_cover, curr_price_hard_cover, orig_price_ebook, curr_price_ebook)
+                            await connection.execute(q, test_url, isbn, edition, orig_price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, exam_cutoff, book_data_list, table_of_content_list, created_files, status, book_type, book_volume, l2_id, curr_price, book_id, extra_book_details, orig_price_hard_cover, curr_price_hard_cover, orig_price_ebook, curr_price_ebook)
                         else:
                             if origin_book_id_for_cloning:
                                 q = 'SELECT about_the_exam, book_data_list FROM eg_book_details WHERE ID = $1;'
@@ -190,8 +182,6 @@ class ManageBookDetails(BaseHandler):
                                     if origin_about_the_exam.get('content'):
                                         about_the_exam['content'] = origin_about_the_exam.get('content')
                                     about_the_exam = escape.json_encode(about_the_exam)
-                            extra_book_details['print_solution_in_book'] = print_solution_in_book
-                            extra_book_details['print_chapter_article_in_book'] = print_chapter_article_in_book
 
                             q = '''
                                 INSERT INTO eg_book_details 
@@ -199,7 +189,7 @@ class ManageBookDetails(BaseHandler):
                                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24) 
                                 RETURNING ID;
                                 '''
-                            book_id = await connection.fetchval(q, test_url, isbn, edition, orig_price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, exam_cutoff, book_data_list, table_of_content_list, created_files, status, book_volume, l2_id, book_type, curr_price, escape.json_encode(extra_book_details), orig_price_hard_cover, curr_price_hard_cover, orig_price_ebook, curr_price_ebook, origin_book_id_for_cloning)
+                            book_id = await connection.fetchval(q, test_url, isbn, edition, orig_price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, exam_cutoff, book_data_list, table_of_content_list, created_files, status, book_volume, l2_id, book_type, curr_price, extra_book_details, orig_price_hard_cover, curr_price_hard_cover, orig_price_ebook, curr_price_ebook, origin_book_id_for_cloning)
 
                             if origin_book_id_for_cloning:
                                 q = '''
