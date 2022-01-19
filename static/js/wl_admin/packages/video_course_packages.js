@@ -780,6 +780,8 @@ function saveEditedCourseDetails(btn_node, course_id) {
     }).always(function () {
         // Enable the disabled button
         $(btn_node).attr("disabled", false);
+        // Hide the tooltip after click as it doesnt gets hidden automatically until clicking on it again
+        $(btn_node).tooltip("hide");
     });
 
 }
