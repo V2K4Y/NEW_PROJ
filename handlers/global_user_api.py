@@ -627,7 +627,7 @@ class Clients(GlobalUser_BaseHandler):
                     ))),
                     # Video Course Package
                     (os.getenv('VIDEO_COURSE_PACK_TYPE'), OrderedDict((
-                        ('365', 100 * ask_percentage_for_base_price),
+                        ('365', 200 * ask_percentage_for_base_price),
                     )))
                 ))
             }
