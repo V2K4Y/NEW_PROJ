@@ -21,7 +21,7 @@
     <header>
         <div class="menu">
         <a href="/">HOME</a> &nbsp;&nbsp; | &nbsp;&nbsp;
-        <a href="{{page_urls.get('create_user')}}" id="create_new_user">CREATE NEW USER</a>
+        <a href="/api/v1/gram_haat/user_login?action=create_new_user" id="create_new_user">CREATE NEW USER</a>
         </div>
     </header>
     {% if page_type == 'homepage' %}
@@ -31,8 +31,8 @@
     <div>
         <ol>
             <li><a target="_self" href="/">Open Homepage</a></li>
-            <li><a target="_self" href="{{page_urls.get('buy_package')}}">Buy Package for Student</a></li>
-            <li><a target="_self" href="{{page_urls.get('create_user')}}">Create New User</a></li>
+            <li><a target="_self" href="/api/v1/gram_haat/user_login?action=buy_package">Buy Package for Student</a></li>
+            <li><a target="_self" href="/api/v1/gram_haat/user_login?action=create_new_user">Create New User</a></li>
         </ol>
     </div>
     {% elif page_type == 'buy_package' %}
