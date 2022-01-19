@@ -11135,7 +11135,7 @@ class VideoCoursePackages(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT VC.ID, VC.course_name, VC.course_logo_desktop, VC.orig_price::FLOAT, VC.curr_price::FLOAT, VC.active, VC.date_created::TEXT, COUNT(1) AS total_videos, COUNT(1) OVER() AS total_row_count
+                    SELECT VC.ID, VC.course_name, VC.l2_id, VC.orig_price::FLOAT, VC.curr_price::FLOAT, VC.active, VC.date_created::TEXT, (ARRAY_AGG(L2.exam_name))[1] AS l2_name, COUNT(1) AS total_videos, COUNT(1) OVER() AS total_row_count
                     FROM eg_video_courses AS VC
                     INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
                     INNER JOIN eg_exams AS L2 ON L2.ID = VC.l2_id
@@ -11155,11 +11155,12 @@ class VideoCoursePackages(BaseHandler):
                     [
                         row['id'],
                         row['course_name'],
-                        row['course_logo_desktop'],
                         row['orig_price'],
                         row['curr_price'],
                         row['active'],
                         row['total_videos'],
+                        row['l2_name'],
+                        "/tests/%s/%s" % (row['l2_id'], seo_transform(row['l2_name'])),
                         row['date_created']
                     ] for row in db_result_courses
                 ],
