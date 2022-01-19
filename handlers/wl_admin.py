@@ -11421,12 +11421,24 @@ class VideoCoursePackages(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
+                    # If another course was already active on the same L2, then keep the newly creted course in an inactive state
+                    active = True
                     q = '''
-                        INSERT INTO eg_video_courses(origin_wl_id, l2_id, course_name, course_logo_desktop, course_logo_mobile, orig_price, curr_price)
-                        VALUES ($1, $2, $3, $4, $5, $6, $7)
+                        SELECT ID
+                        FROM eg_video_courses
+                        WHERE origin_wl_id = $1 AND l2_id = $2 AND active
+                        '''
+                    another_course_active_on_same_l2 = await connection.fetchval(q, self.eg_hosttable_prefix, l2_id) is not None
+                    if another_course_active_on_same_l2:
+                        active = False
+                    # Create new couse
+                    q = '''
+                        INSERT INTO eg_video_courses(origin_wl_id, l2_id, course_name, course_logo_desktop, course_logo_mobile, orig_price, curr_price, active)
+                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
                         RETURNING ID;
                         '''
-                    video_course_id = await connection.fetchval(q, self.eg_hosttable_prefix, l2_id, course_name, file_path_course_image_desktop, file_path_course_image_mobile, original_price, current_price)
+                    video_course_id = await connection.fetchval(q, self.eg_hosttable_prefix, l2_id, course_name, file_path_course_image_desktop, file_path_course_image_mobile, original_price, current_price, active)
+                    # Update the video mappings
                     q = '''
                         INSERT INTO eg_video_course_and_video_mapping (course_id, video_id, is_free)
                         VALUES ($1, $2, $3);
@@ -11442,6 +11454,22 @@ class VideoCoursePackages(BaseHandler):
             is_active = self.get_body_argument("is_active") == "1"
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
+                    # If course is getting activated, check if another course was already active for the same L2 exam.
+                    # Currently we allow only 1 active video course at L2.
+                    if is_active:
+                        q = '''
+                            SELECT course_name
+                            FROM eg_video_courses
+                            WHERE origin_wl_id = $1 AND active AND ID != $2 AND l2_id IN (
+                                SELECT l2_id
+                                FROM eg_video_courses
+                                WHERE origin_wl_id = $1 AND ID = $2
+                            )
+                            LIMIT 1;
+                            '''
+                        active_course_name_on_same_l2 = await connection.fetchval(q, self.eg_hosttable_prefix, course_id)
+                        if active_course_name_on_same_l2 is not None:
+                            return self.write_api_response("", False, 'Cannot activate this course as another course "%s" is already active for this exam. You need to disable the other course to enable "%s".' % (active_course_name_on_same_l2, course_name))
                     q = '''
                         UPDATE eg_video_courses
                         SET course_name = $1, curr_price =  $2, orig_price = $3, active = $4
