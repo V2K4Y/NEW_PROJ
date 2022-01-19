@@ -1084,14 +1084,19 @@ CREATE TABLE eg_%s_coupons (
 );
 '''
 
-
+'''
+Important columns notes:
+    • course_logo_desktop
+      Course logo desktop column is not kept madaory because we don't have the web version ready yet.
+      Therefore for the time being we allow NULL values in it.
+'''
 eg_video_courses = '''
 CREATE TABLE eg_video_courses (
     ID SERIAL NOT NULL,
     origin_wl_id INTEGER NOT NULL,
     l2_id INTEGER NOT NULL,
     course_name TEXT NOT NULL,
-    course_logo_desktop TEXT NOT NULL,
+    course_logo_desktop TEXT,
     course_logo_mobile TEXT NOT NULL,
     orig_price NUMERIC(7, 2) NOT NULL,
     curr_price NUMERIC(7, 2) NOT NULL,
