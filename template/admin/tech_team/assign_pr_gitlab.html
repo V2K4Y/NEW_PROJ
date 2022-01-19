@@ -9,6 +9,15 @@
     .text-center {
         text-align: center;
     }
+
+    /* Below CSS is just to make sure that the "select" and "input" containers inside table are of same width. Else the UI looks bad */
+    table input, table select {
+    -webkit-box-sizing: border-box;
+       -moz-box-sizing: border-box;
+            box-sizing: border-box;
+                 width: 100%
+}
+
 </style>
 {% end %}
 
@@ -16,6 +25,16 @@
 <div class="text-center">
     <form>
         <table align="center">
+            <tr>
+                <td>Project</td>
+                <td>
+                    <select name="project_id" required>
+                        <option value="13692488">shaman-mirror</option>
+                        <option value="15244072">testseries-books-automation</option>
+                        <option value="26887884">proxy-shaman</option>
+                    </select>
+                </td>
+            </tr>
             <tr>
                 <td>PR Number</td>
                 <td><input name="pr_id" required></td>
@@ -40,6 +59,7 @@
 {% block footer %}
 <script>
     // Un-select the assignee list dropdown because by default it will have the first item selected
+    $('select[name="project_id"')[0].selectedIndex = -1;
     $('select[name="assignee_id"')[0].selectedIndex = -1;
 
     /* ---------------------- Functions ------------------- */
@@ -51,6 +71,7 @@
         let url = "/admin/tech_team"
         let request_ds = {
             'action': 'assign_shaman_pr_gitlab',
+            'project_id': $('select[name="project_id"]').val(),
             'pr_id': $('input[name="pr_id"]').val(),
             'assignee_id': $('select[name="assignee_id"]').val()
         }
@@ -59,6 +80,7 @@
                 // Show update to user
                 alert("Assigned PR to " + $('select[name="assignee_id"] option:selected').text());
                 // Empty the input fields
+                $('select[name="project_id"')[0].selectedIndex = -1;
                 $('select[name="assignee_id"')[0].selectedIndex = -1;
                 $('input[name="pr_id"]').val("");
             } else {

@@ -4637,8 +4637,8 @@ class TechTeam(BaseHandler):
         if action is None:
             return self.render("admin/tech_team/homepage.html")
 
-        elif action == 'assign_shaman_pr_gitlab':
-            return self.render("admin/tech_team/assign_shaman_pr_gitlab.html")
+        elif action == 'assign_gitlab_pr':
+            return self.render("admin/tech_team/assign_pr_gitlab.html")
 
         else:
             return self.write_api_response("", False, "Invalid action")
@@ -4650,6 +4650,7 @@ class TechTeam(BaseHandler):
 
         if action == 'assign_shaman_pr_gitlab':
             # Process body arguments
+            project_id = int(self.get_body_argument('project_id'))
             pr_id = int(self.get_body_argument('pr_id'))
             assignee_id = int(self.get_body_argument('assignee_id'))
             # Retrieve Gitlab access token from server
@@ -4666,11 +4667,16 @@ class TechTeam(BaseHandler):
             req_headers = {
                 'Authorization': 'Bearer %s' % gitlab_assign_pr_access_token
             }
-            url = "https://gitlab.com/api/v4/projects/13692488/merge_requests/%s?assignee_id=%s" % (pr_id, assignee_id)
+            url = "https://gitlab.com/api/v4/projects/%s/merge_requests/%s?assignee_id=%s" % (project_id, pr_id, assignee_id)
             async with aiohttp.ClientSession() as session:
                 resp = await session.put(url, headers=req_headers)
                 if resp.status != 200:
                     return self.write_api_response("", False, "Invalid details")
+                # Validate if assignment happened successfully as gitlab doesn't give error for cases when user is not in project.
+                resp_json = await resp.json()
+                all_assignees_ids = list(map(lambda x: x['id'], resp_json['assignees']))
+                if assignee_id not in all_assignees_ids:
+                    return self.write_api_response("", False, "Selected user doesn't belong to the project")
             # Revert back with positive response
             return self.write_api_response(1)
 
