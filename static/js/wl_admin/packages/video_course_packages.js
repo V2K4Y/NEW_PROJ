@@ -676,7 +676,7 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                 <tr id="tr_existing_course_id_${row[0]}">
                     <td>${idx + 1 + (current_selected_page - 1) * max_entries_per_page}</td>
                     <td>
-                        <input class="form-control" type="text" name="course_name" value="${row[1]}" required disabled>
+                        <input class="form-control" type="text" name="course_name" value="${row[1]}" title="${row[1]}" required disabled>
                     </td>
                     <td>
                         <input class="form-control" type="number" name="orig_price" min="1" value="${row[2]}" step="0.01" required disabled>
@@ -771,6 +771,8 @@ function saveEditedCourseDetails(btn_node, course_id) {
             // Hide the save button and show edit button
             tr_handle.find(".save_course_details").hide();
             tr_handle.find(".edit_course_details").show();
+            // Update the title attribute in the course name which is displayed on mouse hover
+            tr_handle.find("input[name='course_name']").attr("title", course_name);
             alert("Successfully updated!");
         } else {
             alert(resp.msg);

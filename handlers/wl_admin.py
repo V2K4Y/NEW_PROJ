@@ -11414,9 +11414,15 @@ class VideoCoursePackages(BaseHandler):
             current_price = float(self.get_body_argument("current_price"))
             attached_video_data = escape.json_decode(self.get_body_argument("attached_video_data"))
 
-            raw_file_course_image_desktop = self.request.files.get("course_image_desktop")[0]
+            # As the desktop version of the video course is not ready, we are disabling making it desktop banner image mandatory in the request body
+            # TODO: When the desktop version is ready, make sure to get the existing courses images uplaoded and make the column to have "NOT NULL" constarint.
+            if self.request.files.get("course_image_desktop", None) is not None:
+                raw_file_course_image_desktop = self.request.files.get("course_image_desktop")[0]
+                file_path_course_image_desktop = saveImageFileUsingFileHandle("video_course_images", self.eg_hosttable_prefix, raw_file_course_image_desktop)
+            else:
+                file_path_course_image_desktop = None
+            # Mobile image is mandatory
             raw_file_course_image_mobile = self.request.files.get("course_image_mobile")[0]
-            file_path_course_image_desktop = saveImageFileUsingFileHandle("video_course_images", self.eg_hosttable_prefix, raw_file_course_image_desktop)
             file_path_course_image_mobile = saveImageFileUsingFileHandle("video_course_images", self.eg_hosttable_prefix, raw_file_course_image_mobile)
 
             async with self.settings['pool'].acquire() as connection:
