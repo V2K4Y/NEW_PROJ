@@ -664,12 +664,13 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
             "row" DS is an array having below indexes:
                 0: id
                 1: course_name
-                2: course_logo_desktop
-                3: orig_price
-                4: curr_price
-                5: active
-                6: total_videos
-                7: date_created
+                2: orig_price
+                3: curr_price
+                4: active
+                5: total_videos
+                6: exam_name
+                7: exam_url
+                8: date_created
             `
             html += `
                 <tr id="tr_existing_course_id_${row[0]}">
@@ -678,21 +679,17 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                         <input class="form-control" type="text" name="course_name" value="${row[1]}" required disabled>
                     </td>
                     <td>
-                        <input class="form-control" type="number" name="orig_price" min="1" value="${row[3]}" step="0.01" required disabled>
+                        <input class="form-control" type="number" name="orig_price" min="1" value="${row[2]}" step="0.01" required disabled>
                     </td>
                     <td>
-                        <input class="form-control" type="number" name="curr_price" min="1" value="${row[4]}" step="0.01" required disabled>
+                        <input class="form-control" type="number" name="curr_price" min="1" value="${row[3]}" step="0.01" required disabled>
                     </td>
-                    <td><input type="checkbox" name="active" value="1" ${row[5] ? "checked" : ""} disabled></td>
-                    <td>${row[6]}</td>
+                    <td><input type="checkbox" name="active" value="1" ${row[4] ? "checked" : ""} disabled></td>
+                    <td>${row[5]}</td>
+                    <td><a href="${row[7]}" target="_blank">${row[6]}</a></td>
                     <td>
-                        <div class="img_loading_background">
-                            <img src="${row[2]}" style="max-width: 9em; cursor: pointer;"/>
-                        </div>
-                    </td>
-                    <td>
-                        <div>${showFormattedDate(row[7], true)}</div>
-                        <div class="small text-muted">${getTimeDifference(row[7])}</div>
+                        <div>${showFormattedDate(row[8], true)}</div>
+                        <div class="small text-muted">${getTimeDifference(row[8])}</div>
                     </td>
                     <td>
                         <!-- We have given mb-1 to each button because when screen is small and alignemnet becomes vertical, then their boundaries overlap -->
@@ -719,7 +716,7 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                             <th>Current Price</th>
                             <th>Active</th>
                             <th>Total Videos</th>
-                            <th>Course Image</th>
+                            <th>Target Exam</th>
                             <th>Date Created</th>
                             <th></th>
                         </tr>
