@@ -774,8 +774,17 @@ Currently listed configurations:
         And after the video has been dumped in the temporary folder, server moves it to the required folder.
 
     • dropbox_move_data_from_temp_to_live_video_folder_access_token
-        Used for moving the video dumped in the temporary folder to the actual folder.
-        Its only used at the backend and never exposed to frontend.
+        Used for moving the video dumped in the temporary folder to the actual folder. Its only used at the backend and never exposed to frontend.
+        It should be noted that this is a shortlived access token and needs to be constantly renewed using the refresh token config in "dropbox_move_data_from_temp_to_live_video_folder_refresh_token_config".
+
+    • dropbox_move_data_from_temp_to_live_video_folder_refresh_token_config
+        Stores the refresh token config used to renew the access token saved in "dropbox_move_data_from_temp_to_live_video_folder_access_token".
+        It is a JSON string having following structure:
+        {
+            'app_key': <string>,
+            'app_secret': <string>,
+            'refresh_token': <string>
+        }
 
     • gitlab_assign_pr_access_token
         Used for automating the task of assigning PR on Gitlab via admin panel
