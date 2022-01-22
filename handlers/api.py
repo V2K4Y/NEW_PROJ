@@ -7610,6 +7610,23 @@ class GenericHandler(BaseHandler):
                 else:
                     return self.write_api_response("Token already exists")
 
+        elif action == 'delete_user_fcm_token':
+            # This handler is kept in "api.py" instead of "android_handlers.py" beacuse the FCM token can come from cross-platform devices
+            current_fcm_token = self.get_body_argument('fcm_token')
+            fcm_project_id = self.get_body_argument('fcm_project_id')
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        DELETE FROM eg_%s_user_fcm_token_mapping
+                        WHERE user_id = $1 AND fcm_token = $2 AND fcm_project_id = $3
+                        RETURNING ID;
+                        ''' % self.eg_hosttable_prefix
+                    token_deleted = await connection.fetchval(q, self.current_user, current_fcm_token, fcm_project_id) is not None
+                if token_deleted:
+                    return self.write_api_response(1)
+                else:
+                    return self.write_api_response("", "False", "No token found for this user with the given configuration.")
+
         elif action == 'get_scheduled_live_classes_for_user':
             '''
             DB query requirements: Deciding whether a schedule should be considered active
