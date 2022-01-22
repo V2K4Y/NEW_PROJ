@@ -70,6 +70,7 @@ function getWCtable(page_id=1, text=null) {
                 <th>Show Quizes</th>
                 <th>Allow Dynamic Test Creation</th>
                 <th>Show News and Current Affairs</th>
+                <th>Allow Live Classes</th>
                 <!--<th>Allow Test Report PDF Download</th>-->
             </tr>
             `;
@@ -105,6 +106,7 @@ function getWCtable(page_id=1, text=null) {
                         <td><input type="checkbox" name="ft_show_quizes" onclick="submitForm(this, true, true)" ${'ft_show_quizes' in dt[10] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_dynamic_test_creation" onclick="submitForm(this, true, true)" ${'ft_dynamic_test_creation' in dt[10] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_show_news_and_current_affairs" onclick="submitForm(this, true, true)" ${'ft_show_news_and_current_affairs' in dt[10] ? 'checked':''}></td>
+                        <td><input type="checkbox" name="ft_allow_live_classes" onclick="submitAllowedLiveClassesCount(this)" ${'ft_allow_live_classes' in dt[10] ? 'checked':''}></td>
                         <!--<td><input type="checkbox" name="ft_allow_test_report_pdf" onclick="submitForm(this, true, true)" ${'ft_allow_test_report_pdf' in dt[10] ? 'checked':''}></td>-->
                     </tr>`;
             });
@@ -159,6 +161,15 @@ function pagination(current, last) {
     return paginationData;
 }
 
+function submitAllowedLiveClassesCount(obj){
+    let live_classes_count = 0;
+    if (obj.checked){
+        live_classes_count = prompt("Enter the parallel live classes count: ");
+    }
+    obj.value = live_classes_count;
+    submitForm(obj, true, true);
+}
+
 function submitForm(obj, new_feature=false, allow_opposite=false) {
     if(confirm("Confirm ?")) {
         var wc_id = $(obj).parent().parent().find('td:eq(0)').html();
@@ -166,11 +177,13 @@ function submitForm(obj, new_feature=false, allow_opposite=false) {
         data = {'wc_id': wc_id, 'feature': feature};
         action = 'update_old_feature';
         if (new_feature) {
-            if ($(obj).prop('checked')) {
-                data.feature_value = allow_opposite ? '0' : '1';
+            if (feature === 'ft_allow_live_classes'){
+                data.feature_value = `${obj.value}`;
             }
-            else {
-                data.feature_value = allow_opposite ? '1' : '0';
+            if ($(obj).prop('checked')) {
+                data.feature_current_status = allow_opposite ? '0' : '1';
+            } else {
+                data.feature_current_status = allow_opposite ? '1' : '0';
             }
             action = 'update_new_feature';
         }
