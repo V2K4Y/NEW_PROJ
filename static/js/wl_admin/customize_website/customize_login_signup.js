@@ -13,7 +13,7 @@ function init() {
 
 
 function resetLoginSignupImage() {
-    let url = "/wl_admin/customize_website/customize_web_pages?action=get_login_signup_image";
+    let url = "/wl_admin/customize_website/customize_web_pages?action=customize_login_signup&sub_action=get_login_signup_image";
     if ($('#previous_image_path').val() === ''){
         $.get(url, function (response) {
             if (response.status){
@@ -37,7 +37,7 @@ function submitLoginSignupBackgroundImage() {
         generateAlert(false, "Please select image!");
         return false;
     }
-    let url = "/wl_admin/customize_website/customize_web_pages?action=login_signup_img";
+    let url = "/wl_admin/customize_website/customize_web_pages?action=customize_login_signup&sub_action=login_signup_img";
     let form_data = new FormData($('#form_background_img')[0]);
     $.ajax({
         type: 'POST',
@@ -87,7 +87,7 @@ function showAddedImage(input) {
 }
 
 function submitTaglineText() {
-    let url = "/wl_admin/customize_website/customize_web_pages?action=login_signup_tag_line"
+    let url = "/wl_admin/customize_website/customize_web_pages?action=customize_login_signup&sub_action=login_signup_tag_line"
     if(!$('#form_tagline')[0].checkValidity() || $('#previous_tag_line').val() === $('#login_signup_tag_line').val()) {
         generateAlert(false, "Please enter tag line!");
         return false;
@@ -115,7 +115,7 @@ function submitTaglineText() {
 }
 
 function resetLoginSignupText() {
-    let url = "/wl_admin/customize_website/customize_web_pages?action=get_login_signup_tag_line";
+    let url = "/wl_admin/customize_website/customize_web_pages?action=customize_login_signup&sub_action=get_login_signup_tag_line";
     if ($('#previous_tag_line').val() == '') {
         $.get(url, function (response) {
             if (response.status){

@@ -10354,6 +10354,7 @@ class CustomizeWebPages(BaseHandler):
     @userLevel8
     async def get(self):
         action = self.get_argument("action")
+        sub_action = self.get_argument("sub_action", None)
 
         if action == 'render_customize_homepage':
             if self.access_level < 6:
@@ -10369,243 +10370,247 @@ class CustomizeWebPages(BaseHandler):
 
 
         ##################### Customize Exampage #####################
-        if action == "get_l2_single_desc":
-            exam_name = self.get_argument('exam_name', None)
-            page = int(self.get_argument('page'))
-            max_items_per_page = 20
-            offset = (page - 1) * max_items_per_page
-            optional_q, optional_q_args = list(), list()
-            optional_argument_start_idx = 1 if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id'] else 2
-            response_ds = {
-                'count':0,
-                'l2_info': [],          # [[l0_name, l1_name, l2_name, l2_id], ...]
-                'base_folder': None     # Base folder path. This is sent so that the client app can automatically form the URL of the JSON
-            }
-
-            ###################################################
-            # CASE: exam_name
-            if exam_name:
-                q = "(L0.exam_name ILIKE ${0} OR L1.exam_name ILIKE ${0} OR L2.exam_name ILIKE ${0})".format(len(optional_q_args) + optional_argument_start_idx)
-                exam_name = '%'+exam_name+'%'
-                optional_q.append(q); optional_q_args.append(exam_name)
-
-            # Merge the cases
-            optional_q = ' AND '.join(optional_q)
-            mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
-            ###################################################
-
-            if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
-                # This code block executes in case of priviledge client and sends data of all the L2s
-                async with self.settings['pool'].acquire() as connection:
-                    q = '''
-                        SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L2.ID AS l2_id, COUNT(1) OVER() AS total_count, COUNT(EEAD.ID) AS article_count, L2.show_article_individually, MAX(EEAD.last_update::TEXT) AS last_update, L2.extra_exam_data
-                        FROM eg_exams AS L2
-                        INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
-                        INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                        LEFT JOIN eg_l2_exam_article_data AS EEAD ON EEAD.l2_id = L2.ID
-                        %s
-                        GROUP BY L2.ID, L1.ID, L0.ID
-                        ORDER BY last_update DESC NULLS LAST
-                        LIMIT %s OFFSET %s;
-                        ''' % (mod_optional_q, max_items_per_page, offset)
-                    res = await connection.fetch(q, *optional_q_args)
-
-                response_ds['priviledge_client'] =  True
-                response_ds['l2_info'] = [[_['l0_name'], _['l1_name'], _['l2_name'], _['l2_id'], _['article_count'], _['show_article_individually'], _['last_update'], _['extra_exam_data']] for _ in res]
-
-            else:
-                # Below code block executes in case of other WL clients and follows old convention of sending JSON files location.
-                # For filling existing L2 Single Description
-                # Get all the json files in the folder
-
-                folder_name = "%s/%s" % (os.getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"), self.eg_hosttable_prefix)
-                response_ds['base_folder'] = "/" + folder_name   # Baclslask is appended to conform with URL standards
-
-                if os.path.exists(folder_name):
-                    l2_files = os.listdir(folder_name)
-                    l2_ids = [int(l2f.split('.')[0]) for l2f in l2_files]
-                    async with self.settings['pool'].acquire() as connection:
-                        async with connection.transaction():
-                            q = '''
-                                SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L2.ID AS l2_id, COUNT(1) OVER() AS total_count
-                                FROM eg_exams AS L2
-                                INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
-                                INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                                %s AND L2.id = ANY($1::int[])
-                                LIMIT %s OFFSET %s;
-                                ''' % (mod_optional_q, max_items_per_page, offset)
-                            res = await connection.fetch(q, l2_ids, *optional_q_args)
-
-                    response_ds['priviledge_client'] =  False
-                    response_ds['l2_info'] = [[_['l0_name'], _['l1_name'], _['l2_name'], _['l2_id']] for _ in res]
-
-            response_ds['count'] = res[0]['total_count'] if res else 0
-            return self.write_api_response(response_ds)
-
-        elif action == "get_l2_single_page_url":
-            # When user clicks to show the existing L@ single page, this function returns the L2 page URL
-            # after applying the SEO transform
-            l2_id = self.get_argument('l2_id')
-            l2_name = self.get_argument('l2_name')
-            return self.write_api_response("/tests/%s/%s" % (l2_id, seo_transform(l2_name)))
-
-        elif action == "get_articles_data":
-            # This action gets all the articles in current
-            l2_id = self.get_argument('l2_id', None)
-            article_id = self.get_argument('article_id', None)
-
-            if l2_id:
-                l2_id = int(l2_id)
-
-                async with self.settings['pool'].acquire() as connection:
-                    # Get all articles available in the L2
-                    q = '''
-                        SELECT ID, post_title, visibility::INT, last_update::TEXT, COUNT(1) OVER() AS total_row_count, post_url_slug
-                        FROM eg_l2_exam_article_data
-                        WHERE l2_id = $1 AND visibility != 3
-                        ORDER BY popularity;
-                        '''
-                    db_result_articles_data = await connection.fetch(q, l2_id)
-
-                response_ds = dict()
-                response_ds['paged_results'] = [[_['id'], _['post_title'], _['visibility'], _['last_update'], _['post_url_slug']] for _ in db_result_articles_data]
-
-            if article_id:
-                article_id = int(article_id)
-                async with self.settings['pool'].acquire() as connection:
-                    # Get details of the article
-                    q = '''
-                        SELECT post_title, post_sidebar_title, post_body, meta_tags_data, post_url_slug, seo_post_title
-                        FROM eg_l2_exam_article_data
-                        WHERE ID = $1;
-                        '''
-                    db_result_articles_data = await connection.fetchrow(q, article_id)
-
-                response_ds = [db_result_articles_data['post_title'], db_result_articles_data['post_sidebar_title'], db_result_articles_data['post_body'], db_result_articles_data['meta_tags_data'], db_result_articles_data['post_url_slug'], db_result_articles_data['seo_post_title']]
-            return self.write_api_response(response_ds)
-
-        elif action == 'get_faq_data':
-            if self.eg_hosttable_prefix != self.settings['whitelabel_priviledge_client_id']:
-                raise HTTPError(403, "Not priviledged domain authenticated")
-
-            # This action gets all the faq data in current l2
-            l2_id = int(self.get_argument('l2_id'))
-            async with self.settings['pool'].acquire() as connection:
-                q = "SELECT faq_data FROM eg_exams WHERE ID = $1;"
-                faq_data = await connection.fetchval(q, l2_id)
-            return self.write_api_response(faq_data)
-
-        ##################### Customize Homepage #####################
-        elif action == 'banner':
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key='homepage_banner';"
-                    res = await connection.fetchval(q, self.eg_hosttable_prefix)
-            return self.write(res)
-
-        elif action == 'homepage_title':
-            async with self.settings['pool'].acquire() as connection:
-                q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key='homepage_title';"
-                homepage_title = await connection.fetchval(q, self.eg_hosttable_prefix)
+        if action == "customize_exampage":
+            if sub_action == "get_l2_single_desc":
+                exam_name = self.get_argument('exam_name', None)
+                page = int(self.get_argument('page'))
+                max_items_per_page = 20
+                offset = (page - 1) * max_items_per_page
+                optional_q, optional_q_args = list(), list()
+                optional_argument_start_idx = 1 if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id'] else 2
                 response_ds = {
-                    'homepage_title': homepage_title
+                    'count':0,
+                    'l2_info': [],          # [[l0_name, l1_name, l2_name, l2_id], ...]
+                    'base_folder': None     # Base folder path. This is sent so that the client app can automatically form the URL of the JSON
                 }
-            return self.write_api_response(response_ds)
 
-        elif action == 'slider':
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key='homepage_slider';"
-                    res = await connection.fetchval(q, self.eg_hosttable_prefix)
-            return self.write(res)
+                ###################################################
+                # CASE: exam_name
+                if exam_name:
+                    q = "(L0.exam_name ILIKE ${0} OR L1.exam_name ILIKE ${0} OR L2.exam_name ILIKE ${0})".format(len(optional_q_args) + optional_argument_start_idx)
+                    exam_name = '%'+exam_name+'%'
+                    optional_q.append(q); optional_q_args.append(exam_name)
 
-        elif action == 'masthead':
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key='homepage_masthead';"
-                    res = await connection.fetchval(q, self.eg_hosttable_prefix)
-                    res = {'meta': res, 'eg_uc': self.settings['homepage_masthead_users_count']}
-            return self.write(res)
+                # Merge the cases
+                optional_q = ' AND '.join(optional_q)
+                mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+                ###################################################
 
-        elif action == 'header_background_color':
-            async with self.settings['pool'].acquire() as connection:
-                q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id = $1 AND meta_key = 'custom_header_color_code';"
-                color_code = await connection.fetchval(q, self.eg_hosttable_prefix)
-            return self.write_api_response(color_code)
-
-        elif action == 'homepage_black_strip':
-            # Single Handle for Homapage black strip
-            if self.get_argument('get_data', None) is not None:
-                # Used to get the json file_name if exists
-                file_path ="%s.json" % self.eg_hosttable_prefix
-                if os.path.exists("%s/%s" % (os.getenv("HOMEPAGE_BLACK_STRIP_PATH"), file_path) ):
-                    return self.write_api_response( file_path )
-                else:
-                    return self.write_api_response( "", False, "No Json Exists")
-            if self.get_argument('add_exam_card', None) is not None:
-                # Used to give info about name, url and tests_count for each exam
-                exam_id = int(self.get_argument('exam_id'))
-                level = int(self.get_argument('level'))
-                async with self.settings['pool'].acquire() as connection:
-                    q = "SELECT exam_name FROM eg_exams WHERE ID=$1"
-                    name = await connection.fetchval(q, exam_id)
-                    q = "SELECT image_url FROM eg_exams WHERE ID=$1;"
-                    image_url = await connection.fetchval(q, exam_id)
-                if not image_url:
-                    image_url = '/static/images/default_exam.png'       # Set default image
-
-                if level == 1:
-                    url = '/ecatalog/%s/%s' % ( exam_id, seo_transform(name) )
-                    data = await L2Details(self.settings['pool'], self.eg_hosttable_prefix, exam_id )
-                    tests_count = sum([res[2] for res in data])
-                elif level == 2:
-                    url = '/tests/%s/%s' % ( exam_id, seo_transform(name) )
+                if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                    # This code block executes in case of priviledge client and sends data of all the L2s
                     async with self.settings['pool'].acquire() as connection:
                         q = '''
-                            SELECT COALESCE(
-                                (
-                                    SELECT SUM(L5.total) AS tests_available
-                                    FROM eg_sections AS L4
-                                    INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
-                                    INNER JOIN(
-                                        SELECT ET.section_id, COUNT(*) AS total
-                                        FROM eg_tests AS ET
-                                        INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
-                                        WHERE ETM.visibility = 9
-                                        GROUP BY ET.section_id
-                                    ) AS L5 ON L4.ID = L5.section_id
-                                    WHERE L4.exam_id = $1
-                                    GROUP BY L4.exam_id
-                                ),
-                                0 )
-                            ''' % self.eg_hosttable_prefix
-                        tests_count = int(await connection.fetchval(q, exam_id))
+                            SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L2.ID AS l2_id, COUNT(1) OVER() AS total_count, COUNT(EEAD.ID) AS article_count, L2.show_article_individually, MAX(EEAD.last_update::TEXT) AS last_update, L2.extra_exam_data
+                            FROM eg_exams AS L2
+                            INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                            INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                            LEFT JOIN eg_l2_exam_article_data AS EEAD ON EEAD.l2_id = L2.ID
+                            %s
+                            GROUP BY L2.ID, L1.ID, L0.ID
+                            ORDER BY last_update DESC NULLS LAST
+                            LIMIT %s OFFSET %s;
+                            ''' % (mod_optional_q, max_items_per_page, offset)
+                        res = await connection.fetch(q, *optional_q_args)
 
-                if not tests_count:
-                    return self.write_api_response( "", False, "No Tests inside this Level")
-                return_ds = {
-                    "name": name,
-                    "url": url,
-                    "tests_count": tests_count,
-                    "image_url": image_url
-                }
-                return self.write_api_response(return_ds)
+                    response_ds['priviledge_client'] =  True
+                    response_ds['l2_info'] = [[_['l0_name'], _['l1_name'], _['l2_name'], _['l2_id'], _['article_count'], _['show_article_individually'], _['last_update'], _['extra_exam_data']] for _ in res]
 
-        elif action == 'get_login_signup_image':
-            async with self.settings['pool'].acquire() as connection:
-                q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_login_signup_img_path';"
-                image_location = await connection.fetchval(q, self.eg_hosttable_prefix)
-            if image_location is not None:
-                return self.write_api_response(image_location)
-            return self.write_api_response('', False, "Image not found!")
+                else:
+                    # Below code block executes in case of other WL clients and follows old convention of sending JSON files location.
+                    # For filling existing L2 Single Description
+                    # Get all the json files in the folder
 
-        elif action == 'get_login_signup_tag_line':
-            async with self.settings['pool'].acquire() as connection:
-                q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_login_signup_tag_line';"
-                tag_line = await connection.fetchval(q, self.eg_hosttable_prefix)
-            if tag_line is not None:
-                return self.write_api_response(tag_line)
-            return self.write_api_response('', False, "Tag line not found!")
+                    folder_name = "%s/%s" % (os.getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"), self.eg_hosttable_prefix)
+                    response_ds['base_folder'] = "/" + folder_name   # Baclslask is appended to conform with URL standards
+
+                    if os.path.exists(folder_name):
+                        l2_files = os.listdir(folder_name)
+                        l2_ids = [int(l2f.split('.')[0]) for l2f in l2_files]
+                        async with self.settings['pool'].acquire() as connection:
+                            async with connection.transaction():
+                                q = '''
+                                    SELECT L0.exam_name AS l0_name, L1.exam_name AS l1_name, L2.exam_name AS l2_name, L2.ID AS l2_id, COUNT(1) OVER() AS total_count
+                                    FROM eg_exams AS L2
+                                    INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                                    INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                                    %s AND L2.id = ANY($1::int[])
+                                    LIMIT %s OFFSET %s;
+                                    ''' % (mod_optional_q, max_items_per_page, offset)
+                                res = await connection.fetch(q, l2_ids, *optional_q_args)
+
+                        response_ds['priviledge_client'] =  False
+                        response_ds['l2_info'] = [[_['l0_name'], _['l1_name'], _['l2_name'], _['l2_id']] for _ in res]
+
+                response_ds['count'] = res[0]['total_count'] if res else 0
+                return self.write_api_response(response_ds)
+
+            elif sub_action == "get_l2_single_page_url":
+                # When user clicks to show the existing L@ single page, this function returns the L2 page URL
+                # after applying the SEO transform
+                l2_id = self.get_argument('l2_id')
+                l2_name = self.get_argument('l2_name')
+                return self.write_api_response("/tests/%s/%s" % (l2_id, seo_transform(l2_name)))
+
+            elif sub_action == "get_articles_data":
+                # This sub_action gets all the articles in current
+                l2_id = self.get_argument('l2_id', None)
+                article_id = self.get_argument('article_id', None)
+
+                if l2_id:
+                    l2_id = int(l2_id)
+
+                    async with self.settings['pool'].acquire() as connection:
+                        # Get all articles available in the L2
+                        q = '''
+                            SELECT ID, post_title, visibility::INT, last_update::TEXT, COUNT(1) OVER() AS total_row_count, post_url_slug
+                            FROM eg_l2_exam_article_data
+                            WHERE l2_id = $1 AND visibility != 3
+                            ORDER BY popularity;
+                            '''
+                        db_result_articles_data = await connection.fetch(q, l2_id)
+
+                    response_ds = dict()
+                    response_ds['paged_results'] = [[_['id'], _['post_title'], _['visibility'], _['last_update'], _['post_url_slug']] for _ in db_result_articles_data]
+
+                if article_id:
+                    article_id = int(article_id)
+                    async with self.settings['pool'].acquire() as connection:
+                        # Get details of the article
+                        q = '''
+                            SELECT post_title, post_sidebar_title, post_body, meta_tags_data, post_url_slug, seo_post_title
+                            FROM eg_l2_exam_article_data
+                            WHERE ID = $1;
+                            '''
+                        db_result_articles_data = await connection.fetchrow(q, article_id)
+
+                    response_ds = [db_result_articles_data['post_title'], db_result_articles_data['post_sidebar_title'], db_result_articles_data['post_body'], db_result_articles_data['meta_tags_data'], db_result_articles_data['post_url_slug'], db_result_articles_data['seo_post_title']]
+                return self.write_api_response(response_ds)
+
+            elif sub_action == 'get_faq_data':
+                if self.eg_hosttable_prefix != self.settings['whitelabel_priviledge_client_id']:
+                    raise HTTPError(403, "Not priviledged domain authenticated")
+
+                # This action gets all the faq data in current l2
+                l2_id = int(self.get_argument('l2_id'))
+                async with self.settings['pool'].acquire() as connection:
+                    q = "SELECT faq_data FROM eg_exams WHERE ID = $1;"
+                    faq_data = await connection.fetchval(q, l2_id)
+                return self.write_api_response(faq_data)
+
+        ##################### Customize Homepage #####################
+        elif action == "customize_homepage":
+            if sub_action == 'banner':
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key='homepage_banner';"
+                        res = await connection.fetchval(q, self.eg_hosttable_prefix)
+                return self.write(res)
+
+            elif sub_action == 'homepage_title':
+                async with self.settings['pool'].acquire() as connection:
+                    q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key='homepage_title';"
+                    homepage_title = await connection.fetchval(q, self.eg_hosttable_prefix)
+                    response_ds = {
+                        'homepage_title': homepage_title
+                    }
+                return self.write_api_response(response_ds)
+
+            elif sub_action == 'slider':
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key='homepage_slider';"
+                        res = await connection.fetchval(q, self.eg_hosttable_prefix)
+                return self.write(res)
+
+            elif sub_action == 'masthead':
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key='homepage_masthead';"
+                        res = await connection.fetchval(q, self.eg_hosttable_prefix)
+                        res = {'meta': res, 'eg_uc': self.settings['homepage_masthead_users_count']}
+                return self.write(res)
+
+            elif sub_action == 'header_background_color':
+                async with self.settings['pool'].acquire() as connection:
+                    q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id = $1 AND meta_key = 'custom_header_color_code';"
+                    color_code = await connection.fetchval(q, self.eg_hosttable_prefix)
+                return self.write_api_response(color_code)
+
+            elif sub_action == 'homepage_black_strip':
+                # Single Handle for Homapage black strip
+                if self.get_argument('get_data', None) is not None:
+                    # Used to get the json file_name if exists
+                    file_path ="%s.json" % self.eg_hosttable_prefix
+                    if os.path.exists("%s/%s" % (os.getenv("HOMEPAGE_BLACK_STRIP_PATH"), file_path) ):
+                        return self.write_api_response( file_path )
+                    else:
+                        return self.write_api_response( "", False, "No Json Exists")
+                if self.get_argument('add_exam_card', None) is not None:
+                    # Used to give info about name, url and tests_count for each exam
+                    exam_id = int(self.get_argument('exam_id'))
+                    level = int(self.get_argument('level'))
+                    async with self.settings['pool'].acquire() as connection:
+                        q = "SELECT exam_name FROM eg_exams WHERE ID=$1"
+                        name = await connection.fetchval(q, exam_id)
+                        q = "SELECT image_url FROM eg_exams WHERE ID=$1;"
+                        image_url = await connection.fetchval(q, exam_id)
+                    if not image_url:
+                        image_url = '/static/images/default_exam.png'       # Set default image
+
+                    if level == 1:
+                        url = '/ecatalog/%s/%s' % ( exam_id, seo_transform(name) )
+                        data = await L2Details(self.settings['pool'], self.eg_hosttable_prefix, exam_id )
+                        tests_count = sum([res[2] for res in data])
+                    elif level == 2:
+                        url = '/tests/%s/%s' % ( exam_id, seo_transform(name) )
+                        async with self.settings['pool'].acquire() as connection:
+                            q = '''
+                                SELECT COALESCE(
+                                    (
+                                        SELECT SUM(L5.total) AS tests_available
+                                        FROM eg_sections AS L4
+                                        INNER JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
+                                        INNER JOIN(
+                                            SELECT ET.section_id, COUNT(*) AS total
+                                            FROM eg_tests AS ET
+                                            INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
+                                            WHERE ETM.visibility = 9
+                                            GROUP BY ET.section_id
+                                        ) AS L5 ON L4.ID = L5.section_id
+                                        WHERE L4.exam_id = $1
+                                        GROUP BY L4.exam_id
+                                    ),
+                                    0 )
+                                ''' % self.eg_hosttable_prefix
+                            tests_count = int(await connection.fetchval(q, exam_id))
+
+                    if not tests_count:
+                        return self.write_api_response( "", False, "No Tests inside this Level")
+                    return_ds = {
+                        "name": name,
+                        "url": url,
+                        "tests_count": tests_count,
+                        "image_url": image_url
+                    }
+                    return self.write_api_response(return_ds)
+
+        ##################### Customize Login Signup Page #####################
+        elif action == "customize_login_signup":
+            if sub_action == 'get_login_signup_image':
+                async with self.settings['pool'].acquire() as connection:
+                    q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_login_signup_img_path';"
+                    image_location = await connection.fetchval(q, self.eg_hosttable_prefix)
+                if image_location is not None:
+                    return self.write_api_response(image_location)
+                return self.write_api_response('', False, "Image not found!")
+
+            elif sub_action == 'get_login_signup_tag_line':
+                async with self.settings['pool'].acquire() as connection:
+                    q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_login_signup_tag_line';"
+                    tag_line = await connection.fetchval(q, self.eg_hosttable_prefix)
+                if tag_line is not None:
+                    return self.write_api_response(tag_line)
+                return self.write_api_response('', False, "Tag line not found!")
 
     @userLevel8
     async def post(self):
@@ -10614,365 +10619,370 @@ class CustomizeWebPages(BaseHandler):
                 f.write(escape.json_encode(fl))
 
         action = self.get_argument('action')
+        sub_action = self.get_argument("sub_action", None)
 
         ##################### Customize Exampage #####################
-        if action == 'update_article_visibility':
-            # This action updates visibility for articles in database
-            article_id = self.get_argument('article_id')
-            article_visibility = self.get_argument('article_visibility')
+        if action == "customize_exampage":
+            if sub_action == 'update_article_visibility':
+                # This sub_action updates visibility for articles in database
+                article_id = self.get_argument('article_id')
+                article_visibility = self.get_argument('article_visibility')
 
-            # Validate article_id for integer
-            if not article_id.isdigit():
-                return self.write_api_response("", False, "Invalid Article ID")
-            else:
-                article_id = int(article_id)
+                # Validate article_id for integer
+                if not article_id.isdigit():
+                    return self.write_api_response("", False, "Invalid Article ID")
+                else:
+                    article_id = int(article_id)
 
-            # Validate add convert "article_visibility" for DB use
-            if article_visibility not in self.article_visibility_name_value_mapping.keys():
-                return self.write_api_response("", False, "Invalid acticle visibility value")
-            else:
-                article_visibility = self.article_visibility_name_value_mapping[article_visibility]
+                # Validate add convert "article_visibility" for DB use
+                if article_visibility not in self.article_visibility_name_value_mapping.keys():
+                    return self.write_api_response("", False, "Invalid acticle visibility value")
+                else:
+                    article_visibility = self.article_visibility_name_value_mapping[article_visibility]
 
-            # Update visibility in database
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "UPDATE eg_l2_exam_article_data SET visibility = $1, last_update = NOW() AT TIME ZONE 'UTC' WHERE ID = $2 RETURNING ID;"
-                    updated = await connection.fetchval(q, article_visibility, article_id)
+                # Update visibility in database
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = "UPDATE eg_l2_exam_article_data SET visibility = $1, last_update = NOW() AT TIME ZONE 'UTC' WHERE ID = $2 RETURNING ID;"
+                        updated = await connection.fetchval(q, article_visibility, article_id)
+                    if updated is None:
+                        return self.write_api_response("", False, "Something went wrong.")
+                    else:
+                        return self.write_api_response("", msg="Status Updated")
+
+            elif  sub_action == 'delete_article':
+                # delete article in database
+                article_id = int(self.get_body_argument('article_id'))
+                delete_visibility = 3
+
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = "UPDATE eg_l2_exam_article_data SET visibility = $1, last_update = NOW() AT TIME ZONE 'UTC' WHERE ID = $2;"
+                        await connection.execute(q, delete_visibility, article_id)
+                        return self.write_api_response("", msg="Status Updated")
+
+            elif sub_action == 'update_article_visibility_to_all':
+                # This sub_action updates visibility for articles in database
+                article_id_all = self.get_body_argument('article_id_all')
+                article_ids = escape.json_decode(article_id_all)
+                article_visibility = self.get_body_argument('article_visibility')
+
+                # Validate add convert "article_visibility" for DB use
+                if article_visibility not in self.article_visibility_name_value_mapping.keys():
+                    return self.write_api_response("", False, "Invalid acticle visibility value")
+                else:
+                    article_visibility = self.article_visibility_name_value_mapping[article_visibility]
+
+                # Update visibility in database
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = '''
+                            UPDATE eg_l2_exam_article_data
+                            SET visibility = $1, last_update = NOW() AT TIME ZONE 'UTC'
+                            WHERE ID = ANY($2::INT[]);
+                            '''
+                        updated = await connection.execute(q, article_visibility, article_ids)
                 if updated is None:
                     return self.write_api_response("", False, "Something went wrong.")
                 else:
-                    return self.write_api_response("", msg="Status Updated")
+                    return self.write_api_response(1)
 
-        elif  action == 'delete_article':
-            # delete article in database
-            article_id = int(self.get_body_argument('article_id'))
-            delete_visibility = 3
+            elif sub_action == 'update_exam_rating_and_student_count':
+                l2_id = int(self.get_argument('l2_id'))
+                extra_exam_details = self.get_body_argument('extra_exam_details')
+                extra_exam_details = escape.json_decode(extra_exam_details)
 
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "UPDATE eg_l2_exam_article_data SET visibility = $1, last_update = NOW() AT TIME ZONE 'UTC' WHERE ID = $2;"
-                    await connection.execute(q, delete_visibility, article_id)
-                    return self.write_api_response("", msg="Status Updated")
-
-        elif action == 'update_article_visibility_to_all':
-            # This action updates visibility for articles in database
-            article_id_all = self.get_body_argument('article_id_all')
-            article_ids = escape.json_decode(article_id_all)
-            article_visibility = self.get_body_argument('article_visibility')
-
-            # Validate add convert "article_visibility" for DB use
-            if article_visibility not in self.article_visibility_name_value_mapping.keys():
-                return self.write_api_response("", False, "Invalid acticle visibility value")
-            else:
-                article_visibility = self.article_visibility_name_value_mapping[article_visibility]
-
-            # Update visibility in database
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = '''
-                        UPDATE eg_l2_exam_article_data
-                        SET visibility = $1, last_update = NOW() AT TIME ZONE 'UTC'
-                        WHERE ID = ANY($2::INT[]);
-                        '''
-                    updated = await connection.execute(q, article_visibility, article_ids)
-            if updated is None:
-                return self.write_api_response("", False, "Something went wrong.")
-            else:
-                return self.write_api_response(1)
-
-        elif action == 'update_exam_rating_and_student_count':
-            l2_id = int(self.get_argument('l2_id'))
-            extra_exam_details = self.get_body_argument('extra_exam_details')
-            extra_exam_details = escape.json_decode(extra_exam_details)
-
-	        # Update exam rating and selected student count in database
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "UPDATE eg_exams SET extra_exam_data = $1 WHERE ID = $2;"
-                    updated = await connection.execute(q, escape.json_encode(extra_exam_details), l2_id)
-            if updated :
-                return self.write_api_response(1)
-            else :
-                return self.write_api_response("", False, "Something went wrong.")
-
-        elif action == 'update_exampage_details':
-            def saveFile(l2_id, DS):
-                path = "%s/%s" % (os.getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"), self.eg_hosttable_prefix)
-                if not os.path.exists( path ):
-                    # If folder doesn't exist then create new for this client
-                    os.mkdir(path)
-                file_abspath = "%s/%s/%s.json" % (os.getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"), self.eg_hosttable_prefix, l2_id)
-                with open(file_abspath, 'w', encoding='utf-8') as f:
-                    f.write(escape.json_encode(DS))
-
-            l2_id = int(self.get_body_argument('l2_id'))
-            DS = {
-                'meta_data': None,
-                'page_data': []
-            }
-
-            slide_ids = escape.json_decode(self.get_body_argument('slide_ids'))
-            for sid in slide_ids:
-                DS['page_data'].append({
-                    'sidebar_title': self.get_body_argument('exam_sidebar_title_%s' % sid),
-                    'card_title': self.get_body_argument('exam_title_%s' % sid),
-                    'card_desc': self.get_body_argument('exam_desc_%s' % sid),
-                    'seo_post_title': self.get_body_argument('seo_post_title_%s' % sid)
-                })
-
-            seo_data = self.get_body_argument('seo_data', None)
-            if seo_data:
-                seo_data = escape.json_decode(seo_data)
-                if seo_data.get('page_title'):
-                    DS['page_title'] = seo_data['page_title']
-                if seo_data.get('hide_breadcrumb'):
-                    DS['hide_breadcrumb'] = seo_data['hide_breadcrumb']
-                if seo_data.get('logo_redirect_url'):
-                    DS['logo_redirect_url'] = seo_data['logo_redirect_url']
-
-            DS['meta_data'] = self.get_body_argument('meta_data')
-
-            if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
-                # In case of priviledge client update article in database.
-                article_data = DS['page_data'][0]                            # We are taking index zero because in case of priviledge client only one article can be present.
-                article_id = self.get_body_argument('article_id')
+                # Update exam rating and selected student count in database
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
-                        if article_id:
-                            if article_id.isdigit():
-                                article_id = int(article_id)
-                                # Check if Article_title already exists in the same L2
-                                q = "SELECT COUNT(1) FROM eg_l2_exam_article_data WHERE post_title = $1 AND l2_id = $2 AND ID != $3;"
-                                if await connection.fetchval(q, article_data['card_title'], l2_id, article_id):
-                                    return self.write_api_response('', False, 'Article Title "%s" Already Exists' % article_data['card_title'])
+                        q = "UPDATE eg_exams SET extra_exam_data = $1 WHERE ID = $2;"
+                        updated = await connection.execute(q, escape.json_encode(extra_exam_details), l2_id)
+                if updated :
+                    return self.write_api_response(1)
+                else :
+                    return self.write_api_response("", False, "Something went wrong.")
 
-                                # We need to check article ID because it can be blank if new article is being created.
-                                q = '''
-                                    UPDATE eg_l2_exam_article_data
-                                    SET post_title = $1, post_sidebar_title = $2, post_body = $3, meta_tags_data = $4, seo_post_title = $5, last_update = NOW() AT TIME ZONE 'UTC'
-                                    WHERE ID = $6 RETURNING ID;
-                                    '''
-                                article_db_id = await connection.fetchval(q, article_data['card_title'], article_data['sidebar_title'], article_data['card_desc'], DS['meta_data'], article_data['seo_post_title'], article_id)
+            elif sub_action == 'update_exampage_details':
+                def saveFile(l2_id, DS):
+                    path = "%s/%s" % (os.getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"), self.eg_hosttable_prefix)
+                    if not os.path.exists( path ):
+                        # If folder doesn't exist then create new for this client
+                        os.mkdir(path)
+                    file_abspath = "%s/%s/%s.json" % (os.getenv("L2_SINGLE_PAGE_DESCRIPTION_PATH"), self.eg_hosttable_prefix, l2_id)
+                    with open(file_abspath, 'w', encoding='utf-8') as f:
+                        f.write(escape.json_encode(DS))
+
+                l2_id = int(self.get_body_argument('l2_id'))
+                DS = {
+                    'meta_data': None,
+                    'page_data': []
+                }
+
+                slide_ids = escape.json_decode(self.get_body_argument('slide_ids'))
+                for sid in slide_ids:
+                    DS['page_data'].append({
+                        'sidebar_title': self.get_body_argument('exam_sidebar_title_%s' % sid),
+                        'card_title': self.get_body_argument('exam_title_%s' % sid),
+                        'card_desc': self.get_body_argument('exam_desc_%s' % sid),
+                        'seo_post_title': self.get_body_argument('seo_post_title_%s' % sid)
+                    })
+
+                seo_data = self.get_body_argument('seo_data', None)
+                if seo_data:
+                    seo_data = escape.json_decode(seo_data)
+                    if seo_data.get('page_title'):
+                        DS['page_title'] = seo_data['page_title']
+                    if seo_data.get('hide_breadcrumb'):
+                        DS['hide_breadcrumb'] = seo_data['hide_breadcrumb']
+                    if seo_data.get('logo_redirect_url'):
+                        DS['logo_redirect_url'] = seo_data['logo_redirect_url']
+
+                DS['meta_data'] = self.get_body_argument('meta_data')
+
+                if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                    # In case of priviledge client update article in database.
+                    article_data = DS['page_data'][0]                            # We are taking index zero because in case of priviledge client only one article can be present.
+                    article_id = self.get_body_argument('article_id')
+                    async with self.settings['pool'].acquire() as connection:
+                        async with connection.transaction():
+                            if article_id:
+                                if article_id.isdigit():
+                                    article_id = int(article_id)
+                                    # Check if Article_title already exists in the same L2
+                                    q = "SELECT COUNT(1) FROM eg_l2_exam_article_data WHERE post_title = $1 AND l2_id = $2 AND ID != $3;"
+                                    if await connection.fetchval(q, article_data['card_title'], l2_id, article_id):
+                                        return self.write_api_response('', False, 'Article Title "%s" Already Exists' % article_data['card_title'])
+
+                                    # We need to check article ID because it can be blank if new article is being created.
+                                    q = '''
+                                        UPDATE eg_l2_exam_article_data
+                                        SET post_title = $1, post_sidebar_title = $2, post_body = $3, meta_tags_data = $4, seo_post_title = $5, last_update = NOW() AT TIME ZONE 'UTC'
+                                        WHERE ID = $6 RETURNING ID;
+                                        '''
+                                    article_db_id = await connection.fetchval(q, article_data['card_title'], article_data['sidebar_title'], article_data['card_desc'], DS['meta_data'], article_data['seo_post_title'], article_id)
+
+                                else:
+                                    return self.write_api_response("", False, "Please provide valid article ID.")
 
                             else:
-                                return self.write_api_response("", False, "Please provide valid article ID.")
+                                url_slug = self.get_body_argument('url_slug')
+                                # Check if url_slug already exists
+                                q = "SELECT COUNT(1) FROM eg_l2_exam_article_data WHERE post_url_slug = $1;"
+                                if await connection.fetchval(q, url_slug):
+                                    return self.write_api_response('', False, "Article Link Already Exists")
 
-                        else:
-                            url_slug = self.get_body_argument('url_slug')
-                            # Check if url_slug already exists
-                            q = "SELECT COUNT(1) FROM eg_l2_exam_article_data WHERE post_url_slug = $1;"
-                            if await connection.fetchval(q, url_slug):
-                                return self.write_api_response('', False, "Article Link Already Exists")
+                                # Check if Article_title already exists in the same L2
+                                q = "SELECT COUNT(1) FROM eg_l2_exam_article_data WHERE post_title = $1 AND l2_id = $2;"
+                                if await connection.fetchval(q, article_data['card_title'], l2_id):
+                                    return self.write_api_response('', False, 'Article Title "%s" Already Exists' % article_data['card_title'])
 
-                            # Check if Article_title already exists in the same L2
-                            q = "SELECT COUNT(1) FROM eg_l2_exam_article_data WHERE post_title = $1 AND l2_id = $2;"
-                            if await connection.fetchval(q, article_data['card_title'], l2_id):
-                                return self.write_api_response('', False, 'Article Title "%s" Already Exists' % article_data['card_title'])
+                                q = "SELECT popularity FROM eg_exams WHERE ID = $1;"
+                                popularity = await connection.fetchval(q, l2_id)
+                                # If no article_id is recieved it means that a new article is being created. For the new article default visibility we are taking as in review.
+                                q = '''
+                                    INSERT INTO eg_l2_exam_article_data (l2_id, post_title, post_sidebar_title, post_body, meta_tags_data, visibility, popularity, post_url_slug, seo_post_title, last_update)
+                                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, now() AT TIME ZONE 'UTC')
+                                    RETURNING ID;
+                                    '''
+                                article_db_id = await connection.fetchval(q, l2_id, article_data['card_title'], article_data['sidebar_title'], article_data['card_desc'], DS['meta_data'], 7, popularity, url_slug, article_data['seo_post_title'])
 
-                            q = "SELECT popularity FROM eg_exams WHERE ID = $1;"
-                            popularity = await connection.fetchval(q, l2_id)
-                            # If no article_id is recieved it means that a new article is being created. For the new article default visibility we are taking as in review.
-                            q = '''
-                                INSERT INTO eg_l2_exam_article_data (l2_id, post_title, post_sidebar_title, post_body, meta_tags_data, visibility, popularity, post_url_slug, seo_post_title, last_update)
-                                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, now() AT TIME ZONE 'UTC')
-                                RETURNING ID;
-                                '''
-                            article_db_id = await connection.fetchval(q, l2_id, article_data['card_title'], article_data['sidebar_title'], article_data['card_desc'], DS['meta_data'], 7, popularity, url_slug, article_data['seo_post_title'])
+                            if not article_db_id:
+                                return self.write_api_response("", False, "Something went wrong, please try again later.")
 
-                        if not article_db_id:
-                            return self.write_api_response("", False, "Something went wrong, please try again later.")
+                            update_type = int(self.get_body_argument('update_type'))
+                            # Create a record of user who add/edit the meta_data, page_data and seo_data of the L2 Single Page .
+                            q = "INSERT INTO eg_tracking_l2_single_page_details (l2_id, user_id, update_type) VALUES ($1, $2, $3);"
+                            await connection.execute(q, l2_id, self.current_user, update_type)
 
-                        update_type = int(self.get_body_argument('update_type'))
-                        # Create a record of user who add/edit the meta_data, page_data and seo_data of the L2 Single Page .
-                        q = "INSERT INTO eg_tracking_l2_single_page_details (l2_id, user_id, update_type) VALUES ($1, $2, $3);"
-                        await connection.execute(q, l2_id, self.current_user, update_type)
-
-            else:
-                # Update the JSON file in case of other clients.
-                saveFile(l2_id, DS)
-
-            return self.write_api_response(1)
-
-        elif action == "update_exam_show_article_individually":
-            # Update slide show article toggle value
-            l2_id = int(self.get_argument('l2_id'))
-            show_article_individually = bool(int(self.get_argument('show_article_individually', 0)))
-
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "UPDATE eg_exams SET show_article_individually = $1 WHERE ID = $2;"
-                    await connection.execute(q, show_article_individually, l2_id)
-
-                    return self.write_api_response('', True, "Successfully Updated")
-
-        elif action == 'update_article_order':
-            article_ordering_data = escape.json_decode(self.get_body_argument('article_ordering_data'))
-
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "UPDATE eg_l2_exam_article_data SET popularity = $2, last_update = NOW() AT TIME ZONE 'UTC' WHERE ID = $1;"
-                    await connection.executemany(q, article_ordering_data)
-
-            self.write_api_response(1)
-
-        elif action == 'update_faq':
-            if self.eg_hosttable_prefix != self.settings['whitelabel_priviledge_client_id']:
-                raise HTTPError(403, "Not priviledged domain authenticated")
-
-            l2_id = int(self.get_body_argument('l2_id'))
-            faq_data = self.get_body_argument('faq_data')
-
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "UPDATE eg_exams SET faq_data = $2 WHERE ID = $1 AND level = 2;"
-                    if await connection.execute(q, l2_id, faq_data):
-                        return self.write_api_response(1)
-            return self.write_api_response("", False, "Something went wrong, Try again later!")
-
-        ##################### Customize Exampage #####################
-        elif action == 'banner':
-            file_key = WEBSITE_CUSTOMIZATION_META_KEYS['homepage']['file_meta_keys']
-            non_file_keys = WEBSITE_CUSTOMIZATION_META_KEYS['homepage']['card_slider_banner']
-            # Aggregate data
-            data = dict()
-            for key in non_file_keys:
-                data[key] = self.get_body_argument('%s_%s' % (action, key))
-            form_file = self.request.files.get('%s_%s' % (action, file_key))
-            if form_file:
-                # If file is uploaded then old url has to be overwritten
-                data[file_key] = saveFileUsingFileHandle(form_file[0])
-            else:
-                # If no file is uploaded, use the old data that came back
-                data[file_key] = self.get_body_argument('%s_%s' % (action, file_key))
-            # Update DB
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "UPDATE eg_whitelabel_client_meta SET meta_value=$1 WHERE client_id=$2 AND meta_key='homepage_banner';"
-                    await connection.execute(q, escape.json_encode(data), self.eg_hosttable_prefix)
-            await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
-
-        elif action == 'homepage_title':
-            non_file_keys = WEBSITE_CUSTOMIZATION_META_KEYS['homepage']['meta']
-            homepage_title = self.get_body_argument(non_file_keys)
-            # Update DB
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "UPDATE eg_whitelabel_client_meta SET meta_value=$1 WHERE client_id=$2 AND meta_key='homepage_title';"
-                    await connection.execute(q, homepage_title, self.eg_hosttable_prefix)
-            await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
-
-        elif action == 'slider':
-            file_key = WEBSITE_CUSTOMIZATION_META_KEYS['homepage']['file_meta_keys']
-            non_file_keys = WEBSITE_CUSTOMIZATION_META_KEYS['homepage']['card_slider_banner']
-            # Aggregate data
-            data = []
-            indexes_present = self.get_body_argument('indexes_present')
-            # Keep max 10 slides
-            indexes_present = escape.json_decode(indexes_present)[:10]
-            # Aggregate data for these indexes
-            for idx_slider in indexes_present:
-                temp = dict()
-                for key in non_file_keys:
-                    temp[key] = self.get_body_argument('%s_%s_%s' % (action, idx_slider, key))
-                form_file = self.request.files.get('%s_%s_%s' % (action, idx_slider, file_key))
-                if form_file:
-                    # If file is uploaded then old url has to be overwritten
-                    temp[file_key] = saveFileUsingFileHandle(form_file[0])
                 else:
-                    # If no file is uploaded, use the old data that came back
-                    temp[file_key] = self.get_body_argument('%s_%s_%s' % (action, idx_slider, file_key))
-                data.append(temp)
-            # Update DB
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "UPDATE eg_whitelabel_client_meta SET meta_value=$1 WHERE client_id=$2 AND meta_key='homepage_slider';"
-                    await connection.execute(q, escape.json_encode(data), self.eg_hosttable_prefix)
-            await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
+                    # Update the JSON file in case of other clients.
+                    saveFile(l2_id, DS)
 
-        elif action == 'masthead':
-            non_file_keys = WEBSITE_CUSTOMIZATION_META_KEYS['homepage']['masthead']
-            # Aggregate data
-            data = dict()
-            for key in non_file_keys:
-                val = self.get_body_argument('%s_%s' % (action, key))
-                if key == 'background':
-                    val = val.split('-')
-                elif key == 'usm_cceg':
-                    val = round((self.settings['homepage_masthead_users_count']*float(val))/100)
-                data[key] = val
-            # Update DB
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "UPDATE eg_whitelabel_client_meta SET meta_value=$1 WHERE client_id=$2 AND meta_key='homepage_masthead';"
-                    await connection.execute(q, escape.json_encode(data), self.eg_hosttable_prefix)
-            await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
-
-        elif action == 'header_background_color':
-            #getting data from frontend
-            header_color = self.get_body_argument(action)
-            # Update DB
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = '''
-                        INSERT INTO eg_whitelabel_client_meta(client_id, meta_key, meta_value)
-                        VALUES($1, 'custom_header_color_code', $2)
-                        ON CONFLICT(client_id, meta_key) DO UPDATE SET meta_value = $2;
-                        '''
-                    await connection.execute(q, self.eg_hosttable_prefix, header_color)
-            await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
-
-        elif action == 'homepage_black_strip':
-            if self.get_argument('save_final_json', None) is not None:
-                # save the final json for homepage black strip
-                exam_card_count = int(self.get_argument('exam_card_count'))
-                data = []
-                for idx in range(exam_card_count):
-                    url = self.get_body_argument("%s_url" % idx)
-                    name = self.get_body_argument("%s_name" % idx)
-                    tests_count = self.get_body_argument("%s_tests_count" % idx)
-                    image_url = self.get_body_argument("%s_image_url" % idx)
-                    ds = {
-                        "name": name,
-                        "url": url,
-                        "tests_count": tests_count,
-                        "image_url": image_url
-                    }
-                    data.append(ds)
-                file_abspath = os.getenv("HOMEPAGE_BLACK_STRIP_PATH") + "/%s.json" % self.eg_hosttable_prefix
-                saveJSONFile(file_abspath, data)
                 return self.write_api_response(1)
 
-        elif action == 'login_signup_img':
-            directory_location = saveImageFileUsingFileHandle('login_signup_images', self.eg_hosttable_prefix, self.request.files["login_signup_img"][0])
-            async with self.settings['pool'].acquire() as connection:
-                q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2"
-                previous_image_path = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_login_signup_img_path')
+            elif sub_action == "update_exam_show_article_individually":
+                # Update slide show article toggle value
+                l2_id = int(self.get_argument('l2_id'))
+                show_article_individually = bool(int(self.get_argument('show_article_individually', 0)))
 
-                async with connection.transaction():
-                    q = '''
-                        INSERT INTO eg_whitelabel_client_features(client_id, meta_key, meta_value)
-                        VALUES($1, 'ft_login_signup_img_path', $2)
-                        ON CONFLICT(client_id, meta_key) DO UPDATE SET meta_value = $2;
-                        '''
-                    if await connection.execute(q, self.eg_hosttable_prefix, directory_location):
-                        if previous_image_path:
-                            image_file_name = previous_image_path.split("/")[-1]
-                            deleteImageFileUsingIdFilename('login_signup_images', self.eg_hosttable_prefix, image_file_name)
-                        return self.write_api_response("", True, "Successfully Updated!")
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = "UPDATE eg_exams SET show_article_individually = $1 WHERE ID = $2;"
+                        await connection.execute(q, show_article_individually, l2_id)
+
+                        return self.write_api_response('', True, "Successfully Updated")
+
+            elif sub_action == 'update_article_order':
+                article_ordering_data = escape.json_decode(self.get_body_argument('article_ordering_data'))
+
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = "UPDATE eg_l2_exam_article_data SET popularity = $2, last_update = NOW() AT TIME ZONE 'UTC' WHERE ID = $1;"
+                        await connection.executemany(q, article_ordering_data)
+
+                self.write_api_response(1)
+
+            elif sub_action == 'update_faq':
+                if self.eg_hosttable_prefix != self.settings['whitelabel_priviledge_client_id']:
+                    raise HTTPError(403, "Not priviledged domain authenticated")
+
+                l2_id = int(self.get_body_argument('l2_id'))
+                faq_data = self.get_body_argument('faq_data')
+
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = "UPDATE eg_exams SET faq_data = $2 WHERE ID = $1 AND level = 2;"
+                        if await connection.execute(q, l2_id, faq_data):
+                            return self.write_api_response(1)
                 return self.write_api_response("", False, "Something went wrong, Try again later!")
 
-        elif action == 'login_signup_tag_line':
-            new_tag_line = self.get_body_argument('login_signup_tag_line')
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = '''
-                        INSERT INTO eg_whitelabel_client_features(client_id, meta_key, meta_value)
-                        VALUES($1, 'ft_login_signup_tag_line', $2)
-                        ON CONFLICT(client_id, meta_key) DO UPDATE SET meta_value = $2;
-                        '''
-                    if await connection.execute(q, self.eg_hosttable_prefix, new_tag_line):
-                        return self.write_api_response("", True, "Successfully Updated!")
-                return self.write_api_response("", False, "Something went wrong, Try again later!")
+        ##################### Customize Homepage #####################
+        elif action == "customize_homepage":
+            if sub_action == 'banner':
+                file_key = WEBSITE_CUSTOMIZATION_META_KEYS['homepage']['file_meta_keys']
+                non_file_keys = WEBSITE_CUSTOMIZATION_META_KEYS['homepage']['card_slider_banner']
+                # Aggregate data
+                data = dict()
+                for key in non_file_keys:
+                    data[key] = self.get_body_argument('%s_%s' % (sub_action, key))
+                form_file = self.request.files.get('%s_%s' % (sub_action, file_key))
+                if form_file:
+                    # If file is uploaded then old url has to be overwritten
+                    data[file_key] = saveFileUsingFileHandle(form_file[0])
+                else:
+                    # If no file is uploaded, use the old data that came back
+                    data[file_key] = self.get_body_argument('%s_%s' % (sub_action, file_key))
+                # Update DB
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = "UPDATE eg_whitelabel_client_meta SET meta_value=$1 WHERE client_id=$2 AND meta_key='homepage_banner';"
+                        await connection.execute(q, escape.json_encode(data), self.eg_hosttable_prefix)
+                await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
+
+            elif sub_action == 'homepage_title':
+                non_file_keys = WEBSITE_CUSTOMIZATION_META_KEYS['homepage']['meta']
+                homepage_title = self.get_body_argument(non_file_keys)
+                # Update DB
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = "UPDATE eg_whitelabel_client_meta SET meta_value=$1 WHERE client_id=$2 AND meta_key='homepage_title';"
+                        await connection.execute(q, homepage_title, self.eg_hosttable_prefix)
+                await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
+
+            elif sub_action == 'slider':
+                file_key = WEBSITE_CUSTOMIZATION_META_KEYS['homepage']['file_meta_keys']
+                non_file_keys = WEBSITE_CUSTOMIZATION_META_KEYS['homepage']['card_slider_banner']
+                # Aggregate data
+                data = []
+                indexes_present = self.get_body_argument('indexes_present')
+                # Keep max 10 slides
+                indexes_present = escape.json_decode(indexes_present)[:10]
+                # Aggregate data for these indexes
+                for idx_slider in indexes_present:
+                    temp = dict()
+                    for key in non_file_keys:
+                        temp[key] = self.get_body_argument('%s_%s_%s' % (sub_action, idx_slider, key))
+                    form_file = self.request.files.get('%s_%s_%s' % (sub_action, idx_slider, file_key))
+                    if form_file:
+                        # If file is uploaded then old url has to be overwritten
+                        temp[file_key] = saveFileUsingFileHandle(form_file[0])
+                    else:
+                        # If no file is uploaded, use the old data that came back
+                        temp[file_key] = self.get_body_argument('%s_%s_%s' % (sub_action, idx_slider, file_key))
+                    data.append(temp)
+                # Update DB
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = "UPDATE eg_whitelabel_client_meta SET meta_value=$1 WHERE client_id=$2 AND meta_key='homepage_slider';"
+                        await connection.execute(q, escape.json_encode(data), self.eg_hosttable_prefix)
+                await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
+
+            elif sub_action == 'masthead':
+                non_file_keys = WEBSITE_CUSTOMIZATION_META_KEYS['homepage']['masthead']
+                # Aggregate data
+                data = dict()
+                for key in non_file_keys:
+                    val = self.get_body_argument('%s_%s' % (sub_action, key))
+                    if key == 'background':
+                        val = val.split('-')
+                    elif key == 'usm_cceg':
+                        val = round((self.settings['homepage_masthead_users_count']*float(val))/100)
+                    data[key] = val
+                # Update DB
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = "UPDATE eg_whitelabel_client_meta SET meta_value=$1 WHERE client_id=$2 AND meta_key='homepage_masthead';"
+                        await connection.execute(q, escape.json_encode(data), self.eg_hosttable_prefix)
+                await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
+
+            elif sub_action == 'header_background_color':
+                #getting data from frontend
+                header_color = self.get_body_argument(sub_action)
+                # Update DB
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = '''
+                            INSERT INTO eg_whitelabel_client_meta(client_id, meta_key, meta_value)
+                            VALUES($1, 'custom_header_color_code', $2)
+                            ON CONFLICT(client_id, meta_key) DO UPDATE SET meta_value = $2;
+                            '''
+                        await connection.execute(q, self.eg_hosttable_prefix, header_color)
+                await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
+
+            elif sub_action == 'homepage_black_strip':
+                if self.get_argument('save_final_json', None) is not None:
+                    # save the final json for homepage black strip
+                    exam_card_count = int(self.get_argument('exam_card_count'))
+                    data = []
+                    for idx in range(exam_card_count):
+                        url = self.get_body_argument("%s_url" % idx)
+                        name = self.get_body_argument("%s_name" % idx)
+                        tests_count = self.get_body_argument("%s_tests_count" % idx)
+                        image_url = self.get_body_argument("%s_image_url" % idx)
+                        ds = {
+                            "name": name,
+                            "url": url,
+                            "tests_count": tests_count,
+                            "image_url": image_url
+                        }
+                        data.append(ds)
+                    file_abspath = os.getenv("HOMEPAGE_BLACK_STRIP_PATH") + "/%s.json" % self.eg_hosttable_prefix
+                    saveJSONFile(file_abspath, data)
+                    return self.write_api_response(1)
+
+        ##################### Customize Login Signup Page #####################
+        elif action == "customize_login_signup":
+            if sub_action == 'login_signup_img':
+                directory_location = saveImageFileUsingFileHandle('login_signup_images', self.eg_hosttable_prefix, self.request.files["login_signup_img"][0])
+                async with self.settings['pool'].acquire() as connection:
+                    q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2"
+                    previous_image_path = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_login_signup_img_path')
+
+                    async with connection.transaction():
+                        q = '''
+                            INSERT INTO eg_whitelabel_client_features(client_id, meta_key, meta_value)
+                            VALUES($1, 'ft_login_signup_img_path', $2)
+                            ON CONFLICT(client_id, meta_key) DO UPDATE SET meta_value = $2;
+                            '''
+                        if await connection.execute(q, self.eg_hosttable_prefix, directory_location):
+                            if previous_image_path:
+                                image_file_name = previous_image_path.split("/")[-1]
+                                deleteImageFileUsingIdFilename('login_signup_images', self.eg_hosttable_prefix, image_file_name)
+                            return self.write_api_response("", True, "Successfully Updated!")
+                    return self.write_api_response("", False, "Something went wrong, Try again later!")
+
+            elif sub_action == 'login_signup_tag_line':
+                new_tag_line = self.get_body_argument('login_signup_tag_line')
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = '''
+                            INSERT INTO eg_whitelabel_client_features(client_id, meta_key, meta_value)
+                            VALUES($1, 'ft_login_signup_tag_line', $2)
+                            ON CONFLICT(client_id, meta_key) DO UPDATE SET meta_value = $2;
+                            '''
+                        if await connection.execute(q, self.eg_hosttable_prefix, new_tag_line):
+                            return self.write_api_response("", True, "Successfully Updated!")
+                    return self.write_api_response("", False, "Something went wrong, Try again later!")
 
 
 class VideoCoursePackages(BaseHandler):
