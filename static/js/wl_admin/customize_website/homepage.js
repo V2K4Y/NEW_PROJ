@@ -16,7 +16,7 @@ function init() {
 }
 
 function resetTitleDetails() {
-    let url = "/wl_admin/customize_website/customize_web_pages?action=homepage_title";
+    let url = "/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=homepage_title";
     let card_id = "title";
 
     $.getJSON(url, function (json_data) {
@@ -29,7 +29,7 @@ function resetTitleDetails() {
 function sendTitleDetails() {
     $('#meta_submit').prop('disabled', true);
     let formData = new FormData($('#form_3')[0]);
-    let url = "/wl_admin/customize_website/customize_web_pages?action=homepage_title";
+    let url = "/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=homepage_title";
     $.ajax({
         type: 'POST',
         url: url,
@@ -61,7 +61,7 @@ function showHideMastheadBannerDetails (e) {
 }
 
 function resetMastheadDetails () {
-    let url = "/wl_admin/customize_website/customize_web_pages?action=masthead";
+    let url = "/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=masthead";
     $.getJSON(url, function (resp) {
         let json_data = JSON.parse(resp['meta']);
         
@@ -120,7 +120,7 @@ function sendMastheadDetails () {
     }
     // ##################################################################################
     // Send data
-    let url = "/wl_admin/customize_website/customize_web_pages?action=masthead";
+    let url = "/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=masthead";
     $.ajax({
         type: 'POST',
         url: url,
@@ -138,7 +138,7 @@ function sendMastheadDetails () {
 }
 
 function resetBannerDetails() {
-    let url = "/wl_admin/customize_website/customize_web_pages?action=banner";
+    let url = "/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=banner";
     let card_id = "banner";
     $.getJSON(url, function (json_data) {
         // Generate Slider element
@@ -151,7 +151,7 @@ function resetBannerDetails() {
 
 function sendBannerDetails() {
     let formData = new FormData($('#form_1')[0]);
-    let url = "/wl_admin/customize_website/customize_web_pages?action=banner";
+    let url = "/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=banner";
     $.ajax({
         type: 'POST',
         url: url,
@@ -169,7 +169,7 @@ function sendBannerDetails() {
 }
 
 function resetSliderDetails() {
-    let url = "/wl_admin/customize_website/customize_web_pages?action=slider";
+    let url = "/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=slider";
     let card_id = "slider";
     $.getJSON(url, function (json_data) {
         // Generate Slider element
@@ -191,7 +191,7 @@ function sendSliderDetails() {
         $('#slider .callout:last-child').remove();
     }
     let formData = new FormData($('#form_2')[0]);
-    let url = "/wl_admin/customize_website/customize_web_pages?action=slider";
+    let url = "/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=slider";
     // Send the index of sliders that are present
     let indexes_present = new Set()
     $.each($('#form_2').serializeArray(), function(_, node) {
@@ -380,7 +380,7 @@ function sendHeaderDetails() {
     $('#submit_header_color, #reset_header_color').prop('disabled', true);
     let formData = new FormData($('#form_4')[0]);
     // Send data
-    let url = "/wl_admin/customize_website/customize_web_pages?action=header_background_color";
+    let url = "/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=header_background_color";
     $.ajax({
         type: 'POST',
         url: url,
@@ -408,7 +408,7 @@ function preview_header_color () {
 }
 
 function resetHeaderDetails() {
-    let url = "/wl_admin/customize_website/customize_web_pages?action=header_background_color";
+    let url = "/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=header_background_color";
     $.getJSON(url, function (resp) {
         $("#header_background_color").val(resp.result.data);
         $("#color_preview_header").css('background-color', `${resp.result.data}`);

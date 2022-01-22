@@ -49,7 +49,7 @@ function listAllExistingL2Desc(page_id=1, show_after_update=true) {
         return request_ds;
     }
 
-    var url = `/wl_admin/customize_website/customize_web_pages?action=get_l2_single_desc&page=${page_id}`;
+    var url = `/wl_admin/customize_website/customize_web_pages?action=customize_exampage&sub_action=get_l2_single_desc&page=${page_id}`;
     let request_ds = generateRequestDS();
     request_ds['page'] = page_id;
     $.getJSON(url, request_ds, function (resp) {
@@ -204,7 +204,7 @@ function submitExtraexamDetails(l2_id, extra_data_keys, current_page) {
     };
     
     data['extra_exam_details'] = JSON.stringify(data['extra_exam_details']);
-    let url = `/wl_admin/customize_website/customize_web_pages?action=update_exam_rating_and_student_count`;
+    let url = `/wl_admin/customize_website/customize_web_pages?action=customize_exampage&sub_action=update_exam_rating_and_student_count`;
         $.post(url, data , function(response) {
             if(response.status) {
                 // generate alert after successful update   
@@ -568,7 +568,7 @@ function dataSubmit(page_edit=false, meta_edit=true, keys_edit=false) {
     let update_type = page_edit ? 1 : (meta_edit ? 2 : (keys_edit ? 3 : 0));
     formData.append('update_type', update_type);
 
-    let url = `/wl_admin/customize_website/customize_web_pages?action=update_exampage_details`;
+    let url = `/wl_admin/customize_website/customize_web_pages?action=customize_exampage&sub_action=update_exampage_details`;
     $.ajax({
         type: 'POST',
         url: url,
@@ -658,7 +658,7 @@ function submitArticleOrdering() {
     let enable_disable_btn_obj = $('.submit_article_order, #add_article');
     enable_disable_btn_obj.prop('disabled', true);
 
-    let url = `/wl_admin/customize_website/customize_web_pages?action=update_article_order`;
+    let url = `/wl_admin/customize_website/customize_web_pages?action=customize_exampage&sub_action=update_article_order`;
     $.post(url, {'article_ordering_data': JSON.stringify(hidden_article_ids_order)}, function(response) {
         if (response.status) {
             generateAlert(true, 'Updated Successfully');
@@ -689,7 +689,7 @@ function getPaginationArrayWithDots(current, last) {
 
 function showL2Description(l2_id, l2_name) {
     // When user clicks to show L2 description, then this function gets its URL and opens it in new window
-    var url = `/wl_admin/customize_website/customize_web_pages?action=get_l2_single_page_url&l2_id=${l2_id}&l2_name=${l2_name}`;
+    var url = `/wl_admin/customize_website/customize_web_pages?action=customize_exampage&sub_action=get_l2_single_page_url&l2_id=${l2_id}&l2_name=${l2_name}`;
     $.getJSON(url, function(resp) {
         var win = window.open(resp.result.data, '_blank');
         win.focus();
@@ -809,7 +809,7 @@ function removeInlineCssFromTextOnPasteEvent(el) {
 
 function getArticles(l2_id, l2_name) {
     // Get articles of the L2 id passed
-    let url = `/wl_admin/customize_website/customize_web_pages?action=get_articles_data&l2_id=${l2_id}`;
+    let url = `/wl_admin/customize_website/customize_web_pages?action=customize_exampage&sub_action=get_articles_data&l2_id=${l2_id}`;
     $.get(url, function(response) {
         if(response.status) {
             let articles_data = response.result.data.paged_results;
@@ -877,7 +877,7 @@ function getArticles(l2_id, l2_name) {
 
 function generateFaqAddEditModalContent(l2_id, l2_name) {
     l2_name = decodeStringToObject(l2_name);
-    let url = `/wl_admin/customize_website/customize_web_pages?action=get_faq_data&l2_id=${l2_id}`;
+    let url = `/wl_admin/customize_website/customize_web_pages?action=customize_exampage&sub_action=get_faq_data&l2_id=${l2_id}`;
     $.get(url, function(response) {
         if(response.status) {
             let all_faq_data = JSON.parse(response.result.data);
@@ -981,7 +981,7 @@ function submitFaqData(L2_id, L2_name) {
         all_faq_data.push([$(this).find("input").val(), $(this).find("textarea").val()]);
     });
 
-    let url = `/wl_admin/customize_website/customize_web_pages?action=update_faq`;
+    let url = `/wl_admin/customize_website/customize_web_pages?action=customize_exampage&sub_action=update_faq`;
     let data = {
         'l2_id': L2_id,
         'faq_data': JSON.stringify(all_faq_data)
@@ -1091,7 +1091,7 @@ function prepareArticleEditingCard(l2_id, article_id=null, getting_edited=false)
         $('#card_url_slug span span').html(URL_SLUG_PREFIX);
     }
     if(getting_edited) {
-        let url = `/wl_admin/customize_website/customize_web_pages?action=get_articles_data&article_id=${article_id}`;
+        let url = `/wl_admin/customize_website/customize_web_pages?action=customize_exampage&sub_action=get_articles_data&article_id=${article_id}`;
         $.get(url, function(response) {
             if(response.status) {
                 let article_data = response.result.data;
@@ -1126,7 +1126,7 @@ function prepareArticleEditingCard(l2_id, article_id=null, getting_edited=false)
 function showArticlesInSlide(obj, l2_id) {
     $(`#edit_l2_${l2_id}`).prop('disabled', true);
     let show_article_individually = obj.checked ? 1 : 0;
-    let url = `/wl_admin/customize_website/customize_web_pages?action=update_exam_show_article_individually&l2_id=${l2_id}&show_article_individually=${show_article_individually}`;
+    let url = `/wl_admin/customize_website/customize_web_pages?action=customize_exampage&sub_action=update_exam_show_article_individually&l2_id=${l2_id}&show_article_individually=${show_article_individually}`;
     $.post(url, function(response) {
         generateAlert(response.status, response.msg);
         $(`#edit_l2_${l2_id}`).prop('disabled', false);
@@ -1175,7 +1175,7 @@ function applytoUpdateAllSelectedCheckbox() {
     }
     if(article_visibility) {
         // Prepare for API call 
-        let url = `/wl_admin/customize_website/customize_web_pages?action=update_article_visibility_to_all`;
+        let url = `/wl_admin/customize_website/customize_web_pages?action=customize_exampage&sub_action=update_article_visibility_to_all`;
         let data = {
             'article_id_all': JSON.stringify(article_id_all),
             'article_visibility': article_visibility
@@ -1199,7 +1199,7 @@ function deleteArticle(article_id) {
     if(confirm("Do you really want to delete this Sub-Article?")) {
         let l2_id = $("#delete_btn").data('l2_id');
         let l2_name = $("#delete_btn").data('l2_name');
-        let url = `/wl_admin/customize_website/customize_web_pages?action=delete_article`;
+        let url = `/wl_admin/customize_website/customize_web_pages?action=customize_exampage&sub_action=delete_article`;
         let data = {
             'article_id': article_id
         };
@@ -1263,7 +1263,7 @@ function updateArticleVisibility(article_select) {
     if(article_visibility) {
         // Prepare for API call
         let article_id = $(article_select).parent().parent().children('input').val();
-        let url = `/wl_admin/customize_website/customize_web_pages?action=update_article_visibility&article_id=${article_id}&article_visibility=${article_visibility}`;
+        let url = `/wl_admin/customize_website/customize_web_pages?action=customize_exampage&sub_action=update_article_visibility&article_id=${article_id}&article_visibility=${article_visibility}`;
 
         $.post(url, function(response) {
             if(response.status) {
