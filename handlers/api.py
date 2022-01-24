@@ -7817,31 +7817,30 @@ class ManageBookQuery(BaseHandler):
             test_id = self.get_argument('test_id')
             
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT test_data FROM eg_book_data WHERE book_id = $1 AND test_id = $2;"
-                db_result_test_data = await connection.fetchrow(q, book_id, int(test_id))
+                q = "SELECT qdata FROM eg_tests WHERE ID = $1;"
+                qdata = await connection.fetchval(q, int(test_id))
 
                 q = "SELECT book_data_list FROM eg_book_details WHERE ID = $1;"
-                db_result_book_data_list = await connection.fetchval(q, book_id)
+                book_data_list = await connection.fetchval(q, book_id)
             
-            book_data_list = escape.json_decode(db_result_book_data_list)
+            book_data_list = escape.json_decode(book_data_list)
 
             for _, l5_details in book_data_list.items():
-                if str(test_id) in l5_details:
+                if test_id in l5_details:
                     supported_lang = l5_details[test_id]['supported_lang']
                     break
 
             question_string = ''
-            for _ in db_result_test_data:
-                if db_result_test_data:
-                    test_data = escape.json_decode(db_result_test_data['test_data'])
-                    total_processed_qno = 0
-                    for sec_idx, sec_detail in enumerate(test_data['qdata']['sec_details']):
-                        curr_sec_q_count = len(sec_detail['sec_questions'])
-                        total_processed_qno += curr_sec_q_count
-                        if question_number <= total_processed_qno:
-                            que_idx = curr_sec_q_count - (total_processed_qno - question_number)
-                            question_string = test_data['qdata']['sec_details'][sec_idx]['sec_questions'][que_idx]['que'][supported_lang]['q_string']
-                            break
+            if qdata is not None:
+                qdata = escape.json_decode(qdata)
+                total_processed_qno = 0
+                for sec_idx, sec_detail in enumerate(qdata['sec_details']):
+                    curr_sec_q_count = len(sec_detail['sec_questions'])
+                    total_processed_qno += curr_sec_q_count
+                    if question_number <= total_processed_qno:
+                        que_idx = curr_sec_q_count - (total_processed_qno - question_number)
+                        question_string = qdata['sec_details'][sec_idx]['sec_questions'][que_idx]['que'][supported_lang]['q_string']
+                        break
 
                 return self.write_api_response(question_string)
         else:
