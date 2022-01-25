@@ -986,19 +986,19 @@ function downloadManualAllottedCouponByBatch(batch_id, validity, coupon_group_na
             let table_body_html = "";
             $.each(json_data, function(idx, row) {
                 table_body_html += `
-                    <tr>
-                        <td >${idx+1}</td>
-                        <td>${row[0]}</td>
-                        <td>${row[1]}</td>
+                    <tr style="text-align: center;">
+                        <td style="border: 1px solid black;">${idx+1}</td>
+                        <td style="border: 1px solid black;">${row[0]}</td>
+                        <td style="border: 1px solid black;">${row[1]}</td>
                     </tr>`
             });
             table_html = `
-                <table>
+                <table style="min-width: 100%;">
                     <thead>
-                        <tr>
-                            <th>S. No.</th>
-                            <th>Coupon Code</th>
-                            <th>Validity(Days)</th>
+                        <tr style="text-align: center;">
+                            <th style="border: 1px solid black;">S. No.</th>
+                            <th style="border: 1px solid black;">Coupon Code</th>
+                            <th style="border: 1px solid black;">Validity(Days)</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -1016,19 +1016,14 @@ function downloadManualAllottedCouponByBatch(batch_id, validity, coupon_group_na
 }
 
 function exportHTMLToPDF(table_html, pdf_file_name) {
-    let pdf_obj = new jsPDF('p','pt', 'a4');
-    let specialElementHandlers = {
-        '#elementH': function (element, renderer) {
-            return true;
-        }
+    let pdf_data = {
+        margin: 1,
+        filename: pdf_file_name,
+        html2canvas: {scale: 2},
+        jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' },
+        pagebreak: {mode: 'avoid-all'}    // Added to fix issue in table at the end of every page.
     };
-    pdf_obj.fromHTML(table_html, 80, 30, {
-        width: 170,
-        autoSize: false,
-        'elementHandlers': specialElementHandlers
-    });
-    // Save the PDF
-    pdf_obj.save(pdf_file_name);
+    html2pdf().from(table_html).set(pdf_data).save();
 }
 
 function manualAllotCouponFormSubmit() {
