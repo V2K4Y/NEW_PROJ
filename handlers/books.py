@@ -193,8 +193,8 @@ class ManageBookDetails(BaseHandler):
 
                             if origin_book_id_for_cloning:
                                 q = '''
-                                    INSERT INTO eg_book_data (book_id, l3_id, l3_name, test_id, chapter_name, test_data, last_l3_updated_date)
-                                        SELECT $2, l3_id, l3_name, test_id, chapter_name, test_data, last_l3_updated_date
+                                    INSERT INTO eg_book_data (book_id, l3_id, l3_name, test_id, chapter_name, last_l3_updated_date)
+                                        SELECT $2, l3_id, l3_name, test_id, chapter_name, last_l3_updated_date
                                         FROM eg_book_data
                                         WHERE book_id = $1;
                                     '''
@@ -380,9 +380,13 @@ class ManageBookOperations(BaseHandler):
                 if book_id is not None:
                     book_id = int(book_id)
                     response_ds = []
+
                     async with self.settings['pool'].acquire() as connection:
-                        q = "SELECT ID AS chapter_id, book_id, l3_id, l3_name, test_id, chapter_name, test_data, generate_status FROM eg_book_data WHERE book_id = $1;"
+                        q = "SELECT ID AS chapter_id, book_id, l3_id, l3_name, test_id, chapter_name, generate_status FROM eg_book_data WHERE book_id = $1;"
                         book_test_data_list = await connection.fetch(q, book_id)
+                        test_ids = [_['test_id'] for _ in book_test_data_list]
+                        book_test_json_data = await services.dump_book_test_data_json.dumpTestJsonData(connection, test_ids)
+
                     for test_data_row in book_test_data_list:
                         test_data = {
                             'chapter_id': test_data_row['chapter_id'],
@@ -391,7 +395,7 @@ class ManageBookOperations(BaseHandler):
                             'l3_name': test_data_row['l3_name'],
                             'test_id': test_data_row['test_id'],
                             'chapter_name': test_data_row['chapter_name'],
-                            'test_data': test_data_row['test_data'],
+                            'test_data': book_test_json_data[test_data_row['test_id']],
                             'generate_status': test_data_row['generate_status']
                         }
                         response_ds.append(test_data)
@@ -635,8 +639,6 @@ class ManageBookOperations(BaseHandler):
                 book_id = int(tests_data_dict['book_id'])
                 tests_data = tests_data_dict['tests_data']
                 test_ids = [int(test_id) for test_id in tests_data.keys()]
-                async with self.settings['pool'].acquire() as connection:
-                    book_test_json_data = await services.dump_book_test_data_json.dumpTestJsonData(connection, test_ids)
                 data = list()
                 for test_id in tests_data:
                     chapter_name = tests_data[test_id]['chapter_name']
@@ -644,15 +646,14 @@ class ManageBookOperations(BaseHandler):
                     l3_name = tests_data[test_id]['l3_name']
                     generate_status = tests_data[test_id]['generate_status']
                     test_id = int(test_id)
-                    test_data = escape.json_encode(book_test_json_data[test_id])
-                    data.append([book_id, l3_id, l3_name, test_id, chapter_name, test_data, generate_status])
+                    data.append([book_id, l3_id, l3_name, test_id, chapter_name, generate_status])
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
                         q = '''
-                            INSERT INTO eg_book_data (book_id, l3_id, l3_name, test_id, chapter_name, test_data, generate_status) 
-                            VALUES ($1, $2, $3, $4, $5, $6, $7)
+                            INSERT INTO eg_book_data (book_id, l3_id, l3_name, test_id, chapter_name, generate_status) 
+                            VALUES ($1, $2, $3, $4, $5, $6)
                             ON CONFLICT(book_id, test_id) DO UPDATE
-                            SET l3_id = $2, l3_name = $3, chapter_name = $5, test_data = $6, generate_status = $7;
+                            SET l3_id = $2, l3_name = $3, chapter_name = $5, generate_status = $6;
                             '''
                         await connection.executemany(q, data)
                         q = '''
