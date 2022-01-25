@@ -1,4 +1,5 @@
 from tornado.web import escape
+from random import uniform, randint
 
 
 async def dumpTestJsonData(connection, test_ids):
@@ -10,7 +11,7 @@ async def dumpTestJsonData(connection, test_ids):
         WHERE ID = ANY($1::INT[]);
         '''
     db_result_test_data = await connection.fetch(q, test_ids)
-    test_insight_data = await dumpTestInsightData(connection, test_ids)
+    test_score_data = await getTestScoreData(connection, test_ids)
     for test in db_result_test_data:
         test_id = test['id']
         test_json_data[test_id] = dict()
@@ -18,43 +19,49 @@ async def dumpTestJsonData(connection, test_ids):
         test_json_data[test_id]['answer'] = escape.json_decode(test['answer'])
         test_json_data[test_id]['sol_passage'] = test['sol_passage'] if test['sol_passage'] else dict()
 
+        sect_data = escape.json_decode(test['sect_data'])
+        test_score_data[test_id]['total_marks'] = sum([sect_data[_]['max_marks'] for _ in sect_data])
+        test_json_data[test_id]['test-score-data'] = test_score_data[test_id]
+
+    test_ids_to_create_random_insight = []
+    for test_id in test_score_data:
+        total_marks = test_score_data[test_id]['total_marks']
+        if test_score_data[test_id]['toppers_score'] <= (total_marks * 15) / 100:
+            test_score_data[test_id]['toppers_score'] = int((total_marks * randint(55, 75)) / 100)
+            test_ids_to_create_random_insight.append(test_id)
+    
+    test_insight_data = await dumpTestInsightData(connection, test_ids, test_ids_to_create_random_insight)
+    for test_id in test_json_data:
         if test_id in test_insight_data:
             test_json_data[test_id]['test-insight'] = test_insight_data[test_id]
 
-        test_score_data = await getTestScoreData(connection, test_id)
-
-        sect_data = escape.json_decode(test['sect_data'])
-        test_score_data['total_marks'] = sum([sect_data[_]['max_marks'] for _ in sect_data])
-        test_json_data[test_id]['test-score-data'] = test_score_data
     return test_json_data
 
-
-async def getTestScoreData(connection, test_id):
-    score_arr = []
+async def getTestScoreData(connection, test_ids):
     q = '''
-        SELECT AVG(marks_scored) AS average_score, MAX(marks_scored) AS toppers_score
+        SELECT test_id, AVG(marks_scored) AS average_score, MAX(marks_scored) AS toppers_score
         FROM eg_1_ranker 
-        WHERE test_id = $1 
+        WHERE test_id = ANY($1::INT[])
+        GROUP BY test_id;
         '''
-    score_data = dict((await connection.fetch(q, test_id))[0])
-    average_score = score_data['average_score']
-    if average_score is None:
-        average_score = 0
-    toppers_score = score_data['toppers_score']
-    if toppers_score is None:
-        toppers_score = 0
-    test_score_data = {
-                        'average_score' : round(average_score),
-                        'toppers_score' : round(toppers_score)
-                        }
+    db_result_score_data = await connection.fetch(q, [test_ids])
+
+    test_score_data = dict()
+    for score_data in db_result_score_data:
+        average_score = score_data['average_score'] if score_data['average_score'] is not None else 0
+        toppers_score = score_data['toppers_score'] if score_data['toppers_score'] is not None else 0
+        test_score_data[score_data['test_id']] = {
+            'average_score': round(average_score),
+            'toppers_score': round(toppers_score)
+        }
     return test_score_data
 
 
-async def dumpTestInsightData(connection, test_ids):
+async def dumpTestInsightData(connection, test_ids, test_ids_to_create_random_insight):
     test_insight_data = dict()
     overall_l5_insight = dict()
 
-    q = "SELECT ID, test_name, qdata FROM eg_tests WHERE ID = ANY($1::int[]) ORDER BY ID;"
+    q = "SELECT ID, test_name, qdata FROM eg_tests WHERE ID = ANY($1::INT[]) ORDER BY ID;"
     l5_data_array = await connection.fetch(q, test_ids)
 
     for l5_data in l5_data_array:
@@ -69,7 +76,9 @@ async def dumpTestInsightData(connection, test_ids):
                 insight_ds[sec['sec_id']]['sec_questions'][que['qid']] = {
                     'q_string': que['que'][lang_key]['q_string'],
                     'marked_correct': 0,
-                    'marked_wrong': 0
+                    'marked_wrong': 0,
+                    'qd_id': que.get('qd_id', '0'),     # If question difficulty is not available then we treat that question as easy question
+                    'neg_marks': que.get('neg_marks')
                 }
         overall_l5_insight[l5_data['id']] = {
             'test_id': test_id,
@@ -83,10 +92,11 @@ async def dumpTestInsightData(connection, test_ids):
         SELECT test_id, report_insight 
         FROM eg_1_user_report UR 
         INNER JOIN eg_1_users AS EU ON EU.ID = UR.user_id 
-        WHERE UR.test_id = ANY($1::int[]) AND EU.access_level = 9
+        WHERE UR.test_id = ANY($1::INT[]) AND EU.access_level = 9;
         '''
 
-    reports = await connection.fetch(q, test_ids)
+    test_ids_to_fetch_report_from_db = list(set(test_ids).difference(test_ids_to_create_random_insight))
+    reports = await connection.fetch(q, test_ids_to_fetch_report_from_db)
     # Prepare analytics DS
     for rep in reports:
         # Read report data
@@ -109,18 +119,58 @@ async def dumpTestInsightData(connection, test_ids):
                     curr_l5_handle['insight_ds'][sec_id]['sec_questions'][que_id][key] += 1
         curr_l5_handle['l5_attempted_count'] += 1
 
+    '''
+    qd_id_and_percent_skipped_and_percent_correct_range_mapping contains the percent range for correct and skipped question to randomize the analytocal data.
+    Here we mention the range according to the question difficulty.
+    The mapping of question difficulty is as below:
+        1. Easy   : 0
+        2. Medium : 1
+        3. Hard   : 2
+    Notes:
+        We defined the two types of range for skipped question. If question has negative marks then `neg_marks_available` key will be used,
+        otherwise `neg_marks_unavailable` key will be used.
+    '''
+    qd_id_and_percent_skipped_and_percent_correct_range_mapping = {
+        'correct': {                        # case correct submitted answer
+            '0': (76, 95),                  # For easy level question 
+            '1': (34, 70),                  # For medium level question
+            '2': (5, 33)                    # For hard level question
+        },
+        'skipped': {                        # case skipped question
+            'neg_marks_available' : {
+                '0': (30, 49),              # For easy level question
+                '1': (50, 69),              # For medium level question
+                '2': (70, 90)               # For hard level question
+            },
+            'neg_marks_unavailable' : {
+                '0': (0, 0),                # For easy level question
+                '1': (1, 2),                # For medium level question
+                '2': (3, 5)                 # For hard level question
+            }
+        }
+    }
     # Dump analytics
     for test_id in overall_l5_insight:
         l5_insight_data = overall_l5_insight[test_id]
-        if l5_insight_data['l5_attempted_count'] == 0:
-            continue
         qno = 1
         final_data_arr = dict()
         for sec_id, sec_data in l5_insight_data['insight_ds'].items():
             for q_idx, que in enumerate(sec_data['sec_questions'].values()):
-                percent_correct = round(que['marked_correct'] / l5_insight_data['l5_attempted_count'] * 100, 2)
-                percent_wrong = round(que['marked_wrong'] / l5_insight_data['l5_attempted_count'] * 100, 2)
-                percent_skipped = round(100 - percent_correct - percent_wrong, 2)
+                if test_id in test_ids_to_create_random_insight:
+                    if que['neg_marks']:
+                        percent_skipped_range = qd_id_and_percent_skipped_and_percent_correct_range_mapping['skipped']['neg_marks_available'][que['qd_id']]
+                    else:
+                        percent_skipped_range = qd_id_and_percent_skipped_and_percent_correct_range_mapping['skipped']['neg_marks_unavailable'][que['qd_id']]
+                    percent_skipped = round(uniform(*percent_skipped_range), 2)
+
+                    percent_correct_range = qd_id_and_percent_skipped_and_percent_correct_range_mapping['correct'][que['qd_id']]
+                    percent_correct = round(((100 - percent_skipped) * uniform(*percent_correct_range)) / 100, 2)
+
+                    percent_wrong = round(100 - percent_skipped - percent_correct, 2)
+                else:
+                    percent_correct = round(que['marked_correct'] / l5_insight_data['l5_attempted_count'] * 100, 2)
+                    percent_wrong = round(que['marked_wrong'] / l5_insight_data['l5_attempted_count'] * 100, 2)
+                    percent_skipped = round(100 - percent_correct - percent_wrong, 2)
                 final_data_arr[qno] = [percent_correct, percent_wrong, percent_skipped]
                 qno += 1
         test_insight_data[test_id] = final_data_arr
