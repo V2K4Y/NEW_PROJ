@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en-US" prefix="og: http://ogp.me/ns#">
+
+<head>
+    <base href="/">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="" />
+
+    <meta name="author" content="{{ r_data['name_brand'] }}" />
+    <meta name="language" content="English" />
+    <link href='https://fonts.googleapis.com/css?family=Poppins' rel='stylesheet'>
+    
+
+
+    
+    
+
+    <link rel="manifest" href="/whitelabel-manifest.json">
+
+    
+    <link defer rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto|Roboto Slab|PT+Sans|Montserrat"
+        media="print" onload="this.media='all'">
+    <link defer rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
+    <link defer rel="stylesheet" href="https://use.fontawesome.com/releases/v5.12.1/css/all.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+    <script defer
+        src="/static/node_modules/jquery-cookie/jquery-cookie.min.js?v=23d834419c7ccced820e192be7081228"></script>
+    <script defer src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/js/bootstrap.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular.min.js" defer></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular-animate.min.js" defer></script>
+    <script defer type="text/javascript"
+        src="/static/node_modules/lozad/lozad.min.js?v=dc99de0e57cfb5b77a5fea9bf7c8adaa"></script>
+    <script type="text/javascript"></script>
+    <link rel="stylesheet" href="/static/cdi_iprep/css/base.css?v=f5ff04346ca48ef8f54c96cbb1d976c5">
+    <script src="/static/cdi_iprep/js/menu_desktop.js?v=0299a30cb242d6c9fc5394e73c416345" defer></script>
+
+    <title>{{ data['L0_name'] }} &#8211; {{ r_data['name_brand'] }}</title>
+
+    <link rel="stylesheet" href="/static/cdi_iprep/css/ecatalog_L0Single.css?v=222e649560625e72e924238f9957b7c2">
+    <script src="/static/cdi_iprep/js/ecatalog_L0Single.js?v=974cbd57bbc87948c1594817c07eb0db" defer></script>
+
+    <style>
+        input[type=text] {
+            color: #9e9e9e !important;
+            border-color: #c9c9c9 !important;
+        }
+
+        input[type=text]::placeholder {
+            color: #9e9e9e !important;
+        }
+    </style>
+
+</head>
+
+<body ng-app="TestSeries">
+
+    
+    <content>
+        <div id="ajaxLoadingSignUpBase" class="update_loading">
+            <img src="/static/images/gif/loading.gif?v=aa73183f96aa5e6acf1ed11f76680221" alt="loader_img" />
+        </div>
+
+        <div class="slct_exam_Page" ng-controller="SingleCtrl" ng-init="load()">
+            <div ng-if="ajaxLoading" class="update_loading">
+                <div style="display: flex; justify-content: center; align-items: center;"><img
+                        src="/static/images/gif/loading.gif?v=aa73183f96aa5e6acf1ed11f76680221" alt="loader_img" />
+                </div>
+            </div>
+            <div class="Ts_headerFull_W">
+                <nav class="navbar navbar-default TsH_Navigation"
+                    style="position: fixed; width: 100%; z-index: 99999; border-bottom: 1px solid #E6E6E6;"
+                    id="Tst_Fixed_navbar">
+                    <div class="TsH_toolbar">
+                        <div class="TsH_logo_image">
+                            <a target="_self" href="/">
+                                <span class="lg_logPopup_Logo" style="display: block;background: url(/static/cdi_iprep/images/logo.svg) no-repeat;
+                                 height: 50px;background-size: contain;background-position: center;"></span>
+                            </a>
+
+                        </div>
+
+                        <div class="TsH_rightMenu_nav">
+                            <ul class="nav navbar-nav navbar-right TsH_rgtMenu_link"
+                                style="margin-right: -75%; display: none;">
+
+                                <li class=" TsH_text_seprator " ng-show="!isLoggedIn()">
+                                    <a target="_self" ng-href="{{! createLogin() }}"><span class="TsH_login "><span
+                                                class="lang" key="login">Login</span></span></a>
+
+                                    <a id="signup_button" target="_self" ng-href="{{! createSignup() }}"> <span
+                                            class="TsH_signUp"><span class="lang" key="signup">Signup</span></span></a>
+
+                                </li>
+                                <li class=" TsH_text_seprator  TsH_prof" ng-show="isLoggedIn()"><a><img
+                                            data-src="/static/images/user_profile.png?v=9f51801bc14935ca1592910132e11888"
+                                            class="img-responsive lozad"><span ng-bind="root_user_data.name"></span> <i
+                                            class="fa fa-angle-down"></i> </a>
+                                    <ul class="TsH_prof_Mmenu">
+                                        <li><a target="_self" href="/my_profile"><i class="fa fa-clone"
+                                                    aria-hidden="true"></i><span class="lang" key="myprofile"
+                                                    style="margin-left:10px;">My Profile</span></a> </li>
+                                        <li id="admin_li" ng-show="root_user_data && root_user_data.level < 9"><a
+                                                target="_self" href="/wl_admin"><i class="fa fa-user-secret"
+                                                    aria-hidden="true"></i><span class="lang" key="admin"
+                                                    style="margin-left:10px;">Admin Panel</span></a> </li>
+                                        <li onclick="delete_cookie('vle_buy_package')"><a target="_self" href="/logout"
+                                                onclick="Moengage.destroy_session();"><i class="fas fa-sign-out-alt"
+                                                    aria-hidden="true"></i><span class="lang" key="logout"
+                                                    style="margin-left:10px;">Logout</span></a></li>
+                                    </ul>
+                                </li>
+
+                            </ul>
+                        </div>
+                    </div>
+                </nav>
+            </div>
+            
+            
+            
+            <div class="container">
+                <div class="row add_margin_buttom">
+                    <div class="col-xs-12 col-sm-12 col-md-12">
+                        <h1 class="slct_exam_heading">{{ data['L0_name'] }}</h1>
+                        <div class="slct_exam_border_line"></div>
+                    </div>
+                    <div class="col-xs-12 col-sm-12 col-md-12">
+                        <a ng-repeat="x in allData" target="_self" ng-href="{{!x.url}}">
+                            <span class="slct_exam_series_exam">
+                                <span class="tst_exam_center">
+                                    <h4 title="{{!x.name}}" ng-bind="x.name"></h4>
+                                </span>
+                            </span>
+                        </a>
+                    </div>
+                    <div ng-if="whitelabel_priviledge_client" class="col-xs-12 col-sm-12 col-md-12">
+                        <a href="https://docs.google.com/forms/d/e/1FAIpQLSca_FQfSHGPAm0Ue9gS8mI4KUB1JVM9dD0RH4WOB1-NAvhALg/viewform"
+                            target="_blank"><img class="img-responsive"
+                                src="/static/images/post-exam-requirements.png?v=1a4cba62c5d152972acca03911484409" /></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+    </content>
+    <script src="/static/js/multislider.js?v=4ae0bbca19886e8c435b66b4b915df2b"></script>
+
+    <script>
+        jQuery(document).ready(function ($) {
+            const observer = lozad();
+            observer.observe();
+            $("head").append(`<link rel="canonical" href="${location.origin + location.pathname}">`);
+            $(".TS_Search_Modal_head").show();
+            $(".testS_examSearch_list").show();
+            $("#admin_li").css('display', 'block');
+            $(".alert_container").css('display', 'table-cell');
+            $(".TsH_examSearch_list").show();
+            $(".TsH_text_seprator").show();
+
+            $(window).bind('scroll', function (e) {
+                var navHeight = $(window).height() - 70;
+                if ($(window).scrollTop() > 100) {
+                    $('#Tst_Fixed_navbar').addClass('fixed-header');
+                }
+                else {
+                    $('#Tst_Fixed_navbar').removeClass('fixed-header');
+                }
+            });
+        });
+
+        function get_cookie(name) {
+            return document.cookie.split(';').some(c => {
+                return c.trim().startsWith(name + '=');
+            });
+        }
+        function delete_cookie(name) {
+            if (get_cookie(name)) {
+                document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:01 GMT";
+            }
+        }
+    </script>
+
+    <script>
+        let url_all_params = new URLSearchParams(window.location.search);
+
+        // Get cookie
+        function getCookieValueByName(cookie_name) {
+            // Split cookie string and get all individual name=value pairs in an array
+            let cookie_arr = document.cookie.split(";");
+            // Loop through the array elements
+            for (let i = 0; i < cookie_arr.length; i++) {
+                let cookie_pair = cookie_arr[i].split("=");
+                // Removing whitespace at the beginning of the cookie name and compare it with the given string
+                if (cookie_name == cookie_pair[0].trim()) {
+                    // Decode the cookie value and return
+                    return decodeURIComponent(cookie_pair[1]);
+                }
+            }
+            // Return null if not found
+            return null;
+        }
+
+        function deleteCookie(name) {
+            if (getCookieValueByName(name)) {
+                document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:01 GMT";
+            }
+        }
+
+        function getUserProfileData() {
+            return $.get("/api/v2/mytests/profilecard");
+        }
+
+        // Set user profile picture
+        if (getCookieValueByName('eg_user')) {
+            $('.TsH_rightMenu_nav .TsH_prof img').removeAttr("data-src");
+            if (getCookieValueByName('profile_img_url')) {
+                $('.TsH_rightMenu_nav .TsH_prof img').attr("src", getCookieValueByName('profile_img_url'));
+            }
+            else {
+                getUserProfileData().done(function (response) {
+                    let profile_img_url = response.result.data.profile_image;
+                    $('.TsH_rightMenu_nav .TsH_prof img').attr("src", profile_img_url);
+                    $.cookie("profile_img_url", profile_img_url, { path: "/", secure: true });
+                });
+            }
+        } else {
+            deleteCookie('profile_img_url');
+        }
+
+        function isMobile() {
+            let check = false;
+            // For more info go ref: https://stackoverflow.com/questions/11381673/detecting-a-mobile-browser
+            (function (a) { if (/(android|bb\d+|meego).+mobile|avantgo|bada\/|blackberry|blazer|compal|elaine|fennec|hiptop|iemobile|ip(hone|od)|iris|kindle|lge |maemo|midp|mmp|mobile.+firefox|netfront|opera m(ob|in)i|palm( os)?|phone|p(ixi|re)\/|plucker|pocket|psp|series(4|6)0|symbian|treo|up\.(browser|link)|vodafone|wap|windows ce|xda|xiino|android|ipad|playbook|silk/i.test(a) || /1207|6310|6590|3gso|4thp|50[1-6]i|770s|802s|a wa|abac|ac(er|oo|s\-)|ai(ko|rn)|al(av|ca|co)|amoi|an(ex|ny|yw)|aptu|ar(ch|go)|as(te|us)|attw|au(di|\-m|r |s )|avan|be(ck|ll|nq)|bi(lb|rd)|bl(ac|az)|br(e|v)w|bumb|bw\-(n|u)|c55\/|capi|ccwa|cdm\-|cell|chtm|cldc|cmd\-|co(mp|nd)|craw|da(it|ll|ng)|dbte|dc\-s|devi|dica|dmob|do(c|p)o|ds(12|\-d)|el(49|ai)|em(l2|ul)|er(ic|k0)|esl8|ez([4-7]0|os|wa|ze)|fetc|fly(\-|_)|g1 u|g560|gene|gf\-5|g\-mo|go(\.w|od)|gr(ad|un)|haie|hcit|hd\-(m|p|t)|hei\-|hi(pt|ta)|hp( i|ip)|hs\-c|ht(c(\-| |_|a|g|p|s|t)|tp)|hu(aw|tc)|i\-(20|go|ma)|i230|iac( |\-|\/)|ibro|idea|ig01|ikom|im1k|inno|ipaq|iris|ja(t|v)a|jbro|jemu|jigs|kddi|keji|kgt( |\/)|klon|kpt |kwc\-|kyo(c|k)|le(no|xi)|lg( g|\/(k|l|u)|50|54|\-[a-w])|libw|lynx|m1\-w|m3ga|m50\/|ma(te|ui|xo)|mc(01|21|ca)|m\-cr|me(rc|ri)|mi(o8|oa|ts)|mmef|mo(01|02|bi|de|do|t(\-| |o|v)|zz)|mt(50|p1|v )|mwbp|mywa|n10[0-2]|n20[2-3]|n30(0|2)|n50(0|2|5)|n7(0(0|1)|10)|ne((c|m)\-|on|tf|wf|wg|wt)|nok(6|i)|nzph|o2im|op(ti|wv)|oran|owg1|p800|pan(a|d|t)|pdxg|pg(13|\-([1-8]|c))|phil|pire|pl(ay|uc)|pn\-2|po(ck|rt|se)|prox|psio|pt\-g|qa\-a|qc(07|12|21|32|60|\-[2-7]|i\-)|qtek|r380|r600|raks|rim9|ro(ve|zo)|s55\/|sa(ge|ma|mm|ms|ny|va)|sc(01|h\-|oo|p\-)|sdk\/|se(c(\-|0|1)|47|mc|nd|ri)|sgh\-|shar|sie(\-|m)|sk\-0|sl(45|id)|sm(al|ar|b3|it|t5)|so(ft|ny)|sp(01|h\-|v\-|v )|sy(01|mb)|t2(18|50)|t6(00|10|18)|ta(gt|lk)|tcl\-|tdg\-|tel(i|m)|tim\-|t\-mo|to(pl|sh)|ts(70|m\-|m3|m5)|tx\-9|up(\.b|g1|si)|utst|v400|v750|veri|vi(rg|te)|vk(40|5[0-3]|\-v)|vm40|voda|vulc|vx(52|53|60|61|70|80|81|83|85|98)|w3c(\-| )|webc|whit|wi(g |nc|nw)|wmlb|wonu|x700|yas\-|your|zeto|zte\-/i.test(a.substr(0, 4))) check = true; })(navigator.userAgent || navigator.vendor || window.opera);
+            return check;
+        }
+
+        // function to decode and get query argument in url based on key, if present
+        function getUrlArgument(arg) {
+            var vars = {};
+            var parts = window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function (m, key, value) {
+                vars[key] = value;
+            });
+            if (arg in vars) {
+                return decodeURIComponent(vars[arg]);
+            }
+            return "";
+        }
+
+    </script>
+    <script>
+        // This constant variable is used to check that current client is priviledged client or not.
+        const WHITELABEL_PRIVILEDGE_CLIENT = false;
+        // This is done to add separator between footer items like Disclaimer, Terms & Conditions, etc
+        $.each($(".eg_copyright_link li").not(":last"), function (index, elem) {
+            $(elem).append('<span class="dividers">|</span>');
+        });
+    </script>
+</body>
+
+</html>

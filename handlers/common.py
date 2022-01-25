@@ -163,7 +163,10 @@ class ECatalog_L0Single(BaseHandler):
             if self.isMobile():
                 self.render('mobile/ecatalog_L0Single.html', data=data, r_data=self.eg_hosttable_meta)
             else:
-                self.render('ecatalog_L0Single.html', data=data, r_data=self.eg_hosttable_meta)
+                if self.eg_hosttable_prefix == 369:
+                    self.render('cdi_iprep/ecatalog_L0Single.html', data=data, r_data=self.eg_hosttable_meta)
+                else:
+                    self.render('ecatalog_L0Single.html', data=data, r_data=self.eg_hosttable_meta)
         else:
             return self.settings['default_handler_class'].get(self) # Explicitly generating 404 page
 
