@@ -71,6 +71,7 @@ function getWCtable(page_id=1, text=null) {
                 <th>Allow Dynamic Test Creation</th>
                 <th>Show News and Current Affairs</th>
                 <th>Allow Live Classes</th>
+                <th>Allow Live Class Recording</th>
                 <!--<th>Allow Test Report PDF Download</th>-->
             </tr>
             `;
@@ -107,6 +108,7 @@ function getWCtable(page_id=1, text=null) {
                         <td><input type="checkbox" name="ft_dynamic_test_creation" onclick="submitForm(this, true, true)" ${'ft_dynamic_test_creation' in dt[10] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_show_news_and_current_affairs" onclick="submitForm(this, true, true)" ${'ft_show_news_and_current_affairs' in dt[10] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_allow_live_classes" onclick="submitAllowedLiveClassesCount(this)" ${'ft_allow_live_classes' in dt[10] ? 'checked':''}></td>
+                        <td><input type="checkbox" name="ft_allow_live_class_recording" onclick="submitForm(this, true, true)" ${'ft_allow_live_class_recording' in dt[10] ? 'checked':''}></td>
                         <!--<td><input type="checkbox" name="ft_allow_test_report_pdf" onclick="submitForm(this, true, true)" ${'ft_allow_test_report_pdf' in dt[10] ? 'checked':''}></td>-->
                     </tr>`;
             });
