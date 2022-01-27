@@ -24,13 +24,13 @@
 
 {% block main %}
 <div class="row justify-content-center">
-    <div class="col-md-10 col-sm-10">
+    <div class="col-md-11 col-sm-12">
         <div class="card">
             <div class="card-header">
                 <i class="fa fa-align-justify"></i>
                 <b>Background Image</b>
             </div>
-            <form class="form-horizontal" action="" method="post" enctype="multipart/form-data" id="form_background_img">
+            <form class="form-horizontal" id="form_background_img">
                 <div class="card-body">
                     <div class="form-group row">
                         <label class="col-md-2 col-form-label" for="text-input">Image</label>
@@ -55,13 +55,13 @@
             </form>
         </div>
     </div>
-    <div class="col-md-10 col-sm-10">
+    <div class="col-md-11 col-sm-12">
         <div class="card">
             <div class="card-header">
                 <i class="fa fa-align-justify"></i>
                 <b>Login/Signup Tag Line</b>
             </div>
-            <form class="form-horizontal" action="" method="post" enctype="multipart/form-data" id="form_tagline">
+            <form class="form-horizontal" id="form_tagline">
                 <div class="card-body">
                     <div class="form-group row">
                         <label class="col-md-2 col-form-label" for="text-input">Tag Line</label>
@@ -74,6 +74,35 @@
                 <div class="card-footer">
                     <button class="btn btn-sm btn-primary" type="button" onclick="submitTaglineText();"><i class="fa fa-dot-circle-o"></i> Submit</button>
                     <button class="btn btn-sm btn-danger" type="button" onclick="resetLoginSignupText();"><i class="fa fa-ban"></i> Reset</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="col-md-11 col-sm-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <b>Enable/Disable Signup</b>
+            </div>
+            <form class="form-horizontal">
+                <div class="card-body">
+                    <div class="form-group row">
+                        <label class="col-md-2 col-form-label" id="enable_disable_signup_label" for="text-input">Disable Signup</label>
+                        <div class="col-md-10">
+                            <label class="switch-sm switch-label switch-pill switch-primary mt-2">
+                                <input class="switch-input" type="checkbox" id="enable_disable_signup" name="enable_disable_signup">
+                                <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
+                            </label>
+                            <input type="text" id="previous_enable_disable_status" hidden>
+                            <div class="small text-muted">Show/Hide signup button from the portal.</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button class="btn btn-sm btn-primary" type="button" id="enable_disable_signup_submit_btn" onclick="enableDisableSignupButton();">
+                        <i class="fa fa-dot-circle-o"></i> Submit</button>
+                    <button class="btn btn-sm btn-danger" type="button" onclick="resetCheckboxForEnableDisableSignup();">
+                        <i class="fa fa-ban"></i> Reset</button>
                 </div>
             </form>
         </div>

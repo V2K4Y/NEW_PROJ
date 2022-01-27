@@ -1986,6 +1986,10 @@ Currently below are the defined feature keys:
         Idea:
             Presence of this key in this table would allow to create & update sitemap of the wl_client.
             This key is added to table when client Import or Unsubscribe exams from wl_admin panel.
+
+    • ft_disable_signup
+        Idea:
+            Presence of this key in this table would allow client to enable or disable signup option at their portal.
 '''
 eg_whitelabel_client_features = '''
 CREATE TABLE eg_whitelabel_client_features (

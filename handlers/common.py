@@ -63,8 +63,10 @@ class Signup(BaseHandler):
             # If user already logged in, redirect to homepage
             if self.current_user is not None:
                 return self.redirect("/")
-            singup_not_allowed_client_id = 740
-            if self.eg_hosttable_prefix == singup_not_allowed_client_id:
+            async with self.settings['pool'].acquire() as connection:
+                q = 'SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;'
+                db_result_check_signup_disabled = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_disable_signup')
+            if db_result_check_signup_disabled:
                 current_url = self.request.uri
                 # Replace the base url with login
                 url = current_url.replace(current_url.split('?')[0], "/login")
@@ -663,9 +665,11 @@ class LiveClasses(BaseHandler):
 # Buy exam package
 
 class PackageDetails(BaseHandler):
-    def get(self, pack_id):
-        allow_only_logged_in_user_client_id = 740
-        if (self.eg_hosttable_meta['payu_exclusive'] or self.eg_hosttable_prefix == allow_only_logged_in_user_client_id) and not self.current_user:
+    async def get(self, pack_id):
+        async with self.settings['pool'].acquire() as connection:
+            q = 'SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;'
+            db_result_check_signup_disabled = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_disable_signup')
+        if (self.eg_hosttable_meta['payu_exclusive'] or db_result_check_signup_disabled) and not self.current_user:
             # For payu_exclusive client, old payment page is used. Hence user should be signed in.
             url = self.get_login_url()
             next_url = self.request.uri

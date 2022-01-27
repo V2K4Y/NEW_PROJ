@@ -10621,6 +10621,7 @@ class CustomizeWebPages(BaseHandler):
                     }
                     return self.write_api_response(return_ds)
 
+
         ##################### Customize Login Signup Page #####################
         elif action == "customize_login_signup":
             if sub_action == 'get_login_signup_image':
@@ -10638,6 +10639,12 @@ class CustomizeWebPages(BaseHandler):
                 if tag_line is not None:
                     return self.write_api_response(tag_line)
                 return self.write_api_response('', False, "Tag line not found!")
+
+            elif sub_action == 'get_disable_signup_status':
+                async with self.settings['pool'].acquire() as connection:
+                    q = "SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_disable_signup';"
+                    disable_signup_status = await connection.fetchval(q, self.eg_hosttable_prefix)
+                    return self.write_api_response(disable_signup_status)
 
     @userLevel8
     async def post(self):
@@ -11008,6 +11015,22 @@ class CustomizeWebPages(BaseHandler):
                             ON CONFLICT(client_id, meta_key) DO UPDATE SET meta_value = $2;
                             '''
                         if await connection.execute(q, self.eg_hosttable_prefix, new_tag_line):
+                            return self.write_api_response("", True, "Successfully Updated!")
+                    return self.write_api_response("", False, "Something went wrong, Try again later!")
+
+            elif sub_action == 'enable_disable_signup':
+                enable_disable_signup = self.get_body_argument('enable_disable_signup')
+                arguements_list = [self.eg_hosttable_prefix, 'ft_disable_signup']
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        if enable_disable_signup == 'true':
+                            q = 'INSERT INTO eg_whitelabel_client_features (client_id, meta_key, meta_value) VALUES ($1, $2, $3);'
+                            arguements_list.append('1')     # Added to insert meta value
+                        else:
+                            q = "DELETE FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
+
+                        if await connection.execute(q, *arguements_list):
+                            self.clear_cookie("client_features_status")
                             return self.write_api_response("", True, "Successfully Updated!")
                     return self.write_api_response("", False, "Something went wrong, Try again later!")
 

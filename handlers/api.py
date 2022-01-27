@@ -7244,7 +7244,8 @@ class GenericHandler(BaseHandler):
             response_ds = {
                 'ft_test_security_mechanisms': False,
                 'ft_allow_live_classes': False,
-                'ft_allow_live_class_recording': False
+                'ft_allow_live_class_recording': False,
+                'ft_disable_signup': False
             }
 
             async with self.settings['pool'].acquire() as connection:

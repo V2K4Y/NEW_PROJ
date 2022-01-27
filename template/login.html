@@ -264,8 +264,26 @@
 		SSO_NAMESPACE.CHILD_WINDOW.close();
 		window.location = SSO_NAMESPACE.PARENT_NEXT_ARG;
 	}
-	if(["testseries.prepp.in", "examprep.vcoedutech.com", "testseries.sibil.org"].includes(window.location.host)) {
-        $("#login_page_signup_button").hide();
+	function getCookieValueByName(cookie_name) {
+		// Split cookie string and get all individual name=value pairs in an array
+		let cookie_arr = document.cookie.split(";");
+		// Loop through the array elements
+		for(let i = 0; i < cookie_arr.length; i++) {
+			let cookie_pair = cookie_arr[i].split("=");
+			// Removing whitespace at the beginning of the cookie name and compare it with the given string
+			if(cookie_name == cookie_pair[0].trim()) {
+				// Decode the cookie value and return
+				return decodeURIComponent(cookie_pair[1]);
+			}
+		}
+		// Return null if not found
+		return null;
+	}
+	cookie_data = JSON.parse(getCookieValueByName('client_features_status'))
+    if (cookie_data !== null) {
+        if (cookie_data['ft_disable_signup']) {
+            $("#login_page_signup_button").hide();
+        }
     }
 	if(["testseries.sibil.org"].includes(window.location.host)) {
 		$('.ts_lgForm, .logPage_seprator').hide();
