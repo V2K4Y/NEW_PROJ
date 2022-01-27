@@ -5,9 +5,15 @@
 	<link rel="stylesheet" href="{{ static_url('css/select2.min.css') }}"/>
 	<link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet">
 	<link rel="stylesheet" href="{{ static_url('css/mobile/test_report_new_classes.css') }}" />
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+    <link defer rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
+    <link href="//netdna.bootstrapcdn.com/font-awesome/3.2.1/css/font-awesome.css" rel="stylesheet">
+    <script defer src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/js/bootstrap.min.js"></script>
 	<script src="{{ static_url('js/select2.full.min.js') }}"></script>
 	<script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
 	<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.23.0/moment.min.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
     <style>
         body{
             background-color: rgb(214, 211, 211);
@@ -23,22 +29,29 @@
             font-weight: bold;
             margin-top: 10px;
         }
+        #select_all_ids {
+            width: 1.5rem;
+            height: 1.5rem;
+            margin-top: 4%;
+        }
+        #close_btn {
+            margin-left: 1%;
+            padding-top: 1.5%;
+        }
     </style>
 {% end %}
  
 {% block body %}
     <div class="justify-content-center Content_middle center-block ">
         <form id="user_report_download">
-            <div class="form-group row justify-content-center">
-                <label class="col-md-3 col-sm-12 heading col-form-label text_font" for="text-input">Date from</label>
-                <div class="col-md-9 col-sm-12">
-                    <input style="height:50px" class="form-control datetime" id="test_time_from" name="test-time" type="datetime-local" placeholder="Date from" onchange="getAllTestIDBetweenDate()" required>
-                </div>
-            </div>
-            <div class="form-group row justify-content-center">
-                <label class="col-md-3 col-sm-12 heading col-form-label text_font" for="text-input">Date to</label>
-                <div class="col-md-9 col-sm-12">
-                    <input style="height:50px" class="form-control datetime" id="test_time_to" name="test-time" type="datetime-local" placeholder="Date to" onchange="getAllTestIDBetweenDate()" required>
+            <div class="form-group row justify-content-center ">
+                <label class="col-md-3 col-sm-12 heading col-form-label text_font" for="text-input">Date Range</label>
+                <div class="col-md-9" style="display: flex;">
+                    <!-- Cursor for date_filter will not be visible by applying inline styling -->
+                    <input class="form-control hide-cursor" id="date_filter" name="date_filter" autocomplete="off" onkeydown="return false">
+                    <span id="close_btn" onclick="clearDateFilter();">
+                        <i class="fas fa-times-circle"></i>
+                    </span>
                 </div>
             </div>
             <div class="form-group row justify-content-center">
@@ -46,12 +59,12 @@
                 <div class="col-md-9 col-sm-12">
                     <select class="form-control" id="test_name" onclick="toggleDownloadReportType()" multiple required></select>
                     <small class="text-muted">**Select multiple tests to download Consolidated Report</small>
-                    <p id="not_test_found"></p>
+                    <p id="no_test_found"></p>
                 </div>
             </div>
             <div class="form-group row justify-content-center">
-                <label class="col-md-3 heading col-form-label" for="text-input">Select All Tests</label>
-                <div class="col-md-9">
+                <label class="col-md-3 col-sm-12 heading col-form-label text_font" for="text-input">Select All Tests</label>
+                <div class="col-md-9 col-sm-12">
                     <input class="align-middle" id="select_all_ids" type="checkbox" onchange="selectAllTestIDs(this)" disabled>
                 </div>
             </div>
@@ -64,6 +77,13 @@
 
 
 <script type="text/javascript">
+    window.onload = init();
+
+    function init() {
+        initializeDateRangePicker();
+        getAllTestIDBetweenDate();
+    }
+
     function downloadTestsReport() {
         let form_handle = $('#user_report_download') 
         if (!form_handle[0].checkValidity()) {
@@ -71,10 +91,13 @@
             return;
         }
         let test_ids_list = $("#test_name").val();
+        let date_range = $("#date_filter").data('daterangepicker');
+        let from_date = date_range.startDate.format('YYYY-MM-DD') + ' 00:00:00 +0530';
+        let to_date = date_range.endDate.format('YYYY-MM-DD') + ' 23:59:59 +0530';
         let test_data = {
             'test_ids' : JSON.stringify(test_ids_list),
-            'from_date': $("#test_time_from").val() + ' +0530',
-            'to_date' : $("#test_time_to").val() + ' +0530',
+            'from_date': from_date,
+            'to_date' : to_date,
             'user_test_report_download' : true
         }
         
@@ -159,18 +182,17 @@
     }
 
     function getAllTestIDBetweenDate() {
-        let from_date = $("#test_time_from").val();
-        let to_date = $("#test_time_to").val();
-        if (!from_date || !to_date) {
+        if($("#date_filter").val() == '') {
             return
         }
-        $('.datetime').prop('disabled', true);
-        from_date = from_date + ' +0530';
-        to_date = to_date + ' +0530';
+        let from_date = null, to_date = null;       // empty should always be null
+        let date_range = $("#date_filter").data('daterangepicker');
+        from_date = date_range.startDate.format('YYYY-MM-DD') + ' 00:00:00 +0530';
+        to_date = date_range.endDate.format('YYYY-MM-DD') + ' 23:59:59 +0530';
+        $('#date_filter').prop('disabled', true);
         let test_duration = {
             'from_date': from_date,
-            'to_date' : to_date,
-            'user_test_report_download': true
+            'to_date' : to_date
         }
         let url = `/api/v1/generic_handler?action=get_test_ids_between_date`;
         $.getJSON(url, test_duration, function (response) {
@@ -182,13 +204,16 @@
                     let content=`<option value="${test[0]}"> ${test[1]} </option>'`;
                     select.append(content);
                 });
-                $('.datetime').prop('disabled', false);
+                $('#date_filter').prop('disabled', false);
                 $("#select_all_ids").removeAttr('disabled');
-                $("#not_test_found").hide();
+                $("#no_test_found").hide();
             }else {
-                $("#not_test_found").text(response.msg);
-                $('.datetime').prop('disabled', false);
+                $("#test_name").empty();
+                $("#no_test_found").show();
+                $("#no_test_found").text(response.msg);
+                $('#date_filter').prop('disabled', false);
             }
+            $('#select_all_ids').prop('checked', false);
         });
     }
 
@@ -197,6 +222,7 @@
             $('#test_name option').prop('selected', true);
         } else{
             $('#test_name option').prop('selected', false);
+            $('#select_all_ids').prop('checked', false);
         }
         toggleDownloadReportType();
     }
@@ -205,9 +231,44 @@
         let selected_test = $('#test_name').val();
         if (selected_test.length <= 1){
             $('#submit_btn span').html('Download Sectional Report');
+            $('#select_all_ids').prop('checked', false);
         } else {
             $('#submit_btn span').html('Download Consolidated Report');
         }
     }
+
+    function initializeDateRangePicker() {
+        // Convert input object to daterangepicker object allowing to pick date range graphically
+        $('#date_filter').daterangepicker({
+            startDate: moment().subtract(29, 'days'),
+            endDate: moment(),
+            ranges: {
+            'Today': [moment(), moment()],
+            'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+            'Last Week': [moment().subtract(1, 'week').startOf('week'), moment().subtract(1, 'week').endOf('week')],
+            'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
+            'Last 7 days': [moment().subtract(6, 'days'), moment()],
+            'Last 30 days': [moment().subtract(29, 'days'), moment()],
+            'This Month': [moment().startOf('month'), moment().endOf('month')],
+            'This Year': [moment().startOf('year'), moment().endOf('year')],
+            },
+            opens: 'right',                     // Date range picker will appear left side of the element it is attached to
+            locale: {
+                "format": "MMMM D, YYYY",       // User friendly format to be used throughout
+            },
+            linkedCalendars: false              // Calendar for start date and end date will be independent from each other. i.e., change in date of one calendar does not affect other
+        });
+    }
+
+    function clearDateFilter() {
+        $('#date_filter').val('');
+        $("#test_name").empty();
+        $('#submit_btn span').html('Download Sectional Report');
+        $('#select_all_ids').prop('checked', false);
+    }
+
+    $('#date_filter').on('change', function() {
+        getAllTestIDBetweenDate();
+    });
 </script>
 {% end %}
