@@ -82,6 +82,13 @@ function submitSSOConfig() {
         $("#card_2 form input[type='submit']").click();
         return false;
     }
+    let input_feilds_ids = ['client_sso_login_endpoint', 'forgot_password_url', 'client_cookie_authentication_endpoint']
+    for (let elem_id of input_feilds_ids){
+        if (!changeInputBorderColorByValidatingDomain(elem_id)){
+            generateAlert(false, 'Enter a valid url')
+            return false;
+        }
+    }
     var formData = new FormData($('#card_2 form')[0]);
     var url = "/wl_admin/settings/social_login_sso?action=sso_config_info";
     $.ajax({
@@ -160,7 +167,7 @@ function addCustomWebFramewrokFieldsHTML(caution_html) {
         <div class="form-group row" >
             <label class="col-md-3 col-form-label">Login Endpoint</label>
             <div class="col-md-9" style="margin: auto;">
-                <input class="form-control" type="text" id="client_sso_login_endpoint" name="client_sso_login_endpoint" required>
+                <input class="form-control" type="text" id="client_sso_login_endpoint" name="client_sso_login_endpoint" onkeyup="changeInputBorderColorByValidatingDomain(this.id)" required>
                 <div class="small text-muted">
                     <div>Absolute URL for login endpoint that will be used by SSO pop-up window</div>
                     <div>E.g.: ${abs_url_primary_hostname}/api/v1/login</div>
@@ -170,7 +177,7 @@ function addCustomWebFramewrokFieldsHTML(caution_html) {
         <div class="form-group row">
             <label class="col-md-3 col-form-label" for="text-input">Forget Password URL</label>
             <div class="col-md-9" style="margin: auto;">
-                <input class="form-control" type="text" id="forgot_password_url" name="forgot_password_url">
+                <input class="form-control" type="text" id="forgot_password_url" name="forgot_password_url" onkeyup="changeInputBorderColorByValidatingDomain(this.id)" placeholder="Optional">
                 <div class="small text-muted">
                     <div>Absolute URL for "Forgot Password" link that will be shown in SSO pop-up window</div>
                     <div>E.g.: ${abs_url_primary_hostname}/forgot-password</div>
@@ -187,7 +194,7 @@ function addCustomWebFramewrokFieldsHTML(caution_html) {
         <div class="form-group row mb-0">
             <label class="col-md-3 col-form-label" for="text-input">Cookie Auth. Endpoint</label>
             <div class="col-md-9" style="margin: auto;">
-                <input class="form-control" type="text" id="client_cookie_authentication_endpoint" name="client_cookie_authentication_endpoint" required>
+                <input class="form-control" type="text" id="client_cookie_authentication_endpoint" name="client_cookie_authentication_endpoint" onkeyup="changeInputBorderColorByValidatingDomain(this.id)" required>
                 <div class="small text-muted">
                     <div>Absolute URL for authentication endpoint of auto-login via the cookie</div>
                     <div>E.g.: ${abs_url_primary_hostname}/api/v1/cookie_auth</div>
@@ -265,6 +272,28 @@ function getPrimaryHostnameData() {
     var primary_hostname = window.location.hostname.split(".").splice(-2,2).join(".");                      // Get primary domain hostname
     var abs_url_primary_hostname = window.location.origin.replace(window.location.hostname, primary_hostname)    // Get absoluete URL of primary hostname
     return [primary_hostname, abs_url_primary_hostname];
+}
+
+function isUrlValid(url_str) {
+    let url_validity = url_str.match(/(http(s)?:\/\/.)?(www\.)?[-a-zA-Z0-9@:%._\+~#=]{2,256}\.[a-z]{2,6}\b([-a-zA-Z0-9@:%_\+.~#?&//=]*)/g);
+    if(url_validity == null) {
+        return false;
+    }
+    return true;
+}
+
+function changeInputBorderColorByValidatingDomain(elem_id) {
+    let url_str = $(`#${elem_id}`).val();
+    if(url_str == '' && elem_id == 'forgot_password_url') {
+        $(`#${elem_id}`).css('border-color', '#e4e7ea');
+        return true;
+    } else if (isUrlValid(url_str)) {
+        $(`#${elem_id}`).css('border-color', 'green');
+        return true;
+    } else {
+        $(`#${elem_id}`).css('border-color', 'red');
+        return false;
+    }
 }
 
 function generateAlert(status, msg) {
