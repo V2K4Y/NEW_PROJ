@@ -28,6 +28,7 @@ async def dumpTestJsonData(connection, test_ids):
         total_marks = test_score_data[test_id]['total_marks']
         if test_score_data[test_id]['toppers_score'] <= (total_marks * 15) / 100:
             test_score_data[test_id]['toppers_score'] = int((total_marks * randint(55, 75)) / 100)
+            test_score_data[test_id]['average_score'] = randint(total_marks/2, total_marks)
             test_ids_to_create_random_insight.append(test_id)
     
     test_insight_data = await dumpTestInsightData(connection, test_ids, test_ids_to_create_random_insight)
