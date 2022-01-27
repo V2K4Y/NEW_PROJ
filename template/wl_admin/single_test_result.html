@@ -2,6 +2,7 @@
 
 {% block resources_header %}
 <link rel="stylesheet" href="{{ static_url('css/wl_admin/homepage.css') }}">
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
 <style>
 	.testid-text{
 		cursor: pointer;
@@ -20,15 +21,15 @@
 			<form id="support_form">
 				<div class="card-body">
 					<div class="form-group row justify-content-center ">
-						<label class="col-md-3 col-form-label" for="text-input">Date from</label>
+						<label class="col-md-3 col-form-label" for="text-input">Date Range</label>
 						<div class="col-md-9">
-							<input style="height:50px" class="form-control datetime" id="test_time_from" name="test-time" type="datetime-local" placeholder="Date from" onchange="getAllTestIDBetweenDate()" required></input>
-						</div>
-					</div>
-                    <div class="form-group row justify-content-center ">
-						<label class="col-md-3 col-form-label" for="text-input">Date To</label>
-						<div class="col-md-9">
-							<input style="height:50px" class="form-control datetime" id="test_time_to" name="test-time" type="datetime-local" placeholder="Date to" required onchange="getAllTestIDBetweenDate()"></input>
+							<div class="input-group" style="border: 1px solid #e4e7ea;">
+								<!-- Cursor for date_filter will not be visible by applying inline styling -->
+								<input class="form-control hide-cursor" id="date_filter" name="date_filter" autocomplete="off" onkeydown="return false" style="border: none;">
+								<span class="cross pull-right mt-2 mb-1 pr-1" onclick="clearDateFilter();">
+									<i class="cui-circle-x" style="font-size: 1.2em;"></i>
+								</span>
+							</div>
 						</div>
 					</div>
 					<div class="form-group row justify-content-center ">
@@ -36,7 +37,7 @@
 						<div class="col-md-9">
 							<select class="form-control" placeholder="Test id" id="test_name" onclick="toggleDownloadReportType()" multiple required></select>
 							<small class="text-muted">**Select multiple tests to download Consolidated Report</small>
-							<p id="not_test_found"></p>
+							<p id="no_test_found"></p>
 						</div>
 					</div>
 					<div class="form-group row justify-content-center">
@@ -80,5 +81,7 @@
 {% end %}
 
 {% block resources_footer %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.23.0/moment.min.js"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
 <script src="{{ static_url('js/wl_admin/single_test_result.js') }}"></script>
 {% end %}

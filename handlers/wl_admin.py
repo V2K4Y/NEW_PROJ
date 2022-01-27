@@ -8982,8 +8982,8 @@ class SingleTestReport(BaseHandler):
             from_date = self.get_argument('from_date')
             to_date = self.get_argument('to_date')
 
-            datetime_from = datetime.strptime(from_date, "%Y-%m-%dT%H:%M %z")
-            datetime_to = datetime.strptime(to_date, "%Y-%m-%dT%H:%M %z")
+            datetime_from = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
+            datetime_to = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
             response_ds = await getTestsReportDetailsWithCollegeAssoc(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, test_ids, datetime_from, datetime_to)
 
             return self.write_api_response(response_ds)
@@ -8992,8 +8992,8 @@ class SingleTestReport(BaseHandler):
             from_date = self.get_argument('from_date')
             to_date = self.get_argument('to_date')
 
-            datetime_from = datetime.strptime(from_date, "%Y-%m-%dT%H:%M %z")
-            datetime_to = datetime.strptime(to_date, "%Y-%m-%dT%H:%M %z")
+            datetime_from = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
+            datetime_to = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
             test_ids = await getTestIdsBetweenDateWithCollegeAssoc(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, datetime_from, datetime_to)
 
             if not test_ids:

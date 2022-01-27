@@ -7399,8 +7399,8 @@ class GenericHandler(BaseHandler):
             to_date = self.get_argument('to_date')
             report_download_assoc_with_college = self.get_argument('user_test_report_download', None)
 
-            datetime_from = datetime.strptime(from_date, "%Y-%m-%dT%H:%M %z")
-            datetime_to = datetime.strptime(to_date, "%Y-%m-%dT%H:%M %z")
+            datetime_from = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
+            datetime_to = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
             response_ds = await getTestsReportDetailsWithCollegeAssoc(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, test_ids, datetime_from, datetime_to, report_download_assoc_with_college=report_download_assoc_with_college)
             return self.write_api_response(response_ds)
 
@@ -7416,8 +7416,8 @@ class GenericHandler(BaseHandler):
             to_date = self.get_argument('to_date')
             report_download_assoc_with_college = self.get_argument('user_test_report_download', None)
 
-            datetime_from = datetime.strptime(from_date, "%Y-%m-%dT%H:%M %z")
-            datetime_to = datetime.strptime(to_date, "%Y-%m-%dT%H:%M %z")
+            datetime_from = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
+            datetime_to = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
             test_ids = await getTestIdsBetweenDateWithCollegeAssoc(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, datetime_from, datetime_to, report_download_assoc_with_college=report_download_assoc_with_college)
 
             if not test_ids:

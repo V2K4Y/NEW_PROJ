@@ -1,3 +1,10 @@
+window.onload = init;
+
+function init() {
+    initializeDateRangePicker();
+    getAllTestIDBetweenDate();
+}
+
 function createTestReport() {
     let form_handle = $('#support_form') 
     if (!form_handle[0].checkValidity()) {
@@ -5,10 +12,13 @@ function createTestReport() {
         return;
     }
     let test_ids_list = $("#test_name").val();
+    let date_range = $("#date_filter").data('daterangepicker');
+    let from_date = date_range.startDate.format('YYYY-MM-DD') + ' 00:00:00 +0530';
+    let to_date = date_range.endDate.format('YYYY-MM-DD') + ' 23:59:59 +0530';
     let test_id = {
         'test_ids' : JSON.stringify(test_ids_list),
-        'from_date': $("#test_time_from").val() + ' +0530',
-        'to_date' : $("#test_time_to").val() + ' +0530'
+        'from_date': from_date,
+        'to_date' : to_date
     }
     
     let url = `/wl_admin/single_test_result?action=get_test_details`;
@@ -97,15 +107,17 @@ function test_id_dailog(){
 
 
 function getAllTestIDBetweenDate(){
-    let from_date = $("#test_time_from").val();
-    let to_date = $("#test_time_to").val();
-    if (!from_date || !to_date){
+    if($("#date_filter").val() == '') {
         return
     }
-    $('.datetime').prop('disabled', true);
+    let from_date = null, to_date = null;       // empty should always be null
+    let date_range = $("#date_filter").data();
+    from_date = date_range.daterangepicker.startDate.format('YYYY-MM-DD') + ' 00:00:00 +0530';
+    to_date = date_range.daterangepicker.endDate.format('YYYY-MM-DD') + ' 23:59:59 +0530';
+    $('#date_filter').prop('disabled', true);
     let test_duration = {
-        'from_date': from_date + ' +0530',
-        'to_date' : to_date + ' +0530'
+        'from_date': from_date,
+        'to_date' : to_date
     }
     let url = `/wl_admin/single_test_result?action=get_test_ids_between_date`;
     $.getJSON(url, test_duration, function (response) {
@@ -113,17 +125,20 @@ function getAllTestIDBetweenDate(){
             let test_data = response.result.data;
             let select = $("#test_name");
             select.empty();
-            $("#not_test_found").hide();
+            $("#no_test_found").hide();
             $.each(test_data , function(index, test) {
                 let content=`<option value="${test[0]}"> ${test[1]} </option>'`;
                 select.append(content);
             });
-            $('.datetime').prop('disabled', false);
+            $('#date_filter').prop('disabled', false);
             $("#select_all_ids").removeAttr('disabled');
         } else {
-            $("#not_test_found").text(response.msg);
-            $('.datetime').prop('disabled', false);
+            $("#test_name").empty();
+            $("#no_test_found").show();
+            $("#no_test_found").text(response.msg);
+            $('#date_filter').prop('disabled', false);
         }
+        $('#select_all_ids').prop('checked', false);
     });
 }
 
@@ -140,7 +155,42 @@ function toggleDownloadReportType(){
     let selected_test = $('#test_name').val();
     if (selected_test.length <= 1){
         $('#submit_btn span').html('Download Sectional Report');
+        $('#select_all_ids').prop('checked', false);
     } else {
         $('#submit_btn span').html('Download Consolidated Report');
     }
+}
+
+function initializeDateRangePicker() {
+    // Convert input object to daterangepicker object allowing to pick date range graphically
+    $('#date_filter').daterangepicker({
+        startDate: moment().subtract(29, 'days'),
+        endDate: moment(),
+        ranges: {
+           'Today': [moment(), moment()],
+           'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+           'Last Week': [moment().subtract(1, 'week').startOf('week'), moment().subtract(1, 'week').endOf('week')],
+           'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
+           'Last 7 days': [moment().subtract(6, 'days'), moment()],
+           'Last 30 days': [moment().subtract(29, 'days'), moment()],
+           'This Month': [moment().startOf('month'), moment().endOf('month')],
+           'This Year': [moment().startOf('year'), moment().endOf('year')],
+        },
+        opens: 'right',                     // Date range picker will appear left side of the element it is attached to
+        locale: {
+            "format": "MMMM D, YYYY",       // User friendly format to be used throughout
+        },
+        linkedCalendars: false              // Calendar for start date and end date will be independent from each other. i.e., change in date of one calendar does not affect other
+    });
+}
+
+$('#date_filter').on('apply.daterangepicker', function(_, picker) {
+    getAllTestIDBetweenDate();         // Automatic fetch data when date-time gets updated, instead of making the user press "Apply" button
+});
+
+function clearDateFilter() {
+    $('#date_filter').val('');
+    $("#test_name").empty();
+    $('#submit_btn span').html('Download Sectional Report');
+    $('#select_all_ids').prop('checked', false);
 }
