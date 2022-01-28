@@ -40,10 +40,11 @@ async def dumpTestJsonData(connection, test_ids):
 
 async def getTestScoreData(connection, test_ids):
     q = '''
-        SELECT test_id, AVG(marks_scored) AS average_score, MAX(marks_scored) AS toppers_score
-        FROM eg_1_ranker 
-        WHERE test_id = ANY($1::INT[])
-        GROUP BY test_id;
+        SELECT L5.ID, AVG(ER.marks_scored) AS average_score, MAX(ER.marks_scored) AS toppers_score
+        FROM eg_tests AS L5
+        LEFT JOIN eg_1_ranker AS ER ON ER.test_id = L5.ID
+        WHERE L5.ID = ANY($1::INT[])
+        GROUP BY L5.ID;
         '''
     db_result_score_data = await connection.fetch(q, [test_ids])
 
@@ -51,7 +52,7 @@ async def getTestScoreData(connection, test_ids):
     for score_data in db_result_score_data:
         average_score = score_data['average_score'] if score_data['average_score'] is not None else 0
         toppers_score = score_data['toppers_score'] if score_data['toppers_score'] is not None else 0
-        test_score_data[score_data['test_id']] = {
+        test_score_data[score_data['id']] = {
             'average_score': round(average_score),
             'toppers_score': round(toppers_score)
         }
