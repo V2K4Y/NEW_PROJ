@@ -71,6 +71,8 @@ def seo_transform(x):
 async def fetchL2Details(pool, wlc, limit, for_last_four_days=False, escape_l2_ids=list()):
     # Get "l2_id", "l2_name", "total_attempted" and "image_url"
     
+    escape_l2_ids.append(1937)  # Here we append 1937 l2_id in escape_l2_ids because we don't want to show this L2 ID in trending L2 List
+    
     optional_q = []; optional_q_args = []
     if for_last_four_days:
         q = "UR.date_submitted > NOW() - INTERVAL '4 DAYS'"
