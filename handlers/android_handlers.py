@@ -309,7 +309,9 @@ class AppFeatureAndFeatureStatus(BaseHandler):
             'ft_hide_android_paid_tests': False,
             'ft_allow_live_classes': False,
             'ft_allow_live_class_recording': False,
+            # TODO: Temporarily having key "video_course_id" in the API for backward comptaibility of old apps. Remove once force update has been sent.
             'video_course_id': None,
+            'video_course_ids': []
         }
 
         async with self.settings['pool'].acquire() as connection:
@@ -370,9 +372,12 @@ class AppFeatureAndFeatureStatus(BaseHandler):
                 q = '''
                     SELECT ID
                     FROM eg_video_courses
-                    WHERE origin_wl_id = $1 AND l2_id = $2 AND active;
+                    WHERE origin_wl_id = $1 AND l2_id = $2 AND active
+                    ORDER BY date_created DESC;
                     '''
+                # TODO: Temporarily having key "video_course_id" in the API for backward comptaibility of old apps. Remove once force update has been sent.
                 response_ds['video_course_id'] = await connection.fetchval(q, self.eg_hosttable_prefix, app_active_l2_id)
+                response_ds['video_course_ids'] = [vdco_id['id'] for vdco_id in await connection.fetch(q, self.eg_hosttable_prefix, app_active_l2_id)]
 
         self.write_api_response(response_ds)
 
@@ -696,6 +701,24 @@ class GenericHandler(BaseHandler):
                 encoded_info = base64.b64encode(escape.json_encode(url_info).encode("utf-8")).decode("utf-8")
                 url = "%s/static/media/dropbox_live_class_recording_player_android_webview.html?digest=%s" % (self.eg_hosttable_meta['fqdn'], encoded_info)
                 return self.write_api_response(url)
+
+        elif action == 'get_video_course_details_for_multi_course_dashboard_ui':
+            if not self.current_user:
+                return self.write_api_response("", False, "User not logged in")
+
+            course_ids = escape.json_decode(self.get_body_argument('course_ids'))
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT VC.ID, VC.course_name, VC.course_logo_mobile, COUNT(1) AS total_videos
+                    FROM eg_video_courses AS VC
+                    INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
+                    WHERE VC.origin_wl_id = $1 AND VC.ID = ANY($2::INT[])
+                    GROUP BY VC.ID
+                    ORDER BY VC.date_created DESC;
+                    '''
+                db_result_video_course_details = await connection.fetch(q, self.eg_hosttable_prefix, course_ids)
+                response_ds = [[db_row['id'], db_row['course_name'], db_row['course_logo_mobile'], db_row['total_videos']] for db_row in db_result_video_course_details]
+                return self.write_api_response(response_ds)
 
         else:
             return self.write_api_response("", False, "Invalid action")
