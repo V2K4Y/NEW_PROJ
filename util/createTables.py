@@ -3761,12 +3761,16 @@ Stores the book id with regenerate_code
     • regenerate_code   : Store the regenerate_code
                           0 = Generate Only newly added chapters and skip generated chapter
                           1 = Generate the all chapters
+    • enable_shuffling  : Store the shuffling status
+                          False = Use same serial number of the section questions
+                          True  = Shuffle the section questions
 '''
 eg_book_queue = '''
 CREATE TABLE eg_book_queue(
     ID SERIAL NOT NULL,
     book_id INTEGER UNIQUE NOT NULL,
     regenerate_code NUMERIC(1) NOT NULL DEFAULT 0,
+    enable_shuffling BOOLEAN NOT NULL DEFAULT FALSE,
     FOREIGN KEY (book_id) REFERENCES eg_book_details(ID)
 );
 '''

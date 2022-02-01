@@ -307,13 +307,13 @@ class ManageBookOperations(BaseHandler):
 
             elif action == "get_generation_queue":
                 '''
-                    This action is used to get the queue of those book ids which are waiting or in-progress.
+                This action is used to get the queue of those book ids which are waiting or in-progress.
                 '''
                 async with self.settings['pool'].acquire() as connection:
-                    q = "SELECT book_id, regenerate_code::INTEGER FROM eg_book_queue ORDER BY ID ASC"
-                    queue_data = await connection.fetch(q)
+                    q = "SELECT book_id, regenerate_code::INTEGER, enable_shuffling FROM eg_book_queue ORDER BY ID ASC"
+                    db_result_queue_data = await connection.fetch(q)
 
-                response_ds = [[row['book_id'], row['regenerate_code']] for row in queue_data]
+                response_ds = [[_['book_id'], _['regenerate_code'], _['enable_shuffling']] for _ in db_result_queue_data]
                 return self.write_api_response(response_ds)
 
             elif action == 'get_book_list':
@@ -496,18 +496,18 @@ class ManageBookOperations(BaseHandler):
             '''
             book_id = self.get_body_argument('book_id', None)
             regenerate_code = int(self.get_body_argument('regenerate_code', 0))
-            operation = self.get_body_argument('operation', 'add')
+            enable_shuffling = bool(self.get_body_argument('enable_shuffling', 0))
             if book_id is not None:
                 book_id = int(book_id)
                 async with self.settings['pool'].acquire() as connection:
                     # If Book ID already exists then we will not add Book ID. 
                     q = '''
-                        INSERT INTO eg_book_queue (book_id, regenerate_code)
-                        VALUES($1, $2) 
+                        INSERT INTO eg_book_queue (book_id, regenerate_code, enable_shuffling)
+                        VALUES($1, $2, $3) 
                         ON CONFLICT (book_id) 
                         DO NOTHING;
                         '''
-                    await connection.execute(q, book_id, regenerate_code)
+                    await connection.execute(q, book_id, regenerate_code, enable_shuffling)
                 return self.write_api_response(1)
 
         elif action == "delete_book_id_from_generation_queue":
