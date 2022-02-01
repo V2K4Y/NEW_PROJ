@@ -785,7 +785,6 @@ function saveEditedCourseDetails(btn_node, course_id) {
         // Hide the tooltip after click as it doesnt gets hidden automatically until clicking on it again
         $(btn_node).tooltip("hide");
     });
-
 }
 
 function showVideosInSelectedCourse(html_btn_node, course_id, encoded_course_name) {
