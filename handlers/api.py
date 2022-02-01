@@ -6100,47 +6100,43 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
 
     # Write proper resposne to be sent to the client for non-webhook cases
     if gateway_type is not None:
-        # Extra data in success_uri_data needs to be sent only for us when testseries package is purchased.
-        # We don't send it for other clients (because we are exclusively doing some tracking experiments) or when the puchased package is not Testseries.
-        if eg_hosttable_prefix == 1:
-            db_result_ts_pack_data, db_result_book_data, pi_pack_price = None, None, 0
-            ########################################################################################################
-            async with pool.acquire() as connection:
-                # Purpose of this query is to satisfy the need of package_name and validity for google e-commerce analytics tacking and mo engage tracking (because the old query written below will not generalize for other type of packages).
-                # TODO: Make the below query appropriate for other types of package purchases
-                if ts_package_id is not None:
-                    q = '''
-                        SELECT EEPWC.pack_name, EEPWC.pack_curr_price, EP.validity, L0.ID AS l0_id
-                        FROM eg_%s_exam_package_wl_client AS EEPWC
-                        INNER JOIN eg_exam_packages AS EP ON EEPWC.id = EP.id
-                        INNER JOIN eg_l3_id_package_map AS LIPM ON LIPM.package_id=EP.ID
-                        INNER JOIN eg_sections AS L3 ON L3.ID=LIPM.l3_id
-                        INNER JOIN eg_exams AS L2 ON L2.ID=L3.exam_id
-                        INNER JOIN eg_exams AS L1 ON L1.ID=L2.parent_id
-                        INNER JOIN eg_exams AS L0 ON L0.ID=L1.parent_id
-                        WHERE EEPWC.id = $1
-                        GROUP BY (EEPWC.pack_name, EEPWC.pack_curr_price, EP.validity, L0.ID);
-                        ''' % eg_hosttable_prefix
-                    db_result_ts_pack_data = await connection.fetchrow(q, ts_package_id)
-                if book_id is not None:
-                    q = 'SELECT book_title, book_subtitle, curr_price::FLOAT FROM eg_book_details WHERE ID = $1'
-                    db_result_book_data = await connection.fetchrow(q, book_id)
-                if pi_package_id is not None:
-                    q = 'SELECT curr_price FROM eg_personal_interview_packages WHERE ID = $1'
-                    pi_pack_price = await connection.fetchval(q, pi_package_id)
+        # Extra data in success_uri_data needs to be sent when testseries package is purchased.
+        db_result_ts_pack_data, db_result_book_data, pi_pack_price = None, None, 0
+        ########################################################################################################
+        async with pool.acquire() as connection:
+            # Purpose of this query is to satisfy the need of package_name and validity for google e-commerce analytics tacking and mo engage tracking (because the old query written below will not generalize for other type of packages).
+            # TODO: Make the below query appropriate for other types of package purchases
+            if ts_package_id is not None:
+                q = '''
+                    SELECT EEPWC.pack_name, EEPWC.pack_curr_price, EP.validity, L0.ID AS l0_id
+                    FROM eg_%s_exam_package_wl_client AS EEPWC
+                    INNER JOIN eg_exam_packages AS EP ON EEPWC.id = EP.id
+                    INNER JOIN eg_l3_id_package_map AS LIPM ON LIPM.package_id=EP.ID
+                    INNER JOIN eg_sections AS L3 ON L3.ID=LIPM.l3_id
+                    INNER JOIN eg_exams AS L2 ON L2.ID=L3.exam_id
+                    INNER JOIN eg_exams AS L1 ON L1.ID=L2.parent_id
+                    INNER JOIN eg_exams AS L0 ON L0.ID=L1.parent_id
+                    WHERE EEPWC.id = $1
+                    GROUP BY (EEPWC.pack_name, EEPWC.pack_curr_price, EP.validity, L0.ID);
+                    ''' % eg_hosttable_prefix
+                db_result_ts_pack_data = await connection.fetchrow(q, ts_package_id)
+            if book_id is not None:
+                q = 'SELECT book_title, book_subtitle, curr_price::FLOAT FROM eg_book_details WHERE ID = $1'
+                db_result_book_data = await connection.fetchrow(q, book_id)
+            if pi_package_id is not None:
+                q = 'SELECT curr_price FROM eg_personal_interview_packages WHERE ID = $1'
+                pi_pack_price = await connection.fetchval(q, pi_package_id)
 
-            bought_ts_package_name = db_result_ts_pack_data['pack_name'] if ts_package_id else ''
-            bought_ts_package_current_price = db_result_ts_pack_data['pack_curr_price'] if ts_package_id else ''
-            bought_ts_package_validity = db_result_ts_pack_data['validity'] if ts_package_id else ''
-            bought_ts_package_category_id = db_result_ts_pack_data['l0_id'] if ts_package_id else ''
+        bought_ts_package_name = db_result_ts_pack_data['pack_name'] if ts_package_id else ''
+        bought_ts_package_current_price = db_result_ts_pack_data['pack_curr_price'] if ts_package_id else ''
+        bought_ts_package_validity = db_result_ts_pack_data['validity'] if ts_package_id else ''
+        bought_ts_package_category_id = db_result_ts_pack_data['l0_id'] if ts_package_id else ''
 
-            bought_book_name = "%s %s" % (db_result_book_data['book_title'], db_result_book_data['book_subtitle']) if book_id else ''
-            bought_book_current_price = db_result_book_data['curr_price'] if book_id else ''
+        bought_book_name = "%s %s" % (db_result_book_data['book_title'], db_result_book_data['book_subtitle']) if book_id else ''
+        bought_book_current_price = db_result_book_data['curr_price'] if book_id else ''
 
-            success_uri_data = b64encode(("%s+%s+%s+%s+%s+%s+%s+%s+%s+%s+%s+%s+%s+%s" % (amount, getCurrentTime().timestamp(), txnid, ts_package_id, urllib.parse.quote(bought_ts_package_name), bought_ts_package_validity, gateway_type, bought_ts_package_category_id, bought_ts_package_current_price, book_id, urllib.parse.quote(bought_book_name), bought_book_current_price, pi_package_id, pi_pack_price)).encode()).decode()
-            # package_name is url encoded as the package name can have plus (+) sign which can break the logic, similar case can arise if we change the separator in front end logic.
-        else :
-            success_uri_data = b64encode(("%s+%s" % (amount, getCurrentTime().timestamp())).encode()).decode()
+        success_uri_data = b64encode(("%s+%s+%s+%s+%s+%s+%s+%s+%s+%s+%s+%s+%s+%s" % (amount, getCurrentTime().timestamp(), txnid, ts_package_id, urllib.parse.quote(bought_ts_package_name), bought_ts_package_validity, gateway_type, bought_ts_package_category_id, bought_ts_package_current_price, book_id, urllib.parse.quote(bought_book_name), bought_book_current_price, pi_package_id, pi_pack_price)).encode()).decode()
+        # package_name is url encoded as the package name can have plus (+) sign which can break the logic, similar case can arise if we change the separator in front end logic.
         ########################################################################################################
 
         if gateway_type in ['payu', 'paytm', 'mobik']:
