@@ -1,18 +1,18 @@
-(function() {
+(function () {
 
-	TestSeries.controller('SingleCtrl', ['$scope', '$http', '$rootScope', function($scope, $http, $rootScope){
+	TestSeries.controller('SingleCtrl', ['$scope', '$http', '$rootScope', function ($scope, $http, $rootScope) {
 		$scope.allData = [];
 		$scope.showData = {};
 		$scope.currentIndex = 0;
 		$scope.firebaseData = [];
 		$scope.ajaxLoading = true;
-		$scope.categoryL0 =  '';
+		$scope.categoryL0 = '';
 		$scope.categoryName = "";
-	
+
 		$scope.load = function () {
 			$scope.getData();
 		}
-	
+
 		$scope.getData = async function () {
 			var url = window.location.href;
 			var splitUrl = url.split('/');
@@ -29,31 +29,32 @@
 				appId: "1:746715371704:web:8c2725e067901ec028bc4d",
 				measurementId: "G-P4DB4S55KQ"
 			};
-			firebase.initializeApp(firebaseConfig); 
+			firebase.initializeApp(firebaseConfig);
 			var messagesRef = firebase.database().ref('cbse');
 			var newMessageRef = await messagesRef.once('value').then((snapshot) => {
-			 Object.keys(snapshot.val()).forEach((key) => {
-				arr.push(snapshot.val().english);
-				$scope.firebaseData = arr[0];    
-			
-				for(let i =0; i < $scope.firebaseData.length; i++ ){
-					for(let j = 0; j <$scope.firebaseData[i].length; j++ ){
-						var data = 	$scope.firebaseData[i][j].sub_category.filter(x => x.id.toString() == $scope.categoryL0.toString())[0];
-						if(data != undefined)
-						$scope.categoryName = data.l0;
-						break;
+				Object.keys(snapshot.val()).forEach((key) => {
+					arr.push(snapshot.val()[1].english);
+					$scope.firebaseData = arr[0];
+
+					for (let i = 0; i < $scope.firebaseData.length; i++) {
+						for (let j = 0; j < $scope.firebaseData[i].length; j++) {
+							console.log($scope.firebaseData[i][j].sub_category.filter(x => x.id.toString() == $scope.categoryL0.toString()))
+							var data = $scope.firebaseData[i][j].sub_category.filter(x => x.id.toString() == $scope.categoryL0.toString())[0];
+							if (data !== undefined)
+								$scope.categoryName = data.l0;
+							break;
+						}
 					}
-				}
-			return $scope.firebaseData;
+					return $scope.firebaseData;
+				});
+
 			});
-	
-		});
-	
-	
+
+
 			var req = {
 				method: 'GET',
-				url: '/api/v1/ecatalog/L2/'+location.pathname.split('/')[2],
-				headers: {'Content-Type' : 'application/json'}
+				url: '/api/v1/ecatalog/L2/' + location.pathname.split('/')[2],
+				headers: { 'Content-Type': 'application/json' }
 			};
 			$http(req).then(function (response) {
 				data = response.data;
@@ -65,14 +66,18 @@
 					angular.element('footer').slideDown(500);
 				}
 			},
-			function(error) {
-				console.log("Something went wrong! Please try again later!");
-			});
+				function (error) {
+					console.log("Something went wrong! Please try again later!");
+				});
 		}
-		
+
 		$scope.changeData = function (indexId) {
 			$scope.showData = $scope.allData[indexId];
 			$scope.currentIndex = indexId;
 		}
+
+		$scope.historyFallback = function () {
+			window.history.back()
+		}
 	}]);
-	})(angular);
+})(angular);
