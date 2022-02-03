@@ -1,0 +1,19 @@
+.featured_in_container {
+    background-image: linear-gradient(to right, #ECECEC, #F7F7F7);
+}
+
+.desktop_featured_in_heading {
+    color: #F0512C;
+    padding-top: 0.7em;
+    font-size: 2em;
+    font-weight: 600;
+    margin-left: -3%;
+    padding-top: 1em;
+    padding-bottom: 1em;
+}
+
+.featured_in_img {
+    background-color: #F7F7F7 !important;
+    padding-top: 1em;
+    padding-bottom: 1em;
+}

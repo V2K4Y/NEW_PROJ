@@ -1,10 +1,11 @@
 import './App.css';
 import React, { Component } from 'react'
-import LandingPageHome from './Mobile/LandingPageHome';
-import DesktopLandingPageHome from './Desktop/DesktopLandingPageHome';
-import MobileLandingPageFormSubmitted from './Mobile/LandingPageFormSubmitted';
-import DesktopLandingPageFormSubmitted from './Desktop/DesktopLandingPageFormSubmitted';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
+import LandingPageHome from './pages/homepage/mobile/LandingPageHome';
+import DesktopGibbonLandingPageHome from './pages/homepage/desktop/DesktopGibbonLandingPageHome';
+import MobileLandingPageFormSubmitted from './pages/homepage/mobile/LandingPageFormSubmitted';
+import DesktopLandingPageFormSubmitted from './pages/general_components/desktop/DesktopLandingPageFormSubmitted';
+import DesktopCoachingLandingPageHome from './pages/coaching/desktop/DesktopCoachingLandingPageHome'
 
 class App extends Component {
   constructor() {
@@ -43,8 +44,9 @@ class App extends Component {
       return (
         <Router>
           <Routes>
-            <Route path='/' element={<DesktopLandingPageHome />} />
+            <Route path='/' element={<DesktopGibbonLandingPageHome />} />
             <Route path='/submitted' element={<DesktopLandingPageFormSubmitted />} />
+            <Route path='/coaching' element={<DesktopCoachingLandingPageHome />} />
           </Routes>
         </Router>
       );

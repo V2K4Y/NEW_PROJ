@@ -1,0 +1,10 @@
+.coaching_form {
+    padding-top: 2em;
+    padding-left: 6em !important
+}
+
+.coaching_form_container {
+    margin-bottom: 3em;
+    background-image: linear-gradient(to right, #FFFFFF 50%, #F7F7F7 50%);
+    font-family: Poppins
+}
