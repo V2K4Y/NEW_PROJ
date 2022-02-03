@@ -1,0 +1,30 @@
+import React, { useState } from 'react'
+import Modal from 'react-bootstrap/Modal'
+import DesktopCoachingFormPopup from './DesktopCoachingFormPopup'
+
+function DesktopFormPopupButton(props) {
+    const [show, setShow] = useState(false);
+
+    function handleShow() {
+        setShow(true);
+    }
+    return (
+        <div>
+            <div className="me-2" onClick={() => handleShow()}>
+                <div className={props.button_style_css} style={{ borderRadius: "8px" }}>{props.button_text}</div>
+            </div>
+            <Modal show={show} fullscreen={true} onHide={() => setShow(false)}>
+                <Modal.Header closeButton>
+                </Modal.Header>
+                <Modal.Body><DesktopCoachingFormPopup /></Modal.Body>
+            </Modal>
+        </div>
+    )
+}
+
+DesktopFormPopupButton.defaultProps = {
+    button_style_css: "desktop_cards_get_started_text",
+    button_text: "Get Started"
+}
+
+export default DesktopFormPopupButton
