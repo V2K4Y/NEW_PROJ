@@ -31,5 +31,8 @@ TestSeries.controller('SingleCtrl', ['$scope', '$http', '$rootScope', function($
 		$scope.showData = $scope.allData[indexId];
 		$scope.currentIndex = indexId;
 	}
+	$scope.historyFallback = function (){
+		window.history.back()
+	}
 }]);
 })(angular);

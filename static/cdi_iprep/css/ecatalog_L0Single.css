@@ -26,6 +26,26 @@ body{
   background: #fff;
   min-height: calc(100vh - 63px);
 }
+.history_fallback{
+  position: absolute;
+  left: 40px;
+  top: 80px;
+  cursor: pointer;
+  padding: 0.5rem;
+  border-radius: 50%;
+  transition: all 0.5s ease;
+  cursor: pointer;
+  z-index: 1000;
+  border: 1px solid #e1e1e1;
+}
+.history_fallback img{
+  height: 30px;
+  width: 30px;
+}
+.history_fallback:hover{
+  background-color: #fafafa;
+  box-shadow: 0 0 2px 2px #00000010;
+}
 .slct_exam_heading {
   color: #060814;
   font-size: 50px;
@@ -42,7 +62,8 @@ body{
 .slct_exam_series_exam {
   max-width: 300px;
   min-width: 300px;
-  float: left;
+  max-height: 120px;
+  min-height: 120px;
   display: flex;
   border: 1px solid #DEDEDE;
   background-color: #fff;
@@ -66,8 +87,9 @@ body{
   overflow: hidden;
     text-overflow: ellipsis;
     display: -webkit-box;
-    -webkit-line-clamp: 3;
+    -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
+    text-align: center;
 }
 .slct_exam_series_exam p {
   color: #96a4b6;
@@ -198,7 +220,6 @@ ul.TS_breadcrumb_div li a:hover {
 }
 .add_margin_buttom {
   margin-bottom: 60px;
-  margin-top: 63px;
 }
 
 /* Hide footer to solve the CLS issue */
