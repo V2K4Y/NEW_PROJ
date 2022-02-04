@@ -178,8 +178,13 @@ async def main():
         url_sitemap_value = "%s%s/sitemap.xml" %(stat_dom , main_sitemap_base_link)
         async with pool.acquire() as connection:
             async with connection.transaction():
-                q = "UPDATE eg_whitelabel_client_meta SET meta_value=$1 WHERE client_id=$2 AND meta_key ='url_sitemap';"
-                await connection.execute(q, url_sitemap_value, wlc['id'])
+                q = '''
+                    INSERT INTO eg_whitelabel_client_meta (client_id, meta_key, meta_value)
+                    VALUES($1, $2, $3)
+                    ON CONFLICT (client_id, meta_key)
+                    DO UPDATE SET meta_value = $3;
+                    '''
+                await connection.execute(q, wlc['id'], 'url_sitemap', url_sitemap_value)
 
                 q = "DELETE FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
                 await connection.execute(q, wlc['id'], 'ft_update_sitemap')
