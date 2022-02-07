@@ -61,12 +61,12 @@ class DesktopCoachingBookDemo extends Component {
                             <div className="col-md-7 col-xl-7">
                                 <div className="gibbon_lp_v1 heading_container" style={{ display: "none" }}>
                                     <p className="coaching_desktop_banner_heading1"> Starting an Online</p>
-                                    <p className="coaching_desktop_banner_heading2">Coaching {WHY_GIBBON_SOLUTION_COACHING_CHANGING_TEXT_ARRAY[this.state.text_idx % WHY_GIBBON_SOLUTION_COACHING_CHANGING_TEXT_ARRAY.length]} <span className="desktop_banner_heading1">?</span><br /></p>
-                                    <p className="coaching_desktop_banner_heading1" style={{ fontSize: "2vw" }}>Earn Up To 3 Lakh+ Per Month <br /> With Gibbon<br /></p>
+                                    <p className="coaching_desktop_banner_heading2">Coaching {WHY_GIBBON_SOLUTION_COACHING_CHANGING_TEXT_ARRAY[this.state.text_idx % WHY_GIBBON_SOLUTION_COACHING_CHANGING_TEXT_ARRAY.length]} <span style={{ color: "#F0512C" }}>?</span><br /></p>
+                                    <p className="coaching_desktop_banner_heading1" style={{ fontSize: "1.8em" }}>Earn Up To 3 Lakh+ Per Month <br /> With Gibbon<br /></p>
                                 </div>
                                 <div className="gibbon_lp_v2 heading_container" style={{ display: "none" }}>
                                     <p className="coaching_desktop_banner_heading1"> Planning to Start<br /> an Online <br /></p>
-                                    <p className="coaching_desktop_banner_heading2">Coaching Business <span className="desktop_banner_heading1">?</span><br /></p>
+                                    <p className="coaching_desktop_banner_heading2">Coaching Business <span style={{ color: "#F0512C" }}>?</span><br /></p>
                                 </div>
                                 <div className="desktop_coaching_demo_button">
                                     < DesktopCoachingFormPopupButton

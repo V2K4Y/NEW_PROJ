@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import Modal from 'react-bootstrap/Modal'
 import DesktopCoachingFormPopup from './DesktopCoachingFormPopup'
 
-function DesktopFormPopupButton(props) {
+function DesktopCoachingFormPopupButton(props) {
     const [show, setShow] = useState(false);
 
     function handleShow() {
@@ -22,9 +22,9 @@ function DesktopFormPopupButton(props) {
     )
 }
 
-DesktopFormPopupButton.defaultProps = {
+DesktopCoachingFormPopupButton.defaultProps = {
     button_style_css: "desktop_cards_get_started_text",
     button_text: "Get Started"
 }
 
-export default DesktopFormPopupButton
+export default DesktopCoachingFormPopupButton

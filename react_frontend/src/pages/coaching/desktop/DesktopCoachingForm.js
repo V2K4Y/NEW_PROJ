@@ -46,14 +46,14 @@ class DesktopCoachingForm extends Component {
                         <div className="col-md-6 col-xl-6 coaching_form">
                             <DesktopForm
                                 selectmenu_height="2.3em"
-                                form_label_fontSize="1em"
-                                form_label_marginBottom="0.3%"
+                                form_label_fontsize="1em"
+                                form_label_marginbottom="0.3%"
                                 desktop_form_submit_button_width="40%"
                                 desktop_form_submit_button_left="28%"
-                                desktop_form_submit_button_marginTop="1em"
-                                remarks_marginTop="1%"
-                                formend_fontSize="1vw"
-                                formend_left="-3%"
+                                desktop_form_submit_button_margintop="1em"
+                                form_remarks_margintop="1%"
+                                formend_heading_fontsize="1em"
+                                formend_heading_left="-3%"
                             />
                         </div>
                     </div>

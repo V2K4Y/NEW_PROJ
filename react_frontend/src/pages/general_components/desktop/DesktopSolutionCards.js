@@ -11,7 +11,7 @@ function importAll(r) {
 
 const images = importAll(require.context('../../../assets', false, /\.(png|jpe?g|svg)$/));
 const DesktopSolutionCards = () => {
-    const DESKTOP_SOLUTION_CARDS_FLAGS = [
+    let desktop_solution_cards_content = [
         {
             image: images['scroller1.png'].default,
             image_hover: images['scroller_blue1.png'].default,
@@ -79,9 +79,9 @@ const DesktopSolutionCards = () => {
     
     function hoverImageChangeFunction(card_index, is_hovered) {
         if (is_hovered) {
-            $(`#solution_card_img_${card_index}`).attr("src", DESKTOP_SOLUTION_CARDS_FLAGS[card_index].image_hover)
+            $(`#solution_card_img_${card_index}`).attr("src", desktop_solution_cards_content[card_index].image_hover)
         } else {
-            $(`#solution_card_img_${card_index}`).attr("src", DESKTOP_SOLUTION_CARDS_FLAGS[card_index].image)
+            $(`#solution_card_img_${card_index}`).attr("src", desktop_solution_cards_content[card_index].image)
         }
     }
 
@@ -89,10 +89,10 @@ const DesktopSolutionCards = () => {
         <div className='desktop_main_container'>
             <p id="arrow_trigger" className="desktop_solution_cards_heading">Gibbon’s Plug {'&'} Play Solution</p>
             <div className="desktop_scroller row" >
-                {DESKTOP_SOLUTION_CARDS_FLAGS.map((desktop_solution_cards, index) => {
+                {desktop_solution_cards_content.map((desktop_solution_cards, index) => {
                     return (
                         <>
-                            <Card className="col-sm-4" style={{ border: "none" }}>
+                            <Card className="col-4" style={{ border: "none" }}>
                                 <div className="desktop_solution_image_container" onMouseOver={() => { hoverImageChangeFunction(index, true) }} onMouseOut={() => { hoverImageChangeFunction(index, false) }}>
                                     <Card.Img id={`solution_card_img_${index}`} className="desktop_solution_card_img" src={desktop_solution_cards.is_hovered ? desktop_solution_cards.image_hover : desktop_solution_cards.image} />
                                 </div>

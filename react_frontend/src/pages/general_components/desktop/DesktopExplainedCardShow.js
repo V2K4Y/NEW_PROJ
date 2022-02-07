@@ -17,7 +17,7 @@ const WHY_GIBBON_SOLUTION_CHANGING_TEXT_ARRAY = [
     ['Institute'],
     ['Classroom']
 ]
-const DESKTOP_GIBBON_EXPLAINED_CARD_SHOW_FLAGS = [
+const DESKTOP_GIBBON_EXPLAINED_CARD_SHOW = [
     {
         image_1: images['card_show1.png'].default,
         image_2: images['card_show2.png'].default,
@@ -98,14 +98,14 @@ class DesktopExplainedCardShow extends Component {
         return (
             <div>
                 <div className="expert_button_container row">
-                    <div className="col-sm-6" style={{ alignItem: "left" }}>
+                    <div className="col-6" style={{ alignItem: "left" }}>
                         <a href="https://api.whatsapp.com/send/?phone=+91-7307069083" style={{ textDecoration: "none" }}>
                             <div className="desktop_talk_to_expert_container">
                                 <div className="desktop_talk_to_expert_text">Talk To Expert</div>
                             </div>
                         </a>
                     </div>
-                    <div className="col-sm-5" >
+                    <div className="col-5" >
                         <a href="#getStarted"><p className="desktop_get_started_text">Get Started</p></a>
                     </div>
                 </div>
@@ -118,11 +118,11 @@ class DesktopExplainedCardShow extends Component {
                         </p>
                     </Card.Body>
                 </Card>
-                {DESKTOP_GIBBON_EXPLAINED_CARD_SHOW_FLAGS.map((card_show) => {
+                {DESKTOP_GIBBON_EXPLAINED_CARD_SHOW.map((card_show) => {
                     return (
                         <div style={{ marginTop: "5%" }}>
                             <div className="desktop_main_container row" style={{ backgroundColor: card_show.background_color_1, marginTop: "-3em" }}>
-                                <div className="desktop_card_heading_container col-sm-6" style={{ marginTop: "4.5em" }}>
+                                <div className="desktop_card_heading_container col-6" style={{ marginTop: "4.5em" }}>
                                     <p className="desktop_card_heading1" style={{ textAlign: card_show.text_align1 }} ><span style={{ color: card_show.heading1_1_color }}>{card_show.heading1_1} </span>
                                         <span style={{ color: card_show.heading2_1_color }}>{card_show.heading2_1}</span></p>
                                     <p className="desktop_card_heading2" style={{ textAlign: card_show.text_align1 }}>{card_show.content1}</p>
@@ -139,19 +139,19 @@ class DesktopExplainedCardShow extends Component {
                                         </div>
                                     </div>
                                 </div>
-                                <div className="col-sm-6">
+                                <div className="col-6">
                                     <div className="desktop_cards_image_container" style={{ marginLeft: "12em" }}>
                                         <Card.Img src={card_show.image_1} alt='video' />
                                     </div>
                                 </div>
                             </div>
                             <div className="desktop_main_container row" style={{ backgroundColor: card_show.background_color_2 }}>
-                                <div className="col-sm-6" >
+                                <div className="col-6" >
                                     <div className="desktop_cards_image_container" style={{ marginRight: "12em", marginTop: "3em" }}>
                                         <Card.Img src={card_show.image_2} alt='video' />
                                     </div>
                                 </div>
-                                <div className="desktop_card_heading_container col-sm-6" style={{ paddingTop: "8em", paddingBottom: "4em" }} >
+                                <div className="desktop_card_heading_container col-6" style={{ paddingTop: "8em", paddingBottom: "4em" }} >
                                     <p className="desktop_card_heading1" style={{ textAlign: card_show.text_align2 }} >
                                         <span style={{ color: card_show.heading1_2_color }}>{card_show.heading1_2} </span>
                                         <span style={{ color: card_show.heading2_2_color }}>{card_show.heading2_2}</span>

@@ -9,7 +9,7 @@ function importAll(r) {
 
 const images = importAll(require.context('../../../assets', false, /\.(png|jpe?g|svg)$/));
 const DesktopFeaturedIn = () => {
-    const FEATURED_IN_IMAGES = [
+    let featured_in_images = [
         { image: images['featured_in1.png'].default },
         { image: images['featured_in2.png'].default },
         { image: images['featured_in3.png'].default },
@@ -23,7 +23,7 @@ const DesktopFeaturedIn = () => {
                 <div className="col-2">
                     <p className="desktop_featured_in_heading">Featured In</p>
                 </div>
-                {FEATURED_IN_IMAGES.map((featured_in) => {
+                {featured_in_images.map((featured_in) => {
                     return (
                         <div className="col-2 featured_in_img">
                             <img src={featured_in.image} alt='featured in'/>

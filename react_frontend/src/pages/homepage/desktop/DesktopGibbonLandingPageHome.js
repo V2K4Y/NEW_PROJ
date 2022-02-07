@@ -9,7 +9,7 @@ import DesktopFeaturedIn from '../../general_components/desktop/DesktopFeaturedI
 import DesktopFooter from '../../general_components/desktop/DesktopFooter'
 import DesktopTestimonial from '../../general_components/desktop/DesktopTestimonial'
 
-function DesktopLandingPageHome() {
+function DesktopGibbonLandingPageHome() {
     return (
         <div className="desktop_home_container">
             <DesktopHeader />
@@ -24,4 +24,4 @@ function DesktopLandingPageHome() {
     )
 }
 
-export default DesktopLandingPageHome
+export default DesktopGibbonLandingPageHome

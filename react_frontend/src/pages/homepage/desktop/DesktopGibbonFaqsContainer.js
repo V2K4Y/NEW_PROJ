@@ -1,8 +1,8 @@
 import React from 'react'
 import './DesktopGibbonFaqsContainer.css'
 
-const DesktopFaqsContainer = () => {
-    const DESKTOP_FAQS_CONTAINER_ITEMS = [
+const DesktopGibbonFaqsContainer = () => {
+    let desktop_gibbon_faqs_container_items = [
         {
             index: "01",
             question: "How can I receive my payment after the transaction is made by someone on my white label portal? ",
@@ -50,14 +50,14 @@ const DesktopFaqsContainer = () => {
     
     return (
         <div className="desktop_main_container" style={{ marginTop: "3em" }}>
-            {DESKTOP_FAQS_CONTAINER_ITEMS.map((faqs_items) => {
+            {desktop_gibbon_faqs_container_items.map((faqs_items) => {
                 return (
                     <div className="row">
-                        <div className="faqs col-sm-2">{faqs_items.faqs}</div>
-                        <div className="col-sm-10">
+                        <div className="faqs col-2">{faqs_items.faqs}</div>
+                        <div className="col-10">
                             <div className="row">
-                                <div className=" faqs_index col-sm-1">{faqs_items.index}</div>
-                                <div className="col-sm-11">
+                                <div className=" faqs_index col-1">{faqs_items.index}</div>
+                                <div className="col-11">
                                     <p className="faqs_question">{faqs_items.question}</p>
                                     <p className="faqs_answer">{faqs_items.answer}</p>
                                 </div>
@@ -71,4 +71,4 @@ const DesktopFaqsContainer = () => {
     )
 }
 
-export default DesktopFaqsContainer
+export default DesktopGibbonFaqsContainer
