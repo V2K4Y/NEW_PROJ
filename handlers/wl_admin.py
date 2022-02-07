@@ -9022,6 +9022,11 @@ class DiscountCoupons(BaseHandler):
             return self.write_api_response(resposne_ds)
 
         elif action == 'get_min_price_constant':
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
+                allow_no_min_value_discount = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_no_min_value_discount')
+            if allow_no_min_value_discount:
+                return self.write_api_response(0)
             return self.write_api_response(self.min_price_constant)
 
     @userLevel5
@@ -9043,12 +9048,18 @@ class DiscountCoupons(BaseHandler):
             max_discount = 0                            # 0 implies not applicable
             per_user_count = 1                          # How many times a single user can use it
             expiry_date = "31/Dec/2026 11:59:59 PM"     # This is a random date from future. Ideally it is to be moved to front-end and must be choose by client. Currently its kept here to keep things simple.
-            min_cart_value = round((self.min_price_constant * 100) / (100 - percent_discount), 2)
 
             expiry_date = datetime.strptime(expiry_date, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC'))
 
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
+                    # Check if discount coupons is independent of minimum cart value
+                    q = "SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
+                    allow_no_min_value_discount = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_no_min_value_discount')
+                    if allow_no_min_value_discount:
+                        min_cart_value = int(self.get_body_argument('min_cart_value'))
+                    else:
+                        min_cart_value = round((self.min_price_constant * 100) / (100 - percent_discount), 2)
                     # Check if given coupon code is unique, otherwise constraint error will make the query fail
                     q = "SELECT COUNT(1) FROM eg_%s_coupons WHERE coupon_code=$1;" % self.eg_hosttable_prefix
                     coupon_code_count = await connection.fetchval(q, coupon_code)

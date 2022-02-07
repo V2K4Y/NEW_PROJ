@@ -95,8 +95,16 @@ function updateMinPriceConstant() {
         if (resp.status) {
             // Update global variable
             MIN_PRICE_CONSTANT = resp.result.data;
-            // We call the "discountPercentChange()" so that the minimum product price shows a value (by default its in empty state)
-            discountPercentChange();
+            if (MIN_PRICE_CONSTANT == 0) {
+                $('#create_discount_coupon input[name="min_cart_value"]').prop({
+                    'disabled': false,
+                    'required': true
+                });
+                $('input[name="percent_discount"]').removeAttr('onclick onkeyup');
+            } else{
+                // We call the "discountPercentChange()" so that the minimum product price shows a value (by default its in empty state)
+                discountPercentChange();
+            }
         } else {
             generateAlert(false, resp.msg);
         }
