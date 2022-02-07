@@ -3,7 +3,7 @@ import DesktopCoachingForm from './DesktopCoachingForm'
 import Logo from '../../../assets/logo.png'
 import './DesktopCoachingFormPopup.css'
 
-function DesktopFormPopup() {
+function DesktopCoachingFormPopup() {
     return (
         <>
             <div className="modal_form_container">
@@ -20,4 +20,4 @@ function DesktopFormPopup() {
     )
 }
 
-export default DesktopFormPopup
+export default DesktopCoachingFormPopup

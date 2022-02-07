@@ -6,7 +6,7 @@
     font-style: normal;
     font-weight: 600;
     margin-top: 4%;
-    font-size: 0.8em;
+    font-size: 0.9em;
     text-align: center;
     color: #B4241F;
     margin-left: 25%;
@@ -21,56 +21,56 @@
     outline: 0;
     border-color: #FF0000;
     box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075), 0 0 8px rgba(255, 0, 0, 0.6);
-    font-size: 0.8vw;
+    font-size: 0.9em;
 }
 
 .desktop_selectMenu[type=email]:focus {
     outline: 0;
     border-color: #FF0000;
     box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075), 0 0 8px rgba(255, 0, 0, 0.8);
-    font-size: 0.8vw;
+    font-size: 0.9em;
 }
 
 .desktop_selectMenu[type=number]:focus {
     outline: 0;
     border-color: #FF0000;
     box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075), 0 0 8px rgba(255, 0, 0, 0.8);
-    font-size: 0.8vw;
+    font-size: 0.9em;
 }
 
 .desktop_selectMenu[type=textarea]:focus {
     outline: 0;
     border-color: #FF0000;
     box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075), 0 0 8px rgba(255, 0, 0, 0.8);
-    font-size: 0.8vw;
+    font-size: 0.9em;
 }
 
 .desktop_selectMenu[type=select]:focus {
     outline: 0;
     border-color: #FF0000;
     box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075), 0 0 8px rgba(255, 0, 0, 0.8);
-    font-size: 0.8vw;
+    font-size: 0.9em;
 }
 
 .desktop_selectMenu[type=tel]:focus {
     outline: 0;
     border-color: #FF0000;
     box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075), 0 0 8px rgba(255, 0, 0, 0.8);
-    font-size: 0.8vw;
+    font-size: 0.9em;
 }
 
 .selectmenu_option {
     border-radius: 1px !important;
-    height: 1vw !important;
+    height: 1em !important;
     width: 100% !important;
     border-color: #ced4da !important;
-    font-size: 0.8vw;
+    font-size: 0.9em;
 }
 
 .desktop_form_submit_button_content {
     font-style: normal;
     font-weight: bolder;
-    font-size: 1vw;
+    font-size: 1em;
     color: #FFFFFF;
     border: none;
     text-align: center !important;
@@ -83,7 +83,7 @@
     height: auto;
 }
 
-.desktop_formend {
+.desktop_formend_heading {
     font-style: normal;
     font-weight: 700;
     text-align: center;

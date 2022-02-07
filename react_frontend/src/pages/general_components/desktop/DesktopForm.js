@@ -17,51 +17,55 @@ class DesktopForm extends Component {
     constructor(props) {
         super(props)
         this.state = {
-            FirstName: '',
-            EmailAddress: '',
-            Mobile: '',
-            JobTitle: '',
-            mx_InterestedIn: '',
-            other_interested_in: '',
-            mx_City: '',
-            mx_Do_You_Have_a_Coaching_Centre: '',
-            mx_Number_of_students: '',
-            Note: '',
-            SourceMedium: url_param.utm_medium,
-            Source: url_param.utm_source,
-            SourceCampaign: url_param.utm_campaign,
-            mx_Source_URL: window.location.href,
-            utm_medium: url_param.utm_medium ? url_param.utm_medium : (window.innerWidth <= 992 ? 'MWeb' : 'Web'),
-            utm_source: url_param.utm_source ? url_param.utm_source : 'Gibbon LP',
-            utm_campaign: url_param.utm_campaign ? url_param.utm_campaign : 'Organic Search',
+            form: {
+                FirstName: '',
+                EmailAddress: '',
+                Mobile: '',
+                JobTitle: '',
+                mx_InterestedIn: '',
+                other_interested_in: '',
+                mx_City: '',
+                mx_Do_You_Have_a_Coaching_Centre: '',
+                mx_Number_of_students: '',
+                Note: '',
+                SourceMedium: url_param.utm_medium,
+                Source: url_param.utm_source,
+                SourceCampaign: url_param.utm_campaign,
+                mx_Source_URL: window.location.href,
+                utm_medium: url_param.utm_medium ? url_param.utm_medium : (window.innerWidth <= 992 ? 'MWeb' : 'Web'),
+                utm_source: url_param.utm_source ? url_param.utm_source : 'Gibbon LP',
+                utm_campaign: url_param.utm_campaign ? url_param.utm_campaign : 'Organic Search'
+            },
             disabled: false,
         }
     }
 
     handleSubmit = (event) => {
         event.preventDefault();
-        // Disable button
+        //Disable button
         if (this.state.disabled) {
             return;
         }
         this.setState({ disabled: true });
-        const data = this.state;
-
+        const data = this.state.form;
         data.action = "gibbon_ppc_landing_page";
+      
         let url = "https://testseries.edugorilla.com/api/v1/gen_leadsquared_lead?action";
         let navigate = this.props.navigate;
-        $.post(url, data).done(function (response) {
+        $.post(url, data).done( (response) => {
             if (response.status) {
                 navigate('/submitted');
             }
             else {
                 alert(response.msg);
-            }
-        }).fail(function () {
-            alert("Server side error");
-        }); 
+                this.setState({ disabled: false});
+            }  
+        }).fail(() =>{
+            alert("Server side error")
+            this.setState({ disabled: false})
+        });
     }
-   
+
     handleInputChange = (event) => {
         this.setState({
             [event.target.name]: event.target.value
@@ -71,54 +75,42 @@ class DesktopForm extends Component {
     render() {
 
         return (
-            <Form onSubmit={this.handleSubmit} disabled={this.state.disabled} className="form_text" >
+            <Form onSubmit={this.handleSubmit} className="form_text" >
                 <Form.Group className="mb-2" controlId="formBasicName">
                     <Form.Label className="form_label"
                         style={{
-                            fontSize: this.props.form_label_fontSize,
-                            marginBottom: this.props.form_label_marginBottom
+                            fontSize: this.props.form_label_fontsize,
+                            marginBottom: this.props.form_label_marginbottom
                         }} >Name<span className="text_red">*</span></Form.Label>
                     <Form.Control className="desktop_selectMenu"
-                        style={{
-                            height: this.props.selectmenu_height,
-                            width: this.props.selectmenu_wi
-                        }} name='FirstName' onChange={this.handleInputChange} type="text" required />
+                        style={{ height: this.props.selectmenu_height }} name='FirstName' onChange={this.handleInputChange} type="text" required />
                 </Form.Group>
                 <Form.Group className="mb-2" controlId="formBasicEmail">
                     <Form.Label className="form_label"
                         style={{
-                            fontSize: this.props.form_label_fontSize,
-                            marginBottom: this.props.form_label_marginBottom
+                            fontSize: this.props.form_label_fontsize,
+                            marginBottom: this.props.form_label_marginbottom
                         }} >Email<span className="text_red">*</span></Form.Label>
                     <Form.Control className="desktop_selectMenu"
-                        style={{
-                            height: this.props.selectmenu_height,
-                            width: this.props.selectmenu_wi
-                        }} name='EmailAddress' onChange={this.handleInputChange} type="email" required />
+                        style={{ height: this.props.selectmenu_height }} name='EmailAddress' onChange={this.handleInputChange} type="email" required />
                 </Form.Group>
                 <Form.Group className="mb-2" controlId="formBasicMobile">
                     <Form.Label className="form_label"
                         style={{
-                            fontSize: this.props.form_label_fontSize,
-                            marginBottom: this.props.form_label_marginBottom
+                            fontSize: this.props.form_label_fontsize,
+                            marginBottom: this.props.form_label_marginbottom
                         }} >Mobile<span className="text_red">*</span></Form.Label>
                     <Form.Control className="desktop_selectMenu"
-                        style={{
-                            height: this.props.selectmenu_height,
-                            width: this.props.selectmenu_wi
-                        }} name='Mobile' onChange={this.handleInputChange} type="tel" maxLength="10" required />
+                        style={{ height: this.props.selectmenu_height }} name='Mobile' onChange={this.handleInputChange} type="tel" maxLength="10" required />
                 </Form.Group>
                 <Form.Group className="mb-2" controlId="formBasicproffesion">
                     <Form.Label className="form_label"
                         style={{
-                            fontSize: this.props.form_label_fontSize,
-                            marginBottom: this.props.form_label_marginBottom
+                            fontSize: this.props.form_label_fontsize,
+                            marginBottom: this.props.form_label_marginbottom
                         }} >I am<span className="text_red">*</span></Form.Label><br />
                     <Form.Select name='JobTitle' className="desktop_selectMenu"
-                        style={{
-                            height: this.props.selectmenu_height,
-                            width: this.props.selectmenu_wi
-                        }} type="select" required onChange={this.handleInputChange} >
+                        style={{ height: this.props.selectmenu_height }} type="select" required onChange={this.handleInputChange} >
                         <option className="selectmenu_option"></option>
                         <option className="selectmenu_option" style={{ display: path_name === '/coaching' ? 'none' : 'block' }} value="A CEO">A CEO</option>
                         <option className="selectmenu_option" style={{ display: path_name === '/coaching' ? 'none' : 'block' }} value="A CTO">A CTO</option>
@@ -138,14 +130,11 @@ class DesktopForm extends Component {
                 <Form.Group className="mb-2" controlId="formBasicproffesion">
                     <Form.Label className="form_label"
                         style={{
-                            fontSize: this.props.form_label_fontSize,
-                            marginBottom: this.props.form_label_marginBottom
+                            fontSize: this.props.form_label_fontsize,
+                            marginBottom: this.props.form_label_marginbottom
                         }} >Interested In<span className="text_red">*</span></Form.Label><br />
                     <Form.Select className="desktop_selectMenu"
-                        style={{
-                            height: this.props.selectmenu_height,
-                            width: this.props.selectmenu_wi
-                        }} name='mx_InterestedIn' type="select" onChange={this.handleInputChange} required >
+                        style={{ height: this.props.selectmenu_height }} name='mx_InterestedIn' type="select" onChange={this.handleInputChange} required >
                         <option className="selectmenu_option" ></option>
                         <option className="selectmenu_option" value="Starting Online Education Business">Starting Online Education Business</option>
                         <option className="selectmenu_option" value="Live Classes For Own Institute">Live Classes For Own Institute</option>
@@ -155,26 +144,23 @@ class DesktopForm extends Component {
                 </Form.Group>
                 <Form.Group style={{ marginTop: "1em", display: this.state.mx_InterestedIn === 'Other' ? 'block' : 'none' }} >
                     <Form.Control className="desktop_selectMenu"
-                        style={{height: this.props.selectmenu_height}} name='other_interested_in' type="text" placeholder="Mention your interest" onChange={this.handleInputChange} required />
+                        style={{ height: this.props.selectmenu_height }} name='other_interested_in' type="text" placeholder="Mention your interest" onChange={this.handleInputChange} required />
                 </Form.Group>
                 <Form.Group className="mb-2" controlId="formBasicCity">
                     <Form.Label className="form_label"
                         style={{
-                            fontSize: this.props.form_label_fontSize,
-                            marginBottom: this.props.form_label_marginBottom
+                            fontSize: this.props.form_label_fontsize,
+                            marginBottom: this.props.form_label_marginbottom
                         }} >City<span className="text_red">*</span></Form.Label>
                     <Form.Control className="desktop_selectMenu"
-                        style={{
-                            height: this.props.selectmenu_height,
-                            width: this.props.selectmenu_wi
-                        }} name="mx_City" onChange={this.handleInputChange} type="text" required />
+                        style={{ height: this.props.selectmenu_height }} name="mx_City" onChange={this.handleInputChange} type="text" required />
                 </Form.Group>
                 <Form.Group className="mb-2">
                     <Form.Label className="form_label"
                         style={{
                             paddingBottom: "1.5%",
-                            fontSize: this.props.form_label_fontSize,
-                            marginBottom: this.props.form_label_marginBottom
+                            fontSize: this.props.form_label_fontsize,
+                            marginBottom: this.props.form_label_marginbottom
                         }} > Do You Have a Coaching Centre?<span className="text_red">*</span></Form.Label><br />
                     <div className="form-check form-check-inline" name="mx_Do_You_Have_a_Coaching_Centre" style={{ paddingLeft: "0" }}>
                         <input type="radio" name="mx_Do_You_Have_a_Coaching_Centre" value="Yes" onChange={this.handleInputChange} required />
@@ -188,33 +174,31 @@ class DesktopForm extends Component {
                 <Form.Group className="mb-2" style={{ marginTop: "1em", display: this.state.mx_Do_You_Have_a_Coaching_Centre === 'Yes' ? 'block' : 'none' }} >
                     <Form.Label className="form_label">How many students does your coaching centre has?<span className="text-red">*</span></Form.Label>
                     <Form.Control className="desktop_selectMenu"
-                        style={{height: this.props.selectmenu_height}} name="mx_Number_of_students" onChange={this.handleInputChange} type="number" required />
+                        style={{ height: this.props.selectmenu_height }} name="mx_Number_of_students" onChange={this.handleInputChange} type="number" required />
                 </Form.Group>
                 <Form.Group className="mb-2" controlId="formBasicTextArea">
                     <Form.Group className="mb-2" controlId="exampleForm.ControlTextarea1">
                         <Form.Label className="form_label"
                             style={{
-                                marginTop: this.props.remarks_marginTop,
-                                fontSize: this.props.form_label_fontSize,
-                                marginBottom: this.props.form_label_marginBottom
+                                marginTop: this.props.form_remarks_margintop,
+                                fontSize: this.props.form_label_fontsize,
+                                marginBottom: this.props.form_label_marginbottom
                             }} >Remarks</Form.Label><br />
                         <Form.Control className="desktop_selectMenu"
-                            style={{
-                                height: this.props.selectmenu_height,
-                                width: this.props.selectmenu_widtth
-                            }} name="Note" onChange={this.handleInputChange} type="textarea" rows={2} size="sm" />
+                            style={{ height: this.props.selectmenu_height }} name="Note" onChange={this.handleInputChange} type="textarea" rows={2} size="sm" />
                     </Form.Group>
                 </Form.Group>
                 <br />
                 <div>
-                    <button type="submit" value="submit" className='desktop_form_submit_button'
+                    <button type="submit" value="submit" disabled={this.state.disabled} className='desktop_form_submit_button'
                         style={{
                             width: this.props.desktop_form_submit_button_width,
                             marginLeft: this.props.desktop_form_submit_button_left,
-                            marginTop: this.props.desktop_form_submit_button_marginTop
-                        }}><span className='desktop_form_submit_button_content'>Get Details</span></button>
+                            marginTop: this.props.desktop_form_submit_button_margintop
+                        }}><span className='desktop_form_submit_button_content'>Get Details</span>
+                    </button>
                 </div>
-                <p className="desktop_formend" style={{ fontSize: this.props.formend_fontSize, marginLeft: this.props.formend_left }}>Join 3000+ Happy Brands</p>
+                <p className="desktop_formend_heading" style={{ fontSize: this.props.formend_heading_fontsize, marginLeft: this.props.formend_heading_left }}>Join 3000+ Happy Brands</p>
             </Form>
         )
     }
@@ -222,13 +206,13 @@ class DesktopForm extends Component {
 
 DesktopForm.defaultProps = {
     selectmenu_height: "1.2em",
-    form_label_fontSize: "0.9em",
-    form_label_marginBottom: "-0.5%",
+    form_label_fontsize: "0.9em",
+    form_label_marginbottom: "-0.5%",
     desktop_form_submit_button_width: "65%",
     desktop_form_submit_button_left: "15%",
-    remarks_marginTop: "-1%",
-    formend_fontSize: "0.8vw",
-    formend_left: "-4%",
+    form_remarks_margintop: "-2%",
+    formend_heading_fontsize: "0.9em",
+    formend_heading_left: "-4%",
 }
 
 export default function (props) {

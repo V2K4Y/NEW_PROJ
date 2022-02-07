@@ -16,10 +16,10 @@ function DesktopHeader() {
                     <a href="https://api.whatsapp.com/send/?phone=+91-7307069083" style={{ textDecoration: "none" }}>
                         <div className="container">
                             <div className="desktop_connect row">
-                                <div className="col-2 col-sm-2" style={{ padding: "0" }}>
+                                <div className="col-2 col-2" style={{ padding: "0" }}>
                                     <img src={Whatsapp} className="desktop_whatsapp_icon d-inline-block align-top" alt="Connect" />
                                 </div>
-                                <div className="col-10 col-sm-2" style={{ textAlign: "center", padding: "0" }}>
+                                <div className="col-10 col-2" style={{ textAlign: "center", padding: "0" }}>
                                     <p className='desktop_top_Content'>TALK TO EXPERTS</p>
                                     <p className='desktop_lower_content'>(10 AM to 7 PM)</p>
                                 </div>

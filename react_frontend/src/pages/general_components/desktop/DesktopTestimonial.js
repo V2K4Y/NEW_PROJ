@@ -13,7 +13,7 @@ function importAll(r) {
 
 const images = importAll(require.context('../../../assets', false, /\.(png|jpe?g|svg)$/));
 const DesktopTestimonial = () => {
-    const DESKTOP_TESTIMONIAL_CONTENT = [
+    let desktop_testimonial_content = [
         {
             image: images['client_logo1.png'].default,
             heading: "Koshika Academy",
@@ -86,7 +86,7 @@ const DesktopTestimonial = () => {
             </div>
             <div className="desktop_testimonial_scroller">
                 <ul className="desktop_scrollbar full no-scrollbar">
-                    {DESKTOP_TESTIMONIAL_CONTENT.map((desktop_testimonial) => {
+                    {desktop_testimonial_content.map((desktop_testimonial) => {
                         return (
                             <li className="item" style={{ backgroundImage: desktop_testimonial.gradient_color, marginRight: "5%", borderRadius: "12px" }} >
                                 <div className=" desktop_testimonial_img_container">

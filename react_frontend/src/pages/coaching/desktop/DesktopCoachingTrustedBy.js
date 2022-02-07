@@ -9,7 +9,7 @@ function importAll(r) {
 
 const images = importAll(require.context('../../../assets', false, /\.(png|jpe?g|svg)$/));
 const DesktopCoachingTrustedBy = () => {
-    const TRUSTED_BY_IMAGES = [
+    let trusted_by_images = [
         {
             image: images['trusted_by_1.png'].default,
             txt_1: "3,000+",
@@ -38,7 +38,7 @@ const DesktopCoachingTrustedBy = () => {
                 <div className="col-3">
                     <p className="vertical_line desktop_trusted_by_heading">Trusted by</p>
                 </div>
-                {TRUSTED_BY_IMAGES.map((trusted_by) => {
+                {trusted_by_images.map((trusted_by) => {
                     return (
                         <div className="col-2 trusted_by_img">
                             <div className="row">
