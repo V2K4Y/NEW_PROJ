@@ -2955,7 +2955,7 @@ class SocialLogin_SSO(BaseHandler):
             # Get client SSO data
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT client_sso_login_endpoint, client_cookie_authentication_endpoint, client_login_cookie_name, forgot_password_url, client_api_key
+                    SELECT client_sso_login_endpoint, client_cookie_authentication_endpoint, client_login_cookie_name, forgot_password_url, client_api_key, signup_url
                     FROM eg_oauth2_clients WHERE origin_wl_id=$1;
                     '''
                 resp = await connection.fetchrow(q, self.eg_hosttable_prefix)
@@ -3006,6 +3006,7 @@ class SocialLogin_SSO(BaseHandler):
                 client_login_cookie_name = self.get_body_argument('client_login_cookie_name')
                 client_cookie_authentication_endpoint = self.get_body_argument('client_cookie_authentication_endpoint')
                 forgot_password_url = self.get_body_argument('forgot_password_url')
+                signup_url = self.get_body_argument('signup_url')
             elif website_framework == '1':
                 # For wordpress
                 wordpress_resource_enpoints = {
@@ -3033,11 +3034,12 @@ class SocialLogin_SSO(BaseHandler):
                             client_cookie_authentication_endpoint = $2,
                             client_login_cookie_name = $3,
                             forgot_password_url = $4,
-                            client_api_key = $5
+                            client_api_key = $5,
+                            signup_url = $6
                         WHERE
-                            origin_wl_id=$6;
+                            origin_wl_id=$7;
                         '''
-                    await connection.execute(q, client_sso_login_endpoint, client_cookie_authentication_endpoint, client_login_cookie_name, forgot_password_url, client_api_key, self.eg_hosttable_prefix)
+                    await connection.execute(q, client_sso_login_endpoint, client_cookie_authentication_endpoint, client_login_cookie_name, forgot_password_url, client_api_key, signup_url, self.eg_hosttable_prefix)
             self.write_api_response(1)
 
 

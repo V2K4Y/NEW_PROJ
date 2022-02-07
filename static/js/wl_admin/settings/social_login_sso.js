@@ -82,7 +82,7 @@ function submitSSOConfig() {
         $("#card_2 form input[type='submit']").click();
         return false;
     }
-    let input_feilds_ids = ['client_sso_login_endpoint', 'forgot_password_url', 'client_cookie_authentication_endpoint']
+    let input_feilds_ids = ['client_sso_login_endpoint', 'forgot_password_url', 'client_cookie_authentication_endpoint', 'signup_url']
     for (let elem_id of input_feilds_ids){
         if (!changeInputBorderColorByValidatingDomain(elem_id)){
             generateAlert(false, 'Enter a valid url')
@@ -165,7 +165,7 @@ function addCustomWebFramewrokFieldsHTML(caution_html) {
     var abs_url_primary_hostname = getPrimaryHostnameData()[1];
     var html = `
         <div class="form-group row" >
-            <label class="col-md-3 col-form-label">Login Endpoint</label>
+            <label class="col-md-3 col-form-label">Login Endpoint*</label>
             <div class="col-md-9" style="margin: auto;">
                 <input class="form-control" type="text" id="client_sso_login_endpoint" name="client_sso_login_endpoint" onkeyup="changeInputBorderColorByValidatingDomain(this.id)" required>
                 <div class="small text-muted">
@@ -175,24 +175,14 @@ function addCustomWebFramewrokFieldsHTML(caution_html) {
             </div>
         </div>
         <div class="form-group row">
-            <label class="col-md-3 col-form-label" for="text-input">Forget Password URL</label>
-            <div class="col-md-9" style="margin: auto;">
-                <input class="form-control" type="text" id="forgot_password_url" name="forgot_password_url" onkeyup="changeInputBorderColorByValidatingDomain(this.id)" placeholder="Optional">
-                <div class="small text-muted">
-                    <div>Absolute URL for "Forgot Password" link that will be shown in SSO pop-up window</div>
-                    <div>E.g.: ${abs_url_primary_hostname}/forgot-password</div>
-                </div>
-            </div>
-        </div>
-        <div class="form-group row">
-            <label class="col-md-3 col-form-label" for="text-input">Login Cookie Name</label>
+            <label class="col-md-3 col-form-label" for="text-input">Login Cookie Name*</label>
             <div class="col-md-9" style="margin: auto;">
                 <input class="form-control" type="text" id="client_login_cookie_name" name="client_login_cookie_name" required>
                 <div class="small text-muted">Name of login cookie used at site: ${getPrimaryHostnameData()[0]}</div>
             </div>
         </div>
         <div class="form-group row mb-0">
-            <label class="col-md-3 col-form-label" for="text-input">Cookie Auth. Endpoint</label>
+            <label class="col-md-3 col-form-label" for="text-input">Cookie Auth. Endpoint*</label>
             <div class="col-md-9" style="margin: auto;">
                 <input class="form-control" type="text" id="client_cookie_authentication_endpoint" name="client_cookie_authentication_endpoint" onkeyup="changeInputBorderColorByValidatingDomain(this.id)" required>
                 <div class="small text-muted">
@@ -204,10 +194,30 @@ function addCustomWebFramewrokFieldsHTML(caution_html) {
         <div class="form-group row mb-0">
             <label class="col-md-3 col-form-label" for="text-input">API Key</label>
             <div class="col-md-9" style="margin: auto;">
-                <input class="form-control" type="text" id="client_api_key" name="client_api_key" placeholder="Optional">
+                <input class="form-control" type="text" id="client_api_key" name="client_api_key">
                 <div class="small text-muted">
                     <div>API Key for security purpose. Key length should be less than or equal 32 characters.</div>
                     <div>E.g.: 94e8e546aeed68899bde0fdc5ce9ac1b</div>
+                </div>
+            </div>
+        </div>
+        <div class="form-group row">
+            <label class="col-md-3 col-form-label" for="text-input">Forget Password URL</label>
+            <div class="col-md-9" style="margin: auto;">
+                <input class="form-control" type="text" id="forgot_password_url" name="forgot_password_url" onkeyup="changeInputBorderColorByValidatingDomain(this.id)">
+                <div class="small text-muted">
+                    <div>Absolute URL for "Forgot Password" link that will be shown in SSO pop-up window</div>
+                    <div>E.g.: ${abs_url_primary_hostname}/forgot-password</div>
+                </div>
+            </div>
+        </div>
+        <div class="form-group row">
+            <label class="col-md-3 col-form-label" for="text-input">Signup URL</label>
+            <div class="col-md-9" style="margin: auto;">
+                <input class="form-control" type="text" id="signup_url" name="signup_url" onkeyup="changeInputBorderColorByValidatingDomain(this.id)">
+                <div class="small text-muted">
+                    <div>Absolute URL for "Signup" button that will be shown in SSO pop-up window</div>
+                    <div>E.g.: ${abs_url_primary_hostname}/signup</div>
                 </div>
             </div>
         </div>${caution_html}`;
@@ -284,7 +294,7 @@ function isUrlValid(url_str) {
 
 function changeInputBorderColorByValidatingDomain(elem_id) {
     let url_str = $(`#${elem_id}`).val();
-    if(url_str == '' && elem_id == 'forgot_password_url') {
+    if(url_str == '' && ['forgot_password_url', 'signup_url'].includes(elem_id)) {
         $(`#${elem_id}`).css('border-color', '#e4e7ea');
         return true;
     } else if (isUrlValid(url_str)) {
