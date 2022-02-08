@@ -5,6 +5,9 @@ import DesktopSolutionCards from '../../general_components/desktop/DesktopSoluti
 import DesktopVideoSection from '../../general_components/desktop/DesktopVideoSection'
 import DesktopExplainedCardShow from '../../general_components/desktop/DesktopExplainedCardShow'
 import DesktopCoachingEducators from './DesktopCoachingEducators'
+import DesktopTestimonial from '../../general_components/desktop/DesktopTestimonial'
+import DesktopCoachingForm from './DesktopCoachingForm'
+import DesktopFooter from '../../general_components/desktop/DesktopFooter'
 
 function DesktopCoachingLandingPageHome() {
     return (
@@ -15,6 +18,9 @@ function DesktopCoachingLandingPageHome() {
             <DesktopCoachingEducators />
             <DesktopVideoSection />
             <DesktopExplainedCardShow />
+            <DesktopTestimonial />
+            <DesktopCoachingForm /> 
+            <DesktopFooter />
         </div>
     )
 }
