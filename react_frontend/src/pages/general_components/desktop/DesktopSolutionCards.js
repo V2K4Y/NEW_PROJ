@@ -11,7 +11,7 @@ function importAll(r) {
 
 const images = importAll(require.context('../../../assets', false, /\.(png|jpe?g|svg)$/));
 const DesktopSolutionCards = () => {
-    let desktop_solution_cards_content = [
+    const desktop_solution_cards_content = [
         {
             image: images['scroller1.png'].default,
             image_hover: images['scroller_blue1.png'].default,
@@ -87,8 +87,8 @@ const DesktopSolutionCards = () => {
 
     return (
         <div className='desktop_main_container'>
-            <p id="arrow_trigger" className="desktop_solution_cards_heading">Gibbon’s Plug {'&'} Play Solution</p>
-            <div className="desktop_scroller row" >
+           <p className="desktop_solution_cards_heading">Gibbon’s <span style={{ color: "#020202" }}>Plug {'&'} Play Solution</span></p>
+            <div className="row" >
                 {desktop_solution_cards_content.map((desktop_solution_cards, index) => {
                     return (
                         <>

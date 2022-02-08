@@ -1,0 +1,30 @@
+.carousel-control-next-icon, .carousel-control-prev-icon {
+    display: none !important;
+}
+
+.carousel-indicators {
+    display: none !important;
+}
+
+.desktop_coaching_educators_heading {
+    font-size: 2.5em;
+    color: #F0512C;
+    font-weight: 600;
+    text-align: center;
+    padding-top: 1.5em;
+    padding-bottom: 1.2em;
+}
+
+.desktop_coaching_educators_card_heading1 {
+    font-size: 2.4em;
+    color: #F0512C;
+    font-weight: 600;
+    text-align: left;
+}
+
+.desktop_coaching_educators_card_heading2 {
+    font-size: 1.4em;
+    color: #020202;
+    font-weight: 400;
+    text-align: left;
+}
