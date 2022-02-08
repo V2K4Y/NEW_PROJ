@@ -9,22 +9,10 @@ function importAll(r) {
     return images
 }
 
-let path_name = window.location.pathname
-
+const path_name = window.location.pathname
 const images = importAll(require.context('../../../assets', false, /\.(png|jpe?g|svg)$/));
-const WHY_GIBBON_SOLUTION_CHANGING_TEXT_ARRAY = [
-    ['Academy'],
-    ['Coaching'],
-    ['School'],
-    ['Institute'],
-    ['Classroom']
-]
-const WHY_GIBBON_SOLUTION_COACHING_CHANGING_TEXT_ARRAY = [
-    ['Center'],
-    ['Institute'],
-    ['Business'],
-    ['Classes']
-]
+const WHY_GIBBON_SOLUTION_CHANGING_TEXT_ARRAY = ['Academy','Coaching','School','Institute','Classroom']
+const WHY_GIBBON_SOLUTION_COACHING_CHANGING_TEXT_ARRAY = ['Center','Institute','Business','Classes']
 const DESKTOP_EXPLAINED_CARD_SHOW = [
     {
         image_1: images['card_show1.png'].default,
