@@ -4,7 +4,7 @@ import Card from 'react-bootstrap/Card'
 import VideoImg from '../../../assets/video_img.png'
 import './DesktopVideoSection.css'
 
-let path_name = window.location.pathname
+const path_name = window.location.pathname
 
 function DesktopVideoSection() {
 

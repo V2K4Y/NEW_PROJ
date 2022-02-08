@@ -11,7 +11,7 @@ let url_param = {
     utm_campaign: url_all_params.get('utm_campaign') ? url_all_params.get('utm_campaign') : null,
 }
 
-let path_name = window.location.pathname
+const path_name = window.location.pathname
 
 class DesktopForm extends Component {
     constructor(props) {
