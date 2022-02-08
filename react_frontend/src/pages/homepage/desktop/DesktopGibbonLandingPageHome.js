@@ -8,6 +8,7 @@ import DesktopGibbonFaqsContainer from './DesktopGibbonFaqsContainer'
 import DesktopFeaturedIn from '../../general_components/desktop/DesktopFeaturedIn'
 import DesktopFooter from '../../general_components/desktop/DesktopFooter'
 import DesktopTestimonial from '../../general_components/desktop/DesktopTestimonial'
+import DesktopVideoSection from '../../general_components/desktop/DesktopVideoSection'
 
 function DesktopGibbonLandingPageHome() {
     return (
@@ -15,6 +16,7 @@ function DesktopGibbonLandingPageHome() {
             <DesktopHeader />
             <DesktopGibbonFormContainer />
             <DesktopSolutionCards />
+            <DesktopVideoSection />
             <DesktopExplainedCardShow />
             <DesktopGibbonFaqsContainer />
             <DesktopTestimonial />

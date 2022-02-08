@@ -37,23 +37,14 @@
 }
 
 .desktop_solution_card_heading {
-  font-weight: 600;
+  font-weight: 700;
   font-size: 1.2em !important;
   color: #404040;
 }
 
 .desktop_solution_card_content {
-  font-weight: 400;
+  font-weight: 500;
   font-size: 0.9em;
-  color: #808080;
+  color: #020202;
   margin-bottom: 10%;
-}
-
-.desktop_scroller>* {
-  flex-shrink: 0;
-  width: 100%;
-  max-width: 100%;
-  padding-right: calc(var(--bs-gutter-x) * 5) !important;
-  padding-left: calc(var(--bs-gutter-x) * 2) !important;
-  margin-top: var(--bs-gutter-y);
 }

@@ -1,103 +1,29 @@
-.desktop_expert_started_container {
-    padding-top: 10px;
-    padding-bottom: 15px;
-    margin-bottom: 5%;
-}
-
-.expert_button_container {
-    background: #F7F7F7;
-    margin: 0 !important;
-}
-
-.top_row {
-    margin-top: -5em;
-}
-
-.desktop_talk_to_expert_container {
-    margin-top: 5%;
-    margin-bottom: 5%;
-    margin-left: 65%;
-}
-
-.desktop_talk_to_expert_container:hover {
-    box-shadow: 0px 0px 100px rgba(0, 0, 0, 0.2);
-}
-
-.desktop_talk_to_expert_text {
-    background: #F0512C;
-    font-weight: 600;
-    font-size: 2em;
-    color: #FFFFFF;
-    text-align: center;
-    padding-top: 3%;
-    padding-bottom: 3%;
-}
-
-.desktop_get_started_text:hover {
-    color: rgb(3, 79, 151);
-
-}
-
-.desktop_get_started_text {
-    margin-top: 7%;
-    color: #F0512C;
-    font-weight: 600;
-    font-size: 2em;
-    text-decoration: underline;
-    text-underline-position: under;
-    text-decoration-thickness: 13%;
-}
-
-.desktop_video_card_container {
-    border: none !important;
-    text-align: center !important;
-    margin-bottom: -4.5% !important;
-    padding-top: 3%;
-    padding-right: 5%;
-    padding-left: 5%;
-}
-
-.desktop_video_main {
-    box-shadow: 0px 0px 15px rgba(0, 0, 0, 0.4);
-    margin-bottom: 12%;
-    margin-top: 5%;
-    display: none;
-}
-
-.desktop_video_heading1 {
-    font-size: 2em;
+.desktop_gibbon_explained_heading1 {
+    font-size: 2.2em;
     color: #F0512C;
     font-weight: 600;
     margin-top: 2%;
     padding-bottom: 2%;
 }
 
-.desktop_vedio_button_card {
-    margin-top: 5%;
-}
-
-.desktop_card_talk_to_expert_container {
-    margin-top: 5%;
+.desktop_expert_started_container {
+    padding-top: 10px;
+    padding-bottom: 15px;
     margin-bottom: 5%;
-    margin-left: 40%;
 }
 
-.desktop_cards_talk_to_expert_container {
+.desktop_cards_get_started_container {
     margin-top: 5%;
     margin-bottom: 5%;
     margin-left: 0%;
     margin-right: 3em;
 }
 
-.desktop_card_talk_to_expert_container:hover {
+.desktop_cards_get_started_container:hover {
     box-shadow: 0px 0px 100px rgba(0, 0, 0, 0.2);
 }
 
-.desktop_cards_talk_to_expert_container:hover {
-    box-shadow: 0px 0px 100px rgba(0, 0, 0, 0.2);
-}
-
-.desktop_card_talk_to_expert_text {
+.desktop_card_get_started_text {
     background: #F0512C;
     font-weight: 600;
     font-size: 1em;
@@ -109,7 +35,7 @@
     padding-right: 3em;
 }
 
-.desktop_cards_talk_to_expert_text {
+.desktop_cards_get_started_text {
     background: #F0512C;
     font-weight: 600;
     font-size: 1em;
@@ -117,28 +43,14 @@
     text-align: center;
     padding-top: 0.7em;
     padding-bottom: 0.7em;
-    padding-left: 1em;
-    padding-right: 1em;
-}
-
-.desktop_card_get_started_text:hover {
-    color: rgb(3, 79, 151);
-}
-
-.desktop_card_get_started_text {
-    margin-top: 5.5%;
-    color: #F0512C;
-    font-weight: 600;
-    font-size: 1em;
-    text-decoration: underline;
-    text-underline-position: under;
-    text-decoration-thickness: 13%;
+    padding-left: 1.5em;
+    padding-right: 1.5em;
 }
 
 .desktop_card_heading1 {
-    font-size: 2em;
+    font-size: 2.5em;
     color: #F0512C;
-    font-weight: bolder;
+    font-weight: 600;
 }
 
 .desktop_card_heading2 {
@@ -154,4 +66,18 @@
     margin-bottom: 3em;
     background: #FFFFFF;
     box-shadow: 0px 0px 15px rgba(0, 0, 0, 0.4);
+}
+
+.desktop_card_talk_to_expert_text:hover {
+    color: rgb(3, 79, 151);
+}
+
+.desktop_card_talk_to_expert_text {
+    margin-top: 5.5%;
+    color: #F0512C;
+    font-weight: 600;
+    font-size: 1em;
+    text-decoration: underline;
+    text-underline-position: under;
+    text-decoration-thickness: 13%;
 }
