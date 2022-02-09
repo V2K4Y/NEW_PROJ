@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React from 'react'
 import DesktopCoachingFormPopupButton from '../../coaching/desktop/DesktopCoachingFormPopupButton'
 import Card from 'react-bootstrap/Card'
 import VideoImg from '../../../assets/video_img.png'

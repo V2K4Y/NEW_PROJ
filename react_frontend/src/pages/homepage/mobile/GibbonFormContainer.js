@@ -10,7 +10,7 @@ function importAll(r) {
 }
 
 const images = importAll(require.context('../../../assets', false, /\.(png|jpe?g|svg)$/));
-const time = new Date().getMonth();
+const date = new Date().getMonth();
 // Adding offer ribbon image
 const MOBILE_CHANGING_IMG_RIBBON_ARRAY = [
     images['1.png'].default,
@@ -57,7 +57,7 @@ class GibbonFormContainer extends Component {
     }
 
     componentWillMount() {
-        this.setState({ ribbon_image_idx: MOBILE_CHANGING_IMG_RIBBON_ARRAY[time] })
+        this.setState({ ribbon_image_idx: MOBILE_CHANGING_IMG_RIBBON_ARRAY[date] })
     }
 
 

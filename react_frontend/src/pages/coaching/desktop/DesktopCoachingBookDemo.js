@@ -21,7 +21,7 @@ const WHY_GIBBON_SOLUTION_COACHING_CHANGING_TEXT_ARRAY = [
     ['Classes']
 ]
 
-let url_query_arg_v = new URLSearchParams(window.location.search).get("v")
+const url_query_arg_v = new URLSearchParams(window.location.search).get("v")
 
 class DesktopCoachingBookDemo extends Component {
     constructor(props) {

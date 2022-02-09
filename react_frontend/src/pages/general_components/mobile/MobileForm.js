@@ -85,7 +85,7 @@ class MobileForm extends Component {
                     </Form.Group>
                     <Form.Group className="mb-3" >
                         <Form.Label style={{ lineHeight: "0.6em" }}>Mobile<span className="text-red">*</span></Form.Label>
-                        <Form.Control className="select_menu" name='Mobile' onChange={this.handleInputChange} type="tel" maxlength="10" required />
+                        <Form.Control className="select_menu" name='Mobile' onChange={this.handleInputChange} type="tel" maxLength="10" required />
                     </Form.Group>
                     <Form.Group className="mb-3">
                         <Form.Label style={{ lineHeight: "0.6em" }}>I am<span className="text-red">*</span></Form.Label><br />
@@ -125,13 +125,13 @@ class MobileForm extends Component {
                     </Form.Group>
                     <Form.Group className="mb-3">
                         <Form.Label style={{ lineHeight: "0.6em" }}> Do You Have a Coaching Centre?<span className="text-red">*</span></Form.Label><br />
-                        <div class="form-check form-check-inline" name="mx_Do_You_Have_a_Coaching_Centre" >
-                            <input class="form-check-input" type="radio" name="mx_Do_You_Have_a_Coaching_Centre" value="Yes" onChange={this.handleInputChange} required />
-                            <label class="form-check-label" >Yes</label>
+                        <div className="form-check form-check-inline" name="mx_Do_You_Have_a_Coaching_Centre" >
+                            <input className="form-check-input" type="radio" name="mx_Do_You_Have_a_Coaching_Centre" value="Yes" onChange={this.handleInputChange} required />
+                            <label className="form-check-label" >Yes</label>
                         </div>
-                        <div class="form-check form-check-inline" style={{ marginLeft: "5%" }}>
-                            <input class="form-check-input" type="radio" name="mx_Do_You_Have_a_Coaching_Centre" value="No" onChange={this.handleInputChange} />
-                            <label class="form-check-label" >No</label>
+                        <div className="form-check form-check-inline" style={{ marginLeft: "5%" }}>
+                            <input className="form-check-input" type="radio" name="mx_Do_You_Have_a_Coaching_Centre" value="No" onChange={this.handleInputChange} />
+                            <label className="form-check-label" >No</label>
                         </div>
                     </Form.Group>
                     <Form.Group className="mb-3" style={{ marginTop: "1em", display: this.state.mx_Do_You_Have_a_Coaching_Centre === 'Yes' ? 'block' : 'none' }}>
@@ -157,3 +157,5 @@ export default function (props) {
     let navigate = useNavigate();
     return <MobileForm {...props} navigate={navigate} />;
 }
+
+

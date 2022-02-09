@@ -61,7 +61,7 @@ class CoachingBookDemo extends Component {
                     <span style={{ fontSize: "1.7em", color: "#F0512C" }}>?</span><br />
                     <span style={{ fontSize: "1.2em" }}>Earn Up To 3 Lakh+ Per Month With Gibbon</span>
                 </p>
-                <img src={Figure} alt='figure' />
+                <img src={Figure} alt='figure' width="100%" />
                 <div className='coaching_form_top_element' >
                     <img src={Icon} alt='brand' className='coaching_img' />
                     <p className='coaching_content_xyz' >{FORM_TOP_ELEMENT_TEXT_ARRAY[this.state.text_idx % FORM_TOP_ELEMENT_TEXT_ARRAY.length][0]}<br />
