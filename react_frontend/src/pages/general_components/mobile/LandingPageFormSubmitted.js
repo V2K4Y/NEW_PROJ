@@ -16,7 +16,6 @@ function LandingPageFormSubmitted() {
                 <a href="https://demo-site-2e8ab2.edugorilla.com/">
                     <Button className='demo_button' variant="danger"><p className='button_content2'>View Demo Portal</p></Button>
                 </a>
-                <br /><br /><br /><br/>
             </div>
         </>
     )

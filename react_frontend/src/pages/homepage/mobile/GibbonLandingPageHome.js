@@ -1,13 +1,13 @@
 import React, { Component } from 'react'
-import DetailsForm from './DetailsForm'
-import Header from './Header'
+import FormContainer from './GibbonFormContainer'
+import Header from '../../general_components/mobile/Header'
 import ScrollerSolution from './ScrollerSolution'
 import GibbonExplainedCardShow from './GibbonExplainedCardShow'
 import FAQs from './FaqContainer'
 import ScrollerTestimonial from './ScrollerTestimonial'
 import ScrollerAsSeenOn from './ScrollerAsSeenOn'
 import Footer from './Footer'
-import './LandingPageHome.css'
+import './GibbonLandingPageHome.css'
 import $ from 'jquery';
 
 function importAll(r) {
@@ -25,7 +25,8 @@ const TEXT_IMAGE_CHANGE_GROUP = [
     ['Academy', images['academy.png'].default],
     ['Coaching Classes', images['coaching.png'].default]
 ]
-class LandingPageHome extends Component {
+
+class GibbonLandingPageHome extends Component {
     constructor() {
         super();
         this.state = { text_idx: 0 };
@@ -65,7 +66,7 @@ class LandingPageHome extends Component {
                         </div>
                     </div>
                 </div>
-                <DetailsForm />
+                <FormContainer />
                 <ScrollerSolution />
                 <GibbonExplainedCardShow />
                 <div className="talk_to_expert_container">
@@ -82,4 +83,5 @@ class LandingPageHome extends Component {
         )
     }
 }
-export default LandingPageHome
+
+export default GibbonLandingPageHome

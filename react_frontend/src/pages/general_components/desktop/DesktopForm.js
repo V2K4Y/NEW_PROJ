@@ -5,13 +5,13 @@ import { useNavigate } from 'react-router-dom';
 import './DesktopForm.css'
 
 const url_all_params = new URLSearchParams(window.location.search);
+const path_name = window.location.pathname
+
 let url_param = {
     utm_medium: url_all_params.get('utm_medium') ? url_all_params.get('utm_medium') : null,
     utm_source: url_all_params.get('utm_source') ? url_all_params.get('utm_source') : null,
     utm_campaign: url_all_params.get('utm_campaign') ? url_all_params.get('utm_campaign') : null,
 }
-
-const path_name = window.location.pathname
 
 class DesktopForm extends Component {
     constructor(props) {
