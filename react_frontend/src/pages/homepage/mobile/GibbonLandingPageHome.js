@@ -1,11 +1,12 @@
 import React, { Component } from 'react'
 import FormContainer from './GibbonFormContainer'
 import Header from '../../general_components/mobile/Header'
-import ScrollerSolution from './ScrollerSolution'
-import GibbonExplainedCardShow from './GibbonExplainedCardShow'
+import ScrollerSolution from '../../general_components/mobile/ScrollerSolution'
+import ExplainedCardShow from '../../general_components/mobile/ExplainedCardShow'
 import FAQs from './FaqContainer'
 import ScrollerTestimonial from './ScrollerTestimonial'
-import ScrollerAsSeenOn from './ScrollerAsSeenOn'
+import FeaturedIn from '../../general_components/mobile/FeaturedIn'
+import VedioSection from '../../general_components/mobile/VedioSection'
 import Footer from './Footer'
 import './GibbonLandingPageHome.css'
 import $ from 'jquery';
@@ -68,7 +69,8 @@ class GibbonLandingPageHome extends Component {
                 </div>
                 <FormContainer />
                 <ScrollerSolution />
-                <GibbonExplainedCardShow />
+                <VedioSection />
+                <ExplainedCardShow />
                 <div className="talk_to_expert_container">
                     <a href="#get_started" style={{ textDecoration: "none" }}>
                         <div className="talk_to_expert_text" style={{ marginTop: "23%" }}>Get Started</div>
@@ -77,7 +79,7 @@ class GibbonLandingPageHome extends Component {
                 <div className="get_started_text" style={{ textDecoration: "none", fontSize: "7vw", marginTop: "8%" }}>FAQs</div>
                 <FAQs />
                 <ScrollerTestimonial />
-                <ScrollerAsSeenOn />
+                <FeaturedIn />
                 <Footer />
             </div>
         )

@@ -6,6 +6,7 @@ function importAll(r) {
   r.keys().forEach((item) => { images[item.replace('./', '')] = r(item); });
   return images
 }
+
 const images = importAll(require.context('../../../assets', false, /\.(png|jpe?g|svg)$/));
 const ScrollerSolution = () => {
   const SCROLLER_SOLUTION_FLAGS = [
@@ -19,17 +20,10 @@ const ScrollerSolution = () => {
     { image: images['scroller8.png'].default, heading: "Complete Marketing Setup", content: "Optimize your landing page content & grow your online presence." },
     { image: images['scroller9.png'].default, heading: "Clear Doubts", content: "Clear all your doubts with our dedicated Engagement Team & Scale up your Business." },
   ]
+  
   return (
-    <div>
-      <div className="scroller_top_heading_container">
-        <p className="heading2">Start Your<br /> <span className="heading2_red">Online Educational Academy <br /></span>in just
-          <span className="heading2_red text_underline"> 30 Minutes</span>
-        </p>
-        <div className="container_arrow">
-          <div className="arrow"></div>
-        </div>
-        <p className="heading1" style={{marginBottom: "-5%" }}>Gibbon’s Plug {'&'} Play Solution</p>
-      </div>
+    <div id="solution">
+       <p className="heading1"><span style={{ color: "#F0512C" }}>Gibbon’s</span> <span style={{ color: "#000000" }}>Plug {'&'} Play Solution</span></p>
       <div className="scroller_app">
         <ul className="hs full no-scrollbar">
           {SCROLLER_SOLUTION_FLAGS.map((scroller_solution) => {
@@ -49,4 +43,5 @@ const ScrollerSolution = () => {
     </div>
   )
 }
+
 export default ScrollerSolution

@@ -1,5 +1,5 @@
 import React from 'react'
-import './ScrollerAsSeenOn.css'
+import './FeaturedIn.css'
 
 function importAll(r) {
     let images = {};
@@ -7,7 +7,7 @@ function importAll(r) {
     return images
 }
 const images = importAll(require.context('../../../assets', false, /\.(png|jpe?g|svg)$/));
-const ScrollerAsSeenOn = () => {
+const FeaturedIn = () => {
     const FLAGS = [
         { image: images['featured_in1.png'].default },
         { image: images['featured_in2.png'].default },
@@ -17,14 +17,14 @@ const ScrollerAsSeenOn = () => {
     ]
     return (
         <div>
-            <div style={{ backgroundColor: "#F7F7F7" }}>
-                <p className="as_seen_heading">As Seen on</p>
-                <div className="scroller_app" style={{ backgroundColor: "#F7F7F7" }}>
-                    <ul className="hs full no-scrollbar" style={{ gridAutoColumns: "calc(60% - var(--gutter) * 7)", gridTemplateRows: "minmax(0px, 1fr)" }} >
-                        {FLAGS.map((as_seen_on) => {
+            <div className="featured_in_container">
+                <div style={{ width:"50%"}}><p className="featured_in">Featured In</p></div>
+                <div className="scroller_app" style={{ backgroundColor: "#F7F7F7",width:"99%" }}>
+                    <ul className="hs full no-scrollbar" style={{ gridAutoColumns: "calc(70% - var(--gutter) * 7)", gridTemplateRows: "minmax(0px, 1fr)",padding:"0" }} >
+                        {FLAGS.map((featured_in) => {
                             return (
                                 <li className="item" style={{ backgroundColor: "#F7F7F7" }}>
-                                    <img src={as_seen_on.image} alt='as_seen_on' />
+                                    <img src={featured_in.image} alt='featured_in' />
                                 </li>
                             );
                         })}
@@ -34,4 +34,4 @@ const ScrollerAsSeenOn = () => {
         </div>
     )
 }
-export default ScrollerAsSeenOn
+export default FeaturedIn

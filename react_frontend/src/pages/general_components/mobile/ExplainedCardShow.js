@@ -1,28 +1,25 @@
 import React, { Component } from 'react'
 import Card from 'react-bootstrap/Card'
-import './GibbonExplainedCardShow.css'
+import './ExplainedCardShow.css'
 
 function importAll(r) {
   let images = {};
   r.keys().forEach((item) => { images[item.replace('./', '')] = r(item); });
   return images
 }
+
+const path_name = window.location.pathname
 const images = importAll(require.context('../../../assets', false, /\.(png|jpe?g|svg)$/));
-const WHY_GIBBON_SOLUTION_CHANGING_TEXT_ARRAY = [
-  ['Academy'],
-  ['Coaching'],
-  ['School'],
-  ['Institute'],
-  ['Classroom']
-]
-const CARD_SHOW_FLAGS = [
+const WHY_GIBBON_SOLUTION_CHANGING_TEXT_ARRAY = ['Academy','Coaching','School','Institute','Classroom']
+const WHY_GIBBON_SOLUTION_COACHING_CHANGING_TEXT_ARRAY = ['Coaching Center','Coaching Institute','Coaching Business','Coaching Classes']
+const card_show_content = [
   {
     card_show_image: images['card_show1.png'].default,
     card_show_heading1: "Higher",
     card_show_heading2: "Revenue",
     card_show_content: "Earn upto ₹3 Lakh+ per month from your Academy using Digital Classrooms & Online Tests",
-    card_show_heading1_color: "#B4241F",
-    card_show_heading2_color: "#000000",
+    card_show_heading1_color: "#000000",
+    card_show_heading2_color: "#F0512C",
     background_color: '#ffffff'
   },
   {
@@ -30,8 +27,8 @@ const CARD_SHOW_FLAGS = [
     card_show_heading1: "Automated",
     card_show_heading2: " Tests & Report Cards",
     card_show_content: "Each question from our 30 Lakh+ question bank is accompanied by detailed answer & automated report cards for swift assessment of student performance.",
-    card_show_heading1_color: "#B4241F",
-    card_show_heading2_color: "#000000",
+    card_show_heading1_color: "#000000",
+    card_show_heading2_color: "#F0512C",
     background_color: '#F7F7F7'
   },
   {
@@ -39,8 +36,8 @@ const CARD_SHOW_FLAGS = [
     card_show_heading1: "Your Own",
     card_show_heading2: "Online Academy",
     card_show_content: "Become EduGorilla’s partner & get a completely customizable website & app for your academy.",
-    card_show_heading1_color: "#000000",
-    card_show_heading2_color: "#B4241F",
+    card_show_heading1_color: "#F0512C",
+    card_show_heading2_color: "#000000",
     background_color: '#ffffff'
   },
   {
@@ -48,8 +45,8 @@ const CARD_SHOW_FLAGS = [
     card_show_heading1: "India’s Largest",
     card_show_heading2: "Question Bank",
     card_show_content: "We cover all the exams! From Sarkari to Entrance Exams. You can easily find good quality content for the exams that you target on our portal.",
-    card_show_heading1_color: "#000000",
-    card_show_heading2_color: "#B4241F",
+    card_show_heading1_color: "#F0512C",
+    card_show_heading2_color: "#000000",
     background_color: '#F7F7F7'
   },
   {
@@ -57,8 +54,8 @@ const CARD_SHOW_FLAGS = [
     card_show_heading1: "Powered by",
     card_show_heading2: "EduGorilla",
     card_show_content: "Your portal will be powered by EduGorilla, one of India’s most trusted Educational portals with 2 Crore+ students enrolled.",
-    card_show_heading1_color: "#000000",
-    card_show_heading2_color: "#B4241F",
+    card_show_heading1_color: "#F0512C",
+    card_show_heading2_color: "#000000",
     background_color: '#ffffff'
   },
   {
@@ -66,11 +63,12 @@ const CARD_SHOW_FLAGS = [
     card_show_heading1: "R&D Team for",
     card_show_heading2: "Content Creation",
     card_show_content: "Our content team has created a question bank of 30 Lakh+ questions that you can use to create tests for any exam.",
-    card_show_heading1_color: "#000000",
-    card_show_heading2_color: "#B4241F",
+    card_show_heading1_color: "#F0512C",
+    card_show_heading2_color: "#000000",
     background_color: '#F7F7F7'
   },
 ]
+
 class GibbonExplainedCardShow extends Component {
   constructor(props) {
     super(props)
@@ -90,25 +88,17 @@ class GibbonExplainedCardShow extends Component {
     clearInterval(this.timeout);
 
   }
+
   render() {
     return (
-      <div>
-        <div className="expert_started_container">
-          <a href="https://api.whatsapp.com/send/?phone=+91-7307069083" style={{ textDecoration: "none" }}>
-            <div className="talk_to_expert_container">
-              <div className="talk_to_expert_text">Talk To Expert</div>
-            </div>
-          </a>
-          <a href="#get_started"><div className="get_started_text" >Get Started</div></a>
-        </div>
+      <div id="why">
         <Card className="card_container">
-          <p className="heading1" style={{ fontSize: "5.2vw", display: "none" }} >Gibbon Explained in a Few Minutes</p>
-          <Card.Img src={images['video_img.png'].default} alt='video_img' className="card_img_main" style={{ display: "none" }} />
           <Card.Body>
-            <p className="heading1" style={{ marginBottom: "-6%" }} >Why Gibbon’s Solution for your Digital <span >{WHY_GIBBON_SOLUTION_CHANGING_TEXT_ARRAY[this.state.text_idx % WHY_GIBBON_SOLUTION_CHANGING_TEXT_ARRAY.length]}</span>?</p>
+            <p className="heading1" style={{ marginBottom: "-6%" , color:"#000000", display: path_name === '/coaching' ? 'none' : 'block'}} >Why Gibbon for your online <span style={{color:"#F0512C"}}>{WHY_GIBBON_SOLUTION_CHANGING_TEXT_ARRAY[this.state.text_idx % WHY_GIBBON_SOLUTION_CHANGING_TEXT_ARRAY.length]}</span>?</p>
+            <p className="heading1" style={{ marginBottom: "-6%" , color:"#000000", display: path_name === '/coaching' ? 'block': 'none'}} >Why Gibbon for your online <span style={{color:"#F0512C"}}>{WHY_GIBBON_SOLUTION_COACHING_CHANGING_TEXT_ARRAY[this.state.text_idx % WHY_GIBBON_SOLUTION_COACHING_CHANGING_TEXT_ARRAY.length]}</span>?</p>
           </Card.Body>
         </Card>
-        {CARD_SHOW_FLAGS.map((card_show) => {
+        {card_show_content.map((card_show) => {
           return (
             <Card className="card_container" style={{ background: card_show.background_color }}>
               <p className="card_heading1" ><span style={{ color: card_show.card_show_heading1_color }}>{card_show.card_show_heading1} </span>
@@ -122,4 +112,5 @@ class GibbonExplainedCardShow extends Component {
     )
   }
 }
+
 export default GibbonExplainedCardShow
