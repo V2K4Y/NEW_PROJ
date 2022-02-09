@@ -1,0 +1,77 @@
+.form_main-container {
+    margin-right: 7%;
+    margin-left: 5%;
+    margin-top: 2em;
+    margin-bottom: 2em;
+    font-family: Poppins;
+}
+
+.ribbon {
+    float: right;
+    width: 35%;
+    margin-right: -9.5%;
+    margin-top: -6.5%;
+}
+
+.wrapper_form {
+    background: rgba(255, 255, 255, 0.8);
+    box-shadow: 4px 4px 15px rgba(0, 0, 0, 0.25);
+    border-radius: 0px 45px 0px 0px;
+    padding: 3%;
+}
+
+.form_top_element {
+    background: #FFFFFF;
+    box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.25);
+    border-radius: 15px;
+    display: flex;
+    float: left;
+    text-align: left;
+    margin-left: -8%;
+    margin-top: -4.7em;
+    width: 12em;
+}
+
+.img {
+    border-radius: 56px;
+    width: 3em;
+    height: 2.5em;
+    margin-top: 0.5em;
+    margin-bottom: 0.5em;
+    margin-left: 0.3em;
+}
+
+.content_xyz {
+    font-style: normal;
+    font-weight: 600;
+    font-size: 0.7em;
+    color: #5E5E5E;
+    padding-top: 0.5em;
+}
+
+.static {
+    font-size: 0.9em;
+    color: #5E5E5E;
+    font-weight: 400;
+}
+
+.dynamic1 {
+    font-size: 0.9em;
+    color: #EF4129;
+}
+
+.dynamic2 {
+    font-size: 1em;
+    color: #EF4129;
+    font-weight: 700;
+}
+
+.form_heading {
+    font-style: normal;
+    font-weight: 600;
+    font-size: 4.2vw;
+    text-align: center;
+    color: #B4241F;
+    padding-top: 1em;
+    padding-left: 2.7em;
+}

@@ -1,0 +1,10 @@
+.coaching_form_heading{
+    font-size: 1.3;
+    color: #F0512C;
+    font-weight: 600;
+    text-align: center;
+    font-family: Poppins;
+}
+.coaching_form_container{
+    padding: 2em;
+}

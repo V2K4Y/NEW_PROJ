@@ -12,7 +12,7 @@
 .head1 {
     font-style: normal;
     font-weight: 600;
-    font-size: 8vw;
+    font-size: 2em;
     color: #42B663;
     text-align: center;
 }
@@ -20,7 +20,7 @@
 .head2 {
     font-style: normal;
     font-weight: 600;
-    font-size: 5vw;
+    font-size: 1.2em;
     text-align: center;
     color: #626262;
 }
@@ -28,7 +28,7 @@
 .head3 {
     font-style: normal;
     font-weight: 600;
-    font-size: 5vw;
+    font-size: 1.2em;
     text-align: center;
     color: #626262;
 }
@@ -54,7 +54,7 @@
 
 .button_content2 {
     font-weight: 600;
-    font-size: 5vw !important;
+    font-size: 1.2em !important;
     color: #FFFFFF;
     padding-top: 4%;
     align-items: center;
