@@ -11,8 +11,7 @@ function importAll(r) {
 }
 
 const images = importAll(require.context('../../../assets', false, /\.(png|jpe?g|svg)$/));
-const date = new Date();
-const time = date.getMonth();
+const date = new Date().getMonth();
 const DESKTOP_TEXT_IMAGE_CHANGE_GROUP = [
     ['Tutoring', images['tutoring.png'].default],
     ['College', images['college.png'].default],
@@ -71,7 +70,7 @@ class DesktopGibbonFormContainer extends Component {
     }
 
     componentWillMount() {
-        this.setState({ ribbon_image_idx: DESKTOP_CHANGING_IMG_RIBBON_ARRAY[time] })
+        this.setState({ ribbon_image_idx: DESKTOP_CHANGING_IMG_RIBBON_ARRAY[date] })
     }
 
     render() {

@@ -215,7 +215,7 @@ DesktopForm.defaultProps = {
     formend_heading_left: "-4%",
 }
 
-export default function (props) {
+export default function(props){
     let navigate = useNavigate();
     return <DesktopForm {...props} navigate={navigate} />;
 }

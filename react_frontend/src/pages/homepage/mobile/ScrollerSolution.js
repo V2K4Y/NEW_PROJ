@@ -23,7 +23,7 @@ const ScrollerSolution = () => {
     <div>
       <div className="scroller_top_heading_container">
         <p className="heading2">Start Your<br /> <span className="heading2_red">Online Educational Academy <br /></span>in just
-          <span className="heading2_red" className="text_underline"> 30 Minutes</span>
+          <span className="heading2_red text_underline"> 30 Minutes</span>
         </p>
         <div className="container_arrow">
           <div className="arrow"></div>
