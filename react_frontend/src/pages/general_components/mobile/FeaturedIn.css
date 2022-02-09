@@ -1,0 +1,11 @@
+.featured_in{
+    color: #F0512C;
+    font-size: 1em;
+    font-weight: 700;
+    margin-Left: 3%;
+    padding-top:1.5em;
+}
+.featured_in_container{
+    background-color: #F7F7F7;
+    display:flex
+}

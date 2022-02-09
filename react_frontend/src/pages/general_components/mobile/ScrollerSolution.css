@@ -10,7 +10,6 @@
     grid-gap: var(--gutter) 0;
     grid-template-columns: var(--gutter) 1fr var(--gutter);
     margin-left: -5%;
-
 }
 
 .scroller_app>* {
@@ -134,9 +133,10 @@ ul {
 }
 
 .heading1 {
-    font-size: 5.8vw;
+    font-size: 1.2em;
     color: #F0512C;
     font-weight: 600;
+    text-align: center;
 }
 
 .text_underline {
