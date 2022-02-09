@@ -1,13 +1,13 @@
 import React, { Component } from 'react'
-import FormContainer from './GibbonFormContainer'
+import GibbonFormContainer from './GibbonFormContainer'
 import Header from '../../general_components/mobile/Header'
 import ScrollerSolution from '../../general_components/mobile/ScrollerSolution'
 import ExplainedCardShow from '../../general_components/mobile/ExplainedCardShow'
-import FAQs from './FaqContainer'
-import ScrollerTestimonial from './ScrollerTestimonial'
+import GibbonFaqContainer from './GibbonFaqContainer'
+import ScrollerTestimonial from '../../general_components/mobile/ScrollerTestimonial'
 import FeaturedIn from '../../general_components/mobile/FeaturedIn'
 import VedioSection from '../../general_components/mobile/VedioSection'
-import Footer from './Footer'
+import Footer from '../../general_components/mobile/Footer'
 import './GibbonLandingPageHome.css'
 import $ from 'jquery';
 
@@ -16,6 +16,7 @@ function importAll(r) {
     r.keys().forEach((item) => { images[item.replace('./', '')] = r(item); });
     return images
 }
+
 const images = importAll(require.context('../../../assets', false, /\.(png|jpe?g|svg)$/));
 const TEXT_IMAGE_CHANGE_GROUP = [
     ['Tutoring', images['tutoring.png'].default],
@@ -67,7 +68,7 @@ class GibbonLandingPageHome extends Component {
                         </div>
                     </div>
                 </div>
-                <FormContainer />
+                <GibbonFormContainer />
                 <ScrollerSolution />
                 <VedioSection />
                 <ExplainedCardShow />
@@ -77,7 +78,7 @@ class GibbonLandingPageHome extends Component {
                     </a>
                 </div>
                 <div className="get_started_text" style={{ textDecoration: "none", fontSize: "7vw", marginTop: "8%" }}>FAQs</div>
-                <FAQs />
+                <GibbonFaqContainer />
                 <ScrollerTestimonial />
                 <FeaturedIn />
                 <Footer />

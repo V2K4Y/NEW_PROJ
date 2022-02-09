@@ -33,7 +33,7 @@ class DesktopCoachingForm extends Component {
     render() {
         
         return (
-            <div className="coaching_form_container">
+            <div className="desktop_coaching_form_container">
                 <div className="container-fluid">
                     <div className="desktop_main_container row">
                         <div className="col-md-6 col-xl-6">
