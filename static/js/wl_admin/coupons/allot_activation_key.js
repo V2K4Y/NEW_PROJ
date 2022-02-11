@@ -191,8 +191,8 @@ function allotCoupon() {
         return;
     }
 
-    var url = `/api/v1/wl_admin/ajax_allot_activation_key`;
-    var data = {
+    let url = `/api/v1/wl_admin/ajax_allot_activation_key?action=allot_coupon`;
+    let data = {
         coupongroup_id: $('#coupongroup_type select').val(),
         user_id: $("input[name='student_id']:checked").val(),
         pack_id: $('#select_package select').val()
@@ -268,4 +268,65 @@ function getUrlArgument(arg) {
         return decodeURIComponent(vars[arg]);
     }
     return "";
+}
+
+function searchStudentWithActivationKey() {
+    let url = "/api/v1/wl_admin/ajax_allot_activation_key?action=search_student_alloted_package";
+    let data = {
+        'user_credential' : $('#search_user_with_alloted_coupon input').val()
+    }
+    $('#search_user_with_alloted_coupon button').prop('disabled', true);
+    $.get(url, data, function(response) {
+        if (response.status) {
+            let response_data = response.result.data;
+            let html = '';
+            for (let data of response_data){
+                html += `
+                    <tr style="cursor: pointer;">
+                        <td><input type="radio" value="[${data[0]}, ${data[8]}]" name="user_info" onchange="selectStudentToDeactivateCoupon()" required></td>
+                        <td onclick="studentTDClick(this)">${data[1]}</td>
+                        <td onclick="studentTDClick(this)">${data[2]}</td>
+                        <td onclick="studentTDClick(this)">${data[3]}</td>
+                        <td onclick="studentTDClick(this)">${data[4]}</td>
+                        <td onclick="studentTDClick(this)">${data[5]}</td>
+                        <td onclick="studentTDClick(this)">${data[6]}</td>
+                        <td onclick="studentTDClick(this)">${data[7]}</td>
+                    </tr>`;
+            }
+            $('#student_packages_detail tbody').html(html);
+        } else {
+            $('#student_packages_detail').html(`<div style="text-align:center;">${response.msg}.</div>`);
+        }
+        $('#student_packages_detail').show();
+        $('#search_user_with_alloted_coupon button').prop('disabled', false);
+    })
+}
+
+function selectStudentToDeactivateCoupon() {
+    $('#button_remove_coupon').fadeIn();
+}
+
+function removeCoupon() {
+    if (confirm("Are you sure you want to deactivate?")){
+        let url = "/api/v1/wl_admin/ajax_allot_activation_key?action=deactivate_coupon_code";
+        let data = JSON.parse($("input[name='user_info']:checked").val());
+        $('#button_remove_coupon .btn').prop('disabled', true);
+        let ds = {
+            'user_id': data[0],
+            'coupon_id': data[1]
+        }
+        $.post(url, ds, function(response) {
+            if (response.status){
+                generateAlert(true, response.msg);
+                $("input[name='user_info']:checked").parent().parent().remove();
+                if (!$("input[name='user_info']").length) {
+                    $('#student_packages_detail').html('<div style="text-align:center;">No activation code is alloted to the user.</div>');
+                    $('#button_remove_coupon').fadeOut();
+                }
+            } else {
+                generateAlert(false, response.msg);
+            }
+            $('#button_remove_coupon .btn').prop('disabled', false);
+        })
+    }
 }
