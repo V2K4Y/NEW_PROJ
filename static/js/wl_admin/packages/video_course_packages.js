@@ -861,9 +861,20 @@ function videoSelectionFromExamTaggedVideoModal(encoded_data) {
         2. We don't allow editing the data added in existing slide
     */
     let latest_slide_index = $("#create_video_course_step_2 .callout").length - 1;
-    let row = decodeStringToObject(encoded_data);
-    finalizeVideoSelectionInCallout(latest_slide_index, row[0], row[1], row[3], row[2]);
-    $("#modal_add_video_from_gallery").modal("hide");
+    let row = decodeStringToObject(encoded_data), video_id_already_added = false;
+    $.each($(".new_course_video_callout"), function (_, video_callout_node) {
+        let video_id = parseInt($(video_callout_node).find("img").attr("thumbnail_video_id"));
+        if (video_id === row[0]) {
+            video_id_already_added = true;
+            return false;
+        }
+    });
+    if (video_id_already_added) {
+        alert("Cannot add this video, because its already added in the new course.");
+    } else {
+        finalizeVideoSelectionInCallout(latest_slide_index, row[0], row[1], row[3], row[2]);
+        $("#modal_add_video_from_gallery").modal("hide");
+    }
 }
 
 function videoSelectionFromLiveClassRecordedVideoModal(encoded_data) {
