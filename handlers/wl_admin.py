@@ -8036,17 +8036,59 @@ class ajaxAllotActivationKey(BaseHandler):
             data = [ [dt['id'], dt['user_name'], dt['user_email'], dt['user_phone']] for dt in res ]
             self.write_api_response(data)
 
+        elif action == 'search_student_alloted_package':
+            user_credential = self.get_argument('user_credential')
+            user_credential = await self.sanitize_input(user_credential)
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT EU.id AS user_id, EU.user_email, EU.user_phone, EC.coupon_code, EC.id AS coupon_id, ECG.group_name, EPWL.pack_name, EPT.amount::TEXT, ECG.validity::TEXT
+                    FROM eg_%s_users AS EU
+                    INNER JOIN eg_%s_payment_transactions AS EPT ON EPT.user_id = EU.ID
+                    INNER JOIN eg_exam_packages AS EP ON EP.ID = EPT.package_id
+                    INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
+                    INNER JOIN eg_%s_coupons AS EC ON EC.ID = EPT.coupon_id
+                    INNER JOIN eg_coupon_groups AS ECG ON ECG.ID = EC.coupongroup_id
+                    WHERE EU.user_email = $1 OR EU.user_phone = $1 AND EC.coupon_type = 3;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                db_result_data = await connection.fetch(q, user_credential)
+            if db_result_data:
+                response_data = [[_['user_id'], _['user_email'], _['user_phone'], _['group_name'], _['pack_name'], _['validity'], _['coupon_code'], _['amount'], _['coupon_id']] for _ in db_result_data]
+                return self.write_api_response(response_data)
+            return self.write_api_response('', False, 'Invalid credential or no package with activation code is alloted to user')
+
     @userLevel5
     async def post(self):
         # This will initiate coupon code activation on the selected student
-        coupongroup_id = int(self.get_body_argument("coupongroup_id"))
-        user_id = int(self.get_body_argument("user_id"))
-        pack_id = int(self.get_body_argument("pack_id"))
-        status = await allotActivationKeyFunc(self, user_id, coupongroup_id, pack_id)
-        if status:
-            return self.write_api_response(True)
-        else:
-            return self.write_api_response("", False, "Something went wrong")
+        action = self.get_argument('action', None)
+
+        if action == 'allot_coupon':
+            coupongroup_id = int(self.get_body_argument("coupongroup_id"))
+            user_id = int(self.get_body_argument("user_id"))
+            pack_id = int(self.get_body_argument("pack_id"))
+            status = await allotActivationKeyFunc(self, user_id, coupongroup_id, pack_id)
+            if status:
+                return self.write_api_response(True)
+            else:
+                return self.write_api_response("", False, "Something went wrong")
+
+        elif action == 'deactivate_coupon_code':
+            user_id = int(self.get_body_argument('user_id'))
+            coupon_id = int(self.get_body_argument('coupon_id'))
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT ID FROM eg_%s_payment_transactions WHERE coupon_id = $1 AND user_id = $2" % self.eg_hosttable_prefix
+                    transaction_id = await connection.fetchval(q, coupon_id, user_id)
+                    if not transaction_id:
+                        return self.write_api_response('', False, 'Invalid transaction data!')
+
+                    q = 'DELETE FROM eg_%s_user_id_package_map WHERE user_id = $1 AND transaction_id = $2;' % self.eg_hosttable_prefix
+                    await connection.execute(q, user_id, transaction_id)
+                    q = 'DELETE FROM all_wl_client_payment_transactions WHERE local_primary_key = $1 AND origin_wl_id = $2;'
+                    await connection.execute(q, transaction_id, self.eg_hosttable_prefix)
+                    q = 'DELETE FROM eg_%s_payment_transactions WHERE ID = $1;' % self.eg_hosttable_prefix
+                    await connection.execute(q, transaction_id)
+                return self.write_api_response('', True, "Successfully Removed")
 
 
 class PaymentAnalytics(BaseHandler):
