@@ -45,6 +45,9 @@ function submitQuery() {
         "book_subtitle": BOOK_SUBTITLE,
         "chapter_name": chapter_name,
         "question_numbers": $("#question_numbers").val(),
+        "test_id": $("#chapter_name").val(),
+        "sec_id": $("#sec_id").val(),
+        "q_id": $("#q_id").val(),
         "description": $("#message").val()
     };
     $.post(url, book_query_data, function(resp) {
@@ -72,7 +75,10 @@ function getQuestionString() {
         $.get(url, {"question_number": question_number, 'book_id': BOOK_ID, 'test_id': test_id}, function(resp){
             if (resp.status){
                 if(resp.result.data){
-                    $("#question_string").html(resp.result.data);
+                    let resp_data = resp.result.data;
+                    $("#sec_id").val(resp_data[0]);
+                    $("#q_id").val(resp_data[1]);
+                    $("#question_string").html(resp_data[2]);
                 }
                 else{
                     $("#question_string").html("Enter Valid Question Number");
