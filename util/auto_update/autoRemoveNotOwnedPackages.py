@@ -843,6 +843,12 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *all_l2_packages
             ]
         },
+        # dishahub.com
+        707 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': getRange(mega_packages),
+            'package_owned_ranges': None
+        },
         # mocktests.thecatalystz.com
         709 : {
             'allow_only_owned_packs': False,
