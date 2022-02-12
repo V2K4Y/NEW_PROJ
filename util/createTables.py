@@ -1133,15 +1133,17 @@ CREATE TABLE eg_video_course_and_video_mapping (
 '''
 This table stores the video information that will later be used in the mapping with the recorded courses in table "eg_video_course_and_video_mapping".
 Column details:
-    • origin_wl_id          : Client ID of the domain in which this video was uploaded. All video ownership will be associated with that client.
-    • user_id               : User id of the user in domain of "origin_wl_id" who uploaded the video.
-    • duration              : Total video time in seconds.
-    • l2_id                 : L2 id for which this video is relevant. Refres to entry in "eg_exams"
-    • question_topic_tag_id : Question topic tag for which this video is relevant. Refers to the entry in "eg_global_question_tags"
-    • language_id           : Language ID that has primarily been used for voice in the video. The definition of the language ID comes from the file "static/json/languages_map.json"
-                              We have kept it to have "NULL" to not impose any strict contraints on the people uploading the video.
-    • dropbox_video_file_id : Every file that is uploaded on dropbox has a unique ID associated with it. After uplaoding the file on dropbox we save
-                              its reference as well for later internal use if needed.
+    • origin_wl_id            : Client ID of the domain in which this video was uploaded. All video ownership will be associated with that client.
+    • user_id                 : User id of the user in domain of "origin_wl_id" who uploaded the video.
+    • duration                : Total video time in seconds.
+    • l2_id                   : L2 id for which this video is relevant. Refres to entry in "eg_exams"
+    • question_topic_tag_id   : Question topic tag for which this video is relevant. Refers to the entry in "eg_global_question_tags"
+    • language_id             : Language ID that has primarily been used for voice in the video. The definition of the language ID comes from the file "static/json/languages_map.json"
+                                We have kept it to have "NULL" to not impose any strict contraints on the people uploading the video.
+    • dropbox_video_file_id   : Every file that is uploaded on dropbox has a unique ID associated with it. After uplaoding the file on dropbox we save
+                                its reference as well for later internal use if needed.
+    • share_with_other_domains: When videos are marked to be shared with other domains then it can be accessed. Otherwise only those videos can
+                                be accessed by domains if they have ownership over it.
 '''
 eg_video_courses_dropbox_videos = '''
 CREATE TABLE eg_video_courses_dropbox_videos (
@@ -1156,6 +1158,7 @@ CREATE TABLE eg_video_courses_dropbox_videos (
     dropbox_video_thumbnail_preview_url TEXT,
     duration NUMERIC(7, 2) NOT NULL,
     language_id INTEGER,
+    share_with_other_domains BOOLEAN,
     l2_id INTEGER,
     linked_live_class_schedule_id INTEGER,
     question_topic_tag_id INTEGER,

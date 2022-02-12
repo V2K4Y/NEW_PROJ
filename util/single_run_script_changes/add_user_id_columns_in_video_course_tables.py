@@ -46,6 +46,9 @@ async def main():
             await connection.execute(q)
             q = "ALTER TABLE eg_video_courses_dropbox_videos ALTER COLUMN user_id SET NOT NULL;" 
             await connection.execute(q)
+            # Add shareable with other domains column
+            q = "ALTER TABLE eg_video_courses_dropbox_videos ADD COLUMN share_with_other_domains BOOLEAN;"
+            await connection.execute(q)
 
 
 if __name__ == '__main__':
