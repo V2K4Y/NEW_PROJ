@@ -1087,13 +1087,14 @@ CREATE TABLE eg_%s_coupons (
 '''
 Important columns notes:
     • course_logo_desktop
-      Course logo desktop column is not kept madaory because we don't have the web version ready yet.
-      Therefore for the time being we allow NULL values in it.
+        Course logo desktop column is not kept madaory because we don't have the web version ready yet.
+        Therefore for the time being we allow NULL values in it.
 '''
 eg_video_courses = '''
 CREATE TABLE eg_video_courses (
     ID SERIAL NOT NULL,
     origin_wl_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
     l2_id INTEGER NOT NULL,
     course_name TEXT NOT NULL,
     course_logo_desktop TEXT,
@@ -1132,7 +1133,8 @@ CREATE TABLE eg_video_course_and_video_mapping (
 '''
 This table stores the video information that will later be used in the mapping with the recorded courses in table "eg_video_course_and_video_mapping".
 Column details:
-    • origin_wl_id          : Owner id of the video. All video ownership will be associated with that client.
+    • origin_wl_id          : Client ID of the domain in which this video was uploaded. All video ownership will be associated with that client.
+    • user_id               : User id of the user in domain of "origin_wl_id" who uploaded the video.
     • duration              : Total video time in seconds.
     • l2_id                 : L2 id for which this video is relevant. Refres to entry in "eg_exams"
     • question_topic_tag_id : Question topic tag for which this video is relevant. Refers to the entry in "eg_global_question_tags"
@@ -1145,6 +1147,7 @@ eg_video_courses_dropbox_videos = '''
 CREATE TABLE eg_video_courses_dropbox_videos (
     ID SERIAL NOT NULL,
     origin_wl_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
     video_name TEXT NOT NULL,
     dropbox_video_path TEXT NOT NULL,
     dropbox_video_file_id TEXT,

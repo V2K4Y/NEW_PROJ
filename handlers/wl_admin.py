@@ -11349,11 +11349,11 @@ class VideoCoursePackages(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        INSERT INTO eg_video_courses_dropbox_videos(origin_wl_id, video_name, dropbox_video_path, dropbox_video_file_id, dropbox_video_thumbnail_path, dropbox_video_thumbnail_file_id, dropbox_video_thumbnail_preview_url, duration)
-                        VALUES($1, $2, $3, $4, $5, $6, $7, $8)
+                        INSERT INTO eg_video_courses_dropbox_videos(origin_wl_id, user_id, video_name, dropbox_video_path, dropbox_video_file_id, dropbox_video_thumbnail_path, dropbox_video_thumbnail_file_id, dropbox_video_thumbnail_preview_url, duration)
+                        VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9)
                         RETURNING ID;
                         '''
-                    uploaded_video_id = await connection.fetchval(q, self.eg_hosttable_prefix, video_title, dropbox_video_file_path, dropbox_video_file_id, dropbox_thumbnail_file_path, dropbox_thumbnail_file_id, dropbox_video_thumbnail_preview_url, video_duration)
+                    uploaded_video_id = await connection.fetchval(q, self.eg_hosttable_prefix, self.current_user, video_title, dropbox_video_file_path, dropbox_video_file_id, dropbox_thumbnail_file_path, dropbox_thumbnail_file_id, dropbox_video_thumbnail_preview_url, video_duration)
                 response_ds = {
                     "video_id": uploaded_video_id,
                     "dropbox_video_thumbnail_preview_url": dropbox_video_thumbnail_preview_url,
@@ -11441,11 +11441,11 @@ class VideoCoursePackages(BaseHandler):
 
                     video_duration = extractLiveClassVideoDurationFromFilePath(db_row_live_class_data['dropbox_recorded_video_path'])
                     q = '''
-                        INSERT INTO eg_video_courses_dropbox_videos(origin_wl_id, video_name, dropbox_video_path, dropbox_video_file_id, dropbox_video_thumbnail_path, dropbox_video_thumbnail_file_id, dropbox_video_thumbnail_preview_url, duration, linked_live_class_schedule_id)
-                        VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9)
+                        INSERT INTO eg_video_courses_dropbox_videos(origin_wl_id, user_id, video_name, dropbox_video_path, dropbox_video_file_id, dropbox_video_thumbnail_path, dropbox_video_thumbnail_file_id, dropbox_video_thumbnail_preview_url, duration, linked_live_class_schedule_id)
+                        VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
                         RETURNING ID;
                         '''
-                    uploaded_video_id = await connection.fetchval(q, self.eg_hosttable_prefix, video_title, db_row_live_class_data['dropbox_recorded_video_path'], db_row_live_class_data['dropbox_recorded_video_id'], db_row_live_class_data['dropbox_video_thumbnail_path'], db_row_live_class_data['dropbox_video_thumbnail_file_id'], db_row_live_class_data['dropbox_video_thumbnail_preview_url'], video_duration, live_class_schedule_id)
+                    uploaded_video_id = await connection.fetchval(q, self.eg_hosttable_prefix, self.current_user, video_title, db_row_live_class_data['dropbox_recorded_video_path'], db_row_live_class_data['dropbox_recorded_video_id'], db_row_live_class_data['dropbox_video_thumbnail_path'], db_row_live_class_data['dropbox_video_thumbnail_file_id'], db_row_live_class_data['dropbox_video_thumbnail_preview_url'], video_duration, live_class_schedule_id)
             response_ds = {
                 "video_id": uploaded_video_id,
                 "video_duration": video_duration,
@@ -11474,11 +11474,11 @@ class VideoCoursePackages(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        INSERT INTO eg_video_courses(origin_wl_id, l2_id, course_name, course_logo_desktop, course_logo_mobile, orig_price, curr_price)
-                        VALUES ($1, $2, $3, $4, $5, $6, $7)
+                        INSERT INTO eg_video_courses(origin_wl_id, user_id, l2_id, course_name, course_logo_desktop, course_logo_mobile, orig_price, curr_price)
+                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
                         RETURNING ID;
                         '''
-                    video_course_id = await connection.fetchval(q, self.eg_hosttable_prefix, l2_id, course_name, file_path_course_image_desktop, file_path_course_image_mobile, original_price, current_price)
+                    video_course_id = await connection.fetchval(q, self.eg_hosttable_prefix, self.current_user, l2_id, course_name, file_path_course_image_desktop, file_path_course_image_mobile, original_price, current_price)
                     q = '''
                         INSERT INTO eg_video_course_and_video_mapping (course_id, video_id, is_free)
                         VALUES ($1, $2, $3);
