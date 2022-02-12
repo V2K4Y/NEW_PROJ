@@ -6758,8 +6758,21 @@ class GenFreshdeskTicket(BaseHandler):
                 book_subtitle = self.get_body_argument("book_subtitle")
                 chapter_name = self.get_body_argument("chapter_name")
                 question_numbers = self.get_body_argument("question_numbers")
+                test_id = self.get_body_argument("test_id")
+                sec_id = self.get_body_argument("sec_id")
+                q_id = self.get_body_argument("q_id")
                 description = self.get_body_argument("description")
-                msg = "<ul> <li> <b>Name:</b> %s </li> <li> <b>Email:</b> %s </li> <li> <b>Phone No.:</b> %s </li> <li> <b>Book Name:</b> %s %s </li> <li> <b> Chapter Name:</b> %s </li> <li> <b>Question Number:</b> %s </li> <li> <b>Description:</b> %s</li> </ul>" %(name, email, phone, book_title, book_subtitle, chapter_name, question_numbers, description)
+                msg = '''
+                    <ul>
+                        <li> <b>Name:</b> %s </li>
+                        <li> <b>Email:</b> %s </li>
+                        <li> <b>Phone No.:</b> %s </li>
+                        <li> <b>Book Name:</b> %s %s </li>
+                        <li> <b> Chapter Name:</b> %s </li>
+                        <li> <b>Question Number:</b> <a href="https://testseries.edugorilla.com/admin/freshdesk_get_question_details?test_id=%s&sec_id=%s&qid=%s">%s</a> </li>
+                        <li> <b>Description:</b> %s</li>
+                    </ul>
+                    ''' %(name, email, phone, book_title, book_subtitle, chapter_name, test_id, sec_id, q_id, question_numbers, description)
 
                 ticket_code = 3
                 await self.freshdeskApiCall('Raised Book Query', msg, name, email, phone, ticket_code)
@@ -7827,7 +7840,7 @@ class ManageBookQuery(BaseHandler):
                     supported_lang = l5_details[test_id]['supported_lang']
                     break
 
-            question_string = ''
+            sec_id, qid, question_string = '', '', ''
             if qdata is not None:
                 qdata = escape.json_decode(qdata)
                 total_processed_qno = 0
@@ -7835,11 +7848,14 @@ class ManageBookQuery(BaseHandler):
                     curr_sec_q_count = len(sec_detail['sec_questions'])
                     total_processed_qno += curr_sec_q_count
                     if question_number <= total_processed_qno:
+                        sec_id = sec_detail['sec_id']
                         que_idx = curr_sec_q_count - (total_processed_qno - question_number)
-                        question_string = qdata['sec_details'][sec_idx]['sec_questions'][que_idx]['que'][supported_lang]['q_string']
+                        que_node = qdata['sec_details'][sec_idx]['sec_questions'][que_idx]
+                        qid = que_node['qid']
+                        question_string = que_node['que'][supported_lang]['q_string']
                         break
 
-                return self.write_api_response(question_string)
+                return self.write_api_response([sec_id, qid, question_string])
         else:
             return self.write_api_response("", False, "Invalid action")
 
