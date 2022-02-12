@@ -315,6 +315,18 @@ class AppFeatureAndFeatureStatus(BaseHandler):
         }
 
         async with self.settings['pool'].acquire() as connection:
+            '''
+            Desciption of below query for the 2nd sub-query to pick current affairs.
+                - For calculating the value of "active_current_affairs", when "l2_id" is passed, then we make decision on it, otherwise we fall back to package name.
+                  All the lastet version of android apps will be sending both "l2_id" and "package_name", where "package_name" will exclusively 
+                  be used to make decision of "active_google_billing" and "l2_id" will exclusively be used to make decisions for "active_current_affairs".
+
+                  This is because when deciding the nature of current affair at package level, the key which matters is "ft_show_news_and_current_affairs", and inside that
+                  we also need to refer to "l2_id" because an app can have it enabled but the choosen "l2_id" wouldn't support it.
+
+                - Also it can happen that some "l2_id" are not created by EduGorilla and we don't know if that l2_id should have "active_current_affairs".
+                  Therefore we are also using "COALESCE" to automatically conclude such cases to not show current affair.
+            '''
             # For calculating the value of "active_current_affairs", when l2_id is passed, then we make decision on it, otherwise we fall back to package name.
             q = '''
                 SELECT x1.active_google_billing, x2.active_current_affairs
@@ -323,9 +335,14 @@ class AppFeatureAndFeatureStatus(BaseHandler):
                     FROM eg_android_app_packages
                     WHERE package_name = $1
                 ) AS x1, (
-                    SELECT active_current_affairs
-                    FROM eg_android_app_packages
-                    WHERE ($2::INT IS NOT NULL AND l2_id = $2) OR ($2::INT IS NULL AND package_name = $1)
+                    SELECT COALESCE(
+                        (
+                            SELECT active_current_affairs
+                            FROM eg_android_app_packages
+                            WHERE ($2::INT IS NOT NULL AND l2_id = $2) OR ($2::INT IS NULL AND package_name = $1)
+                        ),
+                        (SELECT FALSE)
+                    ) AS active_current_affairs
                 ) AS x2;
                 '''
             db_result_package_config = await connection.fetchrow(q, xda_package_name, app_active_l2_id)
