@@ -11275,7 +11275,10 @@ class VideoCoursePackages(BaseHandler):
 
         elif action == "get_play_video_data_by_id":
             video_id = int(self.get_body_argument("video_id"))
-
+            '''
+            In the below query a given video can only be accessed if its owned by the domain,
+            or when the video has been explicitly marked to be sharable with other domains.
+            '''
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.dropbox_video_path, x2.duration
@@ -11286,7 +11289,7 @@ class VideoCoursePackages(BaseHandler):
                     ) AS x1, (
                         SELECT dropbox_video_path, duration::FLOAT
                         FROM eg_video_courses_dropbox_videos
-                        WHERE ID = $1 AND origin_wl_id = $2
+                        WHERE ID = $1 AND (origin_wl_id = $2 OR share_with_other_domains IS TRUE)
                     ) AS x2;
                     '''
                 db_row_dropbox_data = await connection.fetchrow(q, video_id, self.eg_hosttable_prefix)
