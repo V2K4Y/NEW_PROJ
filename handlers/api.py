@@ -7118,8 +7118,13 @@ class GramHaatUseCase(BaseHandler):
             buy_package_url = '/api/v1/gram_haat/user_login?action=buy_package'
             encoded_buy_package_url = urlsafe_b64encode(buy_package_url.encode()).decode('utf-8')
             self.set_cookie("gram_hatt_special_user", encoded_buy_package_url, domain=self.eg_hosttable_meta['cookie_domain'], expires_days=3)
-
-            return self.render('vle_page.html', page_type='homepage')
+            
+            gram_haat_page_main_url = '/api/v1/gram_haat/user_login'
+            gram_haat_page_urls = {
+                'buy_package': '%s?action=buy_package' % gram_haat_page_main_url,
+                'create_user': '%s?action=create_new_user' % gram_haat_page_main_url
+            }
+            return self.render('vle_page.html', page_type='homepage', page_urls=gram_haat_page_urls)
 
         elif action == 'buy_package':
             return self.render('vle_page.html', page_type='buy_package')
