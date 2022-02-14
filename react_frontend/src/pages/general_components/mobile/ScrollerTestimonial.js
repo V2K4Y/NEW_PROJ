@@ -7,9 +7,10 @@ function importAll(r) {
     r.keys().forEach((item) => { images[item.replace('./', '')] = r(item); });
     return images
 }
+
 const images = importAll(require.context('../../../assets', false, /\.(png|jpe?g|svg)$/));
 const ScrollerTestimonial = () => {
-    const SCROLLER_TESTIMONIAL_FLAGS = [
+    const scroller_testimonial_flags = [
         {
             image: images['client_logo1.png'].default,
             heading: "Koshika Academy",
@@ -45,16 +46,16 @@ const ScrollerTestimonial = () => {
             gradient_color: 'linear-gradient(#2B5AA9, #1F72FF)',
             video_icon: '#FD4116'
         }
-
     ]
+
     return (
-        <div>
-            <p className="heading1" style={{ textAlign: "center" }}>
+        <div id="customers">
+            <p className="testimonial_heading" style={{ textAlign: "center" }}>
                 <span style={{ color: "#000000" }}>What Our</span><span style={{ color: "#F0512C" }}> Customers Say</span>
             </p>
             <div className="scroller_app" style={{ marginTop: "-1.5%" }}>
                 <ul className="hs full no-scrollbar">
-                    {SCROLLER_TESTIMONIAL_FLAGS.map((Scroller_testimonial) => {
+                    {scroller_testimonial_flags.map((Scroller_testimonial) => {
                         return (
                             <li className="item" style={{ backgroundImage: Scroller_testimonial.gradient_color, marginRight: "10%", borderRadius: "12px" }} >
                                 <div className="testimonial_img_container">
@@ -75,6 +76,3 @@ const ScrollerTestimonial = () => {
 }
 
 export default ScrollerTestimonial
-
-
-

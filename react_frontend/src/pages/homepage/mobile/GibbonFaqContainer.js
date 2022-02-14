@@ -1,8 +1,8 @@
 import React from 'react'
-import './FaqContainer.css'
+import './GibbonFaqContainer.css'
 
-const FaqContainer = () => {
-    const FAQS_CONTENT = [
+const GibbonFaqContainer = () => {
+    const faqs_content = [
         {
             index: "01",
             question: "How can I receive my payment after the transaction is made by someone on my white label portal? ",
@@ -38,12 +38,12 @@ const FaqContainer = () => {
             question: "Will I get a White label application along with the test series portal?",
             answer: "Yes, it is definitely possible. In that scenario, we can provide you with Technology + Support only.",
         },
-
     ]
+
     return (
         <div>
             <div className="faqs_Container">
-                {FAQS_CONTENT.map((faqs_text) => {
+                {faqs_content.map((faqs_text) => {
                     return (
                         <>
                             <div className="faq_item" >
@@ -65,5 +65,6 @@ const FaqContainer = () => {
         </div >
     )
 }
-export default FaqContainer
+
+export default GibbonFaqContainer
 
