@@ -1,0 +1,61 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap');
+
+.form_submitted_template {
+    font-family: Poppins;
+    z-index: 999;
+    background: #ffff;
+    padding-bottom: 10%;
+    background: url(../../../assets/banner_submitted.png) no-repeat;
+}
+
+.head1 {
+    font-style: normal;
+    font-weight: 600;
+    font-size: 2em;
+    color: #42B663;
+    text-align: center;
+}
+
+.head2 {
+    font-style: normal;
+    font-weight: 600;
+    font-size: 1.2em;
+    text-align: center;
+    color: #626262;
+}
+
+.head3 {
+    font-style: normal;
+    font-weight: 600;
+    font-size: 1.2em;
+    text-align: center;
+    color: #626262;
+}
+
+.girl {
+    margin-left: 17% !important;
+    width: 65% !important;
+    margin-top: 5% !important;
+}
+
+.demo_button {
+    width: 70%;
+    height: auto;
+    border: none !important;
+    background: #F26646 !important;
+    border-radius: 24px !important;
+    position: absolute;
+    left: 50%;
+    -ms-transform: translate(-50%, -50%);
+    transform: translate(-50%, -50%);
+    margin-top: 10%;
+}
+
+.button_content2 {
+    font-weight: 600;
+    font-size: 1.2em !important;
+    color: #FFFFFF;
+    padding-top: 4%;
+    align-items: center;
+}

@@ -1,0 +1,39 @@
+.desktop_coaching_demo_button {
+    border: none !important;
+    background: #F0512C !important;
+    border-radius: 11px !important;
+    margin-top: 2em;
+    padding: 0 !important;
+    width: 27%;
+    cursor: pointer;
+}
+
+.desktop_coaching_button_text {
+    font-weight: 600;
+    font-size: 1.5em !important;
+    color: #FFFFFF;
+    padding: 0.2em 0.1em 0.2em 0.8em !important;
+}
+
+.desktop_coaching_brand_img_container {
+    margin-left: -12%;
+}
+
+.coaching_book_demo_container {
+    margin-left: 3% !important;
+}
+
+.coaching_desktop_banner_heading1 {
+    font-weight: 700;
+    font-size: 3.5em;
+    text-align: left;
+    color: #F0512C;
+}
+
+.coaching_desktop_banner_heading2 {
+    text-align: left;
+    font-style: normal;
+    font-weight: 700;
+    font-size: 3em;
+    color: #2B5AA9;
+}

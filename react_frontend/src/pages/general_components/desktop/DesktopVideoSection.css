@@ -1,0 +1,86 @@
+.expert_button_container {
+    background: #F7F7F7;
+    margin: 0 !important;
+}
+
+.desktop_get_started_container {
+    margin-top: 5%;
+    margin-bottom: 5%;
+    margin-left: 65%;
+}
+
+.desktop_get_started_container:hover {
+    box-shadow: 0px 0px 100px rgba(0, 0, 0, 0.2);
+}
+
+.desktop_get_started_text {
+    background: #F0512C;
+    font-weight: 600;
+    font-size: 2em;
+    color: #FFFFFF;
+    text-align: center;
+    padding-top: 3%;
+    padding-bottom: 3%;
+}
+
+.desktop_talk_to_expert_text:hover {
+    color: rgb(3, 79, 151);
+}
+
+.desktop_talk_to_expert_text {
+    margin-top: 7%;
+    color: #F0512C;
+    font-weight: 600;
+    font-size: 2em;
+    text-decoration: underline;
+    text-underline-position: under;
+    text-decoration-thickness: 13%;
+}
+
+.desktop_video_card_container {
+    position: inherit;
+    border: none !important;
+    text-align: center !important;
+    padding-top: 3%;
+    padding-right: 5%;
+    padding-left: 5%;
+}
+
+.desktop_video_main {
+    box-shadow: 0px 0px 15px rgba(0, 0, 0, 0.4);
+    margin-bottom: 12%;
+    margin-top: 5%;
+    display: none;
+}
+
+.desktop_video_heading1 {
+    font-size: 2em;
+    color: #F0512C;
+    font-weight: 600;
+    margin-top: 2%;
+    padding-bottom: 2%;
+}
+
+.desktop_card_get_started_container {
+    margin-top: 5%;
+    margin-bottom: 5%;
+    margin-left: 40%;
+}
+
+.desktop_card_get_started_container:hover {
+    box-shadow: 0px 0px 100px rgba(0, 0, 0, 0.2);
+}
+
+.desktop_card_talk_to_expert_text:hover {
+    color: rgb(3, 79, 151);
+}
+
+.desktop_card_talk_to_expert_text {
+    margin-top: 5.5%;
+    color: #F0512C;
+    font-weight: 600;
+    font-size: 1em;
+    text-decoration: underline;
+    text-underline-position: under;
+    text-decoration-thickness: 13%;
+}
