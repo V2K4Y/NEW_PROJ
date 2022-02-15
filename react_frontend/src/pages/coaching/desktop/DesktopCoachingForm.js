@@ -3,13 +3,7 @@ import DesktopForm from '../../general_components/desktop/DesktopForm'
 import DesktopformImg from '../../../assets/desktopform_img.png'
 import './DesktopCoachingForm.css'
 
-const WHY_GIBBON_SOLUTION_COACHING_CHANGING_TEXT_ARRAY = [
-    ['Center'],
-    ['Institute'],
-    ['Business'],
-    ['Classes']
-]
-
+const WHY_GIBBON_SOLUTION_COACHING_CHANGING_TEXT_ARRAY = ['Center','Institute','Business','Classes']
 class DesktopCoachingForm extends Component {
     constructor(props) {
         super(props)
