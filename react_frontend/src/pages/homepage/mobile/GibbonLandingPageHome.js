@@ -60,7 +60,7 @@ class GibbonLandingPageHome extends Component {
                         </span>
                     </p>
                     <div className="changing_img_grid_Container">
-                        <div className="changing_img_grid_item">Using the Complete <br />Educational Solution  <br />by <span className="under_line"> Gibbon</span></div>
+                        <div className="changing_img_grid_item"> Using the PLUG {'&'} PLAY Solution by<span className="under_line"> Gibbon</span></div>
                         <div className="changing_img_grid_item">
                             <div className="brand_img_container">
                                 <img src={TEXT_IMAGE_CHANGE_GROUP[this.state.text_idx % TEXT_IMAGE_CHANGE_GROUP.length][1]} alt='brand' className='Brand_img first_fold_text_and_image_change' />

@@ -48,7 +48,6 @@ class MobileForm extends Component {
         }
         this.setState({ disabled: true });
         const data = this.state.form;
-        
         data.action = "gibbon_ppc_landing_page";
         let url = "https://testseries.edugorilla.com/api/v1/gen_leadsquared_lead?action";
         let navigate = this.props.navigate;
@@ -67,7 +66,10 @@ class MobileForm extends Component {
 
     handleInputChange = (event) => {
         this.setState({
-            [event.target.name]: event.target.value
+            form: {
+                ...this.state.form,
+                [event.target.name]: event.target.value
+            }
         })
     }
 
@@ -77,7 +79,7 @@ class MobileForm extends Component {
                 <Form onSubmit={this.handleSubmit} className="form_text" >
                     <Form.Group className="mb-3">
                         <Form.Label style={{ lineHeight: "0.6em" }} >Name<span className="text-red">*</span></Form.Label>
-                        <Form.Control className="select_menu" name='FirstName' onChange={this.handleInputChange} type="text" required />
+                        <Form.Control className="select_menu" name='FirstName'  onChange={this.handleInputChange} type="text" required />
                     </Form.Group>
                     <Form.Group className="mb-3" >
                         <Form.Label style={{ lineHeight: "0.6em" }}>Email<span className="text-red">*</span></Form.Label>
@@ -116,8 +118,8 @@ class MobileForm extends Component {
                             <option value="Other">Other</option>
                         </select>
                     </Form.Group>
-                    <Form.Group style={{ marginBottom: "0.5em", display: this.state.mx_InterestedIn === 'Other' ? 'block' : 'none' }}>
-                        <Form.Control name="other_interested_in" className="select_menu" type="text" placeholder="Mention your interest" onChange={this.handleInputChange} required />
+                    <Form.Group style={{ marginBottom: "0.5em", display: this.state.form.mx_InterestedIn === 'Other' ? 'block' : 'none' }}>
+                        <Form.Control name="other_interested_in" className="select_menu" type="text" placeholder="Mention your interest" onChange={this.handleInputChange} required={this.state.form.mx_InterestedIn === 'Other' ? true : false} />
                     </Form.Group>
                     <Form.Group className="mb-3">
                         <Form.Label style={{ lineHeight: "0.6em" }}>City<span className="text-red">*</span></Form.Label>
@@ -134,13 +136,13 @@ class MobileForm extends Component {
                             <label className="form-check-label" >No</label>
                         </div>
                     </Form.Group>
-                    <Form.Group className="mb-3" style={{ marginTop: "1em", display: this.state.mx_Do_You_Have_a_Coaching_Centre === 'Yes' ? 'block' : 'none' }}>
+                    <Form.Group className="mb-3" style={{ marginTop: "1em",display: this.state.form.mx_Do_You_Have_a_Coaching_Centre === 'Yes' ? 'block' : 'none' }}>
                         <Form.Label style={{ lineHeight: "1em", marginTop: "-0.7em" }}>How many students does your coaching centre has?<span className="text-red">*</span></Form.Label>
-                        <Form.Control className="select_menu" name="mx_Number_of_students" onChange={this.handleInputChange} type="number" />
+                        <Form.Control className="select_menu" name="mx_Number_of_students" onChange={this.handleInputChange} required={this.state.form.mx_Do_You_Have_a_Coaching_Centre === 'Yes' ? true : false} type="number" />
                     </Form.Group>
                     <Form.Group className="mb-3" >
-                            <Form.Label style={{ lineHeight: "0.6em" }}>Remarks</Form.Label><br />
-                            <Form.Control className="select_menu" name="Note" onChange={this.handleInputChange} type="textarea" rows={2} size="sm" />
+                        <Form.Label style={{ lineHeight: "0.6em" }}>Remarks</Form.Label><br />
+                        <Form.Control className="select_menu" name="Note" onChange={this.handleInputChange} type="textarea" rows={2} size="sm" />
                     </Form.Group>
                     <br />
                     <div>

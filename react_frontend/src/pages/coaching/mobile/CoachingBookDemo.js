@@ -27,11 +27,18 @@ class CoachingBookDemo extends Component {
 
     componentDidMount() {
         if (url_query_arg_v === "planning-coaching") {
+            //changing meta tittle and meta description conditionally.
+            document.title = "Planning to Start an Online Coaching Business? Go Live in 30 Minutes with Gibbon"
+            document.head.querySelector('meta[name="description"]').content = "Are you planning to start an online coaching business or center or institute or classes? Go live in just 30 minutes with Gibbon"
+            //changing main-heading according to versions.
             $(".gibbon_lp_v2").css('display', 'block');
         }
-        else {
+       else {
+           //changing meta tittle and meta description conditionally.
+            document.title = " Start an Online Coaching Business & Earn Up To 3 Lakh+ Per Month With Gibbon"
+            document.head.querySelector('meta[name="description"]').content = "Are you planning to start an online coaching business or center or institute? Gibbon can help you scale your business & earn up to 3 Lakh+ Per Month"
+            //changing main-heading according to versions.
             $(".gibbon_lp_v1").css('display', 'block');
-
         }
         this.timeout = setInterval(() => {
             let current_idx = this.state.text_idx;

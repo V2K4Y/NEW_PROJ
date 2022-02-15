@@ -85,7 +85,7 @@ class DesktopGibbonFormContainer extends Component {
                                     <p className="desktop_banner_heading1"> Earn Up To<br /> ₹3 Lakh+ Per<br /> Month From your<br />
                                         <span className="desktop_underline first_fold_text_and_image_change"> {DESKTOP_TEXT_IMAGE_CHANGE_GROUP[this.state.text_idx % DESKTOP_TEXT_IMAGE_CHANGE_GROUP.length][0]}</span>
                                     </p>
-                                    <p className="desktop_banner_heading2">Using the Complete<br /> Educational<br /> Solution by
+                                    <p className="desktop_banner_heading2">Using the PLUG {'&'} PLAY <br/>Solution by
                                         <span className="desktop_underLine"> Gibbon</span>
                                     </p>
                                 </div>
