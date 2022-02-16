@@ -19,7 +19,31 @@ function init() {
 function nextButtonClick(curr_card_id) {
     if(curr_card_id == 'step_create_test') {
         // Ensure form check before proceeding
-        var form_handle = $(`#${curr_card_id} form`);
+        let form_handle = $(`#${curr_card_id} form`);
+        if ($('#enable_optional_sec').prop("checked")) {
+            let non_compulsory_section_count = $('.non_compulsory_sec:checked').length;
+            let mn_non_comp = parseInt($('#mn_non_comp').val());
+            let mx_non_comp = parseInt($('#mx_non_comp').val());
+            if(mn_non_comp > SEC_COUNT) {
+                generateAlert(false, "Minimum non compulsory sections can not exceed total sections");
+                $('#mn_non_comp').focus();
+                return;
+            }
+            if(mx_non_comp > SEC_COUNT) {
+                generateAlert(false, "Maximum non compulsory sections can not exceed total sections");
+                $('#mx_non_comp').focus();
+                return;
+            }
+            if(mn_non_comp > mx_non_comp) {
+                generateAlert(false, "Maximum non compulsory sections can not exceed minimum non compulsory sections");
+                $('#mx_non_comp').focus();
+                return;
+            }
+            if (non_compulsory_section_count < mn_non_comp) {
+                generateAlert(false, `You have to add minimum ${mn_non_comp} section${mn_non_comp>1?'s':''} as non compulsory`);
+                return;
+            }
+        }
         if (!form_handle[0].checkValidity() ) {
             form_handle.find(':submit').click();
             return;
@@ -116,21 +140,25 @@ function toggleTestDuration() {
     });
 }
 
+function toggleOptionalSection() {
+    $('.mx_non_comp_container').toggle(600);
+}
+
 function addNewL5Section() {
     // General existing form checks
     if (!$('form')[0].checkValidity()) {
         $('form').find(':submit').click();
         return; 
     }
-    SEC_COUNT = $('#new_l5_added_sections .card-body .row').length;
+    SEC_COUNT = $('#new_l5_added_sections .sec_detail').length;
     let max_allowed_sections = 10;
     // First section click actions
     if (SEC_COUNT == 0) {
-        $('#infoModal').modal("show");                          // Show instructions in modal
-        $('#lang_supported').attr("disabled", true);            // Disable further language selection
-        $('#enable_sec_timing').attr("disabled", true);         // Disable sectional timing toggle
-        $('#add_section_btn_txt').html('Add more sections');    // Update the text for "Add Section"
-        $('#new_l5_added_sections').fadeIn();                   // Unhide section card
+        $('.mx_non_comp_container input').prop('required', $('#enable_optional_sec').prop("checked"));
+    $('#infoModal').modal("show");                                                                       // Show instructions in modal
+        $('#lang_supported, #enable_sec_timing, #enable_optional_sec').attr("disabled", true);           // Disable language selection, sectional timing toggle and enable optional section
+        $('#add_section_btn_txt').html('Add more sections');                                             // Update the text for "Add Section"
+        $('#new_l5_added_sections').fadeIn();                                                            // Unhide section card
     }
     // General section add
     if (SEC_COUNT < max_allowed_sections) {
@@ -138,19 +166,21 @@ function addNewL5Section() {
             let elem = "";
             if (type == 'text') {
                 // Required
-                elem = `<input class="form-control ${class_name}" type="text" name="${input_name}" placeholder="${text_placeholder}" required>`;
+                elem = `<input class="form-control ${class_name}" type="text" id="${input_name}" name="${input_name}" placeholder="${text_placeholder}" required />`;
             } else if (type == 'number') {
                 // Required
-                elem = `<input class="form-control ${class_name}" type="number" name="${input_name}" placeholder="${text_placeholder}" min="${min_val}" max="${max_val}" step="0.001" required>`;
+                elem = `<input class="form-control ${class_name}" type="number" id="${input_name}" name="${input_name}" placeholder="${text_placeholder}" min="${min_val}" max="${max_val}" step="0.001" required />`;
             } else if (type == 'checkbox') {
                 // Optional
-                elem = `<input class="pull-left-md ${class_name}" type="checkbox" name="${input_name}" value="1">`;
+                elem = `<input class="${class_name}" type="checkbox" id="${input_name}" name="${input_name}" value="1" />`;
             }
             // For checkbox type, below construct update "for" attribute of label, to increase the area of click
             return `
-                <label class="col-md-4 col-form-label" ${type == 'checkbox' ? 'for="' + input_name + '"' : ''}>${text_visible}</label>
-                <div class="col-md-8">
-                    ${elem}
+                <div class="form-group row">
+                    <label class="col-md-4 col-form-label" ${type == 'checkbox' ? 'for="' + input_name + '"' : ''}>${text_visible}</label>
+                    <div class="col-md-7 ${type == 'checkbox' ? 'text-left' : ''}">
+                        ${elem}
+                    </div>
                 </div>`;
         }
         let selected_languages = getL5SelectedLanguages();
@@ -180,8 +210,14 @@ function addNewL5Section() {
             text_visible = `Section time`;
             html += getInputBox('new_sect_sec_time', input_name, text_visible, text_placeholder, "number", 0, 240);
         }
+        if ($('#enable_optional_sec').prop("checked")) {
+            // Mark as non-compulsory
+            input_name = `non_compulsory_${SEC_COUNT}`;
+            text_visible = `Mark as Non-Compulsory`;
+            html += getInputBox('non_compulsory_sec', input_name, text_visible, '', 'checkbox');
+        }
         // append html
-        html = `<div class="form-group row" id="sec_detail_${SEC_COUNT}" style="padding: 1em 0; border: 1px dashed;">${html}</div>`;
+        html = `<div id="sec_detail_${SEC_COUNT}" class="sec_detail" style="padding: 1em 0; margin: 1em 0; border: 1px dashed;">${html}</div>`;
         $('#new_l5_added_sections .card-body').append(html);
     } else {
         alert(`Max allowed section is ${max_allowed_sections}`);
@@ -452,11 +488,10 @@ function submitTestCreation() {
     }
     // Disable the back button
     $('#step_final_test_overview .card-footer .back_button').attr('disabled', true);
-    // Remove the disabled input like taxonomy band (they were disabled to prevent conflicting with the other taxonomy band)
+    // Remove the disabled input like "Enable section timing", "Enable optional section", taxonomy band (they were disabled to prevent conflicting with the other taxonomy band)
     // and language selection. Otherwise its form elements won't be submitted with the form
     $('#step_create_test .taxonomy_band select').removeAttr('disabled');
-    $('#lang_supported').removeAttr("disabled");
-    $('#enable_sec_timing').removeAttr("disabled");
+    $('#lang_supported, #enable_sec_timing, #enable_optional_sec').removeAttr("disabled");
     // Convert the Set() object into Array before submit. Otherwise JSON.stringify will ignore it/
     // Then revert back the changes as well to prevent corrupting the global variable
     $.each(L5_SELECTION_DS, function(l5_id, l5_data) {
@@ -693,7 +728,7 @@ function rowClickHighlightCheckbox(obj) {
 
 function getNewlyAddedL5SectionData() {
     var data = [];
-    $.each($('#new_l5_added_sections .card-body .row'), function(_, sec) {
+    $.each($('#new_l5_added_sections .sec_detail'), function(_, sec) {
         var sec_name_handle = $(sec).find('.new_sect_name')[0];
         var section_id = /sect_name_(\d)+_\d+/.exec(sec_name_handle.name)[1];
         data.push({
