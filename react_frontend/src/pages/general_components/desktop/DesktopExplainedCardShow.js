@@ -11,8 +11,8 @@ function importAll(r) {
 
 const path_name = window.location.pathname
 const images = importAll(require.context('../../../assets', false, /\.(png|jpe?g|svg)$/));
-const WHY_GIBBON_SOLUTION_CHANGING_TEXT_ARRAY = ['Academy','Coaching','School','Institute','Classroom']
-const WHY_GIBBON_SOLUTION_COACHING_CHANGING_TEXT_ARRAY = ['Center','Institute','Business','Classes']
+const WHY_GIBBON_SOLUTION_CHANGING_TEXT_ARRAY = ['Academy', 'Coaching', 'School', 'Institute', 'Classroom']
+const WHY_GIBBON_SOLUTION_COACHING_CHANGING_TEXT_ARRAY = ['Center', 'Institute', 'Business', 'Classes']
 const DESKTOP_EXPLAINED_CARD_SHOW = [
     {
         image_1: images['card_show1.png'].default,
@@ -94,9 +94,9 @@ class DesktopExplainedCardShow extends Component {
         return (
             <div id="why">
                 <Card className="desktop_video_card_container">
-                    <Card.Body  style={{ display: path_name === '/coaching' ? 'none' : 'block' }}>
+                    <Card.Body style={{ display: path_name === '/coaching' ? 'none' : 'block' }}>
                         <p className="desktop_gibbon_explained_heading1" style={{ color: "#020202" }}>Why Gibbon for your Online
-                            <span style={{ color: "#F0512C" }}> 
+                            <span style={{ color: "#F0512C" }}>
                                 <span > {WHY_GIBBON_SOLUTION_CHANGING_TEXT_ARRAY[this.state.text_idx % WHY_GIBBON_SOLUTION_CHANGING_TEXT_ARRAY.length]}</span>
                                 <span style={{ color: "#020202" }}>?</span>
                             </span>
@@ -113,13 +113,13 @@ class DesktopExplainedCardShow extends Component {
                 </Card>
                 {DESKTOP_EXPLAINED_CARD_SHOW.map((card_show) => {
                     return (
-                        <div style={{ marginTop: "2%" }}>
+                        <div>
                             <div className="desktop_main_container row" style={{ backgroundColor: card_show.background_color_1 }}>
-                                <div className="desktop_card_heading_container col-6" style={{ paddingTop: "5em", paddingBottom: "5em" }}>
+                                <div className="col-6  desktop_card_heading_container">
                                     <p className="desktop_card_heading1" style={{ textAlign: card_show.text_align1 }} ><span style={{ color: card_show.heading1_1_color }}>{card_show.heading1_1} </span>
                                         <span style={{ color: card_show.heading2_1_color }}>{card_show.heading2_1}</span></p>
                                     <p className="desktop_card_heading2" style={{ textAlign: card_show.text_align1 }}>{card_show.content1}</p>
-                                    <div  style={{ display: path_name === '/coaching' ? 'none' : 'flex' }}>
+                                    <div style={{ display: path_name === '/coaching' ? 'none' : 'flex' }}>
                                         <div>
                                             <a href="#getStarted" style={{ textDecoration: "none" }}>
                                                 <div className="desktop_cards_get_started_container">
@@ -127,35 +127,33 @@ class DesktopExplainedCardShow extends Component {
                                                 </div>
                                             </a>
                                         </div>
-                                        <div style={{ float: "right", marginTop: "1.3em" }}>
-                                            <a href="https://api.whatsapp.com/send/?phone=+91-7307069083">
-                                                <p className="desktop_card_talk_to_expert_text">Talk To Expert</p>
-                                            </a>
+                                        <div style={{marginTop:"3.2%"}}>
+                                            <a className="desktop_cards_talk_to_expert_text" href="https://api.whatsapp.com/send/?phone=+91-7307069083"><p>Talk To Expert</p></a>
                                         </div>
                                     </div>
-                                    <div style={{display: path_name === '/coaching' ? 'block' : 'none',width:"21%"}} >
-                                       <DesktopCoachingFormPopupButton/>
+                                    <div style={{ display: path_name === '/coaching' ? 'block' : 'none', width: "21%" }} >
+                                        <DesktopCoachingFormPopupButton />
                                     </div>
                                 </div>
-                                <div className="col-6">
-                                    <div className="desktop_cards_image_container" style={{ marginLeft: "12em"}}>
+                                <div className="col-6 mt-5 mb-5">
+                                    <div className="desktop_cards_image_container" style={{ marginLeft: "12em" }}>
                                         <Card.Img src={card_show.image_1} alt='video' />
                                     </div>
                                 </div>
                             </div>
                             <div className="desktop_main_container row" style={{ backgroundColor: card_show.background_color_2 }}>
-                                <div className="col-6" >
-                                    <div className="desktop_cards_image_container" style={{ marginRight: "12em", marginTop: "3em" }}>
+                                <div className="col-6 mt-5 mb-5">
+                                    <div className="desktop_cards_image_container" style={{ marginRight: "12em" }}>
                                         <Card.Img src={card_show.image_2} alt='video' />
                                     </div>
                                 </div>
-                                <div className="desktop_card_heading_container col-6" style={{ paddingTop: "8em", paddingBottom: "4em" }} >
+                                <div className="col-6 desktop_card_heading_container">
                                     <p className="desktop_card_heading1" style={{ textAlign: card_show.text_align2 }} >
                                         <span style={{ color: card_show.heading1_2_color }}>{card_show.heading1_2} </span>
                                         <span style={{ color: card_show.heading2_2_color }}>{card_show.heading2_2}</span>
                                     </p>
                                     <p className="desktop_card_heading2" style={{ textAlign: card_show.text_align2 }}>{card_show.content2}</p>
-                                    <div style={{display: path_name === '/coaching' ? 'none' : 'flex' , marginLeft: "53%" }}>
+                                    <div style={{ display: path_name === '/coaching' ? 'none' : 'flex', marginLeft: "53%" }}>
                                         <div >
                                             <a href="#getStarted" style={{ textDecoration: "none" }}>
                                                 <div className="desktop_cards_get_started_container">
@@ -163,13 +161,13 @@ class DesktopExplainedCardShow extends Component {
                                                 </div>
                                             </a>
                                         </div>
-                                        <div style={{ float: "right", marginTop: "1.3em" }}>
-                                            <a href="https://api.whatsapp.com/send/?phone=+91-7307069083"><p className="desktop_card_talk_to_expert_text">Talk To Expert</p></a>
+                                        <div style={{marginTop:"7%"}}>
+                                            <a className="desktop_cards_talk_to_expert_text" href="https://api.whatsapp.com/send/?phone=+91-7307069083"><p>Talk To Expert</p></a>
                                         </div>
                                     </div>
                                     <div style={{ display: path_name === '/coaching' ? 'block' : 'none' }}>
                                         <div style={{ float: "right", marginTop: "1.3em" }}>
-                                            <DesktopCoachingFormPopupButton/>
+                                            <DesktopCoachingFormPopupButton />
                                         </div>
                                     </div>
                                 </div>
