@@ -240,7 +240,7 @@
             <div class="container-fluid exam-side-bar" style="display:none;" id="new_menu"></div>
             <div id="tsN_main">
                 <div class="tsN_head-one" {% if r_data.get('custom_header_color_code') %} style="background:{{ r_data.get('custom_header_color_code') }} !important;" {% end %}>
-                    <a class="tsN_headLogo" href="/" target="_self">
+                    <a class="tsN_headLogo" href="{{ r_data.get('header_logo_redirect_url', '/') }}" target="_self">
                         <img data-src="{{ r_data['logo_header'] }}" alt="{{ r_data['name_brand'] }}" class="img-responsive lozad" alt="logo">
                     </a>
                     <div class="tsN_rgt_List">

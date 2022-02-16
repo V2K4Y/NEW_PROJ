@@ -173,7 +173,7 @@
                 <nav class="navbar navbar-default TsH_Navigation" id="Tst_Fixed_navbar" {% if r_data.get('custom_header_color_code') %} style="background-color:{{r_data.get('custom_header_color_code')}}; border-radius:0px;" {% end %}>
                     <div class="TsH_toolbar">
                         <div class="TsH_logo_image">
-                            <a target="_self" href="/"><span class="lg_logPopup_Logo" style="display: block;background: url({{ r_data['logo_header'] }}) no-repeat;height: 50px;background-size: contain;background-position: center;"></span></a>
+                            <a target="_self" href="{{ r_data.get('header_logo_redirect_url', '/') }}"><span class="lg_logPopup_Logo" style="display: block;background: url({{ r_data['logo_header'] }}) no-repeat;height: 50px;background-size: contain;background-position: center;"></span></a>
                         </div>
                         <div class="TsH_searchBar">
                             <div class="TsH_searchList">

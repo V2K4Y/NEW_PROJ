@@ -61,7 +61,15 @@ $('#seo_gtm_code').on('change', function(){
 });
 
 function sendCompanyDetails() {
+    let header_logo_redirect_url = $('#header_logo_redirect_url').val();
+    if (header_logo_redirect_url !='' && !isUrlValid(header_logo_redirect_url)){
+        generateAlert(false, "Enter a valid url");
+        return;
+    }
     let formData = new FormData($('#form_1')[0]);
+    if (header_logo_redirect_url == '') {
+        formData.set('header_logo_redirect_url', '/')
+    }
     let url = "/api/v1/wl_admin/ajax_update_siteinfo";
     $.ajax({
         type: 'POST',
@@ -89,7 +97,11 @@ function resetCompanyDetails() {
     $.getJSON(url, function (json_data) {
         $.each(json_data, function(key, value) {
             if(value.trim() && $(`#${key}`)[0].type != 'file') {
-                $(`#${key}`).val(value);
+                if (key == 'header_logo_redirect_url' && value == '/'){
+                    $(`#${key}`).val('');
+                } else {
+                    $(`#${key}`).val(value);
+                }
             } else if ( $(`#${key}`)[0].type == 'file' ) {
                 $(`.img-responsive.${key}`).attr('src', value);
             }
@@ -501,4 +513,31 @@ function testEmailService(){
     }).fail(function(error) {
         generateAlert(false, 'Something went wrong! Please try again later.');
     });
+}
+
+
+function isUrlValid(url_str) {
+    /*
+    This regex restricts http/https followed by www. and special characters except dot character.Only in between of domain name dot is allowed.
+    Reference link for regex upto www\. part -> "https://stackoverflow.com/questions/18568244/url-validation-regex-url-just-valid-with-http" and rest part of regex is restricting special charcters.
+    */
+    let url_validity = url_str.match(/(http(s)?:\/\/.)?(www\.)?[-a-zA-Z0-9@:%._\+~#=]{2,256}\.[a-z]{2,6}\b([-a-zA-Z0-9@:%_\+.~#?&//=]*)/g);
+    if(url_validity == null) {
+        return false;
+    }
+    return true;
+}
+
+function changeInputBorderColorByValidatingDomain(elem_id) {
+    let url_str = $(`#${elem_id}`).val();
+    if(url_str == '') {
+        $(`#${elem_id}`).css('border-color', '#e4e7ea');
+        return true;
+    } else if (isUrlValid(url_str)) {
+        $(`#${elem_id}`).css('border-color', 'green');
+        return true;
+    } else {
+        $(`#${elem_id}`).css('border-color', 'red');
+        return false;
+    }
 }

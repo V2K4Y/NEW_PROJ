@@ -815,10 +815,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 			else {
 				$('.TSeries_Breadcrumb').show();
 			}
-			if (response.data.logo_redirect_url) {
-				$('.TsH_logo_image a').attr('href', response.data.logo_redirect_url);
-			}
-			
 		},
 		function(error) {
 			$("head").append(`<meta name="title" content="${title} Online Test Series | Free  Mock Tests  & Practice Paper Sets…">`);
