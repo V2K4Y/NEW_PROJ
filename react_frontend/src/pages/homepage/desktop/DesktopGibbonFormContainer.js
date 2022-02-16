@@ -80,7 +80,7 @@ class DesktopGibbonFormContainer extends Component {
                 <div className="desktop_main_container">
                     <div className="container-fluid">
                         <div className="row item-center">
-                            <div className="col-md-3 col-xl-5">
+                            <div className="col-md-3 col-xl-4">
                                 <div className="heading_container">
                                     <p className="desktop_banner_heading1"> Earn Up To<br /> ₹3 Lakh+ Per<br /> Month From your<br />
                                         <span className="desktop_underline first_fold_text_and_image_change"> {DESKTOP_TEXT_IMAGE_CHANGE_GROUP[this.state.text_idx % DESKTOP_TEXT_IMAGE_CHANGE_GROUP.length][0]}</span>
@@ -90,16 +90,16 @@ class DesktopGibbonFormContainer extends Component {
                                     </p>
                                 </div>
                             </div>
-                            <div className="col-md-4 col-xl-4" style={{ marginLeft: "-10em" }}>
+                            <div className="col-md-3 col-xl-4">
                                 <div className="desktop_brand_img_container">
                                     <img width="100%" src={DESKTOP_TEXT_IMAGE_CHANGE_GROUP[this.state.text_idx % DESKTOP_TEXT_IMAGE_CHANGE_GROUP.length][1]} alt='brand' className='desktop_brand_img first_fold_text_and_image_change' />
                                 </div>
                             </div>
-                            <div className="col-md-5 col-xl-3" style={{ marginLeft: "8%" }}>
+                            <div className="col-md-4 col-xl-3" style={{marginLeft:"2%"}}>
                                 <div className="desktop_form_container" id="getStarted">
                                     <div className="desktop_form_wrapper">
                                         <img src={this.state.ribbon_image_idx} className="desktop_ribbon ribbon_img" alt='ribbon' />
-                                        <p className='desktop_formHeading'>Yes, I’d Like To Start My <br />Online Educational Academy</p>
+                                        <p className='desktop_form_Heading'>Yes, I’d Like To Start My <br />Online Educational Academy</p>
                                         <DesktopForm />
                                     </div>
                                 </div>
