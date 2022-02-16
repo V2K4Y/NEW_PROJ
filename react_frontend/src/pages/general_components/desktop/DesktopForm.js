@@ -8,9 +8,9 @@ const url_all_params = new URLSearchParams(window.location.search);
 const path_name = window.location.pathname
 
 let url_param = {
-    utm_medium: url_all_params.get('utm_medium') ? url_all_params.get('utm_medium') : null,
-    utm_source: url_all_params.get('utm_source') ? url_all_params.get('utm_source') : null,
-    utm_campaign: url_all_params.get('utm_campaign') ? url_all_params.get('utm_campaign') : null,
+    utm_medium: url_all_params.get('utm_medium') ? url_all_params.get('utm_medium') : (window.innerWidth <= 992 ? 'MWeb' : 'Web'),
+    utm_source: url_all_params.get('utm_source') ? url_all_params.get('utm_source') : 'Gibbon LP',
+    utm_campaign: url_all_params.get('utm_campaign') ? url_all_params.get('utm_campaign') :  'Organic Search',
 }
 
 class DesktopForm extends Component {
@@ -49,7 +49,7 @@ class DesktopForm extends Component {
         this.setState({ disabled: true });
         const data = this.state.form;
         data.action = "gibbon_ppc_landing_page";
-        let url = "https://testseries.edugorilla.com/api/v1/gen_leadsquared_lead?action";
+        let url = "https://testseries.edugorilla.com/api/v1/gen_leadsquared_lead";
         let navigate = this.props.navigate;
         $.post(url, data).done((response) => {
             if (response.status) {
