@@ -8,9 +8,9 @@ const path_name = window.location.pathname
 const url_all_params = new URLSearchParams(window.location.search);
 
 let url_param = {
-    utm_medium: url_all_params.get('utm_medium') ? url_all_params.get('utm_medium') : null,
-    utm_source: url_all_params.get('utm_source') ? url_all_params.get('utm_source') : null,
-    utm_campaign: url_all_params.get('utm_campaign') ? url_all_params.get('utm_campaign') : null,
+    utm_medium: url_all_params.get('utm_medium') ? url_all_params.get('utm_medium') : (window.innerWidth <= 992 ? 'MWeb' : 'Web'),
+    utm_source: url_all_params.get('utm_source') ? url_all_params.get('utm_source') : 'Gibbon LP',
+    utm_campaign: url_all_params.get('utm_campaign') ? url_all_params.get('utm_campaign') : 'Organic Search',
 }
 
 class MobileForm extends Component {
@@ -49,7 +49,7 @@ class MobileForm extends Component {
         this.setState({ disabled: true });
         const data = this.state.form;
         data.action = "gibbon_ppc_landing_page";
-        let url = "https://testseries.edugorilla.com/api/v1/gen_leadsquared_lead?action";
+        let url = "https://testseries.edugorilla.com/api/v1/gen_leadsquared_lead";
         let navigate = this.props.navigate;
         $.post(url, data).done((response) => {
             if (response.status) {
@@ -79,7 +79,7 @@ class MobileForm extends Component {
                 <Form onSubmit={this.handleSubmit} className="form_text" >
                     <Form.Group className="mb-3">
                         <Form.Label style={{ lineHeight: "0.6em" }} >Name<span className="text-red">*</span></Form.Label>
-                        <Form.Control className="select_menu" name='FirstName'  onChange={this.handleInputChange} type="text" required />
+                        <Form.Control className="select_menu" name='FirstName' onChange={this.handleInputChange} type="text" required />
                     </Form.Group>
                     <Form.Group className="mb-3" >
                         <Form.Label style={{ lineHeight: "0.6em" }}>Email<span className="text-red">*</span></Form.Label>
@@ -136,7 +136,7 @@ class MobileForm extends Component {
                             <label className="form-check-label" >No</label>
                         </div>
                     </Form.Group>
-                    <Form.Group className="mb-3" style={{ marginTop: "1em",display: this.state.form.mx_Do_You_Have_a_Coaching_Centre === 'Yes' ? 'block' : 'none' }}>
+                    <Form.Group className="mb-3" style={{ marginTop: "1em", display: this.state.form.mx_Do_You_Have_a_Coaching_Centre === 'Yes' ? 'block' : 'none' }}>
                         <Form.Label style={{ lineHeight: "1em", marginTop: "-0.7em" }}>How many students does your coaching centre has?<span className="text-red">*</span></Form.Label>
                         <Form.Control className="select_menu" name="mx_Number_of_students" onChange={this.handleInputChange} required={this.state.form.mx_Do_You_Have_a_Coaching_Centre === 'Yes' ? true : false} type="number" />
                     </Form.Group>
