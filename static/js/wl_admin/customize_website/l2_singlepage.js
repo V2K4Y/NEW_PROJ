@@ -308,7 +308,7 @@ function prepareInnerEditingCard(l2_id, getting_edited) {
         // Editing case
         let json_url = `${CLIENT_JSON_BASE_FOLDER}/${l2_id}.json`;
         let sidebar_title=null, card_title=null, seo_post_title=null, card_desc=null;
-        let page_title=null, hide_breadcrumb=false, logo_redirect_url=null;
+        let page_title=null, hide_breadcrumb=false;
         // Switch off browser cache (otherwise old JSON will be referred back)
         $.ajaxSetup({ cache: false });
         $.getJSON(json_url, function(json_data) {
@@ -329,10 +329,7 @@ function prepareInnerEditingCard(l2_id, getting_edited) {
             if (json_data.hide_breadcrumb) {
                 hide_breadcrumb = json_data.hide_breadcrumb;
             }
-            if (json_data.logo_redirect_url) {
-                logo_redirect_url = json_data.logo_redirect_url;
-            }
-            addSEOData(page_title, hide_breadcrumb, logo_redirect_url);
+            addSEOData(page_title, hide_breadcrumb);
             
             // Update metadata
             updateMetaFormDataFromHTML(json_data.meta_data);
@@ -437,14 +434,11 @@ function addMetaSlide(meta_tag = null, meta_data = null) {
   $('#edit_meta_layout').append(html);
 }
 
-function addSEOData(page_title=null, hide_breadcrumb=false, logo_redirect_url=null) {
+function addSEOData(page_title=null, hide_breadcrumb=false) {
     // Function to add values in the seo data card.
 
     if (page_title) {
         $(`#page_title`).val(page_title);
-    }
-    if (logo_redirect_url) {
-        $(`#logo_redirect_url`).val(logo_redirect_url);
     }
     $(`#hide_breadcrumb`).prop('checked', hide_breadcrumb);
 }
@@ -468,9 +462,6 @@ function generateSEODataFromFormData(form_data) {
     }
     if (form_data.has('hide_breadcrumb')) {
         DS['hide_breadcrumb'] = true;
-    }
-    if (form_data.has('logo_redirect_url')) {
-        DS['logo_redirect_url'] = form_data.get('logo_redirect_url');
     }
     if (Object.keys(DS).length > 0) {
         return JSON.stringify(DS);

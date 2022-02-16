@@ -831,9 +831,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			else {
 				$('.mobEx_Series_Breadcrumb').show();
 			}
-			if (response.data.logo_redirect_url) {
-				$('.tsN_headLogo').attr('href', response.data.logo_redirect_url);
-			}
 
 			$timeout(function(){
 				$scope.quest_paper_tab_r_button = true;
