@@ -1,0 +1,112 @@
+body{
+    margin: 0;
+    padding-top: 62px;
+    box-sizing: border-box;
+}
+
+.payment_container{
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: 5rem;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+}
+
+.container_box{
+    padding: 3rem;
+    border-radius: 40px;
+    border: 1px solid #e1e1e1;
+    margin: 2rem;
+}
+
+.payment_methods{
+    width: 50%;
+}
+
+.heading{
+    font-family: 'Inter';
+    font-weight: 600;
+    font-size: 24px;
+    padding-bottom: 0.5rem;
+    box-sizing: border-box;
+    border-bottom: 1px solid #e6e6e6;
+}
+
+.payment_methods span{
+    display: block;
+    margin: 3rem 0 5rem 0;
+    font-size: 22px;
+    font-family: 'Inter';
+}
+
+.method{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border: 1px solid #e6e6e6;
+    border-radius: 12px;
+    padding: 2rem 3rem;
+    width: max-content;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.method:hover{
+    border-color: #39f;
+    box-shadow: 0px 3px 13px #07101b40;
+}
+
+.method_text{
+    margin: 8rem 0 0 0;
+}
+
+.order_summary{
+    min-width: 375px;
+    max-width: 375px;
+}
+
+.summary_cart{
+    margin: 2rem 0;
+    position: relative;
+    font-size: 16px;
+    font-family: 'Inter';
+    line-height: 30px;
+    padding-bottom: 6.5rem;
+    border-bottom: 1px solid #e6e6e6;
+}
+
+.package_cost{
+    position: absolute;
+    right: 0;
+    top: 1rem;
+}
+
+.package_validity, .package_qty{
+    color: #A0AEC0;
+}
+
+.coupon_container{
+    font-size: 18px;
+    font-family: 'Inter';
+    font-weight: 600;
+}
+
+.coupon_input{
+    margin: 1rem 0;
+    padding: 0.5rem 0.9rem;
+    border-radius: 4px;
+    border: 1px solid #c4c4c410;
+    font-weight: lighter;
+    outline: none;
+    width: 100%;
+    font-size: 16px;
+}
+
+.package_total{
+    margin: 2rem 0 0 0;
+    font-size: 18px;
+    font-family: 'Inter';
+    display: flex;
+    justify-content: space-between;
+}

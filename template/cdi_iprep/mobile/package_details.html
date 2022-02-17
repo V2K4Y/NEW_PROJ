@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en-US" prefix="og: http://ogp.me/ns#">
+
+<head>
+    <base href="/">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="" />
+
+    <meta name="author" content="{{ r_data['name_brand'] }}" />
+    <meta name="language" content="English" />
+    
+
+
+    
+    
+
+    <link rel="manifest" href="/whitelabel-manifest.json">
+
+    
+    <link defer rel="stylesheet"
+        href="https://fonts.googleapis.com/css?family=Roboto|Roboto Slab|PT+Sans:700|Montserrat" media="print"
+        onload="this.media='all'">
+    <link defer rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
+    <link defer rel="stylesheet" href="https://use.fontawesome.com/releases/v5.12.1/css/all.css" media="print"
+        onload="this.media='all'">
+    <link rel="stylesheet" href="/static/cdi_iprep/css/mobile/base.min.css?v=b365b11e4f6699c9f91f3ea24a9991b8">
+
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script defer
+        src="/static/node_modules/jquery-cookie/jquery-cookie.min.js?v=23d834419c7ccced820e192be7081228"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular.min.js" defer></script>
+    
+    <script type="text/javascript">
+        (function (i, s, o, g, r, a, m, n) { i.moengage_object = r; t = {}; q = function (f) { return function () { (i.moengage_q = i.moengage_q || []).push({ f: f, a: arguments }) } }; f = ['track_event', 'add_user_attribute', 'add_first_name', 'add_last_name', 'add_email', 'add_mobile', 'add_user_name', 'add_gender', 'add_birthday', 'destroy_session', 'add_unique_user_id', 'moe_events', 'call_web_push', 'track', 'location_type_attribute'], h = { onsite: ["getData", "registerCallback"] }; for (k in f) { t[f[k]] = q(f[k]) } for (k in h) for (l in h[k]) { null == t[k] && (t[k] = {}), t[k][h[k][l]] = q(k + "." + h[k][l]) } a = s.createElement(o); m = s.getElementsByTagName(o)[0]; a.async = 1; a.src = g; m.parentNode.insertBefore(a, m); i.moe = i.moe || function () { n = arguments[0]; return t }; a.onload = function () { if (n) { i[r] = moe(n) } } })(window, document, 'script', 'https://cdn.moengage.com/webpush/moe_webSdk.min.latest.js', 'Moengage')
+
+
+        Moengage = moe({
+            app_id: "",
+            debug_logs: 0
+        });
+
+    </script>
+    
+    <script src="/static/cdi_iprep/js/mobile/menu_desktop.js?v=853f69ba20a809828e26ce2f45ea11e5" defer></script>
+    <script src="/static/cdi_iprep/js/custom_moengage_events.js?v=c205115ca915e0c93a60b31e40bdde65" defer></script>
+
+
+    <title>Package Details &#8211; {{ r_data['name_brand'] }}</title>
+    <script src="/static/cdi_iprep/js/package_details.js?v=b063645ef6242cf18fc5b6383cbff317" defer></script>
+
+    <link rel="stylesheet" type="text/css"
+        href="/static/cdi_iprep/css/package_details.css?v=8723ec1e7ad445d5592e7a152e84f717">
+
+    <link rel="stylesheet" type="text/css"
+        href="/static/cdi_iprep/css/select2.min.css?v=d44571114a90b9226cd654d3c7d9442c">
+    <script src="https://apis.google.com/js/platform.js" async defer></script>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+
+    
+    <script async src="https://www.googletagmanager.com/gtag/js?id=UA-77283231-2"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'UA-77283231-2');
+    </script>
+
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'UA-77283231-6');
+    </script>
+</head>
+
+<body ng-app="TestSeries">
+    <header ng-controller="MenuCtrl" ng-init="load()">
+
+
+        <div class="TS_mob_menu">
+
+
+            <div class="mob_app_Div">
+                <div class="mobAppDesp">
+                    <div class="AppDesp-Img">
+                        <img data-src="" class="img-responsive lozad" alt="app_logo"
+                            style="margin: 0 auto; transform: translateY(-2px);">
+                    </div>
+                    <div class="AppDesp-text">
+                        <h4 class="App_text1">Get the App and Start practicing!</h4>
+                        <p class="App_text2"><span ng-bind="examsCount"></span> Exams and Unlimited Tests</p>
+                        <div class="AppDesp-rating">
+                            <img data-src="static/images/Edugorilla-app-rating.png" class="img-responsive lozad"
+                                alt="rating"><span class="AppRate-count">(4.8)</span>
+                            <a href="https://play.google.com/store/apps/details?id=org.idreameducation.iprepapp"
+                                class="get_AppLink">Get now</a>
+                        </div>
+                    </div>
+                    <div class="AppDesp-crossBtn">
+                        <span class="Mb_app_Detail app_TextClose" title="Close"> &#x2715; </span>
+                    </div>
+                </div>
+            </div>
+
+
+            
+            
+            <div id="menu_overlay"></div>
+            <div id="tsN_sidebar" class="tsN_sidenav lozad"
+                data-background-image="/static/images/mobile_header/bg_all_object.png?v=283754e3c27be9e4ca8db6d13a50ea97">
+                <ul class="tsN_Slide_Menu">
+                    <li>
+                        <div class="eg_user_section">
+                            <img class="img-responsive eg_user_img lozad"
+                                data-src="/static/images/user_profile.png?v=9f51801bc14935ca1592910132e11888"
+                                alt="Profileimage">
+                            <div class="eg_user_info_wrapper" style="margin-top: 8%;">
+                                <span class="tsN_username"
+                                    ng-bind="root_user_data.name != ''?root_user_data.name:'Welcome!'"></span>
+                                <div class="tsN_user_links" ng-show="!root_user_data.name">
+                                    <a target="_self" ng-href="{{! createLogin() }}"><span class="lang"
+                                            key="login">Login</a>
+
+                                    <span id="signup_button">
+                                        &nbsp;|&nbsp; <a target="_self" ng-href="{{! createSignup() }}">Signup</a>
+                                    </span>
+
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                    <li><a target="_self" href="/"><span class="tsN_leftIcons tsN_leftIC-1"></span><span class="lang"
+                                key="home">Home</span></a> </li>
+                    <li id="ex_exams"><a><span class="tsN_leftIcons tsN_leftIC-2"></span><span class="lang"
+                                key="exammenu">Exam Menu</span></a></li>
+                    <li ng-show="root_user_data"><a target="_self" href="/my_profile"><span
+                                class="tsN_leftIcons tsN_leftIC-3"></span><span class="lang" key="myprofile"
+                                style="margin-left:10px;"><span>My Profile</a> </li>
+                    <li id="admin_li" ng-show="root_user_data && root_user_data.level < 9"><a target="_self"
+                            href="/wl_admin"><span class="tsN_leftIcons tsN_leftIC-2"></span><span class="lang"
+                                key="admin">Admin Panel</span></a></li>
+
+                    <li><a href="javascript:void(0)" ng-click="open_redeem_promo()"><span
+                                class="tsN_leftIcons tsN_leftIC-4"></span><span class="lang" key="activation">Activation
+                                Key</span></a> </li>
+
+                    <li>
+
+
+                        <a id="phoneMenu" href="tel:+91-9888227293"><span
+                                class="tsN_leftIcons tsN_leftIC-5"></span><span class="lang" key="contactus">Contact
+                                Us</span></a>
+
+
+                    </li>
+                    <li ng-show="root_user_data.name"><a target="_self" href="/logout"
+                            onclick="Moengage.destroy_session();"><span class="tsN_leftIcons tsN_leftIC-7"></span><span
+                                class="lang" key="logout">Logout</span></a> </li>
+                </ul>
+            </div>
+
+            
+            <div class="container-fluid exam-side-bar" style="display:none;" id="new_menu"></div>
+            <div id="tsN_main">
+                <div class="tsN_head-one">
+                    <a class="tsN_headLogo" href="/" target="_self">
+                        <img data-src="/static/media/wl_client_images/fb59d7a0754649bdaf755ac7e0edf779.png" alt="{{ r_data['name_brand'] }}"
+                            class="img-responsive lozad" alt="logo">
+                    </a>
+                    <div class="tsN_rgt_List">
+                        <div class="tsN_IconNav" ng-init="showSearch = false;">
+                            <span class="H_container ">
+                                <div class="TS_search" ng-click="showSearch = true"></div>
+                            </span>
+                            <div class="srch_open" id="Slide_Div" ng-show="showSearch">
+                                <form class="mbH_exam_search">
+                                    <div class="input-group add-on">
+                                        <div class="input-group-btn">
+                                            <button class="btn btn-default Ts_Back" ng-click="showSearch = false">
+                                                <svg class="svg-icon" viewBox="0 0 20 20">
+                                                    <path fill="" d="M18.271,9.212H3.615l4.184-4.184c0.306-0.306,0.306-0.801,0-1.107c-0.306-0.306-0.801-0.306-1.107,0
+                                                    L1.21,9.403C1.194,9.417,1.174,9.421,1.158,9.437c-0.181,0.181-0.242,0.425-0.209,0.66c0.005,0.038,0.012,0.071,0.022,0.109
+                                                    c0.028,0.098,0.075,0.188,0.142,0.271c0.021,0.026,0.021,0.061,0.045,0.085c0.015,0.016,0.034,0.02,0.05,0.033l5.484,5.483
+                                                    c0.306,0.307,0.801,0.307,1.107,0c0.306-0.305,0.306-0.801,0-1.105l-4.184-4.185h14.656c0.436,0,0.788-0.353,0.788-0.788
+                                                    S18.707,9.212,18.271,9.212z"></path>
+                                                </svg>
+                                            </button>
+                                        </div>
+                                        <input type="text" class="form-control mbH_examCourseBox" placeholder="Search"
+                                            ng-model="examSearchTextHead"
+                                            ng-keyup="examAjaxSearchHead(examSearchTextHead)">
+                                        <div class="testS_examSearch_list">
+                                            <div ng-show="examSearchLoadingHead">
+                                                <img class="searchLoaderImg lozad"
+                                                    data-src="/static/images/mobile_header/loading.gif"
+                                                    alt="loader_img">
+                                            </div>
+                                            <div ng-show="examSearchStatusHead && !examSearchLoadingHead">
+                                                <ul class="mbH_Exam_nameList" ng-show="searchExamResultHead.length > 0">
+                                                    <li ng-repeat='list in searchExamResultHead' class="Exam_name_li"
+                                                        data-value="{{!list.name}}"><a target="_self"
+                                                            ng-href="{{!list.url}}"><img ng-src="{{!list.image_url}}"
+                                                                alt="icon"
+                                                                class="img-responsive lozad">{{!list.name}}</a></li>
+                                                </ul>
+                                                <ul class="mbH_Exam_nameList" ng-show="showNoDataInSearchResult">
+                                                    <li class="Exam_name_li" data-value="{{!list.name}}">No Result</li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                        <div class="input-group-btn">
+                                            <button class="btn btn-default Ts_srchIcon"
+                                                ng-click="examAjaxSearchHead(examSearchTextHead)" disabled>
+                                                <svg class="svg-icon" viewBox="0 0 20 20">
+                                                    <path fill=""
+                                                        d="M19.129,18.164l-4.518-4.52c1.152-1.373,1.852-3.143,1.852-5.077c0-4.361-3.535-7.896-7.896-7.896
+                                                    c-4.361,0-7.896,3.535-7.896,7.896s3.535,7.896,7.896,7.896c1.934,0,3.705-0.698,5.078-1.853l4.52,4.519
+                                                    c0.266,0.268,0.699,0.268,0.965,0C19.396,18.863,19.396,18.431,19.129,18.164z M8.567,15.028c-3.568,0-6.461-2.893-6.461-6.461
+                                                    s2.893-6.461,6.461-6.461c3.568,0,6.46,2.893,6.46,6.461S12.135,15.028,8.567,15.028z">
+                                                    </path>
+                                                </svg>
+                                            </button>
+                                            <button class="btn btn-default srch-close" style="display: none;">
+                                                &#10005;
+                                            </button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                            <span class="tsN_lang" style="display: none;">
+                                <a href="" class="changeLang tsN_eng"></a>
+                                <a href="" class="changeLang tsN_hindi" style="display: none;"></a>
+                            </span>
+                            <span class="tsN_openTab " onclick="openNav()">&#9776;</span>
+                        </div>
+                    </div>
+                </div>
+
+
+                
+                <div class="modal fade tsN_activtModal" id="ActivationPopup" role="dialog">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                                <h4 class="modal-title">Please enter your 10 digit Activation Key below</h4>
+                            </div>
+                            <div class="modal-body tsN_activeForm">
+                                <form>
+                                    <div class="form-group">
+                                        <input type="text" class="form-control" placeholder="e.g. a65hw6eg43">
+                                    </div>
+                                    <button type="button" class="btn">Submit</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+
+                <div class="modal fade" id="phone_no_available_time">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-body text-center">
+                                <p style="margin: 0;">Available Time: <span id="available_time"></span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="TS_coupon_modal" class="TSMoB_PromoMmodal" ng-show="rmodel" ng-click="checkCouponClick($event)">
+            <div class="TSMoB_PromoMmodal_content">
+                <div class="TSMoB_PromoMmodal_header">
+                    <span class="TSMoB_coupon_close" ng-click="close_rmodel_sub()">&times;</span>
+                </div>
+                <div class="TSMoB_PromoMmodal_body">
+                    <div class="TSMoB_promoCode_part_1" ng-show="rmodel_sub==1">
+                        <b class="TSMoB_promo_heading"><span class="lang" key="diglogboxdata">Please enter your 10 digit
+                                Activation Key below</span></b>
+                        <form class="TSMoB_code_enter_form">
+                            <div class="form-group">
+                                <input type="text" class="form-control" placeholder="e.g. a65hw6eg43"
+                                    ng-model="headerCouponCode">
+                            </div>
+                            <button ng-disabled="!headerCouponCode"
+                                class="btn btn-primary center-block TSMoB_code_submit"
+                                ng-click="fetchRedeemPacks()"><span class="lang" key="submit">Submit</span></button>
+                        </form>
+                        <h4 ng-if="errorMsg" class="text-danger" ng-bind="errorMsg"></h4>
+                    </div>
+                    <div class="TSMoB_promoCode_part_2" ng-show="rmodel_sub==2">
+                        <b class="TSMoB_promo_heading">Select your test package and unlock it</b>
+                        <ul class="TSMoB_unlock_test_list style_scroll">
+                            <li class="ts_unlock_test_open" ng-repeat="x in couponResponse">
+                                <input type='radio' ng-value='x[1]' name='coupon_radio_' id="{{!'radio'+x[1]}}"
+                                    ng-model="coupon_radio" ng-change="getPackCid(coupon_radio)" />
+                                <label for="{{!'radio'+x[1]}}" ng-click="getPackCid(coupon_radio)">
+                                    <h4 class="test_openExam_name" title="{{!x[0]}}" ng-bind="x[0]"
+                                        id="{{!'radioH'+x[1]}}"></h4>
+                                </label>
+                            </li>
+                        </ul>
+                        <div class="TSMoB_unlock_subtest style_scroll" ng-hide="btnStatus">
+                            <div class="unlock_subtestName" ng-repeat="y in showCouponData">
+                                <h4 class="test_openExam_name" title="{{!y[0]}}" ng-bind="y[0]"></h4>
+                                <p class="test_openExam_catg" title="{{!sanL2(y[1])}}" ng-bind="sanL2(y[1])"></p>
+                            </div>
+                        </div>
+                        <button ng-hide="btnStatus" ng-disabled="btnStatus"
+                            class="btn btn-primary center-block TSMoB_code_submit TSMoB_code_unlock_btn" type="button"
+                            ng-click="unlockCouponCode()">Unlock now</button>
+                    </div>
+
+                    <div class="TSMoB_promoCode_part_3" ng-show="rmodel_sub==3">
+                        <p class="TSMoB_attentionText">You will not be able to change the package after this!</p>
+                        <p class="TSMoB_attentionText">Are you sure you want to unlock <span
+                                ng-bind="selectedPack[0]"></span></p>
+
+                        <form ng-if="!isLoggedIn()" method="GET" action="/payment">
+                            <input type="hidden" ng-model="afterCouponCode" name="coupon_code" ng-value="successCoupon">
+                            <input type="hidden" ng-model="afterPackId" name="pack_id" ng-value="packageId">
+
+                            <div class="TSMoB_warningBtn">
+                                <div class="TSMoB_warningBtn_left">
+                                    <button class="btn btn-primary TSMoB_code_submit" type="submit">Yes! I am
+                                        sure.</button>
+                                </div>
+                                <div class="TSMoB_warningBtn_right">
+                                    <button class="btn btn-primary TSMoB_code_submit TSMoB_Btn_think" type="button"
+                                        ng-click="rmodel_sub=2">Think again!</button>
+                                </div>
+                            </div>
+                        </form>
+                        <form ng-if="isLoggedIn()" ng-submit="sendCouponConf()">
+                            <input type="hidden" id="coupon_code_header" ng-value="successCoupon">
+                            <input type="hidden" id="pack_id_header" ng-value="packageId">
+                            <div class="TSMoB_warningBtn">
+                                <div class="TSMoB_warningBtn_left">
+                                    <button class="btn btn-primary TSMoB_code_submit" type="submit">Yes! I am
+                                        sure.</button>
+                                </div>
+                                <div class="TSMoB_warningBtn_right">
+                                    <button class="btn btn-primary TSMoB_code_submit TSMoB_Btn_think" type="button"
+                                        ng-click="rmodel_sub=2">Think again!</button>
+                                </div>
+                            </div>
+                        </form>
+                        <div id="activation_code_form_div"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="alert_container" ng-show="boughtPackageExpired">
+            <div class="alert_cell">
+                <div class="alert_ alert_red alert_add-margin">
+                    <div class="alert_content">
+                        <p class="alert_type" ng-bind="errorTitle"></p>
+                        <p class="alert_message" ng-bind="errorIMsg"></p>
+                    </div>
+                    <div class="alert_close" ng-click="setAlertBoxTimeoutClose()">
+                        <svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15.642 15.642"
+                            xmlns:xlink="http://www.w3.org/1999/xlink" enable-background="new 0 0 15.642 15.642">
+                            <path fill-rule="evenodd"
+                                d="M8.882,7.821l6.541-6.541c0.293-0.293,0.293-0.768,0-1.061  c-0.293-0.293-0.768-0.293-1.061,0L7.821,6.76L1.28,0.22c-0.293-0.293-0.768-0.293-1.061,0c-0.293,0.293-0.293,0.768,0,1.061  l6.541,6.541L0.22,14.362c-0.293,0.293-0.293,0.768,0,1.061c0.147,0.146,0.338,0.22,0.53,0.22s0.384-0.073,0.53-0.22l6.541-6.541  l6.541,6.541c0.147,0.146,0.338,0.22,0.53,0.22c0.192,0,0.384-0.073,0.53-0.22c0.293-0.293,0.293-0.768,0-1.061L8.882,7.821z">
+                            </path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+
+
+
+    </header>
+    <content>
+        <div id="ajaxLoadingSignUpBase" class="update_loading">
+            <img src="/static/images/gif/loading.gif?v=aa73183f96aa5e6acf1ed11f76680221" alt="loader_img" />
+        </div>
+
+
+        <div class="Tst_payment" ng-controller="paymentCtrl" ng-cloak ng-init="load()">
+            <input type="hidden" id="hiddenFieldForLogin" ng-model="hiddenFieldForLogin" />
+            
+            <div id="add_phone_no_modal" class="modal fade in" ng-show="invalidPhoneNo"
+                style="background-color:#393838a3;">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4 class="modal-title" ng-bind="vernacularStaticTextContent['hiddenFieldForLogin'][0]">
+                            </h4>
+                        </div>
+                        <form ng-submit="addPhoneNo(1, new_phone_no)" ng-show="add_new_phone_no_steps == 1">
+                            <div class="modal-body">
+                                <div class="input-group">
+                                    <span class="input-group-addon"><i class="glyphicon glyphicon-phone"></i></span>
+                                    <input type="text" class="form-control" ng-model="new_phone_no" name="new_phone_no"
+                                        placeholder="Phone No" required>
+                                </div>
+                                <div ng-if="add_phone_no_error">
+                                    <p class="text-danger" ng-bind="add_phone_no_error"></p>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button id="add_phone_btn"
+                                    ng-disabled="!new_phone_no || new_phone_no.length != 10 || add_new_phone_no_ongoing"
+                                    type="submit" class="btn btn-success"></button>
+                            </div>
+                        </form>
+                        <form ng-submit="addPhoneNo(2, new_phone_no, new_otp)" ng-show="add_new_phone_no_steps == 2">
+                            <div class="modal-body">
+                                <p ng-bind="vernacularStaticTextContent['hiddenFieldForLogin'][2]"></p>
+                                <div class="input-group">
+                                    <input type="hidden" class="form-control" ng-model="new_phone_no"
+                                        name="new_phone_no">
+                                    <span class="input-group-addon"><i class="glyphicon glyphicon-phone"></i></span>
+                                    <input type="text" class="form-control" ng-model="new_otp" name="new_otp"
+                                        placeholder="OTP" required>
+                                </div>
+                                <div ng-if="add_phone_no_error">
+                                    <p class="text-danger" ng-bind="add_phone_no_error"></p>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button id="verify_otp_btn"
+                                    ng-disabled="!new_phone_no || !new_otp || add_new_phone_no_ongoing" type="submit"
+                                    class="btn btn-success"></button>
+                                <button ng-click="addPhoneNo(1, new_phone_no)" id="resend_otp_btn"
+                                    ng-disabled="!new_phone_no || add_new_phone_no_ongoing || resend_otp_time > 0"
+                                    type="button" class="btn btn-warning"><span ng-if="resend_otp_time > 0"
+                                        ng-bind="' ('+resend_otp_time+')'"></span></button>
+                            </div>
+                        </form>
+                        <div class="modal-body" ng-show="add_new_phone_no_steps == 3">
+                            <p class="text-success" ng-bind="vernacularStaticTextContent['hiddenFieldForLogin'][4]"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="payment_container">
+                <div class="payment_methods container_box">
+                    <div class="heading">
+                        Payment Information
+                    </div>
+                    <span>Click on the below to proceed further</span>
+                    <div class="method">
+                        <img src="/static/cdi_iprep/images/creditcard.svg" alt="">
+                        <div class="method_text">Online Payment</div>
+                    </div>
+                </div>
+
+                <div class="order_summary container_box">
+                    <div class="heading">
+                        Order Summary
+                    </div>
+                    <div class="summary_cart">
+                        <div class="package_name">Engineering Entrance</div>
+                        <div class="package_cost">₹ 699</div>
+                        <div class="package_validity">Validity 365 days</div>
+                        <div class="package_qty">Quantity x 1</div>
+                    </div>
+                    <div class="coupon_container">
+                        <div class="coupon_text">Have a coupon code?</div>
+                        <input style="color: #212121 !important;" type="text" class="coupon_input">
+                    </div>
+                    <div class="package_total">
+                        <div>Total</div>
+                        <div class="package_total_cost">₹ 699</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+</body>
+
+</html>
