@@ -632,6 +632,15 @@ class Clients(GlobalUser_BaseHandler):
                 ))
             }
 
+            uncovered_packs_breakdown = OrderedDict((
+                # Online test package
+                ('PT_40', OrderedDict((
+                    ('30', 99 * ask_percentage_for_base_price),
+                    ('90', 199 * ask_percentage_for_base_price),
+                    ('180', 299 * ask_percentage_for_base_price),
+                    ('365', 499 * ask_percentage_for_base_price)
+                ))),
+            ))
             RS_2 = {
                 'model_code': 2,
                 'model_breakdown': 100       # % sharing of revenue
@@ -660,15 +669,19 @@ class Clients(GlobalUser_BaseHandler):
                 if revenue_model_ds['model_code'] == 1:
                     allowed_package_types = revenue_model_ds['model_breakdown'].keys()
                     q = '''
-                            SELECT EP.pack_type, COUNT(1)
+                            SELECT EP.pack_type
                             FROM eg_%s_exam_package_wl_client AS EPWC
                             INNER JOIN eg_exam_packages AS EP ON EP.ID = EPWC.ID
                             WHERE EP.pack_type != ALL($1::TEXT[])
                             GROUP BY EP.pack_type;
                         ''' % origin_wl_id
-                    db_result_array = await connection.fetch(q, allowed_package_types)
-                    if db_result_array:
-                        return self.write_api_response("", False, "There are some package issue with client!")
+                    db_result_uncovered_packs = await connection.fetch(q, allowed_package_types)
+                    if db_result_uncovered_packs:
+                        for uncovered_pack_type in db_result_uncovered_packs:
+                            uncovered_packs_ordered_dict = uncovered_packs_breakdown.get(uncovered_pack_type['pack_type'])
+                            if uncovered_packs_ordered_dict is None:
+                                return self.write_api_response("", False, "There are some package issue with client! Uncovered package type %s" % uncovered_pack_type['pack_type'])
+                            revenue_model_ds['model_breakdown'][uncovered_pack_type['pack_type']] = uncovered_packs_ordered_dict
 
                 q = "SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key=$2;"
                 ft_key_exists = await connection.fetchval(q, origin_wl_id, ft_key_name)
