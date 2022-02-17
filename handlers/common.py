@@ -676,9 +676,15 @@ class PackageDetails(BaseHandler):
             url += "?" + urlencode(dict(next=next_url))
             return self.redirect(url)
         if self.isMobile():
-            self.render("mobile/package_details.html", r_data=self.eg_hosttable_meta)
+            if self.eg_hosttable_prefix == 369:
+                self.render('cdi_iprep/mobile/package_details.html', r_data=self.eg_hosttable_meta)
+            else:
+                self.render('mobile/package_details.html', r_data=self.eg_hosttable_meta)
         else:
-            self.render("package_details.html", r_data=self.eg_hosttable_meta)
+            if self.eg_hosttable_prefix == 369:
+                self.render('cdi_iprep/package_details.html', r_data=self.eg_hosttable_meta)
+            else:
+                self.render('package_details.html', r_data=self.eg_hosttable_meta)
 
 ##############################################
 # Handler for whitelabel landing page
