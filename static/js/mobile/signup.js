@@ -6,11 +6,13 @@
 		$scope.timer = 60;
 		$scope.otp_data = {};
 		$scope.verified_data = {};
-		var phone_no = "";
+		let phone_no = "";
 		$scope.wrong_otp = $scope.resend_msg = "";
 		$scope.showCities = $scope.allStates = $scope.allCities = $scope.all_districts = [];
 		$scope.hostName = $location.host();
-		$scope.vernacularStaticTextContent = null
+		$scope.vernacularStaticTextContent = null;
+		//Checking if the client is priveleged client or not
+		$scope.is_priveledged_client = WHITELABEL_PRIVILEDGE_CLIENT;
 		$scope.client_configurations = {
 			"enabled_exam_campuscredentials": $scope.hostName === "exam.campuscredentials.com",
 			"enabled_testguruonline": $scope.hostName === "testguruonline.com"
