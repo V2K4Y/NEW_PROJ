@@ -130,23 +130,25 @@ function getScheduledClassesDataHTML(dataset, page_id) {
                 7: recording_enabled
                 8: is_schedule_active
             `
-            let html_recording_button = "";
+            let html_recording_and_delete_button = "";
             if (row[7]) {
                 // Control here implies that this schedule had recording option enabled
                 if (row[6]) {
                     // Control here implies that there is already a recording available for this class
-                    html_recording_button = `&nbsp;&nbsp;<i class="fa fa-lg fa-play-circle" style="cursor: pointer; font-weight: bold; color: #2196f3" data-toggle="tooltip" data-original-title="Play recorded video" onclick="playLiveClassRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')"></i>`;
+                    html_recording_and_delete_button = `
+                        &nbsp;&nbsp;<i class="fa fa-lg fa-play-circle" style="cursor: pointer; font-weight: bold; color: #2196f3" data-toggle="tooltip" data-original-title="Play recorded video" onclick="playLiveClassRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')"></i>
+                        &nbsp;&nbsp;<i class="fa fa-lg fa-trash-o" style="cursor: pointer; font-weight: bold; color: #ff0000" data-toggle="tooltip" data-original-title="Delete recorded video" onclick="deleteRecordedVideo($(this), ${row[0]})"></i>`;
                 } else {
                     // We will only show red dot in HTML, for classes which have not expired. Otherwise it can confuse users that a live class is going on.
                     if (row[8]) {
-                        html_recording_button = `&nbsp;&nbsp;<i class="fa fa-circle" style="font-weight: bold; color: red" data-toggle="tooltip" data-original-title="Recording is enabled for this schedule"></i>`;
+                        html_recording_and_delete_button = `&nbsp;&nbsp;<i class="fa fa-circle" style="font-weight: bold; color: red" data-toggle="tooltip" data-original-title="Recording is enabled for this schedule"></i>`;
                     }
                 }
             }
             html += `
                 <tr>
                     <td>${idx + 1 + (page_id - 1) * 20}</td>
-                    <td>${row[1]}${html_recording_button}</td>
+                    <td>${row[1]}<span>${html_recording_and_delete_button}</span></td>
                     <td>${showFormattedDate(row[2], true)}</td>
                     <td>${row[3] ? row[3] + (" minute" + (row[3] <= 1 ? "" : "s")) : '-'}</td>
                     <td>${row[4] ? row[4] : '-'}</td>
@@ -179,6 +181,26 @@ function getScheduledClassesDataHTML(dataset, page_id) {
     }
     return html;
 };
+
+function deleteRecordedVideo(element, schedule_id){
+    let url = "/wl_admin/live_classes";
+    let request_ds = {
+        action: 'delete_recorded_class',
+        live_class_schedule_id: schedule_id
+    }
+    $.post(url, request_ds, function(response){
+        if (response.status){
+            element.parent().fadeOut("normal", function() {
+                this.remove();
+            });
+            generateAlert(true, response.msg)
+        } else {
+            generateAlert(false, response.msg)
+        }
+    }).fail(function () {
+        alert("Server side error");
+    })
+}
 
 
 function directGoLive() {
@@ -478,6 +500,19 @@ function encodeDataToString(custom_object) {
 function decodeStringToObject(str) {
     let json_str = decodeURIComponent(escape(atob(str)));
     return JSON.parse(json_str);
+}
+
+function generateAlert(status, msg) {
+    $('.egAlertTop div').removeClass('alert-success');
+    $('.egAlertTop div').removeClass('alert-danger');
+    if (status) {
+        $('.egAlertTop div').addClass('alert-success');
+        $('.egAlertTop div strong').html(msg);
+    } else {
+        $('.egAlertTop div').addClass('alert-danger');
+        $('.egAlertTop div strong').html(msg);
+    }
+    $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
 }
 
 //############################## EVENT LISTENER FUNCTIONS #############################################
