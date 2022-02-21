@@ -9047,7 +9047,7 @@ class SingleTestReport(BaseHandler):
 class DiscountCoupons(BaseHandler):
     def initialize(self):
         # Based on this contant, the value of "min_cart_value" value will be calculated. Currently its random guessed, and can be un-optimal
-        self.min_price_constant = 300
+        self.min_price_constant = 99
         # The coupon group which lists the packages on which the current coupon will be applicalble
         # '1008' is a special coupon group that represents all packages
         self.all_packages_coupon_group = '1008'
