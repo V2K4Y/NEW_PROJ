@@ -10419,6 +10419,59 @@ class LiveClasses(BaseHandler):
                 }
                 return self.write_api_response(response_ds)
 
+        elif action == 'delete_recorded_class':
+            live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT x1.meta_value AS dropbox_move_data_from_temp_to_live_video_folder_access_token, x2.dropbox_recorded_video_path, x2.scheduler_user_id, x3.video_course_linked_with_live_class_schedule
+                    FROM (
+                        SELECT meta_value
+                        FROM eg_general_configurations_data
+                        WHERE meta_key = 'dropbox_move_data_from_temp_to_live_video_folder_access_token'
+                    ) AS x1, (
+                        SELECT dropbox_recorded_video_path, scheduler_user_id
+                        FROM eg_zoom_scheduled_live_classes
+                        WHERE ID = $1 AND origin_wl_id = $2
+                    ) AS x2, (
+                        SELECT COUNT(1) AS video_course_linked_with_live_class_schedule FROM eg_video_courses_dropbox_videos WHERE linked_live_class_schedule_id = $1
+                    ) AS x3
+                    '''
+                db_result_dropbox_data = await connection.fetchrow(q, live_class_schedule_id, self.eg_hosttable_prefix)
+            if db_result_dropbox_data is None:
+                return self.write_api_response("", False, "Invalid schedule")
+            elif db_result_dropbox_data['scheduler_user_id'] != self.current_user:
+                return self.write_api_response("", False, "You are not allowed to delete recorded video.")
+            elif db_result_dropbox_data['video_course_linked_with_live_class_schedule']:
+                return self.write_api_response("", False, "Can't be deleted. This video is getting used in video course.")
+            else:
+                if db_result_dropbox_data['dropbox_recorded_video_path'] is None:
+                    return self.write_api_response("", False, "Video not recorded for this class")
+
+                dropbox_path_config = getDropboxAppsBasePaths()
+                async with aiohttp.ClientSession() as session:
+                    url = "https://api.dropboxapi.com/2/files/delete_v2"    # Dropbox api to delete file.
+                    req_headers = {
+                        'Authorization': 'Bearer %s' % db_result_dropbox_data['dropbox_move_data_from_temp_to_live_video_folder_access_token']
+                    }
+                    data = {
+                        "path": dropbox_path_config["dropbox_base_path_live_folder"] + db_result_dropbox_data['dropbox_recorded_video_path']
+                    }
+                    resp = await session.post(url, json=data, headers=req_headers)
+
+                if resp.status == 200:
+                    async with self.settings['pool'].acquire() as connection:
+                        q = '''
+                            UPDATE eg_zoom_scheduled_live_classes
+                            SET
+                                dropbox_recorded_video_path = NULL,
+                                dropbox_recorded_video_id = NULL,
+                                recording_enabled = NULL
+                            WHERE ID = $1;
+                            '''
+                        if await connection.execute(q, live_class_schedule_id):
+                            return self.write_api_response('', True, "Successfully removed!")
+                self.write_api_response("", False, "Something went wrong!")
+
         else:
             return self.write_api_response("", False, "Invalid action")
 
