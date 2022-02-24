@@ -326,6 +326,8 @@ class EC_L0(BaseHandler):
                     (SELECT reltuples::bigint AS total_users FROM pg_class where relname='eg_%s_users') AS x3;
                 ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
             stats = await connection.fetchrow(q)
+
+
         # Preparing data from standard L1 format
         data = {
             'users_month': '',
@@ -338,7 +340,7 @@ class EC_L0(BaseHandler):
         # Calculate total users based on wl_admin choice
         if self.eg_hosttable_meta['homepage_masthead']['usm_so'] == '1':
             data['users_month'] = stats['total_users']
-            data['questions_attempted'] = (2*stats['total_users']+21*stats['total_users'])
+            data['questions_attempted'] = (2*stats['total_users'] + 21*stats['total_users'])
         elif self.eg_hosttable_meta['homepage_masthead']['usm_so'] == '0':
             count = self.eg_hosttable_meta['homepage_masthead']['usm_cceg']
             data['users_month'] = count
@@ -416,9 +418,18 @@ class EC_L3(BaseHandler):
             'tests_available': 0,
             'students': 0,
             'L3': [],
-            'quizes': []
+            'quizes': [],
+            'total_users_count': 0
         }
         async with self.settings['pool'].acquire() as connection:
+            q = "SELECT reltuples::bigint FROM pg_class where relname = 'eg_%s_users';" % self.eg_hosttable_prefix
+            total_users_count = await connection.fetchval(q)
+            # Calculate total users based on wl_admin choice
+            if self.eg_hosttable_meta['homepage_masthead']['usm_so'] == '1':
+                data['total_users_count'] = total_users_count
+            elif self.eg_hosttable_meta['homepage_masthead']['usm_so'] == '0':
+                data['total_users_count'] = self.eg_hosttable_meta['homepage_masthead']['usm_cceg']
+
             q = '''
                 SELECT L1.parent_id AS l0_id, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name, L2.image_url AS l2_image, L2.faq_data, L2.show_article_individually
                 FROM eg_exams AS L1
