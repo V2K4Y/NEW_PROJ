@@ -526,7 +526,7 @@
                      <div class="eg_footer_meu_wrap">          
                     <p class="eg_footer_menu_heading footer_heading"><b class="lang" key="business">BUSINESS</b><i class="fa fa-angle-down"></i></p>
                     <ul class="sub_menu">
-                        <li><a target="_blank" itemprop="url" href=" https://testseries.edugorilla.com/test-series-solution-for-coaching-classes" class="lang" key="onlineseries">Your Own Online Series Portal</a></li>
+                        <li><a target="_blank" itemprop="url" href="https://gibbon.edugorilla.com/?src=testseries" class="lang" key="onlineseries">Start Your Online Educational Academy</a></li>
                     </ul>
                 </div>
                 {% else %}
