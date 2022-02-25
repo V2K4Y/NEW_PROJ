@@ -20,7 +20,7 @@ from settings import (broadcastUpdate, getDropboxAppsBasePaths, initializeWhiteL
 
 from .api import (L2Details, awaitPaymentSuccess, razorPayPrePayment, getStudentPackagePurchaseDetails,
                   genPaySuccessAttrs, verifyrazorPayPostPayment, zeroAmountPrePayment, getTestsReportDetailsWithCollegeAssoc, getTestIdsBetweenDateWithCollegeAssoc)
-from .base import BaseHandler, userLevel5, userLevel6, userLevel7, userLevel8, privdomainauthenticated
+from .base import BaseHandler, userLevel5, userLevel6, userLevel7, userLevel8, privdomainauthenticated, userAccessByRole, wlAdminAccess
 from .sso_utils import allotActivationKeyFunc, allotActivationKeyWithoutNetworkCall
 from .services.firebase_cloud_messaging import FCMManager
 from tornado.ioloop import IOLoop
@@ -526,7 +526,7 @@ class ClassroomAssistCreateUser(BaseHandler):
 
 
 class ClassroomAssistGroups(BaseHandler):
-    @userLevel6
+    @userAccessByRole
     def get(self):
         self.render("wl_admin/classroom_assist/groups.html", rdata=self.eg_hosttable_meta)
 
@@ -5032,7 +5032,7 @@ class AndroidAnalytics(BaseHandler):
 
 
 class ajaxClassroomGroups(BaseHandler):
-    @userLevel5
+    @userAccessByRole
     async def get(self):
         action = self.get_argument('action')
         if action == 'grp_info':
@@ -5091,7 +5091,7 @@ class ajaxClassroomGroups(BaseHandler):
                     await connection.execute(q, g_id)
             return self.write_api_response("1")
 
-    @userLevel5
+    @userAccessByRole
     async def post(self):
         group_name = self.get_body_argument('group_name')
         group_desp = self.get_body_argument('group_desp')
@@ -5104,7 +5104,7 @@ class ajaxClassroomGroups(BaseHandler):
 
 
 class ClassroomAssistUsers(BaseHandler):
-    @userLevel6
+    @userAccessByRole
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -5173,7 +5173,7 @@ class ClassroomAssistUsers(BaseHandler):
                     DS['data'][data['u_id']] = [data['user_name'], data['user_phone'], data['user_email'], [ str(data['g_name'] if data['g_name'] is not None else '-')], [ data['g_id']]]
             self.write_api_response(DS)
 
-    @userLevel5
+    @userAccessByRole
     async def post(self):
         action = self.get_argument('action')
         ################################################################
@@ -5224,7 +5224,7 @@ class ClassroomAssistUsers(BaseHandler):
 
 
 class ajaxClassroomCreateUser(BaseHandler):
-    @userLevel5
+    @userAccessByRole
     async def get(self):
         action = self.get_argument('action')
 
@@ -5244,7 +5244,7 @@ class ajaxClassroomCreateUser(BaseHandler):
             return self.write_api_response(response_ds)
 
 
-    @userLevel5
+    @userAccessByRole
     async def post(self):
         action = self.get_argument('action')
         
@@ -6183,7 +6183,7 @@ class ajaxUpdateSiteInfo(BaseHandler):
 
 
 class HomePage(BaseHandler):
-    @userLevel8
+    @wlAdminAccess
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -9771,7 +9771,7 @@ class LiveClasses(BaseHandler):
             feature_key_count = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_live_classes')
         return feature_key_count == 1
 
-    @userLevel6
+    @userAccessByRole
     async def get(self):
         if not (await self.checkIfLiveClassEnabled()):
             return self.write_api_response("", False, "Access Denied: Feature not enabled")
@@ -9815,7 +9815,7 @@ class LiveClasses(BaseHandler):
             self.set_header("Cross-Origin-Opener-Policy", "same-origin")
             return self.render('wl_admin/zoom_close_page_iframe.html')
 
-    @userLevel6
+    @userAccessByRole
     async def post(self):
         def getSignature(api_key, api_secret, meeting_id, role):
             ts = int(round(time.time() * 1000)) - 30000
