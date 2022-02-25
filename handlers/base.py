@@ -61,6 +61,28 @@ MULTIUSE_AUTH_MODES = {
     }
 
 }
+
+USER_ROLES = {
+    # As of now these users are the people, who made some actions at some point of time,
+    # and then left the company. So just to preserve their history, and keep things in an organized way
+    # we designated a band for it where they wouldn't have any access but still exist.
+
+    # Level 10 - Live Classes
+    10: {
+        'allowed_modules': {
+            'handlers.wl_admin': {
+                'HomePage': {'get'},
+                'LiveClasses': {'get', 'post'},
+                'ajaxClassroomCreateUser': {'get', 'post'},
+                'ajaxClassroomGroups': {'get', 'post'},
+                'ClassroomAssistGroups': {'get', 'post'},
+                'ClassroomAssistUsers': {'get', 'post'}
+            }
+        }
+    }
+}
+
+
 #############################################################
 
 class BaseHandler(RequestHandler):
@@ -603,6 +625,58 @@ def contentTeam(method):
             # 124663    - Atif Zaheer Khan
             # 1150874   - Rohit Kumar Bharti
             if self.current_user in [1, 901, 124663, 1150874]:
+                return method(self, *args, **kwargs)
+            raise HTTPError(403, "Not admin authenticated")
+    return wrapper
+
+
+def userAccessByRole(method):
+    @functools.wraps(method)
+    def wrapper(self, *args, **kwargs):
+        # Check user login
+        if not self.current_user:
+            # If user is not logged in, redirect to login page
+            url = self.settings['login_url']
+            if "?" not in url:
+                if urllib.parse.urlsplit(url).scheme:
+                    # if login url is absolute, make next absolute too
+                    next_url = self.request.full_url()
+                else: 
+                    assert self.request.uri is not None
+                    next_url = self.request.uri
+                url += "?" + urlencode(dict(next=next_url))
+            self.redirect(url)
+        # Allow only if access is granted. Three paramerers are used to check that: "self.__module__", "self.__class__.__name__", "method.__name__"
+        elif int(self.access_level) not in [5, 6, 10]:
+            raise HTTPError(403, "Not admin authenticated") 
+
+        elif int(self.access_level) in [5, 6, 10] or method.__name__ in USER_ROLES[self.access_level]['allowed_modules'].\
+                get(self.__module__, dict()).\
+                get(self.__class__.__name__, set()):
+            return method(self, *args, **kwargs)
+        else:
+            raise HTTPError(403, "Not admin authenticated")
+    return wrapper
+
+
+def wlAdminAccess(method):
+    @functools.wraps(method)
+    def wrapper(self, *args, **kwargs):
+        if not self.current_user:
+            # If user is not logged in, redirect to login page
+            url = self.settings['login_url']
+            if "?" not in url:
+                if urllib.parse.urlsplit(url).scheme:
+                    # if login url is absolute, make next absolute too
+                    next_url = self.request.full_url()
+                else:
+                    assert self.request.uri is not None
+                    next_url = self.request.uri
+                url += "?" + urlencode(dict(next=next_url))
+            self.redirect(url)
+        else:
+            # Check access level for the logged in user
+            if int(self.access_level) <= 8 or int(self.access_level) == 10:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper
