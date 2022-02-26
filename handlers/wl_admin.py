@@ -11274,9 +11274,9 @@ class VideoCoursePackages(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT VC.ID, VC.course_name, VC.l2_id, VC.orig_price::FLOAT, VC.curr_price::FLOAT, VC.active, VC.date_created::TEXT, (ARRAY_AGG(L2.exam_name))[1] AS l2_name, COUNT(1) AS total_videos, COUNT(1) OVER() AS total_row_count
+                    SELECT VC.ID, VC.course_name, VC.l2_id, VC.orig_price::FLOAT, VC.curr_price::FLOAT, VC.active, VC.date_created::TEXT, (ARRAY_AGG(L2.exam_name))[1] AS l2_name, COUNT(CVM.ID) AS total_videos, COUNT(1) OVER() AS total_row_count
                     FROM eg_video_courses AS VC
-                    INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
+                    LEFT JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
                     INNER JOIN eg_exams AS L2 ON L2.ID = VC.l2_id
                     INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
@@ -11386,7 +11386,8 @@ class VideoCoursePackages(BaseHandler):
 
             response_ds = {
                 'dropbox_access_token': dropbox_temp_data_upload_access_token,
-                'media_dump_path': getWhitelabelClientMediaLocation('dropbox_uploaded_video', self.eg_hosttable_prefix)
+                # In the below path we are adding current month as well to keep things more organized in dropbox
+                'media_dump_path': getWhitelabelClientMediaLocation('dropbox_uploaded_video', self.eg_hosttable_prefix) + "/" + getCurrentTime().astimezone(tz.gettz('Asia/Kolkata')).strftime("%b-%Y")
             }
             return self.write_api_response(response_ds)
 
@@ -11597,6 +11598,171 @@ class VideoCoursePackages(BaseHandler):
                         '''
                     await connection.execute(q, course_name, curr_price, orig_price, is_active, self.eg_hosttable_prefix, course_id)
             return self.write_api_response(1)
+
+        elif action == 'delete_video_course':
+            async def getOwnedVideosUsageInCurrentCourse(connection, course_id):
+                '''
+                Check if the included videos are used in any other course. Now to do this we need to make sure that only
+                those videos should be checked for deletion which were owned by the domain "origin_wl_id", becase a client can be using videos from other clients.
+
+                Also please note that we will be directly basing our video delete queries from the ids received in this query.
+                Therefore be very careful while updating this query in future.
+
+                Note: 1. We have intentionally used "LEFT JOIN" in the 1st query because there can be course with 0 videos in it as a result of 
+                         the feature of deleting videos/course
+                      2. In the "WHERE" clause of 1st query, we have used "VC.ID" apart from just "CVM.video_id" condition because when
+                         there are courses with 0 videos, we still need the current course information like name, logo, etc to be sent back by this function
+                      3. We have used "ARRAY_REMOVE" in 1st query to remove the "NULL" value that will come due to "ARRAY_AGG" when there are no videos to
+                         be retrieved from "eg_video_course_and_video_mapping"
+                '''
+                q = '''
+                    SELECT VC.ID AS course_id, VC.course_name, VC.course_logo_desktop, VC.course_logo_mobile, ARRAY_REMOVE(ARRAY_AGG(CVM.video_id), NULL) AS video_ids
+                    FROM eg_video_courses AS VC
+                    LEFT JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
+                    WHERE VC.ID = $1 OR CVM.video_id IN (
+                        SELECT video_id
+                        FROM eg_video_course_and_video_mapping AS CVM
+                        INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
+                        WHERE CVM.course_id = $1 AND CDV.origin_wl_id = $2
+                    )
+                    GROUP BY VC.ID;
+                    '''
+                db_result_video_in_courses_usage = await connection.fetch(q, course_id, self.eg_hosttable_prefix)
+                videos_usage_insight = dict()
+                for db_row in db_result_video_in_courses_usage:
+                    videos_usage_insight[db_row['course_id']] = {
+                        "course_name": db_row['course_name'],
+                        "course_logo_desktop": db_row['course_logo_desktop'],
+                        "course_logo_mobile": db_row['course_logo_mobile'],
+                        "video_ids": db_row['video_ids']
+                    }
+                return videos_usage_insight
+
+            delete_course_id = int(self.get_body_argument("course_id"))
+            sub_action = self.get_body_argument("sub_action")
+
+            if sub_action == "step_1_check_usage_in_other_course":
+                async with self.settings['pool'].acquire() as connection:
+                    # Check if the course id is owned by the user. This is important from the API security point of view.
+                    q = "SELECT COUNT(1) FROM eg_video_courses WHERE ID = $1 AND origin_wl_id = $2;"
+                    course_owned_by_domain = (await connection.fetchval(q, delete_course_id, self.eg_hosttable_prefix)) == 1
+                    if not course_owned_by_domain:
+                        return self.write_api_response("", False, "Invalid course id.")
+                    # Make sure that no-user has purchased the course.
+                    q = "SELECT COUNT(1) FROM eg_%s_payment_transactions WHERE video_course_id = $1;" % self.eg_hosttable_prefix
+                    course_purchased_by_user = (await connection.fetchval(q, delete_course_id)) == 1
+                    if course_purchased_by_user:
+                        return self.write_api_response("", False, "This course cannot be deleted as it has been purchased by a user.")
+                    # Get course usage insight
+                    videos_usage_insight = await getOwnedVideosUsageInCurrentCourse(connection, delete_course_id)
+                # We need to filter the current course id from the obtained one before sending back the response, as the front-end will be making
+                # decisions based on the length of array being sent back in this response.
+                response_ds = [course_details['course_name'] for course_id, course_details in videos_usage_insight.items() if course_id != delete_course_id]
+                return self.write_api_response(response_ds)
+
+            elif sub_action == "step_2_delete_course":
+                '''
+                Deletion is performed in 3 steps:
+                    1. Delete entries from DB
+                    2. Delete files from Dropbox. It should be noted that we don't delete file from dropbox if its was a linked video
+                       from table "eg_zoom_scheduled_live_classes". However we would delete its entry from table "eg_video_courses_dropbox_videos".
+                    3. Remove the dumped course images on server
+
+                It is safest to delete in the above mentioned order because if you choose to delete from dropbox first and after that
+                goto the internal database to delete the entries and in case any error comes then we will end up having references for deleted videos from dropbox in our database.
+                '''
+                skip_deleting_video_if_used_in_other_course = self.get_body_argument("skip_deleting_video_if_used_in_other_course", None) is not None
+
+                # Get insight of videos available in current course
+                async with self.settings['pool'].acquire() as connection:
+                    videos_usage_insight = await getOwnedVideosUsageInCurrentCourse(connection, delete_course_id)
+
+                # Get video ids to delete from "videos_usage_insight" based on user choice of "skip_deleting_video_if_used_in_other_course"
+                video_ids_to_delete = set(videos_usage_insight[delete_course_id]['video_ids'])
+                if skip_deleting_video_if_used_in_other_course:
+                    # Remove video ids used in other courses as user exlicitly marked not to skip it.
+                    video_ids_in_other_courses =  set()
+                    for course_id, course_details in videos_usage_insight.items():
+                        if course_id != delete_course_id:
+                            video_ids_in_other_courses.update(course_details['video_ids'])
+                    video_ids_to_delete -= video_ids_in_other_courses
+
+                # STEP 1: Delete entries from database. This is relevant even when "video_ids_to_delete" is empty.
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = '''
+                            SELECT meta_value
+                            FROM eg_general_configurations_data
+                            WHERE meta_key = 'dropbox_move_data_from_temp_to_live_video_folder_access_token';
+                            '''
+                        dropbox_move_data_from_temp_to_live_video_folder_access_token = await connection.fetchval(q)
+                        if dropbox_move_data_from_temp_to_live_video_folder_access_token is None:
+                            return self.write_api_response("", False, "Dropbox delete configuration not set")
+                        '''
+                        In the below query we have intentionally used "course_id" and "video_id" for following reasons:
+                            • If only "course_id" is used, then those cases will not be covered when a particular video is being used in
+                                other course which also needs to be delted and present in variable "video_ids_to_delete".
+
+                            • If only "video_id" is used, then all entries for course id in "delete_course_id" will not be deleted
+                                as some videos ids were marked not to get deleted as they were being used in other courses.
+                        '''
+                        q = "DELETE FROM eg_video_course_and_video_mapping WHERE video_id = ANY($1::INT[]) OR course_id = $2;"
+                        await connection.execute(q, video_ids_to_delete, delete_course_id)
+                        # In the below query we can directly reference using "video_ids_to_delete"
+                        q = '''
+                            DELETE FROM eg_video_courses_dropbox_videos
+                            WHERE ID = ANY($1::INT[])
+                            RETURNING dropbox_video_path, dropbox_video_thumbnail_path, linked_live_class_schedule_id;
+                            '''
+                        db_result_array_dropbox_video_id_files_info = await connection.fetch(q, video_ids_to_delete)
+                        # We should also delete from the temp payment session if the course wasn't purchased
+                        q = "DELETE FROM eg_%s_payment_temp_session WHERE video_course_id = $1;" % self.eg_hosttable_prefix
+                        await connection.execute(q, delete_course_id)
+                        # Finally delete the course entry from main table
+                        q = "DELETE FROM eg_video_courses WHERE ID = $1;"
+                        await connection.execute(q, delete_course_id)
+
+                '''
+                STEP 2: Delete files from Dropbox if "db_result_array_dropbox_video_id_files_info" is not empty.
+                        Also do filter out any videos that might be coming from live classes.
+                '''
+                db_result_array_dropbox_video_id_files_info = list(filter(lambda db_row: db_row['linked_live_class_schedule_id'] is None, db_result_array_dropbox_video_id_files_info))
+                if len(db_result_array_dropbox_video_id_files_info):
+                    # Prepare the paths to delete. Also we are pre-pending the dropbox app root path to the paths obtained from
+                    # DB as the app responsible for deleting the file is folder independant.
+                    dropbox_files_to_delete, dropbox_path_config = set(), getDropboxAppsBasePaths()
+                    for db_row in db_result_array_dropbox_video_id_files_info:
+                        dropbox_files_to_delete.add(dropbox_path_config["dropbox_base_path_live_folder"] + db_row['dropbox_video_path'])
+                        dropbox_files_to_delete.add(dropbox_path_config["dropbox_base_path_live_folder"] + db_row['dropbox_video_thumbnail_path'])
+
+                    # Delete video files and thumbnails from dropbox
+                    async with aiohttp.ClientSession() as session:
+                        url = "https://api.dropboxapi.com/2/files/delete_batch"
+                        req_headers = {
+                            'Authorization': 'Bearer %s' % dropbox_move_data_from_temp_to_live_video_folder_access_token
+                        }
+                        data = {
+                            "entries": [
+                                {
+                                    "path": file_path
+                                }
+                                for file_path in dropbox_files_to_delete
+                            ]
+                        }
+                        resp = await session.post(url, json=data, headers=req_headers)
+                        resp_json = await resp.json()
+                        if "error" in resp_json:
+                            raise Exception("Unknown delete error error")
+
+                # STEP 3: Remove the dumped course images on server (Remove the starting slash in image path when making OS calls from DB image paths)
+                if videos_usage_insight[delete_course_id]['course_logo_desktop']:
+                    # We are checking for existtence becasue desktop image is optional right now
+                    course_logo_desktop = videos_usage_insight[delete_course_id]['course_logo_desktop'].lstrip("/")
+                    os.remove(course_logo_desktop)
+                course_logo_mobile = videos_usage_insight[delete_course_id]['course_logo_mobile'].lstrip("/")
+                os.remove(course_logo_mobile)
+
+                return self.write_api_response(1)
 
         else:
             return self.write_api_response("", False, "Invalid action")
