@@ -691,7 +691,7 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                     </td>
                     <td>
                         <!-- We have given mb-1 to each button because when screen is small and alignemnet becomes vertical, then their boundaries overlap -->
-                        <button class="btn btn-sm btn-primary mb-1" type="button" onclick="showVideosInSelectedCourse(this, ${row[0]}, '${encodeDataToString(row[1])}')" data-toggle="tooltip" data-placement="top" data-original-title="See videos added to the course">
+                        <button class="btn btn-sm btn-primary mb-1" type="button" onclick="showVideosInSelectedCourse(this, ${row[0]}, ${row[5]}, '${encodeDataToString(row[1])}')" data-toggle="tooltip" data-placement="top" data-original-title="See videos added to the course">
                             <i class="fa fa-film"></i> <span>Videos</span>
                         </button>
                         <button class="btn btn-sm btn-warning edit_course_details mb-1" type="button" onclick="editSelectedCourseDetails(${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Edit course details">
@@ -861,7 +861,7 @@ function saveEditedCourseDetails(btn_node, course_id) {
     });
 }
 
-function showVideosInSelectedCourse(html_btn_node, course_id, encoded_course_name) {
+function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_course, encoded_course_name) {
     function getVideosListHTML(dataset) {
         let html = "";
         if (dataset.length > 0) {
@@ -908,6 +908,11 @@ function showVideosInSelectedCourse(html_btn_node, course_id, encoded_course_nam
         return html;
     }
 
+    if (total_videos_in_course === 0) {
+        alert("No videos available in the course.");
+        return;
+    }
+
     toggleLoadAnimation(html_btn_node, "on");
 
     let url = "/wl_admin/packages/video_course_packages";
@@ -920,6 +925,8 @@ function showVideosInSelectedCourse(html_btn_node, course_id, encoded_course_nam
             $("#modal_existing_video_in_selected_course .modal-title").html(decodeStringToObject(encoded_course_name));
             $("#modal_existing_video_in_selected_course .modal-body").html(getVideosListHTML(resp.result.data));
             $("#modal_existing_video_in_selected_course").modal("show");
+        } else {
+            alert(resp.msg);
         }
     }).fail(function () {
         alert("Server side error");
