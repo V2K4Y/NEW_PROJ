@@ -135,7 +135,6 @@ function sendNewVideoCourseDetailsToServer(btn_node) {
         'course_name': form_node_step_1.find("input[name='course_name']").val().trim(),
         'original_price': parseFloat(form_node_step_1.find("input[name='original_price']").val()),
         'current_price': parseFloat(form_node_step_1.find("input[name='current_price']").val()),
-        'course_image_desktop': form_node_step_1.find("input[name='course_image_desktop']")[0].files[0],
         'course_image_mobile': form_node_step_1.find("input[name='course_image_mobile']")[0].files[0],
         'attached_video_data': JSON.stringify(attached_video_data)
     }
@@ -157,7 +156,6 @@ function sendNewVideoCourseDetailsToServer(btn_node) {
                 form_node_step_1.find("input[name='course_name']").val("");
                 form_node_step_1.find("input[name='original_price']").val("");
                 form_node_step_1.find("input[name='current_price']").val("");
-                resetUploadedImage("course_image_desktop");
                 resetUploadedImage("course_image_mobile");
                 updateNextTaxonomyDropdownLevels("new_course_target", -1, null);
                 // Empty the contents of step 2
@@ -533,7 +531,7 @@ function appendVideoUploadHTML() {
                         <button class="btn btn-sm btn-primary mb-1" type="button" onclick="useVideoFromLiveClass(${slide_index}, 1)">
                             <i class="fa fa-street-view"></i>&nbsp;<span>Live Class Rec. Video</span>
                         </button>
-                        <input type="file" name="new_video_file" onchange="uploadNewVideo(${slide_index}, false)" style="display: none;">
+                        <input type="file" accept="video/mp4" name="new_video_file" onchange="uploadNewVideo(${slide_index}, false)" style="display: none;">
                     </div>
                 </div>
                 <input type="submit" style="display: none;">
@@ -702,6 +700,9 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                         <button class="btn btn-sm btn-success save_course_details mb-1" type="button" onclick="saveEditedCourseDetails(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Save edited course details" style="display: none;">
                             <i class="fa fa-save"></i>
                         </button>
+                        <button class="btn btn-sm btn-danger mb-1" type="button" onclick="deleteSelectedCourse(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete course">
+                            <i class="fa fa-trash"></i>
+                        </button>
                     </td>
                 </tr>`;
         });
@@ -736,6 +737,79 @@ function editSelectedCourseDetails(course_id) {
     // Show the save button
     tr_handle.find(".edit_course_details").hide();
     tr_handle.find(".save_course_details").show();
+}
+
+function deleteSelectedCourse(btn_node, course_id) {
+    /*
+    This function does course deletion in 2 steps:
+    > STEP 1: Do an API call to checks if the current course's videos are being used in other courses.
+              This allows making the correct decision in the next step.
+    > STEP 2: If the course had videos that were being used in other courses, then we ask the user if he wants those videos to
+              be deleted or not. If the course videos weren't used in any place, we directly delete the videos associated with the course.
+    */
+    function btnAfterSubmitAction() {
+        // Enable the disabled button
+        $(btn_node).attr("disabled", false);
+        // Hide the tooltip after click as it doesnt gets hidden automatically until clicking on it again
+        $(btn_node).tooltip("hide");
+    }
+    $(btn_node).attr("disabled", true);
+    // Do API call for step 1 to check if the video is being used in any other course.
+    let request_ds = {
+        "action": "delete_video_course",
+        "sub_action": "step_1_check_usage_in_other_course",
+        "course_id": course_id,
+    }
+    let url = "/wl_admin/packages/video_course_packages";
+    $.post(url, request_ds, function (resp) {
+        if (resp.status) {
+            let course_usage_list = resp.result.data;
+            let confirm_msg, skip_deleting_video_if_used_in_other_course = true;
+            if (course_usage_list.length > 0) {
+                confirm_msg = `Some videos from this course are being used in other courses listed below:\n${course_usage_list.map((name, idx) => `${idx + 1}. ${name}`).join("\n")}\n\nDo you want to delete this course's video being used in above listed courses as well ?`;
+                skip_deleting_video_if_used_in_other_course = !confirm(confirm_msg);
+            }
+            // Prepare "request_ds" for step 2 course deletion
+            if (skip_deleting_video_if_used_in_other_course) {
+                request_ds["skip_deleting_video_if_used_in_other_course"] = 1;
+            }
+            // Take final confirmation
+            let final_confirmation_msg = "You have chosen to delete the course including all its videos. Confirm ?";
+            if (course_usage_list.length > 0 && skip_deleting_video_if_used_in_other_course) {
+                final_confirmation_msg = "You have chosen to delete course but exclude deleting those videos which are being used in other course. Confirm ?";
+            }
+            if (confirm(final_confirmation_msg)) {
+                request_ds["sub_action"] = "step_2_delete_course"
+                $.post(url, request_ds, function (resp) {
+                    if (resp.status) {
+                        // When pagination will not be available below line will become NaN
+                        let current_pagination_page_number = parseInt($("#table_existing_classes .pagination li.active").text().trim());
+                        if (isNaN(current_pagination_page_number)) {
+                            current_pagination_page_number = 1;
+                        }
+                        updateExistingCoursesCard(current_pagination_page_number);
+                        // Show friendly neighbourhood alert.
+                        alert("Video course deleted");
+                    } else {
+                        alert(resp.msg);
+                    }
+                }).fail(function () {
+                    alert("Server side error");
+                }).always(function () {
+                    btnAfterSubmitAction();
+                });
+            } else {
+                alert("Delete operation cancelled.");
+                btnAfterSubmitAction();
+            }
+        } else {
+            alert(resp.msg);
+            btnAfterSubmitAction();
+        }
+    }).fail(function () {
+        alert("Server side error");
+        btnAfterSubmitAction();
+    });
 }
 
 function saveEditedCourseDetails(btn_node, course_id) {
