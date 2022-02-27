@@ -1163,7 +1163,7 @@ async def insertNewUserInDB(self, user_name, user_email, password, user_phone, x
     return new_user_data
 
 def getSupportedCustomFieldsInUserSignUp(): 
-    supported_custom_fields = ['coaching_name', 'school_college_name', 'course_enrolled_for', 'qualification', 'dob', 'class_name', 'coaching_name', 'father_name', 'state', 'district']
+    supported_custom_fields = ['coaching_name', 'school_college_name', 'course_enrolled_for', 'qualification', 'dob', 'class_name', 'coaching_name', 'father_name', 'state', 'district', 'mother_name']
     return supported_custom_fields
 
 
