@@ -12,6 +12,7 @@
 		$scope.breadCrumb_title = '';
 		let slug = window.location.pathname.split('/'); //get url slug
 		let url_slug = slug[slug.length - 1];
+		$scope.ajaxLoading = true;
 		$scope.load = function () {
 			$scope.get_article_details(url_slug, true);
 		}
@@ -45,6 +46,7 @@
 					article_slug ? $scope.sidebar_title = response.data.result.data.article_links : "";
 					$("title").html($scope.api_result_ds.seo_post_title);
 					$("head").append($scope.api_result_ds.meta_tags_data);
+					$scope.ajaxLoading = false;
 				}
 			},
 				function (error) {
