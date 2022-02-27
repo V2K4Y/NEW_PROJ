@@ -16,7 +16,8 @@
 		$scope.is_priveledged_client = WHITELABEL_PRIVILEDGE_CLIENT;
 		$scope.client_configurations = {
 			"enabled_exam_campuscredentials": $scope.hostName === "exam.campuscredentials.com",
-			"enabled_testguruonline": $scope.hostName === "testguruonline.com"
+			"enabled_testguruonline": $scope.hostName === "testguruonline.com",
+			"enabled_dpsfarrukhabad": $scope.hostName === "elearn.dpsfarrukhabad.org"
 		}	
         $scope.hide_text = ["app.onlinepcmb.com", "testseries.iitianschoice.com", "testseries.gameacademy.in"].includes($scope.hostName);
         $scope.custom_vernacular_text = "testseries.ugcnetcoaching.in" === $scope.hostName;
@@ -179,6 +180,14 @@
 				signup_data.clg_name = $scope.clg_name ? $scope.clg_name : '';
 				signup_data.job_profile = $scope.job_profile ? $scope.job_profile : '';
 				signup_data.emp_type = $scope.emp_type ? $scope.emp_type : '';
+			}
+			if ($scope.client_configurations.enabled_dpsfarrukhabad) {
+				custom_fields_data = {
+					father_name: $scope.father_name,
+					mother_name: $scope.mother_name,
+					class_name: $scope.class_name
+				}
+				signup_data.custom_fields = custom_fields_data;
 			}
 			return signup_data
 		}
