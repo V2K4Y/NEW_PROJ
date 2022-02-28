@@ -16,7 +16,7 @@ PG_CONFIG = {
 }
 PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'], PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
-REPRO_CATALOGUE_URL = "https://pub.reproindialtd.com/catalogMetadataList"
+REPRO_CATALOGUE_URL = "https://pub.reproindialtd.com/catalogMetadataPILList"
 
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
@@ -46,21 +46,38 @@ async def main():
         "reviewFieldList": [],
         "b2bNonb2blist": [],
         "primarySecondarylist": [],
-        "size": 1000,
-        "offset": 0
+        "size": 10
     }
 
-    async with aiohttp.ClientSession() as session:
-        res = await session.post(REPRO_CATALOGUE_URL, headers=req_headers, data=escape.json_encode(req_data))
-        res_data = await res.json()
-
+    offset = 0
+    scroll_id = None
     db_update_data = list()
-    if res_data['status']:
-        print(">> Total %s books data recieved" % res_data['data']['total'])
+
+    while True:
+        req_data['scrollId'] = scroll_id
+        req_data['offset'] = offset
+
+        async with aiohttp.ClientSession() as session:
+            res = await session.post(REPRO_CATALOGUE_URL, headers=req_headers, data=escape.json_encode(req_data))
+            res_data = await res.json()
+
+        if not res_data['status']:
+            break
+
+        catalog_metadata_list = res_data['data']['catalogMetadataDTOList']
+        scroll_id = res_data['data']['scrollId']
+
+        print(">> Total %s books data recieved in offset %s" % (len(catalog_metadata_list), offset))
+        if not len(catalog_metadata_list):
+            break
+
         # Restructure data to update in database table.
-        for book in res_data['data']['catalogMetadataDTOList']:
+        for book in catalog_metadata_list:
             db_update_data.append([book['allowSale'], book['isbn13']])
 
+        offset += 1
+
+    print('\n>> Data Updating...')
     async with pool.acquire() as connection:
         async with connection.transaction():
             q = "UPDATE eg_book_details SET flipkart_pod_status = $1 WHERE isbn = $2;"
