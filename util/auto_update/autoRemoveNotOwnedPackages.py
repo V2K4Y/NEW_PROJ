@@ -894,6 +894,15 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'package_owned_ranges': [
                 *premium_packages
             ]
+        },
+        # testgreeks.com
+        868 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                # Custom packages based on l2 exams
+                [11901, 11924]
+            ]
         }
     }
 
