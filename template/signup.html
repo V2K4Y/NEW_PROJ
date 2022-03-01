@@ -220,6 +220,9 @@
 												<option value="Nursery">Nursery</option>
 											</select>
 										</div>
+										<div class="form-group has-error" ng-if="client_configurations.enabled_eepltest">
+											<input type="text" class="form-control" name="referral_code" ng-model="$parent.referral_code" placeholder="Referral Code (Optional)" />
+										</div>
 										<div class="form-group" ng-if="is_priveledged_client">
 											<p style="font-size:12px; text-align: justify;">By clicking Sign Up, you agree to our <a href="https://edugorilla.com/terms-and-conditions/" target="_blank">Terms &amp; Conditions</a>, and <a href="https://edugorilla.com/privacy-policy-2/" target="_blank">Data Policy</a>. You may receive SMS notifications from us and can opt-out at any time.</p>
 										</div>

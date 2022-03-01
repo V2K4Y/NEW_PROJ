@@ -16,7 +16,8 @@
 		$scope.client_configurations = {
 			"enabled_exam_campuscredentials": $scope.hostName === "exam.campuscredentials.com",
 			"enabled_testguruonline": $scope.hostName === "testguruonline.com",
-			"enabled_dpsfarrukhabad": $scope.hostName === "elearn.dpsfarrukhabad.org"
+			"enabled_dpsfarrukhabad": $scope.hostName === "elearn.dpsfarrukhabad.org",
+			"enabled_eepltest": $scope.hostName === "eepltest.in"
 		}		
 
 		$scope.load = function() {
@@ -145,6 +146,12 @@
 					father_name: $scope.father_name,
 					mother_name: $scope.mother_name,
 					class_name: $scope.class_name
+				}
+				signup_data.custom_fields = custom_fields_data;
+			}
+			if($scope.client_configurations.enabled_eepltest) {
+				custom_fields_data = {
+					referral_code: $scope.referral_code
 				}
 				signup_data.custom_fields = custom_fields_data;
 			}
