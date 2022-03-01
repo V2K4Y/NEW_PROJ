@@ -633,6 +633,7 @@ def contentTeam(method):
 def userAccessByRole(method):
     @functools.wraps(method)
     def wrapper(self, *args, **kwargs):
+        allowed_access_levels_for_live_class = [0, 1, 2, 3, 4, 5, 6, 10]
         # Check user login
         if not self.current_user:
             # If user is not logged in, redirect to login page
@@ -646,11 +647,11 @@ def userAccessByRole(method):
                     next_url = self.request.uri
                 url += "?" + urlencode(dict(next=next_url))
             self.redirect(url)
-        # Allow only if access is granted. Three paramerers are used to check that: "self.__module__", "self.__class__.__name__", "method.__name__"
-        elif int(self.access_level) not in [5, 6, 10]:
+        elif int(self.access_level) not in allowed_access_levels_for_live_class:
             raise HTTPError(403, "Not admin authenticated") 
 
-        elif int(self.access_level) in [5, 6, 10] or method.__name__ in USER_ROLES[self.access_level]['allowed_modules'].\
+        # Allow only if access is granted. allowed access levels [0, 1, 2, 3, 4, 5, 6, 10] and Three paramerers are used to check the access metioned in ds USER_ROLES: "self.__module__", "self.__class__.__name__", "method.__name__"
+        elif int(self.access_level) in allowed_access_levels_for_live_class or method.__name__ in USER_ROLES[self.access_level]['allowed_modules'].\
                 get(self.__module__, dict()).\
                 get(self.__class__.__name__, set()):
             return method(self, *args, **kwargs)
