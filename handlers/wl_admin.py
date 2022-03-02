@@ -11602,10 +11602,15 @@ class VideoCoursePackages(BaseHandler):
         elif action == 'delete_video_course':
             async def getOwnedVideosUsageInCurrentCourse(connection, course_id):
                 '''
-                Check if the included videos are used in any other course. Now to do this we need to make sure that only
-                those videos should be checked for deletion which were owned by the domain "origin_wl_id", becase a client can be using videos from other clients.
+                Check if the included videos are used in any other course.
+                1. Now to do this we need to make sure that only those videos should be checked for deletion which were owned by the domain "origin_wl_id",
+                   becase a client can be using videos from other clients.
+                2. Also we don't do a check of "origin_wl_id" on table "eg_video_courses" because there can be courses created by other client where current client's
+                   videos are getting used, which we wouldn't want to miss out in the usage details.
+                   And no need to worry about the case of security because before passing "course_id" in the current query we have already verified
+                   that the "course_id" is owned by the current client.
 
-                Also please note that we will be directly basing our video delete queries from the ids received in this query.
+                Also do note that we will be directly basing our video delete queries from the ids received in this query.
                 Therefore be very careful while updating this query in future.
 
                 Note: 1. We have intentionally used "LEFT JOIN" in the 1st query because there can be course with 0 videos in it as a result of 
@@ -11641,20 +11646,22 @@ class VideoCoursePackages(BaseHandler):
             delete_course_id = int(self.get_body_argument("course_id"))
             sub_action = self.get_body_argument("sub_action")
 
+            # Basic checks to be done independant of delete "sub_action". That is why we are doing it here.
+            async with self.settings['pool'].acquire() as connection:
+                # Check if the course id is owned by the user. This is important from the API security point of view.
+                q = "SELECT COUNT(1) FROM eg_video_courses WHERE ID = $1 AND origin_wl_id = $2;"
+                course_owned_by_domain = (await connection.fetchval(q, delete_course_id, self.eg_hosttable_prefix)) == 1
+                if not course_owned_by_domain:
+                    return self.write_api_response("", False, "Invalid course id.")
+                # Make sure that no-user has purchased the course.
+                q = "SELECT COUNT(1) FROM eg_%s_payment_transactions WHERE video_course_id = $1;" % self.eg_hosttable_prefix
+                course_purchased_by_user = (await connection.fetchval(q, delete_course_id)) == 1
+                if course_purchased_by_user:
+                    return self.write_api_response("", False, "This course cannot be deleted as it has been purchased by a user.")
+                # Get course usage insight
+                videos_usage_insight = await getOwnedVideosUsageInCurrentCourse(connection, delete_course_id)
+
             if sub_action == "step_1_check_usage_in_other_course":
-                async with self.settings['pool'].acquire() as connection:
-                    # Check if the course id is owned by the user. This is important from the API security point of view.
-                    q = "SELECT COUNT(1) FROM eg_video_courses WHERE ID = $1 AND origin_wl_id = $2;"
-                    course_owned_by_domain = (await connection.fetchval(q, delete_course_id, self.eg_hosttable_prefix)) == 1
-                    if not course_owned_by_domain:
-                        return self.write_api_response("", False, "Invalid course id.")
-                    # Make sure that no-user has purchased the course.
-                    q = "SELECT COUNT(1) FROM eg_%s_payment_transactions WHERE video_course_id = $1;" % self.eg_hosttable_prefix
-                    course_purchased_by_user = (await connection.fetchval(q, delete_course_id)) == 1
-                    if course_purchased_by_user:
-                        return self.write_api_response("", False, "This course cannot be deleted as it has been purchased by a user.")
-                    # Get course usage insight
-                    videos_usage_insight = await getOwnedVideosUsageInCurrentCourse(connection, delete_course_id)
                 # We need to filter the current course id from the obtained one before sending back the response, as the front-end will be making
                 # decisions based on the length of array being sent back in this response.
                 response_ds = [course_details['course_name'] for course_id, course_details in videos_usage_insight.items() if course_id != delete_course_id]
@@ -11672,10 +11679,6 @@ class VideoCoursePackages(BaseHandler):
                 goto the internal database to delete the entries and in case any error comes then we will end up having references for deleted videos from dropbox in our database.
                 '''
                 skip_deleting_video_if_used_in_other_course = self.get_body_argument("skip_deleting_video_if_used_in_other_course", None) is not None
-
-                # Get insight of videos available in current course
-                async with self.settings['pool'].acquire() as connection:
-                    videos_usage_insight = await getOwnedVideosUsageInCurrentCourse(connection, delete_course_id)
 
                 # Get video ids to delete from "videos_usage_insight" based on user choice of "skip_deleting_video_if_used_in_other_course"
                 video_ids_to_delete = set(videos_usage_insight[delete_course_id]['video_ids'])
