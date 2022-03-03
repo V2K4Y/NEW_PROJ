@@ -230,6 +230,7 @@
         // Load question one by one
         function loadQuestion (index) {
             $scope.singleQuestion = $scope.allQuestions[index];
+            setMathJaxWithTimeout();
         }
 
         // Save the answer data
@@ -407,5 +408,10 @@
 	        });
         }
 
+        function setMathJaxWithTimeout() {
+            $timeout(function() {
+                MathJax.typesetPromise();
+            }, 50);
+        }
     }]);
 })(angular);
