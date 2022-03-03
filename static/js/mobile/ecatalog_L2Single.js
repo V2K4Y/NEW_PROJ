@@ -216,9 +216,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			if (getCookie('eg_user')) {
 				CUSTOM_MOENGAGE_NAMESPACE.moengageCampaignUserSignedin(error_msg=null);
 			}
-			if ($scope.l2_id == '167') {
-				$('head').append('<script src="https://www.kenyt.ai/botapp/ChatbotUI/dist/js/bot-loader.js" type="text/javascript" data-bot="282570386"></script>');
-			}
 		}
 	}
 
