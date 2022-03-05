@@ -36,7 +36,7 @@ async def main():
         "publisherList": ["EduGorilla Community Pvt.Ltd"],
         "partnerList": [],
         "channelList": [],
-        "lobList": [],
+        "lobList": ["2"],       # Here we add "2" in the list because we want to fetch only SRDP books. SRDP books are only for our portal.
         "contentAvailList": [],
         "listedUnListedlist": [],
         "sellableNonSellablelist": [],
