@@ -47,6 +47,9 @@
         $scope.banner_click_mi_pack_id = null;
         //Checking if the user is priveleged client
         $scope.is_priveledged_client = WHITELABEL_PRIVILEDGE_CLIENT;
+        $scope.client_configurations = {
+			"demo_multitutor": window.location.hostname === "demoportal.multitutor.in",
+		}
         const observer = lozad();
         observer.observe();
         //Hide the contents of the tst_explore_test if the client is listed in the array below

@@ -214,13 +214,64 @@
 						<h4 class="text-center Nw_mbH-heading" ng-bind='vernacularStaticTextContent["block_1_heading_text"]'></h4>
 						<div class="NwH-bottomLine"></div>
 					</div> 
-					<div class="cards-list-cnt">
+					<div class="cards-list-cnt" ng-if="client_configurations.demo_multitutor">
+						<div class="col-xs-12 col-sm-3 Nw_sec-card-cnt">
+							<a class="Nw_sec-card text-center ts-card" href="https://multitutor.in/home/tutoring">
+								<div class="row">
+									<div class="col-xs-2">
+										<span class="sec-card-icon-cnt">
+											<img src="/static/images/mobile_homepage/test-gradient-eg.svg">
+										</span>
+									</div>
+									<div class="col-xs-10">
+										<span class="sec-card-text-cnt">
+											<p class="sec-card-title">Doubt Solving</p>
+										</span>
+									</div>
+								</div>
+							</a>
+						</div>
+						<div class="col-xs-12 col-sm-3 Nw_sec-card-cnt">
+							<a target="_self" class="Nw_sec-card text-center dn-card" href="https://cbseacademic.nic.in/circulars.html">
+								<div class="row">
+									<div class="col-xs-2">
+										<span class="sec-card-icon-cnt">
+											<img src="/static/images/mobile_homepage/news-gradient-eg.svg">
+										</span>
+									</div>
+									<div class="col-xs-10">
+										<span class="sec-card-text-cnt">
+											<p class="sec-card-title">CBSE competition</p>
+										</span>
+									</div>
+								</div>
+							</a>
+						</div>
+						<div class="col-xs-12 col-sm-3 Nw_sec-card-cnt">
+							<a target="_self" class="Nw_sec-card text-center ca-card" href="https://multitutor.in/home/career_planning">
+								<div class="row">
+									<div class="col-xs-2">
+										<span class="sec-card-icon-cnt">
+											<img src="/static/images/mobile_homepage/current-affairs-gradient-eg.svg">
+										</span>
+									</div>
+									<div class="col-xs-10">
+										<span class="sec-card-text-cnt">
+											<p class="sec-card-title">Career Planning</p>
+										</span>
+									</div>
+								</div>
+
+							</a>
+						</div>
+					</div>
+					<div class="cards-list-cnt" ng-if="!client_configurations.demo_multitutor">
 						<div class="col-xs-12 col-sm-3 Nw_sec-card-cnt" ng-if="showTestseriesCard()">
 							<a class="Nw_sec-card text-center ts-card" href="">
 								<div class="row">
 									<div class="col-xs-2">
 										<span class="sec-card-icon-cnt">
-											<img src="../../static/images/mobile_homepage/test-gradient-eg.svg">
+											<img src="/static/images/mobile_homepage/test-gradient-eg.svg">
 										</span>
 									</div>
 									<div class="col-xs-10">
@@ -237,7 +288,7 @@
 								<div class="row">
 									<div class="col-xs-2">
 										<span class="sec-card-icon-cnt">
-											<img src="../../static/images/mobile_homepage/news-gradient-eg.svg">
+											<img src="/static/images/mobile_homepage/news-gradient-eg.svg">
 										</span>
 									</div>
 									<div class="col-xs-10">
@@ -254,7 +305,7 @@
 								<div class="row">
 									<div class="col-xs-2">
 										<span class="sec-card-icon-cnt">
-											<img src="../../static/images/mobile_homepage/current-affairs-gradient-eg.svg">
+											<img src="/static/images/mobile_homepage/current-affairs-gradient-eg.svg">
 										</span>
 									</div>
 									<div class="col-xs-10">
