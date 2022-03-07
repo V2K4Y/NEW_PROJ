@@ -216,32 +216,62 @@
 		<div class="Nhm_tsFeature" ng-if="ft_show_news_and_current_affairs">
 			<div class="feat_overlay"></div>
 			<div class="container">
-				<div class="row multi-sec-cards">
+				<div class="row multi-sec-cards" ng-if="client_configurations.demo_multitutor">
+					<div class="col-xs-12 col-sm-12 col-md-12">
+						<h2 class="Nhm_heading-1" ng-bind='vernacularStaticTextContent["block_1_heading_text"]'></h2>
+					</div>
+					<div class="col-xs-6 col-sm-4 col-md-4">
+						<a href="https://multitutor.in/home/tutoring">
+						<div class="Nhm_explore exp-cards daily-news-card">
+							<img class="sec-card-icon" src="/static/images/mobile_homepage/news-gradient-eg.svg">
+							<h4 class="text-eg-red">Doubt Solving</h4>
+						</div>
+						</a>
+					</div>
+					<div class="col-xs-6 col-sm-4 col-md-4" ng-if="showTestseriesCard()">
+						<a href="https://cbseacademic.nic.in/circulars.html">
+						<div class="Nhm_explore exp-cards test-series-card">
+							<img class="sec-card-icon" src="/static/images/mobile_homepage/test-gradient-eg.svg">
+							<h4 class="text-eg-red">CBSE competition</h4>
+						</div>
+						</a>
+					</div>
+					<div class="col-xs-6 col-sm-4 col-md-4">
+						<a href="https://multitutor.in/home/career_planning">
+						<div class="Nhm_explore exp-cards ca-card">
+							<img class="sec-card-icon" src="/static/images/mobile_homepage/current-affairs-gradient-eg.svg">
+							<h4 class="text-eg-red">Career Planning</h4>
+						</div>
+						</a>
+					</div>
+				</div>
+				<div class="row multi-sec-cards" ng-if="!client_configurations.demo_multitutor">
 					<div class="col-xs-12 col-sm-12 col-md-12">
 						<h2 class="Nhm_heading-1" ng-bind='vernacularStaticTextContent["block_1_heading_text"]'></h2>
 					</div>
 					<div class="col-xs-6 col-sm-4 col-md-4">
 						<div class="Nhm_explore exp-cards daily-news-card" ng-click='dailyNewsMoengageEvent($event);'>
-							<img class="sec-card-icon" src="../static/images/mobile_homepage/news-gradient-eg.svg">
+							<img class="sec-card-icon" src="/static/images/mobile_homepage/news-gradient-eg.svg">
 							<h4 class="text-eg-red" ng-bind='vernacularStaticTextContent["block_1_sub_headings"][0]'></h4>
 							<p ng-bind='vernacularStaticTextContent["block_1_sub_heading_meta_text"][0]'></p>
 						</div>
 					</div>
 					<div class="col-xs-6 col-sm-4 col-md-4" ng-if="showTestseriesCard()">
 						<div class="Nhm_explore exp-cards test-series-card">
-							<img class="sec-card-icon" src="../static/images/mobile_homepage/test-gradient-eg.svg">
+							<img class="sec-card-icon" src="/static/images/mobile_homepage/test-gradient-eg.svg">
 							<h4 class="text-eg-red" ng-bind='vernacularStaticTextContent["block_1_sub_headings"][1]'></h4>
 							<p ng-bind='vernacularStaticTextContent["block_1_sub_heading_meta_text"][1]'></p>
 						</div>
 					</div>
 					<div class="col-xs-6 col-sm-4 col-md-4">
 						<div class="Nhm_explore exp-cards ca-card" ng-click='currentAffairsMoengageEvent($event);'>
-							<img class="sec-card-icon" src="../static/images/mobile_homepage/current-affairs-gradient-eg.svg">
+							<img class="sec-card-icon" src="/static/images/mobile_homepage/current-affairs-gradient-eg.svg">
 							<h4 class="text-eg-red" ng-bind='vernacularStaticTextContent["block_1_sub_headings"][2]'></h4>
 							<p ng-bind='vernacularStaticTextContent["block_1_sub_heading_meta_text"][2]'></p>
 						</div>
 					</div>
 				</div>
+
 			</div>
 		</div>
 		{% if r_data['id'] not in [109, 140] %}
