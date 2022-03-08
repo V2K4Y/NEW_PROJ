@@ -7685,7 +7685,7 @@ class GenericHandler(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT SLC.ID AS schedule_id, SLC.lecture_name, SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.meeting_scheduled_date::TEXT, SLC.duration_minutes, 
-                           (SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $3)) AS is_schedule_active,
+                           ((SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $3)) AND SLC.host_explicitly_ended_meeting IS NULL) AS is_schedule_active,
                            SLC.dropbox_recorded_video_id IS NOT NULL AS dropbox_video_available,
                            EU.user_name AS scheduler_user_name, COUNT(SCAD.attendee_user_id) AS attendee_count
                     FROM eg_zoom_scheduled_live_classes AS SLC

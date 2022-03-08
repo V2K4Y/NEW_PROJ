@@ -10224,6 +10224,9 @@ class LiveClasses(BaseHandler):
                     This situation implies that the schedule belongs to a future time which has not come yet. Also do note that the value of "minimum_allowed_scheduled_time_without_host" is calculated
                     considering the margin of "MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST" as well, to make it more realistic.
 
+                3. If the value of "host_explicitly_ended_meeting" is null.
+                    This situation implies that the meeting is not ended by the host and hence we consider meeting as active.
+
             Note: Same logic has been used when schedules are being retuned to general user in "api.py" class "GenericHandler" for action "get_scheduled_live_classes_for_user" in
             '''
             minimum_allowed_scheduled_time_without_host = getCurrentTime() - timedelta(seconds=int(os.getenv('MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST')))
@@ -10232,7 +10235,7 @@ class LiveClasses(BaseHandler):
                 # Get scheduled classes data
                 q = '''
                     SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT, SLC.date_created::TEXT,
-                           (SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $2)) AS is_schedule_active,
+                           ((SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $2)) AND SLC.host_explicitly_ended_meeting IS NULL) AS is_schedule_active,
                            SLC.duration_minutes, SLC.recording_enabled, SLC.dropbox_recorded_video_id IS NOT NULL AS dropbox_video_available,
                            UG.name AS batch_name, COUNT(1) OVER() AS total_row_count
                     FROM eg_zoom_scheduled_live_classes AS SLC
@@ -10418,6 +10421,16 @@ class LiveClasses(BaseHandler):
                     'temp_link': resp_json['link']
                 }
                 return self.write_api_response(response_ds)
+
+        elif action == "class_explicitly_ended_by_user":
+            class_schedule_id = int(self.get_argument('class_schedule_id'))
+            # Update 'host_explicitly_ended_meeting' to true when meeting is ended by the user.
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "UPDATE eg_zoom_scheduled_live_classes SET host_explicitly_ended_meeting = TRUE WHERE ID = $1 AND origin_wl_id = $2;"
+                    if await connection.execute(q, class_schedule_id, self.eg_hosttable_prefix):
+                        return self.write_api_response(1)
+            return self.write_api_response("", False, "Something went wrong!")
 
         elif action == 'delete_recorded_class':
             live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))

@@ -42,15 +42,32 @@ function init() {
                 }
             }
         } else if (e.data.if_action == 'meeting_ended') {
-            // Stop EduGorilla recording service if it was running
-            if (EG_MEDIA_STREAMS.media_recorder !== null) {
-                egRecordingStop();
-            } else {
-                // When recording is not enabled then we directly close the window as meeting is ended
-                window.close();
-            }
+            classExplicitlyEndedByUser().then(function (resp) {
+                if (resp.status) {
+                    // Stop EduGorilla recording service if it was running
+                    if (EG_MEDIA_STREAMS.media_recorder !== null) {
+                        egRecordingStop();
+                    } else {
+                        // When recording is not enabled then we directly close the window as meeting is ended
+                        window.close();
+                    }
+                } else {
+                    alert(resp.msg);
+                }
+            }).fail(function () {
+                alert("Server side error");
+            });
         }
     }, false);
+}
+
+function classExplicitlyEndedByUser(){
+    let url = "/wl_admin/live_classes";
+    let request_ds = {
+        action: 'class_explicitly_ended_by_user',
+        class_schedule_id: JSON.parse(atob(new URLSearchParams(window.location.search).get('digest')))['live_class_schedule_id']
+    }
+    return $.post(url, request_ds)
 }
 
 function updateDropboxConfig(callback) {

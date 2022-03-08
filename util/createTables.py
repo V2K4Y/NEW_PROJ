@@ -701,6 +701,9 @@ Columns details:
         Unique dropbox identifier of the file uploaded at "dropbox_recorded_video_path".
         This ID returned by file upload function present in Dropbox Javascript SDK, and the definition of this ID can be found here: https://dropbox.github.io/dropbox-sdk-js/global.html#FilesFileMetadata
 
+    • host_explicitly_ended_meeting
+        This hold the boolean value of whether meeting is ended by host or not. If the value null that means the meeting is not ended by the host and if the value is TRUE that means the meeting is ended by the host.
+
 Note: If the meeting is not scheduled and user selecetd to just go live then columns "user_group_id" and "duration_minutes" is NULL.
 '''
 eg_zoom_scheduled_live_classes = '''
@@ -726,6 +729,7 @@ CREATE TABLE eg_zoom_scheduled_live_classes (
     meeting_scheduled_date TIMESTAMP WITH TIME ZONE NOT NULL,
     duration_minutes INTEGER,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
+    host_explicitly_ended_meeting BOOLEAN,
     PRIMARY KEY(ID),
     FOREIGN KEY(zoom_account_id) REFERENCES eg_zoom_accounts_pool(ID),
     FOREIGN KEY(origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
