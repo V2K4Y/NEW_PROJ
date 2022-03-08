@@ -38,6 +38,7 @@
 			if (scroll) {
 				scrollToSelectedArticle(url_slug);
 			}
+			$('#loading_article').show();
 			$http.get(url).then(function (response) {
 				data = response.data;
 				if (data.status) {
@@ -47,6 +48,7 @@
 					$("title").html($scope.api_result_ds.seo_post_title);
 					$("head").append($scope.api_result_ds.meta_tags_data);
 					$scope.ajaxLoading = false;
+					$('#loading_article').hide();
 				}
 			},
 				function (error) {
