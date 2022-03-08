@@ -82,14 +82,15 @@ async def main():
             CASE 1: When the meeting has been scheduled but the host hasn't joined, and "meeting_scheduled_date" became more than the threshold "datetime_minimum_without_host"
                     In this case "last_ping_from_host" will be NULL, and we instead refer to "meeting_scheduled_date" to make decision.
 
-            CASE 2: When the meetting was started properly and the host exited or the meeting was completed and the exit duration became more than "datetime_minimum_without_host"
-                    In this case "last_ping_from_host" will not be NULL, and we refer to its value to make decision.
+            CASE 2: When the meeting was started properly and the host exited or the meeting was completed but host doesn't ended the meeting explicitly and the exit duration became more than "datetime_minimum_without_host"
+
+            CASE 3: When the meeting was started properly and after completing the meeting host explicitly ended the meeting.
         '''
         q = '''
             SELECT ZAP.ID AS zoom_account_id, ZAP.zoom_jwt_api_key, ZAP.zoom_jwt_api_secret, SLC.ID AS scheduled_id, SLC.zoom_meeting_id
             FROM eg_zoom_scheduled_live_classes AS SLC
             INNER JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.ID = SLC.zoom_account_id
-            WHERE (last_ping_from_host IS NOT NULL AND last_ping_from_host < $1) OR
+            WHERE (last_ping_from_host IS NOT NULL AND (last_ping_from_host < $1 OR host_explicitly_ended_meeting = TRUE)) OR
                   (last_ping_from_host IS NULL AND meeting_scheduled_date < $1);
             '''
         db_result_scheduled_meeting_inactive_accounts = await connection.fetch(q, datetime_minimum_without_host)
