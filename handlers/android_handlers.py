@@ -326,6 +326,10 @@ class AppFeatureAndFeatureStatus(BaseHandler):
 
                 - Also it can happen that some "l2_id" are not created by EduGorilla and we don't know if that l2_id should have "active_current_affairs".
                   Therefore we are also using "COALESCE" to automatically conclude such cases to not show current affair.
+
+                - You will also notice that for subquery "x2", we needed to use LIMIT inside  1st sub-query of "COALESCE". This is because in some cases for SEO advanatage,
+                  more than 1 L2 app was created for the same L2, which will lead to error as multiple rows will get returned by that query, if we don't use LIMIT.
+                  Also, an outcome of this design is that even if "active_current_affairs" is marked on only 1 app of that L2, it will get enabled for all apps of that L2.
             '''
             # For calculating the value of "active_current_affairs", when l2_id is passed, then we make decision on it, otherwise we fall back to package name.
             q = '''
@@ -339,7 +343,8 @@ class AppFeatureAndFeatureStatus(BaseHandler):
                         (
                             SELECT active_current_affairs
                             FROM eg_android_app_packages
-                            WHERE ($2::INT IS NOT NULL AND l2_id = $2) OR ($2::INT IS NULL AND package_name = $1)
+                            WHERE (($2::INT IS NOT NULL AND l2_id = $2) OR ($2::INT IS NULL AND package_name = $1)) AND active_current_affairs IS TRUE
+                            LIMIT 1
                         ),
                         (SELECT FALSE)
                     ) AS active_current_affairs
