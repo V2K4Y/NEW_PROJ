@@ -639,6 +639,12 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'exclude_packages': getRange(mega_packages),     # Client doesn't want mega package
             'package_owned_ranges': None
         },
+        # ts.sindhuinternational.com	
+        459: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [937, 939, 941, 943, 945, 947, 949, 951, 953, 955, 957, 959, 961, 963, 965, 967, 969, 971, 973, 978, 989, 990, 991, 992, 993, 994, 995, 996, 997, 998, 999, 1000, 1001, 1002, 1003, 1004, 1005, 1270, 1271, 1272, 1488, 1490, 2157, 2158, 11884, 11885],     # Client doesn't want mega package
+            'package_owned_ranges': None
+        },
         # tests.pracademy.co.in	
         490: {
             'allow_only_owned_packs': True,
