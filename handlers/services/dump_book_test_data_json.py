@@ -171,8 +171,8 @@ async def dumpTestInsightData(connection, test_ids, test_ids_to_create_random_in
 
                     percent_wrong = round(100 - percent_skipped - percent_correct, 2)
                 else:
-                    percent_correct = round(que['marked_correct'] / l5_insight_data['l5_attempted_count'] * 100, 2)
-                    percent_wrong = round(que['marked_wrong'] / l5_insight_data['l5_attempted_count'] * 100, 2)
+                    percent_correct = round(que['marked_correct'] / l5_insight_data['l5_attempted_count'] * 100, 2) if que['marked_correct'] > 0 else 0
+                    percent_wrong = round(que['marked_wrong'] / l5_insight_data['l5_attempted_count'] * 100, 2) if que['marked_correct'] > 0 else 0
                     percent_skipped = round(100 - percent_correct - percent_wrong, 2)
                 final_data_arr[qno] = [percent_correct, percent_wrong, percent_skipped]
                 qno += 1
