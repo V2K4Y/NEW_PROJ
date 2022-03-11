@@ -124,8 +124,8 @@
 						<ul id="NwBanner-Slider-Offer">
 							<li ng-repeat="offer in offerData">
 								<div class="Nw_offerImage">
-									<a ng-if="offer[1] == 1" target="_blank" ng-click='clickBannerMoengageEvent(offer, $event);' ng-href="{{!parseOfferData(offer[0], 'target_url')}}"><img data-src="{{!parseOfferData(offer[0], 'image_urls')[1]}}" class="img-responsive lozad" alt="offer img" /></a>
-									<a ng-if="offer[1] == 2" target="_self" ng-click='clickBannerMoengageEvent(offer, $event);' ng-href="{{!generateOfferUrl(offer[2], offer[3], offer[4], parseOfferData(offer[0], 'coupon_code'))}}"><img data-src="{{!parseOfferData(offer[0], 'image_urls')[1]}}" class="img-responsive lozad" alt="offer img"></a>
+									<a ng-if="offer[1] == 1" target="_blank" ng-click='clickBannerMoengageEvent(offer, $event);' ng-href="{{!parseOfferData(offer[0], 'target_url')}}"><img src="{{!parseOfferData(offer[0], 'image_urls')[1]}}" class="img-responsive" alt="offer img" /></a>
+									<a ng-if="offer[1] == 2" target="_self" ng-click='clickBannerMoengageEvent(offer, $event);' ng-href="{{!generateOfferUrl(offer[2], offer[3], offer[4], parseOfferData(offer[0], 'coupon_code'))}}"><img src="{{!parseOfferData(offer[0], 'image_urls')[1]}}" class="img-responsive" alt="offer img"></a>
 								</div>
 							</li>
 						</ul>
@@ -660,7 +660,7 @@
 								</li>
 				                <li>
 				                    <div class="NwH_tsDetails NwH_studentSlide">
-				                    	<img class="img-responsive" src="{{ static_url('images/gaurav.png') }}" alt="Edugorilla Testimonial of Gaurav">
+				                    	<img class="img-responsive lozad" data-src="{{ static_url('images/gaurav.png') }}" alt="Edugorilla Testimonial of Gaurav">
 										<h4 ng-bind='vernacularStaticTextContent["student_4_name"]'></h4>
 										<p class="stuExam-Name" ng-bind='vernacularStaticTextContent["student_4_exam_name"]'></p>
 										<p class="testimonialReadMore" ng-bind='vernacularStaticTextContent["student_4_testimonial"]'></p>
