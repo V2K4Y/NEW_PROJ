@@ -326,6 +326,8 @@ function generateTableHTML(filter_data, page_id = 1) {
         additional_html = `<th>Institute Name</th><th>State</th>`;
     } else if (special_client == '840') {
         additional_html = `<th>Father's Name</th><th>Mother's Name</th><th>Class Name</th>`;
+    } else if (special_client == '851') {
+        additional_html = `<th>Income Certificate No.</th>`;
     } else if (special_client == '882') {
         additional_html = `<th>Referral Code</th>`;
     }
@@ -334,7 +336,7 @@ function generateTableHTML(filter_data, page_id = 1) {
     $.each(filter_data, function (index, data) {
         let custom_meta = {};
         let client_td_html = '';
-        if (['189', '479', '558', '550', '707', '840', '882'].includes(special_client)) {
+        if (['189', '479', '558', '550', '707', '840', '851', '882'].includes(special_client)) {
             let meta_ds = JSON.parse(data[9]);
             if (meta_ds) {
                 meta_ds.forEach(element => {
@@ -375,6 +377,8 @@ function generateTableHTML(filter_data, page_id = 1) {
                 <td>${custom_meta.mother_name || ''}</td>
                 <td>${custom_meta.class_name || ''}</td>
                 `;
+            } else if (special_client == '851') {
+                client_td_html = `<td>${custom_meta.certificate_no || ''}</td>`;
             } else if (special_client == '882') {
                 client_td_html = `<td>${custom_meta.referral_code || ''}</td>`;
             }
@@ -597,6 +601,8 @@ function getSignupReport() {
                 csvColumnTitle = 'Name,Email,Phone,Date,District,State\n';
             } else if (special_client == '840') {
                 csvColumnTitle = "Name,Email,Phone,Date,Father's Name, Mother's Name,Class Name\n";
+            } else if (special_client == '851') {
+                csvColumnTitle = 'Name,Email,Phone,Date,Income Certificate No.\n';
             } else if (special_client == '882') {
                 csvColumnTitle = 'Name,Email,Phone,Date,Referral Code\n';
             } else if (special_client == '707') {
@@ -604,7 +610,7 @@ function getSignupReport() {
             }
             let csvData = csvColumnTitle;
             data.forEach(function(row) {
-                if (['189', '479', '558', '550', '707', '840', '882'].includes(special_client)) {
+                if (['189', '479', '558', '550', '707', '840', '851', '882'].includes(special_client)) {
                     let meta = {};
                     let meta_ds = JSON.parse(row[4]);
                     if (meta_ds) {
@@ -624,6 +630,8 @@ function getSignupReport() {
                         csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}","${meta.school_college_name ? meta.school_college_name : ''}","${meta.state ? meta.state : ''}"\n`;
                     } else if (special_client == '840') {
                         csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}", ${meta.father_name || ''}, ${meta.mother_name || ''}, ${meta.class_name || ''}\n`;
+                    } else if (special_client == '851') {
+                        csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}","${meta.certificate_no ? meta.certificate_no : ''}"\n`;
                     } else if (special_client == '882') {
                         csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}","${meta.referral_code ? meta.referral_code : ''}"\n`;
                     }

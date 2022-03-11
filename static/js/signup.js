@@ -19,7 +19,8 @@
 			"enabled_testguruonline": $scope.hostName === "testguruonline.com",
 			"enabled_dpsfarrukhabad": $scope.hostName === "elearn.dpsfarrukhabad.org",
 			"enabled_eepltest": $scope.hostName === "eepltest.in",
-			"enabled_dishahub": $scope.hostName === "dishahub.com"
+			"enabled_dishahub": $scope.hostName === "dishahub.com",
+			"enabled_gyanubhav": $scope.hostName === "gyanubhav.in"
 		}	
         $scope.hide_text = ["app.onlinepcmb.com", "testseries.iitianschoice.com", "testseries.gameacademy.in"].includes($scope.hostName);
         $scope.custom_vernacular_text = "testseries.ugcnetcoaching.in" === $scope.hostName;
@@ -201,6 +202,12 @@
 				custom_fields_data = {
 					school_college_name: $scope.school_college_name,
 					state: $("select[name=state] option:selected").text()
+				}
+				signup_data.custom_fields = custom_fields_data;
+			}
+			if($scope.client_configurations.enabled_gyanubhav) {
+				custom_fields_data = {
+					certificate_no: $scope.certificate_no
 				}
 				signup_data.custom_fields = custom_fields_data;
 			}
