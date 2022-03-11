@@ -11613,39 +11613,55 @@ class VideoCoursePackages(BaseHandler):
             return self.write_api_response(1)
 
         elif action == 'delete_video_course':
-            async def getOwnedVideosUsageInCurrentCourse(connection, course_id):
+            async def getOwnedVideosUsageInCurrentCourse(connection, course_id, video_id):
                 '''
                 Check if the included videos are used in any other course.
                 1. Now to do this we need to make sure that only those videos should be checked for deletion which were owned by the domain "origin_wl_id",
                    becase a client can be using videos from other clients.
-                2. Also we don't do a check of "origin_wl_id" on table "eg_video_courses" because there can be courses created by other client where current client's
-                   videos are getting used, which we wouldn't want to miss out in the usage details.
-                   And no need to worry about the case of security because before passing "course_id" in the current query we have already verified
-                   that the "course_id" is owned by the current client.
+                2. Also we don't do a check of "origin_wl_id" on table "eg_video_courses" because there can be courses created by other client where current client's videos are getting used, which we wouldn't want to miss out in the usage details.
+                   And no need to worry about the case of security because before passing "course_id" to "getOwnedVideosUsageInCurrentCourse()" we have already verified that the "course_id" is owned by the current client.
 
                 Also do note that we will be directly basing our video delete queries from the ids received in this query.
                 Therefore be very careful while updating this query in future.
 
-                Note: 1. We have intentionally used "LEFT JOIN" in the 1st query because there can be course with 0 videos in it as a result of 
-                         the feature of deleting videos/course
-                      2. In the "WHERE" clause of 1st query, we have used "VC.ID" apart from just "CVM.video_id" condition because when
-                         there are courses with 0 videos, we still need the current course information like name, logo, etc to be sent back by this function
-                      3. We have used "ARRAY_REMOVE" in 1st query to remove the "NULL" value that will come due to "ARRAY_AGG" when there are no videos to
-                         be retrieved from "eg_video_course_and_video_mapping"
+                Notes regarding below SQL query design:
+                    1. We have intentionally used "LEFT JOIN" in the 1st query because there can be course with 0 videos in it as a result of 
+                       the feature of deleting videos/course
+
+                    2. In the "WHERE" clause of query defined in variable "q", we have used 2 cases:
+                        > Condition 1: VC.ID = $1 AND NOT EXISTS (%s)
+                            This condition is to make sure that even with 0 videos and we still get the current course information like name, logo, etc because it needs to be sent back by the function "getOwnedVideosUsageInCurrentCourse()".
+                            It was very important to use "AND" with this because, VC.ID = $1 should only be checked when there were no videos because if we check this when there are videos,
+                            then those videos can also come-up which are not owned by client but were present in the course, which is in contradiction to "video_id_sub_query" used in below "Condition 2".
+
+                        > Condition 2: CVM.video_id IN (%s)
+                            This allows to pick all those courses where the current "course_id" videos are being used
+
+                    3. We have used "ARRAY_REMOVE" in 1st query to remove the "NULL" value that will come due to "ARRAY_AGG" when there are no videos to
+                       be retrieved from "eg_video_course_and_video_mapping"
+
+                Disclaimer: The query was originally written to delete video course directly. Then we later modified to delete only the video that is available in the video course.
+                            So we added the concept of 2 variables "q_args" and "video_id_sub_query".
+                            We tried to include the logic in this only because it was similar to deleting the course and would prevent repeating the code.
                 '''
+                q_args, video_id_sub_query = [course_id, self.eg_hosttable_prefix], '''
+                    SELECT CDV.ID
+                    FROM eg_video_course_and_video_mapping AS CVM
+                    INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
+                    WHERE CVM.course_id = $1 AND CDV.origin_wl_id = $2
+                    '''
+                if video_id is not None:
+                    video_id_sub_query += "AND CDV.ID = $3"
+                    q_args.append(video_id)
+
                 q = '''
                     SELECT VC.ID AS course_id, VC.course_name, VC.course_logo_desktop, VC.course_logo_mobile, ARRAY_REMOVE(ARRAY_AGG(CVM.video_id), NULL) AS video_ids
                     FROM eg_video_courses AS VC
                     LEFT JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
-                    WHERE VC.ID = $1 OR CVM.video_id IN (
-                        SELECT video_id
-                        FROM eg_video_course_and_video_mapping AS CVM
-                        INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
-                        WHERE CVM.course_id = $1 AND CDV.origin_wl_id = $2
-                    )
+                    WHERE (VC.ID = $1 AND NOT EXISTS (%s)) OR CVM.video_id IN (%s)
                     GROUP BY VC.ID;
-                    '''
-                db_result_video_in_courses_usage = await connection.fetch(q, course_id, self.eg_hosttable_prefix)
+                    ''' % (video_id_sub_query, video_id_sub_query)
+                db_result_video_in_courses_usage = await connection.fetch(q, *q_args)
                 videos_usage_insight = dict()
                 for db_row in db_result_video_in_courses_usage:
                     videos_usage_insight[db_row['course_id']] = {
@@ -11656,8 +11672,13 @@ class VideoCoursePackages(BaseHandler):
                     }
                 return videos_usage_insight
 
-            delete_course_id = int(self.get_body_argument("course_id"))
             sub_action = self.get_body_argument("sub_action")
+            delete_course_id = int(self.get_body_argument("course_id"))
+            # "video_id" is an optional field in POST. When its not present it implies that course deletion is happening and later we will selectively pick video ids in the course id using "getOwnedVideosUsageInCurrentCourse()".
+            # And when "video_id" is present, it implies that only a particular video deletion is happening.
+            no_course_deletion_only_selected_video_id_to_delete = self.get_body_argument("video_id", None)
+            if no_course_deletion_only_selected_video_id_to_delete is not None:
+                no_course_deletion_only_selected_video_id_to_delete = int(no_course_deletion_only_selected_video_id_to_delete)
 
             # Basic checks to be done independant of delete "sub_action". That is why we are doing it here.
             async with self.settings['pool'].acquire() as connection:
@@ -11665,14 +11686,20 @@ class VideoCoursePackages(BaseHandler):
                 q = "SELECT COUNT(1) FROM eg_video_courses WHERE ID = $1 AND origin_wl_id = $2;"
                 course_owned_by_domain = (await connection.fetchval(q, delete_course_id, self.eg_hosttable_prefix)) == 1
                 if not course_owned_by_domain:
-                    return self.write_api_response("", False, "Invalid course id.")
+                    return self.write_api_response("", False, "This course cannot be deleted as it is not owned by you.")
+                if no_course_deletion_only_selected_video_id_to_delete is not None:
+                    # If "video_id" was passed in the request body, make sure to check if user has ownership on that video
+                    q = "SELECT COUNT(1) FROM eg_video_courses_dropbox_videos WHERE ID = $1 AND origin_wl_id = $2;"
+                    video_owned_by_domain = (await connection.fetchval(q, no_course_deletion_only_selected_video_id_to_delete, self.eg_hosttable_prefix)) == 1
+                    if not video_owned_by_domain:
+                        return self.write_api_response("", False, "This video cannot be deleted as it is not owned by you.")
                 # Make sure that no-user has purchased the course.
                 q = "SELECT COUNT(1) FROM eg_%s_payment_transactions WHERE video_course_id = $1;" % self.eg_hosttable_prefix
                 course_purchased_by_user = (await connection.fetchval(q, delete_course_id)) == 1
                 if course_purchased_by_user:
                     return self.write_api_response("", False, "This course cannot be deleted as it has been purchased by a user.")
                 # Get course usage insight
-                videos_usage_insight = await getOwnedVideosUsageInCurrentCourse(connection, delete_course_id)
+                videos_usage_insight = await getOwnedVideosUsageInCurrentCourse(connection, delete_course_id, no_course_deletion_only_selected_video_id_to_delete)
 
             if sub_action == "step_1_check_usage_in_other_course":
                 # We need to filter the current course id from the obtained one before sending back the response, as the front-end will be making
@@ -11683,27 +11710,44 @@ class VideoCoursePackages(BaseHandler):
             elif sub_action == "step_2_delete_course":
                 '''
                 Deletion is performed in 3 steps:
-                    1. Delete entries from DB
+                    1. Delete entries from DB in below tables:
+                        > eg_video_course_and_video_mapping : Relevant for both course deletion and "video only" deletion
+                        > eg_video_courses_dropbox_videos   : Relevant for both course deletion and "video only" deletion
+                        > eg_payment_temp_session           : Relevant for only course deletion
+                        > eg_video_courses                  : Relevant for only course deletion
+
                     2. Delete files from Dropbox. It should be noted that we don't delete file from dropbox if its was a linked video
                        from table "eg_zoom_scheduled_live_classes". However we would delete its entry from table "eg_video_courses_dropbox_videos".
-                    3. Remove the dumped course images on server
+
+                    3. Remove the dumped course images on server (Relevant for only course deletion)
 
                 It is safest to delete in the above mentioned order because if you choose to delete from dropbox first and after that
                 goto the internal database to delete the entries and in case any error comes then we will end up having references for deleted videos from dropbox in our database.
                 '''
                 skip_deleting_video_if_used_in_other_course = self.get_body_argument("skip_deleting_video_if_used_in_other_course", None) is not None
 
-                # Get video ids to delete from "videos_usage_insight" based on user choice of "skip_deleting_video_if_used_in_other_course"
-                video_ids_to_delete = set(videos_usage_insight[delete_course_id]['video_ids'])
+                '''
+                It is very important to understand the idea of variable "delete_video_ids_from_dropbox":
+                    • Any id present in it will be deleted from table "eg_video_courses_dropbox_videos" as well as from Dropbox, which means permanent irrecoverable deletion.
+
+                    • This is different than normal case deletions, because situations can come when we are deleting video from only table "eg_video_course_and_video_mapping",
+                      whereas the actual video will still remain in table "eg_video_courses_dropbox_videos" and Dropbox. This situation normally happens when the same video
+                      is being used in multiple courses and user chooses to delete it only from current course.
+
+                    • Its for this reason only that when we are only deleting a specific video (when "no_course_deletion_only_selected_video_id_to_delete" is not None),
+                      the selected video might not necessarily be present in variable "delete_video_ids_from_dropbox", because if it occured in other course
+                      we wouldn't want to delete the actual physical copy from "eg_video_courses_dropbox_videos" and Dropbox.
+                      Therefore for such cases of explicit single video deleteion we rely on combination of "video_id" and "course_id" when deleting from table "eg_video_course_and_video_mapping".
+                '''
+                delete_video_ids_from_dropbox = set(videos_usage_insight[delete_course_id]['video_ids'])
                 if skip_deleting_video_if_used_in_other_course:
-                    # Remove video ids used in other courses as user exlicitly marked not to skip it.
                     video_ids_in_other_courses =  set()
                     for course_id, course_details in videos_usage_insight.items():
                         if course_id != delete_course_id:
                             video_ids_in_other_courses.update(course_details['video_ids'])
-                    video_ids_to_delete -= video_ids_in_other_courses
+                    delete_video_ids_from_dropbox -= video_ids_in_other_courses
 
-                # STEP 1: Delete entries from database. This is relevant even when "video_ids_to_delete" is empty.
+                # STEP 1: Delete entries from database. This is relevant even when "delete_video_ids_from_dropbox" is empty.
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
                         q = '''
@@ -11714,29 +11758,46 @@ class VideoCoursePackages(BaseHandler):
                         dropbox_move_data_from_temp_to_live_video_folder_access_token = await connection.fetchval(q)
                         if dropbox_move_data_from_temp_to_live_video_folder_access_token is None:
                             return self.write_api_response("", False, "Dropbox delete configuration not set")
-                        '''
-                        In the below query we have intentionally used "course_id" and "video_id" for following reasons:
-                            • If only "course_id" is used, then those cases will not be covered when a particular video is being used in
-                                other course which also needs to be delted and present in variable "video_ids_to_delete".
 
-                            • If only "video_id" is used, then all entries for course id in "delete_course_id" will not be deleted
-                                as some videos ids were marked not to get deleted as they were being used in other courses.
-                        '''
-                        q = "DELETE FROM eg_video_course_and_video_mapping WHERE video_id = ANY($1::INT[]) OR course_id = $2;"
-                        await connection.execute(q, video_ids_to_delete, delete_course_id)
-                        # In the below query we can directly reference using "video_ids_to_delete"
+                        # When "no_course_deletion_only_selected_video_id_to_delete" is None, it implies that user had selected the course for deletion, and the SQL query for such cases is slighlty different as documented below.
+                        if no_course_deletion_only_selected_video_id_to_delete is None:
+                            '''
+                            In the below query we have intentionally used "course_id" and "video_id" for following reasons:
+                                • "course_id" is needed in "WHERE" to delete the video mapping for videos that are not owned by current client.
+                                  Because if a course included videos uploaded by other client, then those video ids will not be present in "delete_video_ids_from_dropbox".
+
+                                • "video_id" is needed in "WHERE" to delete the mapping from other courses where the videos present in "delete_video_ids_from_dropbox" are being used.
+                                  Not to worry for cases when it shouldn't be done, because when the user marked it not to be done in "skip_deleting_video_if_used_in_other_course", then those video ids will not be present in "delete_video_ids_from_dropbox"
+                            '''
+                            q = "DELETE FROM eg_video_course_and_video_mapping WHERE video_id = ANY($1::INT[]) OR course_id = $2;"
+                            await connection.execute(q, delete_video_ids_from_dropbox, delete_course_id)
+                        else:
+                            # Here if the use selected to skip deleting from other course, we should limit the query to only current course.
+                            # In the other case we can delete directly using "video_id". Also its ok that its not covered in the course delettion query covered in above "if".
+                            if skip_deleting_video_if_used_in_other_course:
+                                q = "DELETE FROM eg_video_course_and_video_mapping WHERE video_id = $1 AND course_id = $2;"
+                                await connection.execute(q, no_course_deletion_only_selected_video_id_to_delete, delete_course_id)
+                            else:
+                                q = "DELETE FROM eg_video_course_and_video_mapping WHERE video_id = $1;"
+                                await connection.execute(q, no_course_deletion_only_selected_video_id_to_delete)
+
+                        # In the below query we can directly reference using "delete_video_ids_from_dropbox"
                         q = '''
                             DELETE FROM eg_video_courses_dropbox_videos
                             WHERE ID = ANY($1::INT[])
                             RETURNING dropbox_video_path, dropbox_video_thumbnail_path, linked_live_class_schedule_id;
                             '''
-                        db_result_array_dropbox_video_id_files_info = await connection.fetch(q, video_ids_to_delete)
-                        # We should also delete from the temp payment session if the course wasn't purchased
-                        q = "DELETE FROM eg_%s_payment_temp_session WHERE video_course_id = $1;" % self.eg_hosttable_prefix
-                        await connection.execute(q, delete_course_id)
-                        # Finally delete the course entry from main table
-                        q = "DELETE FROM eg_video_courses WHERE ID = $1;"
-                        await connection.execute(q, delete_course_id)
+                        db_result_array_dropbox_video_id_files_info = await connection.fetch(q, delete_video_ids_from_dropbox)
+
+                        # Again when "no_course_deletion_only_selected_video_id_to_delete" is None, it implies the case that course deletion is happeneing. And when its not None, only video deletion is happeneing.
+                        # Hence for case when its not None, we shouldn't delete anything from the course table.
+                        if no_course_deletion_only_selected_video_id_to_delete is None:
+                            # Delete the course from "eg_video_courses" and allowed dependencies
+                            q = "DELETE FROM eg_%s_payment_temp_session WHERE video_course_id = $1;" % self.eg_hosttable_prefix
+                            await connection.execute(q, delete_course_id)
+                            # Finally delete the course entry from main table
+                            q = "DELETE FROM eg_video_courses WHERE ID = $1;"
+                            await connection.execute(q, delete_course_id)
 
                 '''
                 STEP 2: Delete files from Dropbox if "db_result_array_dropbox_video_id_files_info" is not empty.
@@ -11770,15 +11831,20 @@ class VideoCoursePackages(BaseHandler):
                         if "error" in resp_json:
                             raise Exception("Unknown delete error error")
 
-                # STEP 3: Remove the dumped course images on server (Remove the starting slash in image path when making OS calls from DB image paths)
-                if videos_usage_insight[delete_course_id]['course_logo_desktop']:
-                    # We are checking for existtence becasue desktop image is optional right now
-                    course_logo_desktop = videos_usage_insight[delete_course_id]['course_logo_desktop'].lstrip("/")
-                    os.remove(course_logo_desktop)
-                course_logo_mobile = videos_usage_insight[delete_course_id]['course_logo_mobile'].lstrip("/")
-                os.remove(course_logo_mobile)
+                # Again course image should only be deleted when its the case of course deletion that gets decided by "no_course_deletion_only_selected_video_id_to_delete"
+                if no_course_deletion_only_selected_video_id_to_delete is None:
+                    # STEP 3: Remove the dumped course images on server (Remove the starting slash in image path when making OS calls from DB image paths)
+                    if videos_usage_insight[delete_course_id]['course_logo_desktop']:
+                        # We are checking for existtence becasue desktop image is optional right now
+                        course_logo_desktop = videos_usage_insight[delete_course_id]['course_logo_desktop'].lstrip("/")
+                        os.remove(course_logo_desktop)
+                    course_logo_mobile = videos_usage_insight[delete_course_id]['course_logo_mobile'].lstrip("/")
+                    os.remove(course_logo_mobile)
 
                 return self.write_api_response(1)
+
+            else:
+                return self.write_api_response("", False, "Invalid sub-action")
 
         else:
             return self.write_api_response("", False, "Invalid action")

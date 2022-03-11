@@ -700,7 +700,7 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                         <button class="btn btn-sm btn-success save_course_details mb-1" type="button" onclick="saveEditedCourseDetails(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Save edited course details" style="display: none;">
                             <i class="fa fa-save"></i>
                         </button>
-                        <button class="btn btn-sm btn-danger mb-1" type="button" onclick="deleteSelectedCourse(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete course">
+                        <button class="btn btn-sm btn-danger mb-1" type="button" onclick="deleteSelectedCourseOrVideo(this, ${row[0]}, null, ${row[5]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete course">
                             <i class="fa fa-trash"></i>
                         </button>
                     </td>
@@ -739,13 +739,16 @@ function editSelectedCourseDetails(course_id) {
     tr_handle.find(".save_course_details").show();
 }
 
-function deleteSelectedCourse(btn_node, course_id) {
+function deleteSelectedCourseOrVideo(btn_node, course_id, video_id, total_videos_in_course) {
     /*
-    This function does course deletion in 2 steps:
+    This function does course/video deletion in 2 steps:
     > STEP 1: Do an API call to checks if the current course's videos are being used in other courses.
               This allows making the correct decision in the next step.
     > STEP 2: If the course had videos that were being used in other courses, then we ask the user if he wants those videos to
               be deleted or not. If the course videos weren't used in any place, we directly delete the videos associated with the course.
+
+    Whether a "video" or a "course" has to be deleted is decide by the argument "video_id". When "video_id" is "null" then its considered to be a case of course deletion.
+    And when its not "null" its considered to be a case of deleting only a video inside the course.
     */
     function btnAfterSubmitAction() {
         // Enable the disabled button
@@ -753,6 +756,12 @@ function deleteSelectedCourse(btn_node, course_id) {
         // Hide the tooltip after click as it doesnt gets hidden automatically until clicking on it again
         $(btn_node).tooltip("hide");
     }
+    // For cases when "video_id" is passed then "total_videos_in_course" in course is not passed intentinally and we choose to calculate it at runtime.
+    // This is so because the HTML of delet button inside the video modal list does not get updated after 1 delete operation. Hence the static count can go out of sync in such cases.
+    if (video_id !== null) {
+        total_videos_in_course = $(btn_node).parents("tbody").find("tr").length;
+    }
+
     $(btn_node).attr("disabled", true);
     // Do API call for step 1 to check if the video is being used in any other course.
     let request_ds = {
@@ -760,13 +769,17 @@ function deleteSelectedCourse(btn_node, course_id) {
         "sub_action": "step_1_check_usage_in_other_course",
         "course_id": course_id,
     }
+    // "video_id" is an optional argument and should only be passed when its not "null"
+    if (video_id !== null) {
+        request_ds["video_id"] = video_id;
+    }
     let url = "/wl_admin/packages/video_course_packages";
     $.post(url, request_ds, function (resp) {
         if (resp.status) {
             let course_usage_list = resp.result.data;
             let confirm_msg, skip_deleting_video_if_used_in_other_course = true;
             if (course_usage_list.length > 0) {
-                confirm_msg = `Some videos from this course are being used in other courses listed below:\n${course_usage_list.map((name, idx) => `${idx + 1}. ${name}`).join("\n")}\n\nDo you want to delete this course's video being used in above listed courses as well ?`;
+                confirm_msg = `${video_id !== null ? "Selected video from this course is" : "Some videos from this course are"} being used in other courses listed below:\n${course_usage_list.map((name, idx) => `${idx + 1}. ${name}`).join("\n")}\n\nDo you want to delete the copies of ${video_id !== null ? "this" : "this course's"} video being used in above listed courses as well ?`;
                 skip_deleting_video_if_used_in_other_course = !confirm(confirm_msg);
             }
             // Prepare "request_ds" for step 2 course deletion
@@ -774,14 +787,31 @@ function deleteSelectedCourse(btn_node, course_id) {
                 request_ds["skip_deleting_video_if_used_in_other_course"] = 1;
             }
             // Take final confirmation
-            let final_confirmation_msg = "You have chosen to delete the course including all its videos. Confirm ?";
-            if (course_usage_list.length > 0 && skip_deleting_video_if_used_in_other_course) {
-                final_confirmation_msg = "You have chosen to delete course but exclude deleting those videos which are being used in other course. Confirm ?";
+            let final_confirmation_msg;
+            if (course_usage_list.length > 0) {
+                if (skip_deleting_video_if_used_in_other_course) {
+                    final_confirmation_msg = `You have chosen to delete the ${video_id !== null ? "video" : "course"} but exclude deleting ${video_id !== null ? "its copies" : "the copy of its videos"} which are being used in other courses. Confirm ?`;
+                } else {
+                    final_confirmation_msg = `You have chosen to delete the ${video_id !== null ? "video including its copies" : "course and also delete its videos that are"} being used in other courses. Confirm ?`;
+                }
+            } else {
+                final_confirmation_msg = `You have chosen to delete the ${video_id !== null ? "selected video" : (total_videos_in_course > 0 ? "course including all its videos" : "course")}. Confirm ?`;
             }
             if (confirm(final_confirmation_msg)) {
                 request_ds["sub_action"] = "step_2_delete_course"
                 $.post(url, request_ds, function (resp) {
                     if (resp.status) {
+                        // If its a case of video deletion then delete its entry from the video modal. For course deletions its not needed.
+                        if (video_id !== null) {
+                            // Hide the tooltip in general as it keeps showing even after removing element from HTML
+                            $(btn_node).tooltip("hide");
+                            // When only 1 video was remaining, we can hide the modal instead of focussing on deleting the entry
+                            if (total_videos_in_course === 1) {
+                                $("#modal_existing_video_in_selected_course").modal("hide");
+                            } else {
+                                $(btn_node).parents("tr").remove();
+                            }
+                        }
                         // When pagination will not be available below line will become NaN
                         let current_pagination_page_number = parseInt($("#table_existing_classes .pagination li.active").text().trim());
                         if (isNaN(current_pagination_page_number)) {
@@ -789,7 +819,7 @@ function deleteSelectedCourse(btn_node, course_id) {
                         }
                         updateExistingCoursesCard(current_pagination_page_number);
                         // Show friendly neighbourhood alert.
-                        alert("Video course deleted");
+                        alert(`${video_id !== null ? "Video" : "Course"} deleted.`);
                     } else {
                         alert(resp.msg);
                     }
@@ -888,6 +918,12 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                                 ${html_img}
                             </div>
                         </td>
+                        <td>
+                            <!-- We have given mb-1 to each button because when screen is small and alignemnet becomes vertical, then their boundaries overlap -->
+                            <button class="btn btn-sm btn-danger mb-1" type="button" onclick="deleteSelectedCourseOrVideo(this, ${course_id}, ${row[0]}, null)" data-toggle="tooltip" data-placement="top" data-original-title="Delete video">
+                                <i class="fa fa-trash"></i>
+                            </button>
+                        </td>
                     </tr>`
             });
             html = `
@@ -900,6 +936,7 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                             <th>Free</th>
                             <th>Date Created</th>
                             <th>Click Image to Play Video</th>
+                            <th></th>
                         </tr>
                     </thead>
                     <tbody>${html}</tbody>
@@ -924,7 +961,8 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
         if (resp.status) {
             $("#modal_existing_video_in_selected_course .modal-title").html(decodeStringToObject(encoded_course_name));
             $("#modal_existing_video_in_selected_course .modal-body").html(getVideosListHTML(resp.result.data));
-            $("#modal_existing_video_in_selected_course").modal("show");
+            $('[data-toggle="tooltip"]').tooltip();                         // Enable the tooltip present in the HTML
+            $("#modal_existing_video_in_selected_course").modal("show");    // Show the modal
         } else {
             alert(resp.msg);
         }
