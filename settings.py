@@ -1152,7 +1152,7 @@ async def insertNewUserInDB(self, user_name, user_email, password, user_phone, x
                 user_meta_key_value_list.append([key, await self.sanitize_input(value)])
     
     for (key, value) in user_meta_key_value_pair_default_dict.items():
-        if key in custom_fields_data:
+        if custom_fields_data and key in custom_fields_data:
             continue
         else:
             user_meta_key_value_list.append([key, value])
