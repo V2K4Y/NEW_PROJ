@@ -7,6 +7,7 @@ const CONST_DAY = CONST_HOUR * 24;
 
 let VIDEO_PLAYER_INSTANCE = null;
 let TEMP_DROPBOX_UPLOAD_CONFIG = null;
+let NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE = false;
 
 window.onload = init;
 
@@ -183,7 +184,7 @@ function sendNewVideoCourseDetailsToServer(btn_node) {
 
 function uploadNewVideo(slide_index, trigger_file_select) {
     let form_node = $(`#new_course_video_callout_slide_${slide_index} form`);
-    // Make if new video is getting uploaded, then entering title is mandatory
+    // Make sure if new video is getting uploaded, then entering title is mandatory
     form_node.find('input[name="video_title"]').attr("required", true).attr("minlength", 6);
     // Check form validity
     if (!form_node[0].checkValidity()) {
@@ -491,10 +492,47 @@ function updateLiveClassRecodedDataInModal(page_id) {
     });
 }
 
-function appendVideoUploadHTML() {
-    let slide_index = $("#create_video_course_step_2 .callout").length;
+function addVideoToExistingCourseAndAppendUploadHTML(html_btn_node, course_id, total_videos_in_course, encoded_course_name) {
+    // Disable the button
+    $(html_btn_node).attr("disabled", true);
+
+    // Submit data to server
+    let url = "/wl_admin/packages/video_course_packages";
+    let request_ds = {
+        'action': 'add_video_to_existing_course',
+        'course_id': course_id,
+        // In the below design of picking up "video_id", its assumed that at any point in time only 1 un-saved video is there.
+        // Because more than 1 is allowed, then only 1 will get picked up based on below logic.
+        'video_id': parseInt($(".new_course_video_callout img").attr("thumbnail_video_id")),
+        'is_free': $(".new_course_video_callout input[name='is_free']").is(":checked") ? 1 : 0
+    }
+    $.post(url, request_ds, function (resp) {
+        if (resp.status) {
+            // Empty the container that stores new video
+            $("#add_video_in_existing_course_videos_modal").html("");
+            // Enable the button
+            $(html_btn_node).attr("disabled", false);
+            // Update the existing video list
+            showVideosInSelectedCourse($("#modal_existing_video_in_selected_course")[0], course_id, total_videos_in_course + 1, encoded_course_name);
+        } else {
+            alert(resp.msg);
+        }
+    }).fail(function () {
+        alert("Server side error");
+    });
+}
+
+function appendVideoUploadHTML(existing_course_getting_edited) {
+    if (existing_course_getting_edited) {
+        NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE = true;
+    } else {
+        NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE = false;
+    }
+
+    let new_video_parent_container_id = getNewVideoParentContainerId();
+    let slide_index = $(`#${new_video_parent_container_id} .callout`).length;
     // Check normnal form validity
-    let form_node = $("#create_video_course_step_2 .callout:last").find("form");
+    let form_node = $(`#${new_video_parent_container_id} .callout:last`).find("form");
     if (form_node.length && !form_node[0].checkValidity()) {
         form_node.find(':submit').click();
         return;
@@ -538,17 +576,28 @@ function appendVideoUploadHTML() {
             </form>
         </div>`;
     if (slide_index == 0) {
-        html += `
-            <div class="row mt-2">
-                <div class="col-md-12 text-center">
-                    <button class="btn btn-sm btn-warning" type="button" onclick="appendVideoUploadHTML()">
-                        <i class="fa fa-plus-circle"></i>&nbsp;Add Another Video
-                    </button>
-                </div>
-            </div>`;
-        $("#create_video_course_step_2").append(html)
+        if (NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE === false) {
+            // We don't want to add the button in this case, because its already added in the HTML when new video is getting added into the existing course modal.
+            html += `
+                <div class="row mt-2">
+                    <div class="col-md-12 text-center">
+                        <button class="btn btn-sm btn-warning" type="button" onclick="appendVideoUploadHTML()">
+                            <i class="fa fa-plus-circle"></i>&nbsp;Add Another Video
+                        </button>
+                    </div>
+                </div>`;
+        }
+        $(`#${new_video_parent_container_id}`).append(html).ready(() => {
+            if (NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE === true) {
+                // When new slide is added in existing course video modal and overall height becomes more than modal, then scrolling down is needed in most of the cases to improve UI experience.
+                // This concern is not there when new slide is added in newly wly created course video list. Hence we make decision based on that.
+                $("#modal_existing_video_in_selected_course .modal-body").animate({
+                    scrollTop: $("#modal_existing_video_in_selected_course .modal-body").height()
+                }, "slow");
+            }
+        });
     } else {
-        $(html).insertAfter("#create_video_course_step_2 .callout:last");
+        $(html).insertAfter(`#${new_video_parent_container_id} .callout:last`);
     }
 }
 
@@ -582,6 +631,12 @@ function finalizeVideoSelectionInCallout(slide_index, video_id, video_title, vid
             </div>
         </div>`;
     form_node.append(html);
+    if (NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE) {
+        // When 1 entry gets finalized for cases when video is getting added to existing videos, then "Save & Add Another Video" button should be
+        // made visible and "Add Video" should get hidden.
+        $("#btn_add_video_in_existing_course_videos_modal_add_new").hide();
+        $("#btn_add_video_in_existing_course_videos_modal_save_and_add_new").show();
+    }
 }
 
 function showImagePreview(input_object) {
@@ -905,9 +960,9 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                     4: date_created
                     5: is_free
                 `
-                let html_img = row[2] ? `<img src="${row[2]}" style="max-width: 9em; cursor: pointer;" onclick="playRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')"/>` : "";
+                let html_img = row[2] ? `<img src="${row[2]}" style="max-width: 9em; cursor: pointer;" onclick="playRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')" thumbnail_video_id="${row[0]}"/>` : "";
                 html += `
-                    <tr>
+                    <tr class="existing_video_row_in_video_modal">
                         <td>${idx + 1}</td>
                         <td>${row[1]}</td>
                         <td>${new Date(row[3] * 1000).toISOString().substr(11, 8)}</td>
@@ -941,12 +996,36 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                     </thead>
                     <tbody>${html}</tbody>
                 </table>`;
+        } else {
+            html = `
+                <div class="text-center mb-4">
+                    <div class="text-muted">
+                        No videos added
+                    </div>
+                    <div>
+                        <i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i>
+                    </div>
+                </div>`;
         }
+        html += `
+            <div id="add_video_in_existing_course_videos_modal">
+            </div>
+            <div class="text-center">
+                <button class="btn btn-sm btn-warning" id="btn_add_video_in_existing_course_videos_modal_add_new" type="button" onclick="appendVideoUploadHTML(true)">
+                    <i class="fa fa-plus-circle"></i>&nbsp; Add Video
+                </button>
+                <button class="btn btn-sm btn-success" id="btn_add_video_in_existing_course_videos_modal_save_and_add_new" type="button" onclick="addVideoToExistingCourseAndAppendUploadHTML(this, ${course_id}, ${total_videos_in_course}, '${encoded_course_name}')" style="display: none;">
+                    <i class="fa fa-plus-circle"></i>&nbsp; Save & Add Another Video
+                </button>
+            </div>`;
         return html;
     }
 
     if (total_videos_in_course === 0) {
-        alert("No videos available in the course.");
+        // When there are no videos in a course, we can directly open without making any API call.
+        $("#modal_existing_video_in_selected_course .modal-title").html(decodeStringToObject(encoded_course_name));
+        $("#modal_existing_video_in_selected_course .modal-body").html(getVideosListHTML([]));
+        $("#modal_existing_video_in_selected_course").modal("show");    // Show the modal
         return;
     }
 
@@ -979,9 +1058,11 @@ function videoSelectionFromExamTaggedVideoModal(encoded_data) {
         1. We don't allow adding new slide until the previous one is updated
         2. We don't allow editing the data added in existing slide
     */
-    let latest_slide_index = $("#create_video_course_step_2 .callout").length - 1;
+    let new_video_parent_container_id = getNewVideoParentContainerId();
+    let added_videos_container_class = getNewlyAddedVideoIdentifierClass();
+    let latest_slide_index = $(`#${new_video_parent_container_id} .callout`).length - 1;
     let row = decodeStringToObject(encoded_data), video_id_already_added = false;
-    $.each($(".new_course_video_callout"), function (_, video_callout_node) {
+    $.each($(`.${added_videos_container_class}`), function (_, video_callout_node) {
         let video_id = parseInt($(video_callout_node).find("img").attr("thumbnail_video_id"));
         if (video_id === row[0]) {
             video_id_already_added = true;
@@ -989,7 +1070,7 @@ function videoSelectionFromExamTaggedVideoModal(encoded_data) {
         }
     });
     if (video_id_already_added) {
-        alert("Cannot add this video, because its already added in the new course.");
+        alert("Cannot add this video, because its already added in the course.");
     } else {
         finalizeVideoSelectionInCallout(latest_slide_index, row[0], row[1], row[3], row[2]);
         $("#modal_add_video_from_gallery").modal("hide");
@@ -1003,7 +1084,7 @@ function videoSelectionFromLiveClassRecordedVideoModal(encoded_data) {
             1. We don't allow adding new slide until the previous one is updated
             2. We don't allow editing the data added in existing slide
         */
-        let latest_slide_index = $("#create_video_course_step_2 .callout").length - 1;
+        let latest_slide_index = $(`#${getNewVideoParentContainerId()} .callout`).length - 1;
         let video_title = $(`#new_course_video_callout_slide_${latest_slide_index} form`).find('input[name="video_title"]').val().trim();
         let url = "/wl_admin/packages/video_course_packages";
         let request_ds = {
@@ -1214,6 +1295,40 @@ function updateNextTaxonomyDropdownLevels(id_prefix, selected_level, selected_le
 
 function round2DecimalPlaces(value) {
     return Number(Math.round(value + 'e2') + 'e-2');
+}
+
+function getNewVideoParentContainerId() {
+    /*
+    This function returns the ID of the parent container in which new videos are getting added. New video can be added in 2 cases:
+        Case 1: When a new course is getting created and video is getting added in that container
+        Case 2: When video is getting added to an existing courses container.
+
+    The decison of case is made using global variable "NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE".
+    This global variable gets set/unset when the function "appendVideoUploadHTML()" is getting called, because this function acts as the
+    entry point for added nbew videos to any (new/existing) course.
+    */
+    if (NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE) {
+        return 'add_video_in_existing_course_videos_modal';
+    } else {
+        return 'create_video_course_step_2';
+    }
+}
+
+function getNewlyAddedVideoIdentifierClass() {
+    /*
+    This function returns the "class" identifier of the container having the newly added videos. New video can be added in 2 cases:
+        Case 1: When a new course is getting created and video is getting added in that container
+        Case 2: When video is getting added to an existing courses container.
+
+    The decison of case is made using global variable "NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE".
+    This global variable gets set/unset when the function "appendVideoUploadHTML()" is getting called, because this function acts as the
+    entry point for added nbew videos to any (new/existing) course.
+    */
+    if (NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE) {
+        return 'existing_video_row_in_video_modal';
+    } else {
+        return 'new_course_video_callout';
+    }
 }
 
 function uploadFileToDropBox(video_file_object, video_duration, video_title, thumbnail_file_object, callback = null) {
@@ -1438,12 +1553,41 @@ function updateTempDropBoxConfigVariable(callback) {
 
 //############################## EVENT LISTENER FUNCTIONS #############################################
 
-// Attach event listener to get existing videos when modal is getting opened
+// Attach event listener to get existing videos when modal is getting opened/closed
 $('#modal_add_video_from_gallery').on('show.bs.modal', function (e) {
+    if (NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE) {
+        $("#modal_existing_video_in_selected_course").modal("hide");
+    }
     resetSearchGalleryVideoFilters();
 });
+$('#modal_add_video_from_gallery').on('hide.bs.modal', function (e) {
+    if (NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE) {
+        $("#modal_existing_video_in_selected_course").modal("show");
+    }
+});
 
-// Attach event listener to get existing live class recorded videos when modal is getting opened
+// Attach event listener to hide/show existing video modal when then new vidoe upload modal is getting opened/closed
+$('#modal_new_video_upload').on('show.bs.modal', function (e) {
+    if (NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE) {
+        $("#modal_existing_video_in_selected_course").modal("hide");
+    }
+});
+$('#modal_new_video_upload').on('hide.bs.modal', function (e) {
+    if (NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE) {
+        $("#modal_existing_video_in_selected_course").modal("show");
+    }
+});
+
+// Attach event listener to get existing live class recorded videos when modal is getting opened/closed
 $('#modal_add_video_from_live_class_recordings').on('show.bs.modal', function (e) {
+    if (NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE) {
+        $("#modal_existing_video_in_selected_course").modal("hide");
+    }
     updateLiveClassRecodedDataInModal(1);
+});
+
+$('#modal_add_video_from_live_class_recordings').on('hide.bs.modal', function (e) {
+    if (NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE) {
+        $("#modal_existing_video_in_selected_course").modal("show");
+    }
 });

@@ -11597,12 +11597,18 @@ class VideoCoursePackages(BaseHandler):
             return self.write_api_response(1)
 
         elif action == 'save_edited_video_course_details':
-            course_id = int(self.get_body_argument("course_id"))
+            course_id   = int(self.get_body_argument("course_id"))
             course_name = self.get_body_argument("course_name")
-            curr_price = float(self.get_body_argument("curr_price"))
-            orig_price = float(self.get_body_argument("orig_price"))
-            is_active = self.get_body_argument("is_active") == "1"
+            curr_price  = float(self.get_body_argument("curr_price"))
+            orig_price  = float(self.get_body_argument("orig_price"))
+            is_active   = self.get_body_argument("is_active") == "1"
             async with self.settings['pool'].acquire() as connection:
+                # Check if the course id is owned by the user. This is important from the API security point of view.
+                q = "SELECT COUNT(1) FROM eg_video_courses WHERE ID = $1 AND origin_wl_id = $2;"
+                course_owned_by_domain = (await connection.fetchval(q, course_id, self.eg_hosttable_prefix)) == 1
+                if not course_owned_by_domain:
+                    return self.write_api_response("", False, "Editing not allowed as this course is not owned by you.")
+                # Update course details
                 async with connection.transaction():
                     q = '''
                         UPDATE eg_video_courses
@@ -11845,6 +11851,35 @@ class VideoCoursePackages(BaseHandler):
 
             else:
                 return self.write_api_response("", False, "Invalid sub-action")
+
+        elif action == 'add_video_to_existing_course':
+            course_id = int(self.get_body_argument("course_id"))
+            video_id  = int(self.get_body_argument("video_id"))
+            is_free   = int(self.get_body_argument("is_free")) == 1
+
+            async with self.settings['pool'].acquire() as connection:
+                # Check if the course id is owned by the user. This is important from the API security point of view.
+                q = "SELECT COUNT(1) FROM eg_video_courses WHERE ID = $1 AND origin_wl_id = $2;"
+                course_owned_by_domain = (await connection.fetchval(q, course_id, self.eg_hosttable_prefix)) == 1
+                if not course_owned_by_domain:
+                    return self.write_api_response("", False, "This course cannot be deleted as it is not owned by you.")
+                # Check if the video is owned by the user, or in case its not owned at-least its marked shareable. This is important from the API security point of view.
+                q = '''
+                    SELECT COUNT(1)
+                    FROM eg_video_courses_dropbox_videos
+                    WHERE ID = $1 AND (origin_wl_id = $2 OR share_with_other_domains IS TRUE)
+                    '''
+                video_owned_by_domain = (await connection.fetchval(q, video_id, self.eg_hosttable_prefix)) == 1
+                if not video_owned_by_domain:
+                    return self.write_api_response("", False, "You don't have permissions to access this video.")
+                # Add video to the course
+                q = '''
+                    INSERT INTO eg_video_course_and_video_mapping (course_id, video_id, is_free)
+                    VALUES ($1, $2, $3);
+                    '''
+                await connection.execute(q, course_id, video_id, is_free)
+
+            return self.write_api_response(1)
 
         else:
             return self.write_api_response("", False, "Invalid action")
