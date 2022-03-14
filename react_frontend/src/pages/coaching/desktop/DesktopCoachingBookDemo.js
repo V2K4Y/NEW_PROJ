@@ -81,7 +81,7 @@ class DesktopCoachingBookDemo extends Component {
                             </div>
                             <div className="col-md-5 col-xl-5">
                                 <div className="desktop_coaching_brand_img_container">
-                                    <img src={Coaching_img1} alt='brand' />
+                                    <img src={Coaching_img1} alt='brand' width="100%" height="auto" />
                                 </div>
                             </div>
                         </div>

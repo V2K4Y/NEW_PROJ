@@ -1,7 +1,10 @@
 .faqs_container {
     display: grid;
     grid-template-columns: 13% 87%;
-    padding: 5%;
+    padding-top: 5%;
+    padding-left: 5%;
+    padding-right: 5%;
+    padding-bottom: 0%;
 }
 
 .faq_item {
