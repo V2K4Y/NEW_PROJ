@@ -44,7 +44,7 @@ const CoachingTrustedBy = () => {
                         <Col className="mobile_trusted_by_col">
                             <img src={trusted_by.image2} alt="trusted_by" />
                             <p className="mobile_trusted_by_txt1"> {trusted_by.text_1_2}</p>
-                            <p className="mobile_trusted_by_txt2"> {trusted_by.text_2_2_}</p>
+                            <p className="mobile_trusted_by_txt2"> {trusted_by.text_2_2}</p>
                         </Col>
                     </Row>
                 );
