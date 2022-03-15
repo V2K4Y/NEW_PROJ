@@ -874,6 +874,24 @@ class DisclaimerPage(BaseHandler):
             return self.settings['default_handler_class'].get(self)
 
 
+class ExamCalendar(BaseHandler):
+    async def get(self):
+        action = self.get_argument('action', None)
+
+        if action == 'get_exam_calendar_data':
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT L2.ID AS l2_id, L2.exam_name AS l2_name, L2.image_url, EEC.date_start::TEXT, EEC.date_end::TEXT, EEC.tentative_date
+                    FROM eg_exams_calendar AS EEC
+                    INNER JOIN eg_exams AS L2 ON L2.ID = EEC.l2_id
+                    WHERE EEC.event_type = 4
+                    ORDER BY EEC.date_start, l2_name;
+                    '''
+                db_result_exam_calendar_data = await connection.fetch(q)
+            
+            response_ds = [[_['l2_id'], _['l2_name'], seo_transform(_['l2_name']), _['image_url'], _['date_start'], _['date_end'], _['tentative_date']] for _ in db_result_exam_calendar_data]
+            return self.write_api_response(response_ds)
+
 class ExamArticle(BaseHandler):
     async def get(self, url_slug):
         action = self.get_argument('action', None)
