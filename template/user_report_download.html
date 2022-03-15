@@ -192,7 +192,8 @@
         $('#date_filter').prop('disabled', true);
         let test_duration = {
             'from_date': from_date,
-            'to_date' : to_date
+            'to_date' : to_date,
+            'user_test_report_download' : true
         }
         let url = `/api/v1/generic_handler?action=get_test_ids_between_date`;
         $.getJSON(url, test_duration, function (response) {
