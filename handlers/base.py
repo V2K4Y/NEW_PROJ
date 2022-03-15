@@ -522,11 +522,12 @@ def techTeam(method):
             self.redirect(url)
         else:
             # Check access level for the logged in user
-            # 1   - Shashwat
-            # 901 - Kshitij
-            # 1150874 - rbharti
-            # 1967132 - Amit
-            if self.current_user in [1, 901, 1150874, 1967132]:
+            # 1         - Shashwat
+            # 901       - Kshitij
+            # 1150874   - rbharti
+            # 1967132   - Amit
+            # 2341860   - Vaibhav
+            if self.current_user in [1, 901, 1150874, 1967132, 2341860]:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper
