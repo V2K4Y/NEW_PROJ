@@ -1,9 +1,9 @@
 "use strict";
 
-var CONST_SEC = 1000;
-var CONST_MIN = CONST_SEC*60;
-var CONST_HOUR = CONST_MIN*60;
-var CONST_DAY = CONST_HOUR*24;
+const CONST_SEC = 1000;
+const CONST_MIN = CONST_SEC * 60;
+const CONST_HOUR = CONST_MIN * 60;
+const CONST_DAY = CONST_HOUR * 24;
 
 window.onload = init();
 function init() {
@@ -12,10 +12,10 @@ function init() {
 
 function update() {
     var url = "/api/v1/global_user/ajax_homepage?action=get_sales_data"
-    $.getJSON(url, function(resp) {
+    $.getJSON(url, function (resp) {
         // Organize client meta by client id as key
         var clients_meta_reformed = {};
-        $.each(resp.result.data.clients_meta, function(_, node) {
+        $.each(resp.result.data.clients_meta, function (_, node) {
             if (!(node[0] in clients_meta_reformed)) {
                 clients_meta_reformed[node[0]] = {};
             }
@@ -38,7 +38,7 @@ function updateTopCardsTotalSalesGraph(clients_meta_reformed, total_sales_dist) 
         client_count: 0,
         total_sales: 0
     }
-    $.each(total_sales_dist, function(_, sales) {
+    $.each(total_sales_dist, function (_, sales) {
         param_pie_chart.name.push(clients_meta_reformed[sales[0]].name_brand);
         param_pie_chart.sales_sum.push(parseFloat(sales[1]));
         param_cards.client_count += 1;
@@ -48,7 +48,7 @@ function updateTopCardsTotalSalesGraph(clients_meta_reformed, total_sales_dist) 
         type: 'pie',
         data: {
             datasets: [{
-                data:param_pie_chart.sales_sum,
+                data: param_pie_chart.sales_sum,
             }],
             labels: param_pie_chart.name
         },
@@ -72,18 +72,18 @@ function updateTopCardsTotalSalesGraph(clients_meta_reformed, total_sales_dist) 
 
 function updateRecentSales(clients_meta_reformed, recent_sales) {
     // Update raw date to standard Date to allow comparisons
-    $.each(recent_sales, function(_, node) {
+    $.each(recent_sales, function (_, node) {
         node[1] = new Date(node[1] + " UTC");
     });
-    recent_sales.sort(function(a, b) {
-        if(a[1] < b[1]) return 1;
-        if(a[1] > b[1]) return -1;
+    recent_sales.sort(function (a, b) {
+        if (a[1] < b[1]) return 1;
+        if (a[1] > b[1]) return -1;
         return 0;
     });
     // Update table
     var html = "";
-    if(recent_sales.length){
-        $.each(recent_sales, function(_, node) {
+    if (recent_sales.length) {
+        $.each(recent_sales, function (_, node) {
             html += `
                 <tr>
                     <td class="text-center">
@@ -124,14 +124,14 @@ function updateRecentSales(clients_meta_reformed, recent_sales) {
 }
 
 function downloadCatalogue(previous_year = false) {
-    var catalogue_file_name = previous_year ? 'previous_year_catalogue.csv': 'all_exams_catalogue.csv';
-    var url = `/api/v1/global_user/ajax_homepage?action=get_catalogue_data${previous_year ? '&previous_year': ''}`;
-    $.get(url, function(resp) {
-        if(resp.status) {
+    var catalogue_file_name = previous_year ? 'previous_year_catalogue.csv' : 'all_exams_catalogue.csv';
+    var url = `/api/v1/global_user/ajax_homepage?action=get_catalogue_data${previous_year ? '&previous_year' : ''}`;
+    $.get(url, function (resp) {
+        if (resp.status) {
             var data = resp.result.data;
             var csvColumnTitle = 'Level 0,Level 1,Level 2,Test Count,Question Count\n';
             var csvData = csvColumnTitle;
-            data.forEach(function(row) {
+            data.forEach(function (row) {
                 csvData += `"${row[0]}","${row[1]}","${row[2]}",${row[3]},${row[4]}\n`;
             });
 
@@ -153,18 +153,18 @@ function downloadCatalogue(previous_year = false) {
 function getTimeDifference(date) {
     var difference_ms = (new Date()).getTime() - date.getTime();
     var unit_val = 0;
-    if(difference_ms < CONST_MIN) {
+    if (difference_ms < CONST_MIN) {
         unit_val = Math.round(difference_ms / CONST_SEC);
-        return `${unit_val} second${unit_val > 1 ? 's':''} ago`;
-    } else if(difference_ms < CONST_HOUR) {
+        return `${unit_val} second${unit_val > 1 ? 's' : ''} ago`;
+    } else if (difference_ms < CONST_HOUR) {
         unit_val = Math.round(difference_ms / CONST_MIN);
-        return `${unit_val} minute${unit_val > 1 ? 's':''} ago`;
-    } else if(difference_ms < CONST_DAY) {
+        return `${unit_val} minute${unit_val > 1 ? 's' : ''} ago`;
+    } else if (difference_ms < CONST_DAY) {
         unit_val = Math.round(difference_ms / CONST_HOUR);
-        return `${unit_val} hour${unit_val > 1 ? 's':''} ago`;
+        return `${unit_val} hour${unit_val > 1 ? 's' : ''} ago`;
     } else {
         unit_val = Math.round(difference_ms / CONST_DAY);
-        return `${unit_val} day${unit_val > 1 ? 's':''} ago`;
+        return `${unit_val} day${unit_val > 1 ? 's' : ''} ago`;
     }
 }
 
