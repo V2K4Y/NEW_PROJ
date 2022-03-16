@@ -4522,8 +4522,26 @@ class ActivateAllTests(BaseHandler):
     async def post(self):
         wl_client_id = int(self.get_body_argument('wl_client_id'))
         user_email = await self.sanitize_input(self.get_body_argument('user_email'))
-        # This package id is used to activate all test package for a user (Current ID is for a 3 month Premium package).
-        package_id = 2305
+        package_validity = int(self.get_body_argument('package_validity'))
+
+        '''
+        Structure of package_validity_and_package_id_mapping:
+            {
+                <validity>: <package_id>,
+                <validity>: <package_id>
+            }
+        '''
+        package_validity_and_package_id_mapping = {
+            1: 11900,
+            30: 2256,
+            90: 2305
+        }
+
+        # This package id is used to activate all test package for a user.
+        package_id = package_validity_and_package_id_mapping.get(package_validity)
+        if package_id is None:
+            return self.write_api_response("", False, "Choose a valid exam package validity!")
+
         txnid = 'EG_%s%s' % (uuid4().hex[:9], str(random.randint(0,1000)))
         gateway_type = '-'
         amount = 0
