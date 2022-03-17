@@ -50,9 +50,9 @@ class Homepage(GlobalUser_BaseHandler):
                     q = "SELECT ID FROM eg_whitelabel_clients WHERE affiliate_id=$1;"
                     clients = await connection.fetch(q, self.current_user)
                 elif self.access_level in [0, 6]:
-                    # ADMIN & Sales Team Managers
-                    q = "SELECT ID FROM eg_whitelabel_clients;"
-                    clients = await connection.fetch(q)
+                    # ADMIN & Sales Team Managers (Currently we are focussing only on Gibbon and talking in terms of "Gross Merchandise Value". Hence EduGorilla (B2C) sales shouldn't be added to it.)
+                    q = "SELECT ID FROM eg_whitelabel_clients WHERE ID != $1;"
+                    clients = await connection.fetch(q, self.settings['whitelabel_priviledge_client_id'])
                 else:
                     return self.write_api_response("", False, "Invalid access level")
 
@@ -912,11 +912,15 @@ class WL_Client_Analytics_Sales(GlobalUser_BaseHandler):
     async def get(self):
         action = self.get_argument('action')
 
-        optional_q, optional_q_args = [], []
+        optional_argument_start_idx, optional_q, optional_q_args = 1, [], []
         if self.access_level == 7:
             # Get those clients list who are allotted to the current user.
-            q = 'EGUAC.global_user_id = $%s' %  str(len(optional_q) + 1)
+            q = 'EGUAC.global_user_id = $%s' %  (len(optional_q) + optional_argument_start_idx)
             optional_q.append(q); optional_q_args.append(self.current_user)
+
+        # Currently we are focussing only on Gibbon and talking in terms of "Gross Merchandise Value". Hence EduGorilla (B2C) sales shouldn't be added to it.
+        q = 'WCM.client_id != $%s' % (len(optional_q) + optional_argument_start_idx)
+        optional_q.append(q); optional_q_args.append(self.settings['whitelabel_priviledge_client_id'])
 
         # Merge the cases
         optional_q = ' AND '.join(optional_q)
@@ -949,32 +953,35 @@ class WL_Client_Analytics_Sales(GlobalUser_BaseHandler):
         else:
             wl_client_id = None
 
-
-        optional_q, optional_q_args = [], []
+        optional_argument_start_idx, optional_q, optional_q_args = 1, [], []
 
         # CASE: Date
         if from_date:
-            q = 'PT.date_created >= $%s' % str(len(optional_q)+1)
+            q = 'PT.date_created >= $%s' % (len(optional_q) + optional_argument_start_idx)
             from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
             optional_q.append(q); optional_q_args.append(from_date)
         if to_date:
-            q = 'PT.date_created <= $%s' % str(len(optional_q)+1)
+            q = 'PT.date_created <= $%s' % (len(optional_q) + optional_argument_start_idx)
             to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
             optional_q.append(q); optional_q_args.append(to_date)
 
         # CASE: Client ID
         if wl_client_id:
-            q = 'PT.origin_wl_id =  $%s' % str(len(optional_q)+1)
+            q = 'PT.origin_wl_id = $%s' % (len(optional_q) + optional_argument_start_idx)
             optional_q.append(q); optional_q_args.append(wl_client_id)
 
         # CASE: Zero Transaction
         if not show_zero_transaction:
-            q = 'PT.sale_amount != $%s' % str(len(optional_q) + 1)
+            q = 'PT.sale_amount != $%s' % (len(optional_q) + optional_argument_start_idx)
             optional_q.append(q); optional_q_args.append(0)
+
+        # Currently we are focussing only on Gibbon and talking in terms of "Gross Merchandise Value". Hence EduGorilla (B2C) sales shouldn't be added to it.
+        q = 'PT.origin_wl_id != $%s' % (len(optional_q) + optional_argument_start_idx)
+        optional_q.append(q); optional_q_args.append(self.settings['whitelabel_priviledge_client_id'])
 
         # Get those clients list who are allotted to the current user.
         if self.access_level == 7:
-            q = 'EGUAC.global_user_id = $%s' %  str(len(optional_q) + 1)
+            q = 'EGUAC.global_user_id = $%s' %  (len(optional_q) + optional_argument_start_idx)
             optional_q.append(q); optional_q_args.append(self.current_user)
 
         # Merge the cases
@@ -999,7 +1006,7 @@ class WL_Client_Analytics_Sales(GlobalUser_BaseHandler):
                     # Get payment data in required timeframe
                     date_unit = getDateUnitUsingDaysgap(None, [calibrated_date_range['from_date'], calibrated_date_range['to_date']])
                     q = '''
-                        SELECT date_trunc('%s', PT.date_created at time zone '-05:30')::TEXT AS truncated_date, SUM(PT.sale_amount)::FLOAT AS sale_amount, SUM(PT.edugorilla_earning)::FLOAT AS edugorilla_earning, COUNT(1)
+                        SELECT date_trunc('%s', PT.date_created at time zone '-05:30')::TEXT AS truncated_date, SUM(PT.sale_amount)::FLOAT AS sale_amount, SUM(PT.client_earning)::FLOAT AS client_earning, COUNT(1)
                         FROM all_wl_client_payment_transactions AS PT
                         LEFT JOIN eg_global_user_assigned_clients AS EGUAC ON EGUAC.origin_wl_id = PT.origin_wl_id
                         %s
@@ -1007,7 +1014,7 @@ class WL_Client_Analytics_Sales(GlobalUser_BaseHandler):
                         ''' % (date_unit,  mod_optional_q)
                     db_result = await connection.fetch(q, *optional_q_args)
             if db_result:
-                graph_data_ds = [(res['truncated_date'], res['sale_amount'], res['count'], res['edugorilla_earning']) for res in db_result]
+                graph_data_ds = [(res['truncated_date'], res['sale_amount'], res['count'], res['client_earning']) for res in db_result]
 
             response_ds = {
                 'data': graph_data_ds,
@@ -1318,7 +1325,6 @@ class Sales_Team_Performance(GlobalUser_BaseHandler):
 
                 edugorilla_earnings_package_sales, edugorilla_earnings_client_onboarding, sales_target = [], [], []
                 if calibrated_date_range[0]:
-                    print(calibrated_date_range)
                     date_unit = getDateUnitUsingDaysgap(None, [calibrated_date_range[0], calibrated_date_range[1]])
 
                     # Get edugorilla package sales earnings data in required timeframe
