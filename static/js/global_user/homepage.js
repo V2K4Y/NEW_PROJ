@@ -44,25 +44,34 @@ function updateTopCardsTotalSalesGraph(clients_meta_reformed, total_sales_dist) 
         param_cards.client_count += 1;
         param_cards.total_sales += parseFloat(sales[1]);
     });
-    var pieChart = new Chart($('#total_sales_dist canvas'), {
-        type: 'pie',
-        data: {
-            datasets: [{
-                data: param_pie_chart.sales_sum,
-            }],
-            labels: param_pie_chart.name
-        },
-        options: {
-            legend: {
-                display: false,
+    if (param_cards.total_sales !== 0) {
+        new Chart($('#total_sales_dist canvas'), {
+            type: 'pie',
+            data: {
+                datasets: [{
+                    data: param_pie_chart.sales_sum,
+                }],
+                labels: param_pie_chart.name
             },
-            plugins: {
-                colorschemes: {
-                    scheme: 'tableau.Classic10',
+            options: {
+                legend: {
+                    display: false,
+                },
+                plugins: {
+                    colorschemes: {
+                        scheme: 'tableau.Classic10',
+                    }
                 }
             }
-        }
-    });
+        });
+    } else {
+        $('#total_sales_dist .card-body').html(`
+            <div class="text-center">
+                <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                <div class="text-muted">No sales in this duration</div>
+            </div>`
+        );
+    }
     $('#client_count').html(param_cards.client_count.toLocaleString("en-IN"));
     $('#total_sales').html(param_cards.total_sales.toLocaleString("en-IN"));
     $('#client_count').parents('.card').fadeTo(500, 1);
