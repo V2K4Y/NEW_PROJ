@@ -132,9 +132,9 @@ function updateTestSeriesPrintKitCardDataset() {
             source_file: 'PPT & Pdf',
             size: '13.333 x 7.50 inch',
             used_for: 'Advertisement',
-            download_file_url: 'https://www.dropbox.com/s/fihfaerhkujvq4r/Test%20Series%20Brochure.zip?dl=1',
+            download_file_url: 'https://www.dropbox.com/s/pp8yv5aozo68cag/Test%20Series%20Brochure.zip?dl=1',
             img_urls: [
-                'https://www.dropbox.com/s/ir71gl6p7nnftow/Brochure.png?dl=1'
+                'https://www.dropbox.com/s/dds29mi5i0c1r23/Brochure.png?dl=1'
             ]
         }
     ]
