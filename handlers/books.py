@@ -145,7 +145,6 @@ class ManageBookDetails(BaseHandler):
                 l1_name =  self.get_body_argument('l1_name')
                 exam_cutoff =  float(self.get_body_argument('exam_cutoff', 0))
                 book_data_list =  self.get_body_argument('book_data_list')
-                table_of_content_list =  self.get_body_argument('table_of_content_list')
                 created_files =  self.get_body_argument('created_files')
                 status =  int(self.get_body_argument('status', 0))
                 book_type =  int(self.get_body_argument('book_type'))
@@ -165,10 +164,10 @@ class ManageBookDetails(BaseHandler):
                         if book_id is not None:
                             q = '''
                                 UPDATE eg_book_details SET 
-                                test_url = $1, isbn = $2, edition = $3, orig_price = $4, book_title = $5, book_subtitle = $6, cover_page_data = $7, about_the_exam = $8, l1_name = $9, exam_cutoff = $10, book_data_list = $11, table_of_content_list = $12, created_files = $13, status = $14, book_type = $15, book_volume = $16, l2_id = $17, curr_price = $18, extra_book_details = $20, orig_price_hard_cover = $21, curr_price_hard_cover = $22, orig_price_ebook = $23, curr_price_ebook = $24 
-                                WHERE ID = $19;
+                                test_url = $1, isbn = $2, edition = $3, orig_price = $4, book_title = $5, book_subtitle = $6, cover_page_data = $7, about_the_exam = $8, l1_name = $9, exam_cutoff = $10, book_data_list = $11, created_files = $12, status = $13, book_type = $14, book_volume = $15, l2_id = $16, curr_price = $17, extra_book_details = $19, orig_price_hard_cover = $20, curr_price_hard_cover = $21, orig_price_ebook = $22, curr_price_ebook = $23 
+                                WHERE ID = $18;
                                 '''                                
-                            await connection.execute(q, test_url, isbn, edition, orig_price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, exam_cutoff, book_data_list, table_of_content_list, created_files, status, book_type, book_volume, l2_id, curr_price, book_id, extra_book_details, orig_price_hard_cover, curr_price_hard_cover, orig_price_ebook, curr_price_ebook)
+                            await connection.execute(q, test_url, isbn, edition, orig_price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, exam_cutoff, book_data_list, created_files, status, book_type, book_volume, l2_id, curr_price, book_id, extra_book_details, orig_price_hard_cover, curr_price_hard_cover, orig_price_ebook, curr_price_ebook)
                         else:
                             if origin_book_id_for_cloning:
                                 q = 'SELECT about_the_exam, book_data_list FROM eg_book_details WHERE ID = $1;'
@@ -185,11 +184,11 @@ class ManageBookDetails(BaseHandler):
 
                             q = '''
                                 INSERT INTO eg_book_details 
-                                    (test_url, isbn, edition, orig_price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, exam_cutoff, book_data_list, table_of_content_list, created_files, status, book_volume, l2_id, book_type, curr_price, extra_book_details, orig_price_hard_cover, curr_price_hard_cover, orig_price_ebook, curr_price_ebook, origin_book_id_for_cloning) 
-                                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24) 
+                                    (test_url, isbn, edition, orig_price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, exam_cutoff, book_data_list, created_files, status, book_volume, l2_id, book_type, curr_price, extra_book_details, orig_price_hard_cover, curr_price_hard_cover, orig_price_ebook, curr_price_ebook, origin_book_id_for_cloning) 
+                                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23) 
                                 RETURNING ID;
                                 '''
-                            book_id = await connection.fetchval(q, test_url, isbn, edition, orig_price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, exam_cutoff, book_data_list, table_of_content_list, created_files, status, book_volume, l2_id, book_type, curr_price, extra_book_details, orig_price_hard_cover, curr_price_hard_cover, orig_price_ebook, curr_price_ebook, origin_book_id_for_cloning)
+                            book_id = await connection.fetchval(q, test_url, isbn, edition, orig_price, book_title, book_subtitle, cover_page_data, about_the_exam, l1_name, exam_cutoff, book_data_list, created_files, status, book_volume, l2_id, book_type, curr_price, extra_book_details, orig_price_hard_cover, curr_price_hard_cover, orig_price_ebook, curr_price_ebook, origin_book_id_for_cloning)
 
                             if origin_book_id_for_cloning:
                                 q = '''
@@ -255,7 +254,7 @@ class ManageBookOperations(BaseHandler):
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
                         SELECT ID, test_url, isbn, edition, orig_price::FLOAT, curr_price::FLOAT, orig_price_hard_cover::FLOAT, curr_price_hard_cover::FLOAT, orig_price_ebook::FLOAT, curr_price_ebook::FLOAT,
-                            book_title, book_subtitle, book_volume, cover_page_data, about_the_exam, l1_name, exam_cutoff::TEXT, all_img_links, book_data_list, table_of_content_list, created_files,
+                            book_title, book_subtitle, book_volume, cover_page_data, about_the_exam, l1_name, exam_cutoff::TEXT, all_img_links, book_data_list, created_files,
                             date_created::TEXT, status, total_pages_in_book, all_merged_pdf_files, info_last_updated::TEXT, content_last_updated::TEXT, book_type, extra_book_details 
                         FROM eg_book_details 
                         WHERE %s
@@ -280,7 +279,6 @@ class ManageBookOperations(BaseHandler):
                         'l1_name': db_result_book_details['l1_name'],
                         'exam_cutoff': db_result_book_details['exam_cutoff'],
                         'book_data_list': db_result_book_details['book_data_list'],
-                        'table_of_content_list': db_result_book_details['table_of_content_list'],
                         'created_files': db_result_book_details['created_files'],
                         'date_created': db_result_book_details['date_created'],
                         'status': db_result_book_details['status'],
@@ -581,18 +579,6 @@ class ManageBookOperations(BaseHandler):
                 async with connection.transaction():
                     q = "UPDATE eg_book_details SET about_the_exam = $1 WHERE ID = $2;"
                     await connection.execute(q, about_the_exam, book_id)
-            return self.write_api_response(1)
-
-        elif action == "update_table_of_content_list":
-            '''
-                This action is used to update table of content list of any book
-            '''
-            book_id = int(self.get_body_argument('book_id'))
-            table_of_content_list = self.get_body_argument('table_of_content_list')
-            async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "UPDATE eg_book_details SET table_of_content_list = $1 WHERE ID = $2;"
-                    await connection.execute(q, table_of_content_list, book_id)
             return self.write_api_response(1)
 
         elif action == "update_book_data_list":

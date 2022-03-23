@@ -3676,7 +3676,6 @@ Stores records of Books
                                         5. Amazon Demand Page
                                         6. Repro Demand Page
     • book_data_list                : Store the json of List of all chapters hierarchy list
-    • table_of_content_list         : Store the json of "Table of Content page" data
     • created_files                 : Store List of those files which are generated in Docx format
     • date_created                  : Store the Date in TIMESTAMP Format when book is created
     • status                        : Store the status in numeric format
@@ -3719,7 +3718,6 @@ CREATE TABLE eg_book_details(
     exam_cutoff NUMERIC NOT NULL,
     all_img_links TEXT,
     book_data_list TEXT,
-    table_of_content_list TEXT,
     created_files TEXT,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     status INTEGER,
