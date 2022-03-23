@@ -10314,10 +10314,10 @@ class LiveClasses(BaseHandler):
                     q = '''
                         UPDATE eg_zoom_scheduled_live_classes
                         SET last_ping_from_host = NOW() AT TIME ZONE 'UTC'
-                        WHERE ID = $1 AND origin_wl_id = $2 AND scheduler_user_id = $3
+                        WHERE ID = $1 AND origin_wl_id = $2
                         RETURNING zoom_meeting_id;
                         '''
-                    current_zoom_meeting_id = await connection.fetchval(q, live_class_schedule_id, self.eg_hosttable_prefix, self.current_user)
+                    current_zoom_meeting_id = await connection.fetchval(q, live_class_schedule_id, self.eg_hosttable_prefix)
             return self.write_api_response(current_zoom_meeting_id)
 
         elif action == "update_host_join_time":
