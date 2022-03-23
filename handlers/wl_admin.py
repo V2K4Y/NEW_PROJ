@@ -10329,9 +10329,9 @@ class LiveClasses(BaseHandler):
                     q = '''
                         UPDATE eg_zoom_scheduled_live_classes
                         SET host_join_time = NOW() AT TIME ZONE 'UTC'
-                        WHERE ID = $1 AND origin_wl_id = $2 AND scheduler_user_id = $3 AND host_join_time IS NULL;
+                        WHERE ID = $1 AND origin_wl_id = $2 AND host_join_time IS NULL;
                         '''
-                    await connection.execute(q, live_class_schedule_id, self.eg_hosttable_prefix, self.current_user)
+                    await connection.execute(q, live_class_schedule_id, self.eg_hosttable_prefix)
             return self.write_api_response(1)
 
         elif action == "update_dropbox_file_upload_data":
