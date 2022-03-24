@@ -76,7 +76,7 @@ async def main():
         q = '''
             SELECT ID, zoom_account_id, zoom_meeting_id, zoom_meeting_host_email, lecture_name, meeting_scheduled_date, duration_minutes
             FROM eg_zoom_scheduled_live_classes
-            WHERE zoom_account_id IS NOT NULL AND (host_join_time < $1 OR host_explicitly_ended_meeting IS NULL);
+            WHERE zoom_account_id IS NOT NULL AND (host_join_time < $1 AND host_explicitly_ended_meeting IS NULL);
             '''
         db_result_active_meeting_schedules_to_update = await connection.fetch(q, datetime_minimum_allowed)
 
