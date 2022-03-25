@@ -909,6 +909,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *premium_packages
             ]
         },
+        # gyanubhav.in
+        851 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages
+            ]
+        },
         # testgreeks.com
         868 : {
             'allow_only_owned_packs': False,
