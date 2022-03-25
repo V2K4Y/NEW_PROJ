@@ -170,8 +170,13 @@ function submitAllowedLiveClassesCount(obj){
     if (obj.checked){
         live_classes_count = prompt("Enter the parallel live classes count: ");
     }
-    obj.value = live_classes_count;
-    submitForm(obj, true, true);
+    if (!isNaN(live_classes_count)) {
+        obj.value = live_classes_count;
+        submitForm(obj, true, true);
+    } else {
+        alert("Enter numbers only!");
+        submitAllowedLiveClassesCount(obj);
+    }
 }
 
 function submitForm(obj, new_feature=false, allow_opposite=false) {
