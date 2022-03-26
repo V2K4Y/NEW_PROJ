@@ -901,6 +901,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *premium_packages
             ]
         },
+        # jobsaddainstitute.com
+        833 : {
+            'allow_only_owned_packs': True,
+            'exclude_packages': [981],     # Remove 30 days mega pack
+            'package_owned_ranges': [
+                *mega_packages
+            ]
+        },
         # pratiyogita.in
         843 : {
             'allow_only_owned_packs': False,
@@ -960,7 +968,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                     else:
                         allowed_packages = getRange(package_owners[wlc['id']]['package_owned_ranges']) + priviledge_client_packages
                         # Remove excluded packages
-                        allowed_packages = list(filter(lambda x: x not in package_owners[wlc['id']]['exclude_packages'], allowed_packages))
+                    allowed_packages = list(filter(lambda x: x not in package_owners[wlc['id']]['exclude_packages'], allowed_packages))
                 else:
                     allowed_packages = priviledge_client_packages
 
