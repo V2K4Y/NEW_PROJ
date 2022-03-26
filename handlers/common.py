@@ -666,11 +666,8 @@ class LiveClasses(BaseHandler):
 
 class PackageDetails(BaseHandler):
     async def get(self, pack_id):
-        async with self.settings['pool'].acquire() as connection:
-            q = 'SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;'
-            db_result_check_signup_disabled = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_disable_signup')
-        if (self.eg_hosttable_meta['payu_exclusive'] or db_result_check_signup_disabled) and not self.current_user:
-            # For payu_exclusive client, old payment page is used. Hence user should be signed in.
+        if (self.eg_hosttable_meta['payu_exclusive'] or self.eg_hosttable_prefix != self.settings['whitelabel_priviledge_client_id']) and not self.current_user:
+            # For whitelabel clients redirect or payu_exclusive for privilege client redirect user to the standard signup page for signup or login
             url = self.get_login_url()
             next_url = self.request.uri
             url += "?" + urlencode(dict(next=next_url))
