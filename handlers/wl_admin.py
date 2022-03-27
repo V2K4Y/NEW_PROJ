@@ -11630,22 +11630,6 @@ class VideoCoursePackages(BaseHandler):
                 Also do note that we will be directly basing our video delete queries from the ids received in this query.
                 Therefore be very careful while updating this query in future.
 
-                Notes regarding below SQL query design:
-                    1. We have intentionally used "LEFT JOIN" in the 1st query because there can be course with 0 videos in it as a result of 
-                       the feature of deleting videos/course
-
-                    2. In the "WHERE" clause of query defined in variable "q", we have used 2 cases:
-                        > Condition 1: VC.ID = $1 AND NOT EXISTS (%s)
-                            This condition is to make sure that even with 0 videos and we still get the current course information like name, logo, etc because it needs to be sent back by the function "getOwnedVideosUsageInCurrentCourse()".
-                            It was very important to use "AND" with this because, VC.ID = $1 should only be checked when there were no videos because if we check this when there are videos,
-                            then those videos can also come-up which are not owned by client but were present in the course, which is in contradiction to "video_id_sub_query" used in below "Condition 2".
-
-                        > Condition 2: CVM.video_id IN (%s)
-                            This allows to pick all those courses where the current "course_id" videos are being used
-
-                    3. We have used "ARRAY_REMOVE" in 1st query to remove the "NULL" value that will come due to "ARRAY_AGG" when there are no videos to
-                       be retrieved from "eg_video_course_and_video_mapping"
-
                 Disclaimer: The query was originally written to delete video course directly. Then we later modified to delete only the video that is available in the video course.
                             So we added the concept of 2 variables "q_args" and "video_id_sub_query".
                             We tried to include the logic in this only because it was similar to deleting the course and would prevent repeating the code.
@@ -11661,13 +11645,21 @@ class VideoCoursePackages(BaseHandler):
                     q_args.append(video_id)
 
                 q = '''
-                    SELECT VC.ID AS course_id, VC.course_name, VC.course_logo_desktop, VC.course_logo_mobile, ARRAY_REMOVE(ARRAY_AGG(CVM.video_id), NULL) AS video_ids
+                    SELECT VC.ID AS course_id, VC.course_name, VC.course_logo_desktop, VC.course_logo_mobile, ARRAY_AGG(CVM.video_id) AS video_ids
                     FROM eg_video_courses AS VC
-                    LEFT JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
-                    WHERE (VC.ID = $1 AND NOT EXISTS (%s)) OR CVM.video_id IN (%s)
+                    INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
+                    WHERE CVM.video_id IN (%s)
                     GROUP BY VC.ID;
-                    ''' % (video_id_sub_query, video_id_sub_query)
+                    ''' % video_id_sub_query
                 db_result_video_in_courses_usage = await connection.fetch(q, *q_args)
+                if len(db_result_video_in_courses_usage) == 0:
+                    # This condition is to make sure that even with 0 owned videos in the current course, we still get the current course information like name, logo, etc because it needs to be sent back by the function "getOwnedVideosUsageInCurrentCourse()"
+                    q = '''
+                        SELECT VC.ID AS course_id, VC.course_name, VC.course_logo_desktop, VC.course_logo_mobile, ARRAY[]::INT[] AS video_ids
+                        FROM eg_video_courses AS VC
+                        WHERE VC.ID = $1 AND VC.origin_wl_id = $2;
+                        '''
+                    db_result_video_in_courses_usage = await connection.fetch(q, course_id, self.eg_hosttable_prefix)
                 videos_usage_insight = dict()
                 for db_row in db_result_video_in_courses_usage:
                     videos_usage_insight[db_row['course_id']] = {
