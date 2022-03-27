@@ -36,7 +36,7 @@ function updateExistingCoursesCard(page_id) {
     let selcted_l2_id = $(`#existing_courses_L2 option:selected`).val();
     let exam_filter_level = selcted_l2_id ? 2 : (selcted_l1_id ? 1 : (selcted_l0_id ? 0 : null));
     let exam_filter_level_id = selcted_l2_id ? selcted_l2_id : (selcted_l1_id ? selcted_l1_id : selcted_l0_id);
-    let course_name = $("#modal_add_video_from_gallery input[name='video_name']").val().trim();
+    let course_name = $("#card_existing_courses input[name='course_name']").val().trim();
     let request_ds = {
         'action': 'get_existing_courses',
         'page_id': page_id,
