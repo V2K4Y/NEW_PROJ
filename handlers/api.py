@@ -4104,6 +4104,17 @@ async def getPackageDetails(self, version, L3_id):
         db_result_ts_packages = await connection.fetch(q, L3_id)
         self.settings['log'].info(" ## DB_CALL: Getting Pakage information for tagged for L2_id %s." % L3_id)
 
+        q = '''
+            SELECT VC.ID, VC.course_name, VC.course_logo_desktop, VC.course_logo_mobile, VC.orig_price::FLOAT, VC.curr_price::FLOAT, ARRAY_AGG(CDV.ID ORDER BY CVM.ID) AS video_ids, ARRAY_AGG(CDV.video_name ORDER BY CVM.ID) AS video_names, ARRAY_AGG(CDV.duration::FLOAT ORDER BY CVM.ID) AS video_durations, ARRAY_AGG(CDV.dropbox_video_thumbnail_preview_url ORDER BY CVM.ID) AS video_thumbnails, ARRAY_AGG(CVM.is_free IS TRUE ORDER BY CVM.ID) AS video_free_status
+            FROM eg_video_courses AS VC
+            INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
+            INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
+            WHERE VC.origin_wl_id = $1 AND VC.l2_id = $2 AND active
+            GROUP BY VC.ID;
+            '''
+        db_result_video_courses = await connection.fetch(q, self.eg_hosttable_prefix, current_l2_id)
+        self.settings['log'].info(" ## DB_CALL: Getting Video Course Pakage information for tagged for L2_id %s." % L3_id)
+
         db_result_pi_packages = []
         db_result_books = []
         if version == '2':
@@ -4208,7 +4219,7 @@ async def getPackageDetails(self, version, L3_id):
                 pack_type_of_interest = sorted(pack_type_bundle_ids_map.keys())[0]
                 ts_package_bundle_id = pack_type_bundle_ids_map[pack_type_of_interest][0]
 
-    return DS, ts_package_bundle_id, db_result_ts_packages, db_result_pi_packages, db_result_books
+    return DS, ts_package_bundle_id, db_result_ts_packages, db_result_pi_packages, db_result_books, db_result_video_courses
 
 
 class EC_UnlockAjax(BaseHandler):
@@ -4227,13 +4238,14 @@ class EC_UnlockAjax(BaseHandler):
             if db_result:
                 return self.write_api_response("", False, "No packages available")
 
-        DS, ts_package_bundle_id, db_result_ts_packages, db_result_pi_packages, db_result_books = await getPackageDetails(self, version, L3_id)
+        DS, ts_package_bundle_id, db_result_ts_packages, db_result_pi_packages, db_result_books, db_result_video_courses = await getPackageDetails(self, version, L3_id)
         if db_result_ts_packages and self.eg_hosttable_prefix != 123:
             if version == '2':
                 DS['new_multi_type_bundle'] = {
                     'ts_package_bundle_id': ts_package_bundle_id,
                     'pi_packages': [[_['id'], _['pi_sessions_count'], float(_['curr_price']), float(_['orig_price'])] for _ in db_result_pi_packages],
-                    'books': [[_['id'], '%s %s' % (_['book_title'], _['book_subtitle']), float(_['curr_price']), _['all_img_links'], float(_['orig_price'])] for _ in db_result_books]
+                    'books': [[_['id'], '%s %s' % (_['book_title'], _['book_subtitle']), float(_['curr_price']), _['all_img_links'], float(_['orig_price'])] for _ in db_result_books],
+                    'video_course': [[_['id'], _['course_name'], _['course_logo_desktop'], _['course_logo_mobile'], _['orig_price'], _['curr_price'], _['video_ids'], _['video_names'], _['video_durations'], _['video_thumbnails'], _['video_free_status']] for _ in db_result_video_courses]
                 }
                 
             return self.write_api_response(DS)
