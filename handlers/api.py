@@ -4104,40 +4104,41 @@ async def getPackageDetails(self, version, L3_id):
         db_result_ts_packages = await connection.fetch(q, L3_id)
         self.settings['log'].info(" ## DB_CALL: Getting Pakage information for tagged for L2_id %s." % L3_id)
 
-        q = '''
-            SELECT VC.ID, VC.course_name, VC.course_logo_desktop, VC.course_logo_mobile, VC.orig_price::FLOAT, VC.curr_price::FLOAT, ARRAY_AGG(CDV.ID ORDER BY CVM.ID) AS video_ids, ARRAY_AGG(CDV.video_name ORDER BY CVM.ID) AS video_names, ARRAY_AGG(CDV.duration::FLOAT ORDER BY CVM.ID) AS video_durations, ARRAY_AGG(CDV.dropbox_video_thumbnail_preview_url ORDER BY CVM.ID) AS video_thumbnails, ARRAY_AGG(CVM.is_free IS TRUE ORDER BY CVM.ID) AS video_free_status
-            FROM eg_video_courses AS VC
-            INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
-            INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
-            WHERE VC.origin_wl_id = $1 AND VC.l2_id = $2 AND active
-            GROUP BY VC.ID;
-            '''
-        db_result_video_courses = await connection.fetch(q, self.eg_hosttable_prefix, current_l2_id)
-        self.settings['log'].info(" ## DB_CALL: Getting Video Course Pakage information for tagged for L2_id %s." % L3_id)
-
-        db_result_pi_packages = []
-        db_result_books = []
+        db_result_pi_packages, db_result_books, db_result_video_courses = [], [], []
         if version == '2':
-            # Get data for PI packages. PI packages are unique to an exam.
-            # Hence its guaranteed that if multiple come, it will be covering only the current L2.
+            if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                # Get data for PI packages. PI packages are unique to an exam.
+                # Hence its guaranteed that if multiple come, it will be covering only the current L2.
+                q = '''
+                    SELECT PIP.ID, PIP.pi_sessions_count, PIP.curr_price::FLOAT, PIP.orig_price::FLOAT
+                    FROM eg_personal_interview_packages AS PIP
+                    INNER JOIN eg_exams AS L2 ON L2.ID = PIP.l2_id
+                    INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
+                    WHERE L3.ID = $1 AND active
+                    ORDER BY PIP.curr_price;
+                    '''
+                db_result_pi_packages = await connection.fetch(q, L3_id)
+
+                q = '''
+                    SELECT BD.ID, BD.book_title AS book_title, BD.book_subtitle AS book_subtitle, BD.curr_price::FLOAT, BD.orig_price::FLOAT, BD.all_img_links
+                    FROM eg_book_details AS BD
+                    INNER JOIN eg_exams AS L2 ON L2.ID = BD.l2_id
+                    INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
+                    WHERE L3.ID = $1 AND BD.flipkart_pod_status
+                    ORDER BY BD.curr_price;
+                    '''
+                db_result_books = await connection.fetch(q, L3_id)
+
             q = '''
-                SELECT PIP.ID, PIP.pi_sessions_count, PIP.curr_price::FLOAT, PIP.orig_price::FLOAT
-                FROM eg_personal_interview_packages AS PIP
-                INNER JOIN eg_exams AS L2 ON L2.ID = PIP.l2_id
-                INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
-                WHERE L3.ID = $1 AND active
-                ORDER BY PIP.curr_price;
+                SELECT VC.ID, VC.course_name, VC.course_logo_desktop, VC.course_logo_mobile, VC.orig_price::FLOAT, VC.curr_price::FLOAT, ARRAY_AGG(CDV.ID ORDER BY CVM.ID) AS video_ids, ARRAY_AGG(CDV.video_name ORDER BY CVM.ID) AS video_names, ARRAY_AGG(CDV.duration::FLOAT ORDER BY CVM.ID) AS video_durations, ARRAY_AGG(CDV.dropbox_video_thumbnail_preview_url ORDER BY CVM.ID) AS video_thumbnails, ARRAY_AGG(CVM.is_free IS TRUE ORDER BY CVM.ID) AS video_free_status
+                FROM eg_video_courses AS VC
+                INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
+                INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
+                WHERE VC.origin_wl_id = $1 AND VC.l2_id = $2 AND VC.active
+                GROUP BY VC.ID;
                 '''
-            db_result_pi_packages = await connection.fetch(q, L3_id)
-            q = '''
-                SELECT BD.ID, BD.book_title AS book_title, BD.book_subtitle AS book_subtitle, BD.curr_price::FLOAT, BD.orig_price::FLOAT, BD.all_img_links
-                FROM eg_book_details AS BD
-                INNER JOIN eg_exams AS L2 ON L2.ID = BD.l2_id
-                INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
-                WHERE L3.ID = $1 AND BD.flipkart_pod_status
-                ORDER BY BD.curr_price;
-                '''
-            db_result_books = await connection.fetch(q, L3_id)
+            db_result_video_courses = await connection.fetch(q, self.eg_hosttable_prefix, current_l2_id)
+            self.settings['log'].info(" ## DB_CALL: Getting Video Course Pakage information for tagged for L2_id %s." % current_l2_id)
 
     '''
     For priviledge client and edwaar client we are experimenting with sending selective packages. This filtering occurs in below ways:
