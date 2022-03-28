@@ -3139,6 +3139,12 @@ CREATE TABLE eg_global_question_tag_mapping (
     • reference_url             : URL from where the exam date is confirmed
     • event_type                : Id of events name. Events are various phases associated with the exam like 'Application date', 'Payment date', etc
                                   Various exam event types are defined in the 'wl_admin' handler.
+                                    1. Application date      : 1
+                                    2. Payment date          : 2
+                                    3. Admit card date       : 3
+                                    4. Exam date             : 4
+                                    5. Result date           : 5
+
 '''
 eg_exams_calendar = '''
 CREATE TABLE eg_exams_calendar (
