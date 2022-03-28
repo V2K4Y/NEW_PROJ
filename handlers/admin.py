@@ -2900,12 +2900,9 @@ class AndroidSocialLoginCredentials(BaseHandler):
                     else:
                         social_signin_credentials = escape.json_decode(social_signin_credentials)
                         # Checking whether fb_app_id present and is empty
-                        if ("fb_app_id" in social_signin_credentials and (social_signin_credentials["fb_app_id"] == '')):
-                            current_login_status['fb'] = False
-
+                        current_login_status['fb'] = social_signin_credentials.get('fb_app_id', '') != ''
                         # Checking whether google_client_id is present and is empty
-                        if ("google_client_id" in social_signin_credentials and (social_signin_credentials["google_client_id"]) == '' ):
-                            current_login_status['google'] = False
+                        current_login_status['google'] = social_signin_credentials.get('google_client_id', '') != ''
                     response_ds.append([res['id'], res['package_name'], current_login_status])
                 return self.write_api_response(response_ds)
 
