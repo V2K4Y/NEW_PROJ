@@ -61,13 +61,11 @@
 		}
 		$scope.signupWithoutVerification = function () {
 			$scope.otp_data.error = "";
-			$scope.signup_ = 1;
 			phone_no = $scope.phone_no;
 			let signup_data = userAllSignUpDetails();
 			if ($scope.password == $scope.confirm_password) {
 				var req = {method: 'POST',url: "/api/v2/auth/signup/st1",data:signup_data,headers:{'Content-Type':'application/x-www-form-urlencoded'}};
-				$http(req).then(function(response) {
-					$scope.signup_ = 0;
+				let promise = $http(req).then(function(response) {
 					if (response.data.status) {
 						$scope.otp_data = response.data.result;
 						if ($scope.otp_data.data == 1) {
@@ -93,11 +91,13 @@
 					}
 					else {
 						$scope.otp_data.error = response.data.msg;
+						$scope.signup_ = 0;
 					}
 				},
 	            function(error) {
 	                console.log("Something went wrong! Please try again later!");
 	            });
+			return promise;
 			}
 		}
 
@@ -188,7 +188,7 @@
 					}
 				});
 				let req = {method:'POST', url:"/api/v2/auth/signup/st1?action=signup_verify_email", data:formData, headers:{'Content-Type': undefined }};
-				$http(req).then(function(response) {
+				let promise = $http(req).then(function(response) {
 					if (response.data.status) {
 						$(".Ts_email_verification").show();
 						$(".Ts_loginPage").hide()
@@ -200,6 +200,7 @@
 				function(error) {
 					console.log("Something went wrong! Please try again later!");
 				});
+				return promise;
 			}
 		}
 
@@ -250,7 +251,7 @@
 					}
 				});
 				let req = {method:'POST', url:"/api/v2/auth/signup/st1?action=signup_verify_mobile", data:formData, headers:{'Content-Type': undefined }};
-				$http(req).then(function(response) {
+				let promise = $http(req).then(function(response) {
 					if (response.data.status) {
 						$(".Ts_mobile_verification").show();
 						$(".Ts_loginPage").hide();
@@ -262,6 +263,7 @@
 				function(error) {
 					console.log("Something went wrong! Please try again later!");
 				});
+				return promise;
 			}
 		}
 
@@ -345,13 +347,20 @@
 		}
 
 		$scope.signup = function () {
+			$scope.signup_ = 1;
 			if ($scope.client_configurations.enabled_mymaxacademy) {
-				$scope.signupVerifyMobile();
+				$scope.signupVerifyMobile().then(function () {
+					$scope.signup_ = 0;
+				});
 			} else {
 				if ($scope.email != '' && $scope.email != undefined) {
-					$scope.signupVerifyEmail();
+					$scope.signupVerifyEmail().then(function () {
+						$scope.signup_ = 0;
+					});
 				} else {
-					$scope.signupWithoutVerification();
+					$scope.signupWithoutVerification().then(function () {
+						$scope.signup_ = 0;
+					});
 				}
 			}
 		}

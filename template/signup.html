@@ -241,7 +241,7 @@
 										</div>
 										<button type="submit" class="btn ts_log_btn" ng-disabled="!enableSignupButton()" ng-bind="vernacularStaticTextContent['sign_up']"><span class="rotate_icon" ng-hide="signup_ == 0"><i class="fa fa-spinner" aria-hidden="true"></i></span></button>
 									</form>
-									<form class="ts_lgForm" name="sign_up_user" ng-show="signup_process < 2 && hostName == 'recruitment.edugorilla.com'" ng-submit="signupWithoutVerification()">
+									<form class="ts_lgForm" name="sign_up_user" ng-show="signup_process < 2 && hostName == 'recruitment.edugorilla.com'" ng-submit="signup()">
 										<div class="form-group">
 											<input type="text" pattern="[A-Za-z. ]{1,80}" name="full_name" ng-model="full_name" value="{{!full_name}}" autocomplete="full_name" class="form-control" placeholder="Full Name*" required>
 										</div>
@@ -286,7 +286,7 @@
 												</div>
 											</div>
 										</div>
-										<button type="submit" class="btn ts_log_btn" ng-disabled="((signup_ == 1 || !full_name || !phone_no || !email || !password || !confirm_password || (password !== confirm_password) || !clg_name) ? true : false)"><span ng-bind="vernacularStaticTextContent['sign_up']"></span><span class="rotate_icon" ng-hide="signup_ == 0"><i class="fa fa-spinner" aria-hidden="true"></i></span></button>
+										<button type="submit" class="btn ts_log_btn" ng-disabled="!enableSignupButton()"><span ng-bind="vernacularStaticTextContent['sign_up']"></span><span class="rotate_icon" ng-hide="signup_ == 0"><i class="fa fa-spinner" aria-hidden="true"></i></span></button>
 									</form>
 									<span class="ts_lg_text ts_lgAccText"><span ng-bind="vernacularStaticTextContent['have_acc']"></span><a target="_self" ng-href="{{! createLogin() }}" ng-bind="vernacularStaticTextContent['login']"></a></span>
 								</div>
