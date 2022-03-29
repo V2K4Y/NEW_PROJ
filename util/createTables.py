@@ -1148,6 +1148,9 @@ Column details:
                                 its reference as well for later internal use if needed.
     • share_with_other_domains: When videos are marked to be shared with other domains then it can be accessed. Otherwise only those videos can
                                 be accessed by domains if they have ownership over it.
+    • total_views             : Total number of times the video has been played. Currently we are calculating this using number of times the play URL was
+                                retrieved from the server. All client devices are created such that they ask for video play URL only when its getting played.
+                                Also this count is not increased when videos are played from wl_admin. Its only increased when videos are played on client devices.
 '''
 eg_video_courses_dropbox_videos = '''
 CREATE TABLE eg_video_courses_dropbox_videos (
@@ -1166,6 +1169,7 @@ CREATE TABLE eg_video_courses_dropbox_videos (
     l2_id INTEGER,
     linked_live_class_schedule_id INTEGER,
     question_topic_tag_id INTEGER,
+    total_views INTEGER NOT NULL DEFAULT 0,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID),

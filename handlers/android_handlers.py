@@ -654,8 +654,8 @@ class GenericHandler(BaseHandler):
                     data = {
                         "path": db_row_dropbox_data['dropbox_recorded_video_path']
                     }
-                    resp = await session.post(url, json=data, headers=req_headers)
-                    resp_json = await resp.json()
+                    async with session.post(url, json=data, headers=req_headers) as resp:
+                        resp_json = await resp.json()
                 url_info = {
                     'duration_seconds': video_duration_seconds,
                     'container_format': video_container_format,
@@ -703,26 +703,37 @@ class GenericHandler(BaseHandler):
                         user_has_subscription = await connection.fetchval(q, course_id, self.current_user)
                         if not user_has_subscription:
                             return self.write_api_response("", False, "Video is not free and you don't have the subscription to play.")
-                # Get temporary share link for the video
-                async with aiohttp.ClientSession() as session:
-                    url = "https://api.dropboxapi.com/2/files/get_temporary_link"
-                    req_headers = {
-                        'Authorization': 'Bearer %s' % db_row_dropbox_data['dropbox_live_class_video_upload_access_token']
-                    }
-                    data = {
-                        "path": db_row_dropbox_data['dropbox_video_path']
-                    }
-                    resp = await session.post(url, json=data, headers=req_headers)
-                    resp_json = await resp.json()
-                url_info = {
-                    'duration_seconds': db_row_dropbox_data["duration"],
-                    'container_format': db_row_dropbox_data['dropbox_video_path'].rsplit(".", 1)[1],
-                    'temp_link': resp_json['link'],
-                    'start_time': start_time
+            # Get temporary share link for the video
+            async with aiohttp.ClientSession() as session:
+                url = "https://api.dropboxapi.com/2/files/get_temporary_link"
+                req_headers = {
+                    'Authorization': 'Bearer %s' % db_row_dropbox_data['dropbox_live_class_video_upload_access_token']
                 }
-                encoded_info = base64.b64encode(escape.json_encode(url_info).encode("utf-8")).decode("utf-8")
-                url = "%s/static/media/dropbox_live_class_recording_player_android_webview.html?digest=%s" % (self.eg_hosttable_meta['fqdn'], encoded_info)
-                return self.write_api_response(url)
+                data = {
+                    "path": db_row_dropbox_data['dropbox_video_path']
+                }
+                async with session.post(url, json=data, headers=req_headers) as resp:
+                    resp_json = await resp.json()
+            # Update database with video play count if the share URL was successfully generated, because in case of api errors it will prevent wrongful increment.
+            # We an consider getting URL as a temporary good measure of the play count because all the client devices are created such that they ask for video play URL only when its getting played.
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        UPDATE eg_video_courses_dropbox_videos
+                        SET total_views = total_views + 1
+                        WHERE ID = $1;
+                        '''
+                    await connection.execute(q, video_id)
+            # Encode information in URL and send back the response
+            url_info = {
+                'duration_seconds': db_row_dropbox_data["duration"],
+                'container_format': db_row_dropbox_data['dropbox_video_path'].rsplit(".", 1)[1],
+                'temp_link': resp_json['link'],
+                'start_time': start_time
+            }
+            encoded_info = base64.b64encode(escape.json_encode(url_info).encode("utf-8")).decode("utf-8")
+            url = "%s/static/media/dropbox_live_class_recording_player_android_webview.html?digest=%s" % (self.eg_hosttable_meta['fqdn'], encoded_info)
+            return self.write_api_response(url)
 
         elif action == 'get_video_course_details_for_multi_course_dashboard_ui':
             if not self.current_user:
@@ -739,8 +750,8 @@ class GenericHandler(BaseHandler):
                     ORDER BY VC.date_created DESC;
                     '''
                 db_result_video_course_details = await connection.fetch(q, self.eg_hosttable_prefix, course_ids)
-                response_ds = [[db_row['id'], db_row['course_name'], db_row['course_logo_mobile'], db_row['total_videos']] for db_row in db_result_video_course_details]
-                return self.write_api_response(response_ds)
+            response_ds = [[db_row['id'], db_row['course_name'], db_row['course_logo_mobile'], db_row['total_videos']] for db_row in db_result_video_course_details]
+            return self.write_api_response(response_ds)
 
         else:
             return self.write_api_response("", False, "Invalid action")
