@@ -15,12 +15,14 @@
 		//Checking if the client is priveleged client or not
 		$scope.is_priveledged_client = WHITELABEL_PRIVILEDGE_CLIENT;
 		$scope.client_configurations = {
+			"whitelabel_privilage_client": $scope.hostName == "testseries.edugorilla.com",
 			"enabled_exam_campuscredentials": $scope.hostName === "exam.campuscredentials.com",
 			"enabled_testguruonline": $scope.hostName === "testguruonline.com",
 			"enabled_dpsfarrukhabad": $scope.hostName === "elearn.dpsfarrukhabad.org",
 			"enabled_eepltest": $scope.hostName === "eepltest.in",
 			"enabled_dishahub": $scope.hostName === "dishahub.com",
-			"enabled_gyanubhav": $scope.hostName === "gyanubhav.in"
+			"enabled_gyanubhav": $scope.hostName === "gyanubhav.in",
+			"enabled_mymaxacademy": $scope.hostName === "mymaxacademy.com"
 		}	
         $scope.hide_text = ["app.onlinepcmb.com", "testseries.iitianschoice.com", "testseries.gameacademy.in"].includes($scope.hostName);
         $scope.custom_vernacular_text = "testseries.ugcnetcoaching.in" === $scope.hostName;
@@ -62,7 +64,7 @@
 				net_time --;
 			}, 1000);
 		}
-		$scope.signup = function () {
+		$scope.signupWithoutVerification = function () {
 			$scope.otp_data.error = "";
 			$scope.signup_ = 1;
 			phone_no = $scope.phone_no;
@@ -214,6 +216,68 @@
 			return signup_data
 		}
 
+		$scope.signupVerifyEmail = function () {
+			if (($scope.password == $scope.confirm_password) && ($scope.email != '')) {
+				let signup_data = userAllSignUpDetails();
+				let formData = new FormData();
+				$.each(signup_data, function(key, value) {
+					if (key == "custom_fields"){
+						formData.append(key, JSON.stringify(value));
+					}
+					else{
+						formData.append(key, value);
+					}
+				});
+				let req = {method:'POST', url:"/api/v2/auth/signup/st1?action=signup_verify_email", data:formData, headers:{'Content-Type': undefined }};
+				$http(req).then(function(response) {
+					if (response.data.status) {
+						$(".Ts_email_verification").show();
+						$(".Ts_loginPage").hide()
+					}
+					else {
+						$scope.otp_data.error = response.data.msg;
+					}
+				},
+				function(error) {
+					console.log("Something went wrong! Please try again later!");
+				});
+			}
+		}
+
+		$scope.signupVerifyEmailOtp = function () {
+			let otp =  $(".email_verification_code").val();
+			let login_data = {
+				"password": $scope.password,
+				"username": $scope.email
+			}
+			let formData = new FormData();
+			formData.append('otp', otp)
+			let req = {method: 'POST', url: "/api/v2/auth/signup/st1?action=signup_verify_email_otp", data:formData, headers:{'Content-Type': undefined }};
+			$http(req).then(function(response) {
+				if (response.data.status) {
+					let req = {method:'POST',url:"/api/v1/auth/login", data:login_data, headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
+					$http(req).then(function(response) {
+						let auth_type = "signup";
+						if (response.data.status) {
+							notify_mo_engage_user_login_signup(auth_type, "edugorilla", true);
+						}
+						else {
+							notify_mo_engage_user_login_signup(auth_type, "edugorilla", false, response.data.msg);
+						}
+					},
+					function(error) {
+						console.log("Something went wrong in auto login after signup! Please try again later!");
+					});
+				}
+				else {
+					$scope.wrong_otp = "Invalid OTP!";
+				}
+			},
+			function(error) {
+				console.log("Something went wrong! Please try again later!");
+			});
+		}
+
 		$scope.signupVerifyMobile = function () {
 			if ($scope.password == $scope.confirm_password) {
 				let signup_data = userAllSignUpDetails();
@@ -243,7 +307,7 @@
 		}
 
 		$scope.signupVerifyMobileOtp = function () {
-			let otp =  $(".verification_code").val();
+			let otp =  $(".mobile_verification_code").val();
 			let formData = new FormData();
 			formData.append('otp', otp)
 			let req = {method: 'POST', url: "/api/v2/auth/signup/st1?action=signup_verify_mobile_otp", data:formData, headers:{'Content-Type': undefined }};
@@ -319,6 +383,18 @@
             function(error) {
                 console.log("Something went wrong! Please try again later!");
             });
+		}
+
+		$scope.signup = function () {
+			if ($scope.client_configurations.enabled_mymaxacademy) {
+				$scope.signupVerifyMobile();
+			} else {
+				if ($scope.email != '' && $scope.email != undefined) {
+					$scope.signupVerifyEmail();
+				} else {
+					$scope.signupWithoutVerification();
+				}
+			}
 		}
 		// function to decode and get query argument in url based on key, if present
 		function getUrlArgument(arg) {
