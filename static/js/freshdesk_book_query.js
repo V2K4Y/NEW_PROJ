@@ -1,7 +1,13 @@
 let BOOK_TITLE = "";  
 let BOOK_ID = "";  
 let BOOK_SUBTITLE = "";
+MathJax = {
+    chtml: {
+        displayAlign: 'left',        // default for indentalign when set to 'auto'
+    }
+};
 window.onload = init();
+
 
 function init() {
     urlParams = new URLSearchParams(window.location.search);
@@ -67,20 +73,20 @@ function getQuestionString() {
     let question_number = $("#question_numbers").val();
     let test_id = $("#chapter_name").val();
     let total_questions = $("#available_questions").html();
-    if (!question_number || question_number > total_questions){
+    if (!question_number || question_number > total_questions) {
         $("#question_string").html("Enter Valid Question Number");
         return;
     }
-    if($('#chapter_name').val()){
-        $.get(url, {"question_number": question_number, 'book_id': BOOK_ID, 'test_id': test_id}, function(resp){
-            if (resp.status){
-                if(resp.result.data){
+    if($('#chapter_name').val()) {
+        $.get(url, {"question_number": question_number, 'book_id': BOOK_ID, 'test_id': test_id}, function(resp) {
+            if (resp.status) {
+                if(resp.result.data) {
                     let resp_data = resp.result.data;
                     $("#sec_id").val(resp_data[0]);
                     $("#q_id").val(resp_data[1]);
                     $("#question_string").html(resp_data[2]);
-                }
-                else{
+                    MathJax.typesetPromise();
+                } else {
                     $("#question_string").html("Enter Valid Question Number");
                 }
             }
