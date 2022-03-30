@@ -624,15 +624,10 @@ class ManageBookOperations(BaseHandler):
                 tests_data_dict = escape.json_decode(tests_data_dict_str)
                 book_id = int(tests_data_dict['book_id'])
                 tests_data = tests_data_dict['tests_data']
-                test_ids = [int(test_id) for test_id in tests_data.keys()]
-                data = list()
-                for test_id in tests_data:
-                    chapter_name = tests_data[test_id]['chapter_name']
-                    l3_id = tests_data[test_id]['l3_id']
-                    l3_name = tests_data[test_id]['l3_name']
-                    generate_status = tests_data[test_id]['generate_status']
-                    test_id = int(test_id)
-                    data.append([book_id, l3_id, l3_name, test_id, chapter_name, generate_status])
+                test_ids, data = [], []
+                for test_details in tests_data:
+                    test_ids.append(test_details[2])
+                    data.append([book_id, *test_details])
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
                         q = '''
