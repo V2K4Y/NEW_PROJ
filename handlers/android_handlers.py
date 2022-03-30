@@ -311,7 +311,8 @@ class AppFeatureAndFeatureStatus(BaseHandler):
             'ft_allow_live_class_recording': False,
             # TODO: Temporarily having key "video_course_id" in the API for backward comptaibility of old apps. Remove once force update has been sent.
             'video_course_id': None,
-            'video_course_ids': []
+            'video_course_ids': [],
+            'tests_available': False
         }
 
         async with self.settings['pool'].acquire() as connection:
@@ -400,6 +401,18 @@ class AppFeatureAndFeatureStatus(BaseHandler):
                 # TODO: Temporarily having key "video_course_id" in the API for backward comptaibility of old apps. Remove once force update has been sent.
                 response_ds['video_course_id'] = await connection.fetchval(q, self.eg_hosttable_prefix, app_active_l2_id)
                 response_ds['video_course_ids'] = [vdco_id['id'] for vdco_id in await connection.fetch(q, self.eg_hosttable_prefix, app_active_l2_id)]
+
+            if app_active_l2_id:
+                q = '''
+                    SELECT COUNT(1) FROM eg_tests AS L5
+                    INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
+                    INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                    INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
+                    INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L4.exam_id
+                    WHERE ETM.visibility = 9 AND L4.exam_id = $1;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                db_result_total_test = await connection.fetchval(q, app_active_l2_id)
+                response_ds['tests_available'] = db_result_total_test > 0
 
         self.write_api_response(response_ds)
 
