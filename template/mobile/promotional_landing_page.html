@@ -591,9 +591,7 @@
 					<div class="content" style="margin-top: 22% !important;">
 						<ul class="l1sub" id="l1sub"
 							style="display: block;margin-bottom:0 !important;padding-bottom:10px">
-							<li class="l2 d" onclick="choosetwo(this)"
-								ng-repeat="l2Data in currentL1Data[currentL1OngoingIndex].L2"
-								ng-click="fetchL2_L5ExamData(l2Data);">
+							<li class="l2 d" onclick="choosetwo(this)" ng-repeat="l2Data in currentL1Data[currentL1OngoingIndex].L2" ng-if="l2Data[2]" ng-click="fetchL2_L5ExamData(l2Data);">
 								<span href="#menu2" data-toggle="tab" ng-bind="l2Data[0]"></span>
 							</li>
 							<div class="morel2" id="more" style="display:none">

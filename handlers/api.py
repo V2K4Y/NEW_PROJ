@@ -57,14 +57,14 @@ async def L2Details(pool, eg_hosttable_prefix, L1_id, L2_ids=None):
             L2_ids = [x['id'] for x in await connection.fetch(q, L1_id)]
 
         q = '''
-            SELECT L2.ID, COALESCE(LL2.exam_name, L2.exam_name) AS exam_name, L2.image_url, COUNT(1) AS total
+            SELECT L2.ID, COALESCE(LL2.exam_name, L2.exam_name) AS exam_name, L2.image_url, COUNT(ET.ID) AS total
             FROM eg_exams AS L2
             INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
-            INNER JOIN eg_sections AS L4 ON L4.exam_id=L2.ID
-            INNER JOIN eg_%s_section_subscription AS SS ON SS.ID=L4.ID
-            INNER JOIN eg_tests AS ET ON ET.section_ID=L4.ID
-            INNER JOIN eg_test_meta AS ETM ON ETM.ID=ET.ID
-            WHERE ETM.visibility=9 AND L4.exam_id=ANY($1::int[])
+            LEFT JOIN eg_sections AS L4 ON L4.exam_id = L2.ID
+            LEFT JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
+            LEFT JOIN eg_tests AS ET ON ET.section_ID = L4.ID
+            LEFT JOIN eg_test_meta AS ETM ON ETM.ID=ET.ID AND ETM.visibility = 9
+            WHERE L2.ID = ANY($1::INT[])
             GROUP BY L2.ID, LL2.ID
             ORDER BY LL2.popularity;
             ''' % (eg_hosttable_prefix, eg_hosttable_prefix)

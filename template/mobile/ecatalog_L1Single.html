@@ -54,7 +54,7 @@
 				</div>
 				<div class="col-xs-12">
 					<ul class="Mob_slctExam_list">
-						<li class="Mob_slctExam_Name" ng-repeat="x in allData" ng-init="($index==0)?show=true:show=false" ng-class="(show==true)?'active':''"><a href="javascript:void(0);" ng-click="show=!show"><span ng-bind="x[0]" title="{{!x[0]}}"></span><i class="fa" ng-class="(show==true)?'fa-angle-down':'fa-angle-right'" aria-hidden="true"></i></a>
+						<li class="Mob_slctExam_Name" ng-repeat="x in allData" ng-if="x[2]" ng-init="($index==0)?show=true:show=false" ng-class="(show==true)?'active':''"><a href="javascript:void(0);" ng-click="show=!show"><span ng-bind="x[0]" title="{{!x[0]}}"></span><i class="fa" ng-class="(show==true)?'fa-angle-down':'fa-angle-right'" aria-hidden="true"></i></a>
 				   			<div class="Mob_slctExam_list_explore" ng-show="show">
 				   				<div class="Mob_slctExam_detail">
 				   					<p class="Mob_slctExam_nob" ng-bind="x[2]+' Tests'"></p>
