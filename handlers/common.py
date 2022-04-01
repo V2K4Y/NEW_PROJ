@@ -184,10 +184,10 @@ class ECatalog_L1Single(BaseHandler):
                     INNER JOIN eg_exams AS L1 ON L0.ID = L1.parent_id
                     INNER JOIN eg_%s_exam_subscription AS EES_L1 ON EES_L1.ID = L1.ID
                     INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.id
-                    INNER JOIN eg_sections AS L4 ON L4.exam_id = L2.id
-                    INNER JOIN eg_tests AS L5 ON L5.section_id = L4.id
-                    INNER JOIN eg_test_meta AS L5_META ON L5_META.id = L5.id
-                    WHERE L1.id = $1 AND L5_META.visibility=9
+                    LEFT JOIN eg_sections AS L4 ON L4.exam_id = L2.id
+                    LEFT JOIN eg_tests AS L5 ON L5.section_id = L4.id
+                    LEFT JOIN eg_test_meta AS L5_META ON L5_META.id = L5.id
+                    WHERE L1.id = $1 AND L5_META.visibility = 9
                     GROUP BY L0.ID, L0.exam_name, L1.exam_name, EES.exam_name, EES_L1.exam_name;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res = await connection.fetchrow(q, int(L1_id))
