@@ -5,8 +5,9 @@ import GibbonLandingPageHome from './pages/homepage/mobile/GibbonLandingPageHome
 import DesktopGibbonLandingPageHome from './pages/homepage/desktop/DesktopGibbonLandingPageHome';
 import LandingPageFormSubmitted from './pages/general_components/mobile/LandingPageFormSubmitted';
 import DesktopLandingPageFormSubmitted from './pages/general_components/desktop/DesktopLandingPageFormSubmitted';
-import DesktopCoachingLandingPageHome from './pages/coaching/desktop/DesktopCoachingLandingPageHome'
-import CoachingLandingPageHome from './pages/coaching/mobile/CoachingLandingPageHome'
+import DesktopCoachingLandingPageHome from './pages/coaching/desktop/DesktopCoachingLandingPageHome';
+import CoachingLandingPageHome from './pages/coaching/mobile/CoachingLandingPageHome';
+import SchoolLandingPageHome from './pages/school/mobile/SchoolLandingPageHome';
 
 class App extends Component {
   constructor() {
@@ -39,6 +40,7 @@ class App extends Component {
             <Route path='/' element={<GibbonLandingPageHome />} />
             <Route path='/submitted' element={<LandingPageFormSubmitted />} />
             <Route path='/coaching' element={<CoachingLandingPageHome />} />
+            <Route path='/school' element={<SchoolLandingPageHome />} />
           </Routes>
         </Router>
       );
