@@ -1,15 +1,11 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap');
-
-.mobile_coaching_demo_button{
+.mobile_coaching_demo_button {
     border: none !important;
     background: #F0512C !important;
     border-radius: 7px !important;
-    margin-top: 4em;
+    margin-top: 2em;
     margin-left: 25%;
     width: 50%;
-    padding:0.4em 0.8em 0.4em 0.8em!important;
-    font-family: Poppins;
+    padding: 0.4em 0.6em 0.4em 0.6em !important;
 }
 
 .mobile_coaching_button_content {
@@ -17,10 +13,10 @@
     font-size: 1em !important;
     color: #FFFFFF;
     text-align: center;
-    font-family: Poppins;
 }
-.form_modal_logo{
-    width:30%;
-    height:auto;
-    margin-left:34%
+
+.form_modal_logo {
+    width: 30%;
+    height: auto;
+    margin-left: 34%
 }

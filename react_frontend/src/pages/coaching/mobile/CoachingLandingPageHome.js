@@ -1,4 +1,3 @@
-import React from "react";
 import Header from "../../general_components/mobile/Header";
 import CoachingBookDemo from "../../coaching/mobile/CoachingBookDemo";
 import ScrollerSolution from "../../general_components/mobile/ScrollerSolution";
@@ -14,7 +13,7 @@ import Footer from '../../general_components/mobile/Footer';
 
 function CoachingLandingPageHome() {
     return (
-        <div className="home_container" >
+        <div className="container_fluid home_container" >
             <Header />
             <CoachingBookDemo />
             <CoachingTrustedBy />
