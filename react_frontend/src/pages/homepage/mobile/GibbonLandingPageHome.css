@@ -3,7 +3,6 @@
 
 .home_container {
     font-family: Poppins;
-    -webkit-text-size-adjust: none;
 }
 
 .heading {
@@ -16,38 +15,37 @@
     margin-bottom: -2%;
 }
 
-.changing_img_grid_container {
-    display: grid;
-    grid-template-columns: 60% 40%;
-    padding: 3%;
-    grid-gap: 0px;
-}
-
-.changing_img_grid_item {
-    text-align: left;
-    font-style: normal;
-    font-weight: 700;
-    font-size: 5vw;
-    color: #2B5AA9;
-}
-
-.brand_img_container {
+.talk_to_expert_container {
     align-items: center;
-    height: 9rem;
+    margin-bottom: 5%;
+    margin-top: 5%;
+    margin-left: 15%;
+    margin-right: 15%;
+}
+
+.talk_to_expert_text {
+    background: #F0512C;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 8vw;
+    color: #FFFFFF;
     text-align: center;
+    padding-top: 3%;
+    padding-bottom: 3%;
+    padding-left: 10%;
+    padding-right: 10%;
 }
 
-.Brand_img {
-    height: auto;
-    width: auto;
-    max-width: 100%;
-    max-height: 100%;
-}
-
-.under_line {
+.get_started_text {
+    color: #F0512C;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 8vw;
+    text-align: center;
+    padding-left: 10%;
+    padding-right: 10%;
     text-decoration: underline;
-    -webkit-text-decoration-color: #929292;
-    text-decoration-color: #929292;
-    -webkit-text-decoration-style: wavy;
-    text-decoration-style: wavy;
+    text-underline-position: under;
+    text-decoration-thickness: 13%;
+    margin-bottom: 2%;
 }
