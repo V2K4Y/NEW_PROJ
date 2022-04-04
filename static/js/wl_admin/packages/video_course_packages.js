@@ -966,7 +966,7 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                         <td>${idx + 1}</td>
                         <td>${row[1]}</td>
                         <td>${new Date(row[3] * 1000).toISOString().substr(11, 8)}</td>
-                        <td><input type="checkbox" value="1" ${row[5] ? "checked" : ""} disabled></td>
+                        <td><input type="checkbox" value="1" ${row[5] ? "checked" : ""} onclick="changeVideoStatusToPaidOrFree(this, ${course_id}, ${row[0]})"></td>
                         <td>${showFormattedDate(row[4], true)}</td>
                         <td>
                             <div class="img_loading_background">
@@ -1049,6 +1049,29 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
         alert("Server side error");
     }).always(function () {
         toggleLoadAnimation(html_btn_node, "off");
+    })
+}
+
+function changeVideoStatusToPaidOrFree(element, course_id, video_id) {
+    $(element).prop('disabled', true);
+    let url = "/wl_admin/packages/video_course_packages";
+    let request_ds = {
+        'action': 'change_video_status_paid_or_free',
+        'is_free': element.checked ? 1 : 0,
+        'course_id': course_id,
+        'video_id': video_id
+    }
+
+    $.post(url, request_ds, function (resp) {
+        if (resp.status) {
+            alert("Successfully Updated");
+        } else {
+            alert(resp.msg);
+            $(element).prop('checked', !element.checked);
+        }
+        $(element).prop('disabled', false);
+    }).fail(function () {
+        alert("Server side error");
     })
 }
 

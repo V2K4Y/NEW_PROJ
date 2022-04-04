@@ -11873,5 +11873,21 @@ class VideoCoursePackages(BaseHandler):
 
             return self.write_api_response(1)
 
+        elif action == "change_video_status_paid_or_free":
+            course_id = int(self.get_body_argument('course_id'))
+            video_id = int(self.get_body_argument('video_id'))
+            is_free = int(self.get_body_argument("is_free")) == 1
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        UPDATE eg_video_course_and_video_mapping
+                        SET is_free = $1
+                        WHERE course_id = $2 AND video_id = $3;
+                        '''
+                    await connection.execute(q, is_free, course_id, video_id)
+
+            return self.write_api_response(1)
+
         else:
             return self.write_api_response("", False, "Invalid action")
