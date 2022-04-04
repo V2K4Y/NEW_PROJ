@@ -1,5 +1,5 @@
-
-:root {
+/* The column-gap CSS property sets the size of the gap (gutter) between an element's columns. */
+*/:root {
     --gutter: 10px;
 }
 
@@ -79,7 +79,8 @@ ul {
     margin-bottom: 4%;
     color: #ffff
 }
-.scroller_heading{
+
+.scroller_heading {
     font-weight: 600;
     font-size: 5vw;
     color: #404040;
@@ -112,55 +113,9 @@ ul {
     height: auto;
 }
 
-.scroller_top_heading_container {
-    font-style: normal;
-    font-weight: 600;
-    font-size: 3vw;
-    text-align: center;
-    margin-bottom: 10%;
-    margin-top: 10%;
-}
-
-.heading2 {
-    color: #030303;
-    font-size: 5.3vw;
-    font-weight: 600;
-    line-height: 1.5em;
-}
-
-.heading2_red {
-    color: #F0512C;
-}
-
 .heading1 {
     font-size: 1.2em;
     color: #F0512C;
     font-weight: 600;
     text-align: center;
-}
-
-.text_underline {
-    color: #F0512C;
-    text-decoration: underline;
-    text-decoration-color: #929292;
-    text-decoration-style: wavy;
-}
-
-.arrow {
-    box-sizing: border-box;
-    height: 8vw;
-    width: 8vw;
-    border-style: solid;
-    border-color: #787878;
-    border-width: 0px 1px 1px 0px;
-    transform: rotate(45deg);
-    transition: border-width 150ms ease-in-out;
-}
-
-.container_arrow {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 5%;
-    margin-top: 5%;
 }
