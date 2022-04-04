@@ -15,13 +15,11 @@ class SchoolBookDemo extends Component {
                         <span style={{ fontSize: "1.2em" }}>Future-Ready With Gibbon</span>
                     </p>
                     <img src={Figure} alt='figure' width="100%" />
-                </div>
-                <div className="col-12">
                     <CoachingFormPopupButton
                         button_text="schedule A Demo" />
-                </div>
-                <div className="col-12 school_arrow_container">
-                    <div className="school_arrow"></div>
+                    <div className="school_arrow_container">
+                        <a href="#educators" className="school_arrow"></a>
+                    </div>
                 </div>
             </div>
         )

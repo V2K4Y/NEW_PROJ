@@ -60,13 +60,9 @@ class CoachingBookDemo extends Component {
                         <span style={{ fontSize: "1.2em" }}>Earn Up To 3 Lakh+ Per Month With Gibbon</span>
                     </p>
                     <img src={Figure} alt='figure' width="100%" />
-                </div>
-                <div className="col-12">
                     <CoachingFormPopupButton />
-                </div>
-                <div className="col-12">
-                    <div className="container_arrow" style={{ marginTop: "3%", marginBottom: "3%" }}>
-                        <div className="arrow"></div>
+                    <div className="coaching_arrow_container">
+                        <a href="#educators" className="coaching_arrow"></a>
                     </div>
                 </div>
             </div>

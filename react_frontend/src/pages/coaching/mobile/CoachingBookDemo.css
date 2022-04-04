@@ -14,3 +14,21 @@
     margin-bottom: 0.2em;
     margin-left: 0.3em;
 }
+.coaching_arrow_container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 7%;
+    margin-top: 7%;
+}
+
+.coaching_arrow {
+    box-sizing: border-box;
+    height: 2em;
+    width: 2em !important;
+    border-style: solid;
+    border-color: #787878;
+    border-width: 0px 1px 1px 0px;
+    transform: rotate(45deg);
+    transition: border-width 150ms ease-in-out;
+}
