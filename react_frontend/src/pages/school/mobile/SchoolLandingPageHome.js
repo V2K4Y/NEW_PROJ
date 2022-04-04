@@ -3,6 +3,10 @@ import './SchoolLandingPageHome.css';
 import SchoolBookDemo from './SchoolBookDemo';
 import CoachingTrustedBy from "../../coaching/mobile/CoachingTrustedBy";
 import ScrollerSolution from '../../general_components/mobile/ScrollerSolution';
+import CoachingEducators from '../../coaching/mobile/CoachingEducators';
+import VedioSection from '../../general_components/mobile/VedioSection';
+import ExplainedCardShow from '../../general_components/mobile/ExplainedCardShow';
+import FeaturedIn from '../../general_components/mobile/FeaturedIn'
 
 function SchoolLandingPageHome() {
     return (
@@ -21,8 +25,12 @@ function SchoolLandingPageHome() {
                 content_5="Get your School Future-Ready & reach out to the mass audience even while you sleep!"
                 image_6="scroller6_2.png"
             />
-
-
+            <CoachingEducators />
+            <VedioSection />
+            <FeaturedIn />
+            <ExplainedCardShow
+                content_1="Higher Admissions for your School using Digital Classrooms, Live Classes, Online Tests & Video Lectures."
+            />
         </div>
     )
 }

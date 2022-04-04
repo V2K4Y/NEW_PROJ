@@ -1,45 +1,3 @@
-.expert_started_container {
-    background: #F7F7F7;
-    padding-top: 10px;
-    padding-bottom: 15px;
-    margin-bottom: 5%;
-}
-
-.talk_to_expert_container {
-    align-items: center;
-    margin-bottom: 5%;
-    margin-top: 5%;
-    margin-left: 15%;
-    margin-right: 15%;
-}
-
-.talk_to_expert_text {
-    background: #F0512C;
-    font-style: normal;
-    font-weight: 600;
-    font-size: 8vw;
-    color: #FFFFFF;
-    text-align: center;
-    padding-top: 3%;
-    padding-bottom: 3%;
-    padding-left: 10%;
-    padding-right: 10%;
-}
-
-.get_started_text {
-    color: #F0512C;
-    font-style: normal;
-    font-weight: 600;
-    font-size: 8vw;
-    text-align: center;
-    padding-left: 10%;
-    padding-right: 10%;
-    text-decoration: underline;
-    text-underline-position: under;
-    text-decoration-thickness: 13%;
-    margin-bottom: 2%;
-}
-
 .card_container {
     border: none !important;
     text-align: center !important;
@@ -48,11 +6,6 @@
     padding-top: 5%;
     padding-right: 5%;
     padding-left: 5%;
-}
-
-.card_img_main {
-    margin-bottom: 4% !important;
-    margin-top: 3% !important;
 }
 
 .card_img {
