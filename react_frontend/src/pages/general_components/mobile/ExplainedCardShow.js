@@ -13,7 +13,7 @@ const images = importAll(require.context('../../../assets', false, /\.(png|jpe?g
 const WHY_GIBBON_SOLUTION_CHANGING_TEXT_ARRAY = ['Academy', 'Coaching', 'School', 'Institute', 'Classroom']
 const WHY_GIBBON_SOLUTION_COACHING_CHANGING_TEXT_ARRAY = ['Coaching Center', 'Coaching Institute', 'Coaching Business', 'Coaching Classes']
 
-class GibbonExplainedCardShow extends Component {
+class ExplainedCardShow extends Component {
   constructor(props) {
     super(props)
     this.state = {
@@ -117,8 +117,8 @@ class GibbonExplainedCardShow extends Component {
   }
 }
 
-GibbonExplainedCardShow.defaultProps = {
+ExplainedCardShow.defaultProps = {
   content_1: "Earn upto ₹3 Lakh+ per month from your Academy using Digital Classrooms & Online Tests"
 }
 
-export default GibbonExplainedCardShow
+export default ExplainedCardShow
