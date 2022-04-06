@@ -293,6 +293,15 @@ async def SSOUsingCrossDomainCookie(self):
             oidc_fmt_user_info = verifiedSSORespToOIDCFmt(sso_resp)
             await autoLoginSignupSSO(self, oidc_fmt_user_info)
         else:
+            with open("sso_autologin_error.log", "a", encoding="utf-8") as f:
+                dump = {
+                    'cookies': client_logged_in_cookie,
+                    'headers': headers,
+                    'client_cookie_authentication_endpoint': client_cookie_authentication_endpoint,
+                    'sso_resp': sso_resp,
+                    'validation_status': validation_status
+                }
+                f.write(json.dumps(dump, indent=4, default=str))
             # If the cookie was invalid, then clear it. Otherwise it will slow down every page load on testseries as this function is called with "prepare"
             # This can happen, when primary domain didn't clear the cookie on client side, but expired its session on server side
             crossDomainCookie_DELETE(self, client_login_cookie_name)
