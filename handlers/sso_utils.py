@@ -301,7 +301,7 @@ async def SSOUsingCrossDomainCookie(self):
                     'sso_resp': sso_resp,
                     'validation_status': validation_status
                 }
-                f.write(json.dumps(dump, indent=4, default=str))
+                f.write(json.dumps(dump, default=str))
             # If the cookie was invalid, then clear it. Otherwise it will slow down every page load on testseries as this function is called with "prepare"
             # This can happen, when primary domain didn't clear the cookie on client side, but expired its session on server side
             crossDomainCookie_DELETE(self, client_login_cookie_name)
