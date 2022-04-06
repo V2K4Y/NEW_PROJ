@@ -250,9 +250,9 @@ async def SSOUsingCrossDomainCookie(self):
             # Just because the user didn't configure the cookie authentication endpoint, doesn't mean we will logout him/her from the primary domain
             return
 
-        # This procedure is only for client id: 431
-        # aiohttp is not working properly for this client
-        if self.eg_hosttable_prefix == 431:
+        # This procedure is only for client id: 431, 786
+        # aiohttp is not working properly for these clients
+        if self.eg_hosttable_prefix in [431, 786]:
             headers = {
                 "Content-Type": "application/json",
                 "Cookie": "%s=%s" % (client_login_cookie_name, client_logged_in_cookie[client_login_cookie_name])
