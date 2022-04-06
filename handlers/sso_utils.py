@@ -161,6 +161,10 @@ def validateSSOLoginEndpointResponse(sso_resp):
     TODO: THIS COPY ISN'T AHEAD OF THE VERSION IN THE OTHER PROJECT. PLEASE UPDATE THERE AND REMOVE THIS COMMENT
     """
     response_ds = [False, ""]       # [validation status, validation error message]
+    if not sso_resp:
+        msg = "SSO ERROR: Invalid response"
+        response_ds[1] = msg
+        return response_ds
 
     # Check primary level keys
     if not all(map(lambda x: x in sso_resp, ['status', 'msg', 'user_info'])):
