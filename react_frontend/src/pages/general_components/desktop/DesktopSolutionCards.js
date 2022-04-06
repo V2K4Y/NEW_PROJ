@@ -48,8 +48,8 @@ const DesktopSolutionCards = () => {
             content: "Scale up your Online Education Academy exponentially by reaching out to the mass audience even while you sleep!"
         },
         {
-            image: images['scroller6.png'].default,
-            image_hover: images['scroller_blue6.png'].default,
+            image: images['scroller6_1.png'].default,
+            image_hover: images['scroller_blue6_1.png'].default,
             is_hovered: false,
             heading: "Go Live in 30 Minutes",
             content: "Be ready with your marketing collateral as it takes only 30 mins to go live with Gibbon.",

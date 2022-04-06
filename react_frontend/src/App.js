@@ -8,6 +8,7 @@ import DesktopLandingPageFormSubmitted from './pages/general_components/desktop/
 import DesktopCoachingLandingPageHome from './pages/coaching/desktop/DesktopCoachingLandingPageHome';
 import CoachingLandingPageHome from './pages/coaching/mobile/CoachingLandingPageHome';
 import SchoolLandingPageHome from './pages/school/mobile/SchoolLandingPageHome';
+import DesktopSchoolLandingPageHome from './pages/school/desktop/DesktopSchoolLandingPageHome';
 
 class App extends Component {
   constructor() {
@@ -51,6 +52,7 @@ class App extends Component {
             <Route path='/' element={<DesktopGibbonLandingPageHome />} />
             <Route path='/submitted' element={<DesktopLandingPageFormSubmitted />} />
             <Route path='/coaching' element={<DesktopCoachingLandingPageHome />} />
+            <Route path='/school' element={<DesktopSchoolLandingPageHome />} />
           </Routes>
         </Router>
       );
