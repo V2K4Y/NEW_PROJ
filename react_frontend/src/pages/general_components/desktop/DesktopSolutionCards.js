@@ -1,4 +1,3 @@
-import React from 'react'
 import './DesktopSolutionCards.css'
 import { Card } from 'react-bootstrap';
 import $ from 'jquery'
@@ -10,34 +9,34 @@ function importAll(r) {
 }
 
 const images = importAll(require.context('../../../assets', false, /\.(png|jpe?g|svg)$/));
-const DesktopSolutionCards = () => {
+const DesktopSolutionCards = (props) => {
     const desktop_solution_cards_content = [
         {
             image: images['scroller1.png'].default,
             image_hover: images['scroller_blue1.png'].default,
             is_hovered: false,
-            heading: "Tech + Content + Support, Available 24x7",
-            content: "Get Ready-made content of 1500+ exams with robust technology &  dedicated support.",
+            heading: "Tech + Content + Support 24x7",
+            content: props.content_1,
         },
         {
             image: images['scroller2.png'].default,
             image_hover: images['scroller_blue2.png'].default,
             is_hovered: false,
             heading: " Conduct Online Test & Classes",
-            content: "The smooth interface of Gibbon portal helps you to Conduct live classes and Online Test easily.",
+            content: "The smooth interface of Gibbon portal helps you to Conduct live classes and Online Tests.",
         },
         {
             image: images['scroller3.png'].default,
             image_hover: images['scroller_blue3.png'].default,
             is_hovered: false,
             heading: "Live Proctoring Examination",
-            content: "Conduct tests like scholarships, All india Tests and others; through our  LIVE Proctoring Feature Which ensures transparency",
+            content: props.content_3,
         },
         {
             image: images['scroller4.png'].default,
             image_hover: images['scroller_blue4.png'].default,
             is_hovered: false,
-            heading: "Record Live Classes for Students",
+            heading: "Record Live Classes",
             content: "Record Live Classes for multiple viewings and give your students a watch later feature as well."
         },
         {
@@ -45,14 +44,14 @@ const DesktopSolutionCards = () => {
             image_hover: images['scroller_blue5.png'].default,
             is_hovered: false,
             heading: "Reach More Students Online",
-            content: "Scale up your Online Education Academy exponentially by reaching out to the mass audience even while you sleep!"
+            content: props.content_5
         },
         {
-            image: images['scroller6_1.png'].default,
-            image_hover: images['scroller_blue6_1.png'].default,
+            image: images[props.image_6].default,
+            image_hover: images[props.image_6_1].default,
             is_hovered: false,
-            heading: "Go Live in 30 Minutes",
-            content: "Be ready with your marketing collateral as it takes only 30 mins to go live with Gibbon.",
+            heading: props.heading_6,
+            content: props.content_6,
         },
         {
             image: images['scroller7.png'].default,
@@ -76,7 +75,7 @@ const DesktopSolutionCards = () => {
             content: "Clear all your doubts with our dedicated Engagement Team & Scale up your Business.",
         },
     ]
-    
+
     function hoverImageChangeFunction(card_index, is_hovered) {
         if (is_hovered) {
             $(`#solution_card_img_${card_index}`).attr("src", desktop_solution_cards_content[card_index].image_hover)
@@ -86,12 +85,12 @@ const DesktopSolutionCards = () => {
     }
 
     return (
-        <div className='desktop_main_container'>
-           <p className="desktop_solution_cards_heading">Gibbon’s <span style={{ color: "#020202" }}>Plug {'&'} Play Solution</span></p>
-            <div className="row" >
-                {desktop_solution_cards_content.map((desktop_solution_cards, index) => {
-                    return (
-                        <>
+        <div className='row desktop_main_container'>
+            <div className="col-12">
+                <p className="desktop_solution_cards_heading">Gibbon’s <span style={{ color: "#020202" }}>Plug {'&'} Play Solution</span></p>
+                <div className="row">
+                    {desktop_solution_cards_content.map((desktop_solution_cards, index) => {
+                        return (
                             <Card className="col-4" style={{ border: "none" }}>
                                 <div className="desktop_solution_image_container" onMouseOver={() => { hoverImageChangeFunction(index, true) }} onMouseOut={() => { hoverImageChangeFunction(index, false) }}>
                                     <Card.Img id={`solution_card_img_${index}`} className="desktop_solution_card_img" src={desktop_solution_cards.is_hovered ? desktop_solution_cards.image_hover : desktop_solution_cards.image} />
@@ -104,12 +103,22 @@ const DesktopSolutionCards = () => {
                                     </Card.Text>
                                 </Card.Body>
                             </Card>
-                        </>
-                    );
-                })}
+                        );
+                    })}
+                </div>
             </div>
         </div>
     )
+}
+
+DesktopSolutionCards.defaultProps = {
+    heading_6: "Go Live in 30 Minutes",
+    content_6: "Be ready with your marketing collateral as it takes only 30 mins to go live with Gibbon.",
+    content_1: "Get Ready-made content of 1500+ exams with robust technology &  dedicated support.",
+    content_3: "Conduct tests like scholarships, All India Tests and others; through our  LIVE Proctoring Feature.",
+    content_5: "Scale up your Online Educational Academy exponentially by reaching out to the mass audience even while you sleep!",
+    image_6: "scroller6_1.png",
+    image_6_1: "scroller_blue6_1.png"
 }
 
 export default DesktopSolutionCards
