@@ -7549,9 +7549,41 @@ class GenericHandler(BaseHandler):
                     return self.write_api_response(db_result_background_image)
                 return self.write_api_response('', False, "Background image is not added!")
 
+        elif action == "live_class":
+            if not self.current_user:
+                return self.write_api_response("", False, "User not authenticated")
+
+            sub_action = self.get_argument('sub_action')
+            if sub_action == "host_live_class":
+                # Adding the below headers is important to enable "cross-origin isolation" so that zoom web client can use
+                # "SharedArrayBuffer" feature in Google chrome. Otherwise not adding them leads to host video not being visible to the host.
+                # Reference: https://marketplace.zoom.us/docs/sdk/overview/improve-performance
+                self.set_header("Cross-Origin-Resource-Policy", "*")
+                self.set_header("Cross-Origin-Embedder-Policy", "require-corp")
+                self.set_header("Cross-Origin-Opener-Policy", "same-origin")
+                return self.render('wl_admin/host_live_class.html', rdata=self.eg_hosttable_meta)
+
+            elif sub_action == "zoom_live_session_iframe":
+                # Adding the below headers is important to enable "cross-origin isolation" so that zoom web client can use
+                # "SharedArrayBuffer" feature in Google chrome. Otherwise not adding them leads to host video not being visible to the host.
+                # Reference: https://marketplace.zoom.us/docs/sdk/overview/improve-performance
+                self.set_header("Cross-Origin-Resource-Policy", "*")
+                self.set_header("Cross-Origin-Embedder-Policy", "require-corp")
+                self.set_header("Cross-Origin-Opener-Policy", "same-origin")
+                return self.render('wl_admin/zoom_live_session_iframe.html')
+
+            elif sub_action == "zoom_close_page_iframe":
+                # Adding the below headers is important to enable "cross-origin isolation" so that zoom web client can use
+                # "SharedArrayBuffer" feature in Google chrome. Otherwise not adding them leads to host video not being visible to the host.
+                # Reference: https://marketplace.zoom.us/docs/sdk/overview/improve-performance
+                self.set_header("Cross-Origin-Resource-Policy", "*")
+                self.set_header("Cross-Origin-Embedder-Policy", "require-corp")
+                self.set_header("Cross-Origin-Opener-Policy", "same-origin")
+                return self.render('wl_admin/zoom_close_page_iframe.html')
+
         else:
             return self.write_api_response('', False, 'Invalid Request')
-    
+
     @authenticated
     async def post(self):
         action = self.get_argument('action', None)
@@ -7722,6 +7754,31 @@ class GenericHandler(BaseHandler):
                     _['scheduler_user_name'],
                     _['attendee_count'],
                     _['dropbox_video_available']
+                ] for _ in db_result_data
+            ]
+            return self.write_api_response(response_ds)
+
+        elif action == 'get_scheduled_live_classes_count_between_date':
+            schedule_date_start = self.get_body_argument("start_date") + " 00:00:00 +0530"
+            schedule_date_end = self.get_body_argument("end_date") + " 23:59:59 +0530"
+            schedule_date_start, schedule_date_end = datetime.strptime(schedule_date_start, "%Y-%m-%d %H:%M:%S %z"), datetime.strptime(schedule_date_end, "%Y-%m-%d %H:%M:%S %z")
+            minimum_allowed_scheduled_time_without_host = getCurrentTime() - timedelta(seconds=int(os.getenv('MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST')))
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT SLC.meeting_scheduled_date::TEXT, ((SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $3)) AND SLC.host_explicitly_ended_meeting IS NULL) AS is_schedule_active, COUNT(SLC.ID) AS meetings_count
+                    FROM eg_zoom_scheduled_live_classes AS SLC
+                    INNER JOIN eg_%s_users AS EU ON EU.ID = SLC.scheduler_user_id
+                    INNER JOIN eg_%s_group_user_map AS GUM ON GUM.user_group_id = SLC.user_group_id
+                    WHERE SLC.origin_wl_id = $1 AND GUM.user_id = $2 AND SLC.meeting_scheduled_date BETWEEN $4 AND $5
+                    GROUP BY SLC.ID, SLC.meeting_scheduled_date
+                    ORDER BY SLC.meeting_scheduled_date;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                db_result_data = await connection.fetch(q, self.eg_hosttable_prefix, self.current_user, minimum_allowed_scheduled_time_without_host, schedule_date_start, schedule_date_end)
+            response_ds = [
+                [
+                    _['meeting_scheduled_date'],
+                    _['is_schedule_active'],
+                    _['meetings_count']
                 ] for _ in db_result_data
             ]
             return self.write_api_response(response_ds)

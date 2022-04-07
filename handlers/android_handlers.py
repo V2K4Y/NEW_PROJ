@@ -1,4 +1,4 @@
-import json, jwt, os, re, aiohttp, base64
+import json, jwt, os, re, aiohttp, base64, hmac, time, hashlib
 from tornado import escape
 from tornado.web import authenticated
 from settings import getFormattedXDAHeaders
@@ -274,7 +274,7 @@ class GoogleInAppBillingStatus(BaseHandler):
             is_active = await connection.fetchval(q, xda_package_name)
         response_ds = {'active_in_app_billing':is_active}
         self.write_api_response(response_ds)
-        
+
 
 class AppFeatureAndFeatureStatus(BaseHandler):
     '''
@@ -548,9 +548,10 @@ class GenericHandler(BaseHandler):
                 # The query is written with much extra "WHERE" arguments than just "ID" because it serves as
                 # an extra security measure from exploits happening by API
                 q = '''
-                    SELECT SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.host_join_time
+                    SELECT SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.host_join_time, SLC.lecture_name, ZAP.zoom_jwt_api_key, ZAP.zoom_jwt_api_secret
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     INNER JOIN eg_%s_group_user_map AS GUM ON GUM.user_group_id = SLC.user_group_id
+                    INNER JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.ID = SLC.zoom_account_id
                     WHERE SLC.ID = $1 AND GUM.user_id = $2;
                     ''' % self.eg_hosttable_prefix
                 db_result_data = await connection.fetchrow(q, live_class_schedule_id, self.current_user)
@@ -560,11 +561,49 @@ class GenericHandler(BaseHandler):
                 if db_result_data['host_join_time'] is None:
                     return self.write_api_response("", False, "Please wait for host to join the meeting")
                 else:
-                    response_ds = {
-                        'meeting_id': db_result_data['zoom_meeting_id'],
-                        'meeting_password': db_result_data['zoom_meeting_password']
-                    }
-                    return self.write_api_response(response_ds)
+                    if self.x_device_auth_mech == 'header_based':
+                        # Control here implies that request came from android app
+                        response_ds = {
+                            'meeting_id': db_result_data['zoom_meeting_id'],
+                            'meeting_password': db_result_data['zoom_meeting_password']
+                        }
+                        return self.write_api_response(response_ds)
+                    else:
+                        # Control here implies that request came from browser
+                        if self.isMobile():
+                            return self.write_api_response("", False, "Not supported for browser in mobile")
+                        else:
+                            def getSignature(api_key, api_secret, meeting_id, role):
+                                ts = int(round(time.time() * 1000)) - 30000
+                                msg = api_key + str(meeting_id) + str(ts) + str(role)
+                                message = base64.b64encode(bytes(msg, 'utf-8'))
+                                secret = bytes(api_secret, 'utf-8')
+                                hash = hmac.new(secret, message, hashlib.sha256)
+                                hash =  base64.b64encode(hash.digest())
+                                hash = hash.decode("utf-8")
+                                tmpString = "%s.%s.%s.%s.%s" % (api_key, str(meeting_id), str(ts), str(role), hash)
+                                signature = base64.b64encode(bytes(tmpString, "utf-8"))
+                                signature = signature.decode("utf-8")
+                                return signature.rstrip("=")
+
+                            role = "0"                      # 0 stands for "Participiant"
+                            signature = await IOLoop.current().run_in_executor(None, getSignature, db_result_data['zoom_jwt_api_key'], db_result_data['zoom_jwt_api_secret'], db_result_data['zoom_meeting_id'], role)
+
+                            url_info = {
+                                'zoom_jwt_api_key': db_result_data['zoom_jwt_api_key'],
+                                'signature': signature,
+                                'zoom_meeting_id': db_result_data['zoom_meeting_id'],
+                                'user_name': self.current_user_name,
+                                'zoom_meeting_password': db_result_data['zoom_meeting_password'],
+                                'live_class_schedule_id': live_class_schedule_id,
+                                'lecture_name': db_result_data['lecture_name'],
+                                'recording_enabled': False,
+                                'role': role
+                            }
+                            encoded_info = base64.b64encode(escape.json_encode(url_info).encode("utf-8")).decode("utf-8")
+                            response_ds = "/api/v1/generic_handler?action=live_class&sub_action=host_live_class&digest=%s" % encoded_info
+                            return self.write_api_response(response_ds)
+
 
         elif action == 'get_l2_exam_details_on_homedashboard':
             # TODO: Add user login check after consulting with Android team

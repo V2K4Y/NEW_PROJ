@@ -9776,44 +9776,14 @@ class LiveClasses(BaseHandler):
         if not (await self.checkIfLiveClassEnabled()):
             return self.write_api_response("", False, "Access Denied: Feature not enabled")
 
-        action = self.get_argument("action", None)
-
-        if action is None:
-            # If the request came from the WebView then the Webpage needs to be rendered differently.
-            # Currently for such cases we are hiding the header, footer and sidebar.
-            sso_webview_device = self.request.headers.get('X-Device-WebView-Identifier', None)
-            if sso_webview_device is not None:
-                r_data = {**self.eg_hosttable_meta, **{'hide_header_footer_sidebar': True, 'android_webview': True}}
-            else:
-                r_data = self.eg_hosttable_meta
-            return self.render('wl_admin/live_classes_home.html',  rdata=r_data)
-
-        elif action == "host_live_class":
-            # Adding the below headers is important to enable "cross-origin isolation" so that zoom web client can use
-            # "SharedArrayBuffer" feature in Google chrome. Otherwise not adding them leads to host video not being visible to the host.
-            # Reference: https://marketplace.zoom.us/docs/sdk/overview/improve-performance
-            self.set_header("Cross-Origin-Resource-Policy", "*")
-            self.set_header("Cross-Origin-Embedder-Policy", "require-corp")
-            self.set_header("Cross-Origin-Opener-Policy", "same-origin")
-            return self.render('wl_admin/host_live_class.html', rdata=self.eg_hosttable_meta)
-
-        elif action == "zoom_live_session_iframe":
-            # Adding the below headers is important to enable "cross-origin isolation" so that zoom web client can use
-            # "SharedArrayBuffer" feature in Google chrome. Otherwise not adding them leads to host video not being visible to the host.
-            # Reference: https://marketplace.zoom.us/docs/sdk/overview/improve-performance
-            self.set_header("Cross-Origin-Resource-Policy", "*")
-            self.set_header("Cross-Origin-Embedder-Policy", "require-corp")
-            self.set_header("Cross-Origin-Opener-Policy", "same-origin")
-            return self.render('wl_admin/zoom_live_session_iframe.html')
-
-        elif action == "zoom_close_page_iframe":
-            # Adding the below headers is important to enable "cross-origin isolation" so that zoom web client can use
-            # "SharedArrayBuffer" feature in Google chrome. Otherwise not adding them leads to host video not being visible to the host.
-            # Reference: https://marketplace.zoom.us/docs/sdk/overview/improve-performance
-            self.set_header("Cross-Origin-Resource-Policy", "*")
-            self.set_header("Cross-Origin-Embedder-Policy", "require-corp")
-            self.set_header("Cross-Origin-Opener-Policy", "same-origin")
-            return self.render('wl_admin/zoom_close_page_iframe.html')
+        # If the request came from the WebView then the Webpage needs to be rendered differently.
+        # Currently for such cases we are hiding the header, footer and sidebar.
+        sso_webview_device = self.request.headers.get('X-Device-WebView-Identifier', None)
+        if sso_webview_device is not None:
+            r_data = {**self.eg_hosttable_meta, **{'hide_header_footer_sidebar': True, 'android_webview': True}}
+        else:
+            r_data = self.eg_hosttable_meta
+        return self.render('wl_admin/live_classes_home.html',  rdata=r_data)
 
     @userAccessByRole
     async def post(self):
@@ -10142,9 +10112,10 @@ class LiveClasses(BaseHandler):
                     'lecture_name': meeting_details['lecture_name'],
                     'recording_enabled': meeting_details['recording_enabled'],
                     'host_ping_duration_second': int(os.getenv('ZOOM_HOST_PING_DURATION_SECONDS')),
+                    'role': role
                 }
                 encoded_info = base64.b64encode(escape.json_encode(url_info).encode("utf-8")).decode("utf-8")
-                response_ds = "/wl_admin/live_classes?action=host_live_class&digest=%s" % encoded_info
+                response_ds = "/api/v1/generic_handler?action=live_class&sub_action=host_live_class&digest=%s" % encoded_info
             else:
                 # For android WebView we will only pass the details that will be needed by the Andorid SDK to start the session
                 response_ds = {
@@ -10423,12 +10394,12 @@ class LiveClasses(BaseHandler):
                 return self.write_api_response(response_ds)
 
         elif action == "class_explicitly_ended_by_user":
-            class_schedule_id = int(self.get_argument('class_schedule_id'))
+            live_class_schedule_id = int(self.get_argument('live_class_schedule_id'))
             # Update 'host_explicitly_ended_meeting' to true when meeting is ended by the user.
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = "UPDATE eg_zoom_scheduled_live_classes SET host_explicitly_ended_meeting = TRUE WHERE ID = $1 AND origin_wl_id = $2;"
-                    if await connection.execute(q, class_schedule_id, self.eg_hosttable_prefix):
+                    if await connection.execute(q, live_class_schedule_id, self.eg_hosttable_prefix):
                         return self.write_api_response(1)
             return self.write_api_response("", False, "Something went wrong!")
 
