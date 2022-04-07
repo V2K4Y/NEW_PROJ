@@ -3,8 +3,8 @@
 }
 
 .desktop_get_started_container {
-    margin-top: 5%;
-    margin-bottom: 5%;
+    margin-top: 2.5%;
+    margin-bottom: 2.5%;
     margin-left: 43%;
     margin-right: 43%
 }
@@ -23,18 +23,9 @@
     padding-bottom: 3%;
 }
 
-.desktop_talk_to_expert_text:hover {
-    color: rgb(3, 79, 151);
-}
+.desktop_get_started_text:hover {
+    color: #F7F7F7;
 
-.desktop_talk_to_expert_text {
-    margin-top: 7%;
-    color: #F0512C;
-    font-weight: 600;
-    font-size: 2em;
-    text-decoration: underline;
-    text-underline-position: under;
-    text-decoration-thickness: 13%;
 }
 
 .desktop_video_card_container {
@@ -59,28 +50,4 @@
     font-weight: 600;
     margin-top: 2%;
     padding-bottom: 2%;
-}
-
-.desktop_card_get_started_container {
-    margin-top: 5%;
-    margin-bottom: 5%;
-    margin-left: 40%;
-}
-
-.desktop_card_get_started_container:hover {
-    box-shadow: 0px 0px 100px rgba(0, 0, 0, 0.2);
-}
-
-.desktop_card_talk_to_expert_text:hover {
-    color: rgb(3, 79, 151);
-}
-
-.desktop_card_talk_to_expert_text {
-    margin-top: 5.5%;
-    color: #F0512C;
-    font-weight: 600;
-    font-size: 1em;
-    text-decoration: underline;
-    text-underline-position: under;
-    text-decoration-thickness: 13%;
 }
