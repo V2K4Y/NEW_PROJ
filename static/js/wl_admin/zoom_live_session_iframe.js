@@ -10,7 +10,7 @@ function zoomInitialize() {
     ZoomMtg.prepareJssdk();
 
     ZoomMtg.init({
-        leaveUrl: "/wl_admin/live_classes?action=zoom_close_page_iframe",
+        leaveUrl: "/api/v1/generic_handler?action=live_class&sub_action=zoom_close_page_iframe",
         isSupportAV: true,
         disablePreview: true,
         success: (success) => {
@@ -37,21 +37,29 @@ function zoomJoinMeet() {
             // Start service that enables auto-joining host's audio.
             // This is very important to make the switcing experience smooth once when the meeting is auto-renewed
             egServiceAudioAutoJoin();
-            // Update server of the join time of the host.
-            egHostPingService("update_host_join_time");
-            // Call the "update_host_last_ping" action first time as the same action written wuth "setInterval" will not be called immediately.
-            egHostPingService("update_host_last_ping");
-            // Set background task to update server every "host_ping_duration_second" seconds that the host is active in the meeting.
-            // It should be noted that we have specifically added this after the host has joinied the session and not when this page is loaded.
-            setInterval(() => {
+            // Start necessary service based on Participant ("role" value 1) vs Host ("role" value 0).
+            if (ZOOM_URL_DS.role === "1") {
+                // Update server of the join time of the host.
+                egHostPingService("update_host_join_time");
+                // Call the "update_host_last_ping" action first time as the same action written wuth "setInterval" will not be called immediately.
                 egHostPingService("update_host_last_ping");
-            }, ZOOM_URL_DS.host_ping_duration_second*1000);
-            // Send signal to start recording, if it was enabled for the schedule
-            if (ZOOM_URL_DS.recording_enabled) {
-                let msg_parent = {
-                    'if_action': 'start_recording'
+                // Set background task to update server every "host_ping_duration_second" seconds that the host is active in the meeting.
+                // It should be noted that we have specifically added this after the host has joinied the session and not when this page is loaded.
+                setInterval(() => {
+                    egHostPingService("update_host_last_ping");
+                }, ZOOM_URL_DS.host_ping_duration_second * 1000);
+                // Send signal to start recording, if it was enabled for the schedule
+                if (ZOOM_URL_DS.recording_enabled) {
+                    let msg_parent = {
+                        'if_action': 'start_recording'
+                    }
+                    parent.postMessage(msg_parent, "*");
                 }
-                parent.postMessage(msg_parent, "*");
+            } else if (ZOOM_URL_DS.role === "0") {
+                // Start the timer for meeting auto-renew
+                egParticipantMeetingAutoRenewService();
+            } else {
+                alert("Invalid role provided");
             }
         },
         error: (error) => {
@@ -65,29 +73,29 @@ function egHostPingService(action) {
         action: action,
         live_class_schedule_id: ZOOM_URL_DS.live_class_schedule_id
     }
-    $.post(url, request_ds, function(resp) {
-        if(resp.status) {
-            if(action == 'update_host_last_ping') {
+    $.post(url, request_ds, function (resp) {
+        if (resp.status) {
+            if (action == 'update_host_last_ping') {
                 let new_meeting_id = resp.result.data;
-                if(new_meeting_id != ZOOM_URL_DS.zoom_meeting_id) {
-                    egMeetingAutoRenew();
+                if (new_meeting_id != ZOOM_URL_DS.zoom_meeting_id) {
+                    egHostMeetingAutoRenew();
                 }
             }
         } else {
             alert(resp.msg);
         }
-    }).fail(function() {
+    }).fail(function () {
         console.log("Server side error");
     });
 }
 
-function egMeetingAutoRenew() {
+function egHostMeetingAutoRenew() {
     let url = "/wl_admin/live_classes";
     let request_ds = {
         action: 'get_live_class_url',
         live_class_schedule_id: ZOOM_URL_DS.live_class_schedule_id
     }
-    $.post(url, request_ds, function(resp) {
+    $.post(url, request_ds, function (resp) {
         if (resp.status) {
             let msg_parent = {
                 'if_action': 'meeting_autorenew_reload_iframe',
@@ -97,12 +105,12 @@ function egMeetingAutoRenew() {
         } else {
             alert(resp.msg);
         }
-    }).fail(function() {
+    }).fail(function () {
         console.log("Server side error");
     });
 }
 
-function egServiceAudioAutoJoin(element_found_and_click_done=false) {
+function egServiceAudioAutoJoin(element_found_and_click_done = false) {
     /*
     Auto-select join-by-audio UI. Idea is to find the "Join-by-Audio" button in DOM, and then click on it.
     While implementing this below things have to be addressed:
@@ -114,8 +122,8 @@ function egServiceAudioAutoJoin(element_found_and_click_done=false) {
               such that it is no longer available in DOM, it implies that we had successfully removed it.
     */
     let element = $("#voip-tab div button");
-    if(element.length == 0) {
-        if(!element_found_and_click_done) {
+    if (element.length == 0) {
+        if (!element_found_and_click_done) {
             setTimeout(egServiceAudioAutoJoin, 300);
         }
     } else if (element.length == 1) {
@@ -129,9 +137,67 @@ function egServiceAudioAutoJoin(element_found_and_click_done=false) {
     }
 }
 
+function egParticipantMeetingAutoRenewService() {
+    function getStandardDate(date) {
+        // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
+        // browser, on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
+        // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
+        // be omitted.
+        date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+        return date;
+    }
+    function getRenewedZoomMeetingCredentials() {
+        let url = "/api/v1/android/generic_handler";
+        let request_ds = {
+            action: "get_renewed_zoom_meeting_credentials",
+            live_class_schedule_id: ZOOM_URL_DS.live_class_schedule_id
+        }
+        let recheck_delay = 2000;
+        $.post(url, request_ds, function (resp) {
+            if (resp.status) {
+                let new_url_ds = JSON.parse(atob((new URLSearchParams(resp.result.data)).get("digest")));
+                if (new_url_ds.zoom_meeting_id === ZOOM_URL_DS.zoom_meeting_id) {
+                    setTimeout(getRenewedZoomMeetingCredentials, recheck_delay);
+                } else {
+                    let msg_parent = {
+                        'if_action': 'meeting_autorenew_reload_iframe',
+                        'if_data': resp.result.data
+                    }
+                    parent.postMessage(msg_parent, "*");
+                }
+            } else {
+                // We have used "console.log" instead of "alert" because its very common that meeting id got changed and host will join after few seconds.
+                console.log(resp.msg);
+                setTimeout(getRenewedZoomMeetingCredentials, recheck_delay);
+            }
+        }).fail(function () {
+            // We have used "console.log" instead of "alert" because for the sake of robustness (a server may have some seconds of downtime), and that is why its also coupled with calling itself again.
+            console.log("Server side error");
+            setTimeout(getRenewedZoomMeetingCredentials, recheck_delay);
+        });
+    }
+
+    let url = "/api/v1/android/generic_handler";
+    let request_ds = {
+        action: "get_meeting_autorenew_time_and_zoom_host_id",
+        live_class_schedule_id: ZOOM_URL_DS.live_class_schedule_id
+    }
+    $.post(url, request_ds, function (resp) {
+        if (resp.status) {
+            let meeting_end_date = new Date(getStandardDate(resp.result.data.meeting_autorenew_time));
+            let difference_ms = meeting_end_date.getTime() - (new Date()).getTime();
+            setTimeout(getRenewedZoomMeetingCredentials, difference_ms);
+        } else {
+            alert(resp.msg);
+        }
+    }).fail(function () {
+        alert("Server side error");
+    });
+}
+
 function egServiceRemoveMeetingInfoContainer() {
     let element = $(".meeting-info-container--left-side");
-    if(element.length == 0) {
+    if (element.length === 0) {
         setTimeout(egServiceAudioAutoJoin, 300);
     } else if (element.length == 1) {
         element.hide();

@@ -97,11 +97,18 @@
         $scope.hostName = $location.host();
         $scope.msg_for_chnage = "";
         $scope.add_phone_no_error = "";
+        $scope.is_live_class_enabled = false;
 
         $scope.load = function(){
             getVernacularTextContent(getLanguageCode())
             $scope.getAttemptedExams(0);
             $scope.getLiveData();
+            let cookie_data = JSON.parse(getCookieValueByName('client_features_status'))
+            if (cookie_data !== null) {
+                if (cookie_data['ft_allow_live_classes']) {
+                    $scope.is_live_class_enabled = true;
+                }
+            }
         }
         $scope.loader = function(){
             $scope.rot_v = $scope.rot_s= 0;
@@ -987,6 +994,98 @@
                 $scope.timer_2 = "("+net_time+")";
                 net_time --;
             }, 1000);
+        }
+        
+        $scope.showLiveClassCalendar = function () {
+            let current_date_live_class = $('#current_date_live_class').val();
+            let current_date = null;
+            if (current_date_live_class == '' || !current_date_live_class) {
+                current_date = new Date();
+            } else {
+                current_date = new Date(current_date_live_class);
+            }
+            let days_in_month = getDaysInMonth(current_date.getFullYear(), current_date.getMonth());
+            let short_days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+            let days_html_str = '';
+            let first_day_of_curr_month = new Date(current_date.getFullYear(), current_date.getMonth(), 1).toLocaleString('en-us', {weekday:'short'});
+            let previous_month_days = getDaysInMonth(current_date.getFullYear(), current_date.getMonth() - 1);
+            let previous_date_start = previous_month_days - (short_days.indexOf(first_day_of_curr_month) - 1);
+            for (let i=previous_date_start; i <= previous_month_days; i++) {
+                days_html_str += `<li class="prev">${i}</li>`
+            }
+            getOneMonthScheduledClassData(current_date, days_in_month).then(function (one_month_scheduled_live_class_data) {
+                for (let i = 1; i <= days_in_month; i++) {
+                    if (i == current_date.getDate()) {
+                        if (one_month_scheduled_live_class_data[i]) {
+                            days_html_str += `<li class="active circle red" onclick="showClass(${current_date.getFullYear()}, ${current_date.getMonth() + 1}, ${i}, this)">${i} <span>${one_month_scheduled_live_class_data[i][2]}</span></li>`;
+                        } else {
+                            days_html_str += `<li class="active" onclick="showClass(${current_date.getFullYear()}, ${current_date.getMonth() + 1}, ${i}, this)">${i}</li>`;
+                        }
+                    } else {
+                        if (one_month_scheduled_live_class_data[i]) {
+                            days_html_str += `<li class="circle red" onclick="showClass(${current_date.getFullYear()}, ${current_date.getMonth() + 1}, ${i}, this)">${i} <span>${one_month_scheduled_live_class_data[i][2]}</span></li>`;
+                        } else {
+                            days_html_str += `<li onclick="showClass(${current_date.getFullYear()}, ${current_date.getMonth() + 1}, ${i}, this)">${i}</li>`;
+                        }
+                    }
+                }
+                let html_str = `
+                <main class="card">
+                    <section class="card__header">
+                    <h3>Live Class Schedule</h3>
+                    <h3>${current_date.toLocaleString('en-us', {month:'long'})} ${current_date.getDate()}, ${current_date.getFullYear()}<input id="current_date_live_class" type="date" required="required" style="border: none; outline: none; width: 50px; cursor: pointer;" onchange="showLiveClassCalendarChange();"></h3>
+                    </section>
+                    <section class="card__body">
+                    <ul class="card__body--days">
+                        <li>mon</li>
+                        <li>tue</li>
+                        <li>wed</li>
+                        <li>thu</li>
+                        <li>fri</li>
+                        <li>sat</li>
+                        <li>sun</li>
+                    </ul>
+                    <ul class="card__body--dates">
+                    ${days_html_str}
+                    </ul>
+                    </section>
+                </main>
+                `
+                $('#live_class_calendar').html(html_str);
+            });
+        }
+        
+        function getDaysInMonth(year, month) {
+            let is_leap_year = (((year % 4 === 0) && (year % 100 !== 0)) || (year % 400 === 0)); 
+            return [31, (is_leap_year ? 29 : 28), 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month];
+        };
+        
+        function getOneMonthScheduledClassData(start_date, days_in_month) {
+            let url = "/api/v1/generic_handler?action=get_scheduled_live_classes_count_between_date";
+            let schedule_start_date = `${start_date.getFullYear()}-${start_date.getMonth() + 1}-${1}`
+            let schedule_end_date = `${start_date.getFullYear()}-${start_date.getMonth() + 1}-${days_in_month}`
+            let promise = new Promise (function (resolve) {
+                $.post(url, {'start_date': schedule_start_date, 'end_date': schedule_end_date}).done(function(resp) {
+                    if (resp.status) {
+                        let live_class_data = resp.result.data;
+                        let live_class_data_mapping_with_date = {};
+                        for (let idx = 0; idx < live_class_data.length; idx++) {
+                            let class_schedule_date = new Date(live_class_data[idx][0]).getDate();
+                            if (live_class_data_mapping_with_date[class_schedule_date] !== undefined) {
+                                live_class_data_mapping_with_date[class_schedule_date][2] += 1
+                            } else {
+                                live_class_data_mapping_with_date[class_schedule_date] = live_class_data[idx];
+                            }
+                        };
+                        resolve(live_class_data_mapping_with_date);
+                    } else {
+                        alert(resp.msg);
+                    }
+                }).fail(function() {
+                    alert("Server side error!");
+                })
+            });
+            return promise;
         }
         
         // Get text data for different languages from json file to use on page

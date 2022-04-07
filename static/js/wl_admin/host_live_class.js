@@ -42,30 +42,40 @@ function init() {
                 }
             }
         } else if (e.data.if_action == 'meeting_ended') {
-            classExplicitlyEndedByUser().then(function (resp) {
-                if (resp.status) {
-                    // Stop EduGorilla recording service if it was running
-                    if (EG_MEDIA_STREAMS.media_recorder !== null) {
-                        egRecordingStop();
+            let url_ds = JSON.parse(atob(new URLSearchParams(window.location.search).get('digest')));
+            let live_class_schedule_id = url_ds['live_class_schedule_id'], role = url_ds['role'];
+            if(role === "1") {
+                // For a host, end mending is multi-step process
+                classExplicitlyEndedByUser(live_class_schedule_id).then(function (resp) {
+                    if (resp.status) {
+                        // Stop EduGorilla recording service if it was running
+                        if (EG_MEDIA_STREAMS.media_recorder !== null) {
+                            egRecordingStop();
+                        } else {
+                            // When recording is not enabled then we directly close the window as meeting is ended
+                            window.close();
+                        }
                     } else {
-                        // When recording is not enabled then we directly close the window as meeting is ended
-                        window.close();
+                        alert(resp.msg);
                     }
-                } else {
-                    alert(resp.msg);
-                }
-            }).fail(function () {
-                alert("Server side error");
-            });
+                }).fail(function () {
+                    alert("Server side error");
+                });
+            } else if (role === "0") {
+                // For normal participant window can be closed directly
+                window.close();
+            } else {
+                alert("Invalid role provided");
+            }
         }
     }, false);
 }
 
-function classExplicitlyEndedByUser(){
+function classExplicitlyEndedByUser(live_class_schedule_id){
     let url = "/wl_admin/live_classes";
     let request_ds = {
         action: 'class_explicitly_ended_by_user',
-        class_schedule_id: JSON.parse(atob(new URLSearchParams(window.location.search).get('digest')))['live_class_schedule_id']
+        live_class_schedule_id: live_class_schedule_id
     }
     return $.post(url, request_ds)
 }
@@ -264,5 +274,5 @@ function uploadFileToDropBox(original_video_blob, video_duration_seconds, over_r
 }
 
 function getIframeURLFromOriginal(url) {
-    return url.replace("action=host_live_class&", "action=zoom_live_session_iframe&");
+    return url.replace("sub_action=host_live_class&", "sub_action=zoom_live_session_iframe&");
 }
