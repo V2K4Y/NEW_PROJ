@@ -18,7 +18,7 @@ class SchoolBookDemo extends Component {
                     <CoachingFormPopupButton
                         button_text="schedule A Demo" />
                     <div className="school_arrow_container">
-                        <a href="#educators" className="school_arrow"></a>
+                        <a href="#educators"><div  className="school_arrow"></div></a>
                     </div>
                 </div>
             </div>

@@ -1,4 +1,3 @@
-import React from 'react'
 import DesktopHeader from '../../general_components/desktop/DesktopHeader'
 import DesktopGibbonFormContainer from './DesktopGibbonFormContainer'
 import './DesktopGibbonLandingPageHome.css'
@@ -12,7 +11,7 @@ import DesktopVideoSection from '../../general_components/desktop/DesktopVideoSe
 
 function DesktopGibbonLandingPageHome() {
     return (
-        <div className="desktop_home_container">
+        <div className="container-fluid desktop_home_container">
             <DesktopHeader />
             <DesktopGibbonFormContainer />
             <DesktopSolutionCards />

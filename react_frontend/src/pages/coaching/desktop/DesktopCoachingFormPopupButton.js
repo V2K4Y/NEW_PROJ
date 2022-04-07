@@ -1,6 +1,7 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import Modal from 'react-bootstrap/Modal'
-import DesktopCoachingFormPopup from './DesktopCoachingFormPopup'
+import Logo from '../../../assets/logo.png'
+import DesktopCoachingForm from './DesktopCoachingForm'
 
 function DesktopCoachingFormPopupButton(props) {
     const [show, setShow] = useState(false);
@@ -9,15 +10,25 @@ function DesktopCoachingFormPopupButton(props) {
         setShow(true);
     }
     return (
-        <div>
-            <div className="me-2" onClick={() => handleShow()}>
-                <div className={props.button_style_css} style={{ borderRadius: props.button_border_radius}}>{props.button_text}</div>
+        <div calssName="row">
+            <div className="col-12">
+                <div onClick={() => handleShow()}>
+                    <div className={props.button_style_css} style={{ borderRadius: props.button_border_radius }}>{props.button_text}</div>
+                </div>
+                <Modal show={show} fullscreen={true} onHide={() => setShow(false)}>
+                    <Modal.Header closeButton>
+                        <img
+                            src={Logo}
+                            width="8%"
+                            height="auto"
+                            className="d-inline-block align-top modal_logo"
+                            alt="gibbon logo"
+                        />
+                    </Modal.Header>
+                    <Modal.Body><DesktopCoachingForm /></Modal.Body>
+                </Modal>
             </div>
-            <Modal show={show} fullscreen={true} onHide={() => setShow(false)}>
-                <Modal.Header closeButton>
-                </Modal.Header>
-                <Modal.Body><DesktopCoachingFormPopup /></Modal.Body>
-            </Modal>
+
         </div>
     )
 }

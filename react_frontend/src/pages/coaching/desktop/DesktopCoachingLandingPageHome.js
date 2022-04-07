@@ -1,4 +1,3 @@
-import React from 'react'
 import DesktopHeader from '../../general_components/desktop/DesktopHeader'
 import DesktopCoachingBookDemo from './DesktopCoachingBookDemo'
 import DesktopSolutionCards from '../../general_components/desktop/DesktopSolutionCards'
@@ -11,7 +10,7 @@ import DesktopFooter from '../../general_components/desktop/DesktopFooter'
 
 function DesktopCoachingLandingPageHome() {
     return (
-        <div className="desktop_home_container">
+        <div className="container_fluid desktop_home_container">
             <DesktopHeader />
             <DesktopCoachingBookDemo />
             <DesktopSolutionCards />
@@ -19,7 +18,7 @@ function DesktopCoachingLandingPageHome() {
             <DesktopVideoSection />
             <DesktopExplainedCardShow />
             <DesktopTestimonial />
-            <DesktopCoachingForm /> 
+            <DesktopCoachingForm />
             <DesktopFooter />
         </div>
     )
