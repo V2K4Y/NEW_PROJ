@@ -62,7 +62,7 @@ class CoachingBookDemo extends Component {
                     <img src={Figure} alt='figure' width="100%" />
                     <CoachingFormPopupButton />
                     <div className="coaching_arrow_container">
-                        <a href="#educators" className="coaching_arrow"></a>
+                        <a href="#educators"><div  className="coaching_arrow"></div></a>
                     </div>
                 </div>
             </div>

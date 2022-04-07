@@ -2,14 +2,15 @@
     font-weight: 500;
 }
 
-.desktop_formHeading {
+.form_text {
     font-style: normal;
-    font-weight: 600;
-    margin-top: 4%;
-    font-size: 0.9em;
-    text-align: center;
+    font-weight: 400;
+    color: #000000;
+    font-size: 0.8em;
+}
+
+.text_red {
     color: #B4241F;
-    margin-left: 25%;
 }
 
 .desktop_selectMenu {
@@ -70,7 +71,7 @@
 .desktop_form_submit_button_content {
     font-style: normal;
     font-weight: bolder;
-    font-size: 1em;
+    font-size: 1.2em;
     color: #FFFFFF;
     border: none;
     text-align: center !important;
@@ -89,9 +90,9 @@
     text-align: center;
     color: #B4241F;
     padding-bottom: 5% !important;
-    margin-top: 0.7em;
+    margin-top: 0.8vw;
 }
-
+/* Inbuilt form class */
 .form-select {
     padding: 0 !important;
 }
