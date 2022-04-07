@@ -1,12 +1,12 @@
 .expert_button_container {
     background: #F7F7F7;
-    margin: 0 !important;
 }
 
 .desktop_get_started_container {
     margin-top: 5%;
     margin-bottom: 5%;
-    margin-left: 65%;
+    margin-left: 43%;
+    margin-right: 43%
 }
 
 .desktop_get_started_container:hover {
