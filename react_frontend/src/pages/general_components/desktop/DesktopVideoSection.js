@@ -10,12 +10,10 @@ function DesktopVideoSection() {
     return (
         <div className="row expert_button_container">
             <div className="col-12">
-                <a href="#getStarted" style={{ textDecoration: "none", marginTop: "-2%", marginBottom: "-2%", display: path_name === '/' ? 'block' : 'none' }}>
-                    <div className="desktop_get_started_container">
-                        <div className="desktop_get_started_text">Get Started</div>
-                    </div>
-                </a>
-                <div className="desktop_get_started_container" style={{display: path_name === '/' ? 'none' : 'block' }}>
+                <div className="desktop_get_started_container">
+                    <a href="#getStarted" className="desktop_get_started_text" style={{ textDecoration: "none", display: path_name === '/' ? 'block' : 'none' }}>Get Started </a>
+                </div>
+                <div className="desktop_get_started_container" style={{ display: path_name === '/' ? 'none' : 'block' }}>
                     <DesktopCoachingFormPopupButton
                         button_style_css="desktop_get_started_text"
                         button_border_radius="0" />
