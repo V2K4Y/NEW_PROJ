@@ -2,6 +2,10 @@ import DesktopHeader from '../../general_components/desktop/DesktopHeader';
 import './DesktopSchoolLandingPageHome.css';
 import DesktopSchoolBookDemo from './DesktopSchoolBookDemo';
 import DesktopSolutionCards from '../../general_components/desktop/DesktopSolutionCards';
+import DesktopCoachingEducators from '../../coaching/desktop/DesktopCoachingEducators';
+import DesktopVideoSection from '../../general_components/desktop/DesktopVideoSection';
+import DesktopExplainedCardShow from '../../general_components/desktop/DesktopExplainedCardShow';
+
 
 function DesktopSchoolLandingPageHome() {
     return (
@@ -17,7 +21,11 @@ function DesktopSchoolLandingPageHome() {
                 image_6="scroller6_2.png"
                 image_6_1="scroller_blue6_2.png"
             />
-
+            <DesktopCoachingEducators />
+            <DesktopVideoSection />
+            <DesktopExplainedCardShow 
+             content_1 = "Higher Admissions for your School using Digital Classrooms, Live Classes, Online Tests & Video Lectures."
+            />
         </div>
 
     )
