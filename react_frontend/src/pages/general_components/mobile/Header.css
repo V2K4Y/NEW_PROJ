@@ -35,3 +35,40 @@
     line-height: 0.1vw;
     color: #5E5E5E;
 }
+
+.toggle_button {
+    background: #fff;
+    position: fixed !important;
+    z-index: 888;
+    margin-left: 89.5% !important;
+    margin-top: 11%;
+}
+
+.header_dropdown {
+    background-color: #EF4129 !important;
+    color: #fff !important;
+    width: 35% !important;
+    padding-top: 70%!important;
+    padding-bottom: 35%!important;
+    border-radius: 20%!important;
+}
+
+.btn:focus {
+    box-shadow: none !important
+}
+
+.dropdown-menu {
+    min-width: 6rem !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: none !important;
+}
+
+.dropdown-toggle{
+    font-size: 1.5rem !important;
+}
+
+.toggle_option{
+    padding-left: 20%;
+    color: #8a8787 !important;
+}

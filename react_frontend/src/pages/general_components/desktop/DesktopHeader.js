@@ -2,6 +2,8 @@ import './DesktopHeader.css'
 import Whatsapp from '../../../assets/whatsapp_icon.png'
 import Logo from '../../../assets/logo.png'
 
+const path_name = window.location.pathname
+
 function DesktopHeader() {
 
     let openWhatsapp = () => {
@@ -11,7 +13,17 @@ function DesktopHeader() {
     return (
         <div className="row  desktop_main_container desktop_header">
             <div className="col-10">
-                <img src={Logo} width="13%" height="auto" className="desktop_gibbon_icon " alt="logo" />
+                <div className="row">
+                    <div className="col-3">
+                        <img src={Logo} width="50%" height="auto" className="desktop_gibbon_icon " alt="logo" />
+                    </div>
+                    <div className="option_col col-1">
+                        <a href="https://gibbon.edugorilla.com/coaching" style={{ color: path_name === '/coaching' ? '#EF4129' : '#5E5E5E;' }} className="institue_active">Institute</a>
+                    </div>
+                    <div className="option_col col-1">
+                        <a href="https://gibbon.edugorilla.com/school" style={{ color: path_name === '/school' ? '#EF4129' : '#5E5E5E;' }} className="school_active">School</a>
+                    </div>
+                </div>
             </div>
             <div className="col-2">
                 <div className="desktop_connect row" onClick={openWhatsapp}>
