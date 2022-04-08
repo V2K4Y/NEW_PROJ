@@ -207,7 +207,7 @@
 													</div>
 													<div class="boughtExam_lg_name">
 														<h3 ng-bind="packs[0]"></h3>
-														<p ng-bind="packs[5]+' Exams'"></p>
+														<p ng-if="packs[5]" ng-bind="packs[5]+' Exams'"></p>
 														<span class="text-danger" ng-bind="expireMsg[$index]"></span>
 													</div>
 												</div>
@@ -477,7 +477,7 @@
 							<div ng-if="packages.ts_pack_id != null" class="ts_MT_heading">
 								<div class="tsMt_examLeft_p">
 									<h3 class="ts_MT_textH" style="font-size: 1.5rem;font-weight: bold;"  ng-bind="packages.ts.pack_name"></h3>
-									<p class="ts_MT_Pkgnob" ng-bind="packages.ts.total_tests + ' ' + 'Tests'"></p>
+									<p class="ts_MT_Pkgnob" ng-if="packages.ts.total_tests" ng-bind="packages.ts.total_tests + ' ' + 'Tests'"></p>
 								</div>
 								<div class="tsMt_examRight_p">
 									<h3 class="ts_MT_Ptext" ng-if="packages.ts.price" ng-bind="'₹' +packages.ts.price ">
