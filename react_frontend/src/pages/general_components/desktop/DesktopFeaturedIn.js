@@ -1,4 +1,3 @@
-import React from 'react'
 import './DesktopFeaturedIn.css'
 
 function importAll(r) {
@@ -18,19 +17,17 @@ const DesktopFeaturedIn = () => {
     ]
 
     return (
-        <div>
-            <div className="desktop_main_container featured_in_container row">
-                <div className="col-2">
-                    <p className="desktop_featured_in_heading">Featured In</p>
-                </div>
-                {featured_in_images.map((featured_in) => {
-                    return (
-                        <div className="col-2 featured_in_img">
-                            <img src={featured_in.image} alt='featured in'/>
-                        </div>
-                    );
-                })}
+        <div className="desktop_main_container featured_in_container row">
+            <div className="col-2">
+                <p className="desktop_featured_in_heading">Featured In</p>
             </div>
+            {featured_in_images.map((featured_in) => {
+                return (
+                    <div className="col-2 featured_in_img">
+                        <img src={featured_in.image} alt='featured in' />
+                    </div>
+                );
+            })}
         </div>
     )
 }
