@@ -8177,6 +8177,7 @@ class PaymentAnalytics(BaseHandler):
         show_zero_transaction = int(self.get_body_argument('show_zero_transaction'))
         package_name = self.get_body_argument('package_name')
         coupon_code = self.get_body_argument('coupon_code')
+        purchased_product = self.get_body_argument('purchased_product')
 
         if coupon_code is not None:
             coupon_code = coupon_code.lower()
@@ -8223,6 +8224,17 @@ class PaymentAnalytics(BaseHandler):
         if coupon_code:
             q = '(EC.coupon_code=$%s or EC.local_id::TEXT=$%s)' % (str(len(optional_q) + 1), str(len(optional_q) + 1))
             optional_q.append(q); optional_q_args.append(coupon_code)
+        # CASE: Purchased Product
+        if purchased_product:
+            if purchased_product == 'testseries':
+                q = '(PT.package_id IS NOT NULL)'
+                optional_q.append(q)
+            elif purchased_product == 'books':
+                q = '(PT.book_id IS NOT NULL)'
+                optional_q.append(q)
+            elif purchased_product == 'personal_interview':
+                q = '(PT.pi_package_id IS NOT NULL)'
+                optional_q.append(q)
 
         # Merge the cases
         optional_q = ' AND '.join(optional_q)
