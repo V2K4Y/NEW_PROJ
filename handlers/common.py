@@ -1,5 +1,5 @@
 import os
-from datetime import datetime
+from datetime import datetime, timedelta
 from dateutil import tz
 from urllib.parse import urlencode
 
@@ -876,17 +876,53 @@ class ExamCalendar(BaseHandler):
         action = self.get_argument('action', None)
 
         if action == 'get_exam_calendar_data':
+            target_month = self.get_argument('target_month', None)
+            response_ds = {
+                'month_cal': []
+            }
+
+            if target_month is None:
+                month_date_start = datetime.now(tz.gettz('Asia/Kolkata')).replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+                response_ds['curr_month'] = month_date_start.strftime('%b %Y')
+            else:
+                month_date_start = datetime.strptime(target_month, '%b %Y').replace(tzinfo=tz.gettz('Asia/Kolkata'))
+
+            # Logic to get next month's first date date of the month_date_start 
+            if month_date_start.month < 12:
+                next_month_of_date_start = month_date_start.replace(month=month_date_start.month + 1, day=1, hour=23, minute=59, second=59, microsecond=0)
+            else:
+                next_month_of_date_start = month_date_start.replace(year=month_date_start.year + 1, month=1, day=1, hour=23, minute=59, second=59, microsecond=0)
+            # Logic to get last date of the month by getting the previous day of the next_month_of_date_start
+            month_date_end = next_month_of_date_start - timedelta(1)
+
+            db_result_exam_calendar_monthlist = None
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT L2.ID AS l2_id, L2.exam_name AS l2_name, L2.image_url, EEC.date_start::TEXT, EEC.date_end::TEXT, EEC.tentative_date
                     FROM eg_exams_calendar AS EEC
                     INNER JOIN eg_exams AS L2 ON L2.ID = EEC.l2_id
-                    WHERE EEC.event_type = 4
+                    INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
+                    WHERE EEC.event_type = 4 AND date_start BETWEEN $1 AND $2
                     ORDER BY EEC.date_start, l2_name;
-                    '''
-                db_result_exam_calendar_data = await connection.fetch(q)
-            
-            response_ds = [[_['l2_id'], _['l2_name'], seo_transform(_['l2_name']), _['image_url'], _['date_start'], _['date_end'], _['tentative_date']] for _ in db_result_exam_calendar_data]
+                    ''' % self.eg_hosttable_prefix
+                db_result_exam_calendar_data = await connection.fetch(q, month_date_start, month_date_end)
+
+                if target_month is None:
+                    q = '''
+                        SELECT DATE_TRUNC('month', EEC.date_start AT TIME ZONE 'Asia/Kolkata') AS cal_months, COUNT(1) AS total_exam
+                        FROM eg_exams_calendar AS EEC
+                        INNER JOIN eg_exams AS L2 ON L2.ID = EEC.l2_id
+                        INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
+                        WHERE EEC.event_type = 4
+                        GROUP BY cal_months
+                        ORDER BY cal_months DESC;
+                    ''' % self.eg_hosttable_prefix
+                    db_result_exam_calendar_monthlist = await connection.fetch(q)
+                
+            response_ds['month_cal'] = [[_['l2_id'], _['l2_name'], seo_transform(_['l2_name']), _['image_url'], _['date_start'], _['date_end'], _['tentative_date']] for _ in db_result_exam_calendar_data]
+            if db_result_exam_calendar_monthlist is not None:
+                response_ds['month_list'] = [[_['cal_months'].strftime('%b %Y'), _['total_exam']] for _ in db_result_exam_calendar_monthlist]
+
             return self.write_api_response(response_ds)
 
 class ExamArticle(BaseHandler):
