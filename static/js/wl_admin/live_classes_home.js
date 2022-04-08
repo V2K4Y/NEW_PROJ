@@ -131,6 +131,7 @@ function getScheduledClassesDataHTML(dataset, page_id) {
                 8: is_schedule_active
             `
             let html_recording_and_delete_button = "";
+            let schedule_action_btn = "";
             if (row[7]) {
                 // Control here implies that this schedule had recording option enabled
                 if (row[6]) {
@@ -145,6 +146,17 @@ function getScheduledClassesDataHTML(dataset, page_id) {
                     }
                 }
             }
+            if (row[8]) {
+                schedule_action_btn = `
+                    <button class="btn btn-sm btn-primary" type="button" onclick="openScheduledClass(${row[0]})">
+                        <i class="fa fa-dot-circle-o"></i> <span>Start Now</span>
+                    </button>`
+            } else {
+                schedule_action_btn = `
+                    <button class="btn btn-sm btn-success" type="button" onclick="getAttendeeStudentData(${row[0]}, '${row[1]}')">
+                        <i class="fa fa-users"></i> <span>Attendees Details</span>
+                    </button>`
+            }
             html += `
                 <tr>
                     <td>${idx + 1 + (page_id - 1) * 20}</td>
@@ -157,9 +169,7 @@ function getScheduledClassesDataHTML(dataset, page_id) {
                         <div class="small text-muted">${getTimeDifference(row[5])}</div>
                     </td>
                     <td>
-                        <button class="btn btn-sm btn-primary" type="button" ${row[8] ? 'onclick="openScheduledClass(' + row[0] + ')"' : 'disabled'}>
-                            <i class="fa fa-dot-circle-o"></i> <span>${row[8] ? "Start Now" : "Class Over"}</span>
-                        </button>
+                        ${schedule_action_btn}
                     </td>
                 </tr>`
         });
@@ -181,6 +191,71 @@ function getScheduledClassesDataHTML(dataset, page_id) {
     }
     return html;
 };
+
+function getAttendeeStudentData(schedule_id, lecture_name){
+    let url = "/wl_admin/live_classes";
+    let request_ds = {
+        action: 'get_attendee_students_data',
+        schedule_id: schedule_id
+    }
+    $.post(url, request_ds, function(response){
+        if (response.status){
+            let attendees_data = response.result.data;
+            let html = "";
+            if (attendees_data.length){
+                html = generateAttendeeStudentsTableHtml(attendees_data);
+            } else {
+                html = "No record available";
+            }
+            html = `
+                <div class="modal-header">
+                    <h4 class="modal-title" style="text-decoration : underline;">Lecture Name: ${lecture_name}</h4>
+                    <div style="text-align:right;">
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="modal-body text-center">
+                    <div class="container" style="text-align:left;">${html}</div>
+                </div>`;
+            $('#modal_student_details .modal-content').html(html);
+            $('#modal_student_details').modal();
+        } else {
+            generateAlert(false, response.msg)
+        }
+    }).fail(function(){
+        alert("Server side error")
+    })
+}
+
+function generateAttendeeStudentsTableHtml(attendees_data) {
+    let table_html = ``;
+    $.each(attendees_data, function (index, attendee) {
+        let standard_date_time = getStandardDate(attendee[2])
+        let joinning_time = (new Date(standard_date_time)).toLocaleTimeString([], {hour: 'numeric', minute: 'numeric', hour12: true});
+        table_html += `
+            <tr>
+                <td>${index + 1}</td>
+                <td>${attendee[0]}</td>
+                <td>${attendee[1]}</td>
+                <td>${joinning_time}</td>
+            </tr>`;
+    });
+    table_html = `
+        <table class="table table-smtable-responsive-sm table-bordered mb-0 text-center">
+            <thead class="thead-light">
+                <tr>
+                    <th>#</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Joining Time</th>
+                </tr>
+            </thead>
+            <tbody>${table_html}</tbody>
+        </table>`;
+    return table_html;
+}
 
 function deleteRecordedVideo(element, schedule_id){
     let url = "/wl_admin/live_classes";
