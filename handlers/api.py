@@ -2445,11 +2445,12 @@ class MyTestsAttempted(BaseHandler):
 
                     # Get data of packages bought
                     q = '''
-                        SELECT EEPWC.pack_name, PT.id AS transaction_id, EUIPM.package_id IS NOT NULL AS pack_id
+                        SELECT COALESCE(EEP.pack_name, EEPWC.pack_name) AS pack_name, PT.id AS transaction_id, EUIPM.package_id IS NOT NULL AS pack_id
                         FROM eg_%s_payment_transactions AS PT
-                        INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.ID = PT.package_id
+                        INNER JOIN eg_exam_packages AS EEP ON EEP.ID = PT.package_id
+                        LEFT JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.ID = PT.package_id
                         LEFT JOIN eg_%s_user_id_package_map AS EUIPM ON EUIPM.transaction_id = PT.id
-                        WHERE PT.user_id=$1
+                        WHERE PT.user_id = $1
                         ORDER BY PT.date_created DESC;
                         ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                     packages_bought = await connection.fetch(q, self.current_user)
@@ -2775,14 +2776,15 @@ class UserProfileHandler(BaseHandler):
                     Some packages cover multiple exams. For those packages we use default image to show as package image.
                     '''
                     q = '''
-                        SELECT EEPWC.pack_name, PT.id AS transaction_id, EUIPM.package_id IS NOT NULL AS pack_active, EEPWC.l5_test_count AS total_tests, ARRAY_AGG(EE.image_url) AS image_url
+                        SELECT COALESCE(EEP.pack_name, EEPWC.pack_name) AS package_name, PT.id AS transaction_id, EUIPM.package_id IS NOT NULL AS pack_active, EEPWC.l5_test_count AS total_tests, ARRAY_AGG(EE.image_url) AS image_url
                         FROM eg_%s_payment_transactions AS PT
-                        INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.ID = PT.package_id
+                        INNER JOIN eg_exam_packages AS EEP ON EEP.ID = PT.package_id
+                        LEFT JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.ID = EEP.ID
                         INNER JOIN eg_%s_user_id_package_map AS EUIPM ON EUIPM.transaction_id = PT.id
                         INNER JOIN eg_examid_package_map_theoretical AS EEPMT ON EEPMT.package_id=PT.package_id
                         INNER JOIN eg_exams AS EE ON EE.ID=EEPMT.exam_id
                         WHERE PT.user_id=$1
-                        GROUP BY (EEPWC.pack_name, PT.id, EUIPM.package_id, EEPWC.l5_test_count)
+                        GROUP BY (package_name, PT.id, EUIPM.package_id, EEPWC.l5_test_count)
                         ORDER BY PT.date_created DESC;
                         ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                     packages_bought = await connection.fetch(q, self.current_user)
@@ -2862,7 +2864,7 @@ class UserProfileHandler(BaseHandler):
                     'disallow_reattempt': disallow_reattempt
                 }
 
-                # For packages bought DS: ['pack_name', 'transaction_id', [transaction_details], [applicable_packages_details], 'pack_expired']
+                # For packages bought DS: ['package_name', 'transaction_id', [transaction_details], [applicable_packages_details], 'pack_expired']
                 for pack in packages_bought:
                     # If the package covers single exam then show the exam image as package image
                     if len(pack['image_url']) == 1:
@@ -2872,7 +2874,7 @@ class UserProfileHandler(BaseHandler):
                     else:
                         # Show default image as package image
                         pack_image_url = '/static/images/default_exam.png'
-                    response_ds_page_1['bought'][1].append([pack['pack_name'], pack['transaction_id'], [], [], pack['pack_active'], pack['total_tests'], pack_image_url])
+                    response_ds_page_1['bought'][1].append([pack['package_name'], pack['transaction_id'], [], [], pack['pack_active'], pack['total_tests'], pack_image_url])
                 # Return final DS
                 self.write_api_response(response_ds_page_1)
 
