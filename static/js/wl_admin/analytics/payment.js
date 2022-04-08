@@ -16,6 +16,9 @@ function init() {
     updateFieldsByUrlArguments();
     drawPaymentGraph();
     updatePaymentTable();
+    if (WHITELABEL_PRIVILEDGE_CLIENT) {
+        $("select[name=purchased_product]").parent().show();
+    }
 }
 
 // ######################################### Transactions Table #########################################
@@ -338,6 +341,7 @@ function resetFilters() {
     $.each(SEARCH_FIELDS, function(_, html_id) {
         $(`#${html_id}`).val('');
     });
+    $("select[name=purchased_product]").val('all');
     // Reset no_money_transaction_checkbox
     $('#no_money_transaction_checkbox').prop('checked', false);
     // Reset date filter
@@ -366,6 +370,7 @@ function generateRequestDS() {
     }
     request_ds['from_date'] = from_date;
     request_ds['to_date'] = to_date;
+    request_ds['purchased_product'] = $("select[name=purchased_product]").val();
     // Convert show_zero_transaction boolean value to integer which is processed by the server easily
     request_ds['show_zero_transaction'] = +$('#no_money_transaction_checkbox').prop('checked');
 
