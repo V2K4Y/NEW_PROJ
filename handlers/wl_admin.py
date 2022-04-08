@@ -11850,6 +11850,11 @@ class VideoCoursePackages(BaseHandler):
             is_free = int(self.get_body_argument("is_free")) == 1
 
             async with self.settings['pool'].acquire() as connection:
+                # Check if the course id is owned by the user. This is important from the API security point of view.
+                q = "SELECT COUNT(1) FROM eg_video_courses WHERE ID = $1 AND origin_wl_id = $2;"
+                course_owned_by_domain = (await connection.fetchval(q, course_id, self.eg_hosttable_prefix)) == 1
+                if not course_owned_by_domain:
+                    return self.write_api_response("", False, "Not allowed to change status as this course is not owned by you.")
                 async with connection.transaction():
                     q = '''
                         UPDATE eg_video_course_and_video_mapping
