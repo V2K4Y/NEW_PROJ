@@ -10,7 +10,7 @@ import DesktopFooter from '../../general_components/desktop/DesktopFooter'
 
 function DesktopCoachingLandingPageHome() {
     return (
-        <div className="container_fluid desktop_home_container">
+        <div className="container-fluid desktop_home_container">
             <DesktopHeader />
             <DesktopCoachingBookDemo />
             <DesktopSolutionCards />

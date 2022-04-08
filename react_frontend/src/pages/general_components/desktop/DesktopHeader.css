@@ -22,7 +22,7 @@
 }
 
 .desktop_gibbon_icon {
-    margin-left: 12% !important;
+    margin-left: 32% !important;
 }
 
 .desktop_top_content {
@@ -47,4 +47,29 @@
 .desktop_main_container {
     padding-right: 11%;
     padding-left: 11%;
+}
+
+.institue_active {
+    text-decoration: none !important;
+    color: #5E5E5E;
+    font-size: 1vw;
+    font-weight: 400;
+}
+
+.school_active {
+    text-decoration: none !important;
+    color: #5E5E5E;
+    font-size: 1vw;
+    font-weight: 400;
+}
+
+.institue_active:hover {
+    color: #EF4129 !important;
+}
+
+.school_active:hover {
+    color: #EF4129 !important;
+}
+.option_col{
+    padding-top: 1%!important;
 }
