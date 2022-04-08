@@ -5,6 +5,10 @@ import DesktopSolutionCards from '../../general_components/desktop/DesktopSoluti
 import DesktopCoachingEducators from '../../coaching/desktop/DesktopCoachingEducators';
 import DesktopVideoSection from '../../general_components/desktop/DesktopVideoSection';
 import DesktopExplainedCardShow from '../../general_components/desktop/DesktopExplainedCardShow';
+import DesktopTestimonial from '../../general_components/desktop/DesktopTestimonial';
+import DesktopCoachingForm from '../../coaching/desktop/DesktopCoachingForm';
+import DesktopFooter from '../../general_components/desktop/DesktopFooter';
+import DesktopFeaturedIn from "../../general_components/desktop/DesktopFeaturedIn";
 
 
 function DesktopSchoolLandingPageHome() {
@@ -23,9 +27,29 @@ function DesktopSchoolLandingPageHome() {
             />
             <DesktopCoachingEducators />
             <DesktopVideoSection />
-            <DesktopExplainedCardShow 
-             content_1 = "Higher Admissions for your School using Digital Classrooms, Live Classes, Online Tests & Video Lectures."
+            <DesktopExplainedCardShow
+                content_1="Higher Admissions for your School using Digital Classrooms, Live Classes, Online Tests & Video Lectures."
             />
+            <DesktopTestimonial
+                image_1="client_logo_school_1.png"
+                heading_1="DPS Farrukhabad"
+                content_1="Belonging to a lower-tier city, we required a system to provide education online to our students. Through Gibbon we provided education online and were also able to get more admissions and encompass more subjects and exams."
+                image_2="client_logo_school_2.png"
+                heading_2="Doon Valley High School"
+                content_2="Gibbon’s scrapbooks and animated videos are very captivating for young minds and provide an all-around experience for students. We were not only able to resume teaching our primary level students but also the pre-primary ones as well, especially during the pandemic."
+                image_3="client_logo_school_3.png"
+                heading_3="VS Public School"
+                content_3="Being affiliated with UP Board our needs included the ability to provide education to our Hindi medium students. Thankfully, Gibbon is vernacular language friendly and provides content that is available in the Hindi language."
+                image_4="client_logo_school_4.png"
+                heading_4="Golden Bird Inter College"
+                content_4="We were a newly opened school and were hit hard during the pandemic. We needed to go online fast and provide our students with good quality education. So, we opted for the elementary plan by Gibbon and we loved it so much that now we aim to opt for the Master Plan."
+                image_5="client_logo_school_5.png"
+                heading_5="ML International School"
+                content_5="We didn’t just want a layman setup, we wanted an advanced online classroom setup. That is exactly what Gibbon provided. Top-notch LIVE classes, video courses, quizzes and online mock tests. Thanks to Gibbon, we increased our admissions as well."
+            />
+            <DesktopCoachingForm />
+            <DesktopFeaturedIn />
+            <DesktopFooter />
         </div>
 
     )

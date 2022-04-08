@@ -1,7 +1,20 @@
-.footer_row {
+.footer_col_1 {
     background-color: #000000;
     color: #ffffff;
     font-size: 0.8em;
     padding-bottom: 3em;
     padding-top: 3em;
+}
+
+.footer_col_2 {
+    background-color: #000000;
+    color: #ffffff;
+    font-size: 1em;
+    padding-bottom: 3em;
+    padding-top: 3em;
+    text-decoration: none !important;
+}
+
+a:hover{
+    color:#ffffff !important;
 }
