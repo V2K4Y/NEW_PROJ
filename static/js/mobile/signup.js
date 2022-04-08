@@ -348,7 +348,7 @@
 
 		$scope.signup = function () {
 			$scope.signup_ = 1;
-			if ($scope.client_configurations.enabled_mymaxacademy) {
+			if ($scope.client_configurations.enabled_mymaxacademy || $scope.client_configurations.enabled_dishahub) {
 				$scope.signupVerifyMobile().then(function () {
 					$scope.signup_ = 0;
 				});
