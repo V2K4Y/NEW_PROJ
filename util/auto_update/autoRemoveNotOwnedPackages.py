@@ -137,7 +137,10 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
     exclusive_priviledged_client_packages = getRange(exclusive_priviledged_client_package_range)
 
     # This list is helpful when we need to exclude any package for the priviledged clients.
-    priviledged_client_exclude_packages = [942]
+    priviledged_client_exclude_packages = [
+        942,                        # L0 package "Medical" with 1 year validity. We are removing this package because we are giving the 3 years validity package instead of the 1-year validity package at the same price.
+        981, 982, 1018, 3807        # All Mega packages. We are removing these packages because we are optimizing the price for the test series with the APEX team. They suggested removing these packages from our portal.
+    ]
 
     '''
     The idea of various variable found below is:
@@ -988,13 +991,16 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 # Delete packages not belonging to "allowed_packages"
                 if db_commit:
                     '''
-                        Before deleting from eg_exam_package_wl_client, we firstly removed all the dependent offers from eg_offers
-                        for those whose package_id is going to be removed from eg_exam_package_wl_client
+                    Before deleting from eg_exam_package_wl_client, we firstly removed all the dependent offers from eg_offers
+                    for those whose package_id is going to be removed from eg_exam_package_wl_client
                     '''
-                    q = "DELETE FROM eg_%s_offers WHERE package_id != ALL($1::int[]);" % wlc['id']
+                    q = "DELETE FROM eg_%s_offers WHERE package_id != ALL($1::INT[]);" % wlc['id']
+                    await connection.execute(q, allowed_packages)
+
+                    q = "DELETE FROM eg_%s_offer_package_map WHERE package_id != ALL($1::INT[]);" % wlc['id']
                     await connection.execute(q, allowed_packages)
                     
-                    q = "DELETE FROM eg_%s_exam_package_wl_client WHERE ID != ALL($1::int[]) RETURNING *;" % wlc['id']
+                    q = "DELETE FROM eg_%s_exam_package_wl_client WHERE ID != ALL($1::INT[]) RETURNING *;" % wlc['id']
                     resp = await connection.fetch(q, allowed_packages)
                     if resp:
                         print('>> Delete packages for client_id %s: %s packages' % (wlc['id'], len(resp)))
