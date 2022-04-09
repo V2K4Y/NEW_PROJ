@@ -74,9 +74,6 @@ function init() {
 
         // Fade in body
         $('#main_body').fadeIn();
-
-        // Initialize MathJax
-        MathJax.typesetPromise();
     });
 }
 
@@ -130,6 +127,9 @@ function updateQuestionDetailsOfSelectedLanguage() {
     else {
         $("#mark_qc_pass").show();
     }
+
+    // Initialize MathJax
+    MathJax.typesetPromise();
 }
 
 function renderEditHistoryTables() {
