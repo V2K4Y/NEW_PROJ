@@ -640,6 +640,13 @@ class Clients(GlobalUser_BaseHandler):
                     ('180', 299 * ask_percentage_for_base_price),
                     ('365', 499 * ask_percentage_for_base_price)
                 ))),
+                # Combined multiple L2s package
+                ('PT_11', OrderedDict((
+                    ('30', 199 * ask_percentage_for_base_price),
+                    ('90', 399 * ask_percentage_for_base_price),
+                    ('180', 599 * ask_percentage_for_base_price),
+                    ('365', 699 * ask_percentage_for_base_price)
+                )))
             ))
             RS_2 = {
                 'model_code': 2,
