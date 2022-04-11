@@ -3685,7 +3685,6 @@ Stores records of Books
                                         4. QR Code
                                         5. Amazon Demand Page
                                         6. Repro Demand Page
-    • book_data_list                : Store the json of List of all chapters hierarchy list
     • created_files                 : Store List of those files which are generated in Docx format
     • date_created                  : Store the Date in TIMESTAMP Format when book is created
     • status                        : Store the status in numeric format
@@ -3727,7 +3726,6 @@ CREATE TABLE eg_book_details(
     l1_name VARCHAR(50) NOT NULL,
     exam_cutoff NUMERIC NOT NULL,
     all_img_links TEXT,
-    book_data_list TEXT,
     created_files TEXT,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     status INTEGER,
@@ -3757,6 +3755,8 @@ Stores the qdata, answer, test_insight, test_score_data
     • l3_id                 : Store the L3 id
     • l3_name               : Store the name of the L3
     • last_l3_updated_date  : Store the date when L3 is updated
+    • supported_lang        : Store the language of the test.
+    • chapter_serial        : Store the serial of chapters selected while generating book.
 '''
 eg_book_data = '''
 CREATE TABLE eg_book_data(
@@ -3768,6 +3768,8 @@ CREATE TABLE eg_book_data(
     chapter_name VARCHAR(150) NOT NULL,
     generate_status INTEGER NOT NULL DEFAULT 0,
     last_l3_updated_date TIMESTAMP WITH TIME ZONE,
+    supported_lang INTEGER NOT NULL,
+    chapter_serial INTEGER NOT NULL,
     UNIQUE (book_id, test_id),
     PRIMARY KEY (ID),
     FOREIGN KEY (book_id) REFERENCES eg_book_details(ID),

@@ -7914,23 +7914,21 @@ class ManageBookQuery(BaseHandler):
         elif action == "search_question":
             book_id = int(self.get_argument('book_id'))
             question_number = int(self.get_argument('question_number')) - 1
-            test_id = self.get_argument('test_id')
+            test_id = int(self.get_argument('test_id'))
             
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT qdata FROM eg_tests WHERE ID = $1;"
-                qdata = await connection.fetchval(q, int(test_id))
 
-                q = "SELECT book_data_list FROM eg_book_details WHERE ID = $1;"
-                book_data_list = await connection.fetchval(q, book_id)
-            
-            book_data_list = escape.json_decode(book_data_list)
-
-            for _, l5_details in book_data_list.items():
-                if test_id in l5_details:
-                    supported_lang = l5_details[test_id]['supported_lang']
-                    break
+                q = '''
+                    SELECT ET.qdata, EBD.supported_lang
+                    FROM eg_book_data AS EBD
+                    INNER JOIN eg_tests AS ET ON ET.ID = EBD.test_id
+                    WHERE book_id = $1 AND test_id = $2;
+                    '''
+                db_result_q_data_and_supported_lang = await connection.fetchrow(q, book_id, test_id)
 
             sec_id, qid, question_string = '', '', ''
+            qdata = db_result_q_data_and_supported_lang['qdata']
+            supported_lang = str(db_result_q_data_and_supported_lang['supported_lang'])
             if qdata is not None:
                 qdata = escape.json_decode(qdata)
                 total_processed_qno = 0
