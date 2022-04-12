@@ -267,7 +267,7 @@ async def getStudentPackagePurchaseDetails(self, page_no, mod_optional_q, *optio
         response_ds['priviledge_client'] = True
     else:
         q_optional_joins = "INNER JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id"
-        q_optional_select_column = ""
+        q_optional_select_column = ", PT.client_earning::FLOAT"
         response_ds['priviledge_client'] = False
 
     async with self.settings['pool'].acquire() as connection:
@@ -300,7 +300,7 @@ async def getStudentPackagePurchaseDetails(self, page_no, mod_optional_q, *optio
     if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
         response_ds['paged_results'] = [[_['user_name'], _['user_phone'], _['user_email'], _['amount'], _['txnid'], _['gateway_type'], _['date_created'], _['pack_name'], _['validity'], _['device_name'], _['android_package_name'], _['coupon_code'], _['book_title'], _['l2_name'], _['extra_order_data']] for _ in paged_results]
     else:
-        response_ds['paged_results'] = [[_['user_name'], _['user_phone'], _['user_email'], _['amount'], _['txnid'], _['gateway_type'], _['date_created'], _['pack_name'], _['validity'], _['device_name'], _['android_package_name'], _['coupon_code']] for _ in paged_results]
+        response_ds['paged_results'] = [[_['user_name'], _['user_phone'], _['user_email'], _['amount'], _['txnid'], _['gateway_type'], _['date_created'], _['pack_name'], _['validity'], _['device_name'], _['android_package_name'], _['coupon_code'], _['client_earning']] for _ in paged_results]
     response_ds['page_count'] = math.ceil(count / max_items_per_page) if count else 0
     return response_ds
 
