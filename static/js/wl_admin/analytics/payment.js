@@ -81,11 +81,39 @@ function getPaymentReport() {
     let filename = `payment_report_${report_option_value}.csv`;
     $.getJSON(url, function(response) {
         // Generate payment details CSV file
-        var data = response.result.data;
-        var csvColumnTitle = 'Name,Phone,Email,Package Name,Amount,TXNID,Date,Payment Device\n';
-        var csvData = csvColumnTitle;
+        let data = response.result.data;
+        let gatewaytype_fullnames = {
+            'payu': 'PayU',
+            'razor': 'Razorpay',
+            'paytm': 'PayTM',
+            'paypl': 'PayPal',
+            '-': '-',
+            'COD': 'Cash on delivery'
+        };
+        let extra_column_heading = ",Base Price,EduGorilla's Share (As per Revenue Sharing Model),Client Revenue,Payment Gateway Routing Charges (0.295%),Net Commission Transferred";
+        let csvColumnTitle = `Name,Phone,Email,Package Name,TXNID,Date,Payment Gateway,Payment Device,Amount,Gateway Charges (2%),Total Revenue${!WHITELABEL_PRIVILEDGE_CLIENT ? extra_column_heading : ""}\n`;
+        let csvData = csvColumnTitle;
         data.forEach(function(row) {
-            csvData += `"${row[0]}",${row[1]},${row[2]},"${row[3]}",${row[4]},${row[5]},"${localDatetimeString(row[6])}","${deviceNameInterpret(row[7], row[8])}"\n`;
+            let gateway_charge = row[4] * 0.02;    // GateWay Charges: 2% of amount
+            let overall_revenue = row[4] - gateway_charge.toFixed(2);
+            let client_revenue = 0;
+            let gateway_routing_charge = 0;
+            let base_price = 0;
+            let extra_column_data = "";
+            if (!WHITELABEL_PRIVILEDGE_CLIENT){
+                if (row[11] !== null){
+                    if (row[12] == 1) {
+                        // Base Price sharing model
+                        let base_price_sharing_model_ds = JSON.parse(row[13]);
+                        base_price = base_price_sharing_model_ds[row[14]][String(row[9])];
+                    }
+                    client_revenue = row[11];
+                }
+                gateway_routing_charge = (client_revenue * (0.295 / 100)).toFixed(2);
+                let eg_revenue = overall_revenue - client_revenue;
+                extra_column_data = `,"${base_price}","${eg_revenue}","${client_revenue}","${gateway_routing_charge}","${client_revenue - gateway_routing_charge}"`;
+            }
+            csvData += `"${row[0]}",${row[1]},${row[2]},"${row[3]}",${row[5]},"${localDatetimeString(row[6])}","${gatewaytype_fullnames[row[10]]}","${deviceNameInterpret(row[7], row[8])}",${row[4]},"${gateway_charge}","${overall_revenue}"${extra_column_data}\n`;
         });
 
         // Check if the element is already in DOM
@@ -111,6 +139,9 @@ function generateTableHTML(filter_data, page_id = null, priviledge_client) {
         let coupon_html = ``;
         let prices = da[14] != null ? JSON.parse(da[14]).packages_price : {};
         let item_count = [da[7], da[12], da[13]].filter(Boolean).length;
+        let client_earning = 0;
+        let amount_transferred = 0;
+        let client_earning_html = '';
         if(priviledge_client && da[14] != null) {
             // Idea is that even when it's priviledge_client we will not show new style for normal orders (orders having only Testseries) because initially we won't have much orders for PI & Book to justify the overall change of UI.
             // Later when multi-type order will pile-up and the UI doesn't looks good we can do something about it.
@@ -121,6 +152,18 @@ function generateTableHTML(filter_data, page_id = null, priviledge_client) {
         } else {
             items_html = `<div>${da[7]}</div><div class="small text-muted">Validity: ${da[8]} days</div>`;
         }
+        if (!priviledge_client){
+            if (da[12]) {
+                client_earning = da[12];
+                let gateway_routing_charge = client_earning * (0.295 / 100);
+                gateway_routing_charge = Math.round((gateway_routing_charge + Number.EPSILON) * 100) / 100;
+                amount_transferred = client_earning - gateway_routing_charge;
+            }
+            client_earning_html = `
+                <td>${client_earning}</td>
+                <td>${amount_transferred}</td>`
+        }
+
         if(da[11]) {
             coupon_html = `
                 <button class="btn btn-square btn-block" type="button" data-toggle="tooltip" data-placement="right" data-original-title="Coupon Used: ${da[11]}" style="background-color:transparent;">
@@ -135,10 +178,6 @@ function generateTableHTML(filter_data, page_id = null, priviledge_client) {
                 <td>${da[2]}</td>
                 <td style="min-width: 8em">${items_html}</td>
                 <td>
-                    <div>&#8377; ${da[3]}</div>
-                    <div>${coupon_html}</div>
-                </td>
-                <td>
                     <div>${da[4]}</div>
                     <div class="small text-muted">${getGateWayNameFromType(da[5])}</div>
                 </td>
@@ -147,9 +186,19 @@ function generateTableHTML(filter_data, page_id = null, priviledge_client) {
                     <div class="small text-muted">${getTimeDifferenceFromCurrentTime(da[6])}</div>
                 </td>
                 <td>${device_name}</td>
+                <td>
+                    <div>&#8377; ${da[3]}</div>
+                    <div>${coupon_html}</div>
+                </td>
+                ${client_earning_html}
             </tr>`;
     });
-    let items_column_name_html = priviledge_client ? `<th>Test Series / Book / P.I Name</th>` : `<th>Package Name</th>`;
+    let items_column_name_html = "<th>Test Series / Book / P.I Name</th>";
+    let client_revenue_columns = "";
+    if (!priviledge_client){
+        items_column_name_html = "<th>Package Name</th>";
+        client_revenue_columns = "<th>Revenue Earned</th> <th>Net Comission Transferred</th>";
+    }
     html = `
         <div class="col-12 table-responsive">
             <table class="table table-bordered animated fadeIn text-center">
@@ -160,10 +209,11 @@ function generateTableHTML(filter_data, page_id = null, priviledge_client) {
                         <th>Phone</th>
                         <th>Email</th>
                         ${items_column_name_html}
-                        <th>Amount</th>
                         <th>TXNID</th>
                         <th>Date</th>
                         <th>Payment Device</th>
+                        <th>Amount</th>
+                        ${client_revenue_columns}
                     </tr>
                 </thead>
                 <tbody>${html}</tbody>

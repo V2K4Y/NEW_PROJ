@@ -8132,18 +8132,19 @@ class PaymentAnalytics(BaseHandler):
             ###################################################
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT PT.txnid, PT.amount::FLOAT, PT.date_created::TEXT, EU.user_name, EU.user_email, EU.user_phone, EEP.pack_name, XDA.device_name, APP.package_name AS android_package_name
+                    SELECT PT.txnid, PT.amount::FLOAT, PT.date_created::TEXT, EU.user_name, EU.user_email, EU.user_phone, EEP.pack_name, EEP.validity::INTEGER, PT.gateway_type, PT.client_earning::FLOAT, XDA.device_name, APP.package_name AS android_package_name, CRR.revenue_relationship_model_code, CRR.revenue_relationship_breakdown, EEP.pack_type
                     FROM eg_%s_payment_transactions AS PT
                     INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
                     INNER JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id
-                    INNER JOIN eg_xda_devices AS XDA ON XDA.ID=PT.xda_device_id
-                    LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=PT.android_app_package_version_id
-                    LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
+                    INNER JOIN eg_xda_devices AS XDA ON XDA.ID = PT.xda_device_id
+                    LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID = PT.android_app_package_version_id
+                    LEFT JOIN eg_android_app_packages AS APP ON APP.ID = APV.app_package_id
+                    LEFT JOIN eg_affiliate_client_revenue_relationship AS CRR ON CRR.ID = PT.client_earning_relationship_id
                     WHERE PT.date_created BETWEEN $1 AND $2 %s
                     ORDER BY PT.date_created DESC
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
                 results = await connection.fetch(q, datetime_start, datetime_end, *optional_q_args)
-            DS = [[_['user_name'], _['user_phone'], _['user_email'], _['pack_name'], _['amount'], _['txnid'], _['date_created'], _['device_name'], _['android_package_name']] for _ in results]
+            DS = [[_['user_name'], _['user_phone'], _['user_email'], _['pack_name'], _['amount'], _['txnid'], _['date_created'], _['device_name'], _['android_package_name'], _['validity'], _['gateway_type'], _['client_earning'], _['revenue_relationship_model_code'], _['revenue_relationship_breakdown'], _['pack_type']] for _ in results]
             self.write_api_response(DS)
 
     @userLevel5
