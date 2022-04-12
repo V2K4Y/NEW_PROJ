@@ -2936,7 +2936,7 @@ CREATE TABLE eg_global_tracking_allot_new_coupons (
     origin_wl_id INTEGER NOT NULL,
     admin_user_id INTEGER NOT NULL,
     sales_representative_id INTEGER NOT NULL,
-    coupon_sales_amount NUMERIC(7,2) NOT NULL,
+    coupon_sales_amount NUMERIC(8,2) NOT NULL,
     creation_reason TEXT NOT NULL,
     batch_id INTEGER NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
