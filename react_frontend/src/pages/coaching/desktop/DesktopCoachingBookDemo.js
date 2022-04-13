@@ -5,12 +5,7 @@ import DesktopCoachingFormPopupButton from './DesktopCoachingFormPopupButton'
 import './DesktopCoachingBookDemo.css'
 import DesktopCoachingTrustedBy from '../desktop/DesktopCoachingTrustedBy'
 
-const WHY_GIBBON_SOLUTION_COACHING_CHANGING_TEXT_ARRAY = [
-    ['Center'],
-    ['Institute'],
-    ['Business'],
-    ['Classes']
-]
+const WHY_GIBBON_SOLUTION_COACHING_CHANGING_TEXT_ARRAY = ['Center','Institute','Business','Classes']
 const url_query_arg_v = new URLSearchParams(window.location.search).get("v")
 
 class DesktopCoachingBookDemo extends Component {
@@ -23,14 +18,10 @@ class DesktopCoachingBookDemo extends Component {
 
     componentDidMount() {
         if (url_query_arg_v === "planning-coaching") {
-            document.title = "Planning to Start an Online Coaching Business? Go Live in 30 Minutes with Gibbon"
-            document.head.querySelector('meta[name="description"]').content = "Are you planning to start an online coaching business or center or institute or classes? Go live in just 30 minutes with Gibbon"
             $(".gibbon_lp_v2").css('display', 'block');
         }
         else {
-            document.title = " Start an Online Coaching Business & Earn Up To 3 Lakh+ Per Month With Gibbon"
             $(".gibbon_lp_v1").css('display', 'block');
-            document.head.querySelector('meta[name="description"]').content = "Are you planning to start an online coaching business or center or institute? Gibbon can help you scale your business & earn up to 3 Lakh+ Per Month"
         }
 
         this.timeout = setInterval(() => {

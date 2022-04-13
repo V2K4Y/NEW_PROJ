@@ -9,49 +9,65 @@ import DesktopTestimonial from '../../general_components/desktop/DesktopTestimon
 import DesktopCoachingForm from '../../coaching/desktop/DesktopCoachingForm';
 import DesktopFooter from '../../general_components/desktop/DesktopFooter';
 import DesktopFeaturedIn from "../../general_components/desktop/DesktopFeaturedIn";
+import { Helmet } from "react-helmet";
 
 
 function DesktopSchoolLandingPageHome() {
     return (
-        <div className="container-fluid school_home_container">
-            <DesktopHeader />
-            <DesktopSchoolBookDemo />
-            <DesktopSolutionCards
-                heading_6="Create & Sell Video Course"
-                content_6="Upload your videos in advance or Go LIVE & sell it at your own marked price."
-                content_1="Get ready-made content from Kindergarten to Class 12th with robust technology & dedicated support."
-                content_3="Conduct tests like Scholarships through our LIVE Proctoring Feature & increase your admissions."
-                content_5="Get your School Future-Ready & reach out to the mass audience even while you sleep!"
-                image_6="scroller6_2.png"
-                image_6_1="scroller_blue6_2.png"
-            />
-            <DesktopCoachingEducators />
-            <DesktopVideoSection />
-            <DesktopExplainedCardShow
-                content_1="Higher Admissions for your School using Digital Classrooms, Live Classes, Online Tests & Video Lectures."
-            />
-            <DesktopTestimonial
-                image_1="client_logo_school_1.png"
-                heading_1="DPS Farrukhabad"
-                content_1="Belonging to a lower-tier city, we required a system to provide education online to our students. Through Gibbon we provided education online and were also able to get more admissions and encompass more subjects and exams."
-                image_2="client_logo_school_2.png"
-                heading_2="Doon Valley High School"
-                content_2="Gibbon’s scrapbooks and animated videos are very captivating for young minds and provide an all-around experience for students. We were not only able to resume teaching our primary level students but also the pre-primary ones as well, especially during the pandemic."
-                image_3="client_logo_school_3.png"
-                heading_3="VS Public School"
-                content_3="Being affiliated with UP Board our needs included the ability to provide education to our Hindi medium students. Thankfully, Gibbon is vernacular language friendly and provides content that is available in the Hindi language."
-                image_4="client_logo_school_4.png"
-                heading_4="Golden Bird Inter College"
-                content_4="We were a newly opened school and were hit hard during the pandemic. We needed to go online fast and provide our students with good quality education. So, we opted for the elementary plan by Gibbon and we loved it so much that now we aim to opt for the Master Plan."
-                image_5="client_logo_school_5.png"
-                heading_5="ML International School"
-                content_5="We didn’t just want a layman setup, we wanted an advanced online classroom setup. That is exactly what Gibbon provided. Top-notch LIVE classes, video courses, quizzes and online mock tests. Thanks to Gibbon, we increased our admissions as well."
-            />
-            <DesktopCoachingForm />
-            <DesktopFeaturedIn />
-            <DesktopFooter />
-        </div>
-
+        <>
+            <Helmet>
+                <title>Make your School Future-Ready with Gibbon by EduGorilla</title>
+                <meta name="description" content="It's your time to take your School to new heights and make it future-ready with Gibbon. Get Tech, Content, Support, Conduct Tests & Classes, Live Proctoring & more." />
+                {/* facebook meta start  */}
+                <meta property="og:url" content="https://gibbon.edugorilla.com/school" />  {/*Page URL*/}
+                <meta property="og:site_name" content="Make your School Future-Ready with Gibbon by EduGorilla" /> {/*Meta Title*/}
+                <meta property="og:image" content="../../../assets/og_school.png" />  {/*og:image URL*/}
+                <meta property="og:image:secure_url" content="../../../assets/og_school.png" /> {/*og:image URL*/}
+                {/* facebook meta end */}
+                {/* twitter meta start */}
+                <meta name="twitter:url" content="https://gibbon.edugorilla.com/school" /> {/* Page URL*/}
+                <meta name="twitter:image:src" content="../../../assets/og_school.png" />   {/*og:image URL*/}
+                {/* twitter meta end */}
+            </Helmet>
+            <div className="container-fluid school_home_container">
+                <DesktopHeader />
+                <DesktopSchoolBookDemo />
+                <DesktopSolutionCards
+                    heading_6="Create & Sell Video Course"
+                    content_6="Upload your videos in advance or Go LIVE & sell it at your own marked price."
+                    content_1="Get ready-made content from Kindergarten to Class 12th with robust technology & dedicated support."
+                    content_3="Conduct tests like Scholarships through our LIVE Proctoring Feature & increase your admissions."
+                    content_5="Get your School Future-Ready & reach out to the mass audience even while you sleep!"
+                    image_6="scroller6_2.png"
+                    image_6_1="scroller_blue6_2.png"
+                />
+                <DesktopCoachingEducators />
+                <DesktopVideoSection />
+                <DesktopExplainedCardShow
+                    content_1="Higher Admissions for your School using Digital Classrooms, Live Classes, Online Tests & Video Lectures."
+                />
+                <DesktopTestimonial
+                    image_1="client_logo_school_1.png"
+                    heading_1="DPS Farrukhabad"
+                    content_1="Belonging to a lower-tier city, we required a system to provide education online to our students. Through Gibbon we provided education online and were also able to get more admissions and encompass more subjects and exams."
+                    image_2="client_logo_school_2.png"
+                    heading_2="Doon Valley High School"
+                    content_2="Gibbon’s scrapbooks and animated videos are very captivating for young minds and provide an all-around experience for students. We were not only able to resume teaching our primary level students but also the pre-primary ones as well, especially during the pandemic."
+                    image_3="client_logo_school_3.png"
+                    heading_3="VS Public School"
+                    content_3="Being affiliated with UP Board our needs included the ability to provide education to our Hindi medium students. Thankfully, Gibbon is vernacular language friendly and provides content that is available in the Hindi language."
+                    image_4="client_logo_school_4.png"
+                    heading_4="Golden Bird Inter College"
+                    content_4="We were a newly opened school and were hit hard during the pandemic. We needed to go online fast and provide our students with good quality education. So, we opted for the elementary plan by Gibbon and we loved it so much that now we aim to opt for the Master Plan."
+                    image_5="client_logo_school_5.png"
+                    heading_5="ML International School"
+                    content_5="We didn’t just want a layman setup, we wanted an advanced online classroom setup. That is exactly what Gibbon provided. Top-notch LIVE classes, video courses, quizzes and online mock tests. Thanks to Gibbon, we increased our admissions as well."
+                />
+                <DesktopCoachingForm />
+                <DesktopFeaturedIn />
+                <DesktopFooter />
+            </div>
+        </>
     )
 }
 
