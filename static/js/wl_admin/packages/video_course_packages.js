@@ -960,11 +960,11 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                     4: date_created
                     5: is_free
                 `
-                let html_img = row[2] ? `<img src="${row[2]}" style="max-width: 9em; cursor: pointer;" onclick="playRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')" thumbnail_video_id="${row[0]}"/>` : "";
+                let html_img = row[2] ? `<img src="${row[2]}" name="video_thumbnail_${row[0]}" style="max-width: 9em; cursor: pointer;" onclick="playRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')" thumbnail_video_id="${row[0]}"/>` : "";
                 html += `
                     <tr class="existing_video_row_in_video_modal">
                         <td>${idx + 1}</td>
-                        <td>${row[1]}</td>
+                        <td><input class="form-control" type="text" name="video_title" value="${row[1]}" title="${row[1]}" required disabled></td>
                         <td>${new Date(row[3] * 1000).toISOString().substr(11, 8)}</td>
                         <td><input type="checkbox" value="1" ${row[5] ? "checked" : ""} onclick="changeVideoStatusToPaidOrFree(this, ${course_id}, ${row[0]})"></td>
                         <td>${showFormattedDate(row[4], true)}</td>
@@ -972,10 +972,18 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                             <div class="img_loading_background">
                                 ${html_img}
                             </div>
+                            <input type="file" onchange="loadUploadedImageFile(event, ${row[0]})" accept="image/*" style="display:none;">
+                            <img class="pt-3" name="new_thumbnail_img_${row[0]}" style="max-height: 120px; max-width: 120px; display:none;" />
                         </td>
                         <td>
                             <!-- We have given mb-1 to each button because when screen is small and alignemnet becomes vertical, then their boundaries overlap -->
-                            <button class="btn btn-sm btn-danger mb-1" type="button" onclick="deleteSelectedCourseOrVideo(this, ${course_id}, ${row[0]}, null)" data-toggle="tooltip" data-placement="top" data-original-title="Delete video">
+                            <button class="btn btn-sm btn-warning mb-1" name="edit_video_details_${row[0]}" type="button" onclick="editSelectedVideoDetails(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Edit video details">
+                                <i class="fa fa-pencil"></i>
+                            </button>
+                            <button class="btn btn-sm btn-success mb-1" name="save_video_details_${row[0]}" type="button" onclick="saveSelectedVideoNewDetails(this, ${row[0]}, '${row[1]}')" data-toggle="tooltip" data-placement="top" data-original-title="Save video details" style="display:none;">
+                                <i class="fa fa-save"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger mb-1" type="button" onclick="deleteSelectedCourseOrVideo(this, ${course_id}, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete video">
                                 <i class="fa fa-trash"></i>
                             </button>
                         </td>
@@ -1050,6 +1058,85 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
     }).always(function () {
         toggleLoadAnimation(html_btn_node, "off");
     })
+}
+
+function loadUploadedImageFile(event, video_id) {
+    $(`img[name=new_thumbnail_img_${video_id}`).show()
+    let img_file = event.target.files[0];
+    if(img_file){
+        let reader = new FileReader();
+        reader.onload = function(){
+            $(`img[name=new_thumbnail_img_${video_id}`).attr("src", reader.result);
+        }
+        reader.readAsDataURL(img_file);
+    }
+};
+
+function editSelectedVideoDetails(element, video_id){
+    let video_details_node = $(element).parent().parent();
+    video_details_node.find(`button[name=edit_video_details_${video_id}]`).hide();
+    video_details_node.find(`button[name=save_video_details_${video_id}]`).show();
+    video_details_node.find(`img[name=video_thumbnail_${video_id}]`).parent().hide();
+    video_details_node.find(':input[type=file]').show();
+    video_details_node.find(':input[type=text]').prop('disabled', false);
+}
+
+function saveSelectedVideoNewDetails(element, video_id, previous_title){
+    function updateVideoDetails(request_ds) {
+        let url = "/wl_admin/packages/video_course_packages";
+        $.post(url, request_ds, function (resp) {
+            if (resp.status) {
+                alert("Successfully updated details!");
+                if (request_ds.hasOwnProperty('dropbox_thumbnail_file_path')){
+                    $(`img[name=video_thumbnail_${video_id}]`).prop('src', resp.result.data);
+                }
+            } else {
+                video_details_node.find(':input[type=text]').val(previous_title)
+                alert(resp.msg);
+            }
+            $(`img[name=new_thumbnail_img_${video_id}`).hide();
+            $(element).hide();
+            video_details_node.find(':input[type=file]').hide();
+            $(`button[name=edit_video_details_${video_id}]`).show();
+            $(`img[name=video_thumbnail_${video_id}]`).parent().show();
+            video_details_node.find(':input[type=text]').prop('disabled', true);
+        }).fail(function () {
+            alert("Server side error");
+        }).always(function(){
+            $(element).prop('disabled', false);
+            $(element).tooltip('hide');
+        });
+    }
+
+    let video_details_node = $(element).parent().parent();
+    let video_title = video_details_node.find(':input[type=text]').val();
+    if (!video_title.length) {
+        alert("Enter video title!")
+        return false
+    }
+
+    let video_thumbnail_object = video_details_node.find(':input[type=file]').prop('files')[0];
+    $(element).prop('disabled', true);
+    let request_ds = {
+        action: 'edit_course_video_details',
+        video_id: video_id,
+        video_title: video_title
+    }
+
+    if (video_thumbnail_object) {
+        updateTempDropBoxConfigVariable(function() {
+            let dbx = new Dropbox.Dropbox({ accessToken: TEMP_DROPBOX_UPLOAD_CONFIG.dropbox_access_token });
+            let dropbox_video_file_path = `/${TEMP_DROPBOX_UPLOAD_CONFIG.media_dump_path}/${Date.now()} - ${video_thumbnail_object.name}`;
+            let dropbox_thumbnail_file_path = getThumbnailPathFromVideoPath(dropbox_video_file_path);
+            dbx.filesUpload({ path: dropbox_thumbnail_file_path, contents: video_thumbnail_object }).then(function (dbx_response) {
+                request_ds['dropbox_thumbnail_file_path'] = dropbox_thumbnail_file_path;
+                request_ds['dropbox_thumbnail_file_id'] = dbx_response.result.id;
+                updateVideoDetails(request_ds);
+            })
+        });
+    } else {
+        updateVideoDetails(request_ds);
+    }
 }
 
 function changeVideoStatusToPaidOrFree(element, course_id, video_id) {

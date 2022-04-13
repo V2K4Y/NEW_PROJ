@@ -11892,5 +11892,96 @@ class VideoCoursePackages(BaseHandler):
 
             return self.write_api_response(1)
 
+
+        elif action == "edit_course_video_details":
+            video_title = self.get_body_argument('video_title')
+            video_id = int(self.get_body_argument('video_id'))
+            dropbox_thumbnail_file_path = self.get_body_argument("dropbox_thumbnail_file_path", None)
+            dropbox_thumbnail_file_id = self.get_body_argument("dropbox_thumbnail_file_id", None)
+            additional_q = ""
+            arguments_list = [video_title, video_id, self.eg_hosttable_prefix]
+
+            async with self.settings['pool'].acquire() as connection:
+                # If "video_id" was passed in the request body, make sure to check if user has ownership on that video
+                q = "SELECT COUNT(1) FROM eg_video_courses_dropbox_videos WHERE ID = $1 AND origin_wl_id = $2;"
+                video_owned_by_domain = (await connection.fetchval(q, video_id, self.eg_hosttable_prefix)) == 1
+                if not video_owned_by_domain:
+                    return self.write_api_response("", False, "This video details cannot be editted as it is not owned by you.")
+
+                if dropbox_thumbnail_file_path is not None:
+                    q = "SELECT dropbox_video_thumbnail_path FROM eg_video_courses_dropbox_videos WHERE ID = $1"
+                    previous_dropbox_video_thumbnail_path = await connection.fetchval(q, video_id)
+
+                    q = '''
+                        SELECT meta_value
+                        FROM eg_general_configurations_data
+                        WHERE meta_key = 'dropbox_move_data_from_temp_to_live_video_folder_access_token';
+                        '''
+                    dropbox_move_data_from_temp_to_live_video_folder_access_token = await connection.fetchval(q)
+                    if dropbox_move_data_from_temp_to_live_video_folder_access_token is None:
+                        return self.write_api_response("", False, "Upload video configuration not set")
+
+            if dropbox_thumbnail_file_path is not None:
+                # Move files to permanent dropbox location and return thumbnail preview URL
+                dropbox_video_thumbnail_preview_url = None
+                dropbox_path_config = getDropboxAppsBasePaths()
+                async with aiohttp.ClientSession() as session:
+                    url = "https://api.dropboxapi.com/2/files/move_v2"
+                    req_headers = {
+                        'Authorization': 'Bearer %s' % dropbox_move_data_from_temp_to_live_video_folder_access_token
+                    }
+                    data = {
+                        "from_path": dropbox_path_config["dropbox_base_path_temp_folder"] + dropbox_thumbnail_file_path,
+                        "to_path": dropbox_path_config["dropbox_base_path_live_folder"] + dropbox_thumbnail_file_path
+                    }
+                    async with session.post(url, json=data, headers=req_headers) as resp:
+                        if resp.status != 200:
+                            return self.write_api_response("", False, "Error in moving thumbnail to permanent location.")
+
+                    # Create thumbnail preview URL
+                    url = "https://api.dropboxapi.com/2/sharing/create_shared_link_with_settings"
+                    req_headers = {
+                        'Authorization': 'Bearer %s' % dropbox_move_data_from_temp_to_live_video_folder_access_token
+                    }
+                    data = {
+                        "path": dropbox_path_config["dropbox_base_path_live_folder"] + dropbox_thumbnail_file_path
+                    }
+                    async with session.post(url, json=data, headers=req_headers) as resp:
+                        resp_json = await resp.json()
+                        if "error" in resp_json:
+                            if "shared_link_already_exists" in resp_json["error"]:
+                                dropbox_video_thumbnail_preview_url = resp_json["error"]["shared_link_already_exists"]["metadata"]["url"].replace("?dl=0", "?dl=1")
+                            else:
+                                raise Exception("Unknown file sharing error")
+                        else:
+                            dropbox_video_thumbnail_preview_url = resp_json["url"].replace("?dl=0", "?dl=1")
+
+                    if previous_dropbox_video_thumbnail_path is not None:
+                        async with aiohttp.ClientSession() as session:
+                            url = "https://api.dropboxapi.com/2/files/delete_v2"    # Dropbox api to delete file.
+                            req_headers = {
+                                'Authorization': 'Bearer %s' % dropbox_move_data_from_temp_to_live_video_folder_access_token
+                            }
+                            data = {
+                                "path": dropbox_path_config["dropbox_base_path_live_folder"] + previous_dropbox_video_thumbnail_path
+                            }
+                            async with session.post(url, json=data, headers=req_headers) as resp:
+                                if resp.status != 200:
+                                    return self.write_api_response("", False, "Error in deleting previous thumbnail.")
+
+                    additional_q = ", dropbox_video_thumbnail_path = $4, dropbox_video_thumbnail_file_id = $5, dropbox_video_thumbnail_preview_url = $6"
+                    arguments_list.extend([dropbox_thumbnail_file_path, dropbox_thumbnail_file_id, dropbox_video_thumbnail_preview_url])
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        UPDATE eg_video_courses_dropbox_videos
+                        SET video_name = $1 %s
+                        WHERE ID = $2 AND origin_wl_id = $3;
+                        ''' % additional_q
+                    await connection.execute(q, *arguments_list)
+            return_response = dropbox_video_thumbnail_preview_url if dropbox_thumbnail_file_path is not None else 1
+            return self.write_api_response(return_response)
+
         else:
             return self.write_api_response("", False, "Invalid action")
