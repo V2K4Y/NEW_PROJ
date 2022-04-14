@@ -173,7 +173,7 @@ class ManageBookDetails(BaseHandler):
                                 db_result_about_the_exam = await connection.fetchval(q, origin_book_id_for_cloning)
 
                                 if db_result_about_the_exam:
-                                    origin_about_the_exam = escape.json_decode(db_result_about_the_exam['about_the_exam'])
+                                    origin_about_the_exam = escape.json_decode(db_result_about_the_exam)
 
                                     about_the_exam = escape.json_decode(about_the_exam)
                                     if origin_about_the_exam.get('content'):
@@ -190,8 +190,8 @@ class ManageBookDetails(BaseHandler):
 
                             if origin_book_id_for_cloning:
                                 q = '''
-                                    INSERT INTO eg_book_data (book_id, l3_id, l3_name, test_id, chapter_name, last_l3_updated_date)
-                                        SELECT $2, l3_id, l3_name, test_id, chapter_name, last_l3_updated_date
+                                    INSERT INTO eg_book_data (book_id, l3_id, l3_name, test_id, chapter_name, last_l3_updated_date, supported_lang, chapter_serial)
+                                        SELECT $2, l3_id, l3_name, test_id, chapter_name, last_l3_updated_date, supported_lang, chapter_serial
                                         FROM eg_book_data
                                         WHERE book_id = $1;
                                     '''
