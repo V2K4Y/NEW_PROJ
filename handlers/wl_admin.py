@@ -2680,28 +2680,25 @@ class ContentEditTestProperties(BaseHandler):
                 sec_time = int(self.get_body_argument('sec_time_%s' % sec_id)) if enable_sec_timing else None
                 shuffling = not(self.get_body_argument('disable_shuffling_%s' % sec_id, None) == '1')
                 try:
-                    sec_max_marks = float(self.get_body_argument('max_marks_%s' % sec_id))
-                    sec_neg_marks = float(self.get_body_argument('neg_marks_%s' % sec_id))
+                    slug_pos_list = []
+                    for sec_max_mark in self.get_body_arguments('max_marks_%s' % sec_id):
+                        sec_max_mark = float(sec_max_mark)
+                        if sec_max_mark <= 0:
+                            return self.write_api_response("", False, "+ve marks cannot be negative or zero in section %s" % sec_name[lang_supported[0]])
+                        sec_max_mark = round(sec_max_mark, int(os.getenv('MARKS_MAX_DECIMAL_PLACES')))
+                        slug_pos_list.append(sec_max_mark)
+
+                    slug_neg_list = []
+                    for sec_neg_mark in self.get_body_arguments('neg_marks_%s' % sec_id):
+                        sec_neg_mark = float(sec_neg_mark)
+                        if sec_neg_mark < 0:
+                            return self.write_api_response("", False, "-ve marks cannot be negative in section %s" % sec_name[lang_supported[0]])
+                        sec_neg_mark = round(sec_neg_mark, int(os.getenv('MARKS_MAX_DECIMAL_PLACES')))
+                        slug_neg_list.append(sec_neg_mark)
                 except:
                     return self.write_api_response("", False, "Invalid marking provided in section %s" % sec_name[lang_supported[0]])
 
-                if sec_max_marks <= 0:
-                    return self.write_api_response("", False, "+ve marks cannot be negative or zero in section %s" % sec_name[lang_supported[0]])
-                else:
-                    if sec_max_marks.is_integer():
-                        sec_max_marks = int(sec_max_marks)
-                    else:
-                        sec_max_marks = round(sec_max_marks, int(os.getenv('MARKS_MAX_DECIMAL_PLACES')))
-
-                if sec_neg_marks < 0:
-                    return self.write_api_response("", False, "-ve marks cannot be negative in section %s" % sec_name[lang_supported[0]])
-                else:
-                    if sec_neg_marks.is_integer():
-                        sec_neg_marks = int(sec_neg_marks)
-                    else:
-                        sec_neg_marks = round(sec_neg_marks, int(os.getenv('MARKS_MAX_DECIMAL_PLACES')))
-
-                user_aggregated_sec_dataset[sec_id] = [sec_name, shuffling, sec_time, sec_max_marks, sec_neg_marks]
+                user_aggregated_sec_dataset[sec_id] = [sec_name, shuffling, sec_time, slug_pos_list, slug_neg_list]
 
             # Update sec_timing
             qdata['disable_partial_marking'] = disable_partial_marking
@@ -2725,16 +2722,11 @@ class ContentEditTestProperties(BaseHandler):
                             # Delete sec_time varaible if present before
                             del sec_data['sec_time']
 
-                    marks_updated = True
-                    if sec_data['sec_questions'][0]['max_marks'] == user_aggregated_sec_dataset[sec_data['sec_id']][3] and sec_data['sec_questions'][0]['neg_marks'] == user_aggregated_sec_dataset[sec_data['sec_id']][4]:
-                        marks_updated = False
-                    else:
-                        for que_node in sec_data['sec_questions']:
-                            que_node['max_marks'] = user_aggregated_sec_dataset[sec_data['sec_id']][3]
-                            que_node['neg_marks'] = user_aggregated_sec_dataset[sec_data['sec_id']][4]
-                if marks_updated:
-                    sect_data[sec_data['sec_id']]['slug_pos'] = None
-                    sect_data[sec_data['sec_id']]['slug_neg'] = None
+                    marks_updated = False
+                    if sect_data[sec_data['sec_id']]['slug_pos'] != slug_pos_list or sect_data[sec_data['sec_id']]['slug_neg'] != slug_neg_list:
+                        marks_updated = True
+                        sect_data[sec_data['sec_id']]['slug_pos'] = slug_pos_list
+                        sect_data[sec_data['sec_id']]['slug_neg'] = slug_neg_list
 
             # Encode data so as to store in the database
             qdata = escape.json_encode(qdata)

@@ -1,5 +1,6 @@
 "use strict";
-var LANG_MAP = {};              // Store language name mapped by language id
+let LANG_MAP = {};              // Store language name mapped by language id
+let sect_data = {};             // Store Section Data
 
 window.onload = init();
 
@@ -44,8 +45,8 @@ function updateTestDetails(l5_id) {
             return;
         }
         var qdata = JSON.parse(test_data[1]);
-        var sect_data = JSON.parse(test_data[3]);
         var custom_features = test_data[4] ? JSON.parse(test_data[4]) : {};
+        sect_data = JSON.parse(test_data[3]);
 
         // Update Test Details
         $('#test_details input[name="test_name"]').val(test_data[0]);                    // update test_Name Input
@@ -53,11 +54,11 @@ function updateTestDetails(l5_id) {
         $('#test_details').fadeTo(500, 1);
 
         // Update Test Section Details
-        createTestSectionCards(qdata, sect_data, custom_features);
+        createTestSectionCards(qdata, custom_features);
     });
 }
 
-function createTestSectionCards(qdata, sect_data, custom_features) {
+function createTestSectionCards(qdata, custom_features) {
     function getInputTextBox(input_name, text_visible, text_placeholder, value) {
         return `
             <div class="form-group row">
@@ -100,24 +101,31 @@ function createTestSectionCards(qdata, sect_data, custom_features) {
                 </div>
             </div>`;
 
-        if('sec_questions' in node && node.sec_questions.length) {
-            let max_marks = node.sec_questions[0].max_marks;
-            let neg_marks = node.sec_questions[0].neg_marks;
-            html += `
-                <div class="form-group row">
-                    <label class="col-md-3 col-form-label">Positive Marks Per Question</label>
-                    <div class="col-md-9">
-                        <input class="form-control" type="text" name="max_marks_${node.sec_id}" placeholder="Please enter positive marks per question" value="${max_marks}" required>
-                    </div>
+        let pos_marks_option_html = '';
+        $.each(sect_data[node.sec_id].slug_pos, function (index, pos_mark) { 
+            pos_marks_option_html += `<option value="${pos_mark}" selected>${pos_mark}</option>`;
+        });
+        let neg_marks_option_html = '';
+        $.each(sect_data[node.sec_id].slug_neg, function (index, neg_mark) { 
+            neg_marks_option_html += `<option value="${neg_mark}" selected>${neg_mark}</option>`;
+        });
+        html += `
+            <div class="form-group row">
+                <label class="col-md-3 col-form-label">Positive Marks Per Question</label>
+                <div class="col-md-9">
+                    <select class="form-control question_marks" type="text" name="max_marks_${node.sec_id}" placeholder="Please enter positive marks per question" multiple="true" required>
+                        ${pos_marks_option_html}
+                    </select>
                 </div>
-
-                <div class="form-group row">
-                    <label class="col-md-3 col-form-label">Negative Marks Per Question</label>
-                    <div class="col-md-9">
-                        <input class="form-control" type="text" name="neg_marks_${node.sec_id}" placeholder="Please enter negative marks per question" value="${neg_marks}" required>
-                    </div>
-                </div>`;
-        }
+            </div>
+            <div class="form-group row">
+                <label class="col-md-3 col-form-label">Negative Marks Per Question</label>
+                <div class="col-md-9">
+                <select class="form-control question_marks" type="text" name="neg_marks_${node.sec_id}" placeholder="Please enter negative marks per question" multiple="true" required>
+                    ${neg_marks_option_html}
+                </select>
+                </div>
+            </div>`;
 
         html = `
             <div class="callout callout-info b-t-1 b-r-1 b-b-1">
@@ -126,6 +134,7 @@ function createTestSectionCards(qdata, sect_data, custom_features) {
                 <input style="display: none" name="sec_id" value="${node.sec_id}">
             </div>`;
         $(`#section_details .sec_details`).append(html);
+        initializeQueMarksSelect2();
     });
     
     if(qdata.disable_partial_marking) {
@@ -152,6 +161,26 @@ function createTestSectionCards(qdata, sect_data, custom_features) {
 
     // Unhide section card
     $('#section_details').fadeTo(500, 1);
+}
+
+function initializeQueMarksSelect2() { 
+    $('.question_marks').select2({               // Initialize Select2
+        tags: true,
+        tokenSeparators: [','],
+        multiple: true,
+        language: {
+            noResults: function() {
+                return "Enter positive decimal numbers only.";
+            }
+        },
+    });
+    $(document).on('keypress', '.select2-search__field', function(event) {
+        $(this).val($(this).val().replace(/[^\.0-9].+/, ""));
+        if((event.which < 48 || event.which > 57) && event.which != 46) {
+            generateAlert(false, "Please enter positive decimal number only.");
+            event.preventDefault();
+        }
+    });
 }
 
 function updateTaxonomyLevel(l5_id) {
@@ -191,6 +220,21 @@ function submitCheck() {
         return;
     }
 
+    let old_marks_deleted = false;
+    $.each(sect_data, function (sec_id, sec_detail) { 
+        let old_slug_pos = sec_detail.slug_pos.map(Number);
+        let old_slug_neg = sec_detail.slug_neg.map(Number);
+        let new_slug_pos = $(`select[name="max_marks_${sec_id}"]`).val().map(Number);
+        let new_slug_neg = $(`select[name="neg_marks_${sec_id}"]`).val().map(Number);
+        if (old_slug_neg.filter(n => !new_slug_neg.includes(n)).length || old_slug_pos.filter(n => !new_slug_pos.includes(n)).length) {
+            old_marks_deleted = true;
+        }
+    });
+    if (old_marks_deleted) {
+        generateAlert(false, 'You can not delete the old marks');
+        return;
+    }
+
     let url = '/wl_admin/content/edit_test_properties?action=edit_test_properties';
     let formData = new FormData($('form')[0]);
     let l5_id = $('#L5').val();
@@ -211,6 +255,7 @@ function submitCheck() {
         success: function (resp) {
             if(resp.status) {
                 generateAlert(true, "Succesfully Updated");
+                window.location.reload();
             } else {
                 generateAlert(false, resp.msg);
             }
