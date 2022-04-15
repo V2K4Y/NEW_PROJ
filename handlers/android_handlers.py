@@ -309,7 +309,7 @@ class AppFeatureAndFeatureStatus(BaseHandler):
             'ft_hide_android_paid_tests': False,
             'ft_allow_live_classes': False,
             'ft_allow_live_class_recording': False,
-            'live_classes_alloted': False,  # This key's value will be true when any batch was allotted to the current user.
+            'live_classes_allotted': False,  # This key's value will be true when any batch was allotted to the current user.
             # TODO: Temporarily having key "video_course_id" in the API for backward comptaibility of old apps. Remove once force update has been sent.
             'video_course_id': None,
             'video_course_ids': [],
@@ -398,7 +398,7 @@ class AppFeatureAndFeatureStatus(BaseHandler):
                     INNER JOIN eg_zoom_scheduled_live_classes AS ZSLC ON ZSLC.user_group_id = UG.ID
                     WHERE GUM.user_id = $1;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                response_ds['live_classes_alloted'] = await connection.fetchval(q, self.current_user) > 0
+                response_ds['live_classes_allotted'] = await connection.fetchval(q, self.current_user) > 0
                 
             if response_ds['ft_allow_live_class_recording'] and app_active_l2_id:
                 # In this case we have intentionally connected video courses with the live classes feature as it's not sure
