@@ -938,7 +938,18 @@ ul.mobQS_quest_ans_click {
 	background-color: #a09a9a;
 	z-index: 9999999999999999;
   }
+
+  .modal_optional_question_attempted {
+	padding-top: 10px;
+	padding-right: 15px;
+	padding-bottom: 10px;
+  }
   
+  .optional_question_attempted {
+	display: none;
+	z-index: 9999999999999999;
+  }
+
   svg {
 	margin: -8px 0px 0px -12px;
 	position: absolute;

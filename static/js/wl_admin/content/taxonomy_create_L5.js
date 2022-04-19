@@ -236,6 +236,7 @@ function addSection() {
         $('#disable_partial_marking').attr("disabled", true);    // Disable partial time checkbox
         $('#enable_sec_timing').attr("disabled", true);         // Disable sectional timing toggle
         $('#enable_optional_sec').attr("disabled", true);       // Disable optional section toggle
+        $('#optional_que_in_sec').attr("disabled", true);       // Disable optional section toggle
         $('#add_section_btn_txt').html('Add more sections');    // Update the text for "Add Section"
         $('.card_003').show();                                  // Unhide section card
     }
@@ -275,6 +276,28 @@ function addSection() {
             text_placeholder = "Enter name";
             html += getInputBox(input_name, text_visible, text_placeholder);
         }
+        
+        if ($('#optional_que_in_sec').prop("checked")) {
+            html += `
+                <div class="form-group row">
+                    <label class="col-md-3 col-form-label">Allow Optional Questions</label>
+                    <div class="col-md-9">
+                        <div class="input-group">
+                            <input type="checkbox" class="pull-left-md" id="toggle_optional_que_in_sec_${SEC_COUNT}" name="toggle_optional_que_in_sec_${SEC_COUNT}" onclick="toggleOptionalQuestionsInSection(${SEC_COUNT})" value="1">
+                        </div>
+                    </div>
+                </div>`;
+            
+            html += `
+            <div class="form-group row" style="display:none;">
+                <label class="col-md-3 col-form-label">Maximum Allowed Optional Questions</label>
+                <div class="col-md-9">
+                    <div class="input-group">
+                        <input type="number" class="form-control" id="mx_que_attempt_${SEC_COUNT}" name="mx_que_attempt_${SEC_COUNT}" min="1" step="1">
+                    </div>
+                </div>
+            </div>`;
+        }
 
         // +ve marks
         html += `
@@ -285,7 +308,7 @@ function addSection() {
                         <select class="form-control question_marks" multiple="true" id="mark_pos_${SEC_COUNT}" name="mark_pos_${SEC_COUNT}" required>
                         </select>
                     </div>
-                    <div class="text-muted small" style="text-align:left">Marks for correct answer. ${MODE === 'test_by_question_topic' || MODE === 'create_blueprint' ? '' : 'You can enter multiple values here. Multiple marks can be created by entering the marks and then pressing enter key.'} Positive marks provided here will later be shown in the Question Edit / Insert interface.</div>
+                    <div class="text-muted small" style="text-align:left">Marks for correct answer. ${MODE === 'test_by_question_topic' || MODE === 'create_blueprint' ? '' : '<span class="multiple_marks_hints">You can enter multiple values here. Multiple marks can be created by entering the marks and then pressing enter key.</span>'} Positive marks provided here will later be shown in the Question Edit / Insert interface.</div>
                 </div>
             </div>`;
 
@@ -298,7 +321,7 @@ function addSection() {
                         <select class="form-control question_marks" multiple="true" id="mark_neg_${SEC_COUNT}" name="mark_neg_${SEC_COUNT}" required>
                         </select>
                     </div>
-                    <div class="text-muted small" style="text-align:left">Marks deducted for wrong answer. ${MODE === 'test_by_question_topic' || MODE === 'create_blueprint' ? '' : 'You can enter multiple values here. Multiple marks can be created by entering the marks and then pressing enter key.'} Negative marks provided here will later be shown in the Question Edit / Insert interface.</div>
+                    <div class="text-muted small" style="text-align:left">Marks deducted for wrong answer. ${MODE === 'test_by_question_topic' || MODE === 'create_blueprint' ? '' : '<span class="multiple_marks_hints">You can enter multiple values here. Multiple marks can be created by entering the marks and then pressing enter key.</span>'} Negative marks provided here will later be shown in the Question Edit / Insert interface.</div>
                 </div>
             </div>`;
 
@@ -359,12 +382,45 @@ function addSection() {
         }
 
         $('.test_detail').append(html);         // Append html
-        initializeSelect2();
+        initializeSelect2($(`#mark_pos_${SEC_COUNT}, #mark_neg_${SEC_COUNT}`));
     } else {
         alert("Max allowed section is 10");
     }
+    if ($('#optional_que_in_sec').prop("checked")) {
+        $(`#allow_optional_question_${SEC_COUNT}`).show();
+    }
     VISITED_L2_AND_L3_IN_SECTION[SEC_COUNT] = {};
     SEC_COUNT += 1;
+}
+
+function toggleOptionalQuestionsInSection(sec_index) {
+    $(`input[name=mx_que_attempt_${sec_index}]`).parent().parent().parent().toggle(duration = 600);
+    if ($(`input[name=toggle_optional_que_in_sec_${sec_index}]`).prop("checked")){
+        $('.multiple_marks_hints').hide();
+        $(`input[name=mx_que_attempt_${sec_index}]`).prop('required', true);
+        $(`#mark_pos_${sec_index}, #mark_neg_${sec_index}`).removeAttr("multiple");              // Here we remove the "multiple" attribute, because we are not managing the multi marking in optional question marking feature
+        $(`#mark_pos_${sec_index}, #mark_neg_${sec_index}`).select2('destroy').select2({         // Initialize Select2
+            tags: true,
+            language: {
+                noResults: function(){
+                    return "Enter positive decimal numbers only.";
+                }
+            },
+        });
+    } else {
+        $(`mark_pos_${sec_index}, mark_neg_${sec_index}`).attr("multiple", "true");
+        $('.multiple_marks_hints').show();
+        $(`#mark_pos_${sec_index}, #mark_neg_${sec_index}`).select2('destroy').select2({         // Initialize Select2
+            tags: true,
+            multiple: true,
+            language: {
+                noResults: function(){
+                    return "Enter positive decimal numbers only.";
+                }
+            },
+        });
+        $(`input[name=mx_que_attempt_${sec_index}]`).removeAttr('required');
+    }
 }
 
 function generateQuestionTagRowHtml(sec_index) {
@@ -1042,16 +1098,16 @@ function removeTagRow(tag_row, sec_index) {
             $(`#sec_total_option_${sec_index}`).removeAttr("disabled");
             $(`#sec_total_option_${sec_index}`).prop("required", true);
         }
-        initializeSelect2();
+        initializeSelect2($(`#mark_pos_${sec_index}, #mark_neg_${sec_index}`));
     }
 }
 
-function initializeSelect2() { 
+function initializeSelect2(element) { 
     let multiple_allow = true;
     if(MODE === "test_by_question_topic" || MODE === "create_blueprint") {
         $(`.sec_que_templates`).select2({placeholder: "Select Common Question Type"});
     }
-    $('.question_marks').select2({               // Initialize Select2
+    element.select2({               // Initialize Select2
         tags: true,
         tokenSeparators: [','],
         multiple: multiple_allow,
@@ -1564,7 +1620,7 @@ function fetchTestConfiguration() {
 
             $('#fetch_test_config_modal h4').html(`Select Sections to Import`);
             $('#fetch_test_config_modal').modal();
-            initializeSelect2();
+            initializeSelect2($('#fetch_test_config_modal .question_marks'));
         } else {
             generateAlert(false, response.msg);
             $('#infoModal').modal("hide");
@@ -1655,7 +1711,7 @@ function resetCardOnTaxonomyChange() {
     $('#add_section_btn_txt').html('Add sections');    // Rename button as it will changed to "Add More Sections" when section is created
     $("input[name=test_name], input[name=blueprint_name], input[name=duration], select[name=lang_supported], #mn_non_comp, #mx_non_comp").val("");    // Reset values in test details card
     $('#duration').parent().parent().show();
-    $("input[name=disable_partial_marking], input[name=enable_sec_timing], input[name=enable_optional_sec]").prop('checked', false);
+    $("input[name=disable_partial_marking], input[name=enable_sec_timing], input[name=enable_optional_sec], input[name=optional_que_in_sec]").prop('checked', false);
     $('#mn_non_comp, #mx_non_comp').parent().parent().css('display', "none");
-    $('#lang_supported, input[name=disable_partial_marking], input[name=enable_sec_timing], input[name=enable_optional_sec], #import_test_config_btn').attr("disabled", false);    // Enable fields which are disabled at the time of adding section
+    $('#lang_supported, input[name=disable_partial_marking], input[name=enable_sec_timing], input[name=enable_optional_sec], input[name=optional_que_in_sec], #import_test_config_btn').attr("disabled", false);    // Enable fields which are disabled at the time of adding section
 }
