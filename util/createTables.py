@@ -123,7 +123,8 @@ The idea of the column name in "eg_tests"
                                 }
                             },
                             "qtmpl": <question template in string format>,
-                            "order_sign": <order sign in list format>
+                            "order_sign": <order sign in list format>,
+                            "mx_que_attempt": <total allowed questiion>,            # This key is optional if optional_que_in_sec is available in the qdata then this key will be created in this node.
                         }
                     ],
                     "passages": {                                                   # This key will be available if "pid" key is available in any question node
@@ -135,8 +136,8 @@ The idea of the column name in "eg_tests"
                     "sec_name": {
                         <lang_code>: <section name in that language>
                     },
-                    "non_comp" <store boolean value>                                # If true then section will not compulsary, this key will be added if "mn_non_comp" and "mx_non_comp" keys will be available
-                    "sec_time" <store the time in seconds in string format>         # This key will be added if "sec_timing" is true
+                    "non_comp": <store boolean value>                                # If true then section will not compulsary, this key will be added if "mn_non_comp" and "mx_non_comp" keys will be available
+                    "sec_time": <store the time in seconds in string format>         # This key will be added if "sec_timing" is true
                 }
             ],
             "test_id": <test id is string format>,
@@ -145,6 +146,7 @@ The idea of the column name in "eg_tests"
             "optional_sec": <store boolean value>,                                  # If this key will be true then in the test have the optional section.
             "mn_non_comp": <minimum non compulsory section>                         # Minimum number of optional sections that student has to attempt. If you have 4 optional sections, and you set this value as 2, then excluding "compulsory" sections student has to attempt minimum 2 out 4 optional sections.
             "mx_non_comp": <non compulsory section>>                                # Maximum number of optional sections that student can attempt. If you have 4 optional sections, and you set this value as 2, then excluding "compulsory" sections student can attempt maximum 2 out 4 optional sections.
+            "optional_que_in_sec": <store boolean value>                            # Enable optional questions in section feature for the test. You will be able to add section with optional questions in it, and student can choose among the optional questions(s) they want to attempt in particular section.
             "test_time": <store the time in seconds in string format>,
             "test_name": <test name in string format>
         }

@@ -344,7 +344,8 @@
 											<tr ng-repeat="sec in sections">
 												<td ng-bind="$index+1"></td>
 												<td ng-bind="sec['sec_name'][viewLangInt]"></td>
-												<td ng-bind="sec['sec_questions'].length"></td>
+												<td ng-if="sec['mx_que_attempt']" ng-bind="sec['mx_que_attempt']"></td>
+												<td ng-if="!sec['mx_que_attempt']" ng-bind="sec['sec_questions'].length"></td>
 												<td ng-bind="sec.sec_set.max_marks"></td>
 												<td>
 													<span ng-if="sec.sec_set.dist_neg.length==1" ng-bind="sec.sec_set.dist_neg[0][2]"></span>
@@ -580,7 +581,8 @@
 									<tr ng-repeat="sec in sections">
 										<td ng-bind="$index+1"></td>
 										<td ng-bind="sec['sec_name'][viewLangInt]"></td>
-										<td ng-bind="sec['sec_questions'].length"></td>
+										<td ng-if="sec['mx_que_attempt']" ng-bind="sec['mx_que_attempt']"></td>
+										<td ng-if="!sec['mx_que_attempt']" ng-bind="sec['sec_questions'].length"></td>
 										<td ng-bind="sec.sec_set.max_marks"></td>
 										<td>
 											<span ng-if="sec.sec_set.dist_neg.length==1" ng-bind="sec.sec_set.dist_neg[0][2]"></span>
@@ -829,6 +831,21 @@
 		</div>
 	</div>
 	<!-- Submit Modal End -->
+
+	<!-- All optional questions attempted modal start -->
+	<div class="modal optional_question_attempted" ng-if="available_optional_question_section">
+		<div class="modal-dialog">
+			<div class="modal-content">
+				<div class="modal_optional_question_attempted">
+					<button type="button" class="close" data-dismiss="modal" aria-label="Close">&times;</button>
+				</div>
+				<div class="modal-body">
+					<h4 class="text-center text-danger"><i class="fa fa-exclamation-triangle"></i><span ng-bind="vernacularStaticTextContent['allowed_optional_questions'][0]"></span><span ng-bind="maximum_allowed_questions"></span><span ng-bind="vernacularStaticTextContent['allowed_optional_questions'][1]"></span><span ng-bind="optional_question_section_name"></span><span ng-bind="vernacularStaticTextContent['allowed_optional_questions'][2]"></span></h4>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- All optional questions attempted modal end -->
 
 	<!-- Client Name -->
 	<div id="wl_client_name" hidden>{{r_data['name_registered']}}</div>

@@ -1716,9 +1716,22 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
 
                 # Update answer DS
                 answer[sec_id][new_q_id] = ans_dict
+
                 # Update 'q_count' & 'max_marks' in sect_data
-                sect_data[sec_id]['q_count'] += 1
-                sect_data[sec_id]['max_marks'] += max_marks
+                mx_que_attempt_in_sec = section.get('mx_que_attempt')
+                if mx_que_attempt_in_sec:
+                    # Update 'q_count' in sect_data
+                    sect_data[sec_id]['q_count'] += 1
+
+                    # Update 'max_marks' in sect_data
+                    mx_mark_for_optional_questions_section_enabled_sec = mx_que_attempt_in_sec * sect_data[sec_id]['slug_pos'][0]
+                    if sect_data[sec_id]['max_marks'] < mx_mark_for_optional_questions_section_enabled_sec:
+                        sect_data[sec_id]['max_marks'] += max_marks
+                    else:
+                        sect_data[sec_id]['max_marks'] = mx_mark_for_optional_questions_section_enabled_sec
+                else:
+                    sect_data[sec_id]['q_count'] += 1
+                    sect_data[sec_id]['max_marks'] += max_marks
                 # We decide no of questions added by languages supported by test and then add it to total_question_count
                 total_question_count += 1 * len(lang_supported)
 
@@ -2424,6 +2437,7 @@ class TaxonomyCreateL5(BaseHandler):
             disable_partial_marking = self.get_body_argument('disable_partial_marking', None) == '1'
             enable_sec_timing = self.get_body_argument('enable_sec_timing', None) == '1'
             enable_optional_sec = self.get_body_argument('enable_optional_sec', None) == '1'
+            optional_que_in_sec = self.get_body_argument('optional_que_in_sec', None) == '1'
             mn_non_comp = self.get_body_argument('mn_non_comp', None)
             mx_non_comp = self.get_body_argument('mx_non_comp', None)
             # Bevioural change based on "origin_source"
@@ -2489,7 +2503,8 @@ class TaxonomyCreateL5(BaseHandler):
                         'test_id': uuid4().hex,
                         'test_time': duration,
                         'sec_timing': enable_sec_timing,
-                        'disable_partial_marking': disable_partial_marking
+                        'disable_partial_marking': disable_partial_marking,
+                        'optional_que_in_sec': optional_que_in_sec
                     },
                 'answer': dict(),
                 'sect_data': dict(),
@@ -2512,6 +2527,8 @@ class TaxonomyCreateL5(BaseHandler):
                 shuffling = not(self.get_body_argument('disable_shuffling_%s' % sec_count, None) == '1')
                 sec_time = int(self.get_body_argument('sec_time_%s' % sec_count)) if enable_sec_timing else None
                 non_comp = self.get_body_argument('non_compulsory_%s' % sec_count, None) == '1'
+                allowed_optional_question = self.get_body_argument('toggle_optional_que_in_sec_%s' % sec_count, None) == '1' if optional_que_in_sec else None
+                mx_que_attempt = int(self.get_body_argument('mx_que_attempt_%s' % sec_count)) if allowed_optional_question else None
 
                 # Conversions 2.
                 #   > First convert to float. (This will preserve any default decimals)
@@ -2541,36 +2558,23 @@ class TaxonomyCreateL5(BaseHandler):
                             mark_neg_variations[idx_mn] = int(mn)
                         else:
                             mark_neg_variations[idx_mn] = round(mn, int(os.getenv('MARKS_MAX_DECIMAL_PLACES')))
-                # Append
-                if enable_optional_sec:
-                    sec_details.append([sec_name, mark_pos_variations, mark_neg_variations, shuffling, sec_time, non_comp])
-                else:
-                    sec_details.append([sec_name, mark_pos_variations, mark_neg_variations, shuffling, sec_time])
-                sec_count += 1
 
-                # Keep a check on max section (the current limit is increased from 10 to 18 because a test "NEET MDS" has 17 sections)
-                if sec_count > 18:
-                    return self.write("<h1>Total sections cannot be more than 18</h1>")
-
-                # Check if next marks exists
-                next_name = self.get_body_argument('mark_pos_%s' % sec_count, None)
-                if next_name is None:
-                    break
-
-            for sd in sec_details:
                 sec_id = uuid4().hex
                 per_sect_qdata = {
                     'sec_id': sec_id,
-                    'sec_name': sd[0],
+                    'sec_name': sec_name,
                     'sec_questions': [],
-                    'shuffling': sd[3]
+                    'shuffling': shuffling
                 }
 
-                if enable_optional_sec:
-                    per_sect_qdata['non_comp'] = sd[5]
+                if mx_que_attempt is not None:
+                    per_sect_qdata["mx_que_attempt"] = mx_que_attempt
+
+                if non_comp:
+                    per_sect_qdata['non_comp'] = non_comp
 
                 if enable_sec_timing:
-                    per_sect_qdata['sec_time'] = sd[4]
+                    per_sect_qdata['sec_time'] = sec_time
                 # Update qdata
                 L5_DATA['qdata']['sec_details'].append(per_sect_qdata)
                 # Update sect_data
@@ -2579,11 +2583,21 @@ class TaxonomyCreateL5(BaseHandler):
                     'q_count': 0,
                     'dist_pos': [],
                     'dist_neg': [],
-                    'slug_pos': sd[1],
-                    'slug_neg': sd[2]
+                    'slug_pos': mark_pos_variations,
+                    'slug_neg': mark_neg_variations
                 }
                 # Update answer
                 L5_DATA['answer'][sec_id] = dict()
+
+                sec_count += 1
+
+                # Keep a check on max section (the current limit is increased from 10 to 18 because a test "NEET MDS" has 17 sections)
+                if sec_count > 18:
+                    return self.write("<h1>Total sections cannot be more than 18</h1>")
+
+                # Check if next marks exists
+                if self.get_body_argument('mark_pos_%s' % sec_count, None) is None:
+                    break
 
             # Update in database
             L5_DATA['qdata'] = escape.json_encode(L5_DATA['qdata'])
@@ -7596,7 +7610,15 @@ class DeleteQuestion(BaseHandler):
                         pq = section['sec_questions'].pop(del_idx)
                         # Update 'q_count' & 'max_marks' in sect_data
                         sect_data[L5_Section]['q_count'] -= 1
-                        sect_data[L5_Section]['max_marks'] -= pq['max_marks']
+                        mx_que_attempt = section.get('mx_que_attempt')
+                        if (mx_que_attempt is None) or (mx_que_attempt and (len(section['sec_questions']) + 1) <= mx_que_attempt):
+                            '''
+                            We update the max_marks of the section in the following cases
+                                I. Feature "Optional Questions in Section" is not enabled for current section
+                                II. If feature "Optional Questions in Section" is enabled, then we update the max_marks only that time when total questions in current section is equal to mx_que_attempt (Max question allowed to attempt in section) 
+                            Note: Here we add 1 in len(section['sec_questions']) because before checking this condition we delete the question node.
+                            '''
+                            sect_data[L5_Section]['max_marks'] -= pq['max_marks']
                         # Update total_question_count
                         total_question_count = res['total_question_count'] - (1 * len(lang_supported))
                         break

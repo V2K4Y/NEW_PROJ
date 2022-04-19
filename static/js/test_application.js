@@ -140,6 +140,10 @@
 		$scope.que_clock_time_update = 0;
 		$scope.test_submit_auto = false;
 		let localstorage_key = 'test_backup';
+		$scope.optional_questions_data = {};    // added to store section with optional questions in it with max allowed questions
+		$scope.maximum_allowed_questions = 0;
+		$scope.optional_question_section_name = "";
+		$scope.available_optional_question_section = false;
 
 		angular.forEach($scope.items, function(item) {
 			if (item.checked === true) {
@@ -469,6 +473,10 @@
 								findIMGfromHTML(que_obj[k].q_string, i);
 							}
 						}
+						if ('mx_que_attempt' in $scope.sections[i]){
+							$scope.optional_questions_data[$scope.sections[i]['sec_id']] = $scope.sections[i]['mx_que_attempt'];
+							$scope.available_optional_question_section = true;
+						}
 						$scope.sections[i].sec_set = json_data[1][$scope.sections[i]['sec_id']];
 						$scope.sections[i].lastCounter = 1;
 						if(json_data[0]['optional_sec'] && $scope.sections[i].non_comp) {
@@ -588,7 +596,10 @@
 		}
 	
 		$scope.save_next = function(sec_id, arg, question_id, ans_count, save_on = 0) {
+			$scope.optional_question_attempted = true;
 			if(!$scope.cheatingAlertStatus) {
+				$scope.maximum_allowed_questions = $scope.optional_questions_data[sec_id] ? $scope.optional_questions_data[sec_id] : 0;
+				let sec_index = $scope.sections.findIndex(a_key => a_key.sec_id==sec_id);
 				$scope.answer_key = "ch_none";
 				if (save_on == 1) {
 					$scope.answer_key = "ch_none_sl";
@@ -622,9 +633,11 @@
 				else {
 					$scope.save_answers(sec_id, question_id, $scope.answer_key, ans_count);
 				}
+				if (!$scope.optional_question_attempted){
+					return;
+				}
 				if ($scope.show_questions['sec_questions'].length <= arg+1) {
-					var secIndex = $scope.sections.findIndex(a_key => a_key.sec_id==sec_id);
-					if (secIndex+1 == $scope.sections.length) {
+					if (sec_index+1 == $scope.sections.length) {
 						if(save_on == 0) {
 							$timeout(function () {
 								$scope.checkOnSubmitTestConf(2);
@@ -637,7 +650,7 @@
 					}
 					else {
 						if(!$scope.show_questions.sec_timing) {
-							$scope.load_questions(secIndex+1);
+							$scope.load_questions(sec_index+1);
 							$scope.change_counter('res');
 						}
 					}
@@ -723,6 +736,13 @@
 				$scope.user_input_arr[sec_index_id].sec_data[index_id].qid = save_data.qid;
 				$scope.user_input_arr[sec_index_id].sec_data[index_id].q_state = save_data.q_state;
 				$scope.user_input_arr[sec_index_id].sec_data[index_id].lang_code = save_data.lang_code;
+				if ($scope.user_input_arr[sec_index_id].counterN.counterAT >= $scope.optional_questions_data[sec_id] && answer_key != 'ch_none'){
+					$scope.optional_question_section_name = $scope.sections[sec_index_id]['sec_name'][$scope.defaultLangINT];
+					$scope.optional_question_attempted = false;
+					$(".optional_question_attempted").modal('toggle');
+					$scope.clear_response($scope.show_single_question.qtmpl);
+					return;
+				}
 				if(save_data.ans_arr) {
 					$scope.user_input_arr[sec_index_id].sec_data[index_id].ans_arr = save_data.ans_arr;
 				}
@@ -980,7 +1000,12 @@
 		}
 		$scope.reviewSecData = function () {
 			for (var i = 0; i < $scope.sections.length; i++) {
-				$scope.total_counter['total'] += ($scope.user_input_arr[i].counterN.counterAT + $scope.user_input_arr[i].counterN.counterNA + $scope.user_input_arr[i].counterN.counterNV + $scope.user_input_arr[i].counterN.counterSL + $scope.user_input_arr[i].counterN.counterSLA);
+				if ($scope.sections[i].mx_que_attempt !== undefined) {
+					$scope.total_counter['total'] += $scope.sections[i].mx_que_attempt;
+				}
+				else {
+					$scope.total_counter['total'] += ($scope.user_input_arr[i].counterN.counterAT + $scope.user_input_arr[i].counterN.counterNA + $scope.user_input_arr[i].counterN.counterNV + $scope.user_input_arr[i].counterN.counterSL + $scope.user_input_arr[i].counterN.counterSLA);
+				}
 				$scope.total_counter['attempted'] += $scope.user_input_arr[i].counterN.counterAT;
 				$scope.total_counter['not_attempted'] += $scope.user_input_arr[i].counterN.counterNA;
 				$scope.total_counter['not_visited'] += $scope.user_input_arr[i].counterN.counterNV;

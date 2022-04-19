@@ -885,6 +885,11 @@ class TestEvaluation(BaseHandler):
                 'sec_questions': { y['qid']: [ y['max_marks'], y['neg_marks'], y['qtmpl'] ] for y in x['sec_questions'] }
             } for x in qdata_decoded['sec_details']
         }
+        optional_questions_enabled = dict()
+        if qdata_decoded.get('optional_que_in_sec'):
+            for section in qdata_decoded['sec_details']:
+                if section.get('mx_que_attempt'):
+                    optional_questions_enabled[section['sec_id']] = section['mx_que_attempt']
         submitted_data_reformed = { x['sec_id']: { y['qid']: y for y in x['sec_data'] } for x in submitted_data['user_input'] }
         ##########################
         # 3. test evaluation: started
@@ -892,6 +897,10 @@ class TestEvaluation(BaseHandler):
         for sec_id in org_answers.keys():
             if sec_id not in submitted_data_reformed:
                 continue
+            total_questions_in_sec = sec_meta_data[sec_id]['q_count']
+            if sec_id in optional_questions_enabled and optional_questions_enabled[sec_id] < total_questions_in_sec:
+                total_questions_in_sec = optional_questions_enabled[sec_id]
+
             # Sectional Loop
             insight[sec_id] = {
                 'sec_name': qdata_reformed[sec_id]['sec_name'],
@@ -902,7 +911,7 @@ class TestEvaluation(BaseHandler):
                 'wrong': 0,
                 'marks_scored': 0,
                 'total_marks': sec_meta_data[sec_id]['max_marks'],
-                'total_questions': sec_meta_data[sec_id]['q_count'],
+                'total_questions': total_questions_in_sec,
                 'user_input': dict(),                       # {'qid_1': [0, [1], [2], 1, 56], 'qid_2': [1, [3], [3], 2, 56]}  #For template 1, 2, 3: [correct/wrong, [orig_ans], [wrong_answer], lang_code, ques_timer]  #For template 4, 5: [correct/wrong, orig_ans, wrong_answer, lang_code, ques_timer]
                 'sec_idx': sec_id_order_idx_map[sec_id],    # This key will be later to sort the sections in correct order for rendering
                 'time_taken': 0
@@ -910,9 +919,7 @@ class TestEvaluation(BaseHandler):
             # Question Loop
             for qid, orig_ans_arr in org_answers[sec_id].items():
                 user_input = submitted_data_reformed.get(sec_id, dict()).get(qid)
-                if user_input is None:
-                    insight[sec_id]['not_visited'] += 1
-                else:
+                if user_input is not None:
                     lang_code = str(user_input['lang_code'])
                     '''
                     1, 2, 3 : 4 options, multi-tick, true/false
@@ -1006,8 +1013,17 @@ class TestEvaluation(BaseHandler):
 
                     insight[sec_id]['time_taken'] += user_input['ques_timer']           # Aggregating time taken in current section
 
+            total_visited_que_in_sec = insight[sec_id]['not_answered'] + insight[sec_id]['solve_later'] + insight[sec_id]['correct'] + insight[sec_id]['wrong']
+            '''
+            Here we checking the below condition because when any user submits the test that is supported the "optional question in section" feature,
+            In that case total_visited_que_in_sec could be greater than total_questions_in_sec.
+            But always for normal tests, total_questions_in_sec will be greater than total_visited_que_in_sec.
+            '''
+            if total_questions_in_sec >= total_visited_que_in_sec:
+                insight[sec_id]['not_visited'] = total_questions_in_sec - total_visited_que_in_sec
+
             marks_scored_total += insight[sec_id]['marks_scored']
-            visited_questions_count += len(insight[sec_id]['user_input'])
+            visited_questions_count += total_visited_que_in_sec
         ##########################
 
         ##########################

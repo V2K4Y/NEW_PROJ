@@ -163,6 +163,7 @@ async def main(db_commit, verbose=False):
                             new_section_data[sec['sec_id']] = sect_data[sec['sec_id']]
                             continue
 
+                        mx_que_attempt = sec.get('mx_que_attempt')
                         cat_marking_bag_pos, last_pos  = [], get_cat_marking_data_format(sec['sec_questions'][0]['max_marks'])
                         cat_marking_bag_neg, last_neg  = [], get_cat_marking_data_format(sec['sec_questions'][0]['neg_marks'])
 
@@ -171,7 +172,13 @@ async def main(db_commit, verbose=False):
 
                         total_marks = Fraction(0)
                         for idx_que, que_db in enumerate(sec['sec_questions']):
-                            total_marks += dec_rational_bridge(que_db['max_marks'])
+                            if mx_que_attempt is not None:
+                                if (idx_que + 1) <= mx_que_attempt:
+                                    # Here we add 1 in idx_que because we check this condition with question index and that is started with zero.
+                                    total_marks += dec_rational_bridge(que_db['max_marks'])
+                            else:
+                                total_marks += dec_rational_bridge(que_db['max_marks'])
+
                             if idx_que != 0:
                                 # For Positive marking
                                 kk1 = que_db['max_marks']
@@ -203,8 +210,10 @@ async def main(db_commit, verbose=False):
                             slug_pos = [bp[2] for bp in cat_marking_bag_pos]
                         if slug_neg is None:
                             slug_neg = [bn[2] for bn in cat_marking_bag_neg]
+
+                        total_que_allowed_to_attempt = mx_que_attempt if mx_que_attempt is not None else len(sec['sec_questions'])
                         new_section_data[sec['sec_id']] = {
-                            'max_marks': float(total_marks) if preserveSectionTotalMarkDecimal(len(sec['sec_questions']), float(total_marks)) else round(total_marks),
+                            'max_marks': float(total_marks) if preserveSectionTotalMarkDecimal(total_que_allowed_to_attempt, float(total_marks)) else round(total_marks),
                             'q_count': len(sec['sec_questions']),
                             'dist_pos': cat_marking_bag_pos,
                             'dist_neg': cat_marking_bag_neg,
