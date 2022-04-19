@@ -2008,6 +2008,10 @@ Currently below are the defined feature keys:
     • ft_allow_no_min_value_discount
         Idea:
             Presence of this key in this table would allow client to enable or disable signup option at their portal.
+
+    • ft_disable_testseries
+        Idea:
+            Presence of this key in this table would allow client to diable testseries content at their portal.
 '''
 eg_whitelabel_client_features = '''
 CREATE TABLE eg_whitelabel_client_features (

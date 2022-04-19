@@ -125,6 +125,14 @@ class BaseHandler(RequestHandler):
             raise HTTPError(403, "Host not authenticated")
         self.eg_hosttable_meta = self.settings['whitelabel_clientlist'][hostname]
 
+        # Redirect the user to profile page to get access for only live class feature if testseries is disabled for the client portal
+        if 'handlers.common' == self.__class__.__module__:
+            if self.eg_hosttable_meta.get('ft_disable_testseries'):
+                # These routes picked to avoid visiting the page which is related to testseries
+                not_allowed_routes_class_names = ['HomePage', 'DailyNews', 'CurrentAffairs', 'ECatalog_L2Single', 'ExamArticle', 'TestApp', 'MyTests', 'BookQueryLandingPage', 'AgentDashboard', 'PromotionalLandingPage']
+                if self.__class__.__name__ in not_allowed_routes_class_names:
+                    return self.redirect('/my_profile')
+
         # STEP 2: Set x_device_auth_mech
         self.set_x_device_auth_mech()
 

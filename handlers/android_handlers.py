@@ -413,7 +413,7 @@ class AppFeatureAndFeatureStatus(BaseHandler):
                 response_ds['video_course_id'] = await connection.fetchval(q, self.eg_hosttable_prefix, app_active_l2_id)
                 response_ds['video_course_ids'] = [vdco_id['id'] for vdco_id in await connection.fetch(q, self.eg_hosttable_prefix, app_active_l2_id)]
 
-            if app_active_l2_id:
+            if app_active_l2_id and self.eg_hosttable_meta.get('ft_disable_testseries') is None:
                 q = '''
                     SELECT COUNT(1) FROM eg_tests AS L5
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
