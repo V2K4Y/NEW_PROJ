@@ -102,6 +102,67 @@ CREATE TABLE eg_sections (
 
 '''
 The idea of the column name in "eg_tests"
+    • qdata
+        It store the data of the questions. 
+        e.g.:
+        {
+            "sec_details": [
+                {
+                    "sec_id": <section id in string format>, 
+                    "sec_questions": [
+                        {
+                            "qid": <question id in string format>,
+                            "max_marks": <positive marks in float>,
+                            "neg_marks": <negative marks in float>,
+                            "pid": <passage id in string format>,                   # This key is optional if passage is available in the question this key will be created in this node.
+                            "qd_id": <question difficulty id in string format>,
+                            "que": {
+                                "<lang_code>": {
+                                    "q_string": <question string>,
+                                    "q_option": <option strings in list>
+                                }
+                            },
+                            "qtmpl": <question template in string format>,
+                            "order_sign": <order sign in list format>
+                        }
+                    ],
+                    "passages": {                                                   # This key will be available if "pid" key is available in any question node
+                        <passage_id>: {
+                            <lang_code>: <passage string in that language>
+                        }
+                    }
+                    "shuffling": <store boolean value>,                             # If this key will be true then content will be shuffled in test application
+                    "sec_name": {
+                        <lang_code>: <section name in that language>
+                    },
+                    "non_comp" <store boolean value>                                # If true then section will not compulsary, this key will be added if "mn_non_comp" and "mx_non_comp" keys will be available
+                    "sec_time" <store the time in seconds in string format>         # This key will be added if "sec_timing" is true
+                }
+            ],
+            "test_id": <test id is string format>,
+            "disable_partial_marking": <store boolean value>,                       # Disable partial marking for the test. For multi-select question if no wrong answer is marked and its not exactly same as the original answers.
+            "sec_timing": <store boolean value>,                                    # Enable fixed timing for each of the test sections. Student will not be able to change section before the allotted duration is over for that section.
+            "optional_sec": <store boolean value>,                                  # If this key will be true then in the test have the optional section.
+            "mn_non_comp": <minimum non compulsory section>                         # Minimum number of optional sections that student has to attempt. If you have 4 optional sections, and you set this value as 2, then excluding "compulsory" sections student has to attempt minimum 2 out 4 optional sections.
+            "mx_non_comp": <non compulsory section>>                                # Maximum number of optional sections that student can attempt. If you have 4 optional sections, and you set this value as 2, then excluding "compulsory" sections student can attempt maximum 2 out 4 optional sections.
+            "test_time": <store the time in seconds in string format>,
+            "test_name": <test name in string format>
+        }
+
+    • answer
+        It store the solution and right option list data. 
+        e.g.:
+        {
+            <section id in string format>: {
+                <question id in string format>: {
+                    <lang_code>: [
+                        <right option in list>,
+                        <solution string>
+                    ]
+                }
+            }
+        }
+
     • sol_passage
         It store the explanation passage of the test if any. 
         e.g.:
@@ -111,6 +172,32 @@ The idea of the column name in "eg_tests"
                     "<lang_code>": "<solution_passage_string>",
                     "<lang_code>": "<solution_passage_string>"
                 }
+            }
+        }
+
+    • sect_data
+        It store the data of each section. 
+        e.g.:
+        {
+            section id: {
+                'q_count': <total question in section>,
+                'max_marks': <positive marks>,
+                'slug_pos': <+ve marks in list>,
+                'dist_pos': [
+                    [
+                        <start question index>,
+                        <end question index>,
+                        <+ve marks>
+                    ]
+                ],
+                'slug_neg':  <-ve marks in list>,
+                'dist_neg': [
+                    [
+                        <start question index>,
+                        <end question index>,
+                        <-ve marks>
+                    ]
+                ],
             }
         }
 
