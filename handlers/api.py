@@ -6790,8 +6790,10 @@ class GenFreshdeskTicket(BaseHandler):
                     review_screenshot_image_url = self.eg_hosttable_meta['fqdn'] + review_screenshot_path
                 else:
                     self.write_api_response("", False, "Screenshot Not available!")
+                
+                review_link_li_tag_html = "<li> <b> Review Link: </b> <a href='%s' target='_blank'> Review Link </a> </li>" % self.get_body_argument('review_link') if self.get_body_argument('review_link') else ""
 
-                msg = "<ul> <li> <b> Book Id: </b> %s </li> <li> <b> Book Name: </b> %s </li> <li> <b> Name: </b> %s </li> <li> <b> Email: </b> %s </li> <li> <b> Phone No.: </b> %s </li> <li> <b> Ecommerce Platform: </b> %s </li> <li> <b> Review Link: </b> <a href='%s' target='_blank'> Review Link </a> </li> <li> <b> Review Screenshot: </b> <a href='%s' target='_blank'> Review Screenshot </a> </li> </ul>" % (self.get_body_argument('book_id'), self.get_body_argument('book_name'), name, email, phone, self.get_body_argument('ecommerce_platform'), self.get_body_argument('review_link'), review_screenshot_image_url)
+                msg = "<ul> <li> <b> Book Id: </b> %s </li> <li> <b> Book Name: </b> %s </li> <li> <b> Name: </b> %s </li> <li> <b> Email: </b> %s </li> <li> <b> Phone No.: </b> %s </li> <li> <b> Ecommerce Platform: </b> %s </li> %s <li> <b> Review Screenshot: </b> <a href='%s' target='_blank'> Review Screenshot </a> </li> </ul>" % (self.get_body_argument('book_id'), self.get_body_argument('book_name'), name, email, phone, self.get_body_argument('ecommerce_platform'), review_link_li_tag_html, review_screenshot_image_url)
                 ticket_code = 3
                 await self.freshdeskApiCall('Book Reward Request', msg, name, email, phone, ticket_code)
                 self.write_api_response("Success")
