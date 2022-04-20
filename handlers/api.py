@@ -6666,8 +6666,9 @@ class GenLeadsquaredLead(BaseHandler):
 
             # Accumulate data from request body
             try:
+                source = self.get_body_argument("Source")
                 request_data = {
-                    "Source": self.get_body_argument("Source"),
+                    "Source": source,
                     "SourceCampaign": self.get_body_argument("SourceCampaign"),
                     "SourceMedium": self.get_body_argument("SourceMedium"),
                     "mx_Source_URL": self.get_body_argument("mx_Source_URL"),
@@ -6681,6 +6682,9 @@ class GenLeadsquaredLead(BaseHandler):
                     "mx_InterestedIn": self.get_body_argument("mx_InterestedIn"),
                     "Note": self.get_body_argument("Note")
                 }
+                if source == 'Gibbon For School':
+                    request_data['mx_Role_in_the_School'] = self.get_body_argument("mx_Role_in_the_School")
+                    request_data['mx_Name_of_your_School'] = self.get_body_argument("mx_Name_of_your_School")
             except Exception:
                 return self.write_api_response("", False, "Required form keys missing")
 
