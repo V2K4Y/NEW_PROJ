@@ -1,6 +1,7 @@
 (function() {
     TestSeries.controller('loginCtrl', ['$scope', '$http', '$window', '$interval', '$timeout', function($scope, $http, $window, $interval, $timeout){
         $scope.vernacularStaticTextContent = null;
+        $scope.enabled_mobile_otp = ["testseries.edugorilla.com", "mocktest247.com"].includes($scope.host_name);
         $scope.load = function () {
             $scope.loadder();
         }
