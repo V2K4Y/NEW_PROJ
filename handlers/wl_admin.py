@@ -11340,7 +11340,7 @@ class VideoCoursePackages(BaseHandler):
                     INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
                     INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
                     WHERE VC.origin_wl_id = $1 AND VC.ID = $2
-                    ORDER BY CVM.ID;
+                    ORDER BY CVM.popularity;
                     '''
                 db_result_videos = await connection.fetch(q, self.eg_hosttable_prefix, course_id)
             if len(db_result_videos) == 0:
@@ -11995,6 +11995,22 @@ class VideoCoursePackages(BaseHandler):
                     await connection.execute(q, *arguments_list)
             return_response = dropbox_video_thumbnail_preview_url if dropbox_thumbnail_file_path is not None else 1
             return self.write_api_response(return_response)
+
+        elif action == 'reorder_course_videos':
+            course_id = int(self.get_body_argument('course_id'))
+            videos_ids_order = escape.json_decode(self.get_body_argument('videos_ids_order'))
+            async with self.settings['pool'].acquire() as connection:
+                # Check if the course id is owned by the user. This is important from the API security point of view.
+                q = "SELECT COUNT(1) FROM eg_video_courses WHERE ID = $1 AND origin_wl_id = $2;"
+                course_owned_by_domain = (await connection.fetchval(q, course_id, self.eg_hosttable_prefix)) == 1
+                if not course_owned_by_domain:
+                    return self.write_api_response("", False, "Not allowed to reorder as this course is not owned by you.")
+                async with connection.transaction():
+                    q = '''
+                        UPDATE eg_video_course_and_video_mapping SET popularity = $1 WHERE video_id = $2;
+                        '''
+                    await connection.executemany(q, videos_ids_order)
+            return self.write_api_response("", True, "Successfully Updated!")
 
         elif action == "add_study_material_files":
             video_id = int(self.get_body_argument('video_id'))

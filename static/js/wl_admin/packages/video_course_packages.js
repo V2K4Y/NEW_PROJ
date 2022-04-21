@@ -523,6 +523,7 @@ function addVideoToExistingCourseAndAppendUploadHTML(html_btn_node, course_id, t
 }
 
 function appendVideoUploadHTML(existing_course_getting_edited) {
+    $("#btn_reorder_videos").hide();
     if (existing_course_getting_edited) {
         NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE = true;
     } else {
@@ -972,7 +973,10 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                 html += `
                     <tr class="existing_video_row_in_video_modal">
                         <td>${idx + 1}</td>
-                        <td><input class="form-control" type="text" name="video_title" value="${row[1]}" title="${row[1]}" required disabled></td>
+                        <td>
+                            <input class="form-control" type="text" name="video_title" value="${row[1]}" title="${row[1]}" required disabled>
+                            <input name="course_video_hidden_id" type="text" value="${row[0]}" hidden>
+                        </td>
                         <td>${new Date(row[3] * 1000).toISOString().substr(11, 8)}</td>
                         <td><input type="checkbox" value="1" ${row[5] ? "checked" : ""} onclick="changeVideoStatusToPaidOrFree(this, ${course_id}, ${row[0]})"></td>
                         <td>${showFormattedDate(row[4], true)}</td>
@@ -1043,6 +1047,12 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                 <button class="btn btn-sm btn-success" id="btn_add_video_in_existing_course_videos_modal_save_and_add_new" type="button" onclick="addVideoToExistingCourseAndAppendUploadHTML(this, ${course_id}, ${total_videos_in_course}, '${encoded_course_name}')" style="display: none;">
                     <i class="fa fa-plus-circle"></i>&nbsp; Save & Add Another Video
                 </button>
+                <button type="button" class="btn btn-sm btn-primary ml-2" id="btn_reorder_videos" onclick="allowVideoReordering()">
+                    <i class="fa fa-refresh"></i>&nbsp; Reorder Videos
+                </button>
+                <button class="btn btn-sm btn-success" id="btn_save_videos_order" type="button" onclick="saveReorderedVideos(this, ${course_id})" style="display: none;">
+                    <i class="fa fa-save"></i>&nbsp; Save Videos Order
+                </button>
             </div>`;
         return html;
     }
@@ -1076,6 +1086,66 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
     }).always(function () {
         toggleLoadAnimation(html_btn_node, "off");
     })
+}
+
+function allowVideoReordering(){
+    $("#modal_existing_video_in_selected_course table td").children().prop('disabled', true);    // Added to disabled the input elements inside the table.
+    // Allow reordering of rows in table by drag and drop mechanism
+    $("#modal_existing_video_in_selected_course .table").tableDnD({
+        onDragClass: "row_hover",
+    });
+    $("#btn_add_video_in_existing_course_videos_modal_add_new, #btn_reorder_videos").hide();
+    $("#btn_save_videos_order").show();
+
+    // Adding these to bypass the issue when user wants to reorder again.
+    $("#modal_existing_video_in_selected_course tr").removeClass("nodrag nodrop");
+    $("#modal_existing_video_in_selected_course tr").prop("style","cursor: move;");
+}
+
+function saveReorderedVideos(element, course_id) {
+    $(element).prop('disabled', true);
+    let videos_ids_order = [];
+    $('#modal_existing_video_in_selected_course input[name="course_video_hidden_id"]').each(function(index, node) {
+        videos_ids_order.push([index+1, parseInt(node.value)]);
+    });
+
+    $("#modal_existing_video_in_selected_course .table tr td:first-child").each(function(idx, node) {
+        $(node).fadeOut(400+10*idx, function() {
+            $(node).html(idx+1).fadeIn();
+        });
+    });
+
+    // Submit data to server
+    let url = "/wl_admin/packages/video_course_packages";
+    let request_ds = {
+        'action': 'reorder_course_videos',
+        'videos_ids_order': JSON.stringify(videos_ids_order),
+        'course_id':course_id
+    };
+    $.post(url, request_ds, function(response) {
+        if(response.status) {
+            // Show alert
+            alert(response.msg);
+            // Update number for rows.
+            $("#modal_existing_video_in_selected_course .table tr td:first-child").each(function(idx, node) {
+                $(node).fadeOut(400+10*idx, function() {
+                    $(node).html(idx+1).fadeIn();
+                })
+            });
+            $(element).hide();
+            $("#btn_add_video_in_existing_course_videos_modal_add_new, #btn_reorder_videos").show();
+            $("#modal_existing_video_in_selected_course table td").children().prop('disabled', false);
+            // Added to disable drag and drop functionality from the table.
+            $("#modal_existing_video_in_selected_course tr").addClass("nodrag nodrop");
+            $("#modal_existing_video_in_selected_course tr").prop("style", "cursor: default;");
+        } else {
+            alert(response.msg);
+        }
+    }).fail(function() {
+        alert(false, "Something went wrong !");
+    }).always(function(){
+        $(element).prop('disabled', false);
+    });
 }
 
 function addInputFeild(element, video_id){
