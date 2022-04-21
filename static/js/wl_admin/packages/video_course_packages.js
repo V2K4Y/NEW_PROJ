@@ -966,7 +966,7 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                 let html_img = row[2] ? `<img src="${row[2]}" name="video_thumbnail_${row[0]}" style="max-width: 9em; cursor: pointer;" onclick="playRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')" thumbnail_video_id="${row[0]}"/>` : "";
                 if (row[6]) {
                     let dropbox_file_id = JSON.parse(row[6])[0][0];    // This need to be changed when multiple files are allowed to add
-                    show_study_material_file_html = `<div id="show_study_material_${row[0]}"><i class="fa fa-file-pdf-o" style="font-size:48px; color:red; cursor:pointer;" onclick="getAttachedStudyMaterial(this, ${row[0]}, '${dropbox_file_id}')"></i></div>`;
+                    show_study_material_file_html = `<div id="show_study_material_${row[0]}"><i class="fa fa-file-pdf-o" style="font-size:2.5em; color:red; cursor:pointer;" onclick="getAttachedStudyMaterial(this, ${row[0]}, '${dropbox_file_id}')"></i></div>`;
                 } else {
                     show_study_material_file_html = `<div id="show_study_material_${row[0]}"></div>`;
                 }
