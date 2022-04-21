@@ -1209,6 +1209,8 @@ Important columns:
       It decides whether a video is free to watch in the course. We are deliberately keeping this information in this table instead of "eg_video_courses_dropbox_videos",
       because we want to have that flexibility at a course level and not keep that at video level. This allows to mark a particular video as paid/free depending on the course.
       When its value is not marked "TRUE", then by defual we assume that the video needs subscription to play.
+    • popularity
+      It decides the position of video in the Video Course. Client can change the position of video accoriding to the course.
 '''
 eg_video_course_and_video_mapping = '''
 CREATE TABLE eg_video_course_and_video_mapping (
@@ -1216,6 +1218,7 @@ CREATE TABLE eg_video_course_and_video_mapping (
     course_id INTEGER NOT NULL,
     video_id INTEGER NOT NULL,
     is_free BOOLEAN,
+    popularity INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (ID),
     UNIQUE(course_id, video_id),
     FOREIGN KEY (course_id) REFERENCES eg_video_courses(ID),
