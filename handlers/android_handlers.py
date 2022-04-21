@@ -816,6 +816,63 @@ class GenericHandler(BaseHandler):
             response_ds = [[db_row['id'], db_row['course_name'], db_row['course_logo_mobile'], db_row['total_videos']] for db_row in db_result_video_course_details]
             return self.write_api_response(response_ds)
 
+        elif action == 'get_study_material_dropbox_file_url':
+            if not self.current_user:
+                return self.write_api_response("", False, "User not logged in")
+
+            course_id = int(self.get_body_argument('course_id'))
+            video_id = int(self.get_body_argument('video_id'))
+            dropbox_file_id = self.get_body_argument('dropbox_file_id')
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.is_free, x2.study_material
+                    FROM (
+                        SELECT meta_value
+                        FROM eg_general_configurations_data
+                        WHERE meta_key = 'dropbox_live_class_video_upload_access_token'
+                    ) AS x1, (
+                        SELECT CVM.is_free IS TRUE AS is_free, CDV.study_material
+                        FROM eg_video_courses AS VC
+                        INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
+                        INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
+                        WHERE VC.origin_wl_id = $1 AND VC.ID = $2 AND CDV.ID = $3
+                    ) AS x2;
+                    '''
+                db_row_dropbox_data = await connection.fetchrow(q, self.eg_hosttable_prefix, course_id, video_id)
+                if db_row_dropbox_data is None:
+                    return self.write_api_response("", False, "Invalid video and course id")
+                else:
+                    # If the video is not free then check if the use has bought the course
+                    if not db_row_dropbox_data["is_free"]:
+                        q = '''
+                            SELECT COUNT(1)
+                            FROM eg_%s_payment_transactions AS PT
+                            WHERE video_course_id = $1 AND user_id = $2;
+                            ''' % self.eg_hosttable_prefix
+                        user_has_subscription = await connection.fetchval(q, course_id, self.current_user)
+                        if not user_has_subscription:
+                            return self.write_api_response("", False, "Video is not free and you don't have the subscription to view.")
+
+                study_material_data = escape.json_decode(db_row_dropbox_data['study_material'])
+                for file_data in study_material_data:
+                    if dropbox_file_id in file_data:
+                        dropbox_study_material_file_path = file_data[2]
+
+            # Get temporary share link for the video
+            async with aiohttp.ClientSession() as session:
+                url = "https://api.dropboxapi.com/2/files/get_temporary_link"
+                req_headers = {
+                    'Authorization': 'Bearer %s' % db_row_dropbox_data['dropbox_live_class_video_upload_access_token']
+                }
+                data = {
+                    "path": dropbox_study_material_file_path
+                }
+                async with session.post(url, json=data, headers=req_headers) as resp:
+                    resp_json = await resp.json()
+                    url = resp_json['link']
+            return self.write_api_response(url)
+
         else:
             return self.write_api_response("", False, "Invalid action")
 
