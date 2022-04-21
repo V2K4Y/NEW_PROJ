@@ -1,5 +1,6 @@
 "use strict";
 let EXAM_CARD_COUNT = 0
+let HOMEPAGE_MASTHEAD_USERS_COUNT = null;
 const PERCENT_DROPDOWN_VALUES = [0.01, 0.05, 0.10, 0.50, 1, 5, 10, 20, 40, 60, 80, 100];
 
 window.onload = init();
@@ -77,9 +78,11 @@ function resetMastheadDetails () {
         preview_masthead_color();
         // User metric changes
         $(`input[type="radio"][name=masthead_usm_so][value='${json_data.usm_so}']`).prop("checked", true);
+        HOMEPAGE_MASTHEAD_USERS_COUNT = resp.eg_uc;
         if(json_data.usm_so == '0') {
             $('#masthead_usm_cceg').val(getClosestPercentFromCurrentCount(json_data.usm_cceg, resp.eg_uc));
             $('#masthead_usm_cceg').prop('required', true);
+            updateUserCount(getClosestPercentFromCurrentCount(json_data.usm_cceg, resp.eg_uc));
         } else {
             $('#masthead_usm_cceg').prop("selectedIndex", -1);
         }
@@ -132,7 +135,7 @@ function sendMastheadDetails () {
             generateAlert(true, "Succesfully Updated");
         },
         error: function (xhr, status, err) {
-            generateAlert(false, "Somethinhg went wrong");
+            generateAlert(false, "Something went wrong");
         }
     });
 }
@@ -340,6 +343,7 @@ function enableEGCRadio() {
 }
 
 function usmSORadioChange(obj) {
+    $('#custom_user_count').text("");
     if(obj.value == '0') {
         // Add attribute to % dropdown
         $("#masthead_usm_cceg").prop('required',true);
@@ -434,4 +438,9 @@ function generateAlert(status, msg) {
         $('.egAlertTop div strong').html(msg);
     }
     $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
+}
+
+function updateUserCount(user_percent) {
+    let custom_user_count = Math.round(HOMEPAGE_MASTHEAD_USERS_COUNT * user_percent / 100);
+    $('#custom_user_count').text("(Display count value "+ custom_user_count + ")");
 }
