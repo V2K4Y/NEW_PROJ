@@ -22,7 +22,8 @@
 			"enabled_eepltest": $scope.hostName === "eepltest.in",
 			"enabled_dishahub": $scope.hostName === "dishahub.com",
 			"enabled_gyanubhav": $scope.hostName === "gyanubhav.in",
-			"enabled_mymaxacademy": $scope.hostName === "mymaxacademy.com"
+			"enabled_mymaxacademy": $scope.hostName === "mymaxacademy.com",
+			"enable_mocktest247": $scope.hostName === "mocktest247.com"
 		}	
         $scope.hide_text = ["app.onlinepcmb.com", "testseries.iitianschoice.com", "testseries.gameacademy.in"].includes($scope.hostName);
         $scope.custom_vernacular_text = "testseries.ugcnetcoaching.in" === $scope.hostName;
@@ -389,7 +390,7 @@
 
 		$scope.signup = function () {
 			$scope.signup_ = 1;
-			if ($scope.client_configurations.enabled_mymaxacademy || $scope.client_configurations.enabled_dishahub) {
+			if ($scope.client_configurations.enabled_mymaxacademy || $scope.client_configurations.enabled_dishahub || $scope.client_configurations.enable_mocktest247) {
 				$scope.signupVerifyMobile().then(function () {
 					$scope.signup_ = 0;
 				});

@@ -89,21 +89,15 @@
 						</center>
 						<form>
 							<div class="form-group">
-								{% if r_data.get('whitelabel_priviledge_client') %}
-								<input type="text" name="phone" pattern="[0-9]{10}" class="form-control" ng-model="verification_data" placeholder="Enter your registered mobile number">
-								{% else %}
-								<input type="email" name="email" id="email_non_priviledge_client" class="form-control" ng-model="verification_data" placeholder="Enter your registered email">
-								{% end %}
+								<input ng-if="enabled_mobile_otp" type="text" name="phone" pattern="[0-9]{10}" class="form-control" ng-model="$parent.verification_data" placeholder="Enter your registered mobile number">
+								<input ng-if="!enabled_mobile_otp" type="email" name="email" id="email_non_priviledge_client" class="form-control" ng-model="$parent.verification_data" placeholder="Enter your registered email">
 							</div>
 							<button ng-disabled="((!verification_data || rot==1) ? true : false)" type="button" class="btn btn-default" ng-click="send_otp()"><span ng-bind="vernacularStaticTextContent['submit']"></span><span ng-show="rot==1" class="ro"><span class="rotate_icon"><i class="fa fa-spinner" aria-hidden="true"></i></span></span></button>
 						</form> 
 					</div>
 					<div class="test_series_modal-body" ng-show="ph==1">
-						{% if r_data.get('whitelabel_priviledge_client') %}
-						<p ng-bind="vernacularStaticTextContent['verify_otp_phone']"></p>
-						{% else %}
-						<p ng-bind="vernacularStaticTextContent['verify_otp_email']"></p>
-						{% end %}
+						<p ng-if="enabled_mobile_otp" ng-bind="vernacularStaticTextContent['verify_otp_phone']"></p>
+						<p ng-if="!enabled_mobile_otp" ng-bind="vernacularStaticTextContent['verify_otp_email']"></p>
 						<form>
 							<div class="form-group">
 								<input type="text" pattern="[0-9]{6}" class="form-control" ng-model="otp" placeholder="Enter the OTP Please">
