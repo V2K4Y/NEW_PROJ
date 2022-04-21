@@ -3780,6 +3780,7 @@ Stores records of Books
     • book_title                    : Store the book title
     • book_subtitle                 : Store book subtitle
     • book_volume                   : Store book volume
+    • book_lang                     : Store book language
     • cover_page_data               : Store the data which are used in book cover page
     • about_the_exam                : Store the Content of About the exam page
     • l1_name                       : Store the Exam name
@@ -3827,6 +3828,7 @@ CREATE TABLE eg_book_details(
     book_title VARCHAR(50) NOT NULL,
     book_subtitle VARCHAR(50) NOT NULL,
     book_volume INTEGER,
+    book_lang INTEGER NOT NULL,
     cover_page_data TEXT NOT NULL,
     about_the_exam TEXT NOT NULL,
     l1_name VARCHAR(50) NOT NULL,
