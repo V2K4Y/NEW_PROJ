@@ -11335,7 +11335,7 @@ class VideoCoursePackages(BaseHandler):
             course_id = int(self.get_body_argument("course_id"))
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT CDV.ID, CDV.video_name, CDV.dropbox_video_thumbnail_preview_url, CDV.duration::FLOAT, CDV.date_created::TEXT, CVM.is_free IS TRUE AS is_free
+                    SELECT CDV.ID, CDV.video_name, CDV.dropbox_video_thumbnail_preview_url, CDV.duration::FLOAT, CDV.date_created::TEXT, CVM.is_free IS TRUE AS is_free, CDV.study_material
                     FROM eg_video_courses AS VC
                     INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
                     INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
@@ -11346,7 +11346,7 @@ class VideoCoursePackages(BaseHandler):
             if len(db_result_videos) == 0:
                 return self.write_api_response("", False, "Invalid course id")
             else:
-                response_ds = [[row['id'], row['video_name'], row['dropbox_video_thumbnail_preview_url'], row['duration'], row['date_created'], row['is_free']] for row in db_result_videos]
+                response_ds = [[row['id'], row['video_name'], row['dropbox_video_thumbnail_preview_url'], row['duration'], row['date_created'], row['is_free'], row['study_material']] for row in db_result_videos]
                 return self.write_api_response(response_ds)
 
         elif action == "get_play_video_data_by_id":
@@ -11906,7 +11906,6 @@ class VideoCoursePackages(BaseHandler):
 
             return self.write_api_response(1)
 
-
         elif action == "edit_course_video_details":
             video_title = self.get_body_argument('video_title')
             video_id = int(self.get_body_argument('video_id'))
@@ -11996,6 +11995,93 @@ class VideoCoursePackages(BaseHandler):
                     await connection.execute(q, *arguments_list)
             return_response = dropbox_video_thumbnail_preview_url if dropbox_thumbnail_file_path is not None else 1
             return self.write_api_response(return_response)
+
+        elif action == "add_study_material_files":
+            video_id = int(self.get_body_argument('video_id'))
+            study_material_data = escape.json_decode(self.get_body_argument("study_material_data"))
+            dropbox_study_material_file_path  = study_material_data[2]
+
+            async with self.settings['pool'].acquire() as connection:
+                # If "video_id" was passed in the request body, make sure to check if user has ownership on that video
+                q = "SELECT COUNT(1) FROM eg_video_courses_dropbox_videos WHERE ID = $1 AND origin_wl_id = $2;"
+                video_owned_by_domain = (await connection.fetchval(q, video_id, self.eg_hosttable_prefix)) == 1
+                if not video_owned_by_domain:
+                    return self.write_api_response("", False, "Study material cannot be added as video is not owned by you.")
+
+                q = '''
+                    SELECT meta_value
+                    FROM eg_general_configurations_data
+                    WHERE meta_key = 'dropbox_move_data_from_temp_to_live_video_folder_access_token';
+                    '''
+                dropbox_move_data_from_temp_to_live_video_folder_access_token = await connection.fetchval(q)
+                if dropbox_move_data_from_temp_to_live_video_folder_access_token is None:
+                    return self.write_api_response("", False, "Upload video configuration not set")
+
+            # Move files to permanent dropbox location
+            dropbox_path_config = getDropboxAppsBasePaths()
+            async with aiohttp.ClientSession() as session:
+                url = "https://api.dropboxapi.com/2/files/move_v2"
+                req_headers = {
+                    'Authorization': 'Bearer %s' % dropbox_move_data_from_temp_to_live_video_folder_access_token
+                }
+                data = {
+                    "from_path": dropbox_path_config["dropbox_base_path_temp_folder"] + dropbox_study_material_file_path,
+                    "to_path": dropbox_path_config["dropbox_base_path_live_folder"] + dropbox_study_material_file_path
+                }
+                async with session.post(url, json=data, headers=req_headers) as resp:
+                    if resp.status != 200:
+                        return self.write_api_response("", False, "Error in moving study material to permanent location.")
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        UPDATE eg_video_courses_dropbox_videos
+                        SET study_material = $1
+                        WHERE ID = $2 AND origin_wl_id = $3;
+                        '''
+                    await connection.execute(q, escape.json_encode([study_material_data]), video_id, self.eg_hosttable_prefix)
+            return self.write_api_response(1)
+
+        elif action == "get_study_material_data_by_id":
+            video_id = int(self.get_body_argument("video_id"))
+            dropbox_file_id = self.get_body_argument('dropbox_file_id')
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.study_material
+                    FROM (
+                        SELECT meta_value
+                        FROM eg_general_configurations_data
+                        WHERE meta_key = 'dropbox_live_class_video_upload_access_token'
+                    ) AS x1, (
+                        SELECT study_material
+                        FROM eg_video_courses_dropbox_videos
+                        WHERE ID = $1 AND origin_wl_id = $2
+                    ) AS x2;
+                    '''
+                db_row_dropbox_data = await connection.fetchrow(q, video_id, self.eg_hosttable_prefix)
+            if db_row_dropbox_data is None:
+                return self.write_api_response("", False, "Invalid video id")
+
+            study_material_data = escape.json_decode(db_row_dropbox_data['study_material'])
+            for file_data in study_material_data:
+                if dropbox_file_id in file_data:
+                    dropbox_study_material_file_path = file_data[2]
+                    break
+
+            # Get temporary share link for the video
+            async with aiohttp.ClientSession() as session:
+                url = "https://api.dropboxapi.com/2/files/get_temporary_link"
+                req_headers = {
+                    'Authorization': 'Bearer %s' % db_row_dropbox_data['dropbox_live_class_video_upload_access_token']
+                }
+                data = {
+                    "path": dropbox_study_material_file_path
+                }
+                async with session.post(url, json=data, headers=req_headers) as resp:
+                    if resp.status == 200:
+                        resp_json = await resp.json()
+                        return self.write_api_response(resp_json['link'])
+            return self.write_api_response("", False, 'Something Went Wrong')
 
         else:
             return self.write_api_response("", False, "Invalid action")

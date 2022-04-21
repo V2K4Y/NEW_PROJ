@@ -959,8 +959,16 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                     3: duration
                     4: date_created
                     5: is_free
+                    6: study_material
                 `
+                let show_study_material_file_html = "";
                 let html_img = row[2] ? `<img src="${row[2]}" name="video_thumbnail_${row[0]}" style="max-width: 9em; cursor: pointer;" onclick="playRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')" thumbnail_video_id="${row[0]}"/>` : "";
+                if (row[6]) {
+                    let dropbox_file_id = JSON.parse(row[6])[0][0];    // This need to be changed when multiple files are allowed to add
+                    show_study_material_file_html = `<div id="show_study_material_${row[0]}"><i class="fa fa-file-pdf-o" style="font-size:48px; color:red; cursor:pointer;" onclick="getAttachedStudyMaterial(this, ${row[0]}, '${dropbox_file_id}')"></i></div>`;
+                } else {
+                    show_study_material_file_html = `<div id="show_study_material_${row[0]}"></div>`;
+                }
                 html += `
                     <tr class="existing_video_row_in_video_modal">
                         <td>${idx + 1}</td>
@@ -974,6 +982,15 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                             </div>
                             <input type="file" onchange="loadUploadedImageFile(event, ${row[0]})" accept="image/*" style="display:none;">
                             <img class="pt-3" name="new_thumbnail_img_${row[0]}" style="max-height: 120px; max-width: 120px; display:none;" />
+                        </td>
+                        <td>
+                            <div class="mb-3" id="add_input_fields_${row[0]}" style="display:none;"></div>
+                            <div class="d-flex justify-content-center" style="display:${row[6] ? 'none !important': 'block'}">
+                                <button class="btn btn-sm btn-success btn_add_file" name="btn_add_input_field_${row[0]}" onclick="addInputFeild(this, ${row[0]})" style="border-radius:50%"><i class="fa fa-plus"></i></button>
+                                <button class="btn btn-sm btn-success mr-3" name="btn_submit_study_material_${row[0]}" onclick="submitStudyMaterial(this, ${row[0]})" title="Click to save the added file." style="border-radius:50%; display:none;" disabled><i class="fa fa-check"></i></button>
+                                <button class="btn btn-sm btn-danger" name="btn_remove_input_field_${row[0]}" onclick="removeInputFeild(this, ${row[0]})" style="border-radius:50%; display:none;"><i class="fa fa-minus"></i></button>
+                            </div>
+                            ${show_study_material_file_html}
                         </td>
                         <td>
                             <!-- We have given mb-1 to each button because when screen is small and alignemnet becomes vertical, then their boundaries overlap -->
@@ -999,6 +1016,7 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                             <th>Free</th>
                             <th>Date Created</th>
                             <th>Click Image to Play Video</th>
+                            <th>Study Material</th>
                             <th></th>
                         </tr>
                     </thead>
@@ -1057,6 +1075,149 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
         alert("Server side error");
     }).always(function () {
         toggleLoadAnimation(html_btn_node, "off");
+    })
+}
+
+function addInputFeild(element, video_id){
+    let input_html = `
+        <div class="upload_btn_wrapper">
+            <button class="btn_upload_files btn"><i class="fa fa-upload fa-lg" aria-hidden="true"></i></button>
+            <input type="file" onchange="uploadStudyMaterialFileToDropBox(this, ${video_id})" accept="application/pdf">
+            <input type="text" name="temp_dropbox_upload_data" value="" hidden>
+        </div>`;
+    $(`#add_input_fields_${video_id}`).html(input_html);
+    $(element).hide();
+    $(`#add_input_fields_${video_id}, button[name=btn_remove_input_field_${video_id}], button[name=btn_submit_study_material_${video_id}]`).show()
+    $('.btn_add_file').prop('disabled', true);
+}
+
+function removeInputFeild(element, video_id){
+    $(`#add_input_fields_${video_id}`).html('');
+    $(`button[name=btn_add_input_field_${video_id}]`).show();
+    $(`button[name=btn_submit_study_material_${video_id}], #add_input_fields_${video_id}`).hide();
+    $(element).hide();
+    $('.btn_add_file').prop('disabled', false);
+}
+
+function checkInputFilesType(element){
+    if (!$(element).val().length) {
+        alert("Please add a file!");
+        return false;
+    }
+
+    let inpput_file_obj = $(element)[0];
+    for (let i = 0; i < inpput_file_obj.files.length; ++i) {
+        let file_extention = (inpput_file_obj.files.item(i).name).split('.').pop();
+        if (file_extention !== 'pdf'){
+            alert("Selected wrong file! Only '.pdf' files are allowed.");
+            $(element).val('')
+            return false;
+        }
+    }
+}
+
+function uploadStudyMaterialFileToDropBox(element, video_id){
+    checkInputFilesType(element);
+    $(element).prop('disabled', true);
+    let study_material_object = $(element).prop('files')[0];
+    if (study_material_object) {
+        // Update modal HTML and show it
+        let html = `
+            <h2 style="margin-top: 0; color: #4e3f3f;">Uploading file. Please wait!</h2>
+            <div class="mt-4 mb-4" id="progress_bar_area">
+                <div id="progress_bar"></div>
+            </div>`;
+        $("#overall_file_upload_progress_area").html(html);
+        $("#modal_new_video_upload").modal("show");
+        $("#overall_file_upload_progress_area h2").html("Checking file and initializing upload.");
+        updateTempDropBoxConfigVariable(function() {
+            let dbx = new Dropbox.Dropbox({ accessToken: TEMP_DROPBOX_UPLOAD_CONFIG.dropbox_access_token });
+            let dropbox_study_material_path = `/${TEMP_DROPBOX_UPLOAD_CONFIG.media_dump_path}/${Date.now()} - ${study_material_object.name}`;
+            updateProgressBarWidth(50);
+            dbx.filesUpload({ path: dropbox_study_material_path, contents: study_material_object }).then(function (dbx_response) {
+                updateProgressBarWidth(100);
+                $(element).parent().find("input[name=temp_dropbox_upload_data]").val(JSON.stringify([dbx_response.result.id, study_material_object.name, dropbox_study_material_path]));
+                $(`#add_input_fields_${video_id} .upload_btn_wrapper`).children().prop('disabled', true)
+                $(`#add_input_fields_${video_id} .btn_upload_files`).html(`<i class="fa fa-file-pdf-o fa-lg" aria-hidden="true" style="color:red;"></i>`);
+                $(`button[name=btn_submit_study_material_${video_id}]`).prop('disabled', false);
+                setTimeout(() => {
+                    $("#overall_file_upload_progress_area").fadeOut(200, () => {
+                        // Below snippet taken from: https://stackoverflow.com/questions/41078478/css-animated-checkmark#fromHistory
+                        let html = `
+                            <svg class="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+                                <circle class="checkmark_circle" cx="26" cy="26" r="25" fill="none" />
+                                <path class="checkmark_check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8" />
+                            </svg>
+                            <br/>
+                            <h3 style="margin-top: 0; color: #4e3f3f;">Done! Closing pop-up in 5 seconds.</h3>`;
+                        $("#overall_file_upload_progress_area").html(html).show();
+                        setTimeout(() => {
+                            $("#modal_new_video_upload").modal("hide");
+                            $(`button[name=btn_submit_study_material_${video_id}]`).tooltip({
+                                trigger: 'manual'
+                            }).tooltip('show');
+                            setTimeout(() => {
+                                $(`button[name=btn_submit_study_material_${video_id}]`).tooltip('hide');
+                            }, 5000);
+                        }, 5000);
+                    });
+                }, 1850);
+            })
+        })
+    }
+}
+
+function submitStudyMaterial(element, video_id){
+    $(element).prop('disabled', true);
+    let study_material_data = $(`#add_input_fields_${video_id} input[name=temp_dropbox_upload_data]`).val();
+    let request_ds = {
+        action: 'add_study_material_files',
+        video_id: video_id,
+        study_material_data: study_material_data
+    }
+
+    let url = "/wl_admin/packages/video_course_packages";
+    $.post(url, request_ds, function (resp) {
+        if (resp.status) {
+            alert("Successfully Added");
+            $(`#add_input_fields_${video_id}`).hide();
+            $(element).parent().prop("style", "display:none !important;");
+            let study_material = JSON.parse(study_material_data);
+            let dropbox_file_id = study_material[0];    // Need to changed later when multiple files are allowed
+            let attached_study_material_html = `<i class="fa fa-file-pdf-o" style="font-size:48px; color:red; cursor:pointer;" onclick="getAttachedStudyMaterial(this, ${video_id}, '${dropbox_file_id}')"></i>`;
+            $(`#show_study_material_${video_id}`).html(attached_study_material_html);
+            $('.btn_add_file').prop('disabled', false);
+        } else {
+            alert(resp.msg);
+            $(`#add_input_fields_${video_id} .upload_btn_wrapper`).children().prop('disabled', false);
+        }
+        $(element).prop('disabled', false);
+    }).fail(function () {
+        alert("Server side error");
+    })
+}
+
+function getAttachedStudyMaterial(element, video_id, dropbox_file_id){
+    let url = "/wl_admin/packages/video_course_packages";
+    let request_ds = {
+        action: 'get_study_material_data_by_id',
+        video_id: video_id,
+        dropbox_file_id: dropbox_file_id
+    }
+
+    $.post(url, request_ds, function (resp) {
+        if (resp.status) {
+            let dropbox_file_url = resp.result.data;
+            $(element).removeAttr('onclick');
+            let study_material_node = $(element).parent();
+            let study_material_html = study_material_node.html();
+            study_material_node.html(`<a href="${dropbox_file_url}" target="_blank">${study_material_html}</a>`);
+            window.open(dropbox_file_url, '_blank');
+        } else {
+            alert(resp.msg);
+        }
+    }).fail(function () {
+        alert("Server side error");
     })
 }
 
@@ -1441,14 +1602,14 @@ function getNewlyAddedVideoIdentifierClass() {
     }
 }
 
-function uploadFileToDropBox(video_file_object, video_duration, video_title, thumbnail_file_object, callback = null) {
-    function updateProgressBarWidth(width_percentage) {
-        if (width_percentage >= 1) {
-            // The default width is set to 1% for progress bar. Hence we shoudn't be setting any width less than that.
-            document.getElementById("progress_bar").style.width = width_percentage + "%";
-        }
+function updateProgressBarWidth(width_percentage) {
+    if (width_percentage >= 1) {
+        // The default width is set to 1% for progress bar. Hence we shoudn't be setting any width less than that.
+        document.getElementById("progress_bar").style.width = width_percentage + "%";
     }
+}
 
+function uploadFileToDropBox(video_file_object, video_duration, video_title, thumbnail_file_object, callback = null) {
     function uploadVideoThumbnail(dbx, dropbox_video_file_path, dropbox_video_file_id, dropbox_thumbnail_file_path) {
         $("#overall_file_upload_progress_area h2").html("Generating thumbnail and finalizing upload.");
         dbx.filesUpload({ path: dropbox_thumbnail_file_path, contents: thumbnail_file_object }).then(function (response) {

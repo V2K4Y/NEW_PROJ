@@ -1240,6 +1240,15 @@ Column details:
     • total_views             : Total number of times the video has been played. Currently we are calculating this using number of times the play URL was
                                 retrieved from the server. All client devices are created such that they ask for video play URL only when its getting played.
                                 Also this count is not increased when videos are played from wl_admin. Its only increased when videos are played on client devices.
+    • study_material          : Stores the data of study material attached to the video. It stores the array of array.
+                                Sample DS:-
+                                    [
+                                        [
+                                            "file_name_1",
+                                            "dropbox_file_id",
+                                            "dropbox_path"
+                                        ],
+                                    ]
 '''
 eg_video_courses_dropbox_videos = '''
 CREATE TABLE eg_video_courses_dropbox_videos (
@@ -1260,6 +1269,7 @@ CREATE TABLE eg_video_courses_dropbox_videos (
     question_topic_tag_id INTEGER,
     total_views INTEGER NOT NULL DEFAULT 0,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    study_material TEXT,
     PRIMARY KEY (ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
     FOREIGN KEY (l2_id) REFERENCES eg_exams(ID),

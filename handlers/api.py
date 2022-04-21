@@ -4346,7 +4346,7 @@ class PackageDetailsAjax(BaseHandler):
                 if vdco_id:
                     # Get video course details
                     q = '''
-                        SELECT VC.ID, VC.course_name, VC.course_logo_desktop, VC.course_logo_mobile, VC.orig_price::FLOAT, VC.curr_price::FLOAT, ARRAY_AGG(CDV.ID ORDER BY CVM.ID) AS video_ids, ARRAY_AGG(CDV.video_name ORDER BY CVM.ID) AS video_names, ARRAY_AGG(CDV.duration::FLOAT ORDER BY CVM.ID) AS video_durations, ARRAY_AGG(CDV.dropbox_video_thumbnail_preview_url ORDER BY CVM.ID) AS video_thumbnails, ARRAY_AGG(CVM.is_free IS TRUE ORDER BY CVM.ID) AS video_free_status
+                        SELECT VC.ID, VC.course_name, VC.course_logo_desktop, VC.course_logo_mobile, VC.orig_price::FLOAT, VC.curr_price::FLOAT, ARRAY_AGG(CDV.ID ORDER BY CVM.ID) AS video_ids, ARRAY_AGG(CDV.video_name ORDER BY CVM.ID) AS video_names, ARRAY_AGG(CDV.duration::FLOAT ORDER BY CVM.ID) AS video_durations, ARRAY_AGG(CDV.dropbox_video_thumbnail_preview_url ORDER BY CVM.ID) AS video_thumbnails, ARRAY_AGG(CVM.is_free IS TRUE ORDER BY CVM.ID) AS video_free_status, ARRAY_AGG(CDV.study_material ORDER BY CVM.ID) AS study_material
                         FROM eg_video_courses AS VC
                         INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
                         INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
@@ -4401,7 +4401,8 @@ class PackageDetailsAjax(BaseHandler):
                             db_result_video_course_details["video_names"][idx_row],
                             db_result_video_course_details["video_durations"][idx_row],
                             db_result_video_course_details["video_thumbnails"][idx_row],
-                            db_result_video_course_details["video_free_status"][idx_row]
+                            db_result_video_course_details["video_free_status"][idx_row],
+                            [[data[0], data[1]] for data in escape.json_decode(db_result_video_course_details["study_material"][idx_row])] if db_result_video_course_details["study_material"][idx_row] is not None else None
                         ]
                         for idx_row in range(len(db_result_video_course_details["video_ids"]))
                     ],
