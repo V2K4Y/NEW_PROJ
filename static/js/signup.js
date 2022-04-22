@@ -23,6 +23,7 @@
 			"enabled_dishahub": $scope.hostName === "dishahub.com",
 			"enabled_gyanubhav": $scope.hostName === "gyanubhav.in",
 			"enabled_mymaxacademy": $scope.hostName === "mymaxacademy.com",
+			"enabled_preparationexams":$scope.hostName === "preparationexams.com", 
 			"enable_mocktest247": $scope.hostName === "mocktest247.com"
 		}	
         $scope.hide_text = ["app.onlinepcmb.com", "testseries.iitianschoice.com", "testseries.gameacademy.in"].includes($scope.hostName);
@@ -211,6 +212,13 @@
 			if($scope.client_configurations.enabled_gyanubhav) {
 				custom_fields_data = {
 					certificate_no: $scope.certificate_no
+				}
+				signup_data.custom_fields = custom_fields_data;
+			}
+			if($scope.client_configurations.enabled_preparationexams) {
+				custom_fields_data = {
+					city: $("select[name=city] option:selected").text(),
+					state: $("select[name=state] option:selected").text()
 				}
 				signup_data.custom_fields = custom_fields_data;
 			}
