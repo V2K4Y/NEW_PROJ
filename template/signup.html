@@ -37,7 +37,7 @@
 									<p class="text-danger" ng-if="otp_data.error" ng-bind="otp_data.error"></p>
 									<form class="ts_lgForm" name="sign_up_user1" ng-show="signup_process < 2 && hostName != 'recruitment.edugorilla.com'" ng-submit="signup()">
 										<div class="form-group has-error">
-											<input type="text" pattern="[A-Za-z. ]{1,80}" name="full_name" ng-model="full_name" value="{{!full_name}}" autocomplete="full_name" class="form-control" placeholder="Full Name*" required>
+											<input type="text" pattern="[A-Za-z. ]{3,80}" name="full_name" ng-model="full_name" value="{{!full_name}}" autocomplete="full_name" class="form-control" placeholder="Full Name*" oninvalid="this.setCustomValidity('Minimum 3 characters and number or symbol not allowed.')" required>
 											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.full_name.$touched && sign_up_user1.full_name.$error.required" ng-bind="vernacularStaticTextContent['validation_text'][0]"></span>
 										</div>
 										<div class="form-group has-error" ng-if="client_configurations.enabled_dpsfarrukhabad">
