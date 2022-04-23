@@ -6812,6 +6812,24 @@ class GenFreshdeskTicket(BaseHandler):
                 sec_id = self.get_body_argument("sec_id")
                 q_id = self.get_body_argument("q_id")
                 description = self.get_body_argument("description")
+                book_query_evidence_img = self.request.files.get('book_query_evidence_img')
+
+                if book_query_evidence_img:
+                    #check the file type
+                    img_mime = lambda data: imghdr.what('', data)
+                    img_type = await IOLoop.current().run_in_executor(None, img_mime, book_query_evidence_img[0]['body'])
+                    if img_type not in ['jpeg', 'png']:
+                        return self.write_api_response("", False, "Invalid Image.")
+                    # Check the file size. If file size > 2 MB then return
+                    if sys.getsizeof(book_query_evidence_img[0]['body']) > 2000000:
+                        return self.write_api_response("", False, "Image size is more than 2 MB.")
+
+                    book_query_evidence_img_path = saveImageFileUsingFileHandle("book_quary", self.eg_hosttable_prefix, book_query_evidence_img[0])
+                    self.settings['log'].info(" >> Saved new file at location: %s" %book_query_evidence_img_path)
+                    book_query_evidence_img_image_url = self.eg_hosttable_meta['fqdn'] + book_query_evidence_img_path
+                else:
+                    return self.write_api_response("", False, "Book query evidence image is not vailable!")
+
                 msg = '''
                     <ul>
                         <li> <b>Name:</b> %s </li>
@@ -6821,8 +6839,9 @@ class GenFreshdeskTicket(BaseHandler):
                         <li> <b> Chapter Name:</b> %s </li>
                         <li> <b>Question Number:</b> <a href="https://testseries.edugorilla.com/admin/freshdesk_get_question_details?test_id=%s&sec_id=%s&qid=%s">%s</a> </li>
                         <li> <b>Description:</b> %s</li>
+                        <li> <b> Review Screenshot: </b> <a href='%s' target='_blank'> Review Screenshot </a> </li>
                     </ul>
-                    ''' %(name, email, phone, book_title, book_subtitle, chapter_name, test_id, sec_id, q_id, question_numbers, description)
+                    ''' %(name, email, phone, book_title, book_subtitle, chapter_name, test_id, sec_id, q_id, question_numbers, description, book_query_evidence_img_image_url)
 
                 ticket_code = 3
                 await self.freshdeskApiCall('Raised Book Query', msg, name, email, phone, ticket_code)

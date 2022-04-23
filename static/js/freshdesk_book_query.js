@@ -29,10 +29,26 @@ function getBookData() {
             $.each(book_data['chapter_name'], function(index, chapter) {
                 chapter_name_select_html += `<option value="${chapter[0]}">${chapter[1]}</option>`;
             });
-            $("#chapter_name").html(chapter_name_select_html);
+            $("#test_id").html(chapter_name_select_html);
         }
     });
     
+}
+
+function checkImage(event){
+    let file_type = event.target.files[0].type;
+    if (file_type === 'image/jpeg' || file_type === 'image/png') {
+        if (event.target.files[0].size > 2000000) {
+            $('#book_query_evidence_img').val('');
+            generateAlert(false, "File size must be less than 2 MB.");
+            return false;
+        }
+    }
+    else {
+        $('#book_query_evidence_img').val('');
+        generateAlert(false, "Invalid Image!");
+        return false;
+    }
 }
 
 function submitQuery() {
@@ -42,21 +58,20 @@ function submitQuery() {
     }
 
     let url = "/api/v1/gen_freshdesk_ticket?action=book_query";
-    let chapter_name = $("#chapter_name option:selected").html();
-    book_query_data = {
-        "name": $("#full_name").val(),
-        "phone": $("#phone_no").val(),
-        "email": $("#email").val(),
-        "book_title": BOOK_TITLE,
-        "book_subtitle": BOOK_SUBTITLE,
-        "chapter_name": chapter_name,
-        "question_numbers": $("#question_numbers").val(),
-        "test_id": $("#chapter_name").val(),
-        "sec_id": $("#sec_id").val(),
-        "q_id": $("#q_id").val(),
-        "description": $("#message").val()
-    };
-    $.post(url, book_query_data, function(resp) {
+    let chapter_name = $("#test_id option:selected").html();
+    let formData = new FormData($('form')[0]);
+    formData.set('book_title', BOOK_TITLE);
+    formData.set('book_subtitle', BOOK_SUBTITLE);
+    formData.set('chapter_name', chapter_name);
+    $.ajax({
+        url: url,
+        type: 'POST',
+        data: formData,
+        dataType: "json",
+        cache: false,
+        contentType: false,
+        processData: false
+    }).done(function(resp) {
         if(resp.status) {
             generateAlert(true, `Your query for Chapter: ${chapter_name} is successfully submitted.`)
             setTimeout(function(){
@@ -65,19 +80,21 @@ function submitQuery() {
         } else {
             generateAlert(false, "Something went wrong");
         }
-    })
+    }).fail(function() {
+        generateAlert(false, "Server Side Error!");
+    });
 }
 
 function getQuestionString() {
     let url = "/api/v1/book_query?action=search_question";
     let question_number = $("#question_numbers").val();
-    let test_id = $("#chapter_name").val();
+    let test_id = $('#test_id').val();
     let total_questions = $("#available_questions").html();
     if (!question_number || question_number > total_questions) {
         $("#question_string").html("Enter Valid Question Number");
         return;
     }
-    if($('#chapter_name').val()) {
+    if(test_id) {
         $.get(url, {"question_number": question_number, 'book_id': BOOK_ID, 'test_id': test_id}, function(resp) {
             if (resp.status) {
                 if(resp.result.data) {

@@ -74,27 +74,27 @@
 						</div>
 						<form id="whitelabel_enquiry_form" action="/">
 							<div class="form-row">
-                                <label class="form-group col-md-3 pt-1" style="font-size: 18px; font-weight: bold;" for="full_name">Full Name: </label>
+                                <label class="form-group col-md-3 pt-1" style="font-size: 18px; font-weight: bold;" for="name">Full Name: </label>
 								<div class="form-group col-md-9" style="margin-bottom: 9px;">
-									<input type="text" name="full_name" id="full_name" placeholder="Full Name*" class="form-control forms form-control-lg" required />
+									<input type="text" name="name" id="name" placeholder="Full Name*" class="form-control forms form-control-lg" required />
 								</div>
                             </div>
                             <div class="form-row">
-                                <label class="form-group col-md-3 pt-1" style="font-size: 18px; font-weight: bold;" for="full_name">Email Address: </label>
+                                <label class="form-group col-md-3 pt-1" style="font-size: 18px; font-weight: bold;" for="email">Email Address: </label>
 								<div class="form-group col-md-9" style="margin-bottom: 9px;">
 									<input type="email" name="email" id="email" placeholder="Email Address*" class="form-control forms form-control-lg" required />
 								</div>
 							</div>
 							<div class="form-row">
-                                <label class="form-group col-md-3 pt-1" style="font-size: 18px; font-weight: bold;" for="full_name">Phone Number: </label>
+                                <label class="form-group col-md-3 pt-1" style="font-size: 18px; font-weight: bold;" for="phone">Phone Number: </label>
 								<div class="form-group col-md-9" style="margin-bottom: 9px;">
-									<input type="tel" name="phone_no" id="phone_no" placeholder="Phone No.*" class="form-control forms form-control-lg" required />
+									<input type="tel" name="phone" id="phone" placeholder="Phone No.*" class="form-control forms form-control-lg" required />
 								</div>
                             </div>
                             <div class="form-row">
-                                <label class="form-group col-md-3 pt-1" style="font-size: 18px; font-weight: bold;" for="full_name">Chapter Name: </label>
+                                <label class="form-group col-md-3 pt-1" style="font-size: 18px; font-weight: bold;" for="test_id">Chapter Name: </label>
 								<div class="form-group col-md-9" style="margin-bottom: 9px;">
-									<select  class="form-control forms form-control-lg" name="chapter_name" id="chapter_name" placeholder="Select Chapter Name" required></select>
+									<select  class="form-control forms form-control-lg" name="test_id" id="test_id" placeholder="Select Chapter Name" required></select>
 								</div>
 							</div>
 							<div class="form-row">
@@ -109,16 +109,22 @@
 									<div id="question_string" style="background-color: bisque; border: #1C1C1C 1px solid; border-radius: 3px; padding: 6px; padding: 3%;" aria-colspan="5"></div>
 								</div>
                             </div>
+                            <div class="form-row">
+                                <label class="form-group col-md-3 pt-1" style="font-size: 18px; font-weight: bold;" for="book_query_evidence_img">Book Query Evidence Image: </label>
+								<div class="form-group col-md-9" style="margin-bottom: 9px;">
+									<input type="file" accept="image/*" name="book_query_evidence_img" id="book_query_evidence_img" class="form-control forms form-control-lg" onchange="checkImage(event)" required />
+								</div>
+                            </div>
 							<div class="form-row">
-                                <label class="form-group col-md-3 pt-1" style="font-size: 18px; font-weight: bold;" for="message">Description: </label>
+                                <label class="form-group col-md-3 pt-1" style="font-size: 18px; font-weight: bold;" for="description">Description: </label>
 								<div class="form-group col-md-9">
-									<textarea class="form-control form-control-lg forms" name="message" id="message" cols="30" rows="3" placeholder="Message *" required></textarea>
+									<textarea class="form-control form-control-lg forms" name="description" id="description" cols="30" rows="3" placeholder="Description *" required></textarea>
 								</div>
 							</div>
 							<div class="form-row">
 								<div class="form-group col-12 col-md-12 col-lg-12 col-xl-12 text-center" style="margin-top: 2%; margin-bottom: 2%;">
-									<input type="hidden" id="sec_id" required />
-									<input type="hidden" id="q_id" required />
+									<input type="hidden" id="sec_id" name="sec_id" required />
+									<input type="hidden" id="q_id" name="q_id" required />
 									<button type="button" style="outline: none;" class="form-btn" onclick="submitQuery()"> Send Enquiry </button>
 								</div>
 							</div>
