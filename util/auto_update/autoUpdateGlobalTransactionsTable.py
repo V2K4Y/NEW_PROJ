@@ -58,9 +58,9 @@ async def updateRevenueEarning(pool):
 
             # Get only those rows for which the client earning is not calculated
             q = '''
-                SELECT WCPT.ID, PT.amount::FLOAT, PT.client_earning::FLOAT, PT.date_created, EP.pack_type, EP.validity::TEXT
+                SELECT WCPT.ID, PT.amount::FLOAT, PT.client_earning::FLOAT, PT.date_created, EP.pack_type AS ts_pack_type, EP.validity::TEXT
                 FROM eg_%s_payment_transactions AS PT
-                INNER JOIN eg_exam_packages AS EP ON EP.ID = PT.package_id
+                LEFT JOIN eg_exam_packages AS EP ON EP.ID = PT.package_id
                 INNER JOIN all_wl_client_payment_transactions AS WCPT ON WCPT.local_primary_key = PT.ID
                 WHERE WCPT.origin_wl_id = $1 AND WCPT.client_earning IS NULL
                 ORDER BY PT.date_created
@@ -83,8 +83,13 @@ async def updateRevenueEarning(pool):
                     client_revenue_released_by_edugorilla = row['client_earning']
                 else:
                     # Control here implies that these are old transactions when the payment settlement relationship was not activated
-                    pack_type = row['pack_type']
-                    validity = row['validity']
+                    if row['ts_pack_type'] is not None:
+                        pack_type = row['ts_pack_type']
+                        validity = row['validity']
+                    else:
+                        pack_type = os.getenv('VIDEO_COURSE_PACK_TYPE')
+                        # The deafualt validity for video course packages are considered to be 365. Same is hard-coded in "global_user_api.py" when revenue relationship gets added into new clients.
+                        validity = '365'
 
                     if revenue_relationship_model_code == 1:
                         if pack_type not in revenue_relationship_breakdown:

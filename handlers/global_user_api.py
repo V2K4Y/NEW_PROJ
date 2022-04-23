@@ -627,6 +627,7 @@ class Clients(GlobalUser_BaseHandler):
                     ))),
                     # Video Course Package
                     (os.getenv('VIDEO_COURSE_PACK_TYPE'), OrderedDict((
+                        # In case new validity is added, please make sure to add this assumption in "autoUpdateGlobalTransactionsTable.py", as in 1 place currently its assumed to be only 365 days.
                         ('365', 200 * ask_percentage_for_base_price),
                     )))
                 ))
