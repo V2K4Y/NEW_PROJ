@@ -53,10 +53,7 @@ function zoomJoinMeet() {
                 }, ZOOM_URL_DS.host_ping_duration_second * 1000);
                 // Send signal to start recording, if it was enabled for the schedule
                 if (ZOOM_URL_DS.recording_enabled) {
-                    let msg_parent = {
-                        'if_action': 'start_recording'
-                    }
-                    parent.postMessage(msg_parent, "*");
+                    egVideoRecordingHandling();
                 }
             } else if (ZOOM_URL_DS.role === "0") {
                 // Start the timer for meeting auto-renew
@@ -230,5 +227,27 @@ function egServiceRemoveMeetingInviteButton() {
         element.hide();
     } else {
         alert("Invalid DOM configuration");
+    }
+}
+
+function egVideoRecordingHandling() {
+    let element = $(".send-video-container__btn");
+    if (element.length == 0){
+        // If the video button is not found try agin after 150 ms
+        setTimeout(egVideoRecordingHandling, 150);
+    } else {
+        element.click(function(){
+            if (element.find('span').html() == 'Start Video') {
+                let msg_parent = {
+                    'if_action': 'start_recording'
+                }
+                parent.postMessage(msg_parent, "*");
+            } else {
+                let msg_parent = {
+                    'if_action': 'pause_recording'
+                }
+                parent.postMessage(msg_parent, "*");
+            }
+        });
     }
 }

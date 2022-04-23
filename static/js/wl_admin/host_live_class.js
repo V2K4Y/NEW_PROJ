@@ -5,7 +5,8 @@ window.onload = init;
 let EG_MEDIA_STREAMS = {
     media_stream: null,
     media_recorder: null,
-    start_time: null
+    current_timestamp: null,
+    recording_duration: 0
 }
 let DROPBOX_VARS = {
     'access_token': null,
@@ -40,6 +41,9 @@ function init() {
                     // There won't be a situation when control will come to below line based on existing user-journey, yet it is written for robustness sake.
                     egRecordingStart();
                 }
+            } else {
+                EG_MEDIA_STREAMS.media_recorder.resume();
+                EG_MEDIA_STREAMS.current_timestamp = Date.now();
             }
         } else if (e.data.if_action == 'meeting_ended') {
             let url_ds = JSON.parse(atob(new URLSearchParams(window.location.search).get('digest')));
@@ -67,6 +71,10 @@ function init() {
             } else {
                 alert("Invalid role provided");
             }
+        } else if (e.data.if_action == 'pause_recording') {
+            EG_MEDIA_STREAMS.media_recorder.pause();
+            EG_MEDIA_STREAMS.recording_duration += parseInt((Date.now() - EG_MEDIA_STREAMS.current_timestamp)/1000);
+            EG_MEDIA_STREAMS.current_timestamp = null;
         }
     }, false);
 }
@@ -110,7 +118,7 @@ function egRecordingStart() {
         // Also do note that it is important to mention the codec explicitly otherwise, browsers start to take their respective default value, creating issues while playing the video.
         const media_recorder = new MediaRecorder(media_stream, { mimeType: "video/webm;codecs=vp9" });
         EG_MEDIA_STREAMS.media_recorder = media_recorder;
-        EG_MEDIA_STREAMS.start_time = Date.now();
+        EG_MEDIA_STREAMS.current_timestamp = Date.now();
 
         let chunks = [];
         media_recorder.ondataavailable = (e) => {
@@ -119,7 +127,10 @@ function egRecordingStart() {
             }
         };
         media_recorder.onstop = () => {
-            let video_duration_seconds = (Date.now() - EG_MEDIA_STREAMS.start_time)/1000;
+            if (EG_MEDIA_STREAMS.current_timestamp) {
+                EG_MEDIA_STREAMS.recording_duration += parseInt((Date.now() - EG_MEDIA_STREAMS.current_timestamp)/1000);
+            }
+            let video_duration_seconds = EG_MEDIA_STREAMS.recording_duration;
             const blob = new Blob(chunks, { type: "video/webm" });
             uploadFileToDropBox(blob, video_duration_seconds, true);
             chunks = [];
