@@ -4,7 +4,6 @@ import './CoachingForm.css';
 
 const COACHING_FORM_HEADING_AARAY = ['Center', 'Institute', 'Business', 'Classes']
 const path_name = window.location.pathname
-
 class CoachingForm extends Component {
     constructor(props) {
         super(props)
@@ -22,7 +21,6 @@ class CoachingForm extends Component {
 
     componentDidUnmount() {
         clearInterval(this.timeout);
-
     }
 
     render() {
