@@ -23,8 +23,9 @@
 			"enabled_dishahub": $scope.hostName === "dishahub.com",
 			"enabled_gyanubhav": $scope.hostName === "gyanubhav.in",
 			"enabled_mymaxacademy": $scope.hostName === "mymaxacademy.com",
-			"enabled_preparationexams":$scope.hostName === "preparationexams.com", 
-			"enable_mocktest247": $scope.hostName === "mocktest247.com"
+			"enabled_preparationexams":$scope.hostName === "preparationexams.com",
+			"enable_mocktest247": $scope.hostName === "mocktest247.com",
+			"enable_ugcnettbr_talentblazer": $scope.hostName === "ugcnettbr.talentblazer.in"
 		}	
         $scope.hide_text = ["app.onlinepcmb.com", "testseries.iitianschoice.com", "testseries.gameacademy.in"].includes($scope.hostName);
         $scope.custom_vernacular_text = "testseries.ugcnetcoaching.in" === $scope.hostName;
@@ -150,7 +151,8 @@
 				'phone':$scope.phone_no,
 				'email':$scope.email,
 				'password':$scope.password,
-				'conf_pass':$scope.confirm_password
+				'conf_pass':$scope.confirm_password,
+				'state':$scope.state,
 			};
 			if ($scope.coaching_name && $scope.school_college_name && $scope.course_enrolled_for && $scope.qualification) {
 				custom_fields_data = {
@@ -222,6 +224,13 @@
 				}
 				signup_data.custom_fields = custom_fields_data;
 			}
+			if($scope.client_configurations.enable_ugcnettbr_talentblazer) {
+				custom_fields_data = {
+					state: $("select[name=state] option:selected").text()
+				}
+				signup_data.custom_fields = custom_fields_data;
+			}
+			
 			return signup_data
 		}
 

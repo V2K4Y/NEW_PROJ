@@ -23,7 +23,8 @@
 			"enabled_gyanubhav": $scope.hostName === "gyanubhav.in",
 			"enabled_mymaxacademy": $scope.hostName === "mymaxacademy.com",
 			"enabled_preparationexams":$scope.hostName === "preparationexams.com",
-			"enable_mocktest247": $scope.hostName === "mocktest247.com"
+			"enable_mocktest247": $scope.hostName === "mocktest247.com",
+			"enable_ugcnettbr_talentblazer": $scope.hostName === "ugcnettbr.talentblazer.in"
 		}		
 
 		$scope.load = function() {
@@ -177,6 +178,12 @@
 			if ($scope.client_configurations.enabled_preparationexams) {
 				custom_fields_data = {
 					city: $("select[name=city] option:selected").text(),
+					state: $("select[name=state] option:selected").text()
+				}
+				signup_data.custom_fields = custom_fields_data;
+			}
+			if ($scope.client_configurations.enable_ugcnettbr_talentblazer) {
+				custom_fields_data = {
 					state: $("select[name=state] option:selected").text()
 				}
 				signup_data.custom_fields = custom_fields_data;
