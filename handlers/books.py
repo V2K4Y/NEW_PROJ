@@ -191,8 +191,8 @@ class ManageBookDetails(BaseHandler):
 
                             if origin_book_id_for_cloning:
                                 q = '''
-                                    INSERT INTO eg_book_data (book_id, l3_id, l3_name, test_id, chapter_name, last_l3_updated_date, supported_lang, chapter_serial)
-                                        SELECT $2, l3_id, l3_name, test_id, chapter_name, last_l3_updated_date, supported_lang, chapter_serial
+                                    INSERT INTO eg_book_data (book_id, l3_name, test_id, chapter_name, last_l3_updated_date, supported_lang, chapter_serial)
+                                        SELECT $2, l3_name, test_id, chapter_name, last_l3_updated_date, supported_lang, chapter_serial
                                         FROM eg_book_data
                                         WHERE book_id = $1;
                                     '''
@@ -395,10 +395,10 @@ class ManageBookOperations(BaseHandler):
                     response_ds = dict()
                     async with self.settings['pool'].acquire() as connection:
                         q = '''
-                            SELECT BD.ID AS chapter_id, BD.l3_id, ES.section_name AS orig_l3_name, BD.l3_name AS book_l3_name, BD.test_id, Et.test_name AS orig_l5_name, BD.chapter_name AS book_l5_name, BD.generate_status 
-                            FROM eg_book_data AS BD 
-                            INNER JOIN eg_sections AS ES ON ES.ID = BD.l3_id 
-                            INNER JOIN eg_tests AS ET ON ET.ID = BD.test_id 
+                            SELECT EBD.ID AS chapter_id, L4.parent_id as l3_id, L4.section_name AS orig_l3_name, EBD.l3_name AS book_l3_name, EBD.test_id, L5.test_name AS orig_l5_name, EBD.chapter_name AS book_l5_name, EBD.generate_status
+                            FROM eg_book_data AS EBD
+                            INNER JOIN eg_tests AS L5 ON L5.ID = EBD.test_id
+                            INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
                             WHERE book_id = $1;
                             '''
                         book_test_data_list = await connection.fetch(q, book_id)
@@ -617,17 +617,17 @@ class ManageBookOperations(BaseHandler):
                 tests_data = tests_data_dict['tests_data']
                 test_ids, data = [], []
                 for test_details in tests_data:
-                    test_ids.append(test_details[2])
+                    test_ids.append(test_details[1])
                     data.append([book_id, *test_details])
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
                         q = "DELETE FROM eg_book_data WHERE book_id = $1;"
                         await connection.execute(q, book_id)
                         q = '''
-                            INSERT INTO eg_book_data (book_id, l3_id, l3_name, test_id, chapter_name, generate_status, supported_lang, chapter_serial) 
-                            VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+                            INSERT INTO eg_book_data (book_id, l3_name, test_id, chapter_name, generate_status, supported_lang, chapter_serial) 
+                            VALUES ($1, $2, $3, $4, $5, $6, $7)
                             ON CONFLICT(book_id, test_id) DO UPDATE
-                            SET l3_id = $2, l3_name = $3, chapter_name = $5, generate_status = $6;
+                            SET l3_name = $2, chapter_name = $4, generate_status = $5;
                             '''
                         await connection.executemany(q, data)
                         q = '''
