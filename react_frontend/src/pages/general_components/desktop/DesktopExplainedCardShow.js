@@ -8,7 +8,7 @@ function importAll(r) {
     r.keys().forEach((item) => { images[item.replace('./', '')] = r(item); });
     return images
 }
-
+                                           
 const path_name = window.location.pathname
 const images = importAll(require.context('../../../assets', false, /\.(png|jpe?g|svg)$/));
 const WHY_GIBBON_SOLUTION_CHANGING_TEXT_ARRAY = ['Academy', 'Coaching', 'School', 'Institute', 'Classroom']
@@ -28,7 +28,7 @@ class DesktopExplainedCardShow extends Component {
                     heading2_1: "Revenue",
                     heading2_2: " Tests & Report Cards",
                     content1: this.props.content_1,
-                    content2: "Each question from our 30 Lakh+ question bank is accompanied by detailed answer & automated report cards for swift assessment of student performance.",
+                    content2: this.props.content_2,
                     heading1_1_color: "#F0512C",
                     heading1_2_color: "#F0512C",
                     heading2_1_color: "#000000",
@@ -40,13 +40,13 @@ class DesktopExplainedCardShow extends Component {
                 },
                 {
                     image_1: images['card_show3.png'].default,
-                    image_2: images['card_show4.png'].default,
+                    image_2: images[this.props.image_4].default,
                     heading1_1: "Your Own",
-                    heading1_2: "India’s Largest",
-                    heading2_1: "Online Academy",
-                    heading2_2: "Question Bank",
-                    content1: "Become EduGorilla’s partner & get a completely customizable website & app for your academy.",
-                    content2: "We cover all the exams! From Sarkari to Entrance Exams. You can easily find good quality content for the exams that you target on our portal.",
+                    heading1_2: this.props.heading4_1,
+                    heading2_1: this.props.heading3_2,
+                    heading2_2: this.props.heading4_2,
+                    content1: this.props.content_3,
+                    content2: this.props.content_4,
                     heading1_1_color: "#000000",
                     heading1_2_color: "#000000",
                     heading2_1_color: "#F0512C",
@@ -64,7 +64,7 @@ class DesktopExplainedCardShow extends Component {
                     heading2_1: "EduGorilla",
                     heading2_2: "Content Creation",
                     content1: "Your portal will be powered by EduGorilla, one of India’s most trusted Educational portals with 2 Crore+ students enrolled.",
-                    content2: "Our content team has created a question bank of 30 Lakh+ questions that you can use to create tests for any exam.",
+                    content2: this.props.content_6,
                     heading1_1_color: "#000000",
                     heading1_2_color: "#000000",
                     heading2_1_color: "#F0512C",
@@ -104,7 +104,6 @@ class DesktopExplainedCardShow extends Component {
                             <span style={{ color: "#F0512C" }}> Coaching {WHY_GIBBON_SOLUTION_COACHING_CHANGING_TEXT_ARRAY[this.state.text_idx % WHY_GIBBON_SOLUTION_COACHING_CHANGING_TEXT_ARRAY.length]}</span>
                             <span style={{ color: "#020202" }}>?</span>
                         </p>
-
                         <p className="desktop_gibbon_explained_heading1" style={{ color: "#020202", display: path_name === '/school' ? 'block' : 'none' }}>Why Gibbon for your
                             <span style={{ color: "#F0512C" }} > School </span>
                             <span style={{ color: "#020202" }}>?</span>
@@ -169,7 +168,15 @@ class DesktopExplainedCardShow extends Component {
 }
 
 DesktopExplainedCardShow.defaultProps = {
-    content_1: "Earn upto ₹3 Lakh+ per month from your Academy using Digital Classrooms & Online Tests"
+    content_1: "Earn upto ₹3 Lakh+ per month from your Academy using Digital Classrooms & Online Tests",
+    heading3_2: "Online Academy",
+    heading4_1: "India’s Largest",
+    heading4_2: "Question Bank",
+    content_2: "Each question from our 30 Lakh+ question bank is accompanied by detailed answer & automated report cards for swift assessment of student performance.",
+    content_3: "Become EduGorilla’s partner & get a completely customizable website & app for your academy.",
+    content_4: "We cover all the exams! From Sarkari to Entrance Exams. You can easily find good quality content for the exams that you target on our portal.",
+    content_6: "Our content team has created a question bank of 30 Lakh+ questions that you can use to create tests for any exam.",
+    image_4: "card_show4.png"
 }
 
 
