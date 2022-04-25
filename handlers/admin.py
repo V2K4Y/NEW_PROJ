@@ -1272,7 +1272,12 @@ class TaxonomyDeleteL3L4(BaseHandler):
                     if test_count > 0:
                         break
                 if transfer_l3_id == 0:
-                    q = "SELECT COUNT(1) FROM eg_book_data WHERE l3_id = $1"
+                    q = '''
+                        SELECT COUNT(L4.parent_id) FROM eg_book_data AS EBD
+                        INNER JOIN eg_tests AS L5 ON L5.ID = EBD.test_id
+                        INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                        WHERE L4.parent_id = $1;
+                        '''
                     l3_count_in_book_table = await connection.fetchval(q, l3_id)
 
             if l3_count_in_book_table > 0:
@@ -1332,8 +1337,15 @@ class TaxonomyDeleteL3L4(BaseHandler):
 
                     # STEP 8: Update Old L3 ID and name to Another L3 in eg_book_data table
                     if transfer_l3_id != 0:
-                        q = "UPDATE eg_book_data SET l3_id = $1, last_l3_updated_date = NOW() WHERE l3_id = $2;"
-                        await connection.execute(q, transfer_l3_id, l3_id)
+                        q = '''
+                            UPDATE eg_book_data AS EBD
+                            SET last_l3_updated_date =  NOW() AT TIME ZONE 'UTC'
+                            FROM eg_tests AS L5
+                            INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                            WHERE L5.ID = EBD.test_id
+                            AND L4.parent_id = $1;
+                            '''
+                        await connection.execute(q, l3_id)
 
                     # STEP 9: Delete L3 from global table
                     q = "DELETE FROM eg_sections WHERE ID = $1 AND level=3;"
