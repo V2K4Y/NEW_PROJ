@@ -49,14 +49,6 @@ function SchoolLandingPageHome() {
                 <FeaturedIn />
                 <ExplainedCardShow
                     content_1="Higher Admissions for your School using Digital Classrooms, Live Classes, Online Tests & Video Lectures."
-                    heading3_2="Online School"
-                    heading4_1="Optimized for"
-                    heading4_2="Video Classes"
-                    content_2="Get India’s Largest Question Bank of 30 Lakhs+ Questions for Academic & Entrance Exams, accompanied with explanations & automated report cards."
-                    content_3="Become EduGorilla’s partner & get a completely customizable website & app for your School. Conduct Online Tests, Create & Upload your own Tests."
-                    content_4="Our Portal has been optimized for Safe & Secure Video Hosting and Streaming. Create and Host Unlimited Video Courses and LIVE Classes."
-                    content_6="Our R&D team excels in steadfast research, to create Content for Curriculum as well as for additional Upskilling Courses."
-                    image_4="studio_school.png"
                 />
                 <ScrollerTestimonial
                     image_1="client_logo_school_1.png"
