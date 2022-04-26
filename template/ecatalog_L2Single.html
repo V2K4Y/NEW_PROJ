@@ -208,7 +208,7 @@
 													<p class="lang_style">
 														<span class="new_abc" ng-repeat="x in parseYourJSON(paper[6]) track by $index" title="{{!langObj[x].fullname}}" ng-bind="langObj[x].symbol"></span>
 													</p>
-													<a ng-click="show_pk();goToUnlock('unlockTest')"><i class="fa fa-lock" aria-hidden="true"></i>&nbsp;&nbsp;<span ng-bind='vernacularStaticTextContent["unlock"]'></span></a>
+													<a ng-click="show_pk(true);"><i class="fa fa-lock" aria-hidden="true"></i>&nbsp;&nbsp;<span ng-bind='vernacularStaticTextContent["unlock"]'></span></a>
 												</div>
 											</div>
 										</div>
@@ -290,7 +290,7 @@
 		</div>
 	</div>
 	<div class="row testSunlock" id="no_pack_msg" style="display: none;">
-		<div id="unlockTest">&nbsp;</div>
+		<div id="unlockTest"></div>
 		<div class="col-xs-12 col-sm-12 col-md-12 testSunlock_quesPaper unlock_test" ng-if="pk">
 			<div ng-if="ajaxLoadingPk && !noPackMsg">
 				<h2 class="text-primary text-center" ng-bind='vernacularStaticTextContent["more_text_block"][3]'></h2>
@@ -299,6 +299,9 @@
 				<h2 class="text-center" ng-bind="noPackMsg"></h2>
 			</div>
 		</div>
+	</div>
+	<div ng-if="package_loader_animation" class="update_loading l3Loading">
+		<img src="{{ static_url('images/gif/loading.gif') }}" alt="loading_bar" />
 	</div>
 	<div class="tsP_package" ng-if="pk && !ajaxLoadingPk && host_name !== 'testseries.prepp.in'" style="display: none;">
 		<div class="container">
