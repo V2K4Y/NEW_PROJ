@@ -649,12 +649,12 @@ function getSignupReport() {
                         csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}","${meta.city ? meta.city : ''}","${meta.state ? meta.state : ''}"\n`;
                     } else if (special_client == '710') {
                         csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}","${meta.state ? meta.state : ''}"\n`;
-                    } else {
-                    csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}"\n`;
                     }
+                } else {
+                    csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}"\n`;
                 }
             });
-    
+
             // Check if the element is already in DOM
             if (!document.getElementById("csvHiddenLink")) {
                 $('body').append('<a id="csvHiddenLink" hidden>hidden</a>');                    // Need to append a hidden link in present DOM
