@@ -31,7 +31,7 @@ class ExplainedCardShow extends Component {
           card_show_image: images['card_show2.png'].default,
           card_show_heading1: "Automated",
           card_show_heading2: " Tests & Report Cards",
-          card_show_content: "Each question from our 30 Lakh+ question bank is accompanied by detailed answer & automated report cards for swift assessment of student performance.",
+          card_show_content:  this.props.content_2,
           card_show_heading1_color: "#000000",
           card_show_heading2_color: "#F0512C",
           background_color: '#F7F7F7'
@@ -39,17 +39,17 @@ class ExplainedCardShow extends Component {
         {
           card_show_image: images['card_show3.png'].default,
           card_show_heading1: "Your Own",
-          card_show_heading2: "Online Academy",
-          card_show_content: "Become EduGorilla’s partner & get a completely customizable website & app for your academy.",
+          card_show_heading2: this.props.heading3_2,
+          card_show_content: this.props.content_3,
           card_show_heading1_color: "#F0512C",
           card_show_heading2_color: "#000000",
           background_color: '#ffffff'
         },
         {
-          card_show_image: images['card_show4.png'].default,
-          card_show_heading1: "India’s Largest",
-          card_show_heading2: "Question Bank",
-          card_show_content: "We cover all the exams! From Sarkari to Entrance Exams. You can easily find good quality content for the exams that you target on our portal.",
+          card_show_image: images[this.props.image_4].default,
+          card_show_heading1: this.props.heading4_1,
+          card_show_heading2: this.props.heading4_2,
+          card_show_content: this.props.content_4,
           card_show_heading1_color: "#F0512C",
           card_show_heading2_color: "#000000",
           background_color: '#F7F7F7'
@@ -67,7 +67,7 @@ class ExplainedCardShow extends Component {
           card_show_image: images['card_show6.png'].default,
           card_show_heading1: "R&D Team for",
           card_show_heading2: "Content Creation",
-          card_show_content: "Our content team has created a question bank of 30 Lakh+ questions that you can use to create tests for any exam.",
+          card_show_content: this.props.content_6,
           card_show_heading1_color: "#F0512C",
           card_show_heading2_color: "#000000",
           background_color: '#F7F7F7'
@@ -118,7 +118,15 @@ class ExplainedCardShow extends Component {
 }
 
 ExplainedCardShow.defaultProps = {
-  content_1: "Earn upto ₹3 Lakh+ per month from your Academy using Digital Classrooms & Online Tests"
+  content_1: "Earn upto ₹3 Lakh+ per month from your Academy using Digital Classrooms & Online Tests",
+  heading3_2: "Online Academy",
+  heading4_1: "India’s Largest",
+  heading4_2: "Question Bank",
+  content_2: "Each question from our 30 Lakh+ question bank is accompanied by detailed answer & automated report cards for swift assessment of student performance.",
+  content_3: "Become EduGorilla’s partner & get a completely customizable website & app for your academy.",
+  content_4: "We cover all the exams! From Sarkari to Entrance Exams. You can easily find good quality content for the exams that you target on our portal.",
+  content_6: "Our content team has created a question bank of 30 Lakh+ questions that you can use to create tests for any exam.",
+  image_4: "card_show4.png"
 }
 
 export default ExplainedCardShow
