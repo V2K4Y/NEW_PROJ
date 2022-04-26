@@ -10232,16 +10232,17 @@ class LiveClasses(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 # Get scheduled classes data
                 q = '''
-                    SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT, SLC.date_created::TEXT,
+                    SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT, SLC.date_created::TEXT, EU.user_name,
                            ((SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $2)) AND SLC.host_explicitly_ended_meeting IS NULL) AS is_schedule_active,
                            SLC.duration_minutes, SLC.recording_enabled, SLC.dropbox_recorded_video_id IS NOT NULL AS dropbox_video_available,
                            UG.name AS batch_name, COUNT(1) OVER() AS total_row_count
                     FROM eg_zoom_scheduled_live_classes AS SLC
+                    INNER JOIN eg_%s_users AS EU ON EU.ID = SLC.scheduler_user_id
                     LEFT JOIN eg_%s_user_groups AS UG ON UG.ID = SLC.user_group_id
                     WHERE SLC.origin_wl_id = $1
                     ORDER BY date_created DESC
                     LIMIT $3 OFFSET $4;
-                    ''' % self.eg_hosttable_prefix
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 db_result_scheduled_classes = await connection.fetch(q, self.eg_hosttable_prefix, minimum_allowed_scheduled_time_without_host, max_rows_per_page, offset)
 
             response_ds = {
@@ -10257,7 +10258,8 @@ class LiveClasses(BaseHandler):
                         _['date_created'],
                         _['dropbox_video_available'],
                         _['recording_enabled'],
-                        _['is_schedule_active']
+                        _['is_schedule_active'],
+                        _['user_name']
                     ] for _ in db_result_scheduled_classes
                 ]
             }

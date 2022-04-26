@@ -129,6 +129,7 @@ function getScheduledClassesDataHTML(dataset, page_id) {
                 6: dropbox_video_available
                 7: recording_enabled
                 8: is_schedule_active
+                9: user_name
             `
             let html_recording_and_delete_button = "";
             let schedule_action_btn = "";
@@ -160,7 +161,10 @@ function getScheduledClassesDataHTML(dataset, page_id) {
             html += `
                 <tr>
                     <td>${idx + 1 + (page_id - 1) * 20}</td>
-                    <td>${row[1]}<span>${html_recording_and_delete_button}</span></td>
+                    <td style="padding-top:25px;">
+                        <b>${row[1]}</b><span>${html_recording_and_delete_button}</span>
+                        <p>(${row[9]})</p>
+                    </td>
                     <td>${showFormattedDate(row[2], true)}</td>
                     <td>${row[3] ? row[3] + (" minute" + (row[3] <= 1 ? "" : "s")) : '-'}</td>
                     <td>${row[4] ? row[4] : '-'}</td>
