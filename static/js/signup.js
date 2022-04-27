@@ -23,10 +23,12 @@
 			"enabled_dishahub": $scope.hostName === "dishahub.com",
 			"enabled_gyanubhav": $scope.hostName === "gyanubhav.in",
 			"enabled_mymaxacademy": $scope.hostName === "mymaxacademy.com",
-			"enabled_preparationexams":$scope.hostName === "preparationexams.com",
+			"enabled_preparationexams":$scope.hostName === "preparationexams.com", 
 			"enable_mocktest247": $scope.hostName === "mocktest247.com",
-			"enable_ugcnettbr_talentblazer": $scope.hostName === "ugcnettbr.talentblazer.in"
+			"enable_ugcnettbr_talentblazer": $scope.hostName === "ugcnettbr.talentblazer.in",
+			"enable_testseries_collegedunia": $scope.hostName === "testseries.collegedunia.com"
 		}	
+		
         $scope.hide_text = ["app.onlinepcmb.com", "testseries.iitianschoice.com", "testseries.gameacademy.in"].includes($scope.hostName);
         $scope.custom_vernacular_text = "testseries.ugcnetcoaching.in" === $scope.hostName;
 		$scope.login_signup_image_style = {}
@@ -412,7 +414,7 @@
 					$scope.signup_ = 0;
 				});
 			} else {
-				if ($scope.email != '' && $scope.email != undefined) {
+				if ($scope.email != '' && $scope.email != undefined && !$scope.client_configurations.enable_testseries_collegedunia) {
 					$scope.signupVerifyEmail().then(function () {
 						$scope.signup_ = 0;
 					});

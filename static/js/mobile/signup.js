@@ -24,7 +24,8 @@
 			"enabled_mymaxacademy": $scope.hostName === "mymaxacademy.com",
 			"enabled_preparationexams":$scope.hostName === "preparationexams.com",
 			"enable_mocktest247": $scope.hostName === "mocktest247.com",
-			"enable_ugcnettbr_talentblazer": $scope.hostName === "ugcnettbr.talentblazer.in"
+			"enable_ugcnettbr_talentblazer": $scope.hostName === "ugcnettbr.talentblazer.in",
+			"enable_testseries_collegedunia": $scope.hostName === "testseries.collegedunia.com"	
 		}		
 
 		$scope.load = function() {
@@ -369,7 +370,7 @@
 					$scope.signup_ = 0;
 				});
 			} else {
-				if ($scope.email != '' && $scope.email != undefined) {
+				if ($scope.email != '' && $scope.email != undefined && !$scope.client_configurations.enable_testseries_collegedunia) {
 					$scope.signupVerifyEmail().then(function () {
 						$scope.signup_ = 0;
 					});
