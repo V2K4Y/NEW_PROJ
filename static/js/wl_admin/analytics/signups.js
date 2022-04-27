@@ -332,13 +332,15 @@ function generateTableHTML(filter_data, page_id = 1) {
         additional_html = `<th>Referral Code</th>`;
     } else if (special_client == '812') {
         additional_html = `<th>City</th><th>State</th>`;
+    } else if (special_client == '1') {
+        additional_html = `<th>Class</th>`;
     }
 
     var html = "";
     $.each(filter_data, function (index, data) {
         let custom_meta = {};
         let client_td_html = '';
-        if (['189', '479', '558', '550', '707', '812','840', '851', '882'].includes(special_client)) {
+        if (['189', '479', '558', '550', '707', '812','840', '851', '882', '1'].includes(special_client)) {
             let meta_ds = JSON.parse(data[9]);
             if (meta_ds) {
                 meta_ds.forEach(element => {
@@ -387,6 +389,10 @@ function generateTableHTML(filter_data, page_id = 1) {
                 client_td_html = `
                 <td>${custom_meta.city || ''}</td>
                 <td>${custom_meta.state || ''}</td>
+                `;
+            } else if (special_client == '1') {
+                client_td_html = `
+                <td>${custom_meta.class_name || ''}</td>
                 `;
             }
         }
@@ -614,10 +620,12 @@ function getSignupReport() {
                 csvColumnTitle = 'Name,Email,Phone,Date,Referral Code\n';
             } else if (special_client == '707') {
                 csvColumnTitle = 'Name,Email,Phone,Date,Institute Name,State\n';
+            } else if (special_client == '1') {
+                csvColumnTitle = 'Name,Email,Phone,Date,Class\n';
             }
             let csvData = csvColumnTitle;
             data.forEach(function(row) {
-                if (['189', '479', '558', '550', '707','812', '840', '851', '882'].includes(special_client)) {
+                if (['189', '479', '558', '550', '707','812', '840', '851', '882','1'].includes(special_client)) {
                     let meta = {};
                     let meta_ds = JSON.parse(row[4]);
                     if (meta_ds) {
@@ -643,7 +651,10 @@ function getSignupReport() {
                         csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}","${meta.referral_code ? meta.referral_code : ''}"\n`;
                     } else if (special_client == '812') {
                         csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}","${meta.city ? meta.city : ''}","${meta.state ? meta.state : ''}"\n`;
-                    } else {
+                    } else if (special_client == '1') {
+                        csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}","${meta.class_name ? meta.class : ''}\n`;
+                    } 
+                else {
                     csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}"\n`;
                     }
                 }
