@@ -5384,7 +5384,7 @@ class ajaxClassroomCreateUser(BaseHandler):
                     msg = "Invalid phone"
                     error_data.append([*single_user, msg])
                     continue
-                if not coupon_group_code.isnumeric():
+                if coupon_group_code and not coupon_group_code.isnumeric():
                     msg = "Invalid coupon group code"
                     error_data.append([*single_user, msg])
                     continue
@@ -5412,30 +5412,31 @@ class ajaxClassroomCreateUser(BaseHandler):
                     duplicate_data = [[*x, msg] for x in filtered_data]
                     error_data.extend(duplicate_data)
             
-            # Check the available coupons count is not less than the count of mentailed in the user's file
-            msg = "Coupon not available"
-            async with self.settings['pool'].acquire() as connection:
-                q = '''
-                    SELECT CG.group_code, COUNT(coupongroup_id) AS active_count
-                    FROM eg_%s_coupons AS EC
-                    INNER JOIN eg_coupon_groups AS CG ON CG.ID = EC.coupongroup_id
-                    WHERE EC.activation_count < EC.total_issueable AND CG.activation_code_only = true
-                    AND EC.expiry_date > now() AT TIME ZONE 'UTC' AND CG.group_code = ANY($1::TEXT[])
-                    GROUP BY CG.ID;
-                    ''' % self.eg_hosttable_prefix
-                coupon_groups = await connection.fetch(q, aggregate_all_coupon_group_ids.keys())
-            if coupon_groups:
-                # Append the error message for those remain user's data where the coupon group code was mentioned.
-                for coupon_group in coupon_groups:
-                    if aggregate_all_coupon_group_ids[coupon_group['group_code']] > coupon_group['active_count']:
-                        filtered_data = list(filter(lambda x: x[8] == coupon_group['group_code'], data))
-                        duplicate_data = [[*x, msg] for x in filtered_data[coupon_group['active_count']:]]
+            if coupon_group_code and not coupon_group_code.isnumeric():
+                # Check the available coupons count is not less than the count of mentailed in the user's file
+                msg = "Coupon not available"
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT CG.group_code, COUNT(coupongroup_id) AS active_count
+                        FROM eg_%s_coupons AS EC
+                        INNER JOIN eg_coupon_groups AS CG ON CG.ID = EC.coupongroup_id
+                        WHERE EC.activation_count < EC.total_issueable AND CG.activation_code_only = true
+                        AND EC.expiry_date > now() AT TIME ZONE 'UTC' AND CG.group_code = ANY($1::TEXT[])
+                        GROUP BY CG.ID;
+                        ''' % self.eg_hosttable_prefix
+                    coupon_groups = await connection.fetch(q, aggregate_all_coupon_group_ids.keys())
+                if coupon_groups:
+                    # Append the error message for those remain user's data where the coupon group code was mentioned.
+                    for coupon_group in coupon_groups:
+                        if aggregate_all_coupon_group_ids[coupon_group['group_code']] > coupon_group['active_count']:
+                            filtered_data = list(filter(lambda x: x[8] == coupon_group['group_code'], data))
+                            duplicate_data = [[*x, msg] for x in filtered_data[coupon_group['active_count']:]]
+                            error_data.extend(duplicate_data)
+                else:
+                    for single_coupon_group_id in aggregate_all_coupon_group_ids.keys():
+                        filtered_data = list(filter(lambda x: x[8] == single_coupon_group_id, data))
+                        duplicate_data = [[*x, msg] for x in filtered_data]
                         error_data.extend(duplicate_data)
-            else:
-                for single_coupon_group_id in aggregate_all_coupon_group_ids.keys():
-                    filtered_data = list(filter(lambda x: x[8] == single_coupon_group_id, data))
-                    duplicate_data = [[*x, msg] for x in filtered_data]
-                    error_data.extend(duplicate_data)
             
             # If any type of error found in the data then return the request
             if len(error_data) > 0:
@@ -5484,17 +5485,18 @@ class ajaxClassroomCreateUser(BaseHandler):
                             ''' % self.eg_hosttable_prefix
                         await connection.execute(q, uid, city, state, coi, profile_pic, coaching_name, school_college_name, course_enrolled_for, qualification)
 
-                        # Get package id using the coupon group code
-                        q = '''
-                            SELECT CPM.package_id, CG.ID AS coupon_group_id
-                            FROM eg_coupongroup_package_map AS CPM
-                            INNER JOIN eg_%s_exam_package_wl_client AS EPWC ON EPWC.ID=CPM.package_id
-                            INNER JOIN eg_coupon_groups AS CG ON CG.ID = CPM.coupongroup_id
-                            WHERE CG.group_code=$1
-                            LIMIT 1;
-                            ''' % self.eg_hosttable_prefix
-                        package_with_coupon = await connection.fetchrow(q, coupon_group_code)
-                        data_for_package_activation.append([uid, package_with_coupon['coupon_group_id'], package_with_coupon['package_id']])
+                        if coupon_group_code and not coupon_group_code.isnumeric():
+                            # Get package id using the coupon group code
+                            q = '''
+                                SELECT CPM.package_id, CG.ID AS coupon_group_id
+                                FROM eg_coupongroup_package_map AS CPM
+                                INNER JOIN eg_%s_exam_package_wl_client AS EPWC ON EPWC.ID=CPM.package_id
+                                INNER JOIN eg_coupon_groups AS CG ON CG.ID = CPM.coupongroup_id
+                                WHERE CG.group_code=$1
+                                LIMIT 1;
+                                ''' % self.eg_hosttable_prefix
+                            package_with_coupon = await connection.fetchrow(q, coupon_group_code)
+                            data_for_package_activation.append([uid, package_with_coupon['coupon_group_id'], package_with_coupon['package_id']])
             
             # Allot package for all users one by one
             for single_data in data_for_package_activation:
