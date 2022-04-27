@@ -725,6 +725,7 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                 6: exam_name
                 7: exam_url
                 8: date_created
+                9: course_banner_url
             `
             html += `
                 <tr id="tr_existing_course_id_${row[0]}">
@@ -739,7 +740,15 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                         <input class="form-control" type="number" name="curr_price" min="1" value="${row[3]}" step="0.01" required disabled>
                     </td>
                     <td><input type="checkbox" name="active" value="1" ${row[4] ? "checked" : ""} disabled></td>
-                    <td>${row[5]}</td>
+                    <td>
+                        <img src="${row[9]}" class="course_banner_img" height="50" width="80">
+                        <div class="upload_btn_wrapper" style="display: none;">
+                            <button class="btn_upload_files btn"><i class="fa fa-upload fa-lg" aria-hidden="true"></i></button>
+                            <input type="file" onchange="loadUploadedImageFile(event, ${row[0]}, 'new_selected_img')" accept="image/png, image/jpg, image/jpeg">
+                        </div>
+                        </br>
+                        <img class="pt-2" name="new_selected_img_${row[0]}" style="max-height: 120px; max-width: 120px; display:none;" />
+                    </td>
                     <td><a href="${row[7]}" target="_blank">${row[6]}</a></td>
                     <td>
                         <div>${showFormattedDate(row[8], true)}</div>
@@ -747,16 +756,17 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                     </td>
                     <td>
                         <!-- We have given mb-1 to each button because when screen is small and alignemnet becomes vertical, then their boundaries overlap -->
-                        <button class="btn btn-sm btn-primary mb-1" type="button" onclick="showVideosInSelectedCourse(this, ${row[0]}, ${row[5]}, '${encodeDataToString(row[1])}')" data-toggle="tooltip" data-placement="top" data-original-title="See videos added to the course">
-                            <i class="fa fa-film"></i> <span>Videos</span>
+                        <button class="btn btn-sm btn-primary mb-1" type="button" onclick="showVideosInSelectedCourse(this, ${row[0]}, ${row[5]}, '${encodeDataToString(row[1])}')" data-toggle="tooltip" data-placement="top" data-original-title="See videos added to the course" style="width:100%">
+                            <i class="fa fa-film"></i> <span>Videos (${row[5]})</span>
                         </button>
-                        <button class="btn btn-sm btn-warning edit_course_details mb-1" type="button" onclick="editSelectedCourseDetails(${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Edit course details">
+                        <br>
+                        <button class="btn btn-sm btn-warning edit_course_details cuorse_action_btn" type="button" onclick="editSelectedCourseDetails(${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Edit course details">
                             <i class="fa fa-pencil"></i>
                         </button>
-                        <button class="btn btn-sm btn-success save_course_details mb-1" type="button" onclick="saveEditedCourseDetails(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Save edited course details" style="display: none;">
+                        <button class="btn btn-sm btn-success save_course_details cuorse_action_btn" type="button" onclick="saveEditedCourseDetails(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Save edited course details" style="display: none;">
                             <i class="fa fa-save"></i>
                         </button>
-                        <button class="btn btn-sm btn-danger mb-1" type="button" onclick="deleteSelectedCourseOrVideo(this, ${row[0]}, null, ${row[5]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete course">
+                        <button class="btn btn-sm btn-danger cuorse_action_btn" type="button" onclick="deleteSelectedCourseOrVideo(this, ${row[0]}, null, ${row[5]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete course">
                             <i class="fa fa-trash"></i>
                         </button>
                     </td>
@@ -772,7 +782,7 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                             <th>Original Price</th>
                             <th>Current Price</th>
                             <th>Active</th>
-                            <th>Total Videos</th>
+                            <th>Course Banner</th>
                             <th>Target Exam</th>
                             <th>Date Created</th>
                             <th></th>
@@ -787,12 +797,12 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
 }
 
 function editSelectedCourseDetails(course_id) {
-    let tr_handle = $(`#tr_existing_course_id_${course_id}`)
+    let tr_handle = $(`#tr_existing_course_id_${course_id}`);
     // Enable the disabled input fields
     tr_handle.find("input").attr("disabled", false);
     // Show the save button
-    tr_handle.find(".edit_course_details").hide();
-    tr_handle.find(".save_course_details").show();
+    tr_handle.find(".edit_course_details, .course_banner_img").hide();
+    tr_handle.find(".save_course_details, .upload_btn_wrapper").show();
 }
 
 function deleteSelectedCourseOrVideo(btn_node, course_id, video_id, total_videos_in_course) {
@@ -923,22 +933,45 @@ function saveEditedCourseDetails(btn_node, course_id) {
         "curr_price": curr_price,
         "is_active": is_active ? 1 : 0
     }
+
+    let course_banner_image = tr_handle.find("input[type=file]")[0].files[0];
+    let previous_course_banner_img_path = tr_handle.find(".course_banner_img").prop('src');
+    if (course_banner_image) {
+        request_ds['course_banner_image'] = course_banner_image;
+        request_ds['previous_course_banner_img_path'] = previous_course_banner_img_path;
+    }
+
+    let form_data = new FormData();
+    $.each(request_ds, function (key, value) {
+        form_data.append(key, value);
+    });
     let url = "/wl_admin/packages/video_course_packages";
-    $.post(url, request_ds, function (resp) {
-        if (resp.status) {
-            // Disable the input fields again
-            tr_handle.find("input").attr("disabled", true);
-            // Hide the save button and show edit button
-            tr_handle.find(".save_course_details").hide();
-            tr_handle.find(".edit_course_details").show();
-            // Update the title attribute in the course name which is displayed on mouse hover
-            tr_handle.find("input[name='course_name']").attr("title", course_name);
-            alert("Successfully updated!");
-        } else {
-            alert(resp.msg);
+    $.ajax({
+        url: url,
+        type: "POST",
+        data: form_data,
+        contentType: false,
+        processData: false,
+        success: function (resp) {
+            if (resp.status) {
+                // Disable the input fields again
+                tr_handle.find("input").attr("disabled", true);
+                // Update the title attribute in the course name which is displayed on mouse hover
+                tr_handle.find("input[name='course_name']").attr("title", course_name);
+                if (course_banner_image) {
+                    tr_handle.find(".course_banner_img").prop('src', resp.result.data);
+                }
+                // Hide the save button and image input and show edit button and image
+                tr_handle.find(`.save_course_details, .upload_btn_wrapper, img[name=new_selected_img_${course_id}]`).hide();
+                tr_handle.find(".edit_course_details, .course_banner_img").show();
+                alert("Successfully updated!");
+            } else {
+                alert(resp.msg);
+            }
+        },
+        error: function () {
+            alert("Server side error");
         }
-    }).fail(function () {
-        alert("Server side error");
     }).always(function () {
         // Enable the disabled button
         $(btn_node).attr("disabled", false);
@@ -984,7 +1017,7 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                             <div class="img_loading_background">
                                 ${html_img}
                             </div>
-                            <input type="file" onchange="loadUploadedImageFile(event, ${row[0]})" accept="image/*" style="display:none;">
+                            <input type="file" onchange="loadUploadedImageFile(event, ${row[0]}, 'new_thumbnail_img')" accept="image/*" style="display:none;">
                             <img class="pt-3" name="new_thumbnail_img_${row[0]}" style="max-height: 120px; max-width: 120px; display:none;" />
                         </td>
                         <td>
@@ -1291,13 +1324,13 @@ function getAttachedStudyMaterial(element, video_id, dropbox_file_id){
     })
 }
 
-function loadUploadedImageFile(event, video_id) {
-    $(`img[name=new_thumbnail_img_${video_id}`).show()
+function loadUploadedImageFile(event, row_id, tag_name) {
+    $(`img[name=${tag_name + '_' + row_id}`).show()
     let img_file = event.target.files[0];
     if(img_file){
         let reader = new FileReader();
         reader.onload = function(){
-            $(`img[name=new_thumbnail_img_${video_id}`).attr("src", reader.result);
+            $(`img[name=${tag_name + '_' + row_id}`).attr("src", reader.result);
         }
         reader.readAsDataURL(img_file);
     }

@@ -11299,7 +11299,7 @@ class VideoCoursePackages(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT VC.ID, VC.course_name, VC.l2_id, VC.orig_price::FLOAT, VC.curr_price::FLOAT, VC.active, VC.date_created::TEXT, (ARRAY_AGG(L2.exam_name))[1] AS l2_name, COUNT(CVM.ID) AS total_videos, COUNT(1) OVER() AS total_row_count
+                    SELECT VC.ID, VC.course_name, VC.l2_id, VC.orig_price::FLOAT, VC.curr_price::FLOAT, VC.active, VC.date_created::TEXT, VC.course_logo_mobile, (ARRAY_AGG(L2.exam_name))[1] AS l2_name, COUNT(CVM.ID) AS total_videos, COUNT(1) OVER() AS total_row_count
                     FROM eg_video_courses AS VC
                     LEFT JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
                     INNER JOIN eg_exams AS L2 ON L2.ID = VC.l2_id
@@ -11325,7 +11325,8 @@ class VideoCoursePackages(BaseHandler):
                         row['total_videos'],
                         row['l2_name'],
                         "/tests/%s/%s" % (row['l2_id'], seo_transform(row['l2_name'])),
-                        row['date_created']
+                        row['date_created'],
+                        row['course_logo_mobile']
                     ] for row in db_result_courses
                 ],
             }
@@ -11614,20 +11615,36 @@ class VideoCoursePackages(BaseHandler):
             curr_price  = float(self.get_body_argument("curr_price"))
             orig_price  = float(self.get_body_argument("orig_price"))
             is_active   = self.get_body_argument("is_active") == "1"
+            previous_course_banner_img_path = self.get_body_argument("previous_course_banner_img_path", None)
+            raw_file_course_image = self.request.files.get("course_banner_image", None)
+            additional_q = ""
+            arguments_list = [course_name, curr_price, orig_price, is_active, self.eg_hosttable_prefix, course_id]
+
             async with self.settings['pool'].acquire() as connection:
                 # Check if the course id is owned by the user. This is important from the API security point of view.
                 q = "SELECT COUNT(1) FROM eg_video_courses WHERE ID = $1 AND origin_wl_id = $2;"
                 course_owned_by_domain = (await connection.fetchval(q, course_id, self.eg_hosttable_prefix)) == 1
                 if not course_owned_by_domain:
                     return self.write_api_response("", False, "Editing not allowed as this course is not owned by you.")
+
+                if raw_file_course_image is not None:
+                    file_path_course_image = saveImageFileUsingFileHandle("video_course_images", self.eg_hosttable_prefix, raw_file_course_image[0])
+                    additional_q = ", course_logo_mobile = $7"
+                    arguments_list.append(file_path_course_image)
+                    if previous_course_banner_img_path:
+                        image_file_name = previous_course_banner_img_path.split("/")[-1]
+                        deleteImageFileUsingIdFilename('video_course_images', self.eg_hosttable_prefix, image_file_name)
+
                 # Update course details
                 async with connection.transaction():
                     q = '''
                         UPDATE eg_video_courses
-                        SET course_name = $1, curr_price =  $2, orig_price = $3, active = $4
+                        SET course_name = $1, curr_price =  $2, orig_price = $3, active = $4 %s
                         WHERE origin_wl_id = $5 AND ID = $6;
-                        '''
-                    await connection.execute(q, course_name, curr_price, orig_price, is_active, self.eg_hosttable_prefix, course_id)
+                        ''' % additional_q
+                    await connection.execute(q, *arguments_list)
+            if raw_file_course_image is not None:
+                return self.write_api_response(file_path_course_image)
             return self.write_api_response(1)
 
         elif action == 'delete_video_course':
