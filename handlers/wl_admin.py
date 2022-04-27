@@ -5992,9 +5992,13 @@ class ajaxOffers(BaseHandler):
             # Delete the images associated with this offer
             if offer_info:
                 offer_info = escape.json_decode(offer_info)
-                image_filenames = list(map(lambda url: os.path.basename(url), offer_info['image_urls']))
-                for fname in image_filenames:
-                    deleteImageFileUsingIdFilename(media_category, self.eg_hosttable_prefix, fname)
+                base_path = getWhitelabelClientMediaLocation(media_category, self.eg_hosttable_prefix)
+                for image_url in offer_info['image_urls']:
+                    # Checking if image is stored in client's folder as we will only delete image when it is in client's folder
+                    # It is done for avoiding default android offer image which available in "static\images\offer_images"
+                    if base_path in image_url:
+                        image_name = os.path.basename(image_url)
+                        deleteImageFileUsingIdFilename(media_category, self.eg_hosttable_prefix, image_name)
 
             self.redirect('/wl_admin/customize_website/offers')
         
@@ -6138,6 +6142,45 @@ class ajaxUpdateSiteInfo(BaseHandler):
                     continue
                 value = await self.sanitize_input(self.get_body_argument(key))
                 data.append([value, key, self.eg_hosttable_prefix])
+
+                # condition is used to check if client is adding the android app url
+                if key == "android_main_app_url" and len(value) > 0:
+                    async with self.settings['pool'].acquire() as connection:
+                        q = '''
+                            SELECT meta_value
+                            FROM eg_whitelabel_client_meta
+                            WHERE client_id = $1 AND meta_key = $2
+                            '''
+                        android_app_url = await connection.fetchval(q, self.eg_hosttable_prefix, "android_main_app_url")
+                        # Condition is used to check if android app url is added first time by the user then we will insert a default offer in client offer table
+                        if not android_app_url:
+                            q = "SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key = ANY($2::TEXT[]);"
+                            meta_keys = ['ft_show_news_and_current_affairs', 'ft_show_quizes']
+                            db_result_rows_client_features = await connection.fetchval(q, self.eg_hosttable_prefix, meta_keys)
+
+                            # Condition is added to check both show quiz and show daily news and articles are not allowed to client.
+                            if not db_result_rows_client_features:
+                                offer_type = 1   # Branding offers
+                                is_offer_available = False
+                                q = "SELECT offer_info FROM  eg_%s_offers WHERE offer_type = $1" % self.eg_hosttable_prefix
+                                db_result_available_offer = await connection.fetch(q, offer_type)
+
+                                # Checking if client is not already added any branding offer
+                                if db_result_available_offer:
+                                    for offer in db_result_available_offer:
+                                        offer_info = escape.json_decode(offer['offer_info'])
+                                        if offer_info["image_urls"][1]:
+                                            is_offer_available = True
+                                            break
+                                if not is_offer_available:
+                                    offer_info_ds = {
+                                        "target_url": "",
+                                        "image_urls": [None, "/static/images/offer_images/default_android_banner.jpg"]
+                                    }
+                                    async with connection.transaction():
+                                        q = "INSERT INTO eg_%s_offers(offer_name, offer_info, offer_type, package_id, popularity, android_only, book_package_id, mi_package_id) VALUES($1, $2, $3, $4, $5, $6, $7, $8);" % self.eg_hosttable_prefix
+                                        await connection.execute(q, "Default Android Offer", escape.json_encode(offer_info_ds), 1, None, 0, True, None, None)
+
             # Pick file keys if present
             for fmt in SETTINGS_META_KEYS['site_info']['file_meta_keys']:
                 if self.request.files.get(fmt):
