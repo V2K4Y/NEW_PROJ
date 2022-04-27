@@ -183,6 +183,7 @@ The idea of the column name in "eg_tests"
         {
             section id: {
                 'q_count': <total question in section>,
+                'mx_que_attempt': <total allowed questiions in section>,            # This key is optional if optional_que_in_sec is available in the qdata then this key will be created in this section node.
                 'max_marks': <positive marks>,
                 'slug_pos': <+ve marks in list>,
                 'dist_pos': [
