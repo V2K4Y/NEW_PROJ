@@ -110,6 +110,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
     exclusive_priviledged_client_package_range = [
         *premium_packages,
         *multiple_l2_based_packages,   # L2 based combo packages : 'PT_11'
+        *all_l2_packages,
         [2121, 2135],                  # Combo/Tri L2 packages
         [2145, 2153],                  # Combo/Tri L2 packages
         [2163, 2168],                  # Combo/Tri L2 packages
