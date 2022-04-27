@@ -1722,6 +1722,10 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                 if mx_que_attempt_in_sec:
                     # Update 'q_count' in sect_data
                     sect_data[sec_id]['q_count'] += 1
+                    # Update 'mx_que_attempt' in sect_data
+                    if 'mx_que_attempt' in sect_data[sec_id]:
+                        if sect_data[sec_id]['mx_que_attempt'] < mx_que_attempt_in_sec:
+                            sect_data[sec_id]['mx_que_attempt'] += 1
 
                     # Update 'max_marks' in sect_data
                     mx_mark_for_optional_questions_section_enabled_sec = mx_que_attempt_in_sec * sect_data[sec_id]['slug_pos'][0]
@@ -2560,23 +2564,6 @@ class TaxonomyCreateL5(BaseHandler):
                             mark_neg_variations[idx_mn] = round(mn, int(os.getenv('MARKS_MAX_DECIMAL_PLACES')))
 
                 sec_id = uuid4().hex
-                per_sect_qdata = {
-                    'sec_id': sec_id,
-                    'sec_name': sec_name,
-                    'sec_questions': [],
-                    'shuffling': shuffling
-                }
-
-                if mx_que_attempt is not None:
-                    per_sect_qdata["mx_que_attempt"] = mx_que_attempt
-
-                if non_comp:
-                    per_sect_qdata['non_comp'] = non_comp
-
-                if enable_sec_timing:
-                    per_sect_qdata['sec_time'] = sec_time
-                # Update qdata
-                L5_DATA['qdata']['sec_details'].append(per_sect_qdata)
                 # Update sect_data
                 L5_DATA['sect_data'][sec_id] = {
                     'max_marks': 0,
@@ -2586,6 +2573,25 @@ class TaxonomyCreateL5(BaseHandler):
                     'slug_pos': mark_pos_variations,
                     'slug_neg': mark_neg_variations
                 }
+
+                per_sect_qdata = {
+                    'sec_id': sec_id,
+                    'sec_name': sec_name,
+                    'sec_questions': [],
+                    'shuffling': shuffling
+                }
+
+                if mx_que_attempt is not None:
+                    per_sect_qdata["mx_que_attempt"] = mx_que_attempt
+                    L5_DATA['sect_data'][sec_id]['mx_que_attempt'] = 0
+
+                if non_comp:
+                    per_sect_qdata['non_comp'] = non_comp
+
+                if enable_sec_timing:
+                    per_sect_qdata['sec_time'] = sec_time
+                # Update qdata
+                L5_DATA['qdata']['sec_details'].append(per_sect_qdata)
                 # Update answer
                 L5_DATA['answer'][sec_id] = dict()
 
@@ -7657,11 +7663,13 @@ class DeleteQuestion(BaseHandler):
                         if (mx_que_attempt is None) or (mx_que_attempt and (len(section['sec_questions']) + 1) <= mx_que_attempt):
                             '''
                             We update the max_marks of the section in the following cases
-                                I. Feature "Optional Questions in Section" is not enabled for current section
-                                II. If feature "Optional Questions in Section" is enabled, then we update the max_marks only that time when total questions in current section is equal to mx_que_attempt (Max question allowed to attempt in section) 
+                                 I. Feature "Optional Questions in Section" is not enabled for current section
+                                II. If feature "Optional Questions in Section" is enabled, then we update the "max_marks" and "mx_que_attempt" only that time when total questions in current section is equal to mx_que_attempt (Max question allowed to attempt in section) 
                             Note: Here we add 1 in len(section['sec_questions']) because before checking this condition we delete the question node.
                             '''
                             sect_data[L5_Section]['max_marks'] -= pq['max_marks']
+                            if 'mx_que_attempt' in sect_data[sec_id]:
+                                sect_data[sec_id]['mx_que_attempt'] -= 1
                         # Update total_question_count
                         total_question_count = res['total_question_count'] - (1 * len(lang_supported))
                         break

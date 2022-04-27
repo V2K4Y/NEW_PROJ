@@ -220,6 +220,9 @@ async def main(db_commit, verbose=False):
                             'slug_pos': slug_pos,
                             'slug_neg': slug_neg
                         }
+                        mx_que_attempt_in_sec_node = sect_data[sec['sec_id']].get('mx_que_attempt')
+                        if mx_que_attempt_in_sec_node is not None:
+                            new_section_data[sec['sec_id']]['mx_que_attempt'] = mx_que_attempt_in_sec_node
                     or_2 = get_orig_ordered_data(new_section_data)
                     new_section_data = json.dumps(new_section_data)
                     if verbose and or_1 != or_2:
