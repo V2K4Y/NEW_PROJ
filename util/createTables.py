@@ -628,7 +628,7 @@ CREATE TABLE eg_%s_users (
     xda_device_id INTEGER NOT NULL,
     android_app_package_version_id INTEGER,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
-    access_level NUMERIC(1) NOT NULL DEFAULT 9,
+    access_level NUMERIC(2) NOT NULL DEFAULT 9,
     signup_l2_intent INTEGER,
     phone_verified BOOLEAN DEFAULT FALSE NOT NULL,
     ip_address INET,
@@ -899,7 +899,7 @@ CREATE TABLE eg_%s_login_session (
     ID SERIAL NOT NULL,
     user_id INTEGER NOT NULL,
     user_name VARCHAR(255) NOT NULL,
-    access_level NUMERIC(1) NOT NULL,
+    access_level NUMERIC(2) NOT NULL,
     token VARCHAR(255) NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID)
