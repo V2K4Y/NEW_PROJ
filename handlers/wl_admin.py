@@ -1722,6 +1722,10 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
                 if mx_que_attempt_in_sec:
                     # Update 'q_count' in sect_data
                     sect_data[sec_id]['q_count'] += 1
+                    # Update 'mx_que_attempt' in sect_data
+                    if 'mx_que_attempt' in sect_data[sec_id]:
+                        if sect_data[sec_id]['mx_que_attempt'] < mx_que_attempt_in_sec:
+                            sect_data[sec_id]['mx_que_attempt'] += 1
 
                     # Update 'max_marks' in sect_data
                     mx_mark_for_optional_questions_section_enabled_sec = mx_que_attempt_in_sec * sect_data[sec_id]['slug_pos'][0]
@@ -2560,23 +2564,6 @@ class TaxonomyCreateL5(BaseHandler):
                             mark_neg_variations[idx_mn] = round(mn, int(os.getenv('MARKS_MAX_DECIMAL_PLACES')))
 
                 sec_id = uuid4().hex
-                per_sect_qdata = {
-                    'sec_id': sec_id,
-                    'sec_name': sec_name,
-                    'sec_questions': [],
-                    'shuffling': shuffling
-                }
-
-                if mx_que_attempt is not None:
-                    per_sect_qdata["mx_que_attempt"] = mx_que_attempt
-
-                if non_comp:
-                    per_sect_qdata['non_comp'] = non_comp
-
-                if enable_sec_timing:
-                    per_sect_qdata['sec_time'] = sec_time
-                # Update qdata
-                L5_DATA['qdata']['sec_details'].append(per_sect_qdata)
                 # Update sect_data
                 L5_DATA['sect_data'][sec_id] = {
                     'max_marks': 0,
@@ -2586,6 +2573,25 @@ class TaxonomyCreateL5(BaseHandler):
                     'slug_pos': mark_pos_variations,
                     'slug_neg': mark_neg_variations
                 }
+
+                per_sect_qdata = {
+                    'sec_id': sec_id,
+                    'sec_name': sec_name,
+                    'sec_questions': [],
+                    'shuffling': shuffling
+                }
+
+                if mx_que_attempt is not None:
+                    per_sect_qdata["mx_que_attempt"] = mx_que_attempt
+                    L5_DATA['sect_data'][sec_id]['mx_que_attempt'] = 0
+
+                if non_comp:
+                    per_sect_qdata['non_comp'] = non_comp
+
+                if enable_sec_timing:
+                    per_sect_qdata['sec_time'] = sec_time
+                # Update qdata
+                L5_DATA['qdata']['sec_details'].append(per_sect_qdata)
                 # Update answer
                 L5_DATA['answer'][sec_id] = dict()
 
@@ -5998,9 +6004,13 @@ class ajaxOffers(BaseHandler):
             # Delete the images associated with this offer
             if offer_info:
                 offer_info = escape.json_decode(offer_info)
-                image_filenames = list(map(lambda url: os.path.basename(url), offer_info['image_urls']))
-                for fname in image_filenames:
-                    deleteImageFileUsingIdFilename(media_category, self.eg_hosttable_prefix, fname)
+                base_path = getWhitelabelClientMediaLocation(media_category, self.eg_hosttable_prefix)
+                for image_url in offer_info['image_urls']:
+                    # Checking if image is stored in client's folder as we will only delete image when it is in client's folder
+                    # It is done for avoiding default android offer image which available in "static\images\offer_images"
+                    if base_path in image_url:
+                        image_name = os.path.basename(image_url)
+                        deleteImageFileUsingIdFilename(media_category, self.eg_hosttable_prefix, image_name)
 
             self.redirect('/wl_admin/customize_website/offers')
         
@@ -6144,6 +6154,45 @@ class ajaxUpdateSiteInfo(BaseHandler):
                     continue
                 value = await self.sanitize_input(self.get_body_argument(key))
                 data.append([value, key, self.eg_hosttable_prefix])
+
+                # condition is used to check if client is adding the android app url
+                if key == "android_main_app_url" and len(value) > 0:
+                    async with self.settings['pool'].acquire() as connection:
+                        q = '''
+                            SELECT meta_value
+                            FROM eg_whitelabel_client_meta
+                            WHERE client_id = $1 AND meta_key = $2
+                            '''
+                        android_app_url = await connection.fetchval(q, self.eg_hosttable_prefix, "android_main_app_url")
+                        # Condition is used to check if android app url is added first time by the user then we will insert a default offer in client offer table
+                        if not android_app_url:
+                            q = "SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key = ANY($2::TEXT[]);"
+                            meta_keys = ['ft_show_news_and_current_affairs', 'ft_show_quizes']
+                            db_result_rows_client_features = await connection.fetchval(q, self.eg_hosttable_prefix, meta_keys)
+
+                            # Condition is added to check both show quiz and show daily news and articles are not allowed to client.
+                            if not db_result_rows_client_features:
+                                offer_type = 1   # Branding offers
+                                is_offer_available = False
+                                q = "SELECT offer_info FROM  eg_%s_offers WHERE offer_type = $1" % self.eg_hosttable_prefix
+                                db_result_available_offer = await connection.fetch(q, offer_type)
+
+                                # Checking if client is not already added any branding offer
+                                if db_result_available_offer:
+                                    for offer in db_result_available_offer:
+                                        offer_info = escape.json_decode(offer['offer_info'])
+                                        if offer_info["image_urls"][1]:
+                                            is_offer_available = True
+                                            break
+                                if not is_offer_available:
+                                    offer_info_ds = {
+                                        "target_url": "",
+                                        "image_urls": [None, "/static/images/offer_images/default_android_banner.jpg"]
+                                    }
+                                    async with connection.transaction():
+                                        q = "INSERT INTO eg_%s_offers(offer_name, offer_info, offer_type, package_id, popularity, android_only, book_package_id, mi_package_id) VALUES($1, $2, $3, $4, $5, $6, $7, $8);" % self.eg_hosttable_prefix
+                                        await connection.execute(q, "Default Android Offer", escape.json_encode(offer_info_ds), 1, None, 0, True, None, None)
+
             # Pick file keys if present
             for fmt in SETTINGS_META_KEYS['site_info']['file_meta_keys']:
                 if self.request.files.get(fmt):
@@ -7614,11 +7663,13 @@ class DeleteQuestion(BaseHandler):
                         if (mx_que_attempt is None) or (mx_que_attempt and (len(section['sec_questions']) + 1) <= mx_que_attempt):
                             '''
                             We update the max_marks of the section in the following cases
-                                I. Feature "Optional Questions in Section" is not enabled for current section
-                                II. If feature "Optional Questions in Section" is enabled, then we update the max_marks only that time when total questions in current section is equal to mx_que_attempt (Max question allowed to attempt in section) 
+                                 I. Feature "Optional Questions in Section" is not enabled for current section
+                                II. If feature "Optional Questions in Section" is enabled, then we update the "max_marks" and "mx_que_attempt" only that time when total questions in current section is equal to mx_que_attempt (Max question allowed to attempt in section) 
                             Note: Here we add 1 in len(section['sec_questions']) because before checking this condition we delete the question node.
                             '''
                             sect_data[L5_Section]['max_marks'] -= pq['max_marks']
+                            if 'mx_que_attempt' in sect_data[sec_id]:
+                                sect_data[sec_id]['mx_que_attempt'] -= 1
                         # Update total_question_count
                         total_question_count = res['total_question_count'] - (1 * len(lang_supported))
                         break
@@ -10232,16 +10283,17 @@ class LiveClasses(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 # Get scheduled classes data
                 q = '''
-                    SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT, SLC.date_created::TEXT,
+                    SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT, SLC.date_created::TEXT, EU.user_name,
                            ((SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $2)) AND SLC.host_explicitly_ended_meeting IS NULL) AS is_schedule_active,
                            SLC.duration_minutes, SLC.recording_enabled, SLC.dropbox_recorded_video_id IS NOT NULL AS dropbox_video_available,
                            UG.name AS batch_name, COUNT(1) OVER() AS total_row_count
                     FROM eg_zoom_scheduled_live_classes AS SLC
+                    INNER JOIN eg_%s_users AS EU ON EU.ID = SLC.scheduler_user_id
                     LEFT JOIN eg_%s_user_groups AS UG ON UG.ID = SLC.user_group_id
                     WHERE SLC.origin_wl_id = $1
                     ORDER BY date_created DESC
                     LIMIT $3 OFFSET $4;
-                    ''' % self.eg_hosttable_prefix
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 db_result_scheduled_classes = await connection.fetch(q, self.eg_hosttable_prefix, minimum_allowed_scheduled_time_without_host, max_rows_per_page, offset)
 
             response_ds = {
@@ -10257,7 +10309,8 @@ class LiveClasses(BaseHandler):
                         _['date_created'],
                         _['dropbox_video_available'],
                         _['recording_enabled'],
-                        _['is_schedule_active']
+                        _['is_schedule_active'],
+                        _['user_name']
                     ] for _ in db_result_scheduled_classes
                 ]
             }
@@ -11299,7 +11352,7 @@ class VideoCoursePackages(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT VC.ID, VC.course_name, VC.l2_id, VC.orig_price::FLOAT, VC.curr_price::FLOAT, VC.active, VC.date_created::TEXT, (ARRAY_AGG(L2.exam_name))[1] AS l2_name, COUNT(CVM.ID) AS total_videos, COUNT(1) OVER() AS total_row_count
+                    SELECT VC.ID, VC.course_name, VC.l2_id, VC.orig_price::FLOAT, VC.curr_price::FLOAT, VC.active, VC.date_created::TEXT, VC.course_logo_mobile, (ARRAY_AGG(L2.exam_name))[1] AS l2_name, COUNT(CVM.ID) AS total_videos, COUNT(1) OVER() AS total_row_count
                     FROM eg_video_courses AS VC
                     LEFT JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
                     INNER JOIN eg_exams AS L2 ON L2.ID = VC.l2_id
@@ -11325,7 +11378,8 @@ class VideoCoursePackages(BaseHandler):
                         row['total_videos'],
                         row['l2_name'],
                         "/tests/%s/%s" % (row['l2_id'], seo_transform(row['l2_name'])),
-                        row['date_created']
+                        row['date_created'],
+                        row['course_logo_mobile']
                     ] for row in db_result_courses
                 ],
             }
@@ -11614,20 +11668,36 @@ class VideoCoursePackages(BaseHandler):
             curr_price  = float(self.get_body_argument("curr_price"))
             orig_price  = float(self.get_body_argument("orig_price"))
             is_active   = self.get_body_argument("is_active") == "1"
+            previous_course_banner_img_path = self.get_body_argument("previous_course_banner_img_path", None)
+            raw_file_course_image = self.request.files.get("course_banner_image", None)
+            additional_q = ""
+            arguments_list = [course_name, curr_price, orig_price, is_active, self.eg_hosttable_prefix, course_id]
+
             async with self.settings['pool'].acquire() as connection:
                 # Check if the course id is owned by the user. This is important from the API security point of view.
                 q = "SELECT COUNT(1) FROM eg_video_courses WHERE ID = $1 AND origin_wl_id = $2;"
                 course_owned_by_domain = (await connection.fetchval(q, course_id, self.eg_hosttable_prefix)) == 1
                 if not course_owned_by_domain:
                     return self.write_api_response("", False, "Editing not allowed as this course is not owned by you.")
+
+                if raw_file_course_image is not None:
+                    file_path_course_image = saveImageFileUsingFileHandle("video_course_images", self.eg_hosttable_prefix, raw_file_course_image[0])
+                    additional_q = ", course_logo_mobile = $7"
+                    arguments_list.append(file_path_course_image)
+                    if previous_course_banner_img_path:
+                        image_file_name = previous_course_banner_img_path.split("/")[-1]
+                        deleteImageFileUsingIdFilename('video_course_images', self.eg_hosttable_prefix, image_file_name)
+
                 # Update course details
                 async with connection.transaction():
                     q = '''
                         UPDATE eg_video_courses
-                        SET course_name = $1, curr_price =  $2, orig_price = $3, active = $4
+                        SET course_name = $1, curr_price =  $2, orig_price = $3, active = $4 %s
                         WHERE origin_wl_id = $5 AND ID = $6;
-                        '''
-                    await connection.execute(q, course_name, curr_price, orig_price, is_active, self.eg_hosttable_prefix, course_id)
+                        ''' % additional_q
+                    await connection.execute(q, *arguments_list)
+            if raw_file_course_image is not None:
+                return self.write_api_response(file_path_course_image)
             return self.write_api_response(1)
 
         elif action == 'delete_video_course':

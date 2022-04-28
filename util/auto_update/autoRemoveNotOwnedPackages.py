@@ -110,6 +110,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
     exclusive_priviledged_client_package_range = [
         *premium_packages,
         *multiple_l2_based_packages,   # L2 based combo packages : 'PT_11'
+        *all_l2_packages,
         [2121, 2135],                  # Combo/Tri L2 packages
         [2145, 2153],                  # Combo/Tri L2 packages
         [2163, 2168],                  # Combo/Tri L2 packages
@@ -869,7 +870,10 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         710 : {
             'allow_only_owned_packs': False,
             'exclude_packages': [1004, 3807, 1504, 1018],     # Client doesn't want 90 and 180 days packages
-            'package_owned_ranges': None
+            'package_owned_ranges': [
+                # Client need packages with the validity of 30, 90 and 180 days
+                [12357, 12359]
+            ]
         },
         # exam.bhushanscience.com
         725 : {

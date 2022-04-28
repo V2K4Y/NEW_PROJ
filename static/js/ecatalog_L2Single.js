@@ -116,7 +116,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	$scope.zero_test = 0;
 	$scope.all_test = {};
 	$scope.sub_data = $scope.package_data = [];
-	$scope.showValue = $scope.moreValue = $scope.pk = ajaxLoadingPk = $scope.zero_L5 = false;
+	$scope.showValue = $scope.moreValue = $scope.pk = ajaxLoadingPk = $scope.zero_L5 = package_loader_animation = false;
 	$scope.ajaxLoading = true;
 	$scope.noPackMsg = "";
 	let current_subdata_id = 0;
@@ -350,7 +350,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		}
 		$scope.goToUnlock('TS_exam_testSeries');
 	}
-	$scope.show_pk = function(){
+	$scope.show_pk = function (scroll_to_package_section = false) {
 		$scope.pk = true;
 		current_subdata_id = $scope.sub_data.id;
 		if(true) {
@@ -358,12 +358,13 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 			$scope.currentPackageIndex = 0;
 			$scope.freshSinglePackageData = {};
 			$scope.packPrice = null;
-			$scope.load_packages();
+			$scope.load_packages(scroll_to_package_section);
 		}
 	}
 
-	$scope.load_packages = function (arg) {
+	$scope.load_packages = function (scroll_to_package_section = false) {
 		$scope.ajaxLoadingPk = true;
+		$scope.package_loader_animation = true;
 		let url = "/api/v1/ecatalog/unlock/" + current_subdata_id;
 		if ($scope.is_priveledged_client) {
 			url = "/api/v2/ecatalog/unlock/" + current_subdata_id;
@@ -622,6 +623,11 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 							slider.scrollLeft = scrollLeft - walk;
 						});
 					}
+					if (scroll_to_package_section) {
+						$scope.goToUnlock('unlockTest');
+					}
+					// For disable the package wait animation after loading unlocktest. 
+					$scope.package_loader_animation = false;
 				}, 1000);
 			}
 			else {

@@ -16,17 +16,21 @@ class GibbonLandingPageHome extends Component {
         return (
             <>
                 <Helmet>
-                    <title>Start your Online Educational Academy & Earn Up To 3 Lakh+ Per Month</title>
-                    <meta name="description" content="Onboard with Gibbon and take your Online Educational Academy live in just 30 mins. Get Tech, Content, Support, Conduct Tests & Classes, Live Proctoring & more." />
+                    <title>Make your Brand Online-Ready with Gibbon by EduGorilla</title>
+                    <meta name="description" content="Start your Educational Brand in just 30 Minutes with Gibbon and get Online-Ready. Get 24*7 Support for Tech and Content, upload LIVE classes and video courses. Host mock tests from our collection for 1600+ exams." />
                     {/* facebook meta start  */}
                     <meta property="og:url" content="https://gibbon.edugorilla.com/" />  {/*Page URL*/}
-                    <meta property="og:site_name" content="Start your Online Educational Academy & Earn Up To 3 Lakh+ Per Month" /> {/*Meta Title*/}
-                    <meta property="og:image" content="../../../assets/og_gibbon.jpg" />  {/*og:image URL*/}
-                    <meta property="og:image:secure_url" content="../../../assets/og_gibbon.jpg" /> {/*og:image URL*/}
+                    <meta property="og:title" content="Make your Brand Online-Ready with Gibbon by EduGorilla" /> {/*Meta Title*/}
+                    <meta property="og:site_name" content="Make your Brand Online-Ready with Gibbon by EduGorilla" /> {/*Meta Title*/}
+                    <meta property="og:description" content="Start your Educational Brand in just 30 Minutes with Gibbon and get Online-Ready. Get 24*7 Support for Tech and Content, upload LIVE classes and video courses. Host mock tests from our collection for 1600+ exams." />
+                    <meta property="og:image" content="https://drive.google.com/uc?export=view&id=17RIr2dgqiLuMOp1WD5_0HNYeEMz4LHqt" />  {/*og:image URL*/}
+                    <meta property="og:image:secure_url" content="https://drive.google.com/uc?export=view&id=17RIr2dgqiLuMOp1WD5_0HNYeEMz4LHqt" /> {/*og:image URL*/}
                     {/* facebook meta end */}
                     {/* twitter meta start */}
                     <meta name="twitter:url" content="https://gibbon.edugorilla.com/" /> {/* Page URL*/}
-                    <meta name="twitter:image:src" content="../../../assets/og_gibbon.jpg" />   {/*og:image URL*/}
+                    <meta name="twitter:image:src" content="https://drive.google.com/uc?export=view&id=17RIr2dgqiLuMOp1WD5_0HNYeEMz4LHqt" />   {/*og:image URL*/}
+                    <meta property="twitter:title" content="Make your Brand Online-Ready with Gibbon by EduGorilla" /> {/*Meta Title*/}
+                    <meta property="twitter:description" content="Start your Educational Brand in just 30 Minutes with Gibbon and get Online-Ready. Get 24*7 Support for Tech and Content, upload LIVE classes and video courses. Host mock tests from our collection for 1600+ exams." />
                     {/* twitter meta end */}
                 </Helmet>
                 <div className="container-fluid home_container">

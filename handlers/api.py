@@ -180,7 +180,7 @@ async def L5Details(self, connection, L4_ids, package_bought):
             report_id = None
         # Caluctate total questions & marks
         for val in sect_data.values():
-            questions += val['q_count']
+            questions += val.get('mx_que_attempt') or val['q_count']
             marks += val['max_marks']
         # Generate test element and decide visibility
         if package_bought or lr['test_free']:
@@ -547,7 +547,7 @@ class EC_L3(BaseHandler):
                         'name': quiz['quiz_name'],
                         'duration': quiz['duration'],
                         'marks': sect_data_values['max_marks'],
-                        'q_count': sect_data_values['q_count'],
+                        'q_count': sect_data_values.get('mx_que_attempt') or sect_data_values['q_count'],
                         'lang': quiz['lang_supported']
                     }
                     if self.current_user:
@@ -885,11 +885,6 @@ class TestEvaluation(BaseHandler):
                 'sec_questions': { y['qid']: [ y['max_marks'], y['neg_marks'], y['qtmpl'] ] for y in x['sec_questions'] }
             } for x in qdata_decoded['sec_details']
         }
-        optional_questions_enabled = dict()
-        if qdata_decoded.get('optional_que_in_sec'):
-            for section in qdata_decoded['sec_details']:
-                if section.get('mx_que_attempt'):
-                    optional_questions_enabled[section['sec_id']] = section['mx_que_attempt']
         submitted_data_reformed = { x['sec_id']: { y['qid']: y for y in x['sec_data'] } for x in submitted_data['user_input'] }
         ##########################
         # 3. test evaluation: started
@@ -897,9 +892,7 @@ class TestEvaluation(BaseHandler):
         for sec_id in org_answers.keys():
             if sec_id not in submitted_data_reformed:
                 continue
-            total_questions_in_sec = sec_meta_data[sec_id]['q_count']
-            if sec_id in optional_questions_enabled and optional_questions_enabled[sec_id] < total_questions_in_sec:
-                total_questions_in_sec = optional_questions_enabled[sec_id]
+            total_questions_in_sec = sec_meta_data[sec_id].get('mx_que_attempt') or sec_meta_data[sec_id].get('q_count')
 
             # Sectional Loop
             insight[sec_id] = {
@@ -2487,7 +2480,7 @@ class MyTestsAttempted(BaseHandler):
             sect_data = escape.json_decode(test['sect_data'])
             questions, marks = 0, 0
             for val in sect_data.values():
-                questions += val['q_count']
+                questions += val.get('mx_que_attempt') or val['q_count']
                 marks += val['max_marks']
             attemped_ds.append([test['test_name'], questions, marks, test['duration'], '/my_report/%s/%s' % (self.current_user, test['report_id']), test['test_id'], str(test['date_submitted'])])
 
@@ -2839,7 +2832,7 @@ class UserProfileHandler(BaseHandler):
                     sect_data = escape.json_decode(free_test['sect_data'])
                     questions, marks = 0, 0
                     for val in sect_data.values():
-                        questions += val['q_count']
+                        questions += val.get('mx_que_attempt') or val['q_count']
                         marks += val['max_marks']
                     free_tests_ds.append([free_test['l0_name'], free_test['l2_id'], free_test['test_name'], questions, marks, free_test['test_duration'], '/testapp/%s' % free_test['test_id'], free_test['lang_supported']])
 
@@ -2853,7 +2846,7 @@ class UserProfileHandler(BaseHandler):
                     sect_data = escape.json_decode(test['sect_data'])
                     questions, marks = 0, 0
                     for val in sect_data.values():
-                        questions += val['q_count']
+                        questions += val.get('mx_que_attempt') or val['q_count']
                         marks += val['max_marks']
                     response_ds_attemped.append([test['test_name'], questions, marks, test['duration'], '/my_report/%s/%s' % (self.current_user, test['report_id']), test['test_id'], str(test['date_submitted'])])
 
@@ -2903,7 +2896,7 @@ class UserProfileHandler(BaseHandler):
                     sect_data = escape.json_decode(test['sect_data'])
                     questions, marks = 0, 0
                     for val in sect_data.values():
-                        questions += val['q_count']
+                        questions += val.get('mx_que_attempt') or val['q_count']
                         marks += val['max_marks']
                     response_ds_attemped.append([test['test_name'], questions, marks, test['duration'], '/my_report/%s/%s' % (self.current_user, test['report_id']), test['test_id'], str(test['date_submitted'])])
 
@@ -2920,7 +2913,7 @@ class UserProfileHandler(BaseHandler):
                         sect_data = escape.json_decode(test['sect_data'])
                         questions, marks = 0, 0
                         for val in sect_data.values():
-                            questions += val['q_count']
+                            questions += val.get('mx_que_attempt') or val['q_count']
                             marks += val['max_marks']
                         response_ds_attemped.append([test['test_name'], questions, marks, test['duration'], '/my_report/%s/%s' % (self.current_user, test['report_id']), test['test_id'], str(test['date_submitted'])])
                     self.write_api_response([response_ds_attemped, section])
@@ -7408,7 +7401,7 @@ class GenericHandler(BaseHandler):
                     sect_data = escape.json_decode(test['sect_data'])
                     questions, marks = 0, 0
                     for val in sect_data.values():
-                        questions += val['q_count']
+                        questions += val.get('mx_que_attempt') or val['q_count']
                         marks += val['max_marks']
                     attemped_test_ds.append([test['test_name'], questions, marks, test['duration'], '/my_report/%s/%s' % (self.current_user, test['report_id']), str(test['date_submitted'])])
                 return self.write_api_response(attemped_test_ds)

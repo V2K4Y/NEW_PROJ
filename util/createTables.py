@@ -183,6 +183,7 @@ The idea of the column name in "eg_tests"
         {
             section id: {
                 'q_count': <total question in section>,
+                'mx_que_attempt': <total allowed questiions in section>,            # This key is optional if optional_que_in_sec is available in the qdata then this key will be created in this section node.
                 'max_marks': <positive marks>,
                 'slug_pos': <+ve marks in list>,
                 'dist_pos': [
@@ -627,7 +628,7 @@ CREATE TABLE eg_%s_users (
     xda_device_id INTEGER NOT NULL,
     android_app_package_version_id INTEGER,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
-    access_level NUMERIC(1) NOT NULL DEFAULT 9,
+    access_level NUMERIC(2) NOT NULL DEFAULT 9,
     signup_l2_intent INTEGER,
     phone_verified BOOLEAN DEFAULT FALSE NOT NULL,
     ip_address INET,
@@ -898,7 +899,7 @@ CREATE TABLE eg_%s_login_session (
     ID SERIAL NOT NULL,
     user_id INTEGER NOT NULL,
     user_name VARCHAR(255) NOT NULL,
-    access_level NUMERIC(1) NOT NULL,
+    access_level NUMERIC(2) NOT NULL,
     token VARCHAR(255) NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (user_id) REFERENCES eg_%s_users(ID)

@@ -25,8 +25,11 @@
 			"enabled_mymaxacademy": $scope.hostName === "mymaxacademy.com",
 			"enabled_preparationexams":$scope.hostName === "preparationexams.com", 
 			"enable_mocktest247": $scope.hostName === "mocktest247.com",
-			"enabled_learnica": $scope.hostName === "learnica.co.in"
+			"enabled_learnica": $scope.hostName === "learnica.co.in",
+			"enable_ugcnettbr_talentblazer": $scope.hostName === "ugcnettbr.talentblazer.in",
+			"enable_testseries_collegedunia": $scope.hostName === "testseries.collegedunia.com"
 		}	
+		
         $scope.hide_text = ["app.onlinepcmb.com", "testseries.iitianschoice.com", "testseries.gameacademy.in"].includes($scope.hostName);
         $scope.custom_vernacular_text = "testseries.ugcnetcoaching.in" === $scope.hostName;
 		$scope.login_signup_image_style = {}
@@ -151,7 +154,8 @@
 				'phone':$scope.phone_no,
 				'email':$scope.email,
 				'password':$scope.password,
-				'conf_pass':$scope.confirm_password
+				'conf_pass':$scope.confirm_password,
+				'state':$scope.state,
 			};
 			if ($scope.coaching_name && $scope.school_college_name && $scope.course_enrolled_for && $scope.qualification) {
 				custom_fields_data = {
@@ -229,6 +233,13 @@
 				}
 				signup_data.custom_fields = custom_fields_data;
 			}
+			if($scope.client_configurations.enable_ugcnettbr_talentblazer) {
+				custom_fields_data = {
+					state: $("select[name=state] option:selected").text()
+				}
+				signup_data.custom_fields = custom_fields_data;
+			}
+			
 			return signup_data
 		}
 
@@ -410,7 +421,7 @@
 					$scope.signup_ = 0;
 				});
 			} else {
-				if ($scope.email != '' && $scope.email != undefined) {
+				if ($scope.email != '' && $scope.email != undefined && !$scope.client_configurations.enable_testseries_collegedunia) {
 					$scope.signupVerifyEmail().then(function () {
 						$scope.signup_ = 0;
 					});
