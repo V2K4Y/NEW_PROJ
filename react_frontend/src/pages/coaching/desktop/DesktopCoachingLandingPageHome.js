@@ -15,28 +15,29 @@ function DesktopCoachingLandingPageHome() {
     return (
         <>
             <Helmet>
-                <title>Start an Online Coaching Business & Earn Up To 3 Lakh+ Per Month With Gibbon</title>
-                <meta name="description" content="Are you planning to start an online coaching business or center or institute or classes? Go live in just 30 minutes with Gibbon" />
+                <title>Get your Coaching Institute Online-Ready with Gibbon</title>
+                <meta name="description" content="Get your Coaching Institute Online-ready with Gibbon's Plug and Play Solution, available with 24*7 Tech and Content Support, Mock Tests. Also, host your own LIVE Classes and Video Courses. Schedule your demo today!" />
                 {/* facebook meta start  */}
                 <meta property="og:url" content="https://gibbon.edugorilla.com/coaching" />  {/*Page URL*/}
-                <meta property="og:site_name" content="Start an Online Coaching Business & Earn Up To 3 Lakh+ Per Month With Gibbon" /> {/*Meta Title*/}
-                <meta property="og:image" content="../../../assets/og_coaching.jpg" />  {/*og:image URL*/}
-                <meta property="og:image:secure_url" content="../../../assets/og_coaching.jpg" /> {/*og:image URL*/}
+                <meta property="og:site_name" content="Get your Coaching Institute Online-Ready with Gibbon" /> {/*Meta Title*/}
+                <meta property="og:title" content="Get your Coaching Institute Online-Ready with Gibbon" /> {/*Meta Title*/}
+                <meta property="og:description" content="Get your Coaching Institute Online-ready with Gibbon's Plug and Play Solution, available with 24*7 Tech and Content Support, Mock Tests. Also, host your own LIVE Classes and Video Courses. Schedule your demo today!" />
+                <meta property="og:image" content="https://drive.google.com/uc?export=view&id=1A3LA5BrbZmIgQaIoQ_9o_AX8Kk0AlAAO" />  {/*og:image URL*/}
+                <meta property="og:image:secure_url" content="https://drive.google.com/uc?export=view&id=1A3LA5BrbZmIgQaIoQ_9o_AX8Kk0AlAAO" /> {/*og:image URL*/}
                 {/* facebook meta end */}
                 {/* twitter meta start */}
                 <meta name="twitter:url" content="https://gibbon.edugorilla.com/coaching" /> {/* Page URL*/}
-                <meta name="twitter:image:src" content="../../../assets/og_coaching.jpg" />   {/*og:image URL*/}
+                <meta name="twitter:image:src" content="https://drive.google.com/uc?export=view&id=1A3LA5BrbZmIgQaIoQ_9o_AX8Kk0AlAAO" />   {/*og:image URL*/}
+                <meta property="twitter:title" content="Get your Coaching Institute Online-Ready with Gibbon" /> {/*Meta Title*/}
+                <meta property="twitter:description" content="Get your Coaching Institute Online-ready with Gibbon's Plug and Play Solution, available with 24*7 Tech and Content Support, Mock Tests. Also, host your own LIVE Classes and Video Courses. Schedule your demo today!" />
                 {/* twitter meta end */}
             </Helmet>
             {(() => {
                 if (url_query_arg_v === "planning-coaching") {
                     return (
                         <Helmet>
-                            <title>Planning to Start an Online Coaching Business? Go Live in 30 Minutes with Gibbon</title>
-                            <meta name="description" content="Are you planning to start an online coaching business or center or institute? Gibbon can help you scale your business & earn up to 3 Lakh+ Per Month" />
                             {/* facebook meta start  */}
                             <meta property="og:url" content="https://gibbon.edugorilla.com/coaching?v=planning-coaching" />  {/*Page URL*/}
-                            <meta property="og:site_name" content="Planning to Start an Online Coaching Business? Go Live in 30 Minutes with Gibbon" /> {/*Meta Title*/}
                             {/* facebook meta end */}
                             {/* twitter meta start */}
                             <meta name="twitter:url" content="https://gibbon.edugorilla.com/coaching?v=planning-coaching" /> {/* Page URL*/}
