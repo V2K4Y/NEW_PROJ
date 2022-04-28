@@ -21,12 +21,16 @@ function SchoolLandingPageHome() {
                 {/* facebook meta start  */}
                 <meta property="og:url" content="https://gibbon.edugorilla.com/school" />  {/*Page URL*/}
                 <meta property="og:site_name" content="Make your School Future-Ready with Gibbon by EduGorilla" /> {/*Meta Title*/}
-                <meta property="og:image" content="../../../assets/og_school.png" />  {/*og:image URL*/}
-                <meta property="og:image:secure_url" content="../../../assets/og_school.png" /> {/*og:image URL*/}
+                <meta property="og:title" content="Make your School Future-Ready with Gibbon by EduGorilla" /> {/*Meta Title*/}
+                <meta property="og:description" content="It's your time to take your School to new heights and make it future-ready with Gibbon. Get Tech, Content, Support, Conduct Tests & Classes, Live Proctoring & more." />
+                <meta property="og:image" content="https://drive.google.com/uc?export=view&id=1TGqiu5dOeXPFDomSmYoL9-M-Mw_CGQyT" />  {/*og:image URL*/}
+                <meta property="og:image:secure_url" content="https://drive.google.com/uc?export=view&id=1TGqiu5dOeXPFDomSmYoL9-M-Mw_CGQyT" /> {/*og:image URL*/}
                 {/* facebook meta end */}
                 {/* twitter meta start */}
                 <meta name="twitter:url" content="https://gibbon.edugorilla.com/school" /> {/* Page URL*/}
-                <meta name="twitter:image:src" content="../../../assets/og_school.png" />   {/*og:image URL*/}
+                <meta name="twitter:image:src" content="https://drive.google.com/uc?export=view&id=1TGqiu5dOeXPFDomSmYoL9-M-Mw_CGQyT" />   {/*og:image URL*/}
+                <meta property="twitter:title" content="Make your School Future-Ready with Gibbon by EduGorilla" /> {/*Meta Title*/}
+                <meta property="twitter:description" content="It's your time to take your School to new heights and make it future-ready with Gibbon. Get Tech, Content, Support, Conduct Tests & Classes, Live Proctoring & more." />
                 {/* twitter meta end */}
             </Helmet>
             <div className="container-fluid school_home_container">
