@@ -282,20 +282,6 @@
 										<div class="form-group ts_lg_seePass">
 											<input type="password" pattern=".{6,}" name="confirm_password" ng-model="confirm_password" value="{{!confirm_password}}" autocomplete="confirm_password" class="form-control" placeholder="Confirm Password*" required>
 										</div>
-										<div class="form-group has-error">
-											<select class="form-control" ng-model="$parent.class_name" required>
-												<option value="" disabled selected>Select Class</option>
-												<option value="Class VI">Class 6</option>
-												<option value="Class VII">Class 7</option>
-												<option value="Class VIII">Class 8</option>
-												<option value="Class IX">Class 9</option>
-												<option value="Class X">Class 10</option>
-												<option value="Class XI">Class 11</option>
-												<option value="Class XII">Class 12</option>
-												<option value="Competitive">Competitive</option>
-												<option value="Others">Others</option>
-											</select>
-										</div>
 										<div class="form-group">
 											<select class="form-control" name="clg_name" ng-model="clg_name" required>
 												<option value="" disabled selected hidden ng-bind="vernacularStaticTextContent['college_name'][0]"></option>

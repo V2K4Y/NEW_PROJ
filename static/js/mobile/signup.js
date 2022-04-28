@@ -188,6 +188,7 @@
 				custom_fields_data = {
 					class_name: $scope.class_name
 				}
+				signup_data.custom_fields = custom_fields_data;
 			}	
 			if ($scope.client_configurations.enable_ugcnettbr_talentblazer) {
 				custom_fields_data = {
