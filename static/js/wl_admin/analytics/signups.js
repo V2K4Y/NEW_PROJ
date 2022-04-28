@@ -621,7 +621,6 @@ function getSignupReport() {
             } else if (special_client == '707') {
                 csvColumnTitle = 'Name,Email,Phone,Date,Institute Name,State\n';
             } 
-            
             let csvData = csvColumnTitle;
             data.forEach(function(row) {
                 if (['189', '479', '558', '550', '707','812', '840', '851', '882','953'].includes(special_client)) {
