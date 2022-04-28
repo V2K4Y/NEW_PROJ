@@ -6808,7 +6808,7 @@ class GenFreshdeskTicket(BaseHandler):
                 book_query_evidence_img = self.request.files.get('book_query_evidence_img')
 
                 if book_query_evidence_img:
-                    #check the file type
+                    # Check the file type
                     img_mime = lambda data: imghdr.what('', data)
                     img_type = await IOLoop.current().run_in_executor(None, img_mime, book_query_evidence_img[0]['body'])
                     if img_type not in ['jpeg', 'png']:
@@ -6834,7 +6834,7 @@ class GenFreshdeskTicket(BaseHandler):
                         <li> <b>Description:</b> %s</li>
                         <li> <b> Review Screenshot: </b> <a href='%s' target='_blank'> Review Screenshot </a> </li>
                     </ul>
-                    ''' %(name, email, phone, book_title, book_subtitle, chapter_name, test_id, sec_id, q_id, question_numbers, description, book_query_evidence_img_image_url)
+                    ''' % (name, email, phone, book_title, book_subtitle, chapter_name, test_id, sec_id, q_id, question_numbers, description, book_query_evidence_img_image_url)
 
                 ticket_code = 3
                 await self.freshdeskApiCall('Raised Book Query', msg, name, email, phone, ticket_code)
