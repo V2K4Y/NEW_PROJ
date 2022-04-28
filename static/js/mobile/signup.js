@@ -184,7 +184,7 @@
 			}
 			if ($scope.client_configurations.enabled_learnica) {
 				custom_fields_data = {
-					class: $("select[name=class_name] option:selected").text()
+					class_name: $scope.class_name
 				}
 				signup_data.custom_fields = custom_fields_data;
 			}

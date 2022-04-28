@@ -242,6 +242,20 @@
 												<option value="" disabled selected>State Name</option>
 											</select>
 										</div>
+										<div class="form-group has-error" ng-if="client_configurations.enabled_learnica">
+											<select class="form-control" ng-model="$parent.class_name" required>
+												<option value="" disabled selected>Select Class</option>
+												<option value="Class 6">Class 6</option>
+												<option value="Class 7">Class 7</option>
+												<option value="Class 8">Class 8</option>
+												<option value="Class 9">Class 9</option>
+												<option value="Class 10">Class 10</option>
+												<option value="Class 11">Class 11</option>
+												<option value="Class 12">Class 12</option>
+												<option value="Competitive">Competitive</option>
+												<option value="Others">Others</option>
+											</select>
+										</div>
 										<div class="form-group" ng-if="is_priveledged_client">
 											<p style="font-size:12px; text-align: justify;">By clicking Sign Up, you agree to our <a href="https://edugorilla.com/terms-and-conditions/" target="_blank">Terms &amp; Conditions</a>, and <a href="https://edugorilla.com/privacy-policy-2/" target="_blank">Data Policy</a>. You may receive SMS notifications from us and can opt-out at any time.</p>
 										</div>
@@ -266,20 +280,6 @@
 										</div>
 										<div class="form-group ts_lg_seePass">
 											<input type="password" pattern=".{6,}" name="confirm_password" ng-model="confirm_password" value="{{!confirm_password}}" autocomplete="confirm_password" class="form-control" placeholder="Confirm Password*" required>
-										</div>
-										<div class="form-group has-error">
-											<select class="form-control" ng-model="$parent.class_name" required>
-												<option value="" disabled selected>Select Class</option>
-												<option value="Class VI">Class 6</option>
-												<option value="Class VII">Class 7</option>
-												<option value="Class VIII">Class 8</option>
-												<option value="Class IX">Class 9</option>
-												<option value="Class X">Class 10</option>
-												<option value="Class XI">Class 11</option>
-												<option value="Class XII">Class 12</option>
-												<option value="Competitive">Competitive</option>
-												<option value="Others">Others</option>
-											</select>
 										</div>
 										<div class="form-group">
 											<select class="form-control" name="clg_name" ng-model="clg_name" required>
