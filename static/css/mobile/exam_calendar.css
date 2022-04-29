@@ -1,0 +1,253 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@100;200;300;400;500;600;700;800;900&display=swap');
+
+body {
+    font-family: 'Roboto' !important;
+}
+
+.faq_width {
+    width: 85% !important;
+}
+
+.panel-title>a, .panel-title>a:active {
+    display: block;
+    text-decoration: none;
+}
+
+.accordion_arrow_faqs {
+    float: right;
+    font-size: large;
+    margin-top: -13%;
+    color: #B4241F !important;
+    margin-right: 2.5%;
+}
+
+.accordion_arrow_months {
+    float: right;
+    font-size: large;
+    padding-bottom: 10px;
+    margin-right: 2%;
+    color: #B4241F !important;
+}
+
+.month_panel>.panel-heading {
+    height: 11vw !important;
+    background: #F2F2F2 !important;
+    box-shadow: 0px 3px 5px rgba(0, 0, 0, 0.1) !important;
+    border-radius: 5px !important;
+    padding-top: 3.5%;
+}
+
+.panel-heading {
+    padding: 10px 6px !important;
+}
+
+.month_pannel {
+    border: none !important;
+}
+
+.month_panel_group {
+    margin-bottom: 10%;
+    margin-bottom: 0% !important;
+}
+
+.month_panel_group .panel {
+    margin-bottom: 3% !important;
+}
+
+.month_tittle>a {
+    padding: 0 !important;
+    letter-spacing: 0 !important;
+    word-spacing: 0 !important;
+    color: #222222 !important;
+    font-weight: 600 !important;
+    font-size: 4.2vw !important;
+    text-transform: capitalize !important;
+}
+
+.calendar_icon {
+    width: 6vw;
+    height: 6vw;
+}
+
+.calendar_container {
+    padding-top: 20%;
+    padding-right: 7.5%;
+    padding-left: 7.5%;
+    padding-bottom: 22%;
+}
+
+.heading {
+    font-weight: 500;
+    font-size: 4.5vw;
+    color: #000000;
+}
+
+.content {
+    font-weight: 400;
+    font-size: 3.5vw;
+    color: #6C6C6C;
+    padding-top: 3%;
+}
+
+.content_container {
+    margin-bottom: 10%;
+}
+
+.faq_panel {
+    border-left: 0 !important;
+    border-top: 0 !important;
+    border-right: 0 !important;
+    border-bottom: 1px solid #CFCFCF !important;
+}
+
+.faq_panel>.panel-heading {
+    background-color: #ffffff !important;
+}
+
+.faq_tittle>a {
+    padding: 0 !important;
+    font-weight: 400 !important;
+    font-size: 3.5vw !important;
+    color: #504D4D !important;
+    text-transform: none !important;
+}
+
+.faq_main_container {
+    background: #FFFFFF;
+    border: 3px solid #E6E6E6;
+    box-sizing: border-box;
+    border-radius: 5px;
+    font-family: 'Roboto' !important;
+}
+
+.faq_heading {
+    font-weight: 600;
+    font-size: 4.5vw;
+    color: #B4241F;
+    text-align: center;
+}
+
+a:focus, a:hover {
+    text-decoration: none !important;
+}
+
+.faq_panel_content {
+    font-weight: 400;
+    font-size: 3.5vw;
+    color: #808080;
+}
+
+ul {
+    padding-left: 4%;
+}
+
+.month-group .panel-heading+.panel-collapse>.list-group, .panel-group .panel-heading+.panel-collapse>.panel-body {
+    border-top: none !important;
+}
+
+.month_panel.panel-default>.panel-heading+.panel-collapse>.panel-body {
+    margin-top: 5%;
+}
+
+.panel-body {
+    padding-left: 3%;
+    padding-right: 3%;
+    padding-top: 1%;
+    padding-bottom: 5%;
+}
+
+.month_panel {
+    border: none !important
+}
+
+.well {
+    padding-top: 5% !important;
+    padding-left: 3% !important;
+    padding-bottom: 5% !important;
+    padding-right: 3% !important;
+    background: #FFFFFF !important;
+    box-shadow: 0px 4px 13px rgba(0, 0, 0, 0.25) !important;
+    border-radius: 6px !important;
+    margin-bottom: 0% !important;
+}
+
+.card_heading {
+    display: block;
+    font-weight: 500;
+    font-size: 4vw;
+    color: #000000;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis !important;
+    max-width: 200px;
+}
+
+.card_date {
+    font-weight: 500;
+    font-size: 3.3vw;
+    color: #6F6A6A;
+    padding-top: 2% !important;
+    margin-right: -10%;
+    margin-left: 2%;
+    margin-bottom: 5%;
+}
+
+div.col-xs-7.col-sm-7.card_date {
+    padding-right: 0 !important;
+    padding-left: 0 !important;
+    padding-bottom: 0 !important;
+}
+
+.card_badge {
+    font-weight: 700 !important;
+    font-size: 2.5vw !important;
+    text-transform: uppercase !important;
+    color: #FFFFFF !important;
+    border-radius: 15px !important;
+    padding-right: 30% !important;
+    padding-top: 9% !important;
+    padding-left: 30% !important;
+    padding-bottom: 9% !important;
+}
+
+.card_arrow {
+    font-size: 7vw;
+    color: #B4241F;
+    margin-top: 55%;
+}
+
+.card_content_container {
+    margin-left: -1%;
+    margin-right: -4%
+}
+
+.card_image {
+    margin-top: 30%;
+    width: 10vw;
+    height: 10vw;
+}
+
+.card_calendar_icon {
+    width: 4vw;
+    height: 4vw;
+}
+
+.loading-img {
+    width: 10%;
+    vertical-align: middle;
+    margin-top: 90%;
+}
+
+.loading {
+    position: fixed;
+    display: block;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    text-align: center;
+    opacity: 0.7;
+    background-color: rgb(236, 234, 234);
+    z-index: 99;
+}
