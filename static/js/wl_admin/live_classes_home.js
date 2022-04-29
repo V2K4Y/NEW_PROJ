@@ -196,11 +196,11 @@ function getScheduledClassesDataHTML(dataset, page_id) {
     return html;
 };
 
-function getAttendeeStudentData(schedule_id, lecture_name){
+function getAttendeeStudentData(live_class_schedule_id, lecture_name){
     let url = "/wl_admin/live_classes";
     let request_ds = {
         action: 'get_attendee_students_data',
-        schedule_id: schedule_id
+        live_class_schedule_id: live_class_schedule_id
     }
     $.post(url, request_ds, function(response){
         if (response.status){
@@ -211,39 +211,28 @@ function getAttendeeStudentData(schedule_id, lecture_name){
             } else {
                 html = "No record available";
             }
-            html = `
-                <div class="modal-header">
-                    <h4 class="modal-title" style="text-decoration : underline;">Lecture Name: ${lecture_name}</h4>
-                    <div style="text-align:right;">
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                            <span aria-hidden="true">&times;</span>
-                        </button>
-                    </div>
-                </div>
-                <div class="modal-body text-center">
-                    <div class="container" style="text-align:left;">${html}</div>
-                </div>`;
-            $('#modal_student_details .modal-content').html(html);
+
+            $('#modal_student_details .modal-body .container').html(html);
+            $('#modal_student_details .modal-title').html(`Lecture Name: ${lecture_name}`);
             $('#modal_student_details').modal();
         } else {
-            generateAlert(false, response.msg)
+            generateAlert(false, response.msg);
         }
     }).fail(function(){
-        alert("Server side error")
+        alert("Server side error");
     })
 }
 
 function generateAttendeeStudentsTableHtml(attendees_data) {
     let table_html = ``;
     $.each(attendees_data, function (index, attendee) {
-        let standard_date_time = getStandardDate(attendee[2])
-        let joinning_time = (new Date(standard_date_time)).toLocaleTimeString([], {hour: 'numeric', minute: 'numeric', hour12: true});
+        let joining_time = (new Date(getStandardDate(attendee[2]))).toLocaleTimeString([], {hour: 'numeric', minute: 'numeric', hour12: true});
         table_html += `
             <tr>
                 <td>${index + 1}</td>
                 <td>${attendee[0]}</td>
                 <td>${attendee[1]}</td>
-                <td>${joinning_time}</td>
+                <td>${joining_time}</td>
             </tr>`;
     });
     table_html = `
