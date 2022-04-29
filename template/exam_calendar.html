@@ -1,0 +1,243 @@
+{% extends base.template %}
+
+{% block head %}
+<title>Exam Calendar 2022 for Competitive Exams</title>
+<meta name="description" content="Check out the dates to the upcoming exams here and strategize your preparation ahead of time. EduGorilla provides exam calendar 2022 for the major upcoming exams like SSC CGL, CDS, UPTET and more."/>
+<link rel="stylesheet" href="{{ static_url('css/exam_calendar.css') }}">
+<script src="{{ static_url('js/exam_calendar.js') }}" defer></script>
+{% end %}
+
+{% block body %}
+<div class="calendar_container" ng-controller="TestDetailsCtrl" ng-init="load()">
+    <div ng-show="ajax_loading" class="loading">
+		<img src="{{ static_url('images/gif/loading.gif') }}" class="loading_img" alt="loading_bar" />
+	</div>
+    <div class="content_container">
+        <div class="row">
+            <div class="col-xs-1 col-sm-1 calendar_icon"> <img src="/static/images/calendar_icon.png" alt="calendar" /></div>
+            <div class="col-md-11 col-lg-11">
+                <h2 class="heading" ng-bind-html="toTrustedHTML(vernacular_static_text_content['blk_1_heading'])"></h2>
+            </div>
+        </div>
+        <p class="content" ng-bind-html="toTrustedHTML(vernacular_static_text_content['blk_1_content'])"><br><br></p>
+    </div>
+    <div class="panel-group month_panel_group" role="tablist" aria-multiselectable="true" ng-repeat="data in month_list">
+        <div class="panel panel-default month_panel"  ng-init="showCaret = false">
+            <div class="panel-heading" role="tab" id="heading{{!$index}}">
+                <div class="panel-title month_tittle" ng-click="renderCalendarData($index,data[0]); showCaret = !showCaret">
+                    <a class="collapsed" role="button" class="accordion-toggle" data-toggle="collapse" href="#collapse{{!$index}}" aria-expanded="false" aria-controls="collapse{{!$index}}">
+                        <span ng-if="data[1] === 1" ng-bind="data[0]+ ' '+ '(' + data[1] + ' ' + 'Exam'+ ')'"></span>
+                        <span ng-if="data[1] > 1" ng-bind="data[0]+ ' '+ '(' + data[1] + ' ' + 'Exams'+ ')'"></span>
+                        <span class="accordion_arrow_months"><i class="fa" ng-class="showCaret ? 'fa-caret-up' : 'fa-caret-down'"></i></span>
+                    </a>
+                </div>
+            </div>
+            <div id="collapse{{!$index}}" ng-class="current_month === data[0] ? '' : 'panel-collapse collapse' " role="tabpanel" aria-labelledby="heading{{!$index}}">
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="col-md-12 col-lg-12 col-xl-12" >
+                            <div class="exam_card_deck" ng-repeat="calendar_data in exam_calendar_data[$index]">
+                                <div class="row">
+                                    <div class="col-xs-2 col-md-2">
+                                        <img ng-src="{{!calendar_data[3]}}" class="card_image" alt="img" />
+                                    </div>
+                                    <div class="col-xs-9 col-md-9 card_content_container">
+                                    <p class="card_heading" ng-bind="calendar_data[1]"></p>
+                                        <div class="row">
+                                            <div class="col-xs-1 col-md-1">
+                                                <img src="/static/images/calendar_icon_mini.png" class="calendar_icon_mini" alt="calendar"/>
+                                            </div>
+                                            <div class="col-xs-7 col-md-7 card_date" ng-if="localDatetimeString(calendar_data[4]) !== localDatetimeString(calendar_data[5])">
+                                                <span ng-bind="localDatetimeString(calendar_data[4]).slice(0,7).replace(',', '')+' '+'-'+' '"></span>
+                                                <span ng-bind="localDatetimeString(calendar_data[5]).replace(',', ' ')"></span>
+                                            </div>
+                                            <div class="col-xs-7 col-md-7 card_date" ng-if="localDatetimeString(calendar_data[4]) === localDatetimeString(calendar_data[5])">
+                                                <span ng-bind="localDatetimeString(calendar_data[4]).replace(',', '')"></span>
+                                            </div>
+                                            <div class="col-xs-3 col-md-3">
+                                                <span class="label label-success card_badge" ng-if="!calendar_data[6]">Confirmed</span>
+                                                <span class="label label-success card_badge" style="background-color:#6D8792;" ng-if="calendar_data[6]">Tentative</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-xs-1 col-md-1">
+                                        <a ng-href="{{!'/tests/'+calendar_data[0]+'/'+calendar_data[2]}}" target="_self">
+                                            <i class='fas fa-chevron-circle-right card_arrow'></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="content_container">
+        <h2 class="heading" ng-bind-html="toTrustedHTML(vernacular_static_text_content['blk_4_heading'])"></h2>
+        <p class="content" ng-bind-html="toTrustedHTML(vernacular_static_text_content['blk_4_content'])"></p>
+    </div>
+    <div class="content_container">
+        <h2 class="heading" ng-bind-html="toTrustedHTML(vernacular_static_text_content['blk_5_heading'])"></h2>
+        <p class="content" ng-bind-html="toTrustedHTML(vernacular_static_text_content['blk_5_content'])"><br><br></p>
+    </div>
+    <div class="faq_main_container">
+        <div class="faq_heading_container">
+            <p class="faq_heading" ng-bind-html="toTrustedHTML(vernacular_static_text_content['faq_heading'])"></p>
+        </div>
+        <div class="panel-group month_panel_group" role="tablist" aria-multiselectable="true">
+            <div class="panel panel-default faq_panel" ng-init="showCaret1 = false" >
+                <div class="panel-heading" role="tab" id="headingone">
+                    <h4 class="panel-title faq_tittle" ng-click="showCaret1 = !showCaret1">
+                        <a class="collapsed" role="button" data-toggle="collapse" href="#collapseone" aria-expanded="false" aria-controls="collapseone">
+                            <span ng-bind-html="toTrustedHTML(vernacular_static_text_content['faq_que_1'])"></span>
+                            <span class="accordion_arrow_faqs"><i class="fa" ng-class="showCaret1 ? 'fa-caret-up' : 'fa-caret-down'" aria-hidden="true"></i></span>
+                        </a>
+                    </h4>
+                </div>
+                <div id="collapseone" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingone">
+                    <div class="panel-body faq_panel_content" ng-bind-html="toTrustedHTML(vernacular_static_text_content['faq_ans_1'])"></div>
+                </div>
+            </div>
+        </div>
+        <div class="panel-group month_panel_group" role="tablist" aria-multiselectable="true">
+            <div class="panel panel-default faq_panel" ng-init="showCaret2 = false">
+                <div class="panel-heading" role="tab" id="headingtwo">
+                    <h4 class="panel-title faq_tittle"  ng-click="showCaret2 = !showCaret2">
+                        <a class="collapsed" role="button" data-toggle="collapse" href="#collapsetwo" aria-expanded="false" aria-controls="collapsetwo">
+                            <span ng-bind-html="toTrustedHTML(vernacular_static_text_content['faq_que_2'])"></span><span>
+                                <span class="accordion_arrow_faqs"><i class="fa" ng-class="showCaret2 ? 'fa-caret-up' : 'fa-caret-down'" aria-hidden="true"></i></span>
+                            </span>
+                        </a>
+                    </h4>
+                </div>
+                <div id="collapsetwo" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingtwo">
+                    <div class="panel-body faq_panel_content" ng-bind-html="toTrustedHTML(vernacular_static_text_content['faq_ans_2'])"></div>
+                </div>
+            </div>
+        </div>
+        <div class="panel-group month_panel_group" role="tablist" aria-multiselectable="true">
+            <div class="panel panel-default faq_panel" ng-init="showCaret3 = false" >
+                <div class="panel-heading" role="tab" id="headingthree">
+                    <h4 class="panel-title faq_tittle" ng-click="showCaret3 = !showCaret3">
+                        <a class="collapsed" role="button" data-toggle="collapse" href="#collapsethree" aria-expanded="false" aria-controls="collapsethree">
+                            <span ng-bind-html="toTrustedHTML(vernacular_static_text_content['faq_que_3'])"></span>
+                            <span class="accordion_arrow_faqs"><i class="fa" ng-class="showCaret3 ? 'fa-caret-up' : 'fa-caret-down'" aria-hidden="true"></i></span>
+                        </a>
+                    </h4>
+                </div>
+                <div id="collapsethree" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingthree">
+                    <div class="panel-body faq_panel_content" ng-bind-html="toTrustedHTML(vernacular_static_text_content['faq_ans_3'])"></div>
+                </div>
+            </div>
+        </div>
+        <div class="panel-group month_panel_group" role="tablist" aria-multiselectable="true">
+            <div class="panel panel-default faq_panel" ng-init="showCaret4 = false" >
+                <div class="panel-heading" role="tab" id="headingfour">
+                    <h4 class="panel-title faq_tittle" ng-click="showCaret4 = !showCaret4">
+                        <a class="collapsed" role="button" data-toggle="collapse" href="#collapsefour" aria-expanded="false" aria-controls="collapsefour">
+                            <span ng-bind-html="toTrustedHTML(vernacular_static_text_content['faq_que_4'])"></span>
+                            <span class="accordion_arrow_faqs"><i class="fa" ng-class="showCaret4 ? 'fa-caret-up' : 'fa-caret-down'" aria-hidden="true"></i></span>
+                        </a>
+                    </h4>
+                </div>
+                <div id="collapsefour" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingfour">
+                    <div class="panel-body faq_panel_content" ng-bind-html="toTrustedHTML(vernacular_static_text_content['faq_ans_4'])"></div>
+                </div>
+            </div>
+        </div>
+        <div class="panel-group month_panel_group" role="tablist" aria-multiselectable="true">
+            <div class="panel panel-default faq_panel" ng-init="showCaret5 = false" >
+                <div class="panel-heading" role="tab" id="headingfive">
+                    <h4 class="panel-title faq_tittle" ng-click="showCaret5 = !showCaret5">
+                        <a class="collapsed" role="button" data-toggle="collapse" href="#collapsefive" aria-expanded="false" aria-controls="collapsefive">
+                            <span ng-bind-html="toTrustedHTML(vernacular_static_text_content['faq_que_5'])"></span>
+                            <span class="accordion_arrow_faqs"><i class="fa" ng-class="showCaret5 ? 'fa-caret-up' : 'fa-caret-down'" aria-hidden="true"></i></span>
+                        </a>
+                    </h4>
+                </div>
+                <div id="collapsefive" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingfive">
+                    <div class="panel-body faq_panel_content" ng-bind-html="toTrustedHTML(vernacular_static_text_content['faq_ans_5'])"></div>
+                </div>
+            </div>
+        </div>
+        <div class="panel-group month_panel_group" role="tablist" aria-multiselectable="true">
+            <div class="panel panel-default faq_panel" ng-init="showCaret6 = false" >
+                <div class="panel-heading" role="tab" id="headingsix">
+                    <h4 class="panel-title faq_tittle" ng-click="showCaret6 = !showCaret6">
+                        <a class="collapsed" role="button" data-toggle="collapse" href="#collapsesix" aria-expanded="false" aria-controls="collapsesix">
+                            <span ng-bind-html="toTrustedHTML(vernacular_static_text_content['faq_que_6'])"></span>
+                            <span class="accordion_arrow_faqs"><i class="fa" ng-class="showCaret6 ? 'fa-caret-up' : 'fa-caret-down'" aria-hidden="true"></i></span>
+                        </a>
+                    </h4>
+                </div>
+                <div id="collapsesix" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingsix">
+                    <div class="panel-body faq_panel_content" ng-bind-html="toTrustedHTML(vernacular_static_text_content['faq_ans_6'])"></div>
+                </div>
+            </div>
+        </div>
+        <div class="panel-group month_panel_group" role="tablist" aria-multiselectable="true">
+            <div class="panel panel-default faq_panel" ng-init="showCaret7 = false" >
+                <div class="panel-heading" role="tab" id="headingseven">
+                    <h4 class="panel-title faq_tittle" ng-click="showCaret7 = !showCaret7">
+                        <a class="collapsed" role="button" data-toggle="collapse" href="#collapseseven" aria-expanded="false" aria-controls="collapseseven">
+                            <span ng-bind-html="toTrustedHTML(vernacular_static_text_content['faq_que_7'])"></span>
+                            <span class="accordion_arrow_faqs"><i class="fa" ng-class="showCaret7 ? 'fa-caret-up' : 'fa-caret-down'" aria-hidden="true"></i></span>
+                        </a>
+                    </h4>
+                </div>
+                <div id="collapseseven" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingseven">
+                    <div class="panel-body faq_panel_content" ng-bind-html="toTrustedHTML(vernacular_static_text_content['faq_ans_7'])"></div>
+                </div>
+            </div>
+        </div>
+        <div class="panel-group month_panel_group" role="tablist" aria-multiselectable="true">
+            <div class="panel panel-default faq_panel" ng-init="showCaret8 = false" >
+                <div class="panel-heading" role="tab" id="headingeight">
+                    <h4 class="panel-title faq_tittle" ng-click="showCaret8 = !showCaret8">
+                        <a class="collapsed" role="button" data-toggle="collapse" href="#collapseeight" aria-expanded="false" aria-controls="collapseeight">
+                            <span ng-bind-html="toTrustedHTML(vernacular_static_text_content['faq_que_8'])"></span>
+                            <span class="accordion_arrow_faqs"><i class="fa" ng-class="showCaret8 ? 'fa-caret-up' : 'fa-caret-down'" aria-hidden="true"></i></span>
+                        </a>
+                    </h4>
+                </div>
+                <div id="collapseeight" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingeight">
+                    <div class="panel-body faq_panel_content" ng-bind-html="toTrustedHTML(vernacular_static_text_content['faq_ans_8'])"></div>
+                </div>
+            </div>
+        </div>
+        <div class="panel-group month_panel_group" role="tablist" aria-multiselectable="true">
+            <div class="panel panel-default faq_panel" ng-init="showCaret9 = false" >
+                <div class="panel-heading" role="tab" id="headingnine">
+                    <h4 class="panel-title faq_tittle" ng-click="showCaret9 = !showCaret9">
+                        <a class="collapsed" role="button" data-toggle="collapse"
+                            href="#collapsenine" aria-expanded="false" aria-controls="collapsenine">
+                            <span ng-bind-html="toTrustedHTML(vernacular_static_text_content['faq_que_9'])"></span>
+                            <span class="accordion_arrow_faqs"><i class="fa" ng-class="showCaret9 ? 'fa-caret-up' : 'fa-caret-down'" aria-hidden="true"></i></span>
+                        </a>
+                    </h4>
+                </div>
+                <div id="collapsenine" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingnine">
+                    <div class="panel-body faq_panel_content" ng-bind-html="toTrustedHTML(vernacular_static_text_content['faq_ans_9'])"></div>
+                </div>
+            </div>
+        </div>
+        <div class="panel-group month_panel_group" role="tablist" aria-multiselectable="true">
+            <div class="panel panel-default faq_panel" ng-init="showCaret10 = false" >
+                <div class="panel-heading" role="tab" id="headingten">
+                    <h4 class="panel-title faq_tittle" ng-click="showCaret10 = !showCaret10">
+                        <a class="collapsed" role="button" data-toggle="collapse" href="#collapseten" aria-expanded="false" aria-controls="collapseten">
+                            <span ng-bind-html="toTrustedHTML(vernacular_static_text_content['faq_que_10'])"></span>
+                            <span class="accordion_arrow_faqs"><i class="fa" ng-class="showCaret10 ? 'fa-caret-up' : 'fa-caret-down'" aria-hidden="true"></i></span>
+                        </a>
+                    </h4>
+                </div>
+                <div id="collapseten" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingten">
+                    <div class="panel-body faq_panel_content" ng-bind-html="toTrustedHTML(vernacular_static_text_content['faq_ans_10'])"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% end %}

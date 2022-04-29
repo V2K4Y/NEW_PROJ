@@ -877,6 +877,12 @@ class ExamCalendar(BaseHandler):
     async def get(self):
         action = self.get_argument('action', None)
 
+        if action is None:
+            if self.isMobile():
+                self.render("mobile/exam_calendar.html", r_data=self.eg_hosttable_meta)
+            else:
+                self.render("exam_calendar.html", r_data=self.eg_hosttable_meta)
+
         if action == 'get_exam_calendar_data':
             target_month = self.get_argument('target_month', None)
             response_ds = {
@@ -926,6 +932,7 @@ class ExamCalendar(BaseHandler):
                 response_ds['month_list'] = [[_['cal_months'].strftime('%b %Y'), _['total_exam']] for _ in db_result_exam_calendar_monthlist]
 
             return self.write_api_response(response_ds)
+
 
 class ExamArticle(BaseHandler):
     async def get(self, url_slug):

@@ -1,0 +1,91 @@
+(function () {
+  TestSeries.config(['$locationProvider', function ($locationProvider) {
+    $locationProvider.html5Mode(true);
+  }]);
+  TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', function ($scope, $sce, $http) {
+    $scope.toTrustedHTML = function (html) {
+      return $sce.trustAsHtml(html);
+    }
+    $scope.month_list = {};
+    $scope.card_data = {};
+    $scope.current_month = {};
+    $scope.target_mnth = {};
+    $scope.exam_calendar_data = {};
+    $scope.vernacular_static_text_content = null;
+    $scope.ajax_loading = true;
+    $scope.load = function () {
+      $scope.getCalendarDetails();
+      getVernacularTextContent(getLanguageCode());
+    }
+
+    $scope.getCalendarDetails = function () {
+      let url = ` /exam_calendar?action=get_exam_calendar_data `;
+      $http.get(url).then(function (response) {
+        $exam_calendar_data = response.data;
+        $scope.month_list = response.data.result.data.month_list;
+        $scope.current_month = response.data.result.data.curr_month;
+        $scope.card_data = response.data.result.data.month_cal;
+        $scope.card_data = response.data.result.data.curr_month_cal;
+        $scope.ajax_loading = false;
+      },
+        function (error) {
+          console.log("Something went wrong! Please try again later!");
+        });
+    }
+
+    // Get text data for different languages from json file to use on page
+    function getVernacularTextContent(lang_code) {
+      let json_file_path = '/static/json/final_static_text_json/exam_calendar_' + lang_code + '.json';
+      $http.get(json_file_path).then(function Success(response) {
+        $scope.vernacular_static_text_content = response.data;
+      },
+        function Error(response) {
+          if (response.status == 404) {
+            getVernacularTextContent("1");
+          }
+        });
+    }
+
+    $scope.localDatetimeString = function (date) {
+      // Generate a user friendly, readable & local time from a string version of standard timestamp
+
+      // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
+      // browser, on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
+      // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
+      // be omitted.
+      date = (date.split('.')[0].replace(/\-/g, ' ') + "UTC");
+      var options = { year: 'numeric', month: 'short', day: 'numeric' };
+      return (new Date(date)).toLocaleDateString("en-US", options);
+
+    }
+
+    $scope.renderCalendarData = function (calendar_index_id, target_month = '') {
+      if (calendar_index_id in $scope.exam_calendar_data) {
+        return;
+      }
+      else {
+        let url = `/exam_calendar?action=get_exam_calendar_data`;
+        if (target_month !== '') {
+          url += `&target_month=${target_month}`;
+          $scope.target_mnth = target_month;
+        }
+        $http.get(url).then(function (response) {
+          $scope.exam_calendar_data[calendar_index_id] = response.data.result.data.month_cal;
+        },
+          function (error) {
+            console.log("Something went wrong! Please try again later!");
+          });
+      }
+    }
+
+    // initialize language code
+    function getLanguageCode() {
+      let languageCode = $.cookie("lang");
+      if (!languageCode) {
+        languageCode = "1";
+      }
+      return languageCode;
+    };
+
+  }]);
+})(angular);
