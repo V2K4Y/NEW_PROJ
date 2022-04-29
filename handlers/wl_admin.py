@@ -10462,16 +10462,16 @@ class LiveClasses(BaseHandler):
                 self.write_api_response("", False, "Something went wrong!")
 
         elif action == 'get_attendee_students_data':
-            schedule_id = int(self.get_body_argument('schedule_id'))
+            live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT EU.user_name, EU.user_email, SCAD.date_created::TEXT
                     FROM eg_zoom_scheduled_class_attendee_data AS SCAD
                     INNER JOIN eg_zoom_scheduled_live_classes AS SLC ON SLC.ID = SCAD.zoom_schedule_id
                     INNER JOIN eg_%s_users AS EU ON EU.ID = SCAD.attendee_user_id
-                    WHERE SLC.ID = $1;
+                    WHERE SLC.ID = $1 AND SLC.origin_wl_id = $2;
                     ''' % self.eg_hosttable_prefix
-                db_result_attendee_data = await connection.fetch(q, schedule_id)
+                db_result_attendee_data = await connection.fetch(q, live_class_schedule_id, self.eg_hosttable_prefix)
             response_attendee_data = [[_['user_name'], _['user_email'], _['date_created']] for _ in db_result_attendee_data]
             return self.write_api_response(response_attendee_data)
 

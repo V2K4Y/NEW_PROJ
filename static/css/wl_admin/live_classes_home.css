@@ -57,3 +57,9 @@ th, td {
     left: 50%;
     transform: translateX(-50%);
 }
+
+/* Modal scrollbar */
+#modal_student_details .modal-body {
+    overflow-y: auto;
+    max-height: 760px;
+}
