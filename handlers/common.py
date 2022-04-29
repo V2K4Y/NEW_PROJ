@@ -1,3 +1,4 @@
+from base64 import urlsafe_b64decode
 import os
 from datetime import datetime, timedelta
 from dateutil import tz
@@ -728,7 +729,8 @@ class PaymentSuccess(BaseHandler):
 class PaymentFailure(BaseHandler):
     @authenticated
     def post(self):
-        self.write("<h1>Damn ! The payment failed miserably.</h1>")
+        furl_digest = self.get_argument('digest', None)
+        self.write("<h1>The payment failed! <a href='%s'>Click here to try again</a></h1>." % urlsafe_b64decode(furl_digest).decode())
 
 ##############################################
 # Used Coupon Analytics

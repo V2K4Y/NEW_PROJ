@@ -5081,8 +5081,10 @@ async def payUmoneyPrePayment(self, txnid, final_package_name, final_amount, use
     else:
         # If not exclusive then use the one defined in .env
         data['key'] = os.getenv('PAYU_MERCHANT_KEY')
+    # When the payment getting failed then this url will help to redirect to the payment page again.
+    furl_digest = urlsafe_b64encode((self.request.headers.get("Referer")).encode()).decode()
     data['surl'] = self.eg_hosttable_meta['fqdn'] + '/payment/gateways/payu'
-    data['furl'] = self.eg_hosttable_meta['fqdn'] + '/payment/failure'
+    data['furl'] = self.eg_hosttable_meta['fqdn'] + '/payment/failure?digest=%s' % furl_digest
     data['service_provider'] = os.getenv('PAYU_SERVICE_PROVIDER')
     data['productinfo'] = final_package_name
     data['firstname'] = user['user_name']
