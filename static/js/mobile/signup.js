@@ -24,6 +24,7 @@
 			"enabled_mymaxacademy": $scope.hostName === "mymaxacademy.com",
 			"enabled_preparationexams":$scope.hostName === "preparationexams.com",
 			"enable_mocktest247": $scope.hostName === "mocktest247.com",
+			"enabled_learnica": $scope.hostName === "learnica.co.in",
 			"enable_ugcnettbr_talentblazer": $scope.hostName === "ugcnettbr.talentblazer.in",
 			"enable_testseries_collegedunia": $scope.hostName === "testseries.collegedunia.com"	
 		}		
@@ -183,6 +184,12 @@
 				}
 				signup_data.custom_fields = custom_fields_data;
 			}
+			if ($scope.client_configurations.enabled_learnica) {
+				custom_fields_data = {
+					class_name: $scope.class_name
+				}
+				signup_data.custom_fields = custom_fields_data;
+			}	
 			if ($scope.client_configurations.enable_ugcnettbr_talentblazer) {
 				custom_fields_data = {
 					state: $("select[name=state] option:selected").text()
