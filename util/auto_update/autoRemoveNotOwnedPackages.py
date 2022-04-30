@@ -949,6 +949,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 # Custom packages based on l2 exams
                 [11901, 11924]
             ]
+        },
+        # sharpglobalschool.in
+        979 : {
+            'allow_only_owned_packs': True,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
         }
     }
 
