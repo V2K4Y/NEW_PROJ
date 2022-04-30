@@ -3029,6 +3029,9 @@ class UserProfileHandler(BaseHandler):
                     if ds_sms_cred_and_templates['sms_template_ids'].get('1'):
                         allow_user_to_update_phone_no = True
             city_or_district_name = meta_dictionary['district'] if meta_dictionary.get('district') else meta_dictionary['city']
+            # Make sure that the order of 'coi_exam_name_enriched' is same as that of 'coi_raw' because the sequence of 'coi_raw' is same as that of user's latest made selecttions and hence needs to be preserved.
+            if coi_exam_name_enriched:
+                coi_exam_name_enriched = sorted(coi_exam_name_enriched, key=lambda x: coi_raw.index(x['l2_id']))
             response_ds = {
                 'name'          : user_meta[0]['user_name'],
                 'qualification' : meta_dictionary['qualification'],
