@@ -24,7 +24,7 @@ const DesktopFeaturedIn = () => {
             {featured_in_images.map((featured_in) => {
                 return (
                     <div className="col-2 featured_in_img">
-                        <img src={featured_in.image} alt='featured in' />
+                        <img src={featured_in.image} width="100%" height="auto" alt='featured in' />
                     </div>
                 );
             })}

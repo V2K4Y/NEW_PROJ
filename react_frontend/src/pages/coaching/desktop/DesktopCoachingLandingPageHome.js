@@ -7,6 +7,7 @@ import DesktopCoachingEducators from './DesktopCoachingEducators'
 import DesktopTestimonial from '../../general_components/desktop/DesktopTestimonial'
 import DesktopCoachingForm from './DesktopCoachingForm'
 import DesktopFooter from '../../general_components/desktop/DesktopFooter'
+import DesktopFeaturedIn from '../../general_components/desktop/DesktopFeaturedIn'
 import { Helmet } from "react-helmet"
 
 const url_query_arg_v = new URLSearchParams(window.location.search).get("v")
@@ -66,6 +67,7 @@ function DesktopCoachingLandingPageHome() {
                 <DesktopExplainedCardShow />
                 <DesktopTestimonial />
                 <DesktopCoachingForm />
+                <DesktopFeaturedIn />
                 <DesktopFooter />
             </div>
         </>

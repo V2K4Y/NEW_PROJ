@@ -4,16 +4,14 @@
 
 .desktop_featured_in_heading {
     color: #F0512C;
-    padding-top: 0.7em;
-    font-size: 2em;
+    font-size: 1.9vw;
     font-weight: 600;
     margin-left: -3%;
-    padding-top: 1em;
-    padding-bottom: 1em;
+    padding-top: 12%;
 }
 
 .featured_in_img {
     background-color: #F7F7F7 !important;
-    padding-top: 1em;
-    padding-bottom: 1em;
+    padding-top: 1%;
+    padding-bottom: 1%;
 }
