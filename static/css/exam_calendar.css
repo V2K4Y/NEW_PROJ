@@ -216,13 +216,12 @@ a:focus, a:hover {
 
 .card_content_container {
     margin-left: -2%;
-    width:290px;
+    width: 290px;
 }
 
 .card_image {
-    margin-top: 30%;
-    width: 10vw;
-    height: 10vw;
+    width: 2.6vw;
+    height: auto;
 }
 
 .card_no_of_exams {
@@ -261,18 +260,21 @@ a:focus, a:hover {
     background-color: rgb(236, 234, 234);
     z-index: 99;
 }
+
 @media only screen and (max-width: 1750px) {
     .card_content_container {
-        width:245px;
+        width: 245px;
     }
-  }
-  @media only screen and (max-width: 1450px) {
+}
+
+@media only screen and (max-width: 1450px) {
     .card_content_container {
-        width:190px;
+        width: 190px;
     }
-  }
-  @media only screen and (max-width: 1620px) {
+}
+
+@media only screen and (max-width: 1620px) {
     .card_content_container {
-        width:150px;
+        width: 150px;
     }
-  }
+}
