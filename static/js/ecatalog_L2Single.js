@@ -631,6 +631,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 				}, 1000);
 			}
 			else {
+				$scope.package_loader_animation = false;
 				$scope.noPackMsg = data.msg;
 			}
 			
