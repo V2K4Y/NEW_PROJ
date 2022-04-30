@@ -332,6 +332,8 @@ function generateTableHTML(filter_data, page_id = 1) {
         additional_html = `<th>Referral Code</th>`;
     } else if (special_client == '812') {
         additional_html = `<th>City</th><th>State</th>`;
+    } else if (special_client == '967') {
+        additional_html = `<th>Coaching Name</th>`;
     } else if (special_client == '953') {
         additional_html = `<th>Class</th>`;
     } else if (special_client == '710') {
@@ -342,7 +344,7 @@ function generateTableHTML(filter_data, page_id = 1) {
     $.each(filter_data, function (index, data) {
         let custom_meta = {};
         let client_td_html = '';
-        if (['189', '479', '558', '550', '707', '710', '812','840', '851', '882','953'].includes(special_client)) {
+        if (['189', '479', '558', '550', '707', '710', '812','840', '851', '882','953','967'].includes(special_client)) {
             let meta_ds = JSON.parse(data[9]);
             if (meta_ds) {
                 meta_ds.forEach(element => {
@@ -392,6 +394,9 @@ function generateTableHTML(filter_data, page_id = 1) {
                 <td>${custom_meta.city || ''}</td>
                 <td>${custom_meta.state || ''}</td>
                 `;
+            } else if (special_client == '967') {
+                client_td_html = `
+                <td>${custom_meta.coaching_name || ''}</td>`;
             } else if (special_client == '953') {
                 client_td_html = `
                 <td>${custom_meta.class_name || ''}</td>
@@ -627,7 +632,7 @@ function getSignupReport() {
             }
             let csvData = csvColumnTitle;
             data.forEach(function(row) {
-                if (['189', '479', '558', '550', '707','710','812', '840', '851', '882', '953'].includes(special_client)) {
+                if (['189', '479', '558', '550', '707','710','812', '840', '851', '882', '953','967'].includes(special_client)) {
                     let meta = {};
                     let meta_ds = JSON.parse(row[4]);
                     if (meta_ds) {
@@ -653,6 +658,8 @@ function getSignupReport() {
                         csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}","${meta.referral_code ? meta.referral_code : ''}"\n`;
                     } else if (special_client == '812') {
                         csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}","${meta.city ? meta.city : ''}","${meta.state ? meta.state : ''}"\n`;
+                    } else if (special_client == '967') {
+                        csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}","${meta.coaching_name ? meta.coaching_name : ''}"\n`;
                     } else if (special_client == '710') {
                         csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}","${meta.state ? meta.state : ''}"\n`;
                     }  else if (special_client == '953') {
