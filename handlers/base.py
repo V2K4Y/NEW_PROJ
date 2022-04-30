@@ -532,10 +532,9 @@ def techTeam(method):
             # Check access level for the logged in user
             # 1         - Shashwat
             # 901       - Kshitij
-            # 1150874   - rbharti
             # 1967132   - Amit
             # 2341860   - Vaibhav
-            if self.current_user in [1, 901, 1150874, 1967132, 2341860]:
+            if self.current_user in [1, 901, 1967132, 2341860]:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper
@@ -566,7 +565,6 @@ def salesTeam(method):
             # 901       - Kshitij
             # 1955      - Vipul Mishra
             # 41385     - Anusar Srivastava
-            # 1150874   - Rohit Kumar Bharti
             # 2944592   - Dheerendra Mishra
             # 3067158   - Shweta Dwivedi
             # 3492911   - Abhishek ratna
@@ -575,7 +573,7 @@ def salesTeam(method):
             # 3845512   - Gitanjali Srivastava 
             # 3916794   - Vishwendra Raghuvanshi
             # 3956386   - Arpita Tripathi
-            if self.current_user in [1, 120, 901, 1955, 41385, 1150874, 2944592, 3067158, 3492911, 3616101, 3812513, 3845512, 3916794, 3956386]:
+            if self.current_user in [1, 120, 901, 1955, 41385, 2944592, 3067158, 3492911, 3616101, 3812513, 3845512, 3916794, 3956386]:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper
@@ -606,8 +604,7 @@ def customerSupport(method):
             # 1955      - Vipul Mishra
             # 448481    - Nidhi Prajapati
             # 709975    - Mudassir Usman
-            # 1150874   - Rohit Kumar Bharti
-            if self.current_user in [1, 901, 1955, 448481, 709975, 1150874]:
+            if self.current_user in [1, 901, 1955, 448481, 709975]:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper
@@ -636,8 +633,7 @@ def contentTeam(method):
             # 1         - Shashwat
             # 901       - Kshitij
             # 124663    - Atif Zaheer Khan
-            # 1150874   - Rohit Kumar Bharti
-            if self.current_user in [1, 901, 124663, 1150874]:
+            if self.current_user in [1, 901, 124663]:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper
