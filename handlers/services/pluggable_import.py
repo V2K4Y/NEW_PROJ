@@ -262,7 +262,7 @@ def create_exams_and_sections_for_exams( file_content ):
 	L4_name = test_name
 	if L4 is None:
 		if hindi_only == False and english_only == False :
-    			L4_name = defined_L4_name
+			L4_name = defined_L4_name
 		if create_defined_L4_name == True:
 			L4_name = defined_L4_name
 		if create_defined_L4_name == False:
@@ -284,20 +284,14 @@ def create_exams_and_sections_for_exams( file_content ):
 	if current_json[ "sectional_timing" ] == True :
 		enable_sectional_timing = True
 	for index_value in all_sections:
-		all_possible_pos_marks_in_section = index_value["positiveMarks"]
-		all_possible_neg_marks_in_section = index_value["negativeMarks"]
-		postive_marks = "0"
-		negative_marks = "0"
-		if type( all_possible_pos_marks_in_section ) is list :
-			postive_marks=",".join( all_possible_pos_marks_in_section )
-			negative_marks=",".join( all_possible_neg_marks_in_section )
-		else :
-			postive_marks=all_possible_pos_marks_in_section
-			negative_marks=all_possible_neg_marks_in_section
-		this_section_data={ "name":index_value[ "sec_name" ], "positiveMarks":postive_marks, "negativeMarks":negative_marks }
+		current_section_data = {
+			"name": index_value[ "sec_name" ],
+			"positiveMarks": index_value["positiveMarks"],
+			"negativeMarks": index_value["negativeMarks"]
+		}
 		if enable_sectional_timing :
-			this_section_data[ "sec_time" ] = index_value[ "sec_time" ]
-		sections.append( this_section_data )
+			current_section_data[ "sec_time" ] = index_value[ "sec_time" ]
+		sections.append(current_section_data)
 		index+=1
 	is_created_ = get_l5_id_from_name( L4, test_name )
 	if is_created_ != -1:
@@ -396,8 +390,8 @@ def glob_read_question( file_content, new_L4_name, new_test_name, base_api_url, 
 				elif answer_type == "input" :
 					correct_option = q_answer[ "q_ans" ]
 				solution = q_answer[ "q_exp" ]
-				positiveMarks = section_questions[ q_index ][ "max_marks" ]
-				negativeMarks = section_questions[ q_index ][ "neg_marks" ]
+				positiveMarks = section_questions[q_index]["max_marks"][0]
+				negativeMarks = section_questions[q_index]["neg_marks"][0]
 				section_default_name = current_section_name[ lang_id ]
 				section_id = get_section_id_from_section_name( L5, section_default_name )
 				# input( "Enter something" )
