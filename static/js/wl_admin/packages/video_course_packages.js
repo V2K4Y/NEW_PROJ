@@ -1208,20 +1208,25 @@ function checkInputFilesType(element){
         return false;
     }
 
-    let inpput_file_obj = $(element)[0];
-    for (let i = 0; i < inpput_file_obj.files.length; ++i) {
-        let file_extention = (inpput_file_obj.files.item(i).name).split('.').pop();
-        if (file_extention !== 'pdf'){
-            alert("Selected wrong file! Only '.pdf' files are allowed.");
-            $(element).val('')
-            return false;
-        }
+    let study_material_object = $(element).prop('files')[0];
+    let file_extention = (study_material_object.name).split('.').pop();
+    if (file_extention !== 'pdf'){
+        alert("Selected wrong file! Only '.pdf' files are allowed.");
+        $(element).val('');
+        return false;
     }
+
+    let study_material_file_size = study_material_object.size / 1024 / 1024;    // Converting file size in MB
+    if (study_material_file_size > 15) {
+        alert('Maximum 15 MB size file is allowed.');
+        $(element).val('');
+        return false;
+    }
+    $(element).prop('disabled', true);
 }
 
 function uploadStudyMaterialFileToDropBox(element, video_id){
     checkInputFilesType(element);
-    $(element).prop('disabled', true);
     let study_material_object = $(element).prop('files')[0];
     if (study_material_object) {
         // Update modal HTML and show it
