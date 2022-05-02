@@ -399,6 +399,15 @@ class AppFeatureAndFeatureStatus(BaseHandler):
                     WHERE GUM.user_id = $1;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 response_ds['live_classes_allotted'] = await connection.fetchval(q, self.current_user) > 0
+
+            if response_ds['ft_show_quizes'] and app_active_l2_id:
+                q = '''
+                    SELECT COUNT(1)
+                    FROM eg_quizes AS EQ
+                    INNER JOIN eg_quiz_meta AS EQM ON EQM.ID = EQ.ID
+                    WHERE EQM.visibility = 9 AND EQ.l2_id = $1;
+                    '''
+                response_ds['ft_show_quizes'] = await connection.fetchval(q, app_active_l2_id) > 0
                 
             if response_ds['ft_allow_live_class_recording'] and app_active_l2_id:
                 # In this case we have intentionally connected video courses with the live classes feature as it's not sure
@@ -413,7 +422,7 @@ class AppFeatureAndFeatureStatus(BaseHandler):
                 response_ds['video_course_id'] = await connection.fetchval(q, self.eg_hosttable_prefix, app_active_l2_id)
                 response_ds['video_course_ids'] = [vdco_id['id'] for vdco_id in await connection.fetch(q, self.eg_hosttable_prefix, app_active_l2_id)]
 
-            if app_active_l2_id and self.eg_hosttable_meta.get('ft_disable_testseries') is None:
+            if self.eg_hosttable_meta.get('ft_disable_testseries') is None and app_active_l2_id:
                 q = '''
                     SELECT COUNT(1) FROM eg_tests AS L5
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
