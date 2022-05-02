@@ -35,7 +35,7 @@ function updatePaymentTable(page_id=1) {
         var html_table = "", html_footer = "";
         if(json_data['paged_results'].length) {
             // Draw paginated data on table
-            html_table = generateTableHTML(json_data['paged_results'], page_id, json_data['priviledge_client']);
+            html_table = generateTableHTML(json_data['paged_results'], page_id, WHITELABEL_PRIVILEDGE_CLIENT);
             // Update pagination numbers with correct URLs
             var no_of_pages = json_data['page_count'];
             if(no_of_pages > 1) {
@@ -142,23 +142,24 @@ function generateTableHTML(filter_data, page_id = null, priviledge_client) {
         let items_html = ``;
         let coupon_html = ``;
         let prices = da[14] != null ? JSON.parse(da[14]).packages_price : {};
-        let item_count = [da[7], da[12], da[13]].filter(Boolean).length;
+        let item_count = [da[7], da[12], da[13], da[15]].filter(Boolean).length;
         let client_earning = 0;
         let amount_transferred = 0;
         let client_earning_html = '';
-        if(priviledge_client && da[14] != null) {
+        if(da[14] != null) {
             // Idea is that even when it's priviledge_client we will not show new style for normal orders (orders having only Testseries) because initially we won't have much orders for PI & Book to justify the overall change of UI.
             // Later when multi-type order will pile-up and the UI doesn't looks good we can do something about it.
             items_html += da[12] != null ? `<li><div style="text-align:left;"><strong>Book:</strong> ${da[12]} ${item_count > 1 ? `&nbsp;(<strong>Price:</strong> &#8377;${prices.book})` : ``}</div></li>` : '';
             items_html += da[13] != null ? `<li><div style="text-align:left;"><strong>P.I:</strong> ${da[13]} ${item_count > 1 ? `&nbsp;(<strong>Price:</strong> &#8377;${prices.pi})` : ``}</div></li>` : '';
             items_html += da[7] != null ? `<li><div style="text-align:left;"><strong>Test Series:</strong> ${da[7]} ${item_count > 1 ? `&nbsp;(<strong>Price:</strong> &#8377;${prices.ts})` : ``}</div> <div class="small text-muted" style="text-align:left;">Validity: ${da[8]} days</div></li>` : '';
+            items_html += da[15] != null ? `<li><div style="text-align:left;"><strong>Video course:</strong> ${da[15]} ${item_count > 1 ? `&nbsp;(<strong>Price:</strong> &#8377;${prices.vdco})` : ``}</div>` : '';
             items_html = `<ul class="mb-0">${items_html}</ul>`;
         } else {
             items_html = `<div>${da[7]}</div><div class="small text-muted">Validity: ${da[8]} days</div>`;
         }
         if (!priviledge_client){
-            if (da[12]) {
-                client_earning = da[12];
+            if (da[16]) {
+                client_earning = da[16];
                 let gateway_routing_charge = parseFloat((client_earning * (0.295 / 100)).toFixed(2));
                 amount_transferred = client_earning - gateway_routing_charge;
             }
