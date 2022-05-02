@@ -106,8 +106,8 @@ def importDoc(session_id , user_cookie , testData):
 		# Create a dict to store data for the current section
 		temp_section = dict()
 		temp_section['sec_name'] = { lang_supported : section_name[idx] }
-		temp_section['positiveMarks'] = [positiveMarks[idx]]
-		temp_section['negativeMarks'] = [negativeMarks[idx]]
+		temp_section['positiveMarks'] = positiveMarks[idx]
+		temp_section['negativeMarks'] = negativeMarks[idx]
 		temp_section['sec_questions'] = list()
 
 		# get all question
@@ -115,8 +115,8 @@ def importDoc(session_id , user_cookie , testData):
 		for question in questions[1:]:
 			temp_sec_question = dict()
 
-			temp_sec_question['max_marks'] = positiveMarks[idx]
-			temp_sec_question['neg_marks'] = negativeMarks[idx]
+			temp_sec_question['max_marks'] = positiveMarks[idx][0]
+			temp_sec_question['neg_marks'] = negativeMarks[idx][0]
 			temp_sec_question['que'] = dict()
 
 			if question == "":

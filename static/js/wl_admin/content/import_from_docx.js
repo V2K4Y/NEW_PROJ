@@ -3,6 +3,7 @@ window.onload = init();
 let SECTION_COUNT = 1;
 
 function init() {
+    initializeSelect2($(`select[name=positive_marks_1], select[name=negative_marks_1]`));
     updateL0("L4");
     $('.card_001').fadeIn(500);
     updateLanguage();
@@ -147,13 +148,13 @@ function addSectionInput() {
             <div class="form-group row positiveMarks">
                 <label class="col-md-3 col-form-label">Section Positive Marks</label>
                 <div class="col-md-9">
-                    <input class="form-control" type="text" name="positiveMarks" required>
+                    <select class="form-control question_marks" type="text" name="positive_marks_${SECTION_COUNT}" required></select>
                 </div>
             </div>
             <div class="form-group row negativeMarks">
                 <label class="col-md-3 col-form-label">Section Negative Marks</label>
                 <div class="col-md-9">
-                    <input class="form-control" type="text" name="negativeMarks" required>
+                    <select class="form-control question_marks" type="text" name="negative_marks_${SECTION_COUNT}" required></select>
                 </div>
             </div>
             <div class="form-group row uploadDocFile">
@@ -164,6 +165,7 @@ function addSectionInput() {
             </div>
         </div>`;
     $('.test_input_card').append(html);
+    initializeSelect2($(`select[name=positive_marks_${SECTION_COUNT}], select[name=negative_marks_${SECTION_COUNT}]`));
     if(SECTION_COUNT > 1) {
         $('#remove_section_btn').show();
     }
@@ -175,6 +177,26 @@ function removeSectionInput() {
     if(SECTION_COUNT === 1) {
         $('#remove_section_btn').hide();
     }
+}
+
+function initializeSelect2(element) {
+    element.select2({               // Initialize Select2
+        tags: true,
+        tokenSeparators: [','],
+        multiple: true,
+        language: {
+            noResults: function() {
+                return "Enter positive decimal numbers only.";
+            }
+        },
+    });
+    $(document).on('keypress', '.select2-search__field', function(event) {
+        $(this).val($(this).val().replace(/[^\.0-9].+/, ""));
+        if((event.which < 48 || event.which > 57) && event.which != 46) {
+            generateAlert(false, "Please enter positive decimal number only.");
+            event.preventDefault();
+        }
+    });
 }
 
 function generateAlert(status, msg) {

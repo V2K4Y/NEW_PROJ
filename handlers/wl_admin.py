@@ -164,24 +164,30 @@ class ImportFromDoc(BaseHandler):
             section_name        = self.get_body_arguments('section_name')
             duration            = self.get_body_argument('duration')
             lang_supported      = self.get_body_argument('lang_supported')
-            positiveMarks       = self.get_body_arguments('positiveMarks')
-            negativeMarks       = self.get_body_arguments('negativeMarks')
             origin_source       = self.get_body_argument('origin_source')
             base_api_url        = self.get_body_argument('base_api_url')
             uploadDocFile       = self.request.files['uploadDocFile']
+            pos_marks_list = []
+            neg_marks_list = []
+            for sec_idx in range(len(section_name)):
+                positiveMarks = self.get_body_arguments('positive_marks_%s' % str(sec_idx + 1))
+                negativeMarks = self.get_body_arguments('negative_marks_%s' % str(sec_idx + 1))
 
-            # Check that correct marks are provided
-            try:
-                for marks in positiveMarks:
-                    max_marks = float(marks)
-                    if max_marks <= 0:
-                        return self.write_api_response("", False, "+ve marks cannot be negative or zero!")
-                for marks in negativeMarks:
-                    neg_marks = float(marks)
-                    if neg_marks < 0:
-                        return self.write_api_response("", False, "-ve marks cannot be negative!")
-            except:
-                return self.write_api_response("", False, "Invalid marking provided!")
+                # Check that correct marks are provided
+                try:
+                    for marks in positiveMarks:
+                        max_marks = float(marks)
+                        if max_marks <= 0:
+                            return self.write_api_response("", False, "+ve marks cannot be negative or zero!")
+                    for marks in negativeMarks:
+                        neg_marks = float(marks)
+                        if neg_marks < 0:
+                            return self.write_api_response("", False, "-ve marks cannot be negative!")
+                except:
+                    return self.write_api_response("", False, "Invalid marking provided!")
+
+                pos_marks_list.append(positiveMarks)
+                neg_marks_list.append(negativeMarks)
 
             finalFname_list, wrong_extension = list(), False
             for idx in range(len(uploadDocFile)):
@@ -232,8 +238,8 @@ class ImportFromDoc(BaseHandler):
                         "section_name" : section_name,
                         "duration" : duration,
                         "lang_supported" : lang_supported,
-                        "positiveMarks" : positiveMarks,
-                        "negativeMarks" : negativeMarks,
+                        "positiveMarks" : pos_marks_list,
+                        "negativeMarks" : neg_marks_list,
                         "origin_source" : origin_source,
                         "docx_file_folder_path" : docx_file_folder_path,
                         "finalFname_list" : finalFname_list,
