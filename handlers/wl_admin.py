@@ -8197,7 +8197,7 @@ class PaymentAnalytics(BaseHandler):
             ###################################################
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT PT.txnid, PT.amount::FLOAT, PT.date_created::TEXT, EU.user_name, EU.user_email, EU.user_phone, EEP.pack_name, EEP.validity::INTEGER, PT.gateway_type, PT.client_earning::FLOAT, XDA.device_name, APP.package_name AS android_package_name, CRR.revenue_relationship_model_code, CRR.revenue_relationship_breakdown, EEP.pack_type
+                    SELECT PT.txnid, PT.amount::FLOAT, PT.date_created::TEXT, EU.user_name, EU.user_email, EU.user_phone, EEP.pack_name, EEP.validity::INTEGER, PT.gateway_type, PT.client_earning::FLOAT, XDA.device_name, APP.package_name AS android_package_name, CRR.revenue_relationship_model_code, CRR.revenue_relationship_breakdown, PT.client_earning_relationship_id, EEP.pack_type
                     FROM eg_%s_payment_transactions AS PT
                     INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
                     INNER JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id
@@ -8208,9 +8208,20 @@ class PaymentAnalytics(BaseHandler):
                     WHERE PT.date_created BETWEEN $1 AND $2 %s
                     ORDER BY PT.date_created DESC
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
-                results = await connection.fetch(q, datetime_start, datetime_end, *optional_q_args)
-            DS = [[_['user_name'], _['user_phone'], _['user_email'], _['pack_name'], _['amount'], _['txnid'], _['date_created'], _['device_name'], _['android_package_name'], _['validity'], _['gateway_type'], _['client_earning'], _['revenue_relationship_model_code'], _['revenue_relationship_breakdown'], _['pack_type']] for _ in results]
-            self.write_api_response(DS)
+                db_result = await connection.fetch(q, datetime_start, datetime_end, *optional_q_args)
+            response_ds = {
+                'meta': dict(),     # key client_earning_relationship_id which holds value as list of revenue_relationship_model_code and revenue_relationship_breakdown
+                'data': []          # [user_name, user_phone, user_email, pack_name, amount, txnid, date_created, device_name, android_package_name, validity, gateway_type, client_earning, client_earning_relationship_id, pack_type]
+            }
+
+            for row in db_result:
+                info = [row['user_name'], row['user_phone'], row['user_email'], row['pack_name'], row['amount'], row['txnid'], row['date_created'], row['device_name'], row['android_package_name'], row['validity'], row['gateway_type'], row['client_earning'], row['client_earning_relationship_id'], row['pack_type']]
+                # Clubbing client relationship into "client_earning_relationship_id" key to reduce request size
+                if row['client_earning_relationship_id'] is not None:
+                    if row['client_earning_relationship_id'] not in response_ds['meta']:
+                        response_ds['meta'][row['client_earning_relationship_id']] = [row['revenue_relationship_model_code'], row['revenue_relationship_breakdown']]
+                response_ds['data'].append(info)
+            self.write_api_response(response_ds)
 
     @userLevel5
     async def post(self):

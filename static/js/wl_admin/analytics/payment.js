@@ -81,7 +81,8 @@ function getPaymentReport() {
     let filename = `payment_report_${report_option_value}.csv`;
     $.getJSON(url, function(response) {
         // Generate payment details CSV file
-        let data = response.result.data;
+        let data = response.result.data.data;
+        let meta = response.result.data.meta;
         let gatewaytype_fullnames = {
             'payu': 'PayU',
             'razor': 'Razorpay',
@@ -90,28 +91,31 @@ function getPaymentReport() {
             '-': '-',
             'COD': 'Cash on delivery'
         };
-        let extra_column_heading = ",Base Price,EduGorilla's Share (As per Revenue Sharing Model),Client Revenue,Payment Gateway Routing Charges (0.295%),Net Commission Transferred";
-        let csvColumnTitle = `Name,Phone,Email,Package Name,TXNID,Date,Payment Gateway,Payment Device,Amount,Gateway Charges (2%),Total Revenue${!WHITELABEL_PRIVILEDGE_CLIENT ? extra_column_heading : ""}\n`;
+        let extra_column_heading = ",Percentage Sharing,Package Base Price,EduGorilla's Share (As per Revenue Sharing Model),Client Revenue,Payment Gateway Routing Charges (0.295%),Net Commission Transferred to the Client's Bank Account";
+        let csvColumnTitle = `Name,Phone,Email,Package Name,TXNID,Date,Payment Gateway,Payment Device,Amount,Payment Gateway Charges (2%),Total Revenue${!WHITELABEL_PRIVILEDGE_CLIENT ? extra_column_heading : ""}\n`;
         let csvData = csvColumnTitle;
         data.forEach(function(row) {
             let gateway_charge = row[4] * 0.02;    // GateWay Charges: 2% of amount
             let overall_revenue = row[4] - gateway_charge.toFixed(2);
             let client_revenue = 0;
             let gateway_routing_charge = 0;
-            let base_price = 0;
+            let base_price = '';
+            let percent_sharing = '';
             let extra_column_data = "";
             if (!WHITELABEL_PRIVILEDGE_CLIENT){
                 if (row[11] !== null){
-                    if (row[12] == 1) {
+                    if (meta[row[12]][0] == 1) {
                         // Base Price sharing model
-                        let base_price_sharing_model_ds = JSON.parse(row[13]);
-                        base_price = base_price_sharing_model_ds[row[14]][String(row[9])];
+                        let base_price_sharing_model_ds = JSON.parse(meta[row[12]][1]);
+                        base_price = base_price_sharing_model_ds[row[13]][String(row[9])];
+                    } else {
+                        percent_sharing = meta[row[12]][1] + ' %';
                     }
                     client_revenue = row[11];
                 }
-                gateway_routing_charge = (client_revenue * (0.295 / 100)).toFixed(2);
+                gateway_routing_charge = parseFloat((client_revenue * (0.295 / 100)).toFixed(2));
                 let eg_revenue = overall_revenue - client_revenue;
-                extra_column_data = `,"${base_price}","${eg_revenue}","${client_revenue}","${gateway_routing_charge}","${client_revenue - gateway_routing_charge}"`;
+                extra_column_data = `,"${percent_sharing}","${base_price}","${eg_revenue}","${client_revenue}","${gateway_routing_charge}","${client_revenue - gateway_routing_charge}"`;
             }
             csvData += `"${row[0]}",${row[1]},${row[2]},"${row[3]}",${row[5]},"${localDatetimeString(row[6])}","${gatewaytype_fullnames[row[10]]}","${deviceNameInterpret(row[7], row[8])}",${row[4]},"${gateway_charge}","${overall_revenue}"${extra_column_data}\n`;
         });
@@ -155,13 +159,11 @@ function generateTableHTML(filter_data, page_id = null, priviledge_client) {
         if (!priviledge_client){
             if (da[12]) {
                 client_earning = da[12];
-                let gateway_routing_charge = client_earning * (0.295 / 100);
-                gateway_routing_charge = Math.round((gateway_routing_charge + Number.EPSILON) * 100) / 100;
+                let gateway_routing_charge = parseFloat((client_earning * (0.295 / 100)).toFixed(2));
                 amount_transferred = client_earning - gateway_routing_charge;
             }
             client_earning_html = `
-                <td>${client_earning}</td>
-                <td>${amount_transferred}</td>`
+                <td>&#8377; ${amount_transferred}</td>`
         }
 
         if(da[11]) {
@@ -197,7 +199,7 @@ function generateTableHTML(filter_data, page_id = null, priviledge_client) {
     let client_revenue_columns = "";
     if (!priviledge_client){
         items_column_name_html = "<th>Package Name</th>";
-        client_revenue_columns = "<th>Revenue Earned</th> <th>Net Comission Transferred</th>";
+        client_revenue_columns = "<th>My Earning</th>";
     }
     html = `
         <div class="col-12 table-responsive">
