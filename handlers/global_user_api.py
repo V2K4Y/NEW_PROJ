@@ -1014,7 +1014,7 @@ class WL_Client_Analytics_Sales(GlobalUser_BaseHandler):
                     # Get payment data in required timeframe
                     date_unit = getDateUnitUsingDaysgap(None, [calibrated_date_range['from_date'], calibrated_date_range['to_date']])
                     q = '''
-                        SELECT date_trunc('%s', PT.date_created at time zone '-05:30')::TEXT AS truncated_date, SUM(PT.sale_amount)::FLOAT AS sale_amount, SUM(PT.client_earning)::FLOAT AS client_earning, COUNT(1)
+                        SELECT date_trunc('%s', PT.date_created at time zone '-05:30')::TEXT AS truncated_date, SUM(PT.sale_amount)::FLOAT AS sale_amount, SUM(PT.client_earning)::FLOAT AS client_earning, SUM(PT.edugorilla_earning)::FLOAT AS edugorilla_earning, COUNT(1)
                         FROM all_wl_client_payment_transactions AS PT
                         LEFT JOIN eg_global_user_assigned_clients AS EGUAC ON EGUAC.origin_wl_id = PT.origin_wl_id
                         %s
@@ -1022,7 +1022,7 @@ class WL_Client_Analytics_Sales(GlobalUser_BaseHandler):
                         ''' % (date_unit,  mod_optional_q)
                     db_result = await connection.fetch(q, *optional_q_args)
             if db_result:
-                graph_data_ds = [(res['truncated_date'], res['sale_amount'], res['count'], res['client_earning']) for res in db_result]
+                graph_data_ds = [(res['truncated_date'], res['sale_amount'], res['count'], res['client_earning'], res['edugorilla_earning']) for res in db_result]
 
             response_ds = {
                 'data': graph_data_ds,

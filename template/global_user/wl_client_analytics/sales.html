@@ -92,11 +92,24 @@
                             <tbody>
                                 <tr>
                                     <td>Total GMV: <span id="total_sales"></span></td>
-                                    <td>Total Client Earnings: <span id="total_earnings"></span></td>
+                                    <td>
+                                        <div>
+                                            Total Client Earnings: <span id="total_client_earnings"></span>
+                                            <button class="btn btn-square btn-link" type="button" data-toggle="tooltip" data-placement="top" data-original-title="GMV - Gateway Charges - EduGorilla Earning (Exclusive of GST)" style="vertical-align: baseline;">
+                                                <i class="fa fa-info-circle fa-lg"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div>
+                                            Total EduGorilla Earnings: <span id="total_edugorilla_earnings"></span>
+                                            <button class="btn btn-square btn-link" type="button" data-toggle="tooltip" data-placement="top" data-original-title="Calculated value in exclusive of GST" style="vertical-align: baseline;">
+                                                <i class="fa fa-info-circle fa-lg"></i>
+                                            </button>
+                                        </div>
+                                    </td>
                                     <td>Total Transactions: <span id="total_volume"></span></td>
                                 </tr>
-                                <tr class="small text-muted">
-                                    <td colspan="3">Earning = Sale - Gateway Charges - EduGorilla Commission</tr></td>
                             </tbody>
                         </table>
                     </div>

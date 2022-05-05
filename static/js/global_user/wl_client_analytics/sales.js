@@ -14,6 +14,8 @@ function init() {
     initializeDateRangePicker();
     loadAllClientNames();
     getTransactionDetails();
+    // Enable the tooltips
+    $('[data-toggle="tooltip"]').tooltip();
 }
 
 
@@ -63,7 +65,7 @@ function getTransactionDetails(page_id=1) {
             let dataset = json_data['data'];
             let unit = json_data['date_unit'];
             let date_format = getDateFormatFromDateUnit(unit);
-            let total_sales = 0, total_earnings=0, total_volume = 0;
+            let total_sales = 0, total_client_earnings=0, total_edugorilla_earnings=0, total_volume = 0;
             let sales_graph_ds = {
                 'amount': [],
                 'volume': [],
@@ -77,13 +79,15 @@ function getTransactionDetails(page_id=1) {
                 sales_graph_ds['volume'].push(data[2]);
                 total_sales += data[1];
                 total_volume += data[2];
-                total_earnings += data[3]
+                total_client_earnings += data[3];
+                total_edugorilla_earnings += data[4];
             });
             // Draw graph
             createGraph(sales_graph_ds, date_format, unit);
             $("#total_sales").html('&#8377;' + total_sales.toLocaleString("en-IN"));
             $("#total_volume").html(total_volume.toLocaleString("en-IN"));
-            $("#total_earnings").html('&#8377;' + total_earnings.toLocaleString("en-IN"));
+            $("#total_client_earnings").html('&#8377;' + total_client_earnings.toLocaleString("en-IN"));
+            $("#total_edugorilla_earnings").html('&#8377;' + total_edugorilla_earnings.toLocaleString("en-IN"));
        });
     }
 
