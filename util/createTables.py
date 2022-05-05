@@ -2582,7 +2582,8 @@ CREATE TABLE all_wl_client_payment_transactions (
     unaccounted_sales NUMERIC(7, 2),
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
-    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
+    UNIQUE(local_primary_key, origin_wl_id)
 );
 '''
 
