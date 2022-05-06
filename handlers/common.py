@@ -693,7 +693,7 @@ class WhitelabelEnquiryLandingPage(BaseHandler):
 
 class WhitelabelEnquiryNewLandingPage(BaseHandler):
     def get(self):
-        self.render("whitelabel_landing_page_new.html", r_data=self.eg_hosttable_meta)
+        self.redirect('https://gibbon.edugorilla.com/')
 
 ##############################################
 # handler for bookquerylanding page
@@ -712,10 +712,7 @@ class BookQueryLandingPage(BaseHandler):
 
 class PromotionalLandingPage(BaseHandler):
     def get(self):
-        if self.isMobile():
-            self.render("mobile/promotional_landing_page.html", r_data=self.eg_hosttable_meta)
-        else:
-            self.render("promotional_landing_page.html", r_data=self.eg_hosttable_meta)
+        self.redirect('/')      # Redirecting to homepage
 
 ##############################################
 # Payment
