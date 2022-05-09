@@ -25,6 +25,7 @@ let url_param = {
     utm_medium: url_all_params.get('utm_medium') ? url_all_params.get('utm_medium') : (window.innerWidth <= 992 ? 'MWeb' : 'Web'),
     utm_source: url_all_params.get('utm_source') ? url_all_params.get('utm_source') : (path_name === '/school' ? ' Gibbon For School' : 'Gibbon LP'),
     utm_campaign: url_all_params.get('utm_campaign') ? url_all_params.get('utm_campaign') : 'Organic Search',
+    utm_affiliate: url_all_params.get('utm_affiliate') ?  url_all_params.get('utm_affiliate'): ""
 }
 class DesktopFormClass extends Component {
     constructor(props) {
@@ -43,6 +44,7 @@ class DesktopFormClass extends Component {
                 Note: "",
                 mx_Role_in_the_School: "",
                 mx_Name_of_your_School: "",
+                mx_Affiliate: url_param.utm_affiliate,
                 SourceMedium: url_param.utm_medium,
                 Source: url_param.utm_source,
                 SourceCampaign: url_param.utm_campaign,
