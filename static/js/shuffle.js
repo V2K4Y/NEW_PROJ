@@ -13,7 +13,9 @@ function getDomainSalt(domain=null) {
         domain += location.hostname;
     }
 
-    var salt = 0, idx, chr, hash="";
+    const date = new Date();
+    domain += date.getMonth()   // Using month number. ( Jan -> 0, Dec -> 11 )
+    let salt = 0, idx, chr, hash="";
     if (domain.length === 0) return salt;
     for (idx = domain.length-1; idx >=0 ; idx--) {
         chr = domain.charCodeAt(idx);
