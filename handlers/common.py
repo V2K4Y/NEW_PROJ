@@ -702,10 +702,16 @@ class BookQueryLandingPage(BaseHandler):
         action = self.get_argument('action', None)
 
         if action == 'book_reward':
-            return self.render('freshdesk_book_reward.html', r_data=self.eg_hosttable_meta)
+            if self.isMobile():
+                self.render("mobile/freshdesk_book_reward.html", r_data=self.eg_hosttable_meta)
+            else:
+                self.render("freshdesk_book_reward.html", r_data=self.eg_hosttable_meta)
             
         elif action == 'raised_query':
-            self.render("freshdesk_book_query.html", r_data=self.eg_hosttable_meta)
+            if self.isMobile():
+                self.render("mobile/freshdesk_book_query.html", r_data=self.eg_hosttable_meta)
+            else:
+                self.render("freshdesk_book_query.html", r_data=self.eg_hosttable_meta)
 
 
 # Handler for promotional landing page

@@ -1,0 +1,112 @@
+{% extends base.template %}
+
+{% block head %}
+<title>Book Query</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<link rel="icon" href="{{ r_data['logo_favicon'] }}" />
+<link rel="stylesheet" href="{{ static_url('css/mobile/freshdesk_book_query.css') }}" />
+{% end %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12" style="padding-top: 20%; padding-bottom: 7%;">
+            <div class="row" style="margin-bottom: 6%;">
+                <div class="col-12 col-md-12 col-lg-12 col-xl-12 text-center">
+                    <h2 class="heading-big">Any Concern?<span style="color: #e12828;"> Raise a Query!</span></h2>
+                </div>
+            </div>
+            <div class="row divi-st" id="lead_form">
+                <div class="col-10 col-md-10 col-lg-10 col-xl-10 p-3 form">
+                    <img id="book_image" style="width:100%;margin:8% 5% 3% 0%" src="{{ static_url('images/whitelabel_enquiry_landing_page/form.png') }}" alt="whitelabel" />
+                    <div class="row divi-st mt-3 mb-3 ml-2 mr-2">
+                        <div class="text_center">
+                            <h1 style="font-size: 6.5vw; font-weight: bold; color: #e12828;" id="book_title"></h1>
+                            <h2 style="font-size: 6vw; font-weight: bold; color: #e12828;" id="book_subtitle"></h2>
+                            <h3 style="font-size: 6vw; font-weight: bold;margin-bottom:-5vw">Fill out the form below <br/> and will get back to you</h3>
+                            <div class="row divi-st">
+                                <div class="col-12"><hr class="hori" /></div>
+                            </div>
+                        </div>
+                    </div>
+                    <form id="whitelabel_enquiry_form" action="/">
+                        <div class="form-row">
+                            <label class="form-group col-md-3 pt-1 qr_form_label" for="name">Full Name: </label>
+                            <div class="form-group col-md-9" style="margin-bottom: 9px;">
+                                <input type="text" name="name" id="name" placeholder="Full Name*" class="form-control forms form-control-lg-mobile" required />
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <label class="form-group col-md-3 pt-1 qr_form_label" for="email">Email Address: </label>
+                            <div class="form-group col-md-9" style="margin-bottom: 9px;">
+                                <input type="email" name="email" id="email" placeholder="Email Address*" class="form-control forms form-control-lg-mobile" required />
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <label class="form-group col-md-3 pt-1 qr_form_label" for="phone">Phone Number: </label>
+                            <div class="form-group col-md-9" style="margin-bottom: 9px;">
+                                <input type="tel" name="phone" id="phone" placeholder="Phone No.*" class="form-control forms form-control-lg-mobile" required />
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <label class="form-group col-md-3 pt-1 qr_form_label" for="test_id">Chapter Name: </label>
+                            <div class="form-group col-md-9" style="margin-bottom: 9px;">
+                                <select class="form-control forms form-control-lg-mobile" name="test_id" id="test_id" placeholder="Select Chapter Name" required></select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <label class="form-group col-md-3 pt-1 qr_form_label" for="question_numbers">Question Number: </label>
+                            <div class="form-group col-md-9" style="margin-bottom: 9px;">
+                                <input type="number" name="question_numbers" id="question_numbers" placeholder="Question Number*" min="1" max="200" oninput="getQuestionString()" class="form-control forms form-control-lg-mobile" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <label class="form-group col-md-3 pt-1 qr_form_label" for="question_numbers">Verify Question: </label>
+                            <div class="form-group col-md-9" style="margin-bottom: 9px;">
+                                <div id="question_string" style="background-color: bisque; border: #1C1C1C 1px solid; border-radius: 3px; padding: 6px; padding: 4%;" aria-colspan="5"></div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <label class="form-group col-md-3 pt-1 qr_form_label" for="book_query_evidence_img">Book Query Evidence Image: </label>
+                            <div class="form-group col-md-9" style="margin-bottom: 9px;">
+                                <input type="file" accept="image/*" name="book_query_evidence_img" id="book_query_evidence_img" class="form-control forms form-control-lg-mobile" onchange="checkImage(event)" required />
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <label class="form-group col-md-3 pt-1 qr_form_label" for="description">Description: </label>
+                            <div class="form-group col-md-9">
+                                <textarea class="form-control form-control-lg-mobile forms" name="description" id="description" cols="30" rows="3" placeholder="Description *" required></textarea>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-12 text_center" style="margin-top: 2%; margin-bottom: 2%;">
+                                <input type="hidden" id="sec_id" name="sec_id" required />
+                                <input type="hidden" id="q_id" name="q_id" required />
+                                <button type="button" class="form-btn" onclick="submitQuery()"> Send Enquiry </button>
+                            </div>
+                        </div>
+                        <input type="submit" style="display: none;">
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+<!-- Alert -->
+<div class="egAlertTop justify-content-center" style="display: none;">
+    <div class="alert alert-dismissible fade show" role="alert">
+        <strong></strong>
+        <!-- "data-dismiss" completley removes the element from the DOM. We need to explicitly hide the alert if we want to show it again. -->
+        <button type="button" class="close" aria-label="Close" onclick="$(this).parent().parent().hide();">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+</div>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
+<script src="{{ static_url('js/freshdesk_book_query.js') }}"></script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+{% end %}

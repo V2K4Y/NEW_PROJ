@@ -42,13 +42,13 @@ function checkImage(event){
 }
 
 function submitQuery() {
-    if(!$('form')[0].checkValidity()) {
-        $('form').find(':submit').click();
+    if(!$('#whitelabel_enquiry_form')[0].checkValidity()) {
+        $('#whitelabel_enquiry_form').find(':submit').click();
         return false;
     }
 
     let url = "/api/v1/gen_freshdesk_ticket?action=book_reward";
-    let formData = new FormData($('form')[0]);
+    let formData = new FormData($('#whitelabel_enquiry_form')[0]);
     formData.set('book_name', `${BOOK_TITLE} ${BOOK_SUBTITLE}`);
     formData.set('book_id', BOOK_ID);
     $.ajax({
