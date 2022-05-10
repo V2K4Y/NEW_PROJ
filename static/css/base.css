@@ -4457,6 +4457,15 @@ div.our-partners > a > span {
   .EgPayment_method {
      margin: 5px 0 0 0;
   }
+  #user_name_header{
+    display: inline-block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis !important;
+    max-width: 150px;
+    margin-bottom: -3%;
+  }
+
   .custom_header {
     filter: invert(100%);
     font-weight: bold;
