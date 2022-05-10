@@ -1,0 +1,102 @@
+{% extends base.template %}
+
+{% block head %}
+	<title>Book Reward Request</title>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+	<link rel="icon" href="{{ r_data['logo_favicon'] }}" />
+	<link rel="stylesheet" href="{{ static_url('css/mobile/freshdesk_book_query.css') }}" />
+{% end %}
+
+{% block body %}
+	<div class="container-fluid">
+        <div class="row">
+			<div class="col-12" style="padding-top: 20%; padding-bottom: 7%;">
+				<div class="row" style="margin-bottom: 6%;">
+					<div class="col-12 col-md-12 col-lg-12 col-xl-12 text-center">
+						<h2 class="heading-big">Impressed?<span style="color: #e12828;"> So let's start!</span></h2>
+					</div>
+				</div>
+				<div class="row divi-st" id="lead_form">
+					<div  class="col-10 col-md-10 col-lg-10 col-xl-10 p-3 form" >
+                                <img id="book_image" style="width:100%;margin:8% 5% 3% 0%" src="{{ static_url('images/whitelabel_enquiry_landing_page/form.png') }}" alt="whitelabel" />
+                            <div class="row divi-st mt-3 mb-3 ml-2 mr-2">
+                                <div class="text_center">
+                                    <h1 style="font-size: 6.5vw; font-weight: bold; color: #e12828;" id="book_title"></h1>
+                                    <h2 style="font-size: 6vw; font-weight: bold; color: #e12828;" id="book_subtitle"></h2>
+                                    <h3 style="font-size: 6vw; font-weight: bold;margin-bottom:-5vw">Fill out the form below <br/> and will get back to you</h3>
+                                    <div class="row divi-st">
+                                        <div class="col-12"><hr class="hori" /></div>
+                                    </div>
+                                </div>
+                            </div>
+						<form id="whitelabel_enquiry_form" action="/">
+							<div class="form-row">
+                                <label class="form-group col-md-3 pt-1 qr_form_label" for="name">Full Name: </label>
+								<div class="form-group col-md-9" style="margin-bottom: 9px;">
+									<input type="text" name="name" id="name" placeholder="Full Name*" class="form-control forms form-control-lg" required />
+								</div>
+                            </div>
+                            <div class="form-row">
+                                <label class="form-group col-md-3 pt-1 qr_form_label" for="email">Email Address: </label>
+								<div class="form-group col-md-9" style="margin-bottom: 9px;">
+									<input type="email" name="email" id="email" placeholder="Email Address*" class="form-control forms form-control-lg" required />
+								</div>
+							</div>
+							<div class="form-row">
+                                <label class="form-group col-md-3 pt-1 qr_form_label" for="phone">Phone Number: </label>
+								<div class="form-group col-md-9" style="margin-bottom: 9px;">
+									<input type="tel" name="phone" id="phone" placeholder="Phone No.*" class="form-control forms form-control-lg" required />
+								</div>
+                            </div>
+                            <div class="form-row">
+                                <label class="form-group col-md-3 pt-1 qr_form_label" for="ecommerce_platform">Ecommerce Platform: </label>
+								<div class="form-group col-md-9" style="margin-bottom: 9px;">
+									<select class="form-control forms form-control-lg" name="ecommerce_platform" id="ecommerce_platform" required>
+                                        <option value="" style="background-color:#DCD9D9;">Choose an Ecommerce Platform</option>
+                                        <option value="Google Play Book" style="text-align: center;">Google Play Book</option>
+                                        <option value="Amazon" style="text-align: center;">Amazon</option>
+                                        <option value="Flipcart" style="text-align: center;">Flipkart</option>
+                                        <option value="Snapdeal" style="text-align: center;">Snapdeal</option>
+                                    </select>                                 
+								</div>
+							</div>
+							<div class="form-row">
+                                <label class="form-group col-md-3 pt-1 qr_form_label" for="review_link">Review Link: </label>
+								<div class="form-group col-md-9" style="margin-bottom: 9px;">
+									<input type="url" name="review_link" id="review_link" placeholder="Review Link" class="form-control forms form-control-lg" />
+								</div>
+                            </div>
+                            <div class="form-row">
+                                <label class="form-group col-md-3 pt-1 qr_form_label" for="review_screenshot">Review Screenshot: </label>
+								<div class="form-group col-md-9" style="margin-bottom: 9px;">
+									<input type="file" accept="image/*" name="review_screenshot" id="review_screenshot" class="form-control forms form-control-lg" onchange="checkImage(event)" required />
+								</div>
+                            </div>
+							<div class="form-row">
+								<div class="form-group col-12 col-md-12 col-lg-12 col-xl-12 text-center" style="margin-top: 2%; margin-bottom: 2%;">
+                                    <input type="submit" style="display: none;" />
+									<button type="button" style="outline: none;" class="form-btn" onclick="submitQuery()"> Send Enquiry </button>
+								</div>
+							</div>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+    </div>
+    <!-- Alert -->
+    <div class="egAlertTop justify-content-center" style="display: none;">
+        <div class="alert alert-dismissible fade show" role="alert">
+            <strong></strong>
+            <!-- "data-dismiss" completley removes the element from the DOM. We need to explicitly hide the alert if we want to show it again. -->
+            <button type="button" class="close" aria-label="Close" onclick="$(this).parent().parent().hide();">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+    </div>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
+    <script src="{{ static_url('js/freshdesk_book_reward.js') }}"></script>
+    {% end %}
+
