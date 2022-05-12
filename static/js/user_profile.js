@@ -97,9 +97,12 @@
         $scope.hostName = $location.host();
         $scope.msg_for_chnage = "";
         $scope.add_phone_no_error = "";
+        $scope.alloted_coupon_data = null;
         $scope.is_live_class_enabled = false;
+        $scope.show_refer_and_earn = false;
 
         $scope.load = function(){
+            showReferAndEarn();
             getVernacularTextContent(getLanguageCode())
             $scope.getAttemptedExams(0);
             $scope.getLiveData();
@@ -424,8 +427,12 @@
                     $scope.userData = response.data.result.data;
                     $rootScope.root_user_data = response.data.result.user;
                     $scope.userName = $scope.userData.name;
+                    $scope.referral_code = $scope.userData.referral_code;
                     $scope.updated_image = $scope.userData.profile_image;
                     $scope.users_test_report_download = $scope.userData.user_test_report_download_option;
+                    if ($scope.userData.alloted_coupon_data) {
+                        $scope.alloted_coupon_data = $scope.userData.alloted_coupon_data;
+                    }
                     for(var i = 0; i < $scope.userData.coi.length; i++){
                         $scope.coiID.coi.push($scope.userData.coi[i][0]);
                         $scope.addRemCOI[$scope.userData.coi[i][0]] = true;
@@ -985,7 +992,19 @@
 				}
             }
         };
-        
+
+        $scope.generateReferralCode = function() {
+            let url = "/api/v2/userprofile?action=generate_referral_code";
+            $.get(url, function(response){
+                if (response.status) {
+                    $scope.referral_code = response.result.data;
+                    $('#generate_referral_code').remove();
+                    $('#referral_code').removeAttr('class');
+                    $('#user_referral_code').html($scope.referral_code);
+                }
+            });
+        };
+
         let set_timer = function(net_time) {
             $scope.interval_count = $interval(function() {
                 if (net_time < 1) {
@@ -1054,6 +1073,19 @@
                 $('#live_class_calendar').html(html_str);
             });
         }
+
+        function showReferAndEarn() {
+			let url = '/api/v1/generic_handler?action=refer_and_earn_feature_status';
+			$.get(url, function(response) {
+				if (response.status) {
+					if(response.result.data){
+						$scope.show_refer_and_earn = true;
+					}
+				}
+			}).fail(function () {
+				alert("Server side error");
+			});
+		}
         
         function getDaysInMonth(year, month) {
             let is_leap_year = (((year % 4 === 0) && (year % 100 !== 0)) || (year % 400 === 0)); 

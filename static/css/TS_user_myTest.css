@@ -87,6 +87,9 @@
 .usrTS_Tab_links.tabLink_Maccount > .tabLink_icon {
   background-position: -9px -219px;
 }
+.usrTS_Tab_links.tab_link_refer_earn > .tabLink_icon {
+  background-position: -9px -316px;
+}
 
 /*.usrTS_Tab_links.tabLink_post:hover > .tabLink_icon,.usrTS_Tab_links.tabLink_post.active > .tabLink_icon{
   background-position: -47px -13px;
@@ -1843,6 +1846,37 @@ p.tsM_dateT {
   font-size:2rem;
   padding-left: 10px;
   padding-right: 10px;
+}
+
+#refer_and_earn_heading_div {
+  background: linear-gradient(#c92627, #f8693d);
+  padding: 20px;
+  height: 10%;
+  margin-bottom: 5%;
+}
+
+#refer_and_earn_heading_div h3, #refer_and_earn_heading_div p {
+  text-align: center;
+  font-family: Roboto Slab;
+  color: #fff;
+}
+
+#refer_and_earn_heading_div h3 {
+  font-size: xxx-large;
+}
+
+#referral_code {
+  border: dashed black;
+  padding: 2px;
+  font-weight:bold;
+  text-align: center;
+}
+
+#available_coupon_div {
+  margin-top: 10px;
+  border: 1px solid #efefef;
+  text-align: center;
+  font-family: Roboto Slab;
 }
 
 * {

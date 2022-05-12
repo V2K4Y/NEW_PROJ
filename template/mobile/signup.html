@@ -221,6 +221,13 @@
 												<option value="Nursery">Nursery</option>
 											</select>
 										</div>
+										<div class="form-group has-error" ng-if="show_refer_and_earn">
+											<div class="referral_code_btn">
+												<input type="text" class="form-control" ng-model="$parent.referrer_code" name="referrer_code" ng-model="$parent.referrer_code" placeholder="Referral Code (Optional)"/>
+												<input type="button" class="btn btn-primary" id="apply_referral_code" ng-click="applyReferralCode();" value="Apply"/>
+											</div>
+											<p id="referral_code_message"></p>
+										</div>
 										<div class="form-group has-error" ng-if="client_configurations.enabled_eepltest">
 											<input type="text" class="form-control" name="referral_code" ng-model="$parent.referral_code" placeholder="Referral Code (Optional)" />
 										</div>
