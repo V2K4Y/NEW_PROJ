@@ -904,3 +904,9 @@ width: 19px;
 .remove_margin_top {
   margin-top: -25px;
 }
+
+.referral_code_btn {
+  display: flex;
+  height: 47px;
+  border-radius: 4px;
+}

@@ -108,6 +108,13 @@
 						<span class="TSfb_text"><span
 								ng-bind="vernacularStaticTextContent['usrTS_tab'][4]"></span></span>
 					</li>
+					<li ng-if="show_refer_and_earn" class="Ts_bottomTab TSfbLink_refer_earn" onclick="openActivity(event, 'refer_and_earn')"
+						ng-click="showFilter = false; hideShowChange();">
+						<span class="TSfb_icon"></span>
+						<span class="TSfb_text">
+							<span ng-bind="vernacularStaticTextContent['usrTS_tab'][5]"></span>
+						</span>
+					</li>
 				</ul>
 			</div>
 			<div class="col-xs-12 col-sm-6 col-md-6 usrMT_centerDiv">
@@ -734,6 +741,37 @@
 							</div>
 						</div>
 					</div>
+					<div ng-if="show_refer_and_earn" id="refer_and_earn" class="usrTS_tab_open">
+						<div class="ts_MT_blog">
+							<div id="refer_and_earn_heading_div">
+								<h3 class="ts_MT_textH" ng-bind="vernacularStaticTextContent['refer_and_earn'][0]"></h3>
+								<p class="ts_MT_Ptext" ng-bind="vernacularStaticTextContent['refer_and_earn'][1]"></p>
+							</div>
+							<div class="ts_MT_content mt-4">
+								<div class="ts_MT_heading" style="border-color: lightgrey; padding-top: 15px;">
+									<div class="overborderheading"></div>
+									<div class="ts_MT_heading">
+										<div id="referral_code" ng-show="referral_code">
+											<span ng-bind="vernacularStaticTextContent['refer_and_earn'][2]"></span>
+											<span id="user_referral_code" ng-bind="referral_code"></span> <i class="fa fa-copy" style="cursor: pointer; font-weight: normal;" onclick="copyReferralCode()"></i>
+										</div>
+										<div id="available_coupon_div" ng-if="alloted_coupon_data.length">
+											<b ng-bind="vernacularStaticTextContent['refer_and_earn'][6]" style="font-size: 20px;"></b>
+											<p style="margin-bottom: 0px;">Coupon Code: <span ng-bind="alloted_coupon_data[0]"></span></p>
+											<p>Discount: <span ng-bind="alloted_coupon_data[1]"></span>%</p>
+										</div>
+										<div id="generate_referral_code" ng-if="!referral_code" style="text-align: center;">
+											<button class="btn btn-success" ng-click="generateReferralCode(this);">Generate Referral Code <i class="fa fa-gift" aria-hidden="true"></i></button>
+										</div>
+										<br>
+										<p style="font-weight:bold;" ng-bind="vernacularStaticTextContent['refer_and_earn'][3]"></p>
+										<p ng-bind="vernacularStaticTextContent['refer_and_earn'][4]"></p>
+										<p ng-bind="vernacularStaticTextContent['refer_and_earn'][5]"></p>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
 				</div>
 			</div>
 			<div class="col-xs-12 col-sm-3 col-md-3 usrMT_RightSide_Bar">
@@ -1034,6 +1072,13 @@
 			reader.readAsDataURL(input.files[0]);
 		}
 	}
+
+	function copyReferralCode() {
+		/* Get the text field */
+		let copied_referral_code = $(user_referral_code).text().replace(/\s+/g, '');
+		navigator.clipboard.writeText(copied_referral_code);
+	}
+
 	//select 2
 	$(document).ready(function () {
 		$('.Userform_select').select2({

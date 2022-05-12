@@ -659,6 +659,8 @@ Currently defined meta_keys
     • clg_name                       - College Name (mandatory for client: 28)
     • login_android_device_data      - Login Device Data (Optinal)
     • District                       - District name(mandatory for client: 550)
+    • referral_code                  - Referral code of the current user
+    • referrer_code                  - Referral code of the user who referred
 '''
 eg_usermeta = '''
 CREATE TABLE eg_%s_usermeta (
@@ -1127,6 +1129,8 @@ Coupon Types:
     ## Type 5 (NO-LOGIN)
         • This is a percent discount type coupon meant for general audience
         • It is applied on combined bundle of ts, pi, and book.
+    ## Type 6
+        • It should be used for refer and earn coupon.
 
 Column details:
     • expiry_date: UTC datetime after which coupon is not valid.

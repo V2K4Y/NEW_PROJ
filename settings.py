@@ -6,7 +6,7 @@ import sys
 import traceback
 import random
 from collections import OrderedDict
-from datetime import datetime
+from datetime import datetime, timedelta
 from os import getenv, makedirs, mkdir, remove
 from os.path import dirname, exists, join, splitext
 from uuid import uuid4
@@ -1145,7 +1145,9 @@ async def insertNewUserInDB(self, user_name, user_email, password, user_phone, x
         'profile_pic': ''
     }
     user_meta_key_value_list = []
+    referrer_code = ""
     if custom_fields_data:
+        referrer_code = custom_fields_data.get('referrer_code')
         supported_custom_fields = getSupportedCustomFieldsInUserSignUp()
         for (key, value) in custom_fields_data.items():
             if key in supported_custom_fields:
@@ -1163,10 +1165,71 @@ async def insertNewUserInDB(self, user_name, user_email, password, user_phone, x
             new_user_data = await connection.fetchrow(q, user_name, user_email, password_hash, user_phone, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'], phone_verified, user_ip_address)
             q = "INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value) VALUES (%s, $1, $2);" % (self.eg_hosttable_prefix, new_user_data['id'])
             await connection.executemany(q, user_meta_key_value_list)
+            if referrer_code:
+                await allotCouponsByReferralCode(self, connection, custom_fields_data['referrer_code'], new_user_data['id'])
     return new_user_data
 
+
+async def allotCouponsByReferralCode(self, connection, referrer_code, current_user_id):
+    '''
+    This function is used to allot the coupon to users using Refer and Earn feature.
+    Conditions to allot couopn:
+        • If referral_code is used for the first time then both referee and referred user get 5% discount.
+        • If referrel_code is already used the referred user will get 5% discount coupon and referee will get 2% increase in their alloted coupon
+    '''
+    q = 'SELECT user_id FROM eg_%s_usermeta WHERE meta_key = $1 AND meta_value = $2;' % self.eg_hosttable_prefix
+    referrer_user_id = await connection.fetchval(q, 'referral_code', referrer_code)
+
+    q = 'SELECT COUNT(1) FROM eg_%s_usermeta WHERE meta_key = $1 AND meta_value = $2;' % self.eg_hosttable_prefix
+    referral_code_use_count = await connection.fetchval(q, 'referrer_code', referrer_code)
+
+    users_to_allot_coupon = [current_user_id]
+    if referral_code_use_count == 1:
+        users_to_allot_coupon.append(referrer_user_id)
+
+    percent_discount = 5
+    coupon_type = 6                             # Coupon type 6 is used for refer and earn.
+    coupon_price = 0                            # Price paid to get this coupon. Irrelevant.
+    total_issueable = 1                         # Can be used this many times
+    max_discount = 0                            # 0 implies not applicable
+    per_user_count = 1                          # How many times a single user can use it
+    expiry_date = (datetime.now() + timedelta(days=90)).replace(tzinfo=tz.gettz('UTC'))
+    min_cart_value = 99
+
+    '''
+    The coupon group which lists the packages on which the current coupon will be applicalble.
+    '1008' is a special coupon group that represents all packages.
+    '''
+    all_packages_coupon_group = '1008'
+
+    for user_id in users_to_allot_coupon:
+        coupon_code = uuid4().hex[:10]              # Maximum Coupon Code length should be 10
+        # Get coupon group id (ID) from coupon group code (group_code)
+        q = "SELECT ID FROM eg_coupon_groups WHERE group_code = $1;"
+        coupongroup_id = await connection.fetchval(q, all_packages_coupon_group)
+        # Get batch_id which is length of table eg_coupons+1
+        q = "SELECT COUNT(1) FROM eg_%s_coupons;" % self.eg_hosttable_prefix
+        coupon_table_length = await connection.fetchval(q)
+        batch_id = coupon_table_length + 1
+
+        q = '''
+            INSERT INTO eg_%s_coupons (coupongroup_id, coupon_type, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, percent_discount, expiry_date, batch_id, alloted_user_id)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12);
+            ''' % self.eg_hosttable_prefix
+        await connection.execute(q, coupongroup_id, coupon_type, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, percent_discount, expiry_date, batch_id, user_id)
+    if referral_code_use_count > 1:
+        percent_discount = percent_discount + (2 * (referral_code_use_count - 1))
+
+        q = '''
+            UPDATE eg_%s_coupons
+            SET percent_discount = $1, expiry_date = $2
+            WHERE alloted_user_id = $3 AND coupongroup_id = $4 AND coupon_type = $5 AND total_issueable = $6;
+            ''' % self.eg_hosttable_prefix
+        await connection.execute(q, percent_discount, expiry_date, referrer_user_id, coupongroup_id, coupon_type, total_issueable)
+
+
 def getSupportedCustomFieldsInUserSignUp(): 
-    supported_custom_fields = ['coaching_name', 'school_college_name', 'course_enrolled_for', 'qualification', 'dob', 'class_name', 'coaching_name', 'father_name', 'state', 'district', 'mother_name', 'referral_code', 'certificate_no', 'city', 'exam_category']
+    supported_custom_fields = ['coaching_name', 'school_college_name', 'course_enrolled_for', 'qualification', 'dob', 'class_name', 'coaching_name', 'father_name', 'state', 'district', 'mother_name', 'referral_code', 'certificate_no', 'city', 'exam_category', 'referral_code', 'referrer_code']
     return supported_custom_fields
 
 

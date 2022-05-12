@@ -11,6 +11,7 @@
 		$scope.showCities = $scope.allStates = $scope.allCities = $scope.all_districts = [];
 		$scope.hostName = $location.host();
 		$scope.vernacularStaticTextContent = null;
+		$scope.show_refer_and_earn = false;
 		//Checking if the client is priveleged client or not
 		$scope.is_priveledged_client = WHITELABEL_PRIVILEDGE_CLIENT;
 		$scope.client_configurations = {
@@ -38,6 +39,7 @@
 			getVernacularTextContent(getLanguageCode());
 			$scope.get_states_cities_districts('states');
 			delete_cookie('gram_hatt_special_user');
+			showReferAndEarn();
 		}
 		$scope.get_states_cities_districts = function (arg) {
 			let req = {method:"GET",url:"/static/json/" + arg + '.json',headers:{'Content-Type':'application/json'}};
@@ -163,6 +165,12 @@
 			if($scope.client_configurations.enabled_eepltest) {
 				custom_fields_data = {
 					referral_code: $scope.referral_code
+				}
+				signup_data.custom_fields = custom_fields_data;
+			}
+			if ($scope.referrer_code){
+				custom_fields_data = {
+					referrer_code: $scope.referrer_code
 				}
 				signup_data.custom_fields = custom_fields_data;
 			}
@@ -403,6 +411,31 @@
 			}
 		}
 
+		$scope.applyReferralCode = function() {
+			$('#apply_referral_code').prop('disabled', true);
+			let url = '/api/v2/auth/signup/st1?action=verify_referrer_code';
+			let referrer_code = $("input[name=referrer_code]").val();
+			if (referrer_code.length != 10){
+				$('#apply_referral_code').prop('disabled', false);
+				$("#referral_code_message").text('Invalid Referral Code!');
+				$("#referral_code_message").css('color', 'red');
+				return false;
+			}
+			let data = {
+				'referrer_code': referrer_code
+			};
+			$.post(url, data, function(response){
+				if (!response.status){
+					$('#apply_referral_code').prop('disabled', false);
+				}
+				$("#referral_code_message").css('color', `${response.status ? 'green' : 'red'}`);
+				$("#referral_code_message").text(response.msg);
+			}).fail(function () {
+				$('#apply_referral_code').prop('disabled', false);
+				alert("Server side error");
+			});
+		}
+
 		// function to decode and get query argument in url based on key, if present
         function getUrlArgument(arg) {
             var vars = {};
@@ -481,6 +514,19 @@
 				languageCode = "1"
 			}
 			return languageCode
+		}
+
+		function showReferAndEarn() {
+			let url = '/api/v1/generic_handler?action=refer_and_earn_feature_status';
+			$.get(url, function(response) {
+				if (response.status) {
+					if(response.result.data){
+						$scope.show_refer_and_earn = true;
+					}
+				}
+			}).fail(function () {
+				alert("Server side error");
+			});
 		}
 	}]);
 })(angular);

@@ -12,6 +12,7 @@
 		$scope.hostName = $location.host();
 		$scope.customFields = {};
 		$scope.vernacularStaticTextContent = null
+		$scope.show_refer_and_earn = false;
 		//Checking if the client is priveleged client or not
 		$scope.is_priveledged_client = WHITELABEL_PRIVILEDGE_CLIENT;
 		$scope.client_configurations = {
@@ -37,6 +38,7 @@
 		$scope.login_signup_image_style = {}
 		$scope.load = function(){
 			getBackgroundImage();
+			showReferAndEarn();
 			function delete_cookie(name) {
                 document.cookie = name +'=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
             }
@@ -133,6 +135,44 @@
 			});
         }
 
+		function showReferAndEarn() {
+			let url = '/api/v1/generic_handler?action=refer_and_earn_feature_status';
+			$.get(url, function(response) {
+				if (response.status) {
+					if(response.result.data){
+						$scope.show_refer_and_earn = true;
+					}
+				}
+			}).fail(function () {
+				alert("Server side error");
+			});
+		}
+
+		$scope.applyReferralCode = function() {
+			$('#apply_referral_code').prop('disabled', true);
+			let url = '/api/v2/auth/signup/st1?action=verify_referrer_code';
+			let referrer_code = $("input[name=referrer_code]").val();
+			if (referrer_code.length != 10){
+				$('#apply_referral_code').prop('disabled', false);
+				$("#referral_code_message").text('Invalid Referral Code!');
+				$("#referral_code_message").css('color', 'red');
+				return false;
+			}
+			let data = {
+				'referrer_code': referrer_code
+			};
+			$.post(url, data, function(response){
+				if (!response.status){
+					$('#apply_referral_code').prop('disabled', false);
+				}
+				$("#referral_code_message").css('color', `${response.status ? 'green' : 'red'}`);
+				$("#referral_code_message").text(response.msg);
+			}).fail(function () {
+				$('#apply_referral_code').prop('disabled', false);
+				alert("Server side error");
+			});
+		}
+
 		function setTaglineTextOnBackgroundImage() {
             let url = '/signup?action=get_login_singup_tag_line';
             let total_exams_count = 0
@@ -140,7 +180,7 @@
 				if (response.status) {
                     response_data = response.result.data
                     if ('tag_line' in response_data){
-                        $('#tag_line').html(response_data['tag_line'])
+                        $('#tag_line').html(response_data['tag_line']);
                     } else{
                         $('#tag_line').html($scope.vernacularStaticTextContent['para_text_1'][0] + response_data['total_exams'] + $scope.vernacularStaticTextContent['para_text_1'][1]);
                     }
@@ -206,6 +246,12 @@
 			if($scope.client_configurations.enabled_eepltest) {
 				custom_fields_data = {
 					referral_code: $scope.referral_code
+				}
+				signup_data.custom_fields = custom_fields_data;
+			}
+			if ($scope.referrer_code){
+				custom_fields_data = {
+					referrer_code: $scope.referrer_code
 				}
 				signup_data.custom_fields = custom_fields_data;
 			}

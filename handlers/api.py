@@ -3011,6 +3011,17 @@ class UserProfileHandler(BaseHandler):
                     if db_res_college_admin:
                         user_test_report_download_option = True
 
+                alloted_coupon_data = list()
+                if meta_dictionary.get('referrer_code') or meta_dictionary.get('referral_code'):
+                    q = '''
+                        SELECT coupon_code, percent_discount::INTEGER
+                        FROM eg_%s_coupons
+                        WHERE coupon_type = $1 AND alloted_user_id = $2;
+                        ''' % self.eg_hosttable_prefix
+                    db_result_alloted_coupon = await connection.fetchrow(q, 6, self.current_user)
+                    if db_result_alloted_coupon:
+                        alloted_coupon_data = [db_result_alloted_coupon['coupon_code'], db_result_alloted_coupon['percent_discount']]
+
                 q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE meta_key = 'sms_cred_and_templates' AND client_id = $1;"
                 db_result_sms_service_data = await connection.fetchval(q, self.eg_hosttable_prefix)
                 allow_user_to_update_phone_no = False
@@ -3031,14 +3042,26 @@ class UserProfileHandler(BaseHandler):
                 'email'         : user_meta[0]['user_email'],
                 'phone'         : user_meta[0]['user_phone'],
                 'phone_verified': user_meta[0]['phone_verified'],
+                'referral_code': meta_dictionary.get('referral_code'),
                 'user_test_report_download_option': user_test_report_download_option,
-                'allow_user_to_update_phone_no' : allow_user_to_update_phone_no
+                'allow_user_to_update_phone_no' : allow_user_to_update_phone_no,
+                'alloted_coupon_data': alloted_coupon_data
             }
             self.write_api_response(response_ds)
 
+        elif action == 'generate_referral_code':
+            referral_code = uuid4().hex[:10].upper()
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    INSERT INTO eg_%s_usermeta(user_id, meta_key, meta_value) 
+                    VALUES ($1, $2, $3);
+                    ''' % self.eg_hosttable_prefix
+                await connection.execute(q, self.current_user, 'referral_code', referral_code)
+            return self.write_api_response(referral_code)
+
         else:
             self.write_api_response("", False, "Invalid request!")
-            
+
 class GetUpdateCOI(BaseHandler):
     '''
     This handler does 2 jobs
@@ -3506,7 +3529,6 @@ class Signup_ST1(BaseHandler):
                                 ''' % self.eg_hosttable_prefix
                             await connection.execute(q, token, otp, full_name, hpassword, email, mobile_no, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
                         self.settings['log'].info(" ## DB_CALL: Inserting temporary session data in eg_signup_temp_session.")
-
                         # Sending OTP / verification link to phone & email
                         msg_args_ds = {'otp': otp, 'name_brand': self.eg_hosttable_meta['name_brand']}
                         await sendSMS(self.settings['pool'], mobile_no, m_type=1, eg_hosttable_prefix=self.eg_hosttable_prefix, msg_args_ds=msg_args_ds)
@@ -3706,6 +3728,17 @@ class Signup_ST1(BaseHandler):
 
             self.auth_data_delete(mode=2)
             return self.write_api_response(1)
+
+        elif action == 'verify_referrer_code':
+            referrer_code = self.get_body_argument('referrer_code')
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT COUNT(1) FROM eg_%s_usermeta WHERE meta_key = $1 AND meta_value = $2;" % self.eg_hosttable_prefix
+                referrer_code_usage_count = await connection.fetchval(q, 'referral_code', referrer_code)
+                if referrer_code_usage_count:
+                    if referrer_code_usage_count == 5:
+                        return self.write_api_response("", False, "Maximum usage of referral code is reached.")
+                    return self.write_api_response("", True, "You are eligibile for upto 60% discount.")
+                return self.write_api_response("", False, "Invalid referral code")
 
 
 class Signup_ST2(BaseHandler):
@@ -4520,7 +4553,7 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, coupon_code, curre
             DS['discount'] = coupon['max_discount']
         else:
             DS['error'] = "Minimum cart value must be %s" % coupon['min_cart_value']
-    elif coupon['coupon_type'] in [3, 4]:
+    elif coupon['coupon_type'] in [3, 4, 6]:
         DS['status'] = True
         DS['discount'] = package['pack_curr_price']
     else:
@@ -7581,6 +7614,12 @@ class GenericHandler(BaseHandler):
                 if db_result_background_image is not None:
                     return self.write_api_response(db_result_background_image)
                 return self.write_api_response('', False, "Background image is not added!")
+
+        elif action == 'refer_and_earn_feature_status':
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
+                db_result_refer_and_earn = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_refer_and_earn')
+                return self.write_api_response(db_result_refer_and_earn)
 
         elif action == "live_class":
             if not self.current_user:

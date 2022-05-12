@@ -79,8 +79,11 @@
         // $scope.upcomingTestsStruct = [[]];
         $scope.msg_for_chnage = "";
         $scope.add_phone_no_error = "";
+        $scope.alloted_coupon_data = null;
+        $scope.show_refer_and_earn = false;
 
         $scope.load = function(){
+            showReferAndEarn();
             getVernacularTextContent(getLanguageCode())
             $scope.getLangs();
             // $scope.ajaxLoading = true;
@@ -287,7 +290,10 @@
                     $scope.userData = response.data.result.data;
                     $scope.userName = $scope.userData.name;
                     $scope.updated_image = $scope.userData.profile_image;
-                    console.log($scope.userData);
+                    $scope.referral_code = $scope.userData.referral_code;
+                    if ($scope.userData.alloted_coupon_data) {
+                        $scope.alloted_coupon_data = $scope.userData.alloted_coupon_data;
+                    }
                     $scope.getCitiesStates();
                     // $scope.getCitiesStates();
                 }
@@ -783,7 +789,32 @@
 				}
             }
         };
-        
+
+        $scope.generateReferralCode = function() {
+            let url = "/api/v2/userprofile?action=generate_referral_code";
+            $.get(url, function(response){
+                if (response.status) {
+                    $scope.referral_code = response.result.data;
+                    $('#generate_referral_code').remove();
+                    $('#referral_code').removeAttr('class');
+                    $('#user_referral_code').html($scope.referral_code);
+                }
+            });
+        };
+
+        function showReferAndEarn() {
+			let url = '/api/v1/generic_handler?action=refer_and_earn_feature_status';
+			$.get(url, function(response) {
+				if (response.status) {
+					if(response.result.data){
+						$scope.show_refer_and_earn = true;
+					}
+				}
+			}).fail(function () {
+				alert("Server side error");
+			});
+		}
+
         let set_timer = function(net_time) {
             $scope.interval_count = $interval(function() {
                 if (net_time < 1) {
