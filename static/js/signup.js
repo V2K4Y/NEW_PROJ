@@ -29,7 +29,8 @@
 			"enabled_learnica": $scope.hostName === "learnica.co.in",
 			"enable_ugcnettbr_talentblazer": $scope.hostName === "ugcnettbr.talentblazer.in",
 			"enable_testseries_collegedunia": $scope.hostName === "testseries.collegedunia.com",
-			"enabled_ambitiousbaba": $scope.hostName === "exam.ambitiousbaba.com"
+			"enabled_ambitiousbaba": $scope.hostName === "exam.ambitiousbaba.com",
+			"enabled_pathprism": $scope.hostName === "pathprism.in"
 		}	
 		
         $scope.hide_text = ["app.onlinepcmb.com", "testseries.iitianschoice.com", "testseries.gameacademy.in"].includes($scope.hostName);
@@ -434,7 +435,7 @@
 					$scope.signup_ = 0;
 				});
 			} else {
-				if ($scope.email != '' && $scope.email != undefined && !$scope.client_configurations.enable_testseries_collegedunia) {
+				if ($scope.email != '' && $scope.email != undefined && !$scope.client_configurations.enable_testseries_collegedunia && !$scope.client_configurations.enabled_pathprism) {
 					$scope.signupVerifyEmail().then(function () {
 						$scope.signup_ = 0;
 					});
