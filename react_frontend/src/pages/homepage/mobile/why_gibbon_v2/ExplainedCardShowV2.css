@@ -1,0 +1,34 @@
+.card_container_v2 {
+    border: none !important;
+    text-align: center;
+    margin-top: 5%;
+    padding-right: 5%;
+    padding-left: 5%;
+}
+
+.card_img_v2 {
+    margin-bottom: 5%;
+}
+
+.card_heading1_v2 {
+    font-size: 5.5vw;
+    color: #F0512C;
+    font-weight: bold;
+    margin-top: 7%;
+}
+
+.card_heading2_v2 {
+    font-style: normal;
+    font-weight: 400;
+    font-size: 4.4vw;
+    text-align: center;
+    color: #000000;
+    margin-top: -3%;
+}
+
+.explained_cardsv2_heading{
+    font-size: 6vw;
+    color: #F0512C;
+    font-weight: 600;
+    text-align: center;
+}

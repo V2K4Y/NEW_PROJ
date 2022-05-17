@@ -1,0 +1,103 @@
+.mobile_book_demo_banner {
+    background: url('../../../assets/mobile_book_demo_background.png') no-repeat;
+    background-size: cover;
+}
+
+.book_demo_heading_container {
+    padding-top: 28%;
+    text-align: center;
+    font-weight: 600;
+    font-size: 8.6vw;
+}
+
+.book_demo_heading_static {
+    color: #000000;
+}
+
+.book_demo_heading_dynamic {
+    color: #F0502E;
+}
+
+.book_demo_top_content {
+    font-weight: 400;
+    font-size: 4.5vw;
+    color: #000000;
+    text-align: center;
+}
+
+.book_demo_underline {
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0) 60%, #FF8E74 50%);
+    border-radius: 15%;
+}
+
+.txt-rotate>.wrap {
+    border-right: 1vw solid #F0502E;
+}
+
+.image_and_card_change_container {
+    margin-top: 4% !important;
+}
+
+.card_col_change_container {
+    padding-top: 4% !important;
+}
+
+.col_chaning_card {
+    border: transparent !important;
+    font-size: 3.2vw;
+    font-weight: 500;
+    color: #404040;
+}
+
+.cards_icons {
+    padding-top: 5% !important;
+    font-size: 4vw !important;
+}
+
+.card-body {
+    padding: 0.5rem 0.5rem !important;
+}
+
+.book_demo_mob_container {
+    align-items: center;
+    margin-bottom: 5%;
+    margin-top: 5%;
+    margin-left: 17%;
+    margin-right: 15%;
+}
+
+.book_demo_mob_text {
+    background: #F0502E;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 5.2vw;
+    color: #FFFFFF !important;
+    text-align: center;
+    padding-top: 4%;
+    padding-bottom: 4%;
+    padding-left: 12%;
+    padding-right: 12%;
+    text-decoration: none !important;
+    border-radius: 6px !important;
+}
+
+.fixed_top_arrow {
+    padding: 4% 1.1%;
+    float: right;
+    text-align: center;
+    color:#FFFFFF;
+    background: linear-gradient(180deg, #F0512C 0%, #B4241F 100%);
+    box-shadow: 1px 8px 8px rgba(0, 0, 0, 0.25);
+    border-radius: 21px;
+    position: fixed;
+    bottom: 2%;
+    right: 2%;
+    z-index: 999;
+    text-decoration: none !important;  
+}
+
+.fixed_top_arrow_icon {
+    font-size: 7vw;
+    color:#FFFFFF;
+    position:sticky !important;
+}
