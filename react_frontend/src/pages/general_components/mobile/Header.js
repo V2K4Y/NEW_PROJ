@@ -19,7 +19,7 @@ function Header() {
             <div className="col-12">
                 <div className="row header">
                     <div className="col-7">
-                        <img src={Logo} width="65%" height="auto" alt="logo" />
+                        <img src={Logo} width="50%" height="auto" alt="logo" />
                     </div>
                     <div className="col-5" onClick={openWhatsapp}>
                         <div className="connect_2 row">
@@ -27,14 +27,14 @@ function Header() {
                                 <img src={Whatsapp} width="85%" height="auto" style={{ marginTop: "0.2em" }} alt="Connect" />
                             </div>
                             <div className="col-9">
-                                <p className='top_content'>TALK TO EXPERTS</p>
-                                <p className='lower_content'>(10 AM to 7 PM)</p>
+                                <div className='top_content'>TALK TO EXPERTS</div>
+                                <div className='lower_content'>(10 AM to 7 PM)</div>
                             </div>
                         </div>
                     </div>
                 </div>
                 <div className="btn-group toggle_button">
-                    <button className="btn btn-sm dropdown-toggle header_dropdown" style={{}} type="button" data-bs-toggle="dropdown" aria-expanded="false" ></button>
+                    <button className="btn btn-sm dropdown-toggle header_dropdown" type="button" data-bs-toggle="dropdown" aria-expanded="false" ></button>
                     <ul className="dropdown-menu">
                         <li onClick={openInstitute} className="toggle_option">Institute</li>
                         <li onClick={openSchool} className="toggle_option">school</li>

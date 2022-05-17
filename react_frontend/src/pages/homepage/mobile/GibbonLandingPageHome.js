@@ -1,12 +1,14 @@
 import { Component } from 'react'
-import GibbonFormContainer from './GibbonFormContainer'
 import Header from '../../general_components/mobile/Header'
-import ScrollerSolution from '../../general_components/mobile/ScrollerSolution'
-import ExplainedCardShow from '../../general_components/mobile/ExplainedCardShow'
-import GibbonFaqContainer from './GibbonFaqContainer'
-import ScrollerTestimonial from '../../general_components/mobile/ScrollerTestimonial'
+import GibbonBookDemo from './GibbonBookDemo'
+import ScrollerSolutionV2 from './ScrollerSolutionV2'
+import FringeBenifits from './FringeBenifits'
+import CoachingEducators from '../../coaching/mobile/CoachingEducators'
 import FeaturedIn from '../../general_components/mobile/FeaturedIn'
-import VedioSection from '../../general_components/mobile/VedioSection'
+import ExplainedCardShowV2 from './why_gibbon_v2/ExplainedCardShowV2'
+import HighestEarners from './highest_earners/HighestEarners'
+import TestimonialV2 from './testimonial_v2/TestimonialV2'
+import GibbonFormContainer from './GibbonFormContainer'
 import Footer from '../../general_components/mobile/Footer'
 import './GibbonLandingPageHome.css'
 import { Helmet } from "react-helmet"
@@ -34,25 +36,17 @@ class GibbonLandingPageHome extends Component {
                     {/* twitter meta end */}
                 </Helmet>
                 <div className="container-fluid home_container">
-                    <div className="row">
-                        <div className="col-12">
-                            <Header />
-                            <GibbonFormContainer />
-                            <ScrollerSolution />
-                            <VedioSection />
-                            <ExplainedCardShow />
-                            <div className="talk_to_expert_container">
-                                <a href="#get_started" style={{ textDecoration: "none" }}>
-                                    <div className="talk_to_expert_text" style={{ marginTop: "23%" }}>Get Started</div>
-                                </a>
-                            </div>
-                            <div className="get_started_text" style={{ textDecoration: "none", fontSize: "7vw", marginTop: "8%" }}>FAQs</div>
-                            <GibbonFaqContainer />
-                            <ScrollerTestimonial />
-                            <FeaturedIn />
-                            <Footer />
-                        </div>
-                    </div>
+                    <Header />
+                    <GibbonBookDemo />
+                    <ScrollerSolutionV2 />
+                    <FringeBenifits />
+                    <CoachingEducators />
+                    <FeaturedIn />
+                    <ExplainedCardShowV2 />
+                    <HighestEarners />
+                    <TestimonialV2 />
+                    <GibbonFormContainer />
+                    <Footer />
                 </div>
             </>
         )

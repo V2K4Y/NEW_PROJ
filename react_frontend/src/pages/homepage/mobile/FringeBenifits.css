@@ -1,0 +1,63 @@
+.fringe_benifits_Container {
+    padding-top: 5%;
+    padding-bottom: 5%;
+    background: linear-gradient(180.34deg, #FFFFFF -25.74%, #F8F7F7 99.71%);
+}
+
+.fringe_benifits_points {
+    padding-bottom: 1.5vw;
+    color: #000000;
+    font-weight: 400;
+    text-align: left;
+}
+
+.fringe_benifits_icon {
+    font-size: 5vw;
+    color: #F0512C;
+    padding-right: 2.5%;
+    padding-left: 5%;
+}
+
+.fringe_benifits_heading {
+    font-size: 5vw;
+    color: #F0512C;
+    font-weight: 600;
+    text-align: center;
+    padding-bottom: 5%;
+}
+
+.get_started_v2_container {
+    background-color: #F0512C;
+    padding-top: 5%;
+    padding-bottom: 7%;
+    margin-top: 6%;
+    text-align: center;
+}
+
+.get_started_v2_heading {
+    color: #FFFFFF;
+    font-weight: 600;
+    font-size: 5vw;
+    padding-bottom: 7%;
+}
+
+.get_started_v2_button_conatiner {
+    background-color: #FFFFFF;
+    border-radius: 54.5px;
+    padding: 6% 6% 6% 12%;
+    text-decoration: none!important;
+}
+
+.get_started_v2_text {
+    color: #F0512C;
+    font-size: 6vw;
+    padding: 3%;
+    font-weight: 500;
+}
+
+.get_started_v2_arrow_icon {
+    background-color: #FFFFFF;
+    color: #F0512C;
+    font-size: 14vw;
+    font-weight: 500;
+}

@@ -1,8 +1,9 @@
 import { Component } from 'react'
 import Form from 'react-bootstrap/Form'
+import Button from 'react-bootstrap/Button'
 import $ from 'jquery'
 import { useNavigate } from 'react-router-dom'
-import './MobileForm.css'
+import './MobileFormV2.css'
 
 const path_name = window.location.pathname
 const url_all_params = new URLSearchParams(window.location.search);
@@ -24,10 +25,10 @@ let url_param = {
     utm_medium: url_all_params.get('utm_medium') ? url_all_params.get('utm_medium') : (window.innerWidth <= 992 ? 'MWeb' : 'Web'),
     utm_source: url_all_params.get('utm_source') ? url_all_params.get('utm_source') : (path_name === '/school' ? ' Gibbon For School' : 'Gibbon LP'),
     utm_campaign: url_all_params.get('utm_campaign') ? url_all_params.get('utm_campaign') : 'Organic Search',
-    utm_affiliate: url_all_params.get('utm_affiliate') ?  url_all_params.get('utm_affiliate'): ""
+    utm_affiliate: url_all_params.get('utm_affiliate') ? url_all_params.get('utm_affiliate') : ""
 }
 
-class MobileFormClass extends Component {
+class MobileFormClassV2 extends Component {
     constructor(props) {
         super(props)
         this.state = {
@@ -96,33 +97,33 @@ class MobileFormClass extends Component {
 
     render() {
         return (
-            <div className="row">
-                <Form onSubmit={this.handleSubmit} className="form_text col-12 " >
+            <div className="row" id="get_started">
+                <Form onSubmit={this.handleSubmit} className="col-12">
                     <Form.Group className="mb-3">
-                        <Form.Label style={{ lineHeight: "0.6em" }} >Name<span className="text-red">*</span></Form.Label>
-                        <Form.Control className="select_menu" name='FirstName' onChange={this.handleInputChange} type="text" required />
-                    </Form.Group>
-                    <Form.Group className="mb-3" >
-                        <Form.Label style={{ lineHeight: "0.6em" }}>Email<span className="text-red">*</span></Form.Label>
-                        <Form.Control className="select_menu" name='EmailAddress' onChange={this.handleInputChange} type="email" required />
-                    </Form.Group>
-                    <Form.Group className="mb-3" >
-                        <Form.Label style={{ lineHeight: "0.6em" }}>Mobile<span className="text-red">*</span></Form.Label>
-                        <Form.Control className="select_menu" name='Mobile' onChange={this.handleInputChange} type="tel" maxLength="10" required />
+                        <Form.Label className="form_label_v2">Name<span className="text-red_v2">*</span></Form.Label>
+                        <Form.Control className="select_menu_v2" name='FirstName' onChange={this.handleInputChange} type="text" required />
                     </Form.Group>
                     <Form.Group className="mb-3">
-                        <Form.Label style={{ lineHeight: "0.6em" }}>
-                            <span style={{ display: path_name === '/school' ? 'none' : 'block' }}>I am <span className="text-red">*</span></span>
-                            <span style={{ display: path_name === '/school' ? 'block' : 'none' }}>Role in the School<span className="text-red">*</span></span>
+                        <Form.Label className="form_label_v2" >Email<span className="text-red_v2">*</span></Form.Label>
+                        <Form.Control className="select_menu_v2" name='EmailAddress' onChange={this.handleInputChange} type="email" required />
+                    </Form.Group>
+                    <Form.Group className="mb-3">
+                        <Form.Label className="form_label_v2" >Mobile<span className="text-red_v2">*</span></Form.Label>
+                        <Form.Control className="select_menu_v2" name='Mobile' onChange={this.handleInputChange} type="tel" maxLength="10" minLength="10" required />
+                    </Form.Group>
+                    <Form.Group className="mb-3">
+                        <Form.Label className="form_label_v2" >
+                            <span style={{ display: path_name === '/school' ? 'none' : 'block' }}>I am <span className="text-red_v2">*</span></span>
+                            <span style={{ display: path_name === '/school' ? 'block' : 'none' }}>Role in the School<span className="text-red_v2">*</span></span>
                         </Form.Label><br />
-                        <select name={jobtitle_select_name}  className="select_menu empty_selected" type="select" required onChange={this.handleInputChange} >
+                        <select name={jobtitle_select_name} className="select_menu_v2 empty_selected" type="select" required onChange={this.handleInputChange} >
                             {jobtitle_select_options.map(jobtitle_select => <option value={jobtitle_select}>{jobtitle_select}</option>)}
                         </select>
                     </Form.Group>
                     <Form.Group style={{ display: path_name === '/school' ? 'none' : 'block' }}>
                         <Form.Group className="mb-2" controlId="formBasicproffesion">
-                            <Form.Label style={{ lineHeight: "0.6em" }}>Interested In<span className="text_red">*</span></Form.Label><br />
-                            <select className="select_menu empty_selected" name='mx_InterestedIn' type="select" onChange={this.handleInputChange} required={path_name === '/school' ? false : true} >
+                            <Form.Label className="form_label_v2" >Interested In<span className="text_red">*</span></Form.Label><br />
+                            <select className="select_menu_v2 empty_selected" name='mx_InterestedIn' type="select" onChange={this.handleInputChange} required={path_name === '/school' ? false : true} >
                                 <option value="Starting Online Education Business">Starting Online Education Business</option>
                                 <option value="Live Classes For Own Institute">Live Classes For Own Institute</option>
                                 <option value="White Label Test Series Portal">White Label Test Series Portal</option>
@@ -130,16 +131,16 @@ class MobileFormClass extends Component {
                             </select>
                         </Form.Group>
                         <Form.Group style={{ marginBottom: "0.5em", display: this.state.form.mx_InterestedIn === 'Other' ? 'block' : 'none' }}>
-                            <Form.Control name="other_interested_in" className="select_menu" type="text" placeholder="Mention your interest" onChange={this.handleInputChange} required={this.state.form.mx_InterestedIn === 'Other' ? true : false} />
+                            <Form.Control name="other_interested_in" className="select_menu_v2" type="text" placeholder="Mention your interest" onChange={this.handleInputChange} required={this.state.form.mx_InterestedIn === 'Other' ? true : false} />
                         </Form.Group>
                     </Form.Group>
                     <Form.Group className="mb-3" style={{ display: path_name === '/school' ? 'none' : 'block' }}>
-                        <Form.Label style={{ lineHeight: "0.6em" }}>City<span className="text-red">*</span></Form.Label>
-                        <Form.Control className="select_menu" name="mx_City" onChange={this.handleInputChange} type="text" required={path_name === '/school' ? false : true} />
+                        <Form.Label className="form_label_v2" >City<span className="text-red_v2">*</span></Form.Label>
+                        <Form.Control className="select_menu_v2" name="mx_City" onChange={this.handleInputChange} type="text" required={path_name === '/school' ? false : true} />
                     </Form.Group>
                     <Form.Group style={{ display: path_name === '/school' ? 'none' : 'block' }}>
                         <Form.Group className="mb-3">
-                            <Form.Label style={{ lineHeight: "0.6em" }}> Do You Have a Coaching Centre?<span className="text-red">*</span></Form.Label>
+                            <Form.Label className="form_label_v2" > Do You Have a Coaching Centre?<span className="text-red_v2">*</span></Form.Label><br />
                             <div className="form-check form-check-inline" name="mx_Do_You_Have_a_Coaching_Centre" >
                                 <input className="form-check-input" type="radio" name="mx_Do_You_Have_a_Coaching_Centre" value="Yes" onChange={this.handleInputChange} required={path_name === '/school' ? false : true} />
                                 <label className="form-check-label" >Yes</label>
@@ -150,21 +151,22 @@ class MobileFormClass extends Component {
                             </div>
                         </Form.Group>
                         <Form.Group className="mb-3" style={{ marginTop: "1em", display: this.state.form.mx_Do_You_Have_a_Coaching_Centre === 'Yes' ? 'block' : 'none' }}>
-                            <Form.Label style={{ lineHeight: "1em", marginTop: "-0.7em" }}>How many students does your coaching centre has?<span className="text-red">*</span></Form.Label>
-                            <Form.Control className="select_menu" name="mx_Number_of_students" onChange={this.handleInputChange} required={this.state.form.mx_Do_You_Have_a_Coaching_Centre === 'Yes' ? true : false} type="number" />
+                            <Form.Label className="form_label_v2" style={{ lineHeight: "1em", marginTop: "-0.7em" }}>How many students does your coaching centre has?<span className="text-red_v2">*</span></Form.Label>
+                            <Form.Control className="select_menu_v2" name="mx_Number_of_students" onChange={this.handleInputChange} required={this.state.form.mx_Do_You_Have_a_Coaching_Centre === 'Yes' ? true : false} type="number" />
                         </Form.Group>
                     </Form.Group>
                     <Form.Group className="mb-3" style={{ display: path_name === '/school' ? 'none' : 'block' }}>
-                        <Form.Label style={{ lineHeight: "0.6em" }}>Remarks</Form.Label><br />
-                        <Form.Control className="select_menu" name="Note" onChange={this.handleInputChange} type="textarea" rows={2} size="sm" />
+                        <Form.Label className="form_label_v2" >Remarks</Form.Label><br />
+                        <Form.Control className="select_menu_v2" name="Note" onChange={this.handleInputChange} type="textarea" rows={2} size="sm" />
                     </Form.Group>
                     <Form.Group className="mb-3" style={{ display: path_name === '/school' ? 'block' : 'none' }}>
-                        <Form.Label style={{ lineHeight: "0.6em" }}>Name of your School<span className="text-red">*</span></Form.Label>
-                        <Form.Control className="select_menu" name="mx_Name_of_your_School" onChange={this.handleInputChange} type="text" required={path_name === '/school' ? true : false} />
+                        <Form.Label className="form_label_v2" >Name of your School<span className="text-red_v2">*</span></Form.Label>
+                        <Form.Control className="select_menu_v2" name="mx_Name_of_your_School" onChange={this.handleInputChange} type="text" required={path_name === '/school' ? true : false} />
                     </Form.Group><br />
-                    <button type="submit" value="submit" className='button1' disabled={this.state.disabled}><span className='button_content1'>Get Details</span></button>
-                    <p className="form_end" style={{ display: path_name === '/school' ? 'none' : 'block' }}>Join 3000+ Happy Brands</p>
-                    <p className="form_end" style={{ display: path_name === '/school' ? 'block' : 'none' }}>Join 3000+ Happy Schools</p>
+                    <Button type="submit" value="submit" className='submit_button_v2' disabled={this.state.disabled}><span className='submit_button_content_v2'>Get Details</span></Button>
+                    <div className="form_end_v2" style={{ display: path_name === '/school' ? 'none' : 'block' }}>Join 3000+ Happy Brands</div>
+                    <div className="form_end_v2" style={{ display: path_name === '/school' ? 'block' : 'none' }}>Join 3000+ Happy Schools</div>
+                    <div className="form_end_tc_v2">By submitting details, you agree to our <a href="https://edugorilla.com/privacy-policy-2/">Terms & Conditions</a>,and<a href="https://edugorilla.com/terms-and-conditions/"> Data Policy</a>. You may receive SMS/Call/Email/WhatsApp from us and can opt-out at any time.</div>
                 </Form>
             </div>
         )
@@ -172,10 +174,10 @@ class MobileFormClass extends Component {
 }
 
 //React Hook "useNavigate" is called in function. React component names must start with an uppercase letter.
-const MobileForm = (props) => {
+const MobileFormV2 = (props) => {
     let navigate = useNavigate();
-    return <MobileFormClass {...props} navigate={navigate} />;
+    return <MobileFormClassV2 {...props} navigate={navigate} />
 };
-export default MobileForm;      
+export default MobileFormV2;
 
 
