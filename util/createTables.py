@@ -3783,17 +3783,53 @@ Stores records of Books
     • book_subtitle                 : Store book subtitle
     • book_volume                   : Store book volume
     • book_lang                     : Store book language
-    • cover_page_data               : Store the data which are used in book cover page
-    • about_the_exam                : Store the Content of About the exam page
+    • cover_page_data
+        Store the data which are used in book cover pages
+            DS:
+            {
+                "after_book_subtitle": <string that comes below the subtitle>,
+                "cover_main_pic_path": <This image is required to generate cover>,
+                "chapter_distribution": <Stores the type of ID eg_l3_tags as type of L3 and its count included in the book>
+                    {
+                        "30": <Mock Test>,
+                        "31": <Sectional Test>,
+                        "32": <Topic-Wise Test>,
+                        "33": <Previous Year Paper>,
+                        "34": <Current Affairs>,
+                        "45": <Practice Test>
+                    },
+                "book_spin_text": <Text that will be printed on spine of the book>,
+                "back_cover_extra_param":<Details about the back cover>
+                    {
+                        "back_cover_code": <Version of back cover 1 or 3 currently in use.>,
+                        "book_ids_for_back_cover_ad": <Used for back_cover_code- 2, takes book ids for advertisement>
+                    }
+            }
+    • about_the_exam
+        Store the Content of About the exam page
+            {
+                "about_us_heading": <Heading for about the exam page>,
+                "about_the_exam": <Details about the exam if available>
+            }
     • l1_name                       : Store the Exam name
     • exam_cutoff                   : Store thr cutoff of the exam
-    • all_img_links                 : Store the all img path which are generated.
-                                        1. Book Front Cover
-                                        2. Book After Front Cover
-                                        3. Book Back Cover
-                                        4. QR Code
-                                        5. Amazon Demand Page
-                                        6. Repro Demand Page
+    • all_img_links
+        Store the all img path which are generated.
+            {
+                1. Book Front Cover
+                2. Book After Front Cover
+                3. Book Back Cover
+                4. QR Code
+                5. Front Cover Image Thumbnail For Kindle
+                6. Cover Page Minified Image
+                7. Copyright Image
+                8. Copyright Image Without Printer Details
+                9. Copyright Minified Image
+                10. Inner Back Page Image
+                11. Back Page Minified Image
+                12. Back Page Image Without Price
+                13. Spine Image
+            }
     • created_files                 : Store List of those files which are generated in Docx format
     • date_created                  : Store the Date in TIMESTAMP Format when book is created
     • status                        : Store the status in numeric format
@@ -3806,12 +3842,12 @@ Stores records of Books
     • book_type                     : Store the type of book. Following are the book type with their Integer Keys:
                                         1. l2_wise     : 1
                                         2. topic_wise  : 2
-    • extra_book_details            : Store the extra book info in json format. For now we have only one key in this json.
-                                        {
-                                            print_solution_in_book: 0 or 1              # Here 0 means we will not print the solution
-                                            print_chapter_article_in_book: 0 or 1       # Here 0 means we will not print the article, basically this key is used only for topic wise book
-                                            copyright_year: <int/None>                  # Store the copyright year in integer format or could be None
-                                        }
+    • extra_book_details            : Store the extra book info in json format.
+        {
+            print_solution_in_book: 0 or 1              # Here 0 means we will not print the solution
+            print_chapter_article_in_book: 0 or 1       # Here 0 means we will not print the article, basically this key is used only for topic wise book
+            copyright_year: <int/None>                  # Store the copyright year in integer format or could be None
+        }
     • origin_book_id_for_cloning    : Store the book id of source book from where we clone the book. Generally this feature will used when we want to create a book without solution 
 '''
 eg_book_details = '''
