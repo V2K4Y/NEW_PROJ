@@ -13,6 +13,9 @@ function Header() {
     let openWhatsapp = () => {
         window.open("https://api.whatsapp.com/send/?phone=+91-7307069083");
     }
+    let openBlogs = () => {
+        window.open("https://gibbon.edugorilla.com/blog");
+    }
 
     return (
         <div className="row">
@@ -38,6 +41,7 @@ function Header() {
                     <ul className="dropdown-menu">
                         <li onClick={openInstitute} className="toggle_option">Institute</li>
                         <li onClick={openSchool} className="toggle_option">school</li>
+                        <li onClick={openBlogs} className="toggle_option">Blog</li>
                     </ul>
                 </div>
             </div>
