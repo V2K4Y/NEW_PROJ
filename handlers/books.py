@@ -1,5 +1,6 @@
 import re
 from os import getenv
+from collections import OrderedDict
 from tornado.web import escape
 
 from . import services
@@ -318,53 +319,125 @@ class ManageBookOperations(BaseHandler):
                 This action is used to get the Book List
                 '''
                 book_status = self.get_argument('book_status', None)
+                book_lang = self.get_argument('book_lang', None)
+                export_book_data = self.get_argument('export_book_data', False)
+                optional_q, optional_q_args = [], []
+                optional_join = ''
                 response_ds = []
-                async with self.settings['pool'].acquire() as connection:
-                    q = '''
-                        SELECT ID, isbn, book_title, book_subtitle, book_volume, edition, orig_price::FLOAT, curr_price::FLOAT, orig_price_hard_cover::FLOAT, curr_price_hard_cover::FLOAT, orig_price_ebook::FLOAT, curr_price_ebook::FLOAT, book_lang, cover_page_data, exam_cutoff::TEXT, all_img_links, date_created::TEXT, status, total_pages_in_book, all_merged_pdf_files, info_last_updated::TEXT, content_last_updated::TEXT 
-                        FROM eg_book_details 
-                        '''
-                    if book_status is not None:
-                        book_status = int(book_status)
-                        q = "%s WHERE status = $1 ORDER BY ID DESC" %(q)
-                        book_list = await connection.fetch(q, book_status)
-                    else:
-                        q = "%s ORDER BY ID DESC" %(q)
-                        book_list = await connection.fetch(q)
+                if book_status:
+                    optional_q.append('EBD.status = $%s' % (len(optional_q_args) + 1))
+                    optional_q_args.append(int(book_status))
+                if book_lang:
+                    optional_q.append('EBD.book_lang = $%s' % (len(optional_q_args) + 1))
+                    optional_q_args.append(int(book_lang))
 
-                for book_row in book_list:
-                    all_merged_pdf_files, all_img_links, cover_page_data = dict(), dict(), dict()
-                    if book_row['all_merged_pdf_files'] not in [None, '']:
-                        all_merged_pdf_files = escape.json_decode(book_row['all_merged_pdf_files'])
-                    if book_row['all_img_links'] not in [None, '']:
-                        all_img_links = escape.json_decode(book_row['all_img_links'])
-                    if book_row['cover_page_data'] not in [None, '']:
-                        cover_page_data = escape.json_decode(book_row['cover_page_data'])
-                    book_details = {
-                        'book_id': book_row['id'],
-                        'isbn': book_row['isbn'],
-                        'book_title': book_row['book_title'],
-                        'book_subtitle': book_row['book_subtitle'],
-                        'book_volume': book_row['book_volume'],
-                        'edition': book_row['edition'],
-                        'orig_price': book_row['orig_price'],
-                        'curr_price': book_row['curr_price'],
-                        'orig_price_hard_cover': book_row['orig_price_hard_cover'],
-                        'curr_price_hard_cover': book_row['curr_price_hard_cover'],
-                        'orig_price_ebook': book_row['orig_price_ebook'],
-                        'curr_price_ebook': book_row['curr_price_ebook'],
-                        'book_lang': book_row['book_lang'],
-                        'cover_page_data': cover_page_data,
-                        'exam_cutoff': book_row['exam_cutoff'],
-                        'all_img_links': all_img_links,
-                        'date_created': book_row['date_created'],
-                        'status': book_row['status'],
-                        'total_pages_in_book': book_row['total_pages_in_book'],
-                        'all_merged_pdf_files': all_merged_pdf_files,
-                        'info_last_updated': book_row['info_last_updated'],
-                        'content_last_updated': book_row['content_last_updated']
+                if export_book_data:
+                    optional_join ='''
+                        INNER JOIN eg_exams AS L2 ON L2.ID = EBD.l2_id
+                        INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                        INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                        '''
+                    conditional_select = ', L0.exam_name AS l0_name, L1.exam_name AS l1_name, EBD.l2_id, L2.exam_name AS l2_name, EBD.test_url'
+                else:
+                    conditional_select = '''
+                        , EBD.book_volume, EBD.orig_price_hard_cover::FLOAT, EBD.curr_price_hard_cover::FLOAT, EBD.orig_price_ebook::FLOAT,
+                        EBD.curr_price_ebook::FLOAT, EBD.exam_cutoff::TEXT, EBD.date_created::TEXT, EBD.all_merged_pdf_files, EBD.info_last_updated::TEXT,
+                        EBD.content_last_updated::TEXT
+                        '''
+                optional_q = ' AND '.join(optional_q)
+                mod_optional_q = "WHERE %s" % optional_q if optional_q else ""
+
+                q = '''
+                    SELECT EBD.ID AS book_id, EBD.isbn, EBD.book_title, EBD.book_subtitle, EBD.edition, EBD.orig_price::FLOAT, EBD.curr_price::FLOAT, EBD.book_lang, EBD.cover_page_data, EBD.all_img_links, EBD.status, EBD.total_pages_in_book %s
+                    FROM eg_book_details AS EBD
+                    %s
+                    %s
+                    ORDER BY EBD.ID DESC;
+                    ''' % (conditional_select, optional_join, mod_optional_q)
+
+                async with self.settings['pool'].acquire() as connection:
+                        book_list = await connection.fetch(q, *optional_q_args)
+
+                        if export_book_data:
+                            q = 'SELECT ID, tag_name_1 FROM eg_l3_tags;'
+                            db_result_l3_tags = await connection.fetch(q)
+
+                if export_book_data:
+                    l3_tag_id_and_name_mapping = {_['id']: _['tag_name_1'] for _ in db_result_l3_tags}
+                    book_status_map = {
+                        '0': 'Not Generated',
+                        '1': 'In Progress',
+                        '2': 'Created',
+                        '3': 'Failed',
+                        '4': 'In Queue'
                     }
-                    response_ds.append(book_details)
+                    for book_details in book_list:
+                        all_img_links = escape.json_decode(book_details['all_img_links'])
+                        cover_page_data = escape.json_decode(book_details['cover_page_data'])
+                        book_lang_full_name = self.settings['languages_supported'][str(book_details['book_lang'])]['fullname']
+                        chapter_distribution = cover_page_data.get('chapter_distribution', {})
+                        book_status = book_status_map[str(book_details['status'])]
+                        cover_page_image_link = 'https://testseriesbooksproject.edugorilla.com/%s' % all_img_links.get('cover_page_image') if all_img_links.get('cover_page_image') else ''
+                        back_page_image_link = 'https://testseriesbooksproject.edugorilla.com/%s' % all_img_links.get('back_page_image_path') if all_img_links.get('back_page_image_path') else ''
+
+                        book_detail = OrderedDict()
+                        book_detail['Book ID'] = book_details['book_id']
+                        book_detail['L0 Name'] = book_details['l0_name']
+                        book_detail['L1 Name'] = book_details['l1_name']
+                        book_detail['L2 ID'] = book_details['l2_id']
+                        book_detail['L2 Name'] = book_details['l2_name']
+                        book_detail['Test Url'] = book_details['test_url']
+                        book_detail['Front Cover'] = cover_page_image_link
+                        book_detail['Back Cover'] = back_page_image_link
+                        book_detail['Book Status'] = book_status
+                        book_detail['Book Language'] = book_lang_full_name
+                        book_detail['ISBN'] = '' if not book_details['isbn'] else book_details['isbn']
+                        book_detail['Book Title'] = '' if not book_details['book_title'] else book_details['book_title']
+                        book_detail['Book Subtitle'] = '' if not book_details['book_subtitle'] else book_details['book_subtitle']
+                        book_detail['After Book Subtitle'] = cover_page_data.get('after_book_subtitle','')
+                        book_detail['Edition'] = book_details['edition']
+                        book_detail['Original Price'] = book_details['orig_price']
+                        book_detail['Current Price'] = book_details['curr_price']
+                        book_detail['Total Pages In Book'] = '' if not book_details['total_pages_in_book'] else book_details['total_pages_in_book']
+
+                        for tag_id in l3_tag_id_and_name_mapping:
+                            book_detail[l3_tag_id_and_name_mapping[tag_id]] = chapter_distribution.get(str(tag_id), 0)
+
+                        response_ds.append(book_detail)
+                else:
+                    for book_row in book_list:
+                        all_merged_pdf_files, all_img_links, cover_page_data = dict(), dict(), dict()
+                        if book_row['all_merged_pdf_files'] not in [None, '']:
+                            all_merged_pdf_files = escape.json_decode(book_row['all_merged_pdf_files'])
+                        if book_row['all_img_links'] not in [None, '']:
+                            all_img_links = escape.json_decode(book_row['all_img_links'])
+                        if book_row['cover_page_data'] not in [None, '']:
+                            cover_page_data = escape.json_decode(book_row['cover_page_data'])
+                        book_details = {
+                            'book_id': book_row['book_id'],
+                            'isbn': book_row['isbn'],
+                            'book_title': book_row['book_title'],
+                            'book_subtitle': book_row['book_subtitle'],
+                            'book_volume': book_row['book_volume'],
+                            'edition': book_row['edition'],
+                            'orig_price': book_row['orig_price'],
+                            'curr_price': book_row['curr_price'],
+                            'orig_price_hard_cover': book_row['orig_price_hard_cover'],
+                            'curr_price_hard_cover': book_row['curr_price_hard_cover'],
+                            'orig_price_ebook': book_row['orig_price_ebook'],
+                            'curr_price_ebook': book_row['curr_price_ebook'],
+                            'book_lang': book_row['book_lang'],
+                            'cover_page_data': cover_page_data,
+                            'exam_cutoff': book_row['exam_cutoff'],
+                            'all_img_links': all_img_links,
+                            'date_created': book_row['date_created'],
+                            'status': book_row['status'],
+                            'total_pages_in_book': book_row['total_pages_in_book'],
+                            'all_merged_pdf_files': all_merged_pdf_files,
+                            'info_last_updated': book_row['info_last_updated'],
+                            'content_last_updated': book_row['content_last_updated']
+                        }
+                        response_ds.append(book_details)
                 return self.write_api_response(response_ds)
 
             elif action == 'get_book_data':
