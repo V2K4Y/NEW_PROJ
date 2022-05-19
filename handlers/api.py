@@ -4532,10 +4532,11 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, coupon_code, curre
                 cart_value = package['pack_curr_price']
                 #############################
 
-    if coupon['coupon_type'] in [1, 5]:
+    if coupon['coupon_type'] in [1, 5, 6]:
         # Below used cart_value variable's value will depend on coupon type.
         # If coupon type is 1, it will be curr_price of the ts_package in the payment.
         # If coupon type is 5, it will be total cart value calculated above for all purchasables.
+        # If coupon type is 6, we will calculate the discount with discount_percentage.
         if coupon['min_cart_value'] <= cart_value:
             DS['status'] = True
             # Round is used to prevent any bad looking number with decimal
