@@ -4136,7 +4136,7 @@ async def getPackageDetails(self, version, L3_id):
             INNER JOIN eg_%s_exam_package_wl_client AS EPWL ON EPWL.ID = EP.ID
             WHERE EP.ID in (SELECT package_id FROM eg_l3_id_package_map WHERE l3_id = $1)
             AND EP.visibility = 9
-            ORDER BY EPWL.pack_name, EP.validity;
+            ORDER BY EPWL.l5_test_count, EPWL.pack_name, EP.validity;
             ''' % self.eg_hosttable_prefix
         db_result_ts_packages = await connection.fetch(q, L3_id)
         self.settings['log'].info(" ## DB_CALL: Getting Pakage information for tagged for L2_id %s." % L3_id)
