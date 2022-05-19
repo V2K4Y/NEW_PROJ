@@ -2,7 +2,7 @@
 
 let LANG_MAP;
 
-window.onload = init();
+window.onload = init;
 
 function init() {
     updateL0();

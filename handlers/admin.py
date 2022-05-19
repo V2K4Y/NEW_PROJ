@@ -1425,14 +1425,14 @@ class AddLanguageToL5(BaseHandler):
     @techTeam
     async def post(self):
         l5_id = self.get_body_argument('L5')
-        lang_code = self.get_body_argument('lang_code')
+        target_lang_code = self.get_body_argument('lang_code')
 
-        #checks
+        # Checks
         if not l5_id.isdigit():
             return self.write_api_response('', False, "Invalid L5 ID")
-        if not lang_code.isdigit():
+        if not target_lang_code.isdigit():
             return self.write_api_response('', False, "Invalid Language Code")
-        #conversion
+        # Conversion
         l5_id = int(l5_id)
 
         async with self.settings['pool'].acquire() as connection:
@@ -1442,52 +1442,53 @@ class AddLanguageToL5(BaseHandler):
                 INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
                 WHERE ET.ID = $1;
                 '''
-            result_test_data = await connection.fetchrow(q, l5_id)
+            db_result_test_data = await connection.fetchrow(q, l5_id)
         
-        if not result_test_data:
-            return self.write_api_response('', False, "L5 not found! l5_id: %s"%(l5_id))
+        if not db_result_test_data:
+            return self.write_api_response('', False, 'L5 not found! l5_id: %s' % (l5_id))
         
-        origin_wl_id = result_test_data['origin_wl_id']
-        lang_supported = escape.json_decode(result_test_data['lang_supported'])
+        origin_wl_id = db_result_test_data['origin_wl_id']
+        lang_supported = escape.json_decode(db_result_test_data['lang_supported'])
 
-        if lang_code in lang_supported:
-            return self. write_api_response('', False, 'This test already supports the selected Language')
+        if target_lang_code in lang_supported:
+            return self.write_api_response('', False, 'This test already supports the selected Language')
 
-        lang_supported.append(lang_code)
+        lang_supported.append(target_lang_code)
+        source_lang_code = lang_supported[0]
 
-        qdata = escape.json_decode(result_test_data['qdata'])
-        answers = escape.json_decode(result_test_data['answer'])
+        qdata = escape.json_decode(db_result_test_data['qdata'])
+        answers = escape.json_decode(db_result_test_data['answer'])
 
         sol_passage = dict()
-        if result_test_data['sol_passage']:
-            sol_passage = escape.json_decode(result_test_data['sol_passage'])
+        if db_result_test_data['sol_passage']:
+            sol_passage = escape.json_decode(db_result_test_data['sol_passage'])
             # Duplicate solution passage level data
             for sec_id in sol_passage:
                 for spid in sol_passage[sec_id]:
-                    sol_passage[sec_id][spid][lang_code] = sol_passage[sec_id][spid][lang_supported[0]]
+                    sol_passage[sec_id][spid][target_lang_code] = sol_passage[sec_id][spid][source_lang_code]
             
         for sec_node in qdata['sec_details']:
             # Duplicate section name
-            sec_node['sec_name'][lang_code] = sec_node['sec_name'][lang_supported[0]]
+            sec_node['sec_name'][target_lang_code] = sec_node['sec_name'][source_lang_code]
 
             # Duplicate passage level data
             if 'passages' in sec_node:
                 for pid in sec_node['passages']:
-                    sec_node['passages'][pid][lang_code] = sec_node['passages'][pid][lang_supported[0]]
+                    sec_node['passages'][pid][target_lang_code] = sec_node['passages'][pid][source_lang_code]
 
             # Duplicate question level data
             for que_node in sec_node['sec_questions']:
                 # Duplicate question
-                existing_que = que_node['que'][lang_supported[0]]
-                que_node['que'][lang_code] = existing_que
+                existing_que = que_node['que'][source_lang_code]
+                que_node['que'][target_lang_code] = existing_que
                 # Duplicate answer
-                existing_ans = answers[sec_node['sec_id']][que_node['qid']][lang_supported[0]]
-                answers[sec_node['sec_id']][que_node['qid']][lang_code] = existing_ans
+                existing_ans = answers[sec_node['sec_id']][que_node['qid']][source_lang_code]
+                answers[sec_node['sec_id']][que_node['qid']][target_lang_code] = existing_ans
 
         qdata = escape.json_encode(qdata)
         answers = escape.json_encode(answers)
 
-        lang_supported = list(set(lang_supported))
+        lang_supported = list(lang_supported)
         lang_supported.sort()
         lang_supported = escape.json_encode(lang_supported)
         sol_passage = escape.json_encode(sol_passage) if sol_passage else None
@@ -1496,14 +1497,12 @@ class AddLanguageToL5(BaseHandler):
             async with connection.transaction():
                 q = "UPDATE eg_tests SET qdata = $1, answer = $2, sol_passage = $3 WHERE ID = $4;"
                 await connection.execute(q, qdata, answers, sol_passage, l5_id)
-
                 q = "UPDATE eg_test_meta SET lang_supported = $1 WHERE ID = $2;"
                 await connection.execute(q, lang_supported, l5_id)
-
                 q = "UPDATE eg_%s_question_quality_check_tracking SET force_recheck = TRUE WHERE test_id = $1;" % origin_wl_id
                 await connection.execute(q, l5_id)
 
-        return self.write_api_response('', True, "Language successfully added")
+        return self.write_api_response('', True, 'Language successfully added')
 
 class TaxonomyDeleteL5(BaseHandler):
     @privdomainauthenticated
