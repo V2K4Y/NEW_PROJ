@@ -73,21 +73,32 @@ async def main():
             # Return if the cron id is not valid
             return
 
+        '''
+        In the below query we need to renew only the accounts described below:
+            Condition: ZAP.is_account_paid IS NOT TRUE
+            Reason   : Renew only the free accounts as the paid accounts don't have the 40 minute limit.
+
+            Condition: SLC.host_join_time < $1 AND host_explicitly_ended_meeting IS NULL
+            Reason   : Renew the free accounts that are close to their expiry time and also that have not been explicitly exited by the host.
+                       The last check is important because when a host has explicitly ended the meeting we don't need to renew it.
+        '''
         q = '''
-            SELECT ID, zoom_account_id, zoom_meeting_id, zoom_meeting_host_email, lecture_name, meeting_scheduled_date, duration_minutes
-            FROM eg_zoom_scheduled_live_classes
-            WHERE zoom_account_id IS NOT NULL AND (host_join_time < $1 AND host_explicitly_ended_meeting IS NULL);
+            SELECT SLC.ID, SLC.zoom_account_id, SLC.zoom_meeting_id, SLC.zoom_meeting_host_email, SLC.lecture_name, SLC.meeting_scheduled_date, SLC.duration_minutes
+            FROM eg_zoom_scheduled_live_classes AS SLC
+            INNER JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.ID = SLC.zoom_account_id
+            WHERE ZAP.is_account_paid IS NOT TRUE AND (SLC.host_join_time < $1 AND SLC.host_explicitly_ended_meeting IS NULL);
             '''
         db_result_active_meeting_schedules_to_update = await connection.fetch(q, datetime_minimum_allowed)
 
     for db_row_active_schedule in db_result_active_meeting_schedules_to_update:
         # Its better to retrieve account at runtime than obtaining all at ones so that our decisions are based only on the latest data
+        # Also when picking up the new account from pool, pick only the free zoom account because paid accounts are reserved for clients those who have been allowed to use it.
         async with pool.acquire() as connection:
             async with connection.transaction():
                 q = '''
                     SELECT ID, zoom_jwt_api_key, zoom_jwt_api_secret, account_email
                     FROM eg_zoom_accounts_pool
-                    WHERE is_meeting_active IS NOT true
+                    WHERE is_meeting_active IS NOT true AND is_account_paid IS NOT TRUE
                     LIMIT 1;
                     '''
                 db_result_free_zoom_account = await connection.fetchrow(q)
