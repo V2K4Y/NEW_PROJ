@@ -718,8 +718,8 @@ new live class comes we pick out an account from this pool which is not currentl
 
     • zoom_meeting_id_before_autorenew
         Whenever an existing zoom meeting gets auto-renewed for any schedule in table "eg_zoom_scheduled_live_classes", we save the
-        details of the old meeting id associated with the zoom account linked with that schedule, in this column "zoom_meeting_id_before_autorenew".
-        Auto-renew logic is written in script "autoRenewLiveZoomMeetingIDNearExpiry.py".
+        details of the old meeting id associated with the zoom account linked in this column. Later it will be used in script "autoFreeZoomAccountsPool",
+        to delete this meeting if the value in column "zoom_meeting_id_autorenewed_date" is beyond a threshold.
 
     • zoom_meeting_id_autorenewed_date
         This column holds the time when the zoom meeting was auto-renewed. This data is important to assist the script "autoFreeZoomAccountsPool.py"
@@ -728,6 +728,14 @@ new live class comes we pick out an account from this pool which is not currentl
     • zoom_user_id
         This column holds the user id of zoom account as retrieved from the zoom user API.
         It is primarily needed to pass onto the android app for pinning the host video at the center.
+
+    • is_account_paid
+        Our accounts pool has paid accunt and free accounts. Depending on the type of subscription of a client, we assign the correct account type to them.
+        Also we have deliberately kept this column and didn't rely indirectly on the value of column "max_concurrent_classes" to conclude whether an account is free/paid,
+        because there can be paid zoom account which allow only 1 concurrent live class.
+
+    • max_participants
+        This holds the maximum participants allowed by the account. Normally free accounts support only 100 members, while some business accounts support 300.
 
 Note: You will also notice some columns like "account_name" and "date_of_birth" which are currently not being used,
       but have still been included as part of the schema to come handy in situations when actual zoom account gets suspended
@@ -743,6 +751,8 @@ CREATE TABLE eg_zoom_accounts_pool (
     zoom_user_id TEXT NOT NULL,
     zoom_jwt_api_key TEXT NOT NULL,
     zoom_jwt_api_secret TEXT NOT NULL,
+    is_account_paid BOOLEAN,
+    max_participants INTEGER NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     is_meeting_active BOOLEAN,
     zoom_meeting_id_before_autorenew TEXT,
@@ -2119,6 +2129,12 @@ Currently below are the defined feature keys:
     • ft_disable_testseries
         Idea:
             Presence of this key in this table would allow client to diable testseries content at their portal.
+
+    • ft_paid_zoom_account_live_class
+        Idea:
+            Presence of this key in this table would make it mandatory to conduct live classes of client with only paid account.
+            Also the meta value of this key holds the number of participants that is allowed for the client.
+            Based on its meta-value the right paid account will be picked up from the table "eg_zoom_accounts_pool" as per its column "max_participants".
 '''
 eg_whitelabel_client_features = '''
 CREATE TABLE eg_whitelabel_client_features (

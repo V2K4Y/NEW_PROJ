@@ -9914,7 +9914,7 @@ class LiveClasses(BaseHandler):
                    The importance of this check is to ensure that new zoom account cannot be assigned to an old schedule which has no relevance.
                    Hence it creates a constraint that zoom account can be scheduled to only currently allowed schedules or upcoming schedules.
 
-            • When the argument "schedule_id" is None, then a new schedule is is created in table "eg_zoom_scheduled_live_classes" based on the values passed in other arguments "user_batch_id", "lecture_name" and "recording_enabled".
+            • When the argument "schedule_id" is None, then a new schedule is created in table "eg_zoom_scheduled_live_classes" based on the values passed in other arguments "user_batch_id", "lecture_name" and "recording_enabled".
               In other cases, when "schedule_id" is not None, then we dont need any other data to be passed to this function. This design is inherent to the function.
 
             • In some case, when "schedule_id" is not None, and zoom account has already been assaigned then we directly return meeting details.
@@ -9982,6 +9982,9 @@ class LiveClasses(BaseHandler):
                             'zoom_jwt_api_secret': db_result_zoom_assigned_schedule_details['zoom_jwt_api_secret']
                         }
                         return True, None, meeting_details
+                    else:
+                        msg = "Invalid schedule id"
+                        return False, msg, None
 
                 # Currently we don't support recording of live classes in Android. Once the feature is developed, this check will be removed.
                 if recording_enabled and is_android:
@@ -10056,18 +10059,39 @@ class LiveClasses(BaseHandler):
                             msg = "Cannot start meeting as the schedule has expired"
                             return False, msg, None
 
-                    # STEP 3: Get the next available zoom account from pool to host the live class and reserve it until details are updated back into "eg_zoom_scheduled_live_classes"
-                    #         We are reserving it so that during the time details are being procured, no other process hijacks it in between.
-                    q = '''
-                        SELECT ID AS zoom_account_id, account_email AS zoom_account_email, account_password AS zoom_account_password, zoom_jwt_api_key, zoom_jwt_api_secret
-                        FROM eg_zoom_accounts_pool
-                        WHERE is_meeting_active IS NOT true
-                        LIMIT 1;
-                        '''
-                    db_result_zoom_account = await connection.fetchrow(q)
+                    '''
+                    STEP 3: Get the next available zoom account from pool to host the live class and reserve it until details are updated back into "eg_zoom_scheduled_live_classes"
+                            We are reserving it so that during the time details are being procured, no other process hijacks it in between.
+
+                            Extra points to note:
+                                > When a client has been given access to paid account, allot only paid zoom account.
+                                > Also when picking up the paid account, pick the one as per the client's "max_participants" requirement.
+                    '''
+                    q = "SELECT meta_value::INT FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
+                    paid_zoom_account_participants = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_paid_zoom_account_live_class')
+                    if paid_zoom_account_participants is None:
+                        # Control here implies that client is not configured to use paid account. Hence we pick one from the free accounts pool.
+                        q = '''
+                            SELECT ID AS zoom_account_id, account_email AS zoom_account_email, account_password AS zoom_account_password, zoom_jwt_api_key, zoom_jwt_api_secret
+                            FROM eg_zoom_accounts_pool
+                            WHERE is_meeting_active IS NOT TRUE AND is_account_paid IS NOT TRUE
+                            LIMIT 1;
+                            '''
+                        db_result_zoom_account = await connection.fetchrow(q)
+                    else:
+                        # Control here implies that client is configured to use paid account with a specific max participant size.
+                        q = '''
+                            SELECT ID AS zoom_account_id, account_email AS zoom_account_email, account_password AS zoom_account_password, zoom_jwt_api_key, zoom_jwt_api_secret
+                            FROM eg_zoom_accounts_pool
+                            WHERE is_meeting_active IS NOT TRUE AND is_account_paid IS TRUE AND max_participants = $1
+                            LIMIT 1;
+                            '''
+                        db_result_zoom_account = await connection.fetchrow(q, paid_zoom_account_participants)
+
                     if not db_result_zoom_account:
                         msg = "No active account available in the pool to schedule class"
                         return False, msg, None
+
                     q = "UPDATE eg_zoom_accounts_pool SET is_meeting_active = true WHERE ID = $1;"
                     await connection.execute(q, db_result_zoom_account['zoom_account_id'])
 

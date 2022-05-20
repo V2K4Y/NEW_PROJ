@@ -522,7 +522,7 @@ class GenericHandler(BaseHandler):
                 # The query is written with much extra "WHERE" arguments than just "ID" because it serves as
                 # an extra security measure from exploits happening by API
                 q = '''
-                    SELECT ZAP.zoom_user_id, SLC.host_join_time
+                    SELECT ZAP.zoom_user_id, SLC.host_join_time, ZAP.is_account_paid
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     INNER JOIN eg_%s_group_user_map AS GUM ON GUM.user_group_id = SLC.user_group_id
                     INNER JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.ID = SLC.zoom_account_id
@@ -549,7 +549,13 @@ class GenericHandler(BaseHandler):
             elif db_result_meeting_data['host_join_time'] is None:
                 return self.write_api_response("", False, "Please wait for host to join the meeting")
             else:
-                meeting_autorenew_time =  db_result_meeting_data['host_join_time'] + timedelta(seconds=int(os.getenv('MAX_ZOOM_MEETING_SECONDS_BEFORE_AUTORENEW')))
+                if db_result_meeting_data['is_account_paid']:
+                    # When the account is paid, then there is no need to autorenew the meeting. Therefore for reverse compatibility reasons
+                    # we are keeping the renew time so large (2 days) that existing apps will also work without needing any force update.
+                    meeting_autorenew_time = db_result_meeting_data['host_join_time'] + timedelta(seconds=172800)
+                else:
+                    meeting_autorenew_time = db_result_meeting_data['host_join_time'] + timedelta(seconds=int(os.getenv('MAX_ZOOM_MEETING_SECONDS_BEFORE_AUTORENEW')))
+
                 response_ds = {
                     'host_zoom_user_id': db_result_meeting_data['zoom_user_id'],
                     'meeting_autorenew_time': str(meeting_autorenew_time)
@@ -623,7 +629,6 @@ class GenericHandler(BaseHandler):
                             encoded_info = base64.b64encode(escape.json_encode(url_info).encode("utf-8")).decode("utf-8")
                             response_ds = "/api/v1/generic_handler?action=live_class&sub_action=host_live_class&digest=%s" % encoded_info
                             return self.write_api_response(response_ds)
-
 
         elif action == 'get_l2_exam_details_on_homedashboard':
             # TODO: Add user login check after consulting with Android team
