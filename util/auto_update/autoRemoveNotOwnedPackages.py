@@ -881,8 +881,17 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'allow_only_owned_packs': True,
             'exclude_packages': [],
             'package_owned_ranges': [
-                # Client only need packages with the validity of 365 days
+                # Client only need L0 packages ('PT_1', 'PT_2') with the validity of 365 days
                 [938, 938], [940, 940], [942, 942], [944, 944], [946, 946], [948, 948], [950, 950], [952, 952], [954, 954], [956, 956], [958, 958], [960, 960], [962, 962], [964, 964], [966, 966], [968, 968], [970, 970], [972, 972], [974, 974], [979, 979], [982, 982], [1489, 1489], [2159, 2159], [11887, 11887]
+            ]
+        },
+        # testseries.sibil.org
+        740 : {
+            'allow_only_owned_packs': True,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                # Client only need L0 packages ('PT_1', 'PT_2') with the validity of 365 days
+                [938, 938], [940, 940], [942, 942], [944, 944], [946, 946], [948, 948], [950, 950], [952, 952], [954, 954], [956, 956], [958, 958], [960, 960], [962, 962], [962, 962], [964, 964], [966, 966], [968, 968], [970, 970], [972, 972], [974, 974], [979, 979], [1489, 1489], [2159, 2159], [11887, 11887]
             ]
         },
         # test.keystoneacademy.co
