@@ -688,6 +688,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'exclude_packages': [],
             'package_owned_ranges': [
                 *all_l2_packages,
+                *premium_packages
             ]
         },
         # edwaar.edugorilla.com
