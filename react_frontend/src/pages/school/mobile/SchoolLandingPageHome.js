@@ -37,7 +37,7 @@ function SchoolLandingPageHome() {
                 <Header />
                 <SchoolBookDemo />
                 <CoachingTrustedBy
-                    text_1="School"
+                    text_1="Schools"
                     text_2="Cities"
                     text_3="1000+" />
                 <ScrollerSolution

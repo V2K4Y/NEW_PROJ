@@ -14,7 +14,7 @@ function CoachingEducators() {
         <div id="educators" className="row">
             <div className="col-12">
                 <p className="coaching_educators_heading">Made For Educators <span style={{ color: "#020202" }}>At All Level</span></p>
-                <Carousel>
+                <Carousel interval={3000}>
                     <Carousel.Item>
                         <div className="educators_img">
                             <img className="d-block w-100 carousel_img" src={images['teacher_laptop.png'].default} alt="teacher" />
