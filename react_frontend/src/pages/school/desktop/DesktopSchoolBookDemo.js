@@ -29,7 +29,7 @@ class DesktopSchoolBookDemo extends Component {
                     </div>
                     <div style={{marginTop:"3%"}}>
                         <DesktopCoachingTrustedBy
-                            text_1="School"
+                            text_1="Schools"
                             text_2="Cities"
                             text_3="1000+" />
                     </div>

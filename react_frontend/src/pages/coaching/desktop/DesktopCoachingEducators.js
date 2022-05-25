@@ -14,7 +14,7 @@ function DesktopCoachingEducators() {
         <div id="educators" className="row desktop_main_container" style={{ marginBottom: "-4em" }}>
             <div className="col-12">
                 <p className="desktop_coaching_educators_heading">Made For Educators <span style={{ color: "#020202" }}>At All Level</span></p>
-                <Carousel>
+                <Carousel interval={3000}>
                     <Carousel.Item>
                         <div className="row" >
                             <div className="col-6 educators_carousel">
