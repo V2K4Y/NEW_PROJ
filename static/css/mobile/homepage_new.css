@@ -46,7 +46,7 @@
 	background: #dd4645;
 	height: 2px;
 	width: 50px;
-	margin: 0px auto 10px;
+	margin: 0px auto 18px;
 }
 .Nw_mbH_explore {
 	text-align: center;
@@ -78,9 +78,7 @@
 	background-size: cover;
 	background-blend-mode: overlay;
 }
-.cards-list-cnt div.Nw_sec-card-cnt:first-of-type a.Nw_sec-card {
-	margin-top: 8px;
-}
+
 .cards-list-cnt div.Nw_sec-card-cnt:last-of-type a.Nw_sec-card {
 	margin-bottom: 15px;
 }
@@ -540,9 +538,9 @@
 	margin: 8px 0 8px 0;
 }
 .NwH_mediaC .NwH_MediaImg {
-	width: 15%;
+	width: 19%;
 	display: inline-block;
-	padding: 0 6px;
+	padding: 0 4%;
 }
 .NwH_mediaC .NwH_MediaImg img {
 	margin: 0px auto 0px;
@@ -551,6 +549,21 @@
 @media (min-width: 300px) and (max-width: 340px) {
 	.Nw_mbH_explore h4 {
 		font-size: 14px;
+	}
+}
+@media (min-width: 390px) and (max-width: 470px){
+	.Nw_mbHome_page{
+		margin-top: 12%;
+	}
+}
+@media (min-width: 470px) and (max-width: 620px){
+	.Nw_mbHome_page{
+		margin-top: 9%;
+	}
+}
+@media (min-width: 620px) and (max-width: 768px){
+	.Nw_mbHome_page{
+		margin-top: 7%;
 	}
 }
 @media (min-width: 768px) and (max-width: 1024px) {
@@ -565,6 +578,11 @@
 	}
 	.NwH_Quality img {
 		margin: 0px auto;
+	}
+}
+@media (min-width: 768px) and (max-width: 1600px) {
+	.Nw_mbHome_page{
+		margin-top: 4%;
 	}
 }
 .exams_data_loader {
