@@ -1,0 +1,99 @@
+from tornado import escape
+import os, asyncpg, asyncio, aiohttp
+from datetime import datetime
+from dotenv import load_dotenv
+from bs4 import BeautifulSoup
+
+dotenv_path = os.path.join(os.path.dirname(__file__), '../../.env')
+load_dotenv(dotenv_path)
+
+
+PG_CONFIG = {
+    'user': os.getenv('DB_USER'),
+    'pass': os.getenv('DB_PASS'),
+    'host': os.getenv('DB_HOST'),
+    'database': os.getenv('DB_NAME'),
+    'port': os.getenv('DB_PORT')
+}
+PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'], PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
+
+
+async def checkLastCurrentAffairsUpdate(connection, current_date):
+    q = "SELECT title_1 FROM eg_current_affairs ORDER BY ID DESC LIMIT 1;"
+    last_updated_title = await connection.fetchval(q)
+    last_updated_date = " ".join(last_updated_title.split(" ")[-3:])
+    return last_updated_date == current_date
+
+async def currentAffairScrapper(pool):
+    AFFAIRSCLOUD_BASE_URL = "https://affairscloud.com/wp-json/wp/v2/posts?categories=2534&page=1&order=desc&per_page=1&context=view&status=publish"
+    ORIGIN_SOURCE = 'affairscloud'
+
+
+    async with aiohttp.ClientSession() as session:
+        async with session.get(AFFAIRSCLOUD_BASE_URL) as res:
+            if res.status != 200:
+                print("Error in URL")
+                return False
+            raw_ca_json_data = await res.json()
+
+    raw_current_date = raw_ca_json_data[0]['title']['rendered']
+    current_date = " ".join(raw_current_date.split(" ")[-3:])
+    date_splited = list(filter(None, current_date.split(" ")))
+    target_date = '%s %s %s' % (date_splited[1], date_splited[0], date_splited[2])
+    async with pool.acquire() as connection:
+        if await checkLastCurrentAffairsUpdate(connection, target_date):
+            print("New CA data not available to update!")
+            return False
+
+    raw_current_affairs_data = raw_ca_json_data[0]['content']['rendered']
+
+    soup = BeautifulSoup(raw_current_affairs_data, 'html.parser')
+
+    # Wrapping <ul> tag into <p> tag to avoid the issue of not getting <ul> tag content.
+    for ul_tag in soup.find_all("ul"):
+        ul_tag.wrap(soup.new_tag("p"))
+
+    content_html = soup('p')
+    content_html = content_html[4:-5]        # Deleting extra data with html
+    for html_data in content_html:
+        for img_tag in html_data("img"):
+            img_tag.decompose()
+        for anchor_tag in html_data("a"):
+            del anchor_tag['href']
+            # Added check to avoid the removel of required content available in anchor tag
+            if "read full news" in anchor_tag.text.lower():
+                anchor_tag.decompose()
+        for p_tag in html_data.find_all("span" , {"style": "color: #ff0000;"}):
+            p_tag.decompose()
+
+    ca_content = []
+
+    for raw_article in content_html:
+        orig_article = str(raw_article).replace('<p style="text-align: center;"></p>', '').replace('\n', '').replace('style="font-weight: 400;"', "")
+        if orig_article == '':
+            continue
+        ca_content.append(orig_article)
+
+    str_ca_content = "".join(ca_content)
+    current_affairs_aticles_list = str_ca_content.split('<p><span style="color: #0000ff;">')[1:]
+    encoded_current_affairs_aticles = escape.json_encode(current_affairs_aticles_list)
+
+    current_affairs_title = 'Current Affairs Daily Digest - %s' % current_date
+
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            q = "INSERT INTO eg_current_affairs (title_1, content_1, origin_source, origin_wl_id, target_date) VALUES ($1, $2, $3, $4, $5);"
+            await connection.execute(q, current_affairs_title, encoded_current_affairs_aticles, ORIGIN_SOURCE, 1, datetime.strptime(target_date, '%B %d %Y'))
+    print('>> All Aggregated Current Affairs are inserted Successfully!')
+
+
+async def main():
+    print('--------------------start----------------------')
+    pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
+    await currentAffairScrapper(pool)
+    print('---------------------end-----------------------')
+    
+
+if __name__ == '__main__':
+    loop = asyncio.get_event_loop()
+    loop.run_until_complete(main())
