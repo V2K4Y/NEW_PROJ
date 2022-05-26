@@ -5418,7 +5418,7 @@ class ajaxClassroomCreateUser(BaseHandler):
                     duplicate_data = [[*x, msg] for x in filtered_data]
                     error_data.extend(duplicate_data)
             
-            if coupon_group_code and not coupon_group_code.isnumeric():
+            if coupon_group_code and coupon_group_code.isnumeric():
                 # Check the available coupons count is not less than the count of mentailed in the user's file
                 msg = "Coupon not available"
                 async with self.settings['pool'].acquire() as connection:
@@ -5491,7 +5491,7 @@ class ajaxClassroomCreateUser(BaseHandler):
                             ''' % self.eg_hosttable_prefix
                         await connection.execute(q, uid, city, state, coi, profile_pic, coaching_name, school_college_name, course_enrolled_for, qualification)
 
-                        if coupon_group_code and not coupon_group_code.isnumeric():
+                        if coupon_group_code and coupon_group_code.isnumeric():
                             # Get package id using the coupon group code
                             q = '''
                                 SELECT CPM.package_id, CG.ID AS coupon_group_id
