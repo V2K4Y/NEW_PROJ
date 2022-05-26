@@ -2364,7 +2364,7 @@ CREATE TABLE eg_current_affairs (
     content_1 TEXT,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     target_date DATE NOT NULL UNIQUE,
-    origin_source VARCHAR(10),
+    origin_source VARCHAR(13),
     origin_wl_id INTEGER NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY(origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
