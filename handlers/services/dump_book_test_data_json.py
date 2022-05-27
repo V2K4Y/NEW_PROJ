@@ -11,7 +11,7 @@ async def dumpTestJsonData(connection, test_ids):
         WHERE ID = ANY($1::INT[]);
         '''
     db_result_test_data = await connection.fetch(q, test_ids)
-    test_score_data = await getTestScoreData(connection, test_ids)
+    test_score_data, test_reports = await getTestScoreData(connection, test_ids)
     for test in db_result_test_data:
         test_id = test['id']
         test_json_data[test_id] = dict()
@@ -26,13 +26,13 @@ async def dumpTestJsonData(connection, test_ids):
     test_ids_to_create_random_insight = []
     for test_id in test_score_data:
         total_marks = test_score_data[test_id]['total_marks']
-        if test_score_data[test_id]['toppers_score'] <= (total_marks * 15) / 100:
+        if test_score_data[test_id]['valid_attempted_test_count'] < 15:
             toppers_score = int((total_marks * randint(55, 75)) / 100)
             test_score_data[test_id]['toppers_score'] = toppers_score
             test_score_data[test_id]['average_score'] = randint(int(toppers_score/2), toppers_score)
             test_ids_to_create_random_insight.append(test_id)
     
-    test_insight_data = await dumpTestInsightData(connection, test_ids, test_ids_to_create_random_insight)
+    test_insight_data = await dumpTestInsightData(connection, test_ids, test_ids_to_create_random_insight, test_reports)
     for test_id in test_json_data:
         if test_id in test_insight_data:
             test_json_data[test_id]['test-insight'] = test_insight_data[test_id]
@@ -55,12 +55,31 @@ async def getTestScoreData(connection, test_ids):
         toppers_score = score_data['toppers_score'] if score_data['toppers_score'] is not None else 0
         test_score_data[score_data['id']] = {
             'average_score': round(average_score),
-            'toppers_score': round(toppers_score)
+            'toppers_score': round(toppers_score),
+            'valid_attempted_test_count': 0
         }
-    return test_score_data
+
+    q = '''
+        SELECT test_id, report_insight
+        FROM eg_1_user_report UR
+        INNER JOIN eg_1_users AS EU ON EU.ID = UR.user_id
+        WHERE UR.test_id = ANY($1::INT[]) AND EU.access_level = 9;
+        '''
+    reports = await connection.fetch(q, [test_ids])
+    for row in reports:
+        test_id = row['test_id']
+        report_insight = escape.json_decode(row['report_insight'])
+        total_questions, total_attempted = 0, 0
+        for sec_data in report_insight.values():
+            total_questions += sec_data.get('total_questions', 0)
+            total_attempted += sec_data.get('correct', 0) + sec_data.get('wrong', 0)
+        if total_attempted and total_attempted > total_questions / 2:
+            test_score_data[test_id]['valid_attempted_test_count'] += 1
+
+    return test_score_data, reports
 
 
-async def dumpTestInsightData(connection, test_ids, test_ids_to_create_random_insight):
+async def dumpTestInsightData(connection, test_ids, test_ids_to_create_random_insight, reports):
     test_insight_data = dict()
     overall_l5_insight = dict()
 
@@ -90,18 +109,12 @@ async def dumpTestInsightData(connection, test_ids, test_ids_to_create_random_in
             'test_name': l5_data['test_name']
         }
 
-    # Aggregate analytics from report
-    q = '''
-        SELECT test_id, report_insight 
-        FROM eg_1_user_report UR 
-        INNER JOIN eg_1_users AS EU ON EU.ID = UR.user_id 
-        WHERE UR.test_id = ANY($1::INT[]) AND EU.access_level = 9;
-        '''
-
-    test_ids_to_fetch_report_from_db = list(set(test_ids).difference(test_ids_to_create_random_insight))
-    reports = await connection.fetch(q, test_ids_to_fetch_report_from_db)
+    test_ids_for_anaylitics = list(set(test_ids).difference(test_ids_to_create_random_insight))
     # Prepare analytics DS
     for rep in reports:
+        l5_test_id = rep['test_id']
+        if l5_test_id not in test_ids_for_anaylitics:
+            continue
         # Read report data
         curr_l5_handle = overall_l5_insight[rep['test_id']]
         report_insight = escape.json_decode(rep['report_insight'])
