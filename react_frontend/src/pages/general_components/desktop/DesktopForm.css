@@ -103,3 +103,7 @@
     color: #000000;
     text-align: center;
 }
+
+.desktop_form_end_links:hover{
+ color: #0d6efd!important;
+}

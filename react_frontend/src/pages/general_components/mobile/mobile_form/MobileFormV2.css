@@ -93,3 +93,7 @@ input:-webkit-autofill {
     box-shadow: none !important;
     font-size: 3.5vw;
 }
+
+.form_end_links:hover{
+    color: #0d6efd!important;
+   }
