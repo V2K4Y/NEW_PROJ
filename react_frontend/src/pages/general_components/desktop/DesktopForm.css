@@ -89,11 +89,17 @@
     font-weight: 700;
     text-align: center;
     color: #B4241F;
-    padding-bottom: 5% !important;
     margin-top: 0.8vw;
 }
 /* Inbuilt form class */
 .form-select {
     padding: 0 0 0 2% !important;
     font-size: 1em !important;
+}
+
+.desktop_form_end_tc_v2{
+    font-weight: 400;
+    font-size: 0.7vw;
+    color: #000000;
+    text-align: center;
 }

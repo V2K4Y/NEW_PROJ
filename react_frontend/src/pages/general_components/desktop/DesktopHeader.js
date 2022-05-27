@@ -23,6 +23,9 @@ function DesktopHeader() {
                     <div className="option_col col-1">
                         <a href="https://gibbon.edugorilla.com/school" style={{ color: path_name === '/school' ? '#EF4129' : '#5E5E5E' }} className="school_active">School</a>
                     </div>
+                    <div className="option_col col-1">
+                        <a href="https://gibbon.edugorilla.com/blog" style={{ color:'#5E5E5E' }} className="school_active">Blog</a>
+                    </div>
                 </div>
             </div>
             <div className="col-2">
