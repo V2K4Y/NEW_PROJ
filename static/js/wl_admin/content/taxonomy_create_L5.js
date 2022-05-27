@@ -804,10 +804,6 @@ function addInputFieldsInTagRow(sec_index) {
     if($('.test_detail .btn-primary:last').prop('disabled') === false) {        // Checking for false here beacuse if we check for not i.e ! it can also execute for undefined.
         return generateAlert(false, "Please submit previous question selections first.");
     }
-    // Don't add row if all tags are already used.
-    if(Object.keys(TAG_DIFFICULTY_MAPPING).length === ($('#que_tags_0 option').length - 1) && Object.keys(TAG_DIFFICULTY_MAPPING).length != 0) {
-        return generateAlert(false, `All "Question Tags" already selected!`);
-    }
     if (MODE !== "create_blueprint") {
         available_que_in_selected_tag_input_field_html = `
             <div class="col-md-1">
