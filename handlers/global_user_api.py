@@ -481,14 +481,14 @@ class Clients(GlobalUser_BaseHandler):
             to_date = self.get_argument('to_date')
             brand_name = self.get_argument('brand_name')
             ###################################################
-            optional_q, optional_q_args = [], []
+            optional_q, optional_q_args, optional_arg_start_idx = [], [], 3
             # CASE: Date
             if from_date:
-                q = 'EWC.date_created >= $%s' % str(len(optional_q)+1)
+                q = 'EWC.date_created >= $%s' % str(len(optional_q) + optional_arg_start_idx)
                 from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
                 optional_q.append(q); optional_q_args.append(from_date)
             if to_date:
-                q = 'EWC.date_created <= $%s' % str(len(optional_q)+1)
+                q = 'EWC.date_created <= $%s' % str(len(optional_q) + optional_arg_start_idx)
                 to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
                 optional_q.append(q); optional_q_args.append(to_date)
             # CASE: Brand Name
@@ -496,14 +496,10 @@ class Clients(GlobalUser_BaseHandler):
                 q = '(EWCA.meta_value ILIKE $%s or EWC.domain ILIKE $%s)' % (str(len(optional_q)+1), str(len(optional_q)+1))
                 brand_name = '%'+brand_name+'%'
                 optional_q.append(q); optional_q_args.append(brand_name)
-            # CASE: Access Level
-            if self.access_level == 9:
-                # AFFILIATE - Get only registered clients
-                q = 'EWC.affiliate_id = $%s' %  str(len(optional_q) + 1)
-                optional_q.append(q); optional_q_args.append(self.access_level)
-            elif self.access_level == 7:
+            # CASE: Access Level (We have defined onlye below access levels because other than them they are not allowed to open the page in which this API is called as per "USER_ROLES" defined in gloabal_user_base.py)
+            if self.access_level == 7:
                 # Get those clients list who are allotted to the current user.
-                q = 'EGUAC.global_user_id = $%s' %  str(len(optional_q) + 1)
+                q = 'EGUAC.global_user_id = $%s' %  str(len(optional_q) + optional_arg_start_idx)
                 optional_q.append(q); optional_q_args.append(self.current_user)
             elif self.access_level not in [0, 6]:
                 # Current level 6 are the managers. Hence they are allowed. Later this logic needs to be updated.
@@ -523,10 +519,10 @@ class Clients(GlobalUser_BaseHandler):
                     LEFT JOIN eg_global_user_assigned_clients AS EGUAC ON EGUAC.origin_wl_id = EWC.ID
                     WHERE EWCA.meta_key='name_brand' 
                     %s
-                    ORDER BY EWC.date_created DESC LIMIT %s OFFSET %s;
-                    ''' % (mod_optional_q, 50, offset)
-                res = await connection.fetch(q_data, *optional_q_args)
-                count = res[0]['total_row_count'] if res else 0
+                    ORDER BY EWC.date_created DESC LIMIT $1 OFFSET $2;
+                    ''' % mod_optional_q
+                db_result_clients = await connection.fetch(q_data, 50, offset, *optional_q_args)
+                count = db_result_clients[0]['total_row_count'] if db_result_clients else 0
 
                 # Get clients meta
                 q = '''
@@ -535,25 +531,25 @@ class Clients(GlobalUser_BaseHandler):
                     WHERE client_id = ANY($1::int[])
                     AND meta_key = ANY($2::text[]);
                     '''
-                clients_meta = await connection.fetch(q, [cl['id'] for cl in res], ['logo_header', 'name_brand'])
+                db_result_clients_meta = await connection.fetch(q, [cl['id'] for cl in db_result_clients], ['logo_header', 'name_brand'])
                 self.settings['log'].info(" ## DB_CALL: Gathering Clients info")
 
                 # Get features data saved for client
                 q = "SELECT client_id, meta_key FROM eg_whitelabel_client_features WHERE client_id = ANY($1::INT[]) AND meta_key = ANY($2::TEXT[]) AND meta_value='1';"
-                features_meta = await connection.fetch(q, [cl['id'] for cl in res], ['ft_allow_runtime_revenue_sharing'])
+                db_result_features_meta = await connection.fetch(q, [cl['id'] for cl in db_result_clients], ['ft_allow_runtime_revenue_sharing'])
 
-            clients = [(cl['id'], str(cl['date_created'])) for cl in res]
-            clients_meta = [(cl['client_id'], cl['meta_key'], cl['meta_value']) for cl in clients_meta]
-            if features_meta:
+            clients = [(cl['id'], str(cl['date_created'])) for cl in db_result_clients]
+            clients_meta = [(cl['client_id'], cl['meta_key'], cl['meta_value']) for cl in db_result_clients_meta]
+            if db_result_features_meta:
                 # Features meta is appended to the "clients_meta" itself. As of now, this fits beautifully because the
                 # front-end JS reforms it into a dictionary of values. Also the meta keys in table "eg_whitelabel_client_features" always starts with "ft_", so its also hard for anu kind of key clash.
-                clients_meta.extend([(fm['client_id'], fm['meta_key'], True) for fm in features_meta])
+                clients_meta.extend([(fm['client_id'], fm['meta_key'], True) for fm in db_result_features_meta])
 
+            # TODO: It is not optimal send "video_course_pack_type" key as part of this API and there should have been a separate API from which this should have been retrieved. It is because for all pagination's page ots value will remain the same.
             data = {
                 'clients': clients,
                 'clients_meta': clients_meta,
                 'count': count,
-                # TODO: Its not optimal to send below key as part of this API and there should have been a separate API from which this should have been retrieved. It is because for all pages this valie will remain the same.
                 'video_course_pack_type': os.getenv('VIDEO_COURSE_PACK_TYPE')
             }
             return self.write_api_response(data)
