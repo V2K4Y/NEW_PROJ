@@ -9982,9 +9982,6 @@ class LiveClasses(BaseHandler):
                             'zoom_jwt_api_secret': db_result_zoom_assigned_schedule_details['zoom_jwt_api_secret']
                         }
                         return True, None, meeting_details
-                    else:
-                        msg = "Invalid schedule id"
-                        return False, msg, None
 
                 # Currently we don't support recording of live classes in Android. Once the feature is developed, this check will be removed.
                 if recording_enabled and is_android:
