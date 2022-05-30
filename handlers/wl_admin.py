@@ -12211,3 +12211,604 @@ class VideoCoursePackages(BaseHandler):
 
         else:
             return self.write_api_response("", False, "Invalid action")
+
+
+class ELibraryPackages(BaseHandler):
+    @userLevel6
+    def get(self):
+        return self.render("wl_admin/packages/e_library_packages.html", rdata=self.eg_hosttable_meta)
+
+    @userLevel6
+    async def post(self):
+        action = self.get_body_argument('action')
+
+        if action == "get_uploaded_ebooks":
+            page = int(self.get_body_argument('page_id', 1))
+            max_rows_per_page = 15
+            offset = (page - 1) * max_rows_per_page
+            # Get exam filter args
+            exam_filter_level = self.get_body_argument('exam_filter_level', None)
+            if exam_filter_level is not None:
+                exam_filter_level = int(exam_filter_level)
+                exam_filter_level_id = int(self.get_body_argument("exam_filter_level_id"))
+            # Get ebook name args
+            ebook_name = self.get_body_argument('ebook_name', None)
+
+            # Start preparing the optional query args structure
+            optional_argument_start_idx = 4
+            optional_q, optional_q_args = [], []
+            # Add optional fiter "exam_filter_level"
+            if exam_filter_level is not None:
+                q = "L%s.ID = $%s" % (exam_filter_level, len(optional_q_args) + optional_argument_start_idx)
+                optional_q.append(q)
+                optional_q_args.append(exam_filter_level_id)
+            # Add optional fiter "ebook_name"
+            if ebook_name is not None:
+                q = "CEB.ebook_name ILIKE $%s" % (len(optional_q_args) + optional_argument_start_idx)
+                optional_q.append(q)
+                optional_q_args.append("%%%s%%" % ebook_name.strip())
+
+            optional_q = ' AND '.join(optional_q)
+            mod_optional_q = " AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT CDEB.ID, CDEB.ebook_name, CDEB.date_created::TEXT, COUNT(1) OVER() AS total_row_count
+                    FROM eg_ebook_courses_dropbox_ebooks AS CDEB
+                    INNER JOIN eg_ebook_course_and_ebook_mapping AS CEBM ON CEBM.ebook_id = CDEB.ID
+                    INNER JOIN eg_ebook_courses AS EBC ON EBC.ID = CEBM.course_id
+                    LEFT JOIN eg_exams AS L2 ON L2.ID = EBC.l2_id
+                    LEFT JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                    LEFT JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                    WHERE EBC.origin_wl_id = $1 %s
+                    ORDER BY CDEB.date_created DESC
+                    LIMIT $2 OFFSET $3;
+                    ''' % mod_optional_q
+                db_result_ebooks = await connection.fetch(q, self.eg_hosttable_prefix, max_rows_per_page, offset, *optional_q_args)
+            response_ds = {
+                'max_row_per_page' : max_rows_per_page,
+                'count': db_result_ebooks[0]['total_row_count'] if db_result_ebooks else 0,
+                'ebooks_data': [
+                    [
+                        row['id'],
+                        row['ebook_name'],
+                        row['date_created']
+                    ] for row in db_result_ebooks
+                ],
+            }
+            return self.write_api_response(response_ds)
+
+        elif action == "get_existing_courses":
+            page = int(self.get_body_argument('page_id', 1))
+            max_rows_per_page = 15
+            offset = (page - 1) * max_rows_per_page
+            # Get exam filter args
+            exam_filter_level = self.get_body_argument('exam_filter_level', None)
+            if exam_filter_level is not None:
+                exam_filter_level = int(exam_filter_level)
+                exam_filter_level_id = int(self.get_body_argument("exam_filter_level_id"))
+            # Get ebook name args
+            course_name = self.get_body_argument('course_name', None)
+
+            # Start preparing the optional query args structure
+            optional_argument_start_idx = 4
+            optional_q, optional_q_args = [], []
+            # Add optional fiter "exam_filter_level"
+            if exam_filter_level is not None:
+                q = "L%s.ID = $%s" % (exam_filter_level, len(optional_q_args) + optional_argument_start_idx)
+                optional_q.append(q)
+                optional_q_args.append(exam_filter_level_id)
+            # Add optional fiter "course_name"
+            if course_name is not None:
+                q = "EBC.course_name ILIKE $%s" % (len(optional_q_args) + optional_argument_start_idx)
+                optional_q.append(q)
+                optional_q_args.append("%%%s%%" % course_name.strip())
+
+            optional_q = ' AND '.join(optional_q)
+            mod_optional_q = " AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT EBC.ID, EBC.course_name, EBC.l2_id, EBC.orig_price::FLOAT, EBC.curr_price::FLOAT, EBC.active, EBC.date_created::TEXT, EBC.course_logo_mobile, (ARRAY_AGG(L2.exam_name))[1] AS l2_name, COUNT(CEBM.ID) AS total_ebooks, COUNT(1) OVER() AS total_row_count
+                    FROM eg_ebook_courses AS EBC
+                    INNER JOIN eg_ebook_course_and_ebook_mapping AS CEBM ON CEBM.course_id = EBC.ID
+                    INNER JOIN eg_exams AS L2 ON L2.ID = EBC.l2_id
+                    INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
+                    INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                    INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                    WHERE origin_wl_id = $1 %s
+                    GROUP BY EBC.ID
+                    ORDER BY date_created DESC
+                    LIMIT $2 OFFSET $3;
+                    ''' % (self.eg_hosttable_prefix, mod_optional_q)
+                db_result_courses = await connection.fetch(q, self.eg_hosttable_prefix, max_rows_per_page, offset, *optional_q_args)
+            response_ds = {
+                'max_row_per_page' : max_rows_per_page,
+                'count': db_result_courses[0]['total_row_count'] if db_result_courses else 0,
+                'courses_data': [
+                    [
+                        row['id'],
+                        row['course_name'],
+                        row['orig_price'],
+                        row['curr_price'],
+                        row['active'],
+                        row['total_ebooks'],
+                        row['l2_name'],
+                        "/tests/%s/%s" % (row['l2_id'], seo_transform(row['l2_name'])),
+                        row['date_created'],
+                        row['course_logo_mobile']
+                    ] for row in db_result_courses
+                ],
+            }
+            return self.write_api_response(response_ds)
+
+        elif action == "get_ebook_details_in_course":
+            course_id = int(self.get_body_argument("course_id"))
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT CDEB.ID, CDEB.ebook_name, CDEB.date_created::TEXT, CEBM.is_free IS TRUE AS is_free
+                    FROM eg_ebook_courses AS EBC
+                    INNER JOIN eg_ebook_course_and_ebook_mapping AS CEBM ON CEBM.course_id = EBC.ID
+                    INNER JOIN eg_ebook_courses_dropbox_ebooks AS CDEB ON CDEB.ID = CEBM.ebook_id
+                    WHERE EBC.origin_wl_id = $1 AND EBC.ID = $2
+                    ORDER BY CEBM.popularity;
+                    '''
+                db_result_ebooks = await connection.fetch(q, self.eg_hosttable_prefix, course_id)
+            if len(db_result_ebooks) == 0:
+                return self.write_api_response("", False, "Invalid course id")
+            else:
+                response_ds = [[row['id'], row['ebook_name'], row['date_created'], row['is_free']] for row in db_result_ebooks]
+                return self.write_api_response(response_ds)
+
+        elif action == 'get_temp_dropbox_upload_config':
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT x1.meta_value AS dropbox_temp_data_upload_access_token
+                    FROM (
+                        SELECT meta_value
+                        FROM eg_general_configurations_data
+                        WHERE meta_key = 'dropbox_temp_data_upload_access_token'
+                    ) AS x1, (
+                        SELECT meta_value
+                        FROM eg_general_configurations_data
+                        WHERE meta_key = 'dropbox_move_data_from_temp_to_live_video_folder_access_token'
+                    ) AS x2;
+                    '''
+                dropbox_temp_data_upload_access_token = await connection.fetchval(q)
+            if not dropbox_temp_data_upload_access_token:
+                return self.write_api_response("", False, "Upload ebook configuration not set")
+
+            response_ds = {
+                'dropbox_access_token': dropbox_temp_data_upload_access_token,
+                # In the below path we are adding current month as well to keep things more organized in dropbox
+                'media_dump_path': getWhitelabelClientMediaLocation('ebook_course_images', self.eg_hosttable_prefix) + "/" + getCurrentTime().astimezone(tz.gettz('Asia/Kolkata')).strftime("%b-%Y")
+            }
+            return self.write_api_response(response_ds)
+
+        elif action == 'finalize_temp_uploaded_ebook':
+            ebook_title = self.get_body_argument("ebook_title")
+            dropbox_ebook_file_path = self.get_body_argument("dropbox_ebook_file_path")
+            dropbox_ebook_file_id = self.get_body_argument("dropbox_ebook_file_id")
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT meta_value
+                    FROM eg_general_configurations_data
+                    WHERE meta_key = 'dropbox_move_data_from_temp_to_live_video_folder_access_token';
+                    '''
+                dropbox_move_data_from_temp_to_live_video_folder_access_token = await connection.fetchval(q)
+            if dropbox_move_data_from_temp_to_live_video_folder_access_token is None:
+                return self.write_api_response("", False, "Upload ebook configuration not set")
+
+            # Move files to permanent dropbox location
+            async with aiohttp.ClientSession() as session:
+                dropbox_path_config = getDropboxAppsBasePaths()
+                url = "https://api.dropboxapi.com/2/files/move_v2"
+                req_headers = {
+                    'Authorization': 'Bearer %s' % dropbox_move_data_from_temp_to_live_video_folder_access_token
+                }
+                data = {
+                    "from_path": dropbox_path_config["dropbox_base_path_temp_folder"] + dropbox_ebook_file_path,
+                    "to_path": dropbox_path_config["dropbox_base_path_live_folder"] + dropbox_ebook_file_path
+                }
+                async with session.post(url, json=data, headers=req_headers) as resp:
+                    if resp.status != 200:
+                        return self.write_api_response('', False, "Something went wrong!")
+
+            # Insert the new ebook entry in DB
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        INSERT INTO eg_ebook_courses_dropbox_ebooks(origin_wl_id, user_id, ebook_name, dropbox_ebook_path, dropbox_ebook_file_id)
+                        VALUES($1, $2, $3, $4, $5)
+                        RETURNING ID;
+                        '''
+                    uploaded_ebook_id = await connection.fetchval(q, self.eg_hosttable_prefix, self.current_user, ebook_title, dropbox_ebook_file_path, dropbox_ebook_file_id)
+                response_ds = {
+                    "ebook_id": uploaded_ebook_id
+                }
+                return self.write_api_response(response_ds)
+
+        elif action == 'create_ebook_course':
+            l2_id = int(self.get_body_argument("l2_id"))
+            course_name = self.get_body_argument("course_name")
+            original_price = float(self.get_body_argument("original_price"))
+            current_price = float(self.get_body_argument("current_price"))
+            attached_ebook_data = escape.json_decode(self.get_body_argument("attached_ebook_data"))
+
+            # As the desktop version of the ebook course is not ready, we are disabling making it desktop banner image mandatory in the request body
+            # TODO: When the desktop version is ready, make sure to get the existing courses images uplaoded and make the column to have "NOT NULL" constarint.
+            if self.request.files.get("course_image_desktop", None) is not None:
+                raw_file_course_image_desktop = self.request.files.get("course_image_desktop")[0]
+                file_path_course_image_desktop = saveImageFileUsingFileHandle("ebook_course_images", self.eg_hosttable_prefix, raw_file_course_image_desktop)
+            else:
+                file_path_course_image_desktop = None
+            # Mobile image is mandatory
+            raw_file_course_image_mobile = self.request.files.get("course_image_mobile")[0]
+            file_path_course_image_mobile = saveImageFileUsingFileHandle("ebook_course_images", self.eg_hosttable_prefix, raw_file_course_image_mobile)
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        INSERT INTO eg_ebook_courses(origin_wl_id, user_id, l2_id, course_name, course_logo_desktop, course_logo_mobile, orig_price, curr_price)
+                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+                        RETURNING ID;
+                        '''
+                    ebook_course_id = await connection.fetchval(q, self.eg_hosttable_prefix, self.current_user, l2_id, course_name, file_path_course_image_desktop, file_path_course_image_mobile, original_price, current_price)
+                    q = '''
+                        INSERT INTO eg_ebook_course_and_ebook_mapping (course_id, ebook_id, is_free)
+                        VALUES ($1, $2, $3);
+                        '''
+                    await connection.executemany(q, [[ebook_course_id, row[0], row[1]] for row in attached_ebook_data])
+            return self.write_api_response(1)
+
+        elif action == 'save_edited_ebook_course_details':
+            course_id   = int(self.get_body_argument("course_id"))
+            course_name = self.get_body_argument("course_name")
+            curr_price  = float(self.get_body_argument("curr_price"))
+            orig_price  = float(self.get_body_argument("orig_price"))
+            is_active   = self.get_body_argument("is_active") == "1"
+            previous_course_banner_img_path = self.get_body_argument("previous_course_banner_img_path", None)
+            raw_file_course_image = self.request.files.get("course_banner_image", None)
+            additional_q = ""
+            arguments_list = [course_name, curr_price, orig_price, is_active, self.eg_hosttable_prefix, course_id]
+
+            async with self.settings['pool'].acquire() as connection:
+                # Check if the course id is owned by the user. This is important from the API security point of view.
+                q = "SELECT COUNT(1) FROM eg_ebook_courses WHERE ID = $1 AND origin_wl_id = $2;"
+                course_owned_by_domain = (await connection.fetchval(q, course_id, self.eg_hosttable_prefix)) == 1
+                if not course_owned_by_domain:
+                    return self.write_api_response("", False, "Editing not allowed as this course is not owned by you.")
+
+                if raw_file_course_image is not None:
+                    file_path_course_image = saveImageFileUsingFileHandle("ebook_course_images", self.eg_hosttable_prefix, raw_file_course_image[0])
+                    additional_q = ", course_logo_mobile = $7"
+                    arguments_list.append(file_path_course_image)
+                    if previous_course_banner_img_path:
+                        image_file_name = previous_course_banner_img_path.split("/")[-1]
+                        deleteImageFileUsingIdFilename('ebook_course_images', self.eg_hosttable_prefix, image_file_name)
+
+                # Update course details
+                async with connection.transaction():
+                    q = '''
+                        UPDATE eg_ebook_courses
+                        SET course_name = $1, curr_price =  $2, orig_price = $3, active = $4 %s
+                        WHERE origin_wl_id = $5 AND ID = $6;
+                        ''' % additional_q
+                    await connection.execute(q, *arguments_list)
+            if raw_file_course_image is not None:
+                return self.write_api_response(file_path_course_image)
+            return self.write_api_response(1)
+
+        elif action == 'delete_ebook_course':
+            async def getOwnedEbooksUsageInCurrentCourse(connection, course_id, ebook_id):
+                '''
+                Check if the included ebook are used in any other course.
+                1. Now to do this we need to make sure that only those ebook should be checked for deletion which were owned by the domain "origin_wl_id",
+                   becase a client can be using ebook from other clients.
+                2. Also we don't do a check of "origin_wl_id" on table "eg_ebook_courses" because there can be courses created by other client where current client's ebook are getting used, which we wouldn't want to miss out in the usage details.
+                   And no need to worry about the case of security because before passing "course_id" to "getOwnedEbooksUsageInCurrentCourse()" we have already verified that the "course_id" is owned by the current client.
+
+                Also do note that we will be directly basing our ebook delete queries from the ids received in this query.
+                Therefore be very careful while updating this query in future.
+
+                Disclaimer: The query was originally written to delete ebook course directly. Then we later modified to delete only the ebook that is available in the ebook course.
+                            So we added the concept of 2 variables "q_args" and "ebook_id_sub_query".
+                            We tried to include the logic in this only because it was similar to deleting the course and would prevent repeating the code.
+                '''
+                q_args = [course_id, self.eg_hosttable_prefix]
+                ebook_id_sub_query = '''
+                    SELECT CDEB.ID
+                    FROM eg_ebook_course_and_ebook_mapping AS CEBM
+                    INNER JOIN eg_ebook_courses_dropbox_ebooks AS CDEB ON CDEB.ID = CEBM.ebook_id
+                    WHERE CEBM.course_id = $1 AND CDEB.origin_wl_id = $2
+                    '''
+                if ebook_id is not None:
+                    ebook_id_sub_query += "AND CDEB.ID = $3"
+                    q_args.append(ebook_id)
+
+                q = '''
+                    SELECT EBC.ID AS course_id, EBC.course_name, EBC.course_logo_desktop, EBC.course_logo_mobile, ARRAY_AGG(CEBM.ebook_id) AS ebook_ids
+                    FROM eg_ebook_courses AS EBC
+                    INNER JOIN eg_ebook_course_and_ebook_mapping AS CEBM ON CEBM.course_id = EBC.ID
+                    WHERE CEBM.ebook_id IN (%s)
+                    GROUP BY EBC.ID;
+                    ''' % ebook_id_sub_query
+                db_result_ebook_in_courses_usage = await connection.fetch(q, *q_args)
+                if len(db_result_ebook_in_courses_usage) == 0:
+                    # This condition is to make sure that even with 0 owned ebook in the current course, we still get the current course information like name, logo, etc because it needs to be sent back by the function "getOwnedEbooksUsageInCurrentCourse()"
+                    q = '''
+                        SELECT EBC.ID AS course_id, EBC.course_name, EBC.course_logo_desktop, EBC.course_logo_mobile, ARRAY[]::INT[] AS ebook_ids
+                        FROM eg_ebook_courses AS EBC
+                        WHERE EBC.ID = $1 AND EBC.origin_wl_id = $2;
+                        '''
+                    db_result_ebook_in_courses_usage = await connection.fetch(q, course_id, self.eg_hosttable_prefix)
+                ebook_usage_insight = dict()
+                for db_row in db_result_ebook_in_courses_usage:
+                    ebook_usage_insight[db_row['course_id']] = {
+                        "course_name": db_row['course_name'],
+                        "course_logo_desktop": db_row['course_logo_desktop'],
+                        "course_logo_mobile": db_row['course_logo_mobile'],
+                        "ebook_ids": db_row['ebook_ids']
+                    }
+                return ebook_usage_insight
+
+            sub_action = self.get_body_argument("sub_action")
+            delete_course_id = int(self.get_body_argument("course_id"))
+            # "ebook_id" is an optional field in POST. When its not present it implies that course deletion is happening and later we will selectively pick ebook ids in the course id using "getOwnedEbooksUsageInCurrentCourse()".
+            # And when "ebook_id" is present, it implies that only a particular ebook deletion is happening.
+            no_course_deletion_only_selected_ebook_id_to_delete = self.get_body_argument("ebook_id", None)
+            if no_course_deletion_only_selected_ebook_id_to_delete is not None:
+                no_course_deletion_only_selected_ebook_id_to_delete = int(no_course_deletion_only_selected_ebook_id_to_delete)
+
+            # Basic checks to be done independant of delete "sub_action". That is why we are doing it here.
+            async with self.settings['pool'].acquire() as connection:
+                # Check if the course id is owned by the user. This is important from the API security point of view.
+                q = "SELECT COUNT(1) FROM eg_ebook_courses WHERE ID = $1 AND origin_wl_id = $2;"
+                course_owned_by_domain = (await connection.fetchval(q, delete_course_id, self.eg_hosttable_prefix)) == 1
+                if not course_owned_by_domain:
+                    return self.write_api_response("", False, "This course cannot be deleted as it is not owned by you.")
+                if no_course_deletion_only_selected_ebook_id_to_delete is not None:
+                    # If "ebook_id" was passed in the request body, make sure to check if user has ownership on that ebook
+                    q = "SELECT COUNT(1) FROM eg_ebook_courses_dropbox_ebooks WHERE ID = $1 AND origin_wl_id = $2;"
+                    ebook_owned_by_domain = (await connection.fetchval(q, no_course_deletion_only_selected_ebook_id_to_delete, self.eg_hosttable_prefix)) == 1
+                    if not ebook_owned_by_domain:
+                        return self.write_api_response("", False, "This ebook cannot be deleted as it is not owned by you.")
+                # Make sure that no-user has purchased the course.
+                q = "SELECT COUNT(1) FROM eg_%s_payment_transactions WHERE ebook_course_id = $1;" % self.eg_hosttable_prefix
+                course_purchased_by_user = (await connection.fetchval(q, delete_course_id)) == 1
+                if course_purchased_by_user:
+                    return self.write_api_response("", False, "This course cannot be deleted as it has been purchased by a user.")
+                # Get course usage insight
+                ebook_usage_insight = await getOwnedEbooksUsageInCurrentCourse(connection, delete_course_id, no_course_deletion_only_selected_ebook_id_to_delete)
+
+            if sub_action == "step_1_check_usage_in_other_course":
+                # We need to filter the current course id from the obtained one before sending back the response, as the front-end will be making
+                # decisions based on the length of array being sent back in this response.
+                response_ds = [course_details['course_name'] for course_id, course_details in ebook_usage_insight.items() if course_id != delete_course_id]
+                return self.write_api_response(response_ds)
+
+            elif sub_action == "step_2_delete_course":
+                '''
+                Deletion is performed in 3 steps:
+                    1. Delete entries from DB in below tables:
+                        > eg_ebook_course_and_ebook_mapping : Relevant for both course deletion and "ebook only" deletion
+                        > eg_ebook_courses_dropbox_ebooks   : Relevant for both course deletion and "ebook only" deletion
+                        > eg_payment_temp_session           : Relevant for only course deletion
+                        > eg_ebook_courses                  : Relevant for only course deletion
+
+                    2. Delete files from Dropbox. It should be noted that we don't delete file from dropbox if its was a linked ebook
+                       from table "eg_zoom_scheduled_live_classes". However we would delete its entry from table "eg_ebook_courses_dropbox_ebooks".
+
+                    3. Remove the dumped course images on server (Relevant for only course deletion)
+
+                It is safest to delete in the above mentioned order because if you choose to delete from dropbox first and after that
+                goto the internal database to delete the entries and in case any error comes then we will end up having references for deleted ebook from dropbox in our database.
+                '''
+                skip_deleting_ebook_if_used_in_other_course = self.get_body_argument("skip_deleting_ebook_if_used_in_other_course", None) is not None
+
+                '''
+                It is very important to understand the idea of variable "delete_ebook_ids_from_dropbox":
+                    • Any id present in it will be deleted from table "eg_ebook_courses_dropbox_ebooks" as well as from Dropbox, which means permanent irrecoverable deletion.
+
+                    • This is different than normal case deletions, because situations can come when we are deleting ebook from only table "eg_ebook_course_and_ebook_mapping",
+                      whereas the actual ebook will still remain in table "eg_ebook_courses_dropbox_ebooks" and Dropbox. This situation normally happens when the same ebook
+                      is being used in multiple courses and user chooses to delete it only from current course.
+
+                    • Its for this reason only that when we are only deleting a specific ebook (when "no_course_deletion_only_selected_ebook_id_to_delete" is not None),
+                      the selected ebook might not necessarily be present in variable "delete_ebook_ids_from_dropbox", because if it occured in other course
+                      we wouldn't want to delete the actual physical copy from "eg_ebook_courses_dropbox_ebooks" and Dropbox.
+                      Therefore for such cases of explicit single ebook deleteion we rely on combination of "ebook_id" and "course_id" when deleting from table "eg_ebook_course_and_ebook_mapping".
+                '''
+                delete_ebook_ids_from_dropbox = set(ebook_usage_insight[delete_course_id]['ebook_ids'])
+                if skip_deleting_ebook_if_used_in_other_course:
+                    ebook_ids_in_other_courses =  set()
+                    for course_id, course_details in ebook_usage_insight.items():
+                        if course_id != delete_course_id:
+                            ebook_ids_in_other_courses.update(course_details['ebook_ids'])
+                    delete_ebook_ids_from_dropbox -= ebook_ids_in_other_courses
+
+                # STEP 1: Delete entries from database. This is relevant even when "delete_ebook_ids_from_dropbox" is empty.
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = '''
+                            SELECT meta_value
+                            FROM eg_general_configurations_data
+                            WHERE meta_key = 'dropbox_move_data_from_temp_to_live_video_folder_access_token';
+                            '''
+                        dropbox_move_data_from_temp_to_live_ebook_folder_access_token = await connection.fetchval(q)
+                        if dropbox_move_data_from_temp_to_live_ebook_folder_access_token is None:
+                            return self.write_api_response("", False, "Dropbox delete configuration not set")
+
+                        # When "no_course_deletion_only_selected_ebook_id_to_delete" is None, it implies that user had selected the course for deletion, and the SQL query for such cases is slighlty different as documented below.
+                        if no_course_deletion_only_selected_ebook_id_to_delete is None:
+                            '''
+                            In the below query we have intentionally used "course_id" and "ebook_id" for following reasons:
+                                • "course_id" is needed in "WHERE" to delete the ebook mapping for ebook that are not owned by current client.
+                                  Because if a course included ebook uploaded by other client, then those ebook ids will not be present in "delete_ebook_ids_from_dropbox".
+
+                                • "ebook_id" is needed in "WHERE" to delete the mapping from other courses where the ebook present in "delete_ebook_ids_from_dropbox" are being used.
+                                  Not to worry for cases when it shouldn't be done, because when the user marked it not to be done in "skip_deleting_ebook_if_used_in_other_course", then those ebook ids will not be present in "delete_ebook_ids_from_dropbox"
+                            '''
+                            q = "DELETE FROM eg_ebook_course_and_ebook_mapping WHERE ebook_id = ANY($1::INT[]) OR course_id = $2;"
+                            await connection.execute(q, delete_ebook_ids_from_dropbox, delete_course_id)
+                        else:
+                            # Here if the use selected to skip deleting from other course, we should limit the query to only current course.
+                            # In the other case we can delete directly using "ebook_id". Also its ok that its not covered in the course delettion query covered in above "if".
+                            if skip_deleting_ebook_if_used_in_other_course:
+                                q = "DELETE FROM eg_ebook_course_and_ebook_mapping WHERE ebook_id = $1 AND course_id = $2;"
+                                await connection.execute(q, no_course_deletion_only_selected_ebook_id_to_delete, delete_course_id)
+                            else:
+                                q = "DELETE FROM eg_ebook_course_and_ebook_mapping WHERE ebook_id = $1;"
+                                await connection.execute(q, no_course_deletion_only_selected_ebook_id_to_delete)
+
+                        # In the below query we can directly reference using "delete_ebook_ids_from_dropbox"
+                        q = '''
+                            DELETE FROM eg_ebook_courses_dropbox_ebooks
+                            WHERE ID = ANY($1::INT[])
+                            RETURNING dropbox_ebook_path;
+                            '''
+                        db_result_array_dropbox_ebook_id_files_info = await connection.fetch(q, delete_ebook_ids_from_dropbox)
+
+                        # Again when "no_course_deletion_only_selected_ebook_id_to_delete" is None, it implies the case that course deletion is happeneing. And when its not None, only ebook deletion is happeneing.
+                        # Hence for case when its not None, we shouldn't delete anything from the course table.
+                        if no_course_deletion_only_selected_ebook_id_to_delete is None:
+                            # Delete the course from "eg_ebook_courses" and allowed dependencies
+                            q = "DELETE FROM eg_%s_payment_temp_session WHERE ebook_course_id = $1;" % self.eg_hosttable_prefix
+                            await connection.execute(q, delete_course_id)
+                            # Finally delete the course entry from main table
+                            q = "DELETE FROM eg_ebook_courses WHERE ID = $1;"
+                            await connection.execute(q, delete_course_id)
+
+                '''
+                STEP 2: Delete files from Dropbox if "db_result_array_dropbox_ebook_id_files_info" is not empty.
+                '''
+                if len(db_result_array_dropbox_ebook_id_files_info):
+                    # Prepare the paths to delete. Also we are pre-pending the dropbox app root path to the paths obtained from
+                    # DB as the app responsible for deleting the file is folder independant.
+                    dropbox_files_to_delete, dropbox_path_config = set(), getDropboxAppsBasePaths()
+                    for db_row in db_result_array_dropbox_ebook_id_files_info:
+                        dropbox_files_to_delete.add(dropbox_path_config["dropbox_base_path_live_folder"] + db_row['dropbox_ebook_path'])
+
+                    # Delete ebook files and thumbnails from dropbox
+                    async with aiohttp.ClientSession() as session:
+                        url = "https://api.dropboxapi.com/2/files/delete_batch"
+                        req_headers = {
+                            'Authorization': 'Bearer %s' % dropbox_move_data_from_temp_to_live_ebook_folder_access_token
+                        }
+                        data = {
+                            "entries": [
+                                {
+                                    "path": file_path
+                                }
+                                for file_path in dropbox_files_to_delete
+                            ]
+                        }
+                        resp = await session.post(url, json=data, headers=req_headers)
+                        resp_json = await resp.json()
+                        if "error" in resp_json:
+                            raise Exception("Unknown delete error error")
+
+                # Again course image should only be deleted when its the case of course deletion that gets decided by "no_course_deletion_only_selected_ebook_id_to_delete"
+                if no_course_deletion_only_selected_ebook_id_to_delete is None:
+                    # STEP 3: Remove the dumped course images on server (Remove the starting slash in image path when making OS calls from DB image paths)
+                    if ebook_usage_insight[delete_course_id]['course_logo_desktop']:
+                        # We are checking for existtence becasue desktop image is optional right now
+                        course_logo_desktop = ebook_usage_insight[delete_course_id]['course_logo_desktop'].lstrip("/")
+                        os.remove(course_logo_desktop)
+                    course_logo_mobile = ebook_usage_insight[delete_course_id]['course_logo_mobile'].lstrip("/")
+                    os.remove(course_logo_mobile)
+
+                return self.write_api_response(1)
+
+            else:
+                return self.write_api_response("", False, "Invalid sub-action")
+
+        elif action == 'add_ebook_to_existing_course':
+            course_id = int(self.get_body_argument("course_id"))
+            ebook_id  = int(self.get_body_argument("ebook_id"))
+            is_free   = int(self.get_body_argument("is_free")) == 1
+
+            async with self.settings['pool'].acquire() as connection:
+                # Check if the course id is owned by the user. This is important from the API security point of view.
+                q = "SELECT COUNT(1) FROM eg_ebook_courses WHERE ID = $1 AND origin_wl_id = $2;"
+                course_owned_by_domain = (await connection.fetchval(q, course_id, self.eg_hosttable_prefix)) == 1
+                if not course_owned_by_domain:
+                    return self.write_api_response("", False, "This course cannot be deleted as it is not owned by you.")
+                # Check if the ebook is owned by the user, or in case its not owned at-least its marked shareable. This is important from the API security point of view.
+                q = '''
+                    SELECT COUNT(1)
+                    FROM eg_ebook_courses_dropbox_ebooks
+                    WHERE ID = $1 AND (origin_wl_id = $2 OR share_with_other_domains IS TRUE);
+                    '''
+                ebook_owned_by_domain = (await connection.fetchval(q, ebook_id, self.eg_hosttable_prefix)) == 1
+                if not ebook_owned_by_domain:
+                    return self.write_api_response("", False, "You don't have permissions to access this ebook.")
+                # Add ebook to the course
+                q = '''
+                    INSERT INTO eg_ebook_course_and_ebook_mapping (course_id, ebook_id, is_free)
+                    VALUES ($1, $2, $3);
+                    '''
+                await connection.execute(q, course_id, ebook_id, is_free)
+
+            return self.write_api_response(1)
+
+        elif action == "change_ebook_status_paid_or_free":
+            course_id = int(self.get_body_argument('course_id'))
+            ebook_id = int(self.get_body_argument('ebook_id'))
+            is_free = int(self.get_body_argument("is_free")) == 1
+
+            async with self.settings['pool'].acquire() as connection:
+                # Check if the course id is owned by the user. This is important from the API security point of view.
+                q = "SELECT COUNT(1) FROM eg_ebook_courses WHERE ID = $1 AND origin_wl_id = $2;"
+                course_owned_by_domain = (await connection.fetchval(q, course_id, self.eg_hosttable_prefix)) == 1
+                if not course_owned_by_domain:
+                    return self.write_api_response("", False, "Not allowed to change status as this course is not owned by you.")
+                async with connection.transaction():
+                    q = '''
+                        UPDATE eg_ebook_course_and_ebook_mapping
+                        SET is_free = $1
+                        WHERE course_id = $2 AND ebook_id = $3;
+                        '''
+                    await connection.execute(q, is_free, course_id, ebook_id)
+
+            return self.write_api_response(1)
+
+        elif action == "edit_course_ebook_details":
+            ebook_title = self.get_body_argument('ebook_title')
+            ebook_id = int(self.get_body_argument('ebook_id'))
+
+            async with self.settings['pool'].acquire() as connection:
+                # If "ebook_id" was passed in the request body, make sure to check if user has ownership on that ebook
+                q = "SELECT COUNT(1) FROM eg_ebook_courses_dropbox_ebooks WHERE ID = $1 AND origin_wl_id = $2;"
+                ebook_owned_by_domain = (await connection.fetchval(q, ebook_id, self.eg_hosttable_prefix)) == 1
+                if not ebook_owned_by_domain:
+                    return self.write_api_response("", False, "This ebook details cannot be editted as it is not owned by you.")
+
+                async with connection.transaction():
+                    q = '''
+                        UPDATE eg_ebook_courses_dropbox_ebooks
+                        SET ebook_name = $1
+                        WHERE ID = $2 AND origin_wl_id = $3;
+                        '''
+                    await connection.execute(q, ebook_title, ebook_id, self.eg_hosttable_prefix)
+            return self.write_api_response(1)
+
+        elif action == 'reorder_course_ebooks':
+            course_id = int(self.get_body_argument('course_id'))
+            ebooks_ids_order = escape.json_decode(self.get_body_argument('ebooks_ids_order'))
+            async with self.settings['pool'].acquire() as connection:
+                # Check if the course id is owned by the user. This is important from the API security point of view.
+                q = "SELECT COUNT(1) FROM eg_ebook_courses WHERE ID = $1 AND origin_wl_id = $2;"
+                course_owned_by_domain = (await connection.fetchval(q, course_id, self.eg_hosttable_prefix)) == 1
+                if not course_owned_by_domain:
+                    return self.write_api_response("", False, "Not allowed to reorder as this course is not owned by you.")
+                async with connection.transaction():
+                    q = '''
+                        UPDATE eg_ebook_course_and_ebook_mapping SET popularity = $1 WHERE ebook_id = $2;
+                        '''
+                    await connection.executemany(q, ebooks_ids_order)
+            return self.write_api_response("", True, "Successfully Updated!")
+
+        else:
+            return self.write_api_response("", False, "Invalid action")

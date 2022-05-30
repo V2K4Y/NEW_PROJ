@@ -309,6 +309,7 @@ class AppFeatureAndFeatureStatus(BaseHandler):
             'ft_hide_android_paid_tests': False,
             'ft_allow_live_classes': False,
             'ft_allow_live_class_recording': False,
+            'ft_allow_e_library': None,
             'live_classes_allotted': False,  # This key's value will be true when any batch was allotted to the current user.
             # TODO: Temporarily having key "video_course_id" in the API for backward comptaibility of old apps. Remove once force update has been sent.
             'video_course_id': None,
@@ -374,7 +375,7 @@ class AppFeatureAndFeatureStatus(BaseHandler):
                 FROM eg_whitelabel_client_features
                 WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
                 '''
-            meta_keys = ['ft_hide_popular_exams', 'ft_show_news_and_current_affairs', 'ft_show_quizes', 'ft_hide_android_paid_tests', 'ft_allow_live_classes', 'ft_allow_live_class_recording']
+            meta_keys = ['ft_hide_popular_exams', 'ft_show_news_and_current_affairs', 'ft_show_quizes', 'ft_hide_android_paid_tests', 'ft_allow_live_classes', 'ft_allow_live_class_recording', 'ft_allow_e_library']
             db_result_rows_client_features = await connection.fetch(q, self.eg_hosttable_prefix, meta_keys)
             for row in db_result_rows_client_features:
                 # We are directly making the valie "True" because the design assumption of table "eg_whitelabel_client_features" is such that
@@ -421,6 +422,15 @@ class AppFeatureAndFeatureStatus(BaseHandler):
                 # TODO: Temporarily having key "video_course_id" in the API for backward comptaibility of old apps. Remove once force update has been sent.
                 response_ds['video_course_id'] = await connection.fetchval(q, self.eg_hosttable_prefix, app_active_l2_id)
                 response_ds['video_course_ids'] = [vdco_id['id'] for vdco_id in await connection.fetch(q, self.eg_hosttable_prefix, app_active_l2_id)]
+
+            if response_ds['ft_allow_e_library'] and app_active_l2_id:
+                # In this case we are getting the count of the course when 'ft_allow_e_library' is true.
+                q = '''
+                    SELECT COUNT(1)
+                    FROM eg_ebook_courses
+                    WHERE origin_wl_id = $1 AND l2_id = $2 AND active;
+                    '''
+                response_ds['ft_allow_e_library'] = await connection.fetchval(q, self.eg_hosttable_prefix, app_active_l2_id)
 
             if self.eg_hosttable_meta.get('ft_disable_testseries') is None and app_active_l2_id:
                 q = '''
@@ -886,6 +896,86 @@ class GenericHandler(BaseHandler):
                     resp_json = await resp.json()
                     url = resp_json['link']
             return self.write_api_response(url)
+
+        elif action == 'get_ebook_course_selected_ebook_open_url':
+            if not self.current_user:
+                return self.write_api_response("", False, "User not logged in")
+
+            course_id = int(self.get_body_argument('course_id'))
+            dropbox_ebook_file_id = self.get_body_argument('dropbox_ebook_file_id')
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.is_free, x2.dropbox_ebook_path
+                    FROM (
+                        SELECT meta_value
+                        FROM eg_general_configurations_data
+                        WHERE meta_key = 'dropbox_live_class_video_upload_access_token'
+                    ) AS x1, (
+                        SELECT CEBM.is_free IS TRUE AS is_free, CDEB.dropbox_ebook_path
+                        FROM eg_ebook_courses AS EBC
+                        INNER JOIN eg_ebook_course_and_ebook_mapping AS CEBM ON CEBM.course_id = EBC.ID
+                        INNER JOIN eg_ebook_courses_dropbox_ebooks AS CDEB ON CDEB.ID = CEBM.ebook_id
+                        WHERE EBC.origin_wl_id = $1 AND EBC.ID = $2 AND CDEB.dropbox_ebook_file_id = $3 AND EBC.active
+                    ) AS x2;
+                    '''
+                db_row_dropbox_data = await connection.fetchrow(q, self.eg_hosttable_prefix, course_id, dropbox_ebook_file_id)
+                if db_row_dropbox_data is None:
+                    return self.write_api_response("", False, "Invalid ebook and course id")
+                else:
+                    # If the ebook is not free then check if the use has bought the course
+                    if not db_row_dropbox_data["is_free"]:
+                        q = '''
+                            SELECT COUNT(1)
+                            FROM eg_%s_payment_transactions AS PT
+                            WHERE ebook_course_id = $1 AND user_id = $2;
+                            ''' % self.eg_hosttable_prefix
+                        user_has_subscription = await connection.fetchval(q, course_id, self.current_user)
+                        if not user_has_subscription:
+                            return self.write_api_response("", False, "Ebook is not free and you don't have the subscription to open.")
+            # Get temporary share link for the ebook
+            async with aiohttp.ClientSession() as session:
+                url = "https://api.dropboxapi.com/2/files/get_temporary_link"
+                req_headers = {
+                    'Authorization': 'Bearer %s' % db_row_dropbox_data['dropbox_live_class_video_upload_access_token']
+                }
+                data = {
+                    "path": db_row_dropbox_data['dropbox_ebook_path']
+                }
+                async with session.post(url, json=data, headers=req_headers) as resp:
+                    if resp.status != 200:
+                        return self.write_api_response("", False, "Error in fetching ebook URL!")
+                    resp_json = await resp.json()
+            # Update database with ebook play count if the share URL was successfully generated, because in case of api errors it will prevent wrongful increment.
+            # We an consider getting URL as a temporary good measure of the play count because all the client devices are created such that they ask for ebook opening URL only when its getting opened.
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        UPDATE eg_ebook_courses_dropbox_ebooks
+                        SET total_views = total_views + 1
+                        WHERE dropbox_ebook_file_id = $1;
+                        '''
+                    await connection.execute(q, dropbox_ebook_file_id)
+            url = resp_json['link']
+            return self.write_api_response(url)
+
+        elif action == 'get_ebook_courses_with_l2_id':
+            if not self.current_user:
+                return self.write_api_response("", False, "User not logged in")
+
+            l2_id = int(self.get_body_argument('l2_id'))
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT EBC.ID, EBC.course_name, EBC.course_logo_mobile, COUNT(1) AS total_ebooks
+                    FROM eg_ebook_courses AS EBC
+                    INNER JOIN eg_ebook_course_and_ebook_mapping AS CEBM ON CEBM.course_id = EBC.ID
+                    WHERE EBC.origin_wl_id = $1 AND EBC.l2_id = $2 AND EBC.active
+                    GROUP BY EBC.ID
+                    ORDER BY EBC.date_created DESC;
+                    '''
+                db_result_ebook_course_details = await connection.fetch(q, self.eg_hosttable_prefix, l2_id)
+            response_ds = [[db_row['id'], db_row['course_name'], db_row['course_logo_mobile'], db_row['total_ebooks']] for db_row in db_result_ebook_course_details]
+            return self.write_api_response(response_ds)
 
         else:
             return self.write_api_response("", False, "Invalid action")

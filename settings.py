@@ -62,7 +62,9 @@ WHITELABEL_CLIENT_MEDIA_TYPES_FOLDER_NAME_MAPPING = {
     'homepage_vertical_design': 'homepage_vertical_design',
     'dropbox_live_class_video': 'dropbox_live_class_video',
     'dropbox_uploaded_video': 'dropbox_uploaded_video',
-    'video_course_images': 'video_course_images'
+    'video_course_images': 'video_course_images',
+    'dropbox_course_ebook': 'dropbox_uploaded_ebook',
+    'ebook_course_images': 'ebook_course_images'
 }
 
 def getDropboxAppsBasePaths():

@@ -587,7 +587,9 @@ class Clients(GlobalUser_BaseHandler):
                 'clients': clients,
                 'clients_meta': clients_meta,
                 'count': count,
-                'video_course_pack_type': os.getenv('VIDEO_COURSE_PACK_TYPE')
+                # TODO: Its not optimal to send below key as part of this API and there should have been a separate API from which this should have been retrieved. It is because for all pages this valie will remain the same.
+                'video_course_pack_type': os.getenv('VIDEO_COURSE_PACK_TYPE'),
+                'ebook_course_pack_type': os.getenv('EBOOK_COURSE_PACK_TYPE')
             }
             return self.write_api_response(data)
 
@@ -666,6 +668,11 @@ class Clients(GlobalUser_BaseHandler):
                     ))),
                     # Video Course Package
                     (os.getenv('VIDEO_COURSE_PACK_TYPE'), OrderedDict((
+                        # In case new validity is added, please make sure to add this assumption in "autoUpdateGlobalTransactionsTable.py", as in 1 place currently its assumed to be only 365 days.
+                        ('365', 200 * ask_percentage_for_base_price),
+                    ))),
+                    # Video Course Package
+                    (os.getenv('EBOOK_COURSE_PACK_TYPE'), OrderedDict((
                         # In case new validity is added, please make sure to add this assumption in "autoUpdateGlobalTransactionsTable.py", as in 1 place currently its assumed to be only 365 days.
                         ('365', 200 * ask_percentage_for_base_price),
                     )))

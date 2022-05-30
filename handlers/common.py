@@ -288,7 +288,7 @@ class CampaignLandingPage(BaseHandler):
                 q = "SELECT id FROM eg_sections WHERE exam_id = $1 AND LEVEL = 3 LIMIT 1;"
                 l3_id = await connection.fetchval(q, exam_id)
                 # Get db result
-                _, _, db_result_package_ts, db_result_package_pi, db_result_book_details, db_result_video_courses = await getPackageDetails(self, '2', l3_id)
+                _, _, db_result_package_ts, db_result_package_pi, db_result_book_details, db_result_video_courses, db_result_ebook_courses = await getPackageDetails(self, '2', l3_id)
                 q = "SELECT exam_name FROM eg_exams WHERE ID = $1;"
                 exam_name = await connection.fetchval(q, exam_id)
             # Append package name if available to concatenate
@@ -319,7 +319,7 @@ class CampaignLandingPage(BaseHandler):
                 q = "SELECT id FROM eg_sections WHERE exam_id = $1 AND LEVEL = 3 LIMIT 1;"
                 l3_id = await connection.fetchval(q, exam_id)
 
-                _, ts_package_bundle_id, db_result_package_ts, db_result_package_pi, db_result_book_details, db_result_video_courses = await getPackageDetails(self, '2', l3_id)
+                _, ts_package_bundle_id, db_result_package_ts, db_result_package_pi, db_result_book_details, db_result_video_courses, db_result_ebook_courses = await getPackageDetails(self, '2', l3_id)
 
                 if db_result_package_ts:
                     db_result_package_ts = list(filter(lambda db_row: db_row['bundle_id'] == ts_package_bundle_id, db_result_package_ts))
@@ -386,7 +386,7 @@ class CampaignNewLandingPage(BaseHandler):
                 q = "SELECT id FROM eg_sections WHERE exam_id = $1 AND LEVEL = 3 LIMIT 1;"
                 l3_id = await connection.fetchval(q, exam_id)
                 # Get db result
-                _, _, db_result_package_ts, db_result_package_pi, db_result_book_details, db_result_video_courses = await getPackageDetails(self, '2', l3_id)
+                _, _, db_result_package_ts, db_result_package_pi, db_result_book_details, db_result_video_courses, db_result_ebook_courses = await getPackageDetails(self, '2', l3_id)
                 q = "SELECT exam_name FROM eg_exams WHERE ID = $1;"
                 exam_name = await connection.fetchval(q, exam_id)
             # Append package name if available to concatenate
@@ -414,7 +414,7 @@ class CampaignNewLandingPage(BaseHandler):
                 q = "SELECT id FROM eg_sections WHERE exam_id = $1 AND LEVEL = 3 LIMIT 1;"
                 l3_id = await connection.fetchval(q, exam_id)
 
-                _, ts_package_bundle_id, db_result_package_ts, db_result_package_pi, db_result_book_details, db_result_video_courses = await getPackageDetails(self, '2', l3_id)
+                _, ts_package_bundle_id, db_result_package_ts, db_result_package_pi, db_result_book_details, db_result_video_courses, db_result_ebook_courses = await getPackageDetails(self, '2', l3_id)
 
                 if db_result_package_ts:
                     db_result_package_ts = list(filter(lambda db_row: db_row['bundle_id'] == ts_package_bundle_id, db_result_package_ts))
