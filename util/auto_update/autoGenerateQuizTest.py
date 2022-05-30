@@ -29,7 +29,7 @@ def calculateLocalDate():
     return current_local_date
 
 
-async def getL5IdsUningL3IdAccordingToLangSupport(pool, L3_id, lang_supported):
+async def getL5IdsUningL3IdAccordingToLangSupport(pool, L2_id, lang_supported):
     '''
     This function retrives L5 ids according to L3 id and language
     '''
@@ -42,16 +42,17 @@ async def getL5IdsUningL3IdAccordingToLangSupport(pool, L3_id, lang_supported):
         lang_supported_query = '''(%s OR ETM.lang_supported = '%s')''' % (lang_supported_query, json_reversed_lang_supported)
     async with pool.acquire() as connection:
         q = '''
-            SELECT L3.ID AS l3_id, ARRAY_AGG(L5.ID) AS l5_ids
+            SELECT L3.ID AS l3_id, LTNM.l3_tag_id, (ARRAY_REMOVE(ARRAY_AGG(DISTINCT CASE WHEN LTNM.l3_tag_id = 5 THEN L5.ID END), NULL)) AS ca_l5_ids, (ARRAY_REMOVE(ARRAY_AGG(DISTINCT CASE WHEN LTNM.l3_tag_id != 5 THEN L5.ID END), NULL)) AS non_ca_l5_ids
             FROM eg_sections AS L3
+            INNER JOIN eg_l3_tag_name_mapping AS LTNM ON LTNM.l3_id = L3.ID
             INNER JOIN eg_sections AS L4 ON L4.parent_id=L3.ID
             INNER JOIN eg_1_section_subscription AS LL4 ON LL4.ID=L4.ID
             INNER JOIN eg_tests AS L5 ON L5.section_id=L4.ID
             INNER JOIN eg_test_meta AS ETM ON ETM.ID=L5.ID
-            WHERE L3.exam_id=$1 AND ETM.visibility=9 AND ETM.origin_wl_id=1 AND %s
-            GROUP BY L3.ID;
+            WHERE L3.exam_id = $1 AND ETM.visibility = 9 AND ETM.origin_wl_id = 1 AND LTNM.l3_tag_id NOT IN (4, 11) AND %s
+            GROUP BY L3.ID, LTNM.l3_tag_id;
             ''' % lang_supported_query
-        l3_l5_id_data = await connection.fetch(q, L3_id)
+        l3_l5_id_data = await connection.fetch(q, L2_id)
     return l3_l5_id_data
 
 
@@ -113,9 +114,10 @@ async def main():
                         selected_l5_ids = list()
                         # Selected random L5 Ids
                         for L3 in l3_l5_data:
+                            l5_ids_in_l3 = sorted(L3['ca_l5_ids'], reverse=True)[0:10] + L3['non_ca_l5_ids']
                             # Updating L5 limit according to L5 counts in current L3
-                            current_l5_limit_per_l3 = min(len(L3['l5_ids']), original_l5_limit_per_l3)
-                            random_l5_ids_of_l3 = random.sample(L3['l5_ids'], current_l5_limit_per_l3)
+                            current_l5_limit_per_l3 = min(len(l5_ids_in_l3), original_l5_limit_per_l3)
+                            random_l5_ids_of_l3 = random.sample(l5_ids_in_l3, current_l5_limit_per_l3)
                             selected_l5_ids.extend(random_l5_ids_of_l3)
                         # Get L5 details of those randomly selected L5s
                         q = '''
