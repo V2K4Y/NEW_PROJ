@@ -1393,7 +1393,6 @@ CREATE TABLE eg_ebook_courses_dropbox_ebooks (
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (NOW() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
-    FOREIGN KEY (l2_id) REFERENCES eg_exams(ID),
     FOREIGN KEY (question_topic_tag_id) REFERENCES eg_global_question_tags(ID)
 );
 '''
