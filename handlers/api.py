@@ -4,6 +4,7 @@ from collections import OrderedDict
 
 from datetime import datetime, timedelta
 from dateutil import tz
+from os import getenv
 
 from hashlib import sha256, sha512
 import hmac
@@ -51,6 +52,8 @@ async def L1Details(pool, eg_hosttable_prefix, L0_id):
 
 
 async def L2Details(pool, eg_hosttable_prefix, L1_id, L2_ids=None):
+    privilage_clent_id = int(getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID'))
+    allowed_origin_wl_ids = [privilage_clent_id, eg_hosttable_prefix]
     async with pool.acquire() as connection:
         if L2_ids is None:
             q = 'SELECT ID, exam_name FROM eg_exams WHERE level=2 AND parent_id=$1;'
@@ -64,11 +67,11 @@ async def L2Details(pool, eg_hosttable_prefix, L1_id, L2_ids=None):
             LEFT JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
             LEFT JOIN eg_tests AS ET ON ET.section_ID = L4.ID
             LEFT JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID AND ETM.visibility = 9
-            WHERE L2.ID = ANY($1::INT[])
+            WHERE L2.ID = ANY($1::INT[]) AND ETM.origin_wl_id = ANY($2::INT[])
             GROUP BY L2.ID, LL2.ID
             ORDER BY LL2.popularity;
             ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
-        res = await connection.fetch(q, L2_ids)
+        res = await connection.fetch(q, L2_ids, allowed_origin_wl_ids)
 
     # Preparing data in standard L2 format
     L2 = [[
@@ -440,12 +443,12 @@ class EC_L3(BaseHandler):
                 INNER JOIN eg_tests AS L5 ON L4.ID = L5.section_id
                 INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
                 LEFT JOIN (
-                    SELECT LIPM.l3_id
+                    SELECT DISTINCT(LIPM.l3_id)
                     FROM eg_%s_user_id_package_map AS UIPM
                     INNER JOIN eg_l3_id_package_map AS LIPM ON LIPM.package_id = UIPM.package_id
                     WHERE UIPM.user_id=$1
                 ) AS PB ON PB.l3_id=L3.ID
-                WHERE L2.ID = $2 AND L3.level = 3 AND ETM.visibility = ANY($3::INT[]) AND ETM. origin_wl_id = ANY($4::INT[])
+                WHERE L2.ID = $2 AND L3.level = 3 AND ETM.visibility = ANY($3::INT[]) AND ETM.origin_wl_id = ANY($4::INT[])
                 GROUP BY L3.ID, LL3.section_name, PB.l3_id, LL3.popularity
                 HAVING COUNT(L5.ID) != 0
                 ORDER BY LL3.popularity;
