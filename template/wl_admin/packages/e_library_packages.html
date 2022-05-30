@@ -1,0 +1,242 @@
+{% extends ../base.html %}
+
+{% block resources_header %}
+<link rel="stylesheet" type="text/css" href="{{ static_url('css/wl_admin/packages/video_course_packages.css') }}" />
+{% end %}
+
+{% block main %}
+<div class="row justify-content-center">
+    <div class="col-12">
+        <div class="card" id="card_create_new_ebook_course" style="display: none;">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <strong>Create New Ebook Course</strong>
+            </div>
+            <div class="card-body">
+                <form id="form_create_ebook_course_step_1" class="create_ebook_course_step_1_items">
+                    <div class="row form-group justify-content-center">
+                        <label class="col-md-3 col-form-label">Course Name :</label>
+                        <div class="col-md-6">
+                            <input class="form-control" type="text" name="course_name" minlength="4" required>
+                        </div>
+                    </div>
+                    <div class="row form-group justify-content-center">
+                        <label class="col-md-3 col-form-label">Original Price :</label>
+                        <div class="col-md-6">
+                            <input class="form-control" type="number" min="1" step="0.01" name="original_price" required>
+                        </div>
+                    </div>
+                    <div class="row form-group justify-content-center">
+                        <label class="col-md-3 col-form-label">Current Price :</label>
+                        <div class="col-md-6">
+                            <input class="form-control" type="number" min="1" step="0.01" name="current_price" required>
+                        </div>
+                    </div>
+                    <div class="form-group row justify-content-center" id="offer_image_upload">
+                        <label class="col-md-3 col-form-label">Upload Course Banner Image :</label>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <!-- In case you relocate the position of "preview_image_container" please update the logic of function "getInputPreviewContainerByName()" defined in JS -->
+                                <div class="preview_image_container" style="display: none;"></div>
+                                <div class="input_image_container">
+                                    <input class="form-control-file" type="file" name="course_image_mobile" onchange="showImagePreview(this)" required>
+                                    <span class="small text-muted">Mobile screen image (Recommended size: 600 x 300)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row form-group justify-content-center">
+                        <label class="col-md-3 col-form-label mt-1" style="display: flex; align-items: center;">Choose target exam for this course :</label>
+                        <div class="col-md-6" id="create_new_course_l2_selection">
+                            <div class="row">
+                                <div class="col-sm-12 col-md-4">
+                                    <small class="text-muted" style="display: flex; justify-content: center;">Level 0</small>
+                                    <select class="form-control" id="new_course_target_L0" onchange="updateNextTaxonomyDropdownLevels('new_course_target', 0, this.value);" required disabled>
+                                    </select>
+                                </div>
+                                <div class="col-sm-12 col-md-4">
+                                    <small class="text-muted" style="display: flex; justify-content: center;">Level 1</small>
+                                    <select class="form-control" id="new_course_target_L1" onchange="updateNextTaxonomyDropdownLevels('new_course_target', 1, this.value);" required disabled>
+                                    </select>
+                                </div>
+                                <div class="col-sm-12 col-md-4">
+                                    <small class="text-muted" style="display: flex; justify-content: center;">Level 2</small>
+                                    <select class="form-control" id="new_course_target_L2" required disabled>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <input type="submit" hidden>
+                </form>
+                <div id="create_ebook_course_step_2" class="create_ebook_course_step_2_items">
+                </div>
+            </div>
+            <div class="card-footer text-center">
+                <button class="btn btn-sm btn-primary create_ebook_course_step_1_items" type="button" onclick="nextStepAddEbook()">
+                    <span>Next Step</span>&nbsp;&nbsp;<i class="fa fa-arrow-right"></i>
+                </button>
+                <button class="btn btn-sm btn-primary create_ebook_course_step_2_items" type="button" onclick="previousStepEditCourseDetails()">
+                    <i class="fa fa-arrow-left"></i>&nbsp;&nbsp;<span>Go Back</span>
+                </button>
+                <button class="btn btn-sm btn-success create_ebook_course_step_2_items" type="button" onclick="sendNewEbookCourseDetailsToServer(this)">
+                    <i class="fa fa-dot-circle-o"></i>&nbsp;&nbsp;<span>Create Course</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-12">
+        <div class="card" id="card_existing_courses" style="display: none;">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <strong>Existing Ebook Courses</strong>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-sm-12 col-md-4">
+                        <div class="callout callout-info">
+                            <small class="text-muted">Search By Level 0</small>
+                            <select class="form-control" id="existing_courses_L0" onchange="updateNextTaxonomyDropdownLevels('existing_courses', 0, this.value);" disabled>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-sm-12 col-md-4">
+                        <div class="callout callout-info">
+                            <small class="text-muted">Search By Level 1</small>
+                            <select class="form-control" id="existing_courses_L1" onchange="updateNextTaxonomyDropdownLevels('existing_courses', 1, this.value);" disabled>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-sm-12 col-md-4">
+                        <div class="callout callout-info">
+                            <small class="text-muted">Search By Level 2</small>
+                            <select class="form-control" id="existing_courses_L2" disabled>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="row justify-content-center">
+                    <div class="col-sm-12 col-md-4">
+                        <div class="callout callout-info">
+                            <small class="text-muted">Search By Name</small>
+                            <input class="form-control" type="text" name="course_name">
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-12 text-center">
+                        <button type="button" class="btn btn-brand btn-github btn-sm"
+                            onclick="updateExistingCoursesCard(1)">Apply</button>
+                        <button type="button" class="btn btn-brand btn-youtube btn-sm"
+                            onclick="resetExistingCoursesFilters()">Reset</button>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-12">
+                        <div id="table_existing_classes">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal (Upload Ebook from Gallery) -->
+<div class="modal fade" id="modal_add_ebook_from_gallery" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-info">
+        <div class="modal-content">
+            <div class="modal-header">
+                <!-- Adding w-100 allows to center the title of the modal -->
+                <h5 class="modal-title">My Uploaded Ebooks</h5>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body" style="overflow-y: auto; max-height: 85vh;">
+                <div class="row">
+                    <div class="col-sm-12 col-md-4">
+                        <div class="callout callout-info">
+                            <small class="text-muted">Search By Level 0</small>
+                            <select class="form-control" id="search_ebook_L0" onchange="updateNextTaxonomyDropdownLevels('search_ebook', 0, this.value);" disabled>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-sm-12 col-md-4">
+                        <div class="callout callout-info">
+                            <small class="text-muted">Search By Level 1</small>
+                            <select class="form-control" id="search_ebook_L1" onchange="updateNextTaxonomyDropdownLevels('search_ebook', 1, this.value);" disabled>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-sm-12 col-md-4">
+                        <div class="callout callout-info">
+                            <small class="text-muted">Search By Level 2</small>
+                            <select class="form-control" id="search_ebook_L2" disabled>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="row justify-content-center">
+                    <div class="col-sm-12 col-md-4">
+                        <div class="callout callout-info">
+                            <small class="text-muted">Search By Name</small>
+                            <input class="form-control" type="text" name="ebook_name">
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-12 text-center">
+                        <button type="button" class="btn btn-brand btn-github btn-sm"
+                            onclick="applySearchEbookFilters(1)">Apply</button>
+                        <button type="button" class="btn btn-brand btn-youtube btn-sm"
+                            onclick="resetSearchEbookFilters()">Reset</button>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-12">
+                        <div id="table_tagged_l2_ebooks">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Modal (Show ebooks available in existing course) -->
+<div class="modal fade" id="modal_existing_ebook_in_selected_course" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-info">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"></h5>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body" style="overflow-y: auto; max-height: 85vh;">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- New ebook Upload Modal -->
+<div class="modal fade" id="modal_new_ebook_upload" tabindex="-1" data-backdrop="static" data-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body mt-3">
+                <div id="overall_file_upload_progress_area" style="text-align: center;">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% end %}
+
+{% block resources_footer %}
+<script src="{{ static_url('js/wl_admin/Dropbox-sdk.min.js') }}"></script>
+<script src="{{ static_url('js/wl_admin/packages/e_library_packages.js') }}"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/TableDnD/1.0.3/jquery.tablednd.min.js"></script>
+{% end %}

@@ -270,13 +270,14 @@ async def getStudentPackagePurchaseDetails(self, page_no, mod_optional_q, *optio
             LEFT JOIN eg_android_app_packages AS APP ON APP.ID = APV.app_package_id
             LEFT JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id
             LEFT JOIN eg_video_courses AS VC ON VC.ID = PT.video_course_id
+            LEFT JOIN eg_ebook_courses AS EBC ON EBC.ID = PT.ebook_course_id
             LEFT JOIN eg_book_details AS EBD ON EBD.ID = PT.book_id
             LEFT JOIN eg_personal_interview_packages AS PIP ON PIP.ID = PT.pi_package_id
             LEFT JOIN eg_exams AS L2 ON L2.ID = PIP.l2_id
             %s
             ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
         q_data = '''
-            SELECT PT.txnid, PT.amount::FLOAT, PT.date_created::TEXT, EU.user_name, EU.user_email, EU.user_phone, EEP.pack_name, EEP.validity::INTEGER, PT.gateway_type, XDA.device_name, APP.package_name AS android_package_name, EC.coupon_code , EBD.book_title as book_title, L2.exam_name as l2_name, PT.extra_order_data, PT.client_earning::FLOAT, VC.course_name AS video_course_name
+            SELECT PT.txnid, PT.amount::FLOAT, PT.date_created::TEXT, EU.user_name, EU.user_email, EU.user_phone, EEP.pack_name, EEP.validity::INTEGER, PT.gateway_type, XDA.device_name, APP.package_name AS android_package_name, EC.coupon_code , EBD.book_title as book_title, L2.exam_name as l2_name, PT.extra_order_data, PT.client_earning::FLOAT, VC.course_name AS video_course_name, EBC.course_name AS ebook_course_name
             FROM eg_%s_payment_transactions AS PT
             LEFT JOIN eg_%s_coupons AS EC ON PT.coupon_id = EC.ID
             INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
@@ -285,6 +286,7 @@ async def getStudentPackagePurchaseDetails(self, page_no, mod_optional_q, *optio
             LEFT JOIN eg_android_app_packages AS APP ON APP.ID = APV.app_package_id
             LEFT JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id
             LEFT JOIN eg_video_courses AS VC ON VC.ID = PT.video_course_id
+            LEFT JOIN eg_ebook_courses AS EBC ON EBC.ID = PT.ebook_course_id
             LEFT JOIN eg_book_details AS EBD ON EBD.ID = PT.book_id
             LEFT JOIN eg_personal_interview_packages AS PIP ON PIP.ID = PT.pi_package_id
             LEFT JOIN eg_exams AS L2 ON L2.ID = PIP.l2_id
@@ -293,7 +295,7 @@ async def getStudentPackagePurchaseDetails(self, page_no, mod_optional_q, *optio
             ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q, max_items_per_page, offset)
         paged_results = await connection.fetch(q_data, *optional_q_args)
         count = await connection.fetchval(q_count, *optional_q_args)
-    response_ds['paged_results'] = [[_['user_name'], _['user_phone'], _['user_email'], _['amount'], _['txnid'], _['gateway_type'], _['date_created'], _['pack_name'], _['validity'], _['device_name'], _['android_package_name'], _['coupon_code'], _['book_title'], _['l2_name'], _['extra_order_data'], _['video_course_name'], _['client_earning']] for _ in paged_results]
+    response_ds['paged_results'] = [[_['user_name'], _['user_phone'], _['user_email'], _['amount'], _['txnid'], _['gateway_type'], _['date_created'], _['pack_name'], _['validity'], _['device_name'], _['android_package_name'], _['coupon_code'], _['book_title'], _['l2_name'], _['extra_order_data'], _['video_course_name'], _['client_earning'], _['ebook_course_name']] for _ in paged_results]
     response_ds['page_count'] = math.ceil(count / max_items_per_page) if count else 0
     return response_ds
 
@@ -4144,7 +4146,7 @@ async def getPackageDetails(self, version, L3_id):
         db_result_ts_packages = await connection.fetch(q, L3_id)
         self.settings['log'].info(" ## DB_CALL: Getting Pakage information for tagged for L2_id %s." % L3_id)
 
-        db_result_pi_packages, db_result_books, db_result_video_courses = [], [], []
+        db_result_pi_packages, db_result_books, db_result_video_courses, db_result_ebook_courses = [], [], [], []
         if version == '2':
             if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
                 # Get data for PI packages. PI packages are unique to an exam.
@@ -4179,6 +4181,17 @@ async def getPackageDetails(self, version, L3_id):
                 '''
             db_result_video_courses = await connection.fetch(q, self.eg_hosttable_prefix, current_l2_id)
             self.settings['log'].info(" ## DB_CALL: Getting Video Course Pakage information for tagged for L2_id %s." % current_l2_id)
+
+            q = '''
+                SELECT EBC.ID, EBC.course_name, EBC.course_logo_desktop, EBC.course_logo_mobile, EBC.orig_price::FLOAT, EBC.curr_price::FLOAT, ARRAY_AGG(CDEB.dropbox_ebook_file_id ORDER BY CEBM.ID) AS dropbox_ebook_file_ids, ARRAY_AGG(CDEB.ebook_name ORDER BY CEBM.ID) AS ebook_names, ARRAY_AGG(CEBM.is_free IS TRUE ORDER BY CEBM.ID) AS ebook_free_status
+                FROM eg_ebook_courses AS EBC
+                INNER JOIN eg_ebook_course_and_ebook_mapping AS CEBM ON CEBM.course_id = EBC.ID
+                INNER JOIN eg_ebook_courses_dropbox_ebooks AS CDEB ON CDEB.ID = CEBM.ebook_id
+                WHERE EBC.origin_wl_id = $1 AND EBC.l2_id = $2 AND EBC.active
+                GROUP BY EBC.ID;
+                '''
+            db_result_ebook_courses = await connection.fetch(q, self.eg_hosttable_prefix, current_l2_id)
+            self.settings['log'].info(" ## DB_CALL: Getting Ebook Course Pakage information for tagged for L2_id %s." % current_l2_id)
 
     '''
     For priviledge client and edwaar client we are experimenting with sending selective packages. This filtering occurs in below ways:
@@ -4260,7 +4273,7 @@ async def getPackageDetails(self, version, L3_id):
                 pack_type_of_interest = sorted(pack_type_bundle_ids_map.keys())[0]
                 ts_package_bundle_id = pack_type_bundle_ids_map[pack_type_of_interest][0]
 
-    return DS, ts_package_bundle_id, db_result_ts_packages, db_result_pi_packages, db_result_books, db_result_video_courses
+    return DS, ts_package_bundle_id, db_result_ts_packages, db_result_pi_packages, db_result_books, db_result_video_courses, db_result_ebook_courses
 
 
 class EC_UnlockAjax(BaseHandler):
@@ -4279,14 +4292,15 @@ class EC_UnlockAjax(BaseHandler):
             if db_result:
                 return self.write_api_response("", False, "No packages available")
 
-        DS, ts_package_bundle_id, db_result_ts_packages, db_result_pi_packages, db_result_books, db_result_video_courses = await getPackageDetails(self, version, L3_id)
+        DS, ts_package_bundle_id, db_result_ts_packages, db_result_pi_packages, db_result_books, db_result_video_courses, db_result_ebook_courses = await getPackageDetails(self, version, L3_id)
         if db_result_ts_packages and self.eg_hosttable_prefix != 123:
             if version == '2':
                 DS['new_multi_type_bundle'] = {
                     'ts_package_bundle_id': ts_package_bundle_id,
                     'pi_packages': [[_['id'], _['pi_sessions_count'], float(_['curr_price']), float(_['orig_price'])] for _ in db_result_pi_packages],
                     'books': [[_['id'], '%s %s' % (_['book_title'], _['book_subtitle']), float(_['curr_price']), _['all_img_links'], float(_['orig_price'])] for _ in db_result_books],
-                    'video_course': [[_['id'], _['course_name'], _['course_logo_desktop'], _['course_logo_mobile'], _['orig_price'], _['curr_price'], _['video_ids'], _['video_names'], _['video_durations'], _['video_thumbnails'], _['video_free_status']] for _ in db_result_video_courses]
+                    'video_course': [[_['id'], _['course_name'], _['course_logo_desktop'], _['course_logo_mobile'], _['orig_price'], _['curr_price'], _['video_ids'], _['video_names'], _['video_durations'], _['video_thumbnails'], _['video_free_status']] for _ in db_result_video_courses],
+                    'ebook_course': [[_['id'], _['course_name'], _['course_logo_desktop'], _['course_logo_mobile'], _['orig_price'], _['curr_price'], _['dropbox_ebook_file_ids'], _['ebook_names'], _['ebook_free_status']] for _ in db_result_ebook_courses]
                 }
                 
             return self.write_api_response(DS)
@@ -4311,6 +4325,7 @@ class PackageDetailsAjax(BaseHandler):
             book_id = self.get_argument('book_id', None)
             pi_pack_id = self.get_argument('pi_pack_id', None)
             vdco_id = self.get_argument('vdco_id', None)
+            ebco_id = self.get_argument('ebco_id', None)
             if ts_pack_id:
                 ts_pack_id = int(ts_pack_id)
             if book_id:
@@ -4319,6 +4334,8 @@ class PackageDetailsAjax(BaseHandler):
                 pi_pack_id = int(pi_pack_id)
             if vdco_id:
                 vdco_id = int(vdco_id)
+            if ebco_id:
+                ebco_id = int(ebco_id)
 
         else:
             return self.write_api_response("", False, "Invalid version")
@@ -4387,6 +4404,28 @@ class PackageDetailsAjax(BaseHandler):
                             WHERE video_course_id = $1 AND user_id = $2;
                             ''' % self.eg_hosttable_prefix
                         video_course_purchased = bool(await connection.fetchval(q, vdco_id, self.current_user))
+                if ebco_id:
+                    # Get ebook course details
+                    q = '''
+                        SELECT EBC.ID, EBC.course_name, EBC.course_logo_desktop, EBC.course_logo_mobile, EBC.orig_price::FLOAT, EBC.curr_price::FLOAT, ARRAY_AGG(CDEB.dropbox_ebook_file_id ORDER BY CEBM.popularity) AS dropbox_ebook_file_ids, ARRAY_AGG(CDEB.ebook_name ORDER BY CEBM.popularity) AS ebook_names, ARRAY_AGG(CEBM.is_free IS TRUE ORDER BY CEBM.popularity) AS ebook_free_status
+                        FROM eg_ebook_courses AS EBC
+                        INNER JOIN eg_ebook_course_and_ebook_mapping AS CEBM ON CEBM.course_id = EBC.ID
+                        INNER JOIN eg_ebook_courses_dropbox_ebooks AS CDEB ON CDEB.ID = CEBM.ebook_id
+                        WHERE EBC.ID = $1 AND EBC.origin_wl_id = $2
+                        GROUP BY EBC.ID;
+                        '''
+                    db_result_ebook_course_details = await connection.fetchrow(q, ebco_id, self.eg_hosttable_prefix)
+                    if db_result_ebook_course_details is None:
+                        return self.write_api_response("", False, "Invalid ebook course id")
+                    ebook_course_purchased = False
+                    if self.current_user:
+                        # Check if ebook course purchased by user
+                        q = '''
+                            SELECT COUNT(1)
+                            FROM eg_%s_payment_transactions
+                            WHERE ebook_course_id = $1 AND user_id = $2;
+                            ''' % self.eg_hosttable_prefix
+                        ebook_course_purchased = bool(await connection.fetchval(q, ebco_id, self.current_user))
  
         # Restructure the payment gateway status
         payment_gateway_status = {value: True if key not in [_['meta_key'] for _ in payment_gateway_data] else False for (key,value) in payment_gateway_metas.items()}
@@ -4429,6 +4468,24 @@ class PackageDetailsAjax(BaseHandler):
                         for idx_row in range(len(db_result_video_course_details["video_ids"]))
                     ],
                     video_course_purchased
+                ]
+            if ebco_id:
+                response_ds['ebook_course_details'] = [
+                    db_result_ebook_course_details["id"],
+                    db_result_ebook_course_details["course_name"],
+                    db_result_ebook_course_details["course_logo_desktop"],
+                    db_result_ebook_course_details["course_logo_mobile"],
+                    db_result_ebook_course_details["curr_price"],
+                    db_result_ebook_course_details["orig_price"],
+                    [
+                        [
+                            db_result_ebook_course_details["dropbox_ebook_file_ids"][idx_row],
+                            db_result_ebook_course_details["ebook_names"][idx_row],
+                            db_result_ebook_course_details["ebook_free_status"][idx_row]
+                        ]
+                        for idx_row in range(len(db_result_ebook_course_details["dropbox_ebook_file_ids"]))
+                    ],
+                    ebook_course_purchased
                 ]
 
             response_ds['final_package_name'] = ' + '.join(final_package_name_parts)
@@ -4825,13 +4882,14 @@ class PaymentHandler(BaseHandler):
         pi_package_id = payment_req.get('pi_package_id')                    # Personal Interview package id
         book_id = payment_req.get('book_id')                                # Book id
         vdco_id = payment_req.get('vdco_id')                                # Video course id
+        ebco_id = payment_req.get('ebco_id')                                # Ebook course id
         shipping_details = payment_req.get('shipping_details')
         ##############################################################
 
         # 'extra_order_data' will be None, if only Testseries package is purchased. In other cases it will become 'dict'
         # Its DS is extensively documented in createTables.py in table "eg_payment_transactions"
         extra_order_data = None
-        if pi_package_id is not None or book_id is not None or vdco_id is not None:
+        if pi_package_id is not None or book_id is not None or vdco_id is not None or ebco_id is not None:
             extra_order_data = dict()
 
         if shipping_details is not None:
@@ -4863,11 +4921,14 @@ class PaymentHandler(BaseHandler):
         if vdco_id is not None:
             # TODO: Remove the below integer conversion, after maiing sure that all devices send it as integer only. Its remnant from an old code.
             vdco_id = int(vdco_id)
+        if ebco_id is not None:
+            # TODO: Remove the below integer conversion, after maiing sure that all devices send it as integer only. Its remnant from an old code.
+            ebco_id = int(ebco_id)
 
         # Below variables are defined here so that they have a default value, and optionally they can get updated based on intermediate logic
         coupon_id, coupon_discount = None, 0
         allow_runtime_revenue_sharing, affiliate_client_revenue_relationship = False, None
-        amount_ts_package, amount_pi_package, amount_book, amount_vdco = 0, 0, 0, 0
+        amount_ts_package, amount_pi_package, amount_book, amount_vdco, amount_ebco = 0, 0, 0, 0, 0
         # "final_package_name_parts" array is used to dynamically create the package name that will be sent to the payment gateways to help people understand what was being purchased.
         final_package_name_parts = []
 
@@ -4935,8 +4996,20 @@ class PaymentHandler(BaseHandler):
                     amount_vdco = db_result_vdco['curr_price']
                     final_package_name_parts.append(db_result_vdco['course_name'] + " Video Course")
 
+            # Video course package details
+            if ebco_id is not None:
+                q = '''
+                    SELECT course_name, curr_price::FLOAT
+                    FROM eg_ebook_courses
+                    WHERE ID = $1;
+                    '''
+                db_result_ebco = await connection.fetchrow(q, ebco_id)
+                if db_result_ebco:
+                    amount_vdco = db_result_ebco['curr_price']
+                    final_package_name_parts.append(db_result_ebco['course_name'] + " Ebook Course")
+
             # Revenue relationship details (As mentioned its only calculated when we have Testseries and Video course)
-            if vdco_id is not None or ts_package_id is not None:
+            if vdco_id is not None or ts_package_id is not None or ebco_id is not None:
                 q = "SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key='ft_allow_runtime_revenue_sharing';"
                 allow_runtime_revenue_sharing = await connection.fetchval(q, self.eg_hosttable_prefix)
                 if allow_runtime_revenue_sharing:
@@ -4948,7 +5021,7 @@ class PaymentHandler(BaseHandler):
                     affiliate_client_revenue_relationship = await connection.fetchrow(q, self.eg_hosttable_prefix)
 
         # Calculate final amount
-        final_amount = max(0, amount_ts_package + amount_pi_package + amount_book + amount_vdco)
+        final_amount = max(0, amount_ts_package + amount_pi_package + amount_book + amount_vdco + amount_ebco)
         final_amount -= coupon_discount
         final_package_name = ' + '.join(final_package_name_parts)
 
@@ -4965,6 +5038,8 @@ class PaymentHandler(BaseHandler):
                 extra_order_data['packages_price']['book'] = amount_book
             if vdco_id is not None:
                 extra_order_data['packages_price']['vdco'] = amount_vdco
+            if ebco_id is not None:
+                extra_order_data['packages_price']['ebco'] = amount_ebco
 
         ###########################################################################################################
         '''
@@ -5002,6 +5077,10 @@ class PaymentHandler(BaseHandler):
                     if os.getenv('VIDEO_COURE_DEFAULT_VALIDITY') not in revenue_relationship_breakdown.get(os.getenv('VIDEO_COURSE_PACK_TYPE'), dict()):
                         return self.write_api_response("", False, "Video course settlement not mentioned in revenue relationship. Cannot proceed.")
                     overall_transaction_base_price += revenue_relationship_breakdown[os.getenv('VIDEO_COURSE_PACK_TYPE')][os.getenv('VIDEO_COURE_DEFAULT_VALIDITY')]
+                if ebco_id:
+                    if os.getenv('EBOOK_COURSE_DEFAULT_VALIDITY') not in revenue_relationship_breakdown.get(os.getenv('EBOOK_COURSE_PACK_TYPE'), dict()):
+                        return self.write_api_response("", False, "Ebook course settlement not mentioned in revenue relationship. Cannot proceed.")
+                    overall_transaction_base_price += revenue_relationship_breakdown[os.getenv('EBOOK_COURSE_PACK_TYPE')][os.getenv('EBOOK_COURSE_DEFAULT_VALIDITY')]
                 client_revenue = max(0, final_amount - payment_gateway_charge - overall_transaction_base_price)
             elif affiliate_client_revenue_relationship['revenue_relationship_model_code'] == 2:
                 # % Sharing Model
@@ -5072,10 +5151,10 @@ class PaymentHandler(BaseHandler):
                 # Update details in "eg_payment_temp_session"
                 q = '''
                     INSERT INTO eg_%s_payment_temp_session
-                        (txnid, gateway_txnid, amount, client_earning, client_earning_relationship_id, gateway_type, user_id, coupon_id, package_id, pi_package_id, book_id, video_course_id, extra_order_data, xda_device_id, android_app_package_version_id, ref_user_id)
-                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16);
+                        (txnid, gateway_txnid, amount, client_earning, client_earning_relationship_id, gateway_type, user_id, coupon_id, package_id, pi_package_id, book_id, video_course_id, ebook_course_id, extra_order_data, xda_device_id, android_app_package_version_id, ref_user_id)
+                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17);
                     ''' % self.eg_hosttable_prefix
-                await connection.execute(q, txnid, gateway_txnid, final_amount, client_earning, client_earning_relationship_id, gateway_type, allot_package_user_id, coupon_id, ts_package_id, pi_package_id, book_id, vdco_id, extra_order_data, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'], ref_user_id)
+                await connection.execute(q, txnid, gateway_txnid, final_amount, client_earning, client_earning_relationship_id, gateway_type, allot_package_user_id, coupon_id, ts_package_id, pi_package_id, book_id, vdco_id, ebco_id, extra_order_data, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'], ref_user_id)
 
                 if gateway_type != '-':
                     # Update "eg_payment_webhook_temp_session" only for non-zero payment gateways, i.e. : gateways that are not '-'
@@ -6055,7 +6134,7 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
         6. Send response based on the payment gateways
     '''
     ############################################### TRANSACTION ########################################################
-    ts_package_id, txnid, book_id, pi_package_id, vdco_id = None, None, None, None, None
+    ts_package_id, txnid, book_id, pi_package_id, vdco_id, ebco_id = None, None, None, None, None, None
     gateway_type, transaction_id, client_earning_initiated_by_edugorilla = None, None, None
     payment_already_completed = False
 
@@ -6065,17 +6144,17 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
             q = "DELETE FROM eg_%s_payment_temp_session WHERE gateway_txnid=$1 RETURNING *;" % eg_hosttable_prefix
             temp_session = await connection.fetchrow(q, gateway_txnid)
             if temp_session:
-                ts_package_id, txnid, book_id, pi_package_id, vdco_id = temp_session['package_id'], temp_session['txnid'], temp_session['book_id'], temp_session['pi_package_id'], temp_session['video_course_id']
+                ts_package_id, txnid, book_id, pi_package_id, vdco_id, ebco_id = temp_session['package_id'], temp_session['txnid'], temp_session['book_id'], temp_session['pi_package_id'], temp_session['video_course_id'], temp_session['ebook_course_id']
                 # Obtain gateway type
                 gateway_type = temp_session['gateway_type']
                 # Updaing eg_payment_transactions
                 q = '''
                     INSERT INTO eg_%s_payment_transactions
-                        (user_id, package_id, pi_package_id, book_id, video_course_id, extra_order_data, coupon_id, txnid, gateway_txnid, gateway_type, amount, client_earning, client_earning_relationship_id, xda_device_id, android_app_package_version_id, ref_user_id)
-                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
+                        (user_id, package_id, pi_package_id, book_id, video_course_id, ebook_course_id, extra_order_data, coupon_id, txnid, gateway_txnid, gateway_type, amount, client_earning, client_earning_relationship_id, xda_device_id, android_app_package_version_id, ref_user_id)
+                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
                     RETURNING ID;
                     ''' % eg_hosttable_prefix
-                transaction_id = await connection.fetchval(q, temp_session['user_id'], temp_session['package_id'], temp_session['pi_package_id'], temp_session['book_id'], temp_session['video_course_id'], temp_session['extra_order_data'], temp_session['coupon_id'], temp_session['txnid'], temp_session['gateway_txnid'], gateway_type, amount, temp_session['client_earning'], temp_session['client_earning_relationship_id'], temp_session['xda_device_id'], temp_session['android_app_package_version_id'], temp_session['ref_user_id'])
+                transaction_id = await connection.fetchval(q, temp_session['user_id'], temp_session['package_id'], temp_session['pi_package_id'], temp_session['book_id'], temp_session['video_course_id'], temp_session['ebook_course_id'], temp_session['extra_order_data'], temp_session['coupon_id'], temp_session['txnid'], temp_session['gateway_txnid'], gateway_type, amount, temp_session['client_earning'], temp_session['client_earning_relationship_id'], temp_session['xda_device_id'], temp_session['android_app_package_version_id'], temp_session['ref_user_id'])
 
                 if temp_session['client_earning']:
                     # We check before converting it into float, because if the T+2 is not enabled, then this can be None
@@ -7355,7 +7434,8 @@ class GenericHandler(BaseHandler):
                 'ft_test_security_mechanisms': False,
                 'ft_allow_live_classes': False,
                 'ft_allow_live_class_recording': False,
-                'ft_disable_signup': False
+                'ft_disable_signup': False,
+                'ft_allow_e_library': False
             }
 
             async with self.settings['pool'].acquire() as connection:

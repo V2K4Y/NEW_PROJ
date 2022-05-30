@@ -1297,6 +1297,108 @@ CREATE TABLE eg_video_courses_dropbox_videos (
 '''
 
 '''
+This table stores the ebook courses information.
+Column details:
+    • origin_wl_id            : Client ID of the domain in which this ebook was uploaded. All ebook ownership will be associated with that client.
+    • user_id                 : User id of the user in domain of "origin_wl_id" who uploaded the ebook.
+    • l2_id                   : L2 id for which this ebook is relevant. Refres to entry in "eg_exams".
+    • course_name             : Name of the course.
+    • course_logo_mobile      : Course logo which is to be shown in mobile.
+    • orig_price              : Store the original price (Maximum Retail Price / MRP).
+    • curr_price              : Store the current price (Net Selling Price / NSP).
+    • active                  : Current status of the course. It should be default active as it is easy for client to show course as soon as he creates the course.
+    • date_created            : Date on which the course is created.
+
+Important columns notes:
+    • course_logo_desktop
+        Course logo desktop column is not kept madaory because we don't have the web version ready yet.
+        Therefore for the time being we allow NULL values in it.
+'''
+eg_ebook_courses = '''
+CREATE TABLE eg_ebook_courses (
+    ID SERIAL NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    l2_id INTEGER NOT NULL,
+    course_name TEXT NOT NULL,
+    course_logo_desktop TEXT,
+    course_logo_mobile TEXT NOT NULL,
+    orig_price NUMERIC(7, 2) NOT NULL,
+    curr_price NUMERIC(7, 2) NOT NULL,
+    active BOOLEAN,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (NOW() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (l2_id) REFERENCES eg_exams(ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+);
+'''
+
+'''
+This table stores the mapping between the courses created in table "eg_ebook_courses" and the raw ebooks save in table "eg_ebook_courses_dropbox_ebooks".
+Important columns:
+    • course_id
+        ID of the ebook course added in table 'eg_ebook_courses'
+    • ebook_id
+        ID of the ebook added in table 'eg_ebook_courses_dropbox_ebooks'
+    • is_free
+        It decides whether a ebook is free to watch in the course. We are deliberately keeping this information in this table instead of "eg_ebook_courses_dropbox_ebooks",
+        because we want to have that flexibility at a course level and not keep that at ebook level. This allows to mark a particular ebook as paid/free depending on the course.
+        When its value is not marked "TRUE", then by defual we assume that the ebook needs subscription to play.
+    • popularity
+        It decides the position of ebook in the ebook Course. Client can change the position of ebook accoriding to the course.
+'''
+eg_ebook_course_and_ebook_mapping = '''
+CREATE TABLE eg_ebook_course_and_ebook_mapping (
+    ID SERIAL NOT NULL,
+    course_id INTEGER NOT NULL,
+    ebook_id INTEGER NOT NULL,
+    is_free BOOLEAN,
+    popularity INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (ID),
+    UNIQUE(course_id, ebook_id),
+    FOREIGN KEY (course_id) REFERENCES eg_ebook_courses(ID),
+    FOREIGN KEY (ebook_id) REFERENCES eg_ebook_courses_dropbox_ebooks(ID)
+);
+'''
+
+'''
+This table stores the ebook information that will later be used in the mapping with the recorded courses in table "eg_ebook_course_and_ebook_mapping".
+Column details:
+    • origin_wl_id            : Client ID of the domain in which this ebook was uploaded. All ebook ownership will be associated with that client.
+    • user_id                 : User id of the user in domain of "origin_wl_id" who uploaded the ebook.
+    • duration                : Total ebook time in seconds.
+    • question_topic_tag_id   : Question topic tag for which this ebook is relevant. Refers to the entry in "eg_global_question_tags"
+    • lang_code               : Language code used to store the language in the ebook. The definition of the language code comes from the file "static/json/languages_map.json"
+                                We have kept it to have "NULL" to not impose any strict contraints on the people uploading the ebook.
+    • dropbox_ebook_file_id   : Every file that is uploaded on dropbox has a unique ID associated with it. After uplaoding the file on dropbox we save
+                                its reference as well for later internal use if needed.
+    • share_with_other_domains: When ebooks are marked to be shared with other domains then it can be accessed. Otherwise only those ebooks can
+                                be accessed by domains if they have ownership over it.
+    • total_views             : Total number of times the ebook has been opened. Currently we are calculating this using number of times the PDF opening URL was
+                                retrieved from the server. All client devices are created such that they ask for ebook opening URL only when its getting opened.
+                                Also this count is not increased when ebooks are opened from wl_admin. Its only increased when ebooks are opened on client devices.
+'''
+eg_ebook_courses_dropbox_ebooks = '''
+CREATE TABLE eg_ebook_courses_dropbox_ebooks (
+    ID SERIAL NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    ebook_name TEXT NOT NULL,
+    dropbox_ebook_path TEXT NOT NULL,
+    dropbox_ebook_file_id TEXT NOT NULL,
+    lang_code INTEGER,
+    share_with_other_domains BOOLEAN,
+    question_topic_tag_id INTEGER,
+    total_views INTEGER NOT NULL DEFAULT 0,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (NOW() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
+    FOREIGN KEY (l2_id) REFERENCES eg_exams(ID),
+    FOREIGN KEY (question_topic_tag_id) REFERENCES eg_global_question_tags(ID)
+);
+'''
+
+'''
 This table stores the packages that are designed for personal interviews.
 As this feature is experimental we are keeping it global for exclusive use by priviledge client.
 '''
@@ -1506,6 +1608,7 @@ The idea of the following fields are expressed below:
     • client_earning_relationship_id
                         : The revenue realtionship id that client has with the affiliate
     • extra_order_data  : The idea of this column is extensively documents in table "eg_payment_transactions"
+    • ebook_course_id   : Ebook course purchased in the transaction
 Note: In the post payment stage, "gateway_txnid" will be used for completing the current order.
 '''
 eg_payment_temp_session = '''
@@ -1520,6 +1623,7 @@ CREATE TABLE eg_%s_payment_temp_session (
     pi_package_id INTEGER,
     book_id INTEGER,
     video_course_id INTEGER,
+    ebook_course_id INTEGER,
     extra_order_data TEXT,
     amount NUMERIC(7, 2),
     client_earning NUMERIC(7, 2),
@@ -1534,6 +1638,7 @@ CREATE TABLE eg_%s_payment_temp_session (
     FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID),
     FOREIGN KEY (pi_package_id) REFERENCES eg_personal_interview_packages(ID),
     FOREIGN KEY (video_course_id) REFERENCES eg_video_courses(ID),
+    FOREIGN KEY (ebook_course_id) REFERENCES eg_ebook_courses(ID),
     FOREIGN KEY (book_id) REFERENCES eg_book_details(ID),
     FOREIGN KEY (xda_device_id) REFERENCES eg_xda_devices(ID),
     FOREIGN KEY (android_app_package_version_id) REFERENCES eg_android_app_package_versions(ID),
@@ -1565,6 +1670,7 @@ The idea of the following fields are expressed below:
     • pi_package_id                : Personal interview package bought by user in the transaction
     • book_id                      : Book purchased in the transaction
     • video_course_id              : Video course purchased in the transaction
+    • ebook_course_id              : Ebook course purchased in the transaction
     • coupon_id                    : Its optional as a coupon might not be used to purchase a particular package (Currently its only applicable on testseries)
     • txnid                        : Local transaction id for edugorilla shared to users
     • gateway_txnid                : Payment gateway transaction id that may be required for any verification purpose
@@ -1632,6 +1738,7 @@ CREATE TABLE eg_%s_payment_transactions (
     pi_package_id INTEGER,
     book_id INTEGER,
     video_course_id INTEGER,
+    ebook_course_id INTEGER,
     extra_order_data TEXT,
     coupon_id INTEGER,
     txnid VARCHAR(255) UNIQUE NOT NULL,
@@ -1654,6 +1761,7 @@ CREATE TABLE eg_%s_payment_transactions (
     FOREIGN KEY (pi_package_id) REFERENCES eg_personal_interview_packages(ID),
     FOREIGN KEY (book_id) REFERENCES eg_book_details(ID),
     FOREIGN KEY (video_course_id) REFERENCES eg_video_courses(ID),
+    FOREIGN KEY (ebook_course_id) REFERENCES eg_ebook_courses(ID),
     FOREIGN KEY (coupon_id) REFERENCES eg_%s_coupons(ID),
     FOREIGN KEY (xda_device_id) REFERENCES eg_xda_devices(ID),
     FOREIGN KEY (android_app_package_version_id) REFERENCES eg_android_app_package_versions(ID),
@@ -4295,6 +4403,9 @@ async def addMainTables(pool):
             await connection.execute(eg_video_courses)
             await connection.execute(eg_video_courses_dropbox_videos)
             await connection.execute(eg_video_course_and_video_mapping)
+            await connection.execute(eg_ebook_courses)
+            await connection.execute(eg_ebook_courses_dropbox_ebooks)
+            await connection.execute(eg_ebook_course_and_ebook_mapping)
 
             # Insert all possible xda device name to eg_xda_devices
             q = "INSERT INTO eg_xda_devices(device_name) VALUES($1);"

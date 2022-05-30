@@ -33,6 +33,11 @@ function updateFeaturesVisibilityInMenuBasedOnStatus() {
         } else {
             $('#li_recorded_classes').remove();
         }
+        if(api_response_data['ft_allow_e_library']) {
+            $('#li_elibrary').show();
+        } else {
+            $('#li_elibrary').remove();
+        }
     }
 
     // Because features are not bound to change frequently, we cache its response in a cookie and only query server after 10 minutes.
