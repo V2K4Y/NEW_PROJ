@@ -322,6 +322,9 @@ def userAccessRoleManager(method):
                 get(self.__class__.__name__, set()):
             return method(self, *args, **kwargs)
         else:
-            # Returning Access Denied template
-            return self.render('global_user/HTTP403.html')
+            # If the error came due to an API, return in standard API format error, otherwise render the access denied error HTML template.
+            if self.__module__ == "handlers.global_user_api":
+                return self.write_api_response("", False, "You are not allowed for this action. Contact your manager.")
+            else:
+                return self.render('global_user/HTTP403.html')
     return wrapper
