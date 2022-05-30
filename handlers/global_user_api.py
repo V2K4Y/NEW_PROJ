@@ -587,7 +587,6 @@ class Clients(GlobalUser_BaseHandler):
                 'clients': clients,
                 'clients_meta': clients_meta,
                 'count': count,
-                # TODO: Its not optimal to send below key as part of this API and there should have been a separate API from which this should have been retrieved. It is because for all pages this valie will remain the same.
                 'video_course_pack_type': os.getenv('VIDEO_COURSE_PACK_TYPE'),
                 'ebook_course_pack_type': os.getenv('EBOOK_COURSE_PACK_TYPE')
             }
