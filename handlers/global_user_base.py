@@ -43,7 +43,7 @@ USER_ROLES = {
             }
         },
     },
-    # Internal sales team access for people at bottom who are only allowed to see their client sales and their performance
+    # Internal sales team BDAs who are only allowed to see their client sales and their performance
     # Below part is kept empty intentionally and needs to be validated to achieve above mentioned characterestic
     7: {
         'allowed_modules': {
@@ -95,6 +95,24 @@ USER_ROLES = {
                 'PaymentAnalytics': {'post'},
                 'CohortAnalytics': {'post'},
                 'ExamBasedAnalytics': {'post'}
+            }
+        },
+    },
+    # Internal customer success members. They have rights similar to sales team managers, but have views to only the clients that are allotted to them.
+    4: {
+        'allowed_modules': {
+            'handlers.global_user_common': {
+                'Logout': {'get'},
+                'Homepage': {'get'},
+                'Clients': {'get'},
+                'WL_Client_Analytics_Sales': {'get'},
+                'WL_Client_Analytics_Earnings': {'get'},
+            },
+            'handlers.global_user_api': {
+                'Homepage': {'get'},
+                'Clients': {'get', 'post'},
+                'WL_Client_Analytics_Sales': {'get', 'post'},
+                'WL_Client_Analytics_Earnings': {'post'},
             }
         },
     },
