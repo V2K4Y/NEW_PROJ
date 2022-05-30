@@ -53,6 +53,10 @@ class Homepage(GlobalUser_BaseHandler):
                     # ADMIN & Sales Team Managers (Currently we are focussing only on Gibbon and talking in terms of "Gross Merchandise Value". Hence EduGorilla (B2C) sales shouldn't be added to it.)
                     q = "SELECT ID FROM eg_whitelabel_clients WHERE ID != $1;"
                     clients = await connection.fetch(q, self.settings['whitelabel_priviledge_client_id'])
+                elif self.access_level == 4:
+                    # For customer success representative, get only the clients allotted to them.
+                    q = "SELECT origin_wl_id AS ID FROM eg_global_user_customer_success_representative_assigned_clients WHERE global_user_id = $1;"
+                    clients = await connection.fetch(q, self.current_user)
                 else:
                     return self.write_api_response("", False, "Invalid access level")
 
@@ -186,7 +190,7 @@ class Clients(GlobalUser_BaseHandler):
                 db_result_meta_details = await connection.fetch(q, keys, client_id)
                 self.settings['log'].info(" ## DB_CALL: Gathering Clients Meta Info")
 
-                # Get assigned representative details
+                # Get assigned sales representative details
                 q = '''
                     SELECT GU.ID
                     FROM eg_global_user_assigned_clients AS UAC
@@ -195,10 +199,21 @@ class Clients(GlobalUser_BaseHandler):
                     '''
                 assigned_sales_representative = await connection.fetchval(q, client_id)
 
+                # Get assigned customer successs representative details
+                q = '''
+                    SELECT GU.ID
+                    FROM eg_global_user_customer_success_representative_assigned_clients AS CSRAC
+                    INNER JOIN eg_global_users AS GU ON GU.ID = CSRAC.global_user_id
+                    WHERE CSRAC.origin_wl_id = $1;
+                    '''
+                assigned_customer_success_representative = await connection.fetchval(q, client_id)
+
             response_ds = {x['meta_key']: x['meta_value'] for x in db_result_meta_details}
             response_ds['fqdn'] = fqdn
             if assigned_sales_representative:
                 response_ds['assigned_sales_representative'] = assigned_sales_representative
+            if assigned_customer_success_representative:
+                response_ds['assigned_customer_success_representative'] = assigned_customer_success_representative
             return self.write_api_response(response_ds)
 
         elif action == 'get_organization_sales_representatives':
@@ -206,10 +221,25 @@ class Clients(GlobalUser_BaseHandler):
                 q = '''
                     SELECT ID, user_name
                     FROM eg_global_users
-                    WHERE access_level=7 AND origin_wl_id = (
+                    WHERE access_level = 7 AND origin_wl_id IN (
                         SELECT origin_wl_id
                         FROM eg_global_users
-                        WHERE ID=$1
+                        WHERE ID = $1
+                    );
+                    '''
+                db_result = await connection.fetch(q, self.current_user)
+            response_ds = [[user['id'], user['user_name']] for user in db_result]
+            return self.write_api_response(response_ds)
+
+        elif action == 'get_organization_customer_success_representatives':
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT ID, user_name
+                    FROM eg_global_users
+                    WHERE access_level = 4 AND origin_wl_id IN (
+                        SELECT origin_wl_id
+                        FROM eg_global_users
+                        WHERE ID = $1
                     );
                     '''
                 db_result = await connection.fetch(q, self.current_user)
@@ -497,10 +527,17 @@ class Clients(GlobalUser_BaseHandler):
                 brand_name = '%'+brand_name+'%'
                 optional_q.append(q); optional_q_args.append(brand_name)
             # CASE: Access Level (We have defined onlye below access levels because other than them they are not allowed to open the page in which this API is called as per "USER_ROLES" defined in gloabal_user_base.py)
+            db_left_join_query_as_per_access_level = ""
             if self.access_level == 7:
                 # Get those clients list who are allotted to the current user.
                 q = 'EGUAC.global_user_id = $%s' %  str(len(optional_q) + optional_arg_start_idx)
                 optional_q.append(q); optional_q_args.append(self.current_user)
+                db_left_join_query_as_per_access_level = "LEFT JOIN eg_global_user_assigned_clients AS EGUAC ON EGUAC.origin_wl_id = EWC.ID"
+            elif self.access_level == 4:
+                # Get those clients list who are allotted to the current customer success representative user.
+                q = 'EGUCSR.global_user_id = $%s' %  str(len(optional_q) + optional_arg_start_idx)
+                optional_q.append(q); optional_q_args.append(self.current_user)
+                db_left_join_query_as_per_access_level = "LEFT JOIN eg_global_user_customer_success_representative_assigned_clients AS EGUCSR ON EGUCSR.origin_wl_id = EWC.ID"
             elif self.access_level not in [0, 6]:
                 # Current level 6 are the managers. Hence they are allowed. Later this logic needs to be updated.
                 return self.write_api_response("", False, "Invalid access level")
@@ -516,11 +553,11 @@ class Clients(GlobalUser_BaseHandler):
                     SELECT EWC.ID, EWC.date_created, COUNT(1) OVER() AS total_row_count
                     FROM eg_whitelabel_clients AS EWC
                     INNER JOIN eg_whitelabel_client_meta AS EWCA ON EWCA.client_id = EWC.ID
-                    LEFT JOIN eg_global_user_assigned_clients AS EGUAC ON EGUAC.origin_wl_id = EWC.ID
+                    %s
                     WHERE EWCA.meta_key='name_brand' 
                     %s
                     ORDER BY EWC.date_created DESC LIMIT $1 OFFSET $2;
-                    ''' % mod_optional_q
+                    ''' % (db_left_join_query_as_per_access_level, mod_optional_q)
                 db_result_clients = await connection.fetch(q_data, 50, offset, *optional_q_args)
                 count = db_result_clients[0]['total_row_count'] if db_result_clients else 0
 
@@ -561,6 +598,12 @@ class Clients(GlobalUser_BaseHandler):
         client_id = self.get_argument('client_id', None)
         if client_id is not None:
             client_id = int(client_id)
+
+        # Below actions have been carefully picked to only allow for sales team mangers (access level 6), as POST access has been given to both access level 4 and 6.
+        # This security is needed because ones a client is assigned to CSE (access level 4), they need access to some form action in them which shouldn't be the case.
+        actions_only_for_sales_team_managers = ['sales_representative_details_submit', 'customer_success_representative_details_submit', 'client_onboarding_transactions_submit', 'coupon_group_prices_submit', 'add_new_client']
+        if self.access_level != 6 and action in actions_only_for_sales_team_managers:
+            return self.write_api_response("", False, "You are not allowed for this action. Contact your manager.")
 
         if action == 'owner_detail_submit':
             json_data = self.request.body.decode()
@@ -724,7 +767,7 @@ class Clients(GlobalUser_BaseHandler):
                     return self.write_api_response(1)
                 else:
                     return self.write_api_response("", False, "Relationship already exists. Manage the old one, before you can add new!")
-        
+
         elif action == 'disable_client_t_plus_2':
             ft_key_names = ['pg_no_paytm', 'ft_allow_runtime_revenue_sharing', 'ft_upcoming_revenue_sharing']
             async with self.settings['pool'].acquire() as connection:
@@ -759,6 +802,22 @@ class Clients(GlobalUser_BaseHandler):
                         VALUES($1, $2)
                         ON CONFLICT(origin_wl_id) DO UPDATE
                         SET global_user_id=$1;
+                        '''
+                    await connection.execute(q, representative_id, client_id)
+            self.write_api_response(1)
+
+        elif action == 'customer_success_representative_details_submit':
+            json_data = escape.json_decode(self.request.body.decode())
+            client_id = int(json_data['client_id'])
+            representative_id = int(json_data['reprsentative_id'])
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    # Below statement is useful to insert as well as update. Update might be needed when we want to change the assigned representative
+                    q = '''
+                        INSERT INTO eg_global_user_customer_success_representative_assigned_clients(global_user_id, origin_wl_id)
+                        VALUES($1, $2)
+                        ON CONFLICT(origin_wl_id) DO UPDATE
+                        SET global_user_id = $1;
                         '''
                     await connection.execute(q, representative_id, client_id)
             self.write_api_response(1)

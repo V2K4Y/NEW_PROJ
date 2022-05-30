@@ -11,15 +11,17 @@ var GRAPH = {                                       // Store Instance of Transac
     'tab_payment_transactions': null,
     'tab_coupon_usage': null,
 };
-var PURCHASABLE_COUPON_GROUP_DETAILS = {};          // Details include 'various exams covered', 'validity', 'level_applicable'
-var ORGANIZATION_SALES_REPRESENTATIVE = [];         // This DS will be used when the client details popup is opened, and a sales resentative will need to be allotted
+let PURCHASABLE_COUPON_GROUP_DETAILS = {};              // Details include 'various exams covered', 'validity', 'level_applicable'
+let ORGANIZATION_SALES_REPRESENTATIVE = [];             // This DS will be used when the client details popup is opened, and a sales resentative will need to be allotted
+let ORGANIZATION_CUSTOMER_SUCCESS_REPRESENTATIVE = [];  // This DS will be used when the client details popup is opened, and a sales resentative will need to be allotted
 
 window.onload = init;
 
 function init() {
     initializeDateRangePicker();
-    initializePurchasableCouponGroupsDetails();     // This will update the global variable "PURCHASABLE_COUPON_GROUP_DETAILS" that will later show the exams covered
-    updateGlobalVariableSalesRepresentatives();     // This will update the global variable 
+    initializePurchasableCouponGroupsDetails();             // This will update the global variable "PURCHASABLE_COUPON_GROUP_DETAILS" that will later show the exams covered
+    updateGlobalVariableSalesRepresentatives();             // This will update the global variable for BDA or Sales Representatives
+    updateGlobalVariableCustomerSuccessRepresentatives();   // This will update the global variable for Customer Success Reprsentatives
     getClientsDetails();
     $('[data-toggle="tooltip"]').tooltip();
 }
@@ -182,18 +184,24 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
             let html_textarea = `<div class="col-md-9"><textarea class="form-control" id="client_id" name="${form_key_name}" disabled>${form_key_value}</textarea></div>`;
             let html_select_input = '';
             if(select_input) {
-                let representative_exists = false;
-                ORGANIZATION_SALES_REPRESENTATIVE.map(node => {
-                    if(node[0] == form_key_value) {
-                        representative_exists = true;
+                if(['assigned_sales_representative', 'assigned_customer_success_representative'].includes(form_key_name)) {
+                    let representative_exists = false;
+                    (form_key_name === 'assigned_sales_representative' ? ORGANIZATION_SALES_REPRESENTATIVE : ORGANIZATION_CUSTOMER_SUCCESS_REPRESENTATIVE).map(node => {
+                        if(node[0] == form_key_value) {
+                            representative_exists = true;
+                        }
+                        html_select_input += `<option value='${node[0]}' ${node[0] == form_key_value ? 'selected':''}>${node[1]}</option>`;
+                    });
+                    if(!representative_exists) {
+                        // We need to keep the disable selected option at the top otherwise the required attribute doesn't works
+                        html_select_input = `<option value='' selected disabled>-- No representative assigned --</option>` + html_select_input;
                     }
-                    html_select_input += `<option value='${node[0]}' ${node[0] == form_key_value ? 'selected':''}>${node[1]}</option>`;
-                });
-                if(!representative_exists) {
-                    // We need to keep the disable selected option at the top otherwise the required attribute doesn't works
-                    html_select_input = `<option value='' selected disabled>-- No representative assigned --</option>` + html_select_input;
+                    html_select_input = `<div class="col-md-9"><select class="form-control" name="${form_key_name}" required disabled>${html_select_input}</select></div>`;
+                } else {
+                    msg = "Invalid 'form_key_name' when 'select_input' is true"
+                    alert(msg);
+                    throw msg;
                 }
-                html_select_input = `<div class="col-md-9"><select class="form-control" name="${form_key_name}" required disabled>${html_select_input}</select></div>`;
             }
             let html_body = '';
             if(fontawesome_class) {
@@ -220,7 +228,7 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
             $('#clients_detail_modal_label').html(html_lable);
         }
 
-        let website_details_html="", owner_details_html = "", account_details_html = "", sales_representative_details_html="", client_onboarding_transactions_html="";
+        let website_details_html = "", owner_details_html = "", account_details_html = "", sales_representative_details_html = "", customer_success_representative_details_html = "", client_onboarding_transactions_html = "";
         /* Website Details */
         website_details_html += genFormHTML("bookmark", "Brand Name", "name_brand", json_data['name_brand']);
         website_details_html += genFormHTML("phone", "Contact Number", "contact_no", json_data['contact_no']);
@@ -244,6 +252,8 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
         account_details_html += genFormHTML(null, "Bank Name", "bank_name", json_data['bank_name']);
         /* Sales representative details */
         sales_representative_details_html += genFormHTML(null, "Representative", 'assigned_sales_representative', json_data['assigned_sales_representative'], null, false, true);
+        /* Customer success representative details */
+        customer_success_representative_details_html += genFormHTML(null, "Representative", 'assigned_customer_success_representative', json_data['assigned_customer_success_representative'], null, false, true);
 
         /* Client Onboarding Transactions */
         client_onboarding_transactions_html += genFormHTML(null, "Onboarding Amount<div class='small text-muted'>Exclusive of GST</div>", 'client_onboard_amount', json_data['client_onboard_amount'], "number", false, false, 0.01);
@@ -252,6 +262,7 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
         $('#owner_details').html(owner_details_html);
         $('#bank_account_details').html(account_details_html);
         $('#sales_representative_details').html(sales_representative_details_html);
+        $('#customer_success_representative_details').html(customer_success_representative_details_html);
         $('#client_onboarding_transactions').html(client_onboarding_transactions_html);
 
         // Add a onlcick action to open website in new tab
@@ -572,6 +583,48 @@ function salesRepresentativeDetailsSubmit(btn_node) {
         if(resp.status) {
             // Disable form edits
             salesRepresentativeDetailsEdit(false);
+            // Show notification
+            generateAlert(true, "Updated Successfully !");
+        } else {
+            generateAlert(false, resp.msg);
+        }
+    }).fail(function() {
+        generateAlert(false, "Something went wrong");
+    });
+}
+
+function customerSuccessRepresentativeDetailsEdit(enable_forms_edit=true) {
+    if(enable_forms_edit) {
+        // Remove diabled
+        $('#customer_success_representative_details').find('select').removeAttr('disabled');
+        // Fade out the pencil icon (hiding would shake elements. hence fading out
+        // Also we diable the tooltip because even though the icon is visible, hovering in that area will show tooltip
+        $('#customer_success_representative_details_edit_icon').fadeTo(400, 0).tooltip('hide').tooltip('disable');
+        // Add submit button
+        $('#customer_success_representative_details_submit_button').fadeIn();
+    } else {
+        $('#customer_success_representative_details').find('select').prop('disabled', true);
+        $('#customer_success_representative_details_edit_icon').fadeTo(400, 1).tooltip('enable');
+        $('#customer_success_representative_details_submit_button').fadeOut();
+    }
+}
+
+function customerSuccessRepresentativeDetailsSubmit(btn_node) {
+    let form_node = $(btn_node).parents('form')
+    if(!form_node[0].checkValidity()) {
+        form_node.find(':submit').click();
+        return;
+    }
+    let reprsentative_id = form_node.find("select[name='assigned_customer_success_representative']").val();
+    let url = `/api/v1/global_user/ajax_clients?action=customer_success_representative_details_submit`;
+    let request_ds = {
+        'client_id': getCurrentClientId(),
+        'reprsentative_id': reprsentative_id,
+    }
+    $.post(url, JSON.stringify(request_ds), function(resp) {
+        if(resp.status) {
+            // Disable form edits
+            customerSuccessRepresentativeDetailsEdit(false);
             // Show notification
             generateAlert(true, "Updated Successfully !");
         } else {
@@ -1435,6 +1488,18 @@ function updateGlobalVariableSalesRepresentatives() {
     });
 }
 
+function updateGlobalVariableCustomerSuccessRepresentatives() {
+    let url =  '/api/v1/global_user/ajax_clients?action=get_organization_customer_success_representatives'
+    $.get(url, function(resp) {
+        if(resp.status) {
+            ORGANIZATION_CUSTOMER_SUCCESS_REPRESENTATIVE = resp.result.data;
+        } else {
+            alert(resp.msg);
+        }
+    }).fail(function() {
+        alert("Server side error");
+    });
+}
 
 function applyFilters() {
     // If any filter is appliled, render graph and table data for that filter

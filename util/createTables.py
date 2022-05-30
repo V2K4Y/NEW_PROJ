@@ -2200,6 +2200,24 @@ CREATE TABLE eg_global_user_assigned_clients (
 '''
 
 '''
+This table holds the mapping for the customer success representative assigned to whitelabel clients.
+Eventually this would help to track/manage the GMV target achieved by the representative through whitelabel client.
+
+Note: We keep a UNIQUE conraint on "origin_wl_id" because 1 whitelabel client can have only 1 customer success representative.
+      However 1 representative can be assigned to multiple whitelabel clients.
+'''
+eg_global_user_customer_success_representative_assigned_clients = '''
+CREATE TABLE eg_global_user_customer_success_representative_assigned_clients (
+    ID SERIAL NOT NULL,
+    global_user_id INTEGER NOT NULL,
+    origin_wl_id INTEGER NOT NULL UNIQUE,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (global_user_id) REFERENCES eg_global_users(ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+);
+'''
+
+'''
 1. Below table is to capture the target set for each of the sales team member. We explicitly choosen to store the
    day-wise target into the column "target_day" to simplify the comparisons including the fact the values will scale
    automatically in the query and front-end UI to show sales person performance without any extra logic.
@@ -4194,6 +4212,7 @@ async def addMainTables(pool):
     async with pool.acquire() as connection:
         async with connection.transaction():
             await connection.execute(eg_global_users)
+            await connection.execute(eg_global_user_customer_success_representative_assigned_clients)
             await connection.execute(eg_whitelabel_clients)
             await connection.execute(eg_whitelabel_client_meta)
             await connection.execute(eg_whitelabel_client_features)
