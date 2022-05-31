@@ -16,7 +16,7 @@ class SchoolBookDemo extends Component {
                     </p>
                     <img src={Figure} alt='figure' width="100%" />
                     <CoachingFormPopupButton
-                        button_text="schedule A Demo" />
+                        button_text="Schedule A Demo" />
                     <div className="school_arrow_container">
                         <a href="#educators"><div  className="school_arrow"></div></a>
                     </div>

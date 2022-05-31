@@ -17,10 +17,10 @@ function DesktopHeader() {
                     <div className="col-3">
                         <img src={Logo} width="50%" height="auto" className="desktop_gibbon_icon " alt="logo" />
                     </div>
-                    <div className="option_col col-1">
-                        <a href="https://gibbon.edugorilla.com/coaching" style={{ color: path_name === '/coaching' ? '#EF4129' : '#5E5E5E' }} className="institue_active">Institute</a>
+                    <div className="option_col col-1" style={{display: path_name === '/coaching' ? 'none' : 'block' }}>
+                        <a href="https://gibbon.edugorilla.com/coaching" style={{ color: path_name === '/coaching' ? '#EF4129' : '#5E5E5E'}} className="institue_active">Institute</a>
                     </div>
-                    <div className="option_col col-1">
+                    <div className="option_col col-1"style={{display: path_name === '/school' ? 'none' : 'block'}}>
                         <a href="https://gibbon.edugorilla.com/school" style={{ color: path_name === '/school' ? '#EF4129' : '#5E5E5E' }} className="school_active">School</a>
                     </div>
                     <div className="option_col col-1">

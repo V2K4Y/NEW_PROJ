@@ -64,6 +64,17 @@ const TEXT_IMAGE_CHANGE_GROUP = [
     ["Get Content for 1500+ Exams", "card_3", images['mobile_book_demo_3.png'].default, "#card_3", "2", <CgNotes />],
     [<>{"Record live"}<br />{"classes"}<br /></>, "card_4", images['mobile_book_demo_4.png'].default, "#card_4", "3", <FiVideo />],
 ]
+
+// When the user scrolls down 20px from the top of the document, show the button
+window.onscroll = function() {scrollFunction()};
+
+function scrollFunction() {
+  if (document.body.scrollTop > 20 || document.documentElement.scrollTop > 20) {
+   $(".fixed_top_arrow").css("display","block")
+  } else {
+    $(".fixed_top_arrow").css("display","none");
+  }
+}
 class GibbonBookDemo extends Component {
     constructor(props) {
         super(props)

@@ -17,7 +17,7 @@ const FeaturedIn = () => {
     return (
         <div className="row">
             <div className="featured_in_container col-12">
-                <div style={{ width: "50%" }}><p className="featured_in">Featured In</p></div>
+                <div style={{ width: "55%" }}><p className="featured_in">Featured In</p></div>
                 <div className="scroller_app" style={{ backgroundColor: "#F7F7F7", width: "99%" }}>
                     <ul className="hs full no-scrollbar" style={{ gridAutoColumns: "calc(70% - var(--gutter) * 7)", gridTemplateRows: "minmax(0px, 1fr)", padding: "0" }} >
                         {FLAGS.map((featured_in,i) => {

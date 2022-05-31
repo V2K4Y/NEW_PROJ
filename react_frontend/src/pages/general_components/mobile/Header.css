@@ -4,10 +4,7 @@
     position: fixed !important;
     width: 100% !important;
     z-index: 999;
-    padding-top: 3%;
-    padding-left: 2%;
-    padding-bottom: 3%;
-    padding-right: 2%;
+    padding: 3% 2%;
 }
 
 .connect_2.row>* {
@@ -40,19 +37,19 @@
 }
 
 .toggle_button {
-    background: #fff;
+    background: transparent;
     position: fixed !important;
     z-index: 888;
-    margin-left: 89.5% !important;
-    margin-top: 11%;
+    margin-left: 87.7% !important;
+    margin-top: 10%;
 }
 
 .header_dropdown {
-    background-color: #EF4129 !important;
+    background-color: #F0512C !important;
     color: #fff !important;
-    width: 35% !important;
+    width: 9vw !important;
     padding-top: 70%!important;
-    padding-bottom: 35%!important;
+    padding-bottom: 25%!important;
     border-radius: 20%!important;
 }
 

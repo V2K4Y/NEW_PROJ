@@ -95,7 +95,7 @@ const TestimonialV2 = (props) => {
                                     </div>
                                     <div className="scroller_testimonial_v2_text">{scroller_testimonial_v2.content}</div>
                                     <div className="testimonial_v2_cards_heading">{scroller_testimonial_v2.heading}</div>
-                                    <div className="scroller_testimonial_v2_text">{scroller_testimonial_v2.subheading}</div>
+                                    <div className="scroller_testimonial_v2_text" id="get_started">{scroller_testimonial_v2.subheading}</div>
                                 </li>
                             );
                         })}

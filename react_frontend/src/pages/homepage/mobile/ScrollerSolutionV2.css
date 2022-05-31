@@ -4,16 +4,15 @@
 }
 
 .mobile_banner_2 {
-    background-color: #fbf5f4;
+    background-color: #fbf7f7;
 }
-
+          
 .scroller_v2_app {
     padding: var(--gutter) 3vw;
     display: grid;
     align-content: start;
     grid-gap: var(--gutter) 0;
     margin-left: -5%;
-    overflow-y: scroll;
     margin-bottom: 10%;
 }
 
@@ -23,6 +22,7 @@
 
 .scroller_v2_app>.full {
     grid-column: 1 / -1;
+    overflow-y: hidden;
 }
 
 .hs_v2 {
@@ -55,7 +55,7 @@ ul {
     display: flex;
     flex-direction: column;
     justify-content: left;
-    margin-top: 10vw;
+    margin-top: 21%;
     width: 100%;
     background-color: #FFFFFF;
     border: 1px solid #FFFFFF;
@@ -82,7 +82,7 @@ ul {
 }
 
 .image_container_v2 {
-    width: 30%;
+    width: 40%;
     margin-top: -20%;
 }
 
@@ -92,8 +92,9 @@ ul {
 }
 
 .heading1_v2 {
-    font-size: 1.2em;
+    font-size: 5vw;
     color: #F0512C;
     font-weight: 600;
     text-align: center;
+    padding-top: 5%;
 }

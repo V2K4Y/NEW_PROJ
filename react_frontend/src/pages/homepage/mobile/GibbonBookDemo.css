@@ -26,8 +26,23 @@
 }
 
 .book_demo_underline {
-    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0) 60%, #FF8E74 50%);
-    border-radius: 15%;
+    position: relative;
+}
+
+.book_demo_underline:before {
+    position: absolute;
+    content: "";
+    left: 0;
+    top: 80%;
+    width: 130%;
+    right: 0;
+    border-top: 2vw solid #FF8E74;
+    border-radius: 16.5px;
+    -webkit-transform: rotate(-4deg);
+    -moz-transform: rotate(-4deg);
+    -ms-transform: rotate(-4deg);
+    -o-transform: rotate(-4deg);
+    transform: rotate(-4deg);
 }
 
 .txt-rotate>.wrap {
@@ -75,17 +90,18 @@
     text-align: center;
     padding-top: 4%;
     padding-bottom: 4%;
-    padding-left: 12%;
-    padding-right: 12%;
+    padding-left: 10%;
+    padding-right: 10%;
     text-decoration: none !important;
     border-radius: 6px !important;
 }
 
 .fixed_top_arrow {
+    display: none;
     padding: 4% 1.1%;
     float: right;
     text-align: center;
-    color:#FFFFFF;
+    color: #FFFFFF;
     background: linear-gradient(180deg, #F0512C 0%, #B4241F 100%);
     box-shadow: 1px 8px 8px rgba(0, 0, 0, 0.25);
     border-radius: 21px;
@@ -93,11 +109,11 @@
     bottom: 2%;
     right: 2%;
     z-index: 999;
-    text-decoration: none !important;  
+    text-decoration: none !important;
 }
 
 .fixed_top_arrow_icon {
     font-size: 7vw;
-    color:#FFFFFF;
-    position:sticky !important;
+    color: #FFFFFF;
+    position: sticky !important;
 }

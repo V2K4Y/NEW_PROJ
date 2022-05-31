@@ -97,7 +97,7 @@ class MobileFormClassV2 extends Component {
 
     render() {
         return (
-            <div className="row" id="get_started">
+            <div className="row">
                 <Form onSubmit={this.handleSubmit} className="col-12">
                     <Form.Group className="mb-3">
                         <Form.Label className="form_label_v2">Name<span className="text-red_v2">*</span></Form.Label>
@@ -116,19 +116,19 @@ class MobileFormClassV2 extends Component {
                             <span style={{ display: path_name === '/school' ? 'none' : 'block' }}>I am <span className="text-red_v2">*</span></span>
                             <span style={{ display: path_name === '/school' ? 'block' : 'none' }}>Role in the School<span className="text-red_v2">*</span></span>
                         </Form.Label><br />
-                        <select name={jobtitle_select_name} className="select_menu_v2 empty_selected" type="select" required onChange={this.handleInputChange} >
+                        <Form.Select name={jobtitle_select_name} className="select_menu_v2 empty_selected" type="select" required onChange={this.handleInputChange} >
                             {jobtitle_select_options.map(jobtitle_select => <option value={jobtitle_select}>{jobtitle_select}</option>)}
-                        </select>
+                        </Form.Select>
                     </Form.Group>
                     <Form.Group style={{ display: path_name === '/school' ? 'none' : 'block' }}>
                         <Form.Group className="mb-2" controlId="formBasicproffesion">
                             <Form.Label className="form_label_v2" >Interested In<span className="text_red">*</span></Form.Label><br />
-                            <select className="select_menu_v2 empty_selected" name='mx_InterestedIn' type="select" onChange={this.handleInputChange} required={path_name === '/school' ? false : true} >
+                            <Form.Select className="select_menu_v2 empty_selected" name='mx_InterestedIn' type="select" onChange={this.handleInputChange} required={path_name === '/school' ? false : true} >
                                 <option value="Starting Online Education Business">Starting Online Education Business</option>
                                 <option value="Live Classes For Own Institute">Live Classes For Own Institute</option>
                                 <option value="White Label Test Series Portal">White Label Test Series Portal</option>
                                 <option value="Other">Other</option>
-                            </select>
+                            </Form.Select>
                         </Form.Group>
                         <Form.Group style={{ marginBottom: "0.5em", display: this.state.form.mx_InterestedIn === 'Other' ? 'block' : 'none' }}>
                             <Form.Control name="other_interested_in" className="select_menu_v2" type="text" placeholder="Mention your interest" onChange={this.handleInputChange} required={this.state.form.mx_InterestedIn === 'Other' ? true : false} />
