@@ -947,6 +947,8 @@
         }, function(){
             $(this).css("color", "#a1a7ad");
         });
+    } else if(window.location.host === 'sharpglobalschool.in') {
+        $('#footer_article_heading_blog').html("CBSE Disclosure");
     }
     </script>
 </body>
