@@ -1,9 +1,5 @@
 .carousel-control-next-icon, .carousel-control-prev-icon {
-    display: none !important;
-}
-
-.carousel-indicators {
-    display: none !important;
+    display: none!important;
 }
 
 .desktop_coaching_educators_heading {

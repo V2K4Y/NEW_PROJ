@@ -2,6 +2,8 @@ import './Header.css';
 import Whatsapp from '../../../assets/whatsapp_icon.png';
 import Logo from '../../../assets/logo.png';
 
+const path_name = window.location.pathname
+
 function Header() {
 
     let openInstitute = () => {
@@ -39,8 +41,8 @@ function Header() {
                 <div className="btn-group toggle_button">
                     <button className="btn btn-sm dropdown-toggle header_dropdown" type="button" data-bs-toggle="dropdown" aria-expanded="false" ></button>
                     <ul className="dropdown-menu">
-                        <li onClick={openInstitute} className="toggle_option">Institute</li>
-                        <li onClick={openSchool} className="toggle_option">school</li>
+                        <li onClick={openInstitute} style={{display: path_name === '/coaching' ? 'none' : 'block' }} className="toggle_option">Institute</li>
+                        <li onClick={openSchool} style={{display: path_name === '/school' ? 'none' : 'block' }} className="toggle_option">School</li>
                         <li onClick={openBlogs} className="toggle_option">Blog</li>
                     </ul>
                 </div>

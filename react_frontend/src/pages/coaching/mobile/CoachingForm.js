@@ -28,7 +28,7 @@ class CoachingForm extends Component {
             <div id="get_started" className="row coaching_form_container">
                 <div className="col-12">
                     <p className="coaching_form_heading" style={{ display: path_name === '/coaching' ? 'block' : 'none' }}><span style={{ color: "#030303" }}>Start Your<br /></span> Online Coaching <span>{COACHING_FORM_HEADING_AARAY[this.state.text_idx % COACHING_FORM_HEADING_AARAY.length]} </span><br /><span style={{ color: "#030303" }}>in Just</span>  30 Minutes</p>
-                    <p className="coaching_form_heading" style={{ display: path_name === '/school' ? 'block' : 'none' }}><span style={{ color: "#030303" }}>Let's get Your<br /></span>School<span style={{ color: "#030303" }}> online-Ready <br />in Just</span> 30 Minutes</p>
+                    <p className="coaching_form_heading" style={{ display: path_name === '/school' ? 'block' : 'none' }}><span style={{ color: "#030303" }}>Let's get Your<br /></span>School<span style={{ color: "#030303" }}> Future-Ready <br />in Just</span> 30 Minutes</p>
                     <MobileFormV2 />
                 </div>
             </div>

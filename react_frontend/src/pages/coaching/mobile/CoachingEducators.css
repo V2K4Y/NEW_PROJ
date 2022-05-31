@@ -1,9 +1,11 @@
 .carousel-control-next-icon, .carousel-control-prev-icon {
-    display: none !important;
+   display: none !important;
 }
 
-.carousel-indicators {
-    display: none !important;
+.carousel-indicators [data-bs-target] {
+    width: 5px !important;
+    height: 5px !important;
+    background-color: #F0512C !important;
 }
 
 .coaching_educators_heading {
@@ -30,9 +32,7 @@
 }
 
 .educators_content_container {
-    padding-left: 2.5em;
-    padding-right: 2.5em;
-    padding-bottom: 1.5em;
+    padding: 0 10% 10% 10%;
 }
 
 .educators_img {

@@ -36,7 +36,7 @@ class DesktopCoachingForm extends Component {
                     </p>
                     <p className="desktop_coaching_form_heading" style={{ textAlign: "left", display: path_name === '/school' ? 'block' : 'none' }}>
                         <span style={{ color: "#030303" }}>Let's get your<br /></span> School<br />
-                        <span style={{ color: "#030303" }}>Online-Ready in just</span>  30 Minutes
+                        <span style={{ color: "#030303" }}>Future-Ready in just</span>  30 Minutes
                     </p>
                     <img src={DesktopformImg} alt='desktopform_img' />
                 </div>

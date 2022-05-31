@@ -1,6 +1,6 @@
 .fringe_benifits_Container {
     padding-top: 5%;
-    padding-bottom: 5%;
+    margin-bottom: 5%;
     background: linear-gradient(180.34deg, #FFFFFF -25.74%, #F8F7F7 99.71%);
 }
 
@@ -44,19 +44,19 @@
 .get_started_v2_button_conatiner {
     background-color: #FFFFFF;
     border-radius: 54.5px;
-    padding: 6% 6% 6% 12%;
+    padding: 6% 3% 6% 12%;
     text-decoration: none!important;
 }
 
 .get_started_v2_text {
     color: #F0512C;
     font-size: 6vw;
-    padding: 3%;
+    padding: 3% 5% 5% 0%;
     font-weight: 500;
 }
 
 .get_started_v2_arrow_icon {
-    background-color: #FFFFFF;
+    background-color: transparent;
     color: #F0512C;
     font-size: 14vw;
     font-weight: 500;

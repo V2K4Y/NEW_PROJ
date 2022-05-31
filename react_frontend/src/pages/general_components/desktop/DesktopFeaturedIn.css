@@ -1,4 +1,4 @@
-.featured_in_container {
+.desktop_featured_in_container {
     background-image: linear-gradient(to right, #ECECEC, #F7F7F7);
 }
 
@@ -10,7 +10,7 @@
     padding-top: 12%;
 }
 
-.featured_in_img {
+.desktop_featured_in_img {
     background-color: #F7F7F7 !important;
     padding-top: 1%;
     padding-bottom: 1%;
