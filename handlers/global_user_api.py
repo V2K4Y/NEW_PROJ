@@ -514,28 +514,28 @@ class Clients(GlobalUser_BaseHandler):
             optional_q, optional_q_args, optional_arg_start_idx = [], [], 3
             # CASE: Date
             if from_date:
-                q = 'EWC.date_created >= $%s' % str(len(optional_q) + optional_arg_start_idx)
+                q = 'EWC.date_created >= $%s' % (len(optional_q) + optional_arg_start_idx)
                 from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
                 optional_q.append(q); optional_q_args.append(from_date)
             if to_date:
-                q = 'EWC.date_created <= $%s' % str(len(optional_q) + optional_arg_start_idx)
+                q = 'EWC.date_created <= $%s' % (len(optional_q) + optional_arg_start_idx)
                 to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
                 optional_q.append(q); optional_q_args.append(to_date)
             # CASE: Brand Name
             if brand_name:
-                q = '(EWCA.meta_value ILIKE $%s or EWC.domain ILIKE $%s)' % (str(len(optional_q)+1), str(len(optional_q)+1))
+                q = '(EWCA.meta_value ILIKE $%s or EWC.domain ILIKE $%s)' % ((len(optional_q) + optional_arg_start_idx), len(optional_q) + optional_arg_start_idx)
                 brand_name = '%'+brand_name+'%'
                 optional_q.append(q); optional_q_args.append(brand_name)
             # CASE: Access Level (We have defined onlye below access levels because other than them they are not allowed to open the page in which this API is called as per "USER_ROLES" defined in gloabal_user_base.py)
             db_left_join_query_as_per_access_level = ""
             if self.access_level == 7:
                 # Get those clients list who are allotted to the current user.
-                q = 'EGUAC.global_user_id = $%s' %  str(len(optional_q) + optional_arg_start_idx)
+                q = 'EGUAC.global_user_id = $%s' %  (len(optional_q) + optional_arg_start_idx)
                 optional_q.append(q); optional_q_args.append(self.current_user)
                 db_left_join_query_as_per_access_level = "LEFT JOIN eg_global_user_assigned_clients AS EGUAC ON EGUAC.origin_wl_id = EWC.ID"
             elif self.access_level == 4:
                 # Get those clients list who are allotted to the current customer success representative user.
-                q = 'EGUCSR.global_user_id = $%s' %  str(len(optional_q) + optional_arg_start_idx)
+                q = 'EGUCSR.global_user_id = $%s' %  (len(optional_q) + optional_arg_start_idx)
                 optional_q.append(q); optional_q_args.append(self.current_user)
                 db_left_join_query_as_per_access_level = "LEFT JOIN eg_global_user_customer_success_representative_assigned_clients AS EGUCSR ON EGUCSR.origin_wl_id = EWC.ID"
             elif self.access_level not in [0, 6]:
