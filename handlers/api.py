@@ -51,9 +51,16 @@ async def L1Details(pool, eg_hosttable_prefix, L0_id):
     return L1
 
 
-async def L2Details(pool, eg_hosttable_prefix, L1_id, L2_ids=None):
+async def L2Details(pool, eg_hosttable_prefix, current_user, L1_id, L2_ids=None):
     privilage_clent_id = int(getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID'))
     allowed_origin_wl_ids = [privilage_clent_id, eg_hosttable_prefix]
+    allowed_visiblity = [9]
+    allowed_users_for_published_and_review = [303313, 1589712, 459306, 2602728, 1643538, 707928, 2490438, 2448355, 2211538, 554981, 2608424, 1824722, 2324339, 2535567, 2504042, 2212618, 351526, 1310656, 2694167, 2117495]
+    async with pool.acquire() as connection:
+        q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2 "
+        show_in_review_tests = await connection.fetchval(q, 'ft_show_in_review_tests', eg_hosttable_prefix)
+    if show_in_review_tests or (eg_hosttable_prefix == privilage_clent_id and current_user in allowed_users_for_published_and_review):
+        allowed_visiblity.append(7)
     async with pool.acquire() as connection:
         if L2_ids is None:
             q = 'SELECT ID, exam_name FROM eg_exams WHERE level=2 AND parent_id=$1;'
@@ -66,12 +73,12 @@ async def L2Details(pool, eg_hosttable_prefix, L1_id, L2_ids=None):
             LEFT JOIN eg_sections AS L4 ON L4.exam_id = L2.ID
             LEFT JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
             LEFT JOIN eg_tests AS ET ON ET.section_ID = L4.ID
-            LEFT JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID AND ETM.visibility = 9
-            WHERE L2.ID = ANY($1::INT[]) AND ETM.origin_wl_id = ANY($2::INT[])
+            LEFT JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID AND ETM.visibility = ANY($1::INT[]) AND ETM.origin_wl_id = ANY($2::INT[])
+            WHERE L2.ID = ANY($3::INT[])
             GROUP BY L2.ID, LL2.ID
             ORDER BY LL2.popularity;
             ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
-        res = await connection.fetch(q, L2_ids, allowed_origin_wl_ids)
+        res = await connection.fetch(q, allowed_visiblity, allowed_origin_wl_ids, L2_ids)
 
     # Preparing data in standard L2 format
     L2 = [[
@@ -370,7 +377,7 @@ class EC_L1(BaseHandler):
 
 class EC_L2(BaseHandler):
     async def get(self, L1_id):
-        data = await L2Details(self.settings['pool'], self.eg_hosttable_prefix, int(L1_id))
+        data = await L2Details(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, int(L1_id))
         self.write_api_response(data)
 
 
