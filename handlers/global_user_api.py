@@ -1570,6 +1570,7 @@ class AddClient(GlobalUser_BaseHandler):
                     ('PT_3', OrderedDict((
                         ('30', 149),
                         ('90', 249),
+                        ('180', 349),
                         ('365', 599)
                     )))
                 ))
