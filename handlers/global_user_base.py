@@ -331,7 +331,7 @@ def userAccessRoleManager(method):
                     assert self.request.uri is not None
                     next_url = self.request.uri
                 url += "?" + urlencode(dict(next=next_url))
-            self.redirect(url)
+            return self.redirect(url)
         # Allow only if access is granted. Three paramerers are used to check that: "self.__module__", "self.__class__.__name__", "method.__name__"
         if method.__name__ in USER_ROLES[self.access_level]['allowed_modules'].\
                 get(self.__module__, dict()).\
