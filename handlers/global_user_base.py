@@ -105,14 +105,12 @@ USER_ROLES = {
                 'Logout': {'get'},
                 'Homepage': {'get'},
                 'Clients': {'get'},
-                'WL_Client_Analytics_Sales': {'get'},
-                'WL_Client_Analytics_Earnings': {'get'},
+                'WL_Client_Analytics_Sales': {'get'}
             },
             'handlers.global_user_api': {
                 'Homepage': {'get'},
                 'Clients': {'get', 'post'},
-                'WL_Client_Analytics_Sales': {'get', 'post'},
-                'WL_Client_Analytics_Earnings': {'post'},
+                'WL_Client_Analytics_Sales': {'get', 'post'}
             }
         },
     },

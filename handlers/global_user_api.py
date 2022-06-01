@@ -982,10 +982,22 @@ class WL_Client_Analytics_Sales(GlobalUser_BaseHandler):
         action = self.get_argument('action')
 
         optional_argument_start_idx, optional_q, optional_q_args = 1, [], []
+
+        # CASE: Get clients list as per access level (We have defined only below access levels because other than them they are not allowed to open the page in which this API is called as per "USER_ROLES" defined in gloabal_user_base.py)
+        db_inner_join_query_as_per_access_level = ""
         if self.access_level == 7:
-            # Get those clients list who are allotted to the current user.
+            # BDAs
             q = 'EGUAC.global_user_id = $%s' %  (len(optional_q) + optional_argument_start_idx)
             optional_q.append(q); optional_q_args.append(self.current_user)
+            db_inner_join_query_as_per_access_level = "INNER JOIN eg_global_user_assigned_clients AS EGUAC ON EGUAC.origin_wl_id = WCM.client_id"
+        elif self.access_level == 4:
+            # Customer success representative
+            q = 'EGUCSR.global_user_id = $%s' %  (len(optional_q) + optional_argument_start_idx)
+            optional_q.append(q); optional_q_args.append(self.current_user)
+            db_inner_join_query_as_per_access_level = "INNER JOIN eg_global_user_customer_success_representative_assigned_clients AS EGUCSR ON EGUCSR.origin_wl_id = WCM.client_id"
+        elif self.access_level not in [0, 6]:
+            # Current level 0 and 6 are the managers. Hence they are allowed. Later this logic needs to be updated.
+            return self.write_api_response("", False, "Invalid access level")
 
         # Currently we are focussing only on Gibbon and talking in terms of "Gross Merchandise Value". Hence EduGorilla (B2C) sales shouldn't be added to it.
         q = 'WCM.client_id != $%s' % (len(optional_q) + optional_argument_start_idx)
@@ -1001,9 +1013,9 @@ class WL_Client_Analytics_Sales(GlobalUser_BaseHandler):
                 q = '''
                     SELECT client_id, meta_value
                     FROM eg_whitelabel_client_meta AS WCM
-                    LEFT JOIN eg_global_user_assigned_clients AS EGUAC ON EGUAC.origin_wl_id = WCM.client_id
+                    %s
                     WHERE WCM.meta_key = 'name_brand' %s;
-                    ''' %(mod_optional_q)
+                    ''' % (db_inner_join_query_as_per_access_level, mod_optional_q)
                 clients_meta = await connection.fetch(q, *optional_q_args)
             response_ds = [[cm['client_id'], cm['meta_value']] for cm in clients_meta]
             return self.write_api_response(response_ds)
@@ -1044,6 +1056,22 @@ class WL_Client_Analytics_Sales(GlobalUser_BaseHandler):
             q = 'PT.sale_amount != $%s' % (len(optional_q) + optional_argument_start_idx)
             optional_q.append(q); optional_q_args.append(0)
 
+        # CASE: Get clients list as per access level (We have defined only below access levels because other than them they are not allowed to open the page in which this API is called as per "USER_ROLES" defined in gloabal_user_base.py)
+        db_inner_join_query_as_per_access_level = ""
+        if self.access_level == 7:
+            # BDAs
+            q = 'EGUAC.global_user_id = $%s' %  (len(optional_q) + optional_argument_start_idx)
+            optional_q.append(q); optional_q_args.append(self.current_user)
+            db_inner_join_query_as_per_access_level = "INNER JOIN eg_global_user_assigned_clients AS EGUAC ON EGUAC.origin_wl_id = PT.origin_wl_id"
+        elif self.access_level == 4:
+            # Customer Success Representative
+            q = 'EGUCSR.global_user_id = $%s' %  (len(optional_q) + optional_argument_start_idx)
+            optional_q.append(q); optional_q_args.append(self.current_user)
+            db_inner_join_query_as_per_access_level = "INNER JOIN eg_global_user_customer_success_representative_assigned_clients AS EGUCSR ON EGUCSR.origin_wl_id = PT.origin_wl_id"
+        elif self.access_level not in [0, 6]:
+            # Current level 0 and 6 are the managers. Hence they are allowed. Later this logic needs to be updated.
+            return self.write_api_response("", False, "Invalid access level")
+
         # Currently we are focussing only on Gibbon and talking in terms of "Gross Merchandise Value". Hence EduGorilla (B2C) sales shouldn't be added to it.
         q = 'PT.origin_wl_id != $%s' % (len(optional_q) + optional_argument_start_idx)
         optional_q.append(q); optional_q_args.append(self.settings['whitelabel_priviledge_client_id'])
@@ -1066,9 +1094,9 @@ class WL_Client_Analytics_Sales(GlobalUser_BaseHandler):
                 q = '''
                     SELECT MIN(PT.date_created) as from_date, MAX(PT.date_created) AS to_date
                     FROM all_wl_client_payment_transactions AS PT
-                    LEFT JOIN eg_global_user_assigned_clients AS EGUAC ON EGUAC.origin_wl_id = PT.origin_wl_id
                     %s
-                    ''' %  mod_optional_q
+                    %s
+                    ''' %  (db_inner_join_query_as_per_access_level, mod_optional_q)
                 calibrated_date_range = await connection.fetchrow(q, *optional_q_args)
                 db_result = []
                 if calibrated_date_range['from_date'] and calibrated_date_range['to_date']:
@@ -1077,10 +1105,10 @@ class WL_Client_Analytics_Sales(GlobalUser_BaseHandler):
                     q = '''
                         SELECT date_trunc('%s', PT.date_created at time zone '-05:30')::TEXT AS truncated_date, SUM(PT.sale_amount)::FLOAT AS sale_amount, SUM(PT.client_earning)::FLOAT AS client_earning, SUM(PT.edugorilla_earning)::FLOAT AS edugorilla_earning, COUNT(1)
                         FROM all_wl_client_payment_transactions AS PT
-                        LEFT JOIN eg_global_user_assigned_clients AS EGUAC ON EGUAC.origin_wl_id = PT.origin_wl_id
+                        %s
                         %s
                         GROUP BY truncated_date ORDER BY truncated_date;
-                        ''' % (date_unit,  mod_optional_q)
+                        ''' % (date_unit, db_inner_join_query_as_per_access_level, mod_optional_q)
                     db_result = await connection.fetch(q, *optional_q_args)
             if db_result:
                 graph_data_ds = [(res['truncated_date'], res['sale_amount'], res['count'], res['client_earning'], res['edugorilla_earning']) for res in db_result]
@@ -1100,10 +1128,10 @@ class WL_Client_Analytics_Sales(GlobalUser_BaseHandler):
                 q_data = '''
                     SELECT PT.origin_wl_id, PT.sale_amount::FLOAT, PT.client_earning::FLOAT, PT.edugorilla_earning::FLOAT, PT.date_created::TEXT, COUNT(1) OVER() AS total_row_count
                     FROM all_wl_client_payment_transactions AS PT
-                    LEFT JOIN eg_global_user_assigned_clients AS EGUAC ON EGUAC.origin_wl_id = PT.origin_wl_id
+                    %s
                     %s
                     ORDER BY PT.date_created DESC LIMIT %s OFFSET %s;
-                    ''' % (mod_optional_q, 50, offset)
+                    ''' % (db_inner_join_query_as_per_access_level, mod_optional_q, 50, offset)
                 paged_results = await connection.fetch(q_data, *optional_q_args)
 
                 # Get clients meta
