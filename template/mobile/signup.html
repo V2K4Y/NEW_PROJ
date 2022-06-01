@@ -40,10 +40,10 @@
 											<input type="text" pattern="[A-Za-z. ]{3,80}" name="full_name" ng-model="full_name" value="{{!full_name}}" autocomplete="full_name" class="form-control" placeholder="Full Name*" oninvalid="this.setCustomValidity('Minimum 3 characters and number or symbol not allowed.')" required>
 											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.full_name.$touched && sign_up_user1.full_name.$error.required" ng-bind="vernacularStaticTextContent['validation_text'][0]"></span>
 										</div>
-										<div class="form-group has-error" ng-if="client_configurations.enabled_dpsfarrukhabad">
+										<div class="form-group has-error" ng-if="client_configurations.enabled_dpsfarrukhabad || client_configurations.enabled_iamnotfailed">
 											<input type="text" name="mother_name" ng-model="$parent.mother_name" value="{{!mother_name}}" autocomplete="mother_name" class="form-control" placeholder="Mother's Name*" required />
 										</div>
-										<div class="form-group has-error" ng-if="client_configurations.enabled_dpsfarrukhabad">
+										<div class="form-group has-error" ng-if="client_configurations.enabled_dpsfarrukhabad || client_configurations.enabled_iamnotfailed">
 											<input type="text" name="father_name" ng-model="$parent.father_name" value="{{!father_name}}" autocomplete="father_name" class="form-control" placeholder="Father's Name*" required />
 										</div>
 										<div class="form-group has-error">
@@ -223,6 +223,39 @@
 												<option value="UKG">UKG</option>
 												<option value="LKG">LKG</option>
 												<option value="Nursery">Nursery</option>
+											</select>
+										</div>
+										<div class="form-group has-error" ng-if="client_configurations.enabled_iamnotfailed">
+											<select class="form-control" ng-model="$parent.qualification" required>
+												<option value="" disabled selected>Select Qualification</option>
+												<option value="12th">12th</option>
+												<option value="Graduated ">Graduated</option>
+												<option value="Post Graduate">Post Graduate</option>
+												<option value="More"> More</option>
+											</select>
+										</div>										
+										<div class="form-group has-error" ng-if="client_configurations.enabled_iamnotfailed">
+											<select class="form-control" ng-model="$parent.experience" required>
+												<option value="" disabled selected>Select Experience</option>
+												<option value="0 - 1">0 - 1</option>
+												<option value="1 - 2">1 - 2</option>
+												<option value="2 - 3">2 - 3</option>
+												<option value="3 - 4">3 - 4</option>
+												<option value="4 - 5">4 - 5</option>
+												<option value="5 - 6">5 - 6</option>
+												<option value="6 - 7">6 - 7</option>
+												<option value="7 - 8">7 - 8</option>
+												<option value="8 - 9">8 - 9</option>
+												<option value="9 Or More">9 Or More</option>
+											</select>
+										</div>
+										<div class="form-group has-error" ng-if="client_configurations.enabled_iamnotfailed">
+											<select class="form-control" ng-model="$parent.parents_occupation" required>
+												<option value="" disabled selected>Select Occupations</option>
+												<option value="Self Employed">Self Employed</option>
+												<option value="Non - Government ">Non - Government </option>
+												<option value="Politician ">Politician</option>
+												<option value="Other">Other</option>
 											</select>
 										</div>
 										<div class="form-group has-error" ng-if="show_refer_and_earn">

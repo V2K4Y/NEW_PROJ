@@ -32,7 +32,8 @@
 			"enable_testseries_collegedunia": $scope.hostName === "testseries.collegedunia.com",
 			"enabled_ambitiousbaba": $scope.hostName === "exam.ambitiousbaba.com",
 			"enabled_pathprism": $scope.hostName === "pathprism.in",
-			"enabled_examgoogle": $scope.hostName === "examgoogle.in"
+			"enabled_examgoogle": $scope.hostName === "examgoogle.in",
+			"enabled_iamnotfailed": $scope.hostName === "iamnotfailed.com"
 		}	
 		
         $scope.hide_text = ["app.onlinepcmb.com", "testseries.iitianschoice.com", "testseries.gameacademy.in"].includes($scope.hostName);
@@ -242,6 +243,16 @@
 					father_name: $scope.father_name,
 					mother_name: $scope.mother_name,
 					class_name: $scope.class_name
+				}
+				signup_data.custom_fields = custom_fields_data;
+			}
+			if ($scope.client_configurations.enabled_iamnotfailed) {
+				custom_fields_data = {
+					father_name: $scope.father_name,
+					mother_name: $scope.mother_name,
+					qualification: $scope.qualification,
+					experience: $scope.experience,
+					parents_occupation: $scope.parents_occupation
 				}
 				signup_data.custom_fields = custom_fields_data;
 			}

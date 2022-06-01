@@ -31,7 +31,8 @@
 			"enable_testseries_collegedunia": $scope.hostName === "testseries.collegedunia.com",
 			"enabled_ambitiousbaba": $scope.hostName === "exam.ambitiousbaba.com",
 			"enabled_pathprism": $scope.hostName === "pathprism.in",
-			"enabled_examgoogle": $scope.hostName === "examgoogle.in"
+			"enabled_examgoogle": $scope.hostName === "examgoogle.in",
+			"enabled_iamnotfailed": $scope.hostName === "iamnotfailed.com"
 		}		
 
 		$scope.load = function() {
@@ -211,6 +212,16 @@
 			if ($scope.client_configurations.enable_ugcnettbr_talentblazer) {
 				custom_fields_data = {
 					state: $("select[name=state] option:selected").text()
+				}
+				signup_data.custom_fields = custom_fields_data;
+			}
+			if ($scope.client_configurations.enabled_iamnotfailed) {
+				custom_fields_data = {
+					father_name: $scope.father_name,
+					mother_name: $scope.mother_name,
+					qualification: $scope.qualification,
+					experience: $scope.experience,
+					parents_occupation: $scope.parents_occupation
 				}
 				signup_data.custom_fields = custom_fields_data;
 			}

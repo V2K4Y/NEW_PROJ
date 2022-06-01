@@ -340,13 +340,15 @@ function generateTableHTML(filter_data, page_id = 1) {
         additional_html = `<th>State</th>`;
     } else if (special_client == '978') {
         additional_html = `<th>Exam Category</th>`;
+    } else if (special_client == '1095') {
+        additional_html = `<th>Father's Name</th><th>Mother's Name</th><th>Qualification</th><th>Experience</th><th>Parent's Occupetion</th>`;
     }
 
     var html = "";
     $.each(filter_data, function (index, data) {
         let custom_meta = {};
         let client_td_html = '';
-        if (['189', '479', '558', '550', '707', '710', '812','840', '851', '882','953','967','978'].includes(special_client)) {
+        if (['189', '479', '558', '550', '707', '710', '812','840', '851', '882','953','967','978', '1095'].includes(special_client)) {
             let meta_ds = JSON.parse(data[9]);
             if (meta_ds) {
                 meta_ds.forEach(element => {
@@ -408,6 +410,14 @@ function generateTableHTML(filter_data, page_id = 1) {
             }  else if (special_client == '978') {
                 client_td_html = `
                 <td>${custom_meta.exam_category || ''}</td>
+                `;
+            } else if (special_client == '1095') {
+                client_td_html = `
+                <td>${custom_meta.father_name || ''}</td>
+                <td>${custom_meta.mother_name || ''}</td>
+                <td>${custom_meta.qualification || ''}</td>
+                <td>${custom_meta.experience || ''}</td>
+                <td>${custom_meta.parents_occupation || ''}</td>
                 `;
             } 
         }
@@ -637,10 +647,12 @@ function getSignupReport() {
                 csvColumnTitle = 'Name,Email,Phone,Date,Institute Name,State\n';
             } else if (special_client == '978') {
                 csvColumnTitle = 'Name,Email,Phone,Date,Exam Category\n';
+            } else if (special_client == '1095') {
+                csvColumnTitle = "Name,Email,Father's Name,Mother's Name,Phone,Qualification,Experience,Parent's Occupation\n";
             }
             let csvData = csvColumnTitle;
             data.forEach(function(row) {
-                if (['189', '479', '558', '550', '707','710','812', '840', '851', '882', '953','967','978'].includes(special_client)) {
+                if (['189', '479', '558', '550', '707','710','812', '840', '851', '882', '953','967','978', '1095'].includes(special_client)) {
                     let meta = {};
                     let meta_ds = JSON.parse(row[4]);
                     if (meta_ds) {
@@ -674,7 +686,9 @@ function getSignupReport() {
                         csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}","${meta.exam_category ? meta.exam_category : ''}"\n`;
                     }  else if (special_client == '953') {
                         csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}","${meta.class_name ? meta.class_name : ''}\n`;
-                    } 
+                    } else if (special_client == '1095') {
+                        csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}","${meta.father_name || ''}, ${meta.mother_name || ''}, ${meta.qualification ? meta.qualification: ''}, ${meta.experience ? meta.experience: ''}, ${meta.parents_occupation ? meta.parents_occupation: ''},\n`;
+                    }
                 } else {
                     csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}"\n`;
                 }
