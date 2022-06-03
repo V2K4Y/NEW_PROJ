@@ -10812,7 +10812,7 @@ class CustomizeWebPages(BaseHandler):
 
                     if level == 1:
                         url = '/ecatalog/%s/%s' % ( exam_id, seo_transform(name) )
-                        data = await L2Details(self.settings['pool'], self.eg_hosttable_prefix, exam_id )
+                        data = await L2Details(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, exam_id )
                         tests_count = sum([res[2] for res in data])
                     elif level == 2:
                         url = '/tests/%s/%s' % ( exam_id, seo_transform(name) )
