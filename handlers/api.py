@@ -2959,7 +2959,9 @@ class UserProfileHandler(BaseHandler):
                         SELECT EPT.txnid AS txnid, EPT.amount::FLOAT AS total_price, EPT.date_created::TEXT as purchased_date, EPT.extra_order_data,
                             EPT.package_id, EEP.pack_name AS pack_name, EEP.validity::INTEGER AS validity, EEPWC.l5_test_count AS total_tests,
                             EPT.book_id, EBD.book_title, EPT.order_status_book_history,
-                            EPT.pi_package_id
+                            EPT.pi_package_id,
+                            EPT.video_course_id,
+                            EPT.ebook_course_id
                         FROM eg_%s_payment_transactions AS EPT
                         LEFT JOIN eg_exam_packages AS EEP ON EEP.ID = EPT.package_id
                         LEFT JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.ID = EEP.ID
@@ -2983,7 +2985,9 @@ class UserProfileHandler(BaseHandler):
                             'book_title': res['book_title'],
                             'ts_pack_id': res['package_id'],
                             'mi_id': res['pi_package_id'],
-                            'book_id': res['book_id']
+                            'book_id': res['book_id'],
+                            'video_course_id': res['video_course_id'],
+                            'ebook_course_id': res['ebook_course_id']
                         }
                         response_ds.append(single_order_data)
                 
