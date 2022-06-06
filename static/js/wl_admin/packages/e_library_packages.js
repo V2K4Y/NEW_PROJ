@@ -841,6 +841,7 @@ function showEbooksInSelectedCourse(html_btn_node, course_id, total_ebooks_in_co
                         </td>
                         <td><input type="checkbox" value="1" ${row[3] ? "checked" : ""} onclick="changeEbookStatusToPaidOrFree(this, ${course_id}, ${row[0]})"></td>
                         <td>${showFormattedDate(row[2], true)}</td>
+                        <td><span><i class="fa fa-file-pdf-o" style="font-size:2.5em; color:red; cursor:pointer;" onclick="getAttachedEbook(this, ${row[0]})"></i></span></td>
                         <td>
                             <!-- We have given mb-1 to each button because when screen is small and alignemnet becomes vertical, then their boundaries overlap -->
                             <button class="btn btn-sm btn-warning mb-1" name="edit_ebook_details_${row[0]}" type="button" onclick="editSelectedEbookDetails(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Edit ebook details">
@@ -863,6 +864,7 @@ function showEbooksInSelectedCourse(html_btn_node, course_id, total_ebooks_in_co
                             <th>Name</th>
                             <th>Free</th>
                             <th>Date Created</th>
+                            <th>Click to Open PDF</th>
                             <th></th>
                         </tr>
                     </thead>
@@ -987,44 +989,20 @@ function saveReorderedEbooks(element, course_id) {
     });
 }
 
-function checkInputFilesType(element){
-    if (!$(element).val().length) {
-        alert("Please add a file!");
-        return false;
-    }
-
-    let study_material_object = $(element).prop('files')[0];
-    let file_extention = (study_material_object.name).split('.').pop();
-    if (file_extention !== 'pdf'){
-        alert("Selected wrong file! Only '.pdf' files are allowed.");
-        $(element).val('');
-        return false;
-    }
-
-    let study_material_file_size = study_material_object.size / 1024 / 1024;    // Converting file size in MB
-    if (study_material_file_size > 15) {
-        alert('Maximum 15 MB size file is allowed.');
-        $(element).val('');
-        return false;
-    }
-    $(element).prop('disabled', true);
-}
-
-function getAttachedStudyMaterial(element, ebook_id, dropbox_file_id){
+function getAttachedEbook(element, ebook_id){
     let url = "/wl_admin/packages/e_library_packages";
     let request_ds = {
-        action: 'get_study_material_data_by_id',
-        ebook_id: ebook_id,
-        dropbox_file_id: dropbox_file_id
+        action: 'get_ebook_by_dropbox_id',
+        ebook_id: ebook_id
     };
 
     $.post(url, request_ds, function (resp) {
         if (resp.status) {
             let dropbox_file_url = resp.result.data;
             $(element).removeAttr('onclick');
-            let study_material_node = $(element).parent();
-            let study_material_html = study_material_node.html();
-            study_material_node.html(`<a href="${dropbox_file_url}" target="_blank">${study_material_html}</a>`);
+            let added_ebook_node = $(element).parent();
+            let ebook_html = added_ebook_node.html();
+            added_ebook_node.html(`<a href="${dropbox_file_url}" target="_blank">${ebook_html}</a>`);
             window.open(dropbox_file_url, '_blank');
         } else {
             alert(resp.msg);
