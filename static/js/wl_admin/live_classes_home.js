@@ -130,6 +130,7 @@ function getScheduledClassesDataHTML(dataset, page_id) {
                 7: recording_enabled
                 8: is_schedule_active
                 9: user_name
+                10: recording_type
             `
             let html_recording_and_delete_button = "";
             let schedule_action_btn = "";
@@ -138,18 +139,18 @@ function getScheduledClassesDataHTML(dataset, page_id) {
                 if (row[6]) {
                     // Control here implies that there is already a recording available for this class
                     html_recording_and_delete_button = `
-                        &nbsp;&nbsp;<i class="fa fa-lg fa-play-circle" style="cursor: pointer; font-weight: bold; color: #2196f3" data-toggle="tooltip" data-original-title="Play recorded video" onclick="playLiveClassRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')"></i>
+                        &nbsp;&nbsp;<i class="fa fa-lg fa-play-circle" style="cursor: pointer; font-weight: bold; color: #2196f3" data-toggle="tooltip" data-original-title="Play ${row[10] === 1 ? "screen" : "camera"} recorded video" onclick="playLiveClassRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')"></i>
                         &nbsp;&nbsp;<i class="fa fa-lg fa-trash-o" style="cursor: pointer; font-weight: bold; color: #ff0000" data-toggle="tooltip" data-original-title="Delete recorded video" onclick="deleteRecordedVideo($(this), ${row[0]})"></i>`;
                 } else {
                     // We will only show red dot in HTML, for classes which have not expired. Otherwise it can confuse users that a live class is going on.
                     if (row[8]) {
-                        html_recording_and_delete_button = `&nbsp;&nbsp;<i class="fa fa-circle" style="font-weight: bold; color: red" data-toggle="tooltip" data-original-title="Recording is enabled for this schedule"></i>`;
+                        html_recording_and_delete_button = `&nbsp;&nbsp;<i class="fa fa-circle" style="font-weight: bold; color: red" data-toggle="tooltip" data-original-title="${row[10] === 1 ? "Screen recording" : "Camera recording"} is enabled for this schedule"></i>`;
                     }
                 }
             }
             if (row[8]) {
                 schedule_action_btn = `
-                    <button class="btn btn-sm btn-primary" type="button" onclick="openScheduledClass(${row[0]})">
+                    <button class="btn btn-sm btn-primary" type="button" onclick="openScheduledClass(${row[0]}, ${row[10]})">
                         <i class="fa fa-dot-circle-o"></i> <span>Start Now</span>
                     </button>`
             } else {
@@ -281,14 +282,26 @@ function directGoLive() {
     let user_batch_id = form_node.find("select[name='user_batch']").val();
     let lecture_name = form_node.find("input[name='lecture_name']").val().trim();
     let recording_enabled = form_node.find("input[name='checkbox_enable_recording']").is(':checked');
-    openLiveClass(false, null, user_batch_id, lecture_name, recording_enabled);
+    let recording_type = form_node.find("input[name='recording_type']:checked").val();
+    openLiveClass(false, null, user_batch_id, lecture_name, recording_enabled, recording_type);
 }
 
-function openScheduledClass(live_class_schedule_id) {
-    openLiveClass(true, live_class_schedule_id);
+function showScreenSharingInstructionsModal() {
+    $('#screen_recording_info_modal .modal-footer').hide();
+    $('#screen_recording_info_modal').modal("show");
 }
 
-function openLiveClass(opening_prescheduled = false, live_class_schedule_id = null, user_batch_id = null, lecture_name = null, recording_enabled = null) {
+function openScheduledClass(live_class_schedule_id, recording_type) {
+    if (recording_type === 1) {
+        let start_btn_html = `<button class="btn btn-success" type="button" data-dismiss="modal" onclick="openLiveClass(${true}, ${live_class_schedule_id});"> Start </button>`;
+        $('#screen_recording_info_modal .modal-footer').html(start_btn_html).show();
+        $('#screen_recording_info_modal').modal("show");
+    } else{
+        openLiveClass(true, live_class_schedule_id);
+    }
+}
+
+function openLiveClass(opening_prescheduled = false, live_class_schedule_id = null, user_batch_id = null, lecture_name = null, recording_enabled = null, recording_type = null) {
     // If we are opening pre-scheduled classes, i.e. "opening_prescheduled" is "true", the only key that matters is "live_class_schedule_id"
     // Hence everything else apart from that case is written in "else" block of first "if"
     let request_ds = {
@@ -307,6 +320,7 @@ function openLiveClass(opening_prescheduled = false, live_class_schedule_id = nu
         if (recording_enabled) {
             // This is an optional argument in back-end, and decision is made according to its presence. Hence we add it conditionally.
             request_ds['recording_enabled'] = 1;
+            request_ds['recording_type'] = recording_type;
         }
     }
     // If the window was opened inside the WebView, then it should be passed in the request, so that correct response data-structure can be obtained as per the requirement.
@@ -373,6 +387,7 @@ function scheduleForLaterSubmitBtnHandler(btn_node) {
     if (form_node.find("input[name='checkbox_enable_recording']").is(':checked')) {
         // This is an optional argument in back-end, and decision is made according to its presence. Hence we add it conditionally.
         request_ds['recording_enabled'] = 1;
+        request_ds['recording_type'] = form_node.find("input[name='recording_type']:checked").val();
     }
 
     $.post(url, request_ds, function (resp) {
@@ -568,6 +583,17 @@ function encodeDataToString(custom_object) {
 function decodeStringToObject(str) {
     let json_str = decodeURIComponent(escape(atob(str)));
     return JSON.parse(json_str);
+}
+
+function selectRecordingType() {
+    let element = $("#select_recording_type");
+    if ($("input[name='checkbox_enable_recording']").is(':checked')) {
+        element.find("input").prop('required', true);
+        element.show();
+    }  else {
+        element.find("input").prop('required', false);
+        element.hide();
+    }
 }
 
 function generateAlert(status, msg) {

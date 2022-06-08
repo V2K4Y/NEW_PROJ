@@ -13,8 +13,12 @@
         <script src="https://source.zoom.us/2.3.5/lib/vendor/redux-thunk.min.js"></script>
         <script src="https://source.zoom.us/2.3.5/lib/vendor/lodash.min.js"></script>
 
-        <!-- import ZoomMtg -->
-        <script src="https://source.zoom.us/zoom-meeting-2.3.5.min.js"></script>
+        <!--
+            Import ZoomMtg
+            Adding zoom meeting script locally to handle the issue of screen recording
+            When updating the script we also need to check "static\js\wl_admin\1501_js_media.min.js".
+        -->
+        <script src="{{ static_url('js/wl_admin/zoom-meeting-2.3.5.min.js') }}"></script>
     </body>
 
     <script src="{{ static_url('node_modules/coreui/dist/vendors/jquery/js/jquery.min.js') }}"></script>

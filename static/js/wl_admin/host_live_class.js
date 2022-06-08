@@ -21,6 +21,7 @@ function init() {
     let url = window.location.href;
     let url_for_iframe = getIframeURLFromOriginal(url);
     $("body iframe").attr("src", url_for_iframe);
+    let url_ds = JSON.parse(atob(new URLSearchParams(window.location.search).get('digest')));
 
     // Set iFrame message event listener
     let event_method = window.addEventListener ? "addEventListener" : "attachEvent";
@@ -35,18 +36,17 @@ function init() {
             if (EG_MEDIA_STREAMS.media_recorder == null) {
                 if (DROPBOX_VARS.access_token === null) {
                     updateDropboxConfig(function () {
-                        egRecordingStart();
+                        egRecordingStart(url_ds['recording_type']);
                     });
                 } else {
                     // There won't be a situation when control will come to below line based on existing user-journey, yet it is written for robustness sake.
-                    egRecordingStart();
+                    egRecordingStart(url_ds['recording_type']);
                 }
             } else {
                 EG_MEDIA_STREAMS.media_recorder.resume();
                 EG_MEDIA_STREAMS.current_timestamp = Date.now();
             }
         } else if (e.data.if_action == 'meeting_ended') {
-            let url_ds = JSON.parse(atob(new URLSearchParams(window.location.search).get('digest')));
             let live_class_schedule_id = url_ds['live_class_schedule_id'], role = url_ds['role'];
             if(role === "1") {
                 // For a host, end mending is multi-step process
@@ -72,9 +72,13 @@ function init() {
                 alert("Invalid role provided");
             }
         } else if (e.data.if_action == 'pause_recording') {
-            EG_MEDIA_STREAMS.media_recorder.pause();
-            EG_MEDIA_STREAMS.recording_duration += parseInt((Date.now() - EG_MEDIA_STREAMS.current_timestamp)/1000);
-            EG_MEDIA_STREAMS.current_timestamp = null;
+            if (EG_MEDIA_STREAMS.media_stream !== null) {
+                EG_MEDIA_STREAMS.media_recorder.pause();
+                if (EG_MEDIA_STREAMS.current_timestamp !== null) {
+                    EG_MEDIA_STREAMS.recording_duration += parseInt((Date.now() - EG_MEDIA_STREAMS.current_timestamp)/1000);
+                    EG_MEDIA_STREAMS.current_timestamp = null;
+                }
+            }
         }
     }, false);
 }
@@ -110,33 +114,42 @@ function updatePageTitle() {
     $("title").html(JSON.parse(atob(new URLSearchParams(window.location.search).get('digest')))['lecture_name']);
 }
 
-function egRecordingStart() {
-    // Access the camera and microphone
-    navigator.mediaDevices.getUserMedia({ audio: true, video: true }).then((media_stream) => {
-        EG_MEDIA_STREAMS.media_stream = media_stream;
-        // Create a new MediaRecorder instance. We prefer "webm" with "vp9" codec as it has better compression than "mp4" with "H.264" codec thereby reducing the bandwidth requirements.
-        // Also do note that it is important to mention the codec explicitly otherwise, browsers start to take their respective default value, creating issues while playing the video.
-        const media_recorder = new MediaRecorder(media_stream, { mimeType: "video/webm;codecs=vp9" });
-        EG_MEDIA_STREAMS.media_recorder = media_recorder;
-        EG_MEDIA_STREAMS.current_timestamp = Date.now();
+async function egRecordingStart(recording_type) {
+    async function getRecordingStream(recording_type){
+        if (recording_type === 1){
+            let voice_stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            let tracks = [...window[0].eg_media_stream.getTracks(), ...voice_stream.getAudioTracks()]
+            return new MediaStream(tracks);
+        } else {
+            return navigator.mediaDevices.getUserMedia({ audio: true, video: true })
+        }
+    }
 
-        let chunks = [];
-        media_recorder.ondataavailable = (e) => {
-            if (e.data.size > 0) {
-                chunks.push(e.data);
-            }
-        };
-        media_recorder.onstop = () => {
-            if (EG_MEDIA_STREAMS.current_timestamp) {
-                EG_MEDIA_STREAMS.recording_duration += parseInt((Date.now() - EG_MEDIA_STREAMS.current_timestamp)/1000);
-            }
-            let video_duration_seconds = EG_MEDIA_STREAMS.recording_duration;
-            const blob = new Blob(chunks, { type: "video/webm" });
-            uploadFileToDropBox(blob, video_duration_seconds, true);
-            chunks = [];
-        };
-        media_recorder.start();
-    });
+    // Access the camera and microphone
+    let media_stream = await getRecordingStream(recording_type)
+    EG_MEDIA_STREAMS.media_stream = media_stream;
+    // Create a new MediaRecorder instance. We prefer "webm" with "vp9" codec as it has better compression than "mp4" with "H.264" codec thereby reducing the bandwidth requirements.
+    // Also do note that it is important to mention the codec explicitly otherwise, browsers start to take their respective default value, creating issues while playing the video.
+    const media_recorder = new MediaRecorder(media_stream, { mimeType: "video/webm;codecs=vp9" });
+    EG_MEDIA_STREAMS.media_recorder = media_recorder;
+    EG_MEDIA_STREAMS.current_timestamp = Date.now();
+
+    let chunks = [];
+    media_recorder.ondataavailable = (e) => {
+        if (e.data.size > 0) {
+            chunks.push(e.data);
+        }
+    };
+    media_recorder.onstop = () => {
+        if (EG_MEDIA_STREAMS.current_timestamp) {
+            EG_MEDIA_STREAMS.recording_duration += parseInt((Date.now() - EG_MEDIA_STREAMS.current_timestamp)/1000);
+        }
+        let video_duration_seconds = EG_MEDIA_STREAMS.recording_duration;
+        const blob = new Blob(chunks, { type: "video/webm" });
+        uploadFileToDropBox(blob, video_duration_seconds, true);
+        chunks = [];
+    };
+    media_recorder.start();
 }
 
 function egRecordingStop() {
