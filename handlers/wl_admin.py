@@ -9904,7 +9904,7 @@ class LiveClasses(BaseHandler):
             }
             return jwt.encode(payload, api_secret, algorithm="HS256").decode("utf-8")
 
-        async def assaignZoomAccountToScheduleAndGetMeetingDetails(schedule_id, user_batch_id=None, lecture_name=None, recording_enabled=None, is_android=False):
+        async def assaignZoomAccountToScheduleAndGetMeetingDetails(schedule_id, user_batch_id=None, lecture_name=None, recording_enabled=None, recording_type=None, is_android=False):
             '''
             • The function's main idea is to  assaign zoom account to an existing schedule and return meeting details in a fixed format.
               While assigning a zoom account it does below checks:
@@ -9930,6 +9930,7 @@ class LiveClasses(BaseHandler):
                     'host_email': String,
                     'start_url': String,
                     'recording_enabled': True / None,
+                    'recording_type': 1/2 or None,
                     'lecture_name': String,
                     'user_batch_id': Integer,
                     'zoom_account_email': String,
@@ -9951,7 +9952,7 @@ class LiveClasses(BaseHandler):
                         '''
                     recording_enabled_at_website_level = await connection.fetchval(q, self.eg_hosttable_prefix)
                     q = '''
-                        SELECT SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.zoom_meeting_host_email, SLC.zoom_meeting_start_url, SLC.lecture_name, SLC.user_group_id, SLC.recording_enabled,
+                        SELECT SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.zoom_meeting_host_email, SLC.zoom_meeting_start_url, SLC.lecture_name, SLC.user_group_id, SLC.recording_enabled, SLC.recording_type::INTEGER,
                                ZAP.account_email AS zoom_account_email, ZAP.account_password AS zoom_account_password, ZAP.zoom_jwt_api_key, ZAP.zoom_jwt_api_secret
                         FROM eg_zoom_scheduled_live_classes AS SLC
                         INNER JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.ID = SLC.zoom_account_id
@@ -9974,6 +9975,7 @@ class LiveClasses(BaseHandler):
                             'host_email': db_result_zoom_assigned_schedule_details['zoom_meeting_host_email'],
                             'start_url': db_result_zoom_assigned_schedule_details['zoom_meeting_start_url'],
                             'recording_enabled': db_result_zoom_assigned_schedule_details['recording_enabled'],
+                            'recording_type': db_result_zoom_assigned_schedule_details['recording_type'],
                             'lecture_name': db_result_zoom_assigned_schedule_details['lecture_name'],
                             'user_batch_id': db_result_zoom_assigned_schedule_details['user_group_id'],
                             'zoom_account_email': db_result_zoom_assigned_schedule_details['zoom_account_email'],
@@ -10027,11 +10029,11 @@ class LiveClasses(BaseHandler):
                             return False, msg, None
                         meeting_schedule_date = getCurrentTime()
                         q = '''
-                            INSERT INTO eg_zoom_scheduled_live_classes(origin_wl_id, scheduler_user_id, user_group_id, lecture_name, meeting_scheduled_date, recording_enabled)
-                            VALUES($1, $2, $3, $4, $5, $6)
+                            INSERT INTO eg_zoom_scheduled_live_classes(origin_wl_id, scheduler_user_id, user_group_id, lecture_name, meeting_scheduled_date, recording_enabled, recording_type)
+                            VALUES($1, $2, $3, $4, $5, $6, $7)
                             RETURNING ID;
                             '''
-                        schedule_id = await connection.fetchval(q, self.eg_hosttable_prefix, self.current_user, user_batch_id, lecture_name, meeting_schedule_date, recording_enabled)
+                        schedule_id = await connection.fetchval(q, self.eg_hosttable_prefix, self.current_user, user_batch_id, lecture_name, meeting_schedule_date, recording_enabled, recording_type)
                         # The DS of "db_result_schedule_details" has to be of same form as returned by DB query for case when "schedule_id" is not None, just few lines below.
                         db_result_schedule_details = {
                             'user_batch_id': user_batch_id,
@@ -10039,10 +10041,11 @@ class LiveClasses(BaseHandler):
                             'meeting_scheduled_date': meeting_schedule_date,
                             'duration_minutes': None,
                             'recording_enabled': recording_enabled,
+                            'recording_type': recording_type,
                         }
                     else:
                         q = '''
-                            SELECT user_group_id AS user_batch_id, lecture_name, meeting_scheduled_date, duration_minutes, recording_enabled
+                            SELECT user_group_id AS user_batch_id, lecture_name, meeting_scheduled_date, duration_minutes, recording_enabled, recording_type::INTEGER
                             FROM eg_zoom_scheduled_live_classes
                             WHERE ID = $1 AND origin_wl_id = $2;
                             '''
@@ -10116,6 +10119,7 @@ class LiveClasses(BaseHandler):
                 'host_email': resp_json['host_email'],
                 'start_url': resp_json['start_url'],
                 'recording_enabled': db_result_schedule_details['recording_enabled'],
+                'recording_type': db_result_schedule_details['recording_type'],
                 'lecture_name': db_result_schedule_details['lecture_name'],
                 'user_batch_id': db_result_schedule_details['user_batch_id'],
                 'zoom_account_email': db_result_zoom_account['zoom_account_email'],
@@ -10201,13 +10205,15 @@ class LiveClasses(BaseHandler):
                 lecture_name = self.get_body_argument("lecture_name")
                 user_batch_id = self.get_body_argument("user_batch_id")
                 recording_enabled = self.get_body_argument("recording_enabled", None)
+                recording_type = self.get_body_argument("recording_type", None)
 
                 # Format procured data
                 recording_enabled = True if recording_enabled is not None else None
+                recording_type = int(recording_type) if recording_type is not None else None
                 user_batch_id = int(user_batch_id)
 
                 # Get live class URL
-                status, error_msg, meeting_details = await assaignZoomAccountToScheduleAndGetMeetingDetails(None, user_batch_id, lecture_name, recording_enabled, is_android)
+                status, error_msg, meeting_details = await assaignZoomAccountToScheduleAndGetMeetingDetails(None, user_batch_id, lecture_name, recording_enabled, recording_type, is_android)
                 if not status:
                     return self.write_api_response("", False, error_msg)
             else:
@@ -10229,6 +10235,7 @@ class LiveClasses(BaseHandler):
                     'live_class_schedule_id': meeting_details['schedule_id'],
                     'lecture_name': meeting_details['lecture_name'],
                     'recording_enabled': meeting_details['recording_enabled'],
+                    'recording_type': meeting_details['recording_type'],
                     'host_ping_duration_second': int(os.getenv('ZOOM_HOST_PING_DURATION_SECONDS')),
                     'role': role
                 }
@@ -10271,21 +10278,23 @@ class LiveClasses(BaseHandler):
             schedule_date = self.get_body_argument("schedule_date")
             duration_minutes = self.get_body_argument("duration_minutes")
             recording_enabled = self.get_body_argument("recording_enabled", None)
+            recording_type = self.get_body_argument("recording_type", None)
 
             # Format procured data
             schedule_date = datetime.strptime(schedule_date, "%Y-%m-%dT%H:%M%z")
             user_batch_id = int(user_batch_id) if user_batch_id else None
             duration_minutes = int(duration_minutes) if duration_minutes else None
             recording_enabled = True if recording_enabled is not None else None
+            recording_type = int(recording_type) if recording_type is not None else None
 
             # Update DB
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        INSERT INTO eg_zoom_scheduled_live_classes(origin_wl_id, scheduler_user_id, user_group_id, lecture_name, meeting_scheduled_date, duration_minutes, recording_enabled)
-                        VALUES($1, $2, $3, $4, $5, $6, $7);
+                        INSERT INTO eg_zoom_scheduled_live_classes(origin_wl_id, scheduler_user_id, user_group_id, lecture_name, meeting_scheduled_date, duration_minutes, recording_enabled, recording_type)
+                        VALUES($1, $2, $3, $4, $5, $6, $7, $8);
                         '''
-                    await connection.execute(q, self.eg_hosttable_prefix, self.current_user, user_batch_id, lecture_name, schedule_date, duration_minutes, recording_enabled)
+                    await connection.execute(q, self.eg_hosttable_prefix, self.current_user, user_batch_id, lecture_name, schedule_date, duration_minutes, recording_enabled, recording_type)
 
             # Send notification to users in background
             async def slave():
@@ -10325,7 +10334,7 @@ class LiveClasses(BaseHandler):
                 q = '''
                     SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT, SLC.date_created::TEXT, EU.user_name,
                            ((SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $2)) AND SLC.host_explicitly_ended_meeting IS NULL) AS is_schedule_active,
-                           SLC.duration_minutes, SLC.recording_enabled, SLC.dropbox_recorded_video_id IS NOT NULL AS dropbox_video_available,
+                           SLC.duration_minutes, SLC.recording_enabled, SLC.recording_type::INTEGER, SLC.dropbox_recorded_video_id IS NOT NULL AS dropbox_video_available,
                            UG.name AS batch_name, COUNT(1) OVER() AS total_row_count
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     INNER JOIN eg_%s_users AS EU ON EU.ID = SLC.scheduler_user_id
@@ -10350,7 +10359,8 @@ class LiveClasses(BaseHandler):
                         _['dropbox_video_available'],
                         _['recording_enabled'],
                         _['is_schedule_active'],
-                        _['user_name']
+                        _['user_name'],
+                        _['recording_type']
                     ] for _ in db_result_scheduled_classes
                 ]
             }
