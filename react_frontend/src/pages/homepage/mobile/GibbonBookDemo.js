@@ -5,8 +5,7 @@ import $ from 'jquery';
 import Card from 'react-bootstrap/Card';
 import { CgNotes } from "react-icons/cg";
 import { FiVideo } from "react-icons/fi";
-import { MdSupportAgent } from "react-icons/md";
-import { MdDevices } from "react-icons/md";
+import { MdSupportAgent, MdDevices } from "react-icons/md";
 import { BsArrowUp } from "react-icons/bs";
 
 //https://codepen.io/hi-im-si/pen/ALgzqo:-refer here to know more about below code.
@@ -59,10 +58,10 @@ function importAll(r) {
 
 const images = importAll(require.context('../../../assets', false, /\.(png|jpe?g|svg)$/));
 const TEXT_IMAGE_CHANGE_GROUP = [
-    ["Get Free Tech + Content + Support", "card_1", images['mobile_book_demo_1.png'].default, "#card_1", "0", <MdSupportAgent />],
-    ["Your Own Website & Android App", "card_2", images['mobile_book_demo_2.png'].default, "#card_2", "1", <MdDevices />],
-    ["Get Content for 1500+ Exams", "card_3", images['mobile_book_demo_3.png'].default, "#card_3", "2", <CgNotes />],
-    [<>{"Record live"}<br />{"classes"}<br /></>, "card_4", images['mobile_book_demo_4.png'].default, "#card_4", "3", <FiVideo />],
+    ["Get Free Tech + Content + Support", "card_1", images['mobile_book_demo_1.png'].default, "#card_1", <MdSupportAgent />],
+    ["Your Own Website & Android App", "card_2", images['mobile_book_demo_2.png'].default, "#card_2", <MdDevices />],
+    ["Get Content for 1500+ Exams", "card_3", images['mobile_book_demo_3.png'].default, "#card_3", <CgNotes />],
+    [<>{"Record live"}<br />{"classes"}<br /></>, "card_4", images['mobile_book_demo_4.png'].default, "#card_4", <FiVideo />],
 ]
 
 // When the user scrolls down 20px from the top of the document, show the button
@@ -96,7 +95,8 @@ class GibbonBookDemo extends Component {
             $(".first_fold_text_and_image_change").fadeOut(400, () => {
                 this.setState({ text_idx: (this.state.text_idx + 1) % TEXT_IMAGE_CHANGE_GROUP.length });
                 $(".first_fold_text_and_image_change").fadeIn();
-                if (this.state.text_idx == TEXT_IMAGE_CHANGE_GROUP[this.state.text_idx % TEXT_IMAGE_CHANGE_GROUP.length][4]) {
+                // eslint-disable-next-line
+                if (this.state.text_idx === this.state.text_idx) {
                     $(TEXT_IMAGE_CHANGE_GROUP[this.state.text_idx % TEXT_IMAGE_CHANGE_GROUP.length][3]).css({ 'background-color': '#F0502E', 'color': '#FFFFFF' })
                     $(TEXT_IMAGE_CHANGE_GROUP[this.state.text_idx % TEXT_IMAGE_CHANGE_GROUP.length][3]).siblings().css({ 'background-color': 'transparent', 'color': '#404040' })
                 }
@@ -110,7 +110,8 @@ class GibbonBookDemo extends Component {
 
     render() {
         return (
-            <div className="row mobile_book_demo_banner">
+            //id="on_top" onclick makes page jump to top of page .
+            <div className="row mobile_book_demo_banner" id="on_top">
                 <div className="col-12">
                     <div className="book_demo_heading_container">
                         <div className="book_demo_heading_static">Make your <br />
@@ -127,19 +128,19 @@ class GibbonBookDemo extends Component {
                             {TEXT_IMAGE_CHANGE_GROUP.map(text_img_changing_group =>
                                 <Card body id={text_img_changing_group[1]} className="col_chaning_card" style={{ backgroundColor: "transparent" }}>
                                     <div className="row">
-                                        <div className="col-2 cards_icons">{text_img_changing_group[5]}</div>
+                                        <div className="col-2 cards_icons">{text_img_changing_group[4]}</div>
                                         <div className="col-10"><span style={{ padding: "0%" }}>{text_img_changing_group[0]}</span></div>
                                     </div>
                                 </Card>
                             )}
                         </div>
                     </div>
-                    <div className="book_demo_top_content" style={{fontWeight:"600",marginTop:"5%"}}>Ready to get started?</div>
+                    <div className="book_demo_top_content" style={{ fontWeight: "600", marginTop: "5%" }}>Ready to get started?</div>
                     <div className="book_demo_mob_container">
                         <a href="#get_started" className="book_demo_mob_text">Book A Free Demo</a>
                     </div>
                     {/* Clicking an anchor with href="#" will move the scroll position to the top. */}
-                    <a href="#" className="fixed_top_arrow">Top<br/><BsArrowUp className="fixed_top_arrow_icon"/></a>
+                    <a href="#on_top" className="fixed_top_arrow">Top<br /><BsArrowUp className="fixed_top_arrow_icon" /></a>
                     <TrustedByV2 />
                 </div>
             </div>
