@@ -1990,7 +1990,7 @@ class TaxonomyCreateL5(BaseHandler):
                             INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
                             INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
                             INNER JOIN eg_l2_id_global_question_tags_mapping AS EGL2GQTM ON EGL2GQTM.l2_id = L3.exam_id
-                            WHERE ETM.origin_wl_id = ANY($5::INT[]) AND ETM.qc_completed = 100 AND ETM.qc_review_completed >= 20 AND ETM.topic_wise_test IS NULL AND EGQTM.que_topic_id = $1 AND EGQTM.lang_id = ANY($2::INT[]) AND EGQTM.que_signature IS NOT NULL %s
+                            WHERE ETM.origin_wl_id = ANY($5::INT[]) AND ETM.qc_completed = 100 AND ETM.qc_review_completed >= 20 AND EGQTM.que_topic_id = $1 AND EGQTM.lang_id = ANY($2::INT[]) AND EGQTM.que_signature IS NOT NULL %s
                             GROUP BY EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id
                             HAVING COUNT(distinct EGQTM.lang_id) = $3
                     ) AS EGQTMT ON EGQTMT.l5_id = EGQTMP.l5_id AND EGQTMT.sec_id = EGQTMP.sec_id AND EGQTMT.q_id = EGQTMP.q_id 
