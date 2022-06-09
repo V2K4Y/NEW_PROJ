@@ -1,0 +1,51 @@
+.desktop_why_gibbon_v2_banner {
+    background: url('./assets/why_gibbon_bg.jpg') no-repeat;
+    background-size: cover;
+}
+
+.desktop_gibbon_explained_heading_v2 {
+    font-size: 2vw;
+    text-align: center;
+    font-weight: 600;
+    margin-top: 3%;
+    padding-bottom: 2%;
+}
+
+.desktop_cards_get_started_text_v2 {
+    background: #F0512C;
+    font-weight: 600;
+    font-size: 1vw;
+    color: #FFFFFF;
+    text-align: center;
+    padding: 3% 2%;
+    border-radius: 8px;
+
+}
+
+.desktop_card_heading1_v2 {
+    font-size: 2vw;
+    color: #F0512C;
+    font-weight: 600;
+}
+
+.desktop_card_heading2_v2 {
+    font-style: normal;
+    font-weight: 400;
+    font-size: 1.4vw;
+    color: #030303;
+    margin-top: 1%;
+}
+
+.desktop_card_heading_container_v2 {
+    padding-top: 5em;
+    padding-bottom: 3.5em;
+}
+
+.desktop_cards_image_container_v2 {
+    width: 85%;
+}
+
+.desktop_main_container_v2 {
+    padding-right: 11%;
+    padding-left: 11%;
+}
