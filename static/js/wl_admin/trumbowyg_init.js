@@ -409,7 +409,7 @@ function generateOptionsHtml(){
                 }
                 table_column_html += `<tr> ${table_row_html} </tr>`;
             }
-            table_html += `<table class="doted_tab"><tbody> ${table_column_html} <tbody><table><br>`;
+            table_html += `<table class="doted_tab"><tbody> ${table_column_html} </tbody></table><br>`;
             $(".option_table").html(table_html);
         }
     }
@@ -435,7 +435,7 @@ function generateSimpleTableHtml() {
             }
             table_column_html += `<tr> ${table_row_html} </tr>`;
         }
-        table_html += `<table ${border}><tbody> ${table_column_html} <tbody><table><br>`;
+        table_html += `<table ${border}><tbody> ${table_column_html} </tbody></table><br/>`;
         $(".simple_table").html(table_html);
     }
 }
@@ -459,7 +459,7 @@ function generateTableHtml() {
             }
             table_column_html += `<tr> ${table_row_html} </tr>`;
         }
-        table_html += `<table border=1><tbody> ${table_column_html} <tbody><table><br>`;
+        table_html += `<table border=1><tbody> ${table_column_html} </tbody></table><br>`;
         $(".article_table").html(table_html);
     } else{
         return;
