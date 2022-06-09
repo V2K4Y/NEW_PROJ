@@ -12820,5 +12820,39 @@ class ELibraryPackages(BaseHandler):
                     await connection.executemany(q, ebooks_ids_order)
             return self.write_api_response("", True, "Successfully Updated!")
 
+        elif action == "get_ebook_by_dropbox_id":
+            ebook_id = int(self.get_body_argument("ebook_id"))
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.dropbox_ebook_path
+                    FROM (
+                        SELECT meta_value
+                        FROM eg_general_configurations_data
+                        WHERE meta_key = 'dropbox_live_class_video_upload_access_token'
+                    ) AS x1, (
+                        SELECT dropbox_ebook_path
+                        FROM eg_ebook_courses_dropbox_ebooks
+                        WHERE ID = $1 AND origin_wl_id = $2
+                    ) AS x2;
+                    '''
+                db_row_dropbox_data = await connection.fetchrow(q, ebook_id, self.eg_hosttable_prefix)
+            if db_row_dropbox_data is None:
+                return self.write_api_response("", False, "Invalid ebook id")
+
+            # Get temporary share link for the video
+            async with aiohttp.ClientSession() as session:
+                url = "https://api.dropboxapi.com/2/files/get_temporary_link"
+                req_headers = {
+                    'Authorization': 'Bearer %s' % db_row_dropbox_data['dropbox_live_class_video_upload_access_token']
+                }
+                data = {
+                    "path": db_row_dropbox_data['dropbox_ebook_path']
+                }
+                async with session.post(url, json=data, headers=req_headers) as resp:
+                    if resp.status == 200:
+                        resp_json = await resp.json()
+                        return self.write_api_response(resp_json['link'])
+            return self.write_api_response("", False, 'Something Went Wrong')
+
         else:
             return self.write_api_response("", False, "Invalid action")
