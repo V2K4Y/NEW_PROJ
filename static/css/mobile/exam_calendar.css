@@ -9,7 +9,7 @@ body {
     width: 85% !important;
 }
 
-.panel-title>a, .panel-title>a:active {
+.panel-title, .panel-title:active {
     display: block;
     text-decoration: none;
 }
@@ -17,7 +17,6 @@ body {
 .accordion_arrow_faqs {
     float: right;
     font-size: large;
-    margin-top: -13%;
     color: #B4241F !important;
     margin-right: 2.5%;
 }
@@ -31,7 +30,6 @@ body {
 }
 
 .month_panel>.panel-heading {
-    height: 11vw !important;
     background: #F2F2F2 !important;
     box-shadow: 0px 3px 5px rgba(0, 0, 0, 0.1) !important;
     border-radius: 5px !important;
@@ -55,7 +53,7 @@ body {
     margin-bottom: 3% !important;
 }
 
-.month_tittle>a {
+.month_tittle {
     padding: 0 !important;
     letter-spacing: 0 !important;
     word-spacing: 0 !important;
@@ -85,7 +83,7 @@ body {
 
 .content {
     font-weight: 400;
-    font-size: 3.5vw;
+    font-size: 3.8vw;
     color: #6C6C6C;
     padding-top: 3%;
 }
@@ -105,7 +103,7 @@ body {
     background-color: #ffffff !important;
 }
 
-.faq_tittle>a {
+.faq_tittle> {
     padding: 0 !important;
     font-weight: 400 !important;
     font-size: 3.5vw !important;
@@ -128,14 +126,11 @@ body {
     text-align: center;
 }
 
-a:focus, a:hover {
-    text-decoration: none !important;
-}
-
 .faq_panel_content {
     font-weight: 400;
-    font-size: 3.5vw;
+    font-size: 3.8vw;
     color: #808080;
+    padding-top:0% !important;
 }
 
 ul {
@@ -146,15 +141,8 @@ ul {
     border-top: none !important;
 }
 
-.month_panel.panel-default>.panel-heading+.panel-collapse>.panel-body {
-    margin-top: 5%;
-}
-
 .panel-body {
-    padding-left: 3%;
-    padding-right: 3%;
-    padding-top: 1%;
-    padding-bottom: 5%;
+    padding: 4% 3% 0% 3%;
 }
 
 .month_panel {
@@ -162,10 +150,7 @@ ul {
 }
 
 .well {
-    padding-top: 5% !important;
-    padding-left: 3% !important;
-    padding-bottom: 5% !important;
-    padding-right: 3% !important;
+    padding: 5% 3% 2.5% 3%;
     background: #FFFFFF !important;
     box-shadow: 0px 4px 13px rgba(0, 0, 0, 0.25) !important;
     border-radius: 6px !important;
@@ -175,19 +160,20 @@ ul {
 .card_heading {
     display: block;
     font-weight: 500;
+    width: 55vw !important;
     font-size: 4vw;
     color: #000000;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis !important;
-    max-width: 200px;
+    max-width: 500px !important;
 }
 
 .card_date {
     font-weight: 500;
     font-size: 3.3vw;
     color: #6F6A6A;
-    padding-top: 2% !important;
+    padding-top: 1.5% !important;
     margin-right: -10%;
     margin-left: 2%;
     margin-bottom: 5%;
@@ -205,16 +191,13 @@ div.col-xs-7.col-sm-7.card_date {
     text-transform: uppercase !important;
     color: #FFFFFF !important;
     border-radius: 15px !important;
-    padding-right: 30% !important;
-    padding-top: 9% !important;
-    padding-left: 30% !important;
-    padding-bottom: 9% !important;
+    padding: 9% 30% 9% 30%;
 }
 
 .card_arrow {
     font-size: 7vw;
-    color: #B4241F;
-    margin-top: 55%;
+    margin-top: 4%;
+    margin-left: 3%;
 }
 
 .card_content_container {

@@ -36,11 +36,9 @@ body {
 }
 
 .month_panel>.panel-heading {
-    height: 3vw !important;
     background: #F2F2F2 !important;
     box-shadow: 0px 3px 5px rgba(0, 0, 0, 0.1) !important;
     border-radius: 5px !important;
-    padding-top: 1%;
     padding-left: 2%;
     border: 0px !important;
 }
@@ -69,7 +67,7 @@ body {
 }
 
 .calendar_icon_mini {
-    width: 0.8vw;
+    width: 0.9vw;
     height: auto;
 }
 
@@ -153,8 +151,8 @@ a:focus, a:hover {
 
 .faq_panel_content {
     font-weight: 400;
-    font-size: 1.2vw;
-    color: #808080;
+    font-size: 1.1vw;
+    color: #808080;;
     margin-left: 2% !important;
     max-width: 90%;
 }
@@ -179,21 +177,21 @@ a:focus, a:hover {
 .card_heading {
     display: block;
     font-weight: 500;
+    width: 40vw !important;
     font-size: 1.2vw;
     color: #000000;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis !important;
-    max-width: 200px;
+    max-width: 300px;
 }
 
 .card_date {
     font-weight: 500;
-    font-size: 0.75vw;
+    font-size: 0.8vw;
     color: #6F6A6A;
-    margin-top: 0.6%;
     margin-right: -8%;
-    margin-left: -4%;
+    margin-left: -3%;
 }
 
 .card_badge {
@@ -210,8 +208,8 @@ a:focus, a:hover {
 
 .card_arrow {
     font-size: 1.7vw;
-    color: #B4241F;
-    margin-top: 35%;
+    margin-top: 3%;
+    margin-left:5%;
 }
 
 .card_content_container {
@@ -263,7 +261,10 @@ a:focus, a:hover {
 
 @media only screen and (max-width: 1750px) {
     .card_content_container {
-        width: 245px;
+        width: 225px;
+    }
+    .card_heading{
+        max-width: 245px;
     }
 }
 
@@ -271,10 +272,13 @@ a:focus, a:hover {
     .card_content_container {
         width: 190px;
     }
-}
-
-@media only screen and (max-width: 1620px) {
-    .card_content_container {
-        width: 150px;
+    .card_heading{
+        max-width: 200px;
     }
 }
+@media only screen and (max-width: 1250px) {
+    .card_content_container {
+        width: 180px;
+    }
+}
+
