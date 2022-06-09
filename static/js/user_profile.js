@@ -1052,7 +1052,7 @@
                 <main class="card">
                     <section class="card__header">
                     <h3>Live Class Schedule</h3>
-                    <h3>${current_date.toLocaleString('en-us', {month:'long'})} ${current_date.getDate()}, ${current_date.getFullYear()}<input id="current_date_live_class" type="date" required="required" style="border: none; outline: none; width: 50px; cursor: pointer;" onchange="showLiveClassCalendarChange();"></h3>
+                    <h3>${current_date.toLocaleString('en-us', {month:'long'})} ${current_date.getDate()}, ${current_date.getFullYear()}<input id="current_date_live_class" type="date" required="required" onchange="showLiveClassCalendarChange();"></h3>
                     </section>
                     <section class="card__body">
                     <ul class="card__body--days">
