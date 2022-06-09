@@ -1,0 +1,58 @@
+import './DesktopFringeBenifits.css'
+import { MdOutlineSchool } from "react-icons/md";
+import { BsFillArrowRightCircleFill } from "react-icons/bs"
+
+const DesktopFringeBenifits = () => {
+    const DESKTOP_FRINGE_BENIFITS_CONTENT_ROW_1 = [
+        "Create Unlimited Video Course",
+        "Create Unlimited Tests, Quizzes",
+        "Manage Admin Access & Roles",
+        "Most Secured Video Hosting",
+        "Current Affairs, Magazine",
+        "Referral Programs",
+        "Secure & Safe Live Streaming",
+        "Upload Unlimited Content",
+        "Promotional Discount Coupons"
+    ]
+    const DESKTOP_FRINGE_BENIFITS_CONTENT_ROW_2 = [
+        "Real-time Conversion Tracking",
+        "Custom Domain",
+        "Real-time Sales Reporting",
+        "Multiple Customization",
+        "Integrated Payment Gateway",
+        "SEO Friendly Website & App"
+    ]
+
+    return (
+        <div className="desktop_fringe_benifits_Container row">
+            <div className="col-12">
+                <div className="desktop_fringe_benifits_heading"><span style={{ color: "#F0512C" }}>Gibbon’s</span> <span style={{ color: "#000000" }}>Fringe Benefits</span></div>
+                <div className="row">
+                    {DESKTOP_FRINGE_BENIFITS_CONTENT_ROW_1.map(fringe_items =>
+                        <div className="col-4 desktop_fringe_benifits_points">
+                            <span className='desktop_fringe_benifits_icon'><MdOutlineSchool /></span>
+                            {fringe_items}
+                        </div>
+                    )}
+                </div>
+                <div className="row frindge_content_row_2">
+                    {DESKTOP_FRINGE_BENIFITS_CONTENT_ROW_2.map(fringe_items =>
+                        <div className="col-6 desktop_fringe_benifits_points">
+                            <span className='desktop_fringe_benifits_icon'><MdOutlineSchool /></span>
+                            {fringe_items}
+                        </div>
+                    )}
+                </div>
+                <div className="desktop_get_started_v2_container">
+                    <div className="desktop_get_started_v2_heading">Want to see how Gibbon can make you <br /> Online-Ready?</div>
+                    <a href="#get_started" className="desktop_get_started_v2_button_conatiner">
+                        <span className="desktop_get_started_v2_text">Get Started</span>
+                        <span><BsFillArrowRightCircleFill className="desktop_get_started_v2_arrow_icon" /></span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    )
+}
+
+export default DesktopFringeBenifits

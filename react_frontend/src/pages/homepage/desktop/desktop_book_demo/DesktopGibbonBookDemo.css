@@ -1,0 +1,139 @@
+.desktop_book_demo_banner {
+    background: url('./assets/desktop_book_demo_background.png') no-repeat;
+    background-size: cover;
+}
+
+.desktop_semi_circle_background {
+    background: url('./assets/desktop_semi_circle_background.png') no-repeat;
+    background-size: cover;
+}
+
+.desktop_main_container {
+    padding-right: 11%;
+    padding-left: 11%;
+}
+
+.desktop_book_demo_heading_container {
+    padding-top: 6%;
+    text-align: center;
+    font-weight: 500;
+    font-size: 2.2vw;
+    padding-bottom: 15%;
+}
+
+.desktop_book_demo_heading_static {
+    color: #000000;
+}
+
+.desktop_book_demo_heading_dynamic {
+    color: #F0502E;
+}
+
+.desktop_book_demo_top_content {
+    font-weight: 500;
+    font-size: 1.3vw;
+    color: #000000;
+    text-align: center;
+}
+
+.desktop_book_demo_underline {
+    position: relative;
+}
+
+.desktop_book_demo_underline:before {
+    position: absolute;
+    content: "";
+    left: 0;
+    top: 80%;
+    width: 125%;
+    right: 0;
+    border-top: 0.5vw solid #FF8E74;
+    border-radius: 16.5px;
+    -webkit-transform: rotate(-4deg);
+    -moz-transform: rotate(-4deg);
+    -ms-transform: rotate(-4deg);
+    -o-transform: rotate(-4deg);
+    transform: rotate(-4deg);
+}
+
+.txt-rotate>.desktop_wrap {
+    border-right: 0.4vw solid #F0502E;
+    font-weight: 800;
+}
+
+.image_change_1 {
+    margin-top: 60%;
+    margin-left: 70%;
+}
+
+.image_change_2 {
+    margin-top: 5%;
+    margin-left: 50%;
+}
+
+.image_change_3 {
+    width: 75%;
+    margin-top: -50%
+}
+
+.image_change_4 {
+    margin-top: 5%;
+    margin-right: 50%;
+}
+
+.image_change_5 {
+    margin-top: 65%;
+    margin-left: -90%;
+}
+
+.book_demo_desktop_container {
+    align-items: center;
+    margin-bottom: 5%;
+    margin-top: 3%;
+}
+
+.book_demo_desktop_text {
+    background: #F0502E;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 1.1vw;
+    color: #FFFFFF !important;
+    text-align: center;
+    padding-top: 3%;
+    padding-bottom: 3%;
+    padding-left: 10%;
+    padding-right: 10%;
+    text-decoration: none !important;
+    border-radius: 4px;
+    box-shadow: 0px 9px 12px rgba(240, 81, 44, 0.35);
+}
+
+.desktop_book_demo_top_content2 {
+    font-weight: 600;
+    font-size: 1.1vw;
+    color: #000000;
+    text-align: center;
+    margin-top: 2%;
+}
+
+.desktop_fixed_top_arrow {
+    display: none;
+    padding: 0.8% 0.1%;
+    float: right;
+    text-align: center;
+    color: #FFFFFF;
+    background: linear-gradient(180deg, #F0512C 0%, #B4241F 100%);
+    box-shadow: 1px 8px 8px rgba(0, 0, 0, 0.25);
+    border-radius: 21px;
+    position: fixed;
+    bottom: 2%;
+    right: 2%;
+    z-index: 999;
+    text-decoration: none !important;
+}
+
+.desktop_fixed_top_arrow_icon {
+    font-size: 2vw;
+    color: #FFFFFF;
+    position: sticky !important;
+}

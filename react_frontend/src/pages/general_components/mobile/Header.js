@@ -7,16 +7,16 @@ const path_name = window.location.pathname
 function Header() {
 
     let openInstitute = () => {
-        window.open("https://gibbon.edugorilla.com/coaching");
+        window.open("/coaching");
     }
     let openSchool = () => {
-        window.open("https://gibbon.edugorilla.com/school");
+        window.open("/school");
     }
     let openWhatsapp = () => {
         window.open("https://api.whatsapp.com/send/?phone=+91-7307069083");
     }
     let openBlogs = () => {
-        window.open("https://gibbon.edugorilla.com/blog");
+        window.open("/blog");
     }
 
     return (

@@ -1,12 +1,7 @@
 .form_label {
     font-weight: 500;
-}
-
-.form_text {
-    font-style: normal;
-    font-weight: 400;
-    color: #000000;
-    font-size: 0.8em;
+    color: #605D5D;
+    padding-top: 4%;
 }
 
 .text_red {
@@ -14,64 +9,65 @@
 }
 
 .desktop_selectMenu {
-    border-radius: 1px !important;
-    background-color: #ffffff;
+    background-color: transparent !important;
+    border-color: transparent transparent #F0512C transparent !important;
+    border-bottom: 3px solid #F0512C !important;
+    font-size: 0.8vw !important;
 }
+
 
 .desktop_selectMenu[type=text]:focus {
     outline: 0;
-    border-color: #FF0000;
-    box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075), 0 0 8px rgba(255, 0, 0, 0.6);
     font-size: 0.9em;
+    border-color: transparent transparent #F0512C transparent !important;
+    box-shadow: none !important;
 }
 
 .desktop_selectMenu[type=email]:focus {
     outline: 0;
-    border-color: #FF0000;
-    box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075), 0 0 8px rgba(255, 0, 0, 0.8);
     font-size: 0.9em;
+    border-color: transparent transparent #F0512C transparent !important;
+    box-shadow: none !important;
 }
 
 .desktop_selectMenu[type=number]:focus {
     outline: 0;
-    border-color: #FF0000;
-    box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075), 0 0 8px rgba(255, 0, 0, 0.8);
     font-size: 0.9em;
+    border-color: transparent transparent #F0512C transparent !important;
+    box-shadow: none !important;
 }
 
 .desktop_selectMenu[type=textarea]:focus {
     outline: 0;
-    border-color: #FF0000;
-    box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075), 0 0 8px rgba(255, 0, 0, 0.8);
     font-size: 0.9em;
+    border-color: transparent transparent #F0512C transparent !important;
+    box-shadow: none !important;
 }
 
 .desktop_selectMenu[type=select]:focus {
     outline: 0;
-    border-color: #FF0000;
-    box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075), 0 0 8px rgba(255, 0, 0, 0.8);
     font-size: 1em;
+    border-color: transparent transparent #F0512C transparent !important;
+    box-shadow: none !important;
 }
 
 .desktop_selectMenu[type=tel]:focus {
     outline: 0;
-    border-color: #FF0000;
-    box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075), 0 0 8px rgba(255, 0, 0, 0.8);
     font-size: 0.9em;
+    border-color: transparent transparent #F0512C transparent !important;
+    box-shadow: none !important;
 }
 
 .selectmenu_option {
     border-radius: 1px !important;
-    height: 1em !important;
     width: 100% !important;
     border-color: #ced4da !important;
     font-size: 1em;
 }
 
 .desktop_form_submit_button_content {
-    font-style: normal;
-    font-weight: bolder;
-    font-size: 1.2em;
+    font-weight: 600;
+    font-size: 1vw;
     color: #FFFFFF;
     border: none;
     text-align: center !important;
@@ -80,26 +76,21 @@
 .desktop_form_submit_button {
     border: none ! important;
     background: #39B54A !important;
-    border-radius: 2px !important;
-    height: auto;
+    border-radius: 4px !important;
+    padding: 1% 8%;
+    margin-left: 35%
 }
 
 .desktop_formend_heading {
-    font-style: normal;
-    font-weight: 700;
+    font-weight: 600;
     text-align: center;
-    color: #B4241F;
-    margin-top: 0.8vw;
-}
-/* Inbuilt form class */
-.form-select {
-    padding: 0 0 0 2% !important;
-    font-size: 1em !important;
+    color: #F0512C;
+    margin-top: 1vw;
 }
 
 .desktop_form_end_tc_v2{
-    font-weight: 400;
-    font-size: 0.7vw;
+    font-weight: 500;
+    font-size: 0.75vw;
     color: #000000;
     text-align: center;
 }
