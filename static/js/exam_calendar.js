@@ -33,6 +33,10 @@
         });
     }
 
+    $scope.generateExamDateRange = function (date1, date2) {
+      return Array.from(new Set([$scope.localDatetimeString(date1), $scope.localDatetimeString(date2)])).join(' - ');
+    }
+
     // Get text data for different languages from json file to use on page
     function getVernacularTextContent(lang_code) {
       let json_file_path = '/static/json/final_static_text_json/exam_calendar_' + lang_code + '.json';
@@ -54,7 +58,7 @@
       // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
       // be omitted.
       date = (date.split('.')[0].replace(/\-/g, ' ') + "UTC");
-      var options = { year: 'numeric', month: 'short', day: 'numeric' };
+      let options = { month: 'short', day: 'numeric' };
       return (new Date(date)).toLocaleDateString("en-US", options);
 
     }
