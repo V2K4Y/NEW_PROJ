@@ -5016,7 +5016,7 @@ class PaymentHandler(BaseHandler):
                     '''
                 db_result_ebco = await connection.fetchrow(q, ebco_id)
                 if db_result_ebco:
-                    amount_vdco = db_result_ebco['curr_price']
+                    amount_ebco = db_result_ebco['curr_price']
                     final_package_name_parts.append(db_result_ebco['course_name'] + " Ebook Course")
 
             # Revenue relationship details (As mentioned its only calculated when we have Testseries and Video course)
