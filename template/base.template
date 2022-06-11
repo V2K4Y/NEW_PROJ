@@ -464,7 +464,7 @@
                             <ul class="sub_menu">
                                 <li><a target="_blank" onclick="ga.getAll()[0].send('event', 'Hyperlink - Contact us', 'Click', 'Not a Lead');" itemprop="url" href="https://edugorilla.com/contact-us/" class="lang" key="contact">Contact</a></li>
                                 <li><a target="_blank" itemprop="url" href="https://edugorilla.com/category/jobs/" class="lang" key="career">Career With Us</a></li>
-                                <li><a target="_blank" itemprop="url" href="https://edugorilla.com/iit-jee-neet-ssc-upsc-bank-po-ibps-bitsat-exam-dates/"  class="lang" key="examCalendar">Exam Calendar</a></li>
+                                <li><a target="_blank" itemprop="url" href="https://testseries.edugorilla.com/exam_calendar"  class="lang" key="examCalendar">Exam Calendar</a></li>
                                 <li><a target="_blank" onclick="ga.getAll()[0].send('event', 'Hyperlink - Support', 'Click', 'Not a Lead');" itemprop="url" href="https://edugorilla.freshdesk.com/support/home/?src=fMenu" class="lang" key="support">Support</a></li>
                             </ul> 
                         </div>
