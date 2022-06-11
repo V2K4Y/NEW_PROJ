@@ -517,7 +517,7 @@
 				                    <div class="NwH_tsDetails NwH_Quality">
 										<h4>{% raw node['title'] %}</h4>
 										<p>{% raw node['descr'] %}</p>
-										<img class="img-responsive lozad" data-src="{{ node['img'] }}" alt="{% raw node['title'] %} image">
+										<img class="img-responsive" loading="lazy" src="{{ node['img'] }}" alt="{% raw node['title'] %} image">
 									</div>
 								</li>
 								{% end %}
@@ -582,7 +582,7 @@
 					<div class="col-xs-12">
 						<div class="item NwH_featSlide">
 							<div class="NwH_tsDetails">
-								<img class="NwH_tsDetails_img lozad" data-src="{{ r_data['homepage_banner']['img'] }}" alt="{{ r_data['name_brand'] }} single feature" />
+								<img class="NwH_tsDetails_img" loading="lazy" src="{{ r_data['homepage_banner']['img'] }}" alt="{{ r_data['name_brand'] }} single feature" />
 								<h4></h4>
 								<p>{% raw r_data['homepage_banner']['descr'] %}</p>
 							</div>
