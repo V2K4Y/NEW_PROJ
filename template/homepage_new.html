@@ -487,7 +487,7 @@
 											<p>{% raw node['descr'] %}</p>
 										</div>
 										<div class="col-xs-12 col-sm-6 col-md-6">
-											<img class="img-responsive lozad" data-src="{{ node['img'] }}" alt="{% raw node['title'] %} image">
+											<img class="img-responsive" loading="lazy" src="{{ node['img'] }}" alt="{% raw node['title'] %} image">
 										</div>
 									</div>
 								</li>
@@ -557,7 +557,7 @@
 									<p>{% raw r_data['homepage_banner']['descr'] %}</p>
 								</div>
 								<div class="col-md-5">
-									<img class="NwH_tsDetails_img lozad" data-src="{{ r_data['homepage_banner']['img'] }}" alt="{{ r_data['name_brand'] }} single feature" />
+									<img class="NwH_tsDetails_img" loading="lazy" src="{{ r_data['homepage_banner']['img'] }}" alt="{{ r_data['name_brand'] }} single feature" />
 								</div>
 							</div>
 						</div>
