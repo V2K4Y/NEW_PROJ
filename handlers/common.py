@@ -927,7 +927,7 @@ class ExamCalendar(BaseHandler):
                         INNER JOIN eg_exams AS L2 ON L2.ID = EEC.l2_id
                         INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                         WHERE EEC.event_type = 4 AND EEC.date_start >= $1
-                        GROUP BY EEC.date_start
+                        GROUP BY cal_months
                         ORDER BY cal_months ASC;
                     ''' % self.eg_hosttable_prefix
                     db_result_exam_calendar_monthlist = await connection.fetch(q, first_date_of_year)
