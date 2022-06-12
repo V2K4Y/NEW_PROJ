@@ -7,7 +7,7 @@ from urllib.parse import urlencode
 import tornado.ioloop
 from tornado.web import authenticated, escape
 
-from settings import seo_transform, userTestAccessEligibility, getWhitelabelClientMediaLocation, sanitizePhoneNo, checkTestAlreadySubmittedForDelayedShowResultClients
+from settings import seo_transform, userTestAccessEligibility, getWhitelabelClientMediaLocation, sanitizePhoneNo, checkTestAlreadySubmittedForDelayedShowResultClients, getCurrentTime
 
 from .base import BaseHandler, privdomainauthenticated
 from .sso_utils import crossDomainCookie_DELETE, autoLoginSignupSSO
@@ -919,16 +919,18 @@ class ExamCalendar(BaseHandler):
                 db_result_exam_calendar_data = await connection.fetch(q, month_date_start, month_date_end)
 
                 if target_month is None:
+                    current_year = getCurrentTime().astimezone(tz.gettz('Asia/Kolkata')).year
+                    first_date_of_year = datetime.strptime("%s-01-01 00:00:00 +0530" % current_year, "%Y-%m-%d %H:%M:%S %z")
                     q = '''
                         SELECT DATE_TRUNC('month', EEC.date_start AT TIME ZONE 'Asia/Kolkata') AS cal_months, COUNT(1) AS total_exam
                         FROM eg_exams_calendar AS EEC
                         INNER JOIN eg_exams AS L2 ON L2.ID = EEC.l2_id
                         INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
-                        WHERE EEC.event_type = 4
-                        GROUP BY cal_months
-                        ORDER BY cal_months DESC;
+                        WHERE EEC.event_type = 4 AND EEC.date_start >= $1
+                        GROUP BY EEC.date_start
+                        ORDER BY cal_months ASC;
                     ''' % self.eg_hosttable_prefix
-                    db_result_exam_calendar_monthlist = await connection.fetch(q)
+                    db_result_exam_calendar_monthlist = await connection.fetch(q, first_date_of_year)
                 
             response_ds['month_cal'] = [[_['l2_id'], _['l2_name'], seo_transform(_['l2_name']), _['image_url'], _['date_start'], _['date_end'], _['tentative_date']] for _ in db_result_exam_calendar_data]
             if db_result_exam_calendar_monthlist is not None:
