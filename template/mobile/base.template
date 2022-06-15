@@ -1003,7 +1003,7 @@
         $("#footer_item_about_us").html("Services");
         $("#footer_article_heading_student").html("SCHOLARSHIP");
         $("#footer_article_heading_business").html("PARTNER WITH US");
-    } else if(window.location.host === "mocktests.thecatalystz.com"){
+    } else if(["mocktests.thecatalystz.com", "testprep.ilrnu.com"].includes(window.location.host)) {
         $(".school_footer").css('background-color', '#000000');
         $(".info b, .footer_heading").css({
             "color": "#dddddd",
