@@ -366,9 +366,9 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
                 INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
                 INNER JOIN eg_test_meta AS ETM ON L5.ID = ETM.ID
                 LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
-                WHERE LIPM.package_id = $1 AND ETM.visibility = 9
+                WHERE LIPM.package_id = $1 AND ETM.visibility = 9 AND ETM.origin_wl_id IN (%s, %s)
                 ORDER BY L3.popularity, L4.popularity, ETM.popularity;
-                ''' % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix)
+                ''' % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix, getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID'))
 
         elif level_applicable == 4:
             # Currently no L4 package is defined. But sometimes a given L3 package is treated as L4 only for the sake of extracting name.
@@ -386,9 +386,9 @@ async def updatePackInfo(connection, eg_hosttable_prefix):
                     INNER JOIN eg_sections AS _L3 ON _L3.ID = LIPM.l3_id
                     INNER JOIN eg_sections AS _L4 ON _L4.parent_id = _L3.ID
                     WHERE LIPM.package_id = $1
-                )
+                ) AND ETM.visibility = 9 AND ETM.origin_wl_id IN (%s, %s)
                 ORDER BY L4.popularity, ETM.popularity;
-                ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
+                ''' % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix, getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID'))
 
         else:
             continue
