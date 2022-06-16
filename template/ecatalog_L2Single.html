@@ -137,8 +137,8 @@
 								</div>
 							</div>
 							<div class="start_quiz">
-								<p ng-show="quiz.report_id==null" ng-class="{'start_quiz_p' : quiz.report_id==null}"><a ng-href="{{!'quizapp/'+quiz.id}}" target="_self" class="start_test_btn" ng-bind='vernacularStaticTextContent["start_test"]' ng-click="quizStartMoengageEvent(quiz, $event);"></a></p>
-								<p ng-class="{'start_quiz_p' : quiz.report_id!=null}" style="margin-bottom: 10px;"><a ng-href="{{!'quiz_report/'+quiz.report_id}}" target="_self" class="report_btn" ng-show="quiz.report_id!=null" class="tst_reAtmptLink">View Report</a></p>
+								<a ng-if="quiz.report_id==null" ng-class="{'start_quiz_p' : quiz.report_id==null}" ng-href="{{!'quizapp/'+quiz.id}}" target="_self" class="start_test_btn" ng-bind='vernacularStaticTextContent["start_test"]' ng-click="quizStartMoengageEvent(quiz, $event);"></a>
+								<a ng-class="{'start_quiz_p' : quiz.report_id!=null}" style="margin-bottom: 10px;" ng-href="{{!'quiz_report/'+quiz.report_id}}" target="_self" class="report_btn" ng-if="quiz.report_id!=null" class="tst_reAtmptLink">View Report</a>
 							</div>
 						</div>
 					</div>
