@@ -92,9 +92,6 @@
         gtag('config', 'UA-77283231-6');
     </script>
 
-
-
-
 </head>
 
 <body ng-app="TestSeries">
@@ -262,8 +259,9 @@
 
                                                     <div style="display: inline-block; position: relative; top: -21px;"
                                                         ng-if="paper[4] != 1">
-                                                        <div class="unlock">
-                                                            <a ng-click="show_pk();goToUnlock('unlockTest')"
+                                                        <div class="unlock" onclick="showDialouge()">
+                                                            
+                                                            <a ng-click="" 
                                                                 style="text-decoration: none; color: #9E9E9E;"><span
                                                                     ng-bind='vernacularStaticTextContent["unlock"]'></span></a>
                                                         </div>
@@ -514,8 +512,8 @@
             </div>
 
         </div>
-        <div hidden id="descPath">/static/json/l2_single_pages/161/{{ data['L2_id'] }}.json</div>
-        <div hidden id="prevDescPath">/static/json/l2_single_pages/1/{{ data['L2_id'] }}.json</div>
+        <div hidden id="descPath">{{ data['L2Single_desc_path'] }}</div>
+        <div hidden id="prevDescPath">{{ data['priv_L2Single_desc_path'] }}</div>
         <div hidden id="idL2">{{ data['L0_id'] }}</div>
         <div hidden id="titleL2">{{ data['L2_name'] }}</div>
         <div hidden id="brand_name">{{ r_data['name_brand'] }}</div>
@@ -661,6 +659,36 @@
             $('#phoneMenu').html(($('#phoneMenu').html()).replace('+91-', ''));
             $('#phoneMenu').attr('href', ($('#phoneMenu').attr('href')).replace('+91-', ''));
         }
+    </script>
+    <script src="/static/cdi_iprep/js/sweetalert.min.js"></script>
+
+    <script>
+        const showDialouge = function() {
+            Swal.fire({
+                icon: 'info',
+                iconHtml: `<div><img src="${require("../assets/svgs/exclaimation.svg").default}" alt=""/></div>`,
+                html: `<div><span>You don't have any active subscription plan.</span></div>`,
+                title: 'Plan Expired',
+                confirmButtonText: 'Upgrade Now',
+                denyButtonText: "Do it Later",
+                showCloseButton: true,
+                closeButtonHtml: `<img src="${require("../assets/svgs/closeCircle.svg").default}" alt=""/>`,
+                showDenyButton: true,
+                customClass: {
+                    title: 'PlanTitle',
+                    popup: 'PopupContainer PlanDialog',
+                    confirmButton: 'PlanOk',
+                    denyButton: 'PlanDeny',
+                    actions: 'PlanActions',
+                    icon: 'PopupIcon PlanIcon',
+                    closeButton: 'planDialogueClose'
+                }
+            }).then((res) => {
+                if (res.isConfirmed) {
+                    history.push('/Upgrade')
+                }
+            })
+        };
     </script>
 </body>
 
