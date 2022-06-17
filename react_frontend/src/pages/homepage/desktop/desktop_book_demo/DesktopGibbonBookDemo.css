@@ -14,7 +14,7 @@
 }
 
 .desktop_book_demo_heading_container {
-    padding-top: 6%;
+    padding-top: 10%;
     text-align: center;
     font-weight: 500;
     font-size: 2.2vw;
@@ -89,7 +89,7 @@
 .book_demo_desktop_container {
     align-items: center;
     margin-bottom: 5%;
-    margin-top: 3%;
+    margin-top: 5%;
 }
 
 .book_demo_desktop_text {

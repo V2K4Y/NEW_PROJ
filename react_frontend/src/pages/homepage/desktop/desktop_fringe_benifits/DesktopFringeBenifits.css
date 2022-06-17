@@ -44,7 +44,7 @@
 .desktop_get_started_v2_button_conatiner {
     background-color: #FFFFFF;
     border-radius: 54.5px;
-    padding: 1.5% 1% 1.5% 2%;
+    padding: 1.5% 0.7% 1.6% 1%;
     text-decoration: none !important;
 }
 
@@ -63,9 +63,13 @@
     font-weight: 500;
 }
 
+.frindge_content_row_1{
+    margin-left: 4% !important;
+}
+
 .frindge_content_row_2 {
     max-width: 63% !important;
-    margin-left: 20% !important;
+    margin-left: 24% !important;
     margin-top: 3% !important;
     padding-bottom: 3% !important;
 }

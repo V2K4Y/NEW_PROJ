@@ -7,7 +7,6 @@
     padding: 2% 6%;
 }
 
-
 .desktop_hr_main_heading {
     font-size: 1.7vw;
     padding-bottom: 0.5%;
@@ -64,12 +63,12 @@
     text-align: center;
     padding-top: 3%;
     margin-right:13%;
-    margin-left:13%;
+    margin-left:12%;
 }
 
 .desktop_hr_start_earning_container {
     align-items: center;
-    margin: 2% 2% 2% 43%;
+    margin: 2% 2% 2% 40%;
     border-radius: 4px;
 }
 
@@ -86,9 +85,9 @@
 }
 .cards_row_1{
     max-width: 90% !important;
-    margin-left:7% !important;
+    margin-left: 4.5% !important;
 }
 .cards_row_2{
     max-width: 90% !important;
-    margin-left: 5.7% !important;
+    margin-left: 4.5% !important;
 }
