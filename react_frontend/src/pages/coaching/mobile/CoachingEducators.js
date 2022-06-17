@@ -7,7 +7,7 @@ function importAll(r) {
     return images
 }
 
-const images = importAll(require.context('../../../assets', false, /\.(png|jpe?g|svg)$/));
+const images = importAll(require.context('../../../assets', false, /\.(jpg|jpe?g|svg)$/));
 
 function CoachingEducators() {
     return (
@@ -17,7 +17,7 @@ function CoachingEducators() {
                 <Carousel indicators={true} interval={3000}>
                     <Carousel.Item>
                         <div className="educators_img">
-                            <img className="d-block w-100 carousel_img" src={images['teacher_laptop.png'].default} alt="teacher" />
+                            <img className="d-block w-100 carousel_img" loading="lazy" src={images['teacher_laptop.jpg'].default} alt="teacher" />
                         </div>
                         <div className="educators_content_container">
                             <p className="coaching_educators_card_heading1">Teacher</p>
@@ -26,7 +26,7 @@ function CoachingEducators() {
                     </Carousel.Item>
                     <Carousel.Item>
                         <div className="educators_img">
-                            <img className="d-block w-100 carousel_img" src={images['admin_laptop.png'].default} alt="admin" />
+                            <img className="d-block w-100 carousel_img" loading="lazy" src={images['admin_laptop.jpg'].default} alt="admin" />
                         </div>
                         <div className="educators_content_container">
                             <p className="coaching_educators_card_heading1">Administrator</p>
@@ -35,7 +35,7 @@ function CoachingEducators() {
                     </Carousel.Item>
                     <Carousel.Item>
                         <div className="educators_img">
-                            <img className="d-block w-100 carousel_img" src={images['principal_laptop.png'].default} alt="principal" />
+                            <img className="d-block w-100 carousel_img" loading="lazy" src={images['principal_laptop.jpg'].default} alt="principal" />
                         </div>
                         <div className="educators_content_container">
                             <p className="coaching_educators_card_heading1">Principal</p>
@@ -44,7 +44,7 @@ function CoachingEducators() {
                     </Carousel.Item>
                     <Carousel.Item>
                         <div className="educators_img">
-                            <img className="d-block w-100 carousel_img" src={images['manager_laptop.png'].default} alt="manager" />
+                            <img className="d-block w-100 carousel_img" loading="lazy" src={images['manager_laptop.jpg'].default} alt="manager" />
                         </div>
                         <div className="educators_content_container">
                             <p className="coaching_educators_card_heading1">Manager</p>

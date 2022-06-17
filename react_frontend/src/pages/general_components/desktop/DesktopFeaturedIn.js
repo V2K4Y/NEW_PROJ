@@ -6,14 +6,14 @@ function importAll(r) {
     return images
 }
 
-const images = importAll(require.context('../../../assets', false, /\.(png|jpe?g|svg)$/));
+const images = importAll(require.context('../../../assets', false, /\.(jpg|jpe?g|svg)$/));
 const DesktopFeaturedIn = () => {
     let featured_in_images = [
-        { image: images['featured_in1.png'].default },
-        { image: images['featured_in2.png'].default },
-        { image: images['featured_in3.png'].default },
-        { image: images['featured_in4.png'].default },
-        { image: images['featured_in5.png'].default }
+        { image: images['featured_in1.jpg'].default },
+        { image: images['featured_in2.jpg'].default },
+        { image: images['featured_in3.jpg'].default },
+        { image: images['featured_in4.jpg'].default },
+        { image: images['featured_in5.jpg'].default }
     ]
 
     return (

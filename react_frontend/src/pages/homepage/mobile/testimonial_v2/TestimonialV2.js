@@ -78,7 +78,7 @@ const TestimonialV2 = (props) => {
                         return (
                             <div className="col-6" key={i} >
                                 <Card className="tst_v2_card">
-                                    <div className="tst_v2_card_img_container"><img className="tst_v2_card_img" alt="testimonial_v2" src={testimonial_v2_desc.img}></img></div>
+                                    <div className="tst_v2_card_img_container"><img className="tst_v2_card_img" loading="lazy" alt="testimonial_v2" src={testimonial_v2_desc.img}></img></div>
                                     <div className="tst_v2_card_content_text_1">{testimonial_v2_desc.text_1}</div>
                                     <div className="tst_v2_card_content_text_2">{testimonial_v2_desc.text_2}</div>
                                 </Card>
@@ -91,7 +91,7 @@ const TestimonialV2 = (props) => {
                             return (
                                 <li className="scroller_testimonial_v2_item" key={i}>
                                     <div className="testimonial_v2_img_container">
-                                        <img src={scroller_testimonial_v2.image} alt='client_logo' className="scroller_testimonial_v2_img" />
+                                        <img src={scroller_testimonial_v2.image} alt='client_logo' loading="lazy" className="scroller_testimonial_v2_img" />
                                     </div>
                                     <div className="scroller_testimonial_v2_text">{scroller_testimonial_v2.content}</div>
                                     <div className="testimonial_v2_cards_heading">{scroller_testimonial_v2.heading}</div>

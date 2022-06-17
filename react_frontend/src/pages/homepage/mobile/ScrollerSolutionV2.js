@@ -29,7 +29,7 @@ const ScrollerSolutionV2 = (props) => {
                             return (
                                 <li className="item_v2" key={i}>
                                     <div className='image_container_v2'>
-                                        <img src={scroller_solution.image} alt='scroller' className="scroller_img_v2 " />
+                                        <img src={scroller_solution.image} alt='scroller' loading="lazy" className="scroller_img_v2 " />
                                     </div>
                                     <p className="scroller_v2_heading">{scroller_solution.heading}</p>
                                     <p className="scroller_v2_text">{scroller_solution.content}</p>

@@ -1,6 +1,6 @@
 import './DesktopHeader.css'
-import Whatsapp from '../../../assets/whatsapp_icon.png'
-import Logo from '../../../assets/logo.png'
+import Whatsapp from '../../../assets/whatsapp_icon.jpg'
+import Logo from '../../../assets/logo.jpg'
 
 const path_name = window.location.pathname
 

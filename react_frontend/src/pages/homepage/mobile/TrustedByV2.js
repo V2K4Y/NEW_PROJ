@@ -48,7 +48,7 @@ const TrustedByV2 = (props) => {
                     {TRUSTED_BY_V2_IMAGES.map((trusted_by_v2,i) => {
                         return (
                             <div className="col-3 trusted_by_v2_col" style={{borderRadius:trusted_by_v2.border_radius,borderColor:trusted_by_v2.border_color}} key={i}>
-                                <img src={trusted_by_v2.image} className="trusted_by_v2_img" alt='trusted_by_v2' />
+                                <img src={trusted_by_v2.image} className="trusted_by_v2_img" loading="lazy" alt='trusted_by_v2' />
                                 <div className="trusted_by_v2_txt_1" >{trusted_by_v2.txt_1}</div>
                                 <div className="trusted_by_v2_txt_2" >{trusted_by_v2.txt_2}</div>
                             </div>

@@ -1,5 +1,5 @@
 import DesktopForm from '../../../general_components/desktop/DesktopForm';
-import DesktopformImg from '../../../../assets/desktopform_img.png';
+import DesktopformImg from '../../../../assets/desktopform_img.jpg';
 import './DesktopGibbonFormContainer.css';
 
 
@@ -13,7 +13,7 @@ function DesktopGibbonFormContainer() {
                 </div>
                 <div className="row form_and_img_row_gibbon">
                     <div className="col-5">
-                        <img src={DesktopformImg} className="desktop_gibbon_form_img" alt='desktopform_img' />
+                        <img src={DesktopformImg} loading="lazy" className="desktop_gibbon_form_img" alt='desktopform_img' />
                     </div>
                     <div className="col-6 gibbon_form">
                         <DesktopForm />

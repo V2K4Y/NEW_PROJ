@@ -61,7 +61,7 @@ const HighestEarners = () => {
                             <Card className="highest_earners_card">
                                 <div className="row">
                                     <div className="col-8 hr_card_content_text_1">{card_content.text_1_left}</div>
-                                    <div className="col-4"> <img className="hr_card_img" src={card_content.img_left} alt='img'></img></div>
+                                    <div className="col-4"> <img className="hr_card_img" loading='lazy' src={card_content.img_left} alt='img'></img></div>
                                 </div>
                                 <div className="hr_card_content_text_2">{card_content.text_2_left}<span className="hr_add_sign">+</span></div>
                                 <div className="hr_card_content_text_3">{card_content.text_3_left}</div>
@@ -71,7 +71,7 @@ const HighestEarners = () => {
                             <Card className="highest_earners_card">
                                 <div className="row">
                                     <div className="col-8 hr_card_content_text_1">{card_content.text_1_right}</div>
-                                    <div className="col-4"><img className="hr_card_img" src={card_content.img_right} alt='img'></img></div>
+                                    <div className="col-4"><img className="hr_card_img" loading='lazy' src={card_content.img_right} alt='img'></img></div>
                                 </div>
                                 <div className="hr_card_content_text_2">{card_content.text_2_right}<span className="hr_add_sign">{card_content.add_right}</span></div>
                                 <div className="hr_card_content_text_3">{card_content.text_3_right}</div>

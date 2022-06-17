@@ -12,8 +12,8 @@ const images = importAll(require.context('../../../homepage/mobile/why_gibbon_v2
 const DesktopExplainedCardShow = (props) => {
     const desktop_explained_card_show = [
         {
-            image_1: images['card_show_v2_1.png'].default,
-            image_2: images['card_show_v2_2.png'].default,
+            image_1: images['card_show_v2_1.jpg'].default,
+            image_2: images['card_show_v2_2.jpg'].default,
             heading1_1: "Higher",
             heading1_2: "Automated",
             heading2_1: "Revenue",
@@ -28,7 +28,7 @@ const DesktopExplainedCardShow = (props) => {
             text_align2: "right"
         },
         {
-            image_1: images['card_show_v2_3.png'].default,
+            image_1: images['card_show_v2_3.jpg'].default,
             image_2: images[props.image_4].default,
             heading1_1: "Your Own",
             heading1_2: props.heading4_1,
@@ -44,8 +44,8 @@ const DesktopExplainedCardShow = (props) => {
             text_align2: "right"
         },
         {
-            image_1: images['card_show_v2_5.png'].default,
-            image_2: images['card_show_v2_6.png'].default,
+            image_1: images['card_show_v2_5.jpg'].default,
+            image_2: images['card_show_v2_6.jpg'].default,
             heading1_1: "Powered by",
             heading1_2: "R&D Team for",
             heading2_1: "EduGorilla",
@@ -88,14 +88,14 @@ const DesktopExplainedCardShow = (props) => {
                                 </div>
                                 <div className="col-6 mt-5 mb-5">
                                     <div className="desktop_cards_image_container_v2" style={{ marginLeft: "12em" }}>
-                                        <Card.Img src={card_show.image_1} alt='why_gibbon' />
+                                        <Card.Img src={card_show.image_1} loading="lazy" alt='why_gibbon' />
                                     </div>
                                 </div>
                             </div>
                             <div className="desktop_main_container_v2 row">
                                 <div className="col-6 mt-5 mb-5">
                                     <div className="desktop_cards_image_container_v2" style={{ marginRight: "12em" }}>
-                                        <Card.Img src={card_show.image_2} alt='why_gibbon' />
+                                        <Card.Img src={card_show.image_2} loading="lazy" alt='why_gibbon' />
                                     </div>
                                 </div>
                                 <div className="col-6 desktop_card_heading_container_v2">
@@ -129,7 +129,7 @@ DesktopExplainedCardShow.defaultProps = {
     content_3: "Become EduGorilla’s partner & get a completely customizable website & app for your academy.",
     content_4: "We cover all the exams! From Sarkari to Entrance Exams. You can easily find good quality content for the exams that you target on our portal.",
     content_6: "Our content team has created a question bank of 30 Lakh+ questions that you can use to create tests for any exam.",
-    image_4: "card_show_v2_4.png"
+    image_4: "card_show_v2_4.jpg"
 }
 
 
