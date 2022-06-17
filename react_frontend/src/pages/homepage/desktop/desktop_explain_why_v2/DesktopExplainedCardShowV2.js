@@ -78,10 +78,11 @@ const DesktopExplainedCardShow = (props) => {
                                 <div className="col-6  desktop_card_heading_container_v2">
                                     <p className="desktop_card_heading1_v2" style={{ textAlign: card_show.text_align1 }} >
                                         <span style={{ color: card_show.heading1_1_color }}>{card_show.heading1_1} </span>
+                                        <span style={{ color: card_show.heading2_1_color }}>{card_show.heading2_1}</span>
                                     </p>
                                     <p className="desktop_card_heading2_v2" style={{ textAlign: card_show.text_align1 }}>{card_show.content1}</p>
                                     <div style={{ width: "25%" }}>
-                                        <a href="#getStarted" style={{ textDecoration: "none" }} className="desktop_cards_get_started_container_v2">
+                                        <a href="#get_started" style={{ textDecoration: "none" }} className="desktop_cards_get_started_container_v2">
                                             <div className="desktop_cards_get_started_text_v2">Get Started</div>
                                         </a>
                                     </div>
@@ -105,7 +106,7 @@ const DesktopExplainedCardShow = (props) => {
                                     </p>
                                     <p className="desktop_card_heading2_v2" style={{ textAlign: card_show.text_align2 }}>{card_show.content2}</p>
                                     <div style={{ marginLeft: "74%", width: "25%" }}>
-                                        <a href="#getStarted" style={{ textDecoration: "none" }} className="desktop_cards_get_started_container_v2">
+                                        <a href="#get_started" style={{ textDecoration: "none" }} className="desktop_cards_get_started_container_v2">
                                             <div className="desktop_cards_get_started_text_v2">Get Started</div>
                                         </a>
                                     </div>

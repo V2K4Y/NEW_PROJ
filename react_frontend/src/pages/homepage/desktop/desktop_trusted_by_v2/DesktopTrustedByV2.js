@@ -41,7 +41,7 @@ const DesktopTrustedByV2 = (props) => {
     return (
         <div className="row">
             <div className="col-12">
-                <div className="desktop_trusted_by_v2_heading">Trusted by</div>
+                <div className="desktop_trusted_by_v2_heading">Trusted By</div>
                 <div className="desktop_trusted_by_v2_underline">.</div>
                 <div className='row desktop_trusted_by_v2_content_container'>
                     {/* below design can not have more than four columns in a row */}
