@@ -7,7 +7,7 @@ function importAll(r) {
     return images
 }
 
-const images = importAll(require.context('../../../assets', false, /\.(png|jpe?g|svg)$/));
+const images = importAll(require.context('../../../assets', false, /\.(jpg|jpe?g|svg)$/));
 
 function DesktopCoachingEducators() {
     return (
@@ -24,8 +24,9 @@ function DesktopCoachingEducators() {
                             <div className="col-6 educators_carousel">
                                 <img
                                     className="d-block w-100 carousel_img"
-                                    src={images['teacher_laptop.png'].default}
+                                    src={images['teacher_laptop.jpg'].default}
                                     alt="teacher"
+                                    loading="lazy"
                                 />
                             </div>
                         </div>
@@ -39,8 +40,9 @@ function DesktopCoachingEducators() {
                             <div className="col-6 educators_carousel">
                                 <img
                                     className="d-block w-100 carousel_img"
-                                    src={images['admin_laptop.png'].default}
+                                    src={images['admin_laptop.jpg'].default}
                                     alt="administrator"
+                                    loading="lazy"
                                 />
                             </div>
                         </div>
@@ -54,8 +56,9 @@ function DesktopCoachingEducators() {
                             <div className="col-6 educators_carousel">
                                 <img
                                     className="d-block w-100 carousel_img"
-                                    src={images['principal_laptop.png'].default}
+                                    src={images['principal_laptop.jpg'].default}
                                     alt="principal"
+                                    loading="lazy"
                                 />
                             </div>
                         </div>
@@ -69,8 +72,9 @@ function DesktopCoachingEducators() {
                             <div className="col-6 educators_carousel">
                                 <img
                                     className="d-block w-100 carousel_img"
-                                    src={images['manager_laptop.png'].default}
+                                    src={images['manager_laptop.jpg'].default}
                                     alt="manager"
+                                    loading="lazy"
                                 />
                             </div>
                         </div>

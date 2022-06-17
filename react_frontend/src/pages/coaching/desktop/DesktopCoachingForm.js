@@ -1,6 +1,6 @@
 import { Component } from 'react';
 import DesktopForm from '../../general_components/desktop/DesktopForm';
-import DesktopformImg from '../../../assets/desktopform_img.png';
+import DesktopformImg from '../../../assets/desktopform_img.jpg';
 import './DesktopCoachingForm.css';
 
 const WHY_GIBBON_SOLUTION_COACHING_CHANGING_TEXT_ARRAY = ['Center', 'Institute', 'Business', 'Classes']
@@ -38,7 +38,7 @@ class DesktopCoachingForm extends Component {
                         <span style={{ color: "#030303" }}>Let's get your<br /></span> School<br />
                         <span style={{ color: "#030303" }}>Future-Ready in just</span>  30 Minutes
                     </p>
-                    <img src={DesktopformImg} alt='desktopform_img' />
+                    <img src={DesktopformImg} loading="lazy" alt='desktopform_img' />
                 </div>
                 <div className="col-6 coaching_form">
                     <DesktopForm

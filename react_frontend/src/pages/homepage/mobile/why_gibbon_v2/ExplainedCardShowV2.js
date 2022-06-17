@@ -11,7 +11,7 @@ const images = importAll(require.context('./assets', false, /\.(png|jpe?g|svg)$/
 const ExplainedCardShowV2 = (props) => {
     const CARD_SHOW_CONTENT = [
         {
-            card_show_image: images['card_show_v2_1.png'].default,
+            card_show_image: images['card_show_v2_1.jpg'].default,
             card_show_heading1: "Higher",
             card_show_heading2: "Revenue",
             card_show_content: props.content_1,
@@ -20,7 +20,7 @@ const ExplainedCardShowV2 = (props) => {
             background_color: '#ffffff'
         },
         {
-            card_show_image: images['card_show_v2_2.png'].default,
+            card_show_image: images['card_show_v2_2.jpg'].default,
             card_show_heading1: "Automated",
             card_show_heading2: " Tests & Report Cards",
             card_show_content: props.content_2,
@@ -29,7 +29,7 @@ const ExplainedCardShowV2 = (props) => {
             background_color: '#F7F7F7'
         },
         {
-            card_show_image: images['card_show_v2_3.png'].default,
+            card_show_image: images['card_show_v2_3.jpg'].default,
             card_show_heading1: "Your Own",
             card_show_heading2: props.heading3_2,
             card_show_content: props.content_3,
@@ -47,7 +47,7 @@ const ExplainedCardShowV2 = (props) => {
             background_color: '#F7F7F7'
         },
         {
-            card_show_image: images['card_show_v2_5.png'].default,
+            card_show_image: images['card_show_v2_5.jpg'].default,
             card_show_heading1: "Powered by",
             card_show_heading2: "EduGorilla",
             card_show_content: "Your portal will be powered by EduGorilla, one of India’s most trusted Educational portals with 2 Crore+ students enrolled.",
@@ -56,7 +56,7 @@ const ExplainedCardShowV2 = (props) => {
             background_color: '#ffffff'
         },
         {
-            card_show_image: images['card_show_v2_6.png'].default,
+            card_show_image: images['card_show_v2_6.jpg'].default,
             card_show_heading1: "R&D Team for",
             card_show_heading2: "Content Creation",
             card_show_content: props.content_6,
@@ -80,7 +80,7 @@ const ExplainedCardShowV2 = (props) => {
                             <p className="card_heading1_v2" ><span style={{ color: card_show.card_show_heading1_color }}>{card_show.card_show_heading1} </span>
                                 <span style={{ color: card_show.card_show_heading2_color }}>{card_show.card_show_heading2}</span></p>
                             <h2 className="card_heading2_v2">{card_show.card_show_content}</h2>
-                            <Card.Img src={card_show.card_show_image} alt='card_show' className="card_img_v2" />
+                            <Card.Img src={card_show.card_show_image} loading="lazy" alt='card_show' className="card_img_v2" />
                         </Card>
                     );
                 })}
@@ -98,7 +98,7 @@ ExplainedCardShowV2.defaultProps = {
     content_3: "Become EduGorilla’s partner & get a completely customizable website & app for your academy.",
     content_4: "We cover all the exams! From Sarkari to Entrance Exams. You can easily find good quality content for the exams that you target on our portal.",
     content_6: "Our content team has created a question bank of 30 Lakh+ questions that you can use to create tests for any exam.",
-    image_4: "card_show_v2_4.png"
+    image_4: "card_show_v2_4.jpg"
 }
 
 

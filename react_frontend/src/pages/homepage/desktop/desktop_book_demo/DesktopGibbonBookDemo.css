@@ -1,10 +1,10 @@
 .desktop_book_demo_banner {
-    background: url('./assets/desktop_book_demo_background.png') no-repeat;
+    background: url('./assets/desktop_book_demo_background.jpg') no-repeat;
     background-size: cover;
 }
 
 .desktop_semi_circle_background {
-    background: url('./assets/desktop_semi_circle_background.png') no-repeat;
+    background: url('./assets/desktop_semi_circle_background.jpg') no-repeat;
     background-size: cover;
 }
 

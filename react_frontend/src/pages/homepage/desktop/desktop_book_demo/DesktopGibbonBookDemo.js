@@ -55,11 +55,11 @@ function importAll(r) {
 const images = importAll(require.context('./assets', false, /\.(png|jpe?g|svg)$/));
 
 const IMAGE_CHANGE_GROUP = [
-    [images['top_banner_img1.png'].default, images['book_demo_1.png'].default],
-    [images['top_banner_img2.png'].default, images['book_demo_2.png'].default],
-    [images['top_banner_img3.png'].default, images['book_demo_3.png'].default],
-    [images['top_banner_img4.png'].default, images['book_demo_4.png'].default],
-    [images['top_banner_img5.png'].default, images['book_demo_5.png'].default]
+    [images['top_banner_img1.jpg'].default, images['book_demo_1.jpg'].default],
+    [images['top_banner_img2.jpg'].default, images['book_demo_2.jpg'].default],
+    [images['top_banner_img3.jpg'].default, images['book_demo_3.jpg'].default],
+    [images['top_banner_img4.jpg'].default, images['book_demo_4.jpg'].default],
+    [images['top_banner_img5.jpg'].default, images['book_demo_5.jpg'].default]
 ]
 
 // When the user scrolls down 20px from the top of the document, show the button
@@ -114,26 +114,27 @@ class DesktopGibbonBookDemo extends Component {
                     </div>
                     <div className="row desktop_semi_circle_background text-center">
                         <div className="col-2">
-                            <img src={IMAGE_CHANGE_GROUP[(this.state.image_counter_idx + 5) % IMAGE_CHANGE_GROUP.length][0]} className="image_change_1"></img>
+                            <img src={IMAGE_CHANGE_GROUP[(this.state.image_counter_idx + 5) % IMAGE_CHANGE_GROUP.length][0]} className="image_change_1" loading="lazy" alt="img_1" ></img>
                         </div>
                         <div className="col-2">
-                            <img src={IMAGE_CHANGE_GROUP[(this.state.image_counter_idx + 4) % IMAGE_CHANGE_GROUP.length][0]} className="image_change_2"></img>
+                            <img src={IMAGE_CHANGE_GROUP[(this.state.image_counter_idx + 4) % IMAGE_CHANGE_GROUP.length][0]} className="image_change_2" loading="lazy" alt="img_2" ></img>
                         </div>
                         <div className="col-4">
-                            <img src={IMAGE_CHANGE_GROUP[(this.state.image_counter_idx + 3) % IMAGE_CHANGE_GROUP.length][1]} className="image_change_3"></img>
+                            <img src={IMAGE_CHANGE_GROUP[(this.state.image_counter_idx + 3) % IMAGE_CHANGE_GROUP.length][1]} className="image_change_3" loading="lazy" alt="img_4" ></img>
                             <div className="desktop_book_demo_top_content2">Ready to get started?</div>
                             <div className="book_demo_desktop_container">
                                 <a href="#get_started" className="book_demo_desktop_text">Book A Free Demo</a>
                             </div>
                         </div>
                         <div className="col-2">
-                            <img src={IMAGE_CHANGE_GROUP[(this.state.image_counter_idx + 2) % IMAGE_CHANGE_GROUP.length][0]} className="image_change_4"></img>
+                            <img src={IMAGE_CHANGE_GROUP[(this.state.image_counter_idx + 2) % IMAGE_CHANGE_GROUP.length][0]} className="image_change_4" loading="lazy" alt="img_5" ></img>
                         </div>
                         <div className="col-2">
-                            <img src={IMAGE_CHANGE_GROUP[(this.state.image_counter_idx + 1) % IMAGE_CHANGE_GROUP.length][0]} className="image_change_5"></img>
+                            <img src={IMAGE_CHANGE_GROUP[(this.state.image_counter_idx + 1) % IMAGE_CHANGE_GROUP.length][0]} className="image_change_5" loading="lazy" alt="img_6" ></img>
                         </div>
                     </div>
                     {/* Clicking an anchor with href="#" will move the scroll position to the top. */}
+                    {/* eslint-disable-next-line */}
                     <a href="#" className="desktop_fixed_top_arrow">Top<br /><BsArrowUp className="desktop_fixed_top_arrow_icon" /></a>
                     <DesktopTrustedByV2 />
                 </div>

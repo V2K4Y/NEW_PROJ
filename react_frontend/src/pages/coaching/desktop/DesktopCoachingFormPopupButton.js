@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import Modal from 'react-bootstrap/Modal'
-import Logo from '../../../assets/logo.png'
+import Logo from '../../../assets/logo.jpg'
 import DesktopCoachingForm from './DesktopCoachingForm'
 
 function DesktopCoachingFormPopupButton(props) {

@@ -1,6 +1,6 @@
 import './Header.css';
-import Whatsapp from '../../../assets/whatsapp_icon.png';
-import Logo from '../../../assets/logo.png';
+import Whatsapp from '../../../assets/whatsapp_icon.jpg';
+import Logo from '../../../assets/logo.jpg';
 
 const path_name = window.location.pathname
 
@@ -24,12 +24,12 @@ function Header() {
             <div className="col-12">
                 <div className="row header">
                     <div className="col-7">
-                        <img src={Logo} width="50%" height="auto" alt="logo" />
+                        <img src={Logo} width="50%" loading="lazy" height="auto" alt="logo" />
                     </div>
                     <div className="col-5" onClick={openWhatsapp}>
                         <div className="connect_2 row">
                             <div className="col-3">
-                                <img src={Whatsapp} width="85%" height="auto" style={{ marginTop: "0.2em" }} alt="Connect" />
+                                <img src={Whatsapp} loading="lazy" width="85%" height="auto" style={{ marginTop: "0.2em" }} alt="Connect" />
                             </div>
                             <div className="col-9">
                                 <div className='top_content'>TALK TO EXPERTS</div>

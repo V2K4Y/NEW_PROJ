@@ -58,10 +58,10 @@ function importAll(r) {
 
 const images = importAll(require.context('../../../assets', false, /\.(png|jpe?g|svg)$/));
 const TEXT_IMAGE_CHANGE_GROUP = [
-    ["Get Free Tech + Content + Support", "card_1", images['mobile_book_demo_1.png'].default, "#card_1", <MdSupportAgent />],
-    ["Your Own Website & Android App", "card_2", images['mobile_book_demo_2.png'].default, "#card_2", <MdDevices />],
-    ["Get Content for 1500+ Exams", "card_3", images['mobile_book_demo_3.png'].default, "#card_3", <CgNotes />],
-    [<>{"Record live"}<br />{"classes"}<br /></>, "card_4", images['mobile_book_demo_4.png'].default, "#card_4", <FiVideo />],
+    ["Get Free Tech + Content + Support", "card_1", images['mobile_book_demo_1.jpg'].default, "#card_1", <MdSupportAgent />],
+    ["Your Own Website & Android App", "card_2", images['mobile_book_demo_2.jpg'].default, "#card_2", <MdDevices />],
+    ["Get Content for 1500+ Exams", "card_3", images['mobile_book_demo_3.jpg'].default, "#card_3", <CgNotes />],
+    [<>{"Record live"}<br />{"classes"}<br /></>, "card_4", images['mobile_book_demo_4.jpg'].default, "#card_4", <FiVideo />],
 ]
 
 // When the user scrolls down 20px from the top of the document, show the button
@@ -122,7 +122,7 @@ class GibbonBookDemo extends Component {
                     <div className="book_demo_top_content">Create Video Courses, Conduct Live<br /> Classes, and much more<br /> with <span className="book_demo_underline">Gibbon</span></div>
                     <div className="row image_and_card_change_container">
                         <div className="col-6 first_fold_text_and_image_change">
-                            <img src={TEXT_IMAGE_CHANGE_GROUP[this.state.text_idx % TEXT_IMAGE_CHANGE_GROUP.length][2]} alt='brand' style={{ width: "100%" }}></img>
+                            <img src={TEXT_IMAGE_CHANGE_GROUP[this.state.text_idx % TEXT_IMAGE_CHANGE_GROUP.length][2]} alt='brand' loading="lazy" style={{ width: "100%" }}></img>
                         </div>
                         <div className='col-6 card_col_change_container'>
                             {TEXT_IMAGE_CHANGE_GROUP.map(text_img_changing_group =>
