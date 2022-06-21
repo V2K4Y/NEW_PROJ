@@ -139,11 +139,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	$scope.minimumPackPrice = 99999;
 	$scope.vernacularStaticTextContent = null;
     $scope.quizes = [];
-	$scope.limit = 0;
 	$scope.dropdown = 0;
 	$scope.show_more_quizes = 1;
 	$scope.show_quizes_section = false;
-	$scope.begin = 0;
 	$scope.bookImagesOrder = ['cover_page_minified_image_path', 'second_front_page_image_path', 'back_page_image_path', 'copyright_image_path'];    // Order of pages of Book bundle for sliding
 	$scope.book_project_url = 'https://testseriesbooksproject.edugorilla.com/';
 	$scope.about_exam_data = []; // Test Series Data
@@ -167,14 +165,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		$scope.moreValue = true;
 	} 
 	$scope.active_packages = '';
-    $scope.Load_more_quizes = function() {
-		$scope.limit += 10;
-		$scope.begin = 0;
-		if ($scope.limit >= $scope.quizes.length)
-		{
-			$scope.show_more_quizes = 0;
-		}
-	}
 	$scope.client_features_configurations = {
 		"hide_header_exams_details": $scope.host_name === "testseries.gameacademy.in",
 		"hide_test_taken_students_count" : ["testseriespoint.com", "testseries.ferenceo.com", "testseries.marvelprofs.com", "examsharks.in", "exams.heats.co.in"].includes($scope.host_name),
@@ -253,7 +243,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 					$scope.quizes=$scope.all_test.quizes;
 					if ($scope.quizes.length > 0) {
 						$scope.show_quizes_section = true;
-						$scope.Load_more_quizes();
 						$timeout(function() {
 							$('.quiz_details_sectoin').slick({
 								infinite: true,
