@@ -972,7 +972,7 @@ padding: 0 0 0 27px;
   overflow-y: auto;
   max-height: 312px;
 }
-@media (min-width:260px) and (max-width:767px){
+@media (min-width:260px) and (max-width:1500px){
 .tsUn_pkg_block {
     margin: 0 0px 30px 0;
   }
@@ -996,7 +996,7 @@ padding: 0 0 0 27px;
 }
 .tsUn_featureDetails {
   width: 95%;
-  margin: 30px auto 0px;
+  margin: 30px 0px 2% 0px;
 }
 .tsUn_KeyInfo {
   width: 100%;
@@ -1061,7 +1061,7 @@ padding: 0 0 0 27px;
     column-count: 3;
   }
 }
-@media (min-width:280px) and (max-width:767px){
+@media (min-width:280px) and (max-width:1500px){
   .tsUn_pkgExamTabs li {
     width: 100%;
 }
@@ -1087,7 +1087,7 @@ padding: 0 0 0 27px;
 }
 }
 
-@media (min-width:280px) and (max-width:767px){
+@media (min-width:280px) and (max-width:1500px){
 	.tsUn_pkgExamTabs li {
     display: table;
 	}
@@ -1134,7 +1134,7 @@ padding: 0 0 0 27px;
 .ts_MobileBundle{
   display: none;
 }
-@media (min-width:280px) and (max-width:767px){
+@media (min-width:280px) and (max-width:1500px){
   .ts_desktopBundle,.ts_MobileBundle .Exam_Hoverblock::after{
     display: none;
   }
@@ -1472,7 +1472,7 @@ padding: 0 0 0 27px;
   z-index: 1;
 }
 /*new css end*/
-@media (min-width: 280px) and (max-width: 767px) {
+@media (min-width: 280px) and (max-width: 1500px) {
   .desktop_ContentTab{
     display: none;
   }
@@ -1603,7 +1603,7 @@ padding: 0 0 0 27px;
     margin-top: -14px;
   }
   .exam_course_test_section {
-    margin: 0 -7px 20px -7px;
+    margin: 0 2% 20px 2%;
   }
   .getTs_AbtText, .getTs_infoPoint li {
     font-size: 15px;
@@ -1663,7 +1663,7 @@ padding: 0 0 0 27px;
   font-family: 'Roboto';
   font-weight: bold;
 }
-@media (min-width: 300px) and (max-width: 767px) {
+@media (min-width: 300px) and (max-width: 15000px) {
   .exam_course_pattern {
     overflow: hidden;
   }
@@ -1688,7 +1688,7 @@ padding: 0 0 0 27px;
  }
  .tst_user_exam_nob p {
      color: #fff;
-     font-size: 20px;
+     font-size: 13px;
      font-family: 'Raleway-semibold';
  }
  .tst_user_exam_nob h2 {
@@ -1698,7 +1698,7 @@ padding: 0 0 0 27px;
  }
 .tst_user_exam_nob b {
  color: #fff;
- font-size: 36px;
+ font-size: 18px;
  font-family: Roboto;
  font-weight: 700;
  margin: 0 0 7px 0;
@@ -1708,33 +1708,28 @@ padding: 0 0 0 27px;
 .tst_user_exam_nob {
  text-align: center;
  margin-bottom: 0px;
- margin-top: 25px;
+ margin-top: 6%;
 }
 .test_series_signup_btn {
     background: #45c35f;
     border: 1px solid #45c35f;
     text-transform: uppercase;
+    font-size: 2vw;
     font-family: 'Raleway-semibold';
     padding: 12px 20px;
-    margin-top: 15px;
+    margin-top: 3%;
     box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.11), 0 6px 20px 0 rgba(0, 0, 0, 0.11);
     position: absolute;
     left: 44%;
     cursor: pointer;
 }
-@media (min-width: 300px) and (max-width: 767px){
+@media (min-width: 300px) and (max-width: 1500px){
  .exam_course_heading {
-   font-size: 24px;
+   font-size: 4vw;
    letter-spacing: 2px;
  }
- .tst_user_exam_nob b {
-   font-size: 18px;
- }
- .tst_user_exam_nob p{
-   font-size: 13px;
- }
  .test_series_signup_btn {
-   padding: 7px 13px;
+   padding: 1% 2%;
    position: unset;
    left: 44%;
  }
@@ -1758,7 +1753,7 @@ padding: 0 0 0 27px;
 .exam_course_test_paper_name h3, .tst_exam_topic_name_lft h3 {
   padding: 5px 0;
 }
-@media (min-width:280px) and (max-width:767px){
+@media (min-width:280px) and (max-width:1500px){
    .exam_course_test_paper_name h3,.tst_exam_topic_name_lft h3 {
        padding: 4px 0;
    }
@@ -2030,16 +2025,10 @@ and (max-device-width : 736px) {
   margin: 10px 0;
   position: relative;
 }
-@media (min-width: 430px) and (max-width: 768px) {
+@media (min-width: 430px) and (max-width: 1500px) {
   .bundle-package-header {
     font-size:15px;
     padding: 2%;
-  }
-}
-@media (min-width: 768px) and (max-width: 1024px) {
-  .bundle-package-header {
-    font-size:15px;
-    padding: auto; 
   }
 }
 /* Customize the label (the container) */
@@ -2145,7 +2134,7 @@ and (max-device-width : 736px) {
   border: 1px solid #57bd69 !important;
   text-decoration: none;
 }
-@media (min-width: 430px) and (max-width: 768px) {
+@media (min-width: 430px) and (max-width: 1500px) {
   .bundle-package-header {
     font-size:15px;
     padding: 2%;
@@ -2438,4 +2427,35 @@ footer {
 .exam_course_details{
   display: flex;
   justify-content: center;
+}
+@media (min-width: 768px) and (max-width: 1500px) {
+  .bundle-package-header {
+    font-size:15px;
+    padding: auto; 
+  }
+  .tsUn_KeyFeatureDiv{
+    display: flex;
+  }
+  .catg_open{
+    width: 60%;
+    margin-left: 40%;
+  }
+  .bundle-package-header{
+    background-image: url('../../images/L2BundlePackage/Notification.png') !important;
+    background-repeat: no-repeat; 
+    background-size: cover;
+
+  }
+  .quest_topictablinks {
+    font-size: 20px;
+  }
+  ul.mobEx_breadcrumb_div li{
+    font-size: 20px;
+  }
+  .tst_user_exam_nob b{
+     font-size: 30px ;
+  }
+  .tst_user_exam_nob p{
+     font-size: 18px;
+  }
 }
