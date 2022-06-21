@@ -158,7 +158,7 @@
 												</div>
 											</div>
 										</div>
-										<button id='load_more' style="font-size:20px;color: #2ec5fe;width:100%;outline:none;border:none;background: #fafafa;" ng-show='show_more_quizes==1' ng-click="Load_more_quizes()">View More</button>
+										<button id='load_more' ng-if="quizes.length>limit" style="font-size:20px;color: #2ec5fe;width:100%;outline:none;border:none;background: #fafafa;" ng-show='show_more_quizes==1' ng-click="Load_more_quizes()">View More</button>
 									</div>
 								</div>
 							</div>
