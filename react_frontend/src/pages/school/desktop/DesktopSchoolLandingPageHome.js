@@ -9,6 +9,7 @@ import DesktopTestimonial from '../../general_components/desktop/DesktopTestimon
 import DesktopCoachingForm from '../../coaching/desktop/DesktopCoachingForm';
 import DesktopFooter from '../../general_components/desktop/DesktopFooter';
 import DesktopFeaturedIn from "../../general_components/desktop/DesktopFeaturedIn";
+import DesktopFringeBenifits from "../../homepage/desktop/desktop_fringe_benifits/DesktopFringeBenifits"
 import { Helmet } from "react-helmet";
 
 
@@ -45,6 +46,7 @@ function DesktopSchoolLandingPageHome() {
                     image_6="scroller6_2.png"
                     image_6_1="scroller_blue6_2.png"
                 />
+                <DesktopFringeBenifits />
                 <DesktopCoachingEducators />
                 <DesktopVideoSection />
                 <DesktopExplainedCardShow

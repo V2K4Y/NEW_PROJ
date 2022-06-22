@@ -9,6 +9,7 @@ import ExplainedCardShow from '../../general_components/mobile/ExplainedCardShow
 import ScrollerTestimonial from '../../general_components/mobile/ScrollerTestimonial';
 import CoachingForm from '../../coaching/mobile/CoachingForm';
 import Footer from '../../general_components/mobile/Footer';
+import FringeBenifits from "../../homepage/mobile/FringeBenifits"
 import { Helmet } from "react-helmet";
 
 const url_query_arg_v = new URLSearchParams(window.location.search).get("v")
@@ -65,6 +66,7 @@ function CoachingLandingPageHome() {
                 <CoachingBookDemo />
                 <CoachingTrustedBy />
                 <ScrollerSolution />
+                <FringeBenifits />
                 <CoachingEducators />
                 <VedioSection />
                 <FeaturedIn />

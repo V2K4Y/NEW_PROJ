@@ -37,7 +37,7 @@ const DesktopSolutionV2 = () => {
         {
             image: images["scroller_v2_6.png"].default,
             heading:  <>{"Create/Upload"}<br />{"Own Content"}</>,
-            content: "Gibbon enables you to create or upload your own tests or courses.",
+            content: "Gibbon enables you to create or upload your own tests, courses, E-book or PDF.",
         },
         {
             image: images['scroller_v2_7.png'].default,

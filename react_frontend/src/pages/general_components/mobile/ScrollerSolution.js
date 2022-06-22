@@ -15,7 +15,7 @@ const ScrollerSolution = (props) => {
         { image: images['scroller4.png'].default, heading: "Record Live Classes for Students", content: "Record Live Classes for multiple viewings and give your students a watch later feature as well." },
         { image: images['scroller5.png'].default, heading: "Reach More Students Online", content: props.content_5 },
         { image: images[props.image_6].default, heading: props.heading_6, content: props.content_6 },
-        { image: images['scroller7.png'].default, heading: "Create/Upload Own Content", content: "Gibbon enables you to create or upload your own tests or courses. " },
+        { image: images['scroller7.png'].default, heading: "Create/Upload Own Content", content: "Gibbon enables you to create or upload your own tests, courses, E-book or PDF. " },
         { image: images['scroller8.png'].default, heading: "Complete Marketing Setup", content: "Optimize your landing page content & grow your online presence." },
         { image: images['scroller9.png'].default, heading: "Clear Doubts", content: "Clear all your doubts with our dedicated Engagement Team & Scale up your Business." },
     ]

@@ -9,7 +9,7 @@ const FringeBenifits = () => {
         <>{"Secure & Safe Live Streaming"}<br /><br /></>,
         "Create Unlimited Tests, Quizzes",
         "Current Affairs, Magazine",
-        <>{"Upload Unlimited Content"}<br /><br /></>,
+        <>{"Upload Unlimited Content, E-book, PDF"}<br /><br /></>,
         "Manage Admin Access & Roles",
         "Referral Programs",
         <>{"Promotional Discount Coupons"}<br /><br /></>,
