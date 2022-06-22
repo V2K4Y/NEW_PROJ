@@ -919,8 +919,8 @@ class ExamCalendar(BaseHandler):
                 db_result_exam_calendar_data = await connection.fetch(q, month_date_start, month_date_end)
 
                 if target_month is None:
-                    current_year = getCurrentTime().astimezone(tz.gettz('Asia/Kolkata')).year
-                    first_date_of_year = datetime.strptime("%s-01-01 00:00:00 +0530" % current_year, "%Y-%m-%d %H:%M:%S %z")
+                    current_time = getCurrentTime().astimezone(tz.gettz('Asia/Kolkata'))
+                    first_date_of_month = datetime.strptime("%s-%s-01 00:00:00 +0530" % (current_time.year, current_time.month), "%Y-%m-%d %H:%M:%S %z")
                     q = '''
                         SELECT DATE_TRUNC('month', EEC.date_start AT TIME ZONE 'Asia/Kolkata') AS cal_months, COUNT(1) AS total_exam
                         FROM eg_exams_calendar AS EEC
@@ -930,7 +930,7 @@ class ExamCalendar(BaseHandler):
                         GROUP BY cal_months
                         ORDER BY cal_months ASC;
                     ''' % self.eg_hosttable_prefix
-                    db_result_exam_calendar_monthlist = await connection.fetch(q, first_date_of_year)
+                    db_result_exam_calendar_monthlist = await connection.fetch(q, first_date_of_month)
                 
             response_ds['month_cal'] = [[_['l2_id'], _['l2_name'], seo_transform(_['l2_name']), _['image_url'], _['date_start'], _['date_end'], _['tentative_date']] for _ in db_result_exam_calendar_data]
             if db_result_exam_calendar_monthlist is not None:
