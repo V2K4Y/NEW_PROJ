@@ -10,6 +10,7 @@ import FeaturedIn from '../../general_components/mobile/FeaturedIn';
 import ScrollerTestimonial from "../../general_components/mobile/ScrollerTestimonial";
 import CoachingForm from "../../coaching/mobile/CoachingForm";
 import Footer from "../../general_components/mobile/Footer";
+import FringeBenifits from "../../homepage/mobile/FringeBenifits"
 import { Helmet } from "react-helmet";
 
 function SchoolLandingPageHome() {
@@ -48,6 +49,7 @@ function SchoolLandingPageHome() {
                     content_5="Get your School Future-Ready & reach out to the mass audience even while you sleep!"
                     image_6="scroller6_2.png"
                 />
+                <FringeBenifits />
                 <CoachingEducators />
                 <VedioSection />
                 <FeaturedIn />

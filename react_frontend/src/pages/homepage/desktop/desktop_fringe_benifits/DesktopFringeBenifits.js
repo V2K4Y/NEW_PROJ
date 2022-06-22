@@ -11,7 +11,7 @@ const DesktopFringeBenifits = () => {
         "Current Affairs, Magazine",
         "Referral Programs",
         "Secure & Safe Live Streaming",
-        "Upload Unlimited Content & E-book",
+        "Upload Unlimited Content, E-book, PDF",
         "Promotional Discount Coupons"
     ]
     const DESKTOP_FRINGE_BENIFITS_CONTENT_ROW_2 = [

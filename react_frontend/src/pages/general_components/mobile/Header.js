@@ -18,13 +18,16 @@ function Header() {
     let openBlogs = () => {
         window.open("/blog");
     }
+    let openHomepage = () => {
+        window.open("/");
+    }
 
     return (
         <div className="row">
             <div className="col-12">
                 <div className="row header">
                     <div className="col-7">
-                        <img src={Logo} width="50%" loading="lazy" height="auto" alt="logo" />
+                        <img src={Logo} onClick={openHomepage} width="50%" loading="lazy" height="auto" alt="logo" />
                     </div>
                     <div className="col-5" onClick={openWhatsapp}>
                         <div className="connect_2 row">

@@ -58,7 +58,7 @@ const DesktopSolutionCards = (props) => {
             image_hover: images['scroller_blue7.png'].default,
             is_hovered: false,
             heading: "Create/Upload Own Content",
-            content: "Gibbon enables you to create or upload  your own tests or courses. ",
+            content: "Gibbon enables you to create or upload your own tests, courses, E-book or PDF. ",
         },
         {
             image: images['scroller8.png'].default,
