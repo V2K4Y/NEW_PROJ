@@ -13,7 +13,7 @@ function Header() {
         window.open("/school");
     }
     let openWhatsapp = () => {
-        window.open("https://api.whatsapp.com/send/?phone=+91-7307069083");
+        window.open("https://wa.me/+917307069083");
     }
     let openBlogs = () => {
         window.open("/blog");
