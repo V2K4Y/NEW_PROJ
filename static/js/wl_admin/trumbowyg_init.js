@@ -246,11 +246,15 @@ function submitCustomizedItemInput(){
     let current_html = $(triggerer_trumbowyg_id).trumbowyg('html');
     let text_area_heading = $('#heading').val();
     let text_area_content = $('#content').val();
-    let article_table = $('.article_table').html();
     let simple_table = $('.simple_table').html();
     let option_table = $('.option_table').html();
     let text_area_hint = $('#hint').val();
     let new_custom_item_html = current_html;
+
+    $.each($(".article_table")[0].getElementsByTagName('th'), function(_,th){
+        th.innerHTML = `<b>${th.innerHTML}</b>`
+    })
+    let article_table = $('.article_table').html();
 
     function filterHtml(html_string){
         return html_string.replace(/(<(pre|script|style|textarea)[^]+?<\/\2)|(^|>)\s+|\s+(?=<|$)/g, "$1$3").replace(/(?:\r\n|\r|\n)/g, '<br />');
