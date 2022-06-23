@@ -132,7 +132,7 @@ class DesktopFormClass extends Component {
                             <Form.Group className="mb-2" controlId="formBasicproffesion">
                                 <Form.Label>
                                     <span className="form_label" style={{ display: path_name === '/school' ? 'none' : 'block', paddingTop: "23%" }}>I am<span className="text_red">*</span></span>
-                                    <span className="form_label" style={{ display: path_name === '/school' ? 'block' : 'none', paddingTop: "23%" }}>Role in the School<span className="text_red">*</span></span>
+                                    <span className="form_label" style={{ display: path_name === '/school' ? 'block' : 'none'}}>Role in the School<span className="text_red">*</span></span>
                                 </Form.Label><br />
                                 <Form.Select name={jobtitle_select_name} className="desktop_selectMenu empty_selected" type="select" required onChange={this.handleInputChange} >
                                     {jobtitle_select_options.map(jobtitle_select => <option className="selectmenu_option" value={jobtitle_select}>{jobtitle_select}</option>)}

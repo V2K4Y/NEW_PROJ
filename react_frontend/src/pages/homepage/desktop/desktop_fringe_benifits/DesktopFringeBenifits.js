@@ -2,7 +2,7 @@ import './DesktopFringeBenifits.css'
 import { MdOutlineSchool } from "react-icons/md";
 import { BsFillArrowRightCircleFill } from "react-icons/bs"
 
-const DesktopFringeBenifits = () => {
+const DesktopFringeBenifits = (props) => {
     const DESKTOP_FRINGE_BENIFITS_CONTENT_ROW_1 = [
         "Create Unlimited Video Course",
         "Create Unlimited Tests, Quizzes",
@@ -24,7 +24,7 @@ const DesktopFringeBenifits = () => {
     ]
 
     return (
-        <div className="desktop_fringe_benifits_Container row">
+        <div className="desktop_fringe_benifits_Container row" style={{padding:props.fringe_benifits_Container_padding}}>
             <div className="col-12">
                 <div className="desktop_fringe_benifits_heading"><span style={{ color: "#F0512C" }}>Gibbon’s</span> <span style={{ color: "#000000" }}>Fringe Benefits</span></div>
                 <div className="row frindge_content_row_1">
@@ -53,6 +53,10 @@ const DesktopFringeBenifits = () => {
             </div>
         </div>
     )
+}
+
+DesktopFringeBenifits.defaultProps = {
+    fringe_benifits_Container_padding: "2% 11% 2% 11%"
 }
 
 export default DesktopFringeBenifits
