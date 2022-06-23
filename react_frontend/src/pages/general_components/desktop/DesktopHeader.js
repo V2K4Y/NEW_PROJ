@@ -7,7 +7,7 @@ const path_name = window.location.pathname
 function DesktopHeader() {
 
     let openWhatsapp = () => {
-        window.open("https://api.whatsapp.com/send/?phone=+91-7307069083");
+        window.open("https://wa.me/+917307069083");
     }
     let openHomepage = () => {
         window.open("/");
