@@ -256,12 +256,12 @@ function submitCustomizedItemInput(){
         return html_string.replace(/(<(pre|script|style|textarea)[^]+?<\/\2)|(^|>)\s+|\s+(?=<|$)/g, "$1$3").replace(/(?:\r\n|\r|\n)/g, '<br />');
     }
 
-    new_custom_item_html += text_area_heading ? `<div style="background-color:#b4241f; color:white; padding:5px; width: fit-content;">${filterHtml(text_area_heading)}</div><br/>` : '';
-    new_custom_item_html += text_area_content ? `<div style="background-color:#e8e3e3; padding:5px; width: fit-content;">${filterHtml(text_area_content)}</div><br/>` : '';
-    new_custom_item_html += text_area_hint ? `<div style="border:2px solid black; width: fit-content;"><span style="border-right:2px solid black; color:white; background-color:#b4241f; padding-right:5px; padding-left:5px; padding-top:2px; padding-bottom:2px;">Hint</span><span style="padding:5px;">${filterHtml(text_area_hint)}</span></div><br/>` : '';
-    new_custom_item_html += article_table ? `<div>${filterHtml(article_table)}</div><br/>` : '';
-    new_custom_item_html += simple_table ? `<div>${filterHtml(simple_table)}</div><br/>` : '';
-    new_custom_item_html += option_table ? `<div>${filterHtml(option_table)}</div><br/>` : '';
+    new_custom_item_html += text_area_heading ? `<table eg_article_item="eg_article_heading"><tbody><tr><td style="background-color:#b4241f; color:white; padding:5px; width: fit-content;"><b>${filterHtml(text_area_heading)}</b></td></tr></tbody></table>` : '';
+    new_custom_item_html += text_area_content ? `<table eg_article_item="eg_article_content"><tbody><tr><td style="background-color:#e8e3e3; padding:5px; width: fit-content;">${filterHtml(text_area_content)}</td></tr></tbody></table>` : '';
+    new_custom_item_html += text_area_hint ? `<table border="1" eg_article_item="eg_article_hint"><tbody><tr><td style="color:white; background-color:#b4241f; padding-right:5px; padding-left:5px; padding-top:2px; padding-bottom:2px;"><b>Hint</b></td><td style="padding:5px;">${filterHtml(text_area_hint)}</td></tr></tbody></table>` : '';
+    new_custom_item_html += article_table ? `${filterHtml(article_table)}` : '';
+    new_custom_item_html += simple_table ? `${filterHtml(simple_table)}` : '';
+    new_custom_item_html += option_table ? `${filterHtml(option_table)}` : '';
     $(triggerer_trumbowyg_id).trumbowyg('html', new_custom_item_html);
     // Close the modal
     $('#customItem_modal_container').modal('hide');
@@ -409,7 +409,7 @@ function generateOptionsHtml(){
                 }
                 table_column_html += `<tr> ${table_row_html} </tr>`;
             }
-            table_html += `<table class="doted_tab"><tbody> ${table_column_html} </tbody></table><br>`;
+            table_html += `<table class="doted_tab" eg_article_item="eg_option_table"><tbody> ${table_column_html} </tbody></table>`;
             $(".option_table").html(table_html);
         }
     }
@@ -435,7 +435,7 @@ function generateSimpleTableHtml() {
             }
             table_column_html += `<tr> ${table_row_html} </tr>`;
         }
-        table_html += `<table ${border}><tbody> ${table_column_html} </tbody></table><br/>`;
+        table_html += `<table ${border} eg_article_item="eg_normal_table"><tbody> ${table_column_html} </tbody></table>`;
         $(".simple_table").html(table_html);
     }
 }
@@ -459,7 +459,7 @@ function generateTableHtml() {
             }
             table_column_html += `<tr> ${table_row_html} </tr>`;
         }
-        table_html += `<table border=1><tbody> ${table_column_html} </tbody></table><br>`;
+        table_html += `<table border=1 eg_article_item="eg_article_table"><tbody> ${table_column_html} </tbody></table>`;
         $(".article_table").html(table_html);
     } else{
         return;
