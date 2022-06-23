@@ -113,7 +113,7 @@ const DesktopTestimonialV2 = (props) => {
                                             </div>
                                             <div className="desktop_testimonial_text_v2">{desktop_testimonial.content}</div>
                                             <div className="desktop_testimonial_client_heading_v2">{desktop_testimonial.heading}</div>
-                                            <div className="desktop_testimonial_client_designation_v2">Ceo Founder</div>
+                                            <div className="desktop_testimonial_client_designation_v2">CEO Founder</div>
                                         </li>
                                     );
                                 })}

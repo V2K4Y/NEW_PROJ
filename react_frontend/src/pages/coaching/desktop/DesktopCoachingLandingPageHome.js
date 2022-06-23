@@ -64,7 +64,7 @@ function DesktopCoachingLandingPageHome() {
                 <DesktopHeader />
                 <DesktopCoachingBookDemo />
                 <DesktopSolutionCards />
-                <DesktopFringeBenifits />
+                <DesktopFringeBenifits fringe_benifits_Container_padding= "5% 11% 5% 11%"/>
                 <DesktopCoachingEducators />
                 <DesktopVideoSection />
                 <DesktopExplainedCardShow />

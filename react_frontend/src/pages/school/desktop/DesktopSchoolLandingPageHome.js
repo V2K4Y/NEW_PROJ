@@ -46,7 +46,7 @@ function DesktopSchoolLandingPageHome() {
                     image_6="scroller6_2.png"
                     image_6_1="scroller_blue6_2.png"
                 />
-                <DesktopFringeBenifits />
+                <DesktopFringeBenifits fringe_benifits_Container_padding= "5% 11% 5% 11%" />
                 <DesktopCoachingEducators />
                 <DesktopVideoSection />
                 <DesktopExplainedCardShow

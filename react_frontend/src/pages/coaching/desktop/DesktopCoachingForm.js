@@ -28,7 +28,7 @@ class DesktopCoachingForm extends Component {
     render() {
 
         return (
-            <div id="getStarted" className="row desktop_main_container desktop_coaching_form_container">
+            <div id="get_started" className="row desktop_main_container desktop_coaching_form_container">
                 <div className="col-6">
                     <p className="desktop_coaching_form_heading" style={{ textAlign: "left", display: path_name === '/coaching' ? 'block' : 'none' }}>
                         <span style={{ color: "#030303" }}>Start Your<br /></span> Online Coaching {WHY_GIBBON_SOLUTION_COACHING_CHANGING_TEXT_ARRAY[this.state.text_idx % WHY_GIBBON_SOLUTION_COACHING_CHANGING_TEXT_ARRAY.length]} <br />

@@ -13,19 +13,19 @@ const DesktopHighestEarners = () => {
         {
             img: images['highest_earners_1.png'].default,
             text_1: "Tayari Adda",
-            text_2: "12 Lakh",
+            text_2: "12 Lakhs",
             text_3: "with Complete Solution",
         },
         {
             img: images['highest_earners_2.png'].default,
             text_1: "Parth Academy",
-            text_2: "8 Lakh",
+            text_2: "8 Lakhs",
             text_3: "with Live Classes",
         },
         {
             img: images['highest_earners_3.png'].default,
             text_1: "VS Classes",
-            text_2: "6.5 Lakh",
+            text_2: "6.5 Lakhs",
             text_3: "with Whitelabel Books",
         },
     ]
@@ -33,14 +33,14 @@ const DesktopHighestEarners = () => {
         {
             img: images['highest_earners_4.png'].default,
             text_1: "MCQ Zone",
-            text_2: "7 Lakh",
+            text_2: "7 Lakhs",
             text_3: "with Video Course",
             margin_left: "17%"
         },
         {
             img: images['highest_earners_5.png'].default,
             text_1: "MasterMind",
-            text_2: "6 Lakh",
+            text_2: "6 Lakhs",
             text_3: "with Whitelabel Test Series",
             margin_left: "0"
         },
