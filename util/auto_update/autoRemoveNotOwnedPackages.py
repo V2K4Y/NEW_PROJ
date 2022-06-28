@@ -975,6 +975,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'package_owned_ranges': [
                 *all_l2_packages
             ]
+        },
+        # practice.meandmath.com
+        1112 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
         }
     }
 
