@@ -192,7 +192,7 @@ function generateTableHTML(filter_data, total_affected_questions) {
         let whitelist_clients_for_qc = ["1", "2"];
         if (whitelist_clients_for_qc.includes(CLIENT_ID)) {
             qc_tick_html = `
-                <span class="triangle_shape_qc" title="${da[18] + "%"} QC Completed" ${da[18] < 20 ? 'style="border-top: 30px solid #ed5249; border-right: 30px solid transparent;"' : ''}></span>
+                <span class="triangle_shape_qc" title="${da[18] + "%"} QC Completed" ${da[18] < 100 ? 'style="border-top: 30px solid #ed5249; border-right: 30px solid transparent;"' : ''}></span>
                 <span title="${da[18] + "%"} QC Completed" style="cursor: default; color: white; font-size:8px; position: absolute; top: 4px; left: 3px">${da[18]}%</span>
             `;
 
