@@ -12,8 +12,10 @@ let DROPBOX_VARS = {
     'access_token': null,
     'upload_directory': null
 }
+let SCREEN_AWAKE = null;
 
-function init() {
+async function init() {
+    SCREEN_AWAKE = await navigator.wakeLock.request('screen');
     // Update the title of the page
     updatePageTitle();
 
@@ -52,6 +54,7 @@ function init() {
                 // For a host, end mending is multi-step process
                 classExplicitlyEndedByUser(live_class_schedule_id).then(function (resp) {
                     if (resp.status) {
+                        SCREEN_AWAKE.release();
                         // Stop EduGorilla recording service if it was running
                         if (EG_MEDIA_STREAMS.media_recorder !== null) {
                             egRecordingStop();
