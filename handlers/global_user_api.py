@@ -686,6 +686,13 @@ class Clients(GlobalUser_BaseHandler):
                     ('180', 299 * ask_percentage_for_base_price),
                     ('365', 499 * ask_percentage_for_base_price)
                 ))),
+                # L2 Base packages
+                ('PT_4', OrderedDict((
+                    ('30', 49 * ask_percentage_for_base_price),
+                    ('90', 99 * ask_percentage_for_base_price),
+                    ('180', 199 * ask_percentage_for_base_price),
+                    ('365', 299 * ask_percentage_for_base_price)
+                ))),
                 # Combined multiple L2s package
                 ('PT_11', OrderedDict((
                     ('30', 199 * ask_percentage_for_base_price),
