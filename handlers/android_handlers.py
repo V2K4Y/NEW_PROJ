@@ -817,7 +817,8 @@ class GenericHandler(BaseHandler):
                 'duration_seconds': db_row_dropbox_data["duration"],
                 'container_format': db_row_dropbox_data['dropbox_video_path'].rsplit(".", 1)[1],
                 'temp_link': resp_json['link'],
-                'start_time': start_time
+                'start_time': start_time,
+                'logo_url': self.eg_hosttable_meta['logo_header'] 
             }
             encoded_info = base64.b64encode(escape.json_encode(url_info).encode("utf-8")).decode("utf-8")
             url = "%s/static/media/dropbox_live_class_recording_player_android_webview.html?digest=%s" % (self.eg_hosttable_meta['fqdn'], encoded_info)
