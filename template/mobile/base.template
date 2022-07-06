@@ -1018,6 +1018,7 @@
         });
         if(window.location.host === 'testprep.ilrnu.com') {
             // This is a very dirty solution to meet the requirements of the client that was procured without Tech team approval. Not at all proud of this solution and needs to be fixed later.
+            $('#footer_item_about_us').removeClass('lang');
             $('#footer_article_heading_advertise').html("Become A Business Partner");
             $('#footer_link_disclaimer').html("Refer And Earn");
             $("#footer_item_about_us").html("FAQs");
