@@ -11439,7 +11439,7 @@ class VideoCoursePackages(BaseHandler):
             course_id = int(self.get_body_argument("course_id"))
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT CDV.ID, CDV.video_name, CDV.dropbox_video_thumbnail_preview_url, CDV.duration::FLOAT, CDV.date_created::TEXT, CVM.is_free IS TRUE AS is_free, CDV.study_material
+                    SELECT CDV.ID, CDV.video_name, CDV.dropbox_video_thumbnail_preview_url, CDV.duration::FLOAT, CDV.date_created::TEXT, CVM.is_free IS TRUE AS is_free, CDV.study_material, CDV.active
                     FROM eg_video_courses AS VC
                     INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
                     INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
@@ -11450,7 +11450,7 @@ class VideoCoursePackages(BaseHandler):
             if len(db_result_videos) == 0:
                 return self.write_api_response("", False, "Invalid course id")
             else:
-                response_ds = [[row['id'], row['video_name'], row['dropbox_video_thumbnail_preview_url'], row['duration'], row['date_created'], row['is_free'], row['study_material']] for row in db_result_videos]
+                response_ds = [[row['id'], row['video_name'], row['dropbox_video_thumbnail_preview_url'], row['duration'], row['date_created'], row['is_free'], row['study_material'], row['active']] for row in db_result_videos]
                 return self.write_api_response(response_ds)
 
         elif action == "get_play_video_data_by_id":
@@ -12218,6 +12218,27 @@ class VideoCoursePackages(BaseHandler):
                         resp_json = await resp.json()
                         return self.write_api_response(resp_json['link'])
             return self.write_api_response("", False, 'Something Went Wrong')
+
+        elif action == "change_video_visibility_status":
+            course_id = int(self.get_body_argument('course_id'))
+            video_id = int(self.get_body_argument('video_id'))
+            visibility_status = True if int(self.get_body_argument("visibility_status")) == 1 else None
+
+            async with self.settings['pool'].acquire() as connection:
+                # Check if the course id is owned by the user. This is important from the API security point of view.
+                q = "SELECT COUNT(1) FROM eg_video_courses WHERE ID = $1 AND origin_wl_id = $2;"
+                course_owned_by_domain = (await connection.fetchval(q, course_id, self.eg_hosttable_prefix)) == 1
+                if not course_owned_by_domain:
+                    return self.write_api_response("", False, "Not allowed to change status as this course is not owned by you.")
+                async with connection.transaction():
+                    q = '''
+                        UPDATE eg_video_courses_dropbox_videos
+                        SET active = $1
+                        WHERE ID = $2;
+                        '''
+                    await connection.execute(q, visibility_status, video_id)
+
+            return self.write_api_response(1)
 
         else:
             return self.write_api_response("", False, "Invalid action")

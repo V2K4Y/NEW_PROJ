@@ -1273,6 +1273,7 @@ Column details:
                                             "dropbox_path"
                                         ],
                                     ]
+    • active                  : Stores the boolean value to show or hide the video from course. By default it is active.
 '''
 eg_video_courses_dropbox_videos = '''
 CREATE TABLE eg_video_courses_dropbox_videos (
@@ -1292,6 +1293,7 @@ CREATE TABLE eg_video_courses_dropbox_videos (
     linked_live_class_schedule_id INTEGER,
     question_topic_tag_id INTEGER,
     total_views INTEGER NOT NULL DEFAULT 0,
+    active BOOLEAN DEFAULT TRUE,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     study_material TEXT,
     PRIMARY KEY (ID),

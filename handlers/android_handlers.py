@@ -774,7 +774,7 @@ class GenericHandler(BaseHandler):
                         FROM eg_video_courses AS VC
                         INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
                         INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
-                        WHERE VC.origin_wl_id = $1 AND VC.ID = $2 AND CDV.ID = $3
+                        WHERE VC.origin_wl_id = $1 AND VC.ID = $2 AND CDV.ID = $3 AND CDV.active
                     ) AS x2;
                     '''
                 db_row_dropbox_data = await connection.fetchrow(q, self.eg_hosttable_prefix, course_id, video_id)
@@ -862,7 +862,7 @@ class GenericHandler(BaseHandler):
                         FROM eg_video_courses AS VC
                         INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
                         INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
-                        WHERE VC.origin_wl_id = $1 AND VC.ID = $2 AND CDV.ID = $3
+                        WHERE VC.origin_wl_id = $1 AND VC.ID = $2 AND CDV.ID = $3 AND CDV.active
                     ) AS x2;
                     '''
                 db_row_dropbox_data = await connection.fetchrow(q, self.eg_hosttable_prefix, course_id, video_id)
