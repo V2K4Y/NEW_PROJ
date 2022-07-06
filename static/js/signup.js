@@ -312,6 +312,12 @@
 				}
 				signup_data.custom_fields = custom_fields_data;
 			}
+			if ($scope.client_configurations.enable_testseries_collegedunia) {
+				custom_fields_data = {
+					city: $("select[name=city] option:selected").text()
+				}
+				signup_data.custom_fields = custom_fields_data;
+			}
 			return signup_data
 		}
 

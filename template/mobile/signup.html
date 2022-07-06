@@ -277,9 +277,9 @@
 												<option value="" disabled selected>State Name</option>
 											</select>
 										</div>
-										<div class="form-group has-error" ng-if="client_configurations.enabled_preparationexams">
+										<div class="form-group has-error" ng-if="client_configurations.enabled_preparationexams || client_configurations.enable_testseries_collegedunia">
 											<select class="form-control"  name="city" ng-model="city" ng-options="city.name for city in allCities" ng-change="loadDistricts(state)" required>
-												<option value="" disabled selected>City Name</option>
+												<option value="" disabled selected>City Name*</option>
 											</select>
 										</div>
 										<div class="form-group has-error" ng-if="client_configurations.enabled_preparationexams || client_configurations.enable_ugcnettbr_talentblazer">
