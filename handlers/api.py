@@ -4196,7 +4196,7 @@ async def getPackageDetails(self, version, L3_id):
                 FROM eg_video_courses AS VC
                 INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
                 INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
-                WHERE VC.origin_wl_id = $1 AND VC.l2_id = $2 AND VC.active
+                WHERE VC.origin_wl_id = $1 AND VC.l2_id = $2 AND VC.active AND CDV.active
                 GROUP BY VC.ID;
                 '''
             db_result_video_courses = await connection.fetch(q, self.eg_hosttable_prefix, current_l2_id)
@@ -4409,7 +4409,7 @@ class PackageDetailsAjax(BaseHandler):
                         FROM eg_video_courses AS VC
                         INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
                         INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
-                        WHERE VC.ID = $1 AND VC.origin_wl_id = $2
+                        WHERE VC.ID = $1 AND VC.origin_wl_id = $2 AND CDV.active
                         GROUP BY VC.ID;
                         '''
                     db_result_video_course_details = await connection.fetchrow(q, vdco_id, self.eg_hosttable_prefix)

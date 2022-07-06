@@ -994,6 +994,7 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                     4: date_created
                     5: is_free
                     6: study_material
+                    7: active
                 `
                 let show_study_material_file_html = "";
                 let html_img = row[2] ? `<img src="${row[2]}" name="video_thumbnail_${row[0]}" style="max-width: 9em; cursor: pointer;" onclick="playRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')" thumbnail_video_id="${row[0]}"/>` : "";
@@ -1029,6 +1030,7 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                             </div>
                             ${show_study_material_file_html}
                         </td>
+                        <td><input type="checkbox" value="1" ${row[7] ? "checked" : ""} name="video_visibility_status" onclick="changeVideoVisibilityStatus(this, ${course_id}, ${row[0]})"></td>
                         <td>
                             <!-- We have given mb-1 to each button because when screen is small and alignemnet becomes vertical, then their boundaries overlap -->
                             <button class="btn btn-sm btn-warning mb-1" name="edit_video_details_${row[0]}" type="button" onclick="editSelectedVideoDetails(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Edit video details">
@@ -1048,12 +1050,13 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                     <thead class="thead-light">
                         <tr>
                             <th>#</th>
-                            <th>Name</th>
+                            <th style="width: 25%;">Name</th>
                             <th>Duration</th>
                             <th>Free</th>
                             <th>Date Created</th>
                             <th>Click Image to Play Video</th>
                             <th>Study Material</th>
+                            <th style="width: 5%;">Visibility Status</th>
                             <th></th>
                         </tr>
                     </thead>
@@ -1347,7 +1350,6 @@ function editSelectedVideoDetails(element, video_id){
     video_details_node.find(`button[name=save_video_details_${video_id}]`).show();
     video_details_node.find(`img[name=video_thumbnail_${video_id}]`).parent().hide();
     video_details_node.find(':input[type=file]').show();
-    video_details_node.find(':input[type=text]').prop('disabled', false);
 }
 
 function saveSelectedVideoNewDetails(element, video_id, previous_title){
@@ -1368,7 +1370,6 @@ function saveSelectedVideoNewDetails(element, video_id, previous_title){
             video_details_node.find(':input[type=file]').hide();
             $(`button[name=edit_video_details_${video_id}]`).show();
             $(`img[name=video_thumbnail_${video_id}]`).parent().show();
-            video_details_node.find(':input[type=text]').prop('disabled', true);
         }).fail(function () {
             alert("Server side error");
         }).always(function(){
@@ -1429,6 +1430,34 @@ function changeVideoStatusToPaidOrFree(element, course_id, video_id) {
     }).fail(function () {
         alert("Server side error");
     })
+}
+
+function changeVideoVisibilityStatus(element, course_id, video_id) {
+    if (confirm("Do you really want to change visibility status of video?")){
+        $(element).prop('disabled', true);
+        let url = "/wl_admin/packages/video_course_packages";
+        let request_ds = {
+            'action': 'change_video_visibility_status',
+            'visibility_status': element.checked ? 1 : 0,
+            'course_id': course_id,
+            'video_id': video_id
+        };
+
+        $.post(url, request_ds, function(resp) {
+            if (resp.status) {
+                alert("Successfully Updated");
+            } else {
+                alert(resp.msg);
+                $(element).prop('checked', !element.checked);
+            }
+        }).fail(function() {
+            alert("Server side error");
+        }).always(function() {
+            $(element).prop('disabled', false);
+        })
+    } else {
+        $(element).prop('checked', !element.checked);
+    }
 }
 
 function videoSelectionFromExamTaggedVideoModal(encoded_data) {
