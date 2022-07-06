@@ -606,39 +606,36 @@ class GenericHandler(BaseHandler):
                         return self.write_api_response(response_ds)
                     else:
                         # Control here implies that request came from browser
-                        if self.isMobile():
-                            return self.write_api_response("", False, "Not supported for browser in mobile")
-                        else:
-                            def getSignature(api_key, api_secret, meeting_id, role):
-                                ts = int(round(time.time() * 1000)) - 30000
-                                msg = api_key + str(meeting_id) + str(ts) + str(role)
-                                message = base64.b64encode(bytes(msg, 'utf-8'))
-                                secret = bytes(api_secret, 'utf-8')
-                                hash = hmac.new(secret, message, hashlib.sha256)
-                                hash =  base64.b64encode(hash.digest())
-                                hash = hash.decode("utf-8")
-                                tmpString = "%s.%s.%s.%s.%s" % (api_key, str(meeting_id), str(ts), str(role), hash)
-                                signature = base64.b64encode(bytes(tmpString, "utf-8"))
-                                signature = signature.decode("utf-8")
-                                return signature.rstrip("=")
+                        def getSignature(api_key, api_secret, meeting_id, role):
+                            ts = int(round(time.time() * 1000)) - 30000
+                            msg = api_key + str(meeting_id) + str(ts) + str(role)
+                            message = base64.b64encode(bytes(msg, 'utf-8'))
+                            secret = bytes(api_secret, 'utf-8')
+                            hash = hmac.new(secret, message, hashlib.sha256)
+                            hash =  base64.b64encode(hash.digest())
+                            hash = hash.decode("utf-8")
+                            tmpString = "%s.%s.%s.%s.%s" % (api_key, str(meeting_id), str(ts), str(role), hash)
+                            signature = base64.b64encode(bytes(tmpString, "utf-8"))
+                            signature = signature.decode("utf-8")
+                            return signature.rstrip("=")
 
-                            role = "0"                      # 0 stands for "Participiant"
-                            signature = await IOLoop.current().run_in_executor(None, getSignature, db_result_data['zoom_jwt_api_key'], db_result_data['zoom_jwt_api_secret'], db_result_data['zoom_meeting_id'], role)
+                        role = "0"                      # 0 stands for "Participiant"
+                        signature = await IOLoop.current().run_in_executor(None, getSignature, db_result_data['zoom_jwt_api_key'], db_result_data['zoom_jwt_api_secret'], db_result_data['zoom_meeting_id'], role)
 
-                            url_info = {
-                                'zoom_jwt_api_key': db_result_data['zoom_jwt_api_key'],
-                                'signature': signature,
-                                'zoom_meeting_id': db_result_data['zoom_meeting_id'],
-                                'user_name': self.current_user_name,
-                                'zoom_meeting_password': db_result_data['zoom_meeting_password'],
-                                'live_class_schedule_id': live_class_schedule_id,
-                                'lecture_name': db_result_data['lecture_name'],
-                                'recording_enabled': False,
-                                'role': role
-                            }
-                            encoded_info = base64.b64encode(escape.json_encode(url_info).encode("utf-8")).decode("utf-8")
-                            response_ds = "/api/v1/generic_handler?action=live_class&sub_action=host_live_class&digest=%s" % encoded_info
-                            return self.write_api_response(response_ds)
+                        url_info = {
+                            'zoom_jwt_api_key': db_result_data['zoom_jwt_api_key'],
+                            'signature': signature,
+                            'zoom_meeting_id': db_result_data['zoom_meeting_id'],
+                            'user_name': self.current_user_name,
+                            'zoom_meeting_password': db_result_data['zoom_meeting_password'],
+                            'live_class_schedule_id': live_class_schedule_id,
+                            'lecture_name': db_result_data['lecture_name'],
+                            'recording_enabled': False,
+                            'role': role
+                        }
+                        encoded_info = base64.b64encode(escape.json_encode(url_info).encode("utf-8")).decode("utf-8")
+                        response_ds = "/api/v1/generic_handler?action=live_class&sub_action=host_live_class&digest=%s" % encoded_info
+                        return self.write_api_response(response_ds)
 
         elif action == 'get_l2_exam_details_on_homedashboard':
             # TODO: Add user login check after consulting with Android team
