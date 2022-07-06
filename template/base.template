@@ -570,7 +570,7 @@
                             <li><a target="_blank" itemprop="url" href="/sitemap.xml"class="lang" key="sitemap">Sitemap</a></li>
                             {% else %}
                             {% if r_data.get('url_disclaimer')%}
-                            <li><a target="_blank" itemprop="url" href="{{ r_data['url_disclaimer'] }}" >Disclaimer</a></li>
+                            <li><a id="footer_link_disclaimer" target="_blank" itemprop="url" href="{{ r_data['url_disclaimer'] }}" >Disclaimer</a></li>
                             {% end %}
                             {% if r_data.get('url_terms_and_conditions')%}
                             <li><a target="_blank" itemprop="url" href="{{ r_data['url_terms_and_conditions'] }}" >Terms and Conditions</a></li>
@@ -947,6 +947,12 @@
         }, function(){
             $(this).css("color", "#a1a7ad");
         });
+        if(window.location.host === 'testprep.ilrnu.com') {
+            // This is a very dirty solution to meet the requirements of the client that was procured without Tech team approval. Not at all proud of this solution and needs to be fixed later.
+            $('#footer_article_heading_advertise').html("Become A Business Partner");
+            $('#footer_link_disclaimer').html("Refer And Earn");
+            $("#footer_item_about_us").html("FAQs");
+        }
     } else if(window.location.host === 'sharpglobalschool.in') {
         $('#footer_article_heading_blog').html("CBSE Disclosure");
     }
