@@ -7455,7 +7455,8 @@ class GenericHandler(BaseHandler):
                 'ft_allow_live_classes': False,
                 'ft_allow_live_class_recording': False,
                 'ft_disable_signup': False,
-                'ft_allow_e_library': False
+                'ft_allow_e_library': False,
+                'ft_exam_calendar': False
             }
 
             async with self.settings['pool'].acquire() as connection:

@@ -208,6 +208,7 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
               'diglogboxdata':'Please enter your 10 digit Activation Key below',
               'submit':'Submit',
               'contactus':'Contact Us',
+              'exam_calendar':'Exam Calendar',
               'home':'Home',
               'exammenu':'Exam Menu'
             },
@@ -255,6 +256,7 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                 'diglogboxdata':'कृपया नीचे अपनी १० अंकों की सक्रियकरण कुंजी दर्ज करें',
                 'submit':'प्रस्तुत',
                 'contactus':'संपर्क करें',
+                'exam_calendar':'परीक्षा कैलेंडर',
                 'home':'घर',
                 'exammenu':'परीक्षा मेनू'
            }
