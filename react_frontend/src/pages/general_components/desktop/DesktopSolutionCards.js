@@ -85,7 +85,7 @@ const DesktopSolutionCards = (props) => {
     }
 
     return (
-        <div className='row desktop_main_container'>
+        <div id="solution" className='row desktop_main_container'>
             <div className="col-12">
                 <p className="desktop_solution_cards_heading">Gibbon’s <span style={{ color: "#020202" }}>Plug {'&'} Play Solution</span></p>
                 <div className="row">

@@ -46,7 +46,8 @@ const DesktopHighestEarners = () => {
         },
     ]
     return (
-        <div className="row desktop_hr_main_container">
+        // id="earners" is used here so that user can be directly directed to this section when #earners appended to the url.
+        <div id="earners" className="row desktop_hr_main_container">
             <div className="col-12">
                 <p className="desktop_hr_main_heading"><span style={{ color: "#020202" }}>Highest Earners with</span> Gibbon</p>
                 <div className="row cards_row_1">

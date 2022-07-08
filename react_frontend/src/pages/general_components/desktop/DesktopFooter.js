@@ -10,8 +10,8 @@ function DesktopFooter() {
                 <p>Copyright ©{current_year} EduGorilla Community Pvt. Ltd.</p>
             </div>
             <div className="col-4" >
-                <a href="https://gibbon.edugorilla.com/school" className="footer_col_2">Gibbon for School | </a>
-                <a href="https://gibbon.edugorilla.com/coaching" className="footer_col_2"> Gibbon for Institute</a>
+                <a href="/school" className="footer_col_2">Gibbon for School | </a>
+                <a href="/coaching" className="footer_col_2"> Gibbon for Institute</a>
             </div>
         </div>
     )

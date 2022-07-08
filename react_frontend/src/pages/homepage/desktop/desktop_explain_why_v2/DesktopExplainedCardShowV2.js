@@ -62,8 +62,7 @@ const DesktopExplainedCardShow = (props) => {
     ]
 
     return (
-        // id="why" is used here so that user can be directly directed to this section when #why appended to the url.
-        <div id="why" className='row'>
+        <div className='row'>
             <div className='col-12 desktop_why_gibbon_v2_banner'>
                 <div className="desktop_video_card_container_v2">
                     <p className="desktop_gibbon_explained_heading_v2" style={{ color: "#020202" }}>Why be Online-Ready with
@@ -74,7 +73,8 @@ const DesktopExplainedCardShow = (props) => {
                 {desktop_explained_card_show.map((card_show) => {
                     return (
                         <>
-                            <div className="desktop_main_container_v2 row">
+                          {/* id="why" is used here so that user can be directly directed to this section when #why appended to the url. */}
+                            <div className="desktop_main_container_v2 row" id="why">
                                 <div className="col-6  desktop_card_heading_container_v2">
                                     <p className="desktop_card_heading1_v2" style={{ textAlign: card_show.text_align1 }} >
                                         <span style={{ color: card_show.heading1_1_color }}>{card_show.heading1_1} </span>

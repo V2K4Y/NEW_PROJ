@@ -69,7 +69,8 @@ const DesktopTestimonial = (props) => {
     }
 
     return (
-        <div className="row desktop_main_container">
+        // id="customers" is used here so that user can be directly directed to this section when #customers appended to the url.
+        <div id="customers" className="row desktop_main_container">
             <div className="col-12">
                 <div style={{ display: "flex", marginTop: "3em" }}>
                     <p className="desktop_testimonial_heading" >
