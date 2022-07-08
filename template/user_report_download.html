@@ -148,21 +148,19 @@
             } else {
                 Object.keys(students_with_attemped_test_ds).forEach(function(student_email) {
                     let temp_list = [];
-                    let attempted_test_count = 0;
                     //  Creating rows for csv data
-                    all_attempted_test_ids.forEach( function(test, idx) {
-                        let test_attempted_by_user = false;
+                    all_attempted_test_ids.forEach(function(test_id, idx) {
                         if (idx === 0){
                             temp_list = [students_with_attemped_test_ds[student_email][idx][0], student_email, students_with_attemped_test_ds[student_email][idx][1]];
                         }
-                        students_with_attemped_test_ds[student_email].forEach( function(attempted_test){
-                            // checking if test is attempted by the user or not. If attempted then append marks in csv row else it will be NA.
-                            if (students_with_attemped_test_ds[student_email][attempted_test_count] && attempted_test.includes(test)){
-                                temp_list.push(students_with_attemped_test_ds[student_email][attempted_test_count][2]);
-                                attempted_test_count += 1;
+                        let test_attempted_by_user = false;
+                        for(let attempted_test_ds of students_with_attemped_test_ds[student_email]) {
+                            if (attempted_test_ds[3] === test_id) {
                                 test_attempted_by_user = true;
+                                temp_list.push(attempted_test_ds[2]);
+                                break;
                             }
-                        });
+                        }
                         if (!test_attempted_by_user){
                             temp_list.push('NA');
                         }
