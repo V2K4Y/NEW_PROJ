@@ -57,7 +57,7 @@ const DesktopSolutionV2 = () => {
     ]
 
     return (
-        <div className='row desktop_main_container'>
+        <div id="solution" className='row desktop_main_container'>
             <div className="col-12">
                 <div className="desktop_solution_cards_heading_v2">Gibbon’s <br /> <span style={{ color: "#020202" }}>Plug {'&'} Play Solution</span> <div className="desktop_solution_card_v2_underline">.</div></div>
                 <div className="row desktop_soloution_banner_v2">

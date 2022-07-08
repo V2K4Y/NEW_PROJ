@@ -48,8 +48,7 @@ const ScrollerTestimonial = (props) => {
     ]
 
     return (
-        // id="customers" is used here so that user can be directly directed to this section when #customers appended to the url.
-        <div id="customers" className="row">
+        <div className="row">
             <div className="col-12">
                 <p className="testimonial_heading" style={{ textAlign: "center" }}>
                     <span style={{ color: "#000000" }}>What Our</span>
@@ -64,7 +63,8 @@ const ScrollerTestimonial = (props) => {
                                         <img src={Scroller_testimonial.image} alt='client_logo' className="scroller_testimonial_img" />
                                     </div>
                                     <p className="testimonial_cards_heading">{Scroller_testimonial.heading}</p>
-                                    <p className="Scroller_testimonial_text">{Scroller_testimonial.content}</p>
+                                    {/* id="customers" is used here so that user can be directly directed to this section when #customers appended to the url. */}
+                                    <p className="Scroller_testimonial_text"  id="customers">{Scroller_testimonial.content}</p>
                                     {/* display:"none" because video yet to be released */}
                                     <div className="video_icon_container" style={{ display: "none" }}>
                                         <span className="video_icon_text">Watch video <FaVideo style={{ color: Scroller_testimonial.video_icon, fontSize: '100%' }} /></span>

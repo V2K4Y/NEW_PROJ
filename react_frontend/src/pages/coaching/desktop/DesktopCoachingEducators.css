@@ -28,3 +28,7 @@
 .educators_carousel{
     padding: 6em;
 }
+
+#educators {
+    scroll-margin-top: 70px;
+}

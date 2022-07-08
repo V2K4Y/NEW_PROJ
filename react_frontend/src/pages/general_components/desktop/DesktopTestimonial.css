@@ -139,3 +139,7 @@ ul {
     text-align: center;
     color: #ffff;
 }
+
+#customers {
+    scroll-margin-top: 70px;
+}

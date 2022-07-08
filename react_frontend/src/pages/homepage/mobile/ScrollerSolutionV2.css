@@ -20,6 +20,10 @@
     grid-column: 2 / -2;
 }
 
+#solution {
+    scroll-margin-top: 70px;
+}
+
 .scroller_v2_app>.full {
     grid-column: 1 / -1;
     overflow-y: hidden;

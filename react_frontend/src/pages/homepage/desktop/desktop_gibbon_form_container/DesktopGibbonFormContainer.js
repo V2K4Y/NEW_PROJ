@@ -5,6 +5,7 @@ import './DesktopGibbonFormContainer.css';
 
 function DesktopGibbonFormContainer() {
     return (
+        // id="get_started" is used here so that user can be directly directed to this section when #get_started appended to the url.
         <div id="get_started" className="row desktop_main_container desktop_gibbon_form_container">
             <div className="col-12">
                 <div className="desktop_gibbon_form_heading">

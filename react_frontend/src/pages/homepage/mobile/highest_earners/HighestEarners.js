@@ -52,7 +52,8 @@ const HighestEarners = () => {
     ]
 
     return (
-        <div className="row hr_main_container">
+        // id="earners" is used here so that user can be directly directed to this section when #earners appended to the url.
+        <div id="earners" className="row hr_main_container">
             <p className="hr_main_heading"><span style={{ color: "#020202" }}>Highest Earners <br /> with</span> Gibbon</p>
             {HIGHEST_EARNERS_CARD_CONTENT.map((card_content) => {
                 return (

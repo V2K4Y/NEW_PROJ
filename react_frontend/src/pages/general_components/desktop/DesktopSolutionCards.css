@@ -7,6 +7,10 @@
   padding-bottom: 1.2em;
 }
 
+#solution {
+  scroll-margin-top: 70px;
+}
+
 .desktop_solution_card_img {
   width: 8em !important;
   height: auto;

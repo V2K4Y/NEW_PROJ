@@ -78,7 +78,8 @@ const DesktopTestimonialV2 = (props) => {
     }
 
     return (
-        <div className="row desktop_main_container">
+        // id="customers" is used here so that user can be directly directed to this section when #customers appended to the url.
+        <div id="customers" className="row desktop_main_container">
             <div className="col-12">
                 <div className="desktop_testimonial_heading_v2" >
                     <span style={{ color: "#000000" }}>What Our</span><span style={{ color: "#F0512C" }}> Customers Say</span>

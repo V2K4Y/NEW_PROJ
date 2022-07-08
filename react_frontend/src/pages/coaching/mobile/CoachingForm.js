@@ -25,6 +25,7 @@ class CoachingForm extends Component {
 
     render() {
         return (
+            // id="get_started" is used here so that user can be directly directed to this section when #get_started appended to the url.
             <div id="get_started" className="row coaching_form_container">
                 <div className="col-12">
                     <p className="coaching_form_heading" style={{ display: path_name === '/coaching' ? 'block' : 'none' }}><span style={{ color: "#030303" }}>Start Your<br /></span> Online Coaching <span>{COACHING_FORM_HEADING_AARAY[this.state.text_idx % COACHING_FORM_HEADING_AARAY.length]} </span><br /><span style={{ color: "#030303" }}>in Just</span>  30 Minutes</p>

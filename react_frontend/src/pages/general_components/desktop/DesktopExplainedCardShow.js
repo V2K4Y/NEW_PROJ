@@ -92,10 +92,10 @@ class DesktopExplainedCardShow extends Component {
 
     render() {
         return (
-            // id="why" is used here so that user can be directly directed to this section when #why appended to the url.
-            <div id="why" className='row'>
+            <div className='row'>
                 <div className='col-12'>
-                    <div className="desktop_video_card_container">
+                 {/* id="why" is used here so that user can be directly directed to this section when #why appended to the url. */}
+                    <div id="why" className="desktop_video_card_container">
                         <p className="desktop_gibbon_explained_heading1" style={{ color: "#020202", display: path_name === '/' ? 'block' : 'none' }}>Why Gibbon for your Online
                             <span style={{ color: "#F0512C" }}> {WHY_GIBBON_SOLUTION_CHANGING_TEXT_ARRAY[this.state.text_idx % WHY_GIBBON_SOLUTION_CHANGING_TEXT_ARRAY.length]}</span>
                             <span style={{ color: "#020202" }}>?</span>

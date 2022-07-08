@@ -69,7 +69,7 @@ const ExplainedCardShowV2 = (props) => {
     return (
         // id="why" is used here so that user can be directly directed to this section when #why appended to the url.
         //id = "why" is explicitly demanded by DM team for SEO purposes.
-        <div id="why" className="row">
+        <div className="row">
             <div className="col-12">
                 <div className="card_container_v2">
                     <p className="explained_cardsv2_heading"><span style={{ color: "#020202" }}>Why be Online-Ready with </span> Gibbon?</p>
@@ -80,7 +80,7 @@ const ExplainedCardShowV2 = (props) => {
                             <p className="card_heading1_v2" ><span style={{ color: card_show.card_show_heading1_color }}>{card_show.card_show_heading1} </span>
                                 <span style={{ color: card_show.card_show_heading2_color }}>{card_show.card_show_heading2}</span></p>
                             <h2 className="card_heading2_v2">{card_show.card_show_content}</h2>
-                            <Card.Img src={card_show.card_show_image} loading="lazy" alt='card_show' className="card_img_v2" />
+                            <Card.Img src={card_show.card_show_image} loading="lazy" alt='card_show' className="card_img_v2" id="why"/>
                         </Card>
                     );
                 })}

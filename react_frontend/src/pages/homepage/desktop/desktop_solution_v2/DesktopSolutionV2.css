@@ -12,6 +12,10 @@
     height: auto;
 }
 
+#solution {
+    scroll-margin-top: 70px;
+}
+
 .desktop_solution_image_container_v2 {
     display: flex;
     justify-content: center;

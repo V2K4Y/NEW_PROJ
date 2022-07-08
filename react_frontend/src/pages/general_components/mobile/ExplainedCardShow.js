@@ -91,8 +91,7 @@ class ExplainedCardShow extends Component {
 
   render() {
     return (
-      // id="why" is used here so that user can be directly directed to this section when #why appended to the url.
-      <div id="why" className="row">
+      <div className="row">
         <div className="col-12">
           <Card className="card_container">
             <Card.Body>
@@ -107,7 +106,8 @@ class ExplainedCardShow extends Component {
                 <p className="card_heading1" ><span style={{ color: card_show.card_show_heading1_color }}>{card_show.card_show_heading1} </span>
                   <span style={{ color: card_show.card_show_heading2_color }}>{card_show.card_show_heading2}</span></p>
                 <h2 className="card_heading2">{card_show.card_show_content}</h2>
-                <Card.Img src={card_show.card_show_image} alt='card_show' className="card_img" />
+                 {/* id="why" is used here so that user can be directly directed to this section when #why appended to the url. */}
+                <Card.Img src={card_show.card_show_image} alt='card_show' id="why" className="card_img"/>
               </Card>
             );
           })}

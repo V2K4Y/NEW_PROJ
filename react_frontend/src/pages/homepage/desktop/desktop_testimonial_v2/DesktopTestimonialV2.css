@@ -157,3 +157,7 @@ ul {
     margin-left: 38%;
     margin-top: 10%;
 }
+
+#customers {
+    scroll-margin-top: 70px;
+}
