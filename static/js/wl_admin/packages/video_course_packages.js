@@ -1878,6 +1878,23 @@ function playRecordedVideo(html_play_button_node, video_id_or_live_class_schedul
             <video>
                 <source src="${api_response_data.temp_link}" type="video/${api_response_data.container_format}" />
             </video>`;
+            setTimeout(function(){
+                let header_logo_img = $('.navbar-brand-full').prop("src");
+                //using higher index z-index:10 to place the img on the top of plyr and video.
+                let html = `
+                    <div class="container" style="position: absolute;top: 0.2%;left: 0.2%;z-index:10;">
+                        <div class="row">
+                            <div class="col-4 col-sm-4 col-md-3 col-lg-2 col-xl-2">
+                                <img src="${header_logo_img}" id="logo_img" class="img-fluid" alt="logo"/>
+                            </div>
+                        </div>
+                    </div>`;
+                $('.plyr__controls').after(html);
+                let logo_src_extension = $('#logo_img')[0].src.split('.').slice(-1)[0];
+                if(logo_src_extension === 'png') {
+                    $('#logo_img').css('filter','invert(50%)');
+                }
+            },100);
         $("#full_screen_video_player_container").html(html);
         VIDEO_PLAYER_INSTANCE = new Plyr($("#full_screen_video_player_container video")[0], {
             'title': lecture_name,
