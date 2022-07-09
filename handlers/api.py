@@ -66,13 +66,17 @@ async def L2Details(pool, eg_hosttable_prefix, current_user, L1_id, L2_ids=None)
             q = 'SELECT ID, exam_name FROM eg_exams WHERE level=2 AND parent_id=$1;'
             L2_ids = [x['id'] for x in await connection.fetch(q, L1_id)]
 
+        '''
+        TODO: In the below query we are explcitly taking count of "ETM.ID" instead of "ET.ID" because there are tests (ET)
+              that don't have their entry in ETM table. And all such tests should be deleted as they can create errors later.
+        '''
         q = '''
-            SELECT L2.ID, COALESCE(LL2.exam_name, L2.exam_name) AS exam_name, L2.image_url, COUNT(ET.ID) AS total_tests_count
+            SELECT L2.ID, COALESCE(LL2.exam_name, L2.exam_name) AS exam_name, L2.image_url, COUNT(ETM.ID) AS total_tests_count
             FROM eg_exams AS L2
             INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
             LEFT JOIN eg_sections AS L4 ON L4.exam_id = L2.ID
-            LEFT JOIN eg_%s_section_subscription AS SS ON SS.ID = L4.ID
-            LEFT JOIN eg_tests AS ET ON ET.section_ID = L4.ID
+            LEFT JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
+            LEFT JOIN eg_tests AS ET ON ET.section_ID = LL4.ID
             LEFT JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID AND ETM.visibility = ANY($1::INT[]) AND ETM.origin_wl_id = ANY($2::INT[])
             WHERE L2.ID = ANY($3::INT[])
             GROUP BY L2.ID, LL2.ID
