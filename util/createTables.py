@@ -2250,6 +2250,10 @@ Currently below are the defined feature keys:
             Presence of this key in this table would make it mandatory to conduct live classes of client with only paid account.
             Also the meta value of this key holds the number of participants that is allowed for the client.
             Based on its meta-value the right paid account will be picked up from the table "eg_zoom_accounts_pool" as per its column "max_participants".
+
+    • ft_exam_calendar
+        Idea:
+            Presence of this key in this table would allow client to  enable or disable the exam calendar at portal.
 '''
 eg_whitelabel_client_features = '''
 CREATE TABLE eg_whitelabel_client_features (
