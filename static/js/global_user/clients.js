@@ -966,7 +966,7 @@ function updateCreatedCouponsTable(page_id = 1) {
                             <div class="small text-muted">${getTimeDifference(node[3])}</div>
                         </td>
                         <td>
-                            <button class="btn btn-sm btn-primary" onclick="downloadManualAllottedCouponByBatch(${node[0]}, '${node[5]}', '${node[1]}')">Download</button>
+                            <button class="btn btn-sm btn-primary" onclick="downloadManualAllottedCouponByBatch(this, ${node[0]}, '${node[5]}', '${node[1]}')">Download</button>
                         </td>
                     </tr>`;
             });
@@ -1032,36 +1032,52 @@ function updateCreatedCouponsTable(page_id = 1) {
 
 }
 
-function downloadManualAllottedCouponByBatch(batch_id, validity, coupon_group_name) {
+function downloadManualAllottedCouponByBatch(btn_node, batch_id, validity, coupon_group_name) {
+    // Disable the download button to prevent repeated clicks. This is important because for large coupons, files will be generated in batches.
+    $(btn_node).prop('disabled', true);
+
     let url = `/api/v1/global_user/ajax_clients?action=download_coupons_code&client_id=${getCurrentClientId()}&batch_id=${batch_id}`;
-    $.get(url, function(resp) {
+    $.get(url, async function(resp) {
         if(resp.status) {
             let json_data = resp.result.data;
-            let table_html = "";
-            let table_body_html = "";
-            $.each(json_data, function(idx, row) {
-                table_body_html += `
-                    <tr style="text-align: center;">
-                        <td style="border: 1px solid black;">${idx+1}</td>
-                        <td style="border: 1px solid black;">${row[0]}</td>
-                        <td style="border: 1px solid black;">${row[1]}</td>
-                    </tr>`
-            });
-            table_html = `
-                <table style="min-width: 100%;">
-                    <thead>
+            // We have choosen a batch of 1000 because after that due to increased canvas size PDF generation starts creating issue by getting blank.
+            let per_page_max_rows = 1000, splitted_batch_number = 1;
+            for(let st_idx = 0; st_idx < json_data.length; st_idx += per_page_max_rows) {
+                let end_idx = Math.min(json_data.length, st_idx + per_page_max_rows);
+                let curr_batch_data = json_data.slice(st_idx, end_idx);
+                let table_html = "", table_body_html = "";
+                $.each(curr_batch_data, function(idx, row) {
+                    table_body_html += `
                         <tr style="text-align: center;">
-                            <th style="border: 1px solid black;">S. No.</th>
-                            <th style="border: 1px solid black;">Coupon Code</th>
-                            <th style="border: 1px solid black;">Validity(Days)</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        ${table_body_html}
-                    </tbody>
-                </table>`
-            let pdf_file_name = `${coupon_group_name.replace(/ /g, '_')}`+`_${validity}_days`+`.pdf`;
-            exportHTMLToPDF(table_html, pdf_file_name);
+                            <td style="border: 1px solid black;">${(splitted_batch_number-1)*per_page_max_rows + (idx+1)}</td>
+                            <td style="border: 1px solid black;">${row[0]}</td>
+                            <td style="border: 1px solid black;">${row[1]}</td>
+                        </tr>`
+                });
+                table_html = `
+                    <table style="min-width: 100%;">
+                        <thead>
+                            <tr style="text-align: center;">
+                                <th style="border: 1px solid black;">S. No.</th>
+                                <th style="border: 1px solid black;">Coupon Code</th>
+                                <th style="border: 1px solid black;">Validity(Days)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${table_body_html}
+                        </tbody>
+                    </table>`;
+                // When there is a possibility of multiple batch, then keep batch name in file name, otheriwse no need to complicate the name.
+                let pdf_file_name;
+                if(json_data.length/per_page_max_rows < 1) {
+                    pdf_file_name = `${coupon_group_name.replace(/ /g, '_')}`+`_${validity}_days`+`.pdf`;
+                } else {
+                    pdf_file_name = `${coupon_group_name.replace(/ /g, '_')}`+`_${validity}_days - Batch ${splitted_batch_number}`+`.pdf`;
+                }
+                await exportHTMLToPDF(table_html, pdf_file_name);
+                splitted_batch_number += 1;
+            }
+            $(btn_node).prop('disabled', false);
         } else {
             generateAlert(false, "Something went wrong");
         }
@@ -1070,7 +1086,7 @@ function downloadManualAllottedCouponByBatch(batch_id, validity, coupon_group_na
     });
 }
 
-function exportHTMLToPDF(table_html, pdf_file_name) {
+async function exportHTMLToPDF(table_html, pdf_file_name) {
     let pdf_data = {
         margin: 1,
         filename: pdf_file_name,
@@ -1078,7 +1094,7 @@ function exportHTMLToPDF(table_html, pdf_file_name) {
         jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' },
         pagebreak: {mode: 'avoid-all'}    // Added to fix issue in table at the end of every page.
     };
-    html2pdf().from(table_html).set(pdf_data).save();
+    return html2pdf().from(table_html).set(pdf_data).save();
 }
 
 function manualAllotCouponFormSubmit() {
