@@ -226,7 +226,7 @@
                         {% if r_data.get('whitelabel_priviledge_client') %}
                         <a id="phoneMenu" onclick="initiatePhone('{{ r_data['contact_no'] }}');ga.getAll()[0].send('event', 'Hyperlink - Phone', 'Click', 'Not a Lead');"><span class="tsN_leftIcons tsN_leftIC-5"></span><span  class="lang" key="contactus">Contact Us</span></a>
                         {% else %}
-                        <a id="phoneMenu" href="tel:+91-{{ r_data['contact_no'] }}"><span class="tsN_leftIcons tsN_leftIC-5"></span><span  class="lang" key="contactus">Contact Us</span></a>
+                        <a id="phoneMenu" onclick="initiatePhone('{{ r_data['contact_no'] }}')"><span class="tsN_leftIcons tsN_leftIC-5"></span><span  class="lang" key="contactus">Contact Us</span></a>
                         {% end %}
                         {% elif r_data.get('contact_email') %}
                         <a id="phoneMenu" href="mail:{{ r_data['contact_email'] }}"><span class="tsN_leftIcons tsN_leftIC-6"></span><span  class="lang" key="contactus">Contact Us</span></a>
@@ -807,17 +807,6 @@
             xhttp.send(data);
             // // Request End
         }
-
-        function initiatePhone(phone_no) {
-            let current_hour = new Date().getHours();
-            if (current_hour >= 10 && current_hour < 19) {
-                location.href = `tel:+91-${phone_no}`;
-            }
-            else {
-                $('#available_time').html('10am - 7pm');
-                $('#phone_no_available_time').modal('show');
-            }
-        }
     </script>
     {% end %}
     <script>
@@ -885,6 +874,9 @@
                 // Removing the HELP Section if any list item is not available.
                 if (!$('#help_section_footer ul li').length) {
                     $('#help_section_footer').remove();
+                }
+                if (api_response_data["show_whatsapp_contact"]) {
+                    $("#phoneMenu span:first").prop("class", "tsN_leftIcons tsN_leftIC-8")
                 }
             }
         }
@@ -987,6 +979,22 @@
                 return decodeURIComponent(vars[arg]);
             }
             return "";
+        }
+
+        function initiatePhone(phone_no) {
+            if (WHITELABEL_PRIVILEDGE_CLIENT) {
+                let current_hour = new Date().getHours();
+                if (current_hour <= 10 && current_hour > 19) {
+                    $('#available_time').html('10am - 7pm');
+                    $('#phone_no_available_time').modal('show');
+                    return;
+                }
+            }
+            if (JSON.parse($.cookie("client_features_status"))['show_whatsapp_contact']) {
+                window.open(`https://wa.me/+91${phone_no}`, '_blank');
+            } else {
+                location.href = `tel:+91-${phone_no}`;
+            }
         }
 
 		Moengage.add_user_attribute("last_viewed_url", window.location.href)

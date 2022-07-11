@@ -796,6 +796,11 @@
                 if (!$('#help_section_footer ul li').length) {
                     $('#help_section_footer').remove();
                 }
+                if (api_response_data["show_whatsapp_contact"]) {
+                    $("#phoneMenu i").prop("class", "fab fa-whatsapp")
+                    let contact_no = $("#phoneMenu").prop("href").split('-')[1];
+                    $("#phoneMenu").prop("href", `https://wa.me/+91${contact_no}`).prop("target", "_blank");
+                }
             }
         }
 

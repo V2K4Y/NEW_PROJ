@@ -7465,6 +7465,13 @@ class GenericHandler(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
+                    SELECT COUNT(1)
+                    FROM eg_whitelabel_client_meta
+                    WHERE client_id = $1 AND meta_key = $2 AND meta_value = $3;
+                    '''
+                response_ds['show_whatsapp_contact'] = await connection.fetchval(q, self.eg_hosttable_prefix, 'show_whatsapp_contact', '1') == 1
+
+                q = '''
                     SELECT meta_key, meta_value
                     FROM eg_whitelabel_client_features
                     WHERE client_id=$1 AND meta_key = ANY($2::TEXT[]);
