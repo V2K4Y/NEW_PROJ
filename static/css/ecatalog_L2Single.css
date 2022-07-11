@@ -634,7 +634,7 @@ font-size: 16px;
 
 .testSunlock_quesPaper {
 text-align: center;
-padding: 0 0 60px 0;
+padding: 0 0 10px 0;
 }
 .unlock_test {
 padding: 0;
@@ -1355,6 +1355,7 @@ cursor: pointer;
   color: #060814;
   font-family: 'Raleway-semibold';
   font-size: 36px;
+  margin-top: 0 !important;
 }
 .testSunlock_text {
   font-size: 23px;
