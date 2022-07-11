@@ -1231,7 +1231,7 @@ async def allotCouponsByReferralCode(self, connection, referrer_code, current_us
 
 
 def getSupportedCustomFieldsInUserSignUp(): 
-    supported_custom_fields = ['coaching_name', 'school_college_name', 'course_enrolled_for', 'qualification', 'dob', 'class_name', 'coaching_name', 'father_name', 'state', 'district', 'mother_name', 'referral_code', 'certificate_no', 'city', 'exam_category', 'referral_code', 'referrer_code', 'experience', 'parents_occupation']
+    supported_custom_fields = ['coaching_name', 'school_college_name', 'course_enrolled_for', 'qualification', 'dob', 'class_name', 'coaching_name', 'father_name', 'state', 'district', 'mother_name', 'referral_code', 'certificate_no', 'city', 'exam_category', 'referral_code', 'referrer_code', 'experience', 'parents_occupation','year_of_passing','stream_of_12th']
     return supported_custom_fields
 
 

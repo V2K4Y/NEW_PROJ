@@ -314,6 +314,18 @@
 												<option value="Others">Others</option>
 											</select>
 										</div>
+										<div class="form-group has-error" ng-if="client_configurations.enabled_myprepxl">
+											<input type="text" class="form-control" name="state" ng-model="$parent.state" placeholder="State Name*" required />
+										</div>
+										<div class="form-group has-error" ng-if="client_configurations.enabled_myprepxl">
+											<input type="text" class="form-control" name="city" ng-model="$parent.city" placeholder="City Name*" required />
+										</div>
+										<div class="form-group has-error" ng-if="client_configurations.enabled_myprepxl">
+											<input type="text" pattern="[0-9]{4}" class="form-control" name="year_of_passing" ng-model="$parent.year_of_passing" placeholder="Year Of Passing*" required />
+										</div>
+										<div class="form-group has-error" ng-if="client_configurations.enabled_myprepxl">
+											<input type="text" class="form-control" name="stream_of_12th" ng-model="$parent.stream_of_12th" placeholder="Stream Of 12th*" required />
+										</div>
 										<div class="form-group" ng-if="is_priveledged_client">
 											<p style="font-size:12px; text-align: justify;">By clicking Sign Up, you agree to our <a href="https://edugorilla.com/terms-and-conditions/" target="_blank">Terms &amp; Conditions</a>, and <a href="https://edugorilla.com/privacy-policy-2/" target="_blank">Data Policy</a>. You may receive SMS notifications from us and can opt-out at any time.</p>
 										</div>

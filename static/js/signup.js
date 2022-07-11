@@ -33,7 +33,8 @@
 			"enabled_ambitiousbaba": $scope.hostName === "exam.ambitiousbaba.com",
 			"enabled_pathprism": $scope.hostName === "pathprism.in",
 			"enabled_examgoogle": $scope.hostName === "examgoogle.in",
-			"enabled_iamnotfailed": $scope.hostName === "iamnotfailed.com"
+			"enabled_iamnotfailed": $scope.hostName === "iamnotfailed.com",
+			"enabled_myprepxl": $scope.hostName === "myprepxl.com"
 		}	
 		
         $scope.hide_text = ["app.onlinepcmb.com", "testseries.iitianschoice.com", "testseries.gameacademy.in"].includes($scope.hostName);
@@ -315,6 +316,15 @@
 			if ($scope.client_configurations.enable_testseries_collegedunia) {
 				custom_fields_data = {
 					city: $("select[name=city] option:selected").text()
+				}
+				signup_data.custom_fields = custom_fields_data;
+			}
+			if ($scope.client_configurations.enabled_myprepxl) {
+				custom_fields_data = {
+					state: $scope.state,
+					city: $scope.city,
+					year_of_passing: $scope.year_of_passing,
+					stream_of_12th: $scope.stream_of_12th
 				}
 				signup_data.custom_fields = custom_fields_data;
 			}
