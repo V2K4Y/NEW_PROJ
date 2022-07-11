@@ -4734,3 +4734,17 @@ div.our-partners > a > span {
         transform: scale(1.25);
     }
 }
+
+.fa-whatsapp  {
+    color: #fff;
+    background:
+        linear-gradient(#25d366,#25d366) 14% 84%/16% 16% no-repeat,
+        radial-gradient(#25d366 58%,transparent 0);
+    color: #fff;
+    border-radius: 50%;
+    height: 23px;
+    width: 23px;
+    line-height: 24px;
+    text-align: center;
+    font-size: 12px;
+}

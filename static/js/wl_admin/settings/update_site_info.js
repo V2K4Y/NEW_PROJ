@@ -67,6 +67,7 @@ function sendCompanyDetails() {
         return;
     }
     let formData = new FormData($('#form_1')[0]);
+    formData.append('show_whatsapp_contact', $("input[name=show_whatsapp_contact]").val());
     if (header_logo_redirect_url == '') {
         formData.set('header_logo_redirect_url', '/')
     }
@@ -99,6 +100,8 @@ function resetCompanyDetails() {
             if(value.trim() && $(`#${key}`)[0].type != 'file') {
                 if (key == 'header_logo_redirect_url' && value == '/'){
                     $(`#${key}`).val('');
+                } else if (key == 'show_whatsapp_contact' && value == '1') {
+                    $("input[name=show_whatsapp_contact]").prop('checked', true).val(value);
                 } else {
                     $(`#${key}`).val(value);
                 }
@@ -539,5 +542,13 @@ function changeInputBorderColorByValidatingDomain(elem_id) {
     } else {
         $(`#${elem_id}`).css('border-color', 'red');
         return false;
+    }
+}
+
+function toggleWhatsappChatAndStandardCalling(element) {
+    if ($(element).prop('checked')) {
+        $(element).val(1);
+    } else {
+        $(element).val(0);
     }
 }
