@@ -290,7 +290,6 @@
 		</div>
 	</div>
 	<div class="row testSunlock" id="no_pack_msg" style="display: none;">
-		<div id="unlockTest"></div>
 		<div class="col-xs-12 col-sm-12 col-md-12 testSunlock_quesPaper unlock_test" ng-if="pk">
 			<div ng-if="ajaxLoadingPk && !noPackMsg">
 				<h2 class="text-primary text-center" ng-bind='vernacularStaticTextContent["more_text_block"][3]'></h2>
@@ -307,7 +306,7 @@
 		<div class="container">
 			<div class="row">
 				<div class="col-sm-12 col-md-12 testSunlock_quesPaper">
-					<h3 class="testSunlock_heading">{{!vernacularStaticTextContent["heading_text_1"]}}<span ng-bind="'on ' + max_discount() +'% Discount'" ng-if="max_discount() > 0 && host_name != 'testseries.gameacademy.in'"></span></h3>
+					<h3 id="unlockTest" class="testSunlock_heading">{{!vernacularStaticTextContent["heading_text_1"]}}<span ng-bind="'on ' + max_discount() +'% Discount'" ng-if="max_discount() > 0 && host_name != 'testseries.gameacademy.in'"></span></h3>
 					<p class="testSunlock_text" ng-bind='vernacularStaticTextContent["heading_1_para"]'></p>
 				</div>
 			</div>
