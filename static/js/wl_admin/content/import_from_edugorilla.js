@@ -197,7 +197,7 @@ function verifySelectionsConfirmSubmit() {
         // Update the modal text
         if (data.check_stat[0] == -1) {
             $('#optional_yyzz').hide();
-            $('#xxyy').html("all the EduGorilla hosted exams");
+            $('#xxyy').html("all the exams from Database");
         } else {
             $('#optional_yyzz').show();
             $('#xxyy').html(last_btn_name);
