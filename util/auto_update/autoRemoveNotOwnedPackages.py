@@ -927,6 +927,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *premium_packages
             ]
         },
+        # onlinetest.vmastermindkids.co.in
+        827 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages
+            ]
+        },
         # jobsaddainstitute.com
         833 : {
             'allow_only_owned_packs': True,
