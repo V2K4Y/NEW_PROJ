@@ -37,7 +37,7 @@ CRON_START_DATE = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
 REPRO_API_URL = 'https://works.reproindialtd.com/api'
 VENDOR_ID_REPRO = 'V1100819'
 PARTNER_ID_REPRO = '-477-00'
-REPRO_ORDER_LOCATION = 'M69'
+REPRO_ORDER_LOCATION = 'POD.DROPSHIP.1100140121'
 SHIPPED_STATUS_CODE = 4
 
 def generatePdfInvoice(order_data, pdf_file_path):
@@ -356,7 +356,7 @@ async def createOrders(pool, create_order_ids, REPRO_API_TOKEN):
                     "uniqueKey": "%s%s" % (order_data['txnid'], PARTNER_ID_REPRO),
                     "order_no": "%s%s" % (order_data['txnid'], PARTNER_ID_REPRO),
                     "order_type": "Prepaid",
-                    "payment_type": order_data['gateway_type'],
+                    "payment_type": "NCOD",
                     "status": "Confirmed",
                     "hold_status": "no",
                     "address_verified": "yes",
