@@ -31,15 +31,16 @@
             </video>`;
         setTimeout(function () {
             //using higher index z-index:10 to place the img on the top of plyr and video.
-            let html = `
-                <div class="container" style="position: absolute;top: 0.2%;left: 0.2%;z-index:10;">
-                    <div class="row">
-                        <div class="col-4 col-sm-4 col-md-3 col-lg-2 col-xl-2">
-                            <img src="${digest.logo_url}"  id="header_logo_img" class="img-fluid" alt="logo_img"/>
-                        </div>
+            let html_div = document.createElement("div");
+            html_div.className = "container";
+            html_div.style = "position: absolute;top: 0.2%;left: 0.2%;z-index:10;"
+            html_div.innerHTML = `
+                <div class="row">
+                    <div class="col-4 col-sm-4 col-md-3 col-lg-2 col-xl-2">
+                        <img src="${digest.logo_url}" id="header_logo_img" class="img-fluid" alt="logo_img"/>
                     </div>
                 </div>`;
-            document.getElementsByClassName('plyr__controls')[0].outerHTML += (html);
+            document.getElementsByClassName('plyr__video-wrapper')[0].appendChild(html_div);
             let logo_src_extension = document.getElementById('header_logo_img').src.split('.').slice(-1)[0];
             if(logo_src_extension === 'png') {
                 document.getElementById('header_logo_img').style.filter = "invert(50%)";
