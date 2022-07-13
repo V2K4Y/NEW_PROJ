@@ -3058,6 +3058,16 @@ class UserProfileHandler(BaseHandler):
                     ds_sms_cred_and_templates = escape.json_decode(db_result_sms_service_data)
                     if ds_sms_cred_and_templates['sms_template_ids'].get('1'):
                         allow_user_to_update_phone_no = True
+
+                q = '''
+                    SELECT COUNT(1)
+                    FROM eg_live_class_courses AS LCC
+                    INNER JOIN eg_whitelabel_client_features AS WCF ON WCF.client_id = LCC.origin_wl_id
+                    INNER JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID
+                    WHERE LCC.origin_wl_id = $1 AND PT.user_id = $2 AND WCF.meta_key = $3;
+                    ''' % self.eg_hosttable_prefix
+                live_class_course_purchased = bool(await connection.fetchval(q, self.eg_hosttable_prefix, self.current_user, 'ft_allow_live_classes'))
+
             city_or_district_name = meta_dictionary['district'] if meta_dictionary.get('district') else meta_dictionary['city']
             # Make sure that the order of 'coi_exam_name_enriched' is same as that of 'coi_raw' because the sequence of 'coi_raw' is same as that of user's latest made selecttions and hence needs to be preserved.
             if coi_exam_name_enriched:
@@ -3074,7 +3084,8 @@ class UserProfileHandler(BaseHandler):
                 'referral_code': meta_dictionary.get('referral_code'),
                 'user_test_report_download_option': user_test_report_download_option,
                 'allow_user_to_update_phone_no' : allow_user_to_update_phone_no,
-                'alloted_coupon_data': alloted_coupon_data
+                'alloted_coupon_data': alloted_coupon_data,
+                'live_class_course_purchased': live_class_course_purchased
             }
             self.write_api_response(response_ds)
 
@@ -7565,14 +7576,6 @@ class GenericHandler(BaseHandler):
                     # the key is only present when the feature is enabled
                     response_ds[row['meta_key']] = True
 
-                if response_ds['ft_allow_live_classes']:
-                    q = '''
-                        SELECT COUNT(1)
-                        FROM eg_live_class_courses AS LCC
-                        INNER JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID
-                        WHERE PT.user_id = $1 AND LCC.origin_wl_id = $2 AND LCC.active;
-                        ''' % self.eg_hosttable_prefix
-                    response_ds['ft_allow_live_classes'] = await connection.fetchval(q, self.current_user, self.eg_hosttable_prefix) > 0
             return self.write_api_response(response_ds)
 
         elif action == 'get_support_team_working_hours':

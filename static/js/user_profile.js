@@ -88,6 +88,7 @@
         $scope.show_l2 = false;
         $scope.show_l2_div = false;
         $scope.users_test_report_download = false;
+        $scope.live_class_course_purchased = false;
         $scope.show_prep = false;
         $scope.selectedL0 = 0;
         $scope.selectedTags = [];
@@ -98,7 +99,6 @@
         $scope.msg_for_chnage = "";
         $scope.add_phone_no_error = "";
         $scope.alloted_coupon_data = null;
-        $scope.is_live_class_enabled = false;
         $scope.show_refer_and_earn = false;
 
         $scope.load = function(){
@@ -106,12 +106,6 @@
             getVernacularTextContent(getLanguageCode())
             $scope.getAttemptedExams(0);
             $scope.getLiveData();
-            let cookie_data = JSON.parse(getCookieValueByName('client_features_status'))
-            if (cookie_data !== null) {
-                if (cookie_data['ft_allow_live_classes']) {
-                    $scope.is_live_class_enabled = true;
-                }
-            }
         }
         $scope.loader = function(){
             $scope.rot_v = $scope.rot_s= 0;
@@ -430,6 +424,7 @@
                     $scope.referral_code = $scope.userData.referral_code;
                     $scope.updated_image = $scope.userData.profile_image;
                     $scope.users_test_report_download = $scope.userData.user_test_report_download_option;
+                    $scope.live_class_course_purchased = $scope.userData.live_class_course_purchased;
                     if ($scope.userData.alloted_coupon_data) {
                         $scope.alloted_coupon_data = $scope.userData.alloted_coupon_data;
                     }
