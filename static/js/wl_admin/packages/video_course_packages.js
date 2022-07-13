@@ -1889,7 +1889,7 @@ function playRecordedVideo(html_play_button_node, video_id_or_live_class_schedul
                             </div>
                         </div>
                     </div>`;
-                $('.plyr__controls').after(html);
+                $('.plyr__video-wrapper').after(html);
                 let logo_src_extension = $('#logo_img')[0].src.split('.').slice(-1)[0];
                 if(logo_src_extension === 'png') {
                     $('#logo_img').css('filter','invert(50%)');
