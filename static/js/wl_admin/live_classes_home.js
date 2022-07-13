@@ -6,17 +6,27 @@ const CONST_HOUR = CONST_MIN * 60;
 const CONST_DAY = CONST_HOUR * 24;
 
 let VIDEO_PLAYER_INSTANCE = null;
-
+let TEMP_DROPBOX_UPLOAD_CONFIG = null;
+let LANGUAGE_JSON = null;
 window.onload = init;
 
 function init() {
     showScheduleNewClassCard();
-    showUpdateScheduledClassesCard();
+    resetExistingCoursesFilters();
+    $.getJSON('/static/json/languages_map.json', function(json_data) {
+        let lang_map = {};
+        LANGUAGE_JSON = json_data;
+        for(let key in json_data) {
+            lang_map[key] = json_data[key]['fullname'];
+        }
+        updateLanguage(lang_map);
+    });
+    $("input[name=start_date], input[name=end_date]").prop('min', `${new Date().toISOString().split('T')[0]}`);
 }
 
 function showScheduleNewClassCard() {
     // Update the user batch dropdown
-    updateUserBatchDetailsDropdown();
+    updateNextTaxonomyDropdownLevels("new_course_target", -1, null);
     // For Android WebView we don't support recording
     if (!IS_ANDROID_WEBVIEW) {
         // Check if recording switch has to be shown in UI, then show the card accordingly
@@ -43,160 +53,6 @@ function showScheduleNewClassCard() {
     }
 }
 
-function updateUserBatchDetailsDropdown() {
-    let url = "/api/v1/wl_admin/classroom_assist/groups?action=grp_get";
-    $.get(url, function (resp) {
-        if (resp.status) {
-            let batches_data = resp.result.data, html = ``;
-            $.each(batches_data, function (_, node) {
-                html += `<option value="${node[0]}">${node[1]}</option>`;
-            });
-            let form_node = $("#card_live_classes form");
-            form_node.find("select[name='user_batch']").html(html);
-            form_node.find("select[name='user_batch']")[0].selectedIndex = -1;
-        } else {
-            alert(resp.msg);
-        }
-    }).fail(function () {
-        alert("Server side error");
-    });
-}
-
-function showUpdateScheduledClassesCard(page_id = 1) {
-    let url = "/wl_admin/live_classes";
-    let request_ds = {
-        action: 'get_scheduled_classes_data',
-        page_id: `${page_id}`
-    }
-    $.post(url, request_ds, function (resp) {
-        if (resp.status) {
-            let pagination_html = "", schedule_class_html = "";
-            let json_data = resp.result.data
-            if (json_data['count'] > 0) {
-                schedule_class_html = getScheduledClassesDataHTML(json_data['scheduled_live_classes_data'], page_id);
-                let no_of_pages = Math.ceil(json_data['count'] / json_data['max_row_per_page']);
-                if (no_of_pages > 1) {                                                               // Show pagination only if number of pages is greater than 1
-                    let pages_with_pagination = getPaginationArrayWithDots(page_id, no_of_pages);
-                    $.each(pages_with_pagination, function (_, data) {
-                        if (isNaN(data)) {
-                            pagination_html += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
-                        } else {
-                            pagination_html += `
-                                <li onclick="showUpdateScheduledClassesCard(${data});" class="page-item ${(page_id == data) ? 'active' : ''}">
-                                    <a class="page-link">${data}</a>
-                                </li>`;
-                        }
-                    });
-                    pagination_html = `
-                        <div class="row justify-content-center">
-                            <nav aria-label="...">
-                                <ul class="pagination justify-content-center" style="margin: auto;">
-                                    ${pagination_html}
-                                </ul>
-                            </nav>
-                        </div>`;
-                }
-            } else {
-                schedule_class_html = '<center><h4 class="text-danger">No classes scheduled till now</h4></center>';
-            }
-            $("#table_scheduled_classes").html(schedule_class_html);
-            $('#card_scheduled_classes .card-footer').html(pagination_html);
-            $("#card_scheduled_classes").fadeIn();
-            $('[data-toggle="tooltip"]').tooltip({ trigger: "hover" });               // Enable tooltips in general
-            $('[data-toggle="tooltip"]').on('click', function () {                  // Hide the tooltip once the user has clicked on it. This is needed because once the user has clicks, a file-upload window opens, and the tooltip remains visible during that period, which doesn't looks good.
-                $(this).tooltip('hide')
-            });
-        } else {
-            alert(resp.msg);
-        }
-    }).fail(function () {
-        alert("Server side error");
-    });
-}
-
-function getScheduledClassesDataHTML(dataset, page_id) {
-    let html = "";
-    if (dataset.length > 0) {
-        $.each(dataset, function (idx, row) {
-            `
-            "row" DS is an array having below indexes:
-                0: schedule id
-                1: lecture_name
-                2: meeting_scheduled_date
-                3: duration_minutes
-                4: batch_name
-                5: date_created
-                6: dropbox_video_available
-                7: recording_enabled
-                8: is_schedule_active
-                9: user_name
-                10: recording_type
-            `
-            let html_recording_and_delete_button = "";
-            let schedule_action_btn = "";
-            if (row[7]) {
-                // Control here implies that this schedule had recording option enabled
-                if (row[6]) {
-                    // Control here implies that there is already a recording available for this class
-                    html_recording_and_delete_button = `
-                        &nbsp;&nbsp;<i class="fa fa-lg fa-play-circle" style="cursor: pointer; font-weight: bold; color: #2196f3" data-toggle="tooltip" data-original-title="Play ${row[10] === 1 ? "screen" : "camera"} recorded video" onclick="playLiveClassRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')"></i>
-                        &nbsp;&nbsp;<i class="fa fa-lg fa-trash-o" style="cursor: pointer; font-weight: bold; color: #ff0000" data-toggle="tooltip" data-original-title="Delete recorded video" onclick="deleteRecordedVideo($(this), ${row[0]})"></i>`;
-                } else {
-                    // We will only show red dot in HTML, for classes which have not expired. Otherwise it can confuse users that a live class is going on.
-                    if (row[8]) {
-                        html_recording_and_delete_button = `&nbsp;&nbsp;<i class="fa fa-circle" style="font-weight: bold; color: red" data-toggle="tooltip" data-original-title="${row[10] === 1 ? "Screen recording" : "Camera recording"} is enabled for this schedule"></i>`;
-                    }
-                }
-            }
-            if (row[8]) {
-                schedule_action_btn = `
-                    <button class="btn btn-sm btn-primary" type="button" onclick="openScheduledClass(${row[0]}, ${row[10]})">
-                        <i class="fa fa-dot-circle-o"></i> <span>Start Now</span>
-                    </button>`
-            } else {
-                schedule_action_btn = `
-                    <button class="btn btn-sm btn-success" type="button" onclick="getAttendeeStudentData(${row[0]}, '${row[1]}')">
-                        <i class="fa fa-users"></i> <span>Attendees Details</span>
-                    </button>`
-            }
-            html += `
-                <tr>
-                    <td>${idx + 1 + (page_id - 1) * 20}</td>
-                    <td style="padding-top:25px;">
-                        <b>${row[1]}</b><span>${html_recording_and_delete_button}</span>
-                        <p>(${row[9]})</p>
-                    </td>
-                    <td>${showFormattedDate(row[2], true)}</td>
-                    <td>${row[3] ? row[3] + (" minute" + (row[3] <= 1 ? "" : "s")) : '-'}</td>
-                    <td>${row[4] ? row[4] : '-'}</td>
-                    <td>
-                        <div>${showFormattedDate(row[5])}</div>
-                        <div class="small text-muted">${getTimeDifference(row[5])}</div>
-                    </td>
-                    <td>
-                        ${schedule_action_btn}
-                    </td>
-                </tr>`
-        });
-        html = `
-            <table class="table table-responsive-sm table-bordered animated fadeIn" style="text-align: center;">
-                <thead class="thead-light">
-                    <tr>
-                        <th>#</th>
-                        <th>Lecture Name</th>
-                        <th>Start Date</th>
-                        <th>Duration</th>
-                        <th>Classroom</th>
-                        <th>Date Created</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>${html}</tbody>
-            </table>`;
-    }
-    return html;
-};
-
 function getAttendeeStudentData(live_class_schedule_id, lecture_name){
     let url = "/wl_admin/live_classes";
     let request_ds = {
@@ -216,6 +72,7 @@ function getAttendeeStudentData(live_class_schedule_id, lecture_name){
             $('#modal_student_details .modal-body .container').html(html);
             $('#modal_student_details .modal-title').html(`Lecture Name: ${lecture_name}`);
             $('#modal_student_details').modal();
+            $('#modal_existing_classes_in_selected_course').modal('hide');
         } else {
             generateAlert(false, response.msg);
         }
@@ -366,7 +223,7 @@ function openLiveClass(opening_prescheduled = false, live_class_schedule_id = nu
     });
 }
 
-function scheduleForLaterSubmitBtnHandler(btn_node) {
+function scheduleForLaterSubmitBtnHandler(btn_node, course_id) {
     let form_node = $("#card_live_classes form");
     if (!form_node[0].checkValidity()) {
         form_node.find(':submit').click();
@@ -383,22 +240,25 @@ function scheduleForLaterSubmitBtnHandler(btn_node) {
         user_batch_id: form_node.find("select[name='user_batch']").val(),
         schedule_date: form_node.find("input[name='schedule_date']").val() + "+0530",
         duration_minutes: form_node.find("input[name='duration_minutes']").val(),
+        course_id: course_id
     }
     if (form_node.find("input[name='checkbox_enable_recording']").is(':checked')) {
         // This is an optional argument in back-end, and decision is made according to its presence. Hence we add it conditionally.
         request_ds['recording_enabled'] = 1;
         request_ds['recording_type'] = form_node.find("input[name='recording_type']:checked").val();
     }
+    if (form_node.find("select[name='subject_id']").val()) {
+        request_ds['subject_id'] = form_node.find("select[name='subject_id']").val();
+    }
 
     $.post(url, request_ds, function (resp) {
         if (resp.status) {
-            showUpdateScheduledClassesCard();
+            // showUpdateScheduledClassesCard();
             // This is a special case in which we are enabling button only for success cases,
             // as this API call has a very small rate-limit.
             $(btn_node).prop("disabled", false);
             // Empty the pre-filled fields
             form_node.find("input[name='lecture_name']").val("");
-            form_node.find("select[name='user_batch']")[0].selectedIndex = -1;
             form_node.find("input[name='schedule_date']").val("");
             form_node.find("input[name='duration_minutes']").val("");
             form_node.find("input[name='checkbox_schedule_for_later']").click();
@@ -406,6 +266,7 @@ function scheduleForLaterSubmitBtnHandler(btn_node) {
             if (form_node.find("input[name='checkbox_enable_recording']").is(':checked')) {
                 form_node.find("input[name='checkbox_enable_recording']").click();
             }
+            showAndScheduleLiveClasses(btn_node, course_id, '', 1, false);
         } else {
             alert(resp.msg);
         }
@@ -464,6 +325,7 @@ function playLiveClassRecordedVideo(html_play_button_node, live_class_schedule_i
             $("#video_player_modal .modal-dialog").css("max-width", "60%");
         }
         $('#video_player_modal').modal("show");
+        $('#modal_existing_classes_in_selected_course').modal('hide');
     }
     // Start load animation
     toggleLoadAnimation(document.getElementById("card_scheduled_classes"), "on");
@@ -609,10 +471,1052 @@ function generateAlert(status, msg) {
     $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
 }
 
+function updateNextTaxonomyDropdownLevels(id_prefix, selected_level, selected_level_value) {
+    function cascadeClear() {
+        // In case any dropdown is updated, this call the concerned update, and clears the subsequent selections.
+        for (let temp_level = 0; temp_level <= 2; temp_level++) {
+            if (temp_level > selected_level + 1) {
+                $(`#${id_prefix}_L${temp_level}`).html('').prop('disabled', true);
+            }
+        }
+    }
+
+    let url = `/admin/updateAjaxL${selected_level + 1}?L${selected_level}_id=${selected_level_value}`;
+    let html = '';
+    $.getJSON(url, function (data) {
+        $.each(data, function (_, value) {
+            html += `<option value="${value[0]}">${value[1]}</option>`;
+        });
+        $(`#${id_prefix}_L${selected_level + 1}`).prop('disabled', false).html(html);
+        $(`#${id_prefix}_L${selected_level + 1}`)[0].selectedIndex = -1;
+        cascadeClear();
+    });
+}
+
+function showImagePreview(input_object) {
+    // This function update the "preview_container" to show the uploaded image
+    function getPreviewImageHTML(img_src) {
+        let html = `
+            <div class="row">
+                <div class="col-md-12">
+                    <img class="img-responsive" src="${img_src}" style="max-width: 100%;"/>
+                    <button class="btn btn-sm btn-warning" type="button" onclick="resetUploadedImage('${input_object.name}')">Change Image</button>
+                </div>
+            </div>`;
+        return html;
+    }
+
+    let file = null;
+    if (file = input_object.files[0]) {
+        let reader = new FileReader();
+        reader.onload = function (e) {
+            let html = getPreviewImageHTML(e.target.result);
+            let preview_container = getInputPreviewContainerByName(input_object.name);
+            preview_container.html(html);                           // Update preview container HTML
+            $(input_object).parent().fadeOut(400, function () {      // Fade out upolad input container
+                preview_container.fadeIn();                         // Fade in preview container
+            });
+        };
+        reader.readAsDataURL(file);
+    }
+}
+
+function addNewSubjectRow(element) {
+    let table_body = $("#subjects_table tbody");
+    let table_row_last_idx = table_body.find('tr').length + 1;
+    let new_table_row_html = `
+        <tr>
+            <td>${table_row_last_idx}</td>
+            <td><input class="form-control" type="text" name="subject_name_${table_row_last_idx}" required></td>
+            <td><input class="form-control" type="text" name="teacher_name_${table_row_last_idx}" required></td>
+        </tr>`;
+    table_body.append(new_table_row_html);
+    $("#total_subjects_count").val(parseInt($("#total_subjects_count").val()) + 1);
+}
+
+function removeSubjectRowFromTable(element) {
+    let table_body = $("#subjects_table tbody");
+    let table_row_last_idx = table_body.find('tr').length;
+    if (table_row_last_idx === 1) {
+        return false;
+    }
+    $('#subjects_table tbody tr:last').remove();
+    $("#total_subjects_count").val(parseInt($("#total_subjects_count").val()) - 1);
+}
+
+function resetUploadedImage(input_object_name) {
+    let input_object = $(`input[name="${input_object_name}"]`);
+    input_object.prop('required', true);                            // We add "required" because if offer type 2 was used, then "required" attribute is removed because we are generating image automatically
+    let preview_container = getInputPreviewContainerByName(input_object_name);
+    preview_container.fadeOut(400, function () {                     // Fade out preview container
+        preview_container.html('');                                 // Empty preview container HTML
+        input_object.val('');                                       // Delete the original file in input container
+        input_object.parent().fadeIn();                             // Fade in input container
+    });
+}
+
+function calculateDurationOfCourse() {
+    let start_date = $('input[name=start_date]').val();
+    let end_date = $('input[name=end_date]').val();
+    if (!start_date || !end_date) {
+        return false;
+    }
+    let start_date_obj =  new Date(start_date);
+    let end_date_obj = new Date(end_date);
+    if (start_date_obj >= end_date_obj) {
+        alert(`Please select end date of course later than ${start_date}`);
+        end_date = $('input[name=end_date]').val('');
+        return false;
+    }
+    let total_days = (end_date_obj - start_date_obj) / CONST_DAY;
+    let days = 0, years = 0, months = 0;
+
+    while(total_days) {
+        if(total_days >= 365){
+            years++;
+            total_days -= 365;
+        }else if(total_days >= 30) {
+            months++;
+            total_days -= 30;
+        }else {
+            days++;
+            total_days--;
+        }
+    };
+
+    if (years) {
+        $('#total_duration').html(`${years} years ${months} months ${days} days`);
+    } else if (months) {
+        $('#total_duration').html(`${months} months ${days} days`);
+    } else if (days) {
+        $('#total_duration').html(`${days + 1} days`);
+    }
+}
+
+function getInputPreviewContainerByName(input_object_name) {
+    // Function to return the preview container of the input object. This preview container is placed inside the parent of parent where the
+    // "input_object_name" resides. In case this convention changes, only this function needs to be modified.
+    return $(`input[name="${input_object_name}"]`).parent().parent().find('.preview_image_container');
+}
+
+function submitCourseDetails(btn_node) {
+    $(btn_node).prop('disabled', true);
+    let form_node = $("#form_create_live_class_course");
+    let orig_price = parseFloat(form_node.find("input[name='original_price']").val());
+    let curr_price = parseFloat(form_node.find("input[name='current_price']").val());
+    form_node.find("input[name='original_price']").attr("min", curr_price);
+    form_node.find("input[name='current_price']").attr("max", orig_price);
+    if (!form_node[0].checkValidity()) {
+        form_node.find(':submit').click();
+        $(btn_node).prop('disabled', false);
+        return;
+    }
+    let form_data = new FormData(form_node[0]);
+    form_data.append('total_subjects_count', $("#total_subjects_count").val());
+    form_data.append('enable_disable_subjects', $("input[name=enable_disable_subjects]").val());
+    form_data.append('action','add_new_live_class_course');
+
+    let url = "/wl_admin/live_classes";
+    $.ajax({
+        url: url,
+        type: "POST",
+        data: form_data,
+        contentType: false,
+        processData: false,
+        success: function (response) {
+            if (response.status) {
+                resetExistingCoursesFilters();
+                alert("Successfully updated!");
+            } else {
+                alert(response.msg);
+            }
+        },
+        error: function () {
+            alert("Server side error");
+        }
+    }).always(function () {
+        // Enable the disabled button
+        $(btn_node).attr("disabled", false);
+        // Hide the tooltip after click as it doesnt gets hidden automatically until clicking on it again
+        $(btn_node).tooltip("hide");
+    });
+
+}
+
+function updateExistingCoursesCard(page_id) {
+    let selcted_l0_id = $(`#existing_courses_L0 option:selected`).val();
+    let selcted_l1_id = $(`#existing_courses_L1 option:selected`).val();
+    let selcted_l2_id = $(`#existing_courses_L2 option:selected`).val();
+    let exam_filter_level = selcted_l2_id ? 2 : (selcted_l1_id ? 1 : (selcted_l0_id ? 0 : null));
+    let exam_filter_level_id = selcted_l2_id ? selcted_l2_id : (selcted_l1_id ? selcted_l1_id : selcted_l0_id);
+    let course_name = $("#card_existing_courses input[name='course_name']").val().trim();
+    let request_ds = {
+        'action': 'get_existing_courses',
+        'page_id': page_id
+    }
+
+    // Adding optional filters in DS
+    if (exam_filter_level !== null) {
+        request_ds['exam_filter_level'] = exam_filter_level;
+        request_ds['exam_filter_level_id'] = exam_filter_level_id;
+    }
+    if (course_name) {
+        request_ds['course_name'] = course_name;
+    }
+
+    let url = "/wl_admin/live_classes";
+    $.post(url, request_ds, function (resp) {
+        if (resp.status) {
+            let html_pagiation = "", html_existing_courses = "";
+            let json_data = resp.result.data;
+            if (json_data['count'] > 0) {
+                html_existing_courses = getExistingCoursesHTML(json_data['courses_data'], json_data['max_row_per_page'], page_id);
+                html_pagiation = getPaginationHTML(json_data['count'], json_data['max_row_per_page'], page_id, "updateExistingCoursesCard");
+            } else {
+                html_existing_courses = `
+                    <div class="text-center">
+                        <div class="text-muted">
+                            No course created
+                        </div>
+                        <div>
+                            <i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i>
+                        </div>
+                    </div>`;
+            }
+            let html = `<div class="mt-4">${html_existing_courses}</div>`;
+            if (html_pagiation) {
+                html += `<div class="mt-1">${html_pagiation}</div>`
+            }
+            $("#table_existing_classes").html(html);        // Add HTML to DOM
+            $('[data-toggle="tooltip"]').tooltip();         // Enable the tooltip present in the HTML
+            $("#card_existing_courses").fadeIn();           // Fade in the card
+        } else {
+            alert(resp.msg);
+        }
+    }).fail(function () {
+        alert("Server side error");
+    });
+}
+
+function resetExistingCoursesFilters() {
+    if ($("input[name=enable_disable_subjects]").prop('checked')){
+        $("#subjects_table input").prop('required', false);
+        let table_body =  $("#subjects_table tbody tr");
+        let subject_table_row_count = table_body.length;
+        if (subject_table_row_count > 1) {
+            table_body.slice(1 - subject_table_row_count).remove();
+        }
+    }
+    updateNextTaxonomyDropdownLevels("existing_courses", -1, null);
+    $("#card_existing_courses input[name='course_name'], input[name=course_image_mobile]").val("");
+    $('#form_create_live_class_course').trigger("reset");
+    $('input[name=course_image_mobile]').parent().show();
+    $('.preview_image_container').hide();
+    $('#total_duration').html('0 days');
+    $("#subjects_table").parent().hide();
+    $("#subjects_table input").prop('required', false);
+    updateNextTaxonomyDropdownLevels("new_course_target", -1, null);
+    updateExistingCoursesCard(1);
+}
+
+function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_page) {
+    let html = "";
+    if (dataset.length > 0) {
+        $.each(dataset, function (idx, row) {
+            `
+            "row" DS is an array having below indexes:
+                0: id
+                1: course_name
+                2: orig_price
+                3: curr_price
+                4: active
+                5: exam_name
+                6: exam_url
+                7: date_created
+                8: course_banner_url
+                9: demo_video_thumbnail_preview_url
+                10: lang_code
+            `
+            let lang_code = row[10].toString();
+            let html_img = '';
+            if (row[9]) {
+                html_img = `<img src="${row[9]}" name="video_thumbnail_${row[0]}" style="max-width: 9em; cursor: pointer;" onclick="playRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')" title="Click to play video" thumbnail_video_id="${row[0]}"/>`;
+            }
+            html += `
+
+            <tr id="tr_existing_course_id_${row[0]}">
+                    <td>${idx + 1 + (current_selected_page - 1) * max_entries_per_page}</td>
+                    <td>
+                        <input class="form-control" type="text" name="course_name" value="${row[1]}" title="${row[1]}" required disabled>
+                    </td>
+                    <td>
+                    <span class="lang_style" title="${LANGUAGE_JSON[lang_code]['fullname']}">${LANGUAGE_JSON[lang_code]['symbol']}</span>
+                    </td>
+                    <td>
+                        <input class="form-control" type="number" name="orig_price" min="1" value="${row[2]}" step="0.01" required disabled>
+                    </td>
+                    <td>
+                        <input class="form-control" type="number" name="curr_price" min="1" value="${row[3]}" step="0.01" required disabled>
+                    </td>
+                    <td><input type="checkbox" name="active" value="1" ${row[4] ? "checked" : ""} disabled></td>
+                    <td>
+                        <img src="${row[8]}" class="course_banner_img" height="50" width="80">
+                        <div class="upload_btn_wrapper" style="display: none;">
+                            <button class="btn_upload_files btn"><i class="fa fa-upload fa-lg" aria-hidden="true"></i></button>
+                            <input type="file" onchange="loadUploadedImageFile(event, ${row[0]}, 'new_selected_img')" accept="image/png, image/jpg, image/jpeg">
+                        </div>
+                        </br>
+                        <img class="pt-2" name="new_selected_img_${row[0]}" style="max-height: 120px; max-width: 120px; display:none;" />
+                    </td>
+                    <td>
+                        <div class="mb-3" id="add_input_fields_${row[0]}" style="display:none;"></div>
+                        <div class="d-flex justify-content-center" style="display:${row[9] ? 'none !important': 'block'}">
+                            <button class="btn btn-sm btn-success btn_add_file" type="button" name="btn_add_input_field_${row[0]}" onclick="addInputFeild(this, ${row[0]})" style="border-radius:50%"><i class="fa fa-plus"></i></button>
+                            <button class="btn btn-sm btn-success mr-3"  type="button" name="btn_submit_demo_video_${row[0]}" onclick="finalizeTempUploadedDemoVideo(this, ${row[0]})" title="Click to save the added file." style="border-radius:50%; display:none;" disabled><i class="fa fa-check"></i></button>
+                            <button class="btn btn-sm btn-danger" type="button" name="btn_remove_input_field_${row[0]}" onclick="removeInputFeild(this, ${row[0]})" style="border-radius:50%; display:none;"><i class="fa fa-minus"></i></button>
+                        </div>
+                        <div class="img_loading_background" style="display:${row[9] ? 'block !important': 'none'}">
+                                ${html_img}
+                        </div>
+                    </td>
+                    <td><a href="${row[6]}" target="_blank">${row[5]}</a></td>
+                    <td>
+                        <div>${showFormattedDate(row[7], true)}</div>
+                        <div class="small text-muted">${getTimeDifference(row[7])}</div>
+                    </td>
+                    <td>
+                        <!-- We have given mb-1 to each button because when screen is small and alignemnet becomes vertical, then their boundaries overlap -->
+                        <button class="btn btn-sm btn-primary mb-1" type="button" onclick="showAndScheduleLiveClasses(this, ${row[0]}, '${row[1]}', 1)" data-toggle="tooltip" data-placement="top" data-original-title="Show and schedule classes in course" style="width:100%">
+                            <span>Details</span>
+                        </button>
+                        <br>
+                        <button class="btn btn-sm btn-warning edit_course_details mt-1" type="button" onclick="editSelectedCourseDetails(${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Edit course details">
+                            <i class="fa fa-pencil"></i>
+                        </button>
+                        <button class="btn btn-sm btn-success save_course_details mt-1" type="button" onclick="saveEditedCourseDetails(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Save edited course details" style="display: none;">
+                            <i class="fa fa-save"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger mt-1" type="button" onclick="deleteSelectedLiveClassCourse(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete course">
+                            <i class="fa fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>`;
+        });
+        html = `
+            <form>
+                <table class="table table-responsive-sm table-bordered animated fadeIn" style="text-align: center;">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Name</th>
+                            <th>Language</th>
+                            <th style="width: 8%;">Original Price</th>
+                            <th style="width: 8%;">Current Price</th>
+                            <th>Active</th>
+                            <th>Course Banner</th>
+                            <th>Demo Video</th>
+                            <th>Target Exam</th>
+                            <th>Date Created</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>${html}</tbody>
+                </table>
+                <input type="submit" style="display: none;">
+            </form>`;
+    }
+    return html;
+}
+
+function removeInputFeild(element, course_id){
+    $(`#add_input_fields_${course_id}`).html('');
+    $(`button[name=btn_add_input_field_${course_id}]`).show();
+    $(`button[name=btn_submit_demo_video_${course_id}], #add_input_fields_${course_id}`).hide();
+    $(element).hide();
+    $('.btn_add_file').prop('disabled', false);
+}
+
+function addInputFeild(element, course_id){
+    let input_html = `
+        <div class="upload_btn_wrapper">
+            <button class="btn_upload_files btn"><i class="fa fa-upload fa-lg" aria-hidden="true"></i></button>
+            <input type="file" onchange="uploadNewVideo(this, ${course_id})" accept=".mp4">
+            <input type="text" name="temp_dropbox_upload_data" value="" hidden>
+        </div>`;
+    $(`#add_input_fields_${course_id}`).html(input_html);
+    $(element).hide();
+    $(`#add_input_fields_${course_id}, button[name=btn_remove_input_field_${course_id}], button[name=btn_submit_demo_video_${course_id}]`).show();
+    $('.btn_add_file').prop('disabled', true);
+}
+
+function uploadNewVideo(file_node, course_id) {
+    let video_file_object = $(file_node)[0].files[0];
+    if (!video_file_object.name.split(".").pop().toLocaleLowerCase().includes("mp4")) {
+        alert("Only MP4 video file is supported.");
+        $(file_node).val('');
+        return false;
+    }
+    // Before triggering file select, make sure that we have obtaoned the dropbox file upload configuration
+    if (TEMP_DROPBOX_UPLOAD_CONFIG === null) {
+        updateTempDropBoxConfigVariable(function () {
+            getThumbnailFromVideoAndDoCallback(video_file_object, function (thumbnail_file_object, video_duration) {
+                uploadFileToDropBox(course_id, video_file_object, video_duration, thumbnail_file_object);
+            });
+        });
+    } else {
+        getThumbnailFromVideoAndDoCallback(video_file_object, function (thumbnail_file_object, video_duration) {
+            uploadFileToDropBox(course_id, video_file_object, video_duration, thumbnail_file_object);
+        });
+    }
+}
+
+function getThumbnailPathFromVideoPath(file_path) {
+    let file_path_parts = file_path.split("/");
+    file_path_parts[file_path_parts.length - 1] = `EG_TBN - ${file_path_parts[file_path_parts.length - 1]}.jpg`
+    return file_path_parts.join("/");
+}
+
+function uploadFileToDropBox(course_id, video_file_object, video_duration, thumbnail_file_object) {
+    function uploadVideoThumbnail(dbx, dropbox_video_file_path, dropbox_video_file_id, dropbox_thumbnail_file_path, video_file_name) {
+        $("#overall_file_upload_progress_area h2").html("Generating thumbnail and finalizing upload.");
+        dbx.filesUpload({ path: dropbox_thumbnail_file_path, contents: thumbnail_file_object }).then(function (response) {
+            let temp_dropbox_upload_data = {
+                dropbox_video_file_path: dropbox_video_file_path,
+                dropbox_video_file_id: dropbox_video_file_id,
+                video_duration: video_duration,
+                dropbox_thumbnail_file_path: dropbox_thumbnail_file_path,
+                dropbox_thumbnail_file_id: response.result.id,
+                video_file_name: video_file_name
+            }
+            $(`#add_input_fields_${course_id}`).find("input[name=temp_dropbox_upload_data]").val(JSON.stringify(temp_dropbox_upload_data));
+            $(`#add_input_fields_${course_id} .upload_btn_wrapper`).children().prop('disabled', true);
+            $(`#add_input_fields_${course_id} .btn_upload_files`).html(`<i class="fa fa-youtube-play fa-lg" aria-hidden="true" style="color:red;"></i>`);
+            $(`button[name=btn_submit_demo_video_${course_id}]`).prop('disabled', false);
+            setTimeout(() => {
+                $("#overall_file_upload_progress_area").fadeOut(200, () => {
+                    // Below snippet taken from: https://stackoverflow.com/questions/41078478/css-animated-checkmark#fromHistory
+                    let html = `
+                        <svg class="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+                            <circle class="checkmark_circle" cx="26" cy="26" r="25" fill="none" />
+                            <path class="checkmark_check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8" />
+                        </svg>
+                        <br/>
+                        <h3 style="margin-top: 0; color: #4e3f3f;">Done! Closing pop-up in 5 seconds.</h3>`;
+                    $("#overall_file_upload_progress_area").html(html).show();
+                    setTimeout(() => {
+                        $("#modal_new_video_upload").modal("hide");
+                        $(`button[name=btn_submit_demo_video_${course_id}]`).tooltip({
+                            trigger: 'manual'
+                        }).tooltip('show');
+                        setTimeout(() => {
+                            $(`button[name=btn_submit_demo_video_${course_id}]`).tooltip('hide');
+                        }, 5000);
+                    }, 5000);
+                });
+            }, 1850);
+        }).catch(function (error) {
+            console.log(error);
+            alert("Error uploading file");
+        });
+    }
+
+    // Update modal HTML and show it
+    let html = `
+    <h2 style="margin-top: 0; color: #4e3f3f;">Uploading file. Please wait!</h2>
+    <div class="mt-4 mb-4" id="progress_bar_area">
+        <div id="progress_bar"></div>
+    </div>`;
+    $("#overall_file_upload_progress_area").html(html);
+    $("#modal_new_video_upload").modal("show");
+    $("#overall_file_upload_progress_area h2").html("Initializing upload and generating thumbnail.");
+
+    // Initialize dropbox service. This code is taken from the official dropbox JS SDK documentation: https://github.com/dropbox/dropbox-sdk-js/blob/main/examples/javascript/upload/index.html
+    let dropbox_video_file_path = `/${TEMP_DROPBOX_UPLOAD_CONFIG.media_dump_path}/${Date.now()} - ${video_file_object.name}`;
+    let dropbox_thumbnail_file_path = getThumbnailPathFromVideoPath(dropbox_video_file_path);
+    let dbx = new Dropbox.Dropbox({ accessToken: TEMP_DROPBOX_UPLOAD_CONFIG.dropbox_access_token });
+
+    // Initialize video file upload
+    const UPLOAD_FILE_SIZE_LIMIT = 10 * 1024 * 1024;
+    let file_name = video_file_object.name.split('.')[0];
+    if (video_file_object.size < UPLOAD_FILE_SIZE_LIMIT) {
+        // File is smaller than 10 Mb - use filesUpload API
+        updateProgressBarWidth(50);
+        dbx.filesUpload({ path: dropbox_video_file_path, contents: video_file_object }).then(function (response) {
+            updateProgressBarWidth(100);
+            uploadVideoThumbnail(dbx, dropbox_video_file_path, response.result.id, dropbox_thumbnail_file_path, file_name);
+        }).catch(function (error) {
+            alert("Error uploading file");
+        });
+    } else {
+        // File is bigger than 10 Mb - use filesUploadSession API
+        const max_blob = 5 * 1000 * 1000; // 5Mb - Dropbox JavaScript API suggested max file / chunk size
+        let work_items = [], offset = 0;
+        while (offset < video_file_object.size) {
+            let chunk_size = Math.min(max_blob, video_file_object.size - offset);
+            work_items.push(video_file_object.slice(offset, offset + chunk_size));
+            offset += chunk_size;
+        }
+
+        const task = work_items.reduce((acc, blob, idx, items) => {
+            if (idx == 0) {
+                // Starting multipart upload of file
+                return acc.then(function () {
+                    return dbx.filesUploadSessionStart({ close: false, contents: blob }).then(response => response.result.session_id);
+                });
+            } else if (idx < items.length - 1) {
+                // Append part to the upload session
+                return acc.then(function (session_id) {
+                    let progress_width_percent = Math.round(idx * 100 / work_items.length);
+                    updateProgressBarWidth(progress_width_percent);
+                    let cursor = { session_id: session_id, offset: idx * max_blob };
+                    return dbx.filesUploadSessionAppendV2({ cursor: cursor, close: false, contents: blob }).then(() => session_id);
+                });
+            } else {
+                // Last chunk of data, close session
+                return acc.then(function (session_id) {
+                    updateProgressBarWidth(100);
+                    let cursor = { session_id: session_id, offset: video_file_object.size - blob.size };
+                    let commit = { path: dropbox_video_file_path, mode: 'add', autorename: true, mute: false };
+                    return dbx.filesUploadSessionFinish({ cursor: cursor, commit: commit, contents: blob });
+                });
+            }
+        }, Promise.resolve());
+
+        task.then(function (response) {
+            uploadVideoThumbnail(dbx, dropbox_video_file_path, response.result.id, dropbox_thumbnail_file_path, file_name);
+        }).catch(function (error) {
+            alert("Error uploading file");
+        });
+    }
+    return false;
+}
+
+function getThumbnailFromVideoAndDoCallback(video_file_object_or_url, callback) {
+    function getVideoThumbnail(video_element) {
+        // When creating thumbnail, make sure that its size doesn't increase more than 400 pixel in size
+        let max_image_width = 400;
+        let temp_canvas_element = document.createElement('canvas');
+        let adjusted_width = Math.min(video_element.videoWidth, max_image_width);
+        let adjusted_height = Math.round(video_element.videoHeight * adjusted_width / video_element.videoWidth);
+        temp_canvas_element.width = adjusted_width;
+        temp_canvas_element.height = adjusted_height;
+        let ctx = temp_canvas_element.getContext("2d");
+        temp_canvas_element.style.display = 'inline';
+        ctx.drawImage(video_element, 0, 0, adjusted_width, adjusted_height);
+        return temp_canvas_element.toDataURL("image/jpeg");
+    }
+
+    function loadedVideoDataCallback(video_element) {
+        let base64_img = getVideoThumbnail(video_element);
+        // We are checking if the thumbnail obtained was correct by seeing the length of the base64 image obtained.
+        // Additionally we also check if current time has elapsed by more than 3 seconds, because in some cases the image size can be less than our assumed threshold due to poor video quality and we might end up in infinite loop.
+        // Finally we also check for "first_frame_read" because by the time we stop the video, the event "ontimeupdate" would have called "loadedVideoDataCallback" twice.
+        let empty_image_threshold = 25000;
+        let success = base64_img.length > empty_image_threshold;
+        if ((success || video_element.currentTime > 3) && !first_frame_read) {
+            first_frame_read = true;
+            video_element.pause();
+            window.URL.revokeObjectURL(video_element.src);
+            // Convert base64 to File to support uploading on dropbox
+            fetch(base64_img).then(res => res.blob()).then(function (thumbnail_blob_object) {
+                let thumbnail_file_object = new File([thumbnail_blob_object], `${Date.now()}.jpg`, { lastModified: new Date().getTime(), type: thumbnail_blob_object.type });
+                callback(thumbnail_file_object, video_element.duration);
+            });
+        }
+    }
+
+    let first_frame_read = false;
+    let temp_video_element = document.createElement('video');
+    temp_video_element.crossOrigin = "anonymous";
+    temp_video_element.ontimeupdate = () => { loadedVideoDataCallback(temp_video_element) };
+    temp_video_element.onerror = function (event) {
+        if (video_file_object_or_url instanceof File && video_file_object_or_url.name.split(".").pop().toLocaleLowerCase().includes("mp4")) {
+            alert("Invalid MP4 file.");
+        } else {
+            alert("Only MP4 video file is supported.");
+        }
+    };
+    if (video_file_object_or_url instanceof File) {
+        temp_video_element.src = URL.createObjectURL(video_file_object_or_url);
+    } else {
+        temp_video_element.src = video_file_object_or_url;
+    }
+    temp_video_element.muted = true;
+    temp_video_element.playsInline = true;
+    temp_video_element.play();
+}
+
+function updateProgressBarWidth(width_percentage) {
+    if (width_percentage >= 1) {
+        // The default width is set to 1% for progress bar. Hence we shoudn't be setting any width less than that.
+        document.getElementById("progress_bar").style.width = width_percentage + "%";
+    }
+}
+
+function updateTempDropBoxConfigVariable(callback) {
+    let url = "/wl_admin/live_classes";
+    let request_ds = {
+        action: 'get_temp_dropbox_upload_config',
+    };
+    $.post(url, request_ds, function (resp) {
+        if (resp.status) {
+            TEMP_DROPBOX_UPLOAD_CONFIG = {
+                'dropbox_access_token': resp["result"]["data"]["dropbox_access_token"],
+                'media_dump_path': resp["result"]["data"]["media_dump_path"]
+            };
+            callback();
+        } else {
+            alert(resp.msg);
+        }
+    }).fail(function () {
+        alert("Server side error");
+    });
+}
+
+function finalizeTempUploadedDemoVideo(btn_node, course_id) {
+    $(btn_node).prop('disabled', true);
+    let url = "/wl_admin/live_classes";
+    let demo_video_data = $(`#add_input_fields_${course_id}`).find("input[name=temp_dropbox_upload_data]").val();
+    let request_ds = {
+        action: 'finalize_temp_uploaded_demo_video',
+        course_id: course_id,
+        demo_video_data: demo_video_data
+    };
+    $.post(url, request_ds, function (resp) {
+        if (resp.status) {
+            alert("Successfully added!");
+            let dropbox_video_thumbnail_preview_url = resp.result.data;
+            let course_name = $(`#tr_existing_course_id_${course_id}`).find('input[name=course_name]').val();
+            let html_img = `<img src="${dropbox_video_thumbnail_preview_url}" name="video_thumbnail_${course_id}" style="max-width: 9em; cursor: pointer;" onclick="playRecordedVideo(this, ${course_id}, '${encodeDataToString(course_name)}')" title="Click to play video" thumbnail_video_id="${course_id}"/>`;
+            $(btn_node).parent().parent().find('.img_loading_background').show().html(html_img);
+            $(`#add_input_fields_${course_id}`).hide();
+            $(btn_node).parent().hide();
+            $(btn_node).parent().find('button').hide();
+            $('.btn_add_file').prop('disabled', false);
+        } else {
+            alert(resp.msg);
+        }
+    }).fail(function () {
+        alert("Server side error");
+    }).always(function () {
+        $(btn_node).prop('disabled', false);
+    });
+}
+
+function playRecordedVideo(html_play_button_node, course_id, encoded_video_name) {
+    function updatePlayerHTML(api_response_data) {
+        let lecture_name = decodeStringToObject(encoded_video_name);
+        let html = `
+            <video>
+                <source src="${api_response_data.temp_link}" type="video/${api_response_data.container_format}" />
+            </video>`;
+        $("#full_screen_video_player_container").html(html);
+        VIDEO_PLAYER_INSTANCE = new Plyr($("#full_screen_video_player_container video")[0], {
+            'title': lecture_name,
+            'duration': api_response_data.duration_seconds
+        });
+        VIDEO_PLAYER_INSTANCE.fullscreen.enter();
+        VIDEO_PLAYER_INSTANCE.on("exitfullscreen", function () {
+            VIDEO_PLAYER_INSTANCE.destroy();
+            $('#full_screen_video_player_container').html("").hide();
+        });
+        $('#full_screen_video_player_container').show();
+    }
+    // Start load animation
+    toggleLoadAnimation(html_play_button_node, "on");
+
+    let api_response_cache_attribute_name = "video-data-response-cache";
+    let api_response_encoded_data = $(html_play_button_node).attr(api_response_cache_attribute_name);
+    if (api_response_encoded_data) {
+        updatePlayerHTML(decodeStringToObject(api_response_encoded_data));
+        toggleLoadAnimation(html_play_button_node, "off");
+    } else {
+        // Make API call and get data
+        let url = "/wl_admin/live_classes";
+        let request_ds = {
+            action: 'get_demo_video_data_by_course_id',
+            course_id: course_id
+        };
+        $.post(url, request_ds, function (resp) {
+            if (resp.status) {
+                let data = resp.result.data;
+                // Add API response to the HTML node so that it can be cached response can be used to reduce API call
+                $(html_play_button_node).attr(api_response_cache_attribute_name, encodeDataToString(data));
+                // Update video player in HTML
+                updatePlayerHTML(data);
+            } else {
+                alert(resp.msg);
+            }
+        }).fail(function () {
+            alert("Server side error");
+        }).always(function () {
+            toggleLoadAnimation(html_play_button_node, "off");
+        });;
+    }
+}
+
+function showAndScheduleLiveClasses(element, course_id, course_name, page_id, show_modal=true) {
+    if (show_modal) {
+        $("input[name=schedule_date]").val('');
+        $('#modal_existing_classes_in_selected_course').modal('show');
+        $(element).prop('disabled', true).tooltip("hide"); ;
+    }
+    let url = "/wl_admin/live_classes";
+    let request_ds = {
+        action: 'get_scheduled_classes_data',
+        course_id: course_id,
+        page_id: page_id
+    }
+    $.post(url, request_ds, function (response) {
+        if (response.status) {
+            $('#card_live_classes .card-footer button').attr('onclick', `scheduleForLaterSubmitBtnHandler(this, ${course_id})`);
+            let subject_node = $('select[name=subject_id]');
+            let json_data = response.result.data;
+            let course_start_date = json_data.course_start_date.split(" ")[0];
+            let course_end_date = json_data.course_end_date.split(" ")[0];
+            let course_description = JSON.parse(json_data.course_description);
+            let subjects_data = course_description.subjects;
+            let schedule_class_html = '';
+            let pagination_html = '';
+            $("input[name=schedule_date]").prop({
+                'min': course_start_date + "T00:00",
+                'max': course_end_date + "T23:59"
+            });
+
+            if (Object.keys(subjects_data).length !== 0) {
+                let select_options_html = '<option value="" disabled selected>Select Subject</option>';
+                for (let key in subjects_data) {
+                    select_options_html += `<option value="${key}">${subjects_data[key][0]} - (${subjects_data[key][1]})</option>`
+                }
+                subject_node.html(select_options_html).prop('required', true);
+                subject_node.parent().parent().show();
+            } else {
+                subject_node.parent().parent().hide();
+                subject_node.html('').prop('required', false);;
+            }
+            if (json_data['count'] > 0) {
+                schedule_class_html = getScheduledLiveClassesDataHTML(json_data['scheduled_live_classes_data'], page_id, subjects_data);
+                let no_of_pages = Math.ceil(json_data['count'] / json_data['max_row_per_page']);
+                if (no_of_pages > 1) {                                                               // Show pagination only if number of pages is greater than 1
+                    let pages_with_pagination = getPaginationArrayWithDots(page_id, no_of_pages);
+                    $.each(pages_with_pagination, function (_, data) {
+                        if (isNaN(data)) {
+                            pagination_html += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
+                        } else {
+                            pagination_html += `
+                                <li onclick="showAndScheduleLiveClasses(this, ${course_id}, '', ${data}, ${false});" class="page-item ${(page_id == data) ? 'active' : ''}">
+                                    <a class="page-link">${data}</a>
+                                </li>`;
+                            $('#card_scheduled_classes .card-footer').show();
+                        }
+                    });
+                    pagination_html = `
+                        <div class="row justify-content-center">
+                            <nav aria-label="...">
+                                <ul class="pagination justify-content-center" style="margin: auto;">
+                                    ${pagination_html}
+                                </ul>
+                            </nav>
+                        </div>`;
+                }
+            }  else {
+                schedule_class_html = '<center class="mt-2"><h4 class="text-danger">No classes scheduled till now</h4></center>';
+            }
+            if (show_modal !== null) {
+                $('#modal_existing_classes_in_selected_course .modal-title').html(course_name);
+            }
+            $("#table_scheduled_classes").html(schedule_class_html);
+            $('#card_scheduled_classes .card-footer').html(pagination_html);
+            $("#card_scheduled_classes").fadeIn();
+            $('[data-toggle="tooltip"]').tooltip({ trigger: "hover" });               // Enable tooltips in general
+            $('[data-toggle="tooltip"]').on('click', function () {                  // Hide the tooltip once the user has clicked on it. This is needed because once the user has clicks, a file-upload window opens, and the tooltip remains visible during that period, which doesn't looks good.
+                $(this).tooltip('hide');
+            });
+        } else {
+            alert(response.msg);
+        }
+    }).fail(function () {
+        alert("Server side error");
+    }).always(function () {
+        if (show_modal) {
+            $(element).prop('disabled', false);
+        }
+    });
+}
+
+function getScheduledLiveClassesDataHTML(dataset, page_id, subjects_data=null) {
+    let html = "";
+    if (dataset.length > 0) {
+        $.each(dataset, function (idx, row) {
+            `
+            "row" DS is an array having below indexes:
+                0: schedule id
+                1: lecture_name
+                2: meeting_scheduled_date
+                3: duration_minutes
+                4: date_created
+                5: dropbox_video_available
+                6: recording_enabled
+                7: is_schedule_active
+                8: user_name
+                9: subject_id
+            `
+            let html_recording_and_delete_button = "";
+            let schedule_action_btn = "";
+            if (row[6]) {
+                // Control here implies that this schedule had recording option enabled
+                if (row[5]) {
+                    // Control here implies that there is already a recording available for this class
+                    html_recording_and_delete_button = `
+                        &nbsp;&nbsp;<i class="fa fa-lg fa-play-circle" style="cursor: pointer; font-weight: bold; color: #2196f3" data-toggle="tooltip" data-original-title="Play recorded video" onclick="playLiveClassRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')"></i>
+                        &nbsp;&nbsp;<i class="fa fa-lg fa-trash-o" style="cursor: pointer; font-weight: bold; color: #ff0000" data-toggle="tooltip" data-original-title="Delete recorded video" onclick="deleteRecordedVideo($(this), ${row[0]})"></i>`;
+                } else {
+                    // We will only show red dot in HTML, for classes which have not expired. Otherwise it can confuse users that a live class is going on.
+                    if (row[7]) {
+                        html_recording_and_delete_button = `&nbsp;&nbsp;<i class="fa fa-circle" style="font-weight: bold; color: red" data-toggle="tooltip" data-original-title="Recording is enabled for this schedule"></i>`;
+                    }
+                }
+            }
+            if (row[7]) {
+                schedule_action_btn = `
+                    <button class="btn btn-sm btn-primary" type="button" onclick="openScheduledClass(${row[0]})">
+                        <i class="fa fa-dot-circle-o"></i> <span>Start Now</span>
+                    </button>`
+            } else {
+                schedule_action_btn = `
+                    <button class="btn btn-sm btn-success" type="button" onclick="getAttendeeStudentData(${row[0]}, '${row[1]}')">
+                        <i class="fa fa-users"></i> <span>Attendees Details</span>
+                    </button>`
+            }
+            html += `
+                <tr>
+                    <td>${idx + 1 + (page_id - 1) * 20}</td>
+                    <td style="padding-top:25px;">
+                        <b>${row[1]}</b><span>${html_recording_and_delete_button}</span>
+                        <p>(${row[8]})</p>
+                    </td>
+                    <td>${row[9] ? subjects_data[row[9]][0] + '<br> (' + subjects_data[row[9]][1] + ')' : '-'}</td>
+                    <td>${showFormattedDate(row[2], true)}</td>
+                    <td>${row[3] ? row[3] + (" minute" + (row[3] <= 1 ? "" : "s")) : '-'}</td>
+                    <td>
+                        <div>${showFormattedDate(row[4])}</div>
+                        <div class="small text-muted">${getTimeDifference(row[4])}</div>
+                    </td>
+                    <td>
+                        ${schedule_action_btn}
+                    </td>
+                </tr>`
+        });
+        html = `
+            <table class="table table-responsive-sm table-bordered animated fadeIn" style="text-align: center;">
+                <thead class="thead-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Lecture Name (Scheduler)</th>
+                        <th>Subject (Teacher)</th>
+                        <th>Start Date</th>
+                        <th>Duration</th>
+                        <th>Date Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>${html}</tbody>
+            </table>`;
+    }
+    return html;
+};
+
+function getPaginationHTML(total_entries, max_entries_per_page, current_selected_page, callback_function_name) {
+    function getPaginationArrayWithDots(current, last) {
+        // Pagination system with dot
+        let diff = 3, left = current - diff, right = current + diff + 1, paginationData = [], prev_i;
+        for (let i = 1; i <= last; i++) {
+            if (i == 1 || i == last || i >= left && i < right) {
+                if (prev_i && i - prev_i != 1) {
+                    paginationData.push(' . . . . ');
+                }
+                paginationData.push(i);
+                prev_i = i;
+            }
+        }
+        return paginationData;
+    }
+
+    let no_of_pages = Math.ceil(total_entries / max_entries_per_page);
+    let html_pagiation = "";
+    if (no_of_pages > 1) {                                                               // Show pagination only if number of pages is greater than 1
+        let pages_with_pagination = getPaginationArrayWithDots(current_selected_page, no_of_pages);
+        $.each(pages_with_pagination, function (_, page_value) {
+            if (isNaN(page_value)) {
+                html_pagiation += `<li class="page-item"><a class="page-link dot-pagination">${page_value}</a></li>`;
+            } else {
+                html_pagiation += `
+                <li onclick="${callback_function_name}(${page_value});" class="page-item ${(current_selected_page == page_value) ? 'active' : ''}">
+                    <a class="page-link">${page_value}</a>
+                </li>`;
+            }
+        });
+        html_pagiation = `
+        <div class="row justify-content-center">
+            <nav aria-label="...">
+                <ul class="pagination justify-content-center" style="margin: auto;">
+                    ${html_pagiation}
+                </ul>
+            </nav>
+        </div>`;
+    }
+    return html_pagiation;
+}
+
+function editSelectedCourseDetails(course_id) {
+    let tr_handle = $(`#tr_existing_course_id_${course_id}`);
+    // Enable the disabled input fields
+    tr_handle.find("input").attr("disabled", false);
+    // Show the save button
+    tr_handle.find(".edit_course_details, .course_banner_img").hide();
+    tr_handle.find(".save_course_details, .upload_btn_wrapper").show();
+}
+
+function deleteSelectedLiveClassCourse(btn_node, course_id) {
+    function btnAfterSubmitAction() {
+        // Enable the disabled button
+        $(btn_node).attr("disabled", false);
+        // Hide the tooltip after click as it doesnt gets hidden automatically until clicking on it again
+        $(btn_node).tooltip("hide");
+    }
+
+    $(btn_node).attr("disabled", true);
+    // Do API call for step 1 to check if the video is being used in any other course.
+    let request_ds = {
+        "action": "delete_live_class_course",
+        "course_id": course_id
+    };
+    let url = "/wl_admin/live_classes";
+    if (confirm("Do you really want to delete course?")) {
+        $.post(url, request_ds, function (response) {
+            if (response.status) {
+                // When pagination will not be available below line will become NaN
+                let current_pagination_page_number = parseInt($("#table_existing_classes .pagination li.active").text().trim());
+                if (isNaN(current_pagination_page_number)) {
+                    current_pagination_page_number = 1;
+                }
+                updateExistingCoursesCard(current_pagination_page_number);
+                // Show friendly neighbourhood alert.
+                alert("Course deleted.");
+            } else {
+                alert(response.msg);
+                btnAfterSubmitAction();
+            }
+        }).fail(function () {
+            alert("Server side error");
+            btnAfterSubmitAction();
+        });
+    } else {
+        alert("Delete operation cancelled.");
+        btnAfterSubmitAction();
+    }
+}
+
+function saveEditedCourseDetails(btn_node, course_id) {
+    let tr_handle = $(`#tr_existing_course_id_${course_id}`);
+    let course_name = tr_handle.find("input[name='course_name']").val().trim();
+    let orig_price = parseFloat(tr_handle.find("input[name='orig_price']").val());
+    let curr_price = parseFloat(tr_handle.find("input[name='curr_price']").val());
+    let is_active = tr_handle.find("input[name='active']").is(":checked");
+    // Validate input
+    tr_handle.find("input[name='orig_price']").attr("min", curr_price);
+    tr_handle.find("input[name='curr_price']").attr("max", orig_price);
+    let form_node = tr_handle.parents("form");
+    if (!form_node[0].checkValidity()) {
+        form_node.find(':submit').click();
+        return;
+    }
+
+    // Disable button to prevent repeated inputs
+    $(btn_node).attr("disabled", true);
+    let request_ds = {
+        "action": "save_edited_live_class_course_details",
+        "course_id": course_id,
+        "course_name": course_name,
+        "orig_price": orig_price,
+        "curr_price": curr_price,
+        "is_active": is_active ? 1 : 0
+    }
+
+    let course_banner_image = tr_handle.find("input[type=file]")[0].files[0];
+    let previous_course_banner_img_path = tr_handle.find(".course_banner_img").prop('src');
+    if (course_banner_image) {
+        request_ds['course_banner_image'] = course_banner_image;
+        request_ds['previous_course_banner_img_path'] = previous_course_banner_img_path;
+    }
+
+    let form_data = new FormData();
+    $.each(request_ds, function (key, value) {
+        form_data.append(key, value);
+    });
+    let url = "/wl_admin/live_classes";
+    $.ajax({
+        url: url,
+        type: "POST",
+        data: form_data,
+        contentType: false,
+        processData: false,
+    }).done(function(response) {
+        if (response.status) {
+            // Disable the input fields again
+            tr_handle.find("input").attr("disabled", true);
+            // Update the title attribute in the course name which is displayed on mouse hover
+            tr_handle.find("input[name='course_name']").attr("title", course_name);
+            if (course_banner_image) {
+                tr_handle.find(".course_banner_img").prop('src', response.result.data);
+            }
+            // Hide the save button and image input and show edit button and image
+            tr_handle.find(`.save_course_details, .upload_btn_wrapper, img[name=new_selected_img_${course_id}]`).hide();
+            tr_handle.find(".edit_course_details, .course_banner_img").show();
+            alert("Successfully updated!");
+        } else {
+            alert(response.msg);
+        }
+    }).fail(function () {
+        alert("Server side error");
+    }).always(function () {
+        // Enable the disabled button
+        $(btn_node).attr("disabled", false);
+        // Hide the tooltip after click as it doesnt gets hidden automatically until clicking on it again
+        $(btn_node).tooltip("hide");
+    });
+}
+
+function enableDisableSubjectsInCourse(element) {
+    if ($(element).prop('checked')) {
+        $("#subjects_table").parent().show();
+        $("#subjects_table input").prop('required', true);
+        $(element).val(1);
+    } else {
+        $("#subjects_table").parent().hide();
+        $("#subjects_table input").prop('required', false);
+        $(element).val(0);
+    }
+}
+
+function showHideScheduleClassModal(element) {
+    $('#modal_existing_classes_in_selected_course').modal('show');
+}
+
+function updateLanguage(lang_map) {
+    // Initialize the select options with supported languages. Later it is to be obtained through API call.
+    let select_option_html = `<option value="" disabled selected>Select Language</option>`;
+    for (let key in lang_map) {
+        select_option_html += `<option value="${key}">${lang_map[key]}</option>`;
+    }
+    $("select[name=lang_code]").html(select_option_html);
+}
+
 //############################## EVENT LISTENER FUNCTIONS #############################################
 
 // Attach event listener to destroy video player instance when modal is getting closed
 $('#video_player_modal').on('hide.bs.modal', function (e) {
     VIDEO_PLAYER_INSTANCE.destroy();
     $("#video_player_modal .modal-body").html("");
+    $('#modal_existing_classes_in_selected_course').modal('show');
 })

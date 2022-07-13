@@ -767,6 +767,12 @@ This table stores the scheduled live classes for the created batches.
 For the purpose of making decisions on global scale, this table has been choosen not be global and keeps a refernce of "origin_wl_id".
 
 Columns details:
+    • course_id
+        Live class course id added in table 'eg_live_class_courses'.
+
+    • subject_id
+        Id of subject added in ds stored in "eg_live_class_courses" as per its column "description".
+
     • scheduler_user_id
         References the primary key column "ID" in local table "eg_%s_users". Idea of this is to hold internal user id of the person
         who had scheduled the meeting.
@@ -816,7 +822,8 @@ Note: If the meeting is not scheduled and user selecetd to just go live then col
 eg_zoom_scheduled_live_classes = '''
 CREATE TABLE eg_zoom_scheduled_live_classes (
     ID SERIAL NOT NULL,
-    origin_wl_id INTEGER NOT NULL,
+    subject_id VARCHAR(255),
+    course_id INTEGER,
     scheduler_user_id INTEGER NOT NULL,
     user_group_id INTEGER,
     host_join_time TIMESTAMP WITH TIME ZONE,
@@ -840,7 +847,7 @@ CREATE TABLE eg_zoom_scheduled_live_classes (
     host_explicitly_ended_meeting BOOLEAN,
     PRIMARY KEY(ID),
     FOREIGN KEY(zoom_account_id) REFERENCES eg_zoom_accounts_pool(ID),
-    FOREIGN KEY(origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+    FOREIGN KEY(course_id) REFERENCES eg_live_class_courses(ID)
 );
 '''
 
@@ -862,6 +869,74 @@ CREATE TABLE eg_zoom_scheduled_class_attendee_data (
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     PRIMARY KEY(ID),
     FOREIGN KEY(zoom_schedule_id) REFERENCES eg_zoom_scheduled_live_classes(ID)
+);
+'''
+
+'''
+This table stores the details of live class courses.
+Column details:
+    • course_name                               : Name of the live class course in current L2.
+    • description                               : Contains the details related to the couurse in JSON format.
+                                                    {
+                                                        subjects:   {
+                                                                        "subject_id_1": ["English","teacher_name_1"]
+                                                                        "subject_id_2": ["Hindi", "teacher_name_1"]
+                                                                    }
+                                                        about:      "Enroll yourself in our free live classes & attain expertise at subject & chapter levels for Govt. Exams preparations. Attend our free online classes and crack the exam."
+                                                    }
+    • origin_wl_id                              : Client ID of the domain in which this course was created. All course ownership will be associated with that client.
+    • scheduler_user_id                         : User id of the user in domain of "origin_wl_id" who scheduled the Live Class Course.
+    • l2_id                                     : L2 id for which this course is relevant. Refres to entry in "eg_exams"
+    • lang_code                                 : Language ID that has primarily been used for voice in the course. The definition of the language ID comes from the file "static/json/languages_map.json"
+                                                  We have kept it to have "NULL" to not impose any strict contraints on the people adding the course.
+    • course_logo_mobile                        : Course logo which is to be shown in mobile.
+    • course_logo_desktop                       : Course logo desktop column is not kept madaory because we don't have the web version ready yet. Therefore for the time being we allow NULL values in it.
+    • orig_price                                : Store the original price (Maximum Retail Price / MRP).
+    • curr_price                                : Store the current price (Net Selling Price / NSP).
+    • active                                    : Current status of the course. It should be default active as it is easy for client to show.
+    • course_start_date                         : Store the date when course is starting.
+    • course_end_date                           : Store the date when course is ending.
+    • date_created                              : UTC time when course was created.
+    • dropbox_demo_video_file_path              : Dropbox path of demo video.
+    • dropbox_demo_video_file_id                : Demo video file dropbox id.
+    • demo_video_file_ds                        : Stores the DS of demo video added in a course.
+                                                    demo_video_file_ds = [
+                                                        'video_title',
+                                                        'video_duration',
+                                                    ]
+    • demo_video_thumbnail_preview_url          : Demo video thumbnail preview url.
+    • demo_video_thumbnail_ds                   : Stores the DS of thumbnail of demo video added in a course. Adding file id and path in ds which not to be shared in API and to avoid creating more columns.
+                                                    demo_video_thumbnail_ds = [
+                                                        'dropbox_thumbnail_file_id',
+                                                        'dropbox_demo_video_thumbnail_file_path'
+                                                    ]
+'''
+
+eg_live_class_courses = '''
+CREATE TABLE eg_live_class_courses (
+    ID SERIAL NOT NULL,
+    course_name TEXT NOT NULL,
+    description JSON NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
+    scheduler_user_id INTEGER NOT NULL,
+    l2_id INTEGER NOT NULL,
+    lang_code INTEGER,
+    course_logo_desktop TEXT,
+    course_logo_mobile TEXT NOT NULL,
+    orig_price NUMERIC(7, 2) NOT NULL,
+    curr_price NUMERIC(7, 2) NOT NULL,
+    active BOOLEAN,
+    dropbox_demo_video_file_path TEXT,
+    dropbox_demo_video_file_id TEXT,
+    demo_video_file_ds TEXT,
+    demo_video_thumbnail_preview_url TEXT,
+    demo_video_thumbnail_ds TEXT,
+    course_start_date TIMESTAMP WITH TIME ZONE NOT NULL,
+    course_end_date TIMESTAMP WITH TIME ZONE NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (NOW() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (l2_id) REFERENCES eg_exams(ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
 );
 '''
 
@@ -1630,6 +1705,7 @@ CREATE TABLE eg_%s_payment_temp_session (
     pi_package_id INTEGER,
     book_id INTEGER,
     video_course_id INTEGER,
+    live_class_course_id INTEGER,
     ebook_course_id INTEGER,
     extra_order_data TEXT,
     amount NUMERIC(7, 2),
@@ -1645,6 +1721,7 @@ CREATE TABLE eg_%s_payment_temp_session (
     FOREIGN KEY (package_id) REFERENCES eg_exam_packages(ID),
     FOREIGN KEY (pi_package_id) REFERENCES eg_personal_interview_packages(ID),
     FOREIGN KEY (video_course_id) REFERENCES eg_video_courses(ID),
+    FOREIGN KEY (live_class_course_id) REFERENCES eg_live_class_courses(ID),
     FOREIGN KEY (ebook_course_id) REFERENCES eg_ebook_courses(ID),
     FOREIGN KEY (book_id) REFERENCES eg_book_details(ID),
     FOREIGN KEY (xda_device_id) REFERENCES eg_xda_devices(ID),
@@ -1745,6 +1822,7 @@ CREATE TABLE eg_%s_payment_transactions (
     pi_package_id INTEGER,
     book_id INTEGER,
     video_course_id INTEGER,
+    live_class_course_id INTEGER,
     ebook_course_id INTEGER,
     extra_order_data TEXT,
     coupon_id INTEGER,
@@ -1768,6 +1846,7 @@ CREATE TABLE eg_%s_payment_transactions (
     FOREIGN KEY (pi_package_id) REFERENCES eg_personal_interview_packages(ID),
     FOREIGN KEY (book_id) REFERENCES eg_book_details(ID),
     FOREIGN KEY (video_course_id) REFERENCES eg_video_courses(ID),
+    FOREIGN KEY (live_class_course_id) REFERENCES eg_live_class_courses(ID),
     FOREIGN KEY (ebook_course_id) REFERENCES eg_ebook_courses(ID),
     FOREIGN KEY (coupon_id) REFERENCES eg_%s_coupons(ID),
     FOREIGN KEY (xda_device_id) REFERENCES eg_xda_devices(ID),
@@ -4413,6 +4492,7 @@ async def addMainTables(pool):
             await connection.execute(eg_zoom_accounts_pool)
             await connection.execute(eg_zoom_scheduled_live_classes)
             await connection.execute(eg_zoom_scheduled_class_attendee_data)
+            await connection.execute(eg_live_class_courses)
             await connection.execute(eg_video_courses)
             await connection.execute(eg_video_courses_dropbox_videos)
             await connection.execute(eg_video_course_and_video_mapping)

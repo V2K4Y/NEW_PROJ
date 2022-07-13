@@ -9932,7 +9932,6 @@ class LiveClasses(BaseHandler):
                     'recording_enabled': True / None,
                     'recording_type': 1/2 or None,
                     'lecture_name': String,
-                    'user_batch_id': Integer,
                     'zoom_account_email': String,
                     'zoom_account_password': String,
                     'zoom_jwt_api_key': String,
@@ -9945,6 +9944,17 @@ class LiveClasses(BaseHandler):
                 # Return immediately if zoom account is already assaigned to the schedule.
                 # This can happen, when host might have exited the session by mistake and now trying to log back into it.
                 if schedule_id is not None:
+                    # Checking if live class started only 10 min before scheduled time.
+                    q = '''
+                        SELECT meeting_scheduled_date - INTERVAL '15 min' < NOW()
+                        FROM eg_zoom_scheduled_live_classes
+                        WHERE ID = $1;
+                        '''
+                    starting_at_scheduled_time = await connection.fetchval(q, schedule_id)
+                    if not starting_at_scheduled_time:
+                        msg = "Allowed to start class only 15 minutes before the scheduled time."
+                        return False, msg, None
+
                     q = '''
                         SELECT COUNT(1) > 0 AS recording_enabled_at_website_level
                         FROM eg_whitelabel_client_features
@@ -9956,7 +9966,8 @@ class LiveClasses(BaseHandler):
                                ZAP.account_email AS zoom_account_email, ZAP.account_password AS zoom_account_password, ZAP.zoom_jwt_api_key, ZAP.zoom_jwt_api_secret
                         FROM eg_zoom_scheduled_live_classes AS SLC
                         INNER JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.ID = SLC.zoom_account_id
-                        WHERE SLC.ID = $1 AND SLC.origin_wl_id = $2;
+                        INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
+                        WHERE SLC.ID = $1 AND LCC.origin_wl_id = $2;
                         '''
                     db_result_zoom_assigned_schedule_details = await connection.fetchrow(q, schedule_id, self.eg_hosttable_prefix)
                     if db_result_zoom_assigned_schedule_details:
@@ -9996,8 +10007,9 @@ class LiveClasses(BaseHandler):
                         SELECT x2.max_allowed_schedules, x1.total_active_schedules >= x2.max_allowed_schedules AS live_class_quota_exhausted, x3.recording_enabled_at_website_level
                         FROM (
                             SELECT COUNT(1) AS total_active_schedules
-                            FROM eg_zoom_scheduled_live_classes
-                            WHERE origin_wl_id = $1 AND zoom_account_id IS NOT NULL
+                            FROM eg_zoom_scheduled_live_classes AS SLC
+                            INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
+                            WHERE LCC.origin_wl_id = $1 AND SLC.zoom_account_id IS NOT NULL
                         ) AS x1, (
                             SELECT meta_value::INTEGER AS max_allowed_schedules
                             FROM eg_whitelabel_client_features
@@ -10045,9 +10057,10 @@ class LiveClasses(BaseHandler):
                         }
                     else:
                         q = '''
-                            SELECT user_group_id AS user_batch_id, lecture_name, meeting_scheduled_date, duration_minutes, recording_enabled, recording_type::INTEGER
-                            FROM eg_zoom_scheduled_live_classes
-                            WHERE ID = $1 AND origin_wl_id = $2;
+                            SELECT SLC.user_group_id AS user_batch_id, SLC.lecture_name, SLC.meeting_scheduled_date, SLC.duration_minutes, SLC.recording_enabled, SLC.recording_type::INTEGER
+                            FROM eg_zoom_scheduled_live_classes AS SLC
+                            INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
+                            WHERE SLC.ID = $1 AND LCC.origin_wl_id = $2;
                             '''
                         db_result_schedule_details = await connection.fetchrow(q, schedule_id, self.eg_hosttable_prefix)
                         if db_result_schedule_details is None:
@@ -10203,14 +10216,14 @@ class LiveClasses(BaseHandler):
             if live_class_schedule_id is None:
                 # Control here implies that we are directly going live
                 lecture_name = self.get_body_argument("lecture_name")
-                user_batch_id = self.get_body_argument("user_batch_id")
+                user_batch_id = self.get_body_argument("user_batch_id", None)
                 recording_enabled = self.get_body_argument("recording_enabled", None)
                 recording_type = self.get_body_argument("recording_type", None)
 
                 # Format procured data
                 recording_enabled = True if recording_enabled is not None else None
                 recording_type = int(recording_type) if recording_type is not None else None
-                user_batch_id = int(user_batch_id)
+                user_batch_id = int(user_batch_id) if user_batch_id is not None else None
 
                 # Get live class URL
                 status, error_msg, meeting_details = await assaignZoomAccountToScheduleAndGetMeetingDetails(None, user_batch_id, lecture_name, recording_enabled, recording_type, is_android)
@@ -10274,10 +10287,12 @@ class LiveClasses(BaseHandler):
 
         elif action == "schedule_new_meeting":
             lecture_name = self.get_body_argument("lecture_name")
-            user_batch_id = self.get_body_argument("user_batch_id")
+            user_batch_id = self.get_body_argument("user_batch_id", None)
             schedule_date = self.get_body_argument("schedule_date")
             duration_minutes = self.get_body_argument("duration_minutes")
             recording_enabled = self.get_body_argument("recording_enabled", None)
+            course_id = int(self.get_body_argument('course_id'))
+            subject_id = self.get_body_argument('subject_id', None)
             recording_type = self.get_body_argument("recording_type", None)
 
             # Format procured data
@@ -10291,10 +10306,10 @@ class LiveClasses(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        INSERT INTO eg_zoom_scheduled_live_classes(origin_wl_id, scheduler_user_id, user_group_id, lecture_name, meeting_scheduled_date, duration_minutes, recording_enabled, recording_type)
-                        VALUES($1, $2, $3, $4, $5, $6, $7, $8);
+                        INSERT INTO eg_zoom_scheduled_live_classes(scheduler_user_id, user_group_id, lecture_name, meeting_scheduled_date, duration_minutes, recording_enabled, recording_type, course_id, subject_id)
+                        VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9);
                         '''
-                    await connection.execute(q, self.eg_hosttable_prefix, self.current_user, user_batch_id, lecture_name, schedule_date, duration_minutes, recording_enabled, recording_type)
+                    await connection.execute(q, self.current_user, user_batch_id, lecture_name, schedule_date, duration_minutes, recording_enabled, recording_type, course_id, subject_id)
 
             # Send notification to users in background
             async def slave():
@@ -10307,6 +10322,7 @@ class LiveClasses(BaseHandler):
             return self.write_api_response(1)
 
         elif action == "get_scheduled_classes_data":
+            course_id = int(self.get_body_argument('course_id'))
             page = int(self.get_argument('page_id', 1))
             max_rows_per_page = 20
             offset = (page - 1) * max_rows_per_page
@@ -10330,23 +10346,28 @@ class LiveClasses(BaseHandler):
             minimum_allowed_scheduled_time_without_host = getCurrentTime() - timedelta(seconds=int(os.getenv('MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST')))
 
             async with self.settings['pool'].acquire() as connection:
+                q = "SELECT description, course_start_date::TEXT, course_end_date::TEXT FROM eg_live_class_courses WHERE ID = $1 AND origin_wl_id = $2;"
+                db_result_course_data = await connection.fetchrow(q, course_id, self.eg_hosttable_prefix)
+
                 # Get scheduled classes data
                 q = '''
-                    SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT, SLC.date_created::TEXT, EU.user_name,
-                           ((SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $2)) AND SLC.host_explicitly_ended_meeting IS NULL) AS is_schedule_active,
-                           SLC.duration_minutes, SLC.recording_enabled, SLC.recording_type::INTEGER, SLC.dropbox_recorded_video_id IS NOT NULL AS dropbox_video_available,
-                           UG.name AS batch_name, COUNT(1) OVER() AS total_row_count
+                    SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT, SLC.date_created::TEXT, EU.user_name, SLC.subject_id,
+                        ((SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $2)) AND SLC.host_explicitly_ended_meeting IS NULL) AS is_schedule_active,
+                        SLC.duration_minutes, SLC.recording_enabled, SLC.dropbox_recorded_video_id IS NOT NULL AS dropbox_video_available, COUNT(1) OVER() AS total_row_count
                     FROM eg_zoom_scheduled_live_classes AS SLC
+                    INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                     INNER JOIN eg_%s_users AS EU ON EU.ID = SLC.scheduler_user_id
-                    LEFT JOIN eg_%s_user_groups AS UG ON UG.ID = SLC.user_group_id
-                    WHERE SLC.origin_wl_id = $1
+                    WHERE LCC.origin_wl_id = $1 AND SLC.course_id = $3
                     ORDER BY date_created DESC
-                    LIMIT $3 OFFSET $4;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                db_result_scheduled_classes = await connection.fetch(q, self.eg_hosttable_prefix, minimum_allowed_scheduled_time_without_host, max_rows_per_page, offset)
+                    LIMIT $4 OFFSET $5;
+                    ''' % self.eg_hosttable_prefix
+                db_result_scheduled_classes = await connection.fetch(q, self.eg_hosttable_prefix, minimum_allowed_scheduled_time_without_host, course_id, max_rows_per_page, offset)
 
             response_ds = {
                 'max_row_per_page' : max_rows_per_page,
+                'course_description': db_result_course_data['description'],
+                'course_start_date': db_result_course_data['course_start_date'],
+                'course_end_date': db_result_course_data['course_end_date'],
                 'count' : db_result_scheduled_classes[0]['total_row_count'] if db_result_scheduled_classes else 0,
                 'scheduled_live_classes_data' : [
                     [
@@ -10354,13 +10375,12 @@ class LiveClasses(BaseHandler):
                         _['lecture_name'],
                         _['meeting_scheduled_date'],
                         _['duration_minutes'],
-                        _['batch_name'],
                         _['date_created'],
                         _['dropbox_video_available'],
                         _['recording_enabled'],
                         _['is_schedule_active'],
                         _['user_name'],
-                        _['recording_type']
+                        _['subject_id']
                     ] for _ in db_result_scheduled_classes
                 ]
             }
@@ -10415,10 +10435,10 @@ class LiveClasses(BaseHandler):
                     q = '''
                         UPDATE eg_zoom_scheduled_live_classes
                         SET last_ping_from_host = NOW() AT TIME ZONE 'UTC'
-                        WHERE ID = $1 AND origin_wl_id = $2
+                        WHERE ID = $1
                         RETURNING zoom_meeting_id;
                         '''
-                    current_zoom_meeting_id = await connection.fetchval(q, live_class_schedule_id, self.eg_hosttable_prefix)
+                    current_zoom_meeting_id = await connection.fetchval(q, live_class_schedule_id)
             return self.write_api_response(current_zoom_meeting_id)
 
         elif action == "update_host_join_time":
@@ -10430,9 +10450,9 @@ class LiveClasses(BaseHandler):
                     q = '''
                         UPDATE eg_zoom_scheduled_live_classes
                         SET host_join_time = NOW() AT TIME ZONE 'UTC'
-                        WHERE ID = $1 AND origin_wl_id = $2 AND host_join_time IS NULL;
+                        WHERE ID = $1 AND host_join_time IS NULL;
                         '''
-                    await connection.execute(q, live_class_schedule_id, self.eg_hosttable_prefix)
+                    await connection.execute(q, live_class_schedule_id)
             return self.write_api_response(1)
 
         elif action == "update_dropbox_file_upload_data":
@@ -10468,14 +10488,23 @@ class LiveClasses(BaseHandler):
             # Update the recording data in server
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    # The query is written with much extra "WHERE" arguments than just "ID" because it serves as
-                    # an extra security measure from exploits happening from API
+                    # Added query to serves as an extra security measure from exploits happening from API
+                    q = '''
+                        SELECT COUNT(1)
+                        FROM eg_live_class_courses AS LCC
+                        INNER JOIN eg_zoom_scheduled_live_classes AS SLC ON SLC.course_id = LCC.ID
+                        WHERE SLC.ID = $1 AND LCC.origin_wl_id = $2;
+                        '''
+                    course_owned_by_domain = (await connection.fetchval(q, live_class_schedule_id, self.eg_hosttable_prefix)) == 1
+                    if not course_owned_by_domain:
+                        return self.write_api_response("", False, "Video uploading is not allowed as this course is not owned by you.")
+
                     q = '''
                         UPDATE eg_zoom_scheduled_live_classes
-                        SET dropbox_recorded_video_path = $3, dropbox_recorded_video_id = $4
-                        WHERE ID = $1 AND origin_wl_id = $2;
+                        SET dropbox_recorded_video_path = $2, dropbox_recorded_video_id = $3
+                        WHERE ID = $1;
                         '''
-                    await connection.execute(q, live_class_schedule_id, self.eg_hosttable_prefix, dropbox_recorded_video_path, dropbox_recorded_video_id)
+                    await connection.execute(q, live_class_schedule_id, dropbox_recorded_video_path, dropbox_recorded_video_id)
             return self.write_api_response(1)
 
         elif action == "get_dropbox_recorded_video_data":
@@ -10488,9 +10517,10 @@ class LiveClasses(BaseHandler):
                         FROM eg_general_configurations_data
                         WHERE meta_key = 'dropbox_live_class_video_upload_access_token'
                     ) AS x1, (
-                        SELECT dropbox_recorded_video_path, dropbox_video_thumbnail_preview_url
-                        FROM eg_zoom_scheduled_live_classes
-                        WHERE ID = $1 AND origin_wl_id = $2
+                        SELECT SLC.dropbox_recorded_video_path, SLC.dropbox_video_thumbnail_preview_url
+                        FROM eg_zoom_scheduled_live_classes AS SLC
+                        INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
+                        WHERE SLC.ID = $1 AND LCC.origin_wl_id = $2
                     ) AS x2;
                     '''
                 db_row_dropbox_data = await connection.fetchrow(q, live_class_schedule_id, self.eg_hosttable_prefix)
@@ -10528,8 +10558,8 @@ class LiveClasses(BaseHandler):
             # Update 'host_explicitly_ended_meeting' to true when meeting is ended by the user.
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "UPDATE eg_zoom_scheduled_live_classes SET host_explicitly_ended_meeting = TRUE WHERE ID = $1 AND origin_wl_id = $2;"
-                    if await connection.execute(q, live_class_schedule_id, self.eg_hosttable_prefix):
+                    q = "UPDATE eg_zoom_scheduled_live_classes SET host_explicitly_ended_meeting = TRUE WHERE ID = $1;"
+                    if await connection.execute(q, live_class_schedule_id):
                         return self.write_api_response(1)
             return self.write_api_response("", False, "Something went wrong!")
 
@@ -10543,9 +10573,10 @@ class LiveClasses(BaseHandler):
                         FROM eg_general_configurations_data
                         WHERE meta_key = 'dropbox_move_data_from_temp_to_live_video_folder_access_token'
                     ) AS x1, (
-                        SELECT dropbox_recorded_video_path, scheduler_user_id
-                        FROM eg_zoom_scheduled_live_classes
-                        WHERE ID = $1 AND origin_wl_id = $2
+                        SELECT SLC.dropbox_recorded_video_path, SLC.scheduler_user_id
+                        FROM eg_zoom_scheduled_live_classes AS SLC
+                        INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
+                        WHERE SLC.ID = $1 AND LCC.origin_wl_id = $2
                     ) AS x2, (
                         SELECT COUNT(1) AS video_course_linked_with_live_class_schedule FROM eg_video_courses_dropbox_videos WHERE linked_live_class_schedule_id = $1
                     ) AS x3
@@ -10593,12 +10624,330 @@ class LiveClasses(BaseHandler):
                     SELECT EU.user_name, EU.user_email, SCAD.date_created::TEXT
                     FROM eg_zoom_scheduled_class_attendee_data AS SCAD
                     INNER JOIN eg_zoom_scheduled_live_classes AS SLC ON SLC.ID = SCAD.zoom_schedule_id
+                    INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                     INNER JOIN eg_%s_users AS EU ON EU.ID = SCAD.attendee_user_id
-                    WHERE SLC.ID = $1 AND SLC.origin_wl_id = $2;
+                    WHERE SLC.ID = $1 AND LCC.origin_wl_id = $2;
                     ''' % self.eg_hosttable_prefix
                 db_result_attendee_data = await connection.fetch(q, live_class_schedule_id, self.eg_hosttable_prefix)
             response_attendee_data = [[_['user_name'], _['user_email'], _['date_created']] for _ in db_result_attendee_data]
             return self.write_api_response(response_attendee_data)
+
+        elif action == 'add_new_live_class_course':
+            course_name = self.get_body_argument('course_name')
+            original_price = int(self.get_body_argument('original_price'))
+            current_price = int(self.get_body_argument('current_price'))
+            lang_code = int(self.get_body_argument('lang_code'))
+            l2_id = int(self.get_body_argument('l2_id'))
+            start_date = self.get_body_argument('start_date')
+            end_date = self.get_body_argument('end_date')
+            about_course = self.get_body_argument('about_course')
+            total_subjects_count = int(self.get_body_argument('total_subjects_count'))
+            enable_disable_subjects = int(self.get_body_argument('enable_disable_subjects'))
+            raw_file_course_image = self.request.files.get("course_image_mobile", None)
+
+
+            # Convert date_start and date_end into a format acceptable by postgresql
+            start_date = datetime.strptime(start_date, "%Y-%m-%d")
+            end_date = datetime.strptime(end_date, "%Y-%m-%d")
+
+            course_desc = {
+                'subjects': dict(),
+                'about': about_course
+            }
+            if enable_disable_subjects:
+                for subject_idx in range(total_subjects_count):
+                    subject_id = uuid4().hex
+                    course_desc['subjects'][subject_id] = [self.get_body_argument('subject_name_%s' % str(subject_idx + 1)), self.get_body_argument('teacher_name_%s' % str(subject_idx + 1))]
+
+            if raw_file_course_image is not None:
+                file_path_course_image = saveImageFileUsingFileHandle("live_class_course_images", self.eg_hosttable_prefix, raw_file_course_image[0])
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        INSERT INTO eg_live_class_courses (course_name, description, origin_wl_id, scheduler_user_id, l2_id, lang_code, course_logo_mobile, orig_price, curr_price, active, course_start_date, course_end_date)
+                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12);
+                        '''
+                    if await connection.execute(q, course_name, escape.json_encode(course_desc), self.eg_hosttable_prefix, self.current_user, l2_id, lang_code, file_path_course_image, original_price, current_price, False, start_date, end_date):
+                        return self.write_api_response(1)
+            return self.write_api_response("", False, "Something went wrong!")
+
+        elif action == "get_existing_courses":
+            page = int(self.get_body_argument('page_id', 1))
+            max_rows_per_page = 15
+            offset = (page - 1) * max_rows_per_page
+            # Get exam filter args
+            exam_filter_level = self.get_body_argument('exam_filter_level', None)
+            if exam_filter_level is not None:
+                exam_filter_level = int(exam_filter_level)
+                exam_filter_level_id = int(self.get_body_argument("exam_filter_level_id"))
+            # Get video name args
+            course_name = self.get_body_argument('course_name', None)
+
+            # Start preparing the optional query args structure
+            optional_argument_start_idx = 4
+            optional_q, optional_q_args = [], []
+            # Add optional fiter "exam_filter_level"
+            if exam_filter_level is not None:
+                q = "L%s.ID = $%s" % (exam_filter_level, len(optional_q_args) + optional_argument_start_idx)
+                optional_q.append(q)
+                optional_q_args.append(exam_filter_level_id)
+            # Add optional fiter "course_name"
+            if course_name is not None:
+                q = "LCC.course_name ILIKE $%s" % (len(optional_q_args) + optional_argument_start_idx)
+                optional_q.append(q)
+                optional_q_args.append("%%%s%%" % course_name.strip())
+
+            optional_q = ' AND '.join(optional_q)
+            mod_optional_q = " AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT LCC.ID, LCC.course_name, LCC.l2_id, LCC.orig_price::FLOAT, LCC.curr_price::FLOAT, LCC.active, LCC.date_created::TEXT, LCC.course_logo_mobile, LCC.demo_video_thumbnail_preview_url, LCC.lang_code, (ARRAY_AGG(L2.exam_name))[1] AS l2_name, COUNT(1) OVER() AS total_row_count
+                    FROM eg_live_class_courses AS LCC
+                    INNER JOIN eg_exams AS L2 ON L2.ID = LCC.l2_id
+                    INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
+                    INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                    INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                    WHERE LCC.origin_wl_id = $1 %s
+                    GROUP BY LCC.ID
+                    ORDER BY date_created DESC
+                    LIMIT $2 OFFSET $3;
+                    ''' % (self.eg_hosttable_prefix, mod_optional_q)
+                db_result_courses = await connection.fetch(q, self.eg_hosttable_prefix, max_rows_per_page, offset, *optional_q_args)
+
+            response_ds = {
+                'max_row_per_page' : max_rows_per_page,
+                'count': db_result_courses[0]['total_row_count'] if db_result_courses else 0,
+                'courses_data': [
+                    [
+                        row['id'],
+                        row['course_name'],
+                        row['orig_price'],
+                        row['curr_price'],
+                        row['active'],
+                        row['l2_name'],
+                        "/tests/%s/%s" % (row['l2_id'], seo_transform(row['l2_name'])),
+                        row['date_created'],
+                        row['course_logo_mobile'],
+                        row['demo_video_thumbnail_preview_url'],
+                        row['lang_code']
+                    ] for row in db_result_courses
+                ],
+            }
+            return self.write_api_response(response_ds)
+
+        elif action == "get_course_details":
+            course_id = int(self.get_body_argument('course_id'))
+            minimum_allowed_scheduled_time_without_host = getCurrentTime() - timedelta(seconds=int(os.getenv('MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST')))
+
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT description FROM eg_live_class_courses WHERE ID = $1 AND origin_wl_id = $2;"
+                course_description = await connection.fetchval(q, course_id, self.eg_hosttable_prefix)
+
+                # Get scheduled classes data
+                q = '''
+                    SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT, SLC.date_created::TEXT, EU.user_name, SLC.subject_id,
+                        ((SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $2)) AND SLC.host_explicitly_ended_meeting IS NULL) AS is_schedule_active,
+                        SLC.duration_minutes, SLC.recording_enabled, SLC.dropbox_recorded_video_id IS NOT NULL AS dropbox_video_available, COUNT(1) OVER() AS total_row_count
+                    FROM eg_zoom_scheduled_live_classes AS SLC
+                    INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
+                    INNER JOIN eg_%s_users AS EU ON EU.ID = SLC.scheduler_user_id
+                    WHERE LCC.origin_wl_id = $1 AND SLC.course_id = $3
+                    ORDER BY date_created DESC;
+                    ''' % self.eg_hosttable_prefix
+                db_result_scheduled_classes = await connection.fetch(q, self.eg_hosttable_prefix, minimum_allowed_scheduled_time_without_host, course_id)
+
+            response_ds = {
+                'course_description': course_description,
+                'count' : db_result_scheduled_classes[0]['total_row_count'] if db_result_scheduled_classes else 0,
+                'scheduled_live_classes_data' : [
+                    [
+                        _['id'],
+                        _['lecture_name'],
+                        _['meeting_scheduled_date'],
+                        _['duration_minutes'],
+                        _['date_created'],
+                        _['dropbox_video_available'],
+                        _['recording_enabled'],
+                        _['is_schedule_active'],
+                        _['user_name'],
+                        _['subject_id']
+                    ] for _ in db_result_scheduled_classes
+                ]
+            }
+            return self.write_api_response(response_ds)
+
+        elif action == 'save_edited_live_class_course_details':
+            course_id   = int(self.get_body_argument("course_id"))
+            course_name = self.get_body_argument("course_name")
+            curr_price  = float(self.get_body_argument("curr_price"))
+            orig_price  = float(self.get_body_argument("orig_price"))
+            is_active   = self.get_body_argument("is_active") == "1"
+            previous_course_banner_img_path = self.get_body_argument("previous_course_banner_img_path", None)
+            raw_file_course_image = self.request.files.get("course_banner_image", None)
+            additional_q = ""
+            arguments_list = [course_name, curr_price, orig_price, is_active, self.eg_hosttable_prefix, course_id]
+
+            async with self.settings['pool'].acquire() as connection:
+                # Check if the course id is owned by the user. This is important from the API security point of view.
+                q = "SELECT COUNT(1) FROM eg_live_class_courses WHERE ID = $1 AND origin_wl_id = $2;"
+                course_owned_by_domain = (await connection.fetchval(q, course_id, self.eg_hosttable_prefix)) == 1
+                if not course_owned_by_domain:
+                    return self.write_api_response("", False, "Editing not allowed as this course is not owned by you.")
+
+                if course_name == 'Previous scheduled classes':
+                    return self.write_api_response("", False, "You are not allowed to rename this course.")
+
+                if raw_file_course_image is not None:
+                    file_path_course_image = saveImageFileUsingFileHandle("live_class_course_images", self.eg_hosttable_prefix, raw_file_course_image[0])
+                    additional_q = ", course_logo_mobile = $7"
+                    arguments_list.append(file_path_course_image)
+                    if previous_course_banner_img_path:
+                        image_file_name = previous_course_banner_img_path.split("/")[-1]
+                        deleteImageFileUsingIdFilename('live_class_course_images', self.eg_hosttable_prefix, image_file_name)
+
+                # Update course details
+                async with connection.transaction():
+                    q = '''
+                        UPDATE eg_live_class_courses
+                        SET course_name = $1, curr_price =  $2, orig_price = $3, active = $4 %s
+                        WHERE origin_wl_id = $5 AND ID = $6;
+                        ''' % additional_q
+                    await connection.execute(q, *arguments_list)
+            if raw_file_course_image is not None:
+                return self.write_api_response(file_path_course_image)
+            return self.write_api_response(1)
+
+        elif action == 'delete_live_class_course':
+            course_id   = int(self.get_body_argument("course_id"))
+            async with self.settings['pool'].acquire() as connection:
+                # Make sure that no-user has purchased the course.
+                q = "SELECT COUNT(1) FROM eg_%s_payment_transactions WHERE live_class_course_id = $1;" % self.eg_hosttable_prefix
+                course_purchased_by_user = (await connection.fetchval(q, course_id)) == 1
+                if course_purchased_by_user:
+                    return self.write_api_response("", False, "This course cannot be deleted as it has been purchased by a user.")
+
+                q = "SELECT COUNT(1) FROM eg_live_class_courses WHERE ID = $1 AND course_name = $2 AND origin_wl_id = $3;"
+                check_default_course = await connection.fetchval(q, course_id, 'Previous scheduled classes', self.eg_hosttable_prefix)
+                if check_default_course:
+                    return self.write_api_response("", False, "You are not allowed to delete this course.")
+
+                # Remove classes scheduled in a course.
+                q = "DELETE FROM eg_zoom_scheduled_live_classes WHERE course_id = $1;"
+                await connection.fetch(q, course_id)
+
+                # Finally delete the course entry from main table
+                q = "DELETE FROM eg_live_class_courses WHERE ID = $1 AND  origin_wl_id = $2;"
+                await connection.execute(q, course_id, self.eg_hosttable_prefix)
+            return self.write_api_response(1)
+
+        elif action == 'finalize_temp_uploaded_demo_video':
+            course_id = int(self.get_body_argument("course_id"))
+            demo_video_data = escape.json_decode(self.get_body_argument("demo_video_data"))
+            video_duration = float(demo_video_data['video_duration'])
+            dropbox_video_file_path = demo_video_data['dropbox_video_file_path']
+            dropbox_video_file_id = demo_video_data['dropbox_video_file_id']
+            dropbox_thumbnail_file_path = demo_video_data['dropbox_thumbnail_file_path']
+            dropbox_thumbnail_file_id = demo_video_data['dropbox_thumbnail_file_id']
+            video_file_name = demo_video_data['video_file_name']
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT meta_value
+                    FROM eg_general_configurations_data
+                    WHERE meta_key = 'dropbox_move_data_from_temp_to_live_video_folder_access_token';
+                    '''
+                dropbox_move_data_from_temp_to_live_video_folder_access_token = await connection.fetchval(q)
+            if dropbox_move_data_from_temp_to_live_video_folder_access_token is None:
+                return self.write_api_response("", False, "Upload video configuration not set")
+
+            # Move files to permanent dropbox location and return thumbnail preview URL
+            dropbox_video_thumbnail_preview_url = None
+            async with aiohttp.ClientSession() as session:
+                dropbox_path_config = getDropboxAppsBasePaths()
+                for dropbox_file_path in [dropbox_video_file_path, dropbox_thumbnail_file_path]:
+                    url = "https://api.dropboxapi.com/2/files/move_v2"
+                    req_headers = {
+                        'Authorization': 'Bearer %s' % dropbox_move_data_from_temp_to_live_video_folder_access_token
+                    }
+                    data = {
+                        "from_path": dropbox_path_config["dropbox_base_path_temp_folder"] + dropbox_file_path,
+                        "to_path": dropbox_path_config["dropbox_base_path_live_folder"] + dropbox_file_path
+                    }
+                    resp = await session.post(url, json=data, headers=req_headers)
+                    resp_json = await resp.json()
+                # Create thumbnail preview URL
+                url = "https://api.dropboxapi.com/2/sharing/create_shared_link_with_settings"
+                req_headers = {
+                    'Authorization': 'Bearer %s' % dropbox_move_data_from_temp_to_live_video_folder_access_token
+                }
+                data = {
+                    "path": dropbox_path_config["dropbox_base_path_live_folder"] + dropbox_thumbnail_file_path
+                }
+                async with session.post(url, json=data, headers=req_headers) as resp:
+                    resp_json = await resp.json()
+                    if "error" in resp_json:
+                        if "shared_link_already_exists" in resp_json["error"]:
+                            dropbox_video_thumbnail_preview_url = resp_json["error"]["shared_link_already_exists"]["metadata"]["url"].replace("?dl=0", "?dl=1")
+                        else:
+                            raise Exception("Unknown file sharing error")
+                    else:
+                        dropbox_video_thumbnail_preview_url = resp_json["url"].replace("?dl=0", "?dl=1")
+
+            demo_video_file_ds = [video_file_name, video_duration]
+            demo_video_thumbnail_ds = [dropbox_thumbnail_file_id, dropbox_thumbnail_file_path]
+
+            # Update the demo video in DB
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        UPDATE eg_live_class_courses
+                        SET dropbox_demo_video_file_path = $1, dropbox_demo_video_file_id = $2, demo_video_file_ds = $3, demo_video_thumbnail_preview_url = $4, demo_video_thumbnail_ds = $5
+                        WHERE ID = $6 AND origin_wl_id = $7;
+                        '''
+                    await connection.fetchval(q, dropbox_video_file_path, dropbox_video_file_id, escape.json_encode(demo_video_file_ds), dropbox_video_thumbnail_preview_url, escape.json_encode(demo_video_thumbnail_ds), course_id, self.eg_hosttable_prefix)
+                return self.write_api_response(dropbox_video_thumbnail_preview_url)
+
+        elif action == 'get_demo_video_data_by_course_id':
+            course_id = int(self.get_body_argument('course_id'))
+            # In the below query a given video can only be accessed if its owned by the domain.
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.demo_video_file_ds, x2.dropbox_demo_video_file_path
+                    FROM (
+                        SELECT meta_value
+                        FROM eg_general_configurations_data
+                        WHERE meta_key = 'dropbox_live_class_video_upload_access_token'
+                    ) AS x1, (
+                        SELECT demo_video_file_ds, dropbox_demo_video_file_path
+                        FROM eg_live_class_courses
+                        WHERE ID = $1 AND origin_wl_id = $2
+                    ) AS x2;
+                    '''
+                db_row_dropbox_data = await connection.fetchrow(q, course_id, self.eg_hosttable_prefix)
+            if db_row_dropbox_data is None:
+                return self.write_api_response("", False, "Invalid course id")
+
+            demo_video_file_data = escape.json_decode(db_row_dropbox_data['demo_video_file_ds'])
+            # Get temporary share link for the video
+            async with aiohttp.ClientSession() as session:
+                url = "https://api.dropboxapi.com/2/files/get_temporary_link"
+                req_headers = {
+                    'Authorization': 'Bearer %s' % db_row_dropbox_data['dropbox_live_class_video_upload_access_token']
+                }
+                data = {
+                    "path": db_row_dropbox_data['dropbox_demo_video_file_path']
+                }
+                resp = await session.post(url, json=data, headers=req_headers)
+                resp_json = await resp.json()
+
+                response_ds = {
+                    'duration_seconds': demo_video_file_data[1],
+                    'container_format': db_row_dropbox_data['dropbox_demo_video_file_path'].rsplit(".", 1)[1],
+                    'temp_link': resp_json['link']
+                }
+                return self.write_api_response(response_ds)
 
         else:
             return self.write_api_response("", False, "Invalid action")
@@ -11349,8 +11698,9 @@ class VideoCoursePackages(BaseHandler):
                 q = '''
                     SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT, SLC.dropbox_recorded_video_path, SLC.dropbox_video_thumbnail_preview_url, UG.name AS batch_name, COUNT(1) OVER() AS total_row_count
                     FROM eg_zoom_scheduled_live_classes AS SLC
+                    INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                     LEFT JOIN eg_%s_user_groups AS UG ON UG.ID = SLC.user_group_id
-                    WHERE SLC.origin_wl_id = $1 AND SLC.dropbox_recorded_video_path IS NOT NULL
+                    WHERE LCC.origin_wl_id = $1 AND SLC.dropbox_recorded_video_path IS NOT NULL
                     ORDER BY SLC.meeting_scheduled_date DESC
                     LIMIT $2 OFFSET $3;
                     ''' % self.eg_hosttable_prefix
@@ -11592,6 +11942,17 @@ class VideoCoursePackages(BaseHandler):
             dropbox_thumbnail_file_id = self.get_body_argument("dropbox_thumbnail_file_id")
 
             async with self.settings['pool'].acquire() as connection:
+                # Added query to serves as an extra security measure from exploits happening from API
+                q = '''
+                    SELECT COUNT(1)
+                    FROM eg_live_class_courses AS LCC
+                    INNER JOIN eg_zoom_scheduled_live_classes AS SLC ON SLC.course_id = LCC.ID
+                    WHERE SLC.ID = $1 AND LCC.origin_wl_id = $2;
+                    '''
+                course_owned_by_domain = (await connection.fetchval(q, live_class_schedule_id, self.eg_hosttable_prefix)) == 1
+                if not course_owned_by_domain:
+                    return self.write_api_response("", False, "Not allowed to update as this course is not owned by you.")
+
                 q = '''
                     SELECT meta_value
                     FROM eg_general_configurations_data
@@ -11639,9 +12000,9 @@ class VideoCoursePackages(BaseHandler):
                     q = '''
                         UPDATE eg_zoom_scheduled_live_classes
                         SET dropbox_video_thumbnail_path = $1, dropbox_video_thumbnail_file_id = $2, dropbox_video_thumbnail_preview_url = $3
-                        WHERE ID = $4 AND origin_wl_id = $5;
+                        WHERE ID = $4;
                         '''
-                    await connection.execute(q, dropbox_thumbnail_file_path, dropbox_thumbnail_file_id, dropbox_video_thumbnail_preview_url, live_class_schedule_id, self.eg_hosttable_prefix)
+                    await connection.execute(q, dropbox_thumbnail_file_path, dropbox_thumbnail_file_id, dropbox_video_thumbnail_preview_url, live_class_schedule_id)
             return self.write_api_response(1)
 
         elif action == 'link_live_class_video_in_video_courses':
@@ -11657,9 +12018,10 @@ class VideoCoursePackages(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        SELECT dropbox_recorded_video_path, dropbox_recorded_video_id, dropbox_video_thumbnail_path, dropbox_video_thumbnail_file_id, dropbox_video_thumbnail_preview_url
-                        FROM eg_zoom_scheduled_live_classes
-                        WHERE ID = $1 AND origin_wl_id = $2;
+                        SELECT SLC.dropbox_recorded_video_path, SLC.dropbox_recorded_video_id, SLC.dropbox_video_thumbnail_path, SLC.dropbox_video_thumbnail_file_id, SLC.dropbox_video_thumbnail_preview_url
+                        FROM eg_zoom_scheduled_live_classes AS SLC
+                        INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
+                        WHERE SLC.ID = $1 AND LCC.origin_wl_id = $2;
                         '''
                     db_row_live_class_data = await connection.fetchrow(q, live_class_schedule_id, self.eg_hosttable_prefix)
                     if db_row_live_class_data is None:

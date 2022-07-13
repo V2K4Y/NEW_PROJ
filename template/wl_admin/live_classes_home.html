@@ -7,69 +7,138 @@
 
 {% block main %}
 <div class="row justify-content-center">
-    <div class="col-sm-12 col-md-10">
-        <div class="card" id="card_live_classes" style="display: none;">
-            <div class="card-header text-center">
-                <img class="img-responsive" src="{{ static_url('images/wl_admin/live_classes/live_class_header.png') }}" style="width: 10rem;">
+    <div class="col-12">
+        <div class="card" id="card_create_new_live_class_course">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <strong>Create Live Class Course</strong>
             </div>
             <div class="card-body">
-                <form>
+                <form id="form_create_live_class_course">
                     <div class="row form-group justify-content-center">
-                        <label class="col-md-3 col-form-label">New Live Class Name</label>
+                        <label class="col-md-3 col-form-label">Course Name :</label>
                         <div class="col-md-6">
-                            <input class="form-control" type="text" name="lecture_name" required>
+                            <input class="form-control" type="text" name="course_name" minlength="4" required>
                         </div>
                     </div>
                     <div class="row form-group justify-content-center">
-                        <label class="col-md-3 col-form-label">Classroom</label>
+                        <label class="col-md-3 col-form-label">Language :</label>
                         <div class="col-md-6">
-                            <select class="form-control" name="user_batch" required></select>
-                            <div class="small text-muted">All the students of the selected classroom will get automatic notifications in their app</div>
+                            <select class="form-control" name="lang_code" required></select>
                         </div>
                     </div>
-                    <div class="row form-group justify-content-center mb-0" id="row_checkbox_recording_enabled" style="display: none;">
-                        <label class="col-md-3 col-form-label">Enable Recording</label>
-                        <div class="col-md-6 mt-1">
-                            <label class="switch-sm switch-label switch-pill switch-primary mt-1">
-                                <input class="switch-input" type="checkbox" name="checkbox_enable_recording" onchange="selectRecordingType()">
-                                <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
-                            </label>
-                            <div class="pl-3" id="select_recording_type" style="display: none;">
-                                <label class="form-check-inline"><input type="radio" name="recording_type" value="1" onclick="showScreenSharingInstructionsModal();">&nbsp Screen Recording</label><br>
-                                <label class="form-check-inline"><input type="radio" name="recording_type" value="2">&nbsp Camera Recording</label>
+                    <div class="row form-group justify-content-center">
+                        <label class="col-md-3 col-form-label">Original Price :</label>
+                        <div class="col-md-6">
+                            <input class="form-control" type="number" min="1" step="0.01" name="original_price" required>
+                        </div>
+                    </div>
+                    <div class="row form-group justify-content-center">
+                        <label class="col-md-3 col-form-label">Current Price :</label>
+                        <div class="col-md-6">
+                            <input class="form-control" type="number" min="1" step="0.01" name="current_price" required>
+                        </div>
+                    </div>
+                    <div class="form-group row justify-content-center" id="offer_image_upload">
+                        <label class="col-md-3 col-form-label">Upload Course Banner Image :</label>
+                        <div class="col-md-6">
+                            <!-- Until the desktop version of the courses is not ready we are hiding desktop image container and removing its required constraint -->
+                            <div class="form-group d-none">
+                                <!-- In case you relocate the position of "preview_image_container" please update the logic of function "getInputPreviewContainerByName()" defined in JS -->
+                                <div class="preview_image_container" style="display: none;"></div>
+                                <div class="input_image_container">
+                                    <input class="form-control-file" type="file" name="course_image_desktop"accept=".png, .jpg" onchange="showImagePreview(this)">
+                                    <span class="small text-muted">Desktop screen image (Recommended size: 1920 x 300)</span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <!-- In case you relocate the position of "preview_image_container" please update the logic of function "getInputPreviewContainerByName()" defined in JS -->
+                                <div class="preview_image_container" style="display: none;max-width: 50%;"></div>
+                                <div class="input_image_container">
+                                    <input class="form-control-file" type="file" name="course_image_mobile"accept=".png, .jpg" onchange="showImagePreview(this)" required>
+                                    <span class="small text-muted">Mobile screen image (Recommended size: 600 x 300)</span>
+                                </div>
                             </div>
                         </div>
                     </div>
-                    <div class="row form-group justify-content-center mb-0" id="row_checkbox_schedule_for_later">
-                        <label class="col-md-3 col-form-label">Schedule For Later</label>
-                        <div class="col-md-6 mt-1">
-                            <label class="switch-sm switch-label switch-pill switch-primary mt-1">
-                                <input class="switch-input" type="checkbox" name="checkbox_schedule_for_later" onchange="scheduleForLaterCheckboxHandler(event)">
+                    <div class="row form-group justify-content-center">
+                        <label class="col-md-3 col-form-label">Course Duration :</label>
+                        <div class="col-md-6">
+                            <div class="d-flex">
+                                <input class="form-control col-md-5" type="date" name="start_date" onchange="calculateDurationOfCourse();" required> 
+                                <span class="col-md-2" style="text-align:center; padding-top:4px;">To</span>
+                                <input class="form-control col-md-5" type="date" name="end_date" onchange="calculateDurationOfCourse();" required>
+                            </div>
+                            <span class="font-weight-bold small text-muted" id="total_duration">0 days</span>
+                        </div>
+                    </div>
+                    <div class="row form-group justify-content-center">
+                        <label class="col-md-3 col-form-label">About Course :</label>
+                        <div class="col-md-6">
+                            <textarea class="form-control" rows="2" name="about_course" required></textarea>
+                        </div>
+                    </div>
+                    <div class="row form-group justify-content-center">
+                        <label class="col-md-3 col-form-label mt-1" style="display: flex; align-items: center;">Choose target exam for this course :</label>
+                        <div class="col-md-6" id="create_new_course_l2_selection">
+                            <div class="row">
+                                <div class="col-sm-12 col-md-4">
+                                    <small class="text-muted" style="display: flex; justify-content: center;">Level 0</small>
+                                    <select class="form-control" id="new_course_target_L0" onchange="updateNextTaxonomyDropdownLevels('new_course_target', 0, this.value);" required disabled>
+                                    </select>
+                                </div>
+                                <div class="col-sm-12 col-md-4">
+                                    <small class="text-muted" style="display: flex; justify-content: center;">Level 1</small>
+                                    <select class="form-control" id="new_course_target_L1" onchange="updateNextTaxonomyDropdownLevels('new_course_target', 1, this.value);" required disabled>
+                                    </select>
+                                </div>
+                                <div class="col-sm-12 col-md-4">
+                                    <small class="text-muted" style="display: flex; justify-content: center;">Level 2</small>
+                                    <select class="form-control" id="new_course_target_L2" name="l2_id" required disabled>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row form-group justify-content-center">
+                        <label class="col-md-3 col-form-label">Subjects :</label>
+                        <div class="col-md-6">
+                            <label class="switch-sm switch-label switch-pill switch-primary">
+                                <input class="switch-input" type="checkbox" name="enable_disable_subjects" value="0" onchange="enableDisableSubjectsInCourse(this)">
                                 <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
                             </label>
                         </div>
-                    </div>
-                    <div class="row form-group justify-content-center schedule_later_items" style="display: none;">
-                        <label class="col-md-3 col-form-label">Schedule Date</label>
-                        <div class="col-md-6">
-                            <input class="form-control" type="datetime-local" name="schedule_date">
+                        <div class="col-md-9 text-center" style="display: none;">
+                            <table class="table table-sm table-smtable-responsive-sm mb-0 text-center table-bordered" style="text-align: center;" id="subjects_table">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Subject Name</th>
+                                        <th>Teacher Name</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>1</td>
+                                        <td><input class="form-control" type="text" name="subject_name_1"></td>
+                                        <td><input class="form-control" type="text" name="teacher_name_1"></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <button class="btn btn-sm btn-success mt-3 mr-2" type="button" style="border-radius: 50%;" onclick="addNewSubjectRow(this)"><i class="fa fa-plus" aria-hidden="true"></i></button>
+                            <button class="btn btn-sm btn-danger mt-3 mr-2"  type="button"  style="border-radius: 50%;" onclick="removeSubjectRowFromTable(this)"><i class="fa fa-trash" aria-hidden="true"></i></button>
                         </div>
-                    </div>
-                    <div class="row form-group justify-content-center schedule_later_items mb-0" style="display: none;">
-                        <label class="col-md-3 col-form-label">Duration (minutes)</label>
-                        <div class="col-md-6">
-                            <input class="form-control" type="number" name="duration_minutes">
-                        </div>
+                        <input type="number" id="total_subjects_count" value="1" hidden>
                     </div>
                     <input type="submit" hidden>
                 </form>
             </div>
             <div class="card-footer text-center">
-                <button class="btn btn-success" type="button" id="btn_live_class" onclick="directGoLive()">
-                    <i class="fa fa-dot-circle-o"></i> <span>Go Live</span>
+                <button class="btn btn-sm btn-success" type="button" onclick="submitCourseDetails(this)">
+                    <i class="fa fa-dot-circle-o"></i>&nbsp;&nbsp;<span>Submit</span>
                 </button>
-                <button class="btn btn-warning schedule_later_items" type="button" style="display: none;" onclick="scheduleForLaterSubmitBtnHandler(this)">
-                    <i class="fa fa-dot-circle-o"></i> <span>Schedule</span>
+                <button class="btn btn-sm btn-danger" type="button" onclick="resetExistingCoursesFilters()">
+                    <i class="fa fa-ban"></i>&nbsp;&nbsp;<span>Reset</span>
                 </button>
             </div>
         </div>
@@ -77,16 +146,55 @@
 </div>
 
 <div class="row justify-content-center">
-    <div class="col-sm-12 col-md-10">
-        <div class="card" id="card_scheduled_classes" style="display: none;">
+    <div class="col-12">
+        <div class="card" id="card_existing_courses" style="display: none;">
             <div class="card-header">
                 <i class="fa fa-align-justify"></i>
-                <strong>Scheduled Classes</strong>
+                <strong>Existing Live Class Courses</strong>
             </div>
             <div class="card-body">
                 <div class="row">
+                    <div class="col-sm-12 col-md-4">
+                        <div class="callout callout-info">
+                            <small class="text-muted">Search By Level 0</small>
+                            <select class="form-control" id="existing_courses_L0" onchange="updateNextTaxonomyDropdownLevels('existing_courses', 0, this.value);" disabled>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-sm-12 col-md-4">
+                        <div class="callout callout-info">
+                            <small class="text-muted">Search By Level 1</small>
+                            <select class="form-control" id="existing_courses_L1" onchange="updateNextTaxonomyDropdownLevels('existing_courses', 1, this.value);" disabled>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-sm-12 col-md-4">
+                        <div class="callout callout-info">
+                            <small class="text-muted">Search By Level 2</small>
+                            <select class="form-control" id="existing_courses_L2" disabled>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="row justify-content-center">
+                    <div class="col-sm-12 col-md-4">
+                        <div class="callout callout-info">
+                            <small class="text-muted">Search By Name</small>
+                            <input class="form-control" type="text" name="course_name">
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-12 text-center">
+                        <button type="button" class="btn btn-brand btn-github btn-sm"
+                            onclick="updateExistingCoursesCard(1)">Apply</button>
+                        <button type="button" class="btn btn-brand btn-youtube btn-sm"
+                            onclick="resetExistingCoursesFilters()">Reset</button>
+                    </div>
+                </div>
+                <div class="row">
                     <div class="col-12">
-                        <div id="table_scheduled_classes">
+                        <div id="table_existing_classes">
                         </div>
                     </div>
                 </div>
@@ -117,13 +225,94 @@
             <div class="modal-header">
                 <h4 class="modal-title" style="text-decoration : underline;"></h4>
                 <div style="text-align:right;">
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="showHideScheduleClassModal(this)">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
             </div>
             <div class="modal-body text-center">
                 <div class="container" style="text-align:left;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal (Add and Show live classes available in existing course) -->
+<div class="modal fade" id="modal_existing_classes_in_selected_course" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-info">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"></h5>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body" style="overflow-y: auto; max-height: 85vh;">
+                <div class="card" id="card_live_classes" style="display: none;">
+                    <div class="card-header">
+                        <i class="fa fa-align-justify"></i>
+                        <strong>Schedule Live class</strong>
+                    </div>
+                    <div class="card-body">
+                        <form>
+                            <div class="row form-group justify-content-center">
+                                <label class="col-md-3 col-form-label">Class Name</label>
+                                <div class="col-md-6">
+                                    <input class="form-control" type="text" name="lecture_name" required>
+                                </div>
+                            </div>
+                            <div class="row form-group justify-content-center" style="display: none;">
+                                <label class="col-md-3 col-form-label">Subjects</label>
+                                <div class="col-md-6">
+                                    <select class="form-control" name="subject_id"></select>
+                                </div>
+                            </div>
+                            <div class="row form-group justify-content-center mb-0" id="row_checkbox_recording_enabled" style="display: none;">
+                                <label class="col-md-3 col-form-label">Enable Recording</label>
+                                <div class="col-md-6 mt-1">
+                                    <label class="switch-sm switch-label switch-pill switch-primary mt-1">
+                                        <input class="switch-input" type="checkbox" name="checkbox_enable_recording" onchange="selectRecordingType()">
+                                        <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
+                                    </label>
+                                    <div class="pl-3" id="select_recording_type" style="display: none;">
+                                        <label class="form-check-inline"><input type="radio" name="recording_type" value="1" onclick="showScreenSharingInstructionsModal();">&nbsp Screen Recording</label><br>
+                                        <label class="form-check-inline"><input type="radio" name="recording_type" value="2">&nbsp Camera Recording</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row form-group justify-content-center schedule_later_items">
+                                <label class="col-md-3 col-form-label">Schedule Date</label>
+                                <div class="col-md-6">
+                                    <input class="form-control" type="datetime-local" name="schedule_date" required>
+                                </div>
+                            </div>
+                            <div class="row form-group justify-content-center schedule_later_items mb-0">
+                                <label class="col-md-3 col-form-label">Duration (minutes)</label>
+                                <div class="col-md-6">
+                                    <input class="form-control" type="number" min="1" name="duration_minutes" required>
+                                </div>
+                            </div>
+                            <input type="submit" hidden>
+                        </form>
+                    </div>
+                    <div class="card-footer text-center">
+                        <button class="btn btn-warning schedule_later_items" type="button">
+                            <i class="fa fa-dot-circle-o"></i> <span>Schedule</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="card" id="card_scheduled_classes" style="display: none;">
+                    <div class="card-header">
+                        <i class="fa fa-align-justify"></i>
+                        <strong>Scheduled Classes</strong>
+                    </div>
+                    <div class="card-body row"  style="padding: 0 !important;">
+                        <div class="col-12">
+                            <div id="scheduled_classes_in_course"></div>
+                            <div id="table_scheduled_classes">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer" style="display: none;"></div>
+                </div>
             </div>
         </div>
     </div>
@@ -145,10 +334,10 @@
 <div class="row" style="z-index: 1;">
     <div class="modal fade" id="screen_recording_info_modal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" style="display: none;"
         aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-info" role="document">
-            <div class="modal-content">
+        <div class="modal-dialog modal-lg modal-warning" role="document">
+            <div class="modal-content" style="margin-top: 70px;">
                 <div class="modal-header">
-                    <h4 class="modal-title">Screen Recording Instructions</h4>
+                    <h5 class="modal-title">Screen Recording Instructions</h5>
                     <button class="close" type="button" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">×</span>
                     </button>
@@ -175,10 +364,26 @@
         </div>
     </div>
 </div>
+
+<!-- New Demo Video Upload Modal -->
+<div class="modal fade" id="modal_new_video_upload" tabindex="-1" data-backdrop="static" data-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body mt-3">
+                <div id="overall_file_upload_progress_area" style="text-align: center;">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="full_screen_video_player_container" style="display: none;">
+</div>
 {% end %}
 
 {% block resources_footer %}
 <script>const IS_ANDROID_WEBVIEW = {{'true' if rdata.get('android_webview') else 'false'}};</script>
 <script src="https://cdn.plyr.io/3.6.9/plyr.polyfilled.js"></script>
+<script src="{{ static_url('js/wl_admin/Dropbox-sdk.min.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/live_classes_home.js') }}"></script>
 {% end %}

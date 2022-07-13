@@ -1,7 +1,7 @@
 import json, jwt, os, re, aiohttp, base64, hmac, time, hashlib
 from tornado import escape
 from tornado.web import authenticated
-from settings import getFormattedXDAHeaders
+from settings import getFormattedXDAHeaders, getCurrentTime
 from .base import BaseHandler, MULTIUSE_AUTH_MODES, XDA_MECHANISMS
 from datetime import datetime, timedelta
 from .api import L4Details
@@ -308,9 +308,9 @@ class AppFeatureAndFeatureStatus(BaseHandler):
             'ft_show_quizes': False,
             'ft_hide_android_paid_tests': False,
             'ft_allow_live_classes': False,
+            'live_classes_allotted': True,    # TODO: To be removed once all the client's android app gets force updates.
             'ft_allow_live_class_recording': False,
             'ft_allow_e_library': None,
-            'live_classes_allotted': False,  # This key's value will be true when any batch was allotted to the current user.
             # TODO: Temporarily having key "video_course_id" in the API for backward comptaibility of old apps. Remove once force update has been sent.
             'video_course_id': None,
             'video_course_ids': [],
@@ -391,15 +391,13 @@ class AppFeatureAndFeatureStatus(BaseHandler):
             response_ds['active_classroom_assistant'] = db_result_row_client_features_main_table['ft_allow_clap']
             response_ds['ft_allow_l2_single'] = db_result_row_client_features_main_table['ft_allow_l2_single']
 
-            if response_ds['ft_allow_live_classes']:
+            if response_ds['ft_allow_live_classes'] and app_active_l2_id:
                 q = '''
                     SELECT COUNT(1)
-                    FROM eg_%s_user_groups AS UG
-                    INNER JOIN eg_%s_group_user_map AS GUM ON GUM.user_group_id = UG.ID
-                    INNER JOIN eg_zoom_scheduled_live_classes AS ZSLC ON ZSLC.user_group_id = UG.ID
-                    WHERE GUM.user_id = $1;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                response_ds['live_classes_allotted'] = await connection.fetchval(q, self.current_user) > 0
+                    FROM eg_live_class_courses
+                    WHERE l2_id = $1 AND origin_wl_id = $2 AND active;
+                    '''
+                response_ds['ft_allow_live_classes'] = await connection.fetchval(q, app_active_l2_id, self.eg_hosttable_prefix) > 0
 
             if response_ds['ft_show_quizes'] and app_active_l2_id:
                 q = '''
@@ -511,8 +509,9 @@ class GenericHandler(BaseHandler):
                 q = '''
                     SELECT SLC.host_join_time
                     FROM eg_zoom_scheduled_live_classes AS SLC
-                    INNER JOIN eg_%s_group_user_map AS GUM ON GUM.user_group_id = SLC.user_group_id
-                    WHERE SLC.ID = $1 AND GUM.user_id = $2;
+                    INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
+                    INNER JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID
+                    WHERE SLC.ID = $1 AND PT.user_id = $2;
                     ''' % self.eg_hosttable_prefix
                 db_result_host_join_time = await connection.fetchrow(q, live_class_schedule_id, self.current_user)
             if db_result_host_join_time is None:
@@ -534,9 +533,10 @@ class GenericHandler(BaseHandler):
                 q = '''
                     SELECT ZAP.zoom_user_id, SLC.host_join_time, ZAP.is_account_paid
                     FROM eg_zoom_scheduled_live_classes AS SLC
-                    INNER JOIN eg_%s_group_user_map AS GUM ON GUM.user_group_id = SLC.user_group_id
+                    INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
+                    INNER JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID
                     INNER JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.ID = SLC.zoom_account_id
-                    WHERE SLC.ID = $1 AND GUM.user_id = $2;
+                    WHERE SLC.ID = $1 AND PT.user_id = $2;
                     ''' % self.eg_hosttable_prefix
                 db_result_meeting_data = await connection.fetchrow(q, live_class_schedule_id, self.current_user)
 
@@ -586,9 +586,10 @@ class GenericHandler(BaseHandler):
                 q = '''
                     SELECT SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.host_join_time, SLC.lecture_name, ZAP.zoom_jwt_api_key, ZAP.zoom_jwt_api_secret
                     FROM eg_zoom_scheduled_live_classes AS SLC
-                    INNER JOIN eg_%s_group_user_map AS GUM ON GUM.user_group_id = SLC.user_group_id
+                    INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
+                    LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID
                     INNER JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.ID = SLC.zoom_account_id
-                    WHERE SLC.ID = $1 AND GUM.user_id = $2;
+                    WHERE SLC.ID = $1 AND PT.user_id = $2;
                     ''' % self.eg_hosttable_prefix
                 db_result_data = await connection.fetchrow(q, live_class_schedule_id, self.current_user)
             if db_result_data is None:
@@ -715,11 +716,11 @@ class GenericHandler(BaseHandler):
                     ) AS x1, (
                         SELECT SLC.dropbox_recorded_video_path
                         FROM eg_zoom_scheduled_live_classes AS SLC
-                        INNER JOIN eg_%s_group_user_map AS GUM ON GUM.user_group_id = SLC.user_group_id
-                        WHERE SLC.ID = $1 AND SLC.origin_wl_id = $2 AND GUM.user_id = $3
+                        INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
+                        WHERE SLC.ID = $1 AND LCC.origin_wl_id = $2
                     ) AS x2;
-                    ''' % self.eg_hosttable_prefix
-                db_row_dropbox_data = await connection.fetchrow(q, live_class_schedule_id, self.eg_hosttable_prefix, self.current_user)
+                    '''
+                db_row_dropbox_data = await connection.fetchrow(q, live_class_schedule_id, self.eg_hosttable_prefix)
             if db_row_dropbox_data is None:
                 return self.write_api_response("", False, "Invalid schedule data")
             else:
@@ -975,6 +976,126 @@ class GenericHandler(BaseHandler):
                 db_result_ebook_course_details = await connection.fetch(q, self.eg_hosttable_prefix, l2_id)
             response_ds = [[db_row['id'], db_row['course_name'], db_row['course_logo_mobile'], db_row['total_ebooks']] for db_row in db_result_ebook_course_details]
             return self.write_api_response(response_ds)
+
+        elif action == 'get_live_class_courses_with_l2_id':
+            if not self.current_user:
+                return self.write_api_response("", False, "User not logged in")
+
+            l2_id = int(self.get_body_argument('l2_id'))
+            minimum_allowed_scheduled_time_without_host = getCurrentTime() - timedelta(seconds=int(os.getenv('MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST')))
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT LCC.ID, LCC.course_name, LCC.description, LCC.lang_code, LCC.course_logo_desktop, LCC.course_logo_mobile, LCC.orig_price::FLOAT, LCC.curr_price::FLOAT, LCC.course_start_date::TEXT, LCC.course_end_date::TEXT, PT.live_class_course_id IS NOT NULL AS live_class_course_purchased, LCC.demo_video_file_ds IS NOT NULL AS is_demo_available
+                    FROM eg_live_class_courses AS LCC
+                    INNER JOIN eg_zoom_scheduled_live_classes AS SLC ON SLC.course_id = LCC.ID
+                    LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $3
+                    WHERE LCC.l2_id = $1 AND LCC.origin_wl_id = $2 AND LCC.active
+                    GROUP BY LCC.ID, PT.live_class_course_id;
+                    ''' % self.eg_hosttable_prefix
+                db_result_live_class_course_details = await connection.fetch(q, l2_id, self.eg_hosttable_prefix, self.current_user)
+
+                q = '''
+                    SELECT SLC.ID, SLC.lecture_name, SLC.course_id, SLC.subject_id, SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.meeting_scheduled_date::TEXT, SLC.duration_minutes, PT.live_class_course_id IS NOT NULL AS live_class_course_purchased,
+                        ((SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $4)) AND SLC.host_explicitly_ended_meeting IS NULL) AS is_schedule_active
+                    FROM eg_zoom_scheduled_live_classes AS SLC
+                    INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
+                    LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $3
+                    WHERE LCC.l2_id = $1 AND LCC.origin_wl_id = $2 AND SLC.meeting_scheduled_date >= NOW() AND LCC.active
+                    GROUP BY SLC.ID, PT.live_class_course_id
+                    ORDER BY SLC.meeting_scheduled_date;
+                    ''' % self.eg_hosttable_prefix
+                db_result_upcoming_events = await connection.fetch(q, l2_id, self.eg_hosttable_prefix, self.current_user, minimum_allowed_scheduled_time_without_host)
+
+            response_ds = {
+                'live_class_course_details': [[_["id"], _["course_name"], _["description"], _['lang_code'], _["course_logo_desktop"], _["course_logo_mobile"], _["curr_price"], _["orig_price"], _["course_start_date"], _["course_end_date"], _["live_class_course_purchased"], _['is_demo_available']] for _ in db_result_live_class_course_details],
+                'upcoming_events': [[_["id"], _["subject_id"], _["course_id"], _["lecture_name"], _["zoom_meeting_id"], _["zoom_meeting_password"], _["meeting_scheduled_date"], _["duration_minutes"], _["live_class_course_purchased"], _['is_schedule_active']] for _ in db_result_upcoming_events]
+            }
+            return self.write_api_response(response_ds)
+
+        elif action == 'get_scheduled_classes_in_course':
+            if not self.current_user:
+                return self.write_api_response("", False, "User not logged in")
+
+            course_id = int(self.get_body_argument('course_id'))
+            minimum_allowed_scheduled_time_without_host = getCurrentTime() - timedelta(seconds=int(os.getenv('MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST')))
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT description
+                    FROM eg_live_class_courses
+                    WHERE ID = $1 AND origin_wl_id = $2;
+                    '''
+                course_description = await connection.fetchval(q, course_id, self.eg_hosttable_prefix)
+
+                q = '''
+                    SELECT SLC.ID, SLC.lecture_name, SLC.subject_id, SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.meeting_scheduled_date::TEXT, SLC.duration_minutes, SLC.dropbox_recorded_video_id IS NOT NULL AS dropbox_video_available, COUNT(SCAD.attendee_user_id) AS attendee_count,
+                        ((SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $2)) AND SLC.host_explicitly_ended_meeting IS NULL) AS is_schedule_active
+                    FROM eg_zoom_scheduled_live_classes AS SLC
+                    INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
+                    LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $4
+                    LEFT JOIN eg_zoom_scheduled_class_attendee_data AS SCAD ON SCAD.zoom_schedule_id = SLC.ID
+                    WHERE LCC.ID = $1 AND LCC.origin_wl_id = $3
+                    GROUP BY SLC.ID
+                    ORDER BY SLC.meeting_scheduled_date;
+                    ''' % self.eg_hosttable_prefix
+                db_result_scheduled_classes_in_course = await connection.fetch(q, course_id, minimum_allowed_scheduled_time_without_host, self.eg_hosttable_prefix, self.current_user)
+
+            scheduled_classes_in_course = [[_["id"], _["subject_id"], _["lecture_name"], _["zoom_meeting_id"], _["zoom_meeting_password"], _["meeting_scheduled_date"], _["duration_minutes"], _['dropbox_video_available'], _['attendee_count'], _['is_schedule_active']] for _ in db_result_scheduled_classes_in_course]
+            response_ds = {
+                'course_description': course_description,
+                'scheduled_classes_in_course': scheduled_classes_in_course
+            }
+            return self.write_api_response(response_ds)
+
+        elif action == 'get_live_class_course_dropbox_demo_video_play_url':
+            if not self.current_user:
+                return self.write_api_response("", False, "User not logged in")
+
+            course_id = int(self.get_body_argument('course_id'))
+            start_time = float(self.get_body_argument('start_time', 0))            # This value is in second and can have decimal values
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.demo_video_file_ds, x2.dropbox_demo_video_file_path
+                    FROM (
+                        SELECT meta_value
+                        FROM eg_general_configurations_data
+                        WHERE meta_key = 'dropbox_live_class_video_upload_access_token'
+                    ) AS x1, (
+                        SELECT demo_video_file_ds, dropbox_demo_video_file_path
+                        FROM eg_live_class_courses
+                        WHERE origin_wl_id = $1 AND ID = $2
+                    ) AS x2;
+                    '''
+                db_row_dropbox_data = await connection.fetchrow(q, self.eg_hosttable_prefix, course_id)
+                if db_row_dropbox_data is None:
+                    return self.write_api_response("", False, "Invalid course id")
+
+            demo_video_file_ds = escape.json_decode(db_row_dropbox_data['demo_video_file_ds'])
+            # Get temporary share link for the video
+            async with aiohttp.ClientSession() as session:
+                url = "https://api.dropboxapi.com/2/files/get_temporary_link"
+                req_headers = {
+                    'Authorization': 'Bearer %s' % db_row_dropbox_data['dropbox_live_class_video_upload_access_token']
+                }
+                data = {
+                    "path": db_row_dropbox_data['dropbox_demo_video_file_path']
+                }
+                async with session.post(url, json=data, headers=req_headers) as resp:
+                    resp_json = await resp.json()
+
+            # Encode information in URL and send back the response
+            url_info = {
+                'duration_seconds': demo_video_file_ds[1],
+                'container_format': db_row_dropbox_data['dropbox_demo_video_file_path'].rsplit(".", 1)[1],
+                'temp_link': resp_json['link'],
+                'start_time': start_time,
+                'logo_url': self.eg_hosttable_meta['logo_header']
+            }
+            encoded_info = base64.b64encode(escape.json_encode(url_info).encode("utf-8")).decode("utf-8")
+            url = "%s/static/media/dropbox_live_class_recording_player_android_webview.html?digest=%s" % (self.eg_hosttable_meta['fqdn'], encoded_info)
+            return self.write_api_response(url)
 
         else:
             return self.write_api_response("", False, "Invalid action")
