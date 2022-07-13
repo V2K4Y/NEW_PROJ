@@ -445,6 +445,9 @@ async def createOrders(pool, create_order_ids, REPRO_API_TOKEN):
                 res_content = await res.text()
         if res_content:
             res_data = escape.json_decode(res_content)
+            if not res_data['status']:
+                print("   |_ Order not created for txnid %s" % order_data['txnid'])
+                print(res_data['message'])
             if res_data['data']['orders'][0]['status']:
                 # Set status as zero and update current time
                 # We can directly update order_status_book_history as this is the first time it is getting updated.
