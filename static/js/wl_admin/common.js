@@ -24,19 +24,22 @@ function updateFeaturesVisibilityInMenuBasedOnStatus() {
 
     function updateVisibilility(api_response_data) {
         if(api_response_data['ft_allow_live_classes']) {
-            $('#li_live_classes').show();
+            $('#li_courses, #li_live_classes').show();
         } else {
             $('#li_live_classes').remove();
         }
         if(api_response_data['ft_allow_live_class_recording']) {
-            $('#li_recorded_classes').show();
+            $('#li_courses, #li_recorded_classes').show();
         } else {
             $('#li_recorded_classes').remove();
         }
         if(api_response_data['ft_allow_e_library']) {
-            $('#li_elibrary').show();
+            $('#li_courses, #li_elibrary').show();
         } else {
             $('#li_elibrary').remove();
+        }
+        if (!$('#li_courses ul li').length) {
+            $('#li_courses').remove();
         }
     }
 

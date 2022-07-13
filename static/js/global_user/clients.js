@@ -7,6 +7,7 @@ const CONST_DAY = CONST_HOUR*24;
 
 let VIDEO_COURSE_PACK_TYPE = null;
 let EBOOK_COURSE_PACK_TYPE = null;
+let LIVE_CLASS_COURSE_PACK_TYPE = null;
 
 var GRAPH = {                                       // Store Instance of Transaction and Coupon Usage Graph.
     'tab_payment_transactions': null,
@@ -88,6 +89,7 @@ function getClientsDetails(page_id = 1) {
         var html_table = "", html_footer = "";
         VIDEO_COURSE_PACK_TYPE = json_data.video_course_pack_type;
         EBOOK_COURSE_PACK_TYPE = json_data.ebook_course_pack_type;
+        LIVE_CLASS_COURSE_PACK_TYPE = json_data.live_class_course_pack_type;
         if(json_data['count']) {
             // Draw paginated data on table
             html_table = generateTableHTML(json_data, page_id);
@@ -1254,6 +1256,8 @@ function tabClientRevenueRelationship() {
                     course_suffix = " (Video Course)";
                 } else if (pack_type === EBOOK_COURSE_PACK_TYPE) {
                     course_suffix = " (eBook Course)";
+                }  else if (pack_type === LIVE_CLASS_COURSE_PACK_TYPE) {
+                    course_suffix = " (Live Class Course)";
                 }
                 table_html = `
                     <table class="table table-sm table-hover table-bordered text-center">

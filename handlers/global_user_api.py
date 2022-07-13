@@ -588,7 +588,8 @@ class Clients(GlobalUser_BaseHandler):
                 'clients_meta': clients_meta,
                 'count': count,
                 'video_course_pack_type': os.getenv('VIDEO_COURSE_PACK_TYPE'),
-                'ebook_course_pack_type': os.getenv('EBOOK_COURSE_PACK_TYPE')
+                'ebook_course_pack_type': os.getenv('EBOOK_COURSE_PACK_TYPE'),
+                'live_class_course_pack_type': os.getenv('LIVE_CLASS_COURSE_PACK_TYPE')
             }
             return self.write_api_response(data)
 
@@ -674,6 +675,11 @@ class Clients(GlobalUser_BaseHandler):
                     (os.getenv('EBOOK_COURSE_PACK_TYPE'), OrderedDict((
                         # In case new validity is added, please make sure to add this assumption in "autoUpdateGlobalTransactionsTable.py", as in 1 place currently its assumed to be only 365 days.
                         ('365', 0),
+                    ))),
+                    # Live Class Course Package
+                    (os.getenv('LIVE_CLASS_COURSE_PACK_TYPE'), OrderedDict((
+                        # In case new validity is added, please make sure to add this assumption in "autoUpdateGlobalTransactionsTable.py", as in 1 place currently its assumed to be only 365 days.
+                        ('365', 200),
                     )))
                 ))
             }
