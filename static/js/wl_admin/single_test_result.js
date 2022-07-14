@@ -20,7 +20,7 @@ function createTestReport() {
         'from_date': from_date,
         'to_date' : to_date
     }
-    
+
     let url = `/wl_admin/single_test_result?action=get_test_details`;
     $.getJSON(url, test_id, function (response) {
         let page_data = response.result.data;
@@ -58,8 +58,14 @@ function createTestReport() {
                 }
                 // Creating column name and a list of exams selected.
                 if (!all_attempted_test_ids.includes(values[10])) {
-                    all_attempted_test_ids.push(values[10]);               // Used to test ids of attempted tests which are later used for adding row data
-                    column_name += values[8].replace(/,/g, " ") + ',';     // Used to add test name as name of column. Adding regex to ignore issue of added unwanted column if test name contains comma.
+                    // Calculate total marks to be used in heading name
+                    let report_insight = JSON.parse(values[9]), total_marks = 0;
+                    for(const[sec_id, sec_insight] of Object.entries(report_insight)) {
+                        total_marks += sec_insight['total_marks'];
+                    }
+                    // Add to attempted test data and to column name to keep them in the same order
+                    all_attempted_test_ids.push(values[10]);                                                // Used to test ids of attempted tests which are later used for adding row data
+                    column_name += values[8].replace(/,/g, " ") + ` (Total marks: ${total_marks})` + ',';   // Used to add test name as name of column. Adding regex to ignore issue of added unwanted column if test name contains comma.
                 }
             }
         }
@@ -69,7 +75,7 @@ function createTestReport() {
             Object.keys(students_with_attemped_test_ds).forEach(function(student_email) {
                 let temp_list = [];
                 //  Creating rows for csv data
-                all_attempted_test_ids.forEach( function(test_id, idx) {
+                all_attempted_test_ids.forEach(function(test_id, idx) {
                     if (idx === 0){
                         temp_list = [students_with_attemped_test_ds[student_email][idx][0], student_email, students_with_attemped_test_ds[student_email][idx][1]];
                     }

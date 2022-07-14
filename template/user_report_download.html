@@ -138,8 +138,13 @@
                     }
                     // Creating column name and a list of exams selected.
                     if (!all_attempted_test_ids.includes(values[10])) {
-                        all_attempted_test_ids.push(values[10]);                // Used to test ids of attempted tests which are later used for adding row data
-                        column_name += values[8].replace(/,/g, " ") + ',';     // Used to add test name as name of column. Adding regex to ignore issue of added unwanted column if test name contains comma.
+                        // Calculate total marks to be used in heading name
+                        let report_insight = JSON.parse(values[9]), total_marks = 0;
+                        for(const[sec_id, sec_insight] of Object.entries(report_insight)) {
+                            total_marks += sec_insight['total_marks'];
+                        }
+                        all_attempted_test_ids.push(values[10]);                                                // Used to test ids of attempted tests which are later used for adding row data
+                        column_name += values[8].replace(/,/g, " ") + ` (Total marks: ${total_marks})` + ',';   // Used to add test name as name of column. Adding regex to ignore issue of added unwanted column if test name contains comma.
                     }
                 }
             }
