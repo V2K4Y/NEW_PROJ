@@ -8,10 +8,10 @@ const DesktopFringeBenifits = (props) => {
         "Create Unlimited Tests, Quizzes",
         "Manage Admin Access & Roles",
         "Most Secured Video Hosting",
-        "Current Affairs, Magazine",
+        "Current Affairs, E-book, PDF",
         "Referral Programs",
         "Secure & Safe Live Streaming",
-        "Upload Unlimited Content, E-book, PDF",
+        "Upload Unlimited Content",
         "Promotional Discount Coupons"
     ]
     const DESKTOP_FRINGE_BENIFITS_CONTENT_ROW_2 = [
