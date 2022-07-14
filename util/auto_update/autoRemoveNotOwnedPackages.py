@@ -968,6 +968,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 [11901, 11924]
             ]
         },
+        # classmayfirst.com	
+        937 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
         # sharpglobalschool.in
         979 : {
             'allow_only_owned_packs': True,
@@ -995,6 +1003,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         # practice.meandmath.com
         1112 : {
             'allow_only_owned_packs': True,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
+        # coursenet.org	
+        1168 : {
+            'allow_only_owned_packs': False,
             'exclude_packages': [],
             'package_owned_ranges': [
                 *all_l2_packages
