@@ -6976,6 +6976,8 @@ class ContentAllTest(BaseHandler):
         await connection.execute(q, L5_test_id)
         q = "DELETE FROM eg_%s_question_input_analytics WHERE test_id = $1;" % self.eg_hosttable_prefix
         await connection.execute(q, L5_test_id)
+        q = "DELETE FROM eg_%s_test_schedule_l5_map WHERE l5_id = $1;" % self.eg_hosttable_prefix
+        await connection.execute(q, L5_test_id)
         # Delete from "eg_user_tracking_for_update_solution" (The creator of the table hasn't documented why was this created)
         q = "DELETE FROM eg_user_tracking_for_update_solution WHERE test_id = $1;"
         await connection.execute(q, L5_test_id)
