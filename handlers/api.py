@@ -7698,7 +7698,7 @@ class GenericHandler(BaseHandler):
                 q = "SELECT COUNT(1) FROM eg_%s_usermeta WHERE user_id = $1 AND meta_key = $2" % self.eg_hosttable_prefix
                 db_res_college_admin = await connection.fetchval(q, self.current_user, 'college_admin')
 
-            if db_res_college_admin:    
+            if db_res_college_admin:
                 return self.render('user_report_download.html',  r_data=self.eg_hosttable_meta)
             else:
                 return self.write_api_response("", False, "User has no right to access this page")
