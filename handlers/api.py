@@ -2553,7 +2553,7 @@ class MyTestsProfileCard(BaseHandler):
             'qualification' : meta['qualification'],
             'address'       : "%s, %s" % (city_or_district_name, meta['state']),
             'coi'           : [x['exam_name'] for x in coi],
-            "profile_image" : "%s/%s" % (os.getenv('USER_MEDIA_IMAGE_PATH'), meta['profile_pic']) if meta['profile_pic'] else "/static/images/user_profile.png",
+            "profile_image" : "/%s/%s" % (os.getenv('USER_MEDIA_IMAGE_PATH'), meta['profile_pic']) if meta['profile_pic'] else "/static/images/user_profile.png",
             'email'         : res[0]['user_email'],
             'phone_no'      : phone_no,
             'phone_verified': res[0]['phone_verified']
