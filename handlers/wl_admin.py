@@ -11768,6 +11768,7 @@ class VideoCoursePackages(BaseHandler):
                     ''' % (self.eg_hosttable_prefix, mod_optional_q)
                 db_result_courses = await connection.fetch(q, self.eg_hosttable_prefix, max_rows_per_page, offset, *optional_q_args)
             response_ds = {
+                'vdco_base_price' : float(os.getenv('VIDEO_COURE_BASE_PRICE')),
                 'max_row_per_page' : max_rows_per_page,
                 'count': db_result_courses[0]['total_row_count'] if db_result_courses else 0,
                 'courses_data': [
