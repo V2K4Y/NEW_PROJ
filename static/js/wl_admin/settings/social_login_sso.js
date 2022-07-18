@@ -82,11 +82,14 @@ function submitSSOConfig() {
         $("#card_2 form input[type='submit']").click();
         return false;
     }
-    let input_feilds_ids = ['client_sso_login_endpoint', 'forgot_password_url', 'client_cookie_authentication_endpoint', 'signup_url']
-    for (let elem_id of input_feilds_ids){
-        if (!changeInputBorderColorByValidatingDomain(elem_id)){
-            generateAlert(false, 'Enter a valid url')
-            return false;
+    let is_wordpress = $('#website_framework').find(":selected")[0].value === "1";
+    if (!is_wordpress) {
+        let input_feilds_ids = ['client_sso_login_endpoint', 'forgot_password_url', 'client_cookie_authentication_endpoint', 'signup_url']
+        for (let elem_id of input_feilds_ids) {
+            if (!changeInputBorderColorByValidatingDomain(elem_id)) {
+                generateAlert(false, 'Enter a valid url')
+                return false;
+            }
         }
     }
     var formData = new FormData($('#card_2 form')[0]);

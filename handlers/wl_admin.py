@@ -3019,6 +3019,7 @@ class SocialLogin_SSO(BaseHandler):
             website_framework = self.get_body_argument('website_framework')
             client_api_key = self.get_body_argument('client_api_key', '').strip()
             client_api_key = client_api_key if client_api_key else None
+            forgot_password_url, signup_url = None, None
             if website_framework == '0':
                 client_sso_login_endpoint = self.get_body_argument('client_sso_login_endpoint')
                 client_login_cookie_name = self.get_body_argument('client_login_cookie_name')
