@@ -8,6 +8,7 @@ const CONST_DAY = CONST_HOUR * 24;
 let VIDEO_PLAYER_INSTANCE = null;
 let TEMP_DROPBOX_UPLOAD_CONFIG = null;
 let NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE = false;
+let VDCO_BASE_PRICE = 0;
 
 window.onload = init;
 
@@ -56,6 +57,9 @@ function updateExistingCoursesCard(page_id) {
         if (resp.status) {
             let html_pagiation = "", html_existing_courses = "";
             let json_data = resp.result.data;
+            VDCO_BASE_PRICE = json_data.vdco_base_price
+            $("input[name='current_price']").attr("min", VDCO_BASE_PRICE)
+            $("input[name='original_price']").attr("min", VDCO_BASE_PRICE)
             if (json_data['count'] > 0) {
                 html_existing_courses = getExistingCoursesHTML(json_data['courses_data'], json_data['max_row_per_page'], page_id);
                 html_pagiation = getPaginationHTML(json_data['count'], json_data['max_row_per_page'], page_id, "updateExistingCoursesCard");
@@ -90,10 +94,12 @@ function nextStepAddVideos() {
     let form_node = $("#form_create_video_course_step_1");
     let orig_price = parseFloat(form_node.find("input[name='original_price']").val());
     let curr_price = parseFloat(form_node.find("input[name='current_price']").val());
-    form_node.find("input[name='original_price']").attr("min", curr_price);
-    form_node.find("input[name='current_price']").attr("max", orig_price);
     if (!form_node[0].checkValidity()) {
         form_node.find(':submit').click();
+        return;
+    }
+    if(orig_price < curr_price) {
+        generateAlert(false, "Original price cannot be less than current price");
         return;
     }
     // Proceed to step 2
@@ -105,6 +111,18 @@ function nextStepAddVideos() {
         }
         $(".create_video_course_step_2_items").fadeIn();
     });
+}
+
+function generateAlert(status, msg) {
+    $('.egAlertTop div').removeClass('alert-success').removeClass('alert-danger');
+    if (status) {
+        $('.egAlertTop div').addClass('alert-success');
+        $('.egAlertTop div strong').html(msg);
+    } else {
+        $('.egAlertTop div').addClass('alert-danger');
+        $('.egAlertTop div strong').html(msg);
+    }
+    $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
 }
 
 function previousStepEditCourseDetails() {
@@ -734,10 +752,10 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                         <input class="form-control" type="text" name="course_name" value="${row[1]}" title="${row[1]}" required disabled>
                     </td>
                     <td>
-                        <input class="form-control" type="number" name="orig_price" min="1" value="${row[2]}" step="0.01" required disabled>
+                        <input class="form-control" type="number" name="orig_price" min="${VDCO_BASE_PRICE}" value="${row[2]}" step="0.01" required disabled>
                     </td>
                     <td>
-                        <input class="form-control" type="number" name="curr_price" min="1" value="${row[3]}" step="0.01" required disabled>
+                        <input class="form-control" type="number" name="curr_price" min="${VDCO_BASE_PRICE}" value="${row[3]}" step="0.01" required disabled>
                     </td>
                     <td><input type="checkbox" name="active" value="1" ${row[4] ? "checked" : ""} disabled></td>
                     <td>
@@ -914,9 +932,10 @@ function saveEditedCourseDetails(btn_node, course_id) {
     let orig_price = parseFloat(tr_handle.find("input[name='orig_price']").val());
     let curr_price = parseFloat(tr_handle.find("input[name='curr_price']").val());
     let is_active = tr_handle.find("input[name='active']").is(":checked");
-    // Validate input
-    tr_handle.find("input[name='orig_price']").attr("min", curr_price);
-    tr_handle.find("input[name='curr_price']").attr("max", orig_price);
+    if(orig_price < curr_price) {
+        generateAlert(false, "Original price cannot be less than current price");
+        return;
+    }
     let form_node = tr_handle.parents("form");
     if (!form_node[0].checkValidity()) {
         form_node.find(':submit').click();
