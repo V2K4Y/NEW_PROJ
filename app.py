@@ -200,6 +200,7 @@ class Application(tornado.web.Application):
             (r"/wl_admin/analytics/book_details", handlers.wl_admin.BookAnalytics),
             (r"/wl_admin/classroom_assist/users", handlers.wl_admin.ClassroomAssistUsers),
             (r"/wl_admin/classroom_assist/create_user", handlers.wl_admin.ClassroomAssistCreateUser),
+            (r"/wl_admin/classroom_assist/edit_user", handlers.wl_admin.ClassroomAssistEditUser),
             (r"/wl_admin/classroom_assist/groups", handlers.wl_admin.ClassroomAssistGroups),
             (r"/wl_admin/classroom_assist/schedules", handlers.wl_admin.ClassroomAssistSchedules),
             (r"/wl_admin/classroom_assist/add_open_tests", handlers.wl_admin.ClassroomAssistAddOpenTests),
@@ -220,7 +221,6 @@ class Application(tornado.web.Application):
             # Admin handlers
             (r"/admin", handlers.admin.HomePage),
             (r"/admin/user_create", handlers.admin.UserCreate),
-            (r"/admin/edit_user_details", handlers.admin.EditUserDetails),
 
             (r"/admin/add_exam_users", handlers.admin.addUserForExam),
             (r"/admin/render_test", handlers.admin.RenderTest),
