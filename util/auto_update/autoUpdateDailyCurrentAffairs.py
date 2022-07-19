@@ -18,12 +18,6 @@ PG_CONFIG = {
 PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'], PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
 
-async def checkLastCurrentAffairsUpdate(connection, current_date):
-    q = "SELECT title_1 FROM eg_current_affairs ORDER BY ID DESC LIMIT 1;"
-    last_updated_title = await connection.fetchval(q)
-    last_updated_date = " ".join(last_updated_title.split(" ")[-3:])
-    return last_updated_date == current_date
-
 async def currentAffairScrapper(pool):
     AFFAIRSCLOUD_BASE_URL = "https://affairscloud.com/wp-json/wp/v2/posts?categories=2534&page=1&order=desc&per_page=1&context=view&status=publish"
     ORIGIN_SOURCE = 'affairscloud'
@@ -35,16 +29,18 @@ async def currentAffairScrapper(pool):
                 print("Error in URL")
                 return False
             raw_ca_json_data = await res.json()
-
-    raw_current_date = raw_ca_json_data[0]['title']['rendered']
-    current_date = " ".join(raw_current_date.split(" ")[-3:])
-    date_splited = list(filter(None, current_date.split(" ")))
-    target_date = '%s %s %s' % (date_splited[1], date_splited[0], date_splited[2])
+            
     async with pool.acquire() as connection:
-        if await checkLastCurrentAffairsUpdate(connection, target_date):
+        q = "SELECT key_value FROM eg_cached_data_per_portal WHERE key_name = 'most_recent_current_affair_id' AND origin_wl_id = 1;"
+        most_recent_current_affair_id = await connection.fetchval(q)
+
+        if most_recent_current_affair_id is not None and raw_ca_json_data[0]['id'] <= int(most_recent_current_affair_id):
             print("New CA data not available to update!")
             return False
 
+    raw_current_date = list(filter(None, raw_ca_json_data[0]['title']['rendered'].split(" ")))
+    current_date = " ".join(raw_current_date[-3:])
+    target_date = '%s %s %s' % (raw_current_date[-2], raw_current_date[-3], raw_current_date[-1])
     raw_current_affairs_data = raw_ca_json_data[0]['content']['rendered']
 
     soup = BeautifulSoup(raw_current_affairs_data, 'html.parser')
@@ -84,6 +80,13 @@ async def currentAffairScrapper(pool):
         async with connection.transaction():
             q = "INSERT INTO eg_current_affairs (title_1, content_1, origin_source, origin_wl_id, target_date) VALUES ($1, $2, $3, $4, $5);"
             await connection.execute(q, current_affairs_title, encoded_current_affairs_aticles, ORIGIN_SOURCE, 1, datetime.strptime(target_date, '%B %d %Y'))
+
+            q =  '''
+                INSERT INTO eg_cached_data_per_portal (key_name, key_value, origin_wl_id, last_update_date) VALUES('most_recent_current_affair_id', $1, 1, NOW())
+                ON CONFLICT(key_name, origin_wl_id)
+                DO UPDATE SET key_value = $1;
+                '''
+            await connection.execute(q, str(raw_ca_json_data[0]['id']))
     print('>> All Aggregated Current Affairs are inserted Successfully!')
 
 

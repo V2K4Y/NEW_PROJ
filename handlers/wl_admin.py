@@ -3019,6 +3019,7 @@ class SocialLogin_SSO(BaseHandler):
             website_framework = self.get_body_argument('website_framework')
             client_api_key = self.get_body_argument('client_api_key', '').strip()
             client_api_key = client_api_key if client_api_key else None
+            forgot_password_url, signup_url = None, None
             if website_framework == '0':
                 client_sso_login_endpoint = self.get_body_argument('client_sso_login_endpoint')
                 client_login_cookie_name = self.get_body_argument('client_login_cookie_name')
@@ -6975,6 +6976,8 @@ class ContentAllTest(BaseHandler):
         q = "DELETE FROM eg_%s_classroom_assistance_open_tests WHERE ID = $1;" % self.eg_hosttable_prefix
         await connection.execute(q, L5_test_id)
         q = "DELETE FROM eg_%s_question_input_analytics WHERE test_id = $1;" % self.eg_hosttable_prefix
+        await connection.execute(q, L5_test_id)
+        q = "DELETE FROM eg_%s_test_schedule_l5_map WHERE l5_id = $1;" % self.eg_hosttable_prefix
         await connection.execute(q, L5_test_id)
         # Delete from "eg_user_tracking_for_update_solution" (The creator of the table hasn't documented why was this created)
         q = "DELETE FROM eg_user_tracking_for_update_solution WHERE test_id = $1;"
@@ -11766,6 +11769,7 @@ class VideoCoursePackages(BaseHandler):
                     ''' % (self.eg_hosttable_prefix, mod_optional_q)
                 db_result_courses = await connection.fetch(q, self.eg_hosttable_prefix, max_rows_per_page, offset, *optional_q_args)
             response_ds = {
+                'vdco_base_price' : float(os.getenv('VIDEO_COURE_BASE_PRICE')),
                 'max_row_per_page' : max_rows_per_page,
                 'count': db_result_courses[0]['total_row_count'] if db_result_courses else 0,
                 'courses_data': [

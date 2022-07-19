@@ -657,6 +657,7 @@ class Clients(GlobalUser_BaseHandler):
                     ('PT_3', OrderedDict((
                         ('30', 149 * ask_percentage_for_base_price),
                         ('90', 249 * ask_percentage_for_base_price),
+                        ('180', 349 * ask_percentage_for_base_price),
                         ('365', 599 * ask_percentage_for_base_price)
                     ))),
                     # Premium Package
@@ -669,7 +670,7 @@ class Clients(GlobalUser_BaseHandler):
                     # Video Course Package
                     (os.getenv('VIDEO_COURSE_PACK_TYPE'), OrderedDict((
                         # In case new validity is added, please make sure to add this assumption in "autoUpdateGlobalTransactionsTable.py", as in 1 place currently its assumed to be only 365 days.
-                        ('365', 200 * ask_percentage_for_base_price),
+                        ('365', float(os.getenv('VIDEO_COURE_BASE_PRICE')) * ask_percentage_for_base_price),
                     ))),
                     # E-Book Course Package
                     (os.getenv('EBOOK_COURSE_PACK_TYPE'), OrderedDict((
