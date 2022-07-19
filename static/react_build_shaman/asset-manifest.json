@@ -1,0 +1,15 @@
+{
+  "files": {
+    "main.css": "/static/react_build_shaman/static/css/main.e6c13ad2.css",
+    "main.js": "/static/react_build_shaman/static/js/main.11ea9252.js",
+    "static/js/787.17d20f9b.chunk.js": "/static/react_build_shaman/static/js/787.17d20f9b.chunk.js",
+    "index.html": "/static/react_build_shaman/index.html",
+    "main.e6c13ad2.css.map": "/static/react_build_shaman/static/css/main.e6c13ad2.css.map",
+    "main.11ea9252.js.map": "/static/react_build_shaman/static/js/main.11ea9252.js.map",
+    "787.17d20f9b.chunk.js.map": "/static/react_build_shaman/static/js/787.17d20f9b.chunk.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.e6c13ad2.css",
+    "static/js/main.11ea9252.js"
+  ]
+}
