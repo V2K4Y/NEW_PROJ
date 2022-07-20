@@ -1002,6 +1002,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *all_l2_packages
             ]
         },
+        # competitive-exams.live
+        1082 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
         # testprep.ilrnu.com
         1110 : {
             'allow_only_owned_packs': False,
