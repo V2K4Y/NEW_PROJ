@@ -1018,6 +1018,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *all_l2_packages
             ]
         },
+        # alfaclasses.com
+        1104 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages
+            ]
+        },
         # practice.meandmath.com
         1112 : {
             'allow_only_owned_packs': True,
