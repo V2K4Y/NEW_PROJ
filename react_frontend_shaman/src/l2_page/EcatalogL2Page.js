@@ -1,14 +1,14 @@
 import { Component } from 'react';
-import Header from '../l2_header/header';
+import HeaderL2 from '../l2_header/HeaderL2';
 
-export class ecatalog_l2_page extends Component {
+export class EcatalogL2Page extends Component {
     render() {
         return (
             <div className="container-fluid ">
-                <Header />
+                <HeaderL2 />
             </div>
         )
     }
 }
 
-export default ecatalog_l2_page
+export default EcatalogL2Page

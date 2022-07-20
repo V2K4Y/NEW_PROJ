@@ -1,17 +1,15 @@
 import { Component } from 'react';
-import './header.css';
+import './HeaderL2.css';
 import { Container, Modal, Navbar, Button } from 'react-bootstrap';
 import { RiArrowDownSLine } from "react-icons/ri";
 import Coi from '../course_of_interest/Coi';
 
 
-export class Header extends Component {
+export class HeaderL2 extends Component {
     constructor(props) {
         super(props)
 
         this.state = {
-            myprofile_data: [],
-            all_exams_data: [],
             show: false,
         }
     }
@@ -45,6 +43,6 @@ export class Header extends Component {
     }
 }
 
-export default Header
+export default HeaderL2
 
 
