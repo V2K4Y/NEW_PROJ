@@ -14,8 +14,8 @@ from .sso_utils import crossDomainCookie_DELETE, autoLoginSignupSSO
 from .api import getPackageDetails
 
 ##############################################
-# new mweb
-class ECatalogL2Single(BaseHandler):
+# New mweb
+class L2Page(BaseHandler):
     def get(self):
         self.render("../static/react_build_shaman/index.html")
 
