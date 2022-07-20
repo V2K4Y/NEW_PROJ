@@ -15,7 +15,7 @@ export class Coi extends Component {
 
   componentDidMount() {
     $.ajax({
-      url: "http://localhost:8001/api/v2/userprofile?action=myaccount",
+      url: "https://testseries.edugorilla.com/api/v2/userprofile?action=myaccount",
       xhrFields: { withCredentials: true },
       success: (resp) => {
         this.setState({
@@ -36,7 +36,7 @@ export class Coi extends Component {
                 <Card.Body>
                   <div className="row">
                     <div className="col-2 coi_data_cards_img_container">
-                      <img className="coi_data_cards_img text-center" loading='lazy' src={`http://testseries.edugorilla.com${data[3]}`} alt='img'></img>
+                      <img className="coi_data_cards_img text-center" loading='lazy' src={`https://testseries.edugorilla.com${data[3]}`} alt='img'></img>
                     </div>
                     <div className="col-10 coi_data_cards_examname_container">
                       <div className="coi_data_cards_examname">{data[1]}</div>
