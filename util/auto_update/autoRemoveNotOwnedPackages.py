@@ -814,7 +814,8 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'exclude_packages': [],
             'package_owned_ranges': [
                 # Client only required 6 months package
-                [1512, 1512]
+                [1512, 1512],
+                *all_l2_packages
             ]
         },
         # no1academy.in
