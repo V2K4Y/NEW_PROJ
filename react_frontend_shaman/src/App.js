@@ -1,5 +1,5 @@
 import './App.css';
-import EcatologL2Page from './l2_page/EcatalogL2Page'
+import EcatologL2Page from './l2_page/L2Page'
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 
 function App() {
