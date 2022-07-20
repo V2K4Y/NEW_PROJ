@@ -4,7 +4,7 @@ import HeaderL2 from './HeaderL2';
 export class L2Page extends Component {
     render() {
         return (
-            <div className="container-fluid ">
+            <div className="container-fluid">
                 <HeaderL2 />
             </div>
         )
