@@ -1,9 +1,9 @@
 import $ from 'jquery';
-export const eg_environment = "Live"
+export const EG_ENVIRONMENT = "Live"
 
 export function egAPICall(rel_url, callback, eg_this = null) {
     let url;
-    if (eg_environment === "STG") {
+    if (EG_ENVIRONMENT === "STG") {
         url = "http://localhost:8001" + rel_url
     } else {
         url = rel_url;
@@ -17,4 +17,4 @@ export function egAPICall(rel_url, callback, eg_this = null) {
     });
 }
 
-export const base_url = (eg_environment === "STG") ? "http://localhost:8001" : ""
+export const BASE_URL = (EG_ENVIRONMENT === "STG") ? "http://localhost:8001" : ""
