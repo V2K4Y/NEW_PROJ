@@ -1,7 +1,7 @@
 import { Component } from 'react';
 import styles from './Coi.module.css';
-import $ from 'jquery';
 import { Card } from 'react-bootstrap';
+import { egAPICall, base_url } from '../Constant'
 
 export class Coi extends Component {
   constructor(props) {
@@ -14,16 +14,14 @@ export class Coi extends Component {
   }
 
   componentDidMount() {
-    $.ajax({
-      url: "http://testseries.edugorilla.com/api/v2/userprofile?action=myaccount",
-      xhrFields: { withCredentials: true },
-      success: (resp) => {
-        this.setState({
-          myprofile_data: resp.result.data.coi,
-          data_is_loaded: true
-        })
-      }
-    })
+    let url = "/api/v2/userprofile?action=myaccount";
+    let callback = (eg_this, resp) => {
+      eg_this.setState({
+        myprofile_data: resp.result.data.coi,
+        data_is_loaded: true
+      })
+    }
+    egAPICall(url, callback, this);
   }
 
   render() {
@@ -36,7 +34,7 @@ export class Coi extends Component {
                 <Card.Body>
                   <div className="row">
                     <div className={`col-2 ${styles.coi_data_cards_img_container}`}>
-                      <img className="coi_data_cards_img text-center" loading='lazy' src={`http://testseries.edugorilla.com${data[3]}`} alt='img'></img>
+                      <img className={`text-center ${styles.coi_data_cards_img}`} loading='lazy' src={`${base_url}${data[3]}`} alt='img'></img>
                     </div>
                     <div className={`col-10 ${styles.coi_data_cards_examname_container}`}>
                       <div className={styles.coi_data_cards_examname}>{data[1]}</div>
