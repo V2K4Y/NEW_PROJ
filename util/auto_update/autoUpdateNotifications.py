@@ -35,6 +35,7 @@ EVENT_SHORT_CODES['PACK_PURCHASE'] = ['pack_name', 'pack_validity', 'pack_descri
 EVENT_SHORT_CODES['TEST_COMPLETE'] = ['test_comp_exam_name', 'test_comp_datetime', 'test_comp_marks_scored', 'test_comp_full_marks', 'test_comp_time_taken']
 EVENT_SHORT_CODES['DASHBOARD_COUPONPURCHASE'] = []
 EVENT_SHORT_CODES['DASHBOARD_USERCREATION'] = ['user_password']                     # "user_password" is the unhashed password that is accessible only ones during user creation
+EVENT_SHORT_CODES['RESET_PASSWORD'] = ['reset_user_password']
 
 def ensureCodeUniqueness():
     # Aggregate all event short codes

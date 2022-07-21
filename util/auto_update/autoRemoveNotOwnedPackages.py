@@ -87,6 +87,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         [9563, 9567],
         [9921, 11867],
         [11929, 12356],
+        [12360, 12366]
     ]
 
     multiple_l2_based_packages  = [
@@ -813,7 +814,8 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'exclude_packages': [],
             'package_owned_ranges': [
                 # Client only required 6 months package
-                [1512, 1512]
+                [1512, 1512],
+                *all_l2_packages
             ]
         },
         # no1academy.in
@@ -1000,12 +1002,28 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *all_l2_packages
             ]
         },
+        # competitive-exams.live
+        1082 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
         # testprep.ilrnu.com
         1110 : {
             'allow_only_owned_packs': False,
             'exclude_packages': [],
             'package_owned_ranges': [
                 *all_l2_packages
+            ]
+        },
+        # alfaclasses.com
+        1104 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages
             ]
         },
         # practice.meandmath.com

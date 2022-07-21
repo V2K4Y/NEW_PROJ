@@ -8181,7 +8181,7 @@ class ManageBookQuery(BaseHandler):
                 q = "SELECT book_title, book_subtitle, all_img_links FROM eg_book_details WHERE ID = $1;"
                 db_result_book_details = await connection.fetchrow(q, book_id)
             
-                q = "SELECT test_id, chapter_name FROM eg_book_data WHERE book_id = $1;"
+                q = "SELECT test_id, chapter_name FROM eg_book_data WHERE book_id = $1 ORDER BY chapter_serial;"
                 db_result_book_chapters = await connection.fetch(q, book_id)
 
             all_image_links = escape.json_decode(db_result_book_details['all_img_links'])
