@@ -43,6 +43,8 @@ class Application(tornado.web.Application):
             (r"/terms_and_conditions", handlers.common.TermsAndConditionsPage),
             (r"/disclaimer", handlers.common.DisclaimerPage),
             (r"/exam_calendar", handlers.common.ExamCalendar),
+            # Route for New Mweb
+            (r"/exams_nw", handlers.common.L2Page),
             # Route for whitelabel landing page
             (r"/whitelabel_enquiry", handlers.common.WhitelabelEnquiryLandingPage),
             (r"/test-series-solution-for-coaching-classes", handlers.common.WhitelabelEnquiryNewLandingPage),

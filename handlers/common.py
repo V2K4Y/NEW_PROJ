@@ -12,6 +12,13 @@ from settings import seo_transform, userTestAccessEligibility, getWhitelabelClie
 from .base import BaseHandler, privdomainauthenticated
 from .sso_utils import crossDomainCookie_DELETE, autoLoginSignupSSO
 from .api import getPackageDetails
+
+##############################################
+# New mweb
+class L2Page(BaseHandler):
+    def get(self):
+        self.render("../static/react_build_shaman/index.html")
+
 ##############################################
 # Daily News
 
