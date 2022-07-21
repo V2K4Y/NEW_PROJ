@@ -2,8 +2,8 @@ import { Component, createRef } from 'react';
 import { Container, Navbar } from 'react-bootstrap';
 import { RiArrowDownSLine } from "react-icons/ri";
 import Coi from '../course_of_interest/Coi'
-export class HeaderL2 extends Component {
 
+export class HeaderL2 extends Component {
     constructor(props) {
         super(props)
         this.coi_ref = createRef();
