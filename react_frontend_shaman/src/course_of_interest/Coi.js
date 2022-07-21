@@ -1,6 +1,6 @@
 import { Component } from 'react';
 import styles from './Coi.module.css';
-import { Card } from 'react-bootstrap';
+import { Card, Modal, Button } from 'react-bootstrap';
 import { egAPICall, BASE_URL } from '../Constant'
 
 export class Coi extends Component {
@@ -10,7 +10,12 @@ export class Coi extends Component {
     this.state = {
       myprofile_data: [],
       data_is_loaded: false,
+      show: false
     }
+  }
+
+  handleModal() {
+    this.setState({ show: !this.state.show });
   }
 
   componentDidMount() {
@@ -28,22 +33,30 @@ export class Coi extends Component {
     return (
       <div className="row">
         <div className="col-12">
-          {this.state.myprofile_data.map((data) => {
-            return (
-              <Card className={styles.coi_data_cards}>
-                <Card.Body>
-                  <div className="row">
-                    <div className={`col-2 ${styles.coi_data_cards_img_container}`}>
-                      <img className={`text-center ${styles.coi_data_cards_img}`} loading='lazy' src={`${BASE_URL}${data[3]}`} alt='img'></img>
-                    </div>
-                    <div className={`col-10 ${styles.coi_data_cards_examname_container}`}>
-                      <div className={styles.coi_data_cards_examname}>{data[1]}</div>
-                    </div>
-                  </div>
-                </Card.Body>
-              </Card>
-            );
-          })}
+          <Modal show={this.state.show} fullscreen={true} onHide={() => this.handleModal}>
+            <Modal.Header className={styles.coi_modal_header} closeButton onClick={() => this.handleModal()}>Course of Interest</Modal.Header>
+            <Modal.Body className={styles.modal_margin_bottom}>
+              {this.state.myprofile_data.map((data) => {
+                return (
+                  <Card className={styles.coi_data_cards}>
+                    <Card.Body>
+                      <div className="row">
+                        <div className={`col-2 ${styles.coi_data_cards_img_container}`}>
+                          <img className={`text-center ${styles.coi_data_cards_img}`} loading='lazy' src={`${BASE_URL}${data[3]}`} alt='img'></img>
+                        </div>
+                        <div className={`col-10 ${styles.coi_data_cards_examname_container}`}>
+                          <div className={styles.coi_data_cards_examname}>{data[1]}</div>
+                        </div>
+                      </div>
+                    </Card.Body>
+                  </Card>
+                );
+              })}
+            </Modal.Body>
+            <div className={styles.add_more_exams_button_bottom_nav}>
+              <Button className={styles.add_more_exams_button}>+ Add more exam</Button>
+            </div>
+          </Modal>
         </div>
       </div>
     )

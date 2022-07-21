@@ -1,6 +1,5 @@
 import { Component } from 'react';
 import HeaderL2 from './HeaderL2';
-
 export class L2Page extends Component {
     render() {
         return (

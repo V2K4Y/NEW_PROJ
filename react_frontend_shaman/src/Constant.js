@@ -1,5 +1,5 @@
 import $ from 'jquery';
-export const EG_ENVIRONMENT = "Live"
+export const EG_ENVIRONMENT = "LIVE"
 
 export function egAPICall(rel_url, callback, eg_this = null) {
     let url;
