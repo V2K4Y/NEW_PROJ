@@ -15,7 +15,7 @@ from settings import (broadcastUpdate, getDropboxAppsBasePaths, initializeWhiteL
                       replaceSupSub, saveFileUsingFileHandle, saveImageFileUsingFileHandle, deleteImageFileUsingIdFilename, generateType3Coupons,
                       seo_transform, updateCouponPopupJSON, updateNewL3packageMap, getDeviceIdsUsingXDAHeaders,
                       updatePackInfo, sendMailNotification, lazyUpdateClientJSONFiles, getDateUnitUsingDaysgap, 
-                      externalServices, sanitizePhoneNo, requestHandlerErrorLogging, getWhitelabelClientMediaLocation, getTopicTagIdsWhichMustHasPassage, getSmsTemplates,
+                      externalServices, sanitizePhoneNo, requestHandlerErrorLogging, getWhitelabelClientMediaLocation, getTopicTagIdsWhichMustHasPassage, getSmsTemplates, sendSMS,
                       getSupportedCustomFieldsInUserSignUp, createMenuJson)
 
 from .api import (L2Details, awaitPaymentSuccess, razorPayPrePayment, getStudentPackagePurchaseDetails,
@@ -529,6 +529,106 @@ class ClassroomAssistCreateUser(BaseHandler):
     @userLevel6
     def get(self):
         self.render("wl_admin/classroom_assist/create_user.html", rdata=self.eg_hosttable_meta)
+
+class ClassroomAssistEditUser(BaseHandler):
+    @userLevel5
+    async def get(self):
+        action = self.get_argument("action",None)
+        if action is None:
+            return self.render("wl_admin/classroom_assist/edit_user.html", rdata=self.eg_hosttable_meta)
+
+        if action == "student_ajax_search":
+            keyword = self.get_argument('search_text')
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT ID, user_name, user_email, user_phone
+                    FROM eg_%s_users
+                    WHERE user_email = $1 OR user_phone = $1
+                    ORDER BY ID;
+                    ''' % self.eg_hosttable_prefix
+                db_result_user_list = await connection.fetch(q, keyword)
+            user_details = [ [_['id'], _['user_name'], _['user_email'], _['user_phone']] for _ in db_result_user_list ]
+            return self.write_api_response(user_details)
+
+    @userLevel5
+    async def post(self):
+        action = self.get_argument("action")
+
+        if action == 'update_email_phone':
+            user_id = int(self.get_body_argument('user_id'))
+            user_email = self.get_body_argument('user_email')
+            user_phone = self.get_body_argument('user_phone')
+            update_type = 4  # Default both email_id and phone_no is updated
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT ID, user_email, user_phone
+                    FROM eg_%s_users
+                    WHERE user_email = $1 OR user_phone = $2;
+                    ''' % self.eg_hosttable_prefix
+                db_result_user_details = await connection.fetch(q, user_email, user_phone)
+                for details in db_result_user_details:
+                    if details['id'] != user_id:
+                        if details['user_email'] == user_email:
+                            return self.write_api_response("", False, "Email is already used for another user!")
+                        elif details['user_phone'] == user_phone:
+                            return self.write_api_response("", False, "Phone no is already used for another user!")
+                    else:
+                        # Only  Phone number is updated
+                        if(details['user_phone'] != user_phone):
+                            update_type = 2
+                        # Only email_id is updated
+                        else:
+                            update_type = 1
+
+                async with connection.transaction():
+                    q = 'UPDATE eg_%s_users SET user_email = $1, user_phone = $2 WHERE ID = $3;' % self.eg_hosttable_prefix
+                    await connection.execute(q, user_email, user_phone, user_id)
+                    if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                        q = 'INSERT INTO eg_tracking_edit_user_details(user_id_updated, user_id, update_type, origin_wl_id) VALUES($1, $2, $3, $4);'
+                        await connection.execute(q, user_id, self.current_user, update_type, self.eg_hosttable_prefix)
+            return self.write_api_response(1)
+
+        #If we want to reset password
+        elif action == "reset_password":
+            user_id = int(self.get_body_argument('user_id'))
+            # Generate random password
+            pwd_length = 8
+            possible_characters = "abcdefghijklmnopqrstuvwxyz1234567890"
+            random_character_list = [random.choice(possible_characters) for i in range(pwd_length)]
+            password = "".join(random_character_list)
+            hpassword = self.hash_password(password)      # Hash the password before updating in Database
+            if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                verification_mode = "user_phone"
+            else:
+                verification_mode = "user_email"
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = 'SELECT %s FROM eg_%s_users WHERE ID = $1;' % (verification_mode, self.eg_hosttable_prefix)
+                    user_data = await connection.fetchval(q, user_id)
+                    if user_data is None:
+                        return self.write_api_response("", False, "User doesn't exist.")
+
+                    q = "UPDATE eg_%s_users SET user_pass = $1 WHERE ID = $2;" % self.eg_hosttable_prefix
+                    await connection.execute(q, hpassword, user_id)
+
+                    if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                        q = 'INSERT INTO eg_tracking_edit_user_details(user_id_updated, user_id, update_type, origin_wl_id) VALUES($1, $2, $3, $4);'
+                        await connection.execute(q, user_id, self.current_user, 3, self.eg_hosttable_prefix)
+            if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                msg_args_ds = {'password': password, 'name_brand': self.eg_hosttable_meta['name_brand'], "site_url": self.eg_hosttable_meta['fqdn']}
+                await sendSMS(self.settings['pool'], user_data, m_type=2, eg_hosttable_prefix=self.eg_hosttable_prefix, msg_args_ds=msg_args_ds)
+                message_sent_to = "Mobile Number"
+            else:
+                ds_userdetails = {
+                    'user_id': user_id,
+                    'user_password': password
+                }
+                await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, "RESET_PASSWORD", "USER", ds_userdetails)
+                message_sent_to = "Email ID"
+            self.settings['log'].info(" >> Password Sent to registered %s." % message_sent_to)
+            return self.write_api_response("", True, message_sent_to)
 
 
 class ClassroomAssistGroups(BaseHandler):
@@ -3019,6 +3119,7 @@ class SocialLogin_SSO(BaseHandler):
             website_framework = self.get_body_argument('website_framework')
             client_api_key = self.get_body_argument('client_api_key', '').strip()
             client_api_key = client_api_key if client_api_key else None
+            forgot_password_url, signup_url = None, None
             if website_framework == '0':
                 client_sso_login_endpoint = self.get_body_argument('client_sso_login_endpoint')
                 client_login_cookie_name = self.get_body_argument('client_login_cookie_name')

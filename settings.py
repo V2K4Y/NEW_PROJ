@@ -1642,7 +1642,7 @@ async def sendSMS(pool, mobile_no, m_type, eg_hosttable_prefix, msg_args_ds):
             },
             "sms_template_ids":{
                 "1":"1707161199947851246",
-                "2":"1707161200136619897",
+                "2":"1707161200114367317",
                 "3":"1707161175636451772"
             }
         })
