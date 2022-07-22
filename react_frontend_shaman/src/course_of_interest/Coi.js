@@ -1,7 +1,8 @@
 import { Component } from 'react';
 import styles from './Coi.module.css';
 import { Card, Modal, Button } from 'react-bootstrap';
-import { egAPICall, BASE_URL } from '../Constant'
+import { egAPICall, BASE_URL } from '../Constant';
+import { Loader } from '../general_components/loader/Loader';
 
 export class Coi extends Component {
   constructor(props) {
@@ -9,29 +10,30 @@ export class Coi extends Component {
 
     this.state = {
       myprofile_data: [],
-      data_is_loaded: false,
-      show: false
+      show: false,
+      api_call_data_loading: false,
     }
   }
 
   handleModal() {
     this.setState({ show: !this.state.show });
-  }
-
-  componentDidMount() {
-    let url = "/api/v2/userprofile?action=myaccount";
-    let callback = (eg_this, resp) => {
-      eg_this.setState({
-        myprofile_data: resp.result.data.coi,
-        data_is_loaded: true
-      })
+    if (!this.state.show) {
+      this.setState({ api_call_data_loading: true });
+      let url = "/api/v2/userprofile?action=myaccount";
+      let callback = (eg_this, resp) => {
+        eg_this.setState({
+          myprofile_data: resp.result.data.coi,
+          api_call_data_loading: false
+        });
+      }
+      egAPICall(url, callback, this);
     }
-    egAPICall(url, callback, this);
   }
 
   render() {
     return (
       <div className="row">
+        {this.state.api_call_data_loading ? <Loader /> : null}
         <div className="col-12">
           <Modal show={this.state.show} fullscreen={true} onHide={() => this.handleModal}>
             <Modal.Header className={styles.coi_modal_header} closeButton onClick={() => this.handleModal()}>Course of Interest</Modal.Header>
@@ -44,7 +46,7 @@ export class Coi extends Component {
                         <div className={`col-2 ${styles.coi_data_cards_img_container}`}>
                           <img className={`text-center ${styles.coi_data_cards_img}`} loading='lazy' src={`${BASE_URL}${data[3]}`} alt='img'></img>
                         </div>
-                        <div className={`col-10 ${styles.coi_data_cards_examname_container}`}>
+                        <div className="col-10 d-flex align-items-center">
                           <div className={styles.coi_data_cards_examname}>{data[1]}</div>
                         </div>
                       </div>
