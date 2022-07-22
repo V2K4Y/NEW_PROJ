@@ -4620,10 +4620,6 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
                     'access_level': 4
                 }
 
-                q = 'SELECT key_value FROM eg_cached_data_per_portal where key_name = $1;'
-                res = await connection.fetchval(q, 'additional_admin_user')
-                user2 = json.loads(res)
-
                 if default_user_details:
                     user['user_email'] = default_user_details['user_email']
                     user['user_pass'] = default_user_details['user_pass']
@@ -4632,7 +4628,12 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
                 q = 'SELECT ID FROM eg_xda_devices WHERE device_name=$1;'
                 xda_device_id = await connection.fetchval(q, 'web_desktop')
                 await createUser(connection, user, xda_device_id, eg_hosttable_prefix)
-                await createUser(connection, user2, xda_device_id, eg_hosttable_prefix)
+
+                q = 'SELECT meta_value FROM eg_general_configurations_data where meta_key = $1;'
+                additional_users = await connection.fetchval(q, 'additional_users')
+                additional_users = json.loads(additional_users)
+                for additional_user in additional_users:
+                    await createUser(connection, additional_user, xda_device_id, eg_hosttable_prefix)
                 print('Admin Email   :', user['user_email'])
                 print('Admin Password:', user['user_pass'])
 
