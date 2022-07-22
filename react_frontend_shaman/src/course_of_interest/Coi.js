@@ -46,7 +46,7 @@ export class Coi extends Component {
                         <div className={`col-2 ${styles.coi_data_cards_img_container}`}>
                           <img className={`text-center ${styles.coi_data_cards_img}`} loading='lazy' src={`${BASE_URL}${data[3]}`} alt='img'></img>
                         </div>
-                        <div className={`col-10 ${styles.coi_data_cards_examname_container}`}>
+                        <div className="col-10 d-flex align-items-center">
                           <div className={styles.coi_data_cards_examname}>{data[1]}</div>
                         </div>
                       </div>
