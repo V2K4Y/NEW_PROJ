@@ -657,6 +657,7 @@ class Clients(GlobalUser_BaseHandler):
                     ('PT_3', OrderedDict((
                         ('30', 149 * ask_percentage_for_base_price),
                         ('90', 249 * ask_percentage_for_base_price),
+                        ('180', 349 * ask_percentage_for_base_price),
                         ('365', 599 * ask_percentage_for_base_price)
                     ))),
                     # Premium Package
