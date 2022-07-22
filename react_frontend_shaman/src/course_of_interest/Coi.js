@@ -1,8 +1,9 @@
-import { Component } from 'react';
+import { Component, createRef } from 'react';
 import styles from './Coi.module.css';
 import { Card, Modal, Button } from 'react-bootstrap';
 import { egAPICall, BASE_URL } from '../Constant';
 import { Loader } from '../general_components/loader/Loader';
+import AddMoreExamsScreen1 from '../add_more_exams1/AddMoreExamsScreen1'
 
 export class Coi extends Component {
   constructor(props) {
@@ -13,6 +14,11 @@ export class Coi extends Component {
       show: false,
       api_call_data_loading: false,
     }
+    this.add_more_exam_page1_ref = createRef();
+  }
+
+  openAddMoreExamsPage() {
+    this.add_more_exam_page1_ref.current.toggleModal();
   }
 
   handleModal() {
@@ -56,9 +62,10 @@ export class Coi extends Component {
               })}
             </Modal.Body>
             <div className={styles.add_more_exams_button_bottom_nav}>
-              <Button className={styles.add_more_exams_button}>+ Add more exam</Button>
+              <Button className={styles.add_more_exams_button} onClick={() => this.openAddMoreExamsPage()} >+ Add more exam</Button>
             </div>
           </Modal>
+          <AddMoreExamsScreen1 ref={this.add_more_exam_page1_ref}></AddMoreExamsScreen1>
         </div>
       </div>
     )

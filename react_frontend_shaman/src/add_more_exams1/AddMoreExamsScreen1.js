@@ -1,0 +1,135 @@
+import { Component } from 'react';
+import './AddMoreExamsScreen1.css'
+import $ from 'jquery';
+import { Card, Modal } from 'react-bootstrap';
+import { egAPICall, BASE_URL } from '../Constant';
+import { Loader } from '../general_components/loader/Loader';
+import { RiCheckboxCircleFill } from "react-icons/ri";
+
+export class AddMoreExamsScreen1 extends Component {
+    constructor(props) {
+        super(props)
+
+        this.last_selected_popular_card_index = null;
+        this.state = {
+            all_exams_data: [],
+            popular_exams_data: [],
+            showModal: false,
+            api_call_data_loading: false,
+        }
+    }
+
+    toggleModal() {
+        this.setState({ showModal: !this.state.showModal });
+        if (!this.state.show) {
+            this.setState({ api_call_data_loading: true });
+            let url = "/api/v2/live_stats?p=homepage_popular_exams";
+            let callback = (eg_this, resp) => {
+                eg_this.setState({
+                    popular_exams_data: JSON.parse(resp.result.data.trending_l2s),
+                })
+            }
+            egAPICall(url, callback, this);
+
+
+            url = "/api/v1/ecatalog/L0";
+            callback = (eg_this, resp) => {
+                eg_this.setState({
+                    all_exams_data: resp.result.data.L0,
+                })
+            }
+            egAPICall(url, callback, this);
+
+        }
+    }
+
+    togglePopularAllExamSelection = (is_popular_exam_tab) => {
+        if(is_popular_exam_tab) {
+            $('.show_popular_exams').css('display', 'block');
+            $('.show_popular_exams_heading').css({ "font-weight": "600", "text-decoration": "rgb(167, 18, 18) underline", "text-decoration-thickness": " 25%", "text-underline-offset": "5px" });
+            $('.show_all_exam_category').css('display', 'none');
+            $('.show_all_exam_category_heading').css({ "font-weight": "500", "text-decoration": "none" });
+            $('#select_exam').text('select an exam').css({ "background-color": "#fff", "color": "black", "border": "1px solid black" });
+        } else {
+            $('.show_all_exam_category').css('display', 'block');
+            $('.show_popular_exams').css('display', 'none');
+            $('.show_all_exam_category_heading').css({ "font-weight": "600", "text-decoration": "rgb(167, 18, 18) underline", "text-decoration-thickness": " 25%", "text-underline-offset": "5px" });
+            $('.show_popular_exams_heading').css({ "font-weight": "500", "text-decoration": "none" });
+            $('#select_exam').text('Select an Exam Category').css({ "background-color": "#fff", "color": "black", "border": "1px solid black" })
+        }
+    }
+
+    toggleL2PopularExams = (card_index) => {
+        // Undo previous card selection
+        if(this.last_selected_popular_card_index !== null) {
+            $(`#card_${this.last_selected_popular_card_index}`).css('transform', 'scale(1)');
+            $(`#card_tick_${this.last_selected_popular_card_index}`).css('opacity', '0');
+        }
+        // Update current card
+        $(`#card_${card_index}`).css('transform', 'scale(1.05)');
+        $(`#card_tick_${card_index}`).css('opacity', '1');
+        // Update variable state
+        this.last_selected_popular_card_index = card_index;
+    };
+
+    render() {
+        return (
+            <div className="row">
+                {this.state.api_call_data_loading ? <Loader /> : null}
+                <div className="col-12">
+                    <Modal show={this.state.showModal} fullscreen={true} onHide={() => this.toggleModal}>
+                        <Modal.Header closeButton className="add_more_exams_modal_header" onClick={() => this.toggleModal()}>Choose your exam</Modal.Header>
+                        <Modal.Body>
+                            <div className="text-center">
+                                <div className="row">
+                                    <div className="col-6 mb-3 show_popular_exams_heading" onClick={() => this.togglePopularAllExamSelection(true)}>Popular exams</div>
+                                    <div className="col-6 mb-3 show_all_exam_category_heading" onClick={() => this.togglePopularAllExamSelection(false)}>All Exam category</div>
+                                    <div className="choose_exams_nav_bottom_line mb-3"></div>
+                                </div>
+                                <div className="show_popular_exams" style={{ display: "block" }}>
+                                    <div className="row modal_margin_bottom">
+                                        {this.state.popular_exams_data.map((data, index) => {
+                                            return (
+                                                <Card className="col-4 choose_popular_exam_cards" onClick={() => this.toggleL2PopularExams(index)} id={`card_${index}`}>
+                                                    <RiCheckboxCircleFill id={`card_tick_${index}`} style={{ opacity: "0" }}></RiCheckboxCircleFill>
+                                                    <div className="choose_exam_cards_content">
+                                                        <div className="choose_popular_exam_cards_img_container">
+                                                            <img className="choose_popular_exam_cards_img" loading='lazy' src={`${BASE_URL}${data.image}`} alt='img'></img>
+                                                        </div>
+                                                        <div className="choose_popular_cards_exam_name" id={`choose_popular_cards_exam_name${index}`}>{data.name}</div>
+                                                    </div>
+                                                </Card>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                                <div className="show_all_exam_category" style={{ display: "none" }}>
+                                    <div className="row modal_margin_bottom">
+                                        {this.state.all_exams_data.map((data) => {
+                                            return (
+                                                <Card className="col-4 choose_popular_exam_cards">
+                                                    <div className="choose_all_exam_cards_img_container">
+                                                        <img className="choose_all_exam_cards_img" loading='lazy' src={`${BASE_URL}/${data.image_url}`} alt='img'></img>
+                                                    </div>
+                                                    <div className="choose_popular_cards_exam_name">{data.name}</div>
+                                                </Card>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            </div>
+                        </Modal.Body>
+                        <div className="add_more_exams_button_bottom_nav">
+                            <button className="add_more_examsl0_button" id="select_exam">Select an Exam</button>
+                        </div>
+                    </Modal>
+
+                </div>
+            </div>
+        )
+    }
+}
+
+export default AddMoreExamsScreen1
+
+
