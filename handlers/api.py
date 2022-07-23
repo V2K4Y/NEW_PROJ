@@ -2965,13 +2965,15 @@ class UserProfileHandler(BaseHandler):
                             EPT.book_id, EBD.book_title, EPT.order_status_book_history, EBD.all_img_links,
                             EPT.pi_package_id, PIP.pi_sessions_count,
                             EPT.video_course_id, VC.course_name AS video_course_name, VC.course_logo_mobile AS video_course_mobile_image,
-                            EPT.ebook_course_id, EBC.course_name AS ebook_course_name, EBC.course_logo_mobile AS ebook_course_mobile_image
+                            EPT.ebook_course_id, EBC.course_name AS ebook_course_name, EBC.course_logo_mobile AS ebook_course_mobile_image,
+                            EPT.live_class_course_id, LCC.course_name AS live_class_course_name, LCC.course_logo_mobile AS live_class_course_mobile_image
                         FROM eg_%s_payment_transactions AS EPT
                         LEFT JOIN eg_exam_packages AS EEP ON EEP.ID = EPT.package_id
                         LEFT JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.ID = EEP.ID
                         LEFT JOIN eg_book_details AS EBD ON EBD.ID = EPT.book_id
                         LEFT JOIN eg_video_courses AS VC ON VC.ID = EPT.video_course_id
                         LEFT JOIN eg_ebook_courses AS EBC ON EBC.ID = EPT.ebook_course_id
+                        LEFT JOIN eg_live_class_courses AS LCC ON LCC.ID = EPT.live_class_course_id
                         LEFT JOIN eg_personal_interview_packages AS PIP ON PIP.ID = EPT.pi_package_id
                         WHERE EPT.user_id = $1;
                         ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
@@ -3001,6 +3003,9 @@ class UserProfileHandler(BaseHandler):
                             'ebook_course_id': res['ebook_course_id'],
                             'ebook_course_name': res['ebook_course_name'],
                             'ebook_course_mobile_image': res['ebook_course_mobile_image'],
+                            'live_class_course_id': res['live_class_course_id'],
+                            'live_class_course_name': res['live_class_course_name'],
+                            'live_class_course_mobile_image': res['live_class_course_mobile_image'],
                         }
                         response_ds.append(single_order_data)
                 
