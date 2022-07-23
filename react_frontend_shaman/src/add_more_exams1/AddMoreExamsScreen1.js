@@ -1,10 +1,11 @@
-import { Component } from 'react';
-import './AddMoreExamsScreen1.css'
+import { Component, createRef } from 'react';
+import './AddMoreExamsScreen1.css';
 import $ from 'jquery';
 import { Card, Modal } from 'react-bootstrap';
 import { egAPICall, BASE_URL } from '../Constant';
 import { Loader } from '../general_components/loader/Loader';
 import { RiCheckboxCircleFill } from "react-icons/ri";
+import AddMoreExamsScreen2 from '../add_more_exams2/AddMoreExamsScreen2';
 
 export class AddMoreExamsScreen1 extends Component {
     constructor(props) {
@@ -15,8 +16,13 @@ export class AddMoreExamsScreen1 extends Component {
             all_exams_data: [],
             popular_exams_data: [],
             showModal: false,
-            api_call_data_loading: false,
+            api_call_data_loading: false
         }
+        this.add_more_exam_page2_ref = createRef();
+    }
+
+    openAddMoreExamsPage2(l1_name, l1_data_url, l2_data_url) {
+        this.add_more_exam_page2_ref.current.toggleModal(l1_name, l1_data_url, l2_data_url);
     }
 
     toggleModal() {
@@ -29,9 +35,7 @@ export class AddMoreExamsScreen1 extends Component {
                     popular_exams_data: JSON.parse(resp.result.data.trending_l2s),
                 })
             }
-            egAPICall(url, callback, this);
-
-
+            egAPICall(url, callback, this)
             url = "/api/v1/ecatalog/L0";
             callback = (eg_this, resp) => {
                 eg_this.setState({
@@ -44,10 +48,11 @@ export class AddMoreExamsScreen1 extends Component {
     }
 
     togglePopularAllExamSelection = (is_popular_exam_tab) => {
-        if(is_popular_exam_tab) {
+        if (is_popular_exam_tab) {
             $('.show_popular_exams').css('display', 'block');
             $('.show_popular_exams_heading').css({ "font-weight": "600", "text-decoration": "rgb(167, 18, 18) underline", "text-decoration-thickness": " 25%", "text-underline-offset": "5px" });
             $('.show_all_exam_category').css('display', 'none');
+            $('.card_tick').css('opacity', '0');
             $('.show_all_exam_category_heading').css({ "font-weight": "500", "text-decoration": "none" });
             $('#select_exam').text('select an exam').css({ "background-color": "#fff", "color": "black", "border": "1px solid black" });
         } else {
@@ -61,13 +66,14 @@ export class AddMoreExamsScreen1 extends Component {
 
     toggleL2PopularExams = (card_index) => {
         // Undo previous card selection
-        if(this.last_selected_popular_card_index !== null) {
+        if (this.last_selected_popular_card_index !== null) {
             $(`#card_${this.last_selected_popular_card_index}`).css('transform', 'scale(1)');
             $(`#card_tick_${this.last_selected_popular_card_index}`).css('opacity', '0');
         }
         // Update current card
         $(`#card_${card_index}`).css('transform', 'scale(1.05)');
         $(`#card_tick_${card_index}`).css('opacity', '1');
+        $('#select_exam').text($(`#choose_popular_cards_exam_name${card_index}`).text()).css({ "background-color": "rgb(228, 29, 29)", "color": "white", "border": "none" })
         // Update variable state
         this.last_selected_popular_card_index = card_index;
     };
@@ -91,7 +97,7 @@ export class AddMoreExamsScreen1 extends Component {
                                         {this.state.popular_exams_data.map((data, index) => {
                                             return (
                                                 <Card className="col-4 choose_popular_exam_cards" onClick={() => this.toggleL2PopularExams(index)} id={`card_${index}`}>
-                                                    <RiCheckboxCircleFill id={`card_tick_${index}`} style={{ opacity: "0" }}></RiCheckboxCircleFill>
+                                                    <RiCheckboxCircleFill id={`card_tick_${index}`} className="card_tick" style={{ opacity: "0" }}></RiCheckboxCircleFill>
                                                     <div className="choose_exam_cards_content">
                                                         <div className="choose_popular_exam_cards_img_container">
                                                             <img className="choose_popular_exam_cards_img" loading='lazy' src={`${BASE_URL}${data.image}`} alt='img'></img>
@@ -107,7 +113,7 @@ export class AddMoreExamsScreen1 extends Component {
                                     <div className="row modal_margin_bottom">
                                         {this.state.all_exams_data.map((data) => {
                                             return (
-                                                <Card className="col-4 choose_popular_exam_cards">
+                                                <Card className="col-4 choose_popular_exam_cards" onClick={() => this.openAddMoreExamsPage2(data.name, data.url)}>
                                                     <div className="choose_all_exam_cards_img_container">
                                                         <img className="choose_all_exam_cards_img" loading='lazy' src={`${BASE_URL}/${data.image_url}`} alt='img'></img>
                                                     </div>
@@ -120,10 +126,10 @@ export class AddMoreExamsScreen1 extends Component {
                             </div>
                         </Modal.Body>
                         <div className="add_more_exams_button_bottom_nav">
-                            <button className="add_more_examsl0_button" id="select_exam">Select an Exam</button>
+                            <button className="add_more_examsl0_button" id="select_exam" >Select an Exam</button>
                         </div>
                     </Modal>
-
+                    <AddMoreExamsScreen2 ref={this.add_more_exam_page2_ref}></AddMoreExamsScreen2>
                 </div>
             </div>
         )
