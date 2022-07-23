@@ -8,6 +8,8 @@ const CONST_DAY = CONST_HOUR * 24;
 let VIDEO_PLAYER_INSTANCE = null;
 let TEMP_DROPBOX_UPLOAD_CONFIG = null;
 let LANGUAGE_JSON = null;
+let LCCO_BASE_PRICE = 0;
+
 window.onload = init;
 
 function init() {
@@ -603,8 +605,7 @@ function submitCourseDetails(btn_node) {
     $(btn_node).prop('disabled', true);
     let form_node = $("#form_create_live_class_course");
     let orig_price = parseFloat(form_node.find("input[name='original_price']").val());
-    let curr_price = parseFloat(form_node.find("input[name='current_price']").val());
-    form_node.find("input[name='original_price']").attr("min", curr_price);
+    form_node.find("input[name='original_price']").attr("min", LCCO_BASE_PRICE);
     form_node.find("input[name='current_price']").attr("max", orig_price);
     if (!form_node[0].checkValidity()) {
         form_node.find(':submit').click();
@@ -669,6 +670,9 @@ function updateExistingCoursesCard(page_id) {
         if (resp.status) {
             let html_pagiation = "", html_existing_courses = "";
             let json_data = resp.result.data;
+            LCCO_BASE_PRICE = json_data.lcco_base_price;
+            $("input[name='current_price']").attr("min", LCCO_BASE_PRICE)
+            $("input[name='original_price']").attr("min", LCCO_BASE_PRICE)
             if (json_data['count'] > 0) {
                 html_existing_courses = getExistingCoursesHTML(json_data['courses_data'], json_data['max_row_per_page'], page_id);
                 html_pagiation = getPaginationHTML(json_data['count'], json_data['max_row_per_page'], page_id, "updateExistingCoursesCard");
@@ -753,10 +757,10 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                     <span class="lang_style" title="${LANGUAGE_JSON[lang_code]['fullname']}">${LANGUAGE_JSON[lang_code]['symbol']}</span>
                     </td>
                     <td>
-                        <input class="form-control" type="number" name="orig_price" min="1" value="${row[2]}" step="0.01" required disabled>
+                        <input class="form-control" type="number" name="orig_price" min="${LCCO_BASE_PRICE}" value="${row[2]}" step="0.01" required disabled>
                     </td>
                     <td>
-                        <input class="form-control" type="number" name="curr_price" min="1" value="${row[3]}" step="0.01" required disabled>
+                        <input class="form-control" type="number" name="curr_price" min="${LCCO_BASE_PRICE}" value="${row[3]}" step="0.01" required disabled>
                     </td>
                     <td><input type="checkbox" name="active" value="1" ${row[4] ? "checked" : ""} disabled></td>
                     <td>
@@ -1420,11 +1424,11 @@ function deleteSelectedLiveClassCourse(btn_node, course_id) {
 function saveEditedCourseDetails(btn_node, course_id) {
     let tr_handle = $(`#tr_existing_course_id_${course_id}`);
     let course_name = tr_handle.find("input[name='course_name']").val().trim();
+    let is_active = tr_handle.find("input[name='active']").is(":checked");
     let orig_price = parseFloat(tr_handle.find("input[name='orig_price']").val());
     let curr_price = parseFloat(tr_handle.find("input[name='curr_price']").val());
-    let is_active = tr_handle.find("input[name='active']").is(":checked");
     // Validate input
-    tr_handle.find("input[name='orig_price']").attr("min", curr_price);
+    tr_handle.find("input[name='orig_price']").attr("min", LCCO_BASE_PRICE);
     tr_handle.find("input[name='curr_price']").attr("max", orig_price);
     let form_node = tr_handle.parents("form");
     if (!form_node[0].checkValidity()) {

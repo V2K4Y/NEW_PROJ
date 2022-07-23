@@ -680,7 +680,7 @@ class Clients(GlobalUser_BaseHandler):
                     # Live Class Course Package
                     (os.getenv('LIVE_CLASS_COURSE_PACK_TYPE'), OrderedDict((
                         # In case new validity is added, please make sure to add this assumption in "autoUpdateGlobalTransactionsTable.py", as in 1 place currently its assumed to be only 365 days.
-                        ('365', 200),
+                        ('365', float(os.getenv('LIVE_CLASS_COURE_BASE_PRICE')) * ask_percentage_for_base_price),
                     )))
                 ))
             }
