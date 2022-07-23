@@ -10719,6 +10719,7 @@ class LiveClasses(BaseHandler):
                 db_result_courses = await connection.fetch(q, self.eg_hosttable_prefix, max_rows_per_page, offset, *optional_q_args)
 
             response_ds = {
+                'lcco_base_price' : float(os.getenv('LIVE_CLASS_COURE_BASE_PRICE')),
                 'max_row_per_page' : max_rows_per_page,
                 'count': db_result_courses[0]['total_row_count'] if db_result_courses else 0,
                 'courses_data': [
