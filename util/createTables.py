@@ -975,6 +975,9 @@ Currently listed configurations:
 
     • gitlab_assign_pr_access_token
         Used for automating the task of assigning PR on Gitlab via admin panel
+
+    • most_recent_current_affair_id
+        Used to refer the current affair id that was updated last time
 '''
 eg_general_configurations_data = '''
 CREATE TABLE eg_general_configurations_data (
