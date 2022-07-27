@@ -1,0 +1,126 @@
+.progress_list_container{
+    margin: 5% 3% !important;
+}
+
+.circular_progress_bar_container{
+    padding: 10% 5% 10% 5% !important;
+    box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.2);
+    border-radius: 12px !important;
+    border-color: none !important;
+}
+
+.start_button{
+    border: solid 1px rgb(17, 102, 17);
+    border-radius: 15px;
+    background-color: rgb(227, 243, 227);
+    padding:2% 3%;
+    font-size: 0.7em;
+    margin: 5% 0%;
+}
+
+.circle_container{
+    border: solid 1px rgb(199, 193, 193);
+    padding: 7%;
+    border-radius: 50%;
+    margin: 15% auto 15% auto
+}
+
+.circular_progress_cards_heading{
+    font-family: poppins;
+    font-weight: 500;
+    font-size: 0.8em;
+    height: 12vw;
+}
+
+.test_series_heading{
+    font-family: poppins;
+    font-weight: 600;
+    font-size: 1em;
+    margin-top: 3%;
+    text-align: left;
+}
+
+.test_series_sub_content{
+    font-family: poppins;
+    font-weight: 400;
+    font-size: 0.75em;
+    color: rgb(168, 168, 168);
+    margin-top: 1%;
+    text-align: left;
+}
+
+.progress_cards_width{
+    padding: 1%  !important
+}
+
+:root {
+    --gutter: 10px;
+}
+
+.scroller_app {
+    padding: var(--gutter) 0;
+    display: grid;
+    align-content: start;
+    grid-gap: var(--gutter) 0;
+    grid-template-columns: var(--gutter) 1fr var(--gutter);
+    margin-left: -5%;
+    padding: 0 !important;
+}
+
+.scroller_app>* {
+    grid-column: 2 / -2;
+}
+
+.scroller_app>.full {
+    grid-column: 1 / -1;
+}
+
+.hs {
+    display: grid;
+    grid-gap: calc(var(--gutter) / 2);
+    grid-template-columns: 0px;
+    grid-template-rows: minmax(150px, 1fr);
+    grid-auto-flow: column;
+    grid-auto-columns: calc(38% - var(--gutter) * 1);
+    scroll-snap-type: x mandatory;
+    padding-bottom: calc(.75 * var(--gutter));
+    margin-bottom: calc(-.25 * var(--gutter));
+}
+
+.hs:before, .hs:after {
+    content: '';
+    width: 20%;
+}
+
+ul {
+    list-style: none;
+    padding: 0 !important;
+}
+
+.scroller_app {
+    width: auto;
+    height: auto;
+    background: #FFFFFF;
+    overflow-y: scroll;
+}
+
+.hs>li, .item {
+    scroll-snap-align: center;
+    padding: calc(var(--gutter) / 2 * 1.5);
+    display: flex;
+    flex-direction: column;
+    justify-content: left;
+    align-items: left;
+    background: #FFFFFF;
+    padding-bottom: 0;
+}
+
+.no_scrollbar {
+    scrollbar-width: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.no_scrollbar::-webkit-scrollbar {
+    display: none;
+}

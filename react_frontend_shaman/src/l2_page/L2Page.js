@@ -1,11 +1,133 @@
 import { Component } from 'react';
-import HeaderL2 from './HeaderL2';
+import Header from './HeaderL2';
+import { Modal } from 'react-bootstrap';
+import OfferBanner from './offer_banner/OfferBanner';
+import ProgessList from './progress_list/ProgressList';
+import Quizzes from './latest_quizzes/Quizzes';
+import Articles from './articles/Articles';
+import BottomNavigation from './bottom_navigation/BottomNavigation';
+import { egAPICall } from '../Constant';
 
 export class L2Page extends Component {
+    constructor(props) {
+        super(props)
+
+        this.state = {
+            show: false,
+            l3_insight: [],
+            quiz_insight: {
+                language_json: {},
+                quizzes: []
+            },
+            offer_banner_data: [],
+            lang_data:{}
+        }
+    }
+
+    getCardsUIDSFromL2DetailsDS(l2_details_ds) {
+        let l3_cards_ui_ds = [];
+        for (let l3_ds of l2_details_ds["L3"]) {
+            let l5_count = 0, l5_attempted_count = 0;
+            for (let l4_ds of l3_ds["L4"]) {
+                for (let l5_ds of l4_ds["L5"]) {
+                    if (l5_ds[7]) {
+                        l5_attempted_count += 1;
+                    }
+                }
+                l5_count += l4_ds["L5"].length;
+            }
+            l3_cards_ui_ds.push([l3_ds.name, l5_attempted_count, l5_count]);
+        }
+        return l3_cards_ui_ds;
+    }
+
+    async updateTestseriesProgressCards(l2_id, l2_details_ds) {
+        async function getL4DetailsFromL3Id(l3_id) {
+            let url = `/api/v1/ecatalog/L4/${l2_id}/${l3_id}`;
+            return egAPICall(url, null);
+        }
+
+        for (let l3_ds of l2_details_ds["L3"]) {
+            let response_ds = await getL4DetailsFromL3Id(l3_ds["id"]);
+            let l3_details_ds = response_ds["result"]["data"];
+            l3_ds["L4"] = l3_details_ds;
+        }
+        let l3_cards_ui_ds = this.getCardsUIDSFromL2DetailsDS(l2_details_ds);
+        this.setState({ l3_insight: l3_cards_ui_ds });
+    }
+
+    async updateQuizzesCard(l2_details_ds) {
+        let quizzes = [];
+        for (let quiz_raw_ds of l2_details_ds['quizes']) {
+            quizzes.push(quiz_raw_ds);
+        }
+        let language_json = await egAPICall('/static/json/languages_map.json', null, null);
+        let quiz_data_ds = {
+            language_json: language_json,
+            quizzes: quizzes
+        };
+        this.setState({ quiz_insight: quiz_data_ds });
+    }
+
+    async apiCallForQuizAndTests(l2_id) {
+        async function getL3DetailsFromL2Id(l2_id) {
+            let url = `/api/v1/ecatalog/L3/${l2_id}`;
+            return egAPICall(url, null);
+        }
+        let l2_details_ds = (await getL3DetailsFromL2Id(l2_id))["result"]["data"];
+        this.updateTestseriesProgressCards(l2_id, l2_details_ds);
+        this.updateQuizzesCard(l2_details_ds);
+    }
+
+    async getOfferBannerData(l2_id) {
+        let opt_req_parameters = {
+            data: {
+                'exam_id': l2_id,
+                'level': '2'
+            },
+            method: 'POST'
+        }
+        let url = '/api/v2/android/single_app_offers';
+        let resp = await egAPICall(url, null, null, opt_req_parameters);
+        this.setState({ offer_banner_data: resp.result.data });
+    }
+
+    toggleModal(l2_id=907, l2_name="Axis Bank CSO") {
+        this.setState({
+            show: !this.state.show,
+            l2_id: l2_id,
+            l2_name: l2_name
+        }, () => {
+            if (this.state.show) {
+                // API call Tests and Quizzes
+                this.apiCallForQuizAndTests(this.state.l2_id);
+    
+                // API call offer banner data
+                this.getOfferBannerData(this.state.l2_id);
+            }
+        });
+    }
+
+    componentWillMount() {
+        if(!this.props.preventautoload) {
+            this.toggleModal();
+        }
+    }
+
     render() {
         return (
             <div className="container-fluid">
-                <HeaderL2 />
+                <Modal show={this.state.show} fullscreen={true} onHide={() => this.toggleModal}>
+                    <Header l2_name={this.state.l2_name} />
+                    <Modal.Body>
+                        <OfferBanner offer_banner_data={this.state.offer_banner_data} />
+                        <ProgessList l3_insight={this.state.l3_insight} />
+                        <Quizzes quiz_insight={this.state.quiz_insight} lang_data={this.state.lang_data} />
+                        <Articles l2_name={this.state.l2_name} l2_id={this.state.l2_id} />
+                        <BottomNavigation />
+                    </Modal.Body>
+                </Modal>
+
             </div>
         )
     }

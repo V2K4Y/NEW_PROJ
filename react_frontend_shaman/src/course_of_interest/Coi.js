@@ -4,6 +4,7 @@ import { Card, Modal, Button } from 'react-bootstrap';
 import { egAPICall, BASE_URL } from '../Constant';
 import { Loader } from '../general_components/loader/Loader';
 import AddMoreExamsScreen1 from '../add_more_exams1/AddMoreExamsScreen1'
+import L2Page from '../l2_page/L2Page';
 
 export class Coi extends Component {
   constructor(props) {
@@ -14,14 +15,19 @@ export class Coi extends Component {
       show: false,
       api_call_data_loading: false,
     }
-    this.add_more_exam_page1_ref = createRef();
+    this.ref_add_more_exam_page1 = createRef();
+    this.ref_l2_page = createRef();
   }
 
   openAddMoreExamsPage() {
-    this.add_more_exam_page1_ref.current.toggleModal();
+    this.ref_add_more_exam_page1.current.toggleModal();
   }
 
-  handleModal() {
+  openl2page(l2_id, l2_name) {
+    this.ref_l2_page.current.toggleModal(l2_id, l2_name);
+  }
+
+  toggleModal() {
     this.setState({ show: !this.state.show });
     if (!this.state.show) {
       this.setState({ api_call_data_loading: true });
@@ -41,12 +47,12 @@ export class Coi extends Component {
       <div className="row">
         {this.state.api_call_data_loading ? <Loader /> : null}
         <div className="col-12">
-          <Modal show={this.state.show} fullscreen={true} onHide={() => this.handleModal}>
-            <Modal.Header className={styles.coi_modal_header} closeButton onClick={() => this.handleModal()}>Course of Interest</Modal.Header>
+          <Modal show={this.state.show} fullscreen={true} onHide={() => this.toggleModal}>
+            <Modal.Header className={styles.coi_modal_header} closeButton onClick={() => this.toggleModal()}>Course of Interest</Modal.Header>
             <Modal.Body className={styles.modal_margin_bottom}>
               {this.state.myprofile_data.map((data) => {
                 return (
-                  <Card className={styles.coi_data_cards}>
+                  <Card className={styles.coi_data_cards} onClick={() => this.openl2page(data[0], data[1])}>
                     <Card.Body>
                       <div className="row">
                         <div className={`col-2 ${styles.coi_data_cards_img_container}`}>
@@ -65,7 +71,8 @@ export class Coi extends Component {
               <Button className={styles.add_more_exams_button} onClick={() => this.openAddMoreExamsPage()} >+ Add more exam</Button>
             </div>
           </Modal>
-          <AddMoreExamsScreen1 ref={this.add_more_exam_page1_ref}></AddMoreExamsScreen1>
+          <AddMoreExamsScreen1 ref={this.ref_add_more_exam_page1}></AddMoreExamsScreen1>
+          <L2Page ref={this.ref_l2_page} preventautoload={true}/>
         </div>
       </div>
     )
