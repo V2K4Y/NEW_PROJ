@@ -6,6 +6,7 @@ import { egAPICall, BASE_URL } from '../Constant';
 import { Loader } from '../general_components/loader/Loader';
 import { RiCheckboxCircleFill } from "react-icons/ri";
 import AddMoreExamsScreen2 from '../add_more_exams2/AddMoreExamsScreen2';
+import L2Page from '../l2_page/L2Page';
 
 export class AddMoreExamsScreen1 extends Component {
     constructor(props) {
@@ -19,6 +20,7 @@ export class AddMoreExamsScreen1 extends Component {
             api_call_data_loading: false
         }
         this.add_more_exam_page2_ref = createRef();
+        this.ref_l2_page = createRef();
     }
 
     openAddMoreExamsPage2(l1_name, l1_data_url, l2_data_url) {
@@ -78,6 +80,12 @@ export class AddMoreExamsScreen1 extends Component {
         this.last_selected_popular_card_index = card_index;
     };
 
+    openl2page() {
+        let l2_id = this.state.popular_exams_data[this.last_selected_popular_card_index].url.split('/')[2];
+        let l2_name = this.state.popular_exams_data[this.last_selected_popular_card_index].name;
+        this.ref_l2_page.current.toggleModal(l2_id, l2_name);
+    }
+
     render() {
         return (
             <div className="row">
@@ -113,11 +121,13 @@ export class AddMoreExamsScreen1 extends Component {
                                     <div className="row modal_margin_bottom">
                                         {this.state.all_exams_data.map((data) => {
                                             return (
-                                                <Card className="col-4 choose_popular_exam_cards" onClick={() => this.openAddMoreExamsPage2(data.name, data.url)}>
-                                                    <div className="choose_all_exam_cards_img_container">
-                                                        <img className="choose_all_exam_cards_img" loading='lazy' src={`${BASE_URL}/${data.image_url}`} alt='img'></img>
+                                                <Card className="col-4 choose_popular_exam_cards" onClick={() => this.openAddMoreExamsPage2(data.name, data.url)} key="{data}">
+                                                    <div className="choose_exam_cards_content" >
+                                                        <div className="choose_all_exam_cards_img_container">
+                                                            <img className="choose_all_exam_cards_img" loading='lazy' src={`${BASE_URL}/${data.image_url}`} alt='img'></img>
+                                                        </div>
+                                                        <div className="choose_popular_cards_exam_name">{data.name}</div>
                                                     </div>
-                                                    <div className="choose_popular_cards_exam_name">{data.name}</div>
                                                 </Card>
                                             );
                                         })}
@@ -126,10 +136,11 @@ export class AddMoreExamsScreen1 extends Component {
                             </div>
                         </Modal.Body>
                         <div className="add_more_exams_button_bottom_nav">
-                            <button className="add_more_examsl0_button" id="select_exam" >Select an Exam</button>
+                            <button className="add_more_examsl0_button" onClick={() => this.openl2page()} id="select_exam" >Select an Exam</button>
                         </div>
                     </Modal>
                     <AddMoreExamsScreen2 ref={this.add_more_exam_page2_ref}></AddMoreExamsScreen2>
+                    <L2Page ref={this.ref_l2_page} preventautoload={true} />
                 </div>
             </div>
         )
