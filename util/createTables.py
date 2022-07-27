@@ -4385,7 +4385,7 @@ def getHomepageSlider():
             'img': '/static/images/Image3.png'
         }
     ]
-    return json.dumps(data)
+    return escape.json_encode(data)
 
 def getHomepageBanner(brand_name):
     # For key "homepage_banner" in table "eg_whitelabel_client_meta"
@@ -4394,7 +4394,7 @@ def getHomepageBanner(brand_name):
         'descr': 'Get Personalized Learning Outcomes for everyone. An in-depth performance analysis, where you can know your strong and weak points, your all India rank, your state rank etc. You will also get a virtual tutor who is completely dedicated to bringing out the best in you. It will prioritize your concepts, chapters, topics, and questions through machine learning.\nGet this innovative learning experience only on %s Test Series!!' % brand_name,
         'img': '/static/images/Image4_wl.png'
     }
-    return json.dumps(data)
+    return escape.json_encode(data)
 
 def getHomepageMasthead():
     # For key "homepage_masthead" in table "eg_whitelabel_client_meta"
@@ -4406,7 +4406,7 @@ def getHomepageMasthead():
         'show_actv_key': '1',       # Show Activation Key
         'show_banner': '1'          # Show banner (it was given because when offer is not running, then without banner interface looks bad)
     }
-    return json.dumps(data)
+    return escape.json_encode(data)
 
 def hash_pass(x):
     return sha256(x.encode()).hexdigest()[:32]
@@ -4546,7 +4546,7 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             ['social_login_fb_secret', ''],
             ['social_login_fb_version', ''],
             ['social_login_google_cl_id', ''],
-            ['json_owner_details', json.dumps({
+            ['json_owner_details', escape.json_encode({
                 'name': '',
                 'numbers': ['', ''],
                 'emails': ['', ''],
@@ -4554,7 +4554,7 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
                 'birthday': ''
             })],
             # The coupon groups used below are the standard coupon groups created for priviledged client
-            ['coupon_group_prices', json.dumps({'12': 499, '9': 199, '51': 399, '140': 599, '43': 599, '11': 99, '10': 699, '49': 149, '50': 249, '45': 199})]
+            ['coupon_group_prices', escape.json_encode({'12': 499, '9': 199, '51': 399, '140': 599, '43': 599, '11': 99, '10': 699, '49': 149, '50': 249, '45': 199})]
     ]
     '''
     Apart from the above mentioned DB meta keys for the client, there are other keys which are not needed to be present in the memory.
@@ -4634,7 +4634,7 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
 
                 q = 'SELECT meta_value FROM eg_general_configurations_data where meta_key = $1;'
                 additional_users = await connection.fetchval(q, 'additional_users')
-                additional_users = json.loads(additional_users)
+                additional_users = escape.json_decode(additional_users)
                 for additional_user in additional_users:
                     await createUser(connection, additional_user, xda_device_id, eg_hosttable_prefix)
                 print('Admin Email   :', user['user_email'])
@@ -4698,8 +4698,9 @@ from os import getenv
 from os.path import dirname, join, exists
 from uuid import uuid4
 from hashlib import sha256
-import json, random
+import random
 import aiohttp
+from tornado.web import escape
 dotenv_path = join(dirname(__file__), '../.env')
 load_dotenv(dotenv_path)
 
