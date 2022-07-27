@@ -1097,6 +1097,22 @@ class GenericHandler(BaseHandler):
             url = "%s/static/media/dropbox_live_class_recording_player_android_webview.html?digest=%s" % (self.eg_hosttable_meta['fqdn'], encoded_info)
             return self.write_api_response(url)
 
+        elif action == 'get_client_domain_with_id':
+            if self.x_device_auth_mech != 'header_based':
+                return self.write_api_response("", False, "Invalid request")
+
+            client_id = int(self.get_body_argument('client_id'))
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT fqdn
+                    FROM eg_whitelabel_clients
+                    WHERE ID = $1;
+                    '''
+                client_fqdn = await connection.fetchval(q, client_id)
+                if client_fqdn is None:
+                    return self.write_api_response("", False, "Invalid client id")
+                return self.write_api_response(client_fqdn)
+
         else:
             return self.write_api_response("", False, "Invalid action")
 
