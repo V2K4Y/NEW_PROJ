@@ -978,6 +978,9 @@ Currently listed configurations:
 
     • most_recent_current_affair_id
         Used to refer the current affair id that was updated last time
+
+    • additional_users
+        Used to save the list of user details for the different purpose. We are creating these users for the all client when they are registered with us.
 '''
 eg_general_configurations_data = '''
 CREATE TABLE eg_general_configurations_data (
@@ -4507,6 +4510,29 @@ async def addMainTables(pool):
             q = "INSERT INTO eg_xda_devices(device_name) VALUES($1);"
             xda_devices = [['android'], ['web_desktop'], ['web_mobile'], ['sso'], ['unknown_device']]
             await connection.executemany(q, xda_devices)
+
+            # Insert additional_users into to eg_general_configurations_data
+            additional_users = [
+                {
+                    'user_name': 'Admin2',
+                    'user_email': 'admin2@testseries.com',
+                    'user_pass': getRandomPassword(),
+                    'user_phone': '1234567897',
+                    'access_level': 5
+                },
+                {
+                    'user_name': 'Android Demo Support',
+                    'user_email': 'androiddemosupport@testseries.com',
+                    'user_pass': getRandomPassword(),
+                    'user_phone': '1234567896',
+                    'access_level': 9
+                }
+            ]
+            q = '''
+                INSERT INTO eg_general_configurations_data(meta_key, meta_value)
+                VALUES($1, $2);
+                '''
+            await connection.execute(q, 'additional_users', escape.json_encode(additional_users))
 
 async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_key, cookie_domain, default_user_details, add_default_user=False):
     if not brand_name:
