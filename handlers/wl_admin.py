@@ -9225,24 +9225,49 @@ class SingleTestReport(BaseHandler):
             test_ids = list(map(int, test_ids))
             from_date = self.get_argument('from_date')
             to_date = self.get_argument('to_date')
+            colleges_filter = self.get_argument('colleges_filter', None)
+            if colleges_filter is not None:
+                colleges_filter = escape.json_decode(colleges_filter)
 
             datetime_from = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
             datetime_to = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
-            response_ds = await getTestsReportDetailsWithCollegeAssoc(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, test_ids, datetime_from, datetime_to)
+            response_ds = await getTestsReportDetailsWithCollegeAssoc(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, test_ids, datetime_from, datetime_to, report_download_assoc_with_college = colleges_filter)
 
             return self.write_api_response(response_ds)
 
         if action == "get_test_ids_between_date":
             from_date = self.get_argument('from_date')
             to_date = self.get_argument('to_date')
+            get_college_names = self.get_argument('get_college_names', None)
 
             datetime_from = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
             datetime_to = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
-            test_ids = await getTestIdsBetweenDateWithCollegeAssoc(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, datetime_from, datetime_to)
-
-            if not test_ids:
+            attempted_tests_ds = await getTestIdsBetweenDateWithCollegeAssoc(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, datetime_from, datetime_to)
+            if not attempted_tests_ds:
                 return self.write_api_response("", False, "No test available between date")
-            return self.write_api_response(test_ids)
+            response_ds = {
+                'attempted_tests_ds': attempted_tests_ds,
+            }
+
+            # If "get_college_names" is passed in query argument, only then we also college details which will later be used in college filter.
+            # Currently its only client specific, that is why we are selectively querying based on the presence of query argument.
+            if get_college_names:
+                college_names = []
+                test_ids = [_[0] for _ in attempted_tests_ds]
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT DISTINCT(EUM.meta_value) AS school_college_name
+                        FROM eg_%s_users AS EU
+                        INNER JOIN eg_%s_usermeta AS EUM ON EUM.user_id = EU.ID AND EUM.meta_key = 'school_college_name'
+                        INNER JOIN eg_%s_user_report AS UR ON UR.user_id = EU.ID
+                        WHERE UR.test_id = ANY($1::INT[]) AND UR.date_submitted BETWEEN $2 AND $3;
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    db_result_college_names = await connection.fetch(q, test_ids, datetime_from, datetime_to)
+                college_names = [db_row['school_college_name'] for db_row in db_result_college_names]
+                response_ds['college_names'] = college_names
+
+            return self.write_api_response(response_ds)
+
 
 class DiscountCoupons(BaseHandler):
     def initialize(self):

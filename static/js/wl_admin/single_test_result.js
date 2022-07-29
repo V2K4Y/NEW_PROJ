@@ -15,14 +15,19 @@ function createTestReport() {
     let date_range = $("#date_filter").data('daterangepicker');
     let from_date = date_range.startDate.format('YYYY-MM-DD') + ' 00:00:00 +0530';
     let to_date = date_range.endDate.format('YYYY-MM-DD') + ' 23:59:59 +0530';
-    let test_id = {
+    let request_ds = {
         'test_ids' : JSON.stringify(test_ids_list),
         'from_date': from_date,
         'to_date' : to_date
     }
+    // When the length of selections equal all college then no need to filter as it would just make query expensive without while the results will remain the same.
+    let colleges_filter = $("#college_filter select").val();
+    if(colleges_filter.length !== 0 && colleges_filter.length !== $("#college_filter option").length) {
+        request_ds['colleges_filter'] = JSON.stringify(colleges_filter)
+    }
 
     let url = `/wl_admin/single_test_result?action=get_test_details`;
-    $.getJSON(url, test_id, function (response) {
+    $.getJSON(url, request_ds, function (response) {
         let page_data = response.result.data;
         let filename = `given_exam_details.csv`;
         let column_name = [], all_attempted_test_ids = [], csvData= "", csvColumnNames = "";
@@ -119,26 +124,43 @@ function getAllTestIDBetweenDate(){
     from_date = date_range.daterangepicker.startDate.format('YYYY-MM-DD') + ' 00:00:00 +0530';
     to_date = date_range.daterangepicker.endDate.format('YYYY-MM-DD') + ' 23:59:59 +0530';
     $('#date_filter').prop('disabled', true);
-    let test_duration = {
+    let request_ds = {
         'from_date': from_date,
         'to_date' : to_date
     }
+    // As college name filter is expensive, we are selectively rolling it out for few clients.
+    if(['exam.campuscredentials.com'].includes(location.host)) {
+        request_ds['get_college_names'] = 1;
+    }
     let url = `/wl_admin/single_test_result?action=get_test_ids_between_date`;
-    $.getJSON(url, test_duration, function (response) {
-        if (response.status){
-            let test_data = response.result.data;
-            let select = $("#test_name");
-            select.empty();
+    $.getJSON(url, request_ds, function (response) {
+        if (response.status) {
+            // Prepare the college filter if applicable. Presence of key column in response is optional. And when its not there, we also hide the filter from the UI.
+            if(response.result.data.college_names && response.result.data.college_names.length > 0) {
+                let html_college = "";
+                for(college of response.result.data.college_names) {
+                    html_college += `<option value="${college}">${college}</option>'`;
+                };
+                $("#college_filter select").html(html_college);
+                $("#college_filter").show();
+            } else {
+                $("#college_filter select").empty();
+                $("#college_filter").hide();
+            }
+            // Prepare the test filter
+            let html_select = "";
+            for(test of response.result.data.attempted_tests_ds) {
+                html_select += `<option value="${test[0]}"> ${test[1]} </option>'`;
+            };
             $("#no_test_found").hide();
-            $.each(test_data , function(index, test) {
-                let content=`<option value="${test[0]}"> ${test[1]} </option>'`;
-                select.append(content);
-            });
+            $("#test_name").html(html_select);
             $('#date_filter').prop('disabled', false);
             $("#select_all_ids").removeAttr('disabled');
         } else {
             $("#test_name").empty();
             $("#no_test_found").show();
+            $("#college_filter select").empty();
+            $("#college_filter").hide();
             $("#no_test_found").text(response.msg);
             $('#date_filter').prop('disabled', false);
         }
@@ -153,6 +175,20 @@ function selectAllTestIDs(value){
         $('#test_name option').prop('selected', false);
     }
     toggleDownloadReportType();
+}
+
+function selectAllColleges(value){
+    if(value.checked){
+        $('#college_filter option').prop('selected', true);
+    } else{
+        $('#college_filter option').prop('selected', false);
+    }
+}
+
+function toggleSelectAllCollegesCheckbox(){
+    if ($("#college_filter select").val().length <= 1){
+        $('#select_all_colleges').prop('checked', false);
+    }
 }
 
 function toggleDownloadReportType(){
