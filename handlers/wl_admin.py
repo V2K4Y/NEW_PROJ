@@ -9221,17 +9221,19 @@ class TestSeriesPrintKit(BaseHandler):
 
 class SingleTestReport(BaseHandler):
     @userLevel7
+    async def get(self):
+        return self.render('wl_admin/single_test_result.html',  rdata=self.eg_hosttable_meta)
+
+    @userLevel7
     async def post(self):
-        action = self.get_argument('action', None)
-        if action is None:
-            return self.render('wl_admin/single_test_result.html',  rdata=self.eg_hosttable_meta)
+        action = self.get_body_argument('action')
 
         if action == 'get_test_details':
-            test_ids = escape.json_decode(self.get_argument('test_ids'))
+            test_ids = escape.json_decode(self.get_body_argument('test_ids'))
             test_ids = list(map(int, test_ids))
-            from_date = self.get_argument('from_date')
-            to_date = self.get_argument('to_date')
-            colleges_filter = self.get_argument('colleges_filter', None)
+            from_date = self.get_body_argument('from_date')
+            to_date = self.get_body_argument('to_date')
+            colleges_filter = self.get_body_argument('colleges_filter', None)
             if colleges_filter is not None:
                 colleges_filter = escape.json_decode(colleges_filter)
 
@@ -9242,9 +9244,9 @@ class SingleTestReport(BaseHandler):
             return self.write_api_response(response_ds)
 
         if action == "get_test_ids_between_date":
-            from_date = self.get_argument('from_date')
-            to_date = self.get_argument('to_date')
-            get_college_names = self.get_argument('get_college_names', None)
+            from_date = self.get_body_argument('from_date')
+            to_date = self.get_body_argument('to_date')
+            get_college_names = self.get_body_argument('get_college_names', None)
 
             datetime_from = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
             datetime_to = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")

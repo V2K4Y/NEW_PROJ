@@ -16,6 +16,7 @@ function createTestReport() {
     let from_date = date_range.startDate.format('YYYY-MM-DD') + ' 00:00:00 +0530';
     let to_date = date_range.endDate.format('YYYY-MM-DD') + ' 23:59:59 +0530';
     let request_ds = {
+        'action': 'get_test_details',
         'test_ids' : JSON.stringify(test_ids_list),
         'from_date': from_date,
         'to_date' : to_date
@@ -26,7 +27,7 @@ function createTestReport() {
         request_ds['colleges_filter'] = JSON.stringify(colleges_filter)
     }
 
-    let url = `/wl_admin/single_test_result?action=get_test_details`;
+    let url = '/wl_admin/single_test_result';
     $.post(url, request_ds, function (response) {
         let page_data = response.result.data;
         let filename = `given_exam_details.csv`;
@@ -125,6 +126,7 @@ function getAllTestIDBetweenDate(){
     to_date = date_range.daterangepicker.endDate.format('YYYY-MM-DD') + ' 23:59:59 +0530';
     $('#date_filter').prop('disabled', true);
     let request_ds = {
+        'action': 'get_test_ids_between_date',
         'from_date': from_date,
         'to_date' : to_date
     }
@@ -132,7 +134,7 @@ function getAllTestIDBetweenDate(){
     if(['exam.campuscredentials.com'].includes(location.host)) {
         request_ds['get_college_names'] = 1;
     }
-    let url = `/wl_admin/single_test_result?action=get_test_ids_between_date`;
+    let url = '/wl_admin/single_test_result';
     $.post(url, request_ds, function (response) {
         if (response.status) {
             // Prepare the college filter if applicable. Presence of key column in response is optional. And when its not there, we also hide the filter from the UI.
