@@ -122,7 +122,12 @@ class ImportFromDoc(BaseHandler):
                 if record['l5_id'] is not None:
                     temp_dict['test_url'] = "/testapp/%s?render=test_mode" %(record['l5_id'])
                 all_imports.append(temp_dict)
-            return self.write(escape.json_encode(all_imports))
+
+            response = {
+                "all_imports": all_imports,
+                "upload_max_file_size": float(os.getenv("UPLOAD_MAX_FILE_SIZE"))
+            }
+            return self.write_api_response(response)
 
     @userLevel7
     async def post(self):
@@ -198,7 +203,7 @@ class ImportFromDoc(BaseHandler):
                     wrong_extension = True
 
             if wrong_extension:
-                return self.write_api_response("", False, "Invalid File. Please select a Doc File!")
+                return self.write_api_response("", False, "Invalid File. Please select a Docx File!")
             else:
                 origin_wl_id = self.eg_hosttable_prefix
                 import_status = 0

@@ -126,7 +126,7 @@
                         <div class="form-group row uploadDocFile">
                             <label class="col-md-3 col-form-label">Upload Section Doc File<br/><a href="https://www.dropbox.com/s/ukt807u1og48hdy/bulk_import_sample.docx?dl=1" download><span class="fa fa-download"></span> download sample file</a></label>
                             <div class="col-md-9">
-                                <input class="form-control-file" type="file" name="uploadDocFile" required>
+                                <input class="form-control-file" type="file" name="uploadDocFile" onchange="fileValidation(this, event);" required>
                             </div>
                         </div>
                     </div>
