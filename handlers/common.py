@@ -227,6 +227,8 @@ class ECatalog_L1Single(BaseHandler):
 
 class ECatalog_L2Single(BaseHandler):
     async def get(self, L2_id):
+        pextn = self.get_argument('pextn', None) # if 'pextn' is available in query argument, the page relevant to Android/iPhone will open
+
         # This db call is solely to satisfy the apetite of breadcrumbs.
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
@@ -272,7 +274,11 @@ class ECatalog_L2Single(BaseHandler):
             if self.eg_hosttable_prefix == 369:
                 self.render('cdi_iprep/mobile/ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
             else:
-                self.render('mobile/ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
+                r_data = self.eg_hosttable_meta
+                # When the page will open in android and iPhone the header and footer will be hidden 
+                if pextn:
+                    r_data = {**r_data, **{'hide_header_menu_and_popup': True, 'hide_footer': True}}
+                self.render('mobile/ecatalog_L2Single.html', data=data, r_data=r_data)
         else:
             if self.eg_hosttable_prefix == 369:
                 self.render('cdi_iprep/ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)

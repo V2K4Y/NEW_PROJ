@@ -195,6 +195,18 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		utm_source: url_all_params.get('utm_source'),
 		campaign_name: url_all_params.get('campaign_name')
 	}
+	// When "l3_id" is available in URL, we open the L3 directly in the tests section
+	$scope.url_l3_id = url_all_params.get("l3_id");
+	if($scope.url_l3_id !== null) {
+		$scope.url_l3_id = parseInt($scope.url_l3_id);
+	}
+	// When queryString is pextn=1 will will hide quizzes section, mobEx_Series_Breadcrumb and mobile_ContentTab  in Iphone
+	$scope.query_arg_for_iPhone = url_all_params.get("pextn");
+	if($scope.query_arg_for_iPhone !== null) {
+		$scope.query_arg_for_iPhone = true;
+	} else {
+		$scope.query_arg_for_iPhone = false;
+	}
 
 	let selection_rating_data = getSelectionsAndRating(location.pathname.split('/')[2], url_all_params.get('text4'));
 	$scope.rating = selection_rating_data.rating;
@@ -248,6 +260,15 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 						students: $scope.all_test.students,
 						test_and_quizes: ($scope.all_test.tests_available + $scope.all_test.quizes.length)
 					};
+					// When "l3_id" is present in query string open the particular l3_id
+					if($scope.url_l3_id !== null) {
+						for(let L3 of $scope.all_test.L3) {
+							if (L3.id === $scope.url_l3_id) {
+								$scope.load_another_data(L3.name, L3.url, false);
+								break;
+							}
+						}
+					}
 					if ($scope.client_features_configurations.hide_total_users_count) {
 						$scope.key_features_text = "Trusted by students";
 					} else {
@@ -315,7 +336,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
         });
 	}
 
-	$scope.load_another_data = function(sub_name, next_url) {
+	$scope.load_another_data = function(sub_name, next_url, show_category_popup=true) {
 		$scope.zero_test = 0;
 		$scope.moreValue = $scope.ajaxLoading = false;
 		var index_id = $scope.all_test.L3.findIndex(a_key => a_key.name === sub_name);
@@ -329,7 +350,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			$scope.ajaxLoading = true;
 			$scope.get_test_details("GET", next_url, sub_name);
 		}
-		$scope.toggleCategoryPopUp();
+		if(show_category_popup) {
+			$scope.toggleCategoryPopUp();
+		}
 	}
 
 	$scope.toggleCategoryPopUp = function () {

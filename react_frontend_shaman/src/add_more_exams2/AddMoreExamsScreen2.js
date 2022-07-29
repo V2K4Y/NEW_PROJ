@@ -68,14 +68,14 @@ export class AddMoreExamsScreen2 extends Component {
                         <Modal.Header className="l1_modal_header"><MdArrowBackIosNew className="back_arrow_l1" onClick={() => this.toggleModal()}></MdArrowBackIosNew>{this.state.l1_name}</Modal.Header>
                         <Modal.Body className="l1_modal_body">
                             <Accordion>
-                                {this.state.l1_ds_array.map((data_l1, index_l1) => {
+                                {this.state.l1_ds_array.map((data_l1, idx_l1) => {
                                     return (
-                                        <Accordion.Item className="details_pannel" eventKey={`${index_l1}`}>
-                                            <Accordion.Header onClick={() => this.getL2DetailsFromL1Id(index_l1)} className="l1_cards"  >{data_l1.name}</Accordion.Header>
+                                        <Accordion.Item className="details_pannel" eventKey={`${idx_l1}`} key={`l1_exams${idx_l1}`}>
+                                            <Accordion.Header onClick={() => this.getL2DetailsFromL1Id(idx_l1)} className="l1_cards"  >{data_l1.name}</Accordion.Header>
                                             <Accordion.Body className="pannel_body">
-                                                {this.state.l1_ds_array[index_l1].L2.map((data_l2) => {
+                                                {this.state.l1_ds_array[idx_l1].L2.map((data_l2, idx_l2) => {
                                                     return (
-                                                        <Card className="l2_data_cards" onClick={() => this.openl2page(data_l2[1].split('/')[2], data_l2[0])}>
+                                                        <Card className="l2_data_cards" onClick={() => this.openl2page(data_l2[1].split('/')[2], data_l2[0])} key={`l2_exams${idx_l2}`}>
                                                             <Card.Body className="l1_card_body">
                                                                 <div className="row">
                                                                     <div className="col-2 l2_data_cards_img_container">
