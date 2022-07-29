@@ -1,3 +1,4 @@
+import re
 from tornado.web import escape
 from random import uniform, randint
 
@@ -11,11 +12,65 @@ async def dumpTestJsonData(connection, test_ids):
         WHERE ID = ANY($1::INT[]);
         '''
     db_result_test_data = await connection.fetch(q, test_ids)
+
+    l5_l2_name_map = dict()
+    q = '''
+        SELECT L5.ID as l5_id, L5.test_name, L2.exam_name
+        FROM eg_tests AS L5
+        INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+        INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
+        INNER JOIN eg_exams as L2 ON L2.ID = L3.exam_id
+        WHERE L5.ID = ANY($1::INT[]);
+        '''
+    db_result_l5_l2_data = await connection.fetch(q, test_ids)
+    for row in db_result_l5_l2_data:
+        l5_l2_name_map[row['l5_id']] = ((row['test_name'], row['exam_name']))
+
+    prev_year_l5_sec_q_id_and_l2_name_map = dict()
+    q = '''
+        SELECT L2.exam_name AS l2_name, L5.test_name AS l5_name, EQTM.l5_id AS l5_id, EQTM.sec_id, EQTM.q_id
+        FROM eg_tests AS L5
+        INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
+        INNER JOIN eg_global_question_tag_mapping AS QTM ON QTM.l5_id = L5.ID
+        INNER JOIN eg_global_question_tag_mapping AS EQTM ON EQTM.que_signature = QTM.que_signature
+        INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+        INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
+        INNER JOIN eg_l3_tag_name_mapping AS TNM ON TNM.l3_id = L3.ID
+        INNER JOIN eg_l3_tags AS L3T ON L3T.ID = TNM.l3_tag_id
+        INNER JOIN eg_exams as L2 ON L2.ID = L3.exam_id
+        WHERE L3T.tag_name_1 = 'Previous Year Paper' AND ETM.visibility = 9 AND L5.ID != EQTM.l5_id AND EQTM.l5_id = ANY($1::INT[]);
+        '''
+    db_result_book_prev_year_data = await connection.fetch(q, test_ids)
+    for row in db_result_book_prev_year_data:
+        prev_exam_year = None
+        curr_test_name, curr_test_l2_name = l5_l2_name_map[row['l5_id']]
+        if re.search('\d{4}', row['l5_name']):
+            prev_exam_year = re.search('\d{4}', row['l5_name']).group()
+
+        if prev_exam_year is not None:
+            if row['l2_name'] == curr_test_l2_name:
+                if re.search('\d{4}', curr_test_name):
+                    if re.search('\d{4}', curr_test_name).group() == prev_exam_year:
+                        continue
+            if row['l5_id'] not in prev_year_l5_sec_q_id_and_l2_name_map:
+                prev_year_l5_sec_q_id_and_l2_name_map[row['l5_id']] = dict()
+            if row['sec_id'] not in prev_year_l5_sec_q_id_and_l2_name_map[row['l5_id']]:
+                prev_year_l5_sec_q_id_and_l2_name_map[row['l5_id']][row['sec_id']] = dict()
+            if row['q_id'] not in prev_year_l5_sec_q_id_and_l2_name_map[row['l5_id']][row['sec_id']]:
+                prev_year_l5_sec_q_id_and_l2_name_map[row['l5_id']][row['sec_id']][row['q_id']] = set()
+            prev_year_l5_sec_q_id_and_l2_name_map[row['l5_id']][row['sec_id']][row['q_id']].add((row['l2_name'], prev_exam_year))
+
     test_score_data, test_reports = await getTestScoreData(connection, test_ids)
     for test in db_result_test_data:
         test_id = test['id']
         test_json_data[test_id] = dict()
         test_json_data[test_id]['qdata'] = escape.json_decode(test['qdata'])
+        if test_id in prev_year_l5_sec_q_id_and_l2_name_map:
+            max_prev_year_l2_name_year_list = 3     # Max number of previous year data to be displayed.
+            for sec_id in prev_year_l5_sec_q_id_and_l2_name_map[test_id]:
+                for q_id in prev_year_l5_sec_q_id_and_l2_name_map[test_id][sec_id]:
+                    prev_year_l5_sec_q_id_and_l2_name_map[test_id][sec_id][q_id] = sorted(list(prev_year_l5_sec_q_id_and_l2_name_map[test_id][sec_id][q_id]), key=lambda pyp_data: int(pyp_data[1]), reverse=True)[:max_prev_year_l2_name_year_list]  # Inverse sorting based on year and limiting result.
+            test_json_data[test_id]['prev_year_data'] = prev_year_l5_sec_q_id_and_l2_name_map[test_id]
         test_json_data[test_id]['answer'] = escape.json_decode(test['answer'])
         test_json_data[test_id]['sol_passage'] = test['sol_passage'] if test['sol_passage'] else dict()
 

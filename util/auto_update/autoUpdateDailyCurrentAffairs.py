@@ -31,7 +31,7 @@ async def currentAffairScrapper(pool):
             raw_ca_json_data = await res.json()
             
     async with pool.acquire() as connection:
-        q = "SELECT key_value FROM eg_cached_data_per_portal WHERE key_name = 'most_recent_current_affair_id' AND origin_wl_id = 1;"
+        q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = 'most_recent_current_affair_id';"
         most_recent_current_affair_id = await connection.fetchval(q)
 
         if most_recent_current_affair_id is not None and raw_ca_json_data[0]['id'] <= int(most_recent_current_affair_id):
@@ -82,9 +82,9 @@ async def currentAffairScrapper(pool):
             await connection.execute(q, current_affairs_title, encoded_current_affairs_aticles, ORIGIN_SOURCE, 1, datetime.strptime(target_date, '%B %d %Y'))
 
             q =  '''
-                INSERT INTO eg_cached_data_per_portal (key_name, key_value, origin_wl_id, last_update_date) VALUES('most_recent_current_affair_id', $1, 1, NOW())
-                ON CONFLICT(key_name, origin_wl_id)
-                DO UPDATE SET key_value = $1;
+                INSERT INTO eg_general_configurations_data (meta_key, meta_value) VALUES('most_recent_current_affair_id', $1)
+                ON CONFLICT(meta_key)
+                DO UPDATE SET meta_value = $1;
                 '''
             await connection.execute(q, str(raw_ca_json_data[0]['id']))
     print('>> All Aggregated Current Affairs are inserted Successfully!')
