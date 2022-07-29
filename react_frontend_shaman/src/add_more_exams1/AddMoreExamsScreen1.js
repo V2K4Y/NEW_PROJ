@@ -66,18 +66,18 @@ export class AddMoreExamsScreen1 extends Component {
         }
     }
 
-    toggleL2PopularExams = (card_index) => {
+    toggleL2PopularExams = (card_idx) => {
         // Undo previous card selection
         if (this.last_selected_popular_card_index !== null) {
             $(`#card_${this.last_selected_popular_card_index}`).css('transform', 'scale(1)');
             $(`#card_tick_${this.last_selected_popular_card_index}`).css('opacity', '0');
         }
         // Update current card
-        $(`#card_${card_index}`).css('transform', 'scale(1.05)');
-        $(`#card_tick_${card_index}`).css('opacity', '1');
-        $('#select_exam').text($(`#choose_popular_cards_exam_name${card_index}`).text()).css({ "background-color": "rgb(228, 29, 29)", "color": "white", "border": "none" })
+        $(`#card_${card_idx}`).css('transform', 'scale(1.05)');
+        $(`#card_tick_${card_idx}`).css('opacity', '1');
+        $('#select_exam').text($(`#choose_popular_cards_exam_name${card_idx}`).text()).css({ "background-color": "rgb(228, 29, 29)", "color": "white", "border": "none" })
         // Update variable state
-        this.last_selected_popular_card_index = card_index;
+        this.last_selected_popular_card_index = card_idx;
     };
 
     openl2page() {
@@ -102,15 +102,15 @@ export class AddMoreExamsScreen1 extends Component {
                                 </div>
                                 <div className="show_popular_exams" style={{ display: "block" }}>
                                     <div className="row modal_margin_bottom">
-                                        {this.state.popular_exams_data.map((data, index) => {
+                                        {this.state.popular_exams_data.map((data, idx) => {
                                             return (
-                                                <Card className="col-4 choose_popular_exam_cards" onClick={() => this.toggleL2PopularExams(index)} id={`card_${index}`}>
-                                                    <RiCheckboxCircleFill id={`card_tick_${index}`} className="card_tick" style={{ opacity: "0" }}></RiCheckboxCircleFill>
+                                                <Card className="col-4 choose_popular_exam_cards" onClick={() => this.toggleL2PopularExams(idx)} id={`card_${idx}`} key={`popular_exams${idx}`}>
+                                                    <RiCheckboxCircleFill id={`card_tick_${idx}`} className="card_tick" style={{ opacity: "0" }}></RiCheckboxCircleFill>
                                                     <div className="choose_exam_cards_content">
                                                         <div className="choose_popular_exam_cards_img_container">
                                                             <img className="choose_popular_exam_cards_img" loading='lazy' src={`${BASE_URL}${data.image}`} alt='img'></img>
                                                         </div>
-                                                        <div className="choose_popular_cards_exam_name" id={`choose_popular_cards_exam_name${index}`}>{data.name}</div>
+                                                        <div className="choose_popular_cards_exam_name" id={`choose_popular_cards_exam_name${idx}`}>{data.name}</div>
                                                     </div>
                                                 </Card>
                                             );
@@ -119,9 +119,9 @@ export class AddMoreExamsScreen1 extends Component {
                                 </div>
                                 <div className="show_all_exam_category" style={{ display: "none" }}>
                                     <div className="row modal_margin_bottom">
-                                        {this.state.all_exams_data.map((data) => {
+                                        {this.state.all_exams_data.map((data, idx) => {
                                             return (
-                                                <Card className="col-4 choose_popular_exam_cards" onClick={() => this.openAddMoreExamsPage2(data.name, data.url)} key="{data}">
+                                                <Card className="col-4 choose_popular_exam_cards" onClick={() => this.openAddMoreExamsPage2(data.name, data.url)} key={`all_exams${idx}`}>
                                                     <div className="choose_exam_cards_content" >
                                                         <div className="choose_all_exam_cards_img_container">
                                                             <img className="choose_all_exam_cards_img" loading='lazy' src={`${BASE_URL}/${data.image_url}`} alt='img'></img>

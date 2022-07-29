@@ -50,9 +50,9 @@ export class Coi extends Component {
           <Modal show={this.state.show} fullscreen={true} onHide={() => this.toggleModal}>
             <Modal.Header className={styles.coi_modal_header} closeButton onClick={() => this.toggleModal()}>Course of Interest</Modal.Header>
             <Modal.Body className={styles.modal_margin_bottom}>
-              {this.state.myprofile_data.map((data) => {
+              {this.state.myprofile_data.map((data, idx) => {
                 return (
-                  <Card className={styles.coi_data_cards} onClick={() => this.openl2page(data[0], data[1])}>
+                  <Card className={styles.coi_data_cards} onClick={() => this.openl2page(data[0], data[1])} key={`coi_${idx}`}>
                     <Card.Body>
                       <div className="row">
                         <div className={`col-2 ${styles.coi_data_cards_img_container}`}>

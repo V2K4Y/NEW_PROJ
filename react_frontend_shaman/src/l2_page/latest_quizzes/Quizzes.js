@@ -33,18 +33,18 @@ export class Quizzes extends Component {
                             <div className={styles.view_all_quizzes} onClick={() => this.toggleModal()}> View all</div>
                         </div>
                     </div>
-                    {this.props.quiz_insight.quizzes.filter((_, index) => index < 3).map((quiz) => {
+                    {this.props.quiz_insight.quizzes.filter((_, idx_quiz) => idx_quiz < 3).map((quiz, idx_quiz) => {
                         return (
-                            <div className={`row ${styles.quiz_card}`}>
+                            <div className={`row ${styles.quiz_card}`} key={`react_quiz_${idx_quiz}`}>
                                 <div className="col-8">
                                     <div className={styles.quiz_name}>{quiz.name}</div>
                                     <div className={styles.quiz_details}>{quiz.q_count} Questions | {quiz.marks} Marks | {Math.floor(`${quiz.duration}`) / 60} Mins</div>
                                 </div>
                                 <div className="col-4">
                                     <div style={{ display: "flex" }}>
-                                        {JSON.parse(quiz.lang).map((lang_code) => {
+                                        {JSON.parse(quiz.lang).map((lang_code, idx_lang) => {
                                             return (
-                                                <div className={styles.quiz_lang_choice}>{this.props.quiz_insight.language_json[parseInt(lang_code)].symbol}</div>
+                                                <div className={styles.quiz_lang_choice} key={`react_lang_${idx_quiz}_${idx_lang}`}>{this.props.quiz_insight.language_json[parseInt(lang_code)].symbol}</div>
                                             );
                                         })}
                                     </div>
@@ -59,18 +59,18 @@ export class Quizzes extends Component {
                     <Modal show={this.state.show} fullscreen={true} onHide={() => this.toggleModal}>
                         <Modal.Header className={styles.quizzes_modal_header}><MdArrowBackIosNew className={styles.back_arrow_quizzes} onClick={() => this.toggleModal()}></MdArrowBackIosNew> LATEST QUIZZES</Modal.Header>
                         <Modal.Body className={styles.modal_margin_bottom} style={{ padding: "0" }}>
-                            {this.props.quiz_insight.quizzes.map((quiz) => {
+                            {this.props.quiz_insight.quizzes.map((quiz, idx_quiz) => {
                                 return (
-                                    <div className={`row ${styles.quiz_card}`}>
+                                    <div className={`row ${styles.quiz_card}`} key={`react_quiz_screen_${idx_quiz}`}>
                                     <div className="col-8">
                                         <div className={styles.quiz_name}>{quiz.name}</div>
                                         <div className={styles.quiz_details}>{quiz.q_count} Questions | {quiz.marks} Marks | {Math.floor(`${quiz.duration}`) / 60} Mins</div>
                                     </div>
                                     <div className="col-4">
                                         <div style={{ display: "flex" }}>
-                                            {JSON.parse(quiz.lang).map((lang_code) => {
+                                            {JSON.parse(quiz.lang).map((lang_code, idx_lang) => {
                                                 return (
-                                                    <div className={styles.quiz_lang_choice}>{this.props.quiz_insight.language_json[parseInt(lang_code)].symbol}</div>
+                                                    <div className={styles.quiz_lang_choice} key={`react_lang_${idx_quiz}_${idx_lang}`}>{this.props.quiz_insight.language_json[parseInt(lang_code)].symbol}</div>
                                                 );
                                             })}
                                         </div>

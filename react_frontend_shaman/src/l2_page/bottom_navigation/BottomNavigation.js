@@ -1,4 +1,4 @@
-import { Component } from 'react';
+import { Component, createRef } from 'react';
 import styles from "./BottomNavigation.module.css"
 import { AiOutlineHome } from "react-icons/ai";
 import { RiFileEditLine } from "react-icons/ri";
@@ -6,26 +6,41 @@ import { Navbar } from 'react-bootstrap';
 
 export class BottomNavigation extends Component {
 
-    openFunctionality = () => {
-        alert("test page yet to be implemented");
+    constructor(props) {
+        super(props);
+
+        this.navigation_tabs = [
+            createRef(),
+            createRef()
+        ]
+        this.last_active_tab = 0;
+    }
+
+    tabSwitch(idx_tab) {
+        // Deactivcate last active tab
+        this.navigation_tabs[this.last_active_tab].current.style.color = 'rgb(134, 134, 134)';
+        // Activate passed tab index
+        this.navigation_tabs[idx_tab].current.style.color = 'rgb(167, 18, 18)';
+        // Update last index
+        this.last_active_tab = idx_tab;
     }
 
     render() {
         return (
-            <div className="row">
-                <div className="col-12">
-                    <Navbar className={`row ${styles.bottom_nav}`} fixed="bottom" expand="lg" variant="light" bg="light">
-                        <div className="col-6 text-center">
-                            <AiOutlineHome  style={{color:'rgb(167, 18, 18)'}} className={styles.icons}></AiOutlineHome>
-                            <div style={{color:'rgb(167, 18, 18)'}} className={`${styles.icons_name}`}> Home </div>
-                        </div>
-                        <div className="col-6 text-center">
-                            <RiFileEditLine className={styles.icons} onClick={() => this.openFunctionality()}></RiFileEditLine>
-                            <div className={`${styles.icons_name}`} onClick={() => this.openFunctionality()}> Tests </div>
-                        </div>
-                    </Navbar>
+            <Navbar className={`row ${styles.bottom_nav}`} fixed="bottom">
+                <div className="col-6 text-center" ref={this.navigation_tabs[0]} style={{ color: 'rgb(167, 18, 18)' }}>
+                    <div onClick={() => this.props.tabSwitchL2Page(0)}>
+                        <AiOutlineHome className={styles.icons}></AiOutlineHome>
+                        <div className={styles.icons_name}> Home </div>
+                    </div>
                 </div>
-            </div>
+                <div className="col-6 text-center" ref={this.navigation_tabs[1]} style={{ color: 'rgb(134, 134, 134)' }}>
+                    <div onClick={() => this.props.tabSwitchL2Page(1)}>
+                        <RiFileEditLine className={styles.icons} ></RiFileEditLine>
+                        <div className={styles.icons_name} > Tests </div>
+                    </div>
+                </div>
+            </Navbar>
         )
     }
 }

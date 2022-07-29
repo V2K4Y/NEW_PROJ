@@ -1,4 +1,5 @@
-import { Component } from 'react';
+import { Component, createRef } from 'react';
+import styles from './L2Page.module.css'
 import Header from './HeaderL2';
 import { Modal } from 'react-bootstrap';
 import OfferBanner from './offer_banner/OfferBanner';
@@ -6,7 +7,8 @@ import ProgessList from './progress_list/ProgressList';
 import Quizzes from './latest_quizzes/Quizzes';
 import Articles from './articles/Articles';
 import BottomNavigation from './bottom_navigation/BottomNavigation';
-import { egAPICall } from '../Constant';
+import { egAPICall, BASE_URL } from '../Constant';
+import $ from 'jquery';
 
 export class L2Page extends Component {
     constructor(props) {
@@ -20,7 +22,41 @@ export class L2Page extends Component {
                 quizzes: []
             },
             offer_banner_data: [],
-            lang_data:{}
+            lang_data: {},
+            iframe_url: null
+        }
+        this.last_active_tab = 0;
+
+        this.bottom_navigation_tabs = [
+            createRef(),
+            createRef()
+        ]
+        this.bottom_navigation_component = createRef();
+    }
+
+    updateIframeUrl(l3_id = null) {
+        let url = `${BASE_URL}/tests/${this.state.l2_id}/id`;
+        let q_args = { 'pextn': 1 };
+        if (l3_id !== null) {
+            q_args['l3_id'] = l3_id;
+        };
+        url += `?${$.param(q_args)}`;
+        this.setState({
+            iframe_url: url
+        });
+    }
+
+    tabSwitch(idx_tab, l3_id = null) {
+        // Deactivcate last active tab in L2 Page
+        this.bottom_navigation_tabs[this.last_active_tab].current.style.display = "none";
+        // Activate passed tab index in L2 Page
+        this.bottom_navigation_tabs[idx_tab].current.style.display = "block";
+        // Update bottom navigation UI
+        this.bottom_navigation_component.current.tabSwitch(idx_tab);
+        // Update last index
+        this.last_active_tab = idx_tab;
+        if (idx_tab === 1) {
+            this.updateIframeUrl(l3_id);
         }
     }
 
@@ -36,7 +72,7 @@ export class L2Page extends Component {
                 }
                 l5_count += l4_ds["L5"].length;
             }
-            l3_cards_ui_ds.push([l3_ds.name, l5_attempted_count, l5_count]);
+            l3_cards_ui_ds.push([l3_ds.name, l5_attempted_count, l5_count, l3_ds.id]);
         }
         return l3_cards_ui_ds;
     }
@@ -92,7 +128,7 @@ export class L2Page extends Component {
         this.setState({ offer_banner_data: resp.result.data });
     }
 
-    toggleModal(l2_id=907, l2_name="Axis Bank CSO") {
+    toggleModal(l2_id = 907, l2_name = "Axis Bank CSO") {
         this.setState({
             show: !this.state.show,
             l2_id: l2_id,
@@ -101,7 +137,7 @@ export class L2Page extends Component {
             if (this.state.show) {
                 // API call Tests and Quizzes
                 this.apiCallForQuizAndTests(this.state.l2_id);
-    
+
                 // API call offer banner data
                 this.getOfferBannerData(this.state.l2_id);
             }
@@ -109,7 +145,7 @@ export class L2Page extends Component {
     }
 
     componentWillMount() {
-        if(!this.props.preventautoload) {
+        if (!this.props.preventautoload) {
             this.toggleModal();
         }
     }
@@ -119,15 +155,19 @@ export class L2Page extends Component {
             <div className="container-fluid">
                 <Modal show={this.state.show} fullscreen={true} onHide={() => this.toggleModal}>
                     <Header l2_name={this.state.l2_name} />
-                    <Modal.Body>
-                        <OfferBanner offer_banner_data={this.state.offer_banner_data} />
-                        <ProgessList l3_insight={this.state.l3_insight} />
-                        <Quizzes quiz_insight={this.state.quiz_insight} lang_data={this.state.lang_data} />
-                        <Articles l2_name={this.state.l2_name} l2_id={this.state.l2_id} />
-                        <BottomNavigation />
+                    <Modal.Body className={styles.modal_body_padding}>
+                        <div ref={this.bottom_navigation_tabs[0]} className={styles.l2_padding}>
+                            <OfferBanner offer_banner_data={this.state.offer_banner_data} />
+                            <ProgessList l3_insight={this.state.l3_insight} tabSwitch={(idx_tab, l3_id) => { this.tabSwitch(idx_tab, l3_id) }} />
+                            <Quizzes quiz_insight={this.state.quiz_insight} lang_data={this.state.lang_data} tabSwitchL2Page={(idx_tab) => { this.tabSwitch(idx_tab) }} />
+                            <Articles l2_name={this.state.l2_name} l2_id={this.state.l2_id} />
+                        </div>
+                        <div ref={this.bottom_navigation_tabs[1]} style={{ display: 'none' }}>
+                            <iframe src={this.state.iframe_url} title="iframe" width="100%" height="1000vh" ></iframe>
+                        </div>
                     </Modal.Body>
+                    <BottomNavigation tabSwitchL2Page={(idx_tab) => { this.tabSwitch(idx_tab) }} ref={this.bottom_navigation_component} />
                 </Modal>
-
             </div>
         )
     }
