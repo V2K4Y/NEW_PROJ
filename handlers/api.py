@@ -216,14 +216,20 @@ async def getTestsReportDetailsWithCollegeAssoc(pool, eg_hosttable_prefix, curre
     optional_q_args = list()
     default_args_count = 3
     async with pool.acquire() as connection:
-        if report_download_assoc_with_college :
-            q = "SELECT meta_value FROM eg_%s_usermeta WHERE user_id = $1 AND meta_key = $2" % eg_hosttable_prefix
-            db_res_coaching_branch = await connection.fetchval(q, current_user, 'school_college_name')
+        if report_download_assoc_with_college:
+            if isinstance(report_download_assoc_with_college, str):
+                q = "SELECT meta_value FROM eg_%s_usermeta WHERE user_id = $1 AND meta_key = $2" % eg_hosttable_prefix
+                db_res_coaching_branch = await connection.fetchval(q, current_user, 'school_college_name')
 
-            join_user_meta_table_q = "INNER JOIN eg_%s_usermeta AS EUM on EUM.user_id = EU.id" % eg_hosttable_prefix
-            optional_q = "AND EUM.meta_value = $%s" % (len(optional_q_args) + default_args_count + 1)
-            optional_q_args.append(db_res_coaching_branch)
-            
+                join_user_meta_table_q = "INNER JOIN eg_%s_usermeta AS EUM on EUM.user_id = EU.id" % eg_hosttable_prefix
+                optional_q = "AND EUM.meta_value = $%s" % (len(optional_q_args) + default_args_count + 1)
+                optional_q_args.append(db_res_coaching_branch)
+
+            elif isinstance(report_download_assoc_with_college, list):
+                join_user_meta_table_q = "INNER JOIN eg_%s_usermeta AS EUM on EUM.user_id = EU.id" % eg_hosttable_prefix
+                optional_q = "AND EUM.meta_value = ANY($%s::TEXT[])" % (len(optional_q_args) + default_args_count + 1)
+                optional_q_args.append(report_download_assoc_with_college)
+
         q = '''
             SELECT DISTINCT ON (EU.id, L5.ID) RANK() over (ORDER BY EUR.marks_scored DESC) as rank, EUR.user_id, EUR.ID, EUR.marks_scored, EUR.time_taken, EU.user_name, EU.user_email, EU.user_phone, L5.test_name, EUR.report_insight as report_insight, EUR.test_id
             FROM eg_%s_user_report AS EUR
