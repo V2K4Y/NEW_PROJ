@@ -27,7 +27,7 @@ function createTestReport() {
     }
 
     let url = `/wl_admin/single_test_result?action=get_test_details`;
-    $.getJSON(url, request_ds, function (response) {
+    $.post(url, request_ds, function (response) {
         let page_data = response.result.data;
         let filename = `given_exam_details.csv`;
         let column_name = [], all_attempted_test_ids = [], csvData= "", csvColumnNames = "";
@@ -133,7 +133,7 @@ function getAllTestIDBetweenDate(){
         request_ds['get_college_names'] = 1;
     }
     let url = `/wl_admin/single_test_result?action=get_test_ids_between_date`;
-    $.getJSON(url, request_ds, function (response) {
+    $.post(url, request_ds, function (response) {
         if (response.status) {
             // Prepare the college filter if applicable. Presence of key column in response is optional. And when its not there, we also hide the filter from the UI.
             if(response.result.data.college_names && response.result.data.college_names.length > 0) {

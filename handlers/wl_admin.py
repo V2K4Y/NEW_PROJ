@@ -9213,9 +9213,10 @@ class TestSeriesPrintKit(BaseHandler):
     def get(self):
         return self.render('wl_admin/test_series_print_kit.html',  rdata=self.eg_hosttable_meta)
 
+
 class SingleTestReport(BaseHandler):
     @userLevel7
-    async def get(self):
+    async def post(self):
         action = self.get_argument('action', None)
         if action is None:
             return self.render('wl_admin/single_test_result.html',  rdata=self.eg_hosttable_meta)
