@@ -4405,6 +4405,10 @@ class PackageDetailsAjax(BaseHandler):
             q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_features WHERE meta_key=ANY($1::TEXT[]) AND client_id=$2;"
             payment_gateway_data = await connection.fetch(q, payment_gateway_metas.keys(), self.eg_hosttable_prefix)
 
+            # Get payu payment gateway active info
+            q = "SELECT payu_exclusive FROM eg_whitelabel_clients WHERE ID = $1;"
+            payu_active_status = await connection.fetchval(q, self.eg_hosttable_prefix)
+
             # In version 2 ts_pack_id value in URL will be 0 and recieved by query string where this query string is optional.
             if ts_pack_id not in [None, 0]:
                 # Get package details with confirmation of the package is already active for the user or not
@@ -4506,6 +4510,7 @@ class PackageDetailsAjax(BaseHandler):
  
         # Restructure the payment gateway status
         payment_gateway_status = {value: True if key not in [_['meta_key'] for _ in payment_gateway_data] else False for (key,value) in payment_gateway_metas.items()}
+        payment_gateway_status['payu'] = payu_active_status
 
         if version == '1':
             response_ds = [db_result_package_ts['pack_name'], db_result_package_ts['description'], db_result_package_ts['pack_curr_price'], db_result_package_ts['pack_orig_price'], db_result_package_ts['validity'], ts_pack_id, payment_gateway_status, db_result_package_ts['package_active']]
