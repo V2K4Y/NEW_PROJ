@@ -1,6 +1,7 @@
 window.onload = init();
 
 let SECTION_COUNT = 1;
+let MAX_FILE_SIZE = 0;
 
 function init() {
     initializeSelect2($(`select[name=positive_marks_1], select[name=negative_marks_1]`));
@@ -32,15 +33,17 @@ function getImportStatus(){
         dataType: "json"
     })
     .done(function(response) {
+        MAX_FILE_SIZE = response.result.data['upload_max_file_size'];
+        all_import_response = response.result.data['all_imports'];
         htmlRendor = '';
-        if (response.length > 0) {
-            for (var i = 0; i < response.length; i++) {
-                id = response[i].id;
-                import_type = response[i].import_type;
-                import_status = response[i].import_status;
-                import_date = localDatetimeString(response[i].import_date);
-                msg = response[i].msg == "" ? "-" : response[i].msg;
-                test_url = response[i].test_url;
+        if (all_import_response.length > 0) {
+            for (var i = 0; i < all_import_response.length; i++) {
+                id = all_import_response[i].id;
+                import_type = all_import_response[i].import_type;
+                import_status = all_import_response[i].import_status;
+                import_date = localDatetimeString(all_import_response[i].import_date);
+                msg = all_import_response[i].msg == "" ? "-" : all_import_response[i].msg;
+                test_url = all_import_response[i].test_url;
                 status_class = "warning";
                 test_url_tag = test_url != undefined ? `<td style="min-width: 8em;"><a href="${test_url}" target="_blank">Open Test</a></td>` : "<td>-</td>";
                 if (import_status == 'Processing') {
@@ -160,7 +163,7 @@ function addSectionInput() {
             <div class="form-group row uploadDocFile">
                 <label class="col-md-3 col-form-label">Upload Section Doc File<br/><a href="https://www.dropbox.com/s/ukt807u1og48hdy/bulk_import_sample.docx?dl=1" download><span class="fa fa-download"></span> download sample file</a></label>
                 <div class="col-md-9">
-                    <input class="form-control-file" type="file" name="uploadDocFile" required>
+                    <input class="form-control-file" type="file" name="uploadDocFile" onchange="fileValidation(this, event);" required>
                 </div>
             </div>
         </div>`;
@@ -168,6 +171,29 @@ function addSectionInput() {
     initializeSelect2($(`select[name=positive_marks_${SECTION_COUNT}], select[name=negative_marks_${SECTION_COUNT}]`));
     if(SECTION_COUNT > 1) {
         $('#remove_section_btn').show();
+    }
+}
+
+
+function fileValidation (element, event) {
+    const file = $(element)[0].files;
+
+    // Check if any file is selected
+    if (file.length > 0) {
+        const file_size = file.item(0).size / 1024;
+        const file_extension = file.item(0).name.split('.').pop();
+        if(file_extension != "docx"){
+            generateAlert(false, "Invalid File. Please select a Docx File!");
+            $(element).val('');
+            event.preventDefault();
+            return;
+        }
+        if (file_size > MAX_FILE_SIZE) {
+            generateAlert(false, "File size must be less than "+ MAX_FILE_SIZE +" KB!");
+            $(element).val('');
+            event.preventDefault();
+            return;
+        }
     }
 }
 
