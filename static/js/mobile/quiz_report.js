@@ -127,6 +127,16 @@
             your_score: 0
         };
         $scope.vernacularStaticTextContent = null;
+
+        // When queryString is pextn=1 hide top padding in Iphone
+        let url_all_params = new URLSearchParams(window.location.search);
+        $scope.query_arg_for_iPhone = url_all_params.get("pextn");
+        if($scope.query_arg_for_iPhone !== null) {
+            $scope.query_arg_for_iPhone = true;
+        } else {
+            $scope.query_arg_for_iPhone = false;
+        }
+        
         $scope.load = function() {
             getVernacularTextContent(getLanguageCode());
             if ($location.search().user) {
@@ -331,7 +341,7 @@
             }
             return solutions;
         }
-
+        
         // Get text data for different languages from json file to use on page
 		function getVernacularTextContent(lang_code) {
 			var json_file_path= 'static/json/final_static_text_json/quiz_report_'+lang_code+'.json'

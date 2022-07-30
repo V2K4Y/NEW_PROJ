@@ -54,24 +54,18 @@ class CurrentAffairSingle(BaseHandler):
 
 class Login(BaseHandler):
     def get(self):
-        pextn = self.get_argument('pextn', None) # If 'pextn' is available in query argument, the page relevant to Android/iPhone will open
         # If user already logged in, redirect to homepage
         if self.current_user is not None:
             return self.redirect("/")
         # login.js will take care of any 'next' argument appended in url
         if self.isMobile():
-            r_data = self.eg_hosttable_meta
-            # When the page will open in android and iPhone the header and footer will be hidden 
-            if pextn:
-                r_data = {**r_data, **{'hide_header_menu_and_popup': True, 'hide_footer': True}}
-            self.render("mobile/login.html", r_data=r_data)
+            self.render("mobile/login.html", r_data=self.eg_hosttable_meta)
         else:
             self.render("login.html", r_data=self.eg_hosttable_meta)
 
 
 class Signup(BaseHandler):
     async def get(self):
-        pextn = self.get_argument('pextn', None) # If 'pextn' is available in query argument, the page relevant to Android/iPhone will open
         action = self.get_argument('action', None)
         if action is None:
             # If user already logged in, redirect to homepage
@@ -87,11 +81,7 @@ class Signup(BaseHandler):
                 return self.redirect(url)
             # signup.js will take care of any 'next' argument appended in url
             if self.isMobile():
-                r_data = self.eg_hosttable_meta
-                # When the page will open in android and iPhone the header and footer will be hidden 
-                if pextn:
-                    r_data = {**r_data, **{'hide_header_menu_and_popup': True, 'hide_footer': True}}
-                self.render("mobile/signup.html", r_data=r_data)
+                self.render("mobile/signup.html", r_data=self.eg_hosttable_meta)
             else:
                 self.render("signup.html", r_data=self.eg_hosttable_meta)
 
@@ -237,8 +227,6 @@ class ECatalog_L1Single(BaseHandler):
 
 class ECatalog_L2Single(BaseHandler):
     async def get(self, L2_id):
-        pextn = self.get_argument('pextn', None) # If 'pextn' is available in query argument, the page relevant to Android/iPhone will open
-
         # This db call is solely to satisfy the apetite of breadcrumbs.
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
@@ -284,11 +272,7 @@ class ECatalog_L2Single(BaseHandler):
             if self.eg_hosttable_prefix == 369:
                 self.render('cdi_iprep/mobile/ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
             else:
-                r_data = self.eg_hosttable_meta
-                # When the page will open in android and iPhone the header and footer will be hidden 
-                if pextn:
-                    r_data = {**r_data, **{'hide_header_menu_and_popup': True, 'hide_footer': True}}
-                self.render('mobile/ecatalog_L2Single.html', data=data, r_data=r_data)
+                self.render('mobile/ecatalog_L2Single.html', data=data,  r_data=self.eg_hosttable_meta)
         else:
             if self.eg_hosttable_prefix == 369:
                 self.render('cdi_iprep/ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)

@@ -200,7 +200,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	if($scope.url_l3_id !== null) {
 		$scope.url_l3_id = parseInt($scope.url_l3_id);
 	}
-	// When queryString is pextn=1 will will hide quizzes section, mobEx_Series_Breadcrumb and mobile_ContentTab  in Iphone
+	
+	// When queryString is pextn=1 will hide quizzes section, mobEx_Series_Breadcrumb and mobile_ContentTab  in Iphone
 	$scope.query_arg_for_iPhone = url_all_params.get("pextn");
 	if($scope.query_arg_for_iPhone !== null) {
 		$scope.query_arg_for_iPhone = true;
