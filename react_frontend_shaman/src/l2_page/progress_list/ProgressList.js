@@ -5,10 +5,6 @@ import { CircularProgressbar } from 'react-circular-progressbar';
 import 'react-circular-progressbar/dist/styles.css';
 
 export class ProgressList extends Component {
-    constructor(props) {
-        super(props);
-
-    }
   
     openTestTab = (l3_id) => {
         this.props.tabSwitch(1,l3_id);
