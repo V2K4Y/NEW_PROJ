@@ -7,7 +7,7 @@ import ProgessList from './progress_list/ProgressList';
 import Quizzes from './latest_quizzes/Quizzes';
 import Articles from './articles/Articles';
 import BottomNavigation from './bottom_navigation/BottomNavigation';
-import { egAPICall, BASE_URL } from '../Constant';
+import { egAPICall, BASE_URL, IPHONE_HOME_URL } from '../Constant';
 import $ from 'jquery';
 
 export class L2Page extends Component {
@@ -58,6 +58,19 @@ export class L2Page extends Component {
         if (idx_tab === 1) {
             this.updateIframeUrl(l3_id);
         }
+    }
+
+    verifyLogIn(logged_in_callback) {
+        let url = "/api/v2/userprofile?action=myaccount";
+        egAPICall(url, null).always((_, __, xhr) => {
+            let logged_in = !xhr.getResponseHeader("content-type").includes("text/html");
+            //If user is not logged in redirect to login page
+            if (logged_in === false) {
+                window.open(`${BASE_URL}/login?next=${IPHONE_HOME_URL}`, '_self');
+            } else {
+                logged_in_callback();
+            }
+        });
     }
 
     getCardsUIDSFromL2DetailsDS(l2_details_ds) {
@@ -146,7 +159,10 @@ export class L2Page extends Component {
 
     componentWillMount() {
         if (!this.props.preventautoload) {
-            this.toggleModal();
+            // We have passed "toggleModal" as success callback which will only be called if the user is logged in. Otherwise user will be sent to login page.
+            this.verifyLogIn(() => {
+                this.toggleModal();
+            });
         }
     }
 
