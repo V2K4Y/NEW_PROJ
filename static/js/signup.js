@@ -35,6 +35,7 @@
 			"enabled_examgoogle": $scope.hostName === "examgoogle.in",
 			"enabled_iamnotfailed": $scope.hostName === "iamnotfailed.com",
 			"enabled_myprepxl": $scope.hostName === "myprepxl.com",
+			"enabled_gbrl_co_in": $scope.hostName === "gbrl.co.in",
 			"enabled_pariksharthi": $scope.hostName === "pariksharthi.live"
 		}	
 		
@@ -327,6 +328,17 @@
 					year_of_passing: $scope.year_of_passing,
 					stream_of_12th: $scope.stream_of_12th
 				}
+				signup_data.custom_fields = custom_fields_data;
+			}
+			if ($scope.client_configurations.enabled_gbrl_co_in) {
+				custom_fields_data = {
+					student_serial_number: $scope.student_serial_number,
+					parent_type: $scope.parent_type,
+					parent_name: $scope.parent_name,
+					address: $scope.address,
+					fees: $scope.fees,
+					fee_receipt_number: $scope.fee_receipt_number
+				};
 				signup_data.custom_fields = custom_fields_data;
 			}
 			return signup_data
