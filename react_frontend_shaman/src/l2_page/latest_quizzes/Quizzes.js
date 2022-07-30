@@ -2,6 +2,7 @@ import { Component } from 'react';
 import styles from './Quizzes.module.css';
 import { Modal } from 'react-bootstrap';
 import { MdArrowBackIosNew } from "react-icons/md";
+import { BASE_URL } from '../../Constant';
 
 export class Quizzes extends Component {
     constructor(props) {
@@ -12,8 +13,12 @@ export class Quizzes extends Component {
         }
     }
   
-    openFunctionality = () => {
-        alert("Quiz start engine yet to be implemented");
+    quizOpenFunctionality = (quiz_id, report_id) => {
+        if(report_id === null) {
+            window.open(`${BASE_URL}/quizapp/${quiz_id}?pextn=1`, '_self');
+        } else {
+            window.open(`${BASE_URL}/quiz_report/${report_id}?pextn=1`, '_self');
+        }
     }
 
     toggleModal() {
@@ -49,8 +54,8 @@ export class Quizzes extends Component {
                                         })}
                                     </div>
                                     <div>
-                                        <button style={{ display: quiz.report_id === null ? 'block' : 'none' }} className={styles.start_quiz_button} onClick={() => this.openFunctionality()}>Start Quiz</button>
-                                        <button style={{ display: quiz.report_id !== null ? 'block' : 'none' }} className={styles.results_quiz_button} onClick={() => this.openFunctionality()}>Results</button>
+                                        <button style={{ display: quiz.report_id === null ? 'block' : 'none' }} className={styles.start_quiz_button} onClick={() => this.quizOpenFunctionality(quiz.id, quiz.report_id)}>Start Quiz</button>
+                                        <button style={{ display: quiz.report_id !== null ? 'block' : 'none' }} className={styles.results_quiz_button} onClick={() => this.quizOpenFunctionality(quiz.id, quiz.report_id)}>Results</button>
                                     </div>
                                 </div>
                             </div>
@@ -75,8 +80,8 @@ export class Quizzes extends Component {
                                             })}
                                         </div>
                                         <div>
-                                            <button style={{ display: quiz.report_id === null ? 'block' : 'none' }} className={styles.start_quiz_button} onClick={() => this.openFunctionality()}>Start Quiz</button>
-                                            <button style={{ display: quiz.report_id !== null ? 'block' : 'none' }} className={styles.results_quiz_button} onClick={() => this.openFunctionality()}>Results</button>
+                                            <button style={{ display: quiz.report_id === null ? 'block' : 'none' }} className={styles.start_quiz_button} onClick={() => this.quizOpenFunctionality(quiz.id, quiz.report_id)}>Start Quiz</button>
+                                            <button style={{ display: quiz.report_id !== null ? 'block' : 'none' }} className={styles.results_quiz_button} onClick={() => this.quizOpenFunctionality(quiz.id, quiz.report_id)}>Results</button>
                                         </div>
                                     </div>
                                 </div>

@@ -123,7 +123,12 @@ class BaseHandler(RequestHandler):
         self.eg_hosttable_prefix = self.settings['whitelabel_clientlist'].get(hostname, dict()).get('id')   # This ugly construct is just to do 2 operations into 1 (key check & value access)
         if self.eg_hosttable_prefix is None:
             raise HTTPError(403, "Host not authenticated")
-        self.eg_hosttable_meta = self.settings['whitelabel_clientlist'][hostname]
+
+        pextn = self.get_argument('pextn', None) # If 'pextn' is available in query argument, the page relevant to Android/iPhone will open
+        if pextn and self.isMobile():
+            self.eg_hosttable_meta = {**self.settings['whitelabel_clientlist'][hostname], **{'hide_header_menu_and_popup': True, 'hide_footer': True}}
+        else:
+            self.eg_hosttable_meta = self.settings['whitelabel_clientlist'][hostname]
 
         # Redirect the user to profile page to get access for only live class feature if testseries is disabled for the client portal
         if 'handlers.common' == self.__class__.__module__:
