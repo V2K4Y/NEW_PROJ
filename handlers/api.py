@@ -5326,21 +5326,21 @@ async def payUmoneyPrePayment(self, txnid, final_package_name, final_amount, use
         # If not exclusive then use the one defined in .env
         data['key'] = os.getenv('PAYU_MERCHANT_KEY')
     # When the payment getting failed then this url will help to redirect to the payment page again.
-    furl_digest = urlsafe_b64encode((self.request.headers.get("Referer")).encode()).decode()
-    data['surl'] = self.eg_hosttable_meta['fqdn'] + '/payment/gateways/payu'
-    data['furl'] = self.eg_hosttable_meta['fqdn'] + '/payment/failure?digest=%s' % furl_digest
+    header_referrer = self.request.headers.get("Referer")
+    if header_referrer == 'android_webview':
+        data['surl'] = self.eg_hosttable_meta['fqdn'] + "/api/v1/android/generic_handler?eg_status=1&payu=1"
+        data['furl'] = self.eg_hosttable_meta['fqdn'] + "/api/v1/android/generic_handler?eg_status=0&payu=1"
+    else:
+        furl_digest = urlsafe_b64encode(header_referrer.encode()).decode()
+        data['surl'] = self.eg_hosttable_meta['fqdn'] + '/payment/gateways/payu'
+        data['furl'] = self.eg_hosttable_meta['fqdn'] + '/payment/failure?digest=%s' % furl_digest
     data['service_provider'] = os.getenv('PAYU_SERVICE_PROVIDER')
     data['productinfo'] = final_package_name
     data['firstname'] = user['user_name']
     data['email'] = user['user_email']
     data['phone'] = user['user_phone']
-    if self.x_device_auth_mech == 'header_based':
-        # Currently its not confirmed whether the Android team is expecting string
-        # Originally they expected integer. Hence preserving it until we are sure.
-        data['amount'] = final_amount
-    else:
-        # Amount should be sent in string, to prevent checksum failed exception by PayU, as Javascript removes the fractional part if amount was integer
-        data['amount'] = str(final_amount)
+    # Amount should be sent in string, to prevent checksum failed exception by PayU, as Javascript or other libraries tend to remove the fractional part if amount was integer
+    data['amount'] = str(final_amount)
     hash_string = "%s|%s|%s|%s|%s|%s|||||||||||%s" % (data['key'], data['txnid'], data['amount'], data['productinfo'], data['firstname'], data['email'], self.eg_hosttable_meta['payu_salt'] if self.eg_hosttable_meta['payu_exclusive'] else os.getenv('PAYU_SALT'))
     sha = await IOLoop.current().run_in_executor(None, sha512, hash_string.encode('utf-8'))
     data['hash'] = sha.hexdigest().lower()
@@ -6426,7 +6426,7 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
             if x_device_auth_mech == 'header_based':
                 handler_api_response(1)
             else:
-                 handler_redirect("/payment/success?q=%s" % success_uri_data)
+                handler_redirect("/payment/success?q=%s" % success_uri_data)
         elif gateway_type in ['razor', 'paypl', 'googl', 'edwar']:
             if x_device_auth_mech == 'header_based':
                 handler_api_response(1)
@@ -6439,7 +6439,7 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
             if x_device_auth_mech == 'header_based':
                 handler_api_response(1)
             else:
-                 handler_redirect("/payment/success?q=%s" % success_uri_data)
+                handler_redirect("/payment/success?q=%s" % success_uri_data)
         else:
             handler_api_response("", False, "Inavlid gateway type: %s" % gateway_type)
     else:
