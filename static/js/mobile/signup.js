@@ -35,7 +35,8 @@
 			"enabled_iamnotfailed": $scope.hostName === "iamnotfailed.com",
 			"enabled_myprepxl": $scope.hostName === "myprepxl.com",
 			"enabled_gbrl_co_in": $scope.hostName === "gbrl.co.in",
-			"enabled_pariksharthi": $scope.hostName === "pariksharthi.live"
+			"enabled_pariksharthi": $scope.hostName === "pariksharthi.live",
+			"enabled_competitionskul": $scope.hostName === "competitionskul.co.in"
 		}		
 
 		$scope.load = function() {
@@ -430,7 +431,7 @@
 
 		$scope.signup = function () {
 			$scope.signup_ = 1;
-			if ($scope.client_configurations.enabled_mymaxacademy || $scope.client_configurations.enabled_dishahub || $scope.client_configurations.enable_mocktest247 || $scope.client_configurations.enabled_preparationexams) {
+			if ($scope.client_configurations.enabled_mymaxacademy || $scope.client_configurations.enabled_dishahub || $scope.client_configurations.enable_mocktest247 || $scope.client_configurations.enabled_preparationexams || $scope.client_configurations.enabled_competitionskul) {
 				$scope.signupVerifyMobile().then(function () {
 					$scope.signup_ = 0;
 				});
