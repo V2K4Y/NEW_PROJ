@@ -1691,11 +1691,15 @@ function generateAlert(status, msg) {
         $('.egAlertTop div strong').html(msg);
     }
     $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
-}
+} 
 
 function enableClientTplus2(id) {
-    let data = {}
-    let acc_id = $('#razor_pay_account_id').val()
+    if (!confirm("Paytm pay feature will be disabled on T+2 activation")) {
+        return;
+    }
+
+    let data = {};
+    let acc_id = $('#razor_pay_account_id').val();
     let ask_percentage = parseInt($('#ask_percentage_value').val());
     let select_revenue_model = $('#select_revenue_model').val();
     let allow_cap_limit = $('#allow_cap_limit').prop("checked");
