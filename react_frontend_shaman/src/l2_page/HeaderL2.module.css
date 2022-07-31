@@ -8,20 +8,15 @@
     font-weight: 600;
     font-size: 4.5vw;
     width: 100% !important;
-    padding: 4% 4%;
 }
 
 .down_arrow{
     font-size: 1.5em;
 }
 
-.hamburger_icon{
-    font-size: 4.5vw;
-}
-
 .l2_name{
     font-size: 0.9em;
     font-family: poppins;
     font-weight: 500;
-    padding-right: 2.5%;
+    padding:4% 4% 4% 12%;
 }

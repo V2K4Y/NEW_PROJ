@@ -82,6 +82,16 @@
         $scope.alloted_coupon_data = null;
         $scope.show_refer_and_earn = false;
 
+        // When queryString is pextn=1 will hide quizzes section, mobEx_Series_Breadcrumb and mobile_ContentTab  in Iphone
+        let url_all_params = new URLSearchParams(window.location.search);
+	    $scope.query_arg_for_iPhone = url_all_params.get("pextn");
+        console.log("HHHHHHHHHHHHHHH")
+	    if($scope.query_arg_for_iPhone !== null) {
+		    $scope.query_arg_for_iPhone = true;
+	    } else {
+		    $scope.query_arg_for_iPhone = false;
+	    }
+
         $scope.load = function(){
             showReferAndEarn();
             getVernacularTextContent(getLanguageCode())
