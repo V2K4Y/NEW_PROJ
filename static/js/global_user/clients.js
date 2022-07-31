@@ -1354,6 +1354,7 @@ function tabClientRevenueRelationship() {
                         <div class="card-body">
                             <div>
                                 <p class="text-center font-weight-bold" style="margin-bottom: 5px;">Cap Limit :  ${upcoming_revenue_relationship['cap_limit']}</p>
+                                ${upcoming_revenue_relationship['cap_limit_type'] != 'cap_limit_date' ? `<p class="text-center font-weight-bold" style="margin-bottom: 5px;">Consumed Cap Limit :  ${resp.result.data['consumed_cap_limit']}</p>` : ""}
                                 <p class="text-center small text-muted">Cap Limit is based on ${cap_limit_type_html_sub_string_mapping[upcoming_revenue_relationship['cap_limit_type']]}</p>
                             </div>
                             <div id="upcoming_revenue_sharing">
