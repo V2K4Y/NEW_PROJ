@@ -66,7 +66,7 @@ export class L2Page extends Component {
             let logged_in = !xhr.getResponseHeader("content-type").includes("text/html");
             //If user is not logged in redirect to login page
             if (logged_in === false) {
-                window.open(`${BASE_URL}/login?next=${IPHONE_HOME_URL}`, '_self');
+                window.open(`${BASE_URL}/login?pextn=1&?next=${IPHONE_HOME_URL}`, '_self');
             } else {
                 logged_in_callback();
             }

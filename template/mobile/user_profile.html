@@ -55,7 +55,7 @@
 {% end %}
 
 {% block body %}
-<div class="Mytest_View" ng-controller="UserProfileCtrl" ng-cloak ng-init="load()">
+<div  ng-class="query_arg_for_iPhone ? 'Mytest_View' : 'Mytest_View padding_top'" ng-controller="UserProfileCtrl" ng-cloak ng-init="load()">
 	<div ng-show="ajaxLoading" class="update_loading update_loadings">
 		<center style="margin-top: 0%;"><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
 	</div>
@@ -76,7 +76,7 @@
 					</div> -->
 			</div>
 
-			<div class="Tmt_bottomFixed" id="btm_navbar">
+			<div  ng-if="!query_arg_for_iPhone" class="Tmt_bottomFixed" id="btm_navbar"  >
 				<ul class="TSfb_tabList">
 					<li class="Ts_bottomTab TSfbLink_Mtest" onclick="openActivity(event, 'TS_MyTests')" id="defaultOpen"
 						ng-click="showFilter = true;">
@@ -708,7 +708,7 @@
 													</select>
 												</div>
 											</div>
-											<div class="col-xs-12 col-sm-12 col-md-12 usrS_MT_inputs  usrS_MT_select2">
+											<div ng-if="!query_arg_for_iPhone" class="col-xs-12 col-sm-12 col-md-12 usrS_MT_inputs  usrS_MT_select2">
 												<div class="form-group usrS_MT_Slct">
 													<label
 														ng-bind="vernacularStaticTextContent['my_account'][12]"></label>
@@ -774,7 +774,7 @@
 					</div>
 				</div>
 			</div>
-			<div class="col-xs-12 col-sm-3 col-md-3 usrMT_RightSide_Bar">
+			<div class="col-xs-12 col-sm-3 col-md-3 usrMT_RightSide_Bar" ng-if="!query_arg_for_iPhone">
 				<div class="Mtest_sidebar">
 					<div class="Mtest_DeskTopFilter" ng-show="userData.coi.length > 0">
 						<div class="Mtest_filterSlct">
@@ -1096,6 +1096,15 @@
 				document.getElementById("btm_navbar").style.bottom = "-55px";
 			}
 			prevScrollpos = currentScrollPos;
+		}
+		let url_all_params = new URLSearchParams(window.location.search);
+		let bottom_tab_class_identifier = url_all_params.get("bottom_tab_class_identifier");
+		if(bottom_tab_class_identifier !== null) {
+			let open_activity_argument = url_all_params.get("open_activity_argument");
+			let eg_event = {
+				currentTarget: document.getElementsByClassName(bottom_tab_class_identifier)[0]
+			}
+			openActivity(eg_event, open_activity_argument);
 		}
 	});
 
