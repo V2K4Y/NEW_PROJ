@@ -152,6 +152,14 @@ th, td {
     width: 46%;
 }
 
+.fa-trash-o {
+    font-size: 32px;
+    cursor:pointer;
+    padding-top: 5%;
+    position: relative;
+    z-index: 1;
+}
+
 #modal_existing_video_in_selected_course .modal-lg {
     max-width: 80%;
 }
