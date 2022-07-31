@@ -12686,6 +12686,59 @@ class VideoCoursePackages(BaseHandler):
                         return self.write_api_response(resp_json['link'])
             return self.write_api_response("", False, 'Something Went Wrong')
 
+        elif action == 'delete_study_material_file':
+            video_id = int(self.get_body_argument('video_id'))
+            dropbox_file_id = self.get_body_argument('dropbox_file_id')
+
+            async with self.settings['pool'].acquire() as connection:
+                # If "video_id" was passed in the request body, make sure to check if user has ownership on that video
+                q = "SELECT study_material FROM eg_video_courses_dropbox_videos WHERE ID = $1 AND origin_wl_id = $2;"
+                db_result_study_material = escape.json_decode(await connection.fetchval(q, video_id, self.eg_hosttable_prefix))
+                if db_result_study_material is None:
+                    return self.write_api_response("", False, "This video details cannot be editted as it is not owned by you.")
+
+                q = '''
+                    SELECT meta_value
+                    FROM eg_general_configurations_data
+                    WHERE meta_key = 'dropbox_move_data_from_temp_to_live_video_folder_access_token';
+                    '''
+                dropbox_move_data_from_temp_to_live_video_folder_access_token = await connection.fetchval(q)
+                if dropbox_move_data_from_temp_to_live_video_folder_access_token is None:
+                    return self.write_api_response("", False, "Upload video configuration not set")
+
+            dropbox_study_material_file_path = ""
+            for file_data in db_result_study_material:
+                if dropbox_file_id in file_data:
+                    dropbox_study_material_file_path = file_data[2]
+                    db_result_study_material.remove(file_data)
+                    break
+
+            if dropbox_study_material_file_path:
+                dropbox_path_config = getDropboxAppsBasePaths()
+                async with aiohttp.ClientSession() as session:
+                    url = "https://api.dropboxapi.com/2/files/delete_v2"    # Dropbox api to delete file.
+                    req_headers = {
+                        'Authorization': 'Bearer %s' % dropbox_move_data_from_temp_to_live_video_folder_access_token
+                    }
+                    data = {
+                        "path": dropbox_path_config["dropbox_base_path_live_folder"] + dropbox_study_material_file_path
+                    }
+                    async with session.post(url, json=data, headers=req_headers) as resp:
+                        if resp.status != 200:
+                            return self.write_api_response("", False, "Error in deleting study material.")
+
+                updated_study_material_data = escape.json_encode(db_result_study_material) if len(db_result_study_material) else None
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = '''
+                            UPDATE eg_video_courses_dropbox_videos
+                            SET study_material = $1
+                            WHERE ID = $2 AND origin_wl_id = $3;
+                            '''
+                        await connection.execute(q, updated_study_material_data, video_id, self.eg_hosttable_prefix)
+                return self.write_api_response(1)
+            return self.write_api_response("", False, 'Something Went Wrong')
+
         elif action == "change_video_visibility_status":
             course_id = int(self.get_body_argument('course_id'))
             video_id = int(self.get_body_argument('video_id'))
