@@ -1114,7 +1114,25 @@ class GenericHandler(BaseHandler):
                 return self.write_api_response(client_fqdn)
 
         else:
-            return self.write_api_response("", False, "Invalid action")
+            # We are using non-presence of action as a special case to conditionally handle PayU payments for android WebView.
+            # Unfortunately as extra POST arguments were not mangeable for PayU redirects in the limited time, we had to resort to this way.
+            # The file referenced in render has functions in JS to invoke Android functions using WebView interfaces.
+            if self.get_argument('payu', None) is not None:
+                required_data, payment_status = dict(), self.get_argument('eg_status')
+                if payment_status == '1':
+                    required_data = {
+                        'txnid': self.get_body_argument('txnid'),
+                        'status': self.get_body_argument('status'),
+                        'amount': self.get_body_argument('amount'),
+                        'email': self.get_body_argument('email'),
+                        'firstname': self.get_body_argument('firstname'),
+                        'productinfo': self.get_body_argument('productinfo'),
+                        'hash': self.get_body_argument('hash')
+                    }
+                r_data = repr(escape.json_encode(required_data))
+                return self.render('payu_android_return.html', r_data=r_data)
+            else:
+                return self.write_api_response("", False, "Invalid action")
 
 
 class COIBasedOffers(BaseHandler):
