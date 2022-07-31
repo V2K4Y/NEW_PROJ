@@ -916,6 +916,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *premium_packages
             ]
         },
+        # practicemocks.com	
+        761 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages
+            ]
+        },
         # upgradetutorials.in
         776 : {
             'allow_only_owned_packs': False,
