@@ -2352,6 +2352,11 @@ class ajaxToggleFeature(BaseHandler):
                         q = 'INSERT INTO eg_whitelabel_client_features (meta_key, meta_value, client_id) VALUES ($1, $2, $3);'
                         await connection.execute(q, feature_name, feature_value, wc_id)
                     else:
+                        if feature_name == 'pg_no_paytm':
+                            q = "SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key=$2;"
+                            check_t_plus_two_status = await connection.fetchval(q, wc_id, "ft_allow_runtime_revenue_sharing") == 1
+                            if check_t_plus_two_status:
+                                return self.write_api_response("", False, "Paytm pay feature can't be enabled.\nPlease disable T+2 for the client and try again")
                         q = "DELETE FROM eg_whitelabel_client_features WHERE meta_key=$1 AND client_id=$2;"
                         await connection.execute(q, feature_name, wc_id)
 
