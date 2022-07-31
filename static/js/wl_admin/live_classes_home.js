@@ -776,8 +776,6 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                         <div class="mb-3" id="add_input_fields_${row[0]}" style="display:none;"></div>
                         <div class="d-flex justify-content-center" style="display:${row[9] ? 'none !important': 'block'}">
                             <button class="btn btn-sm btn-success btn_add_file" type="button" name="btn_add_input_field_${row[0]}" onclick="addInputFeild(this, ${row[0]})" style="border-radius:50%"><i class="fa fa-plus"></i></button>
-                            <button class="btn btn-sm btn-success mr-3"  type="button" name="btn_submit_demo_video_${row[0]}" onclick="finalizeTempUploadedDemoVideo(this, ${row[0]})" title="Click to save the added file." style="border-radius:50%; display:none;" disabled><i class="fa fa-check"></i></button>
-                            <button class="btn btn-sm btn-danger" type="button" name="btn_remove_input_field_${row[0]}" onclick="removeInputFeild(this, ${row[0]})" style="border-radius:50%; display:none;"><i class="fa fa-minus"></i></button>
                         </div>
                         <div class="img_loading_background" style="display:${row[9] ? 'block !important': 'none'}">
                                 ${html_img}
@@ -841,25 +839,25 @@ function removeInputFeild(element, course_id){
 }
 
 function addInputFeild(element, course_id){
-    let input_html = `
-        <div class="upload_btn_wrapper">
-            <button class="btn_upload_files btn"><i class="fa fa-upload fa-lg" aria-hidden="true"></i></button>
-            <input type="file" onchange="uploadNewVideo(this, ${course_id})" accept=".mp4">
-            <input type="text" name="temp_dropbox_upload_data" value="" hidden>
-        </div>`;
-    $(`#add_input_fields_${course_id}`).html(input_html);
-    $(element).hide();
-    $(`#add_input_fields_${course_id}, button[name=btn_remove_input_field_${course_id}], button[name=btn_submit_demo_video_${course_id}]`).show();
-    $('.btn_add_file').prop('disabled', true);
+    $("#add_demo_video_modal").modal('show');
+    $("input[name=demo_video_file]").attr("onchange", `uploadNewVideo(this, ${course_id})`);
+    $("#add_demo_video_modal .btn-primary").attr("onclick", `finalizeTempUploadedDemoVideo(this, ${course_id})`);
 }
 
 function uploadNewVideo(file_node, course_id) {
+    let form_node = $("#add_demo_video_modal form");
+    if (!form_node[0].checkValidity()) {
+        form_node.find(':submit').click();
+        $(file_node).val('');
+        return;
+    }
     let video_file_object = $(file_node)[0].files[0];
     if (!video_file_object.name.split(".").pop().toLocaleLowerCase().includes("mp4")) {
         alert("Only MP4 video file is supported.");
         $(file_node).val('');
         return false;
     }
+    $("#add_demo_video_modal").modal('hide')
     // Before triggering file select, make sure that we have obtaoned the dropbox file upload configuration
     if (TEMP_DROPBOX_UPLOAD_CONFIG === null) {
         updateTempDropBoxConfigVariable(function () {
@@ -881,7 +879,7 @@ function getThumbnailPathFromVideoPath(file_path) {
 }
 
 function uploadFileToDropBox(course_id, video_file_object, video_duration, thumbnail_file_object) {
-    function uploadVideoThumbnail(dbx, dropbox_video_file_path, dropbox_video_file_id, dropbox_thumbnail_file_path, video_file_name) {
+    function uploadVideoThumbnail(dbx, dropbox_video_file_path, dropbox_video_file_id, dropbox_thumbnail_file_path, demo_video_title) {
         $("#overall_file_upload_progress_area h2").html("Generating thumbnail and finalizing upload.");
         dbx.filesUpload({ path: dropbox_thumbnail_file_path, contents: thumbnail_file_object }).then(function (response) {
             let temp_dropbox_upload_data = {
@@ -890,9 +888,9 @@ function uploadFileToDropBox(course_id, video_file_object, video_duration, thumb
                 video_duration: video_duration,
                 dropbox_thumbnail_file_path: dropbox_thumbnail_file_path,
                 dropbox_thumbnail_file_id: response.result.id,
-                video_file_name: video_file_name
+                demo_video_title: demo_video_title
             }
-            $(`#add_input_fields_${course_id}`).find("input[name=temp_dropbox_upload_data]").val(JSON.stringify(temp_dropbox_upload_data));
+            $(`#add_demo_video_modal`).find("input[name=temp_dropbox_upload_data]").val(JSON.stringify(temp_dropbox_upload_data));
             $(`#add_input_fields_${course_id} .upload_btn_wrapper`).children().prop('disabled', true);
             $(`#add_input_fields_${course_id} .btn_upload_files`).html(`<i class="fa fa-youtube-play fa-lg" aria-hidden="true" style="color:red;"></i>`);
             $(`button[name=btn_submit_demo_video_${course_id}]`).prop('disabled', false);
@@ -909,12 +907,7 @@ function uploadFileToDropBox(course_id, video_file_object, video_duration, thumb
                     $("#overall_file_upload_progress_area").html(html).show();
                     setTimeout(() => {
                         $("#modal_new_video_upload").modal("hide");
-                        $(`button[name=btn_submit_demo_video_${course_id}]`).tooltip({
-                            trigger: 'manual'
-                        }).tooltip('show');
-                        setTimeout(() => {
-                            $(`button[name=btn_submit_demo_video_${course_id}]`).tooltip('hide');
-                        }, 5000);
+                        $("#add_demo_video_modal").modal('show')
                     }, 5000);
                 });
             }, 1850);
@@ -941,13 +934,13 @@ function uploadFileToDropBox(course_id, video_file_object, video_duration, thumb
 
     // Initialize video file upload
     const UPLOAD_FILE_SIZE_LIMIT = 10 * 1024 * 1024;
-    let file_name = video_file_object.name.split('.')[0];
+    let demo_video_title = $("#add_demo_video_modal form")[0].course_name.value;
     if (video_file_object.size < UPLOAD_FILE_SIZE_LIMIT) {
         // File is smaller than 10 Mb - use filesUpload API
         updateProgressBarWidth(50);
         dbx.filesUpload({ path: dropbox_video_file_path, contents: video_file_object }).then(function (response) {
             updateProgressBarWidth(100);
-            uploadVideoThumbnail(dbx, dropbox_video_file_path, response.result.id, dropbox_thumbnail_file_path, file_name);
+            uploadVideoThumbnail(dbx, dropbox_video_file_path, response.result.id, dropbox_thumbnail_file_path, demo_video_title);
         }).catch(function (error) {
             alert("Error uploading file");
         });
@@ -987,7 +980,7 @@ function uploadFileToDropBox(course_id, video_file_object, video_duration, thumb
         }, Promise.resolve());
 
         task.then(function (response) {
-            uploadVideoThumbnail(dbx, dropbox_video_file_path, response.result.id, dropbox_thumbnail_file_path, file_name);
+            uploadVideoThumbnail(dbx, dropbox_video_file_path, response.result.id, dropbox_thumbnail_file_path, demo_video_title);
         }).catch(function (error) {
             alert("Error uploading file");
         });
@@ -1078,9 +1071,15 @@ function updateTempDropBoxConfigVariable(callback) {
 }
 
 function finalizeTempUploadedDemoVideo(btn_node, course_id) {
+    let form_node = $("#add_demo_video_modal form");
+    if (!form_node[0].checkValidity()) {
+        form_node.find(':submit').click();
+        $(file_node).val('');
+        return;
+    }
     $(btn_node).prop('disabled', true);
     let url = "/wl_admin/live_classes";
-    let demo_video_data = $(`#add_input_fields_${course_id}`).find("input[name=temp_dropbox_upload_data]").val();
+    let demo_video_data = form_node.find("input[name=temp_dropbox_upload_data]").val();
     let request_ds = {
         action: 'finalize_temp_uploaded_demo_video',
         course_id: course_id,
@@ -1092,10 +1091,11 @@ function finalizeTempUploadedDemoVideo(btn_node, course_id) {
             let dropbox_video_thumbnail_preview_url = resp.result.data;
             let course_name = $(`#tr_existing_course_id_${course_id}`).find('input[name=course_name]').val();
             let html_img = `<img src="${dropbox_video_thumbnail_preview_url}" name="video_thumbnail_${course_id}" style="max-width: 9em; cursor: pointer;" onclick="playRecordedVideo(this, ${course_id}, '${encodeDataToString(course_name)}')" title="Click to play video" thumbnail_video_id="${course_id}"/>`;
-            $(btn_node).parent().parent().find('.img_loading_background').show().html(html_img);
+            $(`#tr_existing_course_id_${course_id}`).find('.img_loading_background').show().html(html_img);
+            $(`#tr_existing_course_id_${course_id} .btn_add_file`).hide();
             $(`#add_input_fields_${course_id}`).hide();
-            $(btn_node).parent().hide();
-            $(btn_node).parent().find('button').hide();
+            form_node[0].reset();
+            $("#add_demo_video_modal").modal('hide');
             $('.btn_add_file').prop('disabled', false);
         } else {
             alert(resp.msg);

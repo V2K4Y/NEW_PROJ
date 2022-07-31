@@ -10987,7 +10987,7 @@ class LiveClasses(BaseHandler):
             dropbox_video_file_id = demo_video_data['dropbox_video_file_id']
             dropbox_thumbnail_file_path = demo_video_data['dropbox_thumbnail_file_path']
             dropbox_thumbnail_file_id = demo_video_data['dropbox_thumbnail_file_id']
-            video_file_name = demo_video_data['video_file_name']
+            demo_video_title = demo_video_data['demo_video_title']
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
@@ -11032,7 +11032,7 @@ class LiveClasses(BaseHandler):
                     else:
                         dropbox_video_thumbnail_preview_url = resp_json["url"].replace("?dl=0", "?dl=1")
 
-            demo_video_file_ds = [video_file_name, video_duration]
+            demo_video_file_ds = [demo_video_title, video_duration]
             demo_video_thumbnail_ds = [dropbox_thumbnail_file_id, dropbox_thumbnail_file_path]
 
             # Update the demo video in DB
