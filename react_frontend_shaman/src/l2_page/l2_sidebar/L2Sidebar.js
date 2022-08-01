@@ -3,7 +3,6 @@ import { slide as Menu } from 'react-burger-menu';
 import './L2Sidebar.css';
 import { BsFillPersonFill, BsCardList } from 'react-icons/bs';
 import { RiLogoutBoxRLine, RiFileEditLine } from 'react-icons/ri';
-import { FiPhoneCall } from 'react-icons/fi';
 import { egAPICall, BASE_URL, IPHONE_HOME_URL } from '../../Constant';
 
 export default class L2Sidebar extends Component {
