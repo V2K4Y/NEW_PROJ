@@ -142,7 +142,7 @@ function generateTableHTML(filter_data, page_id = null, priviledge_client) {
         let items_html = ``;
         let coupon_html = ``;
         let prices = da[14] != null ? JSON.parse(da[14]).packages_price : {};
-        let item_count = [da[7], da[12], da[13], da[15], da[17]].filter(Boolean).length;
+        let item_count = [da[7], da[12], da[13], da[15], da[17], da[18]].filter(Boolean).length;
         let client_earning = 0;
         let amount_transferred = 0;
         let client_earning_html = '';
@@ -154,6 +154,7 @@ function generateTableHTML(filter_data, page_id = null, priviledge_client) {
             items_html += da[7] != null ? `<li><div style="text-align:left;"><strong>Test Series:</strong> ${da[7]} ${item_count > 1 ? `&nbsp;(<strong>Price:</strong> &#8377;${prices.ts})` : ``}</div> <div class="small text-muted" style="text-align:left;">Validity: ${da[8]} days</div></li>` : '';
             items_html += da[15] != null ? `<li><div style="text-align:left;"><strong>Video course:</strong> ${da[15]} ${item_count > 1 ? `&nbsp;(<strong>Price:</strong> &#8377;${prices.vdco})` : ``}</div>` : '';
             items_html += da[17] != null ? `<li><div style="text-align:left;"><strong>E-Book course:</strong> ${da[17]} ${item_count > 1 ? `&nbsp;(<strong>Price:</strong> &#8377;${prices.ebco})` : ``}</div>` : '';
+            items_html += da[18] != null ? `<li><div style="text-align:left;"><strong>Live class course:</strong> ${da[18]} ${item_count > 1 ? `&nbsp;(<strong>Price:</strong> &#8377;${prices.lcco})` : ``}</div>` : '';
             items_html = `<ul class="mb-0">${items_html}</ul>`;
         } else {
             items_html = `<div>${da[7]}</div><div class="small text-muted">Validity: ${da[8]} days</div>`;
@@ -197,7 +198,7 @@ function generateTableHTML(filter_data, page_id = null, priviledge_client) {
                 ${client_earning_html}
             </tr>`;
     });
-    let items_column_name_html = "<th>Test Series / Book / P.I. / Video / E-Book</th>";
+    let items_column_name_html = "<th>Test Series / Book / P.I. / Video / E-Book / Live Classes</th>";
     let client_revenue_columns = "";
     if (!priviledge_client){
         items_column_name_html = "<th>Package Name</th>";

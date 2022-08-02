@@ -288,13 +288,14 @@ async def getStudentPackagePurchaseDetails(self, page_no, mod_optional_q, *optio
             LEFT JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id
             LEFT JOIN eg_video_courses AS VC ON VC.ID = PT.video_course_id
             LEFT JOIN eg_ebook_courses AS EBC ON EBC.ID = PT.ebook_course_id
+            LEFT JOIN eg_live_class_courses AS LCC ON LCC.ID = PT.live_class_course_id
             LEFT JOIN eg_book_details AS EBD ON EBD.ID = PT.book_id
             LEFT JOIN eg_personal_interview_packages AS PIP ON PIP.ID = PT.pi_package_id
             LEFT JOIN eg_exams AS L2 ON L2.ID = PIP.l2_id
             %s
             ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
         q_data = '''
-            SELECT PT.txnid, PT.amount::FLOAT, PT.date_created::TEXT, EU.user_name, EU.user_email, EU.user_phone, COALESCE(EEPWC.pack_name, EEP.pack_name) as pack_name, EEP.validity::INTEGER, PT.gateway_type, XDA.device_name, APP.package_name AS android_package_name, EC.coupon_code , EBD.book_title as book_title, L2.exam_name as l2_name, PT.extra_order_data, PT.client_earning::FLOAT, VC.course_name AS video_course_name, EBC.course_name AS ebook_course_name
+            SELECT PT.txnid, PT.amount::FLOAT, PT.date_created::TEXT, EU.user_name, EU.user_email, EU.user_phone, COALESCE(EEPWC.pack_name, EEP.pack_name) as pack_name, EEP.validity::INTEGER, PT.gateway_type, XDA.device_name, APP.package_name AS android_package_name, EC.coupon_code , EBD.book_title as book_title, L2.exam_name as l2_name, PT.extra_order_data, PT.client_earning::FLOAT, VC.course_name AS video_course_name, EBC.course_name AS ebook_course_name, LCC.course_name AS live_class_course_name
             FROM eg_%s_payment_transactions AS PT
             LEFT JOIN eg_%s_coupons AS EC ON PT.coupon_id = EC.ID
             INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
@@ -305,6 +306,7 @@ async def getStudentPackagePurchaseDetails(self, page_no, mod_optional_q, *optio
             LEFT JOIN eg_%s_exam_package_wl_client as EEPWC ON EEPWC.id = EEP.id
             LEFT JOIN eg_video_courses AS VC ON VC.ID = PT.video_course_id
             LEFT JOIN eg_ebook_courses AS EBC ON EBC.ID = PT.ebook_course_id
+            LEFT JOIN eg_live_class_courses AS LCC ON LCC.ID = PT.live_class_course_id
             LEFT JOIN eg_book_details AS EBD ON EBD.ID = PT.book_id
             LEFT JOIN eg_personal_interview_packages AS PIP ON PIP.ID = PT.pi_package_id
             LEFT JOIN eg_exams AS L2 ON L2.ID = PIP.l2_id
@@ -313,7 +315,7 @@ async def getStudentPackagePurchaseDetails(self, page_no, mod_optional_q, *optio
             ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q, max_items_per_page, offset)
         paged_results = await connection.fetch(q_data, *optional_q_args)
         count = await connection.fetchval(q_count, *optional_q_args)
-    response_ds['paged_results'] = [[_['user_name'], _['user_phone'], _['user_email'], _['amount'], _['txnid'], _['gateway_type'], _['date_created'], _['pack_name'], _['validity'], _['device_name'], _['android_package_name'], _['coupon_code'], _['book_title'], _['l2_name'], _['extra_order_data'], _['video_course_name'], _['client_earning'], _['ebook_course_name']] for _ in paged_results]
+    response_ds['paged_results'] = [[_['user_name'], _['user_phone'], _['user_email'], _['amount'], _['txnid'], _['gateway_type'], _['date_created'], _['pack_name'], _['validity'], _['device_name'], _['android_package_name'], _['coupon_code'], _['book_title'], _['l2_name'], _['extra_order_data'], _['video_course_name'], _['client_earning'], _['ebook_course_name'], _['live_class_course_name']] for _ in paged_results]
     response_ds['page_count'] = math.ceil(count / max_items_per_page) if count else 0
     return response_ds
 
