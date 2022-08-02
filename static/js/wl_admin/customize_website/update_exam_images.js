@@ -97,7 +97,7 @@ function generateExistingImgTableHTML(card_id, filter_data, current_page, max_ro
                 <td class="align-middle" style="min-width:20em">${l2_info.slice(0, l2_info.length-2).map(serachKeyHighlighter).join(NAME_SEPARATORS)}</td>
                 <td class="align-middle" style="min-width:20em">
                     <form method="POST" enctype="multipart/form-data" style="display: none;">
-                        <input type="file" name="l2_file" onchange="editFileAdded(this)" >
+                        <input type="file" name="l2_file" onchange="editFileAdded(this)" accept=".jpg, .jpeg, .png, .svg">
                     </form>
                     <button class="btn btn-sm btn-primary save_btn" type="button" onclick="editExistingImage(this, edit=false, save=true, l2_id=${l2_info[3]})" style="display: none;">Save</button>
                     <button class="btn btn-sm btn-warning edit_btn" type="button" onclick="editExistingImage(this, edit=true, save=false, l2_id=null)">Edit Image</button>
@@ -143,7 +143,7 @@ function generateMissingImgTableHTML(card_id, filter_data, current_page, max_row
                 <td class="align-middle" style="min-width:18em">${l2_info.slice(0, l2_info.length-1).map(serachKeyHighlighter).join(NAME_SEPARATORS)}</td>
                 <td class="align-middle" style="min-width: 21em">
                     <form method="POST" enctype="multipart/form-data" style="display: none;">
-                        <input type="file" name="l2_file" onchange="editFileAdded(this)" >
+                        <input type="file" name="l2_file" onchange="editFileAdded(this)" accept=".jpg, .jpeg, .png, .svg">
                     </form>
                     <button class="btn btn-sm btn-primary save_btn" type="button" onclick="editExistingImage(this, edit=false, save=true, l2_id=${l2_info[3]}, add_image=true)" style="display: none;">Save</button>
                     <button class="btn btn-sm btn-warning edit_btn" type="button" onclick="editExistingImage(this, edit=true, save=false, l2_id=null)">Add Image</button>
@@ -342,6 +342,13 @@ function showHideCrossBtn(el) {
 }
 
 function editFileAdded(input) {
+    // Check image format before adding.
+    let image_file_ext = $(input).val().split('.').pop();
+    if (!['png', 'jpg', 'jpeg', 'svg'].includes(image_file_ext)) {
+        generateAlert(false, `Selected image format (.${image_file_ext}) is not allowed`);
+        $(input).val('');
+        return false;
+    }
     // Check image dimension before editing
     if(!imageDimensionCheck(input, function() {
         let td_handle = $(input).parent().parent();
