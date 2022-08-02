@@ -1,0 +1,19 @@
+.carousel-indicators [data-bs-target] {
+    width: 5px !important;
+    height: 5px !important;
+    background-color: #B5241F !important;
+}
+
+.carousel-caption{
+   top: 80% ;
+}
+
+.crousel_button{
+    border: 1px solid transparent;
+    background-color: #B5241F;
+    color: #fff;
+    padding: 2% 5%;
+    border-radius: 5px;
+
+}
+
