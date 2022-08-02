@@ -239,7 +239,7 @@
             <!-- ################## New Header ##################### -->
             <div class="container-fluid exam-side-bar" style="display:none;" id="new_menu"></div>
             <div id="tsN_main">
-                <div class="tsN_head-one" {% if r_data.get('custom_header_color_code') %} style="background:{{ r_data.get('custom_header_color_code') }} !important;" {% end %}>
+                <div class="tsN_head-one" id="Tst_Fixed_navbar">
                     <a class="tsN_headLogo" href="{{ r_data.get('header_logo_redirect_url', '/') }}" target="_self">
                         <img data-src="{{ r_data['logo_header'] }}" alt="{{ r_data['name_brand'] }}" class="img-responsive lozad" alt="logo">
                     </a>
@@ -811,6 +811,7 @@
     {% end %}
     <script>
         getClientFeatureDataForCookie();
+        getClientMetaCookie();
         // Get cookie
         function getCookieValueByName(cookie_name) {
             // Split cookie string and get all individual name=value pairs in an array
@@ -877,6 +878,35 @@
                 }
                 if (api_response_data["show_whatsapp_contact"]) {
                     $("#phoneMenu span:first").prop("class", "tsN_leftIcons tsN_leftIC-8")
+                }
+            }
+        }
+
+        function getClientMetaCookie() {
+            let client_meta_cookie_value = getCookieValueByName('client_meta');
+            if(client_meta_cookie_value != null) {
+                let client_meta_data = JSON.parse(client_meta_cookie_value);
+                updateFeatureVisibilility(client_meta_data);
+            } else {
+                let url = "/api/v1/generic_handler?action=get_client_meta";
+                $.get(url, function(resp) {
+                    if(resp.status) {
+                        let api_response_data = resp.result.data;
+                        setCookie('client_meta', JSON.stringify(api_response_data), 600);
+                        updateFeatureVisibilility(api_response_data);
+                    } else {
+                        console.log(resp.msg);
+                    }
+                }).fail(function() {
+                    console.log("Server side error");
+                });
+            }
+        }
+
+        function updateFeatureVisibilility(api_response_data) {
+            if (api_response_data != null) {
+                if (api_response_data['custom_header_color_code']) {
+                    $("#Tst_Fixed_navbar").css('background-color', `${api_response_data['custom_header_color_code']} !important`);
                 }
             }
         }
