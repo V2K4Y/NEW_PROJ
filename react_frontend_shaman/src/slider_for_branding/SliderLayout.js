@@ -11,6 +11,8 @@ import { IPHONE_HOME_URL } from '../Constant';
 export default class SliderLayout extends Component {
 
   openApplication = () => {
+    //Adding cookie name "pextn" to hide header and footer when page opened on iPhone.
+    document.cookie = "pextn=1";
     window.open(`${IPHONE_HOME_URL}`, '_self');
   }
 

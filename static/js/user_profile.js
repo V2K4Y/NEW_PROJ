@@ -116,13 +116,17 @@
             }
         }
 
-        // When queryString is pextn=1 will hide quizzes section, mobEx_Series_Breadcrumb and mobile_ContentTab  in Iphone
-        let url_all_params = new URLSearchParams(window.location.search);
-        $scope.query_arg_for_iPhone = url_all_params.get("pextn");
-        if($scope.query_arg_for_iPhone !== null) {
-            $scope.query_arg_for_iPhone = true;
+        function getCookie(key) {
+            let keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
+            return keyValue ? keyValue[2].replace(/"/g, '') : null;
+        }
+
+        // When "pextn" cookie is available hide quizzes section, mobEx_Series_Breadcrumb and mobile_ContentTab  in Iphone
+        $scope.cookie_for_iPhone = getCookie("pextn");
+        if($scope.cookie_for_iPhone !== null) {
+            $scope.cookie_for_iPhone = true;
         } else {
-            $scope.query_arg_for_iPhone = false;
+            $scope.cookie_for_iPhone = false;
         }
        
         $rootScope.$on("getUserTransactions", function(){

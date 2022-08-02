@@ -124,7 +124,7 @@ class BaseHandler(RequestHandler):
         if self.eg_hosttable_prefix is None:
             raise HTTPError(403, "Host not authenticated")
 
-        pextn = self.get_argument('pextn', None) # If 'pextn' is available in query argument, the page relevant to Android/iPhone will open
+        pextn = self.get_cookie('pextn') # If 'pextn' cookie is available, the page relevant to Android/iPhone will open
         if pextn and self.isMobile():
             self.eg_hosttable_meta = {**self.settings['whitelabel_clientlist'][hostname], **{'hide_header_menu_and_popup': True, 'hide_footer': True}}
         else:

@@ -25,21 +25,21 @@ export default class L2Sidebar extends Component {
     }
 
     OpenMyProfile = () => {
-        window.open(`${BASE_URL}/my_profile?bottom_tab_class_identifier=TSfbLink_Maccount&open_activity_argument=my_account&pextn=1`, '_self');
+        window.open(`${BASE_URL}/my_profile?bottom_tab_class_identifier=TSfbLink_Maccount&open_activity_argument=my_account`, '_self');
     }
 
     openAttemptedTest() {
-        window.open(`${BASE_URL}/my_profile?bottom_tab_class_identifier=TSfbLink_MAttempted&open_activity_argument=TS_AttemptTests&pextn=1`, '_self');
+        window.open(`${BASE_URL}/my_profile?bottom_tab_class_identifier=TSfbLink_MAttempted&open_activity_argument=TS_AttemptTests`, '_self');
     }
 
     openOrderHistory() {
-        window.open(`${BASE_URL}/my_profile?bottom_tab_class_identifier=TSfbLink_Mpackages&open_activity_argument=package_info&pextn=1`, '_self');
+        window.open(`${BASE_URL}/my_profile?bottom_tab_class_identifier=TSfbLink_Mpackages&open_activity_argument=package_info`, '_self');
     }
 
     logoutFunctionality() {
         window.confirm("Do you really want to logout");
         document.cookie = "eg_user= ; expires=Thu, 01 Jan 1970 00:00:00 UTC;";
-        window.open(`${BASE_URL}/login?pextn=1&?next=${IPHONE_HOME_URL}`, '_self');
+        window.open(`${BASE_URL}/login?next=${IPHONE_HOME_URL}`, '_self');
     }
 
     render() {

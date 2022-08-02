@@ -15,9 +15,9 @@ export class Quizzes extends Component {
   
     quizOpenFunctionality = (quiz_id, report_id) => {
         if(report_id === null) {
-            window.open(`${BASE_URL}/quizapp/${quiz_id}?pextn=1`, '_self');
+            window.open(`${BASE_URL}/quizapp/${quiz_id}`, '_self');
         } else {
-            window.open(`${BASE_URL}/quiz_report/${report_id}?pextn=1`, '_self');
+            window.open(`${BASE_URL}/quiz_report/${report_id}`, '_self');
         }
     }
 
