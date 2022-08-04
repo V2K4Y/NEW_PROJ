@@ -171,21 +171,12 @@
                         <div class="col-md-9">
                             <div class="row">
                                 <div class="col-md-9">
-                                    <select class="form-control" id="masthead_background" name="masthead_background" onchange="preview_masthead_color();" required>
-                                        <option value="c92627-f8693d">Default</option>
-                                        <option value="348f50-56b4d3">Background 1</option>
-                                        <option value="134e5e-71b280">Background 2</option>
-                                        <option value="3ca55c-b5ac49">Background 3</option>
-                                        <option value="43cea2-185a9d">Background 4</option>
-                                        <option value="43cea2-4a00e0">Background 5</option>
-                                        <option value="8e2de2-4a00e0">Background 6</option>
-                                        <option value="00b09b-96c93d">Background 7</option>
-                                        <option value="ffd200-f7971e">Background 8</option>
-                                        <option value="2aaf5c-2aaf5c">Background 9</option>
-                                        <option value="0514dc-3519b3">Background 10</option>
-                                        <option value="66b3ff-66b3ff">Background 11</option>
-                                        <option value="711243-711243">Background 12</option>
-                                    </select>
+                                    <label>
+                                        <input type="color" name="masthead_background_shade1" value="c92627" style="margin-right: 10px;" onchange="previewMastheadColor();" required>Shade 1
+                                    </label>
+                                    <label style="padding-left: 100px;">
+                                        <input type="color" name="masthead_background_shade2" value="f8693d" style="margin-right: 10px;" onchange="previewMastheadColor();" required>Shade 2
+                                    </label>
                                 </div>
                                 <div class="col-md-3">
                                     <div id="color_preview" class="preview_home_color"></div>
