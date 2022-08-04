@@ -134,11 +134,7 @@
 			</div>
 		</div>
 		{% if r_data['homepage_masthead']['show_banner'] == '1' %}
-		{% if r_data.get('whitelabel_priviledge_client') %}
-		<div class="mbH_testSeies_head priviledge_client">
-		{% else %}
-		<div class="mbH_testSeies_head" {% if r_data['id'] == 89 %} style="background: url({{static_url('images/javaTpoint_mobile.jpg')}}) center/100% 100%" {% else %} style="background: linear-gradient(#{{ r_data['homepage_masthead']['background'][0] }}, #{{ r_data['homepage_masthead']['background'][1] }});" {% end %}>
-			{% end %}
+		<div class="mbH_testSeies_head" id="masthead_background_color">
 			<div class="container">
 				{% if r_data.get('whitelabel_priviledge_client') %}
 				<h3 class="mbH_tst_banner_text" ng-bind='vernacularStaticTextContent["tst_banner_text"]'></h3>

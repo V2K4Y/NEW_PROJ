@@ -74,8 +74,9 @@ function resetMastheadDetails () {
         }
         // Tagline & Background changes
         $('#masthead_tagline').val(json_data.tagline);
-        $('#masthead_background').val(json_data.background.join('-'));
-        preview_masthead_color();
+        $('input[name="masthead_background_shade1"]').val(`#${json_data.background[0]}`);
+        $('input[name="masthead_background_shade2"]').val(`#${json_data.background[1]}`);
+        previewMastheadColor();
         // User metric changes
         $(`input[type="radio"][name=masthead_usm_so][value='${json_data.usm_so}']`).prop("checked", true);
         HOMEPAGE_MASTHEAD_USERS_COUNT = resp.eg_uc;
@@ -121,6 +122,8 @@ function sendMastheadDetails () {
     if(!formData.has('masthead_show_banner')) {
         formData.append('masthead_show_banner', '0');
     }
+   formData.set('masthead_background_shade1', formData.get('masthead_background_shade1').slice(1)); //Remove starting index value '#' from string
+   formData.set('masthead_background_shade2', formData.get('masthead_background_shade2').slice(1));
     // ##################################################################################
     // Send data
     let url = "/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=masthead";
@@ -375,9 +378,8 @@ function getClosestPercentFromCurrentCount(current_count, total) {
     return closest;
 };
 
-function preview_masthead_color () {
-    let current_colors = $("#masthead_background").val().split('-');
-    $("#color_preview").css('background', `linear-gradient(#${current_colors[0]}, #${current_colors[0]})`);
+function previewMastheadColor () {
+    $("#color_preview").css('background', `linear-gradient(${$('input[name="masthead_background_shade1"]').val()}, ${$('input[name="masthead_background_shade2"]').val()})`);
 }
 
 function sendHeaderDetails() {

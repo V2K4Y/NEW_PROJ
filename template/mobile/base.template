@@ -886,14 +886,14 @@
             let client_meta_cookie_value = getCookieValueByName('client_meta');
             if(client_meta_cookie_value != null) {
                 let client_meta_data = JSON.parse(client_meta_cookie_value);
-                updateFeatureVisibilility(client_meta_data);
+                updateClientMetaVisibilility(client_meta_data);
             } else {
                 let url = "/api/v1/generic_handler?action=get_client_meta";
                 $.get(url, function(resp) {
                     if(resp.status) {
                         let api_response_data = resp.result.data;
                         setCookie('client_meta', JSON.stringify(api_response_data), 600);
-                        updateFeatureVisibilility(api_response_data);
+                        updateClientMetaVisibilility(api_response_data);
                     } else {
                         console.log(resp.msg);
                     }
@@ -903,10 +903,16 @@
             }
         }
 
-        function updateFeatureVisibilility(api_response_data) {
+        function updateClientMetaVisibilility(api_response_data) {
             if (api_response_data != null) {
                 if (api_response_data['custom_header_color_code']) {
                     $("#Tst_Fixed_navbar").css('background-color', `${api_response_data['custom_header_color_code']} !important`);
+                }
+                if (window.location.host === 'testseries.javatpoint.com') {
+                    $("#masthead_background_color").css('background',`url('/static/images/javaTpoint_mobile.jpg') center center / 100% 100%`);
+                } else if (api_response_data['homepage_masthead'] != null) {
+                    homepage_masthead_color = JSON.parse(api_response_data['homepage_masthead']);
+                    $("#masthead_background_color").css('background',`linear-gradient(#${homepage_masthead_color.background[0]},#${homepage_masthead_color.background[1]})`);
                 }
             }
         }
