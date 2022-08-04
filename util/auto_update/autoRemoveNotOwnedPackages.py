@@ -1076,6 +1076,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *all_l2_packages
             ]
         },
+        # funnmath.com
+        1198 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
         # oacademy.co.in
         1234 : {
             'allow_only_owned_packs': False,
