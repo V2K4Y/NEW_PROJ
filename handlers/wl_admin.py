@@ -10839,7 +10839,7 @@ class LiveClasses(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT LCC.ID, LCC.course_name, LCC.l2_id, LCC.orig_price::FLOAT, LCC.curr_price::FLOAT, LCC.active, LCC.date_created::TEXT, LCC.course_logo_mobile, LCC.demo_video_thumbnail_preview_url, LCC.lang_code, (ARRAY_AGG(L2.exam_name))[1] AS l2_name, COUNT(1) OVER() AS total_row_count
+                    SELECT LCC.ID, LCC.course_name, LCC.l2_id, LCC.orig_price::FLOAT, LCC.curr_price::FLOAT, LCC.active, LCC.date_created::TEXT, LCC.course_logo_mobile, LCC.demo_video_thumbnail_preview_url, LCC.lang_code, (ARRAY_AGG(COALESCE(LL2.exam_name, L2.exam_name)))[1] AS l2_name, COUNT(1) OVER() AS total_row_count
                     FROM eg_live_class_courses AS LCC
                     INNER JOIN eg_exams AS L2 ON L2.ID = LCC.l2_id
                     INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
@@ -11889,7 +11889,7 @@ class VideoCoursePackages(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT VC.ID, VC.course_name, VC.l2_id, VC.orig_price::FLOAT, VC.curr_price::FLOAT, VC.active, VC.date_created::TEXT, VC.course_logo_mobile, (ARRAY_AGG(L2.exam_name))[1] AS l2_name, COUNT(CVM.ID) AS total_videos, COUNT(1) OVER() AS total_row_count
+                    SELECT VC.ID, VC.course_name, VC.l2_id, VC.orig_price::FLOAT, VC.curr_price::FLOAT, VC.active, VC.date_created::TEXT, VC.course_logo_mobile, (ARRAY_AGG(COALESCE(LL2.exam_name, L2.exam_name)))[1] AS l2_name, COUNT(CVM.ID) AS total_videos, COUNT(1) OVER() AS total_row_count
                     FROM eg_video_courses AS VC
                     LEFT JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
                     INNER JOIN eg_exams AS L2 ON L2.ID = VC.l2_id
@@ -12893,7 +12893,7 @@ class ELibraryPackages(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT EBC.ID, EBC.course_name, EBC.l2_id, EBC.orig_price::FLOAT, EBC.curr_price::FLOAT, EBC.active, EBC.date_created::TEXT, EBC.course_logo_mobile, (ARRAY_AGG(L2.exam_name))[1] AS l2_name, COUNT(CEBM.ID) AS total_ebooks, COUNT(1) OVER() AS total_row_count
+                    SELECT EBC.ID, EBC.course_name, EBC.l2_id, EBC.orig_price::FLOAT, EBC.curr_price::FLOAT, EBC.active, EBC.date_created::TEXT, EBC.course_logo_mobile, (ARRAY_AGG(COALESCE(LL2.exam_name, L2.exam_name)))[1] AS l2_name, COUNT(CEBM.ID) AS total_ebooks, COUNT(1) OVER() AS total_row_count
                     FROM eg_ebook_courses AS EBC
                     INNER JOIN eg_ebook_course_and_ebook_mapping AS CEBM ON CEBM.course_id = EBC.ID
                     INNER JOIN eg_exams AS L2 ON L2.ID = EBC.l2_id
