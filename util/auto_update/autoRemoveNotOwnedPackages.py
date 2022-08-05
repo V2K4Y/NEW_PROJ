@@ -1060,6 +1060,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *all_l2_packages
             ]
         },
+        # learnmitra.com
+        1140 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
         # coursenet.org
         1168 : {
             'allow_only_owned_packs': False,
