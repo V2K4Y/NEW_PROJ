@@ -2049,11 +2049,26 @@ class TaxonomyCreateL5(BaseHandler):
             q = "EGQTM.total_option = ANY($%s::INT[])" % (len(optional_q_args) + optional_argument_start_idx)
             optional_q.append(q); optional_q_args.append(allowed_total_max_option_key)
 
-        # CASE: l2_id
-        que_signatures = await self.getUsedTopicTaggedQueSignature(l2_id, l3_id, tag_id)
-        if len(que_signatures) > 0:
-            q = "EGQTM.que_signature != ALL($%s)" % (len(optional_q_args) + optional_argument_start_idx)
-            optional_q.append(q); optional_q_args.append(que_signatures)
+        '''
+        Here we get the que_signatures of those question which are tagged with particular topic and used with particular L2 Or L3.
+        We check within the L3 if we select the L2 for Book otherwise check within the L2.
+        l2_id 1937 is using for Book Project.
+        
+        Notes: Here we skipp the archieved tests
+        '''
+        column_name_for_que_signature, target_level_id_to_fetch_the_used_que_signature = 'exam_id', l2_id
+        if l2_id == 1937:
+            column_name_for_que_signature, target_level_id_to_fetch_the_used_que_signature = 'parent_id', l3_id
+        q = '''
+            EGQTM.que_signature NOT IN (
+                SELECT DISTINCT EGQTM.que_signature FROM eg_tests AS L5
+                INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
+                INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                INNER JOIN eg_global_question_tag_mapping AS EGQTM ON EGQTM.l5_id = L5.ID
+                WHERE L4.%s = $%s AND EGQTM.que_topic_id = $%s AND EGQTM.que_signature IS NOT NULL AND ETM.visibility != 5
+            )
+            ''' % (column_name_for_que_signature, (len(optional_q_args) + optional_argument_start_idx), (len(optional_q_args) + optional_argument_start_idx + 1))
+        optional_q.append(q); optional_q_args.extend([target_level_id_to_fetch_the_used_que_signature, tag_id])
 
         # CASE: passage required for current selected tag
         passage_required_in_question = False
@@ -2139,30 +2154,6 @@ class TaxonomyCreateL5(BaseHandler):
                     if q_count == limit:     # if we reach our limit then break 
                         break
                 return q_ids_data_list 
-
-    async def getUsedTopicTaggedQueSignature(self, l2_id, l3_id, que_topic_id):
-        '''
-        This function is used to get the que_signatures of those question which are tagged with particular topic and used with particular L2 Or L3.
-        We check within the L3 if we select the L2 for Book otherwise check within the L2.
-        l2_id 1937 is using for Book Project.
-        
-        Notes: Here we skipp the archieved tests
-        '''
-        column_name, level_id = 'exam_id', l2_id
-        if l2_id == 1937:
-            column_name, level_id = 'parent_id', l3_id
-        async with self.settings['pool'].acquire() as connection:
-            # In below query we are grouping by que_signature because we don't want to get the same question ids
-            q = '''
-                SELECT DISTINCT EGQTM.que_signature FROM eg_tests AS L5
-                INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
-                INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
-                INNER JOIN eg_global_question_tag_mapping AS EGQTM ON EGQTM.l5_id = L5.ID
-                WHERE L4.%s = $1 AND EGQTM.que_topic_id = $2 AND EGQTM.que_signature IS NOT NULL AND ETM.visibility != 5;
-                ''' % column_name
-            db_result_que_signatures = await connection.fetch(q, level_id, que_topic_id)
-        
-        return [_['que_signature'] for _ in db_result_que_signatures]
 
     @userLevel7
     async def get(self):
