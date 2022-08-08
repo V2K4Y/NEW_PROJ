@@ -2,7 +2,6 @@ import { Component, createRef } from 'react';
 import styles from "./BottomNavigation.module.css"
 import { AiOutlineHome } from "react-icons/ai";
 import { RiFileEditLine } from "react-icons/ri";
-import { Navbar } from 'react-bootstrap';
 
 export class BottomNavigation extends Component {
 
@@ -27,20 +26,26 @@ export class BottomNavigation extends Component {
 
     render() {
         return (
-            <Navbar className={`row ${styles.bottom_nav}`} fixed="bottom">
-                <div className="col-6 text-center" ref={this.navigation_tabs[0]} style={{ color: 'rgb(167, 18, 18)' }}>
-                    <div onClick={() => this.props.tabSwitchL2Page(0)}>
-                        <AiOutlineHome className={styles.icons}></AiOutlineHome>
-                        <div className={styles.icons_name}> Home </div>
-                    </div>
+            <div className="row">
+                <div className="col-12">
+                    <div className={styles.bottom_nav} fixed="bottom">
+                        <div className="row">
+                            <div className="col-6 text-center" ref={this.navigation_tabs[0]} style={{ color: 'rgb(167, 18, 18)' }}>
+                                <div onClick={() => this.props.tabSwitchL2Page(0)}>
+                                    <AiOutlineHome className={styles.icons}></AiOutlineHome>
+                                    <div className={styles.icons_name}> Home </div>
+                                </div>
+                            </div>
+                            <div className="col-6 text-center" ref={this.navigation_tabs[1]} style={{ color: 'rgb(134, 134, 134)' }}>
+                                <div onClick={() => this.props.tabSwitchL2Page(1)}>
+                                    <RiFileEditLine className={styles.icons} ></RiFileEditLine>
+                                    <div className={styles.icons_name} > Tests </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div >
                 </div>
-                <div className="col-6 text-center" ref={this.navigation_tabs[1]} style={{ color: 'rgb(134, 134, 134)' }}>
-                    <div onClick={() => this.props.tabSwitchL2Page(1)}>
-                        <RiFileEditLine className={styles.icons} ></RiFileEditLine>
-                        <div className={styles.icons_name} > Tests </div>
-                    </div>
-                </div>
-            </Navbar>
+            </div>
         )
     }
 }

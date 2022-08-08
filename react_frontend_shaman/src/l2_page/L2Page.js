@@ -179,7 +179,7 @@ export class L2Page extends Component {
                             <Articles l2_name={this.state.l2_name} l2_id={this.state.l2_id} />
                         </div>
                         <div ref={this.bottom_navigation_tabs[1]} style={{ display: 'none' }}>
-                            <iframe src={this.state.iframe_url} title="iframe" width="100%" height="1000vh" ></iframe>
+                            <iframe src={this.state.iframe_url} title="iframe" style={{display:"block", width:"100%", height:"100vh"}} ></iframe>
                         </div>
                     </Modal.Body>
                     <BottomNavigation tabSwitchL2Page={(idx_tab) => { this.tabSwitch(idx_tab) }} ref={this.bottom_navigation_component} />

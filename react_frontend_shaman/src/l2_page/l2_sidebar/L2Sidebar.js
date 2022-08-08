@@ -1,6 +1,7 @@
 import { Component } from 'react';
 import { slide as Menu } from 'react-burger-menu';
 import './L2Sidebar.css';
+import { GiHamburgerMenu } from 'react-icons/gi';
 import { BsFillPersonFill, BsCardList } from 'react-icons/bs';
 import { RiLogoutBoxRLine, RiFileEditLine } from 'react-icons/ri';
 import { egAPICall, BASE_URL, IPHONE_HOME_URL } from '../../Constant';
@@ -45,7 +46,7 @@ export default class L2Sidebar extends Component {
     render() {
         return (
             <div className="row">
-                <Menu className="col-12">
+                <Menu customBurgerIcon={ <GiHamburgerMenu></GiHamburgerMenu> } className="col-12">
                     <div className="sidebar_pannel_container sidebar_top_container">
                         <img src={`${BASE_URL}${this.state.myprofile_data.profile_image}`} className="sidebar_profile_img" alt="profile_img"></img>
                         <div className="sidebar_top_text">
