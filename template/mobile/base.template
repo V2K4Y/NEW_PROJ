@@ -573,7 +573,7 @@
                         <a href="mailto:{{ r_data['contact_email'] }}">{{ r_data['contact_email'] }}</a>
                         {% end %}
                     </div><br>
-                    <div class="info">
+                    <div class="info" id="footer_follow_us_section">
                     <b style="font-size:1.5rem" class="lang" key="follow">Follow Us On</b><br><br>
                         <ul class="eg-footer-social">
                              {% if r_data['url_facebook'] %}
@@ -812,6 +812,7 @@
     <script>
         getClientFeatureDataForCookie();
         getClientMetaCookie();
+        removeEmptyFooterSection();
         // Get cookie
         function getCookieValueByName(cookie_name) {
             // Split cookie string and get all individual name=value pairs in an array
@@ -872,10 +873,6 @@
                 if (!api_response_data['ft_exam_calendar']) {
                     $("#exam_calendar_footer_link").remove();
                 }
-                // Removing the HELP Section if any list item is not available.
-                if (!$('#help_section_footer ul li').length) {
-                    $('#help_section_footer').remove();
-                }
                 if (api_response_data["show_whatsapp_contact"]) {
                     $("#phoneMenu span:first").prop("class", "tsN_leftIcons tsN_leftIC-8")
                 }
@@ -914,6 +911,17 @@
                     homepage_masthead_color = JSON.parse(api_response_data['homepage_masthead']);
                     $("#masthead_background_color").css('background',`linear-gradient(#${homepage_masthead_color.background[0]},#${homepage_masthead_color.background[1]})`);
                 }
+            }
+        }
+
+        function removeEmptyFooterSection() {
+            // Removing the HELP Section if any list item is not available.
+            if (!$('#help_section_footer ul li').length) {
+                $('#help_section_footer').remove();
+            }
+            // Removing Follow us text if any list item is not available.
+            if (!$('#footer_follow_us_section ul li').length) {
+                $('#footer_follow_us_section').remove();
             }
         }
 
