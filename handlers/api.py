@@ -319,6 +319,184 @@ async def getStudentPackagePurchaseDetails(self, page_no, mod_optional_q, *optio
     response_ds['page_count'] = math.ceil(count / max_items_per_page) if count else 0
     return response_ds
 
+async def fetchQuestionsByQuestionsTopicId(pool, l2_id, l3_id, difficulty_level, question_from_selected_l2_ids, question_from_selected_l3_ids, question_from_selected_l4_ids, tag_id, lang_supported, que_template, allowed_total_max_option, eg_hosttable_prefix, whitelabel_priviledge_client_id, show_count = False, limit = 0, show_next_available_passage_group_que_count = False):
+    '''
+    This function fetch all the questions count and it's details at test by question topic 
+    '''
+    current_affairs_tag_id = 443
+    # CASE: Need questions data list for tag_id 443 ( Current Affairs )
+    q_group_by_test_date_created, q_order_by_test_date_created, q_join_test_meta = "", "", ""
+    if not show_count:
+        if tag_id == current_affairs_tag_id:
+            q_group_by_test_date_created = ", ETMT.date_created"
+            q_order_by_test_date_created = "ETMT.date_created DESC, " 
+            q_join_test_meta = "INNER JOIN eg_test_meta AS ETMT ON ETMT.ID = EGQTMPL.l5_id"
+    '''
+        In case of current_affairs_tag_id 
+            - questions data list will be sorted in decreasing order according to the latest test first and then that sorted list will be sorted based on questions count in the same pid in decreasing order   
+        In other cases questions data list will be sorted in decreasing order according to the questions count in the same pid  
+    '''
+    # CASE: Need questions count or data list
+    q_select_column = "EGQTMPL.l5_id, EGQTMPL.sec_id, ARRAY_AGG(EGQTMPL.q_id ORDER BY EGQTMPL.order_sign_idx_0 ASC) as qid,  EGQTMPL.pid, COUNT(EGQTMPL.q_id)"
+    if show_count:
+        q_select_column = "SUM(COUNT(EGQTMPL.q_id)) OVER() AS total_questions"
+        if show_next_available_passage_group_que_count:
+            q_select_column += ", SUM(COUNT(EGQTMPL.q_id)) OVER(ORDER BY COUNT(EGQTMPL.q_id) ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS total_que_upto_curr_row"
+
+    q_group_by = "GROUP BY (EGQTMPL.l5_id, EGQTMPL.sec_id, EGQTMPL.pid %s)" % q_group_by_test_date_created
+    q_order_by = "" if show_count else "ORDER BY %s COUNT(EGQTMPL.q_id) DESC" % q_order_by_test_date_created
+
+    optional_q, optional_q_args = list(), list()
+    optional_argument_start_idx = 6
+    optional_q_selected_exam_levels = list()
+
+    # CASE: Selective Level 2 exams
+    if question_from_selected_l2_ids:
+        question_from_selected_l2_ids = list(map(int, question_from_selected_l2_ids))
+        q = "L3.exam_id = ANY($%s::INT[])" % (len(optional_q_args) + optional_argument_start_idx)
+        optional_q_selected_exam_levels.append(q); optional_q_args.append(question_from_selected_l2_ids)
+
+    # CASE: Selective Level 3 exams
+    if question_from_selected_l3_ids:
+        question_from_selected_l3_ids = list(map(int, question_from_selected_l3_ids))
+        q = "L3.ID = ANY($%s::INT[])" % (len(optional_q_args) + optional_argument_start_idx)
+        optional_q_selected_exam_levels.append(q); optional_q_args.append(question_from_selected_l3_ids)
+
+    # CASE: Selective Level 4 exams
+    if question_from_selected_l4_ids:
+        question_from_selected_l4_ids = list(map(int, question_from_selected_l4_ids))
+        q = "L4.ID = ANY($%s::INT[])" % (len(optional_q_args) + optional_argument_start_idx)
+        optional_q_selected_exam_levels.append(q); optional_q_args.append(question_from_selected_l4_ids)
+
+    # CASE: difficulty_level
+    if isinstance(difficulty_level, int):
+        q = "EGQTM.difficulty_level = $%s" % (len(optional_q_args) + optional_argument_start_idx)
+        optional_q.append(q); optional_q_args.append(difficulty_level)
+
+    # CASE: Selected Question Type
+    if que_template:
+        que_template = list(map(int, que_template))
+        q = "EGQTM.que_template = ANY($%s::INT[])" % (len(optional_q_args) + optional_argument_start_idx)
+        optional_q.append(q); optional_q_args.append(que_template)
+
+    # CASE: Allowed Options in Question
+    if allowed_total_max_option:
+        allowed_total_max_option_key = list()                               # pass all allowed options through that is 
+        allowed_total_max_option_key.append(allowed_total_max_option)
+        if 3 in que_template:                                               # if True/False type it have option 2 
+            allowed_total_max_option_key.append(2)                          # add 2 in allowed_total_max_option_key list 
+        if 4 in que_template or 5 in que_template:                          # if Subjective Numeric or Subjective Non-Numeric type it have option 1
+            allowed_total_max_option_key.append(1)                          # add 1 in allowed_total_max_option_key list 
+
+        q = "EGQTM.total_option = ANY($%s::INT[])" % (len(optional_q_args) + optional_argument_start_idx)
+        optional_q.append(q); optional_q_args.append(allowed_total_max_option_key)
+
+    '''
+    Here we get the que_signatures of those question which are tagged with particular topic and used with particular L2 Or L3.
+    We check within the L3 if we select the L2 for Book otherwise check within the L2.
+    l2_id 1937 is using for Book Project.
+    
+    Notes: Here we skipp the archieved tests
+    '''
+    column_name_for_que_signature, target_level_id_to_fetch_the_used_que_signature = 'exam_id', l2_id
+    if l2_id == 1937:
+        column_name_for_que_signature, target_level_id_to_fetch_the_used_que_signature = 'parent_id', l3_id
+    q = '''
+        EGQTM.que_signature NOT IN (
+            SELECT DISTINCT EGQTM.que_signature FROM eg_tests AS L5
+            INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
+            INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+            INNER JOIN eg_global_question_tag_mapping AS EGQTM ON EGQTM.l5_id = L5.ID
+            WHERE L4.%s = $%s AND EGQTM.que_topic_id = $%s AND EGQTM.que_signature IS NOT NULL AND ETM.visibility != 5
+        )
+        ''' % (column_name_for_que_signature, (len(optional_q_args) + optional_argument_start_idx), (len(optional_q_args) + optional_argument_start_idx + 1))
+    optional_q.append(q); optional_q_args.extend([target_level_id_to_fetch_the_used_que_signature, tag_id])
+
+    # CASE: passage required for current selected tag
+    passage_required_in_question = False
+    async with pool.acquire() as connection:
+        q = "SELECT passage_required_in_question FROM eg_global_question_tags WHERE ID = $1;"
+        passage_required_in_question = await connection.fetchval(q, tag_id)
+        if passage_required_in_question:
+            passage_required_in_question = True
+            optional_q.append('EGQTM.pid IS NOT NULL')
+        
+    # Merge the cases
+    if optional_q_selected_exam_levels:
+        optional_q.append("(%s)" % (' OR '.join(optional_q_selected_exam_levels)))
+    optional_q = ' AND '.join(optional_q)
+    mod_optional_q = " AND %s" % optional_q if optional_q else ""    
+    
+    allowed_origin_wl_ids = [eg_hosttable_prefix]
+    if whitelabel_priviledge_client_id != eg_hosttable_prefix:
+        # Allowing to fetch priviledge client's test data to whitelabel
+        allowed_origin_wl_ids = [eg_hosttable_prefix, whitelabel_priviledge_client_id]
+
+    async with pool.acquire() as connection:
+        '''
+        Here we first select those questions details which are present in all required languages.
+        then from the filtered result select questions on distinct questions signeture to remove duplicacy, where it available in 1st required language 
+        because if we remove duplicacy from a question in any one language it will automatically be uniqe for the other languages
+        '''
+        q = '''
+            SELECT %s
+            FROM (
+                SELECT DISTINCT ON (EGQTMP.que_signature)
+                EGQTMP.l5_id, EGQTMP.sec_id, EGQTMP.q_id, EGQTMP.order_sign_idx_0, EGQTMP.pid 
+                FROM eg_global_question_tag_mapping AS EGQTMP
+                INNER JOIN (
+                    SELECT EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id
+                        FROM eg_global_question_tag_mapping AS EGQTM
+                        INNER JOIN eg_tests AS L5 ON L5.ID = EGQTM.l5_id
+                        INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
+                        INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                        INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
+                        INNER JOIN eg_l2_id_global_question_tags_mapping AS EGL2GQTM ON EGL2GQTM.l2_id = L3.exam_id
+                        WHERE ETM.origin_wl_id = ANY($5::INT[]) AND ETM.qc_completed = 100 AND ETM.qc_review_completed >= 20 AND EGQTM.que_topic_id = $1 AND EGQTM.lang_id = ANY($2::INT[]) AND EGQTM.que_signature IS NOT NULL %s
+                        GROUP BY EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id
+                        HAVING COUNT(distinct EGQTM.lang_id) = $3
+                ) AS EGQTMT ON EGQTMT.l5_id = EGQTMP.l5_id AND EGQTMT.sec_id = EGQTMP.sec_id AND EGQTMT.q_id = EGQTMP.q_id 
+                WHERE EGQTMP.lang_id = $4
+            ) AS EGQTMPL
+            %s
+            %s
+            %s
+            ''' % (q_select_column, mod_optional_q, q_join_test_meta, q_group_by, q_order_by)
+
+        if show_count:
+            if show_next_available_passage_group_que_count:
+                total_questions = limit
+                if passage_required_in_question:
+                    db_result_data = await connection.fetch(q, tag_id, lang_supported, len(lang_supported), lang_supported[0], allowed_origin_wl_ids, *optional_q_args)
+                    for row in db_result_data:
+                        total_questions = int(row['total_que_upto_curr_row'])
+                        if row['total_que_upto_curr_row'] >= limit:
+                            break
+                return total_questions
+            else:
+                total_questions = await connection.fetchval(q, tag_id, lang_supported, len(lang_supported), lang_supported[0], allowed_origin_wl_ids, *optional_q_args)
+                return int(total_questions) if total_questions else 0
+        else:
+            db_result_data_qid_data = await connection.fetch(q, tag_id, lang_supported, len(lang_supported), lang_supported[0], allowed_origin_wl_ids, *optional_q_args)
+            q_count = 0                     # it count total number of questions added in q_ids_data_list 
+            q_ids_data_list  = list()
+            for row in db_result_data_qid_data:
+                res = {
+                    'l5_id' : row['l5_id'],
+                    'sec_id' : row['sec_id'],
+                    'qid' : row['qid'][: (limit - q_count)],
+                    'pid' : row['pid']
+                }
+                '''
+                As a pid can contain manyquestions in qid and if we have to select a particular amount of element from a particular pid which contain more then that number in qid
+                then we add in 'res' as per our requirements    
+                '''
+                q_ids_data_list.append(res)
+                q_count += len(res['qid'])
+                if q_count == limit:     # if we reach our limit then break 
+                    break
+            return q_ids_data_list 
+
 ###########################################################################################
 ###########################################################################################
 
@@ -7900,6 +8078,25 @@ class GenericHandler(BaseHandler):
                 self.set_header("Cross-Origin-Embedder-Policy", "require-corp")
                 self.set_header("Cross-Origin-Opener-Policy", "same-origin")
                 return self.render('wl_admin/zoom_close_page_iframe.html')
+
+        elif action == "fetch_questions_by_questions_topic_id":
+            l2_id = int(self.get_argument('l2_id'))
+            l3_id = int(self.get_argument('l3_id'))
+            tag_id = int(self.get_argument('tag_id'))
+            question_from_selected_l2_ids = escape.json_decode(self.get_argument('selected_l2_exams'))
+            question_from_selected_l3_ids = escape.json_decode(self.get_argument('selected_l3_exams'))
+            question_from_selected_l4_ids = escape.json_decode(self.get_argument('selected_l4_exams'))
+            que_template = escape.json_decode(self.get_argument('que_template'))
+            difficulty_level = self.get_argument('difficulty_level', None)
+            limit = int(self.get_argument('limit', 0))
+            difficulty_level = int(difficulty_level) if difficulty_level.isdigit() else difficulty_level
+            lang_supported = list(map(int, escape.json_decode(self.get_argument('lang_supported'))))
+            allowed_total_max_option = self.get_argument('allowed_total_max_option')
+            if allowed_total_max_option:
+                allowed_total_max_option = int(allowed_total_max_option)
+
+            db_result_questions_data = await fetchQuestionsByQuestionsTopicId(self.settings['pool'], l2_id, l3_id, difficulty_level, question_from_selected_l2_ids, question_from_selected_l3_ids, question_from_selected_l4_ids, tag_id, lang_supported, que_template, allowed_total_max_option, self.eg_hosttable_prefix, self.settings['whitelabel_priviledge_client_id'], limit=limit) # pass count = 0 as we need the question details
+            return self.write_api_response(db_result_questions_data)
 
         else:
             return self.write_api_response('', False, 'Invalid Request')
