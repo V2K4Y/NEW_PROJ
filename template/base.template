@@ -422,9 +422,9 @@
                                     {% else %}
                                     <a target="_self" href="mailto:{{ r_data['contact_email'] }}">{{ r_data['contact_email'] }}</a>
                                     {% end %}
-                                     <br><br><br><br><b class="lang" key="follow">Follow Us On</b><br> 
+                                     <br><br><br><br><b class="lang" id="footer_follow_us_tag" key="follow">Follow Us On</b><br> 
                                 </p>
-                                <div class="eg-footer-social">
+                                <div class="eg-footer-social" id="footer_follow_us_section">
                                     <ul class="social_link" style="height:38px; width:38px; display: flex;">
                                         {% if r_data['url_facebook'] %}
                                         &ensp;<li><a itemprop="sameAs" class="facebook_hover" href="{{ r_data['url_facebook'] }}" target="_blank"><img src="{{ static_url('images/Social_media_icons/FB.png') }}" alt="facebook"></a></li>
@@ -738,6 +738,7 @@
     <script>
         getClientFeatureDataForCookie();
         getClientMetaCookie();
+        removeEmptyFooterSection();
         let url_all_params = new URLSearchParams(window.location.search);
         // Get cookie
         function getCookieValueByName(cookie_name) {
@@ -793,10 +794,6 @@
                 if (!api_response_data['ft_exam_calendar']) {
                     $("#exam_calendar_footer_link").remove();
                 }
-                // Removing the HELP Section if any list item is not available.
-                if (!$('#help_section_footer ul li').length) {
-                    $('#help_section_footer').remove();
-                }
                 if (api_response_data["show_whatsapp_contact"]) {
                     $("#phoneMenu i").prop("class", "fab fa-whatsapp")
                     let contact_no = $("#phoneMenu").prop("href").split('-')[1];
@@ -840,6 +837,18 @@
                     homepage_masthead_color = JSON.parse(api_response_data['homepage_masthead']);
                     $("#masthead_background_color").css('background',`linear-gradient(#${homepage_masthead_color.background[0]},#${homepage_masthead_color.background[1]})`);
                 }
+            }
+        }
+
+        function removeEmptyFooterSection() {
+            // Removing the HELP Section if any list item is not available.
+            if (!$('#help_section_footer ul li').length) {
+                $('#help_section_footer').remove();
+            }
+            // Removing Follow us text if any list item is not available.
+            if (!$('#footer_follow_us_section ul li').length) {
+                $('#footer_follow_us_tag').remove();
+                $('#footer_follow_us_section').remove();
             }
         }
 
