@@ -17,17 +17,19 @@
 .accordion-button:not(.collapsed) {
     color: black !important;
     background: white !important;
+    box-shadow: none !important;
 }
 
 .accordion-button {
     font-weight: 400;
     font-size: 3vw;
     font-family: poppins;
-    border-radius: 15px;
+    padding: 0!important;
 }
 
 .accordion-body {
-    box-shadow: 0px 0px 10px rgb(0 0 0 / 20%) !important;
+    border-radius: 0px 0px 15px 15px ;
+    box-shadow: 0px 0px 5px rgb(0 0 0 / 10%) !important;
 }
 
 .accordion-button:focus {
@@ -38,9 +40,25 @@
     font-family: poppins;
 }
 
-.accordion-header {
-    margin-bottom: 0;
+.details_pannel {
     box-shadow: 0px 0px 10px rgb(0 0 0 / 20%) !important;
+    border-radius: 15px ;
+    margin-bottom: 3.5%;
+    border-color: white !important;
+}
+
+.accordion-header{
+    padding: 18px 12px ;
+}
+
+.accordion-item:first-of-type{
+    border-top-left-radius: 15px !important;
+    border-top-right-radius: 15px !important;
+}
+
+.accordion-item:last-of-type{
+    border-bottom-left-radius: 15px !important;
+    border-bottom-right-radius: 15px !important;
 }
 
 .l1_modal_header {
@@ -54,12 +72,6 @@
 
 .back_arrow_l1 {
     margin-right: 2%;
-}
-
-.details_pannel {
-    margin-bottom: 3.5%;
-    border-color: white !important;
-    border-radius: 15px;
 }
 
 .l2_data_cards {
