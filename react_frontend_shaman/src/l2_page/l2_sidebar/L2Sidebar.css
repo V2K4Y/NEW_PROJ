@@ -4,10 +4,10 @@
 /* Position and sizing of burger button */
 .bm-burger-button {
     position: fixed;
-    width: 1em;
-    height: 1em;
+    width: 1.2em;
+    height: 1.2em;
     left: 4%;
-    top: 5vw;
+    top: 3.3vw;
 }
 
 /* Color/shape of burger icon bars */

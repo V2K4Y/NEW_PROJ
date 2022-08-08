@@ -1,6 +1,6 @@
 import $ from 'jquery';
 
-export const EG_ENVIRONMENT = "STG";
+export const EG_ENVIRONMENT = "LIVE";
 export const BASE_URL = (EG_ENVIRONMENT === "STG") ? "http://localhost:8001" : "";
 export const IPHONE_HOME_URL = (EG_ENVIRONMENT === "STG") ? "http://localhost:3000" : "/exams_nw";
 
