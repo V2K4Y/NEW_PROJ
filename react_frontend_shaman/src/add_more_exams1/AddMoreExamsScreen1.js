@@ -56,13 +56,15 @@ export class AddMoreExamsScreen1 extends Component {
             $('.show_all_exam_category').css('display', 'none');
             $('.card_tick').css('opacity', '0');
             $('.show_all_exam_category_heading').css({ "font-weight": "500", "text-decoration": "none" });
-            $('#select_exam').text('select an exam').css({ "background-color": "#fff", "color": "black", "border": "1px solid black" });
+            $('#select_exam').text('Select an exam').css({ "background-color": "#fff", "color": "black", "border": "1px solid black", "display": "block"});
+            $('.all_exam_category_button').css('display', 'none');
         } else {
             $('.show_all_exam_category').css('display', 'block');
             $('.show_popular_exams').css('display', 'none');
             $('.show_all_exam_category_heading').css({ "font-weight": "600", "text-decoration": "rgb(167, 18, 18) underline", "text-decoration-thickness": " 25%", "text-underline-offset": "5px" });
             $('.show_popular_exams_heading').css({ "font-weight": "500", "text-decoration": "none" });
-            $('#select_exam').text('Select an Exam Category').css({ "background-color": "#fff", "color": "black", "border": "1px solid black" })
+            $('.all_exam_category_button').css('display', 'block');
+            $('#select_exam').css('display', 'none');
         }
     }
 
@@ -135,8 +137,11 @@ export class AddMoreExamsScreen1 extends Component {
                                 </div>
                             </div>
                         </Modal.Body>
-                        <div className="add_more_exams_button_bottom_nav">
-                            <button className="add_more_examsl0_button" onClick={() => this.openl2page()} id="select_exam" >Select an Exam</button>
+                        <div className="add_more_exams_button_bottom_nav" >
+                            <button className="add_more_examsl0_button" onClick={() => this.openl2page()} id="select_exam" style={{ display: "block" }} >Select an Exam</button>
+                        </div>
+                        <div className="add_more_exams_button_bottom_nav all_exam_category_button" style={{ display: "none" }}>
+                            <button className="add_more_examsl0_button" >Select an Exam Category</button>
                         </div>
                     </Modal>
                     <AddMoreExamsScreen2 ref={this.add_more_exam_page2_ref}></AddMoreExamsScreen2>

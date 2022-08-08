@@ -28,7 +28,7 @@ export class Quizzes extends Component {
     render() {
         return (
             <div className="row">
-                <div className="col-12">
+                <div className="col-12" style={{ display: this.props.quiz_insight.quizzes.length !== 0 ? 'block' : 'none' }} >
                     <div className={styles.quizzes_heading}>LATEST QUIZZES</div>
                     <div className="row ">
                         <div className="col-9">
