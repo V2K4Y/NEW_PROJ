@@ -331,7 +331,7 @@ function generateTableHTML(filter_data, page_id = 1) {
     } else if (special_client == '882') {
         additional_html = `<th>Referral Code</th>`;
     } else if (special_client == '886') {
-        additional_html = `<th>City</th>`;
+        additional_html = `<th>City</th><th>Exam Name</th>`;
     } else if (special_client == '812') {
         additional_html = `<th>City</th><th>State</th>`;
     } else if (special_client == '967') {
@@ -400,7 +400,9 @@ function generateTableHTML(filter_data, page_id = 1) {
             } else if (special_client == '882') {
                 client_td_html = `<td>${custom_meta.referral_code || ''}</td>`;
             } else if (special_client == '886') {
-                client_td_html = `<td>${custom_meta.city || ''}</td>`;    
+                client_td_html = `
+                <td>${custom_meta.city || ''}</td>
+                <td>${custom_meta.exam_category || ''}</td>`;    
             } else if (special_client == '812') {
                 client_td_html = `
                 <td>${custom_meta.city || ''}</td>
@@ -666,7 +668,7 @@ function getSignupReport() {
             } else if (special_client == '882') {
                 csvColumnTitle = 'Name,Email,Phone,Date,Referral Code\n';
             } else if (special_client == '886') {
-                csvColumnTitle = 'Name,Email,Phone,Date,City\n';    
+                csvColumnTitle = 'Name,Email,Phone,Date,City,Exam Name\n';    
             } else if (special_client == '707') {
                 csvColumnTitle = 'Name,Email,Phone,Date,Institute Name,State\n';
             } else if (special_client == '978') {
@@ -703,7 +705,7 @@ function getSignupReport() {
                     } else if (special_client == '882') {
                         csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}","${meta.referral_code ? meta.referral_code : ''}"\n`;
                     } else if (special_client == '886') {
-                        csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}","${meta.city ? meta.city : ''}"\n`;     
+                        csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}","${meta.city ? meta.city : ''}, ${meta.exam_category || ''}"\n`;     
                     } else if (special_client == '812') {
                         csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}","${meta.city ? meta.city : ''}","${meta.state ? meta.state : ''}"\n`;
                     } else if (special_client == '967') {
