@@ -7668,7 +7668,7 @@ class ajaxPackages(BaseHandler):
 
             if search_pack_name:
                 # Search for the client's domain
-                mod_optional_q = "AND EEP.pack_name ILIKE $1"
+                mod_optional_q = "AND EEPWL.pack_name ILIKE $1"
                 keyword = await self.sanitize_input(search_pack_name)
                 keyword = '%'+keyword.lower()+'%'
                 optional_q_args.append(keyword)
