@@ -474,6 +474,8 @@ CREATE TABLE eg_%s_exam_subscription (
     PRIMARY KEY (ID),
     FOREIGN KEY (ID) REFERENCES eg_exams(ID)
 );
+
+CREATE INDEX ON eg_%s_exam_subscription(ID);
 '''
 
 '''
@@ -493,6 +495,8 @@ CREATE TABLE eg_%s_section_subscription (
     PRIMARY KEY (ID),
     FOREIGN KEY (ID) REFERENCES eg_sections(ID)
 );
+
+CREATE INDEX ON eg_%s_section_subscription(ID);
 '''
 
 '''
@@ -507,6 +511,8 @@ CREATE TABLE eg_%s_test_subscription (
     PRIMARY KEY (ID),
     FOREIGN KEY (ID) REFERENCES eg_tests(ID)
 );
+
+CREATE INDEX ON eg_%s_test_subscription(ID);
 '''
 
 ################################################################################################################
@@ -4620,9 +4626,9 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             await connection.executemany(q, meta)
             #=================================
             # Create remaining tables
-            await connection.execute(eg_exam_subscription % eg_hosttable_prefix)
-            await connection.execute(eg_section_subscription % eg_hosttable_prefix)
-            await connection.execute(eg_test_subscription % eg_hosttable_prefix)
+            await connection.execute(eg_exam_subscription % (eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_section_subscription % (eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_test_subscription % (eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_users % eg_hosttable_prefix)
             await connection.execute(eg_usermeta % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_exam_package_wl_client % eg_hosttable_prefix)
