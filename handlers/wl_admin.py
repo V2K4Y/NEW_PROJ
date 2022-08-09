@@ -3043,6 +3043,7 @@ class DynamicTestCreation(BaseHandler):
                 # As of now we don't have the id of the newly created test. We depend on the fact that if a test was successfully created,
                 # Its name is guaranteed to be unique in that L4. We also narrow down using the "user_id" & "origin_wl_id", and time of creation in past 20 seconds
                 test_name = self.get_body_argument('test_name')
+                datecreated_range = datetime.utcnow().replace(tzinfo=tz.gettz('UTC')) - timedelta(seconds=20)
                 q = "ET.test_name=$%s" % (len(optional_q) + start_idx_optional_arguments)
                 optional_q.append(q); optional_q_args.append(test_name)
                 q = "ETM.date_created >= $%s" % (len(optional_q) + start_idx_optional_arguments)
@@ -3302,7 +3303,6 @@ class DynamicTestCreation(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 # Get ID of newly created test as we don't know it explicitly
-                datecreated_range = datetime.utcnow().replace(tzinfo=tz.gettz('UTC')) - timedelta(seconds=20)
                 q = '''
                     SELECT ET.ID, ET.qdata, ET.sect_data, ET.answer, ETM.date_created, L2.ID AS l2_id, ETM.lang_supported, ET.sol_passage
                     FROM eg_tests AS ET
