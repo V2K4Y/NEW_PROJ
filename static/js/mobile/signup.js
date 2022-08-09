@@ -48,6 +48,7 @@
 			delete_cookie('gram_hatt_special_user');
 			showReferAndEarn();
 		}
+
 		$scope.get_states_cities_districts = function (arg) {
 			let req = {method:"GET",url:"/static/json/" + arg + '.json',headers:{'Content-Type':'application/json'}};
 			$http(req).then(function(response) {
@@ -57,6 +58,7 @@
 					$scope.get_states_cities_districts('districts');
 				} else if (arg == "cities") {
 					$scope.allCities = JSON.parse(JSON.stringify(response.data));
+					$("select[name='city']").select2();
 				} else {
 					$scope.all_districts = JSON.parse(JSON.stringify(response.data));
 				}
