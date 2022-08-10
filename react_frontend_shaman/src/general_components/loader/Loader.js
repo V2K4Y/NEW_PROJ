@@ -1,4 +1,4 @@
-import LoaderImg from '../loader/loading.gif';
+import LoaderImg from '../loader/iPhone_loading.gif';
 import styles from './Loader.module.css';
 
 export const Loader = () => (
