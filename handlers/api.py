@@ -5391,7 +5391,7 @@ class PaymentHandler(BaseHandler):
                 if ebco_id:
                     if os.getenv('EBOOK_COURSE_DEFAULT_VALIDITY') not in revenue_relationship_breakdown.get(os.getenv('EBOOK_COURSE_PACK_TYPE'), dict()):
                         return self.write_api_response("", False, "Ebook course settlement not mentioned in revenue relationship. Cannot proceed.")
-                    LIVE_CLASSansaction_base_price += revenue_relationship_breakdown[os.getenv('EBOOK_COURSE_PACK_TYPE')][os.getenv('EBOOK_COURSE_DEFAULT_VALIDITY')]
+                    overall_transaction_base_price += revenue_relationship_breakdown[os.getenv('EBOOK_COURSE_PACK_TYPE')][os.getenv('EBOOK_COURSE_DEFAULT_VALIDITY')]
                 if lcco_id:
                     if os.getenv('LIVE_CLASS_COURSE_DEFAULT_VALIDITY') not in revenue_relationship_breakdown.get(os.getenv('LIVE_CLASS_COURSE_PACK_TYPE'), dict()):
                         return self.write_api_response("", False, "Live class course settlement not mentioned in revenue relationship. Cannot proceed.")
