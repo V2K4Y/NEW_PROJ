@@ -9,6 +9,7 @@ import Articles from './articles/Articles';
 import BottomNavigation from './bottom_navigation/BottomNavigation';
 import { egAPICall, BASE_URL, IPHONE_HOME_URL } from '../Constant';
 import $ from 'jquery';
+import { Loader } from '../general_components/loader/Loader';
 
 export class L2Page extends Component {
     constructor(props) {
@@ -23,7 +24,8 @@ export class L2Page extends Component {
             },
             offer_banner_data: [],
             lang_data: {},
-            iframe_url: null
+            iframe_url: null,
+            api_call_data_loading: false,
         }
         this.last_active_tab = 0;
 
@@ -102,7 +104,10 @@ export class L2Page extends Component {
             l3_ds["L4"] = l3_details_ds;
         }
         let l3_cards_ui_ds = this.getCardsUIDSFromL2DetailsDS(l2_details_ds);
-        this.setState({ l3_insight: l3_cards_ui_ds });
+        this.setState({
+            l3_insight: l3_cards_ui_ds,
+            api_call_data_loading: false // Disabling loading on completing API call for progress cards.
+        });
     }
 
     async updateQuizzesCard(l2_details_ds) {
@@ -148,6 +153,9 @@ export class L2Page extends Component {
             l2_name: l2_name
         }, () => {
             if (this.state.show) {
+                // Enabling loader
+                this.setState({ api_call_data_loading: true });
+                
                 // API call Tests and Quizzes
                 this.apiCallForQuizAndTests(this.state.l2_id);
 
@@ -169,6 +177,7 @@ export class L2Page extends Component {
     render() {
         return (
             <div className="container-fluid">
+                {this.state.api_call_data_loading ? <Loader /> : null}
                 <Modal show={this.state.show} fullscreen={true} onHide={() => this.toggleModal}>
                     <Header l2_name={this.state.l2_name} />
                     <Modal.Body className={styles.modal_body_padding}>
@@ -179,7 +188,7 @@ export class L2Page extends Component {
                             <Articles l2_name={this.state.l2_name} l2_id={this.state.l2_id} />
                         </div>
                         <div ref={this.bottom_navigation_tabs[1]} style={{ display: 'none' }}>
-                            <iframe src={this.state.iframe_url} title="iframe" style={{display:"block", width:"100%", height:"100vh"}} ></iframe>
+                            <iframe src={this.state.iframe_url} title="iframe" style={{ display: "block", width: "100%", height: "100vh" }} ></iframe>
                         </div>
                     </Modal.Body>
                     <BottomNavigation tabSwitchL2Page={(idx_tab) => { this.tabSwitch(idx_tab) }} ref={this.bottom_navigation_component} />
