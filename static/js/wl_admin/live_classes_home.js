@@ -4,6 +4,7 @@ const CONST_SEC = 1000;
 const CONST_MIN = CONST_SEC * 60;
 const CONST_HOUR = CONST_MIN * 60;
 const CONST_DAY = CONST_HOUR * 24;
+const SCREEN_WIDTH = Math.max(document.documentElement.clientWidth, window.innerWidth || 0);
 
 let VIDEO_PLAYER_INSTANCE = null;
 let TEMP_DROPBOX_UPLOAD_CONFIG = null;
@@ -24,6 +25,10 @@ function init() {
         updateLanguage(lang_map);
     });
     $("input[name=start_date], input[name=end_date]").prop('min', `${new Date().toISOString().split('T')[0]}`);
+    if(SCREEN_WIDTH >= 768) {
+        // We explicitly need to make the modal width 80% for WebView
+        $("#modal_existing_classes_in_selected_course .modal-lg").css("max-width", "80%");
+    }
 }
 
 function showScheduleNewClassCard() {
@@ -311,8 +316,7 @@ function playLiveClassRecordedVideo(html_play_button_node, live_class_schedule_i
         });
         // If its being opened in mobile view ("xs" and "sm"), then enable video in full screen because the modal doesn't scales properly in mobile view
         // Also it makes more sense to open video in full screen mobile view compared to desktop view
-        const screen_width = Math.max(document.documentElement.clientWidth, window.innerWidth || 0);
-        if(screen_width <= 768) {
+        if(SCREEN_WIDTH <= 768) {
             // We need to explicitly make the modal width 100% otherwise full-screen doesn't occupies the full-width inside Android WebView
             $("#video_player_modal .modal-dialog").css("max-width", "100%");
             // Trigger full-screen by default
