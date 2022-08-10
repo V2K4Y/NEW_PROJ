@@ -3131,7 +3131,7 @@ class UserProfileHandler(BaseHandler):
             if version == '2':
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
-                        SELECT EPT.txnid AS txnid, EPT.amount AS price, EPT.date_created as purchased_date, EEP.pack_name AS pack_name, EEP.validity AS validity, EEPWC.l5_test_count AS total_tests
+                        SELECT EPT.txnid AS txnid, EPT.amount AS price, EPT.date_created as purchased_date, COALESCE(EEPWC.pack_name, EEP.pack_name) AS pack_name, EEP.validity AS validity, EEPWC.l5_test_count AS total_tests
                         FROM eg_%s_payment_transactions AS EPT
                         INNER JOIN eg_exam_packages AS EEP ON EEP.ID = EPT.package_id
                         INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.ID = EEP.ID
@@ -3148,7 +3148,7 @@ class UserProfileHandler(BaseHandler):
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
                         SELECT EPT.txnid AS txnid, EPT.amount::FLOAT AS total_price, EPT.date_created::TEXT as purchased_date, EPT.extra_order_data,
-                            EPT.package_id, EEP.pack_name AS pack_name, EEP.validity::INTEGER AS validity, EEPWC.l5_test_count AS total_tests,
+                            EPT.package_id, COALESCE(EEPWC.pack_name, EEP.pack_name) AS pack_name, EEP.validity::INTEGER AS validity, EEPWC.l5_test_count AS total_tests,
                             EPT.book_id, EBD.book_title, EPT.order_status_book_history, EBD.all_img_links,
                             EPT.pi_package_id, PIP.pi_sessions_count,
                             EPT.video_course_id, VC.course_name AS video_course_name, VC.course_logo_mobile AS video_course_mobile_image,
