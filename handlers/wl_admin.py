@@ -11492,7 +11492,7 @@ class CustomizeWebPages(BaseHandler):
                     if key == 'background':
                         val = [self.get_body_argument('masthead_background_shade1'), self.get_body_argument('masthead_background_shade2')]
                     elif key == 'usm_cceg':
-                        val = round((self.settings['homepage_masthead_users_count']*float(val))/100)
+                        val = round((self.settings['homepage_masthead_users_count']*float(self.get_body_argument('%s_%s' % (sub_action, key))))/100)
                     else:
                         val = self.get_body_argument('%s_%s' % (sub_action, key))
                     data[key] = val
