@@ -1068,6 +1068,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *all_l2_packages
             ]
         },
+        # portal.myjobtrainer.com
+        1158 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
         # coursenet.org
         1168 : {
             'allow_only_owned_packs': False,
