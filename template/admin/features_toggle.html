@@ -175,8 +175,13 @@ function submitAllowedLiveClassesCount(obj){
     let live_classes_count = 0;
     if (obj.checked){
         live_classes_count = prompt("Enter the parallel live classes count: ");
+        // Checking if anyone press the cancel button of prompt box.
+        if (live_classes_count === null) {
+            obj.checked = false;
+            return;
+        }
     }
-    if (!isNaN(live_classes_count)) {
+    if (!isNaN(live_classes_count) && live_classes_count !== '') {
         obj.value = live_classes_count;
         submitForm(obj, true, true);
     } else {
