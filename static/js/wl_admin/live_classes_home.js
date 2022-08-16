@@ -230,7 +230,7 @@ function openLiveClass(opening_prescheduled = false, live_class_schedule_id = nu
     });
 }
 
-function scheduleForLaterSubmitBtnHandler(btn_node, course_id) {
+function scheduleForLaterSubmitBtnHandler(btn_node, course_id, encoded_course_name) {
     let form_node = $("#card_live_classes form");
     if (!form_node[0].checkValidity()) {
         form_node.find(':submit').click();
@@ -273,7 +273,7 @@ function scheduleForLaterSubmitBtnHandler(btn_node, course_id) {
             if (form_node.find("input[name='checkbox_enable_recording']").is(':checked')) {
                 form_node.find("input[name='checkbox_enable_recording']").click();
             }
-            showAndScheduleLiveClasses(btn_node, course_id, '', 1, false);
+            showAndScheduleLiveClasses(btn_node, course_id, encoded_course_name, 1, false);
         } else {
             alert(resp.msg);
         }
@@ -792,7 +792,7 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                     </td>
                     <td>
                         <!-- We have given mb-1 to each button because when screen is small and alignemnet becomes vertical, then their boundaries overlap -->
-                        <button class="btn btn-sm btn-primary mb-1" type="button" onclick="showAndScheduleLiveClasses(this, ${row[0]}, '${row[1]}', 1)" data-toggle="tooltip" data-placement="top" data-original-title="Show and schedule classes in course" style="width:100%">
+                        <button class="btn btn-sm btn-primary mb-1" type="button" onclick="showAndScheduleLiveClasses(this, ${row[0]}, '${encodeDataToString(row[1])}', 1)" data-toggle="tooltip" data-placement="top" data-original-title="Show and schedule classes in course" style="width:100%">
                             <span>Details</span>
                         </button>
                         <br>
@@ -1163,12 +1163,13 @@ function playRecordedVideo(html_play_button_node, course_id, encoded_video_name)
     }
 }
 
-function showAndScheduleLiveClasses(element, course_id, course_name, page_id, show_modal=true) {
+function showAndScheduleLiveClasses(element, course_id, encoded_course_name, page_id, show_modal=true) {
     if (show_modal) {
         $("input[name=schedule_date]").val('');
         $('#modal_existing_classes_in_selected_course').modal('show');
         $(element).prop('disabled', true).tooltip("hide"); ;
     }
+    let course_name = decodeStringToObject(encoded_course_name);
     let url = "/wl_admin/live_classes";
     let request_ds = {
         action: 'get_scheduled_classes_data',
@@ -1177,7 +1178,7 @@ function showAndScheduleLiveClasses(element, course_id, course_name, page_id, sh
     }
     $.post(url, request_ds, function (response) {
         if (response.status) {
-            $('#card_live_classes .card-footer button').attr('onclick', `scheduleForLaterSubmitBtnHandler(this, ${course_id})`);
+            $('#card_live_classes .card-footer button').attr('onclick', `scheduleForLaterSubmitBtnHandler(this, ${course_id}, '${encoded_course_name}')`);
             let subject_node = $('select[name=subject_id]');
             let json_data = response.result.data;
             let course_start_date = json_data.course_start_date.split(" ")[0];
@@ -1212,7 +1213,7 @@ function showAndScheduleLiveClasses(element, course_id, course_name, page_id, sh
                             pagination_html += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
                         } else {
                             pagination_html += `
-                                <li onclick="showAndScheduleLiveClasses(this, ${course_id}, '', ${data}, ${false});" class="page-item ${(page_id == data) ? 'active' : ''}">
+                                <li onclick="showAndScheduleLiveClasses(this, ${course_id}, '${encodeDataToString(course_name)}', ${data}, ${false});" class="page-item ${(page_id == data) ? 'active' : ''}">
                                     <a class="page-link">${data}</a>
                                 </li>`;
                             $('#card_scheduled_classes .card-footer').show();
@@ -1240,6 +1241,11 @@ function showAndScheduleLiveClasses(element, course_id, course_name, page_id, sh
             $('[data-toggle="tooltip"]').on('click', function () {                  // Hide the tooltip once the user has clicked on it. This is needed because once the user has clicks, a file-upload window opens, and the tooltip remains visible during that period, which doesn't looks good.
                 $(this).tooltip('hide');
             });
+            window.onfocus = function () {
+                if ($('#modal_existing_classes_in_selected_course').is(':visible')) {
+                    showAndScheduleLiveClasses(element, course_id, encodeDataToString(course_name), page_id, false);
+                }
+            };
         } else {
             alert(response.msg);
         }
