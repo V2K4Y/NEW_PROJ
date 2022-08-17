@@ -59,6 +59,9 @@
 	<div ng-show="ajaxLoading" class="update_loading update_loadings">
 		<center style="margin-top: 0%;"><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
 	</div>
+	<div ng-show="ajaxLoading" ng-if="cookie_for_iPhone" class="update_loading update_loadings_iPhone">
+		<center style="margin-top: 0%;"><img src="{{ static_url('images/gif/iPhone_loading.gif') }}" /></center>
+	</div>
 	<div class="container usrMT_widthD">
 		<div class="row">
 			<div class="col-xs-12 col-sm-3 col-md-3 usrMT_leftSide_Bar">
