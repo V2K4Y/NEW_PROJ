@@ -110,30 +110,12 @@
 
                                 //push date only if it is a valid date.
                                 // ca_item.push(isFinite(date.getDate()) ? date.getDate() : '');
-                                var hold=item[1].split('-')[1];
-                                hold = hold.trim();    // remove whitespace from the beginning and end
-                                hold=hold.split(' ');
-                                var update_date="";
-                                var overflow=hold.includes("&");
-                                if(overflow)
-                                {
-                                      update_date=hold[1]+' '+hold[2]+' '+hold[3];
-                                }
-                                else
-                                {
-                                  update_date=hold[1];
-                                }
+                                let update_date = item[3].split('-')[2];
                                 ca_item.push(update_date);
+
                                 //get casual time diff betwenn today and the day article was posted.
                                 ca_item.push(toCasualTimeDiff(date));
                                 ca_item.push(`current_affair/${item[0]}`);
-                                if (overflow)
-                                {
-                                  ca_item.push(1);
-                                }
-                                else {
-                                  ca_item.push(0);
-                                }
                                 ca_array.push(ca_item);
                             })
                             $('#loading-cards').remove();

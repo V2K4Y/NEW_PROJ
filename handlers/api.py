@@ -7328,11 +7328,11 @@ class CurrentAffairs(BaseHandler):
             }
 
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT COUNT(1) OVER() AS total_count, ID, title_1, date_created::TEXT FROM eg_current_affairs ORDER BY target_date DESC OFFSET $1 LIMIT $2;"
+                q = "SELECT COUNT(1) OVER() AS total_count, ID, title_1, date_created::TEXT, target_date::TEXT FROM eg_current_affairs ORDER BY target_date DESC OFFSET $1 LIMIT $2;"
                 res = await connection.fetch(q, offset, max_row_per_page)
             if res:
                 response_ds['total_count'] = res[0]['total_count']
-                response_ds['data'] = [ [_['id'], _['title_1'], _['date_created']] for _ in res ]
+                response_ds['data'] = [ [_['id'], _['title_1'], _['date_created'], _['target_date']] for _ in res ]
 
             return self.write_api_response(response_ds)
 
