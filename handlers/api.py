@@ -28,18 +28,21 @@ from oauth2client.service_account import ServiceAccountCredentials
 from .sso_utils import autoLoginSignupSSO
 
 
-async def L1Details(pool, eg_hosttable_prefix, L0_id):
+async def L1Details(pool, eg_hosttable_prefix, L0_id, x_device_auth_mech):
+    q_args = "LL2.show_exam_on_web"
+    if x_device_auth_mech != 'header_based':
+        q_args = "LL2.show_exam_on_android"
     async with pool.acquire() as connection:
         q = '''
             SELECT L1.ID, COALESCE(LL1.exam_name, L1.exam_name) AS exam_name
             FROM eg_exams AS L1
             INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
             INNER JOIN eg_%s_exam_subscription AS LL1 ON LL1.ID = L1.ID
-            INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
+            INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID AND %s
             WHERE L1.level = 1 AND L1.parent_id = $1
             GROUP BY L1.ID, LL1.ID
             ORDER BY LL1.popularity, L1.exam_name;
-            ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
+            ''' % (eg_hosttable_prefix, eg_hosttable_prefix, q_args)
         L1_res = await connection.fetch(q, L0_id)
 
     L1 = [{
@@ -51,7 +54,7 @@ async def L1Details(pool, eg_hosttable_prefix, L0_id):
     return L1
 
 
-async def L2Details(pool, eg_hosttable_prefix, current_user, L1_id, L2_ids=None):
+async def L2Details(pool, eg_hosttable_prefix, current_user, L1_id, L2_ids=None, x_device_auth_mech=False):
     privilage_clent_id = int(getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID'))
     allowed_origin_wl_ids = [privilage_clent_id, eg_hosttable_prefix]
     allowed_visiblity = [9]
@@ -61,6 +64,9 @@ async def L2Details(pool, eg_hosttable_prefix, current_user, L1_id, L2_ids=None)
         show_in_review_tests = await connection.fetchval(q, 'ft_show_in_review_tests', eg_hosttable_prefix)
     if show_in_review_tests or (eg_hosttable_prefix == privilage_clent_id and current_user in allowed_users_for_published_and_review):
         allowed_visiblity.append(7)
+    q_args = "LL2.show_exam_on_web"
+    if x_device_auth_mech != 'header_based':
+        q_args = "LL2.show_exam_on_android"
     async with pool.acquire() as connection:
         if L2_ids is None:
             q = 'SELECT ID, exam_name FROM eg_exams WHERE level=2 AND parent_id=$1;'
@@ -73,7 +79,7 @@ async def L2Details(pool, eg_hosttable_prefix, current_user, L1_id, L2_ids=None)
         q = '''
             SELECT L2.ID, COALESCE(LL2.exam_name, L2.exam_name) AS exam_name, L2.image_url, COUNT(ETM.ID) AS total_tests_count
             FROM eg_exams AS L2
-            INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
+            INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID AND %s
             LEFT JOIN eg_sections AS L4 ON L4.exam_id = L2.ID
             LEFT JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
             LEFT JOIN eg_tests AS ET ON ET.section_ID = LL4.ID
@@ -81,7 +87,7 @@ async def L2Details(pool, eg_hosttable_prefix, current_user, L1_id, L2_ids=None)
             WHERE L2.ID = ANY($3::INT[])
             GROUP BY L2.ID, LL2.ID
             ORDER BY LL2.popularity;
-            ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
+            ''' % (eg_hosttable_prefix, q_args, eg_hosttable_prefix)
         res = await connection.fetch(q, allowed_visiblity, allowed_origin_wl_ids, L2_ids)
 
     # Preparing data in standard L2 format
@@ -503,6 +509,9 @@ async def fetchQuestionsByQuestionsTopicId(pool, l2_id, l3_id, difficulty_level,
 
 class EC_L0(BaseHandler):
     async def get(self):
+        q_args = "show_exam_on_web"
+        if self.x_device_auth_mech != 'header_based':
+            q_args = "show_exam_on_android"
         async with self.settings['pool'].acquire() as connection:
             q = '''
                 SELECT EES.ID, COALESCE(EES.exam_name, EE.exam_name) AS exam_name, EE.image_url
@@ -514,10 +523,10 @@ class EC_L0(BaseHandler):
             res = await connection.fetch(q)
             q = '''
                 SELECT x1.total_exams, x2.total_tests, x3.total_users FROM
-                    (SELECT COUNT(1) AS total_exams FROM eg_%s_exam_subscription WHERE level=2) AS x1,
+                    (SELECT COUNT(1) AS total_exams FROM eg_%s_exam_subscription WHERE level=2 AND %s) AS x1,
                     (SELECT COUNT(1) AS total_tests FROM eg_tests AS ET INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID=ET.section_id) AS x2,
                     (SELECT reltuples::bigint AS total_users FROM pg_class where relname='eg_%s_users') AS x3;
-                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                ''' % (self.eg_hosttable_prefix, q_args, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
             stats = await connection.fetchrow(q)
 
 
@@ -553,7 +562,7 @@ class EC_L0(BaseHandler):
             })
 
         if data['L0']:
-            data['L0'][0]['L1'] = await L1Details(self.settings['pool'], self.eg_hosttable_prefix, res[0]['id'])
+            data['L0'][0]['L1'] = await L1Details(self.settings['pool'], self.eg_hosttable_prefix, res[0]['id'], self.x_device_auth_mech)
         self.write_api_response(data)
 
 
@@ -562,13 +571,13 @@ class EC_L1(BaseHandler):
         if not L0_id.isdigit():
             return self.write_api_response("", False, "Invalid Value")
         # Lists are not converted into json for security purpose. Hence writing for exclusive cases.
-        data = await L1Details(self.settings['pool'], self.eg_hosttable_prefix, int(L0_id))
+        data = await L1Details(self.settings['pool'], self.eg_hosttable_prefix, int(L0_id), self.x_device_auth_mech)
         self.write_api_response(data)
 
 
 class EC_L2(BaseHandler):
     async def get(self, L1_id):
-        data = await L2Details(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, int(L1_id))
+        data = await L2Details(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, int(L1_id), x_device_auth_mech=self.x_device_auth_mech)
         self.write_api_response(data)
 
 
@@ -2597,7 +2606,7 @@ class PackageInfoByTransaction(BaseHandler):
         # L2_details = [['L2_name', 'L2_url', total_tests], [...], ...]
         if rem_timedelta.total_seconds() > 0:
             L2_ids = [r['l2_id'] for r in res]
-            L2_details = await L2Details(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, L1_id=None, L2_ids=L2_ids)
+            L2_details = await L2Details(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, L1_id=None, L2_ids=L2_ids, x_device_auth_mech=self.x_device_auth_mech)
         else:
             L2_details = []
 

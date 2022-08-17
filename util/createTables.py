@@ -462,6 +462,10 @@ For local client subscriptions
 • exam_name
     This stores the exams name.
     this exam name will be used by the clients if exam name is not present thenwill be taken from the global table means eg_exams
+• show_exam_on_web
+    Holds the boolean value to show blank page or 404 error on web (Hide when count of tests is 0).
+• show_exam_on_android
+    Holds the boolean value to show l2 page only when data is available (Hide when count of tests, PI, books, video course, e-book course and live class course is 0).
 '''
 
 eg_exam_subscription = '''
@@ -471,6 +475,8 @@ CREATE TABLE eg_%s_exam_subscription (
     popularity INTEGER NOT NULL DEFAULT 0,
     exam_name VARCHAR(255) DEFAULT NULL,
     image_url VARCHAR(255) DEFAULT NULL,
+    show_exam_on_web BOOLEAN DEFAULT NULL,
+    show_exam_on_android BOOLEAN DEFAULT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (ID) REFERENCES eg_exams(ID)
 );
