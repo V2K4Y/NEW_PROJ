@@ -2364,6 +2364,11 @@ Currently below are the defined feature keys:
     • ft_exam_calendar
         Idea:
             Presence of this key in this table would allow client to  enable or disable the exam calendar at portal.
+
+    • ft_allow_video_course
+        Idea:
+            Presence of this key in this table would allow client to enable or disable video course feature.
+            Value 1 represents client belongs to Gibbon For coaching and 2 represents client belongs to Gibbon For School
 '''
 eg_whitelabel_client_features = '''
 CREATE TABLE eg_whitelabel_client_features (

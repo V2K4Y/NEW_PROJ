@@ -76,6 +76,7 @@ function getWCtable(page_id=1, text=null) {
                 <th>Refer And Earn</th>
                 <th>Allow E-Library</th>
                 <th>Show Exam Calendar</th>
+                <th>Allow Video Course</th>
                 <!--<th>Allow Test Report PDF Download</th>-->
             </tr>
             `;
@@ -117,6 +118,7 @@ function getWCtable(page_id=1, text=null) {
                         <td><input type="checkbox" name="ft_refer_and_earn" onclick="submitForm(this, true, true)" ${'ft_refer_and_earn' in dt[10] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_allow_e_library" onclick="submitForm(this, true, true)" ${'ft_allow_e_library' in dt[10] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_exam_calendar" onclick="submitForm(this, true, true)" ${'ft_exam_calendar' in dt[10] ? 'checked':''}></td>
+                        <td><input type="checkbox" name="ft_allow_video_course" onclick="submitVideoCourseCode(this)" ${'ft_allow_video_course' in dt[10] ? 'checked':''}></td>
                         <!--<td><input type="checkbox" name="ft_allow_test_report_pdf" onclick="submitForm(this, true, true)" ${'ft_allow_test_report_pdf' in dt[10] ? 'checked':''}></td>-->
                     </tr>`;
             });
@@ -197,7 +199,7 @@ function submitForm(obj, new_feature=false, allow_opposite=false) {
         data = {'wc_id': wc_id, 'feature': feature};
         action = 'update_old_feature';
         if (new_feature) {
-            if (feature === 'ft_allow_live_classes'){
+            if (feature === 'ft_allow_live_classes' || feature === 'ft_allow_video_course') {
                 data.feature_value = `${obj.value}`;
             }
             if ($(obj).prop('checked')) {
@@ -224,6 +226,26 @@ function submitForm(obj, new_feature=false, allow_opposite=false) {
     } else {
         $(obj).prop("checked", !$(obj).prop("checked"));
     }
+}
+
+function submitVideoCourseCode(obj) {
+    let video_course_code = 0;
+    if (obj.checked) {
+        video_course_code = prompt("Please enter \n1: Gibbon for coaching \n2: Gibbon For School");
+        if (video_course_code) {
+            if (video_course_code === '1' || video_course_code === '2') {
+                obj.value = video_course_code;
+                submitForm(obj, true, true);
+            } else {
+                alert("Enter valid number");
+                submitVideoCourseCode(obj);
+            } 
+        } else {
+            obj.checked = false;
+        }
+    }  else {
+        submitForm(obj, true, true);
+    } 
 }
 
 </script>

@@ -28,7 +28,7 @@ function updateFeaturesVisibilityInMenuBasedOnStatus() {
         } else {
             $('#li_live_classes').remove();
         }
-        if(api_response_data['ft_allow_live_class_recording']) {
+        if(api_response_data['ft_allow_video_course']) {
             $('#li_courses, #li_recorded_classes').show();
         } else {
             $('#li_recorded_classes').remove();
