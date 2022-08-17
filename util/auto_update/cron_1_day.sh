@@ -18,6 +18,7 @@ python ../single_run_script_changes/userSignupIntentUpdateSchema.py >> /home/ubu
 python autoUpdateAllQcCompletedInEgTestMetaTable.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
 python autoUpdateCheckCapLimit.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
 python autoUpdateBookSaleStatus.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
+python autoUpdateTotalCountOfPackagesAndCourses.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
 
 cd "google_play"
 python autoUpdateAppInstallsInsight.py >> /home/ubuntu/public_html/wl_shaman/cron_log.log 2>&1
