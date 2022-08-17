@@ -3988,11 +3988,11 @@ div.our-partners > a > span {
       background: #066ef3;
       color: #fff;
       border-radius: 50%;
-      height: 23px;
-      width: 23px;
-      line-height: 24px;
+      height: 30px;
+      width: 30px;
+      line-height: 30px;
       text-align: center;
-      font-size: 12px;
+      font-size: 15px;
   }
   .TsH_rgtMenu_link > li {
       font-size: 16px;
@@ -4190,6 +4190,7 @@ div.our-partners > a > span {
   
   
   .TsH_rgtMenu_link > li > a {
+      font-size: 0.9vw;  
       display: inline-block;
       padding: 4px 10px 5px 10px;
       display: table-cell;
@@ -4747,4 +4748,17 @@ div.our-partners > a > span {
     line-height: 24px;
     text-align: center;
     font-size: 12px;
+}
+
+.tooltip-inner {
+    max-width: none;
+    white-space: nowrap;
+    font-size: 0.75vw;
+    filter: invert(0);
+    background-color: rgb(151, 148, 148);
+}
+
+.tooltip.bottom .tooltip-arrow {
+    border-bottom-color: rgb(151, 148, 148);
+    filter: invert(0);
 }
