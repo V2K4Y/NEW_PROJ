@@ -114,7 +114,7 @@ const DesktopSolutionCards = (props) => {
 DesktopSolutionCards.defaultProps = {
     heading_6: "Go Live in 30 Minutes",
     content_6: "Be ready with your marketing collateral as it takes only 30 mins to go live with Gibbon.",
-    content_1: "Get Ready-made content of 1500+ exams with robust technology &  dedicated support.",
+    content_1: "Get Ready-made content of 1400+ exams with robust technology &  dedicated support.",
     content_3: "Conduct tests like scholarships, All India Tests and others; through our  LIVE Proctoring Feature.",
     content_5: "Scale up your Online Educational Academy exponentially by reaching out to the mass audience even while you sleep!",
     image_6: "scroller6_1.png",
