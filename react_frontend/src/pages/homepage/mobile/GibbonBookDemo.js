@@ -60,7 +60,7 @@ const images = importAll(require.context('../../../assets', false, /\.(png|jpe?g
 const TEXT_IMAGE_CHANGE_GROUP = [
     ["Get Free Tech + Content + Support", "card_1", images['mobile_book_demo_1.jpg'].default, "#card_1", <MdSupportAgent />],
     ["Your Own Website & Android App", "card_2", images['mobile_book_demo_2.jpg'].default, "#card_2", <MdDevices />],
-    ["Get Content for 1500+ Exams", "card_3", images['mobile_book_demo_3.jpg'].default, "#card_3", <CgNotes />],
+    ["Get Content for 1400+ Exams", "card_3", images['mobile_book_demo_3.jpg'].default, "#card_3", <CgNotes />],
     [<>{"Record live"}<br />{"classes"}<br /></>, "card_4", images['mobile_book_demo_4.jpg'].default, "#card_4", <FiVideo />],
 ]
 
