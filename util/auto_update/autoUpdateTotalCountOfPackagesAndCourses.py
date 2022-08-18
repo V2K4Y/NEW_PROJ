@@ -63,6 +63,7 @@ async def main():
 
                 if db_result_packages_or_courses_count is not None:
                     updated_data = list()
+                    empty_exams_id_list = list()
                     for data in db_result_packages_or_courses_count:
                         show_exam_on_web = None
                         show_exam_on_android = None
@@ -74,6 +75,8 @@ async def main():
                             show_exam_on_android = True    # We are showing exam in android if any of package or course added in that exam
                             if data['count_tests'] != 0:
                                 show_exam_on_web = True    # We are showing exam in web only when test is added to that exam
+                        else:
+                            empty_exams_id_list.append(data['id'])
                         updated_data.append([data['id'], show_exam_on_web, show_exam_on_android])
 
                     q = '''
@@ -82,7 +85,13 @@ async def main():
                         WHERE ID = $1;
                         ''' % client['id']
                     await connection.executemany(q, updated_data)
-                    print(">>> Updated packages and courses count for %s." % client['domain'])
+
+                    if len(empty_exams_id_list):
+                        # Removing empty exams from subscription table
+                        q = "DELETE FROM eg_%s_exam_subscription WHERE ID = ANY($1::INT[]);" % client['id']
+                        await connection.execute(q, empty_exams_id_list)
+
+                    print(">>> Updated exam visibility for %s." % client['domain'])
 
             # Update the cron last run date
             q = "INSERT INTO eg_cron_services_log (cron_id, date_created) VALUES ($1, $2);"
