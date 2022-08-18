@@ -66,22 +66,21 @@ async def main():
                     empty_exams_id_list = list()
                     for data in db_result_packages_or_courses_count:
                         show_exam_on_web = None
-                        show_exam_on_android = None
                         exam_wise_product_count = [data['count_tests'], data['count_video_courses'], data['count_ebook_courses'], data['count_live_class_courses']]
                         # Checking priviledge client as we don not provide Books and PI to clients
                         if client['id'] == whitelabel_priviledge_client_id:
                             exam_wise_product_count.extend([data['count_books'], data['count_pi']])
-                        if (any(exam_wise_product_count)):
-                            show_exam_on_android = True    # We are showing exam in android if any of package or course added in that exam
-                            if data['count_tests'] != 0:
-                                show_exam_on_web = True    # We are showing exam in web only when test is added to that exam
-                        else:
+
+                        if data['count_tests'] != 0:
+                            show_exam_on_web = True    # We are showing exam in web only when test is added to that exam
+                        elif (not any(exam_wise_product_count)):
+                            # Checking exams having 0 product count
                             empty_exams_id_list.append(data['id'])
-                        updated_data.append([data['id'], show_exam_on_web, show_exam_on_android])
+                        updated_data.append([data['id'], show_exam_on_web])
 
                     q = '''
                         UPDATE eg_%s_exam_subscription
-                        SET show_exam_on_web = $2, show_exam_on_android = $3
+                        SET show_exam_on_web = $2
                         WHERE ID = $1;
                         ''' % client['id']
                     await connection.executemany(q, updated_data)
