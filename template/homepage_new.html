@@ -257,7 +257,7 @@
 						</div>
 					</div>
 					<div class="col-xs-6 col-sm-4 col-md-4" ng-if="showTestseriesCard()">
-						<div class="Nhm_explore exp-cards test-series-card">
+						<div class="Nhm_explore exp-cards test-series-card" ng-click="exploreYourExamMoengageEvent($event);">
 							<img class="sec-card-icon" src="/static/images/mobile_homepage/test-gradient-eg.svg">
 							<h4 class="text-eg-red" ng-bind='vernacularStaticTextContent["block_1_sub_headings"][1]'></h4>
 							<p ng-bind='vernacularStaticTextContent["block_1_sub_heading_meta_text"][1]'></p>
@@ -296,7 +296,7 @@
 			</div>
 		</div>
 		{% end %}
-		<div ng-if="ft_homepage_exam_vertical_data && allExamsData.length > 0" class="Nhm_examList">
+		<div ng-if="ft_homepage_exam_vertical_data && allExamsData.length > 0" id="explore_your_exam" class="Nhm_examList">
 			<div class="container">
 				<div class="row">
 					<div class="col-xs-12 col-sm-12 col-md-12">
@@ -338,7 +338,7 @@
 				</div>
 			</div>
 		</div>
-		<div ng-if="!ft_homepage_exam_vertical_data && allExamsData.length > 0" class="Nhm_examList">
+		<div ng-if="!ft_homepage_exam_vertical_data && allExamsData.length > 0" id="explore_your_exam" class="Nhm_examList">
 			<div class="container">
 				<div class="row">
 					<div class="col-xs-12 col-sm-12 col-md-12">

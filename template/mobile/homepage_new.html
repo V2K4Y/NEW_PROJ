@@ -266,7 +266,7 @@
 						</div>
 					</div>
 					<div class="cards-list-cnt" ng-if="!client_configurations.demo_multitutor">
-						<div class="col-xs-12 col-md-4  Nw_sec-card-cnt" ng-if="showTestseriesCard()">
+						<div class="col-xs-12 col-md-4  Nw_sec-card-cnt" ng-if="showTestseriesCard()" ng-click="exploreYourExamMoengageEvent($event);">
 							<a class="Nw_sec-card text-center ts-card" href="">
 								<div class="row">
 									<div class="col-xs-2">
@@ -340,7 +340,7 @@
 				</div>
 				{% end %}
 
-				<div class="row" ng-if="allExamsData.length > 0">
+				<div id="explore_your_exam" class="row" ng-if="allExamsData.length > 0">
 					<div class="col-xs-12 col-sm-12 scrollTstSeries">
 						<h4 class="text-center Nw_mbH-heading" ng-bind='vernacularStaticTextContent["block_3_heading_text"]'></h4>
 						<div class="NwH-bottomLine"></div>
