@@ -1107,6 +1107,16 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'package_owned_ranges': [
                 *all_l2_packages
             ]
+        },
+        # testseries.listyaan.com
+        1319 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *mega_packages,
+                *all_l0_packages,
+                *all_l2_packages
+            ]
         }
     }
 
