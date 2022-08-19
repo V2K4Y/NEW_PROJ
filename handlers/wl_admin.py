@@ -5978,7 +5978,6 @@ class ajaxOffers(BaseHandler):
 
 
 class ajaxCurrentAffairs(BaseHandler):
-    @privdomainauthenticated
     @userLevel6
     async def get(self):
         action = self.get_argument('action', None)
@@ -5992,51 +5991,73 @@ class ajaxCurrentAffairs(BaseHandler):
             optional_q, optional_q_args = [], []
             # CASE: Date
             if from_date:
-                q = 'target_date >= $%s' % str(len(optional_q)+1)
+                q = 'target_date >= $%s' % str(len(optional_q)+2)
                 from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
                 optional_q.append(q); optional_q_args.append(from_date)
             if to_date:
-                q = 'target_date <= $%s' % str(len(optional_q)+1)
+                q = 'target_date <= $%s' % str(len(optional_q)+2)
                 to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
                 optional_q.append(q); optional_q_args.append(to_date)
             
             max_rows = 20
             offset = (page - 1) * max_rows
-            optional_q = 'WHERE %s' % ' AND '.join(optional_q) if optional_q else ''
+            optional_q = 'AND %s' % ' AND '.join(optional_q) if optional_q else ''
             async with self.settings['pool'].acquire() as connection:
                 q = """
                     SELECT id, title_1, title_2, content_1, content_2, target_date::TEXT, date_created::TEXT, COUNT(1) OVER() AS total_count
-                    FROM eg_current_affairs
+                    FROM eg_current_affairs WHERE origin_wl_id = $1 
                     %s
                     ORDER BY target_date DESC
                     LIMIT %s OFFSET %s;
                     """ % (optional_q, max_rows, offset)
-                res = await connection.fetch(q, *optional_q_args)
+                res = await connection.fetch(q, self.eg_hosttable_prefix, *optional_q_args)
+                client_preference_result = None
+                if page == 1:
+                    q = '''
+                        SELECT meta_value 
+                        FROM eg_whitelabel_client_features  
+                        WHERE client_id = $1 AND meta_key = $2;
+                    '''
+                    client_preference_result = await connection.fetchval(q, self.eg_hosttable_prefix, 'current_affair_preference')
             response_ds = {}
             response_ds["info"] = [[{'1': _['title_1'], '2': _['title_2']}, {'1': _['content_1'], '2': _['content_2']}, _['id'], _['target_date']] for _ in res]
             response_ds['count'] = res[0]['total_count'] if res else 0
+            response_ds['current_affair_preference'] = client_preference_result
             return self.write_api_response(response_ds)
 
-    @privdomainauthenticated
     @userLevel6
     async def post(self):
-        content = escape.json_decode(self.get_body_argument('content'))
-        # Check content data
-        if not content:
-            return self.write_api_response("", False, "content not found")
-        target_date = datetime.strptime(self.get_body_argument('target_date'), "%Y-%m-%d")
-        # Insert current affairs data and if editing is preformed then update the data
-        async with self.settings['pool'].acquire() as connection:
-            async with connection.transaction():
-                q = '''
-                    INSERT INTO eg_current_affairs(title_1, title_2, content_1, content_2, target_date, origin_wl_id) 
-                    VALUES($1, $2, $3, $4, $5, $6)
-                    ON CONFLICT(target_date) DO UPDATE
-                    SET title_1=$1, title_2=$2, content_1=$3, content_2=$4, target_date=$5, origin_wl_id=$6;
-                    '''
-                await connection.execute(q, content["1"]['title'], content["2"]['title'], escape.json_encode(content["1"]['desc']), escape.json_encode(content["2"]['desc']), target_date, self.eg_hosttable_prefix)
+        action = self.get_argument('action', None)
+        if action == 'set_current_affair_preference':
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        INSERT INTO eg_whitelabel_client_features (client_id, meta_key, meta_value)
+                        VALUES($1, $2, $3)
+                        ON CONFLICT(client_id, meta_key) DO UPDATE
+                        SET meta_value = $3;
+                        '''
+                    await connection.execute(q, self.eg_hosttable_prefix, "current_affair_preference", self.get_body_argument('preference'))
+            self.write_api_response(1)
 
-        self.write_api_response(1)
+        else:
+            content = escape.json_decode(self.get_body_argument('content'))
+            # Check content data
+            if not content:
+                return self.write_api_response("", False, "content not found")
+            target_date = datetime.strptime(self.get_body_argument('target_date'), "%Y-%m-%d")
+            # Insert current affairs data and if editing is preformed then update the data
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        INSERT INTO eg_current_affairs(title_1, title_2, content_1, content_2, target_date, origin_wl_id)
+                        VALUES($1, $2, $3, $4, $5, $6)
+                        ON CONFLICT(target_date) DO UPDATE
+                        SET title_1 = $1, title_2 = $2, content_1 = $3, content_2 = $4, target_date = $5, origin_wl_id = $6;
+                        '''
+                    await connection.execute(q, content["1"]['title'], content["2"]['title'], escape.json_encode(content["1"]['desc']), escape.json_encode(content["2"]['desc']), target_date, self.eg_hosttable_prefix)
+
+            self.write_api_response(1)
 
 
 class ajaxUpdateSiteInfo(BaseHandler):

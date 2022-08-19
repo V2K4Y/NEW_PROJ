@@ -41,6 +41,11 @@ function updateFeaturesVisibilityInMenuBasedOnStatus() {
         if (!$('#li_courses ul li').length) {
             $('#li_courses').remove();
         }
+        if(api_response_data['ft_show_news_and_current_affairs']) {
+            $('#li_current_affair').show();
+        } else {
+            $('#li_current_affair').remove();
+        }
     }
 
     // Because features are not bound to change frequently, we cache its response in a cookie and only query server after 10 minutes.
