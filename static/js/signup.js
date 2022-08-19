@@ -320,7 +320,8 @@
 			}
 			if ($scope.client_configurations.enable_testseries_collegedunia) {
 				custom_fields_data = {
-					city: $("select[name=city] option:selected").text()
+					city: $("select[name=city] option:selected").text(),
+					exam_category: $scope.exam_category
 				}
 				signup_data.custom_fields = custom_fields_data;
 			}
