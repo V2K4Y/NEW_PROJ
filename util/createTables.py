@@ -2199,6 +2199,12 @@ Optional key added in table:
         Used to save the URL of sitemap page.
     • show_whatsapp_contact
         Used to show whatsapp chat in nav bar instead of standard calling.
+    • current_affair_preference
+        Used to save client preference to show current affair content in client portal.
+        values are:
+        0 : Show priviledge client's content
+        1 : Show client's content
+        2 : Show both
 '''
 
 eg_whitelabel_client_meta = '''

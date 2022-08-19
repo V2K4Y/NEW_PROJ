@@ -52,6 +52,35 @@
 {% block main %}
 <div class="row justify-content-center">
     <div class="col-sm-12 col-md-11">
+        <div id="card_2">
+            <div class="card">
+                <div class="card-header">
+                    <div class="pull-left-md">
+                        <i class="fa fa-align-justify"></i> <strong>Current Affair Visibility</strong>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div>
+                        <form>
+                            <div class="row justify-content">
+                                <div class="col-sm-12 col-md-5" >
+                                    <input type="radio" onchange="setClientPreference();" required=""  name="preference" value="0">
+                                    <label for="0">Show Database Current Affairs</label><br>
+                                    <input type="radio" onchange="setClientPreference();" required=""  name="preference" value="1">
+                                    <label for="1">Show Owned Current Affairs</label><br>
+                                    <input type="radio" onchange="setClientPreference();" required="" name="preference" value="2">
+                                    <label for="2">Show Both</label><br>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row justify-content-center">
+    <div class="col-sm-12 col-md-11">
         <div id="gen_current_affairs" style="display: none;">
             <div class="card data_card">
                 <div class="card-header text-center" style="font-weight: bold;">

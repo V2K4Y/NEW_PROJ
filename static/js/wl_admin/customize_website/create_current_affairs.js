@@ -29,6 +29,8 @@ function listAllExistingCurrentAffairs(page_id=1, show_after_update=true) {
     $.getJSON(url, request_ds, function (resp) {
         let data_for_table = resp.result.data;
         let info = data_for_table['info'];
+        let client_preference = data_for_table['current_affair_preference'];
+        initializeClientPreference(client_preference);
         for (let idx in info) CURRENT_AFFAIRS_DATA[info[idx][2]] = info[idx][1];
         let html_table ="";
         if (info.length) {
@@ -176,6 +178,37 @@ function createNewCurrentAffairs() {
     $('#card_1').hide();
     $('#gen_current_affairs').fadeIn(1000);
     $("#target_date").datepicker({ dateFormat: 'dd-mm-yy'}).datepicker("setDate", new Date());    
+}
+
+function setClientPreference() {
+    if(confirm("Confirm ?")) {
+        let data = {"preference": $('input[name=preference]:radio:checked').val()};
+        let url = `/api/v1/wl_admin/ajax_current_affairs?action=set_current_affair_preference`;   
+        $.post(url, data).done((response) => {
+            if (response.status) {
+                generateAlert(true, "Preference Saved successfully");
+            }
+            else {
+                generateAlert(false, response.msg);
+            }
+        }).fail(() => {
+            generateAlert(false, "Somethinhg went wrong");
+        });
+    }
+}
+
+function initializeClientPreference(preference) {
+    if (preference != null) {
+        if (preference === '0') {
+            $('input[name=preference]')[0].checked=true;
+        } else if (preference === '1') {
+            $('input[name=preference]')[1].checked=true;
+        } else {
+            $('input[name=preference]')[2].checked=true;
+        }
+    } else {
+        $('input[name=preference]')[0].checked=true;
+    }
 }
 
 function addSlide(content_data=null) {
