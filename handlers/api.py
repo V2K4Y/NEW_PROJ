@@ -7781,6 +7781,7 @@ class GenericHandler(BaseHandler):
         elif action == 'get_client_meta':
             response_ds = {
                 'custom_header_color_code': None,
+                'custom_footer_color_code': None,
                 'homepage_masthead': None
             }
 
