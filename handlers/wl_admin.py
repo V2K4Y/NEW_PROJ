@@ -38,7 +38,7 @@ WEBSITE_CUSTOMIZATION_META_KEYS = {
         'masthead': ('tagline', 'background', 'usm_so', 'usm_cceg', 'show_actv_key', 'show_banner'),
         'card_slider_banner': ('title', 'descr'),
         'file_meta_keys': ('img'),
-        'custom_header': ('header_background_color')
+        'custom_header': ('header_background_color', 'footer_background_color')
     }
 }
 
@@ -11112,9 +11112,14 @@ class CustomizeWebPages(BaseHandler):
                         res = {'meta': res, 'eg_uc': self.settings['homepage_masthead_users_count']}
                 return self.write(res)
 
-            elif sub_action == 'header_background_color':
+            elif sub_action == 'background_color':
+                target = self.get_argument('target')
                 async with self.settings['pool'].acquire() as connection:
-                    q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id = $1 AND meta_key = 'custom_header_color_code';"
+                    q = '''
+                        SELECT meta_value 
+                        FROM eg_whitelabel_client_meta 
+                        WHERE client_id = $1 AND meta_key = 'custom_%s_color_code';
+                        ''' % target
                     color_code = await connection.fetchval(q, self.eg_hosttable_prefix)
                 return self.write_api_response(color_code)
 
@@ -11503,18 +11508,19 @@ class CustomizeWebPages(BaseHandler):
                         await connection.execute(q, escape.json_encode(data), self.eg_hosttable_prefix)
                 await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
 
-            elif sub_action == 'header_background_color':
+            elif sub_action == 'background_color':
                 #getting data from frontend
-                header_color = self.get_body_argument(sub_action)
+                target = self.get_argument('target')
+                color = self.get_body_argument('%s_background_color' % target)
                 # Update DB
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
                         q = '''
                             INSERT INTO eg_whitelabel_client_meta(client_id, meta_key, meta_value)
-                            VALUES($1, 'custom_header_color_code', $2)
-                            ON CONFLICT(client_id, meta_key) DO UPDATE SET meta_value = $2;
+                            VALUES($1, $2 , $3)
+                            ON CONFLICT(client_id, meta_key) DO UPDATE SET meta_value = $3;
                             '''
-                        await connection.execute(q, self.eg_hosttable_prefix, header_color)
+                        await connection.execute(q, self.eg_hosttable_prefix, 'custom_%s_color_code' % target, color)
                 await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
 
             elif sub_action == 'homepage_black_strip':

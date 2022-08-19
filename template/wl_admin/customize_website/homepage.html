@@ -106,14 +106,14 @@
                 <i class="fa fa-align-justify"></i>
                 <b>Customized Header</b>
             </div>
-            <form class="form-horizontal" action="" method="post" id="form_4">
+            <form class="form-horizontal" action="" method="post" id="form_4_header">
                 <div class="card-body">
                     <div class="form-group row">
                         <label class="col-md-3 col-form-label" for="header_background_color">Header Color</label>
                         <div class="col-md-9">
                             <div class="row">
                                 <div class="col-md-9">
-                                    <select class="form-control" id="header_background_color" name="header_background_color" onchange="preview_header_color();" required>
+                                    <select class="form-control" id="header_background_color" name="header_background_color" onchange="preview_color('header');" required>
                                         <option value="">Default</option>
                                         <option value="#000000">Background 1</option>
                                     </select>
@@ -127,11 +127,50 @@
                     </div>
                 </div>
                 <div class="card-footer">
-                    <button class="btn btn-sm btn-primary" id="submit_header_color" type="button" onclick="sendHeaderDetails();">
+                    <button class="btn btn-sm btn-primary" id="submit_header_color" type="button" onclick="sendColorDetails('header');">
                         <i class="fa fa-dot-circle-o"></i> Submit
                     </button>
                     <input type="submit" style="display: none;">
-                    <button class="btn btn-sm btn-danger" id="reset_header_color" type="button" onclick="resetHeaderDetails();">
+                    <button class="btn btn-sm btn-danger" id="reset_header_color" type="button" onclick="resetHeaderFooterBackgroundColor('header');">
+                        <i class="fa fa-ban"></i> Reset
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-md-10 col-sm-10" id="customized_footer_section">
+        <div class="card">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <b>Customized Footer</b>
+            </div>
+            <form class="form-horizontal" action="" method="post" id="form_4_footer">
+                <div class="card-body">
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label" for="footer_background_color">Footer Color</label>
+                        <div class="col-md-9">
+                            <div class="row">
+                                <div class="col-md-9">
+                                    <select class="form-control" id="footer_background_color" name="footer_background_color" onchange="preview_color('footer');" required>
+                                        <option value="#000000">Default</option>
+                                        <option value="#ffffff">Background 1</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <div id="color_preview_footer" class="preview_home_color"></div>
+                                </div>
+                            </div>
+                            <div class="help-block text-muted">Background color used on Footer</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button class="btn btn-sm btn-primary" id="submit_footer_color" type="button" onclick="sendColorDetails('footer');">
+                        <i class="fa fa-dot-circle-o"></i> Submit
+                    </button>
+                    <input type="submit" style="display: none;">
+                    <button class="btn btn-sm btn-danger" id="reset_footer_color" type="button" onclick="resetHeaderFooterBackgroundColor('footer');">
                         <i class="fa fa-ban"></i> Reset
                     </button>
                 </div>
@@ -167,7 +206,7 @@
                         </div>
                     </div>
                     <div class="form-group row" id="masthead_background_div">
-                        <label class="col-md-3 col-form-label" for="masthead_background">Background Color</label>
+                        <label class="col-md-3 col-form-label" for="masthead_background" onchange="preview_masthead_color();">Background Color</label>
                         <div class="col-md-9">
                             <div class="row">
                                 <div class="col-md-9">
