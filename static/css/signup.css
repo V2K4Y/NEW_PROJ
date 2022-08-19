@@ -910,3 +910,18 @@ width: 19px;
   height: 47px;
   border-radius: 4px;
 }
+
+.select2-container--default .select2-selection--single {
+  height: 47px;
+  border: 1px solid #d0d0d0;
+  font-size: 16px;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+  height: 47px;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+  color: rgb(146, 145, 145);
+  line-height: 47px;
+}

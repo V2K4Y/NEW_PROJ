@@ -132,6 +132,7 @@
 												<option value="Marathwada Mitra Mandal's Institute of Technology">Marathwada Mitra Mandal's Institute of Technology</option>
 												<option value="Sanjivani College of Engineering, Kopargaon">Sanjivani College of Engineering, Kopargaon</option>
 												<option value="Mahatma Gandhi Mission’s College of Engineering and Technology">Mahatma Gandhi Mission’s College of Engineering and Technology</option>
+												<option value="Shri. G. P. M. Degree College of Science and Commerce">Shri. G. P. M. Degree College of Science and Commerce</option>
 											</select>
 										</div>
 										{% if r_data['id'] == 189 %}
@@ -282,6 +283,9 @@
 												<option value="" disabled selected>City Name*</option>
 											</select>
 										</div>
+										<div class="form-group has-error" ng-if="client_configurations.enable_testseries_collegedunia">
+											<input type="text" class="form-control" name="exam_category" ng-model="$parent.exam_category" placeholder="Exam Name*" required />
+										</div>
 										<div class="form-group has-error" ng-if="client_configurations.enabled_preparationexams || client_configurations.enable_ugcnettbr_talentblazer">
 											<select class="form-control" name="state" ng-model="state" ng-options="state.name for state in allStates" ng-change="loadDistricts(state)" required>
 												<option value="" disabled selected>State Name</option>
@@ -325,6 +329,28 @@
 										</div>
 										<div class="form-group has-error" ng-if="client_configurations.enabled_myprepxl">
 											<input type="text" class="form-control" name="stream_of_12th" ng-model="$parent.stream_of_12th" placeholder="Stream Of 12th*" required />
+										</div>
+										<div class="form-group has-error" ng-if="client_configurations.enabled_gbrl_co_in">
+											<input type="text" class="form-control" name="student_serial_number" ng-model="$parent.student_serial_number" placeholder="Student Serial Number*" required />
+										</div>
+										<div class="form-group has-error" ng-if="client_configurations.enabled_gbrl_co_in">
+											<select class="form-control" name="parent_type" ng-model="$parent.parent_type" required>
+												<option value="" disabled selected>Select Parent Category</option>
+												<option value="Father">Father</option>
+												<option value="Mother">Mother</option>
+											</select>
+										</div>
+										<div class="form-group has-error" ng-if="client_configurations.enabled_gbrl_co_in">
+											<input type="text" class="form-control" name="parent_name" ng-model="$parent.parent_name" placeholder="Parent Name*" required />
+										</div>
+										<div class="form-group has-error" ng-if="client_configurations.enabled_gbrl_co_in">
+											<input type="text" class="form-control" name="address" ng-model="$parent.address" placeholder="Address*" required />
+										</div>
+										<div class="form-group has-error" ng-if="client_configurations.enabled_gbrl_co_in">
+											<input type="text" class="form-control" name="fees" ng-model="$parent.fees" placeholder="Fees*" required />
+										</div>
+										<div class="form-group has-error" ng-if="client_configurations.enabled_gbrl_co_in">
+											<input type="text" class="form-control" name="fee_receipt_number" ng-model="$parent.fee_receipt_number" placeholder="Fee Receipt Number*" required />
 										</div>
 										<div class="form-group" ng-if="is_priveledged_client">
 											<p style="font-size:12px; text-align: justify;">By clicking Sign Up, you agree to our <a href="https://edugorilla.com/terms-and-conditions/" target="_blank">Terms &amp; Conditions</a>, and <a href="https://edugorilla.com/privacy-policy-2/" target="_blank">Data Policy</a>. You may receive SMS notifications from us and can opt-out at any time.</p>

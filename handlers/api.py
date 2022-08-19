@@ -28,18 +28,19 @@ from oauth2client.service_account import ServiceAccountCredentials
 from .sso_utils import autoLoginSignupSSO
 
 
-async def L1Details(pool, eg_hosttable_prefix, L0_id):
+async def L1Details(pool, eg_hosttable_prefix, L0_id, x_device_auth_mech):
+    q_args = "" if x_device_auth_mech == 'header_based' else "AND LL2.show_exam_on_web"
     async with pool.acquire() as connection:
         q = '''
             SELECT L1.ID, COALESCE(LL1.exam_name, L1.exam_name) AS exam_name
             FROM eg_exams AS L1
             INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
             INNER JOIN eg_%s_exam_subscription AS LL1 ON LL1.ID = L1.ID
-            INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
+            INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID %s
             WHERE L1.level = 1 AND L1.parent_id = $1
             GROUP BY L1.ID, LL1.ID
             ORDER BY LL1.popularity, L1.exam_name;
-            ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
+            ''' % (eg_hosttable_prefix, eg_hosttable_prefix, q_args)
         L1_res = await connection.fetch(q, L0_id)
 
     L1 = [{
@@ -51,7 +52,7 @@ async def L1Details(pool, eg_hosttable_prefix, L0_id):
     return L1
 
 
-async def L2Details(pool, eg_hosttable_prefix, current_user, L1_id, L2_ids=None):
+async def L2Details(pool, eg_hosttable_prefix, current_user, L1_id, L2_ids=None, x_device_auth_mech=False):
     privilage_clent_id = int(getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID'))
     allowed_origin_wl_ids = [privilage_clent_id, eg_hosttable_prefix]
     allowed_visiblity = [9]
@@ -61,6 +62,7 @@ async def L2Details(pool, eg_hosttable_prefix, current_user, L1_id, L2_ids=None)
         show_in_review_tests = await connection.fetchval(q, 'ft_show_in_review_tests', eg_hosttable_prefix)
     if show_in_review_tests or (eg_hosttable_prefix == privilage_clent_id and current_user in allowed_users_for_published_and_review):
         allowed_visiblity.append(7)
+    q_args = "" if x_device_auth_mech == 'header_based' else "AND LL2.show_exam_on_web"
     async with pool.acquire() as connection:
         if L2_ids is None:
             q = 'SELECT ID, exam_name FROM eg_exams WHERE level=2 AND parent_id=$1;'
@@ -73,7 +75,7 @@ async def L2Details(pool, eg_hosttable_prefix, current_user, L1_id, L2_ids=None)
         q = '''
             SELECT L2.ID, COALESCE(LL2.exam_name, L2.exam_name) AS exam_name, L2.image_url, COUNT(ETM.ID) AS total_tests_count
             FROM eg_exams AS L2
-            INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
+            INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID %s
             LEFT JOIN eg_sections AS L4 ON L4.exam_id = L2.ID
             LEFT JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
             LEFT JOIN eg_tests AS ET ON ET.section_ID = LL4.ID
@@ -81,7 +83,7 @@ async def L2Details(pool, eg_hosttable_prefix, current_user, L1_id, L2_ids=None)
             WHERE L2.ID = ANY($3::INT[])
             GROUP BY L2.ID, LL2.ID
             ORDER BY LL2.popularity;
-            ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
+            ''' % (eg_hosttable_prefix, q_args, eg_hosttable_prefix)
         res = await connection.fetch(q, allowed_visiblity, allowed_origin_wl_ids, L2_ids)
 
     # Preparing data in standard L2 format
@@ -216,14 +218,20 @@ async def getTestsReportDetailsWithCollegeAssoc(pool, eg_hosttable_prefix, curre
     optional_q_args = list()
     default_args_count = 3
     async with pool.acquire() as connection:
-        if report_download_assoc_with_college :
-            q = "SELECT meta_value FROM eg_%s_usermeta WHERE user_id = $1 AND meta_key = $2" % eg_hosttable_prefix
-            db_res_coaching_branch = await connection.fetchval(q, current_user, 'school_college_name')
+        if report_download_assoc_with_college:
+            if isinstance(report_download_assoc_with_college, str):
+                q = "SELECT meta_value FROM eg_%s_usermeta WHERE user_id = $1 AND meta_key = $2" % eg_hosttable_prefix
+                db_res_coaching_branch = await connection.fetchval(q, current_user, 'school_college_name')
 
-            join_user_meta_table_q = "INNER JOIN eg_%s_usermeta AS EUM on EUM.user_id = EU.id" % eg_hosttable_prefix
-            optional_q = "AND EUM.meta_value = $%s" % (len(optional_q_args) + default_args_count + 1)
-            optional_q_args.append(db_res_coaching_branch)
-            
+                join_user_meta_table_q = "INNER JOIN eg_%s_usermeta AS EUM on EUM.user_id = EU.id" % eg_hosttable_prefix
+                optional_q = "AND EUM.meta_value = $%s" % (len(optional_q_args) + default_args_count + 1)
+                optional_q_args.append(db_res_coaching_branch)
+
+            elif isinstance(report_download_assoc_with_college, list):
+                join_user_meta_table_q = "INNER JOIN eg_%s_usermeta AS EUM on EUM.user_id = EU.id" % eg_hosttable_prefix
+                optional_q = "AND EUM.meta_value = ANY($%s::TEXT[])" % (len(optional_q_args) + default_args_count + 1)
+                optional_q_args.append(report_download_assoc_with_college)
+
         q = '''
             SELECT DISTINCT ON (EU.id, L5.ID) RANK() over (ORDER BY EUR.marks_scored DESC) as rank, EUR.user_id, EUR.ID, EUR.marks_scored, EUR.time_taken, EU.user_name, EU.user_email, EU.user_phone, L5.test_name, EUR.report_insight as report_insight, EUR.test_id
             FROM eg_%s_user_report AS EUR
@@ -282,13 +290,14 @@ async def getStudentPackagePurchaseDetails(self, page_no, mod_optional_q, *optio
             LEFT JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id
             LEFT JOIN eg_video_courses AS VC ON VC.ID = PT.video_course_id
             LEFT JOIN eg_ebook_courses AS EBC ON EBC.ID = PT.ebook_course_id
+            LEFT JOIN eg_live_class_courses AS LCC ON LCC.ID = PT.live_class_course_id
             LEFT JOIN eg_book_details AS EBD ON EBD.ID = PT.book_id
             LEFT JOIN eg_personal_interview_packages AS PIP ON PIP.ID = PT.pi_package_id
             LEFT JOIN eg_exams AS L2 ON L2.ID = PIP.l2_id
             %s
             ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
         q_data = '''
-            SELECT PT.txnid, PT.amount::FLOAT, PT.date_created::TEXT, EU.user_name, EU.user_email, EU.user_phone, COALESCE(EEPWC.pack_name, EEP.pack_name) as pack_name, EEP.validity::INTEGER, PT.gateway_type, XDA.device_name, APP.package_name AS android_package_name, EC.coupon_code , EBD.book_title as book_title, L2.exam_name as l2_name, PT.extra_order_data, PT.client_earning::FLOAT, VC.course_name AS video_course_name, EBC.course_name AS ebook_course_name
+            SELECT PT.txnid, PT.amount::FLOAT, PT.date_created::TEXT, EU.user_name, EU.user_email, EU.user_phone, COALESCE(EEPWC.pack_name, EEP.pack_name) as pack_name, EEP.validity::INTEGER, PT.gateway_type, XDA.device_name, APP.package_name AS android_package_name, EC.coupon_code , EBD.book_title as book_title, L2.exam_name as l2_name, PT.extra_order_data, PT.client_earning::FLOAT, VC.course_name AS video_course_name, EBC.course_name AS ebook_course_name, LCC.course_name AS live_class_course_name
             FROM eg_%s_payment_transactions AS PT
             LEFT JOIN eg_%s_coupons AS EC ON PT.coupon_id = EC.ID
             INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
@@ -299,6 +308,7 @@ async def getStudentPackagePurchaseDetails(self, page_no, mod_optional_q, *optio
             LEFT JOIN eg_%s_exam_package_wl_client as EEPWC ON EEPWC.id = EEP.id
             LEFT JOIN eg_video_courses AS VC ON VC.ID = PT.video_course_id
             LEFT JOIN eg_ebook_courses AS EBC ON EBC.ID = PT.ebook_course_id
+            LEFT JOIN eg_live_class_courses AS LCC ON LCC.ID = PT.live_class_course_id
             LEFT JOIN eg_book_details AS EBD ON EBD.ID = PT.book_id
             LEFT JOIN eg_personal_interview_packages AS PIP ON PIP.ID = PT.pi_package_id
             LEFT JOIN eg_exams AS L2 ON L2.ID = PIP.l2_id
@@ -307,9 +317,187 @@ async def getStudentPackagePurchaseDetails(self, page_no, mod_optional_q, *optio
             ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q, max_items_per_page, offset)
         paged_results = await connection.fetch(q_data, *optional_q_args)
         count = await connection.fetchval(q_count, *optional_q_args)
-    response_ds['paged_results'] = [[_['user_name'], _['user_phone'], _['user_email'], _['amount'], _['txnid'], _['gateway_type'], _['date_created'], _['pack_name'], _['validity'], _['device_name'], _['android_package_name'], _['coupon_code'], _['book_title'], _['l2_name'], _['extra_order_data'], _['video_course_name'], _['client_earning'], _['ebook_course_name']] for _ in paged_results]
+    response_ds['paged_results'] = [[_['user_name'], _['user_phone'], _['user_email'], _['amount'], _['txnid'], _['gateway_type'], _['date_created'], _['pack_name'], _['validity'], _['device_name'], _['android_package_name'], _['coupon_code'], _['book_title'], _['l2_name'], _['extra_order_data'], _['video_course_name'], _['client_earning'], _['ebook_course_name'], _['live_class_course_name']] for _ in paged_results]
     response_ds['page_count'] = math.ceil(count / max_items_per_page) if count else 0
     return response_ds
+
+async def fetchQuestionsByQuestionsTopicId(pool, l2_id, l3_id, difficulty_level, question_from_selected_l2_ids, question_from_selected_l3_ids, question_from_selected_l4_ids, tag_id, lang_supported, que_template, allowed_total_max_option, eg_hosttable_prefix, whitelabel_priviledge_client_id, show_count = False, limit = 0, show_next_available_passage_group_que_count = False):
+    '''
+    This function fetch all the questions count and it's details at test by question topic 
+    '''
+    current_affairs_tag_id = 443
+    # CASE: Need questions data list for tag_id 443 ( Current Affairs )
+    q_group_by_test_date_created, q_order_by_test_date_created, q_join_test_meta = "", "", ""
+    if not show_count:
+        if tag_id == current_affairs_tag_id:
+            q_group_by_test_date_created = ", ETMT.date_created"
+            q_order_by_test_date_created = "ETMT.date_created DESC, " 
+            q_join_test_meta = "INNER JOIN eg_test_meta AS ETMT ON ETMT.ID = EGQTMPL.l5_id"
+    '''
+        In case of current_affairs_tag_id 
+            - questions data list will be sorted in decreasing order according to the latest test first and then that sorted list will be sorted based on questions count in the same pid in decreasing order   
+        In other cases questions data list will be sorted in decreasing order according to the questions count in the same pid  
+    '''
+    # CASE: Need questions count or data list
+    q_select_column = "EGQTMPL.l5_id, EGQTMPL.sec_id, ARRAY_AGG(EGQTMPL.q_id ORDER BY EGQTMPL.order_sign_idx_0 ASC) as qid,  EGQTMPL.pid, COUNT(EGQTMPL.q_id)"
+    if show_count:
+        q_select_column = "SUM(COUNT(EGQTMPL.q_id)) OVER() AS total_questions"
+        if show_next_available_passage_group_que_count:
+            q_select_column += ", SUM(COUNT(EGQTMPL.q_id)) OVER(ORDER BY COUNT(EGQTMPL.q_id) ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS total_que_upto_curr_row"
+
+    q_group_by = "GROUP BY (EGQTMPL.l5_id, EGQTMPL.sec_id, EGQTMPL.pid %s)" % q_group_by_test_date_created
+    q_order_by = "" if show_count else "ORDER BY %s COUNT(EGQTMPL.q_id) DESC" % q_order_by_test_date_created
+
+    optional_q, optional_q_args = list(), list()
+    optional_argument_start_idx = 6
+    optional_q_selected_exam_levels = list()
+
+    # CASE: Selective Level 2 exams
+    if question_from_selected_l2_ids:
+        question_from_selected_l2_ids = list(map(int, question_from_selected_l2_ids))
+        q = "L3.exam_id = ANY($%s::INT[])" % (len(optional_q_args) + optional_argument_start_idx)
+        optional_q_selected_exam_levels.append(q); optional_q_args.append(question_from_selected_l2_ids)
+
+    # CASE: Selective Level 3 exams
+    if question_from_selected_l3_ids:
+        question_from_selected_l3_ids = list(map(int, question_from_selected_l3_ids))
+        q = "L3.ID = ANY($%s::INT[])" % (len(optional_q_args) + optional_argument_start_idx)
+        optional_q_selected_exam_levels.append(q); optional_q_args.append(question_from_selected_l3_ids)
+
+    # CASE: Selective Level 4 exams
+    if question_from_selected_l4_ids:
+        question_from_selected_l4_ids = list(map(int, question_from_selected_l4_ids))
+        q = "L4.ID = ANY($%s::INT[])" % (len(optional_q_args) + optional_argument_start_idx)
+        optional_q_selected_exam_levels.append(q); optional_q_args.append(question_from_selected_l4_ids)
+
+    # CASE: difficulty_level
+    if isinstance(difficulty_level, int):
+        q = "EGQTM.difficulty_level = $%s" % (len(optional_q_args) + optional_argument_start_idx)
+        optional_q.append(q); optional_q_args.append(difficulty_level)
+
+    # CASE: Selected Question Type
+    if que_template:
+        que_template = list(map(int, que_template))
+        q = "EGQTM.que_template = ANY($%s::INT[])" % (len(optional_q_args) + optional_argument_start_idx)
+        optional_q.append(q); optional_q_args.append(que_template)
+
+    # CASE: Allowed Options in Question
+    if allowed_total_max_option:
+        allowed_total_max_option_key = list()                               # pass all allowed options through that is 
+        allowed_total_max_option_key.append(allowed_total_max_option)
+        if 3 in que_template:                                               # if True/False type it have option 2 
+            allowed_total_max_option_key.append(2)                          # add 2 in allowed_total_max_option_key list 
+        if 4 in que_template or 5 in que_template:                          # if Subjective Numeric or Subjective Non-Numeric type it have option 1
+            allowed_total_max_option_key.append(1)                          # add 1 in allowed_total_max_option_key list 
+
+        q = "EGQTM.total_option = ANY($%s::INT[])" % (len(optional_q_args) + optional_argument_start_idx)
+        optional_q.append(q); optional_q_args.append(allowed_total_max_option_key)
+
+    '''
+    Here we get the que_signatures of those question which are tagged with particular topic and used with particular L2 Or L3.
+    We check within the L3 if we select the L2 for Book otherwise check within the L2.
+    l2_id 1937 is using for Book Project.
+    
+    Notes: Here we skipp the archieved tests
+    '''
+    column_name_for_que_signature, target_level_id_to_fetch_the_used_que_signature = 'exam_id', l2_id
+    if l2_id == 1937:
+        column_name_for_que_signature, target_level_id_to_fetch_the_used_que_signature = 'parent_id', l3_id
+    q = '''
+        EGQTM.que_signature NOT IN (
+            SELECT DISTINCT EGQTM.que_signature FROM eg_tests AS L5
+            INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
+            INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+            INNER JOIN eg_global_question_tag_mapping AS EGQTM ON EGQTM.l5_id = L5.ID
+            WHERE L4.%s = $%s AND EGQTM.que_topic_id = $%s AND EGQTM.que_signature IS NOT NULL AND ETM.visibility != 5
+        )
+        ''' % (column_name_for_que_signature, (len(optional_q_args) + optional_argument_start_idx), (len(optional_q_args) + optional_argument_start_idx + 1))
+    optional_q.append(q); optional_q_args.extend([target_level_id_to_fetch_the_used_que_signature, tag_id])
+
+    # CASE: passage required for current selected tag
+    passage_required_in_question = False
+    async with pool.acquire() as connection:
+        q = "SELECT passage_required_in_question FROM eg_global_question_tags WHERE ID = $1;"
+        passage_required_in_question = await connection.fetchval(q, tag_id)
+        if passage_required_in_question:
+            passage_required_in_question = True
+            optional_q.append('EGQTM.pid IS NOT NULL')
+        
+    # Merge the cases
+    if optional_q_selected_exam_levels:
+        optional_q.append("(%s)" % (' OR '.join(optional_q_selected_exam_levels)))
+    optional_q = ' AND '.join(optional_q)
+    mod_optional_q = " AND %s" % optional_q if optional_q else ""    
+    
+    allowed_origin_wl_ids = [eg_hosttable_prefix]
+    if whitelabel_priviledge_client_id != eg_hosttable_prefix:
+        # Allowing to fetch priviledge client's test data to whitelabel
+        allowed_origin_wl_ids = [eg_hosttable_prefix, whitelabel_priviledge_client_id]
+
+    async with pool.acquire() as connection:
+        '''
+        Here we first select those questions details which are present in all required languages.
+        then from the filtered result select questions on distinct questions signeture to remove duplicacy, where it available in 1st required language 
+        because if we remove duplicacy from a question in any one language it will automatically be uniqe for the other languages
+        '''
+        q = '''
+            SELECT %s
+            FROM (
+                SELECT DISTINCT ON (EGQTMP.que_signature)
+                EGQTMP.l5_id, EGQTMP.sec_id, EGQTMP.q_id, EGQTMP.order_sign_idx_0, EGQTMP.pid 
+                FROM eg_global_question_tag_mapping AS EGQTMP
+                INNER JOIN (
+                    SELECT EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id
+                        FROM eg_global_question_tag_mapping AS EGQTM
+                        INNER JOIN eg_tests AS L5 ON L5.ID = EGQTM.l5_id
+                        INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
+                        INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                        INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
+                        INNER JOIN eg_l2_id_global_question_tags_mapping AS EGL2GQTM ON EGL2GQTM.l2_id = L3.exam_id
+                        WHERE ETM.origin_wl_id = ANY($5::INT[]) AND ETM.qc_completed = 100 AND ETM.qc_review_completed >= 20 AND EGQTM.que_topic_id = $1 AND EGQTM.lang_id = ANY($2::INT[]) AND EGQTM.que_signature IS NOT NULL %s
+                        GROUP BY EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id
+                        HAVING COUNT(distinct EGQTM.lang_id) = $3
+                ) AS EGQTMT ON EGQTMT.l5_id = EGQTMP.l5_id AND EGQTMT.sec_id = EGQTMP.sec_id AND EGQTMT.q_id = EGQTMP.q_id 
+                WHERE EGQTMP.lang_id = $4
+            ) AS EGQTMPL
+            %s
+            %s
+            %s
+            ''' % (q_select_column, mod_optional_q, q_join_test_meta, q_group_by, q_order_by)
+
+        if show_count:
+            if show_next_available_passage_group_que_count:
+                total_questions = limit
+                if passage_required_in_question:
+                    db_result_data = await connection.fetch(q, tag_id, lang_supported, len(lang_supported), lang_supported[0], allowed_origin_wl_ids, *optional_q_args)
+                    for row in db_result_data:
+                        total_questions = int(row['total_que_upto_curr_row'])
+                        if row['total_que_upto_curr_row'] >= limit:
+                            break
+                return total_questions
+            else:
+                total_questions = await connection.fetchval(q, tag_id, lang_supported, len(lang_supported), lang_supported[0], allowed_origin_wl_ids, *optional_q_args)
+                return int(total_questions) if total_questions else 0
+        else:
+            db_result_data_qid_data = await connection.fetch(q, tag_id, lang_supported, len(lang_supported), lang_supported[0], allowed_origin_wl_ids, *optional_q_args)
+            q_count = 0                     # it count total number of questions added in q_ids_data_list 
+            q_ids_data_list  = list()
+            for row in db_result_data_qid_data:
+                res = {
+                    'l5_id' : row['l5_id'],
+                    'sec_id' : row['sec_id'],
+                    'qid' : row['qid'][: (limit - q_count)],
+                    'pid' : row['pid']
+                }
+                '''
+                As a pid can contain manyquestions in qid and if we have to select a particular amount of element from a particular pid which contain more then that number in qid
+                then we add in 'res' as per our requirements    
+                '''
+                q_ids_data_list.append(res)
+                q_count += len(res['qid'])
+                if q_count == limit:     # if we reach our limit then break 
+                    break
+            return q_ids_data_list 
 
 ###########################################################################################
 ###########################################################################################
@@ -317,6 +505,7 @@ async def getStudentPackagePurchaseDetails(self, page_no, mod_optional_q, *optio
 
 class EC_L0(BaseHandler):
     async def get(self):
+        q_args = "" if self.x_device_auth_mech == 'header_based' else "AND show_exam_on_web"
         async with self.settings['pool'].acquire() as connection:
             q = '''
                 SELECT EES.ID, COALESCE(EES.exam_name, EE.exam_name) AS exam_name, EE.image_url
@@ -328,10 +517,10 @@ class EC_L0(BaseHandler):
             res = await connection.fetch(q)
             q = '''
                 SELECT x1.total_exams, x2.total_tests, x3.total_users FROM
-                    (SELECT COUNT(1) AS total_exams FROM eg_%s_exam_subscription WHERE level=2) AS x1,
+                    (SELECT COUNT(1) AS total_exams FROM eg_%s_exam_subscription WHERE level=2 %s) AS x1,
                     (SELECT COUNT(1) AS total_tests FROM eg_tests AS ET INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID=ET.section_id) AS x2,
                     (SELECT reltuples::bigint AS total_users FROM pg_class where relname='eg_%s_users') AS x3;
-                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                ''' % (self.eg_hosttable_prefix, q_args, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
             stats = await connection.fetchrow(q)
 
 
@@ -367,7 +556,7 @@ class EC_L0(BaseHandler):
             })
 
         if data['L0']:
-            data['L0'][0]['L1'] = await L1Details(self.settings['pool'], self.eg_hosttable_prefix, res[0]['id'])
+            data['L0'][0]['L1'] = await L1Details(self.settings['pool'], self.eg_hosttable_prefix, res[0]['id'], self.x_device_auth_mech)
         self.write_api_response(data)
 
 
@@ -376,13 +565,13 @@ class EC_L1(BaseHandler):
         if not L0_id.isdigit():
             return self.write_api_response("", False, "Invalid Value")
         # Lists are not converted into json for security purpose. Hence writing for exclusive cases.
-        data = await L1Details(self.settings['pool'], self.eg_hosttable_prefix, int(L0_id))
+        data = await L1Details(self.settings['pool'], self.eg_hosttable_prefix, int(L0_id), self.x_device_auth_mech)
         self.write_api_response(data)
 
 
 class EC_L2(BaseHandler):
     async def get(self, L1_id):
-        data = await L2Details(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, int(L1_id))
+        data = await L2Details(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, int(L1_id), x_device_auth_mech=self.x_device_auth_mech)
         self.write_api_response(data)
 
 
@@ -2411,7 +2600,7 @@ class PackageInfoByTransaction(BaseHandler):
         # L2_details = [['L2_name', 'L2_url', total_tests], [...], ...]
         if rem_timedelta.total_seconds() > 0:
             L2_ids = [r['l2_id'] for r in res]
-            L2_details = await L2Details(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, L1_id=None, L2_ids=L2_ids)
+            L2_details = await L2Details(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, L1_id=None, L2_ids=L2_ids, x_device_auth_mech=self.x_device_auth_mech)
         else:
             L2_details = []
 
@@ -2945,7 +3134,7 @@ class UserProfileHandler(BaseHandler):
             if version == '2':
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
-                        SELECT EPT.txnid AS txnid, EPT.amount AS price, EPT.date_created as purchased_date, EEP.pack_name AS pack_name, EEP.validity AS validity, EEPWC.l5_test_count AS total_tests
+                        SELECT EPT.txnid AS txnid, EPT.amount AS price, EPT.date_created as purchased_date, COALESCE(EEPWC.pack_name, EEP.pack_name) AS pack_name, EEP.validity AS validity, EEPWC.l5_test_count AS total_tests
                         FROM eg_%s_payment_transactions AS EPT
                         INNER JOIN eg_exam_packages AS EEP ON EEP.ID = EPT.package_id
                         INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.ID = EEP.ID
@@ -2962,7 +3151,7 @@ class UserProfileHandler(BaseHandler):
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
                         SELECT EPT.txnid AS txnid, EPT.amount::FLOAT AS total_price, EPT.date_created::TEXT as purchased_date, EPT.extra_order_data,
-                            EPT.package_id, EEP.pack_name AS pack_name, EEP.validity::INTEGER AS validity, EEPWC.l5_test_count AS total_tests,
+                            EPT.package_id, COALESCE(EEPWC.pack_name, EEP.pack_name) AS pack_name, EEP.validity::INTEGER AS validity, EEPWC.l5_test_count AS total_tests,
                             EPT.book_id, EBD.book_title, EPT.order_status_book_history, EBD.all_img_links,
                             EPT.pi_package_id, PIP.pi_sessions_count,
                             EPT.video_course_id, VC.course_name AS video_course_name, VC.course_logo_mobile AS video_course_mobile_image,
@@ -4405,6 +4594,10 @@ class PackageDetailsAjax(BaseHandler):
             q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_features WHERE meta_key=ANY($1::TEXT[]) AND client_id=$2;"
             payment_gateway_data = await connection.fetch(q, payment_gateway_metas.keys(), self.eg_hosttable_prefix)
 
+            # Get payu payment gateway active info
+            q = "SELECT payu_exclusive FROM eg_whitelabel_clients WHERE ID = $1;"
+            payu_active_status = await connection.fetchval(q, self.eg_hosttable_prefix)
+
             # In version 2 ts_pack_id value in URL will be 0 and recieved by query string where this query string is optional.
             if ts_pack_id not in [None, 0]:
                 # Get package details with confirmation of the package is already active for the user or not
@@ -4506,6 +4699,7 @@ class PackageDetailsAjax(BaseHandler):
  
         # Restructure the payment gateway status
         payment_gateway_status = {value: True if key not in [_['meta_key'] for _ in payment_gateway_data] else False for (key,value) in payment_gateway_metas.items()}
+        payment_gateway_status['payu'] = payu_active_status
 
         if version == '1':
             response_ds = [db_result_package_ts['pack_name'], db_result_package_ts['description'], db_result_package_ts['pack_curr_price'], db_result_package_ts['pack_orig_price'], db_result_package_ts['validity'], ts_pack_id, payment_gateway_status, db_result_package_ts['package_active']]
@@ -5200,7 +5394,7 @@ class PaymentHandler(BaseHandler):
                 if ebco_id:
                     if os.getenv('EBOOK_COURSE_DEFAULT_VALIDITY') not in revenue_relationship_breakdown.get(os.getenv('EBOOK_COURSE_PACK_TYPE'), dict()):
                         return self.write_api_response("", False, "Ebook course settlement not mentioned in revenue relationship. Cannot proceed.")
-                    LIVE_CLASSansaction_base_price += revenue_relationship_breakdown[os.getenv('EBOOK_COURSE_PACK_TYPE')][os.getenv('EBOOK_COURSE_DEFAULT_VALIDITY')]
+                    overall_transaction_base_price += revenue_relationship_breakdown[os.getenv('EBOOK_COURSE_PACK_TYPE')][os.getenv('EBOOK_COURSE_DEFAULT_VALIDITY')]
                 if lcco_id:
                     if os.getenv('LIVE_CLASS_COURSE_DEFAULT_VALIDITY') not in revenue_relationship_breakdown.get(os.getenv('LIVE_CLASS_COURSE_PACK_TYPE'), dict()):
                         return self.write_api_response("", False, "Live class course settlement not mentioned in revenue relationship. Cannot proceed.")
@@ -5315,21 +5509,21 @@ async def payUmoneyPrePayment(self, txnid, final_package_name, final_amount, use
         # If not exclusive then use the one defined in .env
         data['key'] = os.getenv('PAYU_MERCHANT_KEY')
     # When the payment getting failed then this url will help to redirect to the payment page again.
-    furl_digest = urlsafe_b64encode((self.request.headers.get("Referer")).encode()).decode()
-    data['surl'] = self.eg_hosttable_meta['fqdn'] + '/payment/gateways/payu'
-    data['furl'] = self.eg_hosttable_meta['fqdn'] + '/payment/failure?digest=%s' % furl_digest
+    header_referrer = self.request.headers.get("Referer")
+    if header_referrer == 'android_webview':
+        data['surl'] = self.eg_hosttable_meta['fqdn'] + "/api/v1/android/generic_handler?eg_status=1&payu=1"
+        data['furl'] = self.eg_hosttable_meta['fqdn'] + "/api/v1/android/generic_handler?eg_status=0&payu=1"
+    else:
+        furl_digest = urlsafe_b64encode(header_referrer.encode()).decode()
+        data['surl'] = self.eg_hosttable_meta['fqdn'] + '/payment/gateways/payu'
+        data['furl'] = self.eg_hosttable_meta['fqdn'] + '/payment/failure?digest=%s' % furl_digest
     data['service_provider'] = os.getenv('PAYU_SERVICE_PROVIDER')
     data['productinfo'] = final_package_name
     data['firstname'] = user['user_name']
     data['email'] = user['user_email']
     data['phone'] = user['user_phone']
-    if self.x_device_auth_mech == 'header_based':
-        # Currently its not confirmed whether the Android team is expecting string
-        # Originally they expected integer. Hence preserving it until we are sure.
-        data['amount'] = final_amount
-    else:
-        # Amount should be sent in string, to prevent checksum failed exception by PayU, as Javascript removes the fractional part if amount was integer
-        data['amount'] = str(final_amount)
+    # Amount should be sent in string, to prevent checksum failed exception by PayU, as Javascript or other libraries tend to remove the fractional part if amount was integer
+    data['amount'] = str(final_amount)
     hash_string = "%s|%s|%s|%s|%s|%s|||||||||||%s" % (data['key'], data['txnid'], data['amount'], data['productinfo'], data['firstname'], data['email'], self.eg_hosttable_meta['payu_salt'] if self.eg_hosttable_meta['payu_exclusive'] else os.getenv('PAYU_SALT'))
     sha = await IOLoop.current().run_in_executor(None, sha512, hash_string.encode('utf-8'))
     data['hash'] = sha.hexdigest().lower()
@@ -6415,7 +6609,7 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
             if x_device_auth_mech == 'header_based':
                 handler_api_response(1)
             else:
-                 handler_redirect("/payment/success?q=%s" % success_uri_data)
+                handler_redirect("/payment/success?q=%s" % success_uri_data)
         elif gateway_type in ['razor', 'paypl', 'googl', 'edwar']:
             if x_device_auth_mech == 'header_based':
                 handler_api_response(1)
@@ -6428,7 +6622,7 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
             if x_device_auth_mech == 'header_based':
                 handler_api_response(1)
             else:
-                 handler_redirect("/payment/success?q=%s" % success_uri_data)
+                handler_redirect("/payment/success?q=%s" % success_uri_data)
         else:
             handler_api_response("", False, "Inavlid gateway type: %s" % gateway_type)
     else:
@@ -7128,11 +7322,11 @@ class CurrentAffairs(BaseHandler):
             }
 
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT COUNT(1) OVER() AS total_count, ID, title_1, date_created::TEXT FROM eg_current_affairs ORDER BY target_date DESC OFFSET $1 LIMIT $2;"
+                q = "SELECT COUNT(1) OVER() AS total_count, ID, title_1, date_created::TEXT, target_date::TEXT FROM eg_current_affairs ORDER BY target_date DESC OFFSET $1 LIMIT $2;"
                 res = await connection.fetch(q, offset, max_row_per_page)
             if res:
                 response_ds['total_count'] = res[0]['total_count']
-                response_ds['data'] = [ [_['id'], _['title_1'], _['date_created']] for _ in res ]
+                response_ds['data'] = [ [_['id'], _['title_1'], _['date_created'], _['target_date']] for _ in res ]
 
             return self.write_api_response(response_ds)
 
@@ -7557,7 +7751,7 @@ class GenericHandler(BaseHandler):
             response_ds = {
                 'ft_test_security_mechanisms': False,
                 'ft_allow_live_classes': False,
-                'ft_allow_live_class_recording': False,
+                'ft_allow_video_course': False,
                 'ft_disable_signup': False,
                 'ft_allow_e_library': False,
                 'ft_exam_calendar': False
@@ -7581,6 +7775,25 @@ class GenericHandler(BaseHandler):
                     # We are directly making the valie "True" because the design assumption of table "eg_whitelabel_client_features" is such that
                     # the key is only present when the feature is enabled
                     response_ds[row['meta_key']] = True
+
+            return self.write_api_response(response_ds)
+
+        elif action == 'get_client_meta':
+            response_ds = {
+                'custom_header_color_code': None,
+                'custom_footer_color_code': None,
+                'homepage_masthead': None
+            }
+
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT meta_key, meta_value
+                    FROM eg_whitelabel_client_meta
+                    WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
+                    '''
+                db_result_rows_client_features = await connection.fetch(q, self.eg_hosttable_prefix, response_ds.keys())
+                for row in db_result_rows_client_features:
+                    response_ds[row['meta_key']] = row['meta_value']
 
             return self.write_api_response(response_ds)
 
@@ -7869,6 +8082,25 @@ class GenericHandler(BaseHandler):
                 self.set_header("Cross-Origin-Embedder-Policy", "require-corp")
                 self.set_header("Cross-Origin-Opener-Policy", "same-origin")
                 return self.render('wl_admin/zoom_close_page_iframe.html')
+
+        elif action == "fetch_questions_by_questions_topic_id":
+            l2_id = int(self.get_argument('l2_id'))
+            l3_id = int(self.get_argument('l3_id'))
+            tag_id = int(self.get_argument('tag_id'))
+            question_from_selected_l2_ids = escape.json_decode(self.get_argument('selected_l2_exams'))
+            question_from_selected_l3_ids = escape.json_decode(self.get_argument('selected_l3_exams'))
+            question_from_selected_l4_ids = escape.json_decode(self.get_argument('selected_l4_exams'))
+            que_template = escape.json_decode(self.get_argument('que_template'))
+            difficulty_level = self.get_argument('difficulty_level', None)
+            limit = int(self.get_argument('limit', 0))
+            difficulty_level = int(difficulty_level) if difficulty_level.isdigit() else difficulty_level
+            lang_supported = list(map(int, escape.json_decode(self.get_argument('lang_supported'))))
+            allowed_total_max_option = self.get_argument('allowed_total_max_option')
+            if allowed_total_max_option:
+                allowed_total_max_option = int(allowed_total_max_option)
+
+            db_result_questions_data = await fetchQuestionsByQuestionsTopicId(self.settings['pool'], l2_id, l3_id, difficulty_level, question_from_selected_l2_ids, question_from_selected_l3_ids, question_from_selected_l4_ids, tag_id, lang_supported, que_template, allowed_total_max_option, self.eg_hosttable_prefix, self.settings['whitelabel_priviledge_client_id'], limit=limit) # pass count = 0 as we need the question details
+            return self.write_api_response(db_result_questions_data)
 
         else:
             return self.write_api_response('', False, 'Invalid Request')

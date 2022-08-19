@@ -15,7 +15,7 @@ const DesktopTestimonialV2 = (props) => {
     let desktop_testimonial_content_1 = [
         {
             image: images['tst_v2_desc_1.png'].default,
-            heading: "3 Lakh+ / Month",
+            heading: "3 Lakhs+ / Month",
             content: "Earning",
         },
         {

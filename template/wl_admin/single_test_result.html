@@ -43,7 +43,22 @@
 					<div class="form-group row justify-content-center">
 						<label class="col-md-3 col-form-label" for="text-input">Select All Tests</label>
 						<div class="col-md-9">
-							<input id="select_all_ids" type="checkbox" onchange="selectAllTestIDs(this)" style="margin-top: 10px;" disabled></input>
+							<input class="mt-2" id="select_all_ids" type="checkbox" onchange="selectAllTestIDs(this)" disabled></input>
+						</div>
+					</div>
+					<div id="college_filter" style="display: none;">
+						<div class="form-group row justify-content-center" >
+							<label class="col-md-3 col-form-label" for="text-input">Colleges</label>
+							<div class="col-md-9">
+								<select class="form-control" id="college_name" onclick="toggleSelectAllCollegesCheckbox()" multiple></select>
+								<small class="text-muted">Only those colleges are listed whose tests have been attempted in the selected time range</small>
+							</div>
+						</div>
+						<div class="form-group row justify-content-center">
+							<label class="col-md-3 col-form-label" for="text-input">Select All Colleges</label>
+							<div class="col-md-9">
+								<input class="mt-2" id="select_all_colleges" type="checkbox" onchange="selectAllColleges(this)"></input>
+							</div>
 						</div>
 					</div>
 				</div>

@@ -301,12 +301,23 @@ class Clients(GlobalUser_BaseHandler):
                     WHERE client_id = $1 AND meta_key = $2 ;
                     '''
                 db_result_upcoming_revenue_sharing = await connection.fetchrow(q, client_id, 'ft_upcoming_revenue_sharing')
+                if db_result_upcoming_revenue_sharing:
+                    cap_value = escape.json_decode(db_result_upcoming_revenue_sharing['meta_value'])
+                    if cap_value['cap_limit_type'] == "cap_limit_date":
+                        consumed_cap_limit = cap_value['cap_limit']
+                    else:
+                        q_select_column = "SUM(amount)" if cap_value['cap_limit_type'] == 'transaction_amount' else "COUNT(1) OVER()"
+                        # get total transaction of the client 
+                        q = 'SELECT %s FROM eg_%s_payment_transactions;' % (q_select_column, client_id)
+                        total_transactions = await connection.fetchval(q)
+                        consumed_cap_limit = total_transactions if total_transactions else 0
             if db_result:
                 response_ds = dict(db_result)
                 # when cap limit allowed for the client
                 if db_result_upcoming_revenue_sharing:
                     response_upcoming_revenue_sharing = dict(db_result_upcoming_revenue_sharing)
                     response_ds = {**response_ds, **response_upcoming_revenue_sharing}
+                    response_ds['consumed_cap_limit'] = consumed_cap_limit
                 return self.write_api_response(response_ds)
             else:
                 return self.write_api_response("", False, "No revenue relationship added for the client")

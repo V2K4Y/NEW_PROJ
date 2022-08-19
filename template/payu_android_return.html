@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<script>
+    function init(r_data) {
+        function createFormDataFromObject(object) {
+            const data = new URLSearchParams();
+            for (const [key, value] of Object.entries(object)) {
+                data.append(key, value);
+            }
+            return data;
+        }
+
+        let url_all_params = new URLSearchParams(window.location.search);
+        let status = url_all_params.get('eg_status');
+        if (status === '1') {
+            let r_data = JSON.parse({% raw r_data %});
+            fetch('/payment/gateways/payu', {
+                method: 'POST',
+                body: createFormDataFromObject(r_data),
+                headers: {
+                    'X-Device-Accept': 'android'
+                }
+            }).then((response) => response.json()).then((data) => {
+                if(data.status) {
+                    Android.payuWebViewCallBack(true, null);
+                } else {
+                    Android.payuWebViewCallBack(false, data.msg);
+                }
+            });
+        } else {
+            Android.payuWebViewCallBack(false, "Error occured");
+        }
+    }
+    window.onload = init;
+</script>
+
+</html>

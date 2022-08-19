@@ -2254,7 +2254,7 @@ class ajaxToggleFeature(BaseHandler):
                     WHERE EWCF.meta_key = ANY($1::text[])
                     AND EWCF.client_id = ANY($2::INT[]);
                     '''
-                clients_features_2 = await connection.fetch(q, ['pg_no_razorpay', 'pg_no_paytm', 'ft_disallow_test_reattempt', 'ft_allow_coupon_menu', 'ft_hide_popular_exams', 'show_exam_menu', 'ft_allow_customize_extra_pages', 'ft_allow_test_report_pdf', 'ft_allow_online_tests', 'ft_show_in_review_tests','ft_hide_packages', 'ft_show_quizes', 'ft_dynamic_test_creation', 'ft_show_news_and_current_affairs', 'ft_homepage_exam_vertical_data', 'ft_test_security_mechanisms', 'ft_allow_live_class_recording', 'ft_allow_live_classes', 'ft_allow_no_min_value_discount', 'ft_refer_and_earn', 'ft_allow_e_library', 'ft_exam_calendar'], client_ids)
+                clients_features_2 = await connection.fetch(q, ['pg_no_razorpay', 'pg_no_paytm', 'ft_disallow_test_reattempt', 'ft_allow_coupon_menu', 'ft_hide_popular_exams', 'show_exam_menu', 'ft_allow_customize_extra_pages', 'ft_allow_test_report_pdf', 'ft_allow_online_tests', 'ft_show_in_review_tests','ft_hide_packages', 'ft_show_quizes', 'ft_dynamic_test_creation', 'ft_show_news_and_current_affairs', 'ft_homepage_exam_vertical_data', 'ft_test_security_mechanisms', 'ft_allow_live_class_recording', 'ft_allow_live_classes', 'ft_allow_no_min_value_discount', 'ft_refer_and_earn', 'ft_allow_e_library', 'ft_exam_calendar','ft_allow_video_course'], client_ids)
 
             # Remodel "clients_features_2" for quick access while arranging "clients_features_1"
             clients_features_2_remodelled = dict()
@@ -2338,12 +2338,12 @@ class ajaxToggleFeature(BaseHandler):
             feature_name = self.get_body_argument("feature")
             feature_current_status = int(self.get_body_argument('feature_current_status'))
             # Verify "feature_name" before updating database
-            allowed_feature_keys = {'pg_no_razorpay', 'pg_no_paytm', 'ft_disallow_test_reattempt', 'ft_allow_coupon_menu', 'ft_hide_popular_exams', 'show_exam_menu', 'ft_allow_customize_extra_pages', 'ft_allow_test_report_pdf', 'ft_allow_online_tests', 'ft_show_in_review_tests','ft_hide_packages', 'ft_show_quizes', 'ft_dynamic_test_creation', 'ft_show_news_and_current_affairs', 'ft_homepage_exam_vertical_data', 'ft_test_security_mechanisms', 'ft_allow_live_class_recording', 'ft_allow_live_classes', 'ft_allow_no_min_value_discount', 'ft_refer_and_earn', 'ft_allow_e_library', 'ft_exam_calendar'}
+            allowed_feature_keys = {'pg_no_razorpay', 'pg_no_paytm', 'ft_disallow_test_reattempt', 'ft_allow_coupon_menu', 'ft_hide_popular_exams', 'show_exam_menu', 'ft_allow_customize_extra_pages', 'ft_allow_test_report_pdf', 'ft_allow_online_tests', 'ft_show_in_review_tests','ft_hide_packages', 'ft_show_quizes', 'ft_dynamic_test_creation', 'ft_show_news_and_current_affairs', 'ft_homepage_exam_vertical_data', 'ft_test_security_mechanisms', 'ft_allow_live_class_recording', 'ft_allow_live_classes', 'ft_allow_no_min_value_discount', 'ft_refer_and_earn', 'ft_allow_e_library', 'ft_exam_calendar', 'ft_allow_video_course'}
             if feature_name not in allowed_feature_keys:
                 return self.write_api_response("", False, "Invalid keys provided")
 
             feature_value = '1'    # To enable toggle feature '1' is added as value but only in case of 'ft_allow_live_classes' value must be parllel classes count.
-            if feature_name == 'ft_allow_live_classes':
+            if feature_name == 'ft_allow_live_classes' or feature_name == 'ft_allow_video_course':
                 feature_value = self.get_body_argument("feature_value")
             # Update key in database
             async with self.settings['pool'].acquire() as connection:
@@ -2352,6 +2352,11 @@ class ajaxToggleFeature(BaseHandler):
                         q = 'INSERT INTO eg_whitelabel_client_features (meta_key, meta_value, client_id) VALUES ($1, $2, $3);'
                         await connection.execute(q, feature_name, feature_value, wc_id)
                     else:
+                        if feature_name == 'pg_no_paytm':
+                            q = "SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key=$2;"
+                            check_t_plus_two_status = await connection.fetchval(q, wc_id, "ft_allow_runtime_revenue_sharing") == 1
+                            if check_t_plus_two_status:
+                                return self.write_api_response("", False, "Paytm pay feature can't be enabled.\nPlease disable T+2 for the client and try again")
                         q = "DELETE FROM eg_whitelabel_client_features WHERE meta_key=$1 AND client_id=$2;"
                         await connection.execute(q, feature_name, wc_id)
 

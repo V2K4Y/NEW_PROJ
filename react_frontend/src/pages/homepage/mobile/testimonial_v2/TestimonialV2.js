@@ -44,7 +44,7 @@ const TestimonialV2 = (props) => {
     const TESTIMONIAL_V2_DESCRIPTION = [
         {
             img: images['tst_v2_desc_1.png'].default,
-            text_1: "3 Lakh+ / Month",
+            text_1: "3 Lakhs+ / Month",
             text_2: "Earning",
         },
         {

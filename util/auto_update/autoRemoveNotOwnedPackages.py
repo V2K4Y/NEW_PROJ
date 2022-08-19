@@ -916,6 +916,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *premium_packages
             ]
         },
+        # practicemocks.com	
+        761 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages
+            ]
+        },
         # upgradetutorials.in
         776 : {
             'allow_only_owned_packs': False,
@@ -926,6 +934,13 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         },
         # onlinegurukulam9.in
         779 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages
+            ]
+        },
+        789 : {
             'allow_only_owned_packs': False,
             'exclude_packages': [],
             'package_owned_ranges': [
@@ -989,6 +1004,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *all_l2_packages
             ]
         },
+        # test.4dcareer.com
+        985 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages
+            ]
+        },
         # exampicks.com
         1032 : {
             'allow_only_owned_packs': False,
@@ -1037,8 +1060,40 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *all_l2_packages
             ]
         },
-        # coursenet.org	
+        # learnmitra.com
+        1140 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
+        # portal.myjobtrainer.com
+        1158 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
+        # coursenet.org
         1168 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
+        # mytestprepschool.com
+        1176 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
+        # funnmath.com
+        1198 : {
             'allow_only_owned_packs': False,
             'exclude_packages': [],
             'package_owned_ranges': [
@@ -1050,6 +1105,16 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'allow_only_owned_packs': False,
             'exclude_packages': [],
             'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
+        # testseries.listyaan.com
+        1319 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *mega_packages,
+                *all_l0_packages,
                 *all_l2_packages
             ]
         }

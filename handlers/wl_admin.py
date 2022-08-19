@@ -19,7 +19,8 @@ from settings import (broadcastUpdate, getDropboxAppsBasePaths, initializeWhiteL
                       getSupportedCustomFieldsInUserSignUp, createMenuJson)
 
 from .api import (L2Details, awaitPaymentSuccess, razorPayPrePayment, getStudentPackagePurchaseDetails,
-                  genPaySuccessAttrs, verifyrazorPayPostPayment, zeroAmountPrePayment, getTestsReportDetailsWithCollegeAssoc, getTestIdsBetweenDateWithCollegeAssoc)
+                  genPaySuccessAttrs, verifyrazorPayPostPayment, zeroAmountPrePayment, getTestsReportDetailsWithCollegeAssoc, getTestIdsBetweenDateWithCollegeAssoc,
+                  fetchQuestionsByQuestionsTopicId)
 from .base import BaseHandler, userLevel5, userLevel6, userLevel7, userLevel8, privdomainauthenticated, userAccessByRole, wlAdminAccess
 from .sso_utils import allotActivationKeyFunc, allotActivationKeyWithoutNetworkCall
 from .services.firebase_cloud_messaging import FCMManager
@@ -37,7 +38,7 @@ WEBSITE_CUSTOMIZATION_META_KEYS = {
         'masthead': ('tagline', 'background', 'usm_so', 'usm_cceg', 'show_actv_key', 'show_banner'),
         'card_slider_banner': ('title', 'descr'),
         'file_meta_keys': ('img'),
-        'custom_header': ('header_background_color')
+        'custom_header': ('header_background_color', 'footer_background_color')
     }
 }
 
@@ -122,7 +123,12 @@ class ImportFromDoc(BaseHandler):
                 if record['l5_id'] is not None:
                     temp_dict['test_url'] = "/testapp/%s?render=test_mode" %(record['l5_id'])
                 all_imports.append(temp_dict)
-            return self.write(escape.json_encode(all_imports))
+
+            response = {
+                "all_imports": all_imports,
+                "upload_max_file_size": float(os.getenv("UPLOAD_MAX_FILE_SIZE"))
+            }
+            return self.write_api_response(response)
 
     @userLevel7
     async def post(self):
@@ -198,7 +204,7 @@ class ImportFromDoc(BaseHandler):
                     wrong_extension = True
 
             if wrong_extension:
-                return self.write_api_response("", False, "Invalid File. Please select a Doc File!")
+                return self.write_api_response("", False, "Invalid File. Please select a Docx File!")
             else:
                 origin_wl_id = self.eg_hosttable_prefix
                 import_status = 0
@@ -1974,191 +1980,6 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
 
 
 class TaxonomyCreateL5(BaseHandler):
-    # this function fetch all the questions count and it's details at test by question topic 
-    async def fetchQuestionsByQuestionsTopicId(self, l2_id, l3_id, difficulty_level, question_from_selected_l2_ids, question_from_selected_l3_ids, question_from_selected_l4_ids, tag_id, lang_supported, que_template, allowed_total_max_option, show_count = False, limit = 0, show_next_available_passage_group_que_count = False):
-        current_affairs_tag_id = 443
-        # CASE: Need questions data list for tag_id 443 ( Current Affairs )
-        q_group_by_test_date_created, q_order_by_test_date_created, q_join_test_meta = "", "", ""
-        if not show_count:
-            if tag_id == current_affairs_tag_id:
-                q_group_by_test_date_created = ", ETMT.date_created"
-                q_order_by_test_date_created = "ETMT.date_created DESC, " 
-                q_join_test_meta = "INNER JOIN eg_test_meta AS ETMT ON ETMT.ID = EGQTMPL.l5_id"
-        '''
-            In case of current_affairs_tag_id 
-               - questions data list will be sorted in decreasing order according to the latest test first and then that sorted list will be sorted based on questions count in the same pid in decreasing order   
-            In other cases questions data list will be sorted in decreasing order according to the questions count in the same pid  
-        '''
-        # CASE: Need questions count or data list
-        q_select_column = "EGQTMPL.l5_id, EGQTMPL.sec_id, ARRAY_AGG(EGQTMPL.q_id ORDER BY EGQTMPL.order_sign_idx_0 ASC) as qid,  EGQTMPL.pid, COUNT(EGQTMPL.q_id)"
-        if show_count:
-            q_select_column = "SUM(COUNT(EGQTMPL.q_id)) OVER() AS total_questions"
-            if show_next_available_passage_group_que_count:
-                q_select_column += ", SUM(COUNT(EGQTMPL.q_id)) OVER(ORDER BY COUNT(EGQTMPL.q_id) ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS total_que_upto_curr_row"
-
-        q_group_by = "GROUP BY (EGQTMPL.l5_id, EGQTMPL.sec_id, EGQTMPL.pid %s)" % q_group_by_test_date_created
-        q_order_by = "" if show_count else "ORDER BY %s COUNT(EGQTMPL.q_id) DESC" % q_order_by_test_date_created
-
-        optional_q, optional_q_args = list(), list()
-        optional_argument_start_idx = 6
-        optional_q_selected_exam_levels = list()
-
-        # CASE: Selective Level 2 exams
-        if question_from_selected_l2_ids:
-            question_from_selected_l2_ids = list(map(int, question_from_selected_l2_ids))
-            q = "L3.exam_id = ANY($%s::INT[])" % (len(optional_q_args) + optional_argument_start_idx)
-            optional_q_selected_exam_levels.append(q); optional_q_args.append(question_from_selected_l2_ids)
-
-        # CASE: Selective Level 3 exams
-        if question_from_selected_l3_ids:
-            question_from_selected_l3_ids = list(map(int, question_from_selected_l3_ids))
-            q = "L3.ID = ANY($%s::INT[])" % (len(optional_q_args) + optional_argument_start_idx)
-            optional_q_selected_exam_levels.append(q); optional_q_args.append(question_from_selected_l3_ids)
-
-        # CASE: Selective Level 4 exams
-        if question_from_selected_l4_ids:
-            question_from_selected_l4_ids = list(map(int, question_from_selected_l4_ids))
-            q = "L4.ID = ANY($%s::INT[])" % (len(optional_q_args) + optional_argument_start_idx)
-            optional_q_selected_exam_levels.append(q); optional_q_args.append(question_from_selected_l4_ids)
-
-        # CASE: difficulty_level
-        if isinstance(difficulty_level, int):
-            q = "EGQTM.difficulty_level = $%s" % (len(optional_q_args) + optional_argument_start_idx)
-            optional_q.append(q); optional_q_args.append(difficulty_level)
-
-        # CASE: Selected Question Type
-        if que_template:
-            que_template = list(map(int, que_template))
-            q = "EGQTM.que_template = ANY($%s::INT[])" % (len(optional_q_args) + optional_argument_start_idx)
-            optional_q.append(q); optional_q_args.append(que_template)
-
-        # CASE: Allowed Options in Question
-        if allowed_total_max_option:
-            allowed_total_max_option_key = list()                               # pass all allowed options through that is 
-            allowed_total_max_option_key.append(allowed_total_max_option)
-            if 3 in que_template:                                               # if True/False type it have option 2 
-                allowed_total_max_option_key.append(2)                          # add 2 in allowed_total_max_option_key list 
-            if 4 in que_template or 5 in que_template:                          # if Subjective Numeric or Subjective Non-Numeric type it have option 1
-                allowed_total_max_option_key.append(1)                          # add 1 in allowed_total_max_option_key list 
-
-            q = "EGQTM.total_option = ANY($%s::INT[])" % (len(optional_q_args) + optional_argument_start_idx)
-            optional_q.append(q); optional_q_args.append(allowed_total_max_option_key)
-
-        # CASE: l2_id
-        que_signatures = await self.getUsedTopicTaggedQueSignature(l2_id, l3_id, tag_id)
-        if len(que_signatures) > 0:
-            q = "EGQTM.que_signature != ALL($%s)" % (len(optional_q_args) + optional_argument_start_idx)
-            optional_q.append(q); optional_q_args.append(que_signatures)
-
-        # CASE: passage required for current selected tag
-        passage_required_in_question = False
-        async with self.settings['pool'].acquire() as connection:
-            q = "SELECT passage_required_in_question FROM eg_global_question_tags WHERE ID = $1;"
-            passage_required_in_question = await connection.fetchval(q, tag_id)
-            if passage_required_in_question:
-                passage_required_in_question = True
-                optional_q.append('EGQTM.pid IS NOT NULL')
-            
-        # Merge the cases
-        if optional_q_selected_exam_levels:
-            optional_q.append("(%s)" % (' OR '.join(optional_q_selected_exam_levels)))
-        optional_q = ' AND '.join(optional_q)
-        mod_optional_q = " AND %s" % optional_q if optional_q else ""    
-        
-        allowed_origin_wl_ids = [self.eg_hosttable_prefix]
-        if self.settings['whitelabel_priviledge_client_id'] != self.eg_hosttable_prefix:
-            # Allowing to fetch priviledge client's test data to whitelabel
-            allowed_origin_wl_ids = [self.eg_hosttable_prefix, self.settings['whitelabel_priviledge_client_id']]
-
-        async with self.settings['pool'].acquire() as connection:
-            '''
-            Here we first select those questions details which are present in all required languages.
-            then from the filtered result select questions on distinct questions signeture to remove duplicacy, where it available in 1st required language 
-            because if we remove duplicacy from a question in any one language it will automatically be uniqe for the other languages
-            '''
-            q = '''
-                SELECT %s
-                FROM (
-                    SELECT DISTINCT ON (EGQTMP.que_signature)
-                    EGQTMP.l5_id, EGQTMP.sec_id, EGQTMP.q_id, EGQTMP.order_sign_idx_0, EGQTMP.pid 
-                    FROM eg_global_question_tag_mapping AS EGQTMP
-                    INNER JOIN (
-                        SELECT EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id
-                            FROM eg_global_question_tag_mapping AS EGQTM
-                            INNER JOIN eg_tests AS L5 ON L5.ID = EGQTM.l5_id
-                            INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
-                            INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
-                            INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
-                            INNER JOIN eg_l2_id_global_question_tags_mapping AS EGL2GQTM ON EGL2GQTM.l2_id = L3.exam_id
-                            WHERE ETM.origin_wl_id = ANY($5::INT[]) AND ETM.qc_completed = 100 AND ETM.qc_review_completed >= 20 AND EGQTM.que_topic_id = $1 AND EGQTM.lang_id = ANY($2::INT[]) AND EGQTM.que_signature IS NOT NULL %s
-                            GROUP BY EGQTM.l5_id, EGQTM.sec_id, EGQTM.q_id
-                            HAVING COUNT(distinct EGQTM.lang_id) = $3
-                    ) AS EGQTMT ON EGQTMT.l5_id = EGQTMP.l5_id AND EGQTMT.sec_id = EGQTMP.sec_id AND EGQTMT.q_id = EGQTMP.q_id 
-                    WHERE EGQTMP.lang_id = $4
-                ) AS EGQTMPL
-                %s
-                %s
-                %s
-                ''' % (q_select_column, mod_optional_q, q_join_test_meta, q_group_by, q_order_by)
-
-            if show_count:
-                if show_next_available_passage_group_que_count:
-                    total_questions = limit
-                    if passage_required_in_question:
-                        db_result_data = await connection.fetch(q, tag_id, lang_supported, len(lang_supported), lang_supported[0], allowed_origin_wl_ids, *optional_q_args)
-                        for row in db_result_data:
-                            total_questions = int(row['total_que_upto_curr_row'])
-                            if row['total_que_upto_curr_row'] >= limit:
-                                break
-                    return total_questions
-                else:
-                    total_questions = await connection.fetchval(q, tag_id, lang_supported, len(lang_supported), lang_supported[0], allowed_origin_wl_ids, *optional_q_args)
-                    return int(total_questions) if total_questions else 0
-            else:
-                db_result_data_qid_data = await connection.fetch(q, tag_id, lang_supported, len(lang_supported), lang_supported[0], allowed_origin_wl_ids, *optional_q_args)
-                q_count = 0                     # it count total number of questions added in q_ids_data_list 
-                q_ids_data_list  = list()
-                for row in db_result_data_qid_data:
-                    res = {
-                        'l5_id' : row['l5_id'],
-                        'sec_id' : row['sec_id'],
-                        'qid' : row['qid'][: (limit - q_count)],
-                        'pid' : row['pid']
-                    }
-                    '''
-                    As a pid can contain manyquestions in qid and if we have to select a particular amount of element from a particular pid which contain more then that number in qid
-                    then we add in 'res' as per our requirements    
-                    '''
-                    q_ids_data_list.append(res)
-                    q_count += len(res['qid'])
-                    if q_count == limit:     # if we reach our limit then break 
-                        break
-                return q_ids_data_list 
-
-    async def getUsedTopicTaggedQueSignature(self, l2_id, l3_id, que_topic_id):
-        '''
-        This function is used to get the que_signatures of those question which are tagged with particular topic and used with particular L2 Or L3.
-        We check within the L3 if we select the L2 for Book otherwise check within the L2.
-        l2_id 1937 is using for Book Project.
-        
-        Notes: Here we skipp the archieved tests
-        '''
-        column_name, level_id = 'exam_id', l2_id
-        if l2_id == 1937:
-            column_name, level_id = 'parent_id', l3_id
-        async with self.settings['pool'].acquire() as connection:
-            # In below query we are grouping by que_signature because we don't want to get the same question ids
-            q = '''
-                SELECT DISTINCT EGQTM.que_signature FROM eg_tests AS L5
-                INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
-                INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
-                INNER JOIN eg_global_question_tag_mapping AS EGQTM ON EGQTM.l5_id = L5.ID
-                WHERE L4.%s = $1 AND EGQTM.que_topic_id = $2 AND EGQTM.que_signature IS NOT NULL AND ETM.visibility != 5;
-                ''' % column_name
-            db_result_que_signatures = await connection.fetch(q, level_id, que_topic_id)
-        
-        return [_['que_signature'] for _ in db_result_que_signatures]
-
     @userLevel7
     async def get(self):
         action = self.get_argument('action', None)
@@ -2199,7 +2020,7 @@ class TaxonomyCreateL5(BaseHandler):
             show_next_available_passage_group_que_count = self.get_argument('show_next_available_passage_group_que_count', None) is not None
 
             # fetch questions count
-            que_count = await self.fetchQuestionsByQuestionsTopicId(l2_id, l3_id, difficulty_level, question_from_selected_l2_ids, question_from_selected_l3_ids, question_from_selected_l4_ids, tag_id, lang_supported, que_template, allowed_total_max_option, show_count=True, limit=limit, show_next_available_passage_group_que_count=show_next_available_passage_group_que_count) 
+            que_count = await fetchQuestionsByQuestionsTopicId(self.settings['pool'], l2_id, l3_id, difficulty_level, question_from_selected_l2_ids, question_from_selected_l3_ids, question_from_selected_l4_ids, tag_id, lang_supported, que_template, allowed_total_max_option, self.eg_hosttable_prefix, self.settings['whitelabel_priviledge_client_id'], show_count=True, limit=limit, show_next_available_passage_group_que_count=show_next_available_passage_group_que_count) 
             return self.write_api_response(que_count)
 
         elif action == 'get_l2_exams':
@@ -2485,7 +2306,7 @@ class TaxonomyCreateL5(BaseHandler):
                     section_configuration[sect_index]['topic_tag'].append(tag_details)
                     # fetch questions details
                     if mode == 'test_by_question_topic':
-                        db_result_questions_data = await self.fetchQuestionsByQuestionsTopicId(L2_id, L3_id, difficulty_level, question_from_selected_l2_ids, question_from_selected_l3_ids, question_from_selected_l4_ids, que_tag, lang_supported, que_template_list, total_options_allowed, limit=required_questions) # pass count = 0 as we need the question details
+                        db_result_questions_data = await fetchQuestionsByQuestionsTopicId(self.settings['pool'], L2_id, L3_id, difficulty_level, question_from_selected_l2_ids, question_from_selected_l3_ids, question_from_selected_l4_ids, que_tag, lang_supported, que_template_list, total_options_allowed, self.eg_hosttable_prefix, self.settings['whitelabel_priviledge_client_id'], limit=required_questions) # pass count = 0 as we need the question details
                         # In this loop we restructure data as per que_dist_json as used in DynamicTestCreation
                         for row in db_result_questions_data:
                             if row['l5_id'] not in temp_que_dist_data_json:
@@ -3196,6 +3017,7 @@ class DynamicTestCreation(BaseHandler):
         elif action == 'test_create':
             test_mode = self.get_argument('test_mode', None)
             que_dist_data_json = escape.json_decode(self.get_body_argument('que_dist_data_json'))
+            l5_id = self.get_body_argument('l5_id', None)
             que_l5_id_list = list()
             if test_mode == "que_topic_test":
                 for _ in que_dist_data_json:
@@ -3204,19 +3026,38 @@ class DynamicTestCreation(BaseHandler):
             else:
                 que_l5_id_list = list(map(int, que_dist_data_json.keys()))
 
-            # Create the test by callingexisting handler
-            test_creation_url = "%s/wl_admin/content/add_test" % self.eg_hosttable_meta['fqdn']
-            async with aiohttp.ClientSession() as session:
-                # We are explicitly preventing redirects as errors are also sent back with 200.
-                # Hence 302 will indirectly signify that test creation was a success
-                resp = await session.post(test_creation_url, data=self.request.body, headers=self.request.headers, allow_redirects=False)
-                if resp.status != 302:
-                    return self.write_api_response("", False, "Something went wrong while creating test !")
-            # Insert the questions as per the distribution
-            # As of now we don't have the id of the newly created test. We depend on the fact that if a test was successfully created,
-            # Its name is guaranteed to be unique in that L4. We also narrow down using the "user_id" & "origin_wl_id", and time of creation in past 20 seconds
             l4_id = int(self.get_body_argument('L4'))
-            test_name = self.get_body_argument('test_name')
+
+            optional_q, optional_q_args = [], []
+            start_idx_optional_arguments = 3
+            if l5_id is None:
+                # Create the test by callingexisting handler
+                test_creation_url = "%s/wl_admin/content/add_test" % self.eg_hosttable_meta['fqdn']
+                async with aiohttp.ClientSession() as session:
+                    # We are explicitly preventing redirects as errors are also sent back with 200.
+                    # Hence 302 will indirectly signify that test creation was a success
+                    resp = await session.post(test_creation_url, data=self.request.body, headers=self.request.headers, allow_redirects=False)
+                    if resp.status != 302:
+                        return self.write_api_response("", False, "Something went wrong while creating test !")
+                # Insert the questions as per the distribution
+                # As of now we don't have the id of the newly created test. We depend on the fact that if a test was successfully created,
+                # Its name is guaranteed to be unique in that L4. We also narrow down using the "user_id" & "origin_wl_id", and time of creation in past 20 seconds
+                test_name = self.get_body_argument('test_name')
+                datecreated_range = datetime.utcnow().replace(tzinfo=tz.gettz('UTC')) - timedelta(seconds=20)
+                q = "ET.test_name=$%s" % (len(optional_q) + start_idx_optional_arguments)
+                optional_q.append(q); optional_q_args.append(test_name)
+                q = "ETM.date_created >= $%s" % (len(optional_q) + start_idx_optional_arguments)
+                optional_q.append(q); optional_q_args.append(datecreated_range)
+                q = "ETM.origin_source = $%s" % (len(optional_q) + start_idx_optional_arguments)
+                optional_q.append(q); optional_q_args.append(str(self.current_user))
+            else:
+                l5_id = int(l5_id)
+                q = "ET.ID=$%s" % (len(optional_q) + start_idx_optional_arguments)
+                optional_q.append(q); optional_q_args.append(l5_id)
+
+            # Merge the cases
+            optional_q = ' AND '.join(optional_q)
+            mod_optional_q = "AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
 
             def getNewTopicAndPassageId(section, old_data, data_type):
                 # Function to cretae a new id for data in "section" node and return its id
@@ -3462,18 +3303,15 @@ class DynamicTestCreation(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 # Get ID of newly created test as we don't know it explicitly
-                datecreated_range = datetime.utcnow().replace(tzinfo=tz.gettz('UTC')) - timedelta(seconds=20)
                 q = '''
                     SELECT ET.ID, ET.qdata, ET.sect_data, ET.answer, ETM.date_created, L2.ID AS l2_id, ETM.lang_supported, ET.sol_passage
                     FROM eg_tests AS ET
                     INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
                     INNER JOIN eg_sections AS L4 ON L4.ID = ET.section_id
                     INNER JOIN eg_exams AS L2 ON L2.ID = L4.exam_id
-                    WHERE ET.section_id=$1 AND ET.test_name=$2 AND
-                    ETM.origin_wl_id=$3 AND ETM.origin_source=$4
-                    AND ETM.date_created >= $5;
-                    '''
-                new_l5_ds = await connection.fetchrow(q, l4_id, test_name, self.eg_hosttable_prefix, str(self.current_user), datecreated_range)
+                    WHERE ET.section_id = $1 AND  ETM.origin_wl_id = $2 %s;
+                    ''' % mod_optional_q
+                new_l5_ds = await connection.fetchrow(q, l4_id, self.eg_hosttable_prefix, *optional_q_args)
                 if not new_l5_ds:
                     return self.write_api_response("", False, "Created test not found !")
 
@@ -7830,7 +7668,7 @@ class ajaxPackages(BaseHandler):
 
             if search_pack_name:
                 # Search for the client's domain
-                mod_optional_q = "AND EEP.pack_name ILIKE $1"
+                mod_optional_q = "AND EEPWL.pack_name ILIKE $1"
                 keyword = await self.sanitize_input(search_pack_name)
                 keyword = '%'+keyword.lower()+'%'
                 optional_q_args.append(keyword)
@@ -9213,36 +9051,64 @@ class TestSeriesPrintKit(BaseHandler):
     def get(self):
         return self.render('wl_admin/test_series_print_kit.html',  rdata=self.eg_hosttable_meta)
 
+
 class SingleTestReport(BaseHandler):
     @userLevel7
     async def get(self):
-        action = self.get_argument('action', None)
-        if action is None:
-            return self.render('wl_admin/single_test_result.html',  rdata=self.eg_hosttable_meta)
+        return self.render('wl_admin/single_test_result.html',  rdata=self.eg_hosttable_meta)
+
+    @userLevel7
+    async def post(self):
+        action = self.get_body_argument('action')
 
         if action == 'get_test_details':
-            test_ids = escape.json_decode(self.get_argument('test_ids'))
+            test_ids = escape.json_decode(self.get_body_argument('test_ids'))
             test_ids = list(map(int, test_ids))
-            from_date = self.get_argument('from_date')
-            to_date = self.get_argument('to_date')
+            from_date = self.get_body_argument('from_date')
+            to_date = self.get_body_argument('to_date')
+            colleges_filter = self.get_body_argument('colleges_filter', None)
+            if colleges_filter is not None:
+                colleges_filter = escape.json_decode(colleges_filter)
 
             datetime_from = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
             datetime_to = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
-            response_ds = await getTestsReportDetailsWithCollegeAssoc(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, test_ids, datetime_from, datetime_to)
+            response_ds = await getTestsReportDetailsWithCollegeAssoc(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, test_ids, datetime_from, datetime_to, report_download_assoc_with_college = colleges_filter)
 
             return self.write_api_response(response_ds)
 
         if action == "get_test_ids_between_date":
-            from_date = self.get_argument('from_date')
-            to_date = self.get_argument('to_date')
+            from_date = self.get_body_argument('from_date')
+            to_date = self.get_body_argument('to_date')
+            get_college_names = self.get_body_argument('get_college_names', None)
 
             datetime_from = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
             datetime_to = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
-            test_ids = await getTestIdsBetweenDateWithCollegeAssoc(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, datetime_from, datetime_to)
-
-            if not test_ids:
+            attempted_tests_ds = await getTestIdsBetweenDateWithCollegeAssoc(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, datetime_from, datetime_to)
+            if not attempted_tests_ds:
                 return self.write_api_response("", False, "No test available between date")
-            return self.write_api_response(test_ids)
+            response_ds = {
+                'attempted_tests_ds': attempted_tests_ds,
+            }
+
+            # If "get_college_names" is passed in query argument, only then we also college details which will later be used in college filter.
+            # Currently its only client specific, that is why we are selectively querying based on the presence of query argument.
+            if get_college_names:
+                college_names = []
+                test_ids = [_[0] for _ in attempted_tests_ds]
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT DISTINCT(EUM.meta_value) AS school_college_name
+                        FROM eg_%s_users AS EU
+                        INNER JOIN eg_%s_usermeta AS EUM ON EUM.user_id = EU.ID AND EUM.meta_key = 'school_college_name'
+                        INNER JOIN eg_%s_user_report AS UR ON UR.user_id = EU.ID
+                        WHERE UR.test_id = ANY($1::INT[]) AND UR.date_submitted BETWEEN $2 AND $3;
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    db_result_college_names = await connection.fetch(q, test_ids, datetime_from, datetime_to)
+                college_names = [db_row['school_college_name'] for db_row in db_result_college_names]
+                response_ds['college_names'] = college_names
+
+            return self.write_api_response(response_ds)
+
 
 class DiscountCoupons(BaseHandler):
     def initialize(self):
@@ -10806,7 +10672,7 @@ class LiveClasses(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT LCC.ID, LCC.course_name, LCC.l2_id, LCC.orig_price::FLOAT, LCC.curr_price::FLOAT, LCC.active, LCC.date_created::TEXT, LCC.course_logo_mobile, LCC.demo_video_thumbnail_preview_url, LCC.lang_code, (ARRAY_AGG(L2.exam_name))[1] AS l2_name, COUNT(1) OVER() AS total_row_count
+                    SELECT LCC.ID, LCC.course_name, LCC.l2_id, LCC.orig_price::FLOAT, LCC.curr_price::FLOAT, LCC.active, LCC.date_created::TEXT, LCC.course_logo_mobile, LCC.demo_video_thumbnail_preview_url, LCC.lang_code, (ARRAY_AGG(COALESCE(LL2.exam_name, L2.exam_name)))[1] AS l2_name, COUNT(1) OVER() AS total_row_count
                     FROM eg_live_class_courses AS LCC
                     INNER JOIN eg_exams AS L2 ON L2.ID = LCC.l2_id
                     INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
@@ -10954,7 +10820,7 @@ class LiveClasses(BaseHandler):
             dropbox_video_file_id = demo_video_data['dropbox_video_file_id']
             dropbox_thumbnail_file_path = demo_video_data['dropbox_thumbnail_file_path']
             dropbox_thumbnail_file_id = demo_video_data['dropbox_thumbnail_file_id']
-            video_file_name = demo_video_data['video_file_name']
+            demo_video_title = demo_video_data['demo_video_title']
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
@@ -10999,7 +10865,7 @@ class LiveClasses(BaseHandler):
                     else:
                         dropbox_video_thumbnail_preview_url = resp_json["url"].replace("?dl=0", "?dl=1")
 
-            demo_video_file_ds = [video_file_name, video_duration]
+            demo_video_file_ds = [demo_video_title, video_duration]
             demo_video_thumbnail_ds = [dropbox_thumbnail_file_id, dropbox_thumbnail_file_path]
 
             # Update the demo video in DB
@@ -11246,9 +11112,14 @@ class CustomizeWebPages(BaseHandler):
                         res = {'meta': res, 'eg_uc': self.settings['homepage_masthead_users_count']}
                 return self.write(res)
 
-            elif sub_action == 'header_background_color':
+            elif sub_action == 'background_color':
+                target = self.get_argument('target')
                 async with self.settings['pool'].acquire() as connection:
-                    q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id = $1 AND meta_key = 'custom_header_color_code';"
+                    q = '''
+                        SELECT meta_value 
+                        FROM eg_whitelabel_client_meta 
+                        WHERE client_id = $1 AND meta_key = 'custom_%s_color_code';
+                        ''' % target
                     color_code = await connection.fetchval(q, self.eg_hosttable_prefix)
                 return self.write_api_response(color_code)
 
@@ -11623,11 +11494,12 @@ class CustomizeWebPages(BaseHandler):
                 # Aggregate data
                 data = dict()
                 for key in non_file_keys:
-                    val = self.get_body_argument('%s_%s' % (sub_action, key))
                     if key == 'background':
-                        val = val.split('-')
+                        val = [self.get_body_argument('masthead_background_shade1'), self.get_body_argument('masthead_background_shade2')]
                     elif key == 'usm_cceg':
-                        val = round((self.settings['homepage_masthead_users_count']*float(val))/100)
+                        val = round((self.settings['homepage_masthead_users_count']*float(self.get_body_argument('%s_%s' % (sub_action, key))))/100)
+                    else:
+                        val = self.get_body_argument('%s_%s' % (sub_action, key))
                     data[key] = val
                 # Update DB
                 async with self.settings['pool'].acquire() as connection:
@@ -11636,18 +11508,19 @@ class CustomizeWebPages(BaseHandler):
                         await connection.execute(q, escape.json_encode(data), self.eg_hosttable_prefix)
                 await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
 
-            elif sub_action == 'header_background_color':
+            elif sub_action == 'background_color':
                 #getting data from frontend
-                header_color = self.get_body_argument(sub_action)
+                target = self.get_argument('target')
+                color = self.get_body_argument('%s_background_color' % target)
                 # Update DB
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
                         q = '''
                             INSERT INTO eg_whitelabel_client_meta(client_id, meta_key, meta_value)
-                            VALUES($1, 'custom_header_color_code', $2)
-                            ON CONFLICT(client_id, meta_key) DO UPDATE SET meta_value = $2;
+                            VALUES($1, $2 , $3)
+                            ON CONFLICT(client_id, meta_key) DO UPDATE SET meta_value = $3;
                             '''
-                        await connection.execute(q, self.eg_hosttable_prefix, header_color)
+                        await connection.execute(q, self.eg_hosttable_prefix, 'custom_%s_color_code' % target, color)
                 await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
 
             elif sub_action == 'homepage_black_strip':
@@ -11856,7 +11729,7 @@ class VideoCoursePackages(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT VC.ID, VC.course_name, VC.l2_id, VC.orig_price::FLOAT, VC.curr_price::FLOAT, VC.active, VC.date_created::TEXT, VC.course_logo_mobile, (ARRAY_AGG(L2.exam_name))[1] AS l2_name, COUNT(CVM.ID) AS total_videos, COUNT(1) OVER() AS total_row_count
+                    SELECT VC.ID, VC.course_name, VC.l2_id, VC.orig_price::FLOAT, VC.curr_price::FLOAT, VC.active, VC.date_created::TEXT, VC.course_logo_mobile, (ARRAY_AGG(COALESCE(LL2.exam_name, L2.exam_name)))[1] AS l2_name, COUNT(CVM.ID) AS total_videos, COUNT(1) OVER() AS total_row_count
                     FROM eg_video_courses AS VC
                     LEFT JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
                     INNER JOIN eg_exams AS L2 ON L2.ID = VC.l2_id
@@ -12686,6 +12559,59 @@ class VideoCoursePackages(BaseHandler):
                         return self.write_api_response(resp_json['link'])
             return self.write_api_response("", False, 'Something Went Wrong')
 
+        elif action == 'delete_study_material_file':
+            video_id = int(self.get_body_argument('video_id'))
+            dropbox_file_id = self.get_body_argument('dropbox_file_id')
+
+            async with self.settings['pool'].acquire() as connection:
+                # If "video_id" was passed in the request body, make sure to check if user has ownership on that video
+                q = "SELECT study_material FROM eg_video_courses_dropbox_videos WHERE ID = $1 AND origin_wl_id = $2;"
+                db_result_study_material = escape.json_decode(await connection.fetchval(q, video_id, self.eg_hosttable_prefix))
+                if db_result_study_material is None:
+                    return self.write_api_response("", False, "This video details cannot be editted as it is not owned by you.")
+
+                q = '''
+                    SELECT meta_value
+                    FROM eg_general_configurations_data
+                    WHERE meta_key = 'dropbox_move_data_from_temp_to_live_video_folder_access_token';
+                    '''
+                dropbox_move_data_from_temp_to_live_video_folder_access_token = await connection.fetchval(q)
+                if dropbox_move_data_from_temp_to_live_video_folder_access_token is None:
+                    return self.write_api_response("", False, "Upload video configuration not set")
+
+            dropbox_study_material_file_path = ""
+            for file_data in db_result_study_material:
+                if dropbox_file_id in file_data:
+                    dropbox_study_material_file_path = file_data[2]
+                    db_result_study_material.remove(file_data)
+                    break
+
+            if dropbox_study_material_file_path:
+                dropbox_path_config = getDropboxAppsBasePaths()
+                async with aiohttp.ClientSession() as session:
+                    url = "https://api.dropboxapi.com/2/files/delete_v2"    # Dropbox api to delete file.
+                    req_headers = {
+                        'Authorization': 'Bearer %s' % dropbox_move_data_from_temp_to_live_video_folder_access_token
+                    }
+                    data = {
+                        "path": dropbox_path_config["dropbox_base_path_live_folder"] + dropbox_study_material_file_path
+                    }
+                    async with session.post(url, json=data, headers=req_headers) as resp:
+                        if resp.status != 200:
+                            return self.write_api_response("", False, "Error in deleting study material.")
+
+                updated_study_material_data = escape.json_encode(db_result_study_material) if len(db_result_study_material) else None
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = '''
+                            UPDATE eg_video_courses_dropbox_videos
+                            SET study_material = $1
+                            WHERE ID = $2 AND origin_wl_id = $3;
+                            '''
+                        await connection.execute(q, updated_study_material_data, video_id, self.eg_hosttable_prefix)
+                return self.write_api_response(1)
+            return self.write_api_response("", False, 'Something Went Wrong')
+
         elif action == "change_video_visibility_status":
             course_id = int(self.get_body_argument('course_id'))
             video_id = int(self.get_body_argument('video_id'))
@@ -12807,7 +12733,7 @@ class ELibraryPackages(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT EBC.ID, EBC.course_name, EBC.l2_id, EBC.orig_price::FLOAT, EBC.curr_price::FLOAT, EBC.active, EBC.date_created::TEXT, EBC.course_logo_mobile, (ARRAY_AGG(L2.exam_name))[1] AS l2_name, COUNT(CEBM.ID) AS total_ebooks, COUNT(1) OVER() AS total_row_count
+                    SELECT EBC.ID, EBC.course_name, EBC.l2_id, EBC.orig_price::FLOAT, EBC.curr_price::FLOAT, EBC.active, EBC.date_created::TEXT, EBC.course_logo_mobile, (ARRAY_AGG(COALESCE(LL2.exam_name, L2.exam_name)))[1] AS l2_name, COUNT(CEBM.ID) AS total_ebooks, COUNT(1) OVER() AS total_row_count
                     FROM eg_ebook_courses AS EBC
                     INNER JOIN eg_ebook_course_and_ebook_mapping AS CEBM ON CEBM.course_id = EBC.ID
                     INNER JOIN eg_exams AS L2 ON L2.ID = EBC.l2_id

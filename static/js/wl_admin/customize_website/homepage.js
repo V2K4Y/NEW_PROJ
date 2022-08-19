@@ -5,15 +5,23 @@ const PERCENT_DROPDOWN_VALUES = [0.01, 0.05, 0.10, 0.50, 1, 5, 10, 20, 40, 60, 8
 
 window.onload = init();
 function init() {
+    removeCustomizedFooterSection();
     resetTitleDetails();
     updatePercentDropdownOptions();
     resetMastheadDetails();
     resetBannerDetails();
     resetSliderDetails();
-    resetHeaderDetails();
+    resetHeaderFooterBackgroundColor('header');
+    resetHeaderFooterBackgroundColor('footer');
     $('#customize_homepage').parent().parent().parent().parent().parent().addClass('open');
     $('#customize_homepage').parent().parent().parent().addClass('open');
     $('#customize_homepage').addClass('active');
+}
+
+function removeCustomizedFooterSection() {
+    if (WHITELABEL_PRIVILEDGE_CLIENT) {
+        $('#customized_footer_section').remove();
+    }
 }
 
 function resetTitleDetails() {
@@ -74,8 +82,9 @@ function resetMastheadDetails () {
         }
         // Tagline & Background changes
         $('#masthead_tagline').val(json_data.tagline);
-        $('#masthead_background').val(json_data.background.join('-'));
-        preview_masthead_color();
+        $('input[name="masthead_background_shade1"]').val(`#${json_data.background[0]}`);
+        $('input[name="masthead_background_shade2"]').val(`#${json_data.background[1]}`);
+        previewMastheadColor();
         // User metric changes
         $(`input[type="radio"][name=masthead_usm_so][value='${json_data.usm_so}']`).prop("checked", true);
         HOMEPAGE_MASTHEAD_USERS_COUNT = resp.eg_uc;
@@ -121,6 +130,8 @@ function sendMastheadDetails () {
     if(!formData.has('masthead_show_banner')) {
         formData.append('masthead_show_banner', '0');
     }
+   formData.set('masthead_background_shade1', formData.get('masthead_background_shade1').slice(1)); //Remove starting index value '#' from string
+   formData.set('masthead_background_shade2', formData.get('masthead_background_shade2').slice(1));
     // ##################################################################################
     // Send data
     let url = "/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=masthead";
@@ -375,16 +386,15 @@ function getClosestPercentFromCurrentCount(current_count, total) {
     return closest;
 };
 
-function preview_masthead_color () {
-    let current_colors = $("#masthead_background").val().split('-');
-    $("#color_preview").css('background', `linear-gradient(#${current_colors[0]}, #${current_colors[0]})`);
+function previewMastheadColor () {
+    $("#color_preview").css('background', `linear-gradient(${$('input[name="masthead_background_shade1"]').val()}, ${$('input[name="masthead_background_shade2"]').val()})`);
 }
 
-function sendHeaderDetails() {
-    $('#submit_header_color, #reset_header_color').prop('disabled', true);
-    let formData = new FormData($('#form_4')[0]);
+function sendColorDetails(target) {
+    $(`#submit_${target}_color, #reset_${target}_color`).prop('disabled', true);
+    let formData = new FormData($(`#form_4_${target}`)[0]);
     // Send data
-    let url = "/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=header_background_color";
+    let url = `/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=background_color&target=${target}`;
     $.ajax({
         type: 'POST',
         url: url,
@@ -399,23 +409,23 @@ function sendHeaderDetails() {
             generateAlert(false, "Something went wrong");
         },
         complete: function (xhr, status, err) {
-            $('#submit_header_color, #reset_header_color').prop('disabled', false);
+            $(`#submit_${target}_color, #reset_${target}_color`).prop('disabled', false);
         }
     });
 }
 
-function preview_header_color () {
-    let current_color = $("#header_background_color").val();
+function preview_color (target) {
+    let current_color = $(`#${target}_background_color`).val();
     // If color code not found then set default white color
     if (current_color == '' || !current_color) current_color = "#fffff";
-    $("#color_preview_header").css('background-color', `${current_color}`);
+    $(`#color_preview_${target}`).css('background-color', `${current_color}`);
 }
 
-function resetHeaderDetails() {
-    let url = "/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=header_background_color";
+function resetHeaderFooterBackgroundColor(target) {
+    let url = `/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=background_color&target=${target}`;
     $.getJSON(url, function (resp) {
-        $("#header_background_color").val(resp.result.data);
-        $("#color_preview_header").css('background-color', `${resp.result.data}`);
+        $(`#${target}_background_color`).val(resp.result.data);
+        $(`#color_preview_${target}`).css('background-color', `${resp.result.data}`);
     });
 }
 

@@ -123,19 +123,15 @@
 	            <ul class="NwBanner-Slider_b" id="NwBanner-Slider-Offer">
 	                <li ng-repeat="offer in offerData">
 	                    <div class="Nw_offerImage">
-							<a ng-if="offer[1] == 1" target="_blank" ng-click='clickBannerMoengageEvent(offer, $event);' ng-href="{{!parseOfferData(offer[0], 'target_url')}}"><img src="{{!parseOfferData(offer[0], 'image_urls')[0]}}" class="img-responsive" alt="offer img" /></a>
-							<a ng-if="offer[1] == 2" target="_self" ng-click='clickBannerMoengageEvent(offer, $event);' ng-href="{{!generateOfferUrl(offer[2], offer[3], offer[4], parseOfferData(offer[0], 'coupon_code'))}}"><img src="{{!parseOfferData(offer[0], 'image_urls')[0]}}" class="img-responsive" alt="offer img"></a>
+							<a ng-if="offer[1] == 1" target="_blank" ng-click='clickBannerMoengageEvent(offer, $event);' ng-href="{{!parseOfferData(offer[0], 'target_url')}}"><img ng-src="{{!parseOfferData(offer[0], 'image_urls')[0]}}" class="img-responsive" alt="offer img" /></a>
+							<a ng-if="offer[1] == 2" target="_self" ng-click='clickBannerMoengageEvent(offer, $event);' ng-href="{{!generateOfferUrl(offer[2], offer[3], offer[4], parseOfferData(offer[0], 'coupon_code'))}}"><img ng-src="{{!parseOfferData(offer[0], 'image_urls')[0]}}" class="img-responsive" alt="offer img"></a>
 						</div>
 	                </li>
 	            </ul>
 	        </div>
 		</div>
 		{% if r_data['homepage_masthead']['show_banner'] == '1' %}
-		{% if r_data.get('whitelabel_priviledge_client') %}
-		<div class="testSeies_head priviledge_client">
-		{% else %}
-		<div class="testSeies_head" {% if r_data['id'] == 89 %} style="background: url({{static_url('images/javaTpoint.jpg')}}) center/100% 100%" {% else %} style="background: linear-gradient(#{{ r_data['homepage_masthead']['background'][0] }}, #{{ r_data['homepage_masthead']['background'][1] }});" {% end %}>
-		{% end %}
+		<div class="testSeies_head" id="masthead_background_color">
 			<div class="container">
 				{% if r_data.get('whitelabel_priviledge_client') %}
 				<h3 class="tst_banner_text" ng-bind='vernacularStaticTextContent["tst_banner_text"]'></h3>
@@ -150,6 +146,10 @@
 					<div class="vertical_line"></div>
 					<div class="tst_banner_text_seprator1">
 						<p ng-bind='vernacularStaticTextContent["priviledged_tst_explore_text"][2]'></p>
+					</div>
+					<div class="vertical_line"></div>
+					<div class="tst_banner_text_seprator1">
+						<p ng-bind='vernacularStaticTextContent["priviledged_tst_explore_text"][3]'></p>
 					</div>
 				</div>
 				{% else %}
@@ -257,7 +257,7 @@
 						</div>
 					</div>
 					<div class="col-xs-6 col-sm-4 col-md-4" ng-if="showTestseriesCard()">
-						<div class="Nhm_explore exp-cards test-series-card">
+						<div class="Nhm_explore exp-cards test-series-card" ng-click="exploreYourExamMoengageEvent($event);">
 							<img class="sec-card-icon" src="/static/images/mobile_homepage/test-gradient-eg.svg">
 							<h4 class="text-eg-red" ng-bind='vernacularStaticTextContent["block_1_sub_headings"][1]'></h4>
 							<p ng-bind='vernacularStaticTextContent["block_1_sub_heading_meta_text"][1]'></p>
@@ -296,7 +296,7 @@
 			</div>
 		</div>
 		{% end %}
-		<div ng-if="ft_homepage_exam_vertical_data && allExamsData.length > 0" class="Nhm_examList">
+		<div ng-if="ft_homepage_exam_vertical_data && allExamsData.length > 0" id="explore_your_exam" class="Nhm_examList">
 			<div class="container">
 				<div class="row">
 					<div class="col-xs-12 col-sm-12 col-md-12">
@@ -338,7 +338,7 @@
 				</div>
 			</div>
 		</div>
-		<div ng-if="!ft_homepage_exam_vertical_data && allExamsData.length > 0" class="Nhm_examList">
+		<div ng-if="!ft_homepage_exam_vertical_data && allExamsData.length > 0" id="explore_your_exam" class="Nhm_examList">
 			<div class="container">
 				<div class="row">
 					<div class="col-xs-12 col-sm-12 col-md-12">

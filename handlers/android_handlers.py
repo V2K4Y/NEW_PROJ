@@ -309,7 +309,7 @@ class AppFeatureAndFeatureStatus(BaseHandler):
             'ft_hide_android_paid_tests': False,
             'ft_allow_live_classes': False,
             'live_classes_allotted': True,    # TODO: To be removed once all the client's android app gets force updates.
-            'ft_allow_live_class_recording': False,
+            'ft_allow_video_course': False,
             'ft_allow_e_library': None,
             # TODO: Temporarily having key "video_course_id" in the API for backward comptaibility of old apps. Remove once force update has been sent.
             'video_course_id': None,
@@ -375,7 +375,7 @@ class AppFeatureAndFeatureStatus(BaseHandler):
                 FROM eg_whitelabel_client_features
                 WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
                 '''
-            meta_keys = ['ft_hide_popular_exams', 'ft_show_news_and_current_affairs', 'ft_show_quizes', 'ft_hide_android_paid_tests', 'ft_allow_live_classes', 'ft_allow_live_class_recording', 'ft_allow_e_library']
+            meta_keys = ['ft_hide_popular_exams', 'ft_show_news_and_current_affairs', 'ft_show_quizes', 'ft_hide_android_paid_tests', 'ft_allow_live_classes', 'ft_allow_video_course', 'ft_allow_e_library']
             db_result_rows_client_features = await connection.fetch(q, self.eg_hosttable_prefix, meta_keys)
             for row in db_result_rows_client_features:
                 # We are directly making the valie "True" because the design assumption of table "eg_whitelabel_client_features" is such that
@@ -408,7 +408,7 @@ class AppFeatureAndFeatureStatus(BaseHandler):
                     '''
                 response_ds['ft_show_quizes'] = await connection.fetchval(q, app_active_l2_id) > 0
                 
-            if response_ds['ft_allow_live_class_recording'] and app_active_l2_id:
+            if response_ds['ft_allow_video_course'] and app_active_l2_id:
                 # In this case we have intentionally connected video courses with the live classes feature as it's not sure
                 # at the moment how we will bundle it and we just want to enable it with live classes feature
                 q = '''
@@ -1114,7 +1114,25 @@ class GenericHandler(BaseHandler):
                 return self.write_api_response(client_fqdn)
 
         else:
-            return self.write_api_response("", False, "Invalid action")
+            # We are using non-presence of action as a special case to conditionally handle PayU payments for android WebView.
+            # Unfortunately as extra POST arguments were not mangeable for PayU redirects in the limited time, we had to resort to this way.
+            # The file referenced in render has functions in JS to invoke Android functions using WebView interfaces.
+            if self.get_argument('payu', None) is not None:
+                required_data, payment_status = dict(), self.get_argument('eg_status')
+                if payment_status == '1':
+                    required_data = {
+                        'txnid': self.get_body_argument('txnid'),
+                        'status': self.get_body_argument('status'),
+                        'amount': self.get_body_argument('amount'),
+                        'email': self.get_body_argument('email'),
+                        'firstname': self.get_body_argument('firstname'),
+                        'productinfo': self.get_body_argument('productinfo'),
+                        'hash': self.get_body_argument('hash')
+                    }
+                r_data = repr(escape.json_encode(required_data))
+                return self.render('payu_android_return.html', r_data=r_data)
+            else:
+                return self.write_api_response("", False, "Invalid action")
 
 
 class COIBasedOffers(BaseHandler):

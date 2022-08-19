@@ -34,7 +34,10 @@
 			"enabled_examgoogle": $scope.hostName === "examgoogle.in",
 			"enabled_iamnotfailed": $scope.hostName === "iamnotfailed.com",
 			"enabled_myprepxl": $scope.hostName === "myprepxl.com",
-			"enabled_pariksharthi": $scope.hostName === "pariksharthi.live"
+			"enabled_gbrl_co_in": $scope.hostName === "gbrl.co.in",
+			"enabled_pariksharthi": $scope.hostName === "pariksharthi.live",
+			"enabled_competitionskul": $scope.hostName === "competitionskul.co.in",
+			"enabled_testyourstats": $scope.hostName === "testyourstats.in"
 		}		
 
 		$scope.load = function() {
@@ -46,6 +49,7 @@
 			delete_cookie('gram_hatt_special_user');
 			showReferAndEarn();
 		}
+
 		$scope.get_states_cities_districts = function (arg) {
 			let req = {method:"GET",url:"/static/json/" + arg + '.json',headers:{'Content-Type':'application/json'}};
 			$http(req).then(function(response) {
@@ -55,6 +59,7 @@
 					$scope.get_states_cities_districts('districts');
 				} else if (arg == "cities") {
 					$scope.allCities = JSON.parse(JSON.stringify(response.data));
+					$("select[name='city']").select2();
 				} else {
 					$scope.all_districts = JSON.parse(JSON.stringify(response.data));
 				}
@@ -242,6 +247,17 @@
 				}
 				signup_data.custom_fields = custom_fields_data;
 			}
+			if ($scope.client_configurations.enabled_gbrl_co_in) {
+				custom_fields_data = {
+					student_serial_number: $scope.student_serial_number,
+					parent_type: $scope.parent_type,
+					parent_name: $scope.parent_name,
+					address: $scope.address,
+					fees: $scope.fees,
+					fee_receipt_number: $scope.fee_receipt_number
+				};
+				signup_data.custom_fields = custom_fields_data;
+			}
 			return signup_data
 		}
 
@@ -418,7 +434,7 @@
 
 		$scope.signup = function () {
 			$scope.signup_ = 1;
-			if ($scope.client_configurations.enabled_mymaxacademy || $scope.client_configurations.enabled_dishahub || $scope.client_configurations.enable_mocktest247 || $scope.client_configurations.enabled_preparationexams) {
+			if ($scope.client_configurations.enabled_mymaxacademy || $scope.client_configurations.enabled_dishahub || $scope.client_configurations.enable_mocktest247 || $scope.client_configurations.enabled_preparationexams || $scope.client_configurations.enabled_competitionskul || $scope.client_configurations.enabled_testyourstats) {
 				$scope.signupVerifyMobile().then(function () {
 					$scope.signup_ = 0;
 				});

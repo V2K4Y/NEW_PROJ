@@ -280,6 +280,22 @@
             }
         }
 
+        //Trigger when the user click on Explore Test Series tab
+        $scope.exploreYourExamMoengageEvent = function (event) {
+            event.preventDefault();
+            let explore_your_exam_url = '#explore_your_exam';
+            if ($scope.is_priveledged_client) {
+                CUSTOM_MOENGAGE_NAMESPACE.moengageCurrentAffairs(error_msg = null).then((_) => {
+                    location.href = explore_your_exam_url;
+                }).catch((err) => {
+                    return err;
+                });
+            }
+            else {
+                location.href = explore_your_exam_url;
+            }
+        }
+
         //Trigger when the user click on Daily New tab
         $scope.dailyNewsMoengageEvent = function (event) {
             event.preventDefault();

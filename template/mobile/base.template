@@ -239,7 +239,7 @@
             <!-- ################## New Header ##################### -->
             <div class="container-fluid exam-side-bar" style="display:none;" id="new_menu"></div>
             <div id="tsN_main">
-                <div class="tsN_head-one" {% if r_data.get('custom_header_color_code') %} style="background:{{ r_data.get('custom_header_color_code') }} !important;" {% end %}>
+                <div class="tsN_head-one" id="Tst_Fixed_navbar">
                     <a class="tsN_headLogo" href="{{ r_data.get('header_logo_redirect_url', '/') }}" target="_self">
                         <img data-src="{{ r_data['logo_header'] }}" alt="{{ r_data['name_brand'] }}" class="img-responsive lozad" alt="logo">
                     </a>
@@ -374,7 +374,7 @@
                         <p class="TSMoB_attentionText">Are you sure you want to unlock <span ng-bind="selectedPack[0]"></span></p>
 
                         <form ng-if="!isLoggedIn()" method="GET" action="/payment">
-                            <input type="hidden" ng-model="afterCouponCode" name="coupon_code" ng-value="successCoupon" >
+                            <input type="hidden" ng-model="afterCouponCode" name="coupon_code" ng-value="successCoupon">
                             <input type="hidden" ng-model="afterPackId" name="pack_id" ng-value="packageId">
 
                             <div class="TSMoB_warningBtn">
@@ -387,7 +387,7 @@
                             </div>
                         </form>
                         <form ng-if="isLoggedIn()" ng-submit="sendCouponConf()">
-                                <input type="hidden" id="coupon_code_header" ng-value="successCoupon" >
+                                <input type="hidden" id="coupon_code_header" ng-value="successCoupon">
                                 <input type="hidden" id="pack_id_header" ng-value="packageId">
                                 <div class="TSMoB_warningBtn">
                                     <div class="TSMoB_warningBtn_left">
@@ -489,10 +489,14 @@
         {% block body %}{% end %}
     </content>
     <script src="{{ static_url('js/mobile/multislider.min.js') }}"></script>
+    <script>
+        // This constant variable is used to check that current client is priviledged client or not.
+        const WHITELABEL_PRIVILEDGE_CLIENT = {{'true' if r_data.get('whitelabel_priviledge_client') else 'false'}};
+    </script>
     {% if not r_data.get('hide_footer') %}
     <footer>
         {% block footer %}
-        <div class="school_footer"style="background-color:#282828;">
+        <div class="school_footer" style="background-color:#282828;">
             <h3 style="display: none;" itemprop="name">Footer</h3>
             <div class="eg_menu_row">
                 {% if r_data.get('whitelabel_priviledge_client') %}
@@ -527,6 +531,7 @@
                     <p class="eg_footer_menu_heading footer_heading"><b class="lang" key="business">BUSINESS</b><i class="fa fa-angle-down"></i></p>
                     <ul class="sub_menu">
                         <li><a target="_blank" itemprop="url" href="https://gibbon.edugorilla.com/?src=testseries" class="lang" key="onlineseries">Start Your Online Educational Academy</a></li>
+                        <li><a target="_blank" itemprop="url" href="https://publication.edugorilla.com/?src=testseries" class="lang" key="edugorilla_publication">EduGorilla Publication</a></li>
                     </ul>
                 </div>
                 {% else %}
@@ -573,8 +578,9 @@
                         <a href="mailto:{{ r_data['contact_email'] }}">{{ r_data['contact_email'] }}</a>
                         {% end %}
                     </div><br>
-                    <div class="info">
+                    <div class="info" id="footer_follow_us_section">
                     <b style="font-size:1.5rem" class="lang" key="follow">Follow Us On</b><br><br>
+
                         <ul class="eg-footer-social">
                              {% if r_data['url_facebook'] %}
                             <li><a itemprop="sameAs" class="facebook_hover" href="{{ r_data['url_facebook'] }}" target="_blank"><img src="{{ static_url('images/Social_media_icons/FB.png') }}" alt="facebook"></i></a></li>
@@ -618,7 +624,7 @@
                     <li><a target="_blank" itemprop="url" href="https://edugorilla.com/privacy-policy-2/" class="lang" key="privacypolicy">Privacy Policy</a></li>
                     <li><a target="_blank" itemprop="url" href="https://edugorilla.com/copyright-2/" class="lang" key="copyright">Copyright</a></li>
                     <li><a target="_blank" itemprop="url" href="https://edugorilla.com/return-refund-policy/" class="lang" key="returnpolicy">Return Policy</a></li>
-                    <li><a target="_blank" itemprop="url" href="/sitemap.xml" class="lang" key="sitemap" >Sitemap</a></li>
+                    <li><a target="_blank" itemprop="url" href="/sitemap.xml" class="lang" key="sitemap">Sitemap</a></li>
                     {% else %}
                     {% if r_data.get('url_disclaimer')%}
                     <li><a id="footer_link_disclaimer" target="_blank" itemprop="url" href="{{ r_data['url_disclaimer'] }}">Disclaimer</a></li>
@@ -641,7 +647,7 @@
                 <div style="text-align: center;">
                     <select name="langSwitcher" id="langSwitcher" onchange="changeLang()" style="padding: 3px 12px;border-radius: 5px;display:none;">
                              <option  ng-click='uiLanguageMoengageEvent($event);' value="1" selected>English</option>
-                             <option  ng-click='uiLanguageMoengageEvent($event);' value="2" >हिंदी</option>
+                             <option  ng-click='uiLanguageMoengageEvent($event);' value="2">हिंदी</option>
                     </select>
                 </div>
                 {% end %}
@@ -811,6 +817,8 @@
     {% end %}
     <script>
         getClientFeatureDataForCookie();
+        getClientMetaCookie();
+        removeEmptyFooterSection();
         // Get cookie
         function getCookieValueByName(cookie_name) {
             // Split cookie string and get all individual name=value pairs in an array
@@ -871,13 +879,61 @@
                 if (!api_response_data['ft_exam_calendar']) {
                     $("#exam_calendar_footer_link").remove();
                 }
-                // Removing the HELP Section if any list item is not available.
-                if (!$('#help_section_footer ul li').length) {
-                    $('#help_section_footer').remove();
-                }
                 if (api_response_data["show_whatsapp_contact"]) {
                     $("#phoneMenu span:first").prop("class", "tsN_leftIcons tsN_leftIC-8")
                 }
+            }
+        }
+
+        function getClientMetaCookie() {
+            let client_meta_cookie_value = getCookieValueByName('client_meta');
+            if(client_meta_cookie_value != null) {
+                let client_meta_data = JSON.parse(client_meta_cookie_value);
+                updateClientMetaVisibilility(client_meta_data);
+            } else {
+                let url = "/api/v1/generic_handler?action=get_client_meta";
+                $.get(url, function(resp) {
+                    if(resp.status) {
+                        let api_response_data = resp.result.data;
+                        setCookie('client_meta', JSON.stringify(api_response_data), 600);
+                        updateClientMetaVisibilility(api_response_data);
+                    } else {
+                        console.log(resp.msg);
+                    }
+                }).fail(function() {
+                    console.log("Server side error");
+                });
+            }
+        }
+
+        function updateClientMetaVisibilility(api_response_data) {
+            if (api_response_data != null) {
+                if (api_response_data['custom_header_color_code']) {
+                    $("#Tst_Fixed_navbar").css('background-color', `${api_response_data['custom_header_color_code']} !important`);
+                }
+                if (window.location.host === 'testseries.javatpoint.com') {
+                    $("#masthead_background_color").css('background',`url('/static/images/javaTpoint_mobile.jpg') center center / 100% 100%`);
+                } else if (api_response_data['homepage_masthead'] != null) {
+                    homepage_masthead_color = JSON.parse(api_response_data['homepage_masthead']);
+                    $("#masthead_background_color").css('background',`linear-gradient(#${homepage_masthead_color.background[0]},#${homepage_masthead_color.background[1]})`);
+                }
+                if (!WHITELABEL_PRIVILEDGE_CLIENT && api_response_data['custom_footer_color_code']) {
+                    $(".school_footer").css('background-color', `${api_response_data['custom_footer_color_code']}`);
+                    if (api_response_data['custom_footer_color_code'].toLowerCase() === '#ffffff') {
+                        $(".info b, .footer_heading").css({"color": "#282828"});
+                    }
+                }
+            }
+        }
+
+        function removeEmptyFooterSection() {
+            // Removing the HELP Section if any list item is not available.
+            if (!$('#help_section_footer ul li').length) {
+                $('#help_section_footer').remove();
+            }
+            // Removing Follow us text if any list item is not available.
+            if (!$('#footer_follow_us_section ul li').length) {
+                $('#footer_follow_us_section').remove();
             }
         }
 
@@ -1001,8 +1057,6 @@
         Moengage.add_user_attribute("dashboard", window.location.href);
 	</script>
     <script>
-    // This constant variable is used to check that current client is priviledged client or not.
-    const WHITELABEL_PRIVILEDGE_CLIENT = {{'true' if r_data.get('whitelabel_priviledge_client') else 'false'}};
     // This is done to add separator between footer items like Disclaimer, Terms & Conditions, etc
     $.each($(".eg_copyright_menu li").not(":last"), function(index, elem) {
         $(elem).append('<span class="dividersMobo">|</span>');

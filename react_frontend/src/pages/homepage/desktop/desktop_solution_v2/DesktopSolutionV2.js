@@ -12,7 +12,7 @@ const DesktopSolutionV2 = () => {
         {
             image: images['scroller_v2_1.png'].default,
             heading: "Tech + Content + Support, 24x7",
-            content: "Get Ready-made content of 1600+ exams with robust technology & dedicated support.",
+            content: "Get Ready-made content of 1400+ exams with robust technology & dedicated support.",
         },
         {
             image: images['scroller_v2_2.png'].default,

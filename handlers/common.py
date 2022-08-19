@@ -148,15 +148,18 @@ class ECatalog_L0Single(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
-                    SELECT COALESCE(EES.exam_name, L0.exam_name) AS exam_name, COUNT(1) AS l5_count FROM eg_exams AS L0
-                    INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = L0.ID
+                    SELECT COALESCE(LL0.exam_name, L0.exam_name) AS exam_name, COUNT(1) AS l5_count
+                    FROM eg_exams AS L0
+                    INNER JOIN eg_%s_exam_subscription AS LL0 ON LL0.ID = L0.ID
                     INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.id
                     INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.id
+                    INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                     INNER JOIN eg_sections AS L4 ON L4.exam_id = L2.id
                     INNER JOIN eg_tests AS L5 ON L5.section_id = L4.id
                     INNER JOIN eg_test_meta AS L5_META ON L5_META.id = L5.id
-                    WHERE L0.level = 0 AND L0.id = $1 AND L5_META.visibility = 9 GROUP BY L0.exam_name, EES.exam_name;
-                    ''' % self.eg_hosttable_prefix
+                    WHERE L0.level = 0 AND L0.id = $1 AND L5_META.visibility = 9 AND LL2.show_exam_on_web
+                    GROUP BY L0.exam_name, LL0.exam_name;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res = await connection.fetchrow(q, int(L0_id))
         if res:
             if seo_transform(res['exam_name']) == L0_name.lower():
@@ -186,18 +189,19 @@ class ECatalog_L1Single(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
-                    SELECT L0.ID AS L0_id, COALESCE(EES.exam_name, L0.exam_name) AS L0_name, COALESCE(EES_L1.exam_name, L1.exam_name) AS L1_name, COUNT(L5.id) AS L5_count
+                    SELECT L0.ID AS L0_id, COALESCE(LL0.exam_name, L0.exam_name) AS L0_name, COALESCE(LL1.exam_name, L1.exam_name) AS L1_name, COUNT(L5.id) AS L5_count
                     FROM eg_exams AS L0
-                    INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = L0.ID
+                    INNER JOIN eg_%s_exam_subscription AS LL0 ON LL0.ID = L0.ID
                     INNER JOIN eg_exams AS L1 ON L0.ID = L1.parent_id
-                    INNER JOIN eg_%s_exam_subscription AS EES_L1 ON EES_L1.ID = L1.ID
+                    INNER JOIN eg_%s_exam_subscription AS LL1 ON LL1.ID = L1.ID
                     INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.id
+                    INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                     LEFT JOIN eg_sections AS L4 ON L4.exam_id = L2.id
                     LEFT JOIN eg_tests AS L5 ON L5.section_id = L4.id
                     LEFT JOIN eg_test_meta AS L5_META ON L5_META.id = L5.id
-                    WHERE L1.id = $1 AND L5_META.visibility = 9
-                    GROUP BY L0.ID, L0.exam_name, L1.exam_name, EES.exam_name, EES_L1.exam_name;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    WHERE L1.id = $1 AND L5_META.visibility = 9 AND LL2.show_exam_on_web
+                    GROUP BY L0.ID, L0.exam_name, L1.exam_name, LL0.exam_name, LL1.exam_name;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res = await connection.fetchrow(q, int(L1_id))
                 self.settings['log'].info(" ## DB_CALL: To get breadcrumb data for L1_id: %s" % L1_id)
 
@@ -231,16 +235,16 @@ class ECatalog_L2Single(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 q = '''
-                    SELECT L0.ID AS l0_id, COALESCE(EES.exam_name, L0.exam_name) AS l0_name,
-                           L1.ID AS l1_id, COALESCE(EES_L1.exam_name, L1.exam_name) AS l1_name, COALESCE(EES_L2.exam_name, L2.exam_name) AS l2_name,
+                    SELECT L0.ID AS l0_id, COALESCE(LL0.exam_name, L0.exam_name) AS l0_name,
+                           L1.ID AS l1_id, COALESCE(LL1.exam_name, L1.exam_name) AS l1_name, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name,
                            L2.seo_page_title, L2.seo_exam_name
                     FROM eg_exams AS L2
-                    INNER JOIN eg_%s_exam_subscription AS EES_L2 ON EES_L2.ID = L2.ID
+                    INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
-                    INNER JOIN eg_%s_exam_subscription AS EES_L1 ON EES_L1.ID = L1.ID
+                    INNER JOIN eg_%s_exam_subscription AS LL1 ON LL1.ID = L1.ID
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
-                    INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID = L0.ID
-                    WHERE L2.ID = $1
+                    INNER JOIN eg_%s_exam_subscription AS LL0 ON LL0.ID = L0.ID
+                    WHERE L2.ID = $1 AND LL2.show_exam_on_web;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res = await connection.fetchrow(q, int(L2_id))
                 self.settings['log'].info(" ## DB_CALL: To get breadcrumb data for L2_id: %s" % L2_id)

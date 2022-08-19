@@ -1016,12 +1016,19 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                     7: active
                 `
                 let show_study_material_file_html = "";
+                let dropbox_file_id = null;
                 let html_img = row[2] ? `<img src="${row[2]}" name="video_thumbnail_${row[0]}" style="max-width: 9em; cursor: pointer;" onclick="playRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')" thumbnail_video_id="${row[0]}"/>` : "";
                 if (row[6]) {
-                    let dropbox_file_id = JSON.parse(row[6])[0][0];    // This need to be changed when multiple files are allowed to add
-                    show_study_material_file_html = `<div id="show_study_material_${row[0]}"><i class="fa fa-file-pdf-o" style="font-size:2.5em; color:red; cursor:pointer;" onclick="getAttachedStudyMaterial(this, ${row[0]}, '${dropbox_file_id}')"></i></div>`;
+                    dropbox_file_id = JSON.parse(row[6])[0][0];    // This need to be changed when multiple files are allowed to add
+                    show_study_material_file_html = `
+                        <span id="study_material_delete_${row[0]}"></span>
+                        <div id="show_study_material_${row[0]}">
+                            <i class="fa fa-file-pdf-o" style="font-size:2.5em; color:red; cursor:pointer;" onclick="getAttachedStudyMaterial(this, ${row[0]}, '${dropbox_file_id}')"></i>
+                        </div>`;
                 } else {
-                    show_study_material_file_html = `<div id="show_study_material_${row[0]}"></div>`;
+                    show_study_material_file_html = `
+                        <span id="study_material_delete_${row[0]}"></span>
+                        <div id="show_study_material_${row[0]}"></div>`;
                 }
                 html += `
                     <tr class="existing_video_row_in_video_modal">
@@ -1042,7 +1049,7 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                         </td>
                         <td>
                             <div class="mb-3" id="add_input_fields_${row[0]}" style="display:none;"></div>
-                            <div class="d-flex justify-content-center" style="display:${row[6] ? 'none !important': 'block'}">
+                            <div class="d-flex justify-content-center" id="study_material_btn_div_${row[0]}" style="display:${row[6] ? 'none !important': 'block'}">
                                 <button class="btn btn-sm btn-success btn_add_file" name="btn_add_input_field_${row[0]}" onclick="addInputFeild(this, ${row[0]})" style="border-radius:50%"><i class="fa fa-plus"></i></button>
                                 <button class="btn btn-sm btn-success mr-3" name="btn_submit_study_material_${row[0]}" onclick="submitStudyMaterial(this, ${row[0]})" title="Click to save the added file." style="border-radius:50%; display:none;" disabled><i class="fa fa-check"></i></button>
                                 <button class="btn btn-sm btn-danger" name="btn_remove_input_field_${row[0]}" onclick="removeInputFeild(this, ${row[0]})" style="border-radius:50%; display:none;"><i class="fa fa-minus"></i></button>
@@ -1052,7 +1059,7 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                         <td><input type="checkbox" value="1" ${row[7] ? "checked" : ""} name="video_visibility_status" onclick="changeVideoVisibilityStatus(this, ${course_id}, ${row[0]})"></td>
                         <td>
                             <!-- We have given mb-1 to each button because when screen is small and alignemnet becomes vertical, then their boundaries overlap -->
-                            <button class="btn btn-sm btn-warning mb-1" name="edit_video_details_${row[0]}" type="button" onclick="editSelectedVideoDetails(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Edit video details">
+                            <button class="btn btn-sm btn-warning mb-1" name="edit_video_details_${row[0]}" type="button" onclick="editSelectedVideoDetails(this, ${row[0]}, ${dropbox_file_id ? '\'' + dropbox_file_id + '\'' : null})" data-toggle="tooltip" data-placement="top" data-original-title="Edit video details">
                                 <i class="fa fa-pencil"></i>
                             </button>
                             <button class="btn btn-sm btn-success mb-1" name="save_video_details_${row[0]}" type="button" onclick="saveSelectedVideoNewDetails(this, ${row[0]}, '${row[1]}')" data-toggle="tooltip" data-placement="top" data-original-title="Save video details" style="display:none;">
@@ -1268,7 +1275,7 @@ function uploadStudyMaterialFileToDropBox(element, video_id){
                 updateProgressBarWidth(100);
                 $(element).parent().find("input[name=temp_dropbox_upload_data]").val(JSON.stringify([dbx_response.result.id, study_material_object.name, dropbox_study_material_path]));
                 $(`#add_input_fields_${video_id} .upload_btn_wrapper`).children().prop('disabled', true)
-                $(`#add_input_fields_${video_id} .btn_upload_files`).html(`<i class="fa fa-file-pdf-o fa-lg" aria-hidden="true" style="color:red;"></i>`);
+                $(`#add_input_fields_${video_id} .btn_upload_files`).html(`<i class="fa fa-file-pdf-o fa-lg" aria-hidden="true" style="color:red; font-size:2.5em"></i>`);
                 $(`button[name=btn_submit_study_material_${video_id}]`).prop('disabled', false);
                 setTimeout(() => {
                     $("#overall_file_upload_progress_area").fadeOut(200, () => {
@@ -1314,8 +1321,10 @@ function submitStudyMaterial(element, video_id){
             $(element).parent().prop("style", "display:none !important;");
             let study_material = JSON.parse(study_material_data);
             let dropbox_file_id = study_material[0];    // Need to changed later when multiple files are allowed
-            let attached_study_material_html = `<i class="fa fa-file-pdf-o" style="font-size:48px; color:red; cursor:pointer;" onclick="getAttachedStudyMaterial(this, ${video_id}, '${dropbox_file_id}')"></i>`;
+            let attached_study_material_html = `<i class="fa fa-file-pdf-o" style="font-size:2.5em; color:red; cursor:pointer;" onclick="getAttachedStudyMaterial(this, ${video_id}, '${dropbox_file_id}')"></i>`;
+            $(`button[name=edit_video_details_${video_id}]`).attr('onclick', `editSelectedVideoDetails(this, ${video_id}, '${dropbox_file_id}')`);
             $(`#show_study_material_${video_id}`).html(attached_study_material_html);
+            $(`#show_study_material_${video_id}`).show();
             $('.btn_add_file').prop('disabled', false);
         } else {
             alert(resp.msg);
@@ -1324,7 +1333,35 @@ function submitStudyMaterial(element, video_id){
         $(element).prop('disabled', false);
     }).fail(function () {
         alert("Server side error");
-    })
+    });
+}
+
+function removeAttachedStudyMaterial(element, video_id, dropbox_file_id){
+    $(element).css('pointer-events', 'none');
+    if (window.confirm("Do you really want to remove this file?")) {
+        let url = "/wl_admin/packages/video_course_packages";
+        let request_ds = {
+            'action': 'delete_study_material_file',
+            'video_id': video_id,
+            'dropbox_file_id': dropbox_file_id
+        };
+
+        $.post(url, request_ds, function(response){
+            if (response.status) {
+                $(`#study_material_btn_div_${video_id}, button[name=btn_add_input_field_${video_id}]`).show();
+                $(`#show_study_material_${video_id}, .fa-trash-o, button[name=btn_submit_study_material_${video_id}], button[name=btn_remove_input_field_${video_id}]`).hide();
+                $(`button[name=edit_video_details_${video_id}]`).attr('onclick', `editSelectedVideoDetails(this, ${video_id})`);
+                alert("Successfully Deleted!");
+            } else {
+                alert(response.msg);
+                $(element).css('pointer-events', 'auto');
+            }
+        }).fail(function () {
+            alert("Server side error");
+        })
+    } else {
+        $(element).css('pointer-events', 'auto');
+    }
 }
 
 function getAttachedStudyMaterial(element, video_id, dropbox_file_id){
@@ -1363,12 +1400,21 @@ function loadUploadedImageFile(event, row_id, tag_name) {
     }
 };
 
-function editSelectedVideoDetails(element, video_id){
+function editSelectedVideoDetails(element, video_id, dropbox_file_id=null){
     let video_details_node = $(element).parent().parent();
     video_details_node.find(`button[name=edit_video_details_${video_id}]`).hide();
     video_details_node.find(`button[name=save_video_details_${video_id}]`).show();
     video_details_node.find(`img[name=video_thumbnail_${video_id}]`).parent().hide();
     video_details_node.find(':input[type=file]').show();
+    video_details_node.find(':input[type=text]').prop('disabled', false);
+    $('.btn_add_file').prop('disabled', true);
+    if (dropbox_file_id != null){
+        let study_material_delete_btn_html = `<i class='fa fa-trash-o' style='color: red;' onclick="removeAttachedStudyMaterial(this, ${video_id}, '${dropbox_file_id}')" data-toggle="tooltip" title="Delete file"></i>`
+        $(`#study_material_delete_${video_id}`).html(study_material_delete_btn_html)
+        $('[data-toggle="tooltip"]').tooltip();
+        video_details_node.find('.fa-trash-o').show();
+        video_details_node.find('.fa-file-pdf-o').hide();
+    }
 }
 
 function saveSelectedVideoNewDetails(element, video_id, previous_title){
@@ -1389,6 +1435,10 @@ function saveSelectedVideoNewDetails(element, video_id, previous_title){
             video_details_node.find(':input[type=file]').hide();
             $(`button[name=edit_video_details_${video_id}]`).show();
             $(`img[name=video_thumbnail_${video_id}]`).parent().show();
+            $('.btn_add_file').prop('disabled', false);
+            video_details_node.find(':input[type=text]').prop('disabled', true);
+            video_details_node.find('.fa-trash-o').hide()
+            video_details_node.find('.fa-file-pdf-o').show();
         }).fail(function () {
             alert("Server side error");
         }).always(function(){

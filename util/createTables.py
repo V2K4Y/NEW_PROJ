@@ -462,6 +462,8 @@ For local client subscriptions
 • exam_name
     This stores the exams name.
     this exam name will be used by the clients if exam name is not present thenwill be taken from the global table means eg_exams
+• show_exam_on_web
+    Holds the boolean value to show blank page or 404 error on web (Hide when count of tests is 0).
 '''
 
 eg_exam_subscription = '''
@@ -471,9 +473,12 @@ CREATE TABLE eg_%s_exam_subscription (
     popularity INTEGER NOT NULL DEFAULT 0,
     exam_name VARCHAR(255) DEFAULT NULL,
     image_url VARCHAR(255) DEFAULT NULL,
+    show_exam_on_web BOOLEAN DEFAULT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (ID) REFERENCES eg_exams(ID)
 );
+
+CREATE INDEX ON eg_%s_exam_subscription(ID);
 '''
 
 '''
@@ -493,6 +498,8 @@ CREATE TABLE eg_%s_section_subscription (
     PRIMARY KEY (ID),
     FOREIGN KEY (ID) REFERENCES eg_sections(ID)
 );
+
+CREATE INDEX ON eg_%s_section_subscription(ID);
 '''
 
 '''
@@ -507,6 +514,8 @@ CREATE TABLE eg_%s_test_subscription (
     PRIMARY KEY (ID),
     FOREIGN KEY (ID) REFERENCES eg_tests(ID)
 );
+
+CREATE INDEX ON eg_%s_test_subscription(ID);
 '''
 
 ################################################################################################################
@@ -981,6 +990,17 @@ Currently listed configurations:
 
     • additional_users
         Used to save the list of user details for the different purpose. We are creating these users for the all client when they are registered with us.
+        It is a JSON string having following structure:
+        [
+            {
+                'user_name': <string>,
+                'user_email': <string>,
+                'user_pass': <string>,
+                'user_phone': <string>,
+                'access_level': <int>,
+                'allow_to_activate_all_tests': <boolean>
+            }
+        ]
 '''
 eg_general_configurations_data = '''
 CREATE TABLE eg_general_configurations_data (
@@ -2341,6 +2361,11 @@ Currently below are the defined feature keys:
     • ft_exam_calendar
         Idea:
             Presence of this key in this table would allow client to  enable or disable the exam calendar at portal.
+
+    • ft_allow_video_course
+        Idea:
+            Presence of this key in this table would allow client to enable or disable video course feature.
+            Value 1 represents client belongs to Gibbon For coaching and 2 represents client belongs to Gibbon For School
 '''
 eg_whitelabel_client_features = '''
 CREATE TABLE eg_whitelabel_client_features (
@@ -4518,14 +4543,16 @@ async def addMainTables(pool):
                     'user_email': 'admin2@testseries.com',
                     'user_pass': getRandomPassword(),
                     'user_phone': '1234567897',
-                    'access_level': 5
+                    'access_level': 5,
+                    'allow_to_activate_all_tests': False
                 },
                 {
                     'user_name': 'Android Demo Support',
                     'user_email': 'androiddemosupport@testseries.com',
                     'user_pass': getRandomPassword(),
                     'user_phone': '1234567896',
-                    'access_level': 9
+                    'access_level': 9,
+                    'allow_to_activate_all_tests': True
                 }
             ]
             q = '''
@@ -4607,9 +4634,9 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
             await connection.executemany(q, meta)
             #=================================
             # Create remaining tables
-            await connection.execute(eg_exam_subscription % eg_hosttable_prefix)
-            await connection.execute(eg_section_subscription % eg_hosttable_prefix)
-            await connection.execute(eg_test_subscription % eg_hosttable_prefix)
+            await connection.execute(eg_exam_subscription % (eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_section_subscription % (eg_hosttable_prefix, eg_hosttable_prefix))
+            await connection.execute(eg_test_subscription % (eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_users % eg_hosttable_prefix)
             await connection.execute(eg_usermeta % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix))
             await connection.execute(eg_exam_package_wl_client % eg_hosttable_prefix)
@@ -4685,7 +4712,7 @@ async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_
 # function for create new user
 async def createUser(connection, user, xda_device_id, eg_hosttable_prefix) :
     q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, access_level, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING ID;" % eg_hosttable_prefix
-    uid = await connection.fetchval(q, user['user_name'], user['user_email'], hash_pass(user['user_pass']), user['user_phone'], user['access_level'], xda_device_id, None)
+    user_id = await connection.fetchval(q, user['user_name'], user['user_email'], hash_pass(user['user_pass']), user['user_phone'], user['access_level'], xda_device_id, None)
     q = '''
         INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value)
         VALUES ($1, 'city', '_ _ _'),
@@ -4694,7 +4721,29 @@ async def createUser(connection, user, xda_device_id, eg_hosttable_prefix) :
                 ($1, 'coi', '[]'),
                 ($1, 'profile_pic', '');
         ''' % eg_hosttable_prefix
-    await connection.execute(q, uid)
+    await connection.execute(q, user_id)
+
+    if user.get('allow_to_activate_all_tests'):
+        gateway_type = '-'
+        amount = 0
+        xda_device_id = 2
+        package_id = 1164       # 1 year PT_6 type package
+        txnid = 'EG_%s%s' % (uuid4().hex[:9], str(random.randint(0,1000)))
+
+        q = '''
+            INSERT INTO eg_%s_payment_transactions
+                (user_id, package_id, txnid, gateway_txnid, gateway_type, amount, xda_device_id)
+            VALUES ($1, $2, $3, $4, $5, $6, $7)
+            RETURNING ID;
+            ''' % eg_hosttable_prefix
+        transaction_id = await connection.fetchval(q, user_id, package_id, txnid, txnid, gateway_type, amount, xda_device_id)
+
+        q = '''
+            INSERT INTO eg_%s_user_id_package_map
+                (user_id, package_id, transaction_id)
+            VALUES ($1, $2, $3);
+            ''' % eg_hosttable_prefix
+        await connection.execute(q, user_id, package_id, transaction_id)
 
 async def main(PG_CONFIG, brand_name, domain, default_user_details):
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=2)

@@ -4,6 +4,7 @@ const CONST_SEC = 1000;
 const CONST_MIN = CONST_SEC * 60;
 const CONST_HOUR = CONST_MIN * 60;
 const CONST_DAY = CONST_HOUR * 24;
+const SCREEN_WIDTH = Math.max(document.documentElement.clientWidth, window.innerWidth || 0);
 
 let VIDEO_PLAYER_INSTANCE = null;
 let TEMP_DROPBOX_UPLOAD_CONFIG = null;
@@ -24,6 +25,10 @@ function init() {
         updateLanguage(lang_map);
     });
     $("input[name=start_date], input[name=end_date]").prop('min', `${new Date().toISOString().split('T')[0]}`);
+    if(SCREEN_WIDTH >= 768) {
+        // We explicitly need to make the modal width 80% for WebView
+        $("#modal_existing_classes_in_selected_course .modal-lg").css("max-width", "80%");
+    }
 }
 
 function showScheduleNewClassCard() {
@@ -225,7 +230,7 @@ function openLiveClass(opening_prescheduled = false, live_class_schedule_id = nu
     });
 }
 
-function scheduleForLaterSubmitBtnHandler(btn_node, course_id) {
+function scheduleForLaterSubmitBtnHandler(btn_node, course_id, encoded_course_name) {
     let form_node = $("#card_live_classes form");
     if (!form_node[0].checkValidity()) {
         form_node.find(':submit').click();
@@ -268,7 +273,7 @@ function scheduleForLaterSubmitBtnHandler(btn_node, course_id) {
             if (form_node.find("input[name='checkbox_enable_recording']").is(':checked')) {
                 form_node.find("input[name='checkbox_enable_recording']").click();
             }
-            showAndScheduleLiveClasses(btn_node, course_id, '', 1, false);
+            showAndScheduleLiveClasses(btn_node, course_id, encoded_course_name, 1, false);
         } else {
             alert(resp.msg);
         }
@@ -311,8 +316,7 @@ function playLiveClassRecordedVideo(html_play_button_node, live_class_schedule_i
         });
         // If its being opened in mobile view ("xs" and "sm"), then enable video in full screen because the modal doesn't scales properly in mobile view
         // Also it makes more sense to open video in full screen mobile view compared to desktop view
-        const screen_width = Math.max(document.documentElement.clientWidth, window.innerWidth || 0);
-        if(screen_width <= 768) {
+        if(SCREEN_WIDTH <= 768) {
             // We need to explicitly make the modal width 100% otherwise full-screen doesn't occupies the full-width inside Android WebView
             $("#video_player_modal .modal-dialog").css("max-width", "100%");
             // Trigger full-screen by default
@@ -776,8 +780,6 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                         <div class="mb-3" id="add_input_fields_${row[0]}" style="display:none;"></div>
                         <div class="d-flex justify-content-center" style="display:${row[9] ? 'none !important': 'block'}">
                             <button class="btn btn-sm btn-success btn_add_file" type="button" name="btn_add_input_field_${row[0]}" onclick="addInputFeild(this, ${row[0]})" style="border-radius:50%"><i class="fa fa-plus"></i></button>
-                            <button class="btn btn-sm btn-success mr-3"  type="button" name="btn_submit_demo_video_${row[0]}" onclick="finalizeTempUploadedDemoVideo(this, ${row[0]})" title="Click to save the added file." style="border-radius:50%; display:none;" disabled><i class="fa fa-check"></i></button>
-                            <button class="btn btn-sm btn-danger" type="button" name="btn_remove_input_field_${row[0]}" onclick="removeInputFeild(this, ${row[0]})" style="border-radius:50%; display:none;"><i class="fa fa-minus"></i></button>
                         </div>
                         <div class="img_loading_background" style="display:${row[9] ? 'block !important': 'none'}">
                                 ${html_img}
@@ -790,7 +792,7 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                     </td>
                     <td>
                         <!-- We have given mb-1 to each button because when screen is small and alignemnet becomes vertical, then their boundaries overlap -->
-                        <button class="btn btn-sm btn-primary mb-1" type="button" onclick="showAndScheduleLiveClasses(this, ${row[0]}, '${row[1]}', 1)" data-toggle="tooltip" data-placement="top" data-original-title="Show and schedule classes in course" style="width:100%">
+                        <button class="btn btn-sm btn-primary mb-1" type="button" onclick="showAndScheduleLiveClasses(this, ${row[0]}, '${encodeDataToString(row[1])}', 1)" data-toggle="tooltip" data-placement="top" data-original-title="Show and schedule classes in course" style="width:100%">
                             <span>Details</span>
                         </button>
                         <br>
@@ -841,25 +843,25 @@ function removeInputFeild(element, course_id){
 }
 
 function addInputFeild(element, course_id){
-    let input_html = `
-        <div class="upload_btn_wrapper">
-            <button class="btn_upload_files btn"><i class="fa fa-upload fa-lg" aria-hidden="true"></i></button>
-            <input type="file" onchange="uploadNewVideo(this, ${course_id})" accept=".mp4">
-            <input type="text" name="temp_dropbox_upload_data" value="" hidden>
-        </div>`;
-    $(`#add_input_fields_${course_id}`).html(input_html);
-    $(element).hide();
-    $(`#add_input_fields_${course_id}, button[name=btn_remove_input_field_${course_id}], button[name=btn_submit_demo_video_${course_id}]`).show();
-    $('.btn_add_file').prop('disabled', true);
+    $("#add_demo_video_modal").modal('show');
+    $("input[name=demo_video_file]").attr("onchange", `uploadNewVideo(this, ${course_id})`);
+    $("#add_demo_video_modal .btn-primary").attr("onclick", `finalizeTempUploadedDemoVideo(this, ${course_id})`);
 }
 
 function uploadNewVideo(file_node, course_id) {
+    let form_node = $("#add_demo_video_modal form");
+    if (!form_node[0].checkValidity()) {
+        form_node.find(':submit').click();
+        $(file_node).val('');
+        return;
+    }
     let video_file_object = $(file_node)[0].files[0];
     if (!video_file_object.name.split(".").pop().toLocaleLowerCase().includes("mp4")) {
         alert("Only MP4 video file is supported.");
         $(file_node).val('');
         return false;
     }
+    $("#add_demo_video_modal").modal('hide')
     // Before triggering file select, make sure that we have obtaoned the dropbox file upload configuration
     if (TEMP_DROPBOX_UPLOAD_CONFIG === null) {
         updateTempDropBoxConfigVariable(function () {
@@ -881,7 +883,7 @@ function getThumbnailPathFromVideoPath(file_path) {
 }
 
 function uploadFileToDropBox(course_id, video_file_object, video_duration, thumbnail_file_object) {
-    function uploadVideoThumbnail(dbx, dropbox_video_file_path, dropbox_video_file_id, dropbox_thumbnail_file_path, video_file_name) {
+    function uploadVideoThumbnail(dbx, dropbox_video_file_path, dropbox_video_file_id, dropbox_thumbnail_file_path, demo_video_title) {
         $("#overall_file_upload_progress_area h2").html("Generating thumbnail and finalizing upload.");
         dbx.filesUpload({ path: dropbox_thumbnail_file_path, contents: thumbnail_file_object }).then(function (response) {
             let temp_dropbox_upload_data = {
@@ -890,9 +892,9 @@ function uploadFileToDropBox(course_id, video_file_object, video_duration, thumb
                 video_duration: video_duration,
                 dropbox_thumbnail_file_path: dropbox_thumbnail_file_path,
                 dropbox_thumbnail_file_id: response.result.id,
-                video_file_name: video_file_name
+                demo_video_title: demo_video_title
             }
-            $(`#add_input_fields_${course_id}`).find("input[name=temp_dropbox_upload_data]").val(JSON.stringify(temp_dropbox_upload_data));
+            $(`#add_demo_video_modal`).find("input[name=temp_dropbox_upload_data]").val(JSON.stringify(temp_dropbox_upload_data));
             $(`#add_input_fields_${course_id} .upload_btn_wrapper`).children().prop('disabled', true);
             $(`#add_input_fields_${course_id} .btn_upload_files`).html(`<i class="fa fa-youtube-play fa-lg" aria-hidden="true" style="color:red;"></i>`);
             $(`button[name=btn_submit_demo_video_${course_id}]`).prop('disabled', false);
@@ -909,12 +911,7 @@ function uploadFileToDropBox(course_id, video_file_object, video_duration, thumb
                     $("#overall_file_upload_progress_area").html(html).show();
                     setTimeout(() => {
                         $("#modal_new_video_upload").modal("hide");
-                        $(`button[name=btn_submit_demo_video_${course_id}]`).tooltip({
-                            trigger: 'manual'
-                        }).tooltip('show');
-                        setTimeout(() => {
-                            $(`button[name=btn_submit_demo_video_${course_id}]`).tooltip('hide');
-                        }, 5000);
+                        $("#add_demo_video_modal").modal('show')
                     }, 5000);
                 });
             }, 1850);
@@ -941,13 +938,13 @@ function uploadFileToDropBox(course_id, video_file_object, video_duration, thumb
 
     // Initialize video file upload
     const UPLOAD_FILE_SIZE_LIMIT = 10 * 1024 * 1024;
-    let file_name = video_file_object.name.split('.')[0];
+    let demo_video_title = $("#add_demo_video_modal form")[0].course_name.value;
     if (video_file_object.size < UPLOAD_FILE_SIZE_LIMIT) {
         // File is smaller than 10 Mb - use filesUpload API
         updateProgressBarWidth(50);
         dbx.filesUpload({ path: dropbox_video_file_path, contents: video_file_object }).then(function (response) {
             updateProgressBarWidth(100);
-            uploadVideoThumbnail(dbx, dropbox_video_file_path, response.result.id, dropbox_thumbnail_file_path, file_name);
+            uploadVideoThumbnail(dbx, dropbox_video_file_path, response.result.id, dropbox_thumbnail_file_path, demo_video_title);
         }).catch(function (error) {
             alert("Error uploading file");
         });
@@ -987,7 +984,7 @@ function uploadFileToDropBox(course_id, video_file_object, video_duration, thumb
         }, Promise.resolve());
 
         task.then(function (response) {
-            uploadVideoThumbnail(dbx, dropbox_video_file_path, response.result.id, dropbox_thumbnail_file_path, file_name);
+            uploadVideoThumbnail(dbx, dropbox_video_file_path, response.result.id, dropbox_thumbnail_file_path, demo_video_title);
         }).catch(function (error) {
             alert("Error uploading file");
         });
@@ -1078,9 +1075,15 @@ function updateTempDropBoxConfigVariable(callback) {
 }
 
 function finalizeTempUploadedDemoVideo(btn_node, course_id) {
+    let form_node = $("#add_demo_video_modal form");
+    if (!form_node[0].checkValidity()) {
+        form_node.find(':submit').click();
+        $(file_node).val('');
+        return;
+    }
     $(btn_node).prop('disabled', true);
     let url = "/wl_admin/live_classes";
-    let demo_video_data = $(`#add_input_fields_${course_id}`).find("input[name=temp_dropbox_upload_data]").val();
+    let demo_video_data = form_node.find("input[name=temp_dropbox_upload_data]").val();
     let request_ds = {
         action: 'finalize_temp_uploaded_demo_video',
         course_id: course_id,
@@ -1092,10 +1095,11 @@ function finalizeTempUploadedDemoVideo(btn_node, course_id) {
             let dropbox_video_thumbnail_preview_url = resp.result.data;
             let course_name = $(`#tr_existing_course_id_${course_id}`).find('input[name=course_name]').val();
             let html_img = `<img src="${dropbox_video_thumbnail_preview_url}" name="video_thumbnail_${course_id}" style="max-width: 9em; cursor: pointer;" onclick="playRecordedVideo(this, ${course_id}, '${encodeDataToString(course_name)}')" title="Click to play video" thumbnail_video_id="${course_id}"/>`;
-            $(btn_node).parent().parent().find('.img_loading_background').show().html(html_img);
+            $(`#tr_existing_course_id_${course_id}`).find('.img_loading_background').show().html(html_img);
+            $(`#tr_existing_course_id_${course_id} .btn_add_file`).hide();
             $(`#add_input_fields_${course_id}`).hide();
-            $(btn_node).parent().hide();
-            $(btn_node).parent().find('button').hide();
+            form_node[0].reset();
+            $("#add_demo_video_modal").modal('hide');
             $('.btn_add_file').prop('disabled', false);
         } else {
             alert(resp.msg);
@@ -1159,12 +1163,13 @@ function playRecordedVideo(html_play_button_node, course_id, encoded_video_name)
     }
 }
 
-function showAndScheduleLiveClasses(element, course_id, course_name, page_id, show_modal=true) {
+function showAndScheduleLiveClasses(element, course_id, encoded_course_name, page_id, show_modal=true) {
     if (show_modal) {
         $("input[name=schedule_date]").val('');
         $('#modal_existing_classes_in_selected_course').modal('show');
         $(element).prop('disabled', true).tooltip("hide"); ;
     }
+    let course_name = decodeStringToObject(encoded_course_name);
     let url = "/wl_admin/live_classes";
     let request_ds = {
         action: 'get_scheduled_classes_data',
@@ -1173,7 +1178,7 @@ function showAndScheduleLiveClasses(element, course_id, course_name, page_id, sh
     }
     $.post(url, request_ds, function (response) {
         if (response.status) {
-            $('#card_live_classes .card-footer button').attr('onclick', `scheduleForLaterSubmitBtnHandler(this, ${course_id})`);
+            $('#card_live_classes .card-footer button').attr('onclick', `scheduleForLaterSubmitBtnHandler(this, ${course_id}, '${encoded_course_name}')`);
             let subject_node = $('select[name=subject_id]');
             let json_data = response.result.data;
             let course_start_date = json_data.course_start_date.split(" ")[0];
@@ -1208,7 +1213,7 @@ function showAndScheduleLiveClasses(element, course_id, course_name, page_id, sh
                             pagination_html += `<li class="page-item"><a class="page-link dot-pagination">${data}</a></li>`;
                         } else {
                             pagination_html += `
-                                <li onclick="showAndScheduleLiveClasses(this, ${course_id}, '', ${data}, ${false});" class="page-item ${(page_id == data) ? 'active' : ''}">
+                                <li onclick="showAndScheduleLiveClasses(this, ${course_id}, '${encodeDataToString(course_name)}', ${data}, ${false});" class="page-item ${(page_id == data) ? 'active' : ''}">
                                     <a class="page-link">${data}</a>
                                 </li>`;
                             $('#card_scheduled_classes .card-footer').show();
@@ -1236,6 +1241,11 @@ function showAndScheduleLiveClasses(element, course_id, course_name, page_id, sh
             $('[data-toggle="tooltip"]').on('click', function () {                  // Hide the tooltip once the user has clicked on it. This is needed because once the user has clicks, a file-upload window opens, and the tooltip remains visible during that period, which doesn't looks good.
                 $(this).tooltip('hide');
             });
+            window.onfocus = function () {
+                if ($('#modal_existing_classes_in_selected_course').is(':visible')) {
+                    showAndScheduleLiveClasses(element, course_id, encodeDataToString(course_name), page_id, false);
+                }
+            };
         } else {
             alert(response.msg);
         }
