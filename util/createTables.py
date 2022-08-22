@@ -462,8 +462,8 @@ For local client subscriptions
 • exam_name
     This stores the exams name.
     this exam name will be used by the clients if exam name is not present thenwill be taken from the global table means eg_exams
-• show_exam_on_web
-    Holds the boolean value to show blank page or 404 error on web (Hide when count of tests is 0).
+• not_show_exam_on_web
+    Holds the boolean value to hide blank page or 404 error on web (Hide when count of tests is 0).
 '''
 
 eg_exam_subscription = '''
@@ -473,7 +473,7 @@ CREATE TABLE eg_%s_exam_subscription (
     popularity INTEGER NOT NULL DEFAULT 0,
     exam_name VARCHAR(255) DEFAULT NULL,
     image_url VARCHAR(255) DEFAULT NULL,
-    show_exam_on_web BOOLEAN DEFAULT NULL,
+    not_show_exam_on_web BOOLEAN DEFAULT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (ID) REFERENCES eg_exams(ID)
 );
@@ -2199,6 +2199,12 @@ Optional key added in table:
         Used to save the URL of sitemap page.
     • show_whatsapp_contact
         Used to show whatsapp chat in nav bar instead of standard calling.
+    • current_affair_preference
+        Used to save client preference to show current affair content in client portal.
+        values are:
+        0 : Show priviledge client's content
+        1 : Show client's content
+        2 : Show both
 '''
 
 eg_whitelabel_client_meta = '''
@@ -4167,7 +4173,7 @@ Stores the qdata, answer, test_insight, test_score_data
     • chapter_name          : Store the name of the chapter
     • generate_status       : Store the status in numeric format
                                 0 = Pending, 1 = Processing, 2 = Completed
-    • l3_name               : Store the name of the L3
+    • section_name          : Store the name of the section (L3 name for L2 wise books and L4 name for topic wise books.)
     • last_l3_updated_date  : Store the date when L3 is updated
     • supported_lang        : Store the language of the test.
     • chapter_serial        : Store the serial of chapters selected while generating book.
@@ -4176,7 +4182,7 @@ eg_book_data = '''
 CREATE TABLE eg_book_data(
     ID SERIAL NOT NULL,
     book_id INTEGER NOT NULL,
-    l3_name VARCHAR(150),
+    section_name VARCHAR(150),
     test_id INTEGER NOT NULL,
     chapter_name VARCHAR(150) NOT NULL,
     generate_status INTEGER NOT NULL DEFAULT 0,

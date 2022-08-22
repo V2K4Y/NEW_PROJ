@@ -29,7 +29,7 @@ from .sso_utils import autoLoginSignupSSO
 
 
 async def L1Details(pool, eg_hosttable_prefix, L0_id, x_device_auth_mech):
-    q_args = "" if x_device_auth_mech == 'header_based' else "AND LL2.show_exam_on_web"
+    q_args = "" if x_device_auth_mech == 'header_based' else "AND LL2.not_show_exam_on_web IS NULL"
     async with pool.acquire() as connection:
         q = '''
             SELECT L1.ID, COALESCE(LL1.exam_name, L1.exam_name) AS exam_name
@@ -62,7 +62,7 @@ async def L2Details(pool, eg_hosttable_prefix, current_user, L1_id, L2_ids=None,
         show_in_review_tests = await connection.fetchval(q, 'ft_show_in_review_tests', eg_hosttable_prefix)
     if show_in_review_tests or (eg_hosttable_prefix == privilage_clent_id and current_user in allowed_users_for_published_and_review):
         allowed_visiblity.append(7)
-    q_args = "" if x_device_auth_mech == 'header_based' else "AND LL2.show_exam_on_web"
+    q_args = "" if x_device_auth_mech == 'header_based' else "AND LL2.not_show_exam_on_web IS NULL"
     async with pool.acquire() as connection:
         if L2_ids is None:
             q = 'SELECT ID, exam_name FROM eg_exams WHERE level=2 AND parent_id=$1;'
@@ -505,7 +505,7 @@ async def fetchQuestionsByQuestionsTopicId(pool, l2_id, l3_id, difficulty_level,
 
 class EC_L0(BaseHandler):
     async def get(self):
-        q_args = "" if self.x_device_auth_mech == 'header_based' else "AND show_exam_on_web"
+        q_args = "" if self.x_device_auth_mech == 'header_based' else "AND not_show_exam_on_web IS NULL"
         async with self.settings['pool'].acquire() as connection:
             q = '''
                 SELECT EES.ID, COALESCE(EES.exam_name, EE.exam_name) AS exam_name, EE.image_url
@@ -7322,8 +7322,26 @@ class CurrentAffairs(BaseHandler):
             }
 
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT COUNT(1) OVER() AS total_count, ID, title_1, date_created::TEXT, target_date::TEXT FROM eg_current_affairs ORDER BY target_date DESC OFFSET $1 LIMIT $2;"
-                res = await connection.fetch(q, offset, max_row_per_page)
+                wl_client_ids = [self.settings['whitelabel_priviledge_client_id']]
+                if self.eg_hosttable_prefix != self.settings['whitelabel_priviledge_client_id']:
+                    q = '''
+                        SELECT meta_value
+                        FROM eg_whitelabel_client_features
+                        WHERE client_id = $1 AND meta_key = $2;
+                        '''
+                    client_preference_result = await connection.fetchval(q, self.eg_hosttable_prefix, 'current_affair_preference')
+                    if client_preference_result == '1':
+                        wl_client_ids = [self.eg_hosttable_prefix]
+                    elif client_preference_result == '2':
+                        wl_client_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
+                q = '''
+                    SELECT COUNT(1) OVER() AS total_count, ID, title_1, date_created::TEXT, target_date::TEXT
+                    FROM eg_current_affairs 
+                    WHERE origin_wl_id = ANY($1::INT[]) 
+                    ORDER BY target_date DESC 
+                    OFFSET $2 LIMIT $3;
+                    '''
+                res = await connection.fetch(q, wl_client_ids, offset, max_row_per_page)
             if res:
                 response_ds['total_count'] = res[0]['total_count']
                 response_ds['data'] = [ [_['id'], _['title_1'], _['date_created'], _['target_date']] for _ in res ]
@@ -7333,7 +7351,11 @@ class CurrentAffairs(BaseHandler):
         elif action == 'get_single_current_affair_by_id':
             current_affair_id = int(self.get_argument('id'))
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT title_1 AS title, content_1 AS content, date_created::TEXT FROM eg_current_affairs WHERE ID=$1;"
+                q = '''
+                    SELECT title_1 AS title, content_1 AS content, date_created::TEXT 
+                    FROM eg_current_affairs 
+                    WHERE ID = $1;
+                    '''
                 res = await connection.fetchrow(q, current_affair_id)
             if res:
                 response_ds = dict(res)
@@ -7754,7 +7776,8 @@ class GenericHandler(BaseHandler):
                 'ft_allow_video_course': False,
                 'ft_disable_signup': False,
                 'ft_allow_e_library': False,
-                'ft_exam_calendar': False
+                'ft_exam_calendar': False,
+                'ft_show_news_and_current_affairs': False
             }
 
             async with self.settings['pool'].acquire() as connection:
