@@ -29,7 +29,7 @@ from .sso_utils import autoLoginSignupSSO
 
 
 async def L1Details(pool, eg_hosttable_prefix, L0_id, x_device_auth_mech):
-    q_args = "" if x_device_auth_mech == 'header_based' else "AND LL2.show_exam_on_web"
+    q_args = "" if x_device_auth_mech == 'header_based' else "AND LL2.not_show_exam_on_web IS NULL"
     async with pool.acquire() as connection:
         q = '''
             SELECT L1.ID, COALESCE(LL1.exam_name, L1.exam_name) AS exam_name
@@ -62,7 +62,7 @@ async def L2Details(pool, eg_hosttable_prefix, current_user, L1_id, L2_ids=None,
         show_in_review_tests = await connection.fetchval(q, 'ft_show_in_review_tests', eg_hosttable_prefix)
     if show_in_review_tests or (eg_hosttable_prefix == privilage_clent_id and current_user in allowed_users_for_published_and_review):
         allowed_visiblity.append(7)
-    q_args = "" if x_device_auth_mech == 'header_based' else "AND LL2.show_exam_on_web"
+    q_args = "" if x_device_auth_mech == 'header_based' else "AND LL2.not_show_exam_on_web IS NULL"
     async with pool.acquire() as connection:
         if L2_ids is None:
             q = 'SELECT ID, exam_name FROM eg_exams WHERE level=2 AND parent_id=$1;'
@@ -505,7 +505,7 @@ async def fetchQuestionsByQuestionsTopicId(pool, l2_id, l3_id, difficulty_level,
 
 class EC_L0(BaseHandler):
     async def get(self):
-        q_args = "" if self.x_device_auth_mech == 'header_based' else "AND show_exam_on_web"
+        q_args = "" if self.x_device_auth_mech == 'header_based' else "AND not_show_exam_on_web IS NULL"
         async with self.settings['pool'].acquire() as connection:
             q = '''
                 SELECT EES.ID, COALESCE(EES.exam_name, EE.exam_name) AS exam_name, EE.image_url
