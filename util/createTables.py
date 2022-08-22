@@ -4173,7 +4173,7 @@ Stores the qdata, answer, test_insight, test_score_data
     • chapter_name          : Store the name of the chapter
     • generate_status       : Store the status in numeric format
                                 0 = Pending, 1 = Processing, 2 = Completed
-    • l3_name               : Store the name of the L3
+    • section_name          : Store the name of the section (L3 name for L2 wise books and L4 name for topic wise books.)
     • last_l3_updated_date  : Store the date when L3 is updated
     • supported_lang        : Store the language of the test.
     • chapter_serial        : Store the serial of chapters selected while generating book.
@@ -4182,7 +4182,7 @@ eg_book_data = '''
 CREATE TABLE eg_book_data(
     ID SERIAL NOT NULL,
     book_id INTEGER NOT NULL,
-    l3_name VARCHAR(150),
+    section_name VARCHAR(150),
     test_id INTEGER NOT NULL,
     chapter_name VARCHAR(150) NOT NULL,
     generate_status INTEGER NOT NULL DEFAULT 0,
