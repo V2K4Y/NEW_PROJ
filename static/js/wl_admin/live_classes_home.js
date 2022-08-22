@@ -1204,7 +1204,7 @@ function showAndScheduleLiveClasses(element, course_id, encoded_course_name, pag
                 subject_node.html('').prop('required', false);;
             }
             if (json_data['count'] > 0) {
-                schedule_class_html = getScheduledLiveClassesDataHTML(json_data['scheduled_live_classes_data'], page_id, subjects_data);
+                schedule_class_html = getScheduledLiveClassesDataHTML(json_data['scheduled_live_classes_data'], page_id, course_id, subjects_data);
                 let no_of_pages = Math.ceil(json_data['count'] / json_data['max_row_per_page']);
                 if (no_of_pages > 1) {                                                               // Show pagination only if number of pages is greater than 1
                     let pages_with_pagination = getPaginationArrayWithDots(page_id, no_of_pages);
@@ -1258,7 +1258,7 @@ function showAndScheduleLiveClasses(element, course_id, encoded_course_name, pag
     });
 }
 
-function getScheduledLiveClassesDataHTML(dataset, page_id, subjects_data=null) {
+function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, subjects_data=null) {
     let html = "";
     if (dataset.length > 0) {
         $.each(dataset, function (idx, row) {
@@ -1274,6 +1274,7 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, subjects_data=null) {
                 7: is_schedule_active
                 8: user_name
                 9: subject_id
+                10: is_free
             `
             let html_recording_and_delete_button = "";
             let schedule_action_btn = "";
@@ -1312,6 +1313,7 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, subjects_data=null) {
                     <td>${row[9] ? subjects_data[row[9]][0] + '<br> (' + subjects_data[row[9]][1] + ')' : '-'}</td>
                     <td>${showFormattedDate(row[2], true)}</td>
                     <td>${row[3] ? row[3] + (" minute" + (row[3] <= 1 ? "" : "s")) : '-'}</td>
+                    <td><input type="checkbox" value="1" ${row[10] ? "checked" : ""} onclick="changeLiveClassStatusToPaidOrFree(this, ${row[0]}, ${course_id}, '${row[9]}')"></td>
                     <td>
                         <div>${showFormattedDate(row[4])}</div>
                         <div class="small text-muted">${getTimeDifference(row[4])}</div>
@@ -1330,6 +1332,7 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, subjects_data=null) {
                         <th>Subject (Teacher)</th>
                         <th>Start Date</th>
                         <th>Duration</th>
+                        <th>Is Free</th>
                         <th>Date Created</th>
                         <th>Actions</th>
                     </tr>
@@ -1380,6 +1383,40 @@ function getPaginationHTML(total_entries, max_entries_per_page, current_selected
         </div>`;
     }
     return html_pagiation;
+}
+
+ function changeLiveClassStatusToPaidOrFree(element, schedule_id, course_id, subject_id) {
+    let current_live_class_status = element.checked;
+    if (confirm(`Do you really want to change status to ${current_live_class_status ? "Free" : "Paid"} ?`)){
+        $(element).prop('disabled', true);
+        let url = "/wl_admin/live_classes";
+        let request_ds = {
+            "action": "change_live_class_schedule_free_status",
+            "live_class_schedule_id": schedule_id,
+            'course_id': course_id
+        };
+        if (current_live_class_status) {
+            request_ds["updated_live_class_status"] = current_live_class_status;
+        }
+        if (subject_id !== 'null') {
+            request_ds["subject_id"] = subject_id;
+        }
+        $.post(url, request_ds, function(resp) {
+            if (resp.status) {
+                alert("Successfully Updated");
+            } else {
+                alert(resp.msg);
+                $(element).prop('checked', !current_live_class_status);
+            }
+        }).fail(function() {
+            alert("Server side error");
+            $(element).prop('checked', !current_live_class_status);
+        }).always(function() {
+            $(element).prop('disabled', false);
+        });
+    } else {
+        $(element).prop('checked', !current_live_class_status);
+    }
 }
 
 function editSelectedCourseDetails(course_id) {

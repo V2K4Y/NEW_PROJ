@@ -4676,15 +4676,30 @@ class PackageDetailsAjax(BaseHandler):
                         ebook_course_purchased = bool(await connection.fetchval(q, ebco_id, self.current_user))
 
                 if lcco_id:
+                    minimum_allowed_scheduled_time_without_host = getCurrentTime() - timedelta(seconds=int(os.getenv('MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST')))
                     # Get live class course details
                     q = '''
-                        SELECT LCC.ID, LCC.course_name, LCC.description, LCC.course_logo_desktop, LCC.course_logo_mobile, LCC.orig_price::FLOAT, LCC.curr_price::FLOAT, LCC.course_start_date::TEXT, LCC.course_end_date::TEXT, LCC.demo_video_file_ds, LCC.demo_video_thumbnail_preview_url, ARRAY_AGG(SLC.lecture_name ORDER BY SLC.meeting_scheduled_date) AS live_class_names, ARRAY_AGG(SLC.meeting_scheduled_date::TEXT ORDER BY SLC.meeting_scheduled_date) AS meeting_scheduled_dates, ARRAY_AGG(SLC.subject_id ORDER BY SLC.meeting_scheduled_date) AS subject_ids, ARRAY_AGG(SLC.duration_minutes ORDER BY SLC.meeting_scheduled_date) AS duration_minutes
+                        SELECT LCC.ID, LCC.course_name, LCC.description, LCC.course_logo_desktop, LCC.course_logo_mobile, LCC.orig_price::FLOAT, LCC.curr_price::FLOAT, LCC.course_start_date::TEXT, LCC.course_end_date::TEXT, LCC.demo_video_file_ds, LCC.demo_video_thumbnail_preview_url,
+                            ARRAY_AGG(
+                                (
+                                    SLC.lecture_name,
+                                    SLC.meeting_scheduled_date::TEXT,
+                                    SLC.subject_id,
+                                    SLC.duration_minutes,
+                                    SLC.ID,
+                                    SLC.zoom_meeting_id,
+                                    SLC.zoom_meeting_password,
+                                    SLC.dropbox_recorded_video_id IS NOT NULL,
+                                    SLC.is_free IS NOT NULL,
+                                    ((SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $3)) AND SLC.host_explicitly_ended_meeting IS NULL)
+                                ) ORDER BY SLC.meeting_scheduled_date
+                            ) AS scheduled_class_data
                         FROM eg_live_class_courses AS LCC
                         INNER JOIN eg_zoom_scheduled_live_classes AS SLC ON SLC.course_id = LCC.ID
                         WHERE LCC.ID = $1 AND LCC.origin_wl_id = $2 AND LCC.active
                         GROUP BY LCC.ID;
                         '''
-                    db_result_live_class_course_details = await connection.fetchrow(q, lcco_id, self.eg_hosttable_prefix)
+                    db_result_live_class_course_details = await connection.fetchrow(q, lcco_id, self.eg_hosttable_prefix, minimum_allowed_scheduled_time_without_host)
                     if db_result_live_class_course_details is None:
                         return self.write_api_response("", False, "Invalid live class course id")
                     live_class_course_purchased = False
@@ -4772,15 +4787,7 @@ class PackageDetailsAjax(BaseHandler):
                     db_result_live_class_course_details["course_end_date"],
                     db_result_live_class_course_details["demo_video_file_ds"],
                     db_result_live_class_course_details["demo_video_thumbnail_preview_url"],
-                    [
-                        [
-                            db_result_live_class_course_details["live_class_names"][idx_row],
-                            db_result_live_class_course_details["meeting_scheduled_dates"][idx_row],
-                            db_result_live_class_course_details["subject_ids"][idx_row],
-                            db_result_live_class_course_details["duration_minutes"][idx_row]
-                        ]
-                        for idx_row in range(len(db_result_live_class_course_details["live_class_names"]))
-                    ],
+                    db_result_live_class_course_details["scheduled_class_data"],
                     live_class_course_purchased
                 ]
 
