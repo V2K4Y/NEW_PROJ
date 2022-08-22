@@ -342,7 +342,7 @@ class Application(tornado.web.Application):
             (r"/api/v(\d)/android/single_app_offers", handlers.android_handlers.SingleAppOffers),
             (r"/api/v1/android/coi_based_offers", handlers.android_handlers.COIBasedOffers),
             (r"/api/v1/android/get_l0_details_from_l2_id/(\d+)", handlers.android_handlers.GetL0DetailFromL2),
-            (r"/api/v1/android/generic_handler", handlers.android_handlers.GenericHandler),
+            (r"/api/v(\d)/android/generic_handler", handlers.android_handlers.GenericHandler),
             ##########################################################################################
             # handlers to provide data to cron service in broadcast reciever
             (r"/api/v1/cronservices", handlers.admin.CronServicesList),

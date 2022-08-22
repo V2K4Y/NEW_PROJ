@@ -10341,7 +10341,7 @@ class LiveClasses(BaseHandler):
 
                 # Get scheduled classes data
                 q = '''
-                    SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT, SLC.date_created::TEXT, EU.user_name, SLC.subject_id,
+                    SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT, SLC.date_created::TEXT, EU.user_name, SLC.subject_id, SLC.is_free,
                         ((SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $2)) AND SLC.host_explicitly_ended_meeting IS NULL) AS is_schedule_active,
                         SLC.duration_minutes, SLC.recording_enabled, SLC.dropbox_recorded_video_id IS NOT NULL AS dropbox_video_available, COUNT(1) OVER() AS total_row_count
                     FROM eg_zoom_scheduled_live_classes AS SLC
@@ -10370,7 +10370,8 @@ class LiveClasses(BaseHandler):
                         _['recording_enabled'],
                         _['is_schedule_active'],
                         _['user_name'],
-                        _['subject_id']
+                        _['subject_id'],
+                        _['is_free']
                     ] for _ in db_result_scheduled_classes
                 ]
             }
@@ -10939,6 +10940,36 @@ class LiveClasses(BaseHandler):
                     'temp_link': resp_json['link']
                 }
                 return self.write_api_response(response_ds)
+
+        elif action == 'change_live_class_schedule_free_status':
+            live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))
+            course_id = int(self.get_body_argument('course_id'))
+            subject_id = self.get_body_argument('subject_id', None)
+            updated_live_class_status = self.get_body_argument('updated_live_class_status', None)
+
+            async with self.settings['pool'].acquire() as connection:
+                # Checking if course is owned by the client.
+                q = "SELECT COUNT(1) FROM eg_live_class_courses WHERE ID = $1 AND origin_wl_id = $2;"
+                course_owned_by_domain = (await connection.fetchval(q, course_id, self.eg_hosttable_prefix)) == 1
+                if not course_owned_by_domain:
+                    return self.write_api_response("", False, "Updation not allowed as this course is not owned by you.")
+
+                max_allowed_classes = 2    # Number classes allowed to mark free in per course.
+                if updated_live_class_status is not None:
+                    updated_live_class_status = updated_live_class_status == 'true'
+                    q = '''
+                        SELECT COUNT(1)
+                        FROM eg_zoom_scheduled_live_classes
+                        WHERE course_id = $1 AND is_free;
+                        '''
+                    classes_allowed_in_course_or_subject = (await connection.fetchval(q, course_id))
+                    if classes_allowed_in_course_or_subject >= max_allowed_classes:
+                        return self.write_api_response("", False, "Maximum %s classes are allowed to mark free in a course." % max_allowed_classes)
+
+                async with connection.transaction():
+                    q = "UPDATE eg_zoom_scheduled_live_classes SET is_free = $1 WHERE ID = $2;"
+                    await connection.execute(q, updated_live_class_status, live_class_schedule_id)
+            return self.write_api_response(1)
 
         else:
             return self.write_api_response("", False, "Invalid action")
