@@ -192,8 +192,8 @@ class ManageBookDetails(BaseHandler):
 
                             if origin_book_id_for_cloning:
                                 q = '''
-                                    INSERT INTO eg_book_data (book_id, l3_name, test_id, chapter_name, last_l3_updated_date, supported_lang, chapter_serial)
-                                        SELECT $2, l3_name, test_id, chapter_name, last_l3_updated_date, supported_lang, chapter_serial
+                                    INSERT INTO eg_book_data (book_id, section_name, test_id, chapter_name, last_l3_updated_date, supported_lang, chapter_serial)
+                                        SELECT $2, section_name, test_id, chapter_name, last_l3_updated_date, supported_lang, chapter_serial
                                         FROM eg_book_data
                                         WHERE book_id = $1;
                                     '''
@@ -449,12 +449,12 @@ class ManageBookOperations(BaseHandler):
                     book_id = int(book_id)
 
                     async with self.settings['pool'].acquire() as connection:
-                        q = "SELECT test_id, l3_name, chapter_name, supported_lang FROM eg_book_data WHERE book_id = $1 ORDER BY chapter_serial;"
+                        q = "SELECT test_id, section_name, chapter_name, supported_lang FROM eg_book_data WHERE book_id = $1 ORDER BY chapter_serial;"
                         book_test_data_list = await connection.fetch(q, book_id)
                         test_ids = [_['test_id'] for _ in book_test_data_list]
                         book_test_json_data = await services.dump_book_test_data_json.dumpTestJsonData(connection, test_ids)
 
-                    response_ds = [[_['test_id'],_['l3_name'],_['chapter_name'],book_test_json_data[_['test_id']],[_['supported_lang']]] for _ in book_test_data_list]
+                    response_ds = [[_['test_id'],_['section_name'],_['chapter_name'],book_test_json_data[_['test_id']],[_['supported_lang']]] for _ in book_test_data_list]
 
                     return self.write_api_response(response_ds)
 
@@ -462,29 +462,41 @@ class ManageBookOperations(BaseHandler):
                 '''
                 This action is used to get the Book Data of any particular Book ID
                 '''
-                book_id = self.get_argument('book_id', None)
+                book_id = int(self.get_argument('book_id'))
                 if book_id is not None:
-                    book_id = int(book_id)
+                    async with self.settings['pool'].acquire() as connection:
+                        q = 'SELECT book_type FROM eg_book_details WHERE ID = $1'
+                        book_type = await connection.fetchval(q, book_id)
+
+                    if book_type == 1:
+                        conditional_select = 'L3.section_name AS orig_l3_name'
+                    elif book_type == 2:
+                        conditional_select = 'L4.section_name AS orig_l4_name'
+
                     response_ds = dict()
                     async with self.settings['pool'].acquire() as connection:
                         q = '''
-                            SELECT EBD.ID AS chapter_id, L4.parent_id as l3_id, L4.section_name AS orig_l3_name, EBD.l3_name AS book_l3_name, EBD.test_id, L5.test_name AS orig_l5_name, EBD.chapter_name AS book_l5_name, EBD.generate_status
+                            SELECT EBD.ID AS chapter_id, L4.parent_id as l3_id, %s, EBD.section_name, EBD.test_id, L5.test_name AS orig_l5_name, EBD.chapter_name AS book_l5_name, EBD.generate_status
                             FROM eg_book_data AS EBD
                             INNER JOIN eg_tests AS L5 ON L5.ID = EBD.test_id
                             INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                            INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
                             WHERE book_id = $1;
-                            '''
+                            ''' % conditional_select
                         book_test_data_list = await connection.fetch(q, book_id)
                     for test_data_row in book_test_data_list:
                         response_ds[test_data_row['test_id']] = {
                             'chapter_id': test_data_row['chapter_id'],
                             'l3_id': test_data_row['l3_id'],
-                            'orig_l3_name': test_data_row['orig_l3_name'],
-                            'book_l3_name': test_data_row['book_l3_name'],
+                            'book_sec_name': test_data_row['section_name'],
                             'orig_l5_name': test_data_row['orig_l5_name'],
                             'book_l5_name': test_data_row['book_l5_name'],
                             'generate_status': test_data_row['generate_status']
                         }
+                        if book_type == 1:
+                            response_ds[test_data_row['test_id']]['orig_l3_name'] = test_data_row['orig_l3_name']
+                        else:
+                            response_ds[test_data_row['test_id']]['orig_l4_name'] = test_data_row['orig_l4_name']
 
                     return self.write_api_response(response_ds)
 
@@ -534,19 +546,19 @@ class ManageBookOperations(BaseHandler):
 
             elif action == 'get_book_chapter_list':
                 '''
-                This action is used to get l3 name, test id and supported language of all tests of a book.
+                This action is used to get section name, test id and supported language of all tests of a book.
                 '''
                 book_id = int(self.get_body_argument('book_id'))
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
-                        SELECT l3_name, test_id, supported_lang
+                        SELECT section_name, test_id, supported_lang
                         FROM eg_book_data
                         WHERE book_id = $1
                         ORDER BY chapter_serial;
                         '''
                     book_chapter_list = await connection.fetch(q, book_id)
 
-                response_ds = [[chapter_details['l3_name'], chapter_details['test_id'], chapter_details['supported_lang']] for chapter_details in book_chapter_list]
+                response_ds = [[chapter_details['section_name'], chapter_details['test_id'], chapter_details['supported_lang']] for chapter_details in book_chapter_list]
 
                 return self.write_api_response(response_ds)
 
@@ -697,10 +709,10 @@ class ManageBookOperations(BaseHandler):
                         q = "DELETE FROM eg_book_data WHERE book_id = $1;"
                         await connection.execute(q, book_id)
                         q = '''
-                            INSERT INTO eg_book_data (book_id, l3_name, test_id, chapter_name, generate_status, supported_lang, chapter_serial) 
+                            INSERT INTO eg_book_data (book_id, section_name, test_id, chapter_name, generate_status, supported_lang, chapter_serial)
                             VALUES ($1, $2, $3, $4, $5, $6, $7)
                             ON CONFLICT(book_id, test_id) DO UPDATE
-                            SET l3_name = $2, chapter_name = $4, generate_status = $5;
+                            SET section_name = $2, chapter_name = $4, generate_status = $5;
                             '''
                         await connection.executemany(q, data)
                         q = '''
