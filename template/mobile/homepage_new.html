@@ -124,8 +124,8 @@
 						<ul id="NwBanner-Slider-Offer">
 							<li ng-repeat="offer in offerData">
 								<div class="Nw_offerImage">
-									<a ng-if="offer[1] == 1" target="_blank" ng-click='clickBannerMoengageEvent(offer, $event);' ng-href="{{!parseOfferData(offer[0], 'target_url')}}"><img src="{{!parseOfferData(offer[0], 'image_urls')[1]}}" class="img-responsive" alt="offer img" /></a>
-									<a ng-if="offer[1] == 2" target="_self" ng-click='clickBannerMoengageEvent(offer, $event);' ng-href="{{!generateOfferUrl(offer[2], offer[3], offer[4], parseOfferData(offer[0], 'coupon_code'))}}"><img src="{{!parseOfferData(offer[0], 'image_urls')[1]}}" class="img-responsive" alt="offer img"></a>
+									<a ng-if="offer[1] == 1" target="_blank" ng-click='clickBannerMoengageEvent(offer, $event);' ng-href="{{!parseOfferData(offer[0], 'target_url')}}"><img src="{{!parseOfferData(offer[0], 'image_urls')[1]}}" class="img-responsive" alt="Offer Img" /></a>
+									<a ng-if="offer[1] == 2" target="_self" ng-click='clickBannerMoengageEvent(offer, $event);' ng-href="{{!generateOfferUrl(offer[2], offer[3], offer[4], parseOfferData(offer[0], 'coupon_code'))}}"><img src="{{!parseOfferData(offer[0], 'image_urls')[1]}}" class="img-responsive" alt="Offer Img"></a>
 								</div>
 							</li>
 						</ul>
@@ -220,7 +220,7 @@
 								<div class="row">
 									<div class="col-xs-2">
 										<span class="sec-card-icon-cnt">
-											<img src="/static/images/mobile_homepage/test-gradient-eg.svg">
+											<img src="/static/images/mobile_homepage/test-gradient-eg.svg" alt="Test">
 										</span>
 									</div>
 									<div class="col-xs-10">
@@ -236,7 +236,7 @@
 								<div class="row">
 									<div class="col-xs-2">
 										<span class="sec-card-icon-cnt">
-											<img src="/static/images/mobile_homepage/news-gradient-eg.svg">
+											<img src="/static/images/mobile_homepage/news-gradient-eg.svg" alt="News">
 										</span>
 									</div>
 									<div class="col-xs-10">
@@ -271,7 +271,7 @@
 								<div class="row">
 									<div class="col-xs-2">
 										<span class="sec-card-icon-cnt">
-											<img src="/static/images/mobile_homepage/test-gradient-eg.svg">
+											<img src="/static/images/mobile_homepage/test-gradient-eg.svg" alt="Test">
 										</span>
 									</div>
 									<div class="col-xs-10">
@@ -288,7 +288,7 @@
 								<div class="row">
 									<div class="col-xs-2">
 										<span class="sec-card-icon-cnt">
-											<img src="/static/images/mobile_homepage/news-gradient-eg.svg">
+											<img src="/static/images/mobile_homepage/news-gradient-eg.svg" alt="News">
 										</span>
 									</div>
 									<div class="col-xs-10">
@@ -305,7 +305,7 @@
 								<div class="row">
 									<div class="col-xs-2">
 										<span class="sec-card-icon-cnt">
-											<img src="/static/images/mobile_homepage/current-affairs-gradient-eg.svg">
+											<img src="/static/images/mobile_homepage/current-affairs-gradient-eg.svg" alt="Current Affairs">
 										</span>
 									</div>
 									<div class="col-xs-10">
@@ -330,7 +330,7 @@
 					<div class="col-xs-6 col-sm-3" ng-repeat="popularExam in popularExamsData">
 						<a target="_self" ng-href="{{!popularExam.url}}" class="Nw_ExmPopular">
 							<span class="Nw_ExmPoprIcon">
-								<img class="img-responsive lozad" data-src="{{!popularExam.image}}" alt="exam icon"> 
+								<img class="img-responsive lozad" data-src="{{!popularExam.image}}" alt="Exam"> 
 							</span>
 							<span class="Nw_ExmPopr-Name">
 								<p ng-bind="popularExam.name"></p>
@@ -349,7 +349,7 @@
 						<ul class="nav nav-tabs NwH_ExmTabs">
 	    					<li ng-repeat="examData in allExamsData" ng-click="fetchSingleL0ExamData($index);" ng-class="currentL0Index == $index?'active':''">
 	    						<a>
-	    							<span><img class="img-responsive lozad" data-src="{{!examData.image_url}}" alt="{{!examData.name}} exam icon"></span> {{!examData.name}}
+	    							<span><img class="img-responsive lozad" data-src="{{!examData.image_url}}" alt="{{!examData.name}} Exam Icon"></span> {{!examData.name}}
 	    						</a>
 	    					</li>
 	 					</ul>
@@ -357,7 +357,7 @@
 							<div id="menu1" class="tab-pane fade in active">
 								<div class="NwH_ExmExplore">
 									<div class="Explore_mainList" ng-show="l0AjaxOngoing">
-										<img class="searchLoaderImg exams_data_loader lozad" alt="" data-src="{{ static_url('images/mobile_header/loading.gif') }}">
+										<img class="searchLoaderImg exams_data_loader lozad" alt="Loading" data-src="{{ static_url('images/mobile_header/loading.gif') }}">
 									</div>
 									<ul class="Explore_mainList" ng-show="!l0AjaxOngoing && currentL0Data.L1.length > 0">
 										<li class="parentmenu" ng-repeat="l1Data in currentL0Data.L1">
@@ -366,7 +366,7 @@
 												<span class="NwH_arrow"><i class="fa" ng-class="lShowl2 ? 'fa-caret-up' : 'fa-caret-down'" aria-hidden="true"></i></span>
 											</a>
 											<div class="Explore_subExam" ng-show="l1AjaxOngoing && lShowl2 && currentL1OngoingIndex==$index">
-												<img class="searchLoaderImg exams_data_loader lozad" alt="" data-src="{{ static_url('images/mobile_header/loading.gif') }}">
+												<img class="searchLoaderImg exams_data_loader lozad" alt="Loading" data-src="{{ static_url('images/mobile_header/loading.gif') }}">
 											</div>
 											<ul class="Explore_subExam" ng-show="lShowl2 && showL2" style="display: block;">
 												<li ng-repeat="l2Data in currentL1Data[$index].L2" ng-if="l2Data[2]"><a target="_self" ng-href="{{!l2Data[1]}}" ng-bind="l2Data[0]"></a></li>
@@ -416,7 +416,7 @@
 				                <li ng-repeat="videoSlider in videoSliderData">
 				                    <div class="NwH_VideosList">
 										<div class="NwH_video-img">
-											<img data-src="{{!videoSlider.image}}" class="img-responsive lozad" alt="video">
+											<img data-src="{{!videoSlider.image}}" class="img-responsive lozad" alt="Video">
 											<div class="Nw2_overlay">
 											  	<a href="#" class="Nw2_icon">
 											    	<i class="fa fa-youtube-play"></i>
@@ -448,7 +448,7 @@
 							<li>
 								<div class="TstCo_display">
 									<div class="TstCo_image">
-										<img data-src="{{ node['img'] }}" alt="course" class="img-responsive lozad">
+										<img data-src="{{ node['img'] }}" alt="Course" class="img-responsive lozad">
 									</div>
 									<div class="TstCo_details">
 										<h4 class="TstCo_name">{% raw node['title'] %}</h4>
@@ -483,7 +483,7 @@
 										<p ng-bind='vernacularStaticTextContent["block_4_para_text_1"][0]'></p>
 										<p ng-bind='vernacularStaticTextContent["block_4_para_text_1"][1]'></p>
 										<p ng-bind='vernacularStaticTextContent["block_4_para_text_1"][2]'></p>
-										<img  loading="lazy" src="{{ static_url('images/slider_image_1.png') }}" style="width: 100%;" alt="performance">
+										<img  loading="lazy" src="{{ static_url('images/slider_image_1.png') }}" style="width: 100%;" alt="Performance">
 									</div>
 								</li>
 								<li>
@@ -492,7 +492,7 @@
 										<p ng-bind='vernacularStaticTextContent["block_4_para_text_2"][0]'></p>
 										<p ng-bind='vernacularStaticTextContent["block_4_para_text_2"][1]'></p>
 										<p ng-bind='vernacularStaticTextContent["block_4_para_text_2"][2]'></p>
-										<img  loading="lazy" src="{{ static_url('images/slider_image_2.png') }}" style="width: 100%;" alt="performance">
+										<img  loading="lazy" src="{{ static_url('images/slider_image_2.png') }}" style="width: 100%;" alt="Performance">
 									</div>
 								</li>
 								<li>
@@ -501,7 +501,7 @@
 										<p ng-bind='vernacularStaticTextContent["block_4_para_text_3"][0]'></p>
 										<p ng-bind='vernacularStaticTextContent["block_4_para_text_3"][1]'></p>
 										<p ng-bind='vernacularStaticTextContent["block_4_para_text_3"][2]'></p>
-										<img  loading="lazy" src="{{ static_url('images/slider_image_3.png') }}" style="width: 100%;" alt="performance">
+										<img  loading="lazy" src="{{ static_url('images/slider_image_3.png') }}" style="width: 100%;" alt="Performance">
 									</div>
 								</li>
 							</ul>
@@ -517,7 +517,7 @@
 				                    <div class="NwH_tsDetails NwH_Quality">
 										<h4>{% raw node['title'] %}</h4>
 										<p>{% raw node['descr'] %}</p>
-										<img class="img-responsive" loading="lazy" src="{{ node['img'] }}" alt="{% raw node['title'] %} image">
+										<img class="img-responsive" loading="lazy" src="{{ node['img'] }}" alt="{% raw node['title'] %} Image">
 									</div>
 								</li>
 								{% end %}
@@ -600,13 +600,13 @@
 					</div>
 					<div class="col-xs-12 col-sm-12">
 						<div class="NwH_tsDetails">
-							<img src="{{ static_url('images/homepage/layer_112.png') }}" class="img-responsive whIblDiv-image" alt="image">
+							<img src="{{ static_url('images/homepage/layer_112.png') }}" class="img-responsive whIblDiv-image" alt="Image">
 							<div class="whIblDiv">
 								<h5 class="wht-heading" ng-bind='vernacularStaticTextContent["block_6_sub_headings"][0]'></h5>
 								<ul class="whtlbl-point">
-									<li><span class="whtlb-icon"><img data-src="{{ static_url('images/homepage/whtlabl2.png') }}" class="img-responsive lozad" alt="icon"></span><span ng-bind='vernacularStaticTextContent["block_6_sub_heading_meta_text"][0]'></span></li>
-									<li><span class="whtlb-icon"><img data-src="{{ static_url('images/homepage/whtlabl3.png') }}" class="img-responsive lozad" alt="icon"></span><span ng-bind='vernacularStaticTextContent["block_6_sub_heading_meta_text"][1]'></span></li>
-									<li><span class="whtlb-icon"><img data-src="{{ static_url('images/homepage/whtlabl1.png') }}" class="img-responsive lozad" alt="icon"></span><span ng-bind='vernacularStaticTextContent["block_6_sub_heading_meta_text"][2]'></span></li>
+									<li><span class="whtlb-icon"><img data-src="{{ static_url('images/homepage/whtlabl2.png') }}" class="img-responsive lozad" alt="Icon"></span><span ng-bind='vernacularStaticTextContent["block_6_sub_heading_meta_text"][0]'></span></li>
+									<li><span class="whtlb-icon"><img data-src="{{ static_url('images/homepage/whtlabl3.png') }}" class="img-responsive lozad" alt="Icon"></span><span ng-bind='vernacularStaticTextContent["block_6_sub_heading_meta_text"][1]'></span></li>
+									<li><span class="whtlb-icon"><img data-src="{{ static_url('images/homepage/whtlabl1.png') }}" class="img-responsive lozad" alt="Icon"></span><span ng-bind='vernacularStaticTextContent["block_6_sub_heading_meta_text"][2]'></span></li>
 								</ul>
 								<a target="_blank" onclick="ga.getAll()[0].send('event', 'Hyperlink - Own coaching center', 'Click', 'Lead');" href="https://gibbon.edugorilla.com/?src=homepage" class="wht_moreLink"><span ng-bind='vernacularStaticTextContent["block_6_sub_heading_meta_text"][3]'></span></a>
 							</div>
@@ -644,7 +644,7 @@
 				            <ul id="NwBanner_offer" class="NwBanner-Slider">
 								<li>
 									<div class="NwH_tsDetails NwH_studentSlide">
-										<img class="img-responsive" loading="lazy" src="{{ static_url('images/test1-06022020.png') }}" alt="student"/>
+										<img class="img-responsive" loading="lazy" src="{{ static_url('images/test1-06022020.png') }}" alt="Student"/>
 										<h4 ng-bind='vernacularStaticTextContent["student_1_name"]'></h4>
 										<p class="stuExam-Name" ng-bind='vernacularStaticTextContent["student_1_exam_name"]'></p>
 										<p class="testimonialReadMore" ng-bind='vernacularStaticTextContent["student_1_testimonial"]'></p>
@@ -652,7 +652,7 @@
 								</li>
 								<li>
 									<div class="NwH_tsDetails NwH_studentSlide">
-										<img class="img-responsive" loading="lazy" src="{{ static_url('images/test2-06022020.png') }}" alt="student"/>
+										<img class="img-responsive" loading="lazy" src="{{ static_url('images/test2-06022020.png') }}" alt="Student"/>
 										<h4 ng-bind='vernacularStaticTextContent["student_2_name"]'></h4>
 										<p class="stuExam-Name" ng-bind='vernacularStaticTextContent["student_2_exam_name"]'></p>
 										<p class="testimonialReadMore" ng-bind='vernacularStaticTextContent["student_2_testimonial"]'></p>
@@ -743,19 +743,19 @@
 					<div class="col-xs-12 col-sm-12">
 						<div class="NwH_mediaC">
 							<a href="https://edugorilla.com/policy-for-the-education-sector-the-budget-offers-a-mixed-bag/" class="NwH_MediaImg" target="_blank">
-								<img data-src="{{ static_url('images/as_seen_on/money-control.png') }}" class="img-responsive lozad" alt="money control image">
+								<img data-src="{{ static_url('images/as_seen_on/money-control.png') }}" class="img-responsive lozad" alt="Money Control Image">
 							</a>
 							<a href="https://edugorilla.com/education-budget-2019-experts-comment-on-national-research-foundation-to-major-start-up-tax-benefits/" class="NwH_MediaImg" target="_blank">
-								<img data-src="{{ static_url('images/as_seen_on/india-today.png') }}" class="img-responsive lozad" alt="india today image">
+								<img data-src="{{ static_url('images/as_seen_on/india-today.png') }}" class="img-responsive lozad" alt="India Today image">
 							</a>
 							<a href="https://edugorilla.com/edugorilla-gets-featured-in-the-times-of-india-as-a-lucknow-based-startup-that-provides-customized-learning-solutions-and-an-interactive-learning-platform-february-6-2019/" class="NwH_MediaImg" target="_blank">
-								<img data-src="{{ static_url('images/as_seen_on/toi.png') }}" class="img-responsive lozad" alt="toi image">
+								<img data-src="{{ static_url('images/as_seen_on/toi.png') }}" class="img-responsive lozad" alt="Toi Image">
 							</a>
 							<a href="https://edugorilla.com/ndtv-com-publishes-last-minute-preparation-tips-by-edugorillas-ceo-rohit-manglik-may-01-2018/" class="NwH_MediaImg" target="_blank">
-								<img data-src="{{ static_url('images/as_seen_on/ndtv.png') }}" class="img-responsive lozad" alt="ndtv image">
+								<img data-src="{{ static_url('images/as_seen_on/ndtv.png') }}" class="img-responsive lozad" alt="Ndtv Image">
 							</a>
 							<a href="https://edugorilla.com/read-what-rohit-manglik-ceo-edugorilla-has-to-say-about-the-interim-budget-2019-as-published-in-inc42-january-28-2019/" class="NwH_MediaImg" target="_blank">
-								<img data-src="{{ static_url('images/as_seen_on/inc42.png') }}" class="img-responsive lozad" alt="inc42 image">
+								<img data-src="{{ static_url('images/as_seen_on/inc42.png') }}" class="img-responsive lozad" alt="Inc42 Image">
 							</a>
 						</div>
 					</div>

@@ -163,7 +163,7 @@
                     <div class="subhead">Create your free account to access free Mocktests, Quizzes, Current Affairs & Daily News.</div>
                 </div>
                 <div class="gotsh-arrow-container">
-                    <img class="desktop" src="{{ static_url('images/gotsh-highlight.svg') }}">
+                    <img class="desktop" src="{{ static_url('images/gotsh-highlight.svg') }}" alt="Highlight">
                 </div>
             </div> 
 
@@ -545,7 +545,7 @@
                             {% end %}
                             {% if r_data['android_main_app_url'] %}
                             <ul class="sub_menu download_app">
-                                <li><br><a target="_blank" itemprop="url" href="{{ r_data['android_main_app_url'] }}"><img data-src="{{ static_url('images/google_play.png') }}"  class="GoogleApp_link lozad" data-was-processed="true"></a></li>
+                                <li><br><a target="_blank" itemprop="url" href="{{ r_data['android_main_app_url'] }}"><img data-src="{{ static_url('images/google_play.png') }}"  class="GoogleApp_link lozad" alt="Google Play" data-was-processed="true"></a></li>
                             </ul>
                             {% end %}
                         </div>
@@ -595,7 +595,7 @@
                     </div>
                     {% if r_data['show_poweredby'] %}
                     <div class="col-xs-12 col-sm-12 col-md-12">
-                        <a href="#" style="float:right"><img class="tst_powered lozad" data-src="{{ static_url('images/pbe.png') }}" /></a>
+                        <a href="#" style="float:right"><img class="tst_powered lozad" data-src="{{ static_url('images/pbe.png') }}" alt="Edugorilla" /></a>
                     </div>
                     {% end %}
                 </div>
