@@ -75,6 +75,14 @@
             var keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
             return keyValue ? keyValue[2] : null;
         }
+		// When "pextn" cookie is available hide quizzes section, mobEx_Series_Breadcrumb and mobile_ContentTab  in Iphone
+		$scope.cookie_for_iPhone = getCookie("pextn");
+		if($scope.cookie_for_iPhone !== null) {
+			$scope.cookie_for_iPhone = true;
+		} else {
+			$scope.cookie_for_iPhone = false;
+		}
+
 		$scope.load = function () {
 			getVernacularTextContent(getLanguageCode())
 			// paypal.Buttons({
