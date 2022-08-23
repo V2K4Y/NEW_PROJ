@@ -80,7 +80,7 @@ function sendCompanyDetails() {
         contentType: false,
         cache: false,
         success: function () {
-            generateAlert(true, "Succesfully Updated");
+            generateAlert(true, "Successfully Updated! The changes will become active for all users after a few minutes.");
         },
         error: function (xhr, status, err) {
             if(xhr.status === 413){
