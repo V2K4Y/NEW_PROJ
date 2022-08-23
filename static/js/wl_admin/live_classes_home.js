@@ -143,11 +143,10 @@ function directGoLive() {
         return;
     }
 
-    let user_batch_id = form_node.find("select[name='user_batch']").val();
     let lecture_name = form_node.find("input[name='lecture_name']").val().trim();
     let recording_enabled = form_node.find("input[name='checkbox_enable_recording']").is(':checked');
     let recording_type = form_node.find("input[name='recording_type']:checked").val();
-    openLiveClass(false, null, user_batch_id, lecture_name, recording_enabled, recording_type);
+    openLiveClass(false, null, null, lecture_name, recording_enabled, recording_type);
 }
 
 function showScreenSharingInstructionsModal() {
@@ -155,21 +154,22 @@ function showScreenSharingInstructionsModal() {
     $('#screen_recording_info_modal').modal("show");
 }
 
-function openScheduledClass(live_class_schedule_id, recording_type) {
+function openScheduledClass(live_class_schedule_id, course_id, recording_type) {
     if (recording_type === 1) {
-        let start_btn_html = `<button class="btn btn-success" type="button" data-dismiss="modal" onclick="openLiveClass(${true}, ${live_class_schedule_id});"> Start </button>`;
+        let start_btn_html = `<button class="btn btn-success" type="button" data-dismiss="modal" onclick="openLiveClass(${true}, ${live_class_schedule_id}, ${course_id});"> Start </button>`;
         $('#screen_recording_info_modal .modal-footer').html(start_btn_html).show();
         $('#screen_recording_info_modal').modal("show");
     } else{
-        openLiveClass(true, live_class_schedule_id);
+        openLiveClass(true, live_class_schedule_id, course_id);
     }
 }
 
-function openLiveClass(opening_prescheduled = false, live_class_schedule_id = null, user_batch_id = null, lecture_name = null, recording_enabled = null, recording_type = null) {
+function openLiveClass(opening_prescheduled = false, live_class_schedule_id = null, course_id =null, lecture_name = null, recording_enabled = null, recording_type = null) {
     // If we are opening pre-scheduled classes, i.e. "opening_prescheduled" is "true", the only key that matters is "live_class_schedule_id"
     // Hence everything else apart from that case is written in "else" block of first "if"
     let request_ds = {
-        action: 'get_live_class_url'
+        action: 'get_live_class_url',
+        course_id: course_id
     }
     if (opening_prescheduled) {
         if (!live_class_schedule_id) {
@@ -180,7 +180,6 @@ function openLiveClass(opening_prescheduled = false, live_class_schedule_id = nu
     } else {
         // All cases coming here implies they are for direct go live scenarios
         request_ds['lecture_name'] = lecture_name;
-        request_ds['user_batch_id'] = user_batch_id;
         if (recording_enabled) {
             // This is an optional argument in back-end, and decision is made according to its presence. Hence we add it conditionally.
             request_ds['recording_enabled'] = 1;
@@ -244,7 +243,6 @@ function scheduleForLaterSubmitBtnHandler(btn_node, course_id, encoded_course_na
     let request_ds = {
         action: 'schedule_new_meeting',
         lecture_name: form_node.find("input[name='lecture_name']").val().trim(),
-        user_batch_id: form_node.find("select[name='user_batch']").val(),
         schedule_date: form_node.find("input[name='schedule_date']").val() + "+0530",
         duration_minutes: form_node.find("input[name='duration_minutes']").val(),
         course_id: course_id
@@ -1294,7 +1292,7 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, subjects_d
             }
             if (row[7]) {
                 schedule_action_btn = `
-                    <button class="btn btn-sm btn-primary" type="button" onclick="openScheduledClass(${row[0]})">
+                    <button class="btn btn-sm btn-primary" type="button" onclick="openScheduledClass(${row[0]}, ${course_id})">
                         <i class="fa fa-dot-circle-o"></i> <span>Start Now</span>
                     </button>`
             } else {
