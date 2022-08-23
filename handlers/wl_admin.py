@@ -9894,7 +9894,7 @@ class LiveClasses(BaseHandler):
             }
             return jwt.encode(payload, api_secret, algorithm="HS256").decode("utf-8")
 
-        async def assaignZoomAccountToScheduleAndGetMeetingDetails(schedule_id, user_batch_id=None, lecture_name=None, recording_enabled=None, recording_type=None, is_android=False):
+        async def assaignZoomAccountToScheduleAndGetMeetingDetails(schedule_id, course_id, lecture_name=None, recording_enabled=None, recording_type=None, is_android=False):
             '''
             • The function's main idea is to  assaign zoom account to an existing schedule and return meeting details in a fixed format.
               While assigning a zoom account it does below checks:
@@ -9904,7 +9904,7 @@ class LiveClasses(BaseHandler):
                    The importance of this check is to ensure that new zoom account cannot be assigned to an old schedule which has no relevance.
                    Hence it creates a constraint that zoom account can be scheduled to only currently allowed schedules or upcoming schedules.
 
-            • When the argument "schedule_id" is None, then a new schedule is created in table "eg_zoom_scheduled_live_classes" based on the values passed in other arguments "user_batch_id", "lecture_name" and "recording_enabled".
+            • When the argument "schedule_id" is None, then a new schedule is created in table "eg_zoom_scheduled_live_classes" based on the values passed in other arguments "lecture_name" and "recording_enabled".
               In other cases, when "schedule_id" is not None, then we dont need any other data to be passed to this function. This design is inherent to the function.
 
             • In some case, when "schedule_id" is not None, and zoom account has already been assaigned then we directly return meeting details.
@@ -9971,6 +9971,7 @@ class LiveClasses(BaseHandler):
 
                         meeting_details = {
                             'schedule_id': schedule_id,
+                            'course_id': course_id,
                             'meeting_id': db_result_zoom_assigned_schedule_details['zoom_meeting_id'],
                             'password': db_result_zoom_assigned_schedule_details['zoom_meeting_password'],
                             'host_email': db_result_zoom_assigned_schedule_details['zoom_meeting_host_email'],
@@ -9978,7 +9979,6 @@ class LiveClasses(BaseHandler):
                             'recording_enabled': db_result_zoom_assigned_schedule_details['recording_enabled'],
                             'recording_type': db_result_zoom_assigned_schedule_details['recording_type'],
                             'lecture_name': db_result_zoom_assigned_schedule_details['lecture_name'],
-                            'user_batch_id': db_result_zoom_assigned_schedule_details['user_group_id'],
                             'zoom_account_email': db_result_zoom_assigned_schedule_details['zoom_account_email'],
                             'zoom_account_password': db_result_zoom_assigned_schedule_details['zoom_account_password'],
                             'zoom_jwt_api_key': db_result_zoom_assigned_schedule_details['zoom_jwt_api_key'],
@@ -10026,19 +10026,19 @@ class LiveClasses(BaseHandler):
                     # STEP 2: Get details of the schedule in order to pass genuine values to Zoom API as it will get reflected in host's browser, and attendees android apps.
                     if schedule_id is None:
                         # Control coming here implies that its a direct go live case
-                        if user_batch_id is None or not lecture_name:
-                            msg = "For direct go live cases, it is mandatory to pass user_batch and lecture_name"
+                        if not lecture_name:
+                            msg = "For direct go live cases, it is mandatory to pass lecture_name"
                             return False, msg, None
                         meeting_schedule_date = getCurrentTime()
                         q = '''
-                            INSERT INTO eg_zoom_scheduled_live_classes(origin_wl_id, scheduler_user_id, user_group_id, lecture_name, meeting_scheduled_date, recording_enabled, recording_type)
+                            INSERT INTO eg_zoom_scheduled_live_classes(origin_wl_id, scheduler_user_id, course_id, lecture_name, meeting_scheduled_date, recording_enabled, recording_type)
                             VALUES($1, $2, $3, $4, $5, $6, $7)
                             RETURNING ID;
                             '''
-                        schedule_id = await connection.fetchval(q, self.eg_hosttable_prefix, self.current_user, user_batch_id, lecture_name, meeting_schedule_date, recording_enabled, recording_type)
+                        schedule_id = await connection.fetchval(q, self.eg_hosttable_prefix, self.current_user, course_id, lecture_name, meeting_schedule_date, recording_enabled, recording_type)
                         # The DS of "db_result_schedule_details" has to be of same form as returned by DB query for case when "schedule_id" is not None, just few lines below.
                         db_result_schedule_details = {
-                            'user_batch_id': user_batch_id,
+                            'course_id': course_id,
                             'lecture_name': lecture_name,
                             'meeting_scheduled_date': meeting_schedule_date,
                             'duration_minutes': None,
@@ -10047,7 +10047,7 @@ class LiveClasses(BaseHandler):
                         }
                     else:
                         q = '''
-                            SELECT SLC.user_group_id AS user_batch_id, SLC.lecture_name, SLC.meeting_scheduled_date, SLC.duration_minutes, SLC.recording_enabled, SLC.recording_type::INTEGER
+                            SELECT SLC.course_id AS course_id, SLC.lecture_name, SLC.meeting_scheduled_date, SLC.duration_minutes, SLC.recording_enabled, SLC.recording_type::INTEGER
                             FROM eg_zoom_scheduled_live_classes AS SLC
                             INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                             WHERE SLC.ID = $1 AND LCC.origin_wl_id = $2;
@@ -10124,7 +10124,7 @@ class LiveClasses(BaseHandler):
                 'recording_enabled': db_result_schedule_details['recording_enabled'],
                 'recording_type': db_result_schedule_details['recording_type'],
                 'lecture_name': db_result_schedule_details['lecture_name'],
-                'user_batch_id': db_result_schedule_details['user_batch_id'],
+                'course_id': db_result_schedule_details['course_id'],
                 'zoom_account_email': db_result_zoom_account['zoom_account_email'],
                 'zoom_account_password': db_result_zoom_account['zoom_account_password'],
                 'zoom_jwt_api_key': db_result_zoom_account['zoom_jwt_api_key'],
@@ -10143,16 +10143,16 @@ class LiveClasses(BaseHandler):
 
             return True, None, meeting_details
 
-        async def sendNotificationToClassroom(pool, classroom_id, notification_title, notification_body, eg_activity_code, extra_data=dict()):
+        async def sendNotificationToClassroom(pool, live_class_course_id, notification_title, notification_body, eg_activity_code, extra_data=dict()):
             async with pool.acquire() as connection:
                 q = '''
                     SELECT ISKM.server_key AS fcm_server_key, FTM.fcm_token AS user_fcm_token
-                    FROM eg_%s_group_user_map AS GUM
-                    INNER JOIN eg_%s_user_fcm_token_mapping AS FTM ON FTM.user_id = GUM.user_id
+                    FROM eg_%s_payment_transactions AS PT
+                    INNER JOIN eg_%s_user_fcm_token_mapping AS FTM ON FTM.user_id = PT.user_id
                     INNER JOIN eg_fcm_project_id_server_key_mapping AS ISKM ON ISKM.fcm_project_id = FTM.fcm_project_id
-                    WHERE GUM.user_group_id = $1;
+                    WHERE PT.live_class_course_id = $1;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                db_result_data = await connection.fetch(q, classroom_id)
+                db_result_data = await connection.fetch(q, live_class_course_id)
 
             fcm_send_url = "https://fcm.googleapis.com/fcm/send"
             async with aiohttp.ClientSession() as session:
@@ -10186,10 +10186,12 @@ class LiveClasses(BaseHandler):
 
         if action == "get_live_class_url":
             '''
-            This action can accept maximum 3 body arguments: live_class_schedule_id, user_batch_id, lecture_name
-                • When "live_class_schedule_id" is available, it implies that we are openeing an existing scghedule and we don't expect arguments "user_batch_id", "lecture_name" and "recording_enabled"
-                • When "live_class_schedule_id" is not available it implies that we are directly going live, and therefore we look forward to arguments "user_batch_id", "lecture_name" and "recording_enabled"
+            This action can accept maximum 3 body arguments: live_class_schedule_id, course_id, lecture_name
+                • When "live_class_schedule_id" is available, it implies that we are openeing an existing scghedule and we don't expect arguments "lecture_name" and "recording_enabled"
+                • When "live_class_schedule_id" is not available it implies that we are directly going live, and therefore we look forward to arguments "lecture_name" and "recording_enabled"
             '''
+            course_id = self.get_body_argument("course_id", None)
+            course_id = int(course_id) if course_id else None
             live_class_schedule_id = self.get_body_argument("live_class_schedule_id", None)
             live_class_schedule_id = int(live_class_schedule_id) if live_class_schedule_id else None
             '''
@@ -10206,21 +10208,19 @@ class LiveClasses(BaseHandler):
             if live_class_schedule_id is None:
                 # Control here implies that we are directly going live
                 lecture_name = self.get_body_argument("lecture_name")
-                user_batch_id = self.get_body_argument("user_batch_id", None)
                 recording_enabled = self.get_body_argument("recording_enabled", None)
                 recording_type = self.get_body_argument("recording_type", None)
 
                 # Format procured data
                 recording_enabled = True if recording_enabled is not None else None
                 recording_type = int(recording_type) if recording_type is not None else None
-                user_batch_id = int(user_batch_id) if user_batch_id is not None else None
 
                 # Get live class URL
-                status, error_msg, meeting_details = await assaignZoomAccountToScheduleAndGetMeetingDetails(None, user_batch_id, lecture_name, recording_enabled, recording_type, is_android)
+                status, error_msg, meeting_details = await assaignZoomAccountToScheduleAndGetMeetingDetails(None, course_id, lecture_name, recording_enabled, recording_type, is_android)
                 if not status:
                     return self.write_api_response("", False, error_msg)
             else:
-                status, error_msg, meeting_details = await assaignZoomAccountToScheduleAndGetMeetingDetails(live_class_schedule_id, is_android=is_android)
+                status, error_msg, meeting_details = await assaignZoomAccountToScheduleAndGetMeetingDetails(live_class_schedule_id, course_id, is_android=is_android)
                 if not status:
                     return self.write_api_response("", False, error_msg)
 
@@ -10236,6 +10236,7 @@ class LiveClasses(BaseHandler):
                     'zoom_meeting_password': meeting_details['password'],
                     'zoom_start_url': meeting_details['start_url'],
                     'live_class_schedule_id': meeting_details['schedule_id'],
+                    'course_id': meeting_details['course_id'],
                     'lecture_name': meeting_details['lecture_name'],
                     'recording_enabled': meeting_details['recording_enabled'],
                     'recording_type': meeting_details['recording_type'],
@@ -10260,7 +10261,7 @@ class LiveClasses(BaseHandler):
                 notification_body = "Your class is live. Click to join now."
                 await sendNotificationToClassroom(
                     self.settings['pool'],
-                    meeting_details['user_batch_id'],
+                    course_id,
                     notification_title,
                     notification_body,
                     "2",
@@ -10277,7 +10278,6 @@ class LiveClasses(BaseHandler):
 
         elif action == "schedule_new_meeting":
             lecture_name = self.get_body_argument("lecture_name")
-            user_batch_id = self.get_body_argument("user_batch_id", None)
             schedule_date = self.get_body_argument("schedule_date")
             duration_minutes = self.get_body_argument("duration_minutes")
             recording_enabled = self.get_body_argument("recording_enabled", None)
@@ -10287,7 +10287,6 @@ class LiveClasses(BaseHandler):
 
             # Format procured data
             schedule_date = datetime.strptime(schedule_date, "%Y-%m-%dT%H:%M%z")
-            user_batch_id = int(user_batch_id) if user_batch_id else None
             duration_minutes = int(duration_minutes) if duration_minutes else None
             recording_enabled = True if recording_enabled is not None else None
             recording_type = int(recording_type) if recording_type is not None else None
@@ -10296,16 +10295,16 @@ class LiveClasses(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        INSERT INTO eg_zoom_scheduled_live_classes(scheduler_user_id, user_group_id, lecture_name, meeting_scheduled_date, duration_minutes, recording_enabled, recording_type, course_id, subject_id)
-                        VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9);
+                        INSERT INTO eg_zoom_scheduled_live_classes(scheduler_user_id, lecture_name, meeting_scheduled_date, duration_minutes, recording_enabled, recording_type, course_id, subject_id)
+                        VALUES($1, $2, $3, $4, $5, $6, $7, $8);
                         '''
-                    await connection.execute(q, self.current_user, user_batch_id, lecture_name, schedule_date, duration_minutes, recording_enabled, recording_type, course_id, subject_id)
+                    await connection.execute(q, self.current_user, lecture_name, schedule_date, duration_minutes, recording_enabled, recording_type, course_id, subject_id)
 
             # Send notification to users in background
             async def slave():
                 notification_title = "📢 Your Class Scheduled: %s" % lecture_name
                 notification_body = "📅 Date: %s\n⏰ Duration: %s minute%s" % (schedule_date.strftime("%d %b, %I:%M %p"), duration_minutes, "s" if duration_minutes > 1 else "")
-                await sendNotificationToClassroom(self.settings['pool'], user_batch_id, notification_title, notification_body, "1")
+                await sendNotificationToClassroom(self.settings['pool'], course_id, notification_title, notification_body, "1")
             asyncio.ensure_future(slave())
 
             # Return API response
