@@ -6,22 +6,6 @@ function updateFeaturesVisibilityInMenuBasedOnStatus() {
         document.cookie = `${cookie_name}=${encodeURIComponent(cookie_data)}; expires=${date.toGMTString()}; path=/; domain=${window.location.hostname}; secure`;
     }
 
-    function getCookie(cookie_name) {
-        // Split cookie string and get all individual name=value pairs in an array
-        let cookie_arr = document.cookie.split(";");
-        // Loop through the array elements
-        for(let i = 0; i < cookie_arr.length; i++) {
-            let cookie_pair = cookie_arr[i].split("=");
-            // Removing whitespace at the beginning of the cookie name and compare it with the given string
-            if(cookie_name == cookie_pair[0].trim()) {
-                // Decode the cookie value and return
-                return decodeURIComponent(cookie_pair[1]);
-            }
-        }
-        // Return null if not found
-        return null;
-    }
-
     function updateVisibilility(api_response_data) {
         if(api_response_data['ft_allow_live_classes']) {
             $('#li_courses, #li_live_classes').show();
@@ -53,15 +37,15 @@ function updateFeaturesVisibilityInMenuBasedOnStatus() {
     const features_cookie_validity = 600;
     let features_cookie_value = getCookie(features_cookie_name);
     if(features_cookie_value != null) {
-        let api_response_data = JSON.parse(features_cookie_value);
-        updateVisibilility(api_response_data);
+        let website_features_status = JSON.parse(features_cookie_value);
+        updateVisibilility(website_features_status);
     } else {
         let url = "/api/v1/generic_handler?action=get_website_features_status";
         $.get(url, function(resp) {
             if(resp.status) {
-                let api_response_data = resp.result.data;
-                updateVisibilility(api_response_data);
-                setCookie(features_cookie_name, JSON.stringify(api_response_data), features_cookie_validity);
+                website_features_status = resp.result.data;
+                updateVisibilility(website_features_status);
+                setCookie(features_cookie_name, JSON.stringify(website_features_status), features_cookie_validity);
             } else {
                 alert(resp.msg);
             }
@@ -69,6 +53,22 @@ function updateFeaturesVisibilityInMenuBasedOnStatus() {
             console.log("Server side error");
         });
     }
+}
+
+function getCookie(cookie_name) {
+    // Split cookie string and get all individual name=value pairs in an array
+    let cookie_arr = document.cookie.split(";");
+    // Loop through the array elements
+    for(let i = 0; i < cookie_arr.length; i++) {
+        let cookie_pair = cookie_arr[i].split("=");
+        // Removing whitespace at the beginning of the cookie name and compare it with the given string
+        if(cookie_name == cookie_pair[0].trim()) {
+            // Decode the cookie value and return
+            return decodeURIComponent(cookie_pair[1]);
+        }
+    }
+    // Return null if not found
+    return null;
 }
 
 /* ---------------------------------------------------------------------------------------------- */
