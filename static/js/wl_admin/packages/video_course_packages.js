@@ -562,6 +562,19 @@ function appendVideoUploadHTML(existing_course_getting_edited) {
         return;
     }
 
+    let btn_use_video_from_live_class_html = '';
+
+    let features_cookie_value = getCookie('website_features_status');
+    if (features_cookie_value != null) {
+        let website_features_status = JSON.parse(features_cookie_value);
+        if (website_features_status['ft_allow_live_classes'] && website_features_status['ft_allow_live_class_recording']) {
+            btn_use_video_from_live_class_html =  `
+                <button class="btn btn-sm btn-primary mb-1 use_video_from_live_class" type="button" onclick="useVideoFromLiveClass(${slide_index}, 1)">
+                    <i class="fa fa-street-view"></i>&nbsp;<span>Live Class Rec. Video</span>
+                </button>`;
+        }
+    }
+
     let html = `
         <div class="callout callout-info b-t-1 b-r-1 b-b-1 new_course_video_callout" id="new_course_video_callout_slide_${slide_index}">
             <form>
@@ -585,9 +598,7 @@ function appendVideoUploadHTML(existing_course_getting_edited) {
                         <button class="btn btn-sm btn-primary mb-1" type="button" onclick="uploadNewVideo(${slide_index}, true)">
                             <i class="fa fa-cloud-upload"></i>&nbsp;<span>Upload New</span>
                         </button>
-                        <button class="btn btn-sm btn-primary mb-1" type="button" onclick="useVideoFromLiveClass(${slide_index}, 1)">
-                            <i class="fa fa-street-view"></i>&nbsp;<span>Live Class Rec. Video</span>
-                        </button>
+                        ${btn_use_video_from_live_class_html}
                         <input type="file" accept="video/mp4" name="new_video_file" onchange="uploadNewVideo(${slide_index}, false)" style="display: none;">
                     </div>
                 </div>
