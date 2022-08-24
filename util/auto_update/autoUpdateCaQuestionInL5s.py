@@ -212,12 +212,12 @@ async def updateCaQuestionInL5s(pool, target_l5_data, target_current_affairs_tag
                             resp = await session.get(request_url, data=data, allow_redirects=False)
                             if resp.status == 200:
                                 resp_data = await resp.json()
-                        source_que_data_location = resp_data['result']['data']
-                        if source_que_data_location:
-                            source_que_data_location = source_que_data_location[0]
-                            source_l5_id, source_sec_id, source_q_id = source_que_data_location['l5_id'], source_que_data_location['sec_id'], source_que_data_location['qid'][0]
-                        else:
-                            print('|_ No latest question found for the same question requirement')
+                                source_que_data_location = resp_data['result']['data']
+                                if source_que_data_location:
+                                    source_que_data_location = source_que_data_location[0]
+                                    source_l5_id, source_sec_id, source_q_id = source_que_data_location['l5_id'], source_que_data_location['sec_id'], source_que_data_location['qid'][0]
+                                else:
+                                    print('|_ No latest question found for the same question requirement')
 
                     if source_l5_id not in temp_que_dist_data_json:
                         temp_que_dist_data_json[source_l5_id] = dict()
