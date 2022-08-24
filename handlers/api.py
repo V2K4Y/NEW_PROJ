@@ -6661,6 +6661,7 @@ class ExamNameAjaxSearch(BaseHandler):
             # content oriented than having a seach orientation purpose like "eg_exams_tag_name" table
             primary_search_keyword = '%{0}%'.format(primary_search_keyword)
             tag_search_keyword = primary_search_keyword.lower()
+            q_args = "" if self.x_device_auth_mech == 'header_based' else "AND EES.not_show_exam_on_web IS NULL"
 
             async with self.settings['pool'].acquire() as connection:
                 # In the query below "ORDER BY EE.level DESC" is exteremely important so that we can make the assumption that all the L2s
@@ -6672,9 +6673,9 @@ class ExamNameAjaxSearch(BaseHandler):
                     INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID
                     LEFT JOIN eg_exams_tag_name_mapping AS ETNM ON ETNM.exam_id = EE.ID
                     LEFT JOIN eg_exams_tag_name AS ETN ON ETN.ID = ETNM.tag_id
-                    WHERE EE.ID != ALL($1::int[]) AND COALESCE(EES.exam_name, EE.exam_name) ILIKE $2 OR ETN.search_name LIKE $3
+                    WHERE EE.ID != ALL($1::int[]) AND (COALESCE(EES.exam_name, EE.exam_name) ILIKE $2 OR ETN.search_name LIKE $3) %s
                     ORDER BY EE.level DESC
-                    ''' % self.eg_hosttable_prefix
+                    ''' % (self.eg_hosttable_prefix, q_args)
                 search_results = await connection.fetch(q, IDS_TO_SKIP, primary_search_keyword, tag_search_keyword)
             '''
             The utility of some used variables is described below:
