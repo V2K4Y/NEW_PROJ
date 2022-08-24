@@ -1832,6 +1832,8 @@ The idea of the following fields are expressed below:
                                   'pi': <float>,                        # 'pi' key will only be there if Personal Interview package was purchases
                                   'book': <float>,                      # 'book' key will only be there if book was purchased
                                   'vdco': <float>,                      # 'vdco' key will only be there if video course was purchased
+                                  'ebco': <float>,                      # 'ebco' key will only be there if eBook course was purchased
+                                  'lcco': <float>                       # 'lcco' key will only be there if live class course was purchased
                               },
                               pi_session_info: {                        # 'pi_session_info' key will be created after an unpdate regarding pi is recieved for the first time from order status page
                                   'pi_session_no': <scheduled date>     # 'pi_session_no' will be incrementing integer based on updation from order status page. it's value will store the session scheduled date
