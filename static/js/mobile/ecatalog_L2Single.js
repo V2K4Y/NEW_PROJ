@@ -1163,6 +1163,18 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			location.href = $(event.target)[0].href;
 		}
 	}
+
+	// Hiding header and footer for iframe in iPhone using postMessage
+	if($scope.cookie_for_iPhone !== null){
+		$scope.openTestApplication = function(test_details){
+			let test_url_iPhone = window.location.origin + test_details[5];
+			let msg_parent = {
+				'if_action': 'test_started',
+				'if_data': test_url_iPhone
+			}
+			parent.postMessage(msg_parent, "*");
+		}
+	}
 	
 	// Moengage event to send re-attempt test info
 	$scope.re_attemptTestMoengageEvent = function (test_details, event) {

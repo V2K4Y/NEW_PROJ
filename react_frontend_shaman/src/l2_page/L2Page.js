@@ -10,6 +10,7 @@ import BottomNavigation from './bottom_navigation/BottomNavigation';
 import { egAPICall, BASE_URL, IPHONE_HOME_URL } from '../Constant';
 import $ from 'jquery';
 import { Loader } from '../general_components/loader/Loader';
+import { MdArrowBackIosNew } from 'react-icons/md';
 
 export class L2Page extends Component {
     constructor(props) {
@@ -17,15 +18,18 @@ export class L2Page extends Component {
 
         this.state = {
             show: false,
+            start_test_show: false,
             l3_insight: [],
             quiz_insight: {
                 language_json: {},
                 quizzes: []
             },
+            hide_test_application_page_header: true,
             offer_banner_data: [],
             lang_data: {},
             iframe_url: null,
             api_call_data_loading: false,
+            test_url: ""
         }
         this.last_active_tab = 0;
 
@@ -34,6 +38,7 @@ export class L2Page extends Component {
             createRef()
         ]
         this.bottom_navigation_component = createRef();
+        this.test_page_iframe_component = createRef();
     }
 
     updateIframeUrl(l3_id = null) {
@@ -146,6 +151,10 @@ export class L2Page extends Component {
         this.setState({ offer_banner_data: resp.result.data });
     }
 
+    startTestToggleModal() {
+        this.setState({ start_test_show: !this.state.start_test_show });
+    }
+
     toggleModal(l2_id = 907, l2_name = "Axis Bank CSO") {
         this.setState({
             show: !this.state.show,
@@ -155,12 +164,32 @@ export class L2Page extends Component {
             if (this.state.show) {
                 // Enabling loader
                 this.setState({ api_call_data_loading: true });
-                
+
                 // API call Tests and Quizzes
                 this.apiCallForQuizAndTests(this.state.l2_id);
 
                 // API call offer banner data
                 this.getOfferBannerData(this.state.l2_id);
+
+                // Add the event listener to iframe
+                let event_method = this.test_page_iframe_component.current.addEventListener ? "addEventListener" : "attachEvent";
+                let eventer = this.test_page_iframe_component.current[event_method];
+                let message_event = event_method === "attachEvent" ? "onmessage" : "message";
+                eventer(message_event, (e) => {
+                    if (e.data.if_action === 'test_started') {
+                        this.startTestToggleModal()
+                        this.setState({
+                            hide_test_application_page_header: true,
+                            test_url: e.data.if_data
+                        });
+                    }
+                    if (e.data.if_action === 'test_exit') {
+                        this.startTestToggleModal()
+                    }
+                    if (e.data.if_action === 'open_test_report') {
+                        this.setState({ hide_test_application_page_header: false });
+                    }
+                });
             }
         });
     }
@@ -169,6 +198,7 @@ export class L2Page extends Component {
         if (!this.props.preventautoload) {
             // We have passed "toggleModal" as success callback which will only be called if the user is logged in. Otherwise user will be sent to login page.
             this.verifyLogIn(() => {
+                // Show the modal
                 this.toggleModal();
             });
         }
@@ -188,10 +218,16 @@ export class L2Page extends Component {
                             <Articles l2_name={this.state.l2_name} l2_id={this.state.l2_id} />
                         </div>
                         <div ref={this.bottom_navigation_tabs[1]} style={{ display: 'none' }}>
-                            <iframe src={this.state.iframe_url} title="iframe" style={{ display: "block", width: "100%", height: "100vh" }} ></iframe>
+                            <iframe ref={this.test_page_iframe_component} src={this.state.iframe_url} title="iframe" style={{ display: "block", width: "100%", height: "100vh" }} ></iframe>
                         </div>
                     </Modal.Body>
                     <BottomNavigation tabSwitchL2Page={(idx_tab) => { this.tabSwitch(idx_tab) }} ref={this.bottom_navigation_component} />
+                </Modal>
+                <Modal show={this.state.start_test_show} fullscreen={true} onHide={() => this.startTestToggleModal}>
+                    <Modal.Header className={styles.report_page_header} style={{ display: this.state.hide_test_application_page_header ? 'none' : 'block' }}><MdArrowBackIosNew className={styles.back_arrow} onClick={() => this.startTestToggleModal()}></MdArrowBackIosNew> My Performance </Modal.Header>
+                    <Modal.Body style={{ padding: "0" }}>
+                        <iframe src={this.state.test_url} title="iframe" style={{ display: "block", width: "100%", height: "100vh" }} ></iframe>
+                    </Modal.Body>
                 </Modal>
             </div>
         )
