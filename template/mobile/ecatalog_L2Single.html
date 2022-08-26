@@ -228,8 +228,11 @@
 																</div>
 																<a ng-if="cookie_for_iPhone"  ng-click="openTestApplication(paper);" ng-bind='vernacularStaticTextContent["start_test"]'></a>
 																{% else %}
-																<a class="tst_reAtmptLink" ng-if="paper[7] && !all_test.disallow_reattempt" target="_self" ng-href="{{!paper[5]}}" rel="nofollow" ng-click="re_attemptTestMoengageEvent(paper, $event);" ng-bind='vernacularStaticTextContent["re_attempt"]'></a>
-																<a ng-if="!paper[7] || all_test.disallow_reattempt" target="_self" ng-href="{{!paper[5]}}" rel="nofollow" ng-click="startTestMoengageEvent(paper, $event);" ng-bind='vernacularStaticTextContent["start_test"]'></a>
+																<div ng-if="!cookie_for_iPhone">
+																	<a class="tst_reAtmptLink" ng-if="paper[7] && !all_test.disallow_reattempt" target="_self" ng-href="{{!paper[5]}}" rel="nofollow" ng-click="re_attemptTestMoengageEvent(paper, $event);" ng-bind='vernacularStaticTextContent["re_attempt"]'></a>
+																	<a ng-if="!paper[7] || all_test.disallow_reattempt" target="_self" ng-href="{{!paper[5]}}" rel="nofollow" ng-click="startTestMoengageEvent(paper, $event);" ng-bind='vernacularStaticTextContent["start_test"]'></a>
+																</div>
+																<a ng-if="cookie_for_iPhone"  ng-click="openTestApplication(paper);" ng-bind='vernacularStaticTextContent["start_test"]'></a>
 																{% end %}
 															</div>
 															<div class="exam_course_test_paper_start test_paper_unlock" ng-if="paper[4] != 1">

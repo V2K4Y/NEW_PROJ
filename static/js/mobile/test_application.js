@@ -984,10 +984,10 @@
 			$window.location.href = `/my_report/0/${$scope.rid}${location.href.includes(test_mode_switch) ? '?' + test_mode_switch : ''}`;
 			// Showing header for iframe(test report) in iPhone using postMessages
 			if($scope.cookie_for_iPhone !== null){
-			let msg_parent = {
-				'if_action': 'open_test_report'
-			}
-			parent.postMessage(msg_parent, "*");
+				let msg_parent = {
+					'if_action': 'open_test_report'
+				}
+				parent.postMessage(msg_parent, "*");
 			}
 		}
 		// Created exit button for test Application and Unhiding header and footer for iframe in iPhone using postMessages
