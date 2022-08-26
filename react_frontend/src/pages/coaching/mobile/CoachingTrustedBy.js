@@ -26,7 +26,7 @@ export class CoachingTrustedBy extends Component {
                     image1: images['trusted_by_3.png'].default,
                     image2: images['trusted_by_4.png'].default,
                     text_1_1: "20,000+",
-                    text_1_2: "2,00,00,000+",
+                    text_1_2: "4 Cr+",
                     text_2_1: "Teachers",
                     text_2_2: "Students",
                 },

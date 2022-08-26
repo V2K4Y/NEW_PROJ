@@ -91,7 +91,6 @@ class DesktopGibbonBookDemo extends Component {
         }
         this.changing_img = setInterval(() => {
             let current_idx = this.state.image_counter_idx;
-            console.log(current_idx)
             this.setState({ image_counter_idx: current_idx + 1 });
         }, 3000);
     }
@@ -110,7 +109,7 @@ class DesktopGibbonBookDemo extends Component {
                             <span className="txt-rotate desktop_book_demo_heading_dynamic" data_period="2000" data_rotate_array='[ "SCHOOL", "COLLEGE", "COACHING INSTITUTE", "TRAINING CENTER", "ACADEMY" ]'></span>
                         </div>
                         <div className="desktop_book_demo_heading_static">Online Ready</div>
-                        <div className="desktop_book_demo_top_content">Create Video Courses, Conduct Live Classes, and <br /> much more with <span className="desktop_book_demo_underline">Gibbon</span></div>
+                        <div className="desktop_book_demo_top_content">Create Video Courses, Conduct LIVE Classes & <br /> much more with <span className="desktop_book_demo_underline">Gibbon</span></div>
                     </div>
                     <div className="row desktop_semi_circle_background text-center">
                         <div className="col-2">
@@ -121,7 +120,7 @@ class DesktopGibbonBookDemo extends Component {
                         </div>
                         <div className="col-4">
                             <img src={IMAGE_CHANGE_GROUP[(this.state.image_counter_idx + 3) % IMAGE_CHANGE_GROUP.length][1]} className="image_change_3" loading="lazy" alt="img_4" ></img>
-                            <div className="desktop_book_demo_top_content2">Ready to get started?</div>
+                            <div className="desktop_book_demo_top_content2">Ready To Get Started?</div>
                             <div className="book_demo_desktop_container">
                                 <a href="#get_started" className="book_demo_desktop_text">Book A Free Demo</a>
                             </div>

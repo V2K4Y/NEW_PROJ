@@ -23,21 +23,21 @@ const DesktopSolutionCards = (props) => {
             image_hover: images['scroller_blue2.png'].default,
             is_hovered: false,
             heading: " Conduct Online Test & Classes",
-            content: "The smooth interface of Gibbon portal helps you to Conduct live classes and Online Tests.",
+            content: "Gibbon’s user-friendly interface makes it simple for you to conduct Online Tests, LIVE Classes & much more.",
         },
         {
             image: images['scroller3.png'].default,
             image_hover: images['scroller_blue3.png'].default,
             is_hovered: false,
-            heading: "Live Proctoring Examination",
+            heading: "LIVE Proctoring Examination ",
             content: props.content_3,
         },
         {
             image: images['scroller4.png'].default,
             image_hover: images['scroller_blue4.png'].default,
             is_hovered: false,
-            heading: "Record Live Classes",
-            content: "Record Live Classes for multiple viewings and give your students a watch later feature as well."
+            heading: "Record LIVE Classes",
+            content: "Give your students a ‘watch - later’ feature & record LIVE Classes for multiple viewings.."
         },
         {
             image: images['scroller5.png'].default,
@@ -57,21 +57,21 @@ const DesktopSolutionCards = (props) => {
             image: images['scroller7.png'].default,
             image_hover: images['scroller_blue7.png'].default,
             is_hovered: false,
-            heading: "Create/Upload Own Content",
-            content: "Gibbon enables you to create or upload your own tests, courses, E-book or PDF. ",
+            heading: "Create / Upload Own Content",
+            content: "Gibbon enables you to create or upload your own tests, courses, E-library. ",
         },
         {
             image: images['scroller8.png'].default,
             image_hover: images['scroller_blue8.png'].default,
             is_hovered: false,
             heading: "Complete Marketing Setup",
-            content: "Optimize your landing page content & grow your online presence."
+            content: "Optimize your landing page content, brand image & grow your online presence."
         },
         {
             image: images['scroller9.png'].default,
             image_hover: images['scroller_blue9.png'].default,
             is_hovered: false,
-            heading: "Clear Doubts",
+            heading: "Clear All Doubts",
             content: "Clear all your doubts with our dedicated Engagement Team & Scale up your Business.",
         },
     ]
@@ -112,10 +112,10 @@ const DesktopSolutionCards = (props) => {
 }
 
 DesktopSolutionCards.defaultProps = {
-    heading_6: "Go Live in 30 Minutes",
-    content_6: "Be ready with your marketing collateral as it takes only 30 mins to go live with Gibbon.",
-    content_1: "Get Ready-made content of 1400+ exams with robust technology &  dedicated support.",
-    content_3: "Conduct tests like scholarships, All India Tests and others; through our  LIVE Proctoring Feature.",
+    heading_6: "Go LIVE in Just 30 Minutes!",
+    content_6: "Be ready with your marketing collateral as going LIVE with Gibbon only takes 30 minutes..",
+    content_1: "Get Ready-made content for 1400+ exams with robust technology &  dedicated support.",
+    content_3: "Conduct tests like Scholarships, All-India Tests, and others using our LIVE Proctoring feature which ensures transparency & end-to-end security.",
     content_5: "Scale up your Online Educational Academy exponentially by reaching out to the mass audience even while you sleep!",
     image_6: "scroller6_1.png",
     image_6_1: "scroller_blue6_1.png"

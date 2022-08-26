@@ -12,22 +12,22 @@ const DesktopSolutionV2 = () => {
         {
             image: images['scroller_v2_1.png'].default,
             heading: "Tech + Content + Support, 24x7",
-            content: "Get Ready-made content of 1400+ exams with robust technology & dedicated support.",
+            content: "Get Ready-made content for 1400+ exams with robust technology & dedicated support.",
         },
         {
             image: images['scroller_v2_2.png'].default,
             heading: <>{"Conduct Online"}<br />{"Tests & Classes"}</>,
-            content: "The smooth interface of the Gibbon portal helps you to conduct Live Classes and Online Tests easily.",
+            content: "Gibbon’s user-friendly interface makes it simple for you to conduct Online Tests, LIVE Classes & much more.",
         },
         {
             image: images['scroller_v2_3.png'].default,
-            heading: "Live Proctoring Examination",
-            content: "Conduct tests like scholarships, All-India Tests, and others; through our LIVE Proctoring Feature which ensures transparency",
+            heading: "LIVE Proctoring Examination ",
+            content: " Conduct tests like Scholarships, All-India Tests, and others using our LIVE Proctoring feature which ensures transparency & end-to-end security.",
         },
         {
             image: images['scroller_v2_4.png'].default,
             heading: <>{"Record Live"}<br />{"Classes"}</>,
-            content: "Record Live Classes for multiple viewings and give your students a watch later feature as well."
+            content: "Give your students a ‘watch - later’ feature & record LIVE Classes for multiple viewings.."
         },
         {
             image: images['scroller_v2_5.png'].default,
@@ -36,22 +36,22 @@ const DesktopSolutionV2 = () => {
         },
         {
             image: images["scroller_v2_6.png"].default,
-            heading:  <>{"Create/Upload"}<br />{"Own Content"}</>,
-            content: "Gibbon enables you to create or upload your own tests, courses, E-book or PDF.",
+            heading:  <>{"Create / Upload"}<br />{"Own Content"}</>,
+            content: "Gibbon enables you to create or upload your own tests, courses, E-library.",
         },
         {
             image: images['scroller_v2_7.png'].default,
             heading: "Complete Marketing Setup",
-            content: "Optimize your landing page content & grow your online presence.",
+            content: "Optimize your landing page content, brand image & grow your online presence.",
         },
         {
             image: images['scroller_v2_8.png'].default,
-            heading:  <>{"Go Live in 30"}<br />{"Minutes"}</>,
-            content: "Be ready with your marketing collateral as it takes only 30 mins to go live with Gibbon."
+            heading:  <>{"Go LIVE in Just 30"}<br />{" Minutes!"}</>,
+            content: "Be ready with your marketing collateral as going LIVE with Gibbon only takes 30 minutes.."
         },
         {
             image: images['scroller_v2_9.png'].default,
-            heading:  <>{"Clear"}<br />{"Doubts"}</>,
+            heading:  <>{"Clear All Doubts"}</>,
             content: "Clear all your doubts with our dedicated Engagement Team & scale up your Business",
         },
     ]
