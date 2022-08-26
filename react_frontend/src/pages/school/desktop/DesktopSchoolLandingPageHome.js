@@ -38,8 +38,8 @@ function DesktopSchoolLandingPageHome() {
                 <DesktopHeader />
                 <DesktopSchoolBookDemo />
                 <DesktopSolutionCards
-                    heading_6="Create & Sell Video Course"
-                    content_6="Upload your videos in advance or Go LIVE & sell it at your own marked price."
+                    heading_6="Create & Sell Video Courses"
+                    content_6="Upload your content in advance or Go Live and sell it at your own marked price."
                     content_1="Get ready-made content from Kindergarten to Class 12th with robust technology & dedicated support."
                     content_3="Conduct tests like Scholarships through our LIVE Proctoring Feature & increase your admissions."
                     content_5="Get your School Future-Ready & reach out to the mass audience even while you sleep!"
@@ -54,7 +54,7 @@ function DesktopSchoolLandingPageHome() {
                     heading3_2="Online School"
                     heading4_1="Optimized for"
                     heading4_2="Video Classes"
-                    content_2="Get India’s Largest Question Bank of 30 Lakhs+ Questions for Academic & Entrance Exams, accompanied with explanations & automated report cards."
+                    content_2="Get India’s Largest Question Bank of 30 Lakhs++ Questions for Academic & Entrance Exams, accompanied with explanations & automated report cards."
                     content_3="Become EduGorilla’s partner & get a completely customizable website & app for your School. Conduct Online Tests, Create & Upload your own Tests."
                     content_4="Our Portal has been optimized for Safe & Secure Video Hosting and Streaming. Create and Host Unlimited Video Courses and LIVE Classes."
                     content_6="Our R&D team excels in steadfast research, to create Content for Curriculum as well as for additional Upskilling Courses."

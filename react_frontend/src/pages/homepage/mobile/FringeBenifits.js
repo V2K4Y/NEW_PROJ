@@ -8,13 +8,13 @@ const FringeBenifits = () => {
         "Most Secured Video Hosting",
         <>{"Secure & Safe Live Streaming"}<br /><br /></>,
         "Create Unlimited Tests, Quizzes",
-        "Current Affairs, E-book, PDF",
+        "Current Affairs, E-library",
         <>{"Upload Unlimited Content"}<br /><br /></>,
         "Manage Admin Access & Roles",
         "Referral Programs",
         <>{"Promotional Discount Coupons"}<br /><br /></>,
-        "Real-time Conversion Tracking",
-        "Real-time Sales Reporting",
+        "Real-Time Conversion Tracking",
+        "Real-Time Sales Reporting ",
         <>{"Integrated Payment Gateway"}<br /><br /></>,
         "Custom Domain",
         "Multiple Customization",
@@ -31,7 +31,7 @@ const FringeBenifits = () => {
                 </div>
             )}
             <div className="get_started_v2_container">
-                <div className="get_started_v2_heading">Want to see how Gibbon can <br />make you Online-Ready?</div>
+                <div className="get_started_v2_heading">Want to see how Gibbon can  <br />help you become Online-Ready?</div>
                 <a href="#get_started" className="get_started_v2_button_conatiner">
                     <span className="get_started_v2_text col-8">Get Started</span>
                     <span className="col-4"><BsFillArrowRightCircleFill className="get_started_v2_arrow_icon" /></span>

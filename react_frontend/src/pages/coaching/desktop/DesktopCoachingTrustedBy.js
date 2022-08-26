@@ -31,7 +31,7 @@ export class DesktopCoachingTrustedBy extends Component {
                 },
                 {
                     image: images['trusted_by_4.png'].default,
-                    txt_1: "2,00,00,000+",
+                    txt_1: "4 Cr+",
                     txt_2: "Students",
                 },
             ]

@@ -8,16 +8,16 @@ const DesktopFringeBenifits = (props) => {
         "Create Unlimited Tests, Quizzes",
         "Manage Admin Access & Roles",
         "Most Secured Video Hosting",
-        "Current Affairs, E-book, PDF",
+        "Current Affairs, E-library",
         "Referral Programs",
         "Secure & Safe Live Streaming",
         "Upload Unlimited Content",
         "Promotional Discount Coupons"
     ]
     const DESKTOP_FRINGE_BENIFITS_CONTENT_ROW_2 = [
-        "Real-time Conversion Tracking",
+        "Real-Time Conversion Tracking",
         "Custom Domain",
-        "Real-time Sales Reporting",
+        "Real-Time Sales Reporting ",
         "Multiple Customization",
         "Integrated Payment Gateway",
         "SEO Friendly Website & App"
@@ -44,7 +44,7 @@ const DesktopFringeBenifits = (props) => {
                     )}
                 </div>
                 <div className="desktop_get_started_v2_container">
-                    <div className="desktop_get_started_v2_heading">Want to see how Gibbon can make you <br /> Online-Ready?</div>
+                    <div className="desktop_get_started_v2_heading">Want to see how Gibbon can help you become  <br /> Online-Ready?</div>
                     <a href="#get_started" className="desktop_get_started_v2_button_conatiner">
                         <span className="desktop_get_started_v2_text">Get Started</span>
                         <span><BsFillArrowRightCircleFill className="desktop_get_started_v2_arrow_icon" /></span>
