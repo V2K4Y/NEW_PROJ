@@ -1100,6 +1100,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *all_l2_packages
             ]
         },
+        # centurytest.in
+        1218 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages
+            ]
+        },
         # oacademy.co.in
         1234 : {
             'allow_only_owned_packs': False,
