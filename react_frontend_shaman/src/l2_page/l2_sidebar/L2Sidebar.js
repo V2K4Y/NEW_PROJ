@@ -26,7 +26,7 @@ export default class L2Sidebar extends Component {
     }
 
     OpenMyProfile = () => {
-        window.open(`${BASE_URL}/my_profile?bottom_tab_class_identifier=TSfbLink_Maccount&open_activity_argument=my_account`, '_self');
+        window.open(`${BASE_URL}/my_profile?bottom_tab_class_identifier=TSfbLink_Maccount&open_activity_argument=my_account&bottom_nav_ng_click_handler=getCitiesStates`, '_self');
     }
 
     openAttemptedTest() {
@@ -34,7 +34,7 @@ export default class L2Sidebar extends Component {
     }
 
     openOrderHistory() {
-        window.open(`${BASE_URL}/my_profile?bottom_tab_class_identifier=TSfbLink_Mpackages&open_activity_argument=package_info`, '_self');
+        window.open(`${BASE_URL}/my_profile?bottom_tab_class_identifier=TSfbLink_Mpackages&open_activity_argument=package_info&bottom_nav_ng_click_handler=getUserTransactions`, '_self');
     }
 
     logoutFunctionality() {

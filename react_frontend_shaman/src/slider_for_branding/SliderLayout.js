@@ -18,7 +18,7 @@ export default class SliderLayout extends Component {
 
   render() {
     return (
-      <Carousel indicators={true} interval={null} controls={true} wrap={false}>
+      <Carousel className="slider_indicators" indicators={true} interval={null} controls={true} wrap={false}>
         <Carousel.Item>
           <Lottie animationData={Slide1} />
         </Carousel.Item>

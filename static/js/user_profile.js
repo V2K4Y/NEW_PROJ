@@ -102,6 +102,13 @@
         $scope.show_refer_and_earn = false;
 
         $scope.load = function(){
+            // Call ng-click handler if present in URL (this is applicable when control comes from iPhone)
+            let url_all_params = new URLSearchParams(window.location.search);
+            let bottom_nav_ng_click_handler = url_all_params.get("bottom_nav_ng_click_handler");
+            if(bottom_nav_ng_click_handler !== null) {
+                $scope[bottom_nav_ng_click_handler]();
+            }
+            // Rest of the functionality
             showReferAndEarn();
             getVernacularTextContent(getLanguageCode())
             $scope.getAttemptedExams(0);
