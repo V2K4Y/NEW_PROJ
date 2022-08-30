@@ -576,6 +576,17 @@
 						'notes': data.notes,
 						'handler': razorpay_response
 					};
+					if($scope.cookie_for_iPhone !== null){
+						options['modal'] = {
+							"ondismiss": function(){
+								//Showing header for iframe(cart page) in iPhone using postMessages
+								let msg_parent = {
+									'if_action': 'payment_modal_closed'
+								}
+								parent.postMessage(msg_parent, "*");
+								}
+						}
+					}
 					// Disabling UPI payment for testseries.marvelprofs.com, onlinetest123.com
 					let upi_payment_disable_ids = ["279", "335"];
 					let wl_client_id = $('#wl_client_id').val();
@@ -602,6 +613,14 @@
 			function () {
 				console.log('Something went wrong! Please try again later!');
 			});
+			
+			//Showing header for iframe(test report) in iPhone using postMessages
+			if($scope.cookie_for_iPhone !== null){
+			let msg_parent = {
+				'if_action': 'sucess_page_open'
+			}
+			parent.postMessage(msg_parent, "*");
+			}
 		};
 		var razorpay_response = function (result) {
 			var req = {

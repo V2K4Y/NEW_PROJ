@@ -1100,6 +1100,7 @@
 			}
 			prevScrollpos = currentScrollPos;
 		}
+
 		let url_all_params = new URLSearchParams(window.location.search);
 		let bottom_tab_class_identifier = url_all_params.get("bottom_tab_class_identifier");
 		if(bottom_tab_class_identifier !== null) {
@@ -1107,7 +1108,9 @@
 			let eg_event = {
 				currentTarget: document.getElementsByClassName(bottom_tab_class_identifier)[0]
 			}
+			// Click handler for iPhone
 			openActivity(eg_event, open_activity_argument);
+			// ng-Click handler is also written but its covered inside "$scope.load". Its written in that fashion because "$(document).ready" doesn't necessarily ensures that angular is also ready.
 		}
 	});
 
