@@ -578,13 +578,13 @@
 					};
 					if($scope.cookie_for_iPhone !== null){
 						options['modal'] = {
-							"ondismiss": function(){
+							"ondismiss": function() {
 								//Showing header for iframe(cart page) in iPhone using postMessages
 								let msg_parent = {
 									'if_action': 'payment_modal_closed'
 								}
 								parent.postMessage(msg_parent, "*");
-								}
+							}
 						}
 					}
 					// Disabling UPI payment for testseries.marvelprofs.com, onlinetest123.com
@@ -597,6 +597,13 @@
 					}
 					let rzp1 = new Razorpay(options);
 					rzp1.open();
+					//Showing header for iframe(test report) in iPhone using postMessages
+					if($scope.cookie_for_iPhone !== null){
+						let msg_parent = {
+							'if_action': 'payment_modal_open'
+						}
+						parent.postMessage(msg_parent, "*");
+					}
 					if(location.host == 'testseries.edugorilla.com') {
 			            /* ******* FB Pixel Tracking For Initiate Checkout ******* */
 						fbq('track', 'InitiateCheckout', {
@@ -613,14 +620,6 @@
 			function () {
 				console.log('Something went wrong! Please try again later!');
 			});
-			
-			//Showing header for iframe(test report) in iPhone using postMessages
-			if($scope.cookie_for_iPhone !== null){
-			let msg_parent = {
-				'if_action': 'sucess_page_open'
-			}
-			parent.postMessage(msg_parent, "*");
-			}
 		};
 		var razorpay_response = function (result) {
 			var req = {

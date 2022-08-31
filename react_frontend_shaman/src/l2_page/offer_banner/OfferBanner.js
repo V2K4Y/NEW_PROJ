@@ -67,7 +67,7 @@ export class OfferBanner extends Component {
                             hide_confirm_page_header: false
                         });
                     }
-                    if (e.data.if_action === 'sucess_page_open') {
+                    if (e.data.if_action === 'payment_modal_open') {
                         this.setState({ hide_confirm_page_header: true });
                     }
                     if (e.data.if_action === 'payment_modal_closed') {
