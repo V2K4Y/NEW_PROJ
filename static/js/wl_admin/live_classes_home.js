@@ -14,14 +14,14 @@ let LCCO_BASE_PRICE = 0;
 window.onload = init;
 
 function init() {
-    showScheduleNewClassCard();
-    resetExistingCoursesFilters();
     $.getJSON('/static/json/languages_map.json', function(json_data) {
         let lang_map = {};
         LANGUAGE_JSON = json_data;
         for(let key in json_data) {
             lang_map[key] = json_data[key]['fullname'];
         }
+        resetExistingCoursesFilters();
+        showScheduleNewClassCard();
         updateLanguage(lang_map);
     });
     $("input[name=start_date], input[name=end_date]").prop('min', `${new Date().toISOString().split('T')[0]}`);
