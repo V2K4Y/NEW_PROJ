@@ -91,7 +91,7 @@ async def main():
         L0_data.append(stat_dom)
         async with pool.acquire() as connection:
             q = '''
-                SELECT DISTINCT L0.id AS L0_id, L0.exam_name AS L0_exam_name, L1.id AS L1_id, L1.exam_name AS L1_exam_name, L2.id AS L2_id, L2.exam_name AS L2_exam_name, ELEA.post_url_slug
+                SELECT DISTINCT L0.id AS L0_id, COALESCE(LL0.exam_name, L0.exam_name) AS L0_exam_name, L1.id AS L1_id, COALESCE(LL1.exam_name, L1.exam_name) AS L1_exam_name, L2.id AS L2_id, COALESCE(LL2.exam_name, L2.exam_name) AS L2_exam_name, ELEA.post_url_slug
                 FROM eg_exams AS L0
                 INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
                 INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
