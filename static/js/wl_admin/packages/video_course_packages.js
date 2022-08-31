@@ -223,6 +223,12 @@ function uploadNewVideo(slide_index, trigger_file_select) {
     } else {
         // Get handle to video file
         let video_file_object = file_node[0].files[0];
+        let file_extention = (video_file_object.name).split('.').pop();
+        if (file_extention !== 'mp4'){
+            alert("Selected wrong file! Only '.mp4' files are allowed.");
+            $(file_node).val('');
+            return false;
+        }
         // Read video file, generate its thumbnail and then upload video+thumbnail to dropbox
         getThumbnailFromVideoAndDoCallback(video_file_object, function (thumbnail_file_object, video_duration) {
             let video_title = form_node.find('input[name="video_title"]').val().trim();
