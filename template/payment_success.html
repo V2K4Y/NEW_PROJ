@@ -214,18 +214,13 @@
 </body>
 <script>
     function getCookie(key) {
-            var keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
-            return keyValue ? keyValue[2] : null;
+        var keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
+        return keyValue ? keyValue[2] : null;
     }
 	// When "pextn" cookie is available hide quizzes section, mobEx_Series_Breadcrumb and mobile_ContentTab  in Iphone
 	let cookie_for_iPhone = getCookie("pextn");
 	if(cookie_for_iPhone !== null) {
 		$('#Bought_packages_button_iPhone').css('display','block')
-	} else {
-		$('#Bought_packages_button_web').css('display','block')
-	}
-
-    if(cookie_for_iPhone !== null){
         function showBoughtPackages(){
             //Showing header for iframe(test report) in iPhone using postMessages
             let msg_parent = {
@@ -233,7 +228,10 @@
             }
             parent.postMessage(msg_parent, "*");
         }
-    }
+	} else {
+		$('#Bought_packages_button_web').css('display','block')
+	}
+    
 </script>
 
 </html>
