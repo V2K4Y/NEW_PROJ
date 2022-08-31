@@ -39,7 +39,8 @@
 			"enabled_pariksharthi": $scope.hostName === "pariksharthi.live",
 			"enabled_competitionskul": $scope.hostName === "competitionskul.co.in",
 			"enabled_loganpluspoint": $scope.hostName === "loganpluspoint.in",
-			"enabled_testyourstats": $scope.hostName === "testyourstats.in"
+			"enabled_testyourstats": $scope.hostName === "testyourstats.in",
+			"enabled_questofeducation": $scope.hostName === "questofeducation.com"
 		}	
 		
         $scope.hide_text = ["app.onlinepcmb.com", "testseries.iitianschoice.com", "testseries.gameacademy.in"].includes($scope.hostName);
@@ -523,7 +524,7 @@
 
 		$scope.signup = function () {
 			$scope.signup_ = 1;
-			if ($scope.client_configurations.enabled_mymaxacademy || $scope.client_configurations.enabled_dishahub || $scope.client_configurations.enable_mocktest247 || $scope.client_configurations.enabled_preparationexams || $scope.client_configurations.enabled_competitionskul || $scope.client_configurations.enabled_loganpluspoint || $scope.client_configurations.enabled_testyourstats) {
+			if ($scope.client_configurations.enabled_mymaxacademy || $scope.client_configurations.enabled_dishahub || $scope.client_configurations.enable_mocktest247 || $scope.client_configurations.enabled_preparationexams || $scope.client_configurations.enabled_competitionskul || $scope.client_configurations.enabled_loganpluspoint || $scope.client_configurations.enabled_testyourstats || $scope.client_configurations.enabled_questofeducation) {
 
 				$scope.signupVerifyMobile().then(function () {
 					$scope.signup_ = 0;
