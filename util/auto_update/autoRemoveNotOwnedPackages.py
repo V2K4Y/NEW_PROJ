@@ -1014,6 +1014,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 [11901, 11924]
             ]
         },
+        # fica.ind.in
+        870 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages
+            ]
+        },
         # classmayfirst.com	
         937 : {
             'allow_only_owned_packs': False,
