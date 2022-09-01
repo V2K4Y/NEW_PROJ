@@ -39,7 +39,15 @@ export class AddMoreExamsScreen2 extends Component {
 
     }
 
-    openl2page(l2_id, l2_name) {
+    async openl2page(l2_id, l2_name) {
+        // Update user's COI by sending the selection data to server
+        let opt_req_parameters = {
+            data: JSON.stringify({'coi': l2_id}),
+            method: 'POST'
+        }
+        let url = '/api/v2/get_update_coi?action=append_coi';
+        await egAPICall(url, null, null, opt_req_parameters);
+        // Open L2 page by passing the selection data
         this.ref_l2_page.current.toggleModal(l2_id, l2_name);
     }
 
@@ -75,7 +83,7 @@ export class AddMoreExamsScreen2 extends Component {
                                             <Accordion.Body className="pannel_body">
                                                 {this.state.l1_ds_array[idx_l1].L2.map((data_l2, idx_l2) => {
                                                     return (
-                                                        <Card className="l2_data_cards" onClick={() => this.openl2page(data_l2[1].split('/')[2], data_l2[0])} key={`l2_exams${idx_l2}`}>
+                                                        <Card className="l2_data_cards" onClick={() => this.openl2page(parseInt(data_l2[1].split('/')[2]), data_l2[0])} key={`l2_exams${idx_l2}`}>
                                                             <Card.Body className="l1_card_body">
                                                                 <div className="row">
                                                                     <div className="col-2 l2_data_cards_img_container">
