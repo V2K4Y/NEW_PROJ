@@ -82,9 +82,18 @@ export class AddMoreExamsScreen1 extends Component {
         this.last_selected_popular_card_index = card_idx;
     };
 
-    openl2page() {
-        let l2_id = this.state.popular_exams_data[this.last_selected_popular_card_index].url.split('/')[2];
+    async openl2page() {
+        // Get seelected L2 name and ID
+        let l2_id = parseInt(this.state.popular_exams_data[this.last_selected_popular_card_index].url.split('/')[2]);
         let l2_name = this.state.popular_exams_data[this.last_selected_popular_card_index].name;
+        // Update user's COI by sending the selection data to server
+        let opt_req_parameters = {
+            data: JSON.stringify({'coi': l2_id}),
+            method: 'POST'
+        }
+        let url = '/api/v2/get_update_coi?action=append_coi';
+        await egAPICall(url, null, null, opt_req_parameters);
+        // Open L2 page by passing the selection data
         this.ref_l2_page.current.toggleModal(l2_id, l2_name);
     }
 
