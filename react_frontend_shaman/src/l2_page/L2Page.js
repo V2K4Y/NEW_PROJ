@@ -137,10 +137,7 @@ export class L2Page extends Component {
             let url = `/api/v1/ecatalog/L3/${l2_id}`;
             return egAPICall(url, null);
         }
-        // Enabling loader
-        this.setState({ api_call_data_loading: true });
         let l2_details_ds = (await getL3DetailsFromL2Id(l2_id))["result"]["data"];
-        // Loader is getting disabled after "updateTestseriesProgressCards" completes execution
         this.updateTestseriesProgressCards(l2_id, l2_details_ds);
         this.updateQuizzesCard(l2_details_ds);
     }
@@ -234,28 +231,33 @@ export class L2Page extends Component {
     render() {
         return (
             <div className="container-fluid">
-                {this.state.api_call_data_loading ? <Loader /> : null}
-                <Modal show={this.state.show} fullscreen={true} onHide={() => this.toggleModal}>
-                    <Header l2_name={this.state.l2_name} />
-                    <Modal.Body className={styles.modal_body_padding}>
-                        <div ref={this.bottom_navigation_tabs[0]} className={styles.l2_padding}>
-                            <OfferBanner offer_banner_data={this.state.offer_banner_data} />
-                            <ProgessList l3_insight={this.state.l3_insight} tabSwitch={(idx_tab, l3_id) => { this.tabSwitch(idx_tab, l3_id) }} />
-                            <Quizzes refreshQuizzesData={() => { this.apiCallForQuizAndTests(this.state.l2_id) }} quiz_insight={this.state.quiz_insight} lang_data={this.state.lang_data} tabSwitchL2Page={(idx_tab) => { this.tabSwitch(idx_tab) }} />
-                            <Articles l2_name={this.state.l2_name} l2_id={this.state.l2_id} />
-                        </div>
-                        <div ref={this.bottom_navigation_tabs[1]} style={{ display: 'none' }}>
-                            <iframe ref={this.test_page_iframe_component} src={this.state.iframe_url} title="iframe" style={{ display: "block", width: "100%", height: "100vh" }} ></iframe>
-                        </div>
-                    </Modal.Body>
-                    <BottomNavigation tabSwitchL2Page={(idx_tab) => { this.tabSwitch(idx_tab) }} ref={this.bottom_navigation_component} />
-                </Modal>
-                <Modal show={this.state.start_test_show} fullscreen={true} onHide={() => this.startTestToggleModal}>
-                    <Modal.Header className={styles.report_page_header} style={{ display: this.state.hide_test_application_page_header ? 'none' : 'block' }}><MdArrowBackIosNew className={styles.back_arrow} onClick={() => this.startTestToggleModal()}></MdArrowBackIosNew> My Performance </Modal.Header>
-                    <Modal.Body style={{ padding: "0" }}>
-                        <iframe src={this.state.test_url} title="iframe" style={{ display: "block", width: "100%", height: "100vh" }} ></iframe>
-                    </Modal.Body>
-                </Modal>
+                {!this.state.is_eg_coi_set 
+                ?   <AddMoreExamsScreen1 ref={this.ref_add_more_exam_page1} hide_cross_from_header={true}/>
+                :   <div>
+                        {this.state.api_call_data_loading ? <Loader /> : null}
+                        <Modal show={this.state.show} fullscreen={true} onHide={() => this.toggleModal}>
+                            <Header l2_name={this.state.l2_name} />
+                            <Modal.Body className={styles.modal_body_padding}>
+                                <div ref={this.bottom_navigation_tabs[0]} className={styles.l2_padding}>
+                                    <OfferBanner offer_banner_data={this.state.offer_banner_data} />
+                                    <ProgessList l3_insight={this.state.l3_insight} tabSwitch={(idx_tab, l3_id) => { this.tabSwitch(idx_tab, l3_id) }} />
+                                    <Quizzes quiz_insight={this.state.quiz_insight} lang_data={this.state.lang_data} tabSwitchL2Page={(idx_tab) => { this.tabSwitch(idx_tab) }} />
+                                    <Articles l2_name={this.state.l2_name} l2_id={this.state.l2_id} />
+                                </div>
+                                <div ref={this.bottom_navigation_tabs[1]} style={{ display: 'none' }}>
+                                    <iframe ref={this.test_page_iframe_component} src={this.state.iframe_url} title="iframe" style={{ display: "block", width: "100%", height: "100vh" }} ></iframe>
+                                </div>
+                            </Modal.Body>
+                            <BottomNavigation tabSwitchL2Page={(idx_tab) => { this.tabSwitch(idx_tab) }} ref={this.bottom_navigation_component} />
+                        </Modal>
+                        <Modal show={this.state.start_test_show} fullscreen={true} onHide={() => this.startTestToggleModal}>
+                            <Modal.Header className={styles.report_page_header} style={{ display: this.state.hide_test_application_page_header ? 'none' : 'block' }}><MdArrowBackIosNew className={styles.back_arrow} onClick={() => this.startTestToggleModal()}></MdArrowBackIosNew> My Performance </Modal.Header>
+                            <Modal.Body style={{ padding: "0" }}>
+                                <iframe src={this.state.test_url} title="iframe" style={{ display: "block", width: "100%", height: "100vh" }} ></iframe>
+                            </Modal.Body>
+                        </Modal>
+                    </div>
+                }
             </div>
         )
     }
