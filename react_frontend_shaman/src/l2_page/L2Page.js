@@ -7,6 +7,7 @@ import ProgessList from './progress_list/ProgressList';
 import Quizzes from './latest_quizzes/Quizzes';
 import Articles from './articles/Articles';
 import BottomNavigation from './bottom_navigation/BottomNavigation';
+import AddMoreExamsScreen1 from '../add_more_exams1/AddMoreExamsScreen1'
 import { egAPICall, BASE_URL, IPHONE_HOME_URL } from '../Constant';
 import $ from 'jquery';
 import { Loader } from '../general_components/loader/Loader';
@@ -18,6 +19,7 @@ export class L2Page extends Component {
 
         this.state = {
             show: false,
+            is_eg_coi_set: true,                // Initial state is set to true to prevent circular loading of this component from "AddMoreExamsScreen1"
             start_test_show: false,
             l3_insight: [],
             quiz_insight: {
@@ -32,6 +34,7 @@ export class L2Page extends Component {
             test_url: ""
         }
         this.last_active_tab = 0;
+        this.eg_coi_cookie_name = "eg_coi"
 
         this.bottom_navigation_tabs = [
             createRef(),
@@ -39,6 +42,7 @@ export class L2Page extends Component {
         ]
         this.bottom_navigation_component = createRef();
         this.test_page_iframe_component = createRef();
+        this.ref_add_more_exam_page1 = createRef();
     }
 
     updateIframeUrl(l3_id = null) {
@@ -165,6 +169,9 @@ export class L2Page extends Component {
             l2_name: l2_name
         }, () => {
             if (this.state.show) {
+                // Set the cookie with the passed data so that in subsequent opening state can be maintained
+                document.cookie = `${this.eg_coi_cookie_name}=${btoa(JSON.stringify([l2_id, l2_name]))}`;
+
                 // Enabling loader
                 this.setState({ api_call_data_loading: true });
 
@@ -198,11 +205,28 @@ export class L2Page extends Component {
     }
 
     componentWillMount() {
+        function getCookie(key) {
+            let key_value = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
+            return key_value ? key_value[2].replace(/"/g, '') : null;
+        }
+
         if (!this.props.preventautoload) {
             // We have passed "toggleModal" as success callback which will only be called if the user is logged in. Otherwise user will be sent to login page.
             this.verifyLogIn(() => {
-                // Show the modal
-                this.toggleModal();
+                // Check if data of previous active L2 exists. Otherwise send the user to exam selection page
+                let eg_coi_selection_data = getCookie(this.eg_coi_cookie_name);
+                if(eg_coi_selection_data !== null) {
+                    // Update state
+                    this.setState({is_eg_coi_set: true});
+                    eg_coi_selection_data = JSON.parse(atob(eg_coi_selection_data));
+                    // Show the modal
+                    this.toggleModal(eg_coi_selection_data[0], eg_coi_selection_data[1]);
+                } else {
+                    // Send user to COI page
+                    this.setState({is_eg_coi_set: false}, () => {
+                        this.ref_add_more_exam_page1.current.toggleModal();
+                    });
+                }
             });
         }
     }

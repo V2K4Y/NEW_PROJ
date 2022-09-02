@@ -28,25 +28,26 @@ export class AddMoreExamsScreen1 extends Component {
     }
 
     toggleModal() {
-        this.setState({ showModal: !this.state.showModal });
-        if (!this.state.show) {
-            this.setState({ api_call_data_loading: true });
-            let url = "/api/v2/live_stats?p=homepage_popular_exams";
-            let callback = (eg_this, resp) => {
-                eg_this.setState({
-                    popular_exams_data: JSON.parse(resp.result.data.trending_l2s),
-                })
+        this.setState({ showModal: !this.state.showModal }, () => {
+            if (this.state.showModal) {
+                this.setState({ api_call_data_loading: true });
+                let url = "/api/v2/live_stats?p=homepage_popular_exams";
+                let callback = (eg_this, resp) => {
+                    eg_this.setState({
+                        popular_exams_data: JSON.parse(resp.result.data.trending_l2s),
+                    })
+                }
+                egAPICall(url, callback, this)
+                url = "/api/v1/ecatalog/L0";
+                callback = (eg_this, resp) => {
+                    eg_this.setState({
+                        all_exams_data: resp.result.data.L0,
+                        api_call_data_loading: false
+                    })
+                }
+                egAPICall(url, callback, this);
             }
-            egAPICall(url, callback, this)
-            url = "/api/v1/ecatalog/L0";
-            callback = (eg_this, resp) => {
-                eg_this.setState({
-                    all_exams_data: resp.result.data.L0,
-                })
-            }
-            egAPICall(url, callback, this);
-
-        }
+        });
     }
 
     togglePopularAllExamSelection = (is_popular_exam_tab) => {
@@ -103,7 +104,11 @@ export class AddMoreExamsScreen1 extends Component {
                 {this.state.api_call_data_loading ? <Loader /> : null}
                 <div className="col-12">
                     <Modal show={this.state.showModal} fullscreen={true} onHide={() => this.toggleModal}>
-                        <Modal.Header closeButton className="add_more_exams_modal_header" onClick={() => this.toggleModal()}>Choose your exam</Modal.Header>
+                        {
+                            this.props.hide_cross_from_header
+                                ? <Modal.Header className="add_more_exams_modal_header" onHide={() => this.toggleModal()}>Choose your exam</Modal.Header>
+                                : <Modal.Header closeButton className="add_more_exams_modal_header" onHide={() => this.toggleModal()}>Choose your exam</Modal.Header>
+                        }
                         <Modal.Body>
                             <div className="text-center">
                                 <div className="row">
