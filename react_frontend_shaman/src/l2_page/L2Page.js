@@ -133,7 +133,10 @@ export class L2Page extends Component {
             let url = `/api/v1/ecatalog/L3/${l2_id}`;
             return egAPICall(url, null);
         }
+        // Enabling loader
+        this.setState({ api_call_data_loading: true });
         let l2_details_ds = (await getL3DetailsFromL2Id(l2_id))["result"]["data"];
+        // Loader is getting disabled after "updateTestseriesProgressCards" completes execution
         this.updateTestseriesProgressCards(l2_id, l2_details_ds);
         this.updateQuizzesCard(l2_details_ds);
     }
@@ -214,7 +217,7 @@ export class L2Page extends Component {
                         <div ref={this.bottom_navigation_tabs[0]} className={styles.l2_padding}>
                             <OfferBanner offer_banner_data={this.state.offer_banner_data} />
                             <ProgessList l3_insight={this.state.l3_insight} tabSwitch={(idx_tab, l3_id) => { this.tabSwitch(idx_tab, l3_id) }} />
-                            <Quizzes quiz_insight={this.state.quiz_insight} lang_data={this.state.lang_data} tabSwitchL2Page={(idx_tab) => { this.tabSwitch(idx_tab) }} />
+                            <Quizzes refreshQuizzesData={() => { this.apiCallForQuizAndTests(this.state.l2_id) }} quiz_insight={this.state.quiz_insight} lang_data={this.state.lang_data} tabSwitchL2Page={(idx_tab) => { this.tabSwitch(idx_tab) }} />
                             <Articles l2_name={this.state.l2_name} l2_id={this.state.l2_id} />
                         </div>
                         <div ref={this.bottom_navigation_tabs[1]} style={{ display: 'none' }}>
