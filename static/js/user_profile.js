@@ -136,6 +136,16 @@
             $scope.cookie_for_iPhone = false;
         }
        
+        // Created function showResultsIphone() for hiding and showing header for iframe in iPhone using postMessages
+		if($scope.cookie_for_iPhone !== null){
+			$scope.showResultsIphone = function () {
+				let msg_parent = {
+					'if_action': 'show_attempted_test_results'
+				}
+				parent.postMessage(msg_parent, "*");
+			}
+		}
+       
         $rootScope.$on("getUserTransactions", function(){
             $scope.getUserTransactions();
         });

@@ -154,6 +154,31 @@
                 total_score: 0,
                 your_score: 0
             };
+
+            function getCookie(key) {
+                let keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
+                return keyValue ? keyValue[2].replace(/"/g, '') : null;
+            }
+    
+            $scope.cookie_for_iPhone = getCookie("pextn");
+            if($scope.cookie_for_iPhone !== null) {
+                $scope.cookie_for_iPhone = true;
+            } else {
+                $scope.cookie_for_iPhone = false;
+            }
+
+            // Add the event listener to iframe in iPhone when 'pextn' cookie is available
+            if($scope.cookie_for_iPhone !== null){
+                let event_method = window.addEventListener ? "addEventListener" : "attachEvent";
+                let eventer = window[event_method];
+                let message_event = event_method == "attachEvent" ? "onmessage" : "message";
+                eventer(message_event, function (e) {
+                    if (e.data.if_action == 'go_back_in_history') {
+                        history.go(-1)
+                    }
+                });
+            }
+
             // Hiding report button for clients
             let hide_report_portals = ['cevtest.com', 'passkarlo.com', 'elfacademia.com', 'solveinfinite.com', 'praxi.paramesthin.com']
 		    $scope.hideReportButton = hide_report_portals.includes(location.host) ? true : false;
