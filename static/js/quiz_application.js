@@ -66,6 +66,19 @@
             loadLanguages().then(e => loadTest(quizId));
         };
 
+        function getCookie(key) {
+            let keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
+            return keyValue ? keyValue[2].replace(/"/g, '') : null;
+        }
+
+        // When "pextn" cookie is available hide quizzes section, mobEx_Series_Breadcrumb and mobile_ContentTab  in Iphone
+        $scope.cookie_for_iPhone = getCookie("pextn");
+        if($scope.cookie_for_iPhone !== null) {
+            $scope.cookie_for_iPhone = true;
+        } else {
+            $scope.cookie_for_iPhone = false;
+        }
+
         // Return to previous question
         $scope.prevQuestion = function() {
             let index = $scope.currentQuestionIndex - 1;
@@ -139,6 +152,13 @@
                 if (response.data.status) {
                     $scope.testSubmitted = true;
                     $window.location.href = `/quiz_report/${response.data.result.data.rid}`;
+                    //Showing header for iframe(quiz test report) in iPhone using postMessages
+                    if($scope.cookie_for_iPhone !== null){
+                        let msg_parent = {
+                            'if_action': 'open_quiz_report'
+                        }
+                    parent.postMessage(msg_parent, "*");
+                    }
                 }
                 else {
                     $scope.errorMsg = response.msg;
