@@ -582,7 +582,7 @@ class ManageBookOperations(BaseHandler):
             '''
             book_id = self.get_body_argument('book_id', None)
             regenerate_code = int(self.get_body_argument('regenerate_code', 0))
-            enable_shuffling = bool(self.get_body_argument('enable_shuffling', 0))
+            enable_shuffling = self.get_body_argument('enable_shuffling') == 'True'
             if book_id is not None:
                 book_id = int(book_id)
                 async with self.settings['pool'].acquire() as connection:
