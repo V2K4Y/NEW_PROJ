@@ -381,6 +381,7 @@
                                 shuffle(data);
                                 $scope.p_analytics_data[i].data = data.sec_questions;
                                 $scope.p_analytics_data[i].passages = data.passages;
+                                $scope.p_analytics_data[i].sol_passage = data.sol_passage;
                             }
                         });
                     }
@@ -1031,9 +1032,10 @@
                             shuffle(data);
                             $scope.p_analytics_data[index_id].data = data.sec_questions;
                             $scope.p_analytics_data[index_id].passages = data.passages;
+                            $scope.p_analytics_data[index_id].sol_passage = data.sol_passage;
                             $scope.show_data = $scope.p_analytics_data[index_id].data;
-                            $scope.show_data_passages =
-                                $scope.p_analytics_data[index_id].passages;
+                            $scope.show_data_passages = $scope.p_analytics_data[index_id].passages;
+                            $scope.show_data_sol_passage = $scope.p_analytics_data[index_id].sol_passage;
                             $scope.show_single_data = $scope.show_data[0];
                             setMathJaxWithTimeout();
                         }
@@ -1052,8 +1054,8 @@
                 $scope.sec_name = $scope.report_data.scorecard[index_id][0];
                 if ($scope.p_analytics_data[index_id].data.length > 0) {
                     $scope.show_data = $scope.p_analytics_data[index_id].data;
-                    $scope.show_data_passages =
-                        $scope.p_analytics_data[index_id].passages;
+                    $scope.show_data_passages = $scope.p_analytics_data[index_id].passages;
+                    $scope.show_data_sol_passage = $scope.p_analytics_data[index_id].sol_passage;
                     $scope.show_single_data = $scope.show_data[0];
                     setMathJaxWithTimeout();
                 } else {
