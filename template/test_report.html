@@ -640,12 +640,12 @@
                                 </div>
                                 <div class="ts_repo_right_part">
                                     <span style="vertical-align: text-bottom;" ng-if="root_user_data.level < 9">
-                                        <span ng-if="show_single_data[16]">
-                                            <span ng-bind="show_single_data[16]"></span>
+                                        <span ng-if="show_single_data[17]">
+                                            <span ng-bind="show_single_data[17]"></span>
                                         </span>
-                                        <span ng-if="show_single_data[15] && show_single_data[16]"> | </span>
-                                        <span ng-if="show_single_data[15]">
-                                            <span class="badge badge-{{!question_difficulty_list[show_single_data[15]][1]}}" ng-bind="question_difficulty_list[show_single_data[15]][0]"></span>
+                                        <span ng-if="show_single_data[16] && show_single_data[17]"> | </span>
+                                        <span ng-if="show_single_data[16]">
+                                            <span class="badge badge-{{!question_difficulty_list[show_single_data[16]][1]}}" ng-bind="question_difficulty_list[show_single_data[16]][0]"></span>
                                         </span>
                                     </span>
                                 </div>
@@ -830,6 +830,10 @@
                                         </ul>
                                         <div class="Ts_ques_explanation" ng-if="show_single_data[6]">
                                             <h3 class="mt-3" ng-bind="vernacularStaticTextContent['show_single_data'][6]"></h3>
+                                            <div ng-if="show_single_data[15]">
+                                                <p ng-bind-html="toTrustedHTML(show_data_sol_passage[show_single_data[15]][show_single_data[13]])">
+                                                </p>
+                                            </div>
                                             <p> <span class="question_exp" ng-bind-html="toTrustedHTML(show_single_data[6])"></span></p>
                                         </div>
                                     </div>

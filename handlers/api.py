@@ -1409,7 +1409,7 @@ class TestReportSubmissionData(BaseHandler):
 
         async with self.settings['pool'].acquire() as connection:
             q = '''
-                SELECT ET.ID AS test_id, ET.qdata, ET.answer, ETM.lang_supported, UR.report_insight, UR.default_language, ETTTSPC.qdata AS updated_qdata_for_passage, ETTTSPC.answer as updated_answer_for_sol_passage
+                SELECT ET.ID AS test_id, ET.qdata, ET.answer, ET.sol_passage, ETM.lang_supported, UR.report_insight, UR.default_language, ETTTSPC.qdata AS updated_qdata_for_passage, ETTTSPC.answer as updated_answer_for_sol_passage
                 FROM eg_tests AS ET
                 INNER JOIN eg_%s_user_report AS UR ON ET.ID = UR.test_id
                 INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
@@ -1471,7 +1471,7 @@ class TestReportSubmissionData(BaseHandler):
         else:
             qdata = res['qdata']
         
-        if res['updated_answer_for_sol_passage']:
+        if res['updated_answer_for_sol_passage'] and self.x_device_auth_mech == 'header_based':
             answer = res['updated_answer_for_sol_passage']
         else:
             answer = res['answer']
@@ -1487,6 +1487,7 @@ class TestReportSubmissionData(BaseHandler):
         response_ds = {
             'shuffling': None,
             'passages': None,
+            'sol_passage': None,
             'sec_questions': []
         }
         for sec in qdata['sec_details']:
@@ -1498,6 +1499,9 @@ class TestReportSubmissionData(BaseHandler):
             # Add passages if available in section
             if 'passages' in sec:
                 response_ds['passages'] = sec['passages']
+            if res['sol_passage'] is not None:
+                sol_passage = escape.json_decode(res['sol_passage'])
+                response_ds['sol_passage'] = sol_passage.get(sec_id)
             for idx, que in enumerate(sec['sec_questions']):
                 fid = que.get('fid', None)
                 '''
@@ -1543,7 +1547,7 @@ class TestReportSubmissionData(BaseHandler):
 
                 # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
                 explanation = answer.get(sec_id, dict()).get(que['qid'], dict()).get(current_question_language, [[], ""])[1]
-                single_question = [idx+1, answer_status, que['que'][current_question_language]['q_string'], que['que'][current_question_language]['q_option'], correct_answer, user_input, explanation, fid, fname, que['order_sign'], que['qtmpl'], ques_timer, que['qid'], current_question_language, que.get('pid')]
+                single_question = [idx+1, answer_status, que['que'][current_question_language]['q_string'], que['que'][current_question_language]['q_option'], correct_answer, user_input, explanation, fid, fname, que['order_sign'], que['qtmpl'], ques_timer, que['qid'], current_question_language, que.get('pid'), que.get('spid')]
                 # Show question difficulty & topics to the priviledge users
                 if priviledge_user:
                     # Get question tag from question_tag_mapping retireved earlier from database
