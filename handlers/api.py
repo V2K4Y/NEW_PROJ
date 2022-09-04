@@ -4273,13 +4273,14 @@ class LoginSignupGoogleFacebookTruecaller_ST1(BaseHandler):
 
                         if not user_data:
                             otp, password = 0, ''                           # Default values.
-
+                            send_password_via_mail_after_social_signup = True
                             if not user_email: # if user_email is blank generating a random email as email is required and truecaller only provides email address if saved by user
+                                send_password_via_mail_after_social_signup = False
                                 user_email = "000_%s@gmail.com" % self.hash_password(user_email + str(random.randint(0,100000)))[:10]
                             if user_phone: # user_phone is present in case of truecaller login but in other forms of social login it is absent.
-                                new_user_data = await insertNewUserInDB(self, user_name, user_email, password, user_phone, xda_device_ids_ds, ip_address, skip_phone_password=False, phone_verified=True)
+                                new_user_data = await insertNewUserInDB(self, user_name, user_email, password, user_phone, xda_device_ids_ds, ip_address, skip_phone_password=False, phone_verified=True, send_password_via_mail_after_social_signup=send_password_via_mail_after_social_signup)
                             else:
-                                new_user_data = await insertNewUserInDB(self, user_name, user_email, password, user_phone, xda_device_ids_ds, ip_address, skip_phone_password=True, phone_verified=False)
+                                new_user_data = await insertNewUserInDB(self, user_name, user_email, password, user_phone, xda_device_ids_ds, ip_address, skip_phone_password=True, phone_verified=False, send_password_via_mail_after_social_signup=send_password_via_mail_after_social_signup)
                             response_ds['type'] = 'signup'
                         else:
                             # If the user already exists, then we can login directly
