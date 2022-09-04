@@ -3927,6 +3927,26 @@ CREATE TABLE eg_dtc_question_origin_source (
     UNIQUE (dest_l5_id, dest_sec_id, dest_q_id)
 );
 '''
+
+'''
+Holds the analytics of playing video course video
+    • video_id                        : Stored the id of video stored in eg_video_courses_dropbox_videos
+    • user_id                         : Stored the id of user who played the video
+    • date_created                    : Time at which user played the video
+    • origin_wl_id                    : whitelabel client id to which the above user_id belongs
+'''
+eg_dropbox_video_play_analytics = '''
+CREATE TABLE eg_dropbox_video_play_analytics (
+    ID SERIAL NOT NULL,
+    video_id INTEGER NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (video_id) REFERENCES eg_video_courses_dropbox_videos(ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+);
+'''
 ################################################################################################################
 
 ################################################################################################################
@@ -4542,6 +4562,7 @@ async def addMainTables(pool):
             await connection.execute(eg_ebook_courses)
             await connection.execute(eg_ebook_courses_dropbox_ebooks)
             await connection.execute(eg_ebook_course_and_ebook_mapping)
+            await connection.execute(eg_dropbox_video_play_analytics)
 
             # Insert all possible xda device name to eg_xda_devices
             q = "INSERT INTO eg_xda_devices(device_name) VALUES($1);"

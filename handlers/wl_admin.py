@@ -11864,15 +11864,25 @@ class VideoCoursePackages(BaseHandler):
                 data = {
                     "path": db_row_dropbox_data['dropbox_video_path']
                 }
-                resp = await session.post(url, json=data, headers=req_headers)
-                resp_json = await resp.json()
+                async with session.post(url, json=data, headers=req_headers) as resp:
+                    if resp.status != 200:
+                        return self.write_api_response("", False, "Error in getting video URL.")
+                    resp_json = await resp.json()
 
-                response_ds = {
-                    'duration_seconds': db_row_dropbox_data['duration'],
-                    'container_format': db_row_dropbox_data['dropbox_video_path'].rsplit(".", 1)[1],
-                    'temp_link': resp_json['link']
-                }
-                return self.write_api_response(response_ds)
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        INSERT INTO eg_dropbox_video_play_analytics (video_id, origin_wl_id, user_id)
+                        VALUES ($1, $2, $3);
+                        '''
+                    await connection.execute(q, video_id, self.eg_hosttable_prefix, self.current_user)
+
+            response_ds = {
+                'duration_seconds': db_row_dropbox_data['duration'],
+                'container_format': db_row_dropbox_data['dropbox_video_path'].rsplit(".", 1)[1],
+                'temp_link': resp_json['link']
+            }
+            return self.write_api_response(response_ds)
 
         elif action == 'get_temp_dropbox_upload_config':
             async with self.settings['pool'].acquire() as connection:
@@ -12292,6 +12302,10 @@ class VideoCoursePackages(BaseHandler):
                             '''
                             q = "DELETE FROM eg_video_course_and_video_mapping WHERE video_id = ANY($1::INT[]) OR course_id = $2;"
                             await connection.execute(q, delete_video_ids_from_dropbox, delete_course_id)
+
+                            # Deleting videos from analytics table
+                            q = "DELETE FROM eg_dropbox_video_play_analytics WHERE video_id = ANY($1::INT[]) AND origin_wl_id = $2;"
+                            await connection.execute(q, delete_video_ids_from_dropbox, self.eg_hosttable_prefix)
                         else:
                             # Here if the use selected to skip deleting from other course, we should limit the query to only current course.
                             # In the other case we can delete directly using "video_id". Also its ok that its not covered in the course delettion query covered in above "if".
@@ -12301,6 +12315,10 @@ class VideoCoursePackages(BaseHandler):
                             else:
                                 q = "DELETE FROM eg_video_course_and_video_mapping WHERE video_id = $1;"
                                 await connection.execute(q, no_course_deletion_only_selected_video_id_to_delete)
+
+                            # Deleting video from analytics table
+                            q = "DELETE FROM eg_dropbox_video_play_analytics WHERE video_id = $1 AND origin_wl_id = $2;"
+                            await connection.execute(q, no_course_deletion_only_selected_video_id_to_delete, self.eg_hosttable_prefix)
 
                         # In the below query we can directly reference using "delete_video_ids_from_dropbox"
                         q = '''
@@ -12683,6 +12701,27 @@ class VideoCoursePackages(BaseHandler):
                     await connection.execute(q, visibility_status, video_id)
 
             return self.write_api_response(1)
+
+        elif action == "get_video_play_analytics":
+            video_id = int(self.get_body_argument('video_id'))
+            analytics_data = list()
+            async with self.settings['pool'].acquire() as connection:
+                # Check if the course id is owned by the user. This is important from the API security point of view.
+                q = "SELECT COUNT(1) FROM eg_video_courses_dropbox_videos WHERE ID = $1 AND origin_wl_id = $2;"
+                course_owned_by_domain = (await connection.fetchval(q, video_id, self.eg_hosttable_prefix)) == 1
+                if not course_owned_by_domain:
+                    return self.write_api_response("", False, "Not allowed to show as this video is not owned by you.")
+                q = '''
+                    SELECT EU.user_name, EU.user_email, COUNT(1) AS play_count
+                    FROM eg_dropbox_video_play_analytics AS DVPA
+                    INNER JOIN eg_%s_users AS EU ON EU.ID = DVPA.user_id
+                    WHERE DVPA.video_id = $1 AND DVPA.origin_wl_id = $2
+                    GROUP BY EU.user_name, EU.user_email;
+                    ''' % self.eg_hosttable_prefix
+                db_result_video_play_analytics = await connection.fetch(q, video_id, self.eg_hosttable_prefix)
+            if db_result_video_play_analytics is not None:
+                analytics_data = [[_['user_name'], _['user_email'], _['play_count']] for _ in db_result_video_play_analytics]
+            return self.write_api_response(analytics_data)
 
         else:
             return self.write_api_response("", False, "Invalid action")

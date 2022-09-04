@@ -810,6 +810,13 @@ class GenericHandler(BaseHandler):
                         WHERE ID = $1;
                         '''
                     await connection.execute(q, video_id)
+
+                    q = '''
+                        INSERT INTO eg_dropbox_video_play_analytics (video_id, origin_wl_id, user_id)
+                        VALUES ($1, $2, $3);
+                        '''
+                    await connection.execute(q, video_id, self.eg_hosttable_prefix, self.current_user)
+
             # Encode information in URL and send back the response
             url_info = {
                 'duration_seconds': db_row_dropbox_data["duration"],

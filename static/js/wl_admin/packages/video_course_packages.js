@@ -1076,6 +1076,9 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                         <td><input type="checkbox" value="1" ${row[7] ? "checked" : ""} name="video_visibility_status" onclick="changeVideoVisibilityStatus(this, ${course_id}, ${row[0]})"></td>
                         <td>
                             <!-- We have given mb-1 to each button because when screen is small and alignemnet becomes vertical, then their boundaries overlap -->
+                            <button class="btn btn-sm btn-primary mb-1" name="video_analytics" type="button" onclick="showVideoAnalytics(this, ${row[0]}, '${row[1]}')" data-toggle="tooltip" data-placement="top" data-original-title="Video Analytics">
+                                <i class="fa fa-bar-chart"></i>
+                            </button>
                             <button class="btn btn-sm btn-warning mb-1" name="edit_video_details_${row[0]}" type="button" onclick="editSelectedVideoDetails(this, ${row[0]}, ${dropbox_file_id ? '\'' + dropbox_file_id + '\'' : null})" data-toggle="tooltip" data-placement="top" data-original-title="Edit video details">
                                 <i class="fa fa-pencil"></i>
                             </button>
@@ -1996,43 +1999,34 @@ function playRecordedVideo(html_play_button_node, video_id_or_live_class_schedul
     // Start load animation
     toggleLoadAnimation(html_play_button_node, "on");
 
-    let api_response_cache_attribute_name = "video-data-response-cache";
-    let api_response_encoded_data = $(html_play_button_node).attr(api_response_cache_attribute_name);
-    if (api_response_encoded_data) {
-        updatePlayerHTML(decodeStringToObject(api_response_encoded_data));
-        toggleLoadAnimation(html_play_button_node, "off");
-    } else {
-        // Make API call and get data
-        let url, request_ds;
-        if (is_video_id_live_class_schedule_id) {
-            url = "/wl_admin/live_classes";
-            request_ds = {
-                action: 'get_dropbox_recorded_video_data',
-                live_class_schedule_id: video_id_or_live_class_schedule_id
-            }
-        } else {
-            url = "/wl_admin/packages/video_course_packages";
-            request_ds = {
-                action: 'get_play_video_data_by_id',
-                video_id: video_id_or_live_class_schedule_id
-            }
+    // Make API call and get data
+    let url, request_ds;
+    if (is_video_id_live_class_schedule_id) {
+        url = "/wl_admin/live_classes";
+        request_ds = {
+            action: 'get_dropbox_recorded_video_data',
+            live_class_schedule_id: video_id_or_live_class_schedule_id
         }
-        $.post(url, request_ds, function (resp) {
-            if (resp.status) {
-                let data = resp.result.data;
-                // Add API response to the HTML node so that it can be cached response can be used to reduce API call
-                $(html_play_button_node).attr(api_response_cache_attribute_name, encodeDataToString(data));
-                // Update video player in HTML
-                updatePlayerHTML(data);
-            } else {
-                alert(resp.msg);
-            }
-        }).fail(function () {
-            alert("Server side error");
-        }).always(function () {
-            toggleLoadAnimation(html_play_button_node, "off");
-        });;
+    } else {
+        url = "/wl_admin/packages/video_course_packages";
+        request_ds = {
+            action: 'get_play_video_data_by_id',
+            video_id: video_id_or_live_class_schedule_id
+        }
     }
+    $.post(url, request_ds, function (resp) {
+        if (resp.status) {
+            let data = resp.result.data;
+            // Update video player in HTML
+            updatePlayerHTML(data);
+        } else {
+            alert(resp.msg);
+        }
+    }).fail(function () {
+        alert("Server side error");
+    }).always(function () {
+        toggleLoadAnimation(html_play_button_node, "off");
+    });
 }
 
 function getThumbnailPathFromVideoPath(file_path) {
@@ -2060,6 +2054,60 @@ function updateTempDropBoxConfigVariable(callback) {
     }).fail(function () {
         alert("Server side error");
     });
+}
+
+function showVideoAnalytics(element, video_id, video_title) {
+    let url = "/wl_admin/packages/video_course_packages";
+    let request_ds = {
+        action: 'get_video_play_analytics',
+        video_id: video_id
+    };
+    $.post(url, request_ds, function(response){
+        if (response.status){
+            let analytics_data = response.result.data;
+            let html = "";
+            if (analytics_data.length){
+                html = generateVideoAnalyticsTableHtml(analytics_data);
+            } else {
+                html = `<center class="mt-2"><h4 class="text-danger">No record available</h4></center>`;
+            }
+
+            $('#modal_video_analytics .modal-body .container').html(html);
+            $('#modal_video_analytics .modal-title').html(`Video Title: ${video_title}`);
+            $('#modal_video_analytics').modal();
+            $('#modal_existing_video_in_selected_course').modal('hide');
+        } else {
+            generateAlert(false, response.msg);
+        }
+    }).fail(function(){
+        alert("Server side error");
+    })
+}
+
+function generateVideoAnalyticsTableHtml(analytics_data) {
+    let table_html = ``;
+    $.each(analytics_data, function (index, row) {
+        table_html += `
+            <tr>
+                <td>${index + 1}</td>
+                <td>${row[0]}</td>
+                <td>${row[1]}</td>
+                <td>${row[2]}</td>
+            </tr>`;
+    });
+    table_html = `
+        <table class="table table-smtable-responsive-sm table-bordered mb-0 text-center">
+            <thead class="thead-light">
+                <tr>
+                    <th>#</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Video Play Count</th>
+                </tr>
+            </thead>
+            <tbody>${table_html}</tbody>
+        </table>`;
+    return table_html;
 }
 
 //############################## EVENT LISTENER FUNCTIONS #############################################
@@ -2101,4 +2149,8 @@ $('#modal_add_video_from_live_class_recordings').on('hide.bs.modal', function (e
     if (NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE) {
         $("#modal_existing_video_in_selected_course").modal("show");
     }
+});
+
+$('#modal_video_analytics').on('hide.bs.modal', function (e) {
+    $('#modal_existing_video_in_selected_course').modal('show');
 });
