@@ -12,8 +12,8 @@
         <meta name="language" content="English"/>
         <link href='https://fonts.googleapis.com/css?family=Poppins' rel='stylesheet'>
         <!-- facebook meta start -->
-        {% if r_data.get('whitelabel_priviledge_client') %}
         <script src="https://accounts.google.com/gsi/client" async defer></script>
+        {% if r_data.get('whitelabel_priviledge_client') %}
         <meta property="og:locale" content="en_US" />
         <meta property="og:type" content="website"/>
         <meta property="og:url" content="{{ 'https://' + request.host + request.uri }}"/>
@@ -206,18 +206,14 @@
                                     <li><a ng-click="open_redeem_promo()" {% if r_data.get('custom_header_color_code') %} class="custom_header" {% end %}><span class="lang" key="activation">Activation Key</span></a></li>
                                 {% end %}
                                 <li class="{% if r_data.get('contact_no') %} TsH_text_seprator {% end %}" ng-show="!isLoggedIn()"><a target="_self" ng-href="{{! createLogin() }}"><span class="TsH_login {% if r_data.get('custom_header_color_code') %} custom_header {% end %}"><span class="lang" key="login">Login</span></span></a>
-                                    {% if r_data.get('whitelabel_priviledge_client') %}
-                                    <a target="_self" ng-href="{{! createSignup() }}" onclick="ga.getAll()[0].send('event', 'Hyperlink - Signup', 'Click', 'Not a Lead');"> <span class="TsH_signUp"><span class="lang" key="signup"></span></span></span></a>
-                                        {% if r_data.get('social_login_google_cl_id') %}
+                                    <a id="signup_button" target="_self" ng-href="{{! createSignup() }}" onclick="sendGoogleAnalyticsEvent();"> <span class="TsH_signUp"><span class="lang" key="signup"></span></span></a>
+                                    {% if r_data.get('social_login_google_cl_id') %}
                                         <div id="g_id_onload"
                                             data-client_id="{{ r_data['social_login_google_cl_id'] }}.apps.googleusercontent.com"
                                             data-skip_prompt_cookie="eg_user"
                                             data-moment_callback="continueWithNextStep"
                                             data-callback="handleCredentialResponse">
                                         </div>
-                                        {% end %}
-                                    {% else %}
-                                    <a id="signup_button" target="_self" ng-href="{{! createSignup() }}"> <span class="TsH_signUp"><span class="lang" key="signup">Signup</span></span></a>
                                     {% end %}
                                 </li>
                                 <li class="{% if r_data.get('contact_no') %} TsH_text_seprator {% end %} TsH_prof" ng-show="isLoggedIn()"><a><img data-src="{{ static_url('images/user_profile.png') }}" class="img-responsive lozad"><span ng-bind="root_user_data.name" id="user_name_header" {% if r_data.get('custom_header_color_code') %} class="custom_header" {% end %}></span> <i class="fa fa-angle-down"></i> </a>
@@ -334,7 +330,7 @@
             </div>
             <!-- Package Expired End -->
             {% else %}
-                {% if r_data.get('whitelabel_priviledge_client') and r_data.get('social_login_google_cl_id') %}
+                {% if r_data.get('social_login_google_cl_id') %}
                 <div id="g_id_onload"
                     data-client_id="{{ r_data['social_login_google_cl_id'] }}.apps.googleusercontent.com"
                     data-skip_prompt_cookie="eg_user"
@@ -680,8 +676,14 @@
             $("#langSwitcherHeading").show();
             $("#langSwitcher").show();
         });
+    </script>
+    {% end %}
+    <script>
+        getClientFeatureDataForCookie();
+        getClientMetaCookie();
+        removeEmptyFooterSection();
+        let url_all_params = new URLSearchParams(window.location.search);
 
-        
         function parseJwt (token) {
             let base64Url = token.split('.')[1];
             let base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
@@ -740,13 +742,13 @@
                 $('.google-one-tap-signin-highlights').removeClass('active');
             }
         }
-    </script>
-    {% end %}
-    <script>
-        getClientFeatureDataForCookie();
-        getClientMetaCookie();
-        removeEmptyFooterSection();
-        let url_all_params = new URLSearchParams(window.location.search);
+
+        function sendGoogleAnalyticsEvent() {
+            if (WHITELABEL_PRIVILEDGE_CLIENT) {
+                ga.getAll()[0].send('event', 'Hyperlink - Signup', 'Click', 'Not a Lead');
+            }
+        }
+    
         // Get cookie
         function getCookieValueByName(cookie_name) {
             // Split cookie string and get all individual name=value pairs in an array
