@@ -19,7 +19,7 @@ export class L2Page extends Component {
 
         this.state = {
             show: false,
-            is_eg_coi_set: true,                // Initial state is set to true to prevent circular loading of this component from "AddMoreExamsScreen1"
+            is_eg_coi_set: true, // Initial state is set to true to prevent circular loading of this component from "AddMoreExamsScreen1"
             start_test_show: false,
             l3_insight: [],
             quiz_insight: {
@@ -28,6 +28,8 @@ export class L2Page extends Component {
             },
             hide_test_application_page_header: true,
             offer_banner_data: [],
+            article_url: null,
+            app_features_data: {},
             lang_data: {},
             iframe_url: null,
             api_call_data_loading: false,
@@ -155,8 +157,41 @@ export class L2Page extends Component {
         this.setState({ offer_banner_data: resp.result.data });
     }
 
-    startTestToggleModal() {
-        this.setState({ start_test_show: !this.state.start_test_show });
+    async getArticlesData(l2_id) {
+        let opt_req_parameters = {
+            data: {
+                'l2_id': l2_id,
+                'action': 'get_about_exam_url'
+            },
+            method: 'POST'
+        }
+        let url = '/api/v1/android/generic_handler';
+        let resp = await egAPICall(url, null, null, opt_req_parameters);
+        if (resp.status) {
+            this.setState({
+                article_url: resp.result
+            });
+        }
+    }
+
+    // Responsible for hiding or showing feature when admin disables or enables feature for wl-client
+    async getAppFeatureStatus(l2_id) {
+        let opt_req_parameters = {
+            data: {
+                'l2_id': l2_id
+            }
+        }
+        let url = '/api/v1/android/app_feature_status';
+        let resp = await egAPICall(url, null, null, opt_req_parameters);
+        if (resp.status) {
+            this.setState({ app_features_data: resp.result.data });
+            if (resp.result.data.ft_allow_l2_single === true) {
+                // API call for Articles
+                this.getArticlesData(this.state.l2_id);
+            }
+        } else {
+            alert(resp.msg);
+        }
     }
 
     toggleModal(l2_id = 907, l2_name = "Axis Bank CSO") {
@@ -171,6 +206,9 @@ export class L2Page extends Component {
 
                 // Enabling loader
                 this.setState({ api_call_data_loading: true });
+
+                // API call of knowing App feature status which will update the features(articles) UI(show and hide) according to availablity.
+                this.getAppFeatureStatus(this.state.l2_id);
 
                 // API call Tests and Quizzes
                 this.apiCallForQuizAndTests(this.state.l2_id);
@@ -212,15 +250,15 @@ export class L2Page extends Component {
             this.verifyLogIn(() => {
                 // Check if data of previous active L2 exists. Otherwise send the user to exam selection page
                 let eg_coi_selection_data = getCookie(this.eg_coi_cookie_name);
-                if(eg_coi_selection_data !== null) {
+                if (eg_coi_selection_data !== null) {
                     // Update state
-                    this.setState({is_eg_coi_set: true});
+                    this.setState({ is_eg_coi_set: true });
                     eg_coi_selection_data = JSON.parse(atob(eg_coi_selection_data));
                     // Show the modal
                     this.toggleModal(eg_coi_selection_data[0], eg_coi_selection_data[1]);
                 } else {
                     // Send user to COI page
-                    this.setState({is_eg_coi_set: false}, () => {
+                    this.setState({ is_eg_coi_set: false }, () => {
                         this.ref_add_more_exam_page1.current.toggleModal();
                     });
                 }
@@ -231,9 +269,9 @@ export class L2Page extends Component {
     render() {
         return (
             <div className="container-fluid">
-                {!this.state.is_eg_coi_set 
-                ?   <AddMoreExamsScreen1 ref={this.ref_add_more_exam_page1} hide_cross_from_header={true}/>
-                :   <div>
+                {!this.state.is_eg_coi_set
+                    ? <AddMoreExamsScreen1 ref={this.ref_add_more_exam_page1} hide_cross_from_header={true} />
+                    : <div>
                         {this.state.api_call_data_loading ? <Loader /> : null}
                         <Modal show={this.state.show} fullscreen={true} onHide={() => this.toggleModal}>
                             <Header l2_name={this.state.l2_name} />
@@ -241,8 +279,14 @@ export class L2Page extends Component {
                                 <div ref={this.bottom_navigation_tabs[0]} className={styles.l2_padding}>
                                     <OfferBanner offer_banner_data={this.state.offer_banner_data} />
                                     <ProgessList l3_insight={this.state.l3_insight} tabSwitch={(idx_tab, l3_id) => { this.tabSwitch(idx_tab, l3_id) }} />
-                                    <Quizzes quiz_insight={this.state.quiz_insight} lang_data={this.state.lang_data} tabSwitchL2Page={(idx_tab) => { this.tabSwitch(idx_tab) }} />
-                                    <Articles l2_name={this.state.l2_name} l2_id={this.state.l2_id} />
+                                    <Quizzes refreshQuizzesData={() => { this.apiCallForQuizAndTests(this.state.l2_id) }} quiz_insight={this.state.quiz_insight} lang_data={this.state.lang_data} tabSwitchL2Page={(idx_tab) => { this.tabSwitch(idx_tab) }} />
+                                    {(() => {
+                                        if (this.state.app_features_data.ft_allow_l2_single === true) {
+                                            return (
+                                                <Articles article_url={this.state.article_url} l2_name={this.state.l2_name} />
+                                            )
+                                        }
+                                    })()}
                                 </div>
                                 <div ref={this.bottom_navigation_tabs[1]} style={{ display: 'none' }}>
                                     <iframe ref={this.test_page_iframe_component} src={this.state.iframe_url} title="iframe" style={{ display: "block", width: "100%", height: "100vh" }} ></iframe>
