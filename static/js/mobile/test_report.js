@@ -91,7 +91,7 @@
                         var scriptObj = documents.createElement("script");
                         scriptObj.type = "text/javascript";
                         var script_data =
-                            'document.addEventListener("contextmenu", event => event.preventDefault()); document.onkeydown = function(a){if(a.keyCode == 123){return false;} else if(a.ctrlKey && a.shiftKey && a.keyCode == 73){return false;} else if (a.ctrlKey && a.keyCode == 73){return false;}};';
+                            'document.addEventListener("contextmenu", event => event.preventDefault()); document.onkeydown = function(a){if(a.keyCode == 123){return false;} else if(a.ctrlKey && a.shiftKey && a.keyCode == 73){return false;} else if (a.ctrlKey && a.keyCode == 73){return false;} else if (a.ctrlKey && a.keyCode == 80){return false;}};';
                         scriptObj.innerHTML = script_data;
                         body.appendChild(scriptObj);
                     });
