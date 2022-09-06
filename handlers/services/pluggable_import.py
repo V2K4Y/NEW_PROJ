@@ -69,7 +69,6 @@ def submit_question( L0, L1, L2, L3, L4, L5, L5_Section, question, options, corr
 	global squash_five_options_into_four
 	language_id = lang_code
 	current_element = "question"
-	print( question )
 	image_files, question=extract_images_from_text_( question )
 	if len( image_files ) > 0:
 		all_image_files = all_image_files + image_files
@@ -113,7 +112,6 @@ def submit_question( L0, L1, L2, L3, L4, L5, L5_Section, question, options, corr
 			data[ "max_ans" ] = correct_option
 		else :
 			print( "Non numeric input type question" )
-			print( correct_option )
 			# input( "here here" )
 			data[ "qa_template" ] = "5" # subjective non numeric case
 			data[ "ans" ] = correct_option
@@ -390,8 +388,8 @@ def glob_read_question( file_content, new_L4_name, new_test_name, base_api_url, 
 				elif answer_type == "input" :
 					correct_option = q_answer[ "q_ans" ]
 				solution = q_answer[ "q_exp" ]
-				positiveMarks = section_questions[q_index]["max_marks"][0]
-				negativeMarks = section_questions[q_index]["neg_marks"][0]
+				positiveMarks = section_questions[q_index]["max_marks"]
+				negativeMarks = section_questions[q_index]["neg_marks"]
 				section_default_name = current_section_name[ lang_id ]
 				section_id = get_section_id_from_section_name( L5, section_default_name )
 				# input( "Enter something" )
