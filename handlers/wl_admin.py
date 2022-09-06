@@ -6176,6 +6176,7 @@ class ajaxUpdateSiteInfo(BaseHandler):
                         """
                     await connection.executemany(q, data)
             await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
+            self.clear_cookie(name="client_features_status", domain=self.eg_hosttable_meta['cookie_domain'], path="/")
             return self.write("1")
 
         elif action == 'test_email_service':
