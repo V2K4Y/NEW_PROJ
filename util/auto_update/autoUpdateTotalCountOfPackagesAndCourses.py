@@ -62,7 +62,7 @@ async def main():
 
             if db_result_packages_or_courses_count is not None:
                 updated_data = list()
-                empty_exams_id_list = list()
+                empty_l2_exam_ids = list()
                 for data in db_result_packages_or_courses_count:
                     not_show_exam_on_web = None
                     exam_wise_product_count = [data['count_tests'], data['count_video_courses'], data['count_ebook_courses'], data['count_live_class_courses']]
@@ -74,7 +74,7 @@ async def main():
                         not_show_exam_on_web = True    # We are hiding exam in web when no test is added in exam
                     elif (not any(exam_wise_product_count)):
                         # Checking exams having 0 product count
-                        empty_exams_id_list.append(data['id'])
+                        empty_l2_exam_ids.append(data['id'])
                     updated_data.append([data['id'], not_show_exam_on_web])
 
                 async with connection.transaction():
@@ -85,12 +85,32 @@ async def main():
                         ''' % client['id']
                     await connection.executemany(q, updated_data)
 
-                    if len(empty_exams_id_list):
+                    if len(empty_l2_exam_ids):
                         # Removing empty exams from subscription table
                         q = "DELETE FROM eg_%s_exam_subscription WHERE ID = ANY($1::INT[]);" % client['id']
-                        await connection.execute(q, empty_exams_id_list)
+                        await connection.execute(q, empty_l2_exam_ids)
 
-                    print(">>> Updated exam visibility for %s." % client['domain'])
+                q = '''
+                    SELECT ARRAY_AGG(ID)
+                    FROM eg_%s_exam_subscription
+                    WHERE ID NOT IN (
+                        SELECT DISTINCT
+                        (L1.ID)
+                        FROM eg_exams AS L0
+                        INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+                        INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+                        INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID  AND LL2.not_show_exam_on_web IS NULL
+                    ) AND LEVEL = 1;
+                    ''' % (client['id'], client['id'])
+                empty_l1_exam_ids = await connection.fetchval(q)
+
+                if empty_l1_exam_ids is not None:
+                    async with connection.transaction():
+                        # Removing empty exams from subscription table
+                        q = "DELETE FROM eg_%s_exam_subscription WHERE ID = ANY($1::INT[]);" % client['id']
+                        await connection.execute(q, empty_l1_exam_ids)
+
+                print(">>> Updated exam visibility for %s." % client['domain'])
 
         # Update the cron last run date
         async with connection.transaction():
