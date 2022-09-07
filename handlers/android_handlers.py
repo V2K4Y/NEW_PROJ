@@ -581,6 +581,7 @@ class GenericHandler(BaseHandler):
                 return self.write_api_response("", False, "User not logged in")
             live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))
             async with self.settings['pool'].acquire() as connection:
+                # TODO: We have removed the check for now to achieve quick URL sharing. Its will be removed immediately after Vaibhav updates the Android code.
                 # The query is written with much extra "WHERE" arguments than just "ID" because it serves as
                 # an extra security measure from exploits happening by API
                 q = '''
@@ -589,9 +590,9 @@ class GenericHandler(BaseHandler):
                     INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                     LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID
                     INNER JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.ID = SLC.zoom_account_id
-                    WHERE SLC.ID = $1 AND PT.user_id = $2;
+                    WHERE SLC.ID = $1;
                     ''' % self.eg_hosttable_prefix
-                db_result_data = await connection.fetchrow(q, live_class_schedule_id, self.current_user)
+                db_result_data = await connection.fetchrow(q, live_class_schedule_id)
             if db_result_data is None:
                 return self.write_api_response("", False, "Invalid schedule data")
             else:
