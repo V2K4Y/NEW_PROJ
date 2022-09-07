@@ -8139,6 +8139,15 @@ class GenericHandler(BaseHandler):
             db_result_questions_data = await fetchQuestionsByQuestionsTopicId(self.settings['pool'], l2_id, l3_id, difficulty_level, question_from_selected_l2_ids, question_from_selected_l3_ids, question_from_selected_l4_ids, tag_id, lang_supported, que_template, allowed_total_max_option, self.eg_hosttable_prefix, self.settings['whitelabel_priviledge_client_id'], limit=limit) # pass count = 0 as we need the question details
             return self.write_api_response(db_result_questions_data)
 
+        elif action == "get_android_app_url":
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id = $1 AND meta_key = 'android_main_app_url';"
+                android_main_app_url = await connection.fetchval(q, self.eg_hosttable_prefix)
+            if android_main_app_url:
+                return self.write_api_response(android_main_app_url)
+            else:
+                return self.write_api_response("", False, "Playstore app URL not set")
+
         else:
             return self.write_api_response('', False, 'Invalid Request')
 

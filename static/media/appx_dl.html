@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+
+<body style="text-align: center; display: none;">
+    <p>If our Android app didn't open automatically, please download it from Google PlayStore using the link below.</p>
+    <p><a id="app_url">Click to download App</a></p>    
+</body>
+
+<script>
+    window.onload = function() {
+        fetch("/api/v1/generic_handler?action=get_android_app_url")
+        .then((raw_response) => raw_response.json())
+        .then((resp) => {
+            if(resp.status) {
+                document.getElementById("app_url").href = resp.result.data;
+                document.getElementsByTagName("body")[0].style.display = "block";
+            }
+        });
+    }
+</script>
+
+</html>
