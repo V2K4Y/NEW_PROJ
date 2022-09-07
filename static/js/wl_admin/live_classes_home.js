@@ -11,6 +11,10 @@ let TEMP_DROPBOX_UPLOAD_CONFIG = null;
 let LANGUAGE_JSON = null;
 let LCCO_BASE_PRICE = 0;
 
+// Currently we have only allowed this domain selective sharing of URLs because it needs additional configuration at Web server level, which isn't automated till now.
+// Ideally this should be automated as well. With this feature we can directly open the course in Android app using the URLs.
+const ALLOW_COURSE_SHARE_URLS = location.host === 'thevyasa.com';
+
 window.onload = init;
 
 function init() {
@@ -1274,29 +1278,36 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, subjects_d
                 9: subject_id
                 10: is_free
             `
-            let html_recording_and_delete_button = "";
-            let schedule_action_btn = "";
+            let html_btn_recording_and_delete = "", html_btn_schedule_action = "", html_btn_share_url = "";
             if (row[6]) {
                 // Control here implies that this schedule had recording option enabled
                 if (row[5]) {
                     // Control here implies that there is already a recording available for this class
-                    html_recording_and_delete_button = `
+                    html_btn_recording_and_delete = `
                         &nbsp;&nbsp;<i class="fa fa-lg fa-play-circle" style="cursor: pointer; font-weight: bold; color: #2196f3" data-toggle="tooltip" data-original-title="Play recorded video" onclick="playLiveClassRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')"></i>
                         &nbsp;&nbsp;<i class="fa fa-lg fa-trash-o" style="cursor: pointer; font-weight: bold; color: #ff0000" data-toggle="tooltip" data-original-title="Delete recorded video" onclick="deleteRecordedVideo($(this), ${row[0]})"></i>`;
                 } else {
                     // We will only show red dot in HTML, for classes which have not expired. Otherwise it can confuse users that a live class is going on.
                     if (row[7]) {
-                        html_recording_and_delete_button = `&nbsp;&nbsp;<i class="fa fa-circle" style="font-weight: bold; color: red" data-toggle="tooltip" data-original-title="Recording is enabled for this schedule"></i>`;
+                        html_btn_recording_and_delete = `&nbsp;&nbsp;<i class="fa fa-circle" style="font-weight: bold; color: red" data-toggle="tooltip" data-original-title="Recording is enabled for this schedule"></i>`;
                     }
                 }
             }
             if (row[7]) {
-                schedule_action_btn = `
+                // Control here implies that class isn't over
+                html_btn_schedule_action = `
                     <button class="btn btn-sm btn-primary" type="button" onclick="openScheduledClass(${row[0]}, ${course_id})">
                         <i class="fa fa-dot-circle-o"></i> <span>Start Now</span>
-                    </button>`
+                    </button>`;
+                // If share URL is allowed for the client, then we show it. Also this button should be visible only as long as class isn't over.
+                if(ALLOW_COURSE_SHARE_URLS) {
+                    html_btn_share_url = `
+                    <button class="btn btn-sm btn-success" type="button" onclick="copyCourseShareURLOrLiveClassShareUrl(null, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Copy live class share URL">
+                        <i class="fa fa-share-alt"></i>
+                    </button>`;
+                }
             } else {
-                schedule_action_btn = `
+                html_btn_schedule_action = `
                     <button class="btn btn-sm btn-success" type="button" onclick="getAttendeeStudentData(${row[0]}, '${row[1]}')">
                         <i class="fa fa-users"></i> <span>Attendees Details</span>
                     </button>`
@@ -1305,7 +1316,7 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, subjects_d
                 <tr>
                     <td>${idx + 1 + (page_id - 1) * 20}</td>
                     <td style="padding-top:25px;">
-                        <b>${row[1]}</b><span>${html_recording_and_delete_button}</span>
+                        <b>${row[1]}</b><span>${html_btn_recording_and_delete}</span>
                         <p>(${row[8]})</p>
                     </td>
                     <td>${row[9] ? subjects_data[row[9]][0] + '<br> (' + subjects_data[row[9]][1] + ')' : '-'}</td>
@@ -1316,9 +1327,7 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, subjects_d
                         <div>${showFormattedDate(row[4])}</div>
                         <div class="small text-muted">${getTimeDifference(row[4])}</div>
                     </td>
-                    <td>
-                        ${schedule_action_btn}
-                    </td>
+                    <td>${html_btn_schedule_action}${html_btn_share_url}</td>
                 </tr>`
         });
         html = `
@@ -1559,6 +1568,20 @@ function updateLanguage(lang_map) {
         select_option_html += `<option value="${key}">${lang_map[key]}</option>`;
     }
     $("select[name=lang_code]").html(select_option_html);
+}
+
+function copyCourseShareURLOrLiveClassShareUrl(course_id, live_class_schedule_id) {
+    if (course_id !== null) {
+        let data = {"act_code": 1, "act_data": course_id}
+        let share_url = window.origin + `/appx_dl?digest=${btoa(JSON.stringify(data))}`;
+        navigator.clipboard.writeText(share_url);
+        generateAlert(true, "Course share URL copied to clipboard.");
+    } else if (live_class_schedule_id !== null) {
+        let data = {"act_code": 2, "act_data": live_class_schedule_id}
+        let share_url = window.origin + `/appx_dl?digest=${btoa(JSON.stringify(data))}`;
+        navigator.clipboard.writeText(share_url);
+        generateAlert(true, "Live class share URL copied to clipboard.");
+    }
 }
 
 //############################## EVENT LISTENER FUNCTIONS #############################################
