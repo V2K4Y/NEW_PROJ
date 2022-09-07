@@ -1573,12 +1573,12 @@ function updateLanguage(lang_map) {
 function copyCourseShareURLOrLiveClassShareUrl(course_id, live_class_schedule_id) {
     if (course_id !== null) {
         let data = {"act_code": 1, "act_data": course_id}
-        let share_url = window.origin + `/appx_dl?digest=${btoa(JSON.stringify(data))}`;
+        let share_url = window.origin + `/static/media/appx_dl.html?digest=${btoa(JSON.stringify(data))}`;
         navigator.clipboard.writeText(share_url);
         generateAlert(true, "Course share URL copied to clipboard.");
     } else if (live_class_schedule_id !== null) {
         let data = {"act_code": 2, "act_data": live_class_schedule_id}
-        let share_url = window.origin + `/appx_dl?digest=${btoa(JSON.stringify(data))}`;
+        let share_url = window.origin + `/static/media/appx_dl.html?digest=${btoa(JSON.stringify(data))}`;
         navigator.clipboard.writeText(share_url);
         generateAlert(true, "Live class share URL copied to clipboard.");
     }
