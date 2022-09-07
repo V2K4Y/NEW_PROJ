@@ -1,0 +1,25 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap');
+
+.image_container{
+    border: 2px solid rgb(206, 204, 204);
+    border-radius: 10px;
+    padding: 5% 15%;
+}
+
+.image{
+    width: 60%;
+}
+
+.text{
+    font-family: poppins;
+    font-weight: 400;
+    font-size: 0.8em;
+}
+
+.daily_news_current_affairs_container{
+    box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.2);  
+    padding: 5% 1%;
+    margin-bottom: 5%;
+}
+

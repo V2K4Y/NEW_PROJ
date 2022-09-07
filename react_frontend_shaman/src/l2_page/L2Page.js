@@ -3,8 +3,10 @@ import styles from './L2Page.module.css'
 import Header from './HeaderL2';
 import { Modal } from 'react-bootstrap';
 import OfferBanner from './offer_banner/OfferBanner';
+import DailyNewsAndCurrentAffairs from './DailyNewsAndCurrentAffairs';
 import ProgessList from './progress_list/ProgressList';
 import Quizzes from './latest_quizzes/Quizzes';
+import CurrentAffairs from './current_affairs/CurrentAffairs';
 import Articles from './articles/Articles';
 import BottomNavigation from './bottom_navigation/BottomNavigation';
 import AddMoreExamsScreen1 from '../add_more_exams1/AddMoreExamsScreen1'
@@ -29,6 +31,7 @@ export class L2Page extends Component {
             hide_test_application_page_header: true,
             offer_banner_data: [],
             article_url: null,
+            ca_list_data: [],
             app_features_data: {},
             lang_data: {},
             iframe_url: null,
@@ -174,6 +177,23 @@ export class L2Page extends Component {
         }
     }
 
+    async concatNewCurrentAffairPageData(page_no) {
+        let opt_req_parameters = {
+            data: {
+                'action': 'get_all_current_affairs',
+                'page': page_no
+            },
+            method: 'GET'
+        }
+        let url = '/api/v1/currentAffairs?action=get_all_current_affairs&page=1';
+        let resp = await egAPICall(url, null, null, opt_req_parameters);
+        if (resp.status) {
+            this.setState({
+                ca_list_data: this.state.ca_list_data.concat(resp.result.data.data)
+            });
+        }
+    }
+
     // Responsible for hiding or showing feature when admin disables or enables feature for wl-client
     async getAppFeatureStatus(l2_id) {
         let opt_req_parameters = {
@@ -188,6 +208,10 @@ export class L2Page extends Component {
             if (resp.result.data.ft_allow_l2_single === true) {
                 // API call for Articles
                 this.getArticlesData(this.state.l2_id);
+            }
+            if (resp.result.data.ft_show_news_and_current_affairs === true) {
+                // API call for current affairs
+                this.concatNewCurrentAffairPageData(1);
             }
         } else {
             alert(resp.msg);
@@ -273,20 +297,16 @@ export class L2Page extends Component {
                     ? <AddMoreExamsScreen1 ref={this.ref_add_more_exam_page1} hide_cross_from_header={true} />
                     : <div>
                         {this.state.api_call_data_loading ? <Loader /> : null}
-                        <Modal show={this.state.show} fullscreen={true} onHide={() => this.toggleModal}>
+                        <Modal show={this.state.show} fullscreen={true}>
                             <Header l2_name={this.state.l2_name} />
                             <Modal.Body className={styles.modal_body_padding}>
                                 <div ref={this.bottom_navigation_tabs[0]} className={styles.l2_padding}>
                                     <OfferBanner offer_banner_data={this.state.offer_banner_data} />
+                                    {this.state.app_features_data.ft_show_news_and_current_affairs === true ? <DailyNewsAndCurrentAffairs ca_list_data={this.state.ca_list_data} concatNewCurrentAffairPageData={(page_no) => { this.concatNewCurrentAffairPageData(page_no) }} /> : null}
                                     <ProgessList l3_insight={this.state.l3_insight} tabSwitch={(idx_tab, l3_id) => { this.tabSwitch(idx_tab, l3_id) }} />
                                     <Quizzes refreshQuizzesData={() => { this.apiCallForQuizAndTests(this.state.l2_id) }} quiz_insight={this.state.quiz_insight} lang_data={this.state.lang_data} tabSwitchL2Page={(idx_tab) => { this.tabSwitch(idx_tab) }} />
-                                    {(() => {
-                                        if (this.state.app_features_data.ft_allow_l2_single === true) {
-                                            return (
-                                                <Articles article_url={this.state.article_url} l2_name={this.state.l2_name} />
-                                            )
-                                        }
-                                    })()}
+                                    {this.state.ca_list_data.length ? <CurrentAffairs ca_list_data={this.state.ca_list_data} concatNewCurrentAffairPageData={(page_no) => { this.concatNewCurrentAffairPageData(page_no) }} /> : null}
+                                    {this.state.app_features_data.ft_allow_l2_single === true ? <Articles article_url={this.state.article_url} l2_name={this.state.l2_name} /> : null}
                                 </div>
                                 <div ref={this.bottom_navigation_tabs[1]} style={{ display: 'none' }}>
                                     <iframe ref={this.test_page_iframe_component} src={this.state.iframe_url} title="iframe" style={{ display: "block", width: "100%", height: "100vh" }} ></iframe>
@@ -294,7 +314,7 @@ export class L2Page extends Component {
                             </Modal.Body>
                             <BottomNavigation tabSwitchL2Page={(idx_tab) => { this.tabSwitch(idx_tab) }} ref={this.bottom_navigation_component} />
                         </Modal>
-                        <Modal show={this.state.start_test_show} fullscreen={true} onHide={() => this.startTestToggleModal}>
+                        <Modal show={this.state.start_test_show} fullscreen={true}>
                             <Modal.Header className={styles.report_page_header} style={{ display: this.state.hide_test_application_page_header ? 'none' : 'block' }}><MdArrowBackIosNew className={styles.back_arrow} onClick={() => this.startTestToggleModal()}></MdArrowBackIosNew> My Performance </Modal.Header>
                             <Modal.Body style={{ padding: "0" }}>
                                 <iframe src={this.state.test_url} title="iframe" style={{ display: "block", width: "100%", height: "100vh" }} ></iframe>
