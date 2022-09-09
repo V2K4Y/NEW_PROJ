@@ -218,6 +218,10 @@ export class L2Page extends Component {
         }
     }
 
+    startTestToggleModal() {
+        this.setState({ start_test_show: !this.state.start_test_show });
+    }
+
     toggleModal(l2_id = 907, l2_name = "Axis Bank CSO") {
         this.setState({
             show: !this.state.show,
