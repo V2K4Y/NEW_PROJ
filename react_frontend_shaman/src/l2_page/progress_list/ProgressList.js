@@ -13,7 +13,7 @@ export class ProgressList extends Component {
     render() {
         return (
             <div className="row">
-                <div className="col-12">
+                <div className="col-12" >
                     <div className={styles.test_series_heading}> TEST SERIES</div>
                     <div className={styles.test_series_sub_content}>Complete prepration with latest exam pattern</div>
                     <div className={`row text-center ${styles.progress_list_container}`}>
