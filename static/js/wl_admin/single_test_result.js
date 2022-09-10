@@ -3,6 +3,33 @@ window.onload = init;
 function init() {
     initializeDateRangePicker();
     getAllTestIDBetweenDate();
+    initializeRankingPreference();
+}
+
+function submitEnableDisableRequest() {
+    let request_ds = {
+        'action': 'insert_global_ranking_preference',
+        'status': $('#enable_disable_preference').is(":checked") ? 1 : 0
+    };
+    let url = "/wl_admin/single_test_result";
+    $.post(url, request_ds, function (response) {
+        if (response.status) {
+            generateAlert(true, "Preference Saved Successfully");
+            $('#enable_disable_preference').prop("checked", $('#enable_disable_preference').is(":checked"));
+        }
+    }).fail(() => {
+        generateAlert(false, "Server Side Error");
+        initializeRankingPreference();
+    });
+}
+
+function initializeRankingPreference() {
+    let url = "/wl_admin/single_test_result?action=get_global_ranking_preference";
+    $.get(url, function(resp) {
+        $('#enable_disable_preference').prop("checked", (resp.status && resp.result.data));
+    }).fail(function() {
+        console.log("Server Side Error");
+    });
 }
 
 function createTestReport() {
@@ -235,4 +262,11 @@ function clearDateFilter() {
     $("#test_name").empty();
     $('#submit_btn span').html('Download Sectional Report');
     $('#select_all_ids').prop('checked', false);
+}
+
+function generateAlert(status, msg) {
+    $('.egAlertTop div').removeClass('alert-success').removeClass('alert-danger');
+    $('.egAlertTop div').addClass(status ? 'alert-success' : 'alert-danger');
+    $('.egAlertTop div strong').html(msg);
+    $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
 }

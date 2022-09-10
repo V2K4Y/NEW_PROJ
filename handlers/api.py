@@ -1291,6 +1291,19 @@ class TestEvaluation(BaseHandler):
                     q = "UPDATE eg_%s_ranker SET report_id=$1, marks_scored=$2, time_taken=$3, date_submitted=$4 WHERE user_id=$5 AND test_id=$6;" % self.eg_hosttable_prefix
                     await connection.execute(q, report_id, marks_scored_total, submitted_data['test_time'], date_submitted, user_id, test_id)
                     self.settings['log'].info(" ## DB_CALL: Updated in eg_ranker.")
+                
+                q = "SELECT origin_wl_id FROM eg_test_meta WHERE ID = $1;"
+                test_owner = await connection.fetchval(q, test_id)
+
+                if test_owner == self.settings['whitelabel_priviledge_client_id']:
+                    q = '''
+                        INSERT INTO eg_whitelabel_client_user_global_ranking
+                        (user_id, test_id, user_name, report_id, marks_scored, time_taken, date_submitted, origin_wl_id)
+                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+                        ON CONFLICT (user_id, test_id, origin_wl_id)
+                        DO UPDATE  SET user_name = $3, report_id = $4, marks_scored = $5, time_taken = $6, date_submitted = $7;
+                        '''
+                    await connection.execute(q, user_id, test_id, self.current_user_name, report_id, marks_scored_total, submitted_data['test_time'], date_submitted, self.eg_hosttable_prefix)
         ##########################
 
         data = {'rid': report_id}
@@ -1300,6 +1313,32 @@ class TestEvaluation(BaseHandler):
 class TestReport(BaseHandler):
     @authenticated
     async def get(self, rid):
+        async def fetchLocalRank(connection, user_report):
+            '''
+            Calculate rank for current user for the given test.
+            For users with same score, higher rank is given to the one that submitted lastest
+            This nature is to keep the topper list fresh. Newly submitted user will rank higher than an age old one.
+
+            Also it can happen that the current report is best of the user, and so its the same in "eg_ranker" & "eg_user_report".
+            In that case his rank will not be an issue because all candidates above him should have "date_submitted" more than current report's "date_submitted".
+            '''
+            q = "SELECT count(1)+1 AS rank FROM eg_%s_ranker WHERE (marks_scored > $1 OR (marks_scored = $2 AND date_submitted > $3)) AND test_id = $4;" % self.eg_hosttable_prefix
+            rank = await connection.fetchval(q, user_report['marks_scored'], user_report['marks_scored'], user_report['date_submitted'], user_report['test_id'])
+            self.settings['log'].info(" ## DB_CALL: Calculate rank for current user for the given test.")
+            q = "SELECT count(1) FROM eg_%s_ranker WHERE test_id = $1;" % self.eg_hosttable_prefix
+            total_unique_aspirants = await connection.fetchval(q, user_report['test_id'])
+
+            # Calculating leaderboard data
+            q = '''
+                SELECT EU.user_name, ER.marks_scored, ER.report_id
+                FROM eg_%s_users AS EU
+                INNER JOIN eg_%s_ranker AS ER ON ER.user_id = EU.ID
+                WHERE ER.test_id = $1
+                ORDER BY ER.marks_scored DESC LIMIT $2;
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+            leaderboard = await connection.fetch(q, user_report['test_id'], int(os.getenv('LEADERBOARD_SIZE')))
+            return rank, total_unique_aspirants, leaderboard
+
         if not rid.isdigit():
             return self.write_api_response("", False, "Invalid data value")
         rid = int(rid)
@@ -1319,29 +1358,32 @@ class TestReport(BaseHandler):
                 ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
             res_user_report = await connection.fetchrow(q, rid)
             self.settings['log'].info(" ## DB_CALL: Get current report insight from eg_user_report.")
-            '''
-            Calculate rank for current user for the given test.
-            For users with same score, higher rank is given to the one that submitted lastest
-            This nature is to keep the topper list fresh. Newly submitted user will rank higher than an age old one.
-
-            Also it can happen that the current report is best of the user, and so its the same in "eg_ranker" & "eg_user_report".
-            In that case his rank will not be an issue because all candidates above him should have "date_submitted" more than current report's "date_submitted".
-            '''
-            q = "SELECT count(1)+1 AS rank FROM eg_%s_ranker WHERE (marks_scored > $1 OR (marks_scored = $2 AND date_submitted > $3)) AND test_id = $4;" % self.eg_hosttable_prefix
-            rank = await connection.fetchval(q, res_user_report['marks_scored'], res_user_report['marks_scored'], res_user_report['date_submitted'], res_user_report['test_id'])
-            self.settings['log'].info(" ## DB_CALL: Calculate rank for current user for the given test.")
-            q = "SELECT count(1) FROM eg_%s_ranker WHERE test_id = $1;" % self.eg_hosttable_prefix
-            total_unique_aspirants = await connection.fetchval(q, res_user_report['test_id'])
-
-            # Calculating leaderboard data
-            q = '''
-                SELECT EU.ID, EU.user_name, ER.marks_scored, ER.report_id
-                FROM eg_%s_users AS EU
-                INNER JOIN eg_%s_ranker AS ER ON ER.user_id = EU.ID
-                WHERE ER.test_id = $1
-                ORDER BY ER.marks_scored DESC LIMIT $2;
-                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-            leaderboard = await connection.fetch(q, res_user_report['test_id'], int(os.getenv('LEADERBOARD_SIZE')))
+            # Check if global user ranking is allowed for the client
+            q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2;"
+            global_ranking_enabled = await connection.fetchval(q, 'ft_allow_global_ranking', self.eg_hosttable_prefix)
+            if global_ranking_enabled:
+                q = "SELECT origin_wl_id FROM eg_test_meta WHERE ID = $1;"
+                test_owner = await connection.fetchval(q, res_user_report['test_id'])
+                # Global ranking will be calculated only for the exams created by whitelabel_priviledge_client_id for rest of the exams local ranking will be calculated
+                # Fetch global rank if test is created by whitelabel_priviledge_client_id
+                if test_owner == self.settings['whitelabel_priviledge_client_id']:
+                    q = "SELECT count(1) FROM eg_whitelabel_client_user_global_ranking WHERE test_id = $1;"
+                    total_unique_aspirants = await connection.fetchval(q, res_user_report['test_id'])
+                    q = "SELECT count(1)+1 AS rank FROM eg_whitelabel_client_user_global_ranking WHERE (marks_scored > $1 OR (marks_scored = $1 AND time_taken < $2)) AND test_id = $3;"
+                    rank = await connection.fetchval(q, res_user_report['marks_scored'], res_user_report['time_taken'], res_user_report['test_id'])
+                    q = '''
+                        SELECT user_name, marks_scored, report_id
+                        FROM eg_whitelabel_client_user_global_ranking
+                        WHERE test_id = $1
+                        ORDER BY marks_scored DESC LIMIT $2;
+                        '''
+                    leaderboard = await connection.fetch(q, res_user_report['test_id'], int(os.getenv('LEADERBOARD_SIZE')))
+                # Fetch local ranking otherwise
+                else:
+                    rank, total_unique_aspirants, leaderboard = await fetchLocalRank(connection, res_user_report)
+            # If global ranking is disabled
+            else:
+                rank, total_unique_aspirants, leaderboard = await fetchLocalRank(connection, res_user_report)
 
             # Get topperdata from eg_user_report
             q = "SELECT report_insight, time_taken FROM eg_%s_user_report WHERE id = $1;" % self.eg_hosttable_prefix
@@ -1397,6 +1439,8 @@ class TestReport(BaseHandler):
         # Updating overall performance
         DS['overall_performance']['air'] = [rank, total_unique_aspirants]
         DS['overall_performance']['total_time'] = int(res_user_report['time_taken'])        # Because its datatype in schema in numeric
+        if global_ranking_enabled:
+            DS['global_ranking_enabled'] = True
         self.write_api_response(DS)
 
 

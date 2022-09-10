@@ -2382,6 +2382,10 @@ Currently below are the defined feature keys:
         Idea:
             Presence of this key in this table would allow client to enable or disable video course feature.
             Value 1 represents client belongs to Gibbon For coaching and 2 represents client belongs to Gibbon For School
+    
+    • ft_allow_global_ranking
+        Idea:
+            Presence of this key in this table would allow client to show global ranking of their users.           
 '''
 eg_whitelabel_client_features = '''
 CREATE TABLE eg_whitelabel_client_features (
@@ -4423,6 +4427,33 @@ CREATE TABLE eg_affiliate_client_revenue_relationship (
 );
 '''
 
+'''
+A common table for all clients to store user's test result data to evaluate their global ranking
+Columns:
+    • user_id : Represents user id belongs to whitelabel client
+    • test_id : Represents test created by priviledge client
+    • user_name : Represents user name belongs to whitelabel client
+    • report_id : Represents report id of the user
+    • origin_wl_id : Represents whitelabel client id
+    • date_submitted : Represents test submission date
+    • marks_scored : Represents marks scored in test
+    • time_taken : Represents time taken to complete the test
+'''
+eg_whitelabel_client_user_global_ranking = '''
+CREATE TABLE eg_whitelabel_client_user_global_ranking (
+    user_id INTEGER NOT NULL,
+    test_id INTEGER NOT NULL,
+    user_name VARCHAR(255) NOT NULL,
+    report_id INTEGER NOT NULL,
+    marks_scored NUMERIC(5, 2) NOT NULL,
+    time_taken NUMERIC(5) NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
+    date_submitted TIMESTAMP WITH TIME ZONE NOT NULL,
+    PRIMARY KEY(user_id, test_id, origin_wl_id),
+    FOREIGN KEY (test_id) REFERENCES eg_tests(ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+);
+'''
 ################################################################################################################
 
 
@@ -4567,6 +4598,7 @@ async def addMainTables(pool):
             await connection.execute(eg_ebook_courses_dropbox_ebooks)
             await connection.execute(eg_ebook_course_and_ebook_mapping)
             await connection.execute(eg_dropbox_video_play_analytics)
+            await connection.execute(eg_whitelabel_client_user_global_ranking)
 
             # Insert all possible xda device name to eg_xda_devices
             q = "INSERT INTO eg_xda_devices(device_name) VALUES($1);"
