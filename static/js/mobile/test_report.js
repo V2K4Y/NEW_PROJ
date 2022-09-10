@@ -159,7 +159,7 @@
 		    $scope.hideReportButton = hide_report_portals.includes(location.host) ? true : false;
             $scope.hide_view_solution_section = location.host === 'skillio.online';
             $scope.load = function() {
-                getVernacularTextContent(getLanguageCode())
+                getVernacularTextContent(getLanguageCode());
                 if ($location.search().user) {
                     $scope.user_name = decodeURI($location.search().user) + "'s";
                 }
@@ -464,6 +464,7 @@
                     function(response) {
                         if (response.data.status) {
                             $scope.report_data = response.data.result.data;
+                            $scope.global_ranking_enabled = "global_ranking_enabled" in $scope.report_data;
                             $rootScope.root_user_data = response.data.result.user;
                             for (var i = 0; i < $scope.report_data.scorecard.length; i++) {
                                 $scope.p_analytics_data[i] = {
@@ -1198,7 +1199,7 @@
 
             // Get text data for different languages from json file to use on page
             function getVernacularTextContent(lang_code) {
-                var json_file_path= 'static/json/final_static_text_json/test_report_'+lang_code+'.json'
+                let json_file_path= `static/json/final_static_text_json/test_report_${lang_code}.json`;
                 $http.get(json_file_path).then(function Success(response) {
                     $scope.vernacularStaticTextContent = response.data;
                     if ($('#wl_client_id').text() == "1") {

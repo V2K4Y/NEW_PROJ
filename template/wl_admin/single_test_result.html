@@ -13,6 +13,30 @@
 {% block main %}
 <div class="row justify-content-center">
 	<div class="col-sm-5 col-md-6">
+		<div class="card" id="card_0">
+			<div class="card-header">
+				<i class="fa fa-align-justify"></i>
+				<b>User Test Result</b>
+			</div>
+			<div class="card-body">
+				<div class="form-group row">
+					<label class="col-md-2 col-form-label" >Global Ranking</label>
+					<div class="col-md-10">
+						<label class="switch-sm switch-label switch-pill switch-primary mt-2">
+							<input class="switch-input" type="checkbox" id="enable_disable_preference">
+							<span class="switch-slider" data-checked="on" data-unchecked="off"></span>
+						</label>
+						<div class="small text-muted">Enable/Disable global ranking for user portal <br/>By enabling this option, user rank will be calculated on the basis of total student appeared for the exam globally</div>
+					</div>
+				</div>
+			</div>
+			<div class="card-footer">
+				<button class="btn btn-sm btn-primary" type="button"  onclick="submitEnableDisableRequest();">
+				<i class="fa fa-dot-circle-o"></i> Submit</button>
+			</div>
+		</div>
+	</div>
+	<div class="col-sm-5 col-md-6">
 		<div class="card" id="card_1">
 			<div class="card-header">
 				<i class="fa fa-align-justify"></i>
@@ -90,6 +114,15 @@
 				</div>
 			</div>
         </div>
+    </div>
+</div>
+<!-- Alert -->
+<div class="egAlertTop justify-content-center" style="display: none;">
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <strong>Successfully Updated</strong>
+        <button type="button" class="close" aria-label="Close" onclick="$(this).parent().parent().hide();">
+            <span aria-hidden="true">&times;</span>
+        </button>
     </div>
 </div>
 

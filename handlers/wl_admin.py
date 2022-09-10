@@ -9077,7 +9077,19 @@ class TestSeriesPrintKit(BaseHandler):
 class SingleTestReport(BaseHandler):
     @userLevel7
     async def get(self):
-        return self.render('wl_admin/single_test_result.html',  rdata=self.eg_hosttable_meta)
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render('wl_admin/single_test_result.html',  rdata=self.eg_hosttable_meta)
+
+        if action == 'get_global_ranking_preference':
+            async with self.settings['pool'].acquire() as connection:
+                # Check if global ranking is enabled
+                q = '''
+                    SELECT meta_value FROM eg_whitelabel_client_features
+                    WHERE meta_key = $1 AND client_id = $2;
+                    '''
+                global_ranking_preference = await connection.fetchval(q, 'ft_allow_global_ranking', self.eg_hosttable_prefix)
+                return self.write_api_response(global_ranking_preference)
 
     @userLevel7
     async def post(self):
@@ -9130,7 +9142,26 @@ class SingleTestReport(BaseHandler):
                 response_ds['college_names'] = college_names
 
             return self.write_api_response(response_ds)
-
+        
+        if action == 'insert_global_ranking_preference':
+            status = int(self.get_body_argument('status'))
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    if status:
+                        q = '''
+                            INSERT INTO eg_whitelabel_client_features
+                            (meta_key, meta_value, client_id)
+                            VALUES ($1, $2, $3);
+                            '''
+                        await connection.execute(q, 'ft_allow_global_ranking', '1', self.eg_hosttable_prefix)
+                        return self.write_api_response(1)
+                    else:
+                        q = '''
+                            DELETE FROM eg_whitelabel_client_features
+                            WHERE meta_key = $1 AND client_id = $2;
+                            '''
+                        await connection.execute(q, 'ft_allow_global_ranking', self.eg_hosttable_prefix)
+                        return self.write_api_response(1)
 
 class DiscountCoupons(BaseHandler):
     def initialize(self):

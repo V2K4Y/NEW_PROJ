@@ -110,8 +110,8 @@
                         <div class="card-body">
                             <div class="row no-gutters align-items-center">
                                 <div class="col mr-2">
-                                    <div class="text-xs font-weight-lightbold text-success text-uppercase mb-1"><span ng-bind="vernacularStaticTextContent['mobile_ext_text_1'][0]"></span>
-                                    </div>
+                                    <div class="text-xs font-weight-lightbold text-success text-uppercase mb-1"><span ng-if="global_ranking_enabled===false" ng-bind="vernacularStaticTextContent['mobile_ext_text_1'][0]"></span></div>
+                                    <div class="text-xs font-weight-lightbold text-success text-uppercase mb-1"><span ng-if="global_ranking_enabled" ng-bind="vernacularStaticTextContent['content'][11]">></span></div>
                                     <div class="h5 mb-0 text-gray-800"><span class = "t-big" ng-bind="report_data.overall_performance.air[0]"></span><span ng-bind="report_data.overall_performance.air[1] > 10?'/'+report_data.overall_performance.air[1]:''"></span>
                                     </div>
                                 </div>
