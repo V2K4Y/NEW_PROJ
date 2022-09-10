@@ -1250,8 +1250,12 @@ Coupon Types:
     ## Type 5 (NO-LOGIN)
         • This is a percent discount type coupon meant for general audience
         • It is applied on combined bundle of ts, pi, and book.
+
     ## Type 6
         • It should be used for refer and earn coupon.
+
+    ## Type 7
+        • It should be used for allotting free live class courses.
 
 Column details:
     • expiry_date: UTC datetime after which coupon is not valid.

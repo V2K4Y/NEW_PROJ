@@ -4806,7 +4806,7 @@ class PackageDetailsAjax(BaseHandler):
 # Activaties related to payment / coupon transactions
 
 # Coupon Discount Logic
-async def checkCouponDiscount(pool, log, eg_hosttable_prefix, coupon_code, current_user, ts_package_id = None, book_id = None, pi_package_id = None):
+async def checkCouponDiscount(pool, log, eg_hosttable_prefix, coupon_code, current_user, ts_package_id = None, book_id = None, pi_package_id = None, lcco_id = None):
     DS = {
         'id': None,
         'error': None,
@@ -4881,6 +4881,18 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, coupon_code, curre
                     pi_price = await connection.fetchval(pi_price_q, pi_package_id)
                     cart_value += pi_price
 
+            # Here we are checking for coupon type 7 which is applicable only on purchase of live class courses
+            # It is used to allot free live class to user
+            elif coupon['coupon_type'] == 7:
+                cart_value = 0
+                if lcco_id:
+                    live_class_course_price_q = "SELECT curr_price::FLOAT FROM eg_live_class_courses WHERE ID = $1;"
+                    live_class_course_price = await connection.fetchval(live_class_course_price_q, lcco_id)
+                    cart_value += live_class_course_price
+                else:
+                    DS['error'] = "Coupon is not valid for this package"
+                    return DS
+
             else:
                 # We continue normal flow if coupon_type was not equal to 5.
                 # Check 6
@@ -4900,7 +4912,7 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, coupon_code, curre
                 cart_value = package['pack_curr_price']
                 #############################
 
-    if coupon['coupon_type'] in [1, 5, 6]:
+    if coupon['coupon_type'] in [1, 5, 6, 7]:
         # Below used cart_value variable's value will depend on coupon type.
         # If coupon type is 1, it will be curr_price of the ts_package in the payment.
         # If coupon type is 5, it will be total cart value calculated above for all purchasables.
@@ -5021,6 +5033,7 @@ class CouponApplyAjax(BaseHandler):
             ts_package_id = await self.sanitize_input(data["ts_package_id"])
             book_id = await self.sanitize_input(data["book_id"])
             pi_package_id = await self.sanitize_input(data["pi_package_id"])
+            lcco_id = await self.sanitize_input(data["lcco_id"]) if data.get("lcco_id") else None
             coupon_code = await self.sanitize_input(data["coupon"])
             if ts_package_id:
                 ts_package_id = int(ts_package_id)
@@ -5028,7 +5041,9 @@ class CouponApplyAjax(BaseHandler):
                 book_id = int(book_id)
             if pi_package_id:
                 pi_package_id = int(pi_package_id)
-            response_ds = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, coupon_code, self.current_user, ts_package_id = ts_package_id, book_id = book_id, pi_package_id = pi_package_id)
+            if lcco_id:
+                lcco_id = int(lcco_id)
+            response_ds = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, coupon_code, self.current_user, ts_package_id = ts_package_id, book_id = book_id, pi_package_id = pi_package_id, lcco_id = lcco_id)
             if response_ds['status']:
                 resp = {'id': response_ds['id'], 'discount': response_ds['discount']}
                 return self.write_api_response(resp)
@@ -5246,7 +5261,7 @@ class PaymentHandler(BaseHandler):
 
         # Validate coupon & discount if applicable (Currently coupons are only applicable on Testseries package)
         if coupon_code:
-            DS = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, coupon_code, allot_package_user_id, ts_package_id = ts_package_id, book_id = book_id, pi_package_id = pi_package_id)
+            DS = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, coupon_code, allot_package_user_id, ts_package_id = ts_package_id, book_id = book_id, pi_package_id = pi_package_id, lcco_id = lcco_id)
             if DS['status']:
                 coupon_id = DS['id']
                 coupon_discount = DS['discount']
