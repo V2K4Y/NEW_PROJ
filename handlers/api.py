@@ -904,7 +904,7 @@ class ClassroomAssistance(BaseHandler):
                 INNER JOIN eg_%s_test_schedule_l5_map AS ETSLM ON ETSLM.sch_id = ETS.id
                 INNER JOIN eg_tests AS L5 ON L5.id = ETSLM.l5_id
                 LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
-                WHERE GUM.user_id = $1 AND sch_start >= $2 AND sch_end <= $3
+                WHERE GUM.user_id = $1 AND sch_start BETWEEN $2 AND $3
                 ORDER BY sch_start DESC, sch_end ASC, sch_id ASC;
                 ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
             schedules = await connection.fetch(q, self.current_user, date_start, date_end)

@@ -5479,7 +5479,7 @@ class ClassroomAssistSchedules(BaseHandler):
                     SELECT TS.id AS sch_id, TS.name AS sch_name, TS.description AS sch_descr, TS.sch_start::TEXT, TS.sch_end::TEXT, UG.id AS grp_id, UG.name AS grp_name, UG.description AS grp_descr
                     FROM eg_%s_test_schedules AS TS
                     INNER JOIN eg_%s_user_groups AS UG ON UG.id = TS.user_group_id
-                    ORDER BY TS.sch_start, TS.sch_end;
+                    ORDER BY TS.sch_start DESC, TS.sch_end;
                     '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res = await connection.fetch(q)
             data = [[_['grp_id'], _['grp_name'], _['grp_descr'], _['sch_id'], _['sch_name'], _['sch_descr'], _['sch_start'], _['sch_end']] for _ in res]
