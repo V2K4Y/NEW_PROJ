@@ -826,6 +826,9 @@ Columns details:
     • host_explicitly_ended_meeting
         This hold the boolean value of whether meeting is ended by host or not. If the value null that means the meeting is not ended by the host and if the value is TRUE that means the meeting is ended by the host.
 
+    • is_free
+        This holds the status of class. whether it is free of not. Currently only 2 classes are allowed to mark free in per course.
+
 Note: If the meeting is not scheduled and user selecetd to just go live then columns "user_group_id" and "duration_minutes" is NULL.
 '''
 eg_zoom_scheduled_live_classes = '''
@@ -854,6 +857,7 @@ CREATE TABLE eg_zoom_scheduled_live_classes (
     duration_minutes INTEGER,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     host_explicitly_ended_meeting BOOLEAN,
+    is_free BOOLEAN,
     PRIMARY KEY(ID),
     FOREIGN KEY(zoom_account_id) REFERENCES eg_zoom_accounts_pool(ID),
     FOREIGN KEY(course_id) REFERENCES eg_live_class_courses(ID)
@@ -1246,8 +1250,12 @@ Coupon Types:
     ## Type 5 (NO-LOGIN)
         • This is a percent discount type coupon meant for general audience
         • It is applied on combined bundle of ts, pi, and book.
+
     ## Type 6
         • It should be used for refer and earn coupon.
+
+    ## Type 7
+        • It should be used for allotting free live class courses.
 
 Column details:
     • expiry_date: UTC datetime after which coupon is not valid.
@@ -1828,6 +1836,8 @@ The idea of the following fields are expressed below:
                                   'pi': <float>,                        # 'pi' key will only be there if Personal Interview package was purchases
                                   'book': <float>,                      # 'book' key will only be there if book was purchased
                                   'vdco': <float>,                      # 'vdco' key will only be there if video course was purchased
+                                  'ebco': <float>,                      # 'ebco' key will only be there if eBook course was purchased
+                                  'lcco': <float>                       # 'lcco' key will only be there if live class course was purchased
                               },
                               pi_session_info: {                        # 'pi_session_info' key will be created after an unpdate regarding pi is recieved for the first time from order status page
                                   'pi_session_no': <scheduled date>     # 'pi_session_no' will be incrementing integer based on updation from order status page. it's value will store the session scheduled date
@@ -2199,12 +2209,6 @@ Optional key added in table:
         Used to save the URL of sitemap page.
     • show_whatsapp_contact
         Used to show whatsapp chat in nav bar instead of standard calling.
-    • current_affair_preference
-        Used to save client preference to show current affair content in client portal.
-        values are:
-        0 : Show priviledge client's content
-        1 : Show client's content
-        2 : Show both
 '''
 
 eg_whitelabel_client_meta = '''
@@ -2372,6 +2376,24 @@ Currently below are the defined feature keys:
         Idea:
             Presence of this key in this table would allow client to enable or disable video course feature.
             Value 1 represents client belongs to Gibbon For coaching and 2 represents client belongs to Gibbon For School
+
+    • daily_news_preference
+        The idea of this key is to save client preference to show daily news content.
+        values are:
+        0 : Show priviledge client's content
+        1 : Show client's content
+        2 : Show both
+
+    • current_affair_preference
+        The idea of this key is to save client preference to show current affair content in client portal.
+        values are:
+        0 : Show priviledge client's content
+        1 : Show client's content
+        2 : Show both
+    
+    • ft_allow_global_ranking
+        Idea:
+            Presence of this key in this table would allow client to show global ranking of their users.           
 '''
 eg_whitelabel_client_features = '''
 CREATE TABLE eg_whitelabel_client_features (
@@ -2542,7 +2564,8 @@ For storing current news data
    • title          : current news title
    • content        : current news content
    • image          : current news image
-   • date_created   : current news creation date 
+   • date_created   : current news creation date
+   • origin_wl_id   : Client ID of the domain in which daily news is craeted. Client will be the owner of daily news
 '''
 eg_current_news = '''
 CREATE TABLE eg_current_news (
@@ -2551,7 +2574,9 @@ CREATE TABLE eg_current_news (
     content TEXT NOT NULL,
     image TEXT,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
-    PRIMARY KEY(ID)
+    origin_wl_id INTEGER NOT NULL,
+    PRIMARY KEY(ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
 );
 '''
 
@@ -3921,6 +3946,26 @@ CREATE TABLE eg_dtc_question_origin_source (
     UNIQUE (dest_l5_id, dest_sec_id, dest_q_id)
 );
 '''
+
+'''
+Holds the analytics of playing video course video
+    • video_id                        : Stored the id of video stored in eg_video_courses_dropbox_videos
+    • user_id                         : Stored the id of user who played the video
+    • date_created                    : Time at which user played the video
+    • origin_wl_id                    : whitelabel client id to which the above user_id belongs
+'''
+eg_dropbox_video_play_analytics = '''
+CREATE TABLE eg_dropbox_video_play_analytics (
+    ID SERIAL NOT NULL,
+    video_id INTEGER NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (video_id) REFERENCES eg_video_courses_dropbox_videos(ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+);
+'''
 ################################################################################################################
 
 ################################################################################################################
@@ -4393,6 +4438,33 @@ CREATE TABLE eg_affiliate_client_revenue_relationship (
 );
 '''
 
+'''
+A common table for all clients to store user's test result data to evaluate their global ranking
+Columns:
+    • user_id : Represents user id belongs to whitelabel client
+    • test_id : Represents test created by priviledge client
+    • user_name : Represents user name belongs to whitelabel client
+    • report_id : Represents report id of the user
+    • origin_wl_id : Represents whitelabel client id
+    • date_submitted : Represents test submission date
+    • marks_scored : Represents marks scored in test
+    • time_taken : Represents time taken to complete the test
+'''
+eg_whitelabel_client_user_global_ranking = '''
+CREATE TABLE eg_whitelabel_client_user_global_ranking (
+    user_id INTEGER NOT NULL,
+    test_id INTEGER NOT NULL,
+    user_name VARCHAR(255) NOT NULL,
+    report_id INTEGER NOT NULL,
+    marks_scored NUMERIC(5, 2) NOT NULL,
+    time_taken NUMERIC(5) NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
+    date_submitted TIMESTAMP WITH TIME ZONE NOT NULL,
+    PRIMARY KEY(user_id, test_id, origin_wl_id),
+    FOREIGN KEY (test_id) REFERENCES eg_tests(ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+);
+'''
 ################################################################################################################
 
 
@@ -4536,6 +4608,8 @@ async def addMainTables(pool):
             await connection.execute(eg_ebook_courses)
             await connection.execute(eg_ebook_courses_dropbox_ebooks)
             await connection.execute(eg_ebook_course_and_ebook_mapping)
+            await connection.execute(eg_dropbox_video_play_analytics)
+            await connection.execute(eg_whitelabel_client_user_global_ranking)
 
             # Insert all possible xda device name to eg_xda_devices
             q = "INSERT INTO eg_xda_devices(device_name) VALUES($1);"

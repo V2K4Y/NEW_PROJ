@@ -91,19 +91,19 @@ async def main():
         L0_data.append(stat_dom)
         async with pool.acquire() as connection:
             q = '''
-                SELECT DISTINCT L0.id AS L0_id, L0.exam_name AS L0_exam_name, L1.id AS L1_id, L1.exam_name AS L1_exam_name, L2.id AS L2_id, L2.exam_name AS L2_exam_name, ELEA.post_url_slug
+                SELECT DISTINCT L0.id AS L0_id, COALESCE(LL0.exam_name, L0.exam_name) AS L0_exam_name, L1.id AS L1_id, COALESCE(LL1.exam_name, L1.exam_name) AS L1_exam_name, L2.id AS L2_id, COALESCE(LL2.exam_name, L2.exam_name) AS L2_exam_name, ELEA.post_url_slug
                 FROM eg_exams AS L0
                 INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
                 INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
                 INNER JOIN eg_sections AS L3 ON L3.exam_id = L2.ID
                 INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
-                INNER JOIN eg_%s_exam_subscription AS ES_0 ON ES_0.ID = L0.ID
-                INNER JOIN eg_%s_exam_subscription AS ES_1 ON ES_1.ID = L1.ID
-                INNER JOIN eg_%s_exam_subscription AS ES_2 ON ES_2.ID = L2.ID
-                INNER JOIN eg_%s_section_subscription AS ES_3 ON ES_3.ID = L3.ID
-                INNER JOIN eg_%s_section_subscription AS ES_4 ON ES_4.ID = L4.ID
+                INNER JOIN eg_%s_exam_subscription AS LL0 ON LL0.ID = L0.ID
+                INNER JOIN eg_%s_exam_subscription AS LL1 ON LL1.ID = L1.ID
+                INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
+                INNER JOIN eg_%s_section_subscription AS LL3 ON LL3.ID = L3.ID
+                INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
                 LEFT JOIN eg_l2_exam_article_data AS ELEA ON ELEA.l2_id = L2.id
-                WHERE L4.level = 4
+                WHERE L4.level = 4 AND LL2.not_show_exam_on_web IS NULL
                 ORDER BY L0.id;
                 '''%(wlc['id'], wlc['id'], wlc['id'], wlc['id'], wlc['id'])
             res = await connection.fetch(q)

@@ -91,7 +91,7 @@
                         var scriptObj = documents.createElement("script");
                         scriptObj.type = "text/javascript";
                         var script_data =
-                            'document.addEventListener("contextmenu", event => event.preventDefault()); document.onkeydown = function(a){if(a.keyCode == 123){return false;} else if(a.ctrlKey && a.shiftKey && a.keyCode == 73){return false;} else if (a.ctrlKey && a.keyCode == 73){return false;}};';
+                            'document.addEventListener("contextmenu", event => event.preventDefault()); document.onkeydown = function(a){if(a.keyCode == 123){return false;} else if(a.ctrlKey && a.shiftKey && a.keyCode == 73){return false;} else if (a.ctrlKey && a.keyCode == 73){return false;} else if (a.ctrlKey && a.keyCode == 80){return false;}};';
                         scriptObj.innerHTML = script_data;
                         body.appendChild(scriptObj);
                     });
@@ -180,7 +180,7 @@
             $scope.hide_view_solution_section = location.host === 'skillio.online';
 
             $scope.load = function() {
-                getVernacularTextContent(getLanguageCode())
+                getVernacularTextContent(getLanguageCode());
                 if ($location.search().render == 'test_mode') {
                     $scope.test_mode = true;
                 }
@@ -197,7 +197,7 @@
                             a.preventDefault()
                         });
                         b(window).on("keydown", function(a) {
-                            if (123 == a.keyCode || a.ctrlKey && a.shiftKey && 73 == a.keyCode || a.ctrlKey && 73 == a.keyCode) return !1
+                            if (123 == a.keyCode || a.ctrlKey && a.shiftKey && 73 == a.keyCode || a.ctrlKey && 73 == a.keyCode || a.ctrlKey && a.keyCode == 80) return !1
                         })
                         b('body').css({
                             '-webkit-user-select': 'none',
@@ -402,7 +402,7 @@
                     }
                 }
                 html += `</ul>`;
-
+                
                 if (single_question[6]) {
                     html += `
                     <div class="Ts_ques_explanation">
@@ -446,6 +446,7 @@
                                 shuffle(data);
                                 $scope.p_analytics_data[i].data = data.sec_questions;
                                 $scope.p_analytics_data[i].passages = data.passages;
+                                $scope.p_analytics_data[i].sol_passage = data.sol_passage;
                             }
                         });
                     }
@@ -547,6 +548,7 @@
                     function(response) {
                         if (response.data.status) {
                             $scope.report_data = response.data.result.data;
+                            $scope.global_ranking_enabled = "global_ranking_enabled" in $scope.report_data;
                             $rootScope.root_user_data = response.data.result.user;
                             for (var i = 0; i < $scope.report_data.scorecard.length; i++) {
                                 $scope.p_analytics_data[i] = {
@@ -1113,8 +1115,10 @@
                             shuffle(data);
                             $scope.p_analytics_data[index_id].data = data.sec_questions;
                             $scope.p_analytics_data[index_id].passages = data.passages;
+                            $scope.p_analytics_data[index_id].sol_passage = data.sol_passage;
                             $scope.show_data = $scope.p_analytics_data[index_id].data;
                             $scope.show_data_passages = $scope.p_analytics_data[index_id].passages;
+                            $scope.show_data_sol_passage = $scope.p_analytics_data[index_id].sol_passage;
                             $scope.show_single_data = $scope.show_data[0];
                             
                             if ($rootScope.root_user_data.level < 9) {
@@ -1721,8 +1725,8 @@
                 $scope.sec_name = $scope.report_data.scorecard[index_id][0];
                 if ($scope.p_analytics_data[index_id].data.length > 0) {
                     $scope.show_data = $scope.p_analytics_data[index_id].data;
-                    $scope.show_data_passages =
-                        $scope.p_analytics_data[index_id].passages;
+                    $scope.show_data_passages = $scope.p_analytics_data[index_id].passages;
+                    $scope.show_data_sol_passage = $scope.p_analytics_data[index_id].sol_passage;
                     $scope.show_single_data = $scope.show_data[0];
                     if ($rootScope.root_user_data.level < 9) {
                         $scope.quality_checked_data = $scope.p_analytics_data[index_id].qc_ids;
@@ -1940,7 +1944,7 @@
 
             // Get text data for different languages from json file to use on page
             function getVernacularTextContent(lang_code) {
-                var json_file_path= 'static/json/final_static_text_json/test_report_'+lang_code+'.json'
+                let json_file_path= `static/json/final_static_text_json/test_report_${lang_code}.json`;
                 $http.get(json_file_path).then(function Success(response) {
                     $scope.vernacularStaticTextContent = response.data;
                     if ($('#wl_client_id').text() == "1") {

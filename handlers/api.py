@@ -1291,6 +1291,19 @@ class TestEvaluation(BaseHandler):
                     q = "UPDATE eg_%s_ranker SET report_id=$1, marks_scored=$2, time_taken=$3, date_submitted=$4 WHERE user_id=$5 AND test_id=$6;" % self.eg_hosttable_prefix
                     await connection.execute(q, report_id, marks_scored_total, submitted_data['test_time'], date_submitted, user_id, test_id)
                     self.settings['log'].info(" ## DB_CALL: Updated in eg_ranker.")
+                
+                q = "SELECT origin_wl_id FROM eg_test_meta WHERE ID = $1;"
+                test_owner = await connection.fetchval(q, test_id)
+
+                if test_owner == self.settings['whitelabel_priviledge_client_id']:
+                    q = '''
+                        INSERT INTO eg_whitelabel_client_user_global_ranking
+                        (user_id, test_id, user_name, report_id, marks_scored, time_taken, date_submitted, origin_wl_id)
+                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+                        ON CONFLICT (user_id, test_id, origin_wl_id)
+                        DO UPDATE  SET user_name = $3, report_id = $4, marks_scored = $5, time_taken = $6, date_submitted = $7;
+                        '''
+                    await connection.execute(q, user_id, test_id, self.current_user_name, report_id, marks_scored_total, submitted_data['test_time'], date_submitted, self.eg_hosttable_prefix)
         ##########################
 
         data = {'rid': report_id}
@@ -1300,6 +1313,32 @@ class TestEvaluation(BaseHandler):
 class TestReport(BaseHandler):
     @authenticated
     async def get(self, rid):
+        async def fetchLocalRank(connection, user_report):
+            '''
+            Calculate rank for current user for the given test.
+            For users with same score, higher rank is given to the one that submitted lastest
+            This nature is to keep the topper list fresh. Newly submitted user will rank higher than an age old one.
+
+            Also it can happen that the current report is best of the user, and so its the same in "eg_ranker" & "eg_user_report".
+            In that case his rank will not be an issue because all candidates above him should have "date_submitted" more than current report's "date_submitted".
+            '''
+            q = "SELECT count(1)+1 AS rank FROM eg_%s_ranker WHERE (marks_scored > $1 OR (marks_scored = $2 AND date_submitted > $3)) AND test_id = $4;" % self.eg_hosttable_prefix
+            rank = await connection.fetchval(q, user_report['marks_scored'], user_report['marks_scored'], user_report['date_submitted'], user_report['test_id'])
+            self.settings['log'].info(" ## DB_CALL: Calculate rank for current user for the given test.")
+            q = "SELECT count(1) FROM eg_%s_ranker WHERE test_id = $1;" % self.eg_hosttable_prefix
+            total_unique_aspirants = await connection.fetchval(q, user_report['test_id'])
+
+            # Calculating leaderboard data
+            q = '''
+                SELECT EU.user_name, ER.marks_scored, ER.report_id
+                FROM eg_%s_users AS EU
+                INNER JOIN eg_%s_ranker AS ER ON ER.user_id = EU.ID
+                WHERE ER.test_id = $1
+                ORDER BY ER.marks_scored DESC LIMIT $2;
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+            leaderboard = await connection.fetch(q, user_report['test_id'], int(os.getenv('LEADERBOARD_SIZE')))
+            return rank, total_unique_aspirants, leaderboard
+
         if not rid.isdigit():
             return self.write_api_response("", False, "Invalid data value")
         rid = int(rid)
@@ -1319,29 +1358,32 @@ class TestReport(BaseHandler):
                 ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
             res_user_report = await connection.fetchrow(q, rid)
             self.settings['log'].info(" ## DB_CALL: Get current report insight from eg_user_report.")
-            '''
-            Calculate rank for current user for the given test.
-            For users with same score, higher rank is given to the one that submitted lastest
-            This nature is to keep the topper list fresh. Newly submitted user will rank higher than an age old one.
-
-            Also it can happen that the current report is best of the user, and so its the same in "eg_ranker" & "eg_user_report".
-            In that case his rank will not be an issue because all candidates above him should have "date_submitted" more than current report's "date_submitted".
-            '''
-            q = "SELECT count(1)+1 AS rank FROM eg_%s_ranker WHERE (marks_scored > $1 OR (marks_scored = $2 AND date_submitted > $3)) AND test_id = $4;" % self.eg_hosttable_prefix
-            rank = await connection.fetchval(q, res_user_report['marks_scored'], res_user_report['marks_scored'], res_user_report['date_submitted'], res_user_report['test_id'])
-            self.settings['log'].info(" ## DB_CALL: Calculate rank for current user for the given test.")
-            q = "SELECT count(1) FROM eg_%s_ranker WHERE test_id = $1;" % self.eg_hosttable_prefix
-            total_unique_aspirants = await connection.fetchval(q, res_user_report['test_id'])
-
-            # Calculating leaderboard data
-            q = '''
-                SELECT EU.ID, EU.user_name, ER.marks_scored, ER.report_id
-                FROM eg_%s_users AS EU
-                INNER JOIN eg_%s_ranker AS ER ON ER.user_id = EU.ID
-                WHERE ER.test_id = $1
-                ORDER BY ER.marks_scored DESC LIMIT $2;
-                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-            leaderboard = await connection.fetch(q, res_user_report['test_id'], int(os.getenv('LEADERBOARD_SIZE')))
+            # Check if global user ranking is allowed for the client
+            q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2;"
+            global_ranking_enabled = await connection.fetchval(q, 'ft_allow_global_ranking', self.eg_hosttable_prefix)
+            if global_ranking_enabled:
+                q = "SELECT origin_wl_id FROM eg_test_meta WHERE ID = $1;"
+                test_owner = await connection.fetchval(q, res_user_report['test_id'])
+                # Global ranking will be calculated only for the exams created by whitelabel_priviledge_client_id for rest of the exams local ranking will be calculated
+                # Fetch global rank if test is created by whitelabel_priviledge_client_id
+                if test_owner == self.settings['whitelabel_priviledge_client_id']:
+                    q = "SELECT count(1) FROM eg_whitelabel_client_user_global_ranking WHERE test_id = $1;"
+                    total_unique_aspirants = await connection.fetchval(q, res_user_report['test_id'])
+                    q = "SELECT count(1)+1 AS rank FROM eg_whitelabel_client_user_global_ranking WHERE (marks_scored > $1 OR (marks_scored = $1 AND time_taken < $2)) AND test_id = $3;"
+                    rank = await connection.fetchval(q, res_user_report['marks_scored'], res_user_report['time_taken'], res_user_report['test_id'])
+                    q = '''
+                        SELECT user_name, marks_scored, report_id
+                        FROM eg_whitelabel_client_user_global_ranking
+                        WHERE test_id = $1
+                        ORDER BY marks_scored DESC LIMIT $2;
+                        '''
+                    leaderboard = await connection.fetch(q, res_user_report['test_id'], int(os.getenv('LEADERBOARD_SIZE')))
+                # Fetch local ranking otherwise
+                else:
+                    rank, total_unique_aspirants, leaderboard = await fetchLocalRank(connection, res_user_report)
+            # If global ranking is disabled
+            else:
+                rank, total_unique_aspirants, leaderboard = await fetchLocalRank(connection, res_user_report)
 
             # Get topperdata from eg_user_report
             q = "SELECT report_insight, time_taken FROM eg_%s_user_report WHERE id = $1;" % self.eg_hosttable_prefix
@@ -1397,6 +1439,8 @@ class TestReport(BaseHandler):
         # Updating overall performance
         DS['overall_performance']['air'] = [rank, total_unique_aspirants]
         DS['overall_performance']['total_time'] = int(res_user_report['time_taken'])        # Because its datatype in schema in numeric
+        if global_ranking_enabled:
+            DS['global_ranking_enabled'] = True
         self.write_api_response(DS)
 
 
@@ -1409,7 +1453,7 @@ class TestReportSubmissionData(BaseHandler):
 
         async with self.settings['pool'].acquire() as connection:
             q = '''
-                SELECT ET.ID AS test_id, ET.qdata, ET.answer, ETM.lang_supported, UR.report_insight, UR.default_language, ETTTSPC.qdata AS updated_qdata_for_passage, ETTTSPC.answer as updated_answer_for_sol_passage
+                SELECT ET.ID AS test_id, ET.qdata, ET.answer, ET.sol_passage, ETM.lang_supported, UR.report_insight, UR.default_language, ETTTSPC.qdata AS updated_qdata_for_passage, ETTTSPC.answer as updated_answer_for_sol_passage
                 FROM eg_tests AS ET
                 INNER JOIN eg_%s_user_report AS UR ON ET.ID = UR.test_id
                 INNER JOIN eg_test_meta AS ETM ON ETM.ID = ET.ID
@@ -1471,7 +1515,7 @@ class TestReportSubmissionData(BaseHandler):
         else:
             qdata = res['qdata']
         
-        if res['updated_answer_for_sol_passage']:
+        if res['updated_answer_for_sol_passage'] and self.x_device_auth_mech == 'header_based':
             answer = res['updated_answer_for_sol_passage']
         else:
             answer = res['answer']
@@ -1487,6 +1531,7 @@ class TestReportSubmissionData(BaseHandler):
         response_ds = {
             'shuffling': None,
             'passages': None,
+            'sol_passage': None,
             'sec_questions': []
         }
         for sec in qdata['sec_details']:
@@ -1498,6 +1543,9 @@ class TestReportSubmissionData(BaseHandler):
             # Add passages if available in section
             if 'passages' in sec:
                 response_ds['passages'] = sec['passages']
+            if res['sol_passage'] is not None:
+                sol_passage = escape.json_decode(res['sol_passage'])
+                response_ds['sol_passage'] = sol_passage.get(sec_id)
             for idx, que in enumerate(sec['sec_questions']):
                 fid = que.get('fid', None)
                 '''
@@ -1543,7 +1591,7 @@ class TestReportSubmissionData(BaseHandler):
 
                 # As of now there are sections or questions which don't have answer. Below construct ensures no exception is thrown in those cases.
                 explanation = answer.get(sec_id, dict()).get(que['qid'], dict()).get(current_question_language, [[], ""])[1]
-                single_question = [idx+1, answer_status, que['que'][current_question_language]['q_string'], que['que'][current_question_language]['q_option'], correct_answer, user_input, explanation, fid, fname, que['order_sign'], que['qtmpl'], ques_timer, que['qid'], current_question_language, que.get('pid')]
+                single_question = [idx+1, answer_status, que['que'][current_question_language]['q_string'], que['que'][current_question_language]['q_option'], correct_answer, user_input, explanation, fid, fname, que['order_sign'], que['qtmpl'], ques_timer, que['qid'], current_question_language, que.get('pid'), que.get('spid')]
                 # Show question difficulty & topics to the priviledge users
                 if priviledge_user:
                     # Get question tag from question_tag_mapping retireved earlier from database
@@ -4269,13 +4317,14 @@ class LoginSignupGoogleFacebookTruecaller_ST1(BaseHandler):
 
                         if not user_data:
                             otp, password = 0, ''                           # Default values.
-
+                            send_password_via_mail_after_social_signup = True
                             if not user_email: # if user_email is blank generating a random email as email is required and truecaller only provides email address if saved by user
+                                send_password_via_mail_after_social_signup = False
                                 user_email = "000_%s@gmail.com" % self.hash_password(user_email + str(random.randint(0,100000)))[:10]
                             if user_phone: # user_phone is present in case of truecaller login but in other forms of social login it is absent.
-                                new_user_data = await insertNewUserInDB(self, user_name, user_email, password, user_phone, xda_device_ids_ds, ip_address, skip_phone_password=False, phone_verified=True)
+                                new_user_data = await insertNewUserInDB(self, user_name, user_email, password, user_phone, xda_device_ids_ds, ip_address, skip_phone_password=False, phone_verified=True, send_password_via_mail_after_social_signup=send_password_via_mail_after_social_signup)
                             else:
-                                new_user_data = await insertNewUserInDB(self, user_name, user_email, password, user_phone, xda_device_ids_ds, ip_address, skip_phone_password=True, phone_verified=False)
+                                new_user_data = await insertNewUserInDB(self, user_name, user_email, password, user_phone, xda_device_ids_ds, ip_address, skip_phone_password=True, phone_verified=False, send_password_via_mail_after_social_signup=send_password_via_mail_after_social_signup)
                             response_ds['type'] = 'signup'
                         else:
                             # If the user already exists, then we can login directly
@@ -4676,15 +4725,30 @@ class PackageDetailsAjax(BaseHandler):
                         ebook_course_purchased = bool(await connection.fetchval(q, ebco_id, self.current_user))
 
                 if lcco_id:
+                    minimum_allowed_scheduled_time_without_host = getCurrentTime() - timedelta(seconds=int(os.getenv('MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST')))
                     # Get live class course details
                     q = '''
-                        SELECT LCC.ID, LCC.course_name, LCC.description, LCC.course_logo_desktop, LCC.course_logo_mobile, LCC.orig_price::FLOAT, LCC.curr_price::FLOAT, LCC.course_start_date::TEXT, LCC.course_end_date::TEXT, LCC.demo_video_file_ds, LCC.demo_video_thumbnail_preview_url, ARRAY_AGG(SLC.lecture_name ORDER BY SLC.meeting_scheduled_date) AS live_class_names, ARRAY_AGG(SLC.meeting_scheduled_date::TEXT ORDER BY SLC.meeting_scheduled_date) AS meeting_scheduled_dates, ARRAY_AGG(SLC.subject_id ORDER BY SLC.meeting_scheduled_date) AS subject_ids, ARRAY_AGG(SLC.duration_minutes ORDER BY SLC.meeting_scheduled_date) AS duration_minutes
+                        SELECT LCC.ID, LCC.course_name, LCC.description, LCC.course_logo_desktop, LCC.course_logo_mobile, LCC.orig_price::FLOAT, LCC.curr_price::FLOAT, LCC.course_start_date::TEXT, LCC.course_end_date::TEXT, LCC.demo_video_file_ds, LCC.demo_video_thumbnail_preview_url,
+                            ARRAY_AGG(
+                                (
+                                    SLC.lecture_name,
+                                    SLC.meeting_scheduled_date::TEXT,
+                                    SLC.subject_id,
+                                    SLC.duration_minutes,
+                                    SLC.ID,
+                                    SLC.zoom_meeting_id,
+                                    SLC.zoom_meeting_password,
+                                    SLC.dropbox_recorded_video_id IS NOT NULL,
+                                    SLC.is_free IS NOT NULL,
+                                    ((SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $3)) AND SLC.host_explicitly_ended_meeting IS NULL)
+                                ) ORDER BY SLC.meeting_scheduled_date
+                            ) AS scheduled_class_data
                         FROM eg_live_class_courses AS LCC
                         INNER JOIN eg_zoom_scheduled_live_classes AS SLC ON SLC.course_id = LCC.ID
                         WHERE LCC.ID = $1 AND LCC.origin_wl_id = $2 AND LCC.active
                         GROUP BY LCC.ID;
                         '''
-                    db_result_live_class_course_details = await connection.fetchrow(q, lcco_id, self.eg_hosttable_prefix)
+                    db_result_live_class_course_details = await connection.fetchrow(q, lcco_id, self.eg_hosttable_prefix, minimum_allowed_scheduled_time_without_host)
                     if db_result_live_class_course_details is None:
                         return self.write_api_response("", False, "Invalid live class course id")
                     live_class_course_purchased = False
@@ -4772,15 +4836,7 @@ class PackageDetailsAjax(BaseHandler):
                     db_result_live_class_course_details["course_end_date"],
                     db_result_live_class_course_details["demo_video_file_ds"],
                     db_result_live_class_course_details["demo_video_thumbnail_preview_url"],
-                    [
-                        [
-                            db_result_live_class_course_details["live_class_names"][idx_row],
-                            db_result_live_class_course_details["meeting_scheduled_dates"][idx_row],
-                            db_result_live_class_course_details["subject_ids"][idx_row],
-                            db_result_live_class_course_details["duration_minutes"][idx_row]
-                        ]
-                        for idx_row in range(len(db_result_live_class_course_details["live_class_names"]))
-                    ],
+                    db_result_live_class_course_details["scheduled_class_data"],
                     live_class_course_purchased
                 ]
 
@@ -4794,7 +4850,7 @@ class PackageDetailsAjax(BaseHandler):
 # Activaties related to payment / coupon transactions
 
 # Coupon Discount Logic
-async def checkCouponDiscount(pool, log, eg_hosttable_prefix, coupon_code, current_user, ts_package_id = None, book_id = None, pi_package_id = None):
+async def checkCouponDiscount(pool, log, eg_hosttable_prefix, coupon_code, current_user, ts_package_id = None, book_id = None, pi_package_id = None, lcco_id = None):
     DS = {
         'id': None,
         'error': None,
@@ -4869,6 +4925,18 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, coupon_code, curre
                     pi_price = await connection.fetchval(pi_price_q, pi_package_id)
                     cart_value += pi_price
 
+            # Here we are checking for coupon type 7 which is applicable only on purchase of live class courses
+            # It is used to allot free live class to user
+            elif coupon['coupon_type'] == 7:
+                cart_value = 0
+                if lcco_id:
+                    live_class_course_price_q = "SELECT curr_price::FLOAT FROM eg_live_class_courses WHERE ID = $1;"
+                    live_class_course_price = await connection.fetchval(live_class_course_price_q, lcco_id)
+                    cart_value += live_class_course_price
+                else:
+                    DS['error'] = "Coupon is not valid for this package"
+                    return DS
+
             else:
                 # We continue normal flow if coupon_type was not equal to 5.
                 # Check 6
@@ -4888,7 +4956,7 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, coupon_code, curre
                 cart_value = package['pack_curr_price']
                 #############################
 
-    if coupon['coupon_type'] in [1, 5, 6]:
+    if coupon['coupon_type'] in [1, 5, 6, 7]:
         # Below used cart_value variable's value will depend on coupon type.
         # If coupon type is 1, it will be curr_price of the ts_package in the payment.
         # If coupon type is 5, it will be total cart value calculated above for all purchasables.
@@ -5009,6 +5077,7 @@ class CouponApplyAjax(BaseHandler):
             ts_package_id = await self.sanitize_input(data["ts_package_id"])
             book_id = await self.sanitize_input(data["book_id"])
             pi_package_id = await self.sanitize_input(data["pi_package_id"])
+            lcco_id = await self.sanitize_input(data["lcco_id"]) if data.get("lcco_id") else None
             coupon_code = await self.sanitize_input(data["coupon"])
             if ts_package_id:
                 ts_package_id = int(ts_package_id)
@@ -5016,7 +5085,9 @@ class CouponApplyAjax(BaseHandler):
                 book_id = int(book_id)
             if pi_package_id:
                 pi_package_id = int(pi_package_id)
-            response_ds = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, coupon_code, self.current_user, ts_package_id = ts_package_id, book_id = book_id, pi_package_id = pi_package_id)
+            if lcco_id:
+                lcco_id = int(lcco_id)
+            response_ds = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, coupon_code, self.current_user, ts_package_id = ts_package_id, book_id = book_id, pi_package_id = pi_package_id, lcco_id = lcco_id)
             if response_ds['status']:
                 resp = {'id': response_ds['id'], 'discount': response_ds['discount']}
                 return self.write_api_response(resp)
@@ -5234,7 +5305,7 @@ class PaymentHandler(BaseHandler):
 
         # Validate coupon & discount if applicable (Currently coupons are only applicable on Testseries package)
         if coupon_code:
-            DS = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, coupon_code, allot_package_user_id, ts_package_id = ts_package_id, book_id = book_id, pi_package_id = pi_package_id)
+            DS = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, coupon_code, allot_package_user_id, ts_package_id = ts_package_id, book_id = book_id, pi_package_id = pi_package_id, lcco_id = lcco_id)
             if DS['status']:
                 coupon_id = DS['id']
                 coupon_discount = DS['discount']
@@ -6654,6 +6725,7 @@ class ExamNameAjaxSearch(BaseHandler):
             # content oriented than having a seach orientation purpose like "eg_exams_tag_name" table
             primary_search_keyword = '%{0}%'.format(primary_search_keyword)
             tag_search_keyword = primary_search_keyword.lower()
+            q_args = "" if self.x_device_auth_mech == 'header_based' else "AND EES.not_show_exam_on_web IS NULL"
 
             async with self.settings['pool'].acquire() as connection:
                 # In the query below "ORDER BY EE.level DESC" is exteremely important so that we can make the assumption that all the L2s
@@ -6665,9 +6737,9 @@ class ExamNameAjaxSearch(BaseHandler):
                     INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID
                     LEFT JOIN eg_exams_tag_name_mapping AS ETNM ON ETNM.exam_id = EE.ID
                     LEFT JOIN eg_exams_tag_name AS ETN ON ETN.ID = ETNM.tag_id
-                    WHERE EE.ID != ALL($1::int[]) AND COALESCE(EES.exam_name, EE.exam_name) ILIKE $2 OR ETN.search_name LIKE $3
+                    WHERE EE.ID != ALL($1::int[]) AND (COALESCE(EES.exam_name, EE.exam_name) ILIKE $2 OR ETN.search_name LIKE $3) %s
                     ORDER BY EE.level DESC
-                    ''' % self.eg_hosttable_prefix
+                    ''' % (self.eg_hosttable_prefix, q_args)
                 search_results = await connection.fetch(q, IDS_TO_SKIP, primary_search_keyword, tag_search_keyword)
             '''
             The utility of some used variables is described below:
@@ -7379,41 +7451,40 @@ class CurrentNews(BaseHandler):
             return self.write_api_response(response_ds)
 
         elif action == 'get_all_current_news':
-            category_id = self.get_argument('category_id', None)
             page = int(self.get_argument('page', 1))
             max_row_per_page = 10
             offset = (page - 1) * max_row_per_page
-
-            optional_q = []; optional_q_args = []
-            if category_id:
-                category_id = int(category_id)
-                q = 'ECNM.category_id=${0}'.format(len(optional_q)+1)
-                optional_q.append(q); optional_q_args.append(category_id)
-
-            # Merge the cases
-            optional_q = ' AND '.join(optional_q)
-            mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
-
             response_ds = {
                 'total_count': 0,
                 'data': []
             }
 
             async with self.settings['pool'].acquire() as connection:
+                wl_client_ids = [self.settings['whitelabel_priviledge_client_id']]
+                if self.eg_hosttable_prefix != self.settings['whitelabel_priviledge_client_id']:
+                    q = '''
+                        SELECT meta_value
+                        FROM eg_whitelabel_client_features
+                        WHERE client_id = $1 AND meta_key = $2;
+                        '''
+                    client_preference_result = await connection.fetchval(q, self.eg_hosttable_prefix, 'daily_news_preference')
+                    if client_preference_result == '1':
+                        wl_client_ids = [self.eg_hosttable_prefix]
+                    elif client_preference_result == '2':
+                        wl_client_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
+                        
                 q = '''
                     SELECT COUNT(1) OVER() AS total_count, ECN.ID, ECN.title, ECN.content, ECN.image, ECN.date_created::TEXT
                     FROM eg_current_news AS ECN
-                    INNER JOIN eg_current_news_meta AS ECNM ON ECNM.ID=ECN.ID
-                    INNER JOIN eg_current_news_categories AS ECNC ON ECNC.ID=ECNM.category_id
-                    %s
+                    WHERE ECN.origin_wl_id = ANY($1::INT[])
                     ORDER BY ECN.date_created DESC
-                    OFFSET %s LIMIT %s
-                    ''' % (mod_optional_q, offset, max_row_per_page)
-                res = await connection.fetch(q, *optional_q_args)
+                    OFFSET %s LIMIT %s;
+                    ''' % (offset, max_row_per_page)
+                res = await connection.fetch(q, wl_client_ids)
 
             if res:
                 response_ds['total_count'] = res[0]['total_count']
-                response_ds['data'] = [[_['id'], _['title'], _['content'], _['date_created'], '/static/images/current_news/%s' % _['image'] if _['image'] else None] for _ in res]
+                response_ds['data'] = [[_['id'], _['title'], _['content'], _['date_created'], _['image']] for _ in res]
 
             return self.write_api_response(response_ds)
 
@@ -7773,6 +7844,7 @@ class GenericHandler(BaseHandler):
             response_ds = {
                 'ft_test_security_mechanisms': False,
                 'ft_allow_live_classes': False,
+                'ft_allow_live_class_recording': False,
                 'ft_allow_video_course': False,
                 'ft_disable_signup': False,
                 'ft_allow_e_library': False,
@@ -8124,6 +8196,15 @@ class GenericHandler(BaseHandler):
 
             db_result_questions_data = await fetchQuestionsByQuestionsTopicId(self.settings['pool'], l2_id, l3_id, difficulty_level, question_from_selected_l2_ids, question_from_selected_l3_ids, question_from_selected_l4_ids, tag_id, lang_supported, que_template, allowed_total_max_option, self.eg_hosttable_prefix, self.settings['whitelabel_priviledge_client_id'], limit=limit) # pass count = 0 as we need the question details
             return self.write_api_response(db_result_questions_data)
+
+        elif action == "get_android_app_url":
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id = $1 AND meta_key = 'android_main_app_url';"
+                android_main_app_url = await connection.fetchval(q, self.eg_hosttable_prefix)
+            if android_main_app_url:
+                return self.write_api_response(android_main_app_url)
+            else:
+                return self.write_api_response("", False, "Playstore app URL not set")
 
         else:
             return self.write_api_response('', False, 'Invalid Request')

@@ -45,13 +45,13 @@ class CoachingBookDemo extends Component {
                         <span style={{ fontSize: "1.5em" }}>Starting an Online</span><br />
                         <span style={{ fontSize: "1.7em", color: "#2B5AA9" }}>Coaching <span className="first_fold_text_and_image_change">{COACHING_FORM_HEADING_AARAY[this.state.text_idx % COACHING_FORM_HEADING_AARAY.length]}</span></span>
                         <span style={{ fontSize: "1.7em", color: "#F0512C" }}>?</span><br />
-                        <span style={{ fontSize: "1.2em" }}>Earn Up To 3 Lakh+ Per Month With Gibbon</span>
+                        <span style={{ fontSize: "1.2em" }}>Earn Up To 3 Lakhs+ Per Month With Gibbon</span>
                     </p>
                     <p className="coaching_top_heading gibbon_lp_v2" style={{ display: "none" }}>
                         <span style={{ fontSize: "1.5em" }}>Planning to Start an Online</span><br />
                         <span style={{ fontSize: "1.7em", color: "#2B5AA9" }}>Coaching <span className="first_fold_text_and_image_change">{COACHING_FORM_HEADING_AARAY[this.state.text_idx % COACHING_FORM_HEADING_AARAY.length]}</span></span>
                         <span style={{ fontSize: "1.7em", color: "#F0512C" }}>?</span><br />
-                        <span style={{ fontSize: "1.2em" }}>Earn Up To 3 Lakh+ Per Month With Gibbon</span>
+                        <span style={{ fontSize: "1.2em" }}>Earn Up To 3 Lakhs+ Per Month With Gibbon</span>
                     </p>
                     <img src={Figure} alt='figure' width="100%" />
                     <CoachingFormPopupButton />

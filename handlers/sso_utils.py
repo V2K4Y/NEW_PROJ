@@ -252,7 +252,7 @@ async def SSOUsingCrossDomainCookie(self):
 
         # This procedure is only for client id: 431, 786
         # aiohttp is not working properly for these clients
-        if self.eg_hosttable_prefix in [431, 786]:
+        if self.eg_hosttable_prefix in [431, 786, 985]:
             headers = {
                 "Content-Type": "application/json",
                 "Cookie": "%s=%s" % (client_login_cookie_name, client_logged_in_cookie[client_login_cookie_name])

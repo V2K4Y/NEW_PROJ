@@ -119,7 +119,7 @@ class GibbonBookDemo extends Component {
                         </div>
                         <div className="book_demo_heading_static">Online Ready</div>
                     </div>
-                    <div className="book_demo_top_content">Create Video Courses, Conduct Live<br /> Classes, and much more<br /> with <span className="book_demo_underline">Gibbon</span></div>
+                    <div className="book_demo_top_content">Create Video Courses, Conduct LIVE <br /> Classes  & much more <br /> with <span className="book_demo_underline">Gibbon</span></div>
                     <div className="row image_and_card_change_container">
                         <div className="col-6 first_fold_text_and_image_change">
                             <img src={TEXT_IMAGE_CHANGE_GROUP[this.state.text_idx % TEXT_IMAGE_CHANGE_GROUP.length][2]} alt='brand' loading="lazy" style={{ width: "100%" }}></img>
@@ -135,7 +135,7 @@ class GibbonBookDemo extends Component {
                             )}
                         </div>
                     </div>
-                    <div className="book_demo_top_content" style={{ fontWeight: "600", marginTop: "5%" }}>Ready to get started?</div>
+                    <div className="book_demo_top_content" style={{ fontWeight: "600", marginTop: "5%" }}>Ready To Get Started?</div>
                     <div className="book_demo_mob_container">
                         <a href="#get_started" className="book_demo_mob_text">Book A Free Demo</a>
                     </div>

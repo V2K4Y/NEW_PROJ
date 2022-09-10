@@ -6,7 +6,7 @@ let GA4_GOOGLE_ANALYTICS_ID_REGEX = /(G)-\w+/i;            //regular expression 
 let GTM_CODE_REGEX = /(GTM)-\w+/i;                         //regular expression to find GTM code
 
 function init() {
-    let allowed_clients_for_sms_service = ["testseries.edugorilla.com", "elfacademia.com", "mymaxacademy.com", "mytestex.com", "preparationexams.com", "examportal.cvacademy.in", "myexamcrack.com", "dishahub.com", "gibbonforschool.edugorilla.com", "preparationexams.com", "mocktest247.com", "fleamartedutest.com", "competitionskul.co.in", "mocktest.sarvjankari.com"];
+    let allowed_clients_for_sms_service = ["testseries.edugorilla.com", "elfacademia.com", "mymaxacademy.com", "mytestex.com", "preparationexams.com", "examportal.cvacademy.in", "myexamcrack.com", "dishahub.com", "gibbonforschool.edugorilla.com", "preparationexams.com", "mocktest247.com", "fleamartedutest.com", "competitionskul.co.in", "mocktest.sarvjankari.com", "loganpluspoint.in", "testyourstats.in", "questofeducation.com"];
     if (!allowed_clients_for_sms_service.includes(location.host)) {
         $('#card_sms_service').hide();
     }
@@ -80,7 +80,7 @@ function sendCompanyDetails() {
         contentType: false,
         cache: false,
         success: function () {
-            generateAlert(true, "Succesfully Updated");
+            generateAlert(true, "Successfully Updated! The changes will become active for all users after a few minutes.");
         },
         error: function (xhr, status, err) {
             if(xhr.status === 413){

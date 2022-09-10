@@ -11,8 +11,8 @@
         <meta name="author" content="{{ r_data['name_brand'] }}"/>
         <meta name="language" content="English"/>
         <!-- facebook meta start -->
-        {% if r_data.get('whitelabel_priviledge_client') %}
         <script src="https://accounts.google.com/gsi/client" async defer></script>
+        {% if r_data.get('whitelabel_priviledge_client') %}
         <meta property="og:locale" content="en_US" />
         <meta property="og:type" content="website"/>
         <meta property="og:url" content="{{ 'https://' + request.host + request.uri }}"/>
@@ -195,20 +195,16 @@
                             <div class="eg_user_info_wrapper" style="margin-top: 8%;"> 
                                 <span class="tsN_username" ng-bind="root_user_data.name != ''?root_user_data.name:'Welcome!'"></span> 
                                 <div class="tsN_user_links" ng-show="!root_user_data.name">
-                                    <a target="_self" ng-href="{{! createLogin() }}"><span  class="lang" key="login">Login</a> 
-                                    {% if r_data.get('whitelabel_priviledge_client') %}
-                                    &nbsp;| &nbsp;<a target="_self" onclick="ga.getAll()[0].send('event', 'Hyperlink - Signup', 'Click', 'Not a Lead');" ng-href="{{! createSignup() }}"><span  class="lang" key="signup">Signup</span></a>
-                                        {% if r_data.get('social_login_google_cl_id') %}
+                                    <a target="_self" ng-href="{{! createLogin() }}"><span  class="lang" key="login" style="margin-right: 5px;">Login</a> 
+                                    <span id="signup_button">
+                                        |<a target="_self" style="margin-left: 5px;" onclick="sendGoogleAnalyticsEvent();" ng-href="{{! createSignup() }}"><span  class="lang" key="signup">Signup</span></a>
+                                    </span>
+                                    {% if r_data.get('social_login_google_cl_id') %}
                                         <div id="g_id_onload"
                                             data-client_id="{{ r_data['social_login_google_cl_id'] }}.apps.googleusercontent.com"
                                             data-skip_prompt_cookie="eg_user"
                                             data-callback="handleCredentialResponse">
                                         </div>
-                                        {% end %}
-                                    {% else %}
-                                    <span id="signup_button">
-                                        &nbsp;|&nbsp; <a target="_self" ng-href="{{! createSignup() }}">Signup</a>
-                                    </span>
                                     {% end %}
                                 </div>
                             </div>
@@ -421,7 +417,7 @@
         </div>
         <!--End Alert Box-->
         {% else %}
-            {% if r_data.get('whitelabel_priviledge_client') and r_data.get('social_login_google_cl_id') %}
+            {% if r_data.get('social_login_google_cl_id') %}
             <div id="g_id_onload"
                 data-client_id="{{ r_data['social_login_google_cl_id'] }}.apps.googleusercontent.com"
                 data-skip_prompt_cookie="eg_user"
@@ -609,7 +605,7 @@
                     {% else %}
                         {% if r_data.get('android_main_app_url') %}
                         <div class="info download_app" style="margin-top:30px;">
-                            <a target="_blank" itemprop="url" href="{{ r_data['android_main_app_url'] }}"><img  data-src="{{ static_url('images/google_play.png') }}" class="GoogleApp_Mob_link lozad" data-was-processed="true"></a>
+                            <a target="_blank" itemprop="url" href="{{ r_data['android_main_app_url'] }}"><img  data-src="{{ static_url('images/google_play.png') }}" class="GoogleApp_Mob_link lozad" alt="Google Play" data-was-processed="true"></a>
                         </div>
                         {% end %}
                     {% end %}
@@ -660,7 +656,7 @@
                     {% end %}
                     {% if r_data['show_poweredby'] %}
                     <div class="text-center">
-                        <a href="#"><img class="tst_powered lozad" data-src="{{ static_url('images/pbe.png') }}" /></a>
+                        <a href="#"><img class="tst_powered lozad" data-src="{{ static_url('images/pbe.png') }}" alt="Edugorilla" /></a>
                     </div>
                     {% end %}
                 </div>
@@ -762,6 +758,12 @@
             $("#langSwitcher").show();
         });
 
+    </script>
+    {% end %}
+    <script>
+        getClientFeatureDataForCookie();
+        getClientMetaCookie();
+        removeEmptyFooterSection();
         
         function parseJwt (token) {
             let base64Url = token.split('.')[1];
@@ -813,12 +815,13 @@
             xhttp.send(data);
             // // Request End
         }
-    </script>
-    {% end %}
-    <script>
-        getClientFeatureDataForCookie();
-        getClientMetaCookie();
-        removeEmptyFooterSection();
+
+        function sendGoogleAnalyticsEvent() {
+            if (WHITELABEL_PRIVILEDGE_CLIENT) {
+                ga.getAll()[0].send('event', 'Hyperlink - Signup', 'Click', 'Not a Lead');
+            }
+        }
+        
         // Get cookie
         function getCookieValueByName(cookie_name) {
             // Split cookie string and get all individual name=value pairs in an array

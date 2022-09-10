@@ -21,7 +21,7 @@ const GibbonFaqContainer = () => {
         {
             index: "04",
             question: "Is the ready-made content provided by Gibbon good for my students?",
-            answer: "Gibbon is powered by EduGorilla, one of India’s most prestigious educational portals with the trust of 2 Crore+ students and whose content statistically increases student’s chances of clearing the exam by 14 times. Thus, Gibbon ensures that you are provided with only the best content in the market.",
+            answer: "Gibbon is powered by EduGorilla, one of India’s most prestigious educational portals with the trust of 4 Crores+ students and whose content statistically increases student’s chances of clearing the exam by 14 times. Thus, Gibbon ensures that you are provided with only the best content in the market.",
         },
         {
             index: "05",

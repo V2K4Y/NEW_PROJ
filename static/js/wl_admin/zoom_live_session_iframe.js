@@ -97,7 +97,8 @@ function egHostMeetingAutoRenew() {
     let url = "/wl_admin/live_classes";
     let request_ds = {
         action: 'get_live_class_url',
-        live_class_schedule_id: ZOOM_URL_DS.live_class_schedule_id
+        live_class_schedule_id: ZOOM_URL_DS.live_class_schedule_id,
+        course_id: ZOOM_URL_DS.course_id
     }
     $.post(url, request_ds, function (resp) {
         if (resp.status) {

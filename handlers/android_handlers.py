@@ -451,7 +451,7 @@ class AppFeatureAndFeatureStatus(BaseHandler):
 
 
 class GenericHandler(BaseHandler):
-    async def post(self):
+    async def post(self, version):
         action = self.get_body_argument('action', None)
 
         if action == 'get_about_exam_url':
@@ -586,6 +586,7 @@ class GenericHandler(BaseHandler):
                 return self.write_api_response("", False, "User not logged in")
             live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))
             async with self.settings['pool'].acquire() as connection:
+                # TODO: We have removed the check for now to achieve quick URL sharing. Its will be removed immediately after Vaibhav updates the Android code.
                 # The query is written with much extra "WHERE" arguments than just "ID" because it serves as
                 # an extra security measure from exploits happening by API
                 q = '''
@@ -594,9 +595,9 @@ class GenericHandler(BaseHandler):
                     INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                     LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID
                     INNER JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.ID = SLC.zoom_account_id
-                    WHERE SLC.ID = $1 AND PT.user_id = $2;
+                    WHERE SLC.ID = $1;
                     ''' % self.eg_hosttable_prefix
-                db_result_data = await connection.fetchrow(q, live_class_schedule_id, self.current_user)
+                db_result_data = await connection.fetchrow(q, live_class_schedule_id)
             if db_result_data is None:
                 return self.write_api_response("", False, "Invalid schedule data")
             else:
@@ -815,6 +816,13 @@ class GenericHandler(BaseHandler):
                         WHERE ID = $1;
                         '''
                     await connection.execute(q, video_id)
+
+                    q = '''
+                        INSERT INTO eg_dropbox_video_play_analytics (video_id, origin_wl_id, user_id)
+                        VALUES ($1, $2, $3);
+                        '''
+                    await connection.execute(q, video_id, self.eg_hosttable_prefix, self.current_user)
+
             # Encode information in URL and send back the response
             url_info = {
                 'duration_seconds': db_row_dropbox_data["duration"],
@@ -1000,21 +1008,34 @@ class GenericHandler(BaseHandler):
                     ''' % self.eg_hosttable_prefix
                 db_result_live_class_course_details = await connection.fetch(q, l2_id, self.eg_hosttable_prefix, self.current_user)
 
+                # Version 1 should be removed after pushing the force update.
+                additional_select_q = ""
+                if version == "1":
+                    additional_select_q = ", ((SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $4)) AND SLC.host_explicitly_ended_meeting IS NULL) AS is_schedule_active"
+                    additional_where_q = "AND SLC.meeting_scheduled_date >= NOW()"
+                else:
+                    additional_where_q = " AND ((SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $4)) AND SLC.host_explicitly_ended_meeting IS NULL)"
+
                 q = '''
-                    SELECT SLC.ID, SLC.lecture_name, SLC.course_id, SLC.subject_id, SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.meeting_scheduled_date::TEXT, SLC.duration_minutes, PT.live_class_course_id IS NOT NULL AS live_class_course_purchased,
-                        ((SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $4)) AND SLC.host_explicitly_ended_meeting IS NULL) AS is_schedule_active
+                    SELECT SLC.ID, SLC.lecture_name, SLC.course_id, SLC.subject_id, SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.meeting_scheduled_date::TEXT, SLC.duration_minutes, PT.live_class_course_id IS NOT NULL AS live_class_course_purchased, SLC.is_free IS NOT NULL AS is_free
+                        %s
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                     LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $3
-                    WHERE LCC.l2_id = $1 AND LCC.origin_wl_id = $2 AND SLC.meeting_scheduled_date >= NOW() AND LCC.active
+                    WHERE LCC.l2_id = $1 AND LCC.origin_wl_id = $2 AND LCC.active %s
                     GROUP BY SLC.ID, PT.live_class_course_id
                     ORDER BY SLC.meeting_scheduled_date;
-                    ''' % self.eg_hosttable_prefix
+                    ''' % (additional_select_q, self.eg_hosttable_prefix, additional_where_q)
                 db_result_upcoming_events = await connection.fetch(q, l2_id, self.eg_hosttable_prefix, self.current_user, minimum_allowed_scheduled_time_without_host)
+
+                if version == "1":
+                    upcoming_events_list = [[_["id"], _["subject_id"], _["course_id"], _["lecture_name"], _["zoom_meeting_id"], _["zoom_meeting_password"], _["meeting_scheduled_date"], _["duration_minutes"], _["live_class_course_purchased"], _['is_schedule_active'], _['is_free']] for _ in db_result_upcoming_events]
+                else:
+                    upcoming_events_list = [[_["id"], _["subject_id"], _["course_id"], _["lecture_name"], _["zoom_meeting_id"], _["zoom_meeting_password"], _["meeting_scheduled_date"], _["duration_minutes"], _["live_class_course_purchased"], _['is_free']] for _ in db_result_upcoming_events]
 
             response_ds = {
                 'live_class_course_details': [[_["id"], _["course_name"], _["description"], _['lang_code'], _["course_logo_desktop"], _["course_logo_mobile"], _["curr_price"], _["orig_price"], _["course_start_date"], _["course_end_date"], _["live_class_course_purchased"], _['is_demo_available']] for _ in db_result_live_class_course_details],
-                'upcoming_events': [[_["id"], _["subject_id"], _["course_id"], _["lecture_name"], _["zoom_meeting_id"], _["zoom_meeting_password"], _["meeting_scheduled_date"], _["duration_minutes"], _["live_class_course_purchased"], _['is_schedule_active']] for _ in db_result_upcoming_events]
+                'upcoming_events': upcoming_events_list
             }
             return self.write_api_response(response_ds)
 

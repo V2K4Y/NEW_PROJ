@@ -504,9 +504,34 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         },
         # testhub.tiaedu.in
         214: {
-            'allow_only_owned_packs': False,
-            'exclude_packages': [981, 1018, 3807],     # Client doesn't want mega package exceept one year
-            'package_owned_ranges': None
+            'allow_only_owned_packs': True,
+            'exclude_packages': [],
+            'package_owned_ranges': [            # Client wants packages having 365 days validity only
+                [938, 938], 
+                [940, 940],
+                [942, 942],
+                [944, 944],
+                [946, 946],
+                [948, 948],
+                [950, 950],
+                [952, 952],
+                [954, 954],
+                [956, 956],
+                [958, 958],
+                [960, 960],
+                [962, 962],
+                [964, 964],
+                [966, 966],
+                [968, 968],
+                [970, 970],
+                [972, 972],
+                [974, 974],
+                [979, 979],
+                [982, 982],
+                [1489, 1489],
+                [2159, 2159],
+                [11887, 11888]
+            ]
         },
         # onlinetest.warriorsdefenceacademy.com
         233: {
@@ -875,10 +900,11 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         # ugcnettbr.talentblazer.in
         710 : {
             'allow_only_owned_packs': False,
-            'exclude_packages': [1004, 3807, 1504, 1018],     # Client doesn't want 90 and 180 days packages
+            'exclude_packages': [1004, 3807, 1018],     # Client doesn't want 90 and 180 days packages
             'package_owned_ranges': [
                 # Client need packages with the validity of 30, 90 and 180 days
-                [12357, 12359]
+                [12357, 12359],
+                [1504, 1504]       # Teaching package having 180 days validity
             ]
         },
         # exam.bhushanscience.com
@@ -988,6 +1014,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 [11901, 11924]
             ]
         },
+        # fica.ind.in
+        870 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages
+            ]
+        },
         # classmayfirst.com	
         937 : {
             'allow_only_owned_packs': False,
@@ -1014,10 +1048,34 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         },
         # exampicks.com
         1032 : {
-            'allow_only_owned_packs': False,
+            'allow_only_owned_packs': True,
             'exclude_packages': [],
-            'package_owned_ranges': [
-                *premium_packages
+            'package_owned_ranges': [         # Client wants packages having 365 days validity only
+                [938, 938],
+                [940, 940],
+                [942, 942],
+                [944, 944],
+                [946, 946],
+                [948, 948],
+                [950, 950],
+                [952, 952],
+                [954, 954],
+                [956, 956],
+                [958, 958],
+                [960, 960],
+                [962, 962],
+                [964, 964],
+                [966, 966],
+                [968, 968],
+                [970, 970],
+                [972, 972],
+                [974, 974],
+                [979, 979],
+                [982, 982],
+                [1164, 1164],
+                [1489, 1489],
+                [2159, 2159],
+                [11887, 11887]
             ]
         },
         # manubrain.in
@@ -1092,12 +1150,29 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *all_l2_packages
             ]
         },
+        # learningpointacademy.org.in
+        1186 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *mega_packages,
+                *all_l2_packages
+            ]
+        },
         # funnmath.com
         1198 : {
             'allow_only_owned_packs': False,
             'exclude_packages': [],
             'package_owned_ranges': [
                 *all_l2_packages
+            ]
+        },
+        # centurytest.in
+        1218 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages
             ]
         },
         # oacademy.co.in

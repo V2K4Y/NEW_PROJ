@@ -11,17 +11,21 @@ let TEMP_DROPBOX_UPLOAD_CONFIG = null;
 let LANGUAGE_JSON = null;
 let LCCO_BASE_PRICE = 0;
 
+// Currently we have only allowed this domain selective sharing of URLs because it needs additional configuration at Web server level, which isn't automated till now.
+// Ideally this should be automated as well. With this feature we can directly open the course in Android app using the URLs.
+const ALLOW_COURSE_SHARE_URLS = location.host === 'thevyasa.com';
+
 window.onload = init;
 
 function init() {
-    showScheduleNewClassCard();
-    resetExistingCoursesFilters();
     $.getJSON('/static/json/languages_map.json', function(json_data) {
         let lang_map = {};
         LANGUAGE_JSON = json_data;
         for(let key in json_data) {
             lang_map[key] = json_data[key]['fullname'];
         }
+        resetExistingCoursesFilters();
+        showScheduleNewClassCard();
         updateLanguage(lang_map);
     });
     $("input[name=start_date], input[name=end_date]").prop('min', `${new Date().toISOString().split('T')[0]}`);
@@ -143,11 +147,10 @@ function directGoLive() {
         return;
     }
 
-    let user_batch_id = form_node.find("select[name='user_batch']").val();
     let lecture_name = form_node.find("input[name='lecture_name']").val().trim();
     let recording_enabled = form_node.find("input[name='checkbox_enable_recording']").is(':checked');
     let recording_type = form_node.find("input[name='recording_type']:checked").val();
-    openLiveClass(false, null, user_batch_id, lecture_name, recording_enabled, recording_type);
+    openLiveClass(false, null, null, lecture_name, recording_enabled, recording_type);
 }
 
 function showScreenSharingInstructionsModal() {
@@ -155,21 +158,22 @@ function showScreenSharingInstructionsModal() {
     $('#screen_recording_info_modal').modal("show");
 }
 
-function openScheduledClass(live_class_schedule_id, recording_type) {
+function openScheduledClass(live_class_schedule_id, course_id, recording_type) {
     if (recording_type === 1) {
-        let start_btn_html = `<button class="btn btn-success" type="button" data-dismiss="modal" onclick="openLiveClass(${true}, ${live_class_schedule_id});"> Start </button>`;
+        let start_btn_html = `<button class="btn btn-success" type="button" data-dismiss="modal" onclick="openLiveClass(${true}, ${live_class_schedule_id}, ${course_id});"> Start </button>`;
         $('#screen_recording_info_modal .modal-footer').html(start_btn_html).show();
         $('#screen_recording_info_modal').modal("show");
     } else{
-        openLiveClass(true, live_class_schedule_id);
+        openLiveClass(true, live_class_schedule_id, course_id);
     }
 }
 
-function openLiveClass(opening_prescheduled = false, live_class_schedule_id = null, user_batch_id = null, lecture_name = null, recording_enabled = null, recording_type = null) {
+function openLiveClass(opening_prescheduled = false, live_class_schedule_id = null, course_id =null, lecture_name = null, recording_enabled = null, recording_type = null) {
     // If we are opening pre-scheduled classes, i.e. "opening_prescheduled" is "true", the only key that matters is "live_class_schedule_id"
     // Hence everything else apart from that case is written in "else" block of first "if"
     let request_ds = {
-        action: 'get_live_class_url'
+        action: 'get_live_class_url',
+        course_id: course_id
     }
     if (opening_prescheduled) {
         if (!live_class_schedule_id) {
@@ -180,7 +184,6 @@ function openLiveClass(opening_prescheduled = false, live_class_schedule_id = nu
     } else {
         // All cases coming here implies they are for direct go live scenarios
         request_ds['lecture_name'] = lecture_name;
-        request_ds['user_batch_id'] = user_batch_id;
         if (recording_enabled) {
             // This is an optional argument in back-end, and decision is made according to its presence. Hence we add it conditionally.
             request_ds['recording_enabled'] = 1;
@@ -244,7 +247,6 @@ function scheduleForLaterSubmitBtnHandler(btn_node, course_id, encoded_course_na
     let request_ds = {
         action: 'schedule_new_meeting',
         lecture_name: form_node.find("input[name='lecture_name']").val().trim(),
-        user_batch_id: form_node.find("select[name='user_batch']").val(),
         schedule_date: form_node.find("input[name='schedule_date']").val() + "+0530",
         duration_minutes: form_node.find("input[name='duration_minutes']").val(),
         course_id: course_id
@@ -1204,7 +1206,7 @@ function showAndScheduleLiveClasses(element, course_id, encoded_course_name, pag
                 subject_node.html('').prop('required', false);;
             }
             if (json_data['count'] > 0) {
-                schedule_class_html = getScheduledLiveClassesDataHTML(json_data['scheduled_live_classes_data'], page_id, subjects_data);
+                schedule_class_html = getScheduledLiveClassesDataHTML(json_data['scheduled_live_classes_data'], page_id, course_id, subjects_data);
                 let no_of_pages = Math.ceil(json_data['count'] / json_data['max_row_per_page']);
                 if (no_of_pages > 1) {                                                               // Show pagination only if number of pages is greater than 1
                     let pages_with_pagination = getPaginationArrayWithDots(page_id, no_of_pages);
@@ -1258,7 +1260,7 @@ function showAndScheduleLiveClasses(element, course_id, encoded_course_name, pag
     });
 }
 
-function getScheduledLiveClassesDataHTML(dataset, page_id, subjects_data=null) {
+function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, subjects_data=null) {
     let html = "";
     if (dataset.length > 0) {
         $.each(dataset, function (idx, row) {
@@ -1274,30 +1276,38 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, subjects_data=null) {
                 7: is_schedule_active
                 8: user_name
                 9: subject_id
+                10: is_free
             `
-            let html_recording_and_delete_button = "";
-            let schedule_action_btn = "";
+            let html_btn_recording_and_delete = "", html_btn_schedule_action = "", html_btn_share_url = "";
             if (row[6]) {
                 // Control here implies that this schedule had recording option enabled
                 if (row[5]) {
                     // Control here implies that there is already a recording available for this class
-                    html_recording_and_delete_button = `
+                    html_btn_recording_and_delete = `
                         &nbsp;&nbsp;<i class="fa fa-lg fa-play-circle" style="cursor: pointer; font-weight: bold; color: #2196f3" data-toggle="tooltip" data-original-title="Play recorded video" onclick="playLiveClassRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')"></i>
                         &nbsp;&nbsp;<i class="fa fa-lg fa-trash-o" style="cursor: pointer; font-weight: bold; color: #ff0000" data-toggle="tooltip" data-original-title="Delete recorded video" onclick="deleteRecordedVideo($(this), ${row[0]})"></i>`;
                 } else {
                     // We will only show red dot in HTML, for classes which have not expired. Otherwise it can confuse users that a live class is going on.
                     if (row[7]) {
-                        html_recording_and_delete_button = `&nbsp;&nbsp;<i class="fa fa-circle" style="font-weight: bold; color: red" data-toggle="tooltip" data-original-title="Recording is enabled for this schedule"></i>`;
+                        html_btn_recording_and_delete = `&nbsp;&nbsp;<i class="fa fa-circle" style="font-weight: bold; color: red" data-toggle="tooltip" data-original-title="Recording is enabled for this schedule"></i>`;
                     }
                 }
             }
             if (row[7]) {
-                schedule_action_btn = `
-                    <button class="btn btn-sm btn-primary" type="button" onclick="openScheduledClass(${row[0]})">
+                // Control here implies that class isn't over
+                html_btn_schedule_action = `
+                    <button class="btn btn-sm btn-primary" type="button" onclick="openScheduledClass(${row[0]}, ${course_id})">
                         <i class="fa fa-dot-circle-o"></i> <span>Start Now</span>
-                    </button>`
+                    </button>`;
+                // If share URL is allowed for the client, then we show it. Also this button should be visible only as long as class isn't over.
+                if(ALLOW_COURSE_SHARE_URLS) {
+                    html_btn_share_url = `
+                    <button class="btn btn-sm btn-success" type="button" onclick="copyCourseShareURLOrLiveClassShareUrl(null, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Copy live class share URL">
+                        <i class="fa fa-share-alt"></i>
+                    </button>`;
+                }
             } else {
-                schedule_action_btn = `
+                html_btn_schedule_action = `
                     <button class="btn btn-sm btn-success" type="button" onclick="getAttendeeStudentData(${row[0]}, '${row[1]}')">
                         <i class="fa fa-users"></i> <span>Attendees Details</span>
                     </button>`
@@ -1306,19 +1316,18 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, subjects_data=null) {
                 <tr>
                     <td>${idx + 1 + (page_id - 1) * 20}</td>
                     <td style="padding-top:25px;">
-                        <b>${row[1]}</b><span>${html_recording_and_delete_button}</span>
+                        <b>${row[1]}</b><span>${html_btn_recording_and_delete}</span>
                         <p>(${row[8]})</p>
                     </td>
                     <td>${row[9] ? subjects_data[row[9]][0] + '<br> (' + subjects_data[row[9]][1] + ')' : '-'}</td>
                     <td>${showFormattedDate(row[2], true)}</td>
                     <td>${row[3] ? row[3] + (" minute" + (row[3] <= 1 ? "" : "s")) : '-'}</td>
+                    <td><input type="checkbox" value="1" ${row[10] ? "checked" : ""} onclick="changeLiveClassStatusToPaidOrFree(this, ${row[0]}, ${course_id}, '${row[9]}')"></td>
                     <td>
                         <div>${showFormattedDate(row[4])}</div>
                         <div class="small text-muted">${getTimeDifference(row[4])}</div>
                     </td>
-                    <td>
-                        ${schedule_action_btn}
-                    </td>
+                    <td>${html_btn_schedule_action}${html_btn_share_url}</td>
                 </tr>`
         });
         html = `
@@ -1330,6 +1339,7 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, subjects_data=null) {
                         <th>Subject (Teacher)</th>
                         <th>Start Date</th>
                         <th>Duration</th>
+                        <th>Is Free</th>
                         <th>Date Created</th>
                         <th>Actions</th>
                     </tr>
@@ -1380,6 +1390,40 @@ function getPaginationHTML(total_entries, max_entries_per_page, current_selected
         </div>`;
     }
     return html_pagiation;
+}
+
+ function changeLiveClassStatusToPaidOrFree(element, schedule_id, course_id, subject_id) {
+    let current_live_class_status = element.checked;
+    if (confirm(`Do you really want to change status to ${current_live_class_status ? "Free" : "Paid"} ?`)){
+        $(element).prop('disabled', true);
+        let url = "/wl_admin/live_classes";
+        let request_ds = {
+            "action": "change_live_class_schedule_free_status",
+            "live_class_schedule_id": schedule_id,
+            'course_id': course_id
+        };
+        if (current_live_class_status) {
+            request_ds["updated_live_class_status"] = current_live_class_status;
+        }
+        if (subject_id !== 'null') {
+            request_ds["subject_id"] = subject_id;
+        }
+        $.post(url, request_ds, function(resp) {
+            if (resp.status) {
+                alert("Successfully Updated");
+            } else {
+                alert(resp.msg);
+                $(element).prop('checked', !current_live_class_status);
+            }
+        }).fail(function() {
+            alert("Server side error");
+            $(element).prop('checked', !current_live_class_status);
+        }).always(function() {
+            $(element).prop('disabled', false);
+        });
+    } else {
+        $(element).prop('checked', !current_live_class_status);
+    }
 }
 
 function editSelectedCourseDetails(course_id) {
@@ -1524,6 +1568,20 @@ function updateLanguage(lang_map) {
         select_option_html += `<option value="${key}">${lang_map[key]}</option>`;
     }
     $("select[name=lang_code]").html(select_option_html);
+}
+
+function copyCourseShareURLOrLiveClassShareUrl(course_id, live_class_schedule_id) {
+    if (course_id !== null) {
+        let data = {"act_code": 1, "act_data": course_id}
+        let share_url = window.origin + `/static/media/appx_dl.html?digest=${btoa(JSON.stringify(data))}`;
+        navigator.clipboard.writeText(share_url);
+        generateAlert(true, "Course share URL copied to clipboard.");
+    } else if (live_class_schedule_id !== null) {
+        let data = {"act_code": 2, "act_data": live_class_schedule_id}
+        let share_url = window.origin + `/static/media/appx_dl.html?digest=${btoa(JSON.stringify(data))}`;
+        navigator.clipboard.writeText(share_url);
+        generateAlert(true, "Live class share URL copied to clipboard.");
+    }
 }
 
 //############################## EVENT LISTENER FUNCTIONS #############################################

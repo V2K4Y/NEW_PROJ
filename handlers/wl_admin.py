@@ -6060,6 +6060,106 @@ class ajaxCurrentAffairs(BaseHandler):
             self.write_api_response(1)
 
 
+class ajaxDailyNews(BaseHandler):
+    @userLevel6
+    async def get(self):
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("wl_admin/customize_website/create_daily_news.html", rdata = self.eg_hosttable_meta)
+
+        if action == 'get_daily_news':
+            from_date = self.get_argument('from_date', None)
+            to_date = self.get_argument('to_date', None)
+            page = int(self.get_argument('page'))
+            optional_q, optional_q_args = [], []
+            # CASE: Date
+            if from_date:
+                q = 'date_created >= $%s' % str(len(optional_q)+2)
+                from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
+                optional_q.append(q); optional_q_args.append(from_date)
+            if to_date:
+                q = 'date_created <= $%s' % str(len(optional_q)+2)
+                to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
+                optional_q.append(q); optional_q_args.append(to_date)
+            max_rows = 20
+            offset = (page - 1) * max_rows
+            optional_q = 'AND %s' % ' AND '.join(optional_q) if optional_q else ''
+            response_ds = {}
+            async with self.settings['pool'].acquire() as connection:
+                q = """
+                    SELECT id, title, content, image, date_created::TEXT, COUNT(1) OVER() AS total_count
+                    FROM eg_current_news WHERE origin_wl_id = $1 
+                    %s
+                    ORDER BY date_created DESC, id DESC
+                    LIMIT %s OFFSET %s;
+                    """ % (optional_q, max_rows, offset)
+                res = await connection.fetch(q, self.eg_hosttable_prefix, *optional_q_args)
+                if page == 1:
+                    q = '''
+                        SELECT meta_value 
+                        FROM eg_whitelabel_client_features 
+                        WHERE client_id = $1 AND meta_key = $2;
+                        '''
+                    daily_news_preference = await connection.fetchval(q, self.eg_hosttable_prefix, 'daily_news_preference')
+                    response_ds['preference'] = daily_news_preference
+            response_ds["info"] = [[ _['id'],  _['title'], _['content'], _['image'], _['date_created']] for _ in res]
+            response_ds['count'] = res[0]['total_count'] if res else 0
+            return self.write_api_response(response_ds)
+
+    @userLevel6
+    async def post(self):
+        action = self.get_argument('action', None)
+        if action is None:
+            news_title = self.get_body_argument('news_title')
+            news_desc = self.get_body_argument('news_desc')
+            news_id = self.get_body_argument('news_id')
+            news_thumbnail_url = None
+            if news_id:
+                news_id = int(news_id)
+                news_thumbnail_url = self.get_body_argument('news_thumbnail_url')
+            news_thumbnail = self.request.files.get("news_thumbnail")
+            if news_thumbnail is not None:
+                news_thumbnail_url = saveImageFileUsingFileHandle('current_news', self.eg_hosttable_prefix, news_thumbnail[0])
+
+            # Insert Daily news data and if editing is preformed then update the data
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    if news_id:
+                        q = '''
+                            UPDATE eg_current_news
+                            SET title = $1, content = $2, image = $3
+                            WHERE origin_wl_id = $4 AND ID = $5;
+                            '''
+                        await connection.execute(q, news_title, news_desc, news_thumbnail_url, self.eg_hosttable_prefix, news_id)
+                    else:
+                        q = '''
+                            INSERT INTO eg_current_news(title, content, image, origin_wl_id)
+                            VALUES($1, $2, $3, $4);
+                            '''
+                        await connection.execute(q, news_title, news_desc, news_thumbnail_url, self.eg_hosttable_prefix)
+            return self.write_api_response(1)
+            
+        elif action == 'set_daily_news_preference':
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        INSERT INTO eg_whitelabel_client_features(client_id, meta_key, meta_value)
+                        VALUES($1, $2, $3)
+                        ON CONFLICT(client_id, meta_key) 
+                        DO UPDATE SET meta_value = $3;
+                        '''
+                    await connection.execute(q, self.eg_hosttable_prefix, "daily_news_preference", self.get_body_argument('preference'))
+            return self.write_api_response(1)
+        
+        elif action == 'delete_news':
+            news_id = int(self.get_body_argument('news_id'))
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "DELETE FROM eg_current_news WHERE ID = $1 AND origin_wl_id = $2;"
+                    await connection.execute(q, news_id, self.eg_hosttable_prefix)
+            return self.write_api_response(1)
+
+
 class ajaxUpdateSiteInfo(BaseHandler):
     @userLevel5
     async def get(self):
@@ -6176,6 +6276,7 @@ class ajaxUpdateSiteInfo(BaseHandler):
                         """
                     await connection.executemany(q, data)
             await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
+            self.clear_cookie(name="client_features_status", domain=self.eg_hosttable_meta['cookie_domain'], path="/")
             return self.write("1")
 
         elif action == 'test_email_service':
@@ -9076,7 +9177,19 @@ class TestSeriesPrintKit(BaseHandler):
 class SingleTestReport(BaseHandler):
     @userLevel7
     async def get(self):
-        return self.render('wl_admin/single_test_result.html',  rdata=self.eg_hosttable_meta)
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render('wl_admin/single_test_result.html',  rdata=self.eg_hosttable_meta)
+
+        if action == 'get_global_ranking_preference':
+            async with self.settings['pool'].acquire() as connection:
+                # Check if global ranking is enabled
+                q = '''
+                    SELECT meta_value FROM eg_whitelabel_client_features
+                    WHERE meta_key = $1 AND client_id = $2;
+                    '''
+                global_ranking_preference = await connection.fetchval(q, 'ft_allow_global_ranking', self.eg_hosttable_prefix)
+                return self.write_api_response(global_ranking_preference)
 
     @userLevel7
     async def post(self):
@@ -9129,7 +9242,26 @@ class SingleTestReport(BaseHandler):
                 response_ds['college_names'] = college_names
 
             return self.write_api_response(response_ds)
-
+        
+        if action == 'insert_global_ranking_preference':
+            status = int(self.get_body_argument('status'))
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    if status:
+                        q = '''
+                            INSERT INTO eg_whitelabel_client_features
+                            (meta_key, meta_value, client_id)
+                            VALUES ($1, $2, $3);
+                            '''
+                        await connection.execute(q, 'ft_allow_global_ranking', '1', self.eg_hosttable_prefix)
+                        return self.write_api_response(1)
+                    else:
+                        q = '''
+                            DELETE FROM eg_whitelabel_client_features
+                            WHERE meta_key = $1 AND client_id = $2;
+                            '''
+                        await connection.execute(q, 'ft_allow_global_ranking', self.eg_hosttable_prefix)
+                        return self.write_api_response(1)
 
 class DiscountCoupons(BaseHandler):
     def initialize(self):
@@ -9894,7 +10026,7 @@ class LiveClasses(BaseHandler):
             }
             return jwt.encode(payload, api_secret, algorithm="HS256").decode("utf-8")
 
-        async def assaignZoomAccountToScheduleAndGetMeetingDetails(schedule_id, user_batch_id=None, lecture_name=None, recording_enabled=None, recording_type=None, is_android=False):
+        async def assaignZoomAccountToScheduleAndGetMeetingDetails(schedule_id, course_id, lecture_name=None, recording_enabled=None, recording_type=None, is_android=False):
             '''
             • The function's main idea is to  assaign zoom account to an existing schedule and return meeting details in a fixed format.
               While assigning a zoom account it does below checks:
@@ -9904,7 +10036,7 @@ class LiveClasses(BaseHandler):
                    The importance of this check is to ensure that new zoom account cannot be assigned to an old schedule which has no relevance.
                    Hence it creates a constraint that zoom account can be scheduled to only currently allowed schedules or upcoming schedules.
 
-            • When the argument "schedule_id" is None, then a new schedule is created in table "eg_zoom_scheduled_live_classes" based on the values passed in other arguments "user_batch_id", "lecture_name" and "recording_enabled".
+            • When the argument "schedule_id" is None, then a new schedule is created in table "eg_zoom_scheduled_live_classes" based on the values passed in other arguments "lecture_name" and "recording_enabled".
               In other cases, when "schedule_id" is not None, then we dont need any other data to be passed to this function. This design is inherent to the function.
 
             • In some case, when "schedule_id" is not None, and zoom account has already been assaigned then we directly return meeting details.
@@ -9971,6 +10103,7 @@ class LiveClasses(BaseHandler):
 
                         meeting_details = {
                             'schedule_id': schedule_id,
+                            'course_id': course_id,
                             'meeting_id': db_result_zoom_assigned_schedule_details['zoom_meeting_id'],
                             'password': db_result_zoom_assigned_schedule_details['zoom_meeting_password'],
                             'host_email': db_result_zoom_assigned_schedule_details['zoom_meeting_host_email'],
@@ -9978,7 +10111,6 @@ class LiveClasses(BaseHandler):
                             'recording_enabled': db_result_zoom_assigned_schedule_details['recording_enabled'],
                             'recording_type': db_result_zoom_assigned_schedule_details['recording_type'],
                             'lecture_name': db_result_zoom_assigned_schedule_details['lecture_name'],
-                            'user_batch_id': db_result_zoom_assigned_schedule_details['user_group_id'],
                             'zoom_account_email': db_result_zoom_assigned_schedule_details['zoom_account_email'],
                             'zoom_account_password': db_result_zoom_assigned_schedule_details['zoom_account_password'],
                             'zoom_jwt_api_key': db_result_zoom_assigned_schedule_details['zoom_jwt_api_key'],
@@ -10026,19 +10158,19 @@ class LiveClasses(BaseHandler):
                     # STEP 2: Get details of the schedule in order to pass genuine values to Zoom API as it will get reflected in host's browser, and attendees android apps.
                     if schedule_id is None:
                         # Control coming here implies that its a direct go live case
-                        if user_batch_id is None or not lecture_name:
-                            msg = "For direct go live cases, it is mandatory to pass user_batch and lecture_name"
+                        if not lecture_name:
+                            msg = "For direct go live cases, it is mandatory to pass lecture_name"
                             return False, msg, None
                         meeting_schedule_date = getCurrentTime()
                         q = '''
-                            INSERT INTO eg_zoom_scheduled_live_classes(origin_wl_id, scheduler_user_id, user_group_id, lecture_name, meeting_scheduled_date, recording_enabled, recording_type)
+                            INSERT INTO eg_zoom_scheduled_live_classes(origin_wl_id, scheduler_user_id, course_id, lecture_name, meeting_scheduled_date, recording_enabled, recording_type)
                             VALUES($1, $2, $3, $4, $5, $6, $7)
                             RETURNING ID;
                             '''
-                        schedule_id = await connection.fetchval(q, self.eg_hosttable_prefix, self.current_user, user_batch_id, lecture_name, meeting_schedule_date, recording_enabled, recording_type)
+                        schedule_id = await connection.fetchval(q, self.eg_hosttable_prefix, self.current_user, course_id, lecture_name, meeting_schedule_date, recording_enabled, recording_type)
                         # The DS of "db_result_schedule_details" has to be of same form as returned by DB query for case when "schedule_id" is not None, just few lines below.
                         db_result_schedule_details = {
-                            'user_batch_id': user_batch_id,
+                            'course_id': course_id,
                             'lecture_name': lecture_name,
                             'meeting_scheduled_date': meeting_schedule_date,
                             'duration_minutes': None,
@@ -10047,7 +10179,7 @@ class LiveClasses(BaseHandler):
                         }
                     else:
                         q = '''
-                            SELECT SLC.user_group_id AS user_batch_id, SLC.lecture_name, SLC.meeting_scheduled_date, SLC.duration_minutes, SLC.recording_enabled, SLC.recording_type::INTEGER
+                            SELECT SLC.course_id AS course_id, SLC.lecture_name, SLC.meeting_scheduled_date, SLC.duration_minutes, SLC.recording_enabled, SLC.recording_type::INTEGER
                             FROM eg_zoom_scheduled_live_classes AS SLC
                             INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                             WHERE SLC.ID = $1 AND LCC.origin_wl_id = $2;
@@ -10124,7 +10256,7 @@ class LiveClasses(BaseHandler):
                 'recording_enabled': db_result_schedule_details['recording_enabled'],
                 'recording_type': db_result_schedule_details['recording_type'],
                 'lecture_name': db_result_schedule_details['lecture_name'],
-                'user_batch_id': db_result_schedule_details['user_batch_id'],
+                'course_id': db_result_schedule_details['course_id'],
                 'zoom_account_email': db_result_zoom_account['zoom_account_email'],
                 'zoom_account_password': db_result_zoom_account['zoom_account_password'],
                 'zoom_jwt_api_key': db_result_zoom_account['zoom_jwt_api_key'],
@@ -10143,16 +10275,16 @@ class LiveClasses(BaseHandler):
 
             return True, None, meeting_details
 
-        async def sendNotificationToClassroom(pool, classroom_id, notification_title, notification_body, eg_activity_code, extra_data=dict()):
+        async def sendNotificationToClassroom(pool, live_class_course_id, notification_title, notification_body, eg_activity_code, extra_data=dict()):
             async with pool.acquire() as connection:
                 q = '''
                     SELECT ISKM.server_key AS fcm_server_key, FTM.fcm_token AS user_fcm_token
-                    FROM eg_%s_group_user_map AS GUM
-                    INNER JOIN eg_%s_user_fcm_token_mapping AS FTM ON FTM.user_id = GUM.user_id
+                    FROM eg_%s_payment_transactions AS PT
+                    INNER JOIN eg_%s_user_fcm_token_mapping AS FTM ON FTM.user_id = PT.user_id
                     INNER JOIN eg_fcm_project_id_server_key_mapping AS ISKM ON ISKM.fcm_project_id = FTM.fcm_project_id
-                    WHERE GUM.user_group_id = $1;
+                    WHERE PT.live_class_course_id = $1;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                db_result_data = await connection.fetch(q, classroom_id)
+                db_result_data = await connection.fetch(q, live_class_course_id)
 
             fcm_send_url = "https://fcm.googleapis.com/fcm/send"
             async with aiohttp.ClientSession() as session:
@@ -10186,10 +10318,12 @@ class LiveClasses(BaseHandler):
 
         if action == "get_live_class_url":
             '''
-            This action can accept maximum 3 body arguments: live_class_schedule_id, user_batch_id, lecture_name
-                • When "live_class_schedule_id" is available, it implies that we are openeing an existing scghedule and we don't expect arguments "user_batch_id", "lecture_name" and "recording_enabled"
-                • When "live_class_schedule_id" is not available it implies that we are directly going live, and therefore we look forward to arguments "user_batch_id", "lecture_name" and "recording_enabled"
+            This action can accept maximum 3 body arguments: live_class_schedule_id, course_id, lecture_name
+                • When "live_class_schedule_id" is available, it implies that we are openeing an existing scghedule and we don't expect arguments "lecture_name" and "recording_enabled"
+                • When "live_class_schedule_id" is not available it implies that we are directly going live, and therefore we look forward to arguments "lecture_name" and "recording_enabled"
             '''
+            course_id = self.get_body_argument("course_id", None)
+            course_id = int(course_id) if course_id else None
             live_class_schedule_id = self.get_body_argument("live_class_schedule_id", None)
             live_class_schedule_id = int(live_class_schedule_id) if live_class_schedule_id else None
             '''
@@ -10206,21 +10340,19 @@ class LiveClasses(BaseHandler):
             if live_class_schedule_id is None:
                 # Control here implies that we are directly going live
                 lecture_name = self.get_body_argument("lecture_name")
-                user_batch_id = self.get_body_argument("user_batch_id", None)
                 recording_enabled = self.get_body_argument("recording_enabled", None)
                 recording_type = self.get_body_argument("recording_type", None)
 
                 # Format procured data
                 recording_enabled = True if recording_enabled is not None else None
                 recording_type = int(recording_type) if recording_type is not None else None
-                user_batch_id = int(user_batch_id) if user_batch_id is not None else None
 
                 # Get live class URL
-                status, error_msg, meeting_details = await assaignZoomAccountToScheduleAndGetMeetingDetails(None, user_batch_id, lecture_name, recording_enabled, recording_type, is_android)
+                status, error_msg, meeting_details = await assaignZoomAccountToScheduleAndGetMeetingDetails(None, course_id, lecture_name, recording_enabled, recording_type, is_android)
                 if not status:
                     return self.write_api_response("", False, error_msg)
             else:
-                status, error_msg, meeting_details = await assaignZoomAccountToScheduleAndGetMeetingDetails(live_class_schedule_id, is_android=is_android)
+                status, error_msg, meeting_details = await assaignZoomAccountToScheduleAndGetMeetingDetails(live_class_schedule_id, course_id, is_android=is_android)
                 if not status:
                     return self.write_api_response("", False, error_msg)
 
@@ -10236,6 +10368,7 @@ class LiveClasses(BaseHandler):
                     'zoom_meeting_password': meeting_details['password'],
                     'zoom_start_url': meeting_details['start_url'],
                     'live_class_schedule_id': meeting_details['schedule_id'],
+                    'course_id': meeting_details['course_id'],
                     'lecture_name': meeting_details['lecture_name'],
                     'recording_enabled': meeting_details['recording_enabled'],
                     'recording_type': meeting_details['recording_type'],
@@ -10260,7 +10393,7 @@ class LiveClasses(BaseHandler):
                 notification_body = "Your class is live. Click to join now."
                 await sendNotificationToClassroom(
                     self.settings['pool'],
-                    meeting_details['user_batch_id'],
+                    course_id,
                     notification_title,
                     notification_body,
                     "2",
@@ -10277,7 +10410,6 @@ class LiveClasses(BaseHandler):
 
         elif action == "schedule_new_meeting":
             lecture_name = self.get_body_argument("lecture_name")
-            user_batch_id = self.get_body_argument("user_batch_id", None)
             schedule_date = self.get_body_argument("schedule_date")
             duration_minutes = self.get_body_argument("duration_minutes")
             recording_enabled = self.get_body_argument("recording_enabled", None)
@@ -10287,7 +10419,6 @@ class LiveClasses(BaseHandler):
 
             # Format procured data
             schedule_date = datetime.strptime(schedule_date, "%Y-%m-%dT%H:%M%z")
-            user_batch_id = int(user_batch_id) if user_batch_id else None
             duration_minutes = int(duration_minutes) if duration_minutes else None
             recording_enabled = True if recording_enabled is not None else None
             recording_type = int(recording_type) if recording_type is not None else None
@@ -10296,16 +10427,16 @@ class LiveClasses(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        INSERT INTO eg_zoom_scheduled_live_classes(scheduler_user_id, user_group_id, lecture_name, meeting_scheduled_date, duration_minutes, recording_enabled, recording_type, course_id, subject_id)
-                        VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9);
+                        INSERT INTO eg_zoom_scheduled_live_classes(scheduler_user_id, lecture_name, meeting_scheduled_date, duration_minutes, recording_enabled, recording_type, course_id, subject_id)
+                        VALUES($1, $2, $3, $4, $5, $6, $7, $8);
                         '''
-                    await connection.execute(q, self.current_user, user_batch_id, lecture_name, schedule_date, duration_minutes, recording_enabled, recording_type, course_id, subject_id)
+                    await connection.execute(q, self.current_user, lecture_name, schedule_date, duration_minutes, recording_enabled, recording_type, course_id, subject_id)
 
             # Send notification to users in background
             async def slave():
                 notification_title = "📢 Your Class Scheduled: %s" % lecture_name
                 notification_body = "📅 Date: %s\n⏰ Duration: %s minute%s" % (schedule_date.strftime("%d %b, %I:%M %p"), duration_minutes, "s" if duration_minutes > 1 else "")
-                await sendNotificationToClassroom(self.settings['pool'], user_batch_id, notification_title, notification_body, "1")
+                await sendNotificationToClassroom(self.settings['pool'], course_id, notification_title, notification_body, "1")
             asyncio.ensure_future(slave())
 
             # Return API response
@@ -10341,7 +10472,7 @@ class LiveClasses(BaseHandler):
 
                 # Get scheduled classes data
                 q = '''
-                    SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT, SLC.date_created::TEXT, EU.user_name, SLC.subject_id,
+                    SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT, SLC.date_created::TEXT, EU.user_name, SLC.subject_id, SLC.is_free,
                         ((SLC.zoom_account_id IS NOT NULL OR (SLC.zoom_account_id IS NULL AND SLC.meeting_scheduled_date >= $2)) AND SLC.host_explicitly_ended_meeting IS NULL) AS is_schedule_active,
                         SLC.duration_minutes, SLC.recording_enabled, SLC.dropbox_recorded_video_id IS NOT NULL AS dropbox_video_available, COUNT(1) OVER() AS total_row_count
                     FROM eg_zoom_scheduled_live_classes AS SLC
@@ -10370,7 +10501,8 @@ class LiveClasses(BaseHandler):
                         _['recording_enabled'],
                         _['is_schedule_active'],
                         _['user_name'],
-                        _['subject_id']
+                        _['subject_id'],
+                        _['is_free']
                     ] for _ in db_result_scheduled_classes
                 ]
             }
@@ -10939,6 +11071,36 @@ class LiveClasses(BaseHandler):
                     'temp_link': resp_json['link']
                 }
                 return self.write_api_response(response_ds)
+
+        elif action == 'change_live_class_schedule_free_status':
+            live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))
+            course_id = int(self.get_body_argument('course_id'))
+            subject_id = self.get_body_argument('subject_id', None)
+            updated_live_class_status = self.get_body_argument('updated_live_class_status', None)
+
+            async with self.settings['pool'].acquire() as connection:
+                # Checking if course is owned by the client.
+                q = "SELECT COUNT(1) FROM eg_live_class_courses WHERE ID = $1 AND origin_wl_id = $2;"
+                course_owned_by_domain = (await connection.fetchval(q, course_id, self.eg_hosttable_prefix)) == 1
+                if not course_owned_by_domain:
+                    return self.write_api_response("", False, "Updation not allowed as this course is not owned by you.")
+
+                max_allowed_classes = 2    # Number classes allowed to mark free in per course.
+                if updated_live_class_status is not None:
+                    updated_live_class_status = updated_live_class_status == 'true'
+                    q = '''
+                        SELECT COUNT(1)
+                        FROM eg_zoom_scheduled_live_classes
+                        WHERE course_id = $1 AND is_free;
+                        '''
+                    classes_allowed_in_course_or_subject = (await connection.fetchval(q, course_id))
+                    if classes_allowed_in_course_or_subject >= max_allowed_classes:
+                        return self.write_api_response("", False, "Maximum %s classes are allowed to mark free in a course." % max_allowed_classes)
+
+                async with connection.transaction():
+                    q = "UPDATE eg_zoom_scheduled_live_classes SET is_free = $1 WHERE ID = $2;"
+                    await connection.execute(q, updated_live_class_status, live_class_schedule_id)
+            return self.write_api_response(1)
 
         else:
             return self.write_api_response("", False, "Invalid action")
@@ -11834,15 +11996,25 @@ class VideoCoursePackages(BaseHandler):
                 data = {
                     "path": db_row_dropbox_data['dropbox_video_path']
                 }
-                resp = await session.post(url, json=data, headers=req_headers)
-                resp_json = await resp.json()
+                async with session.post(url, json=data, headers=req_headers) as resp:
+                    if resp.status != 200:
+                        return self.write_api_response("", False, "Error in getting video URL.")
+                    resp_json = await resp.json()
 
-                response_ds = {
-                    'duration_seconds': db_row_dropbox_data['duration'],
-                    'container_format': db_row_dropbox_data['dropbox_video_path'].rsplit(".", 1)[1],
-                    'temp_link': resp_json['link']
-                }
-                return self.write_api_response(response_ds)
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        INSERT INTO eg_dropbox_video_play_analytics (video_id, origin_wl_id, user_id)
+                        VALUES ($1, $2, $3);
+                        '''
+                    await connection.execute(q, video_id, self.eg_hosttable_prefix, self.current_user)
+
+            response_ds = {
+                'duration_seconds': db_row_dropbox_data['duration'],
+                'container_format': db_row_dropbox_data['dropbox_video_path'].rsplit(".", 1)[1],
+                'temp_link': resp_json['link']
+            }
+            return self.write_api_response(response_ds)
 
         elif action == 'get_temp_dropbox_upload_config':
             async with self.settings['pool'].acquire() as connection:
@@ -12262,6 +12434,10 @@ class VideoCoursePackages(BaseHandler):
                             '''
                             q = "DELETE FROM eg_video_course_and_video_mapping WHERE video_id = ANY($1::INT[]) OR course_id = $2;"
                             await connection.execute(q, delete_video_ids_from_dropbox, delete_course_id)
+
+                            # Deleting videos from analytics table
+                            q = "DELETE FROM eg_dropbox_video_play_analytics WHERE video_id = ANY($1::INT[]) AND origin_wl_id = $2;"
+                            await connection.execute(q, delete_video_ids_from_dropbox, self.eg_hosttable_prefix)
                         else:
                             # Here if the use selected to skip deleting from other course, we should limit the query to only current course.
                             # In the other case we can delete directly using "video_id". Also its ok that its not covered in the course delettion query covered in above "if".
@@ -12271,6 +12447,10 @@ class VideoCoursePackages(BaseHandler):
                             else:
                                 q = "DELETE FROM eg_video_course_and_video_mapping WHERE video_id = $1;"
                                 await connection.execute(q, no_course_deletion_only_selected_video_id_to_delete)
+
+                            # Deleting video from analytics table
+                            q = "DELETE FROM eg_dropbox_video_play_analytics WHERE video_id = $1 AND origin_wl_id = $2;"
+                            await connection.execute(q, no_course_deletion_only_selected_video_id_to_delete, self.eg_hosttable_prefix)
 
                         # In the below query we can directly reference using "delete_video_ids_from_dropbox"
                         q = '''
@@ -12653,6 +12833,27 @@ class VideoCoursePackages(BaseHandler):
                     await connection.execute(q, visibility_status, video_id)
 
             return self.write_api_response(1)
+
+        elif action == "get_video_play_analytics":
+            video_id = int(self.get_body_argument('video_id'))
+            analytics_data = list()
+            async with self.settings['pool'].acquire() as connection:
+                # Check if the course id is owned by the user. This is important from the API security point of view.
+                q = "SELECT COUNT(1) FROM eg_video_courses_dropbox_videos WHERE ID = $1 AND origin_wl_id = $2;"
+                course_owned_by_domain = (await connection.fetchval(q, video_id, self.eg_hosttable_prefix)) == 1
+                if not course_owned_by_domain:
+                    return self.write_api_response("", False, "Not allowed to show as this video is not owned by you.")
+                q = '''
+                    SELECT EU.user_name, EU.user_email, COUNT(1) AS play_count
+                    FROM eg_dropbox_video_play_analytics AS DVPA
+                    INNER JOIN eg_%s_users AS EU ON EU.ID = DVPA.user_id
+                    WHERE DVPA.video_id = $1 AND DVPA.origin_wl_id = $2
+                    GROUP BY EU.user_name, EU.user_email;
+                    ''' % self.eg_hosttable_prefix
+                db_result_video_play_analytics = await connection.fetch(q, video_id, self.eg_hosttable_prefix)
+            if db_result_video_play_analytics is not None:
+                analytics_data = [[_['user_name'], _['user_email'], _['play_count']] for _ in db_result_video_play_analytics]
+            return self.write_api_response(analytics_data)
 
         else:
             return self.write_api_response("", False, "Invalid action")

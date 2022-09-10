@@ -65,7 +65,8 @@ WHITELABEL_CLIENT_MEDIA_TYPES_FOLDER_NAME_MAPPING = {
     'video_course_images': 'video_course_images',
     'dropbox_course_ebook': 'dropbox_uploaded_ebook',
     'ebook_course_images': 'ebook_course_images',
-    'live_class_course_images': 'live_class_course_images'
+    'live_class_course_images': 'live_class_course_images',
+    'current_news': 'current_news'
 }
 
 def getDropboxAppsBasePaths():
@@ -1100,7 +1101,7 @@ def getDateUnitUsingDaysgap(days_gap, daterange_timestamp):
     return 'hour'
 
 
-async def insertNewUserInDB(self, user_name, user_email, password, user_phone, xda_device_ids_ds, user_ip_address, dont_hash_password=False, skip_phone_password=False, phone_verified=False, custom_fields_data=None):
+async def insertNewUserInDB(self, user_name, user_email, password, user_phone, xda_device_ids_ds, user_ip_address, dont_hash_password=False, skip_phone_password=False, phone_verified=False, custom_fields_data=None, send_password_via_mail_after_social_signup=False):
     '''
     Standard function used to insert a new user in database and return back the newly created entry.
     Also in situations of social-signin when "user_phone" is not known before-hand.
@@ -1170,6 +1171,12 @@ async def insertNewUserInDB(self, user_name, user_email, password, user_phone, x
             await connection.executemany(q, user_meta_key_value_list)
             if referrer_code:
                 await allotCouponsByReferralCode(self, connection, custom_fields_data['referrer_code'], new_user_data['id'])
+    if send_password_via_mail_after_social_signup:                      # In case of social sign up send a notification to let the users know their password via mail
+        userdetails_ds = {
+            'user_id': new_user_data['id'],
+            'user_password': password
+        }
+        await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, "RESET_PASSWORD", "USER", userdetails_ds)
     return new_user_data
 
 
