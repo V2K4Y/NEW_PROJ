@@ -2209,12 +2209,6 @@ Optional key added in table:
         Used to save the URL of sitemap page.
     • show_whatsapp_contact
         Used to show whatsapp chat in nav bar instead of standard calling.
-    • current_affair_preference
-        Used to save client preference to show current affair content in client portal.
-        values are:
-        0 : Show priviledge client's content
-        1 : Show client's content
-        2 : Show both
 '''
 
 eg_whitelabel_client_meta = '''
@@ -2382,6 +2376,20 @@ Currently below are the defined feature keys:
         Idea:
             Presence of this key in this table would allow client to enable or disable video course feature.
             Value 1 represents client belongs to Gibbon For coaching and 2 represents client belongs to Gibbon For School
+
+    • daily_news_preference
+        The idea of this key is to save client preference to show daily news content.
+        values are:
+        0 : Show priviledge client's content
+        1 : Show client's content
+        2 : Show both
+
+    • current_affair_preference
+        The idea of this key is to save client preference to show current affair content in client portal.
+        values are:
+        0 : Show priviledge client's content
+        1 : Show client's content
+        2 : Show both
     
     • ft_allow_global_ranking
         Idea:
@@ -2556,7 +2564,8 @@ For storing current news data
    • title          : current news title
    • content        : current news content
    • image          : current news image
-   • date_created   : current news creation date 
+   • date_created   : current news creation date
+   • origin_wl_id   : Client ID of the domain in which daily news is craeted. Client will be the owner of daily news
 '''
 eg_current_news = '''
 CREATE TABLE eg_current_news (
@@ -2565,7 +2574,9 @@ CREATE TABLE eg_current_news (
     content TEXT NOT NULL,
     image TEXT,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
-    PRIMARY KEY(ID)
+    origin_wl_id INTEGER NOT NULL,
+    PRIMARY KEY(ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
 );
 '''
 

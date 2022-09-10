@@ -6060,6 +6060,106 @@ class ajaxCurrentAffairs(BaseHandler):
             self.write_api_response(1)
 
 
+class ajaxDailyNews(BaseHandler):
+    @userLevel6
+    async def get(self):
+        action = self.get_argument('action', None)
+        if action is None:
+            return self.render("wl_admin/customize_website/create_daily_news.html", rdata = self.eg_hosttable_meta)
+
+        if action == 'get_daily_news':
+            from_date = self.get_argument('from_date', None)
+            to_date = self.get_argument('to_date', None)
+            page = int(self.get_argument('page'))
+            optional_q, optional_q_args = [], []
+            # CASE: Date
+            if from_date:
+                q = 'date_created >= $%s' % str(len(optional_q)+2)
+                from_date = datetime.strptime(from_date, "%Y-%m-%d %H:%M:%S %z")
+                optional_q.append(q); optional_q_args.append(from_date)
+            if to_date:
+                q = 'date_created <= $%s' % str(len(optional_q)+2)
+                to_date = datetime.strptime(to_date, "%Y-%m-%d %H:%M:%S %z")
+                optional_q.append(q); optional_q_args.append(to_date)
+            max_rows = 20
+            offset = (page - 1) * max_rows
+            optional_q = 'AND %s' % ' AND '.join(optional_q) if optional_q else ''
+            response_ds = {}
+            async with self.settings['pool'].acquire() as connection:
+                q = """
+                    SELECT id, title, content, image, date_created::TEXT, COUNT(1) OVER() AS total_count
+                    FROM eg_current_news WHERE origin_wl_id = $1 
+                    %s
+                    ORDER BY date_created DESC, id DESC
+                    LIMIT %s OFFSET %s;
+                    """ % (optional_q, max_rows, offset)
+                res = await connection.fetch(q, self.eg_hosttable_prefix, *optional_q_args)
+                if page == 1:
+                    q = '''
+                        SELECT meta_value 
+                        FROM eg_whitelabel_client_features 
+                        WHERE client_id = $1 AND meta_key = $2;
+                        '''
+                    daily_news_preference = await connection.fetchval(q, self.eg_hosttable_prefix, 'daily_news_preference')
+                    response_ds['preference'] = daily_news_preference
+            response_ds["info"] = [[ _['id'],  _['title'], _['content'], _['image'], _['date_created']] for _ in res]
+            response_ds['count'] = res[0]['total_count'] if res else 0
+            return self.write_api_response(response_ds)
+
+    @userLevel6
+    async def post(self):
+        action = self.get_argument('action', None)
+        if action is None:
+            news_title = self.get_body_argument('news_title')
+            news_desc = self.get_body_argument('news_desc')
+            news_id = self.get_body_argument('news_id')
+            news_thumbnail_url = None
+            if news_id:
+                news_id = int(news_id)
+                news_thumbnail_url = self.get_body_argument('news_thumbnail_url')
+            news_thumbnail = self.request.files.get("news_thumbnail")
+            if news_thumbnail is not None:
+                news_thumbnail_url = saveImageFileUsingFileHandle('current_news', self.eg_hosttable_prefix, news_thumbnail[0])
+
+            # Insert Daily news data and if editing is preformed then update the data
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    if news_id:
+                        q = '''
+                            UPDATE eg_current_news
+                            SET title = $1, content = $2, image = $3
+                            WHERE origin_wl_id = $4 AND ID = $5;
+                            '''
+                        await connection.execute(q, news_title, news_desc, news_thumbnail_url, self.eg_hosttable_prefix, news_id)
+                    else:
+                        q = '''
+                            INSERT INTO eg_current_news(title, content, image, origin_wl_id)
+                            VALUES($1, $2, $3, $4);
+                            '''
+                        await connection.execute(q, news_title, news_desc, news_thumbnail_url, self.eg_hosttable_prefix)
+            return self.write_api_response(1)
+            
+        elif action == 'set_daily_news_preference':
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        INSERT INTO eg_whitelabel_client_features(client_id, meta_key, meta_value)
+                        VALUES($1, $2, $3)
+                        ON CONFLICT(client_id, meta_key) 
+                        DO UPDATE SET meta_value = $3;
+                        '''
+                    await connection.execute(q, self.eg_hosttable_prefix, "daily_news_preference", self.get_body_argument('preference'))
+            return self.write_api_response(1)
+        
+        elif action == 'delete_news':
+            news_id = int(self.get_body_argument('news_id'))
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "DELETE FROM eg_current_news WHERE ID = $1 AND origin_wl_id = $2;"
+                    await connection.execute(q, news_id, self.eg_hosttable_prefix)
+            return self.write_api_response(1)
+
+
 class ajaxUpdateSiteInfo(BaseHandler):
     @userLevel5
     async def get(self):

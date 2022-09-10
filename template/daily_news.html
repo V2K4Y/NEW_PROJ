@@ -48,7 +48,7 @@
                     <img class="card-img-top img-fluid news-img" ng-class="{{!news_item[3]}} ? '' : 'd-none'" ng-src="{{!news_item[4]}}" alt="news_title_img">
                     <div class="card-body">
                       <h5 class="card-title font-weight-bold nunito" ng-bind = "news_item[0]"></h5>
-                      <p class="card-text line-clamp nunito" ng-bind= "news_item[1]"></p>
+                      <p class="card-text line-clamp nunito" style="white-space: pre-line;" ng-bind= "news_item[1]"></p>
                       <a ng-click="click_me($event)" class="btn btn-outline-grey-faded text-grey-faded nunito" ng-bind="vernacularStaticTextContent['link_text_1']"></a>
                     </div>
                     <div class="card-footer border-top-0 bg-white text-muted nunito"> 
