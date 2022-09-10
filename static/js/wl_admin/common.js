@@ -26,8 +26,10 @@ function updateFeaturesVisibilityInMenuBasedOnStatus() {
             $('#li_courses').remove();
         }
         if(api_response_data['ft_show_news_and_current_affairs']) {
+            $('#li_daily_news').show();
             $('#li_current_affair').show();
         } else {
+            $('#li_daily_news').remove();
             $('#li_current_affair').remove();
         }
     }

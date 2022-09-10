@@ -107,6 +107,7 @@ async def getInshortsData(pool, max_page_count_old_data, image_path):
                             original_image_url = re.search(regex, raw_image['style']).group(0)
                             image_ext = '.jpg'
                             image_name = '%s.%s' % (sha256(original_image_url.encode()).hexdigest()[:10], image_ext)
+                            image_file_absolute_url = "%s/%s" % (image_path.replace('../../', '/'), image_name)
                             image_data.append([original_image_url, image_name, single_category['name']])
 
                             # Extract title, content, date, source
@@ -120,7 +121,7 @@ async def getInshortsData(pool, max_page_count_old_data, image_path):
                                 single_article_info = {
                                     'title': title,
                                     'content': content,
-                                    'image': image_name,
+                                    'image': image_file_absolute_url,
                                     'date_created': article_datetime,
                                     'category_id': single_category['id'],
                                     'source_name': SOURCE_NAME,

@@ -7451,41 +7451,40 @@ class CurrentNews(BaseHandler):
             return self.write_api_response(response_ds)
 
         elif action == 'get_all_current_news':
-            category_id = self.get_argument('category_id', None)
             page = int(self.get_argument('page', 1))
             max_row_per_page = 10
             offset = (page - 1) * max_row_per_page
-
-            optional_q = []; optional_q_args = []
-            if category_id:
-                category_id = int(category_id)
-                q = 'ECNM.category_id=${0}'.format(len(optional_q)+1)
-                optional_q.append(q); optional_q_args.append(category_id)
-
-            # Merge the cases
-            optional_q = ' AND '.join(optional_q)
-            mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
-
             response_ds = {
                 'total_count': 0,
                 'data': []
             }
 
             async with self.settings['pool'].acquire() as connection:
+                wl_client_ids = [self.settings['whitelabel_priviledge_client_id']]
+                if self.eg_hosttable_prefix != self.settings['whitelabel_priviledge_client_id']:
+                    q = '''
+                        SELECT meta_value
+                        FROM eg_whitelabel_client_features
+                        WHERE client_id = $1 AND meta_key = $2;
+                        '''
+                    client_preference_result = await connection.fetchval(q, self.eg_hosttable_prefix, 'daily_news_preference')
+                    if client_preference_result == '1':
+                        wl_client_ids = [self.eg_hosttable_prefix]
+                    elif client_preference_result == '2':
+                        wl_client_ids = [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix]
+                        
                 q = '''
                     SELECT COUNT(1) OVER() AS total_count, ECN.ID, ECN.title, ECN.content, ECN.image, ECN.date_created::TEXT
                     FROM eg_current_news AS ECN
-                    INNER JOIN eg_current_news_meta AS ECNM ON ECNM.ID=ECN.ID
-                    INNER JOIN eg_current_news_categories AS ECNC ON ECNC.ID=ECNM.category_id
-                    %s
+                    WHERE ECN.origin_wl_id = ANY($1::INT[])
                     ORDER BY ECN.date_created DESC
-                    OFFSET %s LIMIT %s
-                    ''' % (mod_optional_q, offset, max_row_per_page)
-                res = await connection.fetch(q, *optional_q_args)
+                    OFFSET %s LIMIT %s;
+                    ''' % (offset, max_row_per_page)
+                res = await connection.fetch(q, wl_client_ids)
 
             if res:
                 response_ds['total_count'] = res[0]['total_count']
-                response_ds['data'] = [[_['id'], _['title'], _['content'], _['date_created'], '/static/images/current_news/%s' % _['image'] if _['image'] else None] for _ in res]
+                response_ds['data'] = [[_['id'], _['title'], _['content'], _['date_created'], _['image']] for _ in res]
 
             return self.write_api_response(response_ds)
 

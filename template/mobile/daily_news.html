@@ -35,7 +35,7 @@
                     ng-src="{{!news_item[4]}}" alt="news_title_img">
                     <div class="card-body">
                         <h5 class="card-title nunito" ng-bind = "news_item[0]"></h5>
-                        <p class="card-text line-clamp nunito" ng-bind= "news_item[1]"></p>
+                        <p class="card-text line-clamp nunito" style="white-space: pre-line;" ng-bind= "news_item[1]"></p>
                         <a ng-click="click_me($event)" class="btn btn-outline-grey-faded nunito" ng-bind="vernacularStaticTextContent['link_text_1']"></a>
                         <a ng-href="{{!news_item[5]}}" target="_blank" class="btn btn-outline-success nunito d-none">
                             <span><span ng-bind="vernacularStaticTextContent['link_text_2']"></span><i class="whatsapp-btn-icn fab fa-whatsapp"></i></span>

@@ -85,12 +85,12 @@
                 );
                 $scope.click_me = function(event) {
                     $(event.target).prev().toggleClass('line-clamp');
-                    if ($(event.target).text() == 'Read full coverage...') {
+                    if ($(event.target).text() === 'Read full coverage') {
                         $(event.target).text("Read Less");
                     }
 
-                    else if ($(event.target).text() == 'Read Less') {
-                        $(event.target).text("Read full coverage...")
+                    else if ($(event.target).text() === 'Read Less') {
+                        $(event.target).text("Read full coverage")
                     }
                 }
             };
