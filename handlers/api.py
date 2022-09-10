@@ -1337,7 +1337,11 @@ class TestReport(BaseHandler):
                 ORDER BY ER.marks_scored DESC LIMIT $2;
                 ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
             leaderboard = await connection.fetch(q, user_report['test_id'], int(os.getenv('LEADERBOARD_SIZE')))
-            return rank, total_unique_aspirants, leaderboard
+
+            # Get topperdata from eg_user_report
+            q = "SELECT report_insight, time_taken FROM eg_%s_user_report WHERE ID = $1;" % self.eg_hosttable_prefix
+            topper_report = await connection.fetchrow(q, leaderboard[0]['report_id'])
+            return rank, total_unique_aspirants, leaderboard, topper_report
 
         if not rid.isdigit():
             return self.write_api_response("", False, "Invalid data value")
@@ -1372,22 +1376,21 @@ class TestReport(BaseHandler):
                     q = "SELECT count(1)+1 AS rank FROM eg_whitelabel_client_user_global_ranking WHERE (marks_scored > $1 OR (marks_scored = $1 AND time_taken < $2)) AND test_id = $3;"
                     rank = await connection.fetchval(q, res_user_report['marks_scored'], res_user_report['time_taken'], res_user_report['test_id'])
                     q = '''
-                        SELECT user_name, marks_scored, report_id
+                        SELECT user_name, marks_scored, report_id, origin_wl_id
                         FROM eg_whitelabel_client_user_global_ranking
                         WHERE test_id = $1
-                        ORDER BY marks_scored DESC LIMIT $2;
+                        ORDER BY marks_scored DESC, time_taken LIMIT $2;
                         '''
                     leaderboard = await connection.fetch(q, res_user_report['test_id'], int(os.getenv('LEADERBOARD_SIZE')))
+                    # Get topperdata from eg_user_report
+                    q = "SELECT report_insight, time_taken FROM eg_%s_user_report WHERE ID = $1;" % leaderboard[0]['origin_wl_id']
+                    topper_report = await connection.fetchrow(q, leaderboard[0]['report_id'])
                 # Fetch local ranking otherwise
                 else:
-                    rank, total_unique_aspirants, leaderboard = await fetchLocalRank(connection, res_user_report)
+                    rank, total_unique_aspirants, leaderboard, topper_report = await fetchLocalRank(connection, res_user_report)
             # If global ranking is disabled
             else:
-                rank, total_unique_aspirants, leaderboard = await fetchLocalRank(connection, res_user_report)
-
-            # Get topperdata from eg_user_report
-            q = "SELECT report_insight, time_taken FROM eg_%s_user_report WHERE id = $1;" % self.eg_hosttable_prefix
-            topper_report = await connection.fetchrow(q, leaderboard[0]['report_id'])
+                rank, total_unique_aspirants, leaderboard, topper_report = await fetchLocalRank(connection, res_user_report)
             self.settings['log'].info(" ## DB_CALL: Get topperdata from eg_user_report.")
 
         DS = {
