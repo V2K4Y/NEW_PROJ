@@ -44,7 +44,6 @@ GROUP_META = {
         '1013': [0, None],
         '1014': [0, None],
         '1015': [0, None],
-        '1089': [0, None],
         '9000': [199, 30],
         '9001': [699, 365],
         '9002': [99, 30],
@@ -262,7 +261,7 @@ async def main_type_4(db_commit):
 
 async def main_type_7(db_commit):
     GEN_CONFIG = {
-        '1089': 10
+        '1008': 10
     }
     WL_CLIENT_ID  = 1
 
@@ -296,4 +295,4 @@ async def main_type_7(db_commit):
 
 if __name__ == '__main__':
     loop = asyncio.get_event_loop()
-    loop.run_until_complete(main_type_7(db_commit=True))
+    loop.run_until_complete(main_type_7(db_commit=False))
