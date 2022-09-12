@@ -1901,7 +1901,8 @@ class UpdateAjaxL5_SectionMarks(BaseHandler):
                         INNER JOIN eg_l2_id_global_question_tags_mapping AS QTM ON QTM.que_tag_id = EGQT.ID
                         INNER JOIN eg_sections AS L4 ON L4.exam_id = QTM.l2_id
                         INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
-                        WHERE L5.ID = $1;
+                        WHERE L5.ID = $1
+                        ORDER BY EGQT.tag_name;
                         '''
                     db_result_que_tag_data = await connection.fetch(q, L5_id)
                 else:
@@ -1917,7 +1918,9 @@ class UpdateAjaxL5_SectionMarks(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateAjaxL5_SectionMarks ajax for L5_id: %s marks" % L5_id)
 
         if db_result_que_tag_data:
-            que_tag_data_ds = {_['id']: _['tag_name'] for _ in db_result_que_tag_data}
+            que_tag_data_ds = []
+            for _ in db_result_que_tag_data:
+                que_tag_data_ds.append([_['id'], _['tag_name']])            
         else:
             # Keeping "None" in general cases is important, to supress the "required" attribute of topic tagging kept in the front-end.
             # This nature is also documented near the query written for variable "db_result_que_tag_data"
@@ -1982,7 +1985,8 @@ class updateAjaxQuePreload(BaseHandler):
                     SELECT EGQT.ID, EGQT.tag_name
                     FROM eg_global_question_tags AS EGQT
                     INNER JOIN eg_l2_id_global_question_tags_mapping AS QTM ON QTM.que_tag_id = EGQT.ID
-                    WHERE QTM.l2_id = $1;
+                    WHERE QTM.l2_id = $1
+                    ORDER BY EGQT.tag_name;
                     '''
                 db_result_que_tag_data = await connection.fetch(q, L2_id)
             else:
@@ -1998,8 +2002,9 @@ class updateAjaxQuePreload(BaseHandler):
 
         # Prepare the question topic tagging data. Do make sure that it, any chagne doesn't breaks the existing design, that its None when there is no data as there are checks in frontend for `null`.
         if db_result_que_tag_data:
-            q_data['sec_topic'] = {_['id']: _['tag_name'] for _ in db_result_que_tag_data}
-
+            q_data['sec_topic'] = []
+            for _ in db_result_que_tag_data:
+                q_data['sec_topic'].append([_['id'], _['tag_name']])  
         # Update the other deatils related to the question
         if db_result_test_data:
             lang_supported = escape.json_decode(db_result_test_data['lang_supported'])

@@ -504,8 +504,8 @@ function updateSecTopic(sec_topic_data) {
     }
 
     let html = `<option disabled value="" selected>Select Question Tag</option>`;
-    $.each(sec_topic_data, function(topic_id, topic) {
-        html += `<option value="${topic_id}">${topic}</option>`;
+    $.each(sec_topic_data, function(_, topic) {
+        html += `<option value="${topic[0]}">${topic[1]}</option>`;
     });
     $('#qa_topic_id').html(html);
     $('#qa_topic_id').prop('required', true);
