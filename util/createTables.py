@@ -4464,6 +4464,8 @@ CREATE TABLE eg_whitelabel_client_user_global_ranking (
     FOREIGN KEY (test_id) REFERENCES eg_tests(ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
 );
+
+CREATE INDEX ON eg_whitelabel_client_user_global_ranking(test_id);
 '''
 ################################################################################################################
 
