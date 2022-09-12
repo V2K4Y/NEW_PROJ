@@ -11075,8 +11075,7 @@ class LiveClasses(BaseHandler):
         elif action == 'change_live_class_schedule_free_status':
             live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))
             course_id = int(self.get_body_argument('course_id'))
-            subject_id = self.get_body_argument('subject_id', None)
-            updated_live_class_status = self.get_body_argument('updated_live_class_status', None)
+            updated_live_class_status = True if self.get_body_argument('updated_live_class_status', None) == 'true' else None
 
             async with self.settings['pool'].acquire() as connection:
                 # Checking if course is owned by the client.
@@ -11086,8 +11085,7 @@ class LiveClasses(BaseHandler):
                     return self.write_api_response("", False, "Updation not allowed as this course is not owned by you.")
 
                 max_allowed_classes = 2    # Number classes allowed to mark free in per course.
-                if updated_live_class_status is not None:
-                    updated_live_class_status = updated_live_class_status == 'true'
+                if updated_live_class_status:
                     q = '''
                         SELECT COUNT(1)
                         FROM eg_zoom_scheduled_live_classes
