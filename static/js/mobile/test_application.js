@@ -274,27 +274,26 @@
 					$scope.watchCheater();
 					$scope.ajaxLoading = false;
 					
-					// for compulsory and optional sections
 					if(!$scope.availablePausedTest) {
 						$scope.user_input_arr = [];
-					
-						if($scope.checkedItems.length > 0) {
-							for(var i=0; i<$scope.sections.length; i++) {
-								if ($scope.sections[i].non_comp) {
-									var p_sec_index = $scope.checkedItems.findIndex(a_key => a_key == $scope.sections[i].sec_id);
-									if(p_sec_index == -1) {
-										$scope.allSectionsID.push($scope.sections[i].sec_id)
-									}
+					} else {
+						$scope.current_question_index = $scope.user_input_arr[$scope.nonEmptySectionIndexExceptFirst].current_question - 1;
+					}
+
+					// Remove section of test that are optional and not selected by user
+					if($scope.checkedItems.length > 0) {
+						for(var i=0; i<$scope.sections.length; i++) {
+							if ($scope.sections[i].non_comp) {
+								var p_sec_index = $scope.checkedItems.findIndex(a_key => a_key == $scope.sections[i].sec_id);
+								if(p_sec_index == -1) {
+									$scope.allSectionsID.push($scope.sections[i].sec_id)
 								}
 							}
-							for(var i=0; i<$scope.allSectionsID.length; i++) {
-								var p_sec_index = $scope.sections.findIndex(a_key => a_key.sec_id == $scope.allSectionsID[i]);
-								$scope.sections.splice(p_sec_index, 1);
-							}
 						}
-					}
-					else {
-						$scope.current_question_index = $scope.user_input_arr[$scope.nonEmptySectionIndexExceptFirst].current_question - 1;
+						for(var i=0; i<$scope.allSectionsID.length; i++) {
+							var p_sec_index = $scope.sections.findIndex(a_key => a_key.sec_id == $scope.allSectionsID[i]);
+							$scope.sections.splice(p_sec_index, 1);
+						}
 					}
 					
 					$scope.show_questions = $scope.sections[$scope.nonEmptySectionIndexExceptFirst];
@@ -438,6 +437,7 @@
 						$scope.test_data['test_time'] = ($scope.test_data['test_time'] - json_data[4].used_test_time);
 						let user_input = json_data[4].user_input;
 						$scope.user_input_arr = user_input.ans;
+						$scope.checkedItems = json_data[4].selected_opt_sect;
 						$scope.nonEmptySectionIndexExceptFirst = user_input.current_sec_index;
 						$scope.currentSecIndex = $scope.nonEmptySectionIndexExceptFirst;
 					}
@@ -524,7 +524,8 @@
 						'user_input': {
 							'current_sec_index': $scope.currentSecIndex,
 							'ans': $scope.user_input_arr
-						}
+						},
+						'selected_opt_sect': $scope.checkedItems
 					};
 					localStorage.setItem(localstorage_key, JSON.stringify(backup_data));
 				}
