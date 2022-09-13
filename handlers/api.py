@@ -7991,17 +7991,25 @@ class GenericHandler(BaseHandler):
             else:
                 return self.write_api_response('', False, 'Invalid Request')
 
-        elif action == 'news_and_current_affairs_and_homepage_vertical_data':
+        elif action == 'get_client_meta_and_feature_for_homepage':
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT meta_key, meta_value FROM eg_whitelabel_client_features
                     WHERE meta_key = ANY($1::TEXT[]) AND client_id = $2;
                     '''
                 db_result_ft_allowed = await connection.fetch(q, ['ft_show_news_and_current_affairs', 'ft_homepage_exam_vertical_data'], self.eg_hosttable_prefix)
+                q = '''
+                    SELECT meta_key, meta_value 
+                    FROM eg_whitelabel_client_meta
+                    WHERE meta_key = ANY($1::TEXT[]) AND client_id = $2;
+                    '''
+                db_result_client_meta = await connection.fetch(q, ['homepage_title', 'name_brand'], self.eg_hosttable_prefix)
 
             response_ds = dict()
             for _ in db_result_ft_allowed:
                 response_ds[_['meta_key']] = True if _['meta_value'] else False
+            for _ in db_result_client_meta:
+                response_ds[_['meta_key']] = _['meta_value']
             return self.write_api_response(response_ds)
 
         elif action == 'download_users_report':

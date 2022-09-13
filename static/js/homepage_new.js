@@ -384,7 +384,7 @@
         // check to enable or disable news and current affairs
         function checkNewsAndCurrentAffairs() {
             return new Promise(function(resolve, reject) {
-                let url = '/api/v1/generic_handler?action=news_and_current_affairs_and_homepage_vertical_data';
+                let url = '/api/v1/generic_handler?action=get_client_meta_and_feature_for_homepage';
                 // Do Ajax GET request
                 $http.get(url).then(
                     function(response) {        // Success response
@@ -395,6 +395,11 @@
                             }
                             if (data.ft_homepage_exam_vertical_data) {
                                 $scope.ft_homepage_exam_vertical_data = data.ft_homepage_exam_vertical_data;
+                            }
+                            if (data['homepage_title'] && data['homepage_title'] != '' && data['homepage_title'].toLowerCase() != 'homepage') {
+                                $('#og_title').attr('content', data['homepage_title']);
+                            } else {
+                                $('#og_title').attr('content', data['name_brand']);
                             }
                         }
                         resolve(1);
