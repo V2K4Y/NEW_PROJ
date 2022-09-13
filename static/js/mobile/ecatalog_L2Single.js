@@ -777,8 +777,19 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			query_parameters['pi_pack_id'] = piPackId;
 		}
 		let url = `/cart/exam_package/0?source=exam&id=${$scope.l2_id}&${encodeQueryData(query_parameters)}`;
-		CUSTOM_MOENGAGE_NAMESPACE.moengageBuyNow().then(_ => location.href = url).catch(err => err);
-	}	
+		if($scope.cookie_for_iPhone == false){
+			CUSTOM_MOENGAGE_NAMESPACE.moengageBuyNow().then(_ => location.href = url).catch(err => err);
+		}
+		// Hiding header for iframe in iPhone using postMessage
+		if($scope.cookie_for_iPhone !== null){
+			let msg_parent = {
+				'if_action': 'checkout_button_clicked',
+				'if_data': url
+			}
+			parent.postMessage(msg_parent, "*");
+		}
+	}	 
+
 	let refreshData = function(html) {
 		if (!html) return;
 		let result_html = "",
