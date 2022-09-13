@@ -71,14 +71,13 @@
 }
 
 .quiz_lang_choice{
-    background-color: rgb(25, 110, 238);
-    padding: 1% 10%;
-    margin-bottom: 7%;
-    font-size: 0.9em;
+    background-color: #45c35f;
+    padding: 1% 9%;
+    font-size: 1em;
     font-weight: 500;
     color: #fff;
-    margin-right:auto!important;
-    margin-left:auto!important;
+    border-radius: 50%;
+    margin-right: 5%;
 }
 
 .back_arrow_quizzes{
