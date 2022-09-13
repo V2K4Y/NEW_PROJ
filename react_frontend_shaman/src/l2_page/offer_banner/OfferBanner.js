@@ -2,8 +2,7 @@ import { Component, createRef } from 'react';
 import { Carousel } from 'react-bootstrap';
 import styles from './OfferBanner.module.css';
 import { BASE_URL } from '../../Constant';
-import { Modal } from 'react-bootstrap';
-import { MdArrowBackIosNew } from "react-icons/md";
+import CartPage from '../cart_page/cart_page';
 export class OfferBanner extends Component {
     constructor(props) {
         super(props)
@@ -13,7 +12,7 @@ export class OfferBanner extends Component {
             cart_page_iframe_url: "",
             hide_confirm_page_header: false
         }
-        this.success_iframe_component = createRef();
+        this.ref_cart_page = createRef();
     }
 
     generateOfferUrlAndOpenModal(ts_pack_id, book_pack_id, pi_pack_id, coupon_code) {
@@ -32,10 +31,10 @@ export class OfferBanner extends Component {
             url += `/cart/exam_package/${pi_pack_id}` + extra_q_str;
         }
 
-        // Update the state "cart_page_iframe_url"
-        this.setState({ cart_page_iframe_url: url });
-        // Open the modal
-        this.offerBannerToggleModal();
+        // Update the state "cart_page_iframe_url". This will also result in opening the cart page modal.
+        this.setState({ cart_page_iframe_url: url }, () => {
+            this.ref_cart_page.current.cartPageToggleModal();
+        });
     };
 
     openBrandingOfferUrl(target_url) {
@@ -48,34 +47,6 @@ export class OfferBanner extends Component {
         } else {
             alert("Not opened inside iOS")
         }
-    }
-
-    offerBannerToggleModal() {
-        this.setState({
-            show: !this.state.show,
-        }, () => {
-            if (this.state.show) {
-                // Add the event listener to iframe
-                let event_method = this.success_iframe_component.current.addEventListener ? "addEventListener" : "attachEvent";
-                let eventer = this.success_iframe_component.current[event_method];
-                let message_event = event_method === "attachEvent" ? "onmessage" : "message";
-                eventer(message_event, (e) => {
-                    if (e.data.if_action === 'open_l2_home_page') {
-                        // closing offer banner modal  the modal
-                        this.offerBannerToggleModal();
-                        this.setState({
-                            hide_confirm_page_header: false
-                        });
-                    }
-                    if (e.data.if_action === 'payment_modal_open') {
-                        this.setState({ hide_confirm_page_header: true });
-                    }
-                    if (e.data.if_action === 'payment_modal_closed') {
-                        this.setState({ hide_confirm_page_header: false });
-                    }
-                });
-            }
-        });
     }
 
     render() {
@@ -96,12 +67,7 @@ export class OfferBanner extends Component {
                             );
                         })}
                     </Carousel>
-                    <Modal show={this.state.show} fullscreen={true} onHide={() => this.offerBannerToggleModal}>
-                        <Modal.Header style={{ display: this.state.hide_confirm_page_header ? 'none' : 'block' }} className={styles.modal_header}><MdArrowBackIosNew className={styles.back_arrow} onClick={() => this.offerBannerToggleModal()}></MdArrowBackIosNew>Confirm Purchase</Modal.Header>
-                        <Modal.Body className={styles.modal_margin_bottom} style={{ padding: "0" }}>
-                            <iframe ref={this.success_iframe_component} src={this.state.cart_page_iframe_url} title="iframe" style={{ display: "block", width: "100%", height: "100vh" }} />
-                        </Modal.Body>
-                    </Modal>
+                    {this.state.cart_page_iframe_url ? <CartPage ref={this.ref_cart_page} cart_page_iframe_url={this.state.cart_page_iframe_url} /> : null}
                 </div>
             </div>
         )

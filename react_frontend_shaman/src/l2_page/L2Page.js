@@ -14,6 +14,7 @@ import { egAPICall, BASE_URL, IPHONE_HOME_URL } from '../Constant';
 import $ from 'jquery';
 import { Loader } from '../general_components/loader/Loader';
 import { MdArrowBackIosNew } from 'react-icons/md';
+import CartPage from './cart_page/cart_page';
 
 export class L2Page extends Component {
     constructor(props) {
@@ -29,6 +30,7 @@ export class L2Page extends Component {
                 quizzes: []
             },
             hide_test_application_page_header: true,
+            hide_cart_page_header: false,
             offer_banner_data: [],
             article_url: null,
             ca_list_data: [],
@@ -36,7 +38,8 @@ export class L2Page extends Component {
             lang_data: {},
             iframe_url: null,
             api_call_data_loading: false,
-            test_url: ""
+            test_url: "",
+            cart_page_iframe_url: ""
         }
         this.last_active_tab = 0;
         this.eg_coi_cookie_name = "eg_coi"
@@ -48,6 +51,7 @@ export class L2Page extends Component {
         this.bottom_navigation_component = createRef();
         this.test_page_iframe_component = createRef();
         this.ref_add_more_exam_page1 = createRef();
+        this.ref_cart_page = createRef();
     }
 
     updateIframeUrl(l3_id = null) {
@@ -262,6 +266,12 @@ export class L2Page extends Component {
                     if (e.data.if_action === 'open_test_report') {
                         this.setState({ hide_test_application_page_header: false });
                     }
+                    if (e.data.if_action === 'checkout_button_clicked') {
+                        // Update the state "cart_page_iframe_url". This will also result in opening the cart page modal.
+                        this.setState({ cart_page_iframe_url:  BASE_URL + e.data.if_data }, () => {
+                            this.ref_cart_page.current.cartPageToggleModal();
+                        });
+                    }
                 });
             }
         });
@@ -324,6 +334,7 @@ export class L2Page extends Component {
                                 <iframe src={this.state.test_url} title="iframe" style={{ display: "block", width: "100%", height: "100vh" }} ></iframe>
                             </Modal.Body>
                         </Modal>
+                        {this.state.cart_page_iframe_url ? <CartPage ref={this.ref_cart_page} cart_page_iframe_url={this.state.cart_page_iframe_url} /> : null}
                     </div>
                 }
             </div>
