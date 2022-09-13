@@ -80,6 +80,10 @@ function getPaymentReport() {
     let url = `/wl_admin/analytics/payment?action=get_payment_report&show_zero_transaction=${show_zero_transaction}&duration=${report_option_value}`;
     let filename = `payment_report_${report_option_value}.csv`;
     $.getJSON(url, function(response) {
+        if(!response.status) {
+            generateAlert(false, response.msg);
+            return;
+        }
         // Generate payment details CSV file
         let data = response.result.data.data;
         let meta = response.result.data.meta;

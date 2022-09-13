@@ -8235,11 +8235,16 @@ class PaymentAnalytics(BaseHandler):
             return self.render("wl_admin/analytics/payment.html", rdata=self.eg_hosttable_meta)
 
         if action == 'get_payment_report':
+            MAX_TRANSACTIONS_PREMITTED_TO_DOWNLOAD = 15000
             show_zero_transaction = int(self.get_argument('show_zero_transaction'))
             duration_option = self.get_argument('duration')
+            optional_q, optional_q_args = [], []
+            optional_argument_start_idx = 1
             # Idea of day start/end should follow the 12 am concept by local timezone instead of UTC
             current_day_datetime = datetime.now(tz.gettz('Asia/Kolkata'))
             current_day_datetime_start = current_day_datetime.replace(hour=0, minute=0, second=0, microsecond=0)
+            q = 'PT.date_created BETWEEN $1 AND $2'
+            datetime_end, datetime_start = None, None
             if duration_option == 'this_week':                                   # CASE : This week
                 this_week_first_day_datetime_start = current_day_datetime_start - timedelta(days=current_day_datetime_start.weekday())
                 datetime_end = current_day_datetime
@@ -8252,21 +8257,30 @@ class PaymentAnalytics(BaseHandler):
                 prev_month_last_day_datetime_start = current_day_datetime_start.replace(day=1) - timedelta(days=1)
                 datetime_end = prev_month_last_day_datetime_start.replace(hour=23, minute=59, second=59, microsecond=999999)
                 datetime_start = prev_month_last_day_datetime_start.replace(day=1)
+            elif duration_option == 'all_time':                                  # CASE : All Time
+                q = ''
             else:
                 return self.write_api_response("", False, "Invalid duration")
+            # No need for datetime start and datetime end when duration is all time
+            if q != '':
+                optional_q.append(q)
+                optional_q_args.extend([datetime_start, datetime_end])
             ###################################################
-            optional_q, optional_q_args = [], []
-
             # CASE: Zero Transaction
             if not show_zero_transaction:
-                q = 'PT.amount != $%s' % str(len(optional_q) + 3)
+                q = 'PT.amount != $%s' % str(len(optional_q_args) + optional_argument_start_idx)
                 optional_q.append(q); optional_q_args.append(0)
-
             # Merge the cases
             optional_q = ' AND '.join(optional_q)
-            mod_optional_q = "AND %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
+            mod_optional_q = "WHERE %s" % optional_q if optional_q else ""    # Additional modification to be done when its not empty
             ###################################################
             async with self.settings['pool'].acquire() as connection:
+                if duration_option == 'all_time':
+                    q = 'SELECT COUNT(1) FROM eg_%s_payment_transactions;' % self.eg_hosttable_prefix
+                    transactions_count = await connection.fetchval(q)
+                    if transactions_count > MAX_TRANSACTIONS_PREMITTED_TO_DOWNLOAD:
+                        return self.write_api_response("", False, "You can't download more than %s transactions' data!" % MAX_TRANSACTIONS_PREMITTED_TO_DOWNLOAD)
+
                 q = '''
                     SELECT PT.txnid, PT.amount::FLOAT, PT.date_created::TEXT, EU.user_name, EU.user_email, EU.user_phone, EEP.pack_name, EEP.validity::INTEGER, PT.gateway_type, PT.client_earning::FLOAT, XDA.device_name, APP.package_name AS android_package_name, CRR.revenue_relationship_model_code, CRR.revenue_relationship_breakdown, PT.client_earning_relationship_id, EEP.pack_type
                     FROM eg_%s_payment_transactions AS PT
@@ -8276,10 +8290,10 @@ class PaymentAnalytics(BaseHandler):
                     LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID = PT.android_app_package_version_id
                     LEFT JOIN eg_android_app_packages AS APP ON APP.ID = APV.app_package_id
                     LEFT JOIN eg_affiliate_client_revenue_relationship AS CRR ON CRR.ID = PT.client_earning_relationship_id
-                    WHERE PT.date_created BETWEEN $1 AND $2 %s
+                    %s
                     ORDER BY PT.date_created DESC
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
-                db_result = await connection.fetch(q, datetime_start, datetime_end, *optional_q_args)
+                db_result = await connection.fetch(q, *optional_q_args)
             response_ds = {
                 'meta': dict(),     # key client_earning_relationship_id which holds value as list of revenue_relationship_model_code and revenue_relationship_breakdown
                 'data': []          # [user_name, user_phone, user_email, pack_name, amount, txnid, date_created, device_name, android_package_name, validity, gateway_type, client_earning, client_earning_relationship_id, pack_type]
