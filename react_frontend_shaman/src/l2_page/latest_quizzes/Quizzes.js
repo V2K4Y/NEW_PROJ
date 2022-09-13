@@ -78,7 +78,7 @@ export class Quizzes extends Component {
                                     <div className={styles.quiz_details}>{quiz.q_count} Questions | {quiz.marks} Marks | {Math.floor(`${quiz.duration}`) / 60} Mins</div>
                                 </div>
                                 <div className="col-4">
-                                    <div style={{ display: "flex" }}>
+                                    <div className="d-flex justify-content-center" >
                                         {JSON.parse(quiz.lang).map((lang_code, idx_lang) => {
                                             return (
                                                 <div className={styles.quiz_lang_choice} key={`react_lang_${idx_quiz}_${idx_lang}`}>{this.props.quiz_insight.language_json[parseInt(lang_code)].symbol}</div>
@@ -104,7 +104,7 @@ export class Quizzes extends Component {
                                             <div className={styles.quiz_details}>{quiz.q_count} Questions | {quiz.marks} Marks | {Math.floor(`${quiz.duration}`) / 60} Mins</div>
                                         </div>
                                         <div className="col-4">
-                                            <div style={{ display: "flex" }}>
+                                            <div className="d-flex justify-content-center">
                                                 {JSON.parse(quiz.lang).map((lang_code, idx_lang) => {
                                                     return (
                                                         <div className={styles.quiz_lang_choice} key={`react_lang_${idx_quiz}_${idx_lang}`}>{this.props.quiz_insight.language_json[parseInt(lang_code)].symbol}</div>
