@@ -235,7 +235,7 @@ export class L2Page extends Component {
                 // Enabling loader
                 this.setState({ api_call_data_loading: true });
 
-                // API call of knowing App feature status which will update the features(articles) UI(show and hide) according to availablity.
+                // API call of knowing App feature status which will update the features(articles, current affairs) UI(show and hide) according to availablity.
                 this.getAppFeatureStatus(this.state.l2_id);
 
                 // API call Tests and Quizzes

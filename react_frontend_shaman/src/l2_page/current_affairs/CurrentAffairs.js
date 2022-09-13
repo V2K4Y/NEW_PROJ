@@ -13,8 +13,8 @@ export class CurrentAffairs extends Component {
         this.state = {
             show_ca_list: false,
             show_ca_details: false,
-            ca_title: null,
-            ca_detail_html_data: null
+            ca_details_title: null,
+            ca_details_html_data: null
         }
     }
 
@@ -34,11 +34,9 @@ export class CurrentAffairs extends Component {
         function getHTMLFromData(data) {
             let final_html = '<div class= "ca_html_content">';
             for (let element of JSON.parse(data)) {
-                // eslint-disable-next-line
-                final_html += `<p>${element}<\/p><hr>`;
+                final_html += `<p>${element}<p><hr>`;
             }
-            // eslint-disable-next-line
-            final_html += '<\/div>';
+            final_html += '<div>';
             return final_html;
         }
 
@@ -47,8 +45,8 @@ export class CurrentAffairs extends Component {
         let resp = await egAPICall(url, null);
         // Prepare HTML from the formatted data
         this.setState({
-            ca_title: resp.result.data.title,
-            ca_detail_html_data: getHTMLFromData(resp.result.data.content)
+            ca_details_title: resp.result.data.title,
+            ca_details_html_data: getHTMLFromData(resp.result.data.content)
         }, () => {
             this.toggleCurrentAffairDetailsModal();
         })
@@ -61,7 +59,7 @@ export class CurrentAffairs extends Component {
         // browser, on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
         // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
         // be omitted.
-        date = (date.split('.')[0].replace(/\-/g, ' ') + "UTC");
+        date = (date.split('.')[0].replace(/-/g, ' ') + "UTC");
         let options = { year: 'numeric', month: 'short', day: 'numeric' };
         return (new Date(date)).toLocaleDateString("en-US", options);
     }
@@ -84,16 +82,17 @@ export class CurrentAffairs extends Component {
                             {this.props.ca_list_data.filter((_, idx_ca) => idx_ca < 3).map((ca, idx_ca) => {
                                 return (
                                     <div className={`row ${styles.current_affairs_card}`} key={`filter_list_${idx_ca}`} onClick={() => this.openCurrentAffiarDataById(ca[0])}>
-                                        <div className={`col-3 ${styles.calendar_container}`}>
+                                        <div className={`col-2 ${styles.calendar_container}`}>
                                             <div className={`${styles.vertical_text_container}`}>
                                                 <div className={styles.vertical_text}>{this.localDatetimeString(ca[3]).split(" ")[2]}</div>
                                             </div>
                                             <div className={` ${styles.horizontal_text_container}`}>
-                                                <div className={styles.horizontal_text_1}>{this.localDatetimeString(ca[3]).split(" ")[1].replace(",", "")}</div>
+                                                {/* accessed date here using "ca" instead of using localDateTimeString() to avoid uniformity and avoid design issues in UI*/}
+                                                <div className={styles.horizontal_text_1}>{ca[3].split('-')[2]}</div>
                                                 <div className={styles.horizontal_text_2}>{this.localDatetimeString(ca[3]).split(" ")[0]}</div>
                                             </div>
                                         </div>
-                                        <div className="col-9">
+                                        <div className="col-10">
                                             <div className={styles.current_affairs_name}>{ca[1]}</div>
                                         </div>
                                     </div>
@@ -120,16 +119,17 @@ export class CurrentAffairs extends Component {
                                 {this.props.ca_list_data.map((ca, idx_ca) => {
                                     return (
                                         <div className={`row ${styles.current_affairs_card}`} key={`list_${idx_ca}`} onClick={() => this.openCurrentAffiarDataById(ca[0])}>
-                                            <div className={`col-3 ${styles.calendar_container}`}>
+                                            <div className={`col-2 ${styles.calendar_container}`}>
                                                 <div className={`${styles.vertical_text_container}`}>
                                                     <div className={styles.vertical_text}>{this.localDatetimeString(ca[3]).split(" ")[2]}</div>
                                                 </div>
                                                 <div className={` ${styles.horizontal_text_container}`}>
-                                                    <div className={styles.horizontal_text_1}>{this.localDatetimeString(ca[3]).split(" ")[1].replace(",", "")}</div>
+                                                    {/* accessed date here using "ca" instead of using localDateTimeString() to avoid uniformity and avoid design issues in UI*/}
+                                                    <div className={styles.horizontal_text_1}>{ca[3].split('-')[2]}</div>
                                                     <div className={styles.horizontal_text_2}>{this.localDatetimeString(ca[3]).split(" ")[0]}</div>
                                                 </div>
                                             </div>
-                                            <div className="col-9">
+                                            <div className="col-10">
                                                 <div className={styles.current_affairs_name}>{ca[1]}</div>
                                             </div>
                                         </div>
@@ -139,9 +139,9 @@ export class CurrentAffairs extends Component {
                         </Modal.Body>
                     </Modal>
                     <Modal show={this.state.show_ca_details} fullscreen={true}>
-                        <Modal.Header className={styles.ca_modal_header}><MdArrowBackIosNew className={styles.back_arrow_ca} onClick={() => this.toggleCurrentAffairDetailsModal()}></MdArrowBackIosNew>{this.state.ca_title}</Modal.Header>
+                        <Modal.Header className={styles.ca_modal_header}><MdArrowBackIosNew className={styles.back_arrow_ca} onClick={() => this.toggleCurrentAffairDetailsModal()}></MdArrowBackIosNew>{this.state.ca_details_title}</Modal.Header>
                         <Modal.Body>
-                            <div className={styles.current_affairs_details_text} dangerouslySetInnerHTML={{ __html: this.state.ca_detail_html_data }}></div>
+                            <div className={styles.current_affairs_details_text} dangerouslySetInnerHTML={{ __html: this.state.ca_details_html_data }}></div>
                         </Modal.Body>
                     </Modal>
                 </div>
