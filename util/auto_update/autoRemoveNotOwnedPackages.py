@@ -1192,6 +1192,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *all_l0_packages,
                 *all_l2_packages
             ]
+        },
+        # teachingwizard.in
+        1340 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
         }
     }
 
