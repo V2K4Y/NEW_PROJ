@@ -480,7 +480,7 @@
 					</div>
 					<!--package_info-->
 					<div id="package_info" class="usrTS_tab_open">
-						<div class="ts_MT_heading">
+						<div class="ts_MT_heading" ng-if="!cookie_for_iPhone" >
 							<h3 class="ts_MT_textH" ng-bind="vernacularStaticTextContent['package_info'][0]"></h3>
 							<p class="ts_MT_Ptext" ng-bind="vernacularStaticTextContent['package_info'][1]"></p>
 						</div>
@@ -631,7 +631,7 @@
 					</div>
 					<div id="my_account" class="usrTS_tab_open">
 						<div class="ts_MT_blog">
-							<div class="ts_MT_heading">
+							<div class="ts_MT_heading" ng-if="!cookie_for_iPhone">
 								<h3 class="ts_MT_textH" ng-bind="vernacularStaticTextContent['my_account'][0]"></h3>
 								<p class="ts_MT_Ptext" ng-bind="vernacularStaticTextContent['my_account'][1]"></p>
 							</div>
