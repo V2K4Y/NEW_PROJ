@@ -44,10 +44,13 @@
 .calendar_container {
     border: 1px solid rgb(225, 220, 220);
     border-radius: 5px;
-    width: 4em !important;
+    width: 3.4em !important;
+    height: 2.1em !important;
     padding: 0 !important;
     background: linear-gradient(to right, #B5241F 60%, #fff 40%);
     display: flex;
+    margin-top: auto !important;
+    margin-bottom: auto !important;
 }
 
 .current_affairs_details_text{
@@ -62,7 +65,7 @@
 
 .vertical_text {
     color: #fff;
-    font-size: 0.7em;
+    font-size: 0.6em;
     transform: rotate(-90deg);
 }
 
@@ -75,7 +78,7 @@
 
 .horizontal_text_1 {
     color: #000;
-    font-size: 0.8em;
+    font-size: 0.7em;
     font-weight: 600;
     padding-left: 15%;
 }
@@ -84,6 +87,7 @@
     color: rgb(168, 168, 168);
     font-size: 0.6em;
     font-weight: 400;
+    margin-bottom: 0.5% !important;
 }
 
 .back_arrow_ca{
