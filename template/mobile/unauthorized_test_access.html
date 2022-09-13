@@ -16,35 +16,35 @@
 {% block body %}
     <div class="not_found_page">
         <div class="nfp_backg_image">
-            <div class="container">
+            <div class="container nfp_center_block">
                 <div class="row">
                     <div class="col-xs-12 col-sm-12 col-md-12">
                         {% if error_code == 411 %}
-                        <div class="nfp_center_block">
+                        <div class="">
                             <img src="{{ static_url('images/errr_slice3.png') }}" class="img-responsive" alt="not_foundImage">
                             <h3 class="nfp_headingText">No active subscription</h3>
                             {% raw error_msg %}
                         </div>
                         {% elif error_code == 412 %}
-                        <div class="nfp_center_block">
+                        <div>
                             <img src="{{ static_url('images/errr_slice4.png') }}" class="img-responsive" alt="not_foundImage">
                             <h3 class="nfp_headingText">Test not scheduled</h3>
                             {% raw error_msg %}
                         </div>
                         {% elif error_code == 413 %}
-                        <div class="nfp_center_block">
+                        <div>
                             <img src="{{ static_url('images/errr_slice2.png') }}" class="img-responsive" alt="not_foundImage">
                             <h3 class="nfp_headingText">Daily test limit reached</h3>
                             {% raw error_msg %}
                         </div>
                         {% elif error_code == 414 %}
-                        <div class="nfp_center_block">
+                        <div>
                             <img src="{{ static_url('images/errr_slice2.png') }}" class="img-responsive" alt="not_foundImage">
                             <h3 class="nfp_headingText">Re-attempt not allowed</h3>
                             {% raw error_msg %}
                         </div>
                         {% elif error_code == 415 %}
-                        <div class="nfp_center_block">
+                        <div>
                             <img src="{{ static_url('images/errr_slice2.png') }}" class="img-responsive" alt="not_foundImage">
                             <h3 class="nfp_headingText">Previous test was not submitted!</h3>
                             {% raw error_msg %}
@@ -64,5 +64,14 @@
                 $('#test_confirm_url > a').attr('href', final_url);
             }
         });
+        function getCookie(key) {
+        var keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
+        return keyValue ? keyValue[2] : null;
+        }
+        // When "pextn" cookie is available hide quizzes section, mobEx_Series_Breadcrumb and mobile_ContentTab  in Iphone
+        let cookie_for_iPhone = getCookie("pextn");
+        if(cookie_for_iPhone !== null) {
+            $('.container').css('margin-top','10px')
+        }
     </script>
 {% end %}
