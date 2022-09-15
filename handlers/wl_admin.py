@@ -10981,6 +10981,10 @@ class LiveClasses(BaseHandler):
                 if check_default_course:
                     return self.write_api_response("", False, "You are not allowed to delete this course.")
 
+                # Deleting reference of live class course if exist in payment temp session table.
+                q = "DELETE FROM eg_%s_payment_temp_session WHERE live_class_course_id = $1;" % self.eg_hosttable_prefix
+                await connection.fetch(q, course_id)
+
                 # Remove classes scheduled in a course.
                 q = "DELETE FROM eg_zoom_scheduled_live_classes WHERE course_id = $1;"
                 await connection.fetch(q, course_id)
