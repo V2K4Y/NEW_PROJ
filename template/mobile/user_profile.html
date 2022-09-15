@@ -256,7 +256,7 @@
 					</div>
 					<div id="TS_AttemptTests" class="usrTS_tab_open">
 						<div class="ts_MT_blog">
-							<div class="ts_MT_heading">
+							<div  ng-if="!cookie_for_iPhone" class="ts_MT_heading">
 								<h3 class="ts_MT_textH" ng-bind="vernacularStaticTextContent['TS_AttemptTests'][0]">
 								</h3>
 								<p class="ts_MT_Ptext" ng-bind="vernacularStaticTextContent['TS_AttemptTests'][1]"></p>
@@ -293,8 +293,8 @@
 														ng-bind="vernacularStaticTextContent['TS_AttemptTests'][2]"></a>
 													<a ng-href="{{!exams[4]}}" ng-if="!cookie_for_iPhone" target="_self" class="tsMt_startLink"
 														ng-bind="vernacularStaticTextContent['TS_AttemptTests'][3]"></a>
-													<a ng-href="{{!exams[4]}}" ng-if="cookie_for_iPhone" ng-click="showResultsIphone()" target="_self" class="tsMt_startLink"
-													ng-bind="vernacularStaticTextContent['TS_AttemptTests'][3]"></a>	
+													<div ng-if="cookie_for_iPhone" ng-click="showResultsIphoneTest(exams[4])" class="tsMt_startLink"
+													ng-bind="vernacularStaticTextContent['TS_AttemptTests'][3]"></div>	
 												</div>
 											</div>
 											<div id="load_more_test" ng-show="toLoad.test"><a href="#"
@@ -316,8 +316,10 @@
 													<p ng-bind="getStrDate(quizes[6])" class="tsM_dateT"></p>
 												</div>
 												<div class="tsMt_examRight_p">
-													<a ng-href="{{!quizes[4]}}" target="_self" class="tsMt_startLink"
+													<a ng-href="{{!quizes[4]}}" ng-if="!cookie_for_iPhone" target="_self" class="tsMt_startLink"
 														ng-bind="vernacularStaticTextContent['TS_AttemptTests'][3]"></a>
+													<div ng-if="cookie_for_iPhone" class="tsMt_startLink" ng-click="showResultsIphoneQuiz(quizes[4])"
+														ng-bind="vernacularStaticTextContent['TS_AttemptTests'][3]"></div>
 												</div>
 											</div>
 											<div id="load_more_quiz" ng-show="toLoad.quiz"><a href=""

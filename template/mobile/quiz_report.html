@@ -20,7 +20,7 @@
 {% end %}
 
 {% block body %}
-<div ng-class="cookie_for_iPhone ? '' : 'mob_performance_page'" ng-app="TestReportApp" ng-controller="TestReportCtrl" ng-cloak ng-init="load()">
+<div ng-class="cookie_for_iPhone ? 'mob_performance_page_iPhone' : 'mob_performance_page'" ng-app="TestReportApp" ng-controller="TestReportCtrl" ng-cloak ng-init="load()">
     <div ng-if="ajaxLoading" class="update_loading">
         <center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
     </div>
