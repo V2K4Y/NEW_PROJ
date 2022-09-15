@@ -211,7 +211,8 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
               'contactus':'Contact Us',
               'exam_calendar':'Exam Calendar',
               'home':'Home',
-              'exammenu':'Exam Menu'
+              'exammenu':'Exam Menu',
+              'coursemenu':'Course Menu'
             },
             '2': {
                 'mail': 'मेल:',
@@ -260,11 +261,15 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                 'contactus':'संपर्क करें',
                 'exam_calendar':'परीक्षा कैलेंडर',
                 'home':'घर',
-                'exammenu':'परीक्षा मेनू'
+                'exammenu':'परीक्षा मेनू',
+                'coursemenu':'पाठ्यक्रम मेनू'
            }
           };
           let lang = $.cookie('lang') || 1;
         $(document).ready(function () {
+            client_with_course = ['ekagratapathshala.co.in'].includes(location.host);
+            let menu_element =  client_with_course ? $("#ex_exams") : $("#ex_courses")
+            menu_element.remove()
             $(".lang").each(function (index, element) {
                 $(this).text(arrLang[lang][$(this).attr("key")]);
             });
@@ -331,6 +336,7 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
 		$scope.resend_fb_go_msg = "";
 		$scope.fb_go_otp_verified = false;
         $scope.showNoDataInSearchResult = false;
+        $scope.clientWithCourse = ['ekagratapathshala.co.in'].includes(location.host);
 
         // Menu URL & response
         let EXAM_MENU_URL = null;
@@ -708,7 +714,8 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
                 let data = response.data;
                 if (data.status) {
                     EXAM_MENU_URL = data.result.data.exam_menu_url;
-                    $("#ex_exams").show();
+                    let element =  $scope.clientWithCourse ? $("#ex_exams") : $("#ex_courses")
+                    element.show();
                     initilizeMenuJs();
                 }
             },
@@ -818,7 +825,8 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
         }
 
         function initilizeMenuJs() {
-            $('#ex_exams').click(function() {
+            let element =  $scope.clientWithCourse ? $("#ex_exams") : $("#ex_courses")
+            element.click(function() {
                 if($('#new_menu').children().length > 0) {
                     $('#new_menu').fadeIn();
                     return;
