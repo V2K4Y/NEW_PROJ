@@ -180,28 +180,29 @@
 		<div class="Nhm_TestCounter">
 			<div class="container">
 				<div class="row" ng-if="isNotEmptyObj(analyticsData)">
-					<div class="col-xs-3 col-sm-3 col-md-3">
+					<div class="col-xs-3 col-sm-3" ng-class="clientWithCourse ? 'col-md-6' : 'col-md-3'">
 						<div class="Nhm_countNob Nhm_rightLine">
 							<span class="countIcon nobs_icon-1"></span>
 							<h3 ng-bind="analyticsData.users"></h3>
 							<p ng-bind='vernacularStaticTextContent["analytics_data_text"][0]'></p>
 						</div>
 					</div>
-					<div class="col-xs-3 col-sm-3 col-md-3">
+					<div class="col-xs-3 col-sm-3 col-md-3" id="question-count">
 						<div class="Nhm_countNob Nhm_rightLine">
 							<span class="countIcon nobs_icon-2"></span>
 							<h3 ng-bind="analyticsData.questions_attempted"></h3>
 							<p ng-bind='vernacularStaticTextContent["analytics_data_text"][1]'></p>
 						</div>
 					</div>
-					<div class="col-xs-3 col-sm-3 col-md-3">
-						<div class="Nhm_countNob Nhm_rightLine">
+					<div class="col-xs-3 col-sm-3" ng-class="clientWithCourse ? 'col-md-6' : 'col-md-3'">
+						<div class="Nhm_countNob" ng-class="!clientWithCourse ? 'Nhm_rightLine' : ''">
 							<span class="countIcon nobs_icon-3"></span>
 							<h3 ng-bind="analyticsData.exams"></h3>
-							<p ng-bind='vernacularStaticTextContent["analytics_data_text"][2]'></p>
+							<p ng-if="!clientWithCourse" ng-bind='vernacularStaticTextContent["analytics_data_text"][2]'></p>
+							<p ng-if="clientWithCourse" ng-bind='vernacularStaticTextContent["analytics_data_text"][4]'></p>
 						</div>
 					</div>
-					<div class="col-xs-3 col-sm-3 col-md-3">
+					<div class="col-xs-3 col-sm-3 col-md-3" id="test-count">
 						<div class="Nhm_countNob">
 							<span class="countIcon nobs_icon-4"></span>
 							<h3 ng-bind="analyticsData.tests"></h3>
@@ -300,7 +301,8 @@
 			<div class="container">
 				<div class="row">
 					<div class="col-xs-12 col-sm-12 col-md-12">
-						<h2 class="Nhm_heading-1 Nhm_heading-2 exam-ex-head" ng-bind='vernacularStaticTextContent["block_3_heading_text"]'></h2>
+						<h2 class="Nhm_heading-1 Nhm_heading-2 exam-ex-head" ng-if="!clientWithCourse" ng-bind='vernacularStaticTextContent["block_3_heading_text"]'></h2>
+						<h2 class="Nhm_heading-1 Nhm_heading-2 exam-ex-head" ng-if="clientWithCourse" ng-bind='vernacularStaticTextContent["block_3_heading_text_1"]'></h2>
 					</div>
 					<div class="col-sm-12 col-md-12 jp_margin" ng-repeat="vDataL0 in allExamsData" ng-init="vDataL0Index = $index; $index > 0 ? showVerticleData = false : showVerticleData = true" >
 						<h3 class="Jp_heading" ng-style="{'border-bottom':showVerticleData?'unset':''}" ng-click="fetchL1L2ExamDataWithSelectedL0($index); showVerticleData = !showVerticleData">
@@ -342,7 +344,8 @@
 			<div class="container">
 				<div class="row">
 					<div class="col-xs-12 col-sm-12 col-md-12">
-						<h2 class="Nhm_heading-1 Nhm_heading-2" ng-bind='vernacularStaticTextContent["block_3_heading_text"]'></h2>
+						<h2 class="Nhm_heading-1 Nhm_heading-2" ng-if="!clientWithCourse" ng-bind='vernacularStaticTextContent["block_3_heading_text"]'></h2>
+						<h2 class="Nhm_heading-1 Nhm_heading-2" ng-if="clientWithCourse" ng-bind='vernacularStaticTextContent["block_3_heading_text_1"]'></h2>
 					</div>
 					<div class="col-xs-12 col-sm-12 col-md-12">
 						<div class="Nhm_ExlistSlide">

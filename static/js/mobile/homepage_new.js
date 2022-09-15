@@ -55,6 +55,7 @@
         $scope.hideTstExploreText = ['demo-site-2e8ab2.edugorilla.com', 'testseries.javatpoint.com'].includes(location.host);
         //Checking if the user is from the sales team of edugorilla and accessing the demo site
         $scope.demoSite = location.host === 'demo-site-2e8ab2.edugorilla.com';
+        $scope.clientWithCourse = ['ekagratapathshala.co.in'].includes(location.host);
         // Get url parameters
         let url_all_params = new URLSearchParams(window.location.search);
         let url_param = {
@@ -90,6 +91,10 @@
                 angular.element('.mbH_testSeies_head').show(50);
                 angular.element('.Nw_mbHomeContent').show(100);
                 angular.element('footer').slideDown(200);
+                if ($scope.clientWithCourse) {
+                    $(`#question-count`).remove();
+                    $(`#test-count`).remove();
+                }
                 $timeout(function() {
                     $(".NwBanner-Slider").lightSlider({
                         loop:true,
