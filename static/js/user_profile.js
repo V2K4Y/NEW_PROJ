@@ -136,11 +136,19 @@
             $scope.cookie_for_iPhone = false;
         }
        
-        // Created function showResultsIphone() for hiding and showing header for iframe in iPhone using postMessages
+        // Created function showResultsIphoneTest() and showResultsIphoneQuiz() to provide reports url for iframe and open results Modal in iPhone using postMessages
 		if($scope.cookie_for_iPhone !== null){
-			$scope.showResultsIphone = function () {
+			$scope.showResultsIphoneTest = function (test_report_url) {
 				let msg_parent = {
-					'if_action': 'show_attempted_test_results'
+					'if_action': 'show_attempted_test_results',
+                    'if_data': test_report_url
+				}
+				parent.postMessage(msg_parent, "*");
+			}
+            $scope.showResultsIphoneQuiz = function (quiz_report_url) {
+				let msg_parent = {
+					'if_action': 'show_attempted_quiz_results',
+                    'if_data': quiz_report_url
 				}
 				parent.postMessage(msg_parent, "*");
 			}

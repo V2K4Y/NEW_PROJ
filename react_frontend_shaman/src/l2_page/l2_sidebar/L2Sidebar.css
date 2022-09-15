@@ -120,6 +120,7 @@
     font-family: poppins;
     font-weight: 600;
     font-size: 4.5vw;
+    display: block !important;
 }
 
 .sidebar_back_arrow{

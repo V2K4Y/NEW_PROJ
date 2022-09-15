@@ -15,10 +15,10 @@ export default class L2Sidebar extends Component {
         this.state = {
             myprofile_data: [],
             show: false,
+            show_results: false,
             sidebar_iframe_url: "",
-            sidebar_header_heading: "",
-            hide_sidebar_modal_header: false,
-            hide_report_page_header: true
+            show_result_iframe_url: "",
+            sidebar_header_heading: ""
         }
         this.sidebar_iframe_component = createRef();
     }
@@ -39,9 +39,9 @@ export default class L2Sidebar extends Component {
         if (id === "my_account") {
             url += `/my_profile?bottom_tab_class_identifier=TSfbLink_Maccount&open_activity_argument=my_account&bottom_nav_ng_click_handler=getCitiesStates`;
             heading = "My Account"
-        } else if (id === "attempted_tests") {
+        } else if (id === "attempted_tests_and_quizzes") {
             url += `/my_profile?bottom_tab_class_identifier=TSfbLink_MAttempted&open_activity_argument=TS_AttemptTests`;
-            heading = "Attempted Tests"
+            heading = " Attempted Tests And Quizzes"
         } else {
             url += `/my_profile?bottom_tab_class_identifier=TSfbLink_Mpackages&open_activity_argument=package_info&bottom_nav_ng_click_handler=getUserTransactions`;
             heading = "Order History"
@@ -57,16 +57,8 @@ export default class L2Sidebar extends Component {
         this.sidebarToggleModal();
     }
 
-    historyBackButton() {
-        let msg_parent = {
-            'if_action': 'go_back_in_history'
-        }
-        this.sidebar_iframe_component.current.contentWindow.postMessage(msg_parent, "*");
-        this.setState({
-            hide_sidebar_modal_header: false,
-            hide_report_page_header: true
-        });
-
+    showResultsToggleModal() {
+        this.setState({ show_results: !this.state.show_results });
     }
 
     sidebarToggleModal() {
@@ -80,9 +72,15 @@ export default class L2Sidebar extends Component {
                 let message_event = event_method === "attachEvent" ? "onmessage" : "message";
                 eventer(message_event, (e) => {
                     if (e.data.if_action === 'show_attempted_test_results') {
+                        this.showResultsToggleModal();
                         this.setState({
-                            hide_sidebar_modal_header: true,
-                            hide_report_page_header: false
+                            show_result_iframe_url: BASE_URL + e.data.if_data
+                        });
+                    }
+                    else if (e.data.if_action === 'show_attempted_quiz_results') {
+                        this.showResultsToggleModal();
+                        this.setState({
+                            show_result_iframe_url: BASE_URL + '/' + e.data.if_data
                         });
                     }
                 });
@@ -109,9 +107,9 @@ export default class L2Sidebar extends Component {
                         <div className="sidebar_icons"><BsFillPersonFill></BsFillPersonFill></div>
                         <div className="sidebar_text"> My Account </div>
                     </div>
-                    <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("attempted_tests")}>
+                    <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("attempted_tests_and_quizzes")}>
                         <div className="sidebar_icons"><RiFileEditLine></RiFileEditLine></div>
-                        <div className="sidebar_text"> Attempted Tests </div>
+                        <div className="sidebar_text"> Attempted Tests And Quizzes </div>
                     </div>
                     <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal()}>
                         <div className="sidebar_icons"><BsCardList></BsCardList></div>
@@ -121,9 +119,14 @@ export default class L2Sidebar extends Component {
                         <div className="sidebar_icons"><RiLogoutBoxRLine></RiLogoutBoxRLine></div>
                         <div className="sidebar_text"> Logout </div>
                     </div>
+                    <Modal show={this.state.show_results} fullscreen={true} onHide={() => this.showResultsToggleModal}>
+                        <Modal.Header className="sidebar_modal_header"><MdArrowBackIosNew className="sidebar_back_arrow" onClick={() => this.showResultsToggleModal()}></MdArrowBackIosNew>My Performance</Modal.Header>
+                        <Modal.Body className="sidebar_modal_margin_bottom" style={{ padding: "0" }}>
+                            <iframe src={this.state.show_result_iframe_url} title="iframe" style={{ display: "block", width: "100%", height: "100vh" }} ></iframe>
+                        </Modal.Body>
+                    </Modal>
                     <Modal show={this.state.show} fullscreen={true} onHide={() => this.sidebarToggleModal}>
-                        <Modal.Header style={{ display: this.state.hide_sidebar_modal_header ? 'none' : 'block' }} className="sidebar_modal_header"><MdArrowBackIosNew className="sidebar_back_arrow" onClick={() => this.sidebarToggleModal()}></MdArrowBackIosNew>{this.state.sidebar_header_heading}</Modal.Header>
-                        <Modal.Header style={{ display: this.state.hide_report_page_header ? 'none' : 'block' }} className="sidebar_modal_header"><MdArrowBackIosNew className="sidebar_back_arrow" onClick={() => this.historyBackButton()}></MdArrowBackIosNew>My Permormance</Modal.Header>
+                        <Modal.Header className="sidebar_modal_header"><MdArrowBackIosNew className="sidebar_back_arrow" onClick={() => this.sidebarToggleModal()}></MdArrowBackIosNew>{this.state.sidebar_header_heading}</Modal.Header>
                         <Modal.Body className="sidebar_modal_margin_bottom" style={{ padding: "0" }}>
                             <iframe ref={this.sidebar_iframe_component} src={this.state.sidebar_iframe_url} title="iframe" style={{ display: "block", width: "100%", height: "100vh" }} ></iframe>
                         </Modal.Body>
