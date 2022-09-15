@@ -54,13 +54,22 @@ export class L2Page extends Component {
         this.ref_cart_page = createRef();
     }
 
-    updateIframeUrl(l3_id = null) {
+    updateTestTabIframeUrl(l3_id = null) {
         let url = `${BASE_URL}/tests/${this.state.l2_id}/id`;
         let q_args = { 'pextn': 1 };
         if (l3_id !== null) {
             q_args['l3_id'] = l3_id;
         };
         url += `?${$.param(q_args)}`;
+        /*
+        We skip updating the URL in 2 cases to avoid un-necessary reloading:
+            1. If URL is same as the one currently opened
+            2. When "l3_id" is null and "iframe_url" is already set. This case implies that we are going to tests tab from bottom navigation
+               and hence the previous state can be opened directly
+        */
+        if(url === this.state.iframe_url) return;
+        if(l3_id === null && this.state.iframe_url !== null) return;
+        // Control here implies that above 2 condtions are not true
         this.setState({
             iframe_url: url
         });
@@ -76,7 +85,7 @@ export class L2Page extends Component {
         // Update last index
         this.last_active_tab = idx_tab;
         if (idx_tab === 1) {
-            this.updateIframeUrl(l3_id);
+            this.updateTestTabIframeUrl(l3_id);
         }
     }
 
@@ -318,7 +327,7 @@ export class L2Page extends Component {
                                     <OfferBanner offer_banner_data={this.state.offer_banner_data} />
                                     {this.state.app_features_data.ft_show_news_and_current_affairs === true ? <DailyNewsAndCurrentAffairs ca_list_data={this.state.ca_list_data} concatNewCurrentAffairPageData={(page_no) => { this.concatNewCurrentAffairPageData(page_no) }} /> : null}
                                     <ProgessList l3_insight={this.state.l3_insight} tabSwitch={(idx_tab, l3_id) => { this.tabSwitch(idx_tab, l3_id) }} />
-                                    <Quizzes refreshQuizzesData={() => { this.apiCallForQuizAndTests(this.state.l2_id) }} quiz_insight={this.state.quiz_insight} lang_data={this.state.lang_data} tabSwitchL2Page={(idx_tab) => { this.tabSwitch(idx_tab) }} />
+                                    <Quizzes refreshQuizzesData={() => { this.apiCallForQuizAndTests(this.state.l2_id) }} quiz_insight={this.state.quiz_insight} lang_data={this.state.lang_data} />
                                     {this.state.ca_list_data.length ? <CurrentAffairs ca_list_data={this.state.ca_list_data} concatNewCurrentAffairPageData={(page_no) => { this.concatNewCurrentAffairPageData(page_no) }} /> : null}
                                     {this.state.app_features_data.ft_allow_l2_single === true ? <Articles article_url={this.state.article_url} l2_name={this.state.l2_name} /> : null}
                                 </div>
