@@ -18,7 +18,7 @@
         $scope.host_name = window.location.host;
         $scope.hide_text = ["app.onlinepcmb.com", "testseries.iitianschoice.com", "testseries.gameacademy.in"].includes($scope.host_name);
         $scope.custom_vernacular_text = "testseries.ugcnetcoaching.in" === $scope.hostName;
-        $scope.enabled_mobile_otp = ["testseries.edugorilla.com", "mocktest247.com"].includes($scope.host_name);
+        $scope.enabled_mobile_otp = ["testseries.edugorilla.com", "mocktest247.com", "fleamartedutest.com"].includes($scope.host_name);
         $scope.loadder = function () {
             function delete_cookie(name) {
                 document.cookie = name +'=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
