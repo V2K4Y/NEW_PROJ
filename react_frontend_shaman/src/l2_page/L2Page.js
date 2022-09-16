@@ -34,6 +34,7 @@ export class L2Page extends Component {
             offer_banner_data: [],
             article_url: null,
             ca_list_data: [],
+            dn_data: [],
             app_features_data: {},
             lang_data: {},
             iframe_url: null,
@@ -198,11 +199,28 @@ export class L2Page extends Component {
             },
             method: 'GET'
         }
-        let url = '/api/v1/currentAffairs?action=get_all_current_affairs&page=1';
+        let url = '/api/v1/currentAffairs';
         let resp = await egAPICall(url, null, null, opt_req_parameters);
         if (resp.status) {
             this.setState({
                 ca_list_data: this.state.ca_list_data.concat(resp.result.data.data)
+            });
+        }
+    }
+
+    async concatDailyNewsPageData(page_no) {
+        let opt_req_parameters = {
+            data: {
+                'action': 'get_all_current_news',
+                'page': page_no
+            },
+            method: 'GET'
+        }
+        let url = '/api/v1/currentNews';
+        let resp = await egAPICall(url, null, null, opt_req_parameters);
+        if (resp.status) {
+            this.setState({
+                dn_data: this.state.dn_data.concat(resp.result.data.data)
             });
         }
     }
@@ -225,6 +243,9 @@ export class L2Page extends Component {
             if (resp.result.data.ft_show_news_and_current_affairs === true) {
                 // API call for current affairs
                 this.concatNewCurrentAffairPageData(1);
+                
+                // API call for Daily News
+                this.concatDailyNewsPageData(1);
             }
         } else {
             alert(resp.msg);
@@ -248,7 +269,7 @@ export class L2Page extends Component {
                 // Enabling loader
                 this.setState({ api_call_data_loading: true });
 
-                // API call of knowing App feature status which will update the features(articles, current affairs) UI(show and hide) according to availablity.
+                // API call of knowing App feature status which will update the features(articles, current affairs, daily news) UI(show and hide) according to availablity.
                 this.getAppFeatureStatus(this.state.l2_id);
 
                 // API call Tests and Quizzes
@@ -325,7 +346,7 @@ export class L2Page extends Component {
                             <Modal.Body className={styles.modal_body_padding}>
                                 <div ref={this.bottom_navigation_tabs[0]} className={styles.l2_padding}>
                                     <OfferBanner offer_banner_data={this.state.offer_banner_data} />
-                                    {this.state.app_features_data.ft_show_news_and_current_affairs === true ? <DailyNewsAndCurrentAffairs ca_list_data={this.state.ca_list_data} concatNewCurrentAffairPageData={(page_no) => { this.concatNewCurrentAffairPageData(page_no) }} /> : null}
+                                    {this.state.app_features_data.ft_show_news_and_current_affairs === true ? <DailyNewsAndCurrentAffairs dn_data={this.state.dn_data} concatDailyNewsPageData={(page_no) => { this.concatDailyNewsPageData(page_no) }} ca_list_data={this.state.ca_list_data} concatNewCurrentAffairPageData={(page_no) => { this.concatNewCurrentAffairPageData(page_no) }} /> : null}
                                     <ProgessList l3_insight={this.state.l3_insight} tabSwitch={(idx_tab, l3_id) => { this.tabSwitch(idx_tab, l3_id) }} />
                                     <Quizzes refreshQuizzesData={() => { this.apiCallForQuizAndTests(this.state.l2_id) }} quiz_insight={this.state.quiz_insight} lang_data={this.state.lang_data} />
                                     {this.state.ca_list_data.length ? <CurrentAffairs ca_list_data={this.state.ca_list_data} concatNewCurrentAffairPageData={(page_no) => { this.concatNewCurrentAffairPageData(page_no) }} /> : null}
