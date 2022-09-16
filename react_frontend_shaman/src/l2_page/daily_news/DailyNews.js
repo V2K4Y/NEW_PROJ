@@ -56,15 +56,4 @@ export class DailyNews extends Component {
     }
 }
 
-
 export default DailyNews
-
-
-
-
-
-
-
-
-
-
