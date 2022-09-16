@@ -37,8 +37,8 @@ export class DailyNewsAndCurrentAffairs extends Component {
                         <div className={styles.text}>Current Affairs</div>
                     </div>
                 </div>
-                {this.props.ca_list_data.length ? <CurrentAffairs ref={this.ref_current_affair} ca_list_data={this.props.ca_list_data} concatNewCurrentAffairPageData={(page_no) => { this.props.concatNewCurrentAffairPageData(page_no) }} hide_ca_mini_list={true} /> : null}
-                {this.props.dn_data.length ? <DailyNews ref={this.daily_news_ref} dn_data={this.props.dn_data} concatDailyNewsPageData={(page_no) => { this.props.concatDailyNewsPageData(page_no) }} hide_ca_mini_list={true} /> : null}
+                {this.props.ca_list_data.length ? <CurrentAffairs ref={this.ref_current_affair} ca_list_data={this.props.ca_list_data} concatNewCurrentAffairPageData={this.props.concatNewCurrentAffairPageData} hide_ca_mini_list={true} /> : null}
+                {this.props.dn_data.length ? <DailyNews ref={this.daily_news_ref} dn_data={this.props.dn_data} concatDailyNewsPageData={this.props.concatDailyNewsPageData} hide_ca_mini_list={true} /> : null}
             </>
         )
     }
