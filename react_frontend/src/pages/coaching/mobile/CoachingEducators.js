@@ -30,7 +30,7 @@ function CoachingEducators() {
                         </div>
                         <div className="educators_content_container">
                             <p className="coaching_educators_card_heading1">Administrator</p>
-                            <p className="coaching_educators_card_heading2"> Whether a Coaching or a School, automate your operations to exponentially increase your admissions , and free up your staff's time..</p>
+                            <p className="coaching_educators_card_heading2"> Whether a Coaching or a School, automate your operations to exponentially increase your admissions , and free up your staff's time.</p>
                         </div>
                     </Carousel.Item>
                     <Carousel.Item>
@@ -48,7 +48,7 @@ function CoachingEducators() {
                         </div>
                         <div className="educators_content_container">
                             <p className="coaching_educators_card_heading1">Manager</p>
-                            <p className="coaching_educators_card_heading2">Take your Brand to the next-level & revolutionize the education sector. Don't let your Institute fall behind in terms of E-Learning..</p>
+                            <p className="coaching_educators_card_heading2">Take your Brand to the next-level & revolutionize the education sector. Don't let your Institute fall behind in terms of E-Learning.</p>
                         </div>
                     </Carousel.Item>
                 </Carousel>
