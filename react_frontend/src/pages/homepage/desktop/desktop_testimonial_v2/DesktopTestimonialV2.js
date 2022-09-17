@@ -110,7 +110,7 @@ const DesktopTestimonialV2 = (props) => {
                                     return (
                                         <li className="item">
                                             <div className="desktop_testimonial_img_container_v2">
-                                                <img src={desktop_testimonial.image} alt='client_logo' loading="lazy" className="desktop_testimonial_img_v2" />
+                                                <img src={desktop_testimonial.image} alt='client_logo' className="desktop_testimonial_img_v2" />
                                             </div>
                                             <div className="desktop_testimonial_text_v2">{desktop_testimonial.content}</div>
                                             <div className="desktop_testimonial_client_heading_v2">{desktop_testimonial.heading}</div>
@@ -147,7 +147,7 @@ DesktopTestimonialV2.defaultProps = {
     content_4: "We are generating a handsome return by enrolling our business with EduGorilla’s White Label Service. They are providing quality content for better exam preparation and helping our coaching institute to grow at a tremendous rate via online platforms",
     image_5: "testimonials_v2_5.jpg",
     heading_5: "Sarvottam Coaching Didwana",
-    content_5: "Along with providing quality content and technical support, EduGorilla through its White Label Service is also helping us to enrich the accessibility of our portal to millions of students to get themselves enrolled for getting quality education online",
+    content_5: "Along with providing quality content and technical support, EduGorilla through its White Label Service is also helping us to enrich the accessibility of our portal to millions of students to get themselves enrolled for getting quality education online.",
 }
 
 export default DesktopTestimonialV2

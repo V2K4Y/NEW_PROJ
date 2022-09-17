@@ -91,7 +91,7 @@ const TestimonialV2 = (props) => {
                             return (
                                 <li className="scroller_testimonial_v2_item" key={i}>
                                     <div className="testimonial_v2_img_container">
-                                        <img src={scroller_testimonial_v2.image} alt='client_logo' loading="lazy" className="scroller_testimonial_v2_img" />
+                                        <img src={scroller_testimonial_v2.image} alt='client_logo' className="scroller_testimonial_v2_img" />
                                     </div>
                                     <div className="scroller_testimonial_v2_text">{scroller_testimonial_v2.content}</div>
                                     <div className="testimonial_v2_cards_heading">{scroller_testimonial_v2.heading}</div>
@@ -125,7 +125,7 @@ TestimonialV2.defaultProps = {
     image_5: "testimonials_v2_5.jpg",
     heading_5: "Sarvottam Coaching Didwana",
     subheading_5: "CEO Founder",
-    content_5: "Along with providing quality content and technical support, EduGorilla through its White Label Service is also helping us to enrich the accessibility of our portal to millions of students to get themselves enrolled for getting quality education online",
+    content_5: "Along with providing quality content and technical support, EduGorilla through its White Label Service is also helping us to enrich the accessibility of our portal to millions of students to get themselves enrolled for getting quality education online.",
 }
 
 export default TestimonialV2

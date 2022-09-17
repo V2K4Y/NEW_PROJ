@@ -94,7 +94,7 @@ ScrollerTestimonial.defaultProps = {
     content_4: "We are generating a handsome return by enrolling our business with EduGorilla’s White Label Service. They are providing quality content for better exam preparation and helping our coaching institute to grow at a tremendous rate via online platforms",
     image_5: "client_logo5.png",
     heading_5: "Sarvottam Coaching Didwana",
-    content_5: "Along with providing quality content and technical support, EduGorilla through its White Label Service is also helping us to enrich the accessibility of our portal to millions of students to get themselves enrolled for getting quality education online",
+    content_5: "Along with providing quality content and technical support, EduGorilla through its White Label Service is also helping us to enrich the accessibility of our portal to millions of students to get themselves enrolled for getting quality education online.",
 }
 
 export default ScrollerTestimonial

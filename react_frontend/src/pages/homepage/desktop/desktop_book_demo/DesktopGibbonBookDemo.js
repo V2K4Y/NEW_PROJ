@@ -119,7 +119,7 @@ class DesktopGibbonBookDemo extends Component {
                             <img src={IMAGE_CHANGE_GROUP[(this.state.image_counter_idx + 4) % IMAGE_CHANGE_GROUP.length][0]} className="image_change_2" loading="lazy" alt="img_2" ></img>
                         </div>
                         <div className="col-4">
-                            <img src={IMAGE_CHANGE_GROUP[(this.state.image_counter_idx + 3) % IMAGE_CHANGE_GROUP.length][1]} className="image_change_3" loading="lazy" alt="img_4" ></img>
+                            <img src={IMAGE_CHANGE_GROUP[(this.state.image_counter_idx + 3) % IMAGE_CHANGE_GROUP.length][1]} className="image_change_3 size_check" loading="lazy" alt="img_4" ></img>
                             <div className="desktop_book_demo_top_content2">Ready To Get Started?</div>
                             <div className="book_demo_desktop_container">
                                 <a href="#get_started" className="book_demo_desktop_text">Book A Free Demo</a>
