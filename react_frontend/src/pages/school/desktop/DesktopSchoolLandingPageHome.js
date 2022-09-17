@@ -35,7 +35,7 @@ function DesktopSchoolLandingPageHome() {
                 {/* twitter meta end */}
             </Helmet>
             <div className="container-fluid school_home_container">
-                <DesktopHeader />
+                <DesktopHeader logo='logo_school.png'/>
                 <DesktopSchoolBookDemo />
                 <DesktopSolutionCards
                     heading_6="Create & Sell Video Courses"

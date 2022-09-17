@@ -61,7 +61,7 @@ function DesktopCoachingLandingPageHome() {
                 }
             })()}
             <div className="container-fluid desktop_home_container">
-                <DesktopHeader />
+                <DesktopHeader logo='logo_institute.png'/>
                 <DesktopCoachingBookDemo />
                 <DesktopSolutionCards />
                 <DesktopFringeBenifits fringe_benifits_Container_padding= "5% 11% 5% 11%"/>

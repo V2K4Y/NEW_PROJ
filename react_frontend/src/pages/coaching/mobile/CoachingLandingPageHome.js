@@ -62,7 +62,7 @@ function CoachingLandingPageHome() {
                 }
             })()}
             <div className="container_fluid home_container" >
-                <Header />
+                <Header logo='logo_institute.png'/>
                 <CoachingBookDemo />
                 <CoachingTrustedBy />
                 <ScrollerSolution />

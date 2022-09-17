@@ -18,6 +18,7 @@ class DesktopSchoolBookDemo extends Component {
                             <div className="desktop_school_demo_button">
                                 <DesktopCoachingFormPopupButton
                                     button_text="Schedule A Demo"
+                                    logo='logo_school.png'
                                 />
                             </div>
                         </div>
