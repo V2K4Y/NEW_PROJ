@@ -1,10 +1,16 @@
 import './Header.css';
-import Whatsapp from '../../../assets/whatsapp_icon.jpg';
-import Logo from '../../../assets/logo.jpg';
+
+function importAll(r) {
+    let images = {};
+    r.keys().forEach((item) => { images[item.replace('./', '')] = r(item); });
+    return images
+}
+
+const images = importAll(require.context('../../../assets', false, /\.(png|jpe?g|svg)$/));
 
 const path_name = window.location.pathname
 
-function Header() {
+function Header(props) {
 
     let openInstitute = () => {
         window.open("/coaching");
@@ -18,21 +24,18 @@ function Header() {
     let openBlogs = () => {
         window.open("/blog");
     }
-    let openHomepage = () => {
-        window.open("/");
-    }
 
     return (
         <div className="row">
             <div className="col-12">
                 <div className="row header">
                     <div className="col-7">
-                        <img src={Logo} onClick={openHomepage} width="50%" loading="lazy" height="auto" alt="logo" />
+                        <img src={images[props.logo].default}  width="50%" loading="lazy" height="auto" alt="logo" />
                     </div>
                     <div className="col-5" onClick={openWhatsapp}>
                         <div className="connect_2 row">
                             <div className="col-3">
-                                <img src={Whatsapp} loading="lazy" width="85%" height="auto" style={{ marginTop: "0.2em" }} alt="Connect" />
+                                <img src={images['whatsapp_icon.jpg'].default} loading="lazy" width="85%" height="auto" style={{ marginTop: "0.2em" }} alt="Connect" />
                             </div>
                             <div className="col-9">
                                 <div className='top_content'>TALK TO EXPERTS</div>
@@ -52,6 +55,10 @@ function Header() {
             </div>
         </div>
     )
+}
+
+Header.defaultProps = {
+    logo: "logo_homepage.png"
 }
 
 export default Header

@@ -35,7 +35,7 @@ function SchoolLandingPageHome() {
                 {/* twitter meta end */}
             </Helmet>
             <div className="container-fluid school_home_container">
-                <Header />
+                <Header logo='logo_school.png'/>
                 <SchoolBookDemo />
                 <CoachingTrustedBy
                     text_1="Schools"
