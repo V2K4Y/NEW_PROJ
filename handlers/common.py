@@ -78,11 +78,11 @@ class Signup(BaseHandler):
             else:
                 self.render("signup.html", r_data=self.eg_hosttable_meta)
 
-        elif action == 'get_login_singup_tag_line':
+        elif action == 'get_login_singup_tag_line_heading':
             response_data = dict()
             async with self.settings['pool'].acquire() as connection:
                 q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
-                db_result_tag_line = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_login_signup_tag_line')
+                db_result_tag_line = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_login_signup_tag_line_heading')
                 if db_result_tag_line is not None:
                     response_data['tag_line'] = db_result_tag_line
                 else:

@@ -51,6 +51,7 @@
 			$scope.get_states_cities_districts('states');
 			delete_cookie('gram_hatt_special_user');
 			showReferAndEarn();
+			setHeadingsText();
 		}
 
 		$scope.get_states_cities_districts = function (arg) {
@@ -569,6 +570,28 @@
 				}
 			}).fail(function () {
 				alert("Server side error");
+			});
+		}
+
+		function setHeadingsText() {
+            let url = '/signup?action=get_login_singup_tag_line_heading';
+            $.get(url, function(response) {
+				if (response.status) {
+                    response_data = JSON.parse(response.result.data.tag_line);
+                    if ('heading_1' in response_data){
+                        $('#heading_1').html(response_data['heading_1']);
+                    } else {
+                        $('#heading_1').html($scope.vernacularStaticTextContent['hello']);
+                    }
+                    if ('heading_2' in response_data){
+                        $('#heading_2').html(response_data['heading_2']);
+                    } else {
+                        $('#heading_2').html($scope.vernacularStaticTextContent['fill_details']);
+                    }
+				} else {
+                    $('#heading_1').html($scope.vernacularStaticTextContent['hello']);
+					$('#heading_2').html($scope.vernacularStaticTextContent['fill_details']);
+				}
 			});
 		}
 	}]);

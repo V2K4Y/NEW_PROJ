@@ -31,8 +31,8 @@
 							<div class="Ts_loginPage">
 								<div class="SignUp_Section_tst">
 									<div class="ts_lgText_section">
-										<span class="ts_lg_heading" ng-bind="vernacularStaticTextContent['hello']"></span>
-										<span class="ts_lg_text" ng-bind="vernacularStaticTextContent['fill_details']"></span>
+										<span id="heading_1" class="ts_lg_heading"></span>
+										<span id="heading_2" class="ts_lg_text"></span>
 									</div>
 									<p class="text-danger" ng-if="otp_data.error" ng-bind="otp_data.error"></p>
 									<form class="ts_lgForm" name="sign_up_user1" ng-show="signup_process < 2 && hostName != 'recruitment.edugorilla.com'" ng-submit="signup()">
