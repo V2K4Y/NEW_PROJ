@@ -67,18 +67,30 @@
         }
 
         function setTaglineTextOnBackgroundImage() {
-            let url = '/signup?action=get_login_singup_tag_line';
-            let total_exams_count = 0
+            let url = '/signup?action=get_login_singup_tag_line_heading';
+            let total_exams_count = 0;
             $.get(url, function(response) {
 				if (response.status) {
-                    response_data = response.result.data
+                    response_data = JSON.parse(response.result.data.tag_line);
                     if ('tag_line' in response_data){
-                        $('#tag_line').html(response_data['tag_line'])
-                    } else{
+                        $('#tag_line').html(response_data['tag_line']);
+                    } else {
                         $('#tag_line').html($scope.vernacularStaticTextContent['para_text_1'][0] + response_data['total_exams'] + $scope.vernacularStaticTextContent['para_text_1'][1]);
+                    }
+                    if ('heading_1' in response_data){
+                        $('#heading_1').html(response_data['heading_1']);
+                    } else {
+                        $('#heading_1').html($scope.vernacularStaticTextContent['lg_heading']);
+                    }
+                    if ('heading_2' in response_data){
+                        $('#heading_2').html(response_data['heading_2']);
+                    } else {
+                        $('#heading_2').html($scope.vernacularStaticTextContent['lg_text']);
                     }
 				} else {
                     $('#tag_line').html($scope.vernacularStaticTextContent['para_text_1'][0] + total_exams_count + $scope.vernacularStaticTextContent['para_text_1'][1]);
+                    $('#heading_1').html($scope.vernacularStaticTextContent['lg_heading']);
+                    $('#heading_2').html($scope.vernacularStaticTextContent['lg_text']);
 				}
 			});
         }

@@ -11402,13 +11402,13 @@ class CustomizeWebPages(BaseHandler):
                     return self.write_api_response(image_location)
                 return self.write_api_response('', False, "Image not found!")
 
-            elif sub_action == 'get_login_signup_tag_line':
+            elif sub_action == 'get_login_signup_tag_line_heading':
                 async with self.settings['pool'].acquire() as connection:
-                    q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_login_signup_tag_line';"
-                    tag_line = await connection.fetchval(q, self.eg_hosttable_prefix)
-                if tag_line is not None:
-                    return self.write_api_response(tag_line)
-                return self.write_api_response('', False, "Tag line not found!")
+                    q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_login_signup_tag_line_heading';"
+                    tag_line_and_headings = await connection.fetchval(q, self.eg_hosttable_prefix)
+                if tag_line_and_headings is not None:
+                    return self.write_api_response(tag_line_and_headings)
+                return self.write_api_response('', False, "Tag line and Headings not found!")
 
             elif sub_action == 'get_disable_signup_status':
                 async with self.settings['pool'].acquire() as connection:
@@ -11775,16 +11775,27 @@ class CustomizeWebPages(BaseHandler):
                             return self.write_api_response("", True, "Successfully Updated!")
                     return self.write_api_response("", False, "Something went wrong, Try again later!")
 
-            elif sub_action == 'login_signup_tag_line':
-                new_tag_line = self.get_body_argument('login_signup_tag_line')
+            elif sub_action == 'login_signup_tag_line_heading':
+                login_signup_tag_line_heading_ds = dict()
+                tag_line = self.get_body_argument('login_signup_tag_line')
+                heading_1 = self.get_body_argument('login_signup_heading_1')
+                heading_2 = self.get_body_argument('login_signup_heading_2')
+                # Only those keys should be saved that have value
+                if (tag_line != ''):
+                    login_signup_tag_line_heading_ds['tag_line'] = tag_line
+                if (heading_1 != ''):
+                    login_signup_tag_line_heading_ds['heading_1'] = heading_1
+                if (heading_2 != ''):
+                    login_signup_tag_line_heading_ds['heading_2'] = heading_2
+                login_signup_tag_line_heading_ds = escape.json_encode(login_signup_tag_line_heading_ds)
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
                         q = '''
                             INSERT INTO eg_whitelabel_client_features(client_id, meta_key, meta_value)
-                            VALUES($1, 'ft_login_signup_tag_line', $2)
+                            VALUES($1, 'ft_login_signup_tag_line_heading', $2)
                             ON CONFLICT(client_id, meta_key) DO UPDATE SET meta_value = $2;
                             '''
-                        if await connection.execute(q, self.eg_hosttable_prefix, new_tag_line):
+                        if await connection.execute(q, self.eg_hosttable_prefix, login_signup_tag_line_heading_ds):
                             return self.write_api_response("", True, "Successfully Updated!")
                     return self.write_api_response("", False, "Something went wrong, Try again later!")
 
