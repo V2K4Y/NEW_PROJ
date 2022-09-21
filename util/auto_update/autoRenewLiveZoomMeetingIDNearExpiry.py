@@ -42,6 +42,7 @@ async def getNewMeetingDetails(jwt_token, lecture_name, schedule_date, duration_
         "timezone": "Asia/Calcutta",
         "start_time": schedule_date.astimezone(tz.gettz('Asia/Kolkata')).strftime("%Y-%m-%dT%H:%M:00"),
         "duration": duration_minutes,
+        "default_password": True
     }
     url = "https://api.zoom.us/v2/users/me/meetings"
     async with aiohttp.ClientSession() as session:
