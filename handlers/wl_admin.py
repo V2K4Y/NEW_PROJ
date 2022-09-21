@@ -10266,6 +10266,7 @@ class LiveClasses(BaseHandler):
                 "timezone": "Asia/Calcutta",
                 "start_time": db_result_schedule_details['meeting_scheduled_date'].astimezone(tz.gettz('Asia/Kolkata')).strftime("%Y-%m-%dT%H:%M:00"),
                 "duration": db_result_schedule_details['duration_minutes'],
+                "default_password": True
             }
             url = "https://api.zoom.us/v2/users/me/meetings"
             async with aiohttp.ClientSession() as session:
