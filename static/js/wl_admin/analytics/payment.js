@@ -106,6 +106,7 @@ function getPaymentReport() {
             let base_price = '';
             let percent_sharing = '';
             let extra_column_data = "";
+            let product_list = [];
             if (!WHITELABEL_PRIVILEDGE_CLIENT){
                 if (row[11] !== null){
                     if (meta[row[12]][0] == 1) {
@@ -121,7 +122,13 @@ function getPaymentReport() {
                 let eg_revenue = overall_revenue - client_revenue;
                 extra_column_data = `,"${percent_sharing}","${base_price}","${eg_revenue}","${client_revenue}","${gateway_routing_charge}","${client_revenue - gateway_routing_charge}"`;
             }
-            csvData += `"${row[0]}",${row[1]},${row[2]},"${row[3]}",${row[5]},"${localDatetimeString(row[6])}","${gatewaytype_fullnames[row[10]]}","${deviceNameInterpret(row[7], row[8])}",${row[4]},"${gateway_charge}","${overall_revenue}"${extra_column_data}\n`;
+            row[3] != null ? product_list.push(`Test Series: ${row[3]}`) : "";
+            row[14] != null ? product_list.push(`Book Title: ${row[14]}`) : "";
+            row[15] != null ? product_list.push(`Video Course: ${row[15]}`) : "";
+            row[16] != null ? product_list.push(`eBook Course: ${row[16]}`) : "";
+            row[17] != null ? product_list.push(`Live Class Course: ${row[17]}`) : "";
+            row[18] != null ? product_list.push(`Personal Interview Package: ${row[18]}`) : "";   
+            csvData += `"${row[0]}",${row[1]},${row[2]},"${product_list.join('\n')}",${row[5]},"${localDatetimeString(row[6])}","${gatewaytype_fullnames[row[10]]}","${deviceNameInterpret(row[7], row[8])}",${row[4]},"${gateway_charge}","${overall_revenue}"${extra_column_data}\n`;        
         });
 
         // Check if the element is already in DOM

@@ -8293,10 +8293,16 @@ class PaymentAnalytics(BaseHandler):
                         return self.write_api_response("", False, "You can't download more than %s transactions' data!" % MAX_TRANSACTIONS_PREMITTED_TO_DOWNLOAD)
 
                 q = '''
-                    SELECT PT.txnid, PT.amount::FLOAT, PT.date_created::TEXT, EU.user_name, EU.user_email, EU.user_phone, EEP.pack_name, EEP.validity::INTEGER, PT.gateway_type, PT.client_earning::FLOAT, XDA.device_name, APP.package_name AS android_package_name, CRR.revenue_relationship_model_code, CRR.revenue_relationship_breakdown, PT.client_earning_relationship_id, EEP.pack_type
+                    SELECT PT.txnid, PT.amount::FLOAT, PT.date_created::TEXT, EU.user_name, EU.user_email, EU.user_phone, EEP.pack_name, EEP.validity::INTEGER, PT.gateway_type, PT.client_earning::FLOAT, XDA.device_name, APP.package_name AS android_package_name, CRR.revenue_relationship_model_code, CRR.revenue_relationship_breakdown,
+                        PT.client_earning_relationship_id, EEP.pack_type, BD.book_title, VC.course_name AS video_course_name, EBC.course_name AS ebook_course_name, LCC.course_name AS live_class_course_name, PIP.description AS personal_interview_package_name
                     FROM eg_%s_payment_transactions AS PT
                     INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
-                    INNER JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id
+                    LEFT JOIN eg_exam_packages AS EEP ON EEP.id = PT.package_id
+                    LEFT JOIN eg_personal_interview_packages AS PIP ON PIP.id = PT.pi_package_id
+                    LEFT JOIN eg_book_details AS BD ON BD.id = PT.book_id
+                    LEFT JOIN eg_video_courses AS VC ON VC.id = PT.video_course_id
+                    LEFT JOIN eg_ebook_courses AS EBC ON EBC.id = PT.ebook_course_id
+                    LEFT JOIN eg_live_class_courses AS LCC ON LCC.id = PT.live_class_course_id
                     INNER JOIN eg_xda_devices AS XDA ON XDA.ID = PT.xda_device_id
                     LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID = PT.android_app_package_version_id
                     LEFT JOIN eg_android_app_packages AS APP ON APP.ID = APV.app_package_id
@@ -8311,7 +8317,8 @@ class PaymentAnalytics(BaseHandler):
             }
 
             for row in db_result:
-                info = [row['user_name'], row['user_phone'], row['user_email'], row['pack_name'], row['amount'], row['txnid'], row['date_created'], row['device_name'], row['android_package_name'], row['validity'], row['gateway_type'], row['client_earning'], row['client_earning_relationship_id'], row['pack_type']]
+                info = [row['user_name'], row['user_phone'], row['user_email'], row['pack_name'], row['amount'], row['txnid'], row['date_created'], row['device_name'], row['android_package_name'], row['validity'], row['gateway_type'], row['client_earning'], row['client_earning_relationship_id'], row['pack_type'],
+                    row['book_title'], row['video_course_name'], row['ebook_course_name'], row['live_class_course_name'], row['personal_interview_package_name']]
                 # Clubbing client relationship into "client_earning_relationship_id" key to reduce request size
                 if row['client_earning_relationship_id'] is not None:
                     if row['client_earning_relationship_id'] not in response_ds['meta']:
