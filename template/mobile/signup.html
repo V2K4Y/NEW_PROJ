@@ -278,10 +278,24 @@
 												<option value="" disabled selected>State Name</option>
 											</select>
 										</div>
-										<div class="form-group has-error" ng-if="client_configurations.enabled_preparationexams || client_configurations.enable_testseries_collegedunia">
+										<div class="form-group has-error" ng-if="client_configurations.enabled_we4uindia">
+											<select class="form-control" ng-model="$parent.qualification" required>
+												<option value="" disabled selected>Select Higher Qualification</option>
+												<option value="10th">10th</option>
+												<option value="12th">12th</option>
+												<option value="Graduated ">Graduated</option>
+												<option value="Post Graduate">Post Graduate</option>
+												<option value="Other">Other</option>
+											</select>
+										</div>
+										
+										<div class="form-group has-error" ng-if="client_configurations.enabled_preparationexams || client_configurations.enable_testseries_collegedunia || client_configurations.enabled_we4uindia">
 											<select class="form-control"  name="city" ng-model="city" ng-options="city.name for city in allCities" ng-change="loadDistricts(state)" required>
 												<option value="" disabled selected>City Name*</option>
 											</select>
+										</div>
+										<div class="form-group has-error" ng-if="client_configurations.enabled_we4uindia">
+											<input type="text" name="adhaar_or_pan" ng-model="$parent.adhaar_or_pan" autocomplete="adhaar_or_pan" class="form-control" placeholder="Adhaar/PAN" required />
 										</div>
 										<div class="form-group has-error" ng-if="client_configurations.enable_testseries_collegedunia">
 											<input type="text" class="form-control" name="exam_category" ng-model="$parent.exam_category" placeholder="Exam Name*" required />

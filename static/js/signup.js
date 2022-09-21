@@ -41,7 +41,8 @@
 			"enabled_loganpluspoint": $scope.hostName === "loganpluspoint.in",
 			"enabled_testyourstats": $scope.hostName === "testyourstats.in",
 			"enabled_questofeducation": $scope.hostName === "questofeducation.com",
-			"enabled_fleamartedutest": $scope.hostName === "fleamartedutest.com"
+			"enabled_fleamartedutest": $scope.hostName === "fleamartedutest.com",
+			"enabled_we4uindia": $scope.hostName === "we4uindia.com"
 		}	
 		
         $scope.hide_text = ["app.onlinepcmb.com", "testseries.iitianschoice.com", "testseries.gameacademy.in"].includes($scope.hostName);
@@ -358,6 +359,14 @@
 					address: $scope.address,
 					fees: $scope.fees,
 					fee_receipt_number: $scope.fee_receipt_number
+				};
+				signup_data.custom_fields = custom_fields_data;
+			}
+			if ($scope.client_configurations.enabled_we4uindia) {
+				custom_fields_data = {
+					city: $("select[name=city] option:selected").text(),
+					qualification: $scope.qualification,
+					adhaar_or_pan: $scope.adhaar_or_pan
 				};
 				signup_data.custom_fields = custom_fields_data;
 			}
