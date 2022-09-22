@@ -1183,6 +1183,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *all_l2_packages
             ]
         },
+        # exam.esuvidhakendra.online
+        1292 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages
+            ]
+        },
         # testseries.listyaan.com
         1319 : {
             'allow_only_owned_packs': False,
