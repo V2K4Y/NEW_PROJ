@@ -199,6 +199,13 @@
                     $scope.ajaxLoading = false;
                     
                 }
+                // Hiding iPhone loader after the page is loaded using post message
+                if($scope.cookie_for_iPhone !== null){
+                    let msg_parent = {
+                        'if_action': 'page_loaded'
+                    }
+                    parent.postMessage(msg_parent, "*");
+                }
             },
             function(error) {
                 console.log("Something went wrong! Please try again later!");
