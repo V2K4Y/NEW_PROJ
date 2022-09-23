@@ -51,7 +51,7 @@ const DesktopSolutionV2 = () => {
         },
         {
             image: images['scroller_v2_9.png'].default,
-            heading:  <>{"Clear All Your Doubts"}</>,
+            heading:  <>{"Clear All"}<br />{"Your Doubts"}<br /></>,
             content: "Clear up any confusions with our dedicated engagement team & grow your business.",
         },
     ]

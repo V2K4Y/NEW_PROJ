@@ -14,10 +14,10 @@ const ScrollerSolutionV2 = (props) => {
         { image: images['scroller_v2_3.png'].default, heading: "LIVE Proctoring Examination ", content: props.content_3, },
         { image: images['scroller_v2_4.png'].default, heading: "Record LIVE Classes", content: "Give your students a ‘watch - later’ feature & record LIVE Classes for multiple viewings." },
         { image: images['scroller_v2_5.png'].default, heading: "Create & Sell Video Courses", content: props.content_5 },
-        { image: images['scroller_v2_7.png'].default, heading: "Create / Upload Own Content", content: "Gibbon enables you to create or upload your own Tests, Courses, E-library. " },
-        { image: images['scroller_v2_8.png'].default, heading: "Complete Marketing Setup", content: "Optimize your landing page content, brand image & grow your online presence." },
+        { image: images['scroller_v2_6.png'].default, heading: "Create / Upload Own Content", content: "Gibbon enables you to create or upload your own Tests, Courses, E-library. " },
+        { image: images['scroller_v2_7.png'].default, heading: "Complete Marketing Setup", content: "Optimize your landing page content, brand image & grow your online presence." },
         { image: images[props.image_6].default, heading: props.heading_6, content: props.content_6 },
-        { image: images['scroller_v2_9.png'].default, heading: "Clear All Your Doubts", content: "Clear up any confusions with our dedicated engagement team & grow your business." },
+        { image: images['scroller_v2_9.png'].default, heading: <>{"Clear All"}<br />{"Your Doubts"}<br /></>, content: "Clear up any confusions with our dedicated engagement team & grow your business." },
     ]
     return (
         <div id="solution" className="row mobile_banner_2">
@@ -49,7 +49,7 @@ ScrollerSolutionV2.defaultProps = {
     content_1: "Get Ready-made content for 1400+ exams with robust technology & dedicated support.",
     content_3: "Conduct tests like Scholarships, All-India Tests, and others using our LIVE Proctoring feature.",
     content_5: "Upload your content in advance or Go LIVE and sell it at your own marked price.",
-    image_6: "scroller_v2_6.png",
+    image_6: "scroller_v2_8.png",
 }
 
 export default ScrollerSolutionV2

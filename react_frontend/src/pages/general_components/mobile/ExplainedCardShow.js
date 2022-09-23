@@ -30,7 +30,7 @@ class ExplainedCardShow extends Component {
         {
           card_show_image: images['card_show2.png'].default,
           card_show_heading1: "Automated",
-          card_show_heading2: " Tests & Report Cards",
+          card_show_heading2: " Tests & Reports",
           card_show_content:  this.props.content_2,
           card_show_heading1_color: "#000000",
           card_show_heading2_color: "#F0512C",

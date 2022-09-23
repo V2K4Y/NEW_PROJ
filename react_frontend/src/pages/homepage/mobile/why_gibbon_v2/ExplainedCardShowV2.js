@@ -22,7 +22,7 @@ const ExplainedCardShowV2 = (props) => {
         {
             card_show_image: images['card_show_v2_2.jpg'].default,
             card_show_heading1: "Automated",
-            card_show_heading2: " Tests & Report Cards",
+            card_show_heading2: " Tests & Reports",
             card_show_content: props.content_2,
             card_show_heading1_color: "#000000",
             card_show_heading2_color: "#F0512C",
