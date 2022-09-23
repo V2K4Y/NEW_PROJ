@@ -19,7 +19,7 @@ function Header(props) {
         window.open("/school");
     }
     let openWhatsapp = () => {
-        window.open("https://wa.me/+917307069083");
+        window.open("https://wa.me/+918303174768");
     }
     let openBlogs = () => {
         window.open("/blog");

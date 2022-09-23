@@ -26,7 +26,7 @@ class DesktopExplainedCardShow extends Component {
                     heading1_1: "Higher",
                     heading1_2: "Automated",
                     heading2_1: "Revenue",
-                    heading2_2: " Tests & Report Cards",
+                    heading2_2: " Tests & Reports",
                     content1: this.props.content_1,
                     content2: this.props.content_2,
                     heading1_1_color: "#F0512C",

@@ -81,7 +81,7 @@ const HighestEarners = () => {
                     </>
                 );
             })}
-            <div className="hr_content">Many Educational Brands have already joined Edugorilla & started earning more than 3 Lakhs per month. Now it's your turn!!</div>
+            <div className="hr_content">Many Educational Brands have already joined EduGorilla & started earning more than 3 Lakhs per month. Now it's your turn!!</div>
             <div className="hr_start_earning_container">
                 <a href="#get_started" className="hr_start_earning_text">Start Earning</a>
             </div>

@@ -70,7 +70,7 @@ const TestimonialV2 = (props) => {
         <div id="customers" className="row">
             <div className="col-12">
                 <p className="testimonial_v2_heading">
-                    <span style={{ color: "#000000" }}>Here's What</span>
+                    <span style={{ color: "#000000" }}>What</span>
                     <span style={{ color: "#F0512C" }}>  Our Customers Say</span>
                 </p>
                 <div className="row">
