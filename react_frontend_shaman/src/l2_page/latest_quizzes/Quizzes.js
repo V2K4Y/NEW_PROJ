@@ -3,6 +3,7 @@ import styles from './Quizzes.module.css';
 import { Modal } from 'react-bootstrap';
 import { MdArrowBackIosNew } from "react-icons/md";
 import { BASE_URL } from '../../Constant';
+import { Loader } from '../../general_components/loader/Loader';
 
 export class Quizzes extends Component {
     constructor(props) {
@@ -12,7 +13,8 @@ export class Quizzes extends Component {
             show: false,
             show_quiz_start_and_results: false,
             quiz_iframe_url: "",
-            hide_report_header: true
+            hide_report_header: true,
+            show_loader: false
         }
         this.quiz_iframe_component = createRef();
     }
@@ -21,12 +23,12 @@ export class Quizzes extends Component {
         let url = BASE_URL;
         if (report_id === null) {
             url += `/quizapp/${quiz_id}`;
-            this.setState({hide_report_header: true});
+            this.setState({ hide_report_header: true });
         } else {
             url += `/quiz_report/${report_id}`;
-            this.setState({hide_report_header: false});
+            this.setState({ hide_report_header: false });
         }
-        this.setState({quiz_iframe_url: url});
+        this.setState({ quiz_iframe_url: url });
         this.QuizStartAndResultsModal();
     }
 
@@ -36,16 +38,24 @@ export class Quizzes extends Component {
 
     QuizStartAndResultsModal() {
         this.setState({
-            show_quiz_start_and_results : !this.state.show_quiz_start_and_results,
+            show_quiz_start_and_results: !this.state.show_quiz_start_and_results,
         }, () => {
             if (this.state.show_quiz_start_and_results) {
+                // Show loader as the modal is opened
+                this.setState({ show_loader: true });
+
                 // Add the event listener to iframe when modal is being opened so that when user navigates to report page, header can be made visible
                 let event_method = this.quiz_iframe_component.current.addEventListener ? "addEventListener" : "attachEvent";
                 let eventer = this.quiz_iframe_component.current[event_method];
                 let message_event = event_method === "attachEvent" ? "onmessage" : "message";
                 eventer(message_event, (e) => {
-                    if (e.data.if_action === 'open_quiz_report') {
-                        this.setState({ hide_report_header: false });
+                    if (e.data.if_action === 'page_loaded') {
+                        this.setState({ show_loader: false });
+                    } else if (e.data.if_action === 'open_quiz_report') {
+                        this.setState({
+                            hide_report_header: false,
+                            show_loader: true
+                        });
                     }
                 });
             } else {
@@ -94,7 +104,7 @@ export class Quizzes extends Component {
                         );
                     })}
                     <Modal show={this.state.show} fullscreen={true} onHide={() => this.quizToggleModal}>
-                        <Modal.Header className={styles.quizzes_modal_header} style={{display:'inline'}}><MdArrowBackIosNew className={styles.back_arrow_quizzes} onClick={() => this.quizToggleModal()}></MdArrowBackIosNew> LATEST QUIZZES</Modal.Header>
+                        <Modal.Header className={styles.quizzes_modal_header} style={{ display: 'inline' }}><MdArrowBackIosNew className={styles.back_arrow_quizzes} onClick={() => this.quizToggleModal()}></MdArrowBackIosNew> LATEST QUIZZES</Modal.Header>
                         <Modal.Body className={styles.modal_margin_bottom} style={{ paddingTop: "0" }}>
                             {this.props.quiz_insight.quizzes.map((quiz, idx_quiz) => {
                                 return (
@@ -122,6 +132,7 @@ export class Quizzes extends Component {
                         </Modal.Body>
                     </Modal>
                     <Modal show={this.state.show_quiz_start_and_results} fullscreen={true} onHide={() => this.QuizStartAndResultsModal}>
+                        {this.state.show_loader ? <Loader /> : null}
                         <Modal.Header style={{ display: this.state.hide_report_header ? 'none' : 'block' }} className={styles.quizzes_modal_header}><MdArrowBackIosNew className={styles.back_arrow_quizzes} onClick={() => this.QuizStartAndResultsModal()}></MdArrowBackIosNew> My performance </Modal.Header>
                         <Modal.Body className={styles.modal_margin_bottom} style={{ padding: "0" }}>
                             <iframe ref={this.quiz_iframe_component} src={this.state.quiz_iframe_url} title="iframe" style={{ display: "block", width: "100%", height: "100vh" }} ></iframe>
