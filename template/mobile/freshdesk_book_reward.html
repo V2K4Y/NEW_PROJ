@@ -1,3 +1,5 @@
+
+
 {% extends base.template %}
 
 {% block head %}
@@ -14,7 +16,7 @@
 			<div class="col-12" style="padding-top: 20%; padding-bottom: 7%;">
 				<div class="row" style="margin-bottom: 6%;">
 					<div class="col-12 col-md-12 col-lg-12 col-xl-12 text-center">
-						<h2 class="heading-big">Impressed?<span style="color: #e12828;"> So let's start!</span></h2>
+						<p class="Main_heading">Get<span style="color: #e12828;"> Free </span>access to thousands of TESTS for <span style="color: #e12828;">1 month</span></p>
 					</div>
 				</div>
 				<div class="row divi-st" id="lead_form">
@@ -24,7 +26,7 @@
                                 <div class="text_center">
                                     <h1 style="font-size: 6.5vw; font-weight: bold; color: #e12828;" id="book_title"></h1>
                                     <h2 style="font-size: 6vw; font-weight: bold; color: #e12828;" id="book_subtitle"></h2>
-                                    <h3 style="font-size: 6vw; font-weight: bold;margin-bottom:-5vw">Fill out the form below <br/> and will get back to you</h3>
+                                    <h3 style="font-size: 4vw; font-weight: 600;margin-bottom:-5vw">Please go through this <br/><u><a href="https://www.youtube.com/watch?v=DALnwgz6Uo8&list=PLs7weCtHJAZD_frt3CrPHbSHB8GB3SVT1" target="_blank">Video</a></u> to understand the <br/> process & get free access.</h3>
                                     <div class="row divi-st">
                                         <div class="col-12"><hr class="hori" /></div>
                                     </div>
@@ -32,25 +34,25 @@
                             </div>
 						<form id="whitelabel_enquiry_form" action="/">
 							<div class="form-row">
-                                <label class="form-group col-md-3 pt-1 qr_form_label" for="name">Full Name: </label>
+                                <label class="form-group col-md-3 pt-1 qr_form_label" for="name">Full Name:<span style="color:red">*</span> </label>
 								<div class="form-group col-md-9" style="margin-bottom: 9px;">
 									<input type="text" name="name" id="name" placeholder="Full Name*" class="form-control forms form-control-lg" required />
 								</div>
                             </div>
                             <div class="form-row">
-                                <label class="form-group col-md-3 pt-1 qr_form_label" for="email">Email Address: </label>
+                                <label class="form-group col-md-3 pt-1 qr_form_label" for="email">Email Address:<span style="color:red">*</span> </label>
 								<div class="form-group col-md-9" style="margin-bottom: 9px;">
 									<input type="email" name="email" id="email" placeholder="Email Address*" class="form-control forms form-control-lg" required />
 								</div>
 							</div>
 							<div class="form-row">
-                                <label class="form-group col-md-3 pt-1 qr_form_label" for="phone">Phone Number: </label>
+                                <label class="form-group col-md-3 pt-1 qr_form_label" for="phone">Phone Number:<span style="color:red">*</span> </label>
 								<div class="form-group col-md-9" style="margin-bottom: 9px;">
 									<input type="tel" name="phone" id="phone" placeholder="Phone No.*" class="form-control forms form-control-lg" required />
 								</div>
                             </div>
                             <div class="form-row">
-                                <label class="form-group col-md-3 pt-1 qr_form_label" for="ecommerce_platform">Ecommerce Platform: </label>
+                                <label class="form-group col-md-3 pt-1 qr_form_label" for="ecommerce_platform">Ecommerce Platform:<span style="color:red">*</span> </label>
 								<div class="form-group col-md-9" style="margin-bottom: 9px;">
 									<select class="form-control forms form-control-lg" name="ecommerce_platform" id="ecommerce_platform" required>
                                         <option value="" style="background-color:#DCD9D9;">Choose an Ecommerce Platform</option>
@@ -68,15 +70,15 @@
 								</div>
                             </div>
                             <div class="form-row">
-                                <label class="form-group col-md-3 pt-1 qr_form_label" for="review_screenshot">Review Screenshot: </label>
+                                <label class="form-group col-md-3 pt-1 qr_form_label" for="review_screenshot">Review Screenshot:<span style="color:red">*</span> </label>
 								<div class="form-group col-md-9" style="margin-bottom: 9px;">
 									<input type="file" accept="image/*" name="review_screenshot" id="review_screenshot" class="form-control forms form-control-lg" onchange="checkImage(event)" required />
 								</div>
                             </div>
-							<div class="form-row">
-								<div class="form-group col-12 col-md-12 col-lg-12 col-xl-12 text-center" style="margin-top: 2%; margin-bottom: 2%;">
+							<div class="form-row" style="  align-items:center; " >
+								<div class="form-group col-12 col-md-12 col-lg-12 col-xl-12 text-center" style="margin-top: 2%; margin-bottom: 2%;height: 20%;">
                                     <input type="submit" style="display: none;" />
-									<button type="button" style="outline: none;" class="form-btn" onclick="submitQuery()"> Send Enquiry </button>
+									<button type="button" style="outline: none;width:60%; padding-left: 0%;padding-right: 0%;font-weight: 400; height: 2.5em"class="form-btn" onclick="submitQuery()">Submit</button>
 								</div>
 							</div>
 						</form>
@@ -99,4 +101,3 @@
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
     <script src="{{ static_url('js/freshdesk_book_reward.js') }}"></script>
     {% end %}
-
