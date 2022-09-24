@@ -1,25 +1,26 @@
 <html>
     <head>
         <!-- import #zmmtg-root css -->
-        <link type="text/css" rel="stylesheet" href="https://source.zoom.us/2.3.5/css/bootstrap.css" />
-        <link type="text/css" rel="stylesheet" href="https://source.zoom.us/2.3.5/css/react-select.css" />
+        <link type="text/css" rel="stylesheet" href="https://source.zoom.us/2.6.0/css/bootstrap.css" />
+        <link type="text/css" rel="stylesheet" href="https://source.zoom.us/2.6.0/css/react-select.css" />
     <head>
 
     <body>
         <!-- import ZoomMtg dependencies -->
-        <script src="https://source.zoom.us/2.3.5/lib/vendor/react.min.js"></script>
-        <script src="https://source.zoom.us/2.3.5/lib/vendor/react-dom.min.js"></script>
-        <script src="https://source.zoom.us/2.3.5/lib/vendor/redux.min.js"></script>
-        <script src="https://source.zoom.us/2.3.5/lib/vendor/redux-thunk.min.js"></script>
-        <script src="https://source.zoom.us/2.3.5/lib/vendor/lodash.min.js"></script>
+        <script src="https://source.zoom.us/2.6.0/lib/vendor/react.min.js"></script>
+        <script src="https://source.zoom.us/2.6.0/lib/vendor/react-dom.min.js"></script>
+        <script src="https://source.zoom.us/2.6.0/lib/vendor/redux.min.js"></script>
+        <script src="https://source.zoom.us/2.6.0/lib/vendor/redux-thunk.min.js"></script>
+        <script src="https://source.zoom.us/2.6.0/lib/vendor/lodash.min.js"></script>
 
         <!--
             Import ZoomMtg
             Adding zoom meeting script locally to handle the issue of screen recording
-            When updating the script we also need to check "static\js\wl_admin\1501_js_media.min.js".
+            Hardcoded "/static/js/l_admin/1501_js_media.min.js" in "zoom-meeting-2.6.0.min.js" for screen recording
+            When updating the script we also need to check "static\js\l_admin\1501_js_media.min.js".
             Please check for "Make Host" or "apac.wc_make_host" while updating to remove "Make Host" button (Line no. 5834 & 31366).
         -->
-        <script src="{{ static_url('js/wl_admin/zoom-meeting-2.5.0.min.js') }}"></script>
+        <script src="{{ static_url('js/wl_admin/zoom-meeting-2.6.0.min.js') }}"></script>
     </body>
 
     <script src="{{ static_url('node_modules/coreui/dist/vendors/jquery/js/jquery.min.js') }}"></script>
