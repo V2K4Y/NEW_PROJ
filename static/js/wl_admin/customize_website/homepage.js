@@ -417,7 +417,7 @@ function sendColorDetails(target) {
 function preview_color (target) {
     let current_color = $(`#${target}_background_color`).val();
     // If color code not found then set default white color
-    if (current_color == '' || !current_color) current_color = "#fffff";
+    if (current_color == '' || !current_color) current_color = "#ffffff";
     $(`#color_preview_${target}`).css('background-color', `${current_color}`);
 }
 
