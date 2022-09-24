@@ -11724,6 +11724,7 @@ class CustomizeWebPages(BaseHandler):
                     async with connection.transaction():
                         q = "UPDATE eg_whitelabel_client_meta SET meta_value=$1 WHERE client_id=$2 AND meta_key='homepage_masthead';"
                         await connection.execute(q, escape.json_encode(data), self.eg_hosttable_prefix)
+                self.clear_cookie(name="client_meta", domain=self.eg_hosttable_meta['cookie_domain'], path="/")
                 await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
 
             elif sub_action == 'background_color':
@@ -11739,6 +11740,7 @@ class CustomizeWebPages(BaseHandler):
                             ON CONFLICT(client_id, meta_key) DO UPDATE SET meta_value = $3;
                             '''
                         await connection.execute(q, self.eg_hosttable_prefix, 'custom_%s_color_code' % target, color)
+                self.clear_cookie(name="client_meta", domain=self.eg_hosttable_meta['cookie_domain'], path="/")
                 await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
 
             elif sub_action == 'homepage_black_strip':
@@ -11805,6 +11807,7 @@ class CustomizeWebPages(BaseHandler):
                             '''
                         if await connection.execute(q, self.eg_hosttable_prefix, login_signup_tag_line_heading_ds):
                             return self.write_api_response("", True, "Successfully Updated!")
+                    self.clear_cookie(name="client_meta", domain=self.eg_hosttable_meta['cookie_domain'], path="/")
                     return self.write_api_response("", False, "Something went wrong, Try again later!")
 
             elif sub_action == 'enable_disable_signup':
