@@ -1600,7 +1600,7 @@ async def createMenuJson(pool, eg_hosttable_prefix):
             ''' % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix)
         exams = await connection.fetch(q)
 
-    restructured_exams = {}
+    restructured_exams = OrderedDict()
     for exam in exams:
         if exam['l0_id'] in restructured_exams:
             # pass
@@ -1616,12 +1616,12 @@ async def createMenuJson(pool, eg_hosttable_prefix):
                     exam['l1_id']: [exam['l1_name'], [[exam['l2_id'], exam['l2_name']]]]
                 }
             ]
-    
+    restructured_exams_list = list(restructured_exams.items())
     menu_dir = getWhitelabelClientMediaLocation('emam_menu', eg_hosttable_prefix)
     if not exists(menu_dir):
         mkdir(menu_dir)
     with open('%s/main_menu.css' % menu_dir, 'w', encoding='utf-8') as f:
-        f.write(json.dumps(restructured_exams))
+        f.write(json.dumps(restructured_exams_list))
 
 
 def getSmsTemplates(is_priviledge_client=False):
