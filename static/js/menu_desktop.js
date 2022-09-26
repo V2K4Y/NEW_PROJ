@@ -638,17 +638,17 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
                 sub_menu_html = '',
                 l0_count = 0;
             if (Object.entries(exam_data).length > 0) {
-                for (let [l0_id, l0_exam] of Object.entries(exam_data)) {
+                for (let [_, l0_exam] of Object.entries(exam_data)) {
                     l0_count += 1;
                     main_menu_html += `
                         <li class="main-li test">
-                            <span class="exam-img"><img src="${l0_exam[1]}" width="23" height="22"></span>
-                            <a href="${generateExamLink(0, l0_id, l0_exam[0])}" target="_self" class="nav-child main-exam showSingle" title="${l0_exam[0]}">${l0_exam[0]}</a>
+                            <span class="exam-img"><img src="${l0_exam[1][1]}" width="23" height="22"></span>
+                            <a href="${generateExamLink(0, l0_exam[0], l0_exam[1][0])}" target="_self" class="nav-child main-exam showSingle" title="${l0_exam[1][0]}">${l0_exam[1][0]}</a>
                             <span class="exam-icon"><i class="fa fa-chevron-right grater-than" aria-hidden="true"></i></span>
                         </li>
                     `;
                     let temp_submenu_html = '';
-                    for (let [l1_id, l1_exam] of Object.entries(l0_exam[2])) {
+                    for (let [l1_id, l1_exam] of Object.entries(l0_exam[1][2])) {
                         temp_submenu_html += `
                             <li>
                                 <a href="${generateExamLink(1, l1_id, l1_exam[0])}" target="_self" class="nav-child side-main">

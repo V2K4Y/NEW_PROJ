@@ -727,17 +727,17 @@ TestSeries.run(['$rootScope', '$location','$timeout', function($rootScope, $loca
         function generateHTMLforMenu(exam_data) {
             let html = '';
             if (Object.entries(exam_data).length > 0) {
-                for (let [l0_id, l0_exam] of Object.entries(exam_data)) {
+                for (let [_, l0_exam] of Object.entries(exam_data)) {
                     let l0_html = `
                         <div class="heading-exam-div">
-                            <a href="${generateExamLink(0, l0_id, l0_exam[0])}" target="_self">
-                                <img src="${l0_exam[1]}" alt="l0_logo" class="icon-img" />
-                                <span class="heading-exam-big" title="${l0_exam[0]}">${l0_exam[0]}</span>
+                            <a href="${generateExamLink(0, l0_exam[0], l0_exam[1][0])}" target="_self">
+                                <img src="${l0_exam[1][1]}" alt="l0_logo" class="icon-img" />
+                                <span class="heading-exam-big" title="${l0_exam[1][0]}">${l0_exam[1][0]}</span>
                             </a>
                         </div>
                     `;
                     let all_l1s_html = '';
-                    for (let [l1_id, l1_exam] of Object.entries(l0_exam[2])) {
+                    for (let [l1_id, l1_exam] of Object.entries(l0_exam[1][2])) {
                         let l1_html = `
                             <div class="sub-heading-exam">
                                 <a href="${generateExamLink(1, l1_id, l1_exam[0])}" target="_self">
