@@ -1596,7 +1596,7 @@ async def createMenuJson(pool, eg_hosttable_prefix):
             INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
             WHERE ETM.visibility=9
             GROUP BY (L0.ID, LL0.ID, L1.ID, LL1.ID, L2.ID, LL2.ID)
-            ORDER BY LL0.popularity;
+            ORDER BY LL0.popularity, LL1.popularity, LL2.popularity;
             ''' % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix)
         exams = await connection.fetch(q)
 
