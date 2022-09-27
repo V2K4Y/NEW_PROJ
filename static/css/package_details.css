@@ -404,7 +404,6 @@ body{
     max-width: 99%;
     overflow: hidden;
     text-overflow: ellipsis;
-    white-space: nowrap !important;
     margin: 0 0 4px 0;
 }
 .TS_pkgDesText {
