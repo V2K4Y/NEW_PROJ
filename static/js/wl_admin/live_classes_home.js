@@ -836,6 +836,18 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
     return html;
 }
 
+function loadUploadedImageFile(event, row_id, tag_name) {
+    $(`img[name=new_selected_img_${row_id}`).show();
+    let img_file = event.target.files[0];
+    if(img_file){
+        let reader = new FileReader();
+        reader.onload = function(){
+            $(`img[name=new_selected_img_${row_id}`).attr("src", reader.result);
+        }
+        reader.readAsDataURL(img_file);
+    }
+};
+
 function removeInputFeild(element, course_id){
     $(`#add_input_fields_${course_id}`).html('');
     $(`button[name=btn_add_input_field_${course_id}]`).show();
