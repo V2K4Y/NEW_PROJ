@@ -10981,7 +10981,7 @@ class LiveClasses(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 # Make sure that no-user has purchased the course.
                 q = "SELECT COUNT(1) FROM eg_%s_payment_transactions WHERE live_class_course_id = $1;" % self.eg_hosttable_prefix
-                course_purchased_by_user = (await connection.fetchval(q, course_id)) == 1
+                course_purchased_by_user = (await connection.fetchval(q, course_id)) >= 1
                 if course_purchased_by_user:
                     return self.write_api_response("", False, "This course cannot be deleted as it has been purchased by a user.")
 
@@ -10990,17 +10990,26 @@ class LiveClasses(BaseHandler):
                 if check_default_course:
                     return self.write_api_response("", False, "You are not allowed to delete this course.")
 
-                # Deleting reference of live class course if exist in payment temp session table.
-                q = "DELETE FROM eg_%s_payment_temp_session WHERE live_class_course_id = $1;" % self.eg_hosttable_prefix
-                await connection.fetch(q, course_id)
+                async with connection.transaction():
+                    # Deleting reference of live class course if exist in payment temp session table.
+                    q = "DELETE FROM eg_%s_payment_temp_session WHERE live_class_course_id = $1;" % self.eg_hosttable_prefix
+                    await connection.fetch(q, course_id)
 
-                # Remove classes scheduled in a course.
-                q = "DELETE FROM eg_zoom_scheduled_live_classes WHERE course_id = $1;"
-                await connection.fetch(q, course_id)
+                    # Deleting reference of scheduled classes if exist in attendees data table.
+                    q = '''
+                        DELETE FROM eg_zoom_scheduled_class_attendee_data AS SCAD
+                        USING eg_zoom_scheduled_live_classes AS SLC
+                        WHERE SLC.ID = SCAD.zoom_schedule_id AND course_id = $1;
+                        '''
+                    await connection.fetch(q, course_id)
 
-                # Finally delete the course entry from main table
-                q = "DELETE FROM eg_live_class_courses WHERE ID = $1 AND  origin_wl_id = $2;"
-                await connection.execute(q, course_id, self.eg_hosttable_prefix)
+                    # Remove classes scheduled in a course.
+                    q = "DELETE FROM eg_zoom_scheduled_live_classes WHERE course_id = $1;"
+                    await connection.fetch(q, course_id)
+
+                    # Finally delete the course entry from main table
+                    q = "DELETE FROM eg_live_class_courses WHERE ID = $1 AND  origin_wl_id = $2;"
+                    await connection.execute(q, course_id, self.eg_hosttable_prefix)
             return self.write_api_response(1)
 
         elif action == 'finalize_temp_uploaded_demo_video':
