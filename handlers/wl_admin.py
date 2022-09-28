@@ -10263,6 +10263,12 @@ class LiveClasses(BaseHandler):
                     q = "UPDATE eg_zoom_accounts_pool SET is_meeting_active = true WHERE ID = $1;"
                     await connection.execute(q, db_result_zoom_account['zoom_account_id'])
 
+                    # Update the pool usage into "eg_zoom_accounts_pool_usage" table.
+                    # Our interest is to check the usage of the paid pools only at the moment.
+                    total_zoom_accounts = await connection.fetchval("SELECT COUNT(1) FROM eg_zoom_accounts_pool WHERE is_account_paid IS TRUE;")
+                    active_zoom_accounts = await connection.fetchval("SELECT COUNT(1) FROM eg_zoom_accounts_pool WHERE is_meeting_active IS TRUE AND is_account_paid IS TRUE;")
+                    q = "INSERT INTO eg_zoom_accounts_pool_usage(active_zoom_accounts, total_zoom_accounts) VALUES ($1, $2);"
+                    await connection.execute(q, active_zoom_accounts, total_zoom_accounts)
             jwt_token = await IOLoop.current().run_in_executor(None, getJWTToken, db_result_zoom_account['zoom_jwt_api_key'], db_result_zoom_account['zoom_jwt_api_secret'])
             req_headers = {
                 'Content-Type': 'application/json',
