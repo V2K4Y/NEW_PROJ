@@ -108,7 +108,7 @@ function getPaymentReport() {
             let extra_column_data = "";
             let product_list = [];
             if (!WHITELABEL_PRIVILEDGE_CLIENT){
-                if (row[11] !== null){
+                if (row[11] !== null && row[13] !== null){
                     if (meta[row[12]][0] == 1) {
                         // Base Price sharing model
                         let base_price_sharing_model_ds = JSON.parse(meta[row[12]][1]);
