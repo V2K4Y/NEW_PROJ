@@ -508,12 +508,16 @@ class EC_L0(BaseHandler):
         q_args = "" if self.x_device_auth_mech == 'header_based' else "AND not_show_exam_on_web IS NULL"
         async with self.settings['pool'].acquire() as connection:
             q = '''
-                SELECT EES.ID, COALESCE(EES.exam_name, EE.exam_name) AS exam_name, EE.image_url
-                FROM eg_%s_exam_subscription AS EES
-                INNER JOIN eg_exams AS EE ON EE.ID = EES.ID
-                WHERE EES.level = 0
-                ORDER BY EES.popularity;
-                ''' % self.eg_hosttable_prefix
+                SELECT DISTINCT(LL0.ID), COALESCE(LL0.exam_name, L0.exam_name) AS exam_name, L0.image_url, LL0.popularity
+                FROM eg_exams AS L0
+                INNER JOIN eg_%s_exam_subscription AS LL0 ON LL0.ID = L0.ID
+                INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+                INNER JOIN eg_%s_exam_subscription AS LL1 ON LL1.ID = L1.ID
+                INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+                INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
+                WHERE LL0.level = 0
+                ORDER BY LL0.popularity;
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
             res = await connection.fetch(q)
             q = '''
                 SELECT x1.total_exams, x2.total_tests, x3.total_users FROM
