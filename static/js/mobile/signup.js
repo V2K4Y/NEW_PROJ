@@ -144,7 +144,7 @@
 			}
 			if($scope.client_configurations.enabled_exam_campuscredentials) {
 				custom_fields_data = {
-					school_college_name: $scope.school_college_name  
+					school_college_name: $scope.school_college_name != 'other' ? $scope.school_college_name : $scope.custom_college_name
 				}
 				signup_data.custom_fields = custom_fields_data;
 			}
