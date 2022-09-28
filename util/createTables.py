@@ -772,6 +772,29 @@ CREATE TABLE eg_zoom_accounts_pool (
 
 
 '''
+This table holds the data to monitor usage of eg_zoom_accounts_pool.
+
+    • active_zoom_accounts
+        This column contains the number of active zoom accounts at the instance of table entry.
+
+    • total_zoom_accounts
+        This column contains the total number of zoom accounts at the instance of table entry.
+
+    • date_created
+        UTC time at the instance of table entry.
+'''
+eg_zoom_accounts_pool_usage = '''
+CREATE TABLE eg_zoom_accounts_pool_usage (
+    ID SERIAL NOT NULL,
+    active_zoom_accounts INTEGER NOT NULL,
+    total_zoom_accounts INTEGER NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (NOW() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY(ID)
+);
+'''
+
+
+'''
 This table stores the scheduled live classes for the created batches.
 For the purpose of making decisions on global scale, this table has been choosen not be global and keeps a refernce of "origin_wl_id".
 
