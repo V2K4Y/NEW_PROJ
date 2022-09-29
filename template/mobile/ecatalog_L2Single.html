@@ -76,7 +76,7 @@
 		<div class="TS_head_bg" style="background:url('static/images/L0_Images/{{ data['L0_id'] }}.png') no-repeat; background-size: cover;">
 			<div class="container">
 				<h1 class="exam_course_heading">{{ (data['seo_l2_name'] or data['L2_name']) if r_data.get('whitelabel_priviledge_client') else data['L2_name'] }}</h1>
-				<div class="col-xs-12 col-sm-12 col-md-12 Ts_freeTest_link">
+				<div ng-if="!cookie_for_iPhone" class="col-xs-12 col-sm-12 col-md-12 Ts_freeTest_link">
 					<button class="btn btn-primary center-block test_series_signup_btn" ng-click="goToUnlock('TS_exam_testSeries')" ng-bind='free_test_button_text'></button>
 				</div>
 				<div class="row exam_course_details" ng-if="!client_features_configurations.hide_header_exams_details">
@@ -136,7 +136,7 @@
 
 						<div class="col-12">
 							<div class="exam_course_test_section" id="quizes-section" ng-show="show_quizes_section==1">
-								<div class="" style="padding:10px 25px">
+								<div ng-class="cookie_for_iPhone ? '' : 'quiz_heading_padding'">
 									<div id='head_div'ng-click='dropdown=!dropdown;'style="cursor:pointer">
 										<h2 ng-if="!cookie_for_iPhone" class="getTs_AbtHeading" style="margin:0px;display:flex"><span style="width:90%">Quizzes</span><i style="width:10%;text-align:end"  id="down_up_icon" aria-hidden="true" class="fa fa-caret-down"></i></h2>
 									</div>
@@ -239,7 +239,8 @@
 																<p class="lang_style">
 																		<span class="new_abc" ng-repeat="x in parseYourJSON(paper[6]) track by $index" title="{{!langObj[x].fullname}}" ng-bind="langObj[x].symbol"></span>
 																</p>
-																<a ng-click="show_pk();goToUnlock('unlockTest')"><i class="fa fa-lock" aria-hidden="true"></i> <span ng-bind='vernacularStaticTextContent["unlock"]'></span></a>
+																<a ng-if="cookie_for_iPhone" ng-click="goToUnlock('unlockTestiPhone')"><i class="fa fa-lock" aria-hidden="true"></i> <span ng-bind='vernacularStaticTextContent["unlock"]'></span></a>
+																<a ng-if="!cookie_for_iPhone" ng-click="show_pk();goToUnlock('unlockTest')"><i class="fa fa-lock" aria-hidden="true"></i> <span ng-bind='vernacularStaticTextContent["unlock"]'></span></a>
 															</div>
 														</div>
 													</div>
@@ -323,6 +324,7 @@
 															</p>
 														</div>
 													</div>
+													<div ng-if="cookie_for_iPhone" id="unlockTestiPhone"></div>
 													<div class="row" style="text-align: center;">
 														<div class="col-xs-12 col-md-12" style="padding: 5px;">
 															<div class="category-container" ng-class="selectedTsPack.id === 0 ? 'unselected-category-container' : ''">
