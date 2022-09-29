@@ -7,6 +7,7 @@ import { RiLogoutBoxRLine, RiFileEditLine } from 'react-icons/ri';
 import { MdArrowBackIosNew } from "react-icons/md";
 import { egAPICall, BASE_URL, IPHONE_HOME_URL } from '../../Constant';
 import { Modal } from 'react-bootstrap';
+import { Loader } from '../../general_components/loader/Loader';
 
 export default class L2Sidebar extends Component {
     constructor(props) {
@@ -18,7 +19,8 @@ export default class L2Sidebar extends Component {
             show_results: false,
             sidebar_iframe_url: "",
             show_result_iframe_url: "",
-            sidebar_header_heading: ""
+            sidebar_header_heading: "",
+            show_loader: false
         }
         this.sidebar_iframe_component = createRef();
     }
@@ -66,6 +68,8 @@ export default class L2Sidebar extends Component {
             show: !this.state.show,
         }, () => {
             if (this.state.show) {
+                // Show loader as the modal is opened
+                this.setState({ show_loader: true });
                 // Add the event listener to iframe
                 let event_method = this.sidebar_iframe_component.current.addEventListener ? "addEventListener" : "attachEvent";
                 let eventer = this.sidebar_iframe_component.current[event_method];
@@ -74,13 +78,16 @@ export default class L2Sidebar extends Component {
                     if (e.data.if_action === 'show_attempted_test_results') {
                         this.showResultsToggleModal();
                         this.setState({
-                            show_result_iframe_url: BASE_URL + e.data.if_data
+                            show_result_iframe_url: BASE_URL + e.data.if_data,
+                            show_loader: true
                         });
-                    }
-                    else if (e.data.if_action === 'show_attempted_quiz_results') {
+                    } else if (e.data.if_action === 'page_loaded') {
+                        this.setState({ show_loader: false });
+                    } else if (e.data.if_action === 'show_attempted_quiz_results') {
                         this.showResultsToggleModal();
                         this.setState({
-                            show_result_iframe_url: BASE_URL + '/' + e.data.if_data
+                            show_result_iframe_url: BASE_URL + '/' + e.data.if_data,
+                            show_loader: true
                         });
                     }
                 });
@@ -120,12 +127,14 @@ export default class L2Sidebar extends Component {
                         <div className="sidebar_text"> Logout </div>
                     </div>
                     <Modal show={this.state.show_results} fullscreen={true} onHide={() => this.showResultsToggleModal}>
+                        {this.state.show_loader ? <Loader /> : null}
                         <Modal.Header className="sidebar_modal_header"><MdArrowBackIosNew className="sidebar_back_arrow" onClick={() => this.showResultsToggleModal()}></MdArrowBackIosNew>My Performance</Modal.Header>
                         <Modal.Body className="sidebar_modal_margin_bottom" style={{ padding: "0" }}>
                             <iframe src={this.state.show_result_iframe_url} title="iframe" style={{ display: "block", width: "100%", height: "100vh" }} ></iframe>
                         </Modal.Body>
                     </Modal>
                     <Modal show={this.state.show} fullscreen={true} onHide={() => this.sidebarToggleModal}>
+                        {this.state.show_loader ? <Loader /> : null}
                         <Modal.Header className="sidebar_modal_header"><MdArrowBackIosNew className="sidebar_back_arrow" onClick={() => this.sidebarToggleModal()}></MdArrowBackIosNew>{this.state.sidebar_header_heading}</Modal.Header>
                         <Modal.Body className="sidebar_modal_margin_bottom" style={{ padding: "0" }}>
                             <iframe ref={this.sidebar_iframe_component} src={this.state.sidebar_iframe_url} title="iframe" style={{ display: "block", width: "100%", height: "100vh" }} ></iframe>
