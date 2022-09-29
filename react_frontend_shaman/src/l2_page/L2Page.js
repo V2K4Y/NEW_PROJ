@@ -68,8 +68,8 @@ export class L2Page extends Component {
             2. When "l3_id" is null and "iframe_url" is already set. This case implies that we are going to tests tab from bottom navigation
                and hence the previous state can be opened directly
         */
-        if(url === this.state.iframe_url) return;
-        if(l3_id === null && this.state.iframe_url !== null) return;
+        if (url === this.state.iframe_url) return;
+        if (l3_id === null && this.state.iframe_url !== null) return;
         // Control here implies that above 2 condtions are not true
         this.setState({
             iframe_url: url
@@ -243,7 +243,7 @@ export class L2Page extends Component {
             if (resp.result.data.ft_show_news_and_current_affairs === true) {
                 // API call for current affairs
                 this.concatNewCurrentAffairPageData(1);
-                
+
                 // API call for Daily News
                 this.concatDailyNewsPageData(1);
             }
@@ -289,16 +289,18 @@ export class L2Page extends Component {
                             hide_test_application_page_header: true,
                             test_url: e.data.if_data
                         });
-                    }
-                    if (e.data.if_action === 'test_exit') {
+                    } else if (e.data.if_action === 'test_exit') {
                         this.startTestToggleModal()
-                    }
-                    if (e.data.if_action === 'open_test_report') {
-                        this.setState({ hide_test_application_page_header: false });
-                    }
-                    if (e.data.if_action === 'checkout_button_clicked') {
+                    } else if (e.data.if_action === 'open_test_report') {
+                        this.setState({
+                            hide_test_application_page_header: false,
+                            api_call_data_loading: true // Enabling loader
+                        });
+                    } else if (e.data.if_action === 'page_loaded') {
+                        this.setState({ api_call_data_loading: false }); // Disabling loader
+                    } else if (e.data.if_action === 'checkout_button_clicked') {
                         // Update the state "cart_page_iframe_url". This will also result in opening the cart page modal.
-                        this.setState({ cart_page_iframe_url:  BASE_URL + e.data.if_data }, () => {
+                        this.setState({ cart_page_iframe_url: BASE_URL + e.data.if_data }, () => {
                             this.ref_cart_page.current.cartPageToggleModal();
                         });
                     }
