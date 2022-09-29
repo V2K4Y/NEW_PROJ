@@ -68,8 +68,8 @@ export class L2Page extends Component {
             2. When "l3_id" is null and "iframe_url" is already set. This case implies that we are going to tests tab from bottom navigation
                and hence the previous state can be opened directly
         */
-        if(url === this.state.iframe_url) return;
-        if(l3_id === null && this.state.iframe_url !== null) return;
+        if (url === this.state.iframe_url) return;
+        if (l3_id === null && this.state.iframe_url !== null) return;
         // Control here implies that above 2 condtions are not true
         this.setState({
             iframe_url: url
@@ -243,7 +243,7 @@ export class L2Page extends Component {
             if (resp.result.data.ft_show_news_and_current_affairs === true) {
                 // API call for current affairs
                 this.concatNewCurrentAffairPageData(1);
-                
+
                 // API call for Daily News
                 this.concatDailyNewsPageData(1);
             }
@@ -298,7 +298,7 @@ export class L2Page extends Component {
                     }
                     if (e.data.if_action === 'checkout_button_clicked') {
                         // Update the state "cart_page_iframe_url". This will also result in opening the cart page modal.
-                        this.setState({ cart_page_iframe_url:  BASE_URL + e.data.if_data }, () => {
+                        this.setState({ cart_page_iframe_url: BASE_URL + e.data.if_data }, () => {
                             this.ref_cart_page.current.cartPageToggleModal();
                         });
                     }
@@ -340,8 +340,8 @@ export class L2Page extends Component {
                 {!this.state.is_eg_coi_set
                     ? <AddMoreExamsScreen1 ref={this.ref_add_more_exam_page1} hide_cross_from_header={true} />
                     : <div>
-                        {this.state.api_call_data_loading ? <Loader /> : null}
                         <Modal show={this.state.show} fullscreen={true}>
+                            {this.state.api_call_data_loading ? <Loader /> : null}
                             <Header l2_name={this.state.l2_name} />
                             <Modal.Body className={styles.modal_body_padding}>
                                 <div ref={this.bottom_navigation_tabs[0]} className={styles.l2_padding}>
