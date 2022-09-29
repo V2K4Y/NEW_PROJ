@@ -572,6 +572,14 @@
                             }
                             $scope.ajaxLoading = false;
 
+                            // Hiding iPhone loader after the page is loaded using post message
+                            if($scope.cookie_for_iPhone !== null){
+                                let msg_parent = {
+                                    'if_action': 'page_loaded'
+                                }
+                                parent.postMessage(msg_parent, "*");
+                            }
+
                             /************** Mo Engage event *************/
                             let test_name = $scope.report_data['test_details']['L5'];
                             let test_id = $scope.report_data['test_details']['tid'];
