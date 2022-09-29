@@ -23,6 +23,9 @@ body{
  font-family: 'Raleway-Regular';
 }
 
+.quiz_heading_padding{
+  padding:10px 25px;
+}
 
 .lead_scroll.nostyle:link {
     text-decoration: inherit;
@@ -1015,7 +1018,7 @@ padding: 0 0 0 27px;
 .tsUn_pkgExamTabs{
   display: flex;
   white-space: nowrap;
-  padding-left: 20px;
+  padding-left: 0px;
   overflow-y: scroll;
 }
 .tsUn_pkgExamTabs li {
@@ -1321,7 +1324,7 @@ padding: 0 0 0 27px;
 }
 /*new css start*/
 .exam_course_test_section {
-  margin-bottom: 20px;
+  margin-bottom: 10px;
 }
 .getTs_off {
   text-align: center;
@@ -1603,7 +1606,7 @@ padding: 0 0 0 27px;
     margin-top: -14px;
   }
   .exam_course_test_section {
-    margin: 0 2% 20px 2%;
+    margin: 0 2% 10px 2%;
   }
   .getTs_AbtText, .getTs_infoPoint li {
     font-size: 15px;
@@ -1760,7 +1763,6 @@ padding: 0 0 0 27px;
 }
 
  .MbExam_catg {
-  background: #fff;
   padding: 10px 15px;
   font-family: Roboto;
   /* box-shadow: 0 0 4px 1px #b7b4b4; */
