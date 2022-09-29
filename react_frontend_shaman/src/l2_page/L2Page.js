@@ -342,8 +342,8 @@ export class L2Page extends Component {
                 {!this.state.is_eg_coi_set
                     ? <AddMoreExamsScreen1 ref={this.ref_add_more_exam_page1} hide_cross_from_header={true} />
                     : <div>
-                        {this.state.api_call_data_loading ? <Loader /> : null}
                         <Modal show={this.state.show} fullscreen={true}>
+                            {this.state.api_call_data_loading ? <Loader /> : null}
                             <Header l2_name={this.state.l2_name} />
                             <Modal.Body className={styles.modal_body_padding}>
                                 <div ref={this.bottom_navigation_tabs[0]} className={styles.l2_padding}>
