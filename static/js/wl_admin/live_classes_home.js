@@ -793,6 +793,12 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                         <div class="small text-muted">${getTimeDifference(row[7])}</div>
                     </td>
                     <td>
+                        <div>${showFormattedDate(row[11])}</div>
+                    </td>
+                    <td>
+                        <div>${showFormattedDate(row[12])}</div>
+                    </td>
+                    <td>
                         <!-- We have given mb-1 to each button because when screen is small and alignemnet becomes vertical, then their boundaries overlap -->
                         <button class="btn btn-sm btn-primary mb-1" type="button" onclick="showAndScheduleLiveClasses(this, ${row[0]}, '${encodeDataToString(row[1])}', 1)" data-toggle="tooltip" data-placement="top" data-original-title="Show and schedule classes in course" style="width:100%">
                             <span>Details</span>
@@ -825,6 +831,8 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                             <th>Demo Video</th>
                             <th>Target Exam</th>
                             <th>Date Created</th>
+                            <th>Course Start Date</th>
+                            <th>Course End Date</th>
                             <th></th>
                         </tr>
                     </thead>
