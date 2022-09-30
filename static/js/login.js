@@ -18,7 +18,6 @@
         $scope.host_name = window.location.host;
         $scope.hide_text = ["app.onlinepcmb.com", "testseries.iitianschoice.com", "testseries.gameacademy.in"].includes($scope.host_name);
         $scope.custom_vernacular_text = "testseries.ugcnetcoaching.in" === $scope.hostName;
-        $scope.enabled_mobile_otp = ["testseries.edugorilla.com", "mocktest247.com", "fleamartedutest.com"].includes($scope.host_name);
         $scope.loadder = function () {
             function delete_cookie(name) {
                 document.cookie = name +'=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
@@ -67,11 +66,12 @@
         }
 
         function setTaglineTextOnBackgroundImage() {
-            let url = '/signup?action=get_login_singup_tag_line_heading';
-            let total_exams_count = 0;
+            let url = '/signup?action=get_login_singup_features';
+            let total_exams_count = 0
             $.get(url, function(response) {
 				if (response.status) {
                     response_data = JSON.parse(response.result.data.tag_line);
+                    $scope.enabled_mobile_otp = response.result.data['enabled_sms_provider']
                     if ('tag_line' in response_data){
                         $('#tag_line').html(response_data['tag_line']);
                     } else {

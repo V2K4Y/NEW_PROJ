@@ -2416,7 +2416,14 @@ Currently below are the defined feature keys:
     
     • ft_allow_global_ranking
         Idea:
-            Presence of this key in this table would allow client to show global ranking of their users.           
+            Presence of this key in this table would allow client to show global ranking of their users.
+            
+    • ft_allow_sms_provider
+        Idea:
+            Presence of this key in this table enables SMS service provider
+        values are:
+        1 : SMS service provider is enabled with unverified template
+        2 : SMS service provider is enabled with verified template
 '''
 eg_whitelabel_client_features = '''
 CREATE TABLE eg_whitelabel_client_features (

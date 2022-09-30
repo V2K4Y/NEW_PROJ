@@ -78,13 +78,19 @@ class Signup(BaseHandler):
             else:
                 self.render("signup.html", r_data=self.eg_hosttable_meta)
 
-        elif action == 'get_login_singup_tag_line_heading':
+        elif action == 'get_login_singup_features':
             response_data = dict()
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
-                db_result_tag_line = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_login_signup_tag_line_heading')
-                if db_result_tag_line is not None:
-                    response_data['tag_line'] = db_result_tag_line
+                q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);"
+                db_result_client_features = await connection.fetch(q, self.eg_hosttable_prefix, ['ft_login_signup_tag_line_heading', 'ft_allow_sms_provider'])
+
+                client_features = dict()
+                for row in db_result_client_features:
+                    client_features[row['meta_key']] = row['meta_value']
+                response_data['enabled_sms_provider'] =  True if client_features.get('ft_allow_sms_provider') == '2' else False
+
+                if client_features.get('ft_login_signup_tag_line_heading'):
+                    response_data['tag_line'] = client_features['ft_login_signup_tag_line_heading']
                 else:
                     q = "SELECT key_value FROM eg_cached_data_per_portal WHERE origin_wl_id = $1 AND key_name = $2;"
                     db_result_exams_count = await connection.fetchval(q, self.eg_hosttable_prefix, 'total_exams')

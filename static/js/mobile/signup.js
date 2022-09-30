@@ -447,7 +447,7 @@
 
 		$scope.signup = function () {
 			$scope.signup_ = 1;
-			if ($scope.client_configurations.enabled_mymaxacademy || $scope.client_configurations.enabled_dishahub || $scope.client_configurations.enable_mocktest247 || $scope.client_configurations.enabled_preparationexams || $scope.client_configurations.enabled_competitionskul || $scope.client_configurations.enabled_loganpluspoint || $scope.client_configurations.enabled_testyourstats || $scope.client_configurations.enabled_questofeducation || $scope.client_configurations.enabled_fleamartedutest) {
+			if ($scope.enabled_sms_provider) {
 				$scope.signupVerifyMobile().then(function () {
 					$scope.signup_ = 0;
 				});
@@ -583,10 +583,11 @@
 		}
 
 		function setHeadingsText() {
-            let url = '/signup?action=get_login_singup_tag_line_heading';
+            let url = '/signup?action=get_login_singup_features';
             $.get(url, function(response) {
 				if (response.status) {
                     response_data = JSON.parse(response.result.data.tag_line);
+					$scope.enabled_sms_provider = response.result.data['enabled_sms_provider']
                     if ('heading_1' in response_data){
                         $('#heading_1').html(response_data['heading_1']);
                     } else {
