@@ -8187,6 +8187,10 @@ class ajaxAllotActivationKey(BaseHandler):
         elif action == 'search_student_alloted_package':
             user_credential = self.get_argument('user_credential')
             user_credential = await self.sanitize_input(user_credential)
+            response_data = {
+                'testseries_data': None,
+                'product_data': None
+            }
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT EU.id AS user_id, EU.user_email, EU.user_phone, EC.coupon_code, EC.id AS coupon_id, ECG.group_name, EPWL.pack_name, EPT.amount::TEXT, ECG.validity::TEXT
@@ -8198,9 +8202,22 @@ class ajaxAllotActivationKey(BaseHandler):
                     INNER JOIN eg_coupon_groups AS ECG ON ECG.ID = EC.coupongroup_id
                     WHERE EU.user_email = $1 OR EU.user_phone = $1 AND EC.coupon_type = 3;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-                db_result_data = await connection.fetch(q, user_credential)
-            if db_result_data:
-                response_data = [[_['user_id'], _['user_email'], _['user_phone'], _['group_name'], _['pack_name'], _['validity'], _['coupon_code'], _['amount'], _['coupon_id']] for _ in db_result_data]
+                db_result_testseries_data = await connection.fetch(q, user_credential)
+
+                q = '''
+                    SELECT EU.id AS user_id, EU.user_email, EU.user_phone, EC.coupon_code, EC.id AS coupon_id, LCC.course_name, EPT.amount::TEXT
+                    FROM eg_%s_users AS EU
+                    INNER JOIN eg_%s_payment_transactions AS EPT ON EPT.user_id = EU.ID
+                    INNER JOIN eg_%s_coupons AS EC ON EC.ID = EPT.coupon_id
+                    INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = EPT.live_class_course_id
+                    WHERE EU.user_email = $1 OR EU.user_phone = $1 AND EC.coupon_type = 7;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                db_result_product_data = await connection.fetch(q, user_credential)
+            if db_result_testseries_data:
+                response_data['testseries_data'] = [[_['user_id'], _['user_email'], _['user_phone'], _['group_name'], _['pack_name'], _['validity'], _['coupon_code'], _['amount'], _['coupon_id']] for _ in db_result_testseries_data]
+            if db_result_product_data:
+                response_data['product_data'] = [[_['user_id'], _['user_email'], _['user_phone'], _['course_name'], _['coupon_code'], _['amount'], _['coupon_id']] for _ in db_result_product_data]
+            if db_result_testseries_data or db_result_product_data:
                 return self.write_api_response(response_data)
             return self.write_api_response('', False, 'Invalid credential or no package with activation code is alloted to user')
 

@@ -280,18 +280,35 @@ function searchStudentWithActivationKey() {
         if (response.status) {
             let response_data = response.result.data;
             let html = '';
-            for (let data of response_data){
-                html += `
-                    <tr style="cursor: pointer;">
-                        <td><input type="radio" value="[${data[0]}, ${data[8]}]" name="user_info" onchange="selectStudentToDeactivateCoupon()" required></td>
-                        <td onclick="studentTDClick(this)">${data[1]}</td>
-                        <td onclick="studentTDClick(this)">${data[2]}</td>
-                        <td onclick="studentTDClick(this)">${data[3]}</td>
-                        <td onclick="studentTDClick(this)">${data[4]}</td>
-                        <td onclick="studentTDClick(this)">${data[5]}</td>
-                        <td onclick="studentTDClick(this)">${data[6]}</td>
-                        <td onclick="studentTDClick(this)">${data[7]}</td>
-                    </tr>`;
+            if (response_data.testseries_data){
+                for (let data of response_data.testseries_data){
+                    html += `
+                        <tr style="cursor: pointer;">
+                            <td><input type="radio" value="[${data[0]}, ${data[8]}]" name="user_info" onchange="selectStudentToDeactivateCoupon()" required></td>
+                            <td onclick="studentTDClick(this)">${data[1]}</td>
+                            <td onclick="studentTDClick(this)">${data[2]}</td>
+                            <td onclick="studentTDClick(this)">${data[3]}</td>
+                            <td onclick="studentTDClick(this)">${data[4]}</td>
+                            <td onclick="studentTDClick(this)">${data[5]}</td>
+                            <td onclick="studentTDClick(this)">${data[6]}</td>
+                            <td onclick="studentTDClick(this)">${data[7]}</td>
+                        </tr>`;
+                }
+            }
+            if (response_data.product_data){
+                for (let data of response_data.product_data){
+                    html += `
+                        <tr style="cursor: pointer;">
+                            <td><input type="radio" value="[${data[0]}, ${data[6]}]" name="user_info" onchange="selectStudentToDeactivateCoupon()" required></td>
+                            <td onclick="studentTDClick(this)">${data[1]}</td>
+                            <td onclick="studentTDClick(this)">${data[2]}</td>
+                            <td onclick="studentTDClick(this)">Live class course</td>
+                            <td onclick="studentTDClick(this)">${data[3]}</td>
+                            <td onclick="studentTDClick(this)">---</td>
+                            <td onclick="studentTDClick(this)">${data[4]}</td>
+                            <td onclick="studentTDClick(this)">${data[5]}</td>
+                        </tr>`;
+                }
             }
             $('#student_packages_detail tbody').html(html);
         } else {
