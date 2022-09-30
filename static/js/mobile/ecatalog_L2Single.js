@@ -661,6 +661,13 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					generateStructureData();
 				}
 				$scope.ajaxLoadingPk = false;
+				// Hiding iPhone loader after the page is loaded using post message
+                if($scope.cookie_for_iPhone !== null){
+                    let msg_parent = {
+                        'if_action': 'page_loaded'
+                    }
+                    parent.postMessage(msg_parent, "*");
+                }
 					$timeout(function() {
 						var all_package = $(".tsUn_ExamScroll");
 						var down_keys = $(".un_pkg_down");
