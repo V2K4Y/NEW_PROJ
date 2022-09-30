@@ -6192,6 +6192,12 @@ class ajaxUpdateSiteInfo(BaseHandler):
                     template_ds[temp_id] = template_ds[temp_id] % (self.eg_hosttable_meta['name_brand'], "{'#var#'}")
 
             return self.write(template_ds)
+        elif self.get_argument('allowed_sms_provider', None) is not None:
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
+                enabled_sms_provider = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_sms_provider')
+                data = {'enabled_sms_provider' : enabled_sms_provider}
+                return self.write(data)
         else:
             return
             
@@ -6209,6 +6215,7 @@ class ajaxUpdateSiteInfo(BaseHandler):
         action = self.get_argument('action', None)
         if action is None:
             data = []
+            otp_verification_status = await self.sanitize_input(self.get_body_argument('otp_verification_status'))
             allowed_non_file_keys = SETTINGS_META_KEYS['site_info']['card_1'] + SETTINGS_META_KEYS['site_info']['card_2'] + \
                                     SETTINGS_META_KEYS['site_info']['card_3'] + SETTINGS_META_KEYS['site_info']['card_4'] + SETTINGS_META_KEYS['site_info']['card_6'] + SETTINGS_META_KEYS['site_info']['card_7']
             if self.eg_hosttable_meta['payu_exclusive']:
@@ -6276,6 +6283,13 @@ class ajaxUpdateSiteInfo(BaseHandler):
                         SET meta_value=$1;
                         """
                     await connection.executemany(q, data)
+                    if otp_verification_status:
+                        q = '''
+                            UPDATE eg_whitelabel_client_features
+                            SET meta_value = $1
+                            WHERE meta_key = $2 AND client_id = $3;
+                            '''
+                        await connection.execute(q, otp_verification_status, 'ft_allow_sms_provider', self.eg_hosttable_prefix)
             await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
             self.clear_cookie(name="client_features_status", domain=self.eg_hosttable_meta['cookie_domain'], path="/")
             return self.write("1")

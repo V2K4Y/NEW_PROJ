@@ -1,7 +1,6 @@
 (function() {
     TestSeries.controller('loginCtrl', ['$scope', '$http', '$window', '$interval', '$timeout', function($scope, $http, $window, $interval, $timeout){
         $scope.vernacularStaticTextContent = null;
-        $scope.enabled_mobile_otp = ["testseries.edugorilla.com", "mocktest247.com", "fleamartedutest.com"].includes(location.host);
         $scope.load = function () {
             $scope.loadder();
         }
@@ -218,10 +217,11 @@
             return languageCode
         }
         function setHeadingsText() {
-            let url = '/signup?action=get_login_singup_tag_line_heading';
+            let url = '/signup?action=get_login_singup_features';
             $.get(url, function(response) {
 				if (response.status) {
                     response_data = JSON.parse(response.result.data.tag_line);
+                    $scope.enabled_mobile_otp = response.result.data['enabled_sms_provider']
                     if ('heading_1' in response_data){
                         $('#heading_1').html(response_data['heading_1']);
                     } else {

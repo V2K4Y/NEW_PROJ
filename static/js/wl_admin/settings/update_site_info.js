@@ -6,10 +6,7 @@ let GA4_GOOGLE_ANALYTICS_ID_REGEX = /(G)-\w+/i;            //regular expression 
 let GTM_CODE_REGEX = /(GTM)-\w+/i;                         //regular expression to find GTM code
 
 function init() {
-    let allowed_clients_for_sms_service = ["testseries.edugorilla.com", "elfacademia.com", "mymaxacademy.com", "mytestex.com", "preparationexams.com", "examportal.cvacademy.in", "myexamcrack.com", "dishahub.com", "gibbonforschool.edugorilla.com", "preparationexams.com", "mocktest247.com", "fleamartedutest.com", "competitionskul.co.in", "mocktest.sarvjankari.com", "loganpluspoint.in", "testyourstats.in", "questofeducation.com"];
-    if (!allowed_clients_for_sms_service.includes(location.host)) {
-        $('#card_sms_service').hide();
-    }
+    checkAllowedSMSServiceForClient();
     resetCompanyDetails();
     resetUrlDetails();
     resetPaymentInfo();
@@ -109,6 +106,17 @@ function resetCompanyDetails() {
                 $(`.img-responsive.${key}`).attr('src', value);
             }
         });
+    });
+}
+
+function checkAllowedSMSServiceForClient() {
+    let url = "/api/v1/wl_admin/ajax_update_siteinfo?allowed_sms_provider";
+    $.getJSON(url, function (json_data) {
+        if (!json_data['enabled_sms_provider']) {
+            $('#card_sms_service').remove();
+        } else {
+            $('#enable_disable_otp_verification').prop("checked", json_data['enabled_sms_provider'] == '2' ? true : false);
+        }
     });
 }
 
@@ -376,6 +384,7 @@ function selectSMSService(val){
 function sendSMSServiceProviderAndTemplateInfo(e){
     e.preventDefault();    
     let formdata = new FormData();
+    formdata.append("otp_verification_status", $('#enable_disable_otp_verification').is(":checked") ? '2' : '1')
     let agent_code = $("#sms_service_dropdown").val();
     let html_id_selected_serivce = null;
     if (agent_code == 0) {
