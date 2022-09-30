@@ -72,7 +72,8 @@ export class L2Page extends Component {
         if (l3_id === null && this.state.iframe_url !== null) return;
         // Control here implies that above 2 condtions are not true
         this.setState({
-            iframe_url: url
+            iframe_url: url,
+            api_call_data_loading: true
         });
     }
 
