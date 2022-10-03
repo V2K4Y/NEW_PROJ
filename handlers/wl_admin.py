@@ -6215,7 +6215,7 @@ class ajaxUpdateSiteInfo(BaseHandler):
         action = self.get_argument('action', None)
         if action is None:
             data = []
-            otp_verification_status = await self.sanitize_input(self.get_body_argument('otp_verification_status'))
+            otp_verification_status = await self.sanitize_input(self.get_body_argument('otp_verification_status', None))
             allowed_non_file_keys = SETTINGS_META_KEYS['site_info']['card_1'] + SETTINGS_META_KEYS['site_info']['card_2'] + \
                                     SETTINGS_META_KEYS['site_info']['card_3'] + SETTINGS_META_KEYS['site_info']['card_4'] + SETTINGS_META_KEYS['site_info']['card_6'] + SETTINGS_META_KEYS['site_info']['card_7']
             if self.eg_hosttable_meta['payu_exclusive']:
