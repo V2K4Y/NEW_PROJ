@@ -1193,6 +1193,15 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *premium_packages
             ]
         },
+        # mindcampusglobal.com
+        1293 : {
+            'allow_only_owned_packs': True,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages,
+                *mega_packages
+            ]
+        },
         # testseries.listyaan.com
         1319 : {
             'allow_only_owned_packs': False,
