@@ -139,6 +139,12 @@ ul {
     text-align: center;
     color: #ffff;
 }
+.desktop_testimonial_client_sub_heading {
+    color: "#ffffff";
+    font-size: 1em;
+    text-align: center;
+    color: #ffff;
+}
 
 #customers {
     scroll-margin-top: 70px;
