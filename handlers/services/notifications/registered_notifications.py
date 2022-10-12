@@ -455,3 +455,42 @@ class NOTIFICATION_RESET_PASSWORD_USER(NOTIFICATION):
         if self.mail_data:          # Update the "mail_data_to" with the person trying to test
             self.mail_data['to'] = {'name': send_to_name, 'email': send_to_email}
         return self.mail_data
+
+
+class NOTIFICATION_GENERIC_MAIL_USER(NOTIFICATION):
+    def __init__(self, connection, eg_hosttable_prefix, notification_id, ds_userdetails):
+        super().__init__(connection, eg_hosttable_prefix, notification_id)
+        ##################################################################
+        # Notification specific variables
+        '''
+        ds_userdetails = {
+            'user_id': None,
+            'generic_mail_subject': None,
+            'generic_mail_body': None
+        }
+        '''
+        if not ds_userdetails:
+            # In testing cases, ds_userdetails is: ""
+            ds_userdetails = {'user_id': None, 'generic_mail_subject': None, 'generic_mail_body': None}
+        self.user_id = ds_userdetails['user_id']
+        self.generic_mail_subject = ds_userdetails['generic_mail_subject']
+        self.generic_mail_body = ds_userdetails['generic_mail_body']
+        ##################################################################
+
+    async def updateShortcodes(self):
+        shortcode_event = {'generic_mail_subject': self.generic_mail_subject, 'generic_mail_body': self.generic_mail_body}
+        shortcode_audience = await AUD_USER_BY_user_id(self.connection, self.eg_hosttable_prefix, self.user_id)
+        self.shortcodes = {**shortcode_event, **shortcode_audience}
+
+    async def updateMailData(self):
+        self.mail_data = await getMailSubjectMessage(self.connection, self.shortcodes, self.notification_id, self.eg_hosttable_prefix)
+        if self.mail_data:
+            self.mail_data['to'] = {'name': self.shortcodes['user_name'], 'email': self.shortcodes['user_email']}
+
+    async def getTestMailData(self, test_msg_id, send_to_name, send_to_email):
+        self.user_id = 1                    # 1 is choosen for historical purpose
+        await self.updateShortcodes()
+        self.mail_data = await getMailSubjectMessage(self.connection, self.shortcodes, self.notification_id, self.eg_hosttable_prefix, test_msg_id)
+        if self.mail_data:          # Update the "mail_data_to" with the person trying to test
+            self.mail_data['to'] = {'name': send_to_name, 'email': send_to_email}
+        return self.mail_data
