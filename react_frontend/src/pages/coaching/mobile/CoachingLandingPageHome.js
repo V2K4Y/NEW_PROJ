@@ -71,7 +71,12 @@ function CoachingLandingPageHome() {
                 <VedioSection />
                 <FeaturedIn />
                 <ExplainedCardShow />
-                <ScrollerTestimonial />
+                <ScrollerTestimonial
+                    sub_heading_1= "Managing Director, iPrep"
+                    sub_heading_2= "Director, Eduinfy Academy"
+                    sub_heading_3= "President"
+                    sub_heading_4= "CEO, E Vikasam"
+                    sub_heading_5= "Founder, UPSC KUROOKSHETRA" />
                 <CoachingForm />
                 <Footer />
             </div>
