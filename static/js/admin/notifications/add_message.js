@@ -49,7 +49,9 @@ SHORTCODES_FRIENDLY_NAME =  {
     "test_comp_full_marks": "Test Full Marks",
     "test_comp_time_taken": "Test Time Taken",
     "company_exams_count": "Exams Count",
-    "company_tests_count": "Tests Count"
+    "company_tests_count": "Tests Count",
+    "generic_mail_subject": "Generic Mail Subject",
+    "generic_mail_body": "Generic Mail Body"
 }
 
 // Holds the exported HTML obtaned from page 2. This is send to server via POST request and also re-used and rendered on page 3 for user viewing.
