@@ -58,7 +58,7 @@ function createTestReport() {
     $.post(url, request_ds, function (response) {
         let page_data = response.result.data;
         let filename = `given_exam_details.csv`;
-        let column_name = [], all_attempted_test_ids = [], csvData= "", csvColumnNames = "";
+        let column_name = [], section_ids_order_array = [], all_attempted_test_ids = [], csvData= "", csvColumnNames = "";   
         let origin = window.location.origin;
         let count = 0;
         let students_with_attemped_test_ds = {};
@@ -67,12 +67,19 @@ function createTestReport() {
             let section_data = [];
             let total_marks = 0;
             let marks_scored = values[3];
+            let report_insight = JSON.parse(values[9]);
             if (test_ids_list.length === 1){
-                $.each(JSON.parse(values[9]), function(idx, insight) {
-                    total_marks +=insight['total_marks'];
-                    if(count == 0) column_name += insight['sec_name'] + ",";    // Used to add section name as name of column.
-                    section_data += `${parseFloat(insight['marks_scored']).toFixed(2)} / ${insight['total_marks']},`;
-                });
+                if(count == 0) {
+                    for(let [sec_id, sec_insight] of Object.entries(report_insight)) {
+                        column_name += sec_insight['sec_name'] + ",";    // Used to add section name as name of column.
+                        section_ids_order_array.push(sec_id)
+                    }
+                }
+                // Iterating over "section_ids_order_array" ensures that marks of different sections are not interchanged. 
+                for(let sec_id of section_ids_order_array) {
+                    total_marks += report_insight[sec_id]['total_marks'];
+                    section_data += `${parseFloat(report_insight[sec_id]['marks_scored']).toFixed(2)} / ${report_insight[sec_id]['total_marks']},`;
+                }
                 count += 1;
                 marks_scored = values[3] + " / " + total_marks;
                 csvData += `"${values[0]}","${values[1]}", ${values[2]}, ${section_data} ${marks_scored},"${values[4]}", ${values[5]}, ${link.href}\n`;
