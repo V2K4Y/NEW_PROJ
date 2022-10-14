@@ -41,7 +41,8 @@
 			"enabled_testyourstats": $scope.hostName === "testyourstats.in",
 			"enabled_questofeducation": $scope.hostName === "questofeducation.com",
 			"enabled_fleamartedutest": $scope.hostName === "fleamartedutest.com",
-			"enabled_we4uindia": $scope.hostName === "we4uindia.com"
+			"enabled_we4uindia": $scope.hostName === "we4uindia.com",
+			"enabled_ceqt": $scope.hostName === "ceqt.in"
 		}		
 
 		$scope.load = function() {
@@ -181,6 +182,12 @@
 				custom_fields_data = {
 					referral_code: $scope.referral_code
 				}
+				signup_data.custom_fields = custom_fields_data;
+			}
+			if ($scope.client_configurations.enabled_ceqt) {
+				custom_fields_data = {
+					school_college_name: $scope.school_college_name
+				};
 				signup_data.custom_fields = custom_fields_data;
 			}
 			if ($scope.referrer_code){

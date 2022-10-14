@@ -42,7 +42,8 @@
 			"enabled_testyourstats": $scope.hostName === "testyourstats.in",
 			"enabled_questofeducation": $scope.hostName === "questofeducation.com",
 			"enabled_fleamartedutest": $scope.hostName === "fleamartedutest.com",
-			"enabled_we4uindia": $scope.hostName === "we4uindia.com"
+			"enabled_we4uindia": $scope.hostName === "we4uindia.com",
+			"enabled_ceqt": $scope.hostName === "ceqt.in"
 		}	
 		
         $scope.hide_text = ["app.onlinepcmb.com", "testseries.iitianschoice.com", "testseries.gameacademy.in"].includes($scope.hostName);
@@ -239,6 +240,12 @@
 				custom_fields_data = {
 					school_college_name: $scope.school_college_name != 'other' ? $scope.school_college_name : $scope.custom_college_name
 				}
+				signup_data.custom_fields = custom_fields_data;
+			}
+			if ($scope.client_configurations.enabled_ceqt) {
+				custom_fields_data = {
+					school_college_name: $scope.school_college_name
+				};
 				signup_data.custom_fields = custom_fields_data;
 			}
 			if ($scope.class_name && $scope.coaching_name && $scope.father_name && $scope.dob) {
