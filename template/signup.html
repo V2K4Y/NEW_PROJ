@@ -140,6 +140,41 @@
 										<div class="form-group has-error" ng-if="client_configurations.enabled_exam_campuscredentials && school_college_name == 'other'">
 											<input class="form-control" ng-model="$parent.custom_college_name" type="text" placeholder="College Name" required>
 										</div>
+										<div class="form-group has-error" ng-if = "client_configurations.enabled_ceqt">
+											<select class="form-control" ng-model="$parent.school_college_name" required>
+												<option value="" disabled selected>Select College/Institute</option>
+												<option value="ANU AUSTRALIAN NATIONAL UNIVERSITY">ANU AUSTRALIAN NATIONAL UNIVERSITY</option>
+												<option value="APF ACE PRO FACTOR">APF ACE PRO FACTOR</option>
+												<option value="BOSTON SCHOOL OF BUSINESS">BOSTON SCHOOL OF BUSINESS</option>
+												<option value="EDUPSCHOOL">EDUPSCHOOL</option>
+												<option value="DLC DAVID LEARNING CENTER">DLC DAVID LEARNING CENTER</option>
+												<option value="DUKE BUSINESS SCHOOL">DUKE BUSINESS SCHOOL</option>
+												<option value="GSPSD">GSPSD</option>
+												<option value="HARVARD BUSINESS SCHOOL">HARVARD BUSINESS SCHOOL</option>
+												<option value="KANPEKI GROUP">KANPEKI GROUP</option>
+												<option value="MIT">MIT</option>
+												<option value="MONTANA UNIVERSITY">MONTANA UNIVERSITY</option>
+												<option value="PILLAI UNIVERSITY">PILLAI UNIVERSITY</option>
+												<option value="RACL">RACL</option>
+												<option value="SYNP Skilled Young Nation Program">SYNP Skilled Young Nation Program</option>
+												<option value="TUA THE UPLEARN ACADEMY">TUA THE UPLEARN ACADEMY</option>
+												<option value="WHC">WHC</option>
+												<option value="CEQTAB11">CEQTAB11</option>
+												<option value="CEQTCD11">CEQTCD11</option>
+												<option value="CEQTEF11">CEQTEF11</option>
+												<option value="CEQTGH11">CEQTGH11</option>
+												<option value="CEQTIJ11">CEQTIJ11</option>
+												<option value="CEQTKL11">CEQTKL11</option>
+												<option value="CEQTMN11">CEQTMN11</option>
+												<option value="CEQTOP11">CEQTOP11</option>
+												<option value="CEQTQR11">CEQTQR11</option>
+												<option value="CEQTST11">CEQTST11</option>
+												<option value="CEQTUV11">CEQTUV11</option>
+												<option value="CEQTWX11">CEQTWX11</option>
+												<option value="CEQTYZ11">CEQTYZ11</option>
+												<option  value="other">Other</option>
+											</select>
+										</div>
 										{% if r_data['id'] == 189 %}
 										<div class="form-group has-error">
 											<select class="form-control" ng-model="$parent.coaching_name" required>

@@ -342,6 +342,8 @@ function generateTableHTML(filter_data, page_id = 1) {
         additional_html = `<th>State</th>`;
     } else if (special_client == '978') {
         additional_html = `<th>Exam Category</th>`;
+    } else if (special_client == '1030') {
+        additional_html = `<th>College/Institute</th>`;
     } else if (special_client == '1091') {
         additional_html = `<th>State Name</th><th>City Name</th><th>Year Of Passing</th><th>Stream Of 12th</th>`;
     } else if (special_client == '1095') {
@@ -356,7 +358,8 @@ function generateTableHTML(filter_data, page_id = 1) {
     $.each(filter_data, function (index, data) {
         let custom_meta = {};
         let client_td_html = '';
-        if (['189', '479', '558', '550', '707', '710', '812','840', '851', '882', '886','953','967','978','1091', '1095', '1196', '1364'].includes(special_client)) {
+        let special_client_list = ['189', '479', '558', '550', '707', '710', '812','840', '851', '882', '886','953','967','978','1030', '1091', '1095', '1196', '1364'];
+        if (special_client_list.includes(special_client)) {
             let meta_ds = JSON.parse(data[9]);
             if (meta_ds) {
                 meta_ds.forEach(element => {
@@ -423,6 +426,8 @@ function generateTableHTML(filter_data, page_id = 1) {
                 client_td_html = `
                 <td>${custom_meta.exam_category || ''}</td>
                 `;
+            } else if (special_client == '1030') {
+                client_td_html = `<td>${custom_meta.school_college_name || ''}</td>`;
             } else if (special_client == '1091') {
                 client_td_html = `<td>${custom_meta.state || ''}</td>
                     <td>${custom_meta.city || ''}</td>
