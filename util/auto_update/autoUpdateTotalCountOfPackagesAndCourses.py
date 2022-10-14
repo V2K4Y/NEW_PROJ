@@ -94,8 +94,7 @@ async def main():
                     SELECT ARRAY_AGG(ID)
                     FROM eg_%s_exam_subscription
                     WHERE ID NOT IN (
-                        SELECT DISTINCT
-                        (L1.ID)
+                        SELECT DISTINCT (L1.ID)
                         FROM eg_exams AS L0
                         INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
                         INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
@@ -109,6 +108,25 @@ async def main():
                         # Removing empty exams from subscription table
                         q = "DELETE FROM eg_%s_exam_subscription WHERE ID = ANY($1::INT[]);" % client['id']
                         await connection.execute(q, empty_l1_exam_ids)
+
+                q = '''
+                    SELECT ARRAY_AGG(ID)
+                    FROM eg_%s_exam_subscription
+                    WHERE ID NOT IN (
+                        SELECT DISTINCT(L0.ID)
+                        FROM eg_exams AS L0
+                        INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
+                        LEFT JOIN eg_%s_exam_subscription AS LL1 ON LL1.ID = L1.ID
+                        WHERE LL1.ID IS NOT NULL
+                    ) AND LEVEL = 0;
+                    ''' % (client['id'], client['id'])
+                empty_l0_exam_ids = await connection.fetchval(q)
+
+                if empty_l0_exam_ids is not None:
+                    async with connection.transaction():
+                        # Removing empty exams from subscription table
+                        q = "DELETE FROM eg_%s_exam_subscription WHERE ID = ANY($1::INT[]);" % client['id']
+                        await connection.execute(q, empty_l0_exam_ids)
 
                 print(">>> Updated exam visibility for %s." % client['domain'])
 
