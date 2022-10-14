@@ -233,17 +233,18 @@ async def getTestsReportDetailsWithCollegeAssoc(pool, eg_hosttable_prefix, curre
                 optional_q_args.append(report_download_assoc_with_college)
 
         q = '''
-            SELECT DISTINCT ON (EU.id, L5.ID) RANK() over (ORDER BY EUR.marks_scored DESC) as rank, EUR.user_id, EUR.ID, EUR.marks_scored, EUR.time_taken, EU.user_name, EU.user_email, EU.user_phone, L5.test_name, EUR.report_insight as report_insight, EUR.test_id
-            FROM eg_%s_user_report AS EUR
+            SELECT ER.user_id, ER.report_id, ER.marks_scored, ER.time_taken, EU.user_name, EU.user_email, EU.user_phone, L5.test_name, EUR.report_insight as report_insight, ER.test_id
+            FROM eg_%s_ranker AS ER
+            INNER JOIN eg_%s_user_report AS EUR ON EUR.ID = ER.report_id
             INNER JOIN eg_%s_users AS EU on EU.ID = EUR.user_id
             INNER JOIN eg_tests AS L5 ON L5.ID = EUR.test_id
             %s
             WHERE EUR.test_id = ANY($1::INT[]) AND EUR.date_submitted BETWEEN $2 AND $3 %s
-            ORDER BY EU.id, L5.ID, EUR.date_submitted DESC, EUR.marks_scored DESC;
-            ''' % (eg_hosttable_prefix, eg_hosttable_prefix, join_user_meta_table_q, optional_q)
+            ORDER BY EUR.marks_scored DESC;
+            ''' % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix, join_user_meta_table_q, optional_q)
         db_result =  await connection.fetch(q, test_ids, datetime_from, datetime_to, *optional_q_args)
 
-    report_details_ds = [[_['user_name'], _['user_email'], _['user_phone'], float(_['marks_scored']), int(_['time_taken']), _['rank'], _['user_id'], _['id'], _['test_name'], _['report_insight'], _['test_id']] for _ in db_result]
+    report_details_ds = [[_['user_name'], _['user_email'], _['user_phone'], float(_['marks_scored']), int(_['time_taken']),  _['user_id'], _['report_id'], _['test_name'], _['report_insight'], _['test_id']] for _ in db_result]
 
     return report_details_ds
 
