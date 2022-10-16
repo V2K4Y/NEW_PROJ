@@ -1,7 +1,6 @@
 import Header from "../../general_components/mobile/Header";
 import './SchoolLandingPageHome.css';
 import SchoolBookDemo from './SchoolBookDemo';
-import CoachingTrustedBy from "../../coaching/mobile/CoachingTrustedBy";
 import ScrollerSolution from '../../general_components/mobile/ScrollerSolution';
 import CoachingEducators from '../../coaching/mobile/CoachingEducators';
 import VedioSection from '../../general_components/mobile/VedioSection';
@@ -12,6 +11,7 @@ import CoachingForm from "../../coaching/mobile/CoachingForm";
 import Footer from "../../general_components/mobile/Footer";
 import FringeBenifits from "../../homepage/mobile/FringeBenifits"
 import { Helmet } from "react-helmet";
+import TrustedByV2 from "../../general_components/mobile/TrustedByV2";
 
 function SchoolLandingPageHome() {
     return (
@@ -37,7 +37,7 @@ function SchoolLandingPageHome() {
             <div className="container-fluid school_home_container">
                 <Header logo='logo_school.png'/>
                 <SchoolBookDemo />
-                <CoachingTrustedBy
+                <TrustedByV2
                     text_1="Schools"
                     text_2="Cities"
                     text_3="1000+" />

@@ -37,3 +37,26 @@
     font-size: 2.5vw;
     color: #2B5AA9;
 }
+
+.desktop_coaching_arrow {
+    box-sizing: border-box;
+    height: 3.5em;
+    width: 3.5em;
+    margin-left: auto;
+    margin-right: auto;
+    border-style: solid;
+    border-color: #787878;
+    border-width: 0px 1px 1px 0px;
+    transform: rotate(45deg);
+    transition: border-width 150ms ease-in-out;
+}
+
+.desktop_coaching_arrow_container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 3%;
+    padding-top: 2%;
+    margin-left:auto;
+    margin-right: auto;
+}
