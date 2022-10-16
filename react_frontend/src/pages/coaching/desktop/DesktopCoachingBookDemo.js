@@ -3,7 +3,7 @@ import Coaching_img1 from '../../../assets/desktop_coaching_img1.png'
 import $ from 'jquery';
 import DesktopCoachingFormPopupButton from './DesktopCoachingFormPopupButton'
 import './DesktopCoachingBookDemo.css'
-import DesktopCoachingTrustedBy from '../desktop/DesktopCoachingTrustedBy'
+import DesktopTrustedByV2 from '../../general_components/desktop/DesktopTrustedByV2';
 
 const WHY_GIBBON_SOLUTION_COACHING_CHANGING_TEXT_ARRAY = ['Center','Institute','Business','Classes']
 const url_query_arg_v = new URLSearchParams(window.location.search).get("v")
@@ -64,10 +64,10 @@ class DesktopCoachingBookDemo extends Component {
                         </div>
                     </div>
                     <div style={{ marginTop: "4em" }}>
-                        <DesktopCoachingTrustedBy />
+                        <DesktopTrustedByV2 />
                     </div>
-                    <div className="desktop_solution_card_arrow_container">
-                        <a href="#educators"><div className="desktop_solution_card_arrow"></div></a>
+                    <div className="desktop_coaching_arrow_container">
+                        <a href="#educators"><div className="desktop_coaching_arrow"></div></a>
                     </div>
                 </div>
             </div>

@@ -6,7 +6,7 @@ function importAll(r) {
     return images
 }
 
-const images = importAll(require.context('../../../../assets', false, /\.(png|jpe?g|svg)$/));
+const images = importAll(require.context('../../../assets', false, /\.(png|jpe?g|svg)$/));
 const DesktopTrustedByV2 = (props) => {
     const DESKTOP_TRUSTED_BY_V2_IMAGES = [
         {

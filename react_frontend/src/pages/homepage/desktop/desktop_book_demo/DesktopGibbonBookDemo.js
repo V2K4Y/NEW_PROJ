@@ -1,8 +1,8 @@
 import { Component } from 'react';
 import './DesktopGibbonBookDemo.css';
-import DesktopTrustedByV2 from '../desktop_trusted_by_v2/DesktopTrustedByV2'
 import { BsArrowUp } from "react-icons/bs";
 import $ from 'jquery';
+import DesktopTrustedByV2 from '../../../general_components/desktop/DesktopTrustedByV2';
 
 //https://codepen.io/hi-im-si/pen/ALgzqo:-refer here to know more about below code.
 class TxtRotate {
@@ -135,7 +135,10 @@ class DesktopGibbonBookDemo extends Component {
                     {/* Clicking an anchor with href="#" will move the scroll position to the top. */}
                     {/* eslint-disable-next-line */}
                     <a href="#" className="desktop_fixed_top_arrow">Top<br /><BsArrowUp className="desktop_fixed_top_arrow_icon" /></a>
-                    <DesktopTrustedByV2 />
+                    <DesktopTrustedByV2  />
+                    <div className="row desktop_homepage_arrow_container">
+                        <a href="#educators"><div className="desktop_homepage_arrow"></div></a>
+                    </div>
                 </div>
             </div>
         )
