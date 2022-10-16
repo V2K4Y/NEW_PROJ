@@ -37,6 +37,7 @@ async def dumpTestJsonData(connection, test_ids):
         '''
     db_res_non_pyp_ids = await connection.fetch(q, test_ids)
     non_pyp_test_ids = [_['id'] for _ in db_res_non_pyp_ids]
+    pyp_test_ids = list(set(test_ids).difference(non_pyp_test_ids))
 
     prev_year_l5_sec_q_id_and_l2_name_map = dict()
     q = '''
@@ -50,9 +51,9 @@ async def dumpTestJsonData(connection, test_ids):
         INNER JOIN eg_l3_tag_name_mapping AS TNM ON TNM.l3_id = L3.ID
         INNER JOIN eg_l3_tags AS L3T ON L3T.ID = TNM.l3_tag_id
         INNER JOIN eg_exams as L2 ON L2.ID = L3.exam_id
-        WHERE L3T.tag_name_1 = 'Previous Year Paper' AND ETM.visibility = 9 AND L5.ID != EQTM.l5_id AND EQTM.l5_id = ANY($1::INT[]);
+        WHERE L3T.tag_name_1 = 'Previous Year Paper' AND ETM.visibility = 9 AND L5.ID != ALL($2::INT[]) AND L5.ID != EQTM.l5_id AND EQTM.l5_id = ANY($1::INT[]);
         '''
-    db_result_book_prev_year_data = await connection.fetch(q, non_pyp_test_ids)
+    db_result_book_prev_year_data = await connection.fetch(q, non_pyp_test_ids, pyp_test_ids)
     for row in db_result_book_prev_year_data:
         prev_exam_year = None
         curr_test_name, curr_test_l2_name = l5_l2_name_map[row['l5_id']]
