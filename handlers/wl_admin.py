@@ -2220,6 +2220,7 @@ class TaxonomyCreateL5(BaseHandler):
             section_wise_que_dist_data_json = dict()          # Organize dictionary with section count, l5, section, and question ids to forward to DynamicTestCreation
             sect_index = 0
             section_configuration = dict()
+            tag_ids_section_wise = dict()
             while True:
                 tag_ids_in_section = self.get_body_arguments('tag_ids_in_section_%s' % (sect_index))
                 selected_levels_in_section = self.get_body_arguments('selected_levels_in_section_%s' % (sect_index))
@@ -2279,7 +2280,7 @@ class TaxonomyCreateL5(BaseHandler):
 
 
                 temp_que_dist_data_json = dict()     #temporary dictionary used to add data to section_wise_que_dist_data_json
-
+                tag_ids_selected_in_curr_sect_index = []
                 for tag_number in tag_ids_in_section:
                     que_template_list = list(map(int, self.get_body_arguments('que_template_%s_%s' % (sect_index, tag_number))))
                     total_options_allowed = self.get_body_argument('total_option_%s_%s' % (sect_index, tag_number), None)
@@ -2290,6 +2291,7 @@ class TaxonomyCreateL5(BaseHandler):
                     body_arguments['mark_pos_%s' % (sect_index)].append(pos_marks)
                     body_arguments['mark_neg_%s' % (sect_index)].append(neg_marks)
                     que_tag = int(self.get_body_argument('que_tags_%s_%s' % (sect_index, tag_number)))
+                    tag_ids_selected_in_curr_sect_index.append(que_tag)
                     difficulty_level = self.get_body_argument('que_difficulty_%s_%s' % (sect_index, tag_number))
                     difficulty_level = int(difficulty_level) if difficulty_level.isdigit() else difficulty_level
                     required_questions = int(self.get_body_argument('que_required_%s_%s' % (sect_index, tag_number)))
@@ -2320,6 +2322,7 @@ class TaxonomyCreateL5(BaseHandler):
                                 }
                             row['qid'] = [[_, [pos_marks, neg_marks], row['pid'], que_tag] for _ in row['qid']]
                             temp_que_dist_data_json[row['l5_id']][row['sec_id']]['qid'].extend(row['qid'])
+                tag_ids_section_wise[sect_index] = tag_ids_selected_in_curr_sect_index
 
                 if mode == 'test_by_question_topic':
                     section_wise_que_dist_data_json[sect_index] = temp_que_dist_data_json
@@ -2345,6 +2348,7 @@ class TaxonomyCreateL5(BaseHandler):
                 else:
                     return self.write("<h1>Something went wrong while creating blueprint, please try again later.</h1>")
             elif mode == 'test_by_question_topic':
+                body_arguments['tag_ids_section_wise'] = escape.json_encode(tag_ids_section_wise)
                 body_arguments['que_dist_data_json'] = escape.json_encode(section_wise_que_dist_data_json)
                 dynamic_test_creation_url = "%s/wl_admin/content/dynamic_test_creation?action=test_create&test_mode=que_topic_test" % self.eg_hosttable_meta['fqdn']
                 cookie = {"eg_user": self.get_cookie("eg_user")}
@@ -3019,7 +3023,9 @@ class DynamicTestCreation(BaseHandler):
             que_dist_data_json = escape.json_decode(self.get_body_argument('que_dist_data_json'))
             l5_id = self.get_body_argument('l5_id', None)
             que_l5_id_list = list()
+            tag_ids_section_wise = dict()
             if test_mode == "que_topic_test":
+                tag_ids_section_wise = escape.json_decode(self.get_body_argument('tag_ids_section_wise'))
                 for _ in que_dist_data_json:
                     que_l5_id_list.extend(que_dist_data_json[_].keys())
                 que_l5_id_list = list(map(int, set(que_l5_id_list)))
@@ -3384,7 +3390,7 @@ class DynamicTestCreation(BaseHandler):
                         # Copy questions from original references to destination
                         restructured_que_dist_data_json = restructuredQueDistDataJsonForTopicWise(que_dist_data_json)
                         for sect_count in restructured_que_dist_data_json:
-                            for que_tag_id in restructured_que_dist_data_json[sect_count]:
+                            for que_tag_id in tag_ids_section_wise[sect_count]:
                                 for origin_l5_id, sec_distribution in restructured_que_dist_data_json[sect_count][que_tag_id].items():
                                     test_has_passages, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list, prev_group_code, test_has_sol_passages, src_sec_old_pid_new_pid_mapping, src_sec_old_spid_new_spid_mapping = copyQuestionFromOriginalReferenceToDestination(origin_l5_id, sec_distribution, test_has_passages, prev_group_code, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list, test_has_sol_passages, src_sec_old_pid_new_pid_mapping, src_sec_old_spid_new_spid_mapping)
                     else:
