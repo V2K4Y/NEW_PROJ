@@ -156,7 +156,7 @@ async def L5Details(self, connection, L4_ids, package_bought):
             INNER JOIN eg_test_meta AS ETM
             ON ET.ID = ETM.ID
             WHERE ET.section_id = ANY($1::int[]) AND ETM.visibility = ANY($2::INT[]) AND ETM.origin_wl_id = ANY($3::int[])
-            ORDER BY ETM.popularity, ET.test_name;
+            ORDER BY ETM.popularity, ET.ID;
             '''
         L5_res = await connection.fetch(q, L4_ids, allowed_visiblity, allowed_origin_wl_ids)
 
@@ -172,7 +172,7 @@ async def L5Details(self, connection, L4_ids, package_bought):
                 WHERE user_id=$2
             ) AS UR ON UR.test_id = L5.ID
             WHERE L5.section_id = ANY($1::int[]) AND ETM.visibility = ANY($3::INT[]) AND ETM.origin_wl_id = ANY($4::int[])
-            ORDER BY  ETM.popularity, L5.test_name;
+            ORDER BY  ETM.popularity, L5.ID;
             ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
         L5_res = await connection.fetch(q, L4_ids, self.current_user, allowed_visiblity, allowed_origin_wl_ids)
 
