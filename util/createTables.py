@@ -2232,6 +2232,8 @@ Optional key added in table:
         Used to save the URL of sitemap page.
     • show_whatsapp_contact
         Used to show whatsapp chat in nav bar instead of standard calling.
+    • sms_cred_and_templates
+        Used to store SMS provider credentials and template.
 '''
 
 eg_whitelabel_client_meta = '''

@@ -1664,15 +1664,16 @@ async def sendSMS(pool, mobile_no, m_type, eg_hosttable_prefix, msg_args_ds):
 
     if db_result_sms_data:
         ds_sms_cred_and_templates = escape.json_decode(db_result_sms_data)
+        name_brand_for_otp_template = ds_sms_cred_and_templates['registered_name'] if ds_sms_cred_and_templates.get('is_unregistered') else msg_args_ds['name_brand']
         access_key = ds_sms_cred_and_templates['gateway_credentials']['access_key']
         sender_id = ds_sms_cred_and_templates['gateway_credentials']['sender_id']
         agent_code = ds_sms_cred_and_templates['gateway_credentials']['agent_code']
 
         template_id = ds_sms_cred_and_templates['sms_template_ids'][str(m_type)]
         if m_type == 1:
-            template_msg = template_msg % (msg_args_ds['name_brand'], msg_args_ds['otp'])
+            template_msg = template_msg % (name_brand_for_otp_template, msg_args_ds['otp'])
         elif m_type == 2:
-            template_msg = template_msg % (msg_args_ds['name_brand'], msg_args_ds['password'], msg_args_ds['site_url'])
+            template_msg = template_msg % (name_brand_for_otp_template, msg_args_ds['password'], msg_args_ds['site_url'])
         elif m_type == 3:
             template_msg = template_msg % (msg_args_ds['name_brand'], msg_args_ds['client_earning'])
 

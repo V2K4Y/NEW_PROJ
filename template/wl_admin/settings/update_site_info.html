@@ -620,6 +620,21 @@
                                     <div class="small text-muted mt-1">Enable OTP verification for users if template is approved by TRAI</div>
                                 </label>
                             </div>
+                            <label class="col-md-3 col-form-label" for="unregistered_client">Provide Brand Name With Registered Name</label>
+                            <div class="col-md-9 mt-2 mb-3">
+                                <div style="margin-bottom: -12px;">
+                                    <label class="switch-sm switch-label switch-pill switch-primary">
+                                        <input class="switch-input" type="checkbox" id="unregistered_client" name="unregistered_client" onchange="hideUnhideDynamicName()">
+                                        <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
+                                    </label>
+                                </div>
+                                <span class="small text-muted">Provide customized brand name if it is not approved by TRAI</span>
+                            </div>
+                            <label class="col-md-3 col-form-label name-section">Registered Name</label>
+                            <div class="col-md-9 mb-3 name-section">
+                                <input class="form-control" id="dynamic_name" type="text">
+                                <span class="small text-muted">Please provide registered brand name to show in OTP message</span>
+                            </div>
                             <label class="col-md-3 col-form-label" for="text-input">SMS Delivery Method</label>
                             <div class="col-md-9">
                                 <select class="form-control " name="sms_service_dropdown" id="sms_service_dropdown" placeholder="Select Sms Service" onchange="selectSMSService(this.value)" required>
@@ -645,7 +660,6 @@
                                     <span class="small text-muted">Your sender ID</span>
                                 </div>
                             </div>
-                            <hr>
                             <div class="text-center mb-3">
                                 <div><b>Message Templates</b></div>
                             </div>
