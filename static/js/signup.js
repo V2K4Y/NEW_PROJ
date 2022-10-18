@@ -43,7 +43,8 @@
 			"enabled_questofeducation": $scope.hostName === "questofeducation.com",
 			"enabled_fleamartedutest": $scope.hostName === "fleamartedutest.com",
 			"enabled_we4uindia": $scope.hostName === "we4uindia.com",
-			"enabled_ceqt": $scope.hostName === "ceqt.in"
+			"enabled_ceqt": $scope.hostName === "ceqt.in",
+			"enabled_acadole": $scope.hostName === "acadole.com"
 		}	
 		
         $scope.hide_text = ["app.onlinepcmb.com", "testseries.iitianschoice.com", "testseries.gameacademy.in"].includes($scope.hostName);
@@ -262,6 +263,13 @@
 					district: $("#district_name option:selected").text(),
 					state: $("#state_name option:selected").text()
 				}
+				signup_data.custom_fields = custom_fields_data
+			}
+			if ($scope.client_configurations.enabled_acadole) {
+				custom_fields_data = {
+					partner_code: $scope.partner_code,
+					promoter_code: $scope.promoter_code
+				};
 				signup_data.custom_fields = custom_fields_data
 			}
 			if ($scope.hostName == 'recruitment.edugorilla.com') {
