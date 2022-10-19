@@ -240,7 +240,7 @@ async def getTestsReportDetailsWithCollegeAssoc(pool, eg_hosttable_prefix, curre
             INNER JOIN eg_tests AS L5 ON L5.ID = EUR.test_id
             %s
             WHERE EUR.test_id = ANY($1::INT[]) AND EUR.date_submitted BETWEEN $2 AND $3 %s
-            ORDER BY EUR.marks_scored DESC;
+            ORDER BY ER.marks_scored DESC, ER.date_submitted DESC;
             ''' % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix, join_user_meta_table_q, optional_q)
         db_result =  await connection.fetch(q, test_ids, datetime_from, datetime_to, *optional_q_args)
 
@@ -1339,7 +1339,8 @@ class TestReport(BaseHandler):
                 FROM eg_%s_users AS EU
                 INNER JOIN eg_%s_ranker AS ER ON ER.user_id = EU.ID
                 WHERE ER.test_id = $1
-                ORDER BY ER.marks_scored DESC LIMIT $2;
+                ORDER BY ER.marks_scored DESC, ER.date_submitted DESC 
+                LIMIT $2;
                 ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
             leaderboard = await connection.fetch(q, user_report['test_id'], int(os.getenv('LEADERBOARD_SIZE')))
 
