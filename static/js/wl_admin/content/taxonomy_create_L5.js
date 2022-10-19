@@ -431,7 +431,7 @@ function generateQuestionTagRowHtml(sec_index) {
         return;
     }
 
-    $(`.question_marks, #check_all_exam_${sec_index}, #sec_que_template_${sec_index}, #sec_total_option_${sec_index}`).prop("disabled", "true");
+    $(`.question_marks, #check_all_exam_${sec_index}, #sec_que_template_${sec_index}, #sec_total_option_${sec_index}, #mx_que_attempt_${sec_index}, input[name=toggle_optional_que_in_sec_${sec_index}`).prop("disabled", "true");
     let tag_id = `#que_tags_${QUE_TAG_COUNT}`;
     // We add the header row html only if add Topic button is clicked first time
     $(document).off('keypress', '.select2-search__field');
@@ -847,7 +847,7 @@ function addInputFieldsInTagRow(sec_index) {
             </div>
         </div>
         <hr id="line_${QUE_TAG_COUNT}">`;
-
+    
     $(`#add_questions_${sec_index}`).before(tag_row_html);
     $(`.topic_tag_details_${QUE_TAG_COUNT}`).prop('disabled', true);
     // selected question_template at the sectional level
@@ -860,16 +860,32 @@ function addInputFieldsInTagRow(sec_index) {
     // add option to the negetive marks dropdown 
     let section_level_selected_pos_marks = $(`#mark_pos_${sec_index}`).val();
     let pos_marks_dropdown_options_html = "";
-    $.each(section_level_selected_pos_marks, function(idx) {
-        pos_marks_dropdown_options_html += `<option value="${section_level_selected_pos_marks[idx]}">${section_level_selected_pos_marks[idx]}</option>`;
-    });
+    /*
+    Here we check this condition because when we enable the optional question feature into any section,
+    then we are allowed only single marking in section and that time select2 return only string instead of list.
+    */
+    if (($(`input[name=toggle_optional_que_in_sec_${sec_index}]`).prop("checked"))) {
+        pos_marks_dropdown_options_html += `<option value="${section_level_selected_pos_marks}">${section_level_selected_pos_marks}</option>`;
+    } else{
+        $.each(section_level_selected_pos_marks, function(idx) {
+            pos_marks_dropdown_options_html += `<option value="${section_level_selected_pos_marks[idx]}">${section_level_selected_pos_marks[idx]}</option>`;
+        });
+    }
     $(`#pos_mark_${QUE_TAG_COUNT}`).html(pos_marks_dropdown_options_html);
     // add option to the negetive marks dropdown 
     let section_level_selected_neg_marks = $(`#mark_neg_${sec_index}`).val();
     let neg_marks_dropdown_options_html = "";
-    $.each(section_level_selected_neg_marks, function(idx) {
-        neg_marks_dropdown_options_html += `<option value="${section_level_selected_neg_marks[idx]}">${section_level_selected_neg_marks[idx]}</option>`;
-    });
+    /*
+    Here we check this condition because when we enable the optional question feature into any section,
+    then we are allowed only single marking in section and that time select2 return only string instead of list.
+    */
+    if (($(`input[name=toggle_optional_que_in_sec_${sec_index}]`).prop("checked"))) {
+        neg_marks_dropdown_options_html += `<option value="${section_level_selected_neg_marks}">${section_level_selected_neg_marks}</option>`;
+    } else {
+        $.each(section_level_selected_neg_marks, function(idx) {
+            neg_marks_dropdown_options_html += `<option value="${section_level_selected_neg_marks[idx]}">${section_level_selected_neg_marks[idx]}</option>`;
+        });
+    }
     $(`#neg_mark_${QUE_TAG_COUNT}`).html(neg_marks_dropdown_options_html);
 }
 
@@ -1367,6 +1383,9 @@ function genrateSectionDataHtmlForTestConfiguration() {
                 $('#enable_sec_timing').trigger('click');
             }
         }
+        if (PARSED_TEST_CONFIG_DATA.optional_que_in_sec === true) {
+            $('input[name="optional_que_in_sec"]').trigger('click');
+        }
         if (PARSED_TEST_CONFIG_DATA.optional_sec === true) {
             let min_max_non_comp = JSON.parse(PARSED_TEST_CONFIG_DATA.min_max_non_comp);
             $('#enable_optional_sec').trigger('click');
@@ -1385,6 +1404,11 @@ function genrateSectionDataHtmlForTestConfiguration() {
             let neg_marks_json = [];
 
             $('#add_section_btn').trigger('click');
+            
+            if (sec_details.mx_que_attempt) {
+                $(`input[name="toggle_optional_que_in_sec_${current_sec_index}"]`).trigger('click');
+                $(`input[name="mx_que_attempt_${current_sec_index}"]`).val(sec_details.mx_que_attempt);
+            }
 
             $.each(sec_details.sect_name, function(lang_code, sect_name) {
                 $(`input[name="sect_name_${current_sec_index}_${lang_code}"]`).val(sect_name);
