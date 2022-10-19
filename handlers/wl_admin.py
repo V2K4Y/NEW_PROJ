@@ -2049,7 +2049,7 @@ class TaxonomyCreateL5(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT sec_timing_enabled, optional_sec_enabled, min_max_non_comp, duration, lang_supported, section_configuration
+                    SELECT sec_timing_enabled, optional_sec_enabled, optional_que_in_sec_enabled, min_max_non_comp, duration, lang_supported, section_configuration
                     FROM eg_topic_wise_test_configuration_blue_print
                     WHERE ID = $1;
                     '''
@@ -2061,6 +2061,7 @@ class TaxonomyCreateL5(BaseHandler):
                     'duration': db_result_test_config_data['duration'],
                     'sec_timing': db_result_test_config_data['sec_timing_enabled'],
                     'optional_sec': db_result_test_config_data['optional_sec_enabled'],
+                    'optional_que_in_sec': db_result_test_config_data['optional_que_in_sec_enabled'],
                     'min_max_non_comp': db_result_test_config_data['min_max_non_comp'],
                     'sections': db_result_test_config_data['section_configuration']
                 }
@@ -2176,6 +2177,7 @@ class TaxonomyCreateL5(BaseHandler):
             test_duration = int(self.get_body_argument('duration'))
             enable_sec_timing = self.get_body_argument('enable_sec_timing', None) == "1"
             enable_optional_sec = self.get_body_argument('enable_optional_sec', None) == "1"
+            optional_que_in_sec = self.get_body_argument('optional_que_in_sec', None) == '1'
             # We save all form arguments sent in request and delete mode key from it, and add que_dist_data_json so that DynamicTestCreation can handle the request.
             body_arguments = dict((key, value[0].decode("utf-8")) for key, value in self.request.arguments.items())
             body_arguments['lang_supported'] = list(map(str, lang_supported))
@@ -2266,6 +2268,12 @@ class TaxonomyCreateL5(BaseHandler):
                     sec_time = int(self.get_body_argument('sec_time_%s' % (sect_index)))
                     section_configuration[sect_index]['sec_time'] = sec_time
 
+                if optional_que_in_sec:
+                    allowed_optional_question = self.get_body_argument('toggle_optional_que_in_sec_%s' % sect_index, None) == '1' if optional_que_in_sec else None
+                    mx_que_attempt = int(self.get_body_argument('mx_que_attempt_%s' % sect_index)) if allowed_optional_question else None
+                    if mx_que_attempt is not None:
+                        section_configuration[sect_index]['mx_que_attempt'] = mx_que_attempt
+
                 if enable_optional_sec:
                     non_compulsory = self.get_body_argument('non_compulsory_%s' % (sect_index), None) == "1"
                     section_configuration[sect_index]['non_compulsory'] = non_compulsory
@@ -2336,11 +2344,11 @@ class TaxonomyCreateL5(BaseHandler):
                 async with connection.transaction():
                     # Update eg_tests
                     q = '''
-                        INSERT INTO eg_topic_wise_test_configuration_blue_print (user_id, l3_id, blueprint_name, section_configuration, sec_timing_enabled, optional_sec_enabled, min_max_non_comp, duration, lang_supported, auto_created)
-                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+                        INSERT INTO eg_topic_wise_test_configuration_blue_print (user_id, l3_id, blueprint_name, section_configuration, sec_timing_enabled, optional_sec_enabled, optional_que_in_sec_enabled, min_max_non_comp, duration, lang_supported, auto_created)
+                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
                         RETURNING ID;
                         '''
-                    blueprint_id = await connection.fetchval(q, self.current_user, L3_id, blueprint_name, section_configuration, enable_sec_timing, enable_optional_sec, min_max_non_comp, test_duration, escape.json_encode(lang_supported), auto_created)
+                    blueprint_id = await connection.fetchval(q, self.current_user, L3_id, blueprint_name, section_configuration, enable_sec_timing, enable_optional_sec, optional_que_in_sec, min_max_non_comp, test_duration, escape.json_encode(lang_supported), auto_created)
 
             if mode == 'create_blueprint':
                 if blueprint_id:
@@ -3465,8 +3473,11 @@ class DynamicTestCreation(BaseHandler):
                             dist_question_count += 1
                             dist_pos_count += 1
                             dist_neg_count += 1
-
-                        sec_handle['max_marks'] = round(sec_handle['max_marks'], 2)
+                        mx_que_attempt_in_sec = sec.get('mx_que_attempt')
+                        if mx_que_attempt_in_sec:
+                            mx_mark_for_optional_questions_section_enabled_sec = mx_que_attempt_in_sec * sec_handle['slug_pos'][0]
+                            sec_handle['max_marks'] = mx_mark_for_optional_questions_section_enabled_sec
+                            sec_handle['mx_que_attempt'] = mx_que_attempt_in_sec
                         new_l5_ds['sect_data'][sec['sec_id']] = sec_handle
 
                     # Update database

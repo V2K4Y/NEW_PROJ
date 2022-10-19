@@ -354,11 +354,13 @@ CREATE TABLE eg_test_meta (
                                                 "neg_marks_list": <list>,     # store all -ve marks
                                                 "sec_qtmpl_list": <list>,
                                                 "total_option": <int>,
-                                                "sec_time":  <int>            # sec_time in second
+                                                "sec_time":  <int>,            # sec_time in second
+                                                "mx_que_attempt":  <int>       # This key is optional if the value of optional_que_in_sec_enabled column is true then this key will be created in this section node.
                                             },
                                     }
     • sec_timing_enabled          : Store the boolean value that section time will enable or not in any test that will be created by blueprint
     • optional_sec_enabled        : Store the boolean value that optional section will be available or not in any test
+    • optional_que_in_sec_enabled : Store the boolean value that optional question in section will be available or not in any test
     • min_max_non_comp            : Store the total minimum and maximum non compulsory section in JSON format
                                     e.g.
                                     {
@@ -379,6 +381,7 @@ CREATE TABLE eg_topic_wise_test_configuration_blue_print (
     section_configuration TEXT NOT NULL,
     sec_timing_enabled BOOLEAN,
     optional_sec_enabled BOOLEAN,
+    optional_que_in_sec_enabled BOOLEAN,
     min_max_non_comp TEXT,
     duration INTEGER NOT NULL,
     lang_supported VARCHAR(255) NOT NULL,
