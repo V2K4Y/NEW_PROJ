@@ -2355,7 +2355,9 @@ class ajaxToggleFeature(BaseHandler):
                 async with connection.transaction():
                     if not feature_current_status:
                         add_client_feature_values = [[wc_id, feature_name, feature_value]]
-                        if feature_name == 'ft_allow_live_classes':
+                        demo_portal_wl_ids = [143, 445, 684, 685]     # List of demo portal IDs
+                        # Checking for demo portal to prevent it from using paid pool accounts.
+                        if feature_name == 'ft_allow_live_classes' and wc_id not in demo_portal_wl_ids:
                             add_client_feature_values.append([wc_id, 'ft_paid_zoom_account_live_class', os.getenv('MAX_ALLOWED_MEMBERS_POOL_ACCOUNT')])
                         q = 'INSERT INTO eg_whitelabel_client_features (client_id, meta_key, meta_value) VALUES ($1, $2, $3);'
                         await connection.executemany(q, add_client_feature_values)
