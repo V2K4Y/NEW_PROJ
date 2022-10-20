@@ -368,7 +368,7 @@ def expireCookie(add_header, cookie_name, domain, path):
 ###############################################################################################################
 
 
-async def allotActivationKeyFunc(self, user_id, coupongroup_id, pack_id):
+async def allotActivationKeyFunc(self, user_id, coupongroup_id=None, pack_id=None, live_class_course_id=None):
     '''
     To merge into the existing payment flow, we need the user login cookie for the student
     Hence follow the below algorithm:
@@ -383,17 +383,32 @@ async def allotActivationKeyFunc(self, user_id, coupongroup_id, pack_id):
         7. Restore the old user login of the student
     '''
     user_old_login, user_cookie = None, "eg_user"
+    json_data = {
+        'gateway_type': 'razor'
+    }
 
     # Get coupon code corresponding to this coupon group and check if old user login session exists
     async with self.settings['pool'].acquire() as connection:
         # Get coupon
-        q = '''
-            SELECT coupon_code
-            FROM eg_%s_coupons
-            WHERE coupongroup_id=$1 AND activation_count < total_issueable AND expiry_date > now() AT TIME ZONE 'UTC'
-            ORDER BY ID DESC LIMIT 1;
-            ''' % self.eg_hosttable_prefix
-        coupon_code = await connection.fetchval(q, coupongroup_id)
+        if live_class_course_id is not None:
+            q = '''
+                SELECT coupon_code
+                FROM eg_%s_coupons
+                WHERE coupon_type = 7 AND activation_count < total_issueable AND expiry_date > NOW() AT TIME ZONE 'UTC'
+                ORDER BY ID DESC LIMIT 1;
+                ''' % self.eg_hosttable_prefix
+            coupon_code = await connection.fetchval(q)
+            json_data['lcco_id'] = live_class_course_id
+        else:
+            q = '''
+                SELECT coupon_code
+                FROM eg_%s_coupons
+                WHERE coupongroup_id=$1 AND activation_count < total_issueable AND expiry_date > now() AT TIME ZONE 'UTC'
+                ORDER BY ID DESC LIMIT 1;
+                ''' % self.eg_hosttable_prefix
+            coupon_code = await connection.fetchval(q, coupongroup_id)
+            json_data['pack_id'] = pack_id
+        json_data['coupon_code'] = coupon_code
         # Old user login check
         q = "SELECT token, access_level FROM eg_%s_login_session WHERE user_id=$1;" % self.eg_hosttable_prefix
         user_old_login = await connection.fetchrow(q, user_id)
@@ -407,11 +422,6 @@ async def allotActivationKeyFunc(self, user_id, coupongroup_id, pack_id):
 
     # Pre-Payment Stage
     url = "%s/payment" % self.eg_hosttable_meta['fqdn']
-    json_data = {
-        'coupon_code': coupon_code,
-        'gateway_type': 'razor',
-        'pack_id': pack_id
-    }
     headers = {
         'cookie': "%s=%s" % (user_cookie, student_cookie_value),
         'User-Agent': "coupon_activation_serever_request"
