@@ -1244,6 +1244,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *all_l2_packages
             ]
         },
+        # testprep.mycareerstream.com
+        1479 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages
+            ]
+        },
         # myklassroom.in
         1507 : {
             'allow_only_owned_packs': False,
