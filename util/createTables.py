@@ -4287,6 +4287,7 @@ Stores the book id with regenerate_code
     • enable_shuffling  : Store the shuffling status
                           False = Use same serial number of the section questions
                           True  = Shuffle the section questions
+    • generate_images  : (True: Regenerate Book Images , NULL: Does not Regenarate Book Images)
 '''
 eg_book_queue = '''
 CREATE TABLE eg_book_queue(
@@ -4294,6 +4295,7 @@ CREATE TABLE eg_book_queue(
     book_id INTEGER UNIQUE NOT NULL,
     regenerate_code NUMERIC(1) NOT NULL DEFAULT 0,
     enable_shuffling BOOLEAN NOT NULL DEFAULT FALSE,
+    generate_images BOOLEAN,
     FOREIGN KEY (book_id) REFERENCES eg_book_details(ID)
 );
 '''
