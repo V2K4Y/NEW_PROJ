@@ -270,10 +270,6 @@ function egScreenRecordingHandling() {
             if (element.find('span').html() == 'Share Screen') {
                 let isSelectedStream = setInterval(function(){
                     if (typeof(window.eg_media_stream) !== 'undefined'){
-                        let msg_parent = {
-                            'if_action': 'start_recording'
-                        };
-                        parent.postMessage(msg_parent, "*");
                         clearStreamCapturingInterval(isSelectedStream);
                         $('.sharer-button--stop').parent().hide();
                         element.parent().parent().remove();    // Added to remove Screen Share button once host started sharing the screen.
