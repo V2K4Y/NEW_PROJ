@@ -7856,7 +7856,8 @@ class GenericHandler(BaseHandler):
                 'ft_disable_signup': False,
                 'ft_allow_e_library': False,
                 'ft_exam_calendar': False,
-                'ft_show_news_and_current_affairs': False
+                'ft_show_news_and_current_affairs': False,
+                'ft_allow_erp': False
             }
 
             async with self.settings['pool'].acquire() as connection:
@@ -7874,9 +7875,12 @@ class GenericHandler(BaseHandler):
                     '''
                 db_result_rows_client_features = await connection.fetch(q, self.eg_hosttable_prefix, response_ds.keys())
                 for row in db_result_rows_client_features:
-                    # We are directly making the valie "True" because the design assumption of table "eg_whitelabel_client_features" is such that
-                    # the key is only present when the feature is enabled
-                    response_ds[row['meta_key']] = True
+                    if row['meta_key'] == 'ft_allow_erp':
+                        response_ds[row['meta_key']] = escape.json_decode(row['meta_value'])['base_url']
+                    else:
+                        # We are directly making the valie "True" because the design assumption of table "eg_whitelabel_client_features" is such that
+                        # the key is only present when the feature is enabled
+                        response_ds[row['meta_key']] = True
 
             return self.write_api_response(response_ds)
 

@@ -32,6 +32,17 @@ function updateFeaturesVisibilityInMenuBasedOnStatus() {
             $('#li_daily_news').remove();
             $('#li_current_affair').remove();
         }
+        // Toggle ERP visibility
+        if (api_response_data['ft_allow_erp']) {
+            // Below trigger is intentionally called after document ready because "common.js" is executed before other JS files and hence
+            // before they could attach thier listeners event would have already passed.
+            $(document).ready(function () {
+                $('#erp_li').trigger('erp_base_url_loaded', [api_response_data['ft_allow_erp']]);
+            });
+            $('#erp_li').show();
+        } else {
+            $('#erp_li').remove();
+        }
     }
 
     // Because features are not bound to change frequently, we cache its response in a cookie and only query server after 10 minutes.

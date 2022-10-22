@@ -1,0 +1,13 @@
+{% extends base.html %}
+
+{% block main %}
+<div class="row justify-content-center">
+    <div class="col-12">
+        <iframe frameBorder="0" style="width: 100%; height: 100%; display: none;"></iframe>
+    </div>
+</div>
+{% end %}
+
+{% block resources_footer %}
+<script src="{{ static_url('js/wl_admin/erp.js') }}"></script>
+{% end %}

@@ -636,6 +636,61 @@ class ClassroomAssistEditUser(BaseHandler):
             self.settings['log'].info(" >> Password Sent to registered %s." % message_sent_to)
             return self.write_api_response("", True, message_sent_to)
 
+        elif action == "update_user_details_using_old_phone":
+            '''
+            Currently this API has been created to fulfill the requirements of the Shaman ERP.
+            Given the sensitivity of this API, its strictly disallowed for priviledge client id.
+            '''
+            if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                return self.write_api_response("", False, "API not allowed")
+
+            user_phone_old = self.get_body_argument('user_phone_old')
+            user_name      = self.get_body_argument('user_name')
+            user_email     = self.get_body_argument('user_email')
+            user_phone     = self.get_body_argument('user_phone')
+            user_pass      = self.get_body_argument('user_pass', None)
+
+            # Sanitize email
+            user_email = user_email.strip().lower()
+            if not user_email:
+                return self.write_api_response("", False, "Invalid email")
+
+            # Sanitize phone number
+            user_phone = await sanitizePhoneNo(user_phone)
+            if not user_phone or len(user_phone) != 10:
+                return self.write_api_response("", False, 'Invalid phone number')
+
+            async with self.settings['pool'].acquire() as connection:
+                # Check if current user id can be obtained using the "user_phone_old"
+                q = "SELECT ID FROM eg_%s_users WHERE user_phone = $1;" % self.eg_hosttable_prefix
+                user_id = await connection.fetchval(q, user_phone_old)
+                if user_id is None:
+                    return self.write_api_response("", False, "Current user doesn't exist on Testseries. Hence cannot be edited!")
+                # Check no other user exists with the provided "user_email" and "user_phone"
+                q = '''
+                    SELECT ID, user_email, user_phone
+                    FROM eg_%s_users
+                    WHERE (user_email = $1 OR user_phone = $2) AND ID != $3;
+                    ''' % self.eg_hosttable_prefix
+                db_result_user_details = await connection.fetchrow(q, user_email, user_phone, user_id)
+                if db_result_user_details is not None:
+                    if db_result_user_details['user_email'] == user_email:
+                        return self.write_api_response("", False, "Email is already used for another user!")
+                    elif db_result_user_details['user_phone'] == user_phone:
+                        return self.write_api_response("", False, "Phone no is already used for another user!")
+                # Update user details and logout the user if loggedin so that existing session having old details get removed from DB and client devices
+                async with connection.transaction():
+                    if user_pass is None:
+                        q = 'UPDATE eg_%s_users SET user_name = $1, user_email = $2, user_phone = $3 WHERE ID = $4;' % self.eg_hosttable_prefix
+                        await connection.execute(q, user_name, user_email, user_phone, user_id)
+                    else:
+                        hashed_password = self.hash_password(user_pass)
+                        q = 'UPDATE eg_%s_users SET user_name = $1, user_email = $2, user_phone = $3, user_pass = $4 WHERE ID = $5;' % self.eg_hosttable_prefix
+                        await connection.execute(q, user_name, user_email, user_phone, hashed_password, user_id)
+                    q = "DELETE FROM eg_%s_login_session WHERE user_id = $1;" % self.eg_hosttable_prefix
+                    await connection.execute(q, user_id)
+            return self.write_api_response(1)
+
 
 class ClassroomAssistGroups(BaseHandler):
     @userAccessByRole
@@ -12966,6 +13021,47 @@ class VideoCoursePackages(BaseHandler):
 
         else:
             return self.write_api_response("", False, "Invalid action")
+
+
+class ERP(BaseHandler):
+    @userLevel5
+    async def get(self):
+        return self.render('wl_admin/erp.html', rdata=self.eg_hosttable_meta)
+
+    @userLevel5
+    async def post(self):
+        action = self.get_body_argument("action")
+
+        if action == 'login_laravel_user':
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = 'ft_allow_erp' AND client_id = $1;"
+                shaman_erp_config = await connection.fetchval(q, self.eg_hosttable_prefix)
+                q = "SELECT user_phone FROM eg_%s_users WHERE ID = $1;" % self.eg_hosttable_prefix
+                user_phone = await connection.fetchval(q, self.current_user)
+
+            if shaman_erp_config is None:
+                return self.write_api_response("", False, "ERP configuration not set in database")
+
+            # Get the user cookie from Shaman ERP
+            shaman_erp_config = escape.json_decode(shaman_erp_config)
+            async with aiohttp.ClientSession() as session:
+                url = shaman_erp_config['base_url'] + "/api/eg_login_laravel_user_from_shaman"
+                req_headers = {
+                    'Authorization': 'Bearer %s' % shaman_erp_config['api_auth_token']
+                }
+                data = { 'phone_no': user_phone }
+                async with session.post(url, json=data, headers=req_headers) as resp:
+                    if resp.status != 200:
+                        return self.write_api_response('', False, "Something went wrong!")
+                    else:
+                        resp_data = await resp.json()
+                        if resp_data['status']:
+                            cookies_to_set = []
+                            for cookie in session.cookie_jar:
+                                cookies_to_set.append(cookie.OutputString())
+                            return self.write_api_response(cookies_to_set)
+                        else:
+                            return self.write_api_response('', False, resp_data['msg'])
 
 
 class ELibraryPackages(BaseHandler):
