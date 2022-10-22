@@ -20,7 +20,7 @@ from settings import (broadcastUpdate, externalServices,
 
 from . import services
 from .base import (BaseHandler, adminauthenticated, privdomainauthenticated,
-                   userLevel5, userLevel6, userLevel8, userLevel7, techTeam, salesTeam, customerSupport, contentTeam)
+                   userLevel5, userLevel6, userLevel8, userLevel7, techTeam, salesTeam, customerSupport, contentTeam, techManager)
 
 
 # Function to send Password to registered Mobile Number
@@ -1323,12 +1323,12 @@ class TaxonomyDeleteL3L4(BaseHandler):
 
 class AddLanguageToL5(BaseHandler):
     @privdomainauthenticated
-    @techTeam
+    @techManager
     async def get(self):
         return self.render('admin/taxonomy/add_language_L5.html')
     
     @privdomainauthenticated
-    @techTeam
+    @techManager
     async def post(self):
         l5_id = self.get_body_argument('L5')
         target_lang_code = self.get_body_argument('lang_code')
@@ -3488,12 +3488,12 @@ class UpdateUserAccessLevel(BaseHandler):
     This handler is responsible for user's access level changes
     '''
     @privdomainauthenticated
-    @techTeam
+    @techManager
     async def get(self):
         return self.render('admin/update_user_access_level.html')
 
     @privdomainauthenticated
-    @techTeam
+    @techManager
     async def post(self):
         origin_wl_id = int(self.get_body_argument('wl_client_id'))
         user_email = await self.sanitize_input(self.get_body_argument('user_email'))
@@ -3520,13 +3520,13 @@ class UpdateUserAccessLevel(BaseHandler):
 
 class SwitchPackageRefundPayment(BaseHandler):
     @privdomainauthenticated
-    @techTeam
+    @techManager
     async def get(self):
         action = self.get_argument('action', None)
         return self.render('admin/switch_package_refund_transaction.html', action=action)
 
     @privdomainauthenticated
-    @techTeam
+    @techManager
     async def post(self):
         action = self.get_argument('action', None)
 
@@ -3879,12 +3879,12 @@ class UpdateTestAnswer(BaseHandler):
 
 class FixPassageOrderSign(BaseHandler):
     @privdomainauthenticated
-    @techTeam
+    @techManager
     def get(self):
         return self.render("admin/fix_passage_order_sign.html")
 
     @privdomainauthenticated
-    @techTeam
+    @techManager
     async def post(self):
         l5_id = int(self.get_body_argument('l5_id'))
         
