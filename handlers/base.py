@@ -534,7 +534,37 @@ def techTeam(method):
             # 901       - Kshitij
             # 1967132   - Amit
             # 2341860   - Vaibhav
-            if self.current_user in [1, 901, 1967132, 2341860]:
+            # 3912005   - Sandip
+            if self.current_user in [1, 901, 1967132, 2341860, 3912005]:
+                return method(self, *args, **kwargs)
+            raise HTTPError(403, "Not admin authenticated")
+    return wrapper
+
+
+def techManager(method):
+    '''
+    We are defining custome handlers for people for specific jobs as the current authentication methods cannot 
+    allow single person role access without creating a new level for it. And we are currently short of levels.
+    '''
+    @functools.wraps(method)
+    def wrapper(self, *args, **kwargs):
+        if not self.current_user:
+            # If user is not logged in, redirect to login page
+            url = self.settings['login_url']
+            if "?" not in url:
+                if urllib.parse.urlsplit(url).scheme:
+                    # if login url is absolute, make next absolute too
+                    next_url = self.request.full_url()
+                else:
+                    assert self.request.uri is not None
+                    next_url = self.request.uri
+                url += "?" + urlencode(dict(next=next_url))
+            self.redirect(url)
+        else:
+            # Check access level for the logged in user
+            # 1         - Shashwat
+            # 901       - Kshitij
+            if self.current_user in [1, 901]:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper
