@@ -7047,6 +7047,55 @@ class UpdatePhoneWithWithoutVerifyOTP(BaseHandler):
             return self.write_api_response("", False, "Invalid request!")
 
 
+class UpdateEmailWithVerifyOTP(BaseHandler):
+    @authenticated
+    async def post(self):
+        action = self.get_argument('action')
+        data = escape.json_decode(self.request.body)
+        email = data['email'].lower()
+        if email:
+            # Check if email already exist
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT ID FROM eg_%s_users WHERE user_email=$1" % self.eg_hosttable_prefix
+                res = await connection.fetchval(q, email)
+            if res:
+                return self.write_api_response("", False, "Email Already Exist")
+
+        if action == 'send_otp':
+            # Use to send OTP to the user
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT user_name, user_email, user_pass, user_phone FROM eg_%s_users WHERE ID=$1;" % self.eg_hosttable_prefix
+                    res = await connection.fetchrow(q, self.current_user)
+                    q = "SELECT ID, otp, token FROM eg_%s_signup_temp_session WHERE user_email=$1;" % self.eg_hosttable_prefix
+                    user_temp_data = await connection.fetchrow(q, email)
+                    if user_temp_data:
+                        session_id = user_temp_data['id']
+                        otp = user_temp_data['otp']
+                        token = user_temp_data['token']
+                    else:
+                        token = uuid4().hex
+                        otp = await IOLoop.current().run_in_executor(None, random.randint, 100000, 999999)
+                        xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
+                        q = "INSERT INTO eg_%s_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING ID;" % self.eg_hosttable_prefix
+                        session_id = await connection.fetchval(q, token, otp, res['user_name'], res['user_pass'], email, res['user_phone'], xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
+            # Send OTP
+            await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, "SIGNUP_EMAIL_SEND_OTP", "USER", session_id)
+            return self.write_api_response(1)
+
+        elif action == 'verify_otp':
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT * FROM eg_%s_signup_temp_session WHERE user_email = $1 AND otp = $2;" % self.eg_hosttable_prefix
+                res = await connection.fetchrow(q, email, int(data['otp']))
+                if not res:
+                    return self.write_api_response("", False, "Invalid auth data.")
+                else:
+                    q = "UPDATE eg_%s_users SET user_email = $1 where ID = $2" % self.eg_hosttable_prefix
+                    await connection.execute(q, email, self.current_user)
+
+            return self.write_api_response(1)
+        
+
 class SocialSigninCredentials(BaseHandler):
     '''
     Get social signin credientials to dynamically implement social signin feature in all apps.

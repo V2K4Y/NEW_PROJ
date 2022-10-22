@@ -98,8 +98,10 @@
         $scope.hostName = $location.host();
         $scope.msg_for_chnage = "";
         $scope.add_phone_no_error = "";
+        $scope.add_email_error = "";
         $scope.alloted_coupon_data = null;
         $scope.show_refer_and_earn = false;
+        $scope.show_change_email_option = $scope.hostName === 'g9learning.com';
 
         $scope.load = function(){
             showReferAndEarn();
@@ -108,8 +110,8 @@
             $scope.getLiveData();
         }
         $scope.loader = function(){
-            $scope.rot_v = $scope.rot_s= 0;
-            $scope.msg_for_chnage = $scope.add_phone_no_error = $scope.otp_input =  "";
+            $scope.rot_v = $scope.rot_s = 0;
+            $scope.msg_for_chnage = $scope.add_phone_no_error = $scope.add_email_error = $scope.otp_input =  "";
             $scope.timer_2 = '(60)';
             if ($scope.interval_count) {
                 $interval.cancel($scope.interval_count);
@@ -895,16 +897,17 @@
         
         $scope.showPopUp = function (val){
             $("#Usr_changePswd").css("display", "block"); 
-            
+            $("#change_number_form, #verify_otp, #change_password_form, #verify_email_otp, #change_email_form").hide();
             if (val == 1) {
                 $scope.msg_for_chnage = "Change Password";
                 $("#change_password_form").show();
-                $("#change_number_form, #verify_otp").hide();
             }
             else if (val == 2) {
                 $scope.msg_for_chnage = "Change Mobile Number";
                 $("#change_number_form").show();
-                $("#change_password_form, #verify_otp").hide();
+            } else if (val == 3) {
+                $scope.msg_for_chnage = "Change Email";
+                $("#change_email_form").show();
             }
         }
 
@@ -984,6 +987,69 @@
 					function(error) {
 						console.log("Something went wrong! Please try again later!");
 					});
+				}
+            }
+        };
+
+        $scope.updateVerifiedEmailID = function(step, new_email, otp=null) {
+            new_email = new_email.toLowerCase();
+            $scope.add_email_error = '';
+            // Check if email is valid 
+            if (!(/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/.test(new_email))) {
+                $scope.add_email_error = 'Invalid Format';
+                return;
+            }
+            $scope.rot_v = 1;
+            if (step == 0 ) {
+                $http({
+                    method: 'POST',
+                    url: '/api/v1/add_email?action=send_otp',
+                    data: {'email': new_email},
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                })
+                .then(function(resp) {
+                    if(resp.data.status) {
+                        set_timer(60);
+                        $scope.msg_for_chnage = "Verify OTP";
+                        $("#change_email_form").hide();
+                        $("#verify_email_otp").show();
+                    } else {
+                        $scope.add_email_error = resp.data.msg;
+                    }
+                    $scope.rot_v = 0;
+                },
+                function(error) {
+                    alert("Something Went Wrong! Please Try Again Later!");
+                });
+            }
+            if (step == 1){
+                $scope.rot_s = 1;
+                if (otp) {
+                    $http({
+                        method: 'POST',
+                        url: '/api/v1/add_email?action=verify_otp',
+                        data: {
+                            'email': new_email,
+                            'otp': otp
+                        },
+                        headers: {
+                            'Content-Type': 'application/json'
+                        }
+                    })
+                    .then(function(resp) {
+                        if(resp.data.status) {
+                            $scope.add_email_error = "Success";
+                            location.reload();
+                        } else {
+                            $scope.add_email_error = resp.data.msg;
+                        }
+                        $scope.rot_s = 0;
+                    },
+                    function(error) {
+                        alert("Something Went Wrong! Please Try Again Later!");
+                    });
 				}
             }
         };
