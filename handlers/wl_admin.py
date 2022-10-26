@@ -5278,7 +5278,7 @@ class ajaxClassroomCreateUser(BaseHandler):
             coupongroup_id = await self.sanitize_input(self.get_body_argument('coupongroup_id', None))
             if coupongroup_id is not None:
                 pack_id = await self.sanitize_input(self.get_body_argument('pack_id'))
-            
+
             # Below are custom fields requested by a client
             user_branch = self.get_body_argument('user_branch', None)
             user_school_college = self.get_body_argument('user_school_college', None)
@@ -5298,6 +5298,10 @@ class ajaxClassroomCreateUser(BaseHandler):
             if user_course:
                 user_meta_key_value_pair['course_enrolled_for'] = await self.sanitize_input(user_course)
             
+            # To support creating new teacher from ERP we have added another optional argument "is_erp_teacher".
+            # When its passed exclusively, we create a new user with access value of 6, otherwise the a user with default access value is created
+            is_erp_teacher = bool(int(self.get_body_argument('is_erp_teacher', 0)))
+
             optional_q = []; optional_q_args = []
             for idx, (key, value) in enumerate(user_meta_key_value_pair.items()):
                 optional_q.append("({0}, '%s', $%s)" % (key, idx+1))
@@ -5318,9 +5322,13 @@ class ajaxClassroomCreateUser(BaseHandler):
                     ####################################
                     xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
                     # Insert into eg_users
-                    q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING ID;" % self.eg_hosttable_prefix
-                    uid = await connection.fetchval(q, user_name, user_email, self.hash_password(user_pass), user_phone, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
-                    
+                    if is_erp_teacher:
+                        q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, access_level, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING ID;" % self.eg_hosttable_prefix
+                        uid = await connection.fetchval(q, user_name, user_email, self.hash_password(user_pass), user_phone, 6, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
+                    else:
+                        q = "INSERT INTO eg_%s_users (user_name, user_email, user_pass, user_phone, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING ID;" % self.eg_hosttable_prefix
+                        uid = await connection.fetchval(q, user_name, user_email, self.hash_password(user_pass), user_phone, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
+
                     optional_q = ', '.join(optional_q).format(uid)
                     # Insert into eg_usermeta
                     q = "INSERT INTO eg_%s_usermeta (user_id, meta_key, meta_value) VALUES %s;" % (self.eg_hosttable_prefix, optional_q)
@@ -13024,11 +13032,11 @@ class VideoCoursePackages(BaseHandler):
 
 
 class ERP(BaseHandler):
-    @userLevel5
+    @userLevel6
     async def get(self):
         return self.render('wl_admin/erp.html', rdata=self.eg_hosttable_meta)
 
-    @userLevel5
+    @userLevel6
     async def post(self):
         action = self.get_body_argument("action")
 
