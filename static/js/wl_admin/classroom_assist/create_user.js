@@ -28,6 +28,32 @@ function init() {
     if (document.getElementById("user_course")) {
         document.getElementById("user_course").selectedIndex = -1;
     }
+    addInstituteField();
+}
+
+function addInstituteField() {
+    let institute_list = [];
+    let institute_html =  '';
+    if (location.host === 'exam.campuscredentials.com') {
+        institute_list = ['A. P. Shah Institute of Technology', 'Terna Engineering College', 'Terna college of engineering - Nerul', 'Terna college of engineering - Osmanabad', 'VIVA College', 'Pimpri Chinchwad college of Engineering (PCCOE), Pune.', 'Datta Meghe College Of Engineering', 'TCET - Thakur College Of Engineering and Technology', 'Nutan Maharashtra Institute of Engineering and Technology', 'Ramrao Adik Institute of Technology', 'Thakur Institute of Management Studies, Career Development and Research', 'Fr C Rodrigues Institute of Technology', "Padmabhushan VasantDada Patil Pratishthan's College of Engineering", 'Vidyavardhini College of Engineering and Technology', 'Shree L R Tiwari College of Engineering', 'St. Francis Institute of Technology', 'M. H. Saboo Siddik College of Engineering', 'K. J. Somaiya Institute of Engineering and Information Technology', 'Vidyalankar Institute of Technology', 'Lokmanya Tilak College of Engineering', 'Saraswati College of Engineering,', 'St. John College Of Engineering And Management', 'SIES Graduate School of Technology', 'Pillai College of Engineering, New Panvel', 'Theem College of Engineering', 'Indira Gandhi College Of Engineering', "Vishwaniketan's Institute of Management Entrepreneurship and Engineering Technology", 'Vidyalankar School of Information Technology(VSIT)', 'Rizvi College of Engineering', 'Rajiv Gandhi Institute of Technology, Mumbai', 'D Y Patil College of Engineering Akurdi Pune', 'D Y Patil College of Engineering MBA Pune', 'Dr. D.Y. Patil Institute of Engineering, Management and Research Pune', 'Pimpri Chinchwad College Of Engineering and Research Ravet', 'Konkan Gyanpeeth College Of Engineering', 'K.C. College of Engineering 2020', 'Vidyalankar School of Information Technology', 'Bharati Vidyapeeth College of Engineering, Navi Mumbai', 'PCCOE - Pimpri Chinchwad College Of Engineering', 'Dwarkadas Jivanlal Sanghvi College of Engineering', 'MIT College of Engineering', 'Pillai HOC College Of Engineering & Technology - Rasayani', 'NMIMS - Mukesh Patel School of Technology Management & Engineering, Shirpur', 'NMIMS-Mukesh Patel School Of Technology Management & Engineering Mumbai', 'Finolex Academy of Management and Technology', 'Jayawantrao Sawant College of Engineering - Pune', "SCTR'S Pune Institute of Computer Technology", 'R. C. Patel Institute of Technology', 'P.E.S. Modern College of Engineering', 'Deogiri Institute of Engineering and Management Studies, Aurangabad', 'Zeal College of Engineering and Research', 'NMIMS - Mukesh Patel School of Technology Management & Engineering, Shirpur - Batch 2023', 'NMIMS-Mukesh Patel School Of Technology Management & Engineering Mumbai - Batch 2023', 'R. C. Patel Institute of Technology - Batch 2023', 'SVKM College Of Engineering And Pharmacy - Batch 2022', 'SVKM College Of Engineering And Pharmacy - Batch  2023', 'Campus Corners - Batch 2022', 'Campus Corners - Batch 2023', 'Vishwakarma Institute Of Information Technology', "Marathwada Mitra Mandal's Institute of Technology", 'Sanjivani College of Engineering, Kopargaon', 'Mahatma Gandhi Mission’s College of Engineering and Technology', 'Shri. G. P. M. Degree College of Science and Commerce', 'CDAC', "SSBT's COLLEGE of ENGINEERING & TECHNOLOGY", 'SVKM College Of Engineering And Pharmacy - Batch 2024', 'Other'];
+    }
+    if (institute_list.length == 0) {
+        return;
+    }
+    institute_list.forEach(function (item, index) {
+        institute_html += `<option value="${item}">${item}</option>`;
+    });
+    let html = `
+        <div class="form-group row justify-content-center">
+            <label class="col-md-3 col-form-label  text-left" for="text-input">Institute<sup class="optional">optional</sup></label>
+            <div class="col-md-6">
+                <select class="form-control" id="user_school_college" name="user_school_college">
+                    <option value="" disabled selected></option>
+                    ${institute_html}
+                </select>
+            </div>
+        </div>`;
+    $('#hidden_extra_user_fields').append(html);
 }
 
 function loadAllUserGroups() {
