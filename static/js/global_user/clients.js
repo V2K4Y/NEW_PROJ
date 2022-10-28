@@ -1158,7 +1158,7 @@ function tabClientRevenueSettlementTransactions(page_id=1) {
             $.each(data, function(idx, node) {
                 html += `
                     <tr>
-                        <td>${idx + 1 + (page_id - 1) * 10}</td>
+                        <td>${idx + 1 + (page_id - 1) * 25}</td>
                         <td>${node[0]}</td>
                         <td>
                             <div>${node[1]}</div>
