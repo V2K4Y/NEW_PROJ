@@ -622,19 +622,19 @@
                                 </div>
                                 <span class="small text-muted">Enable OTP verification for users if template is approved by TRAI</span>
                             </div>
-                            <label class="col-md-3 col-form-label" for="unregistered_client">Provide Brand Name With Registered Name</label>
+                            <label class="col-md-3 col-form-label" for="unregistered_client">Do You Want a Different Brand Name in OTP Template?</label>
                             <div class="col-md-9 mt-2 mb-3">
                                 <div style="margin-bottom: -12px;">
                                     <label class="switch-sm switch-label switch-pill switch-primary">
                                         <input class="switch-input" type="checkbox" id="unregistered_client" name="unregistered_client" onchange="hideUnhideDynamicName()">
-                                        <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
+                                        <span class="switch-slider" data-checked="yes" data-unchecked="no"></span>
                                     </label>
                                 </div>
-                                <span class="small text-muted">Provide customized brand name if it is not approved by TRAI</span>
+                                <span class="small text-muted">Provide customized brand name if existing brand name is not approved by TRAI</span>
                             </div>
-                            <label class="col-md-3 col-form-label name-section">Registered Name</label>
+                            <label class="col-md-3 col-form-label name-section">New Brand Name for OTP Template</label>
                             <div class="col-md-9 mb-3 name-section">
-                                <input class="form-control" id="dynamic_name" type="text">
+                                <input class="form-control" id="dynamic_name" type="text" placeholder="New Brand Name">
                                 <span class="small text-muted">Please provide registered brand name to show in OTP message</span>
                             </div>
                             <label class="col-md-3 col-form-label" for="text-input">SMS Delivery Method</label>
