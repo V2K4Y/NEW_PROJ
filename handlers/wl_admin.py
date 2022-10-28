@@ -7990,11 +7990,22 @@ class CouponsStatus(BaseHandler):
                     ORDER BY CG.group_name, CG.validity;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 insight = await connection.fetch(q)
+                q = '''
+                    SELECT COUNT(coupongroup_id) AS active_count
+                    FROM eg_%s_coupons
+                    WHERE activation_count < total_issueable AND expiry_date > now() AT TIME ZONE 'UTC' AND coupon_type = 7
+                    ''' % self.eg_hosttable_prefix
+                live_class_course_coupons_count = await connection.fetchval(q)
                 self.settings['log'].info(" ## DB_CALL: Gathering coupon insights")
-            data = [(ins['id'], ins['group_name'], ins['total_issued'], ins['active_count'], ins['activation_code_only'],
-                     ins['level_applicable'], ins['validity'])
-                    for ins in insight]
-            self.write_api_response(data)
+            response_ds = {
+                'testseries_coupon': [
+                    (ins['id'], ins['group_name'], ins['total_issued'], ins['active_count'], ins['activation_code_only'], ins['level_applicable'], ins['validity'])
+                    for ins in insight
+                ]
+            }
+            if live_class_course_coupons_count:
+                response_ds['live_class_course_coupons_count'] = live_class_course_coupons_count
+            self.write_api_response(response_ds)
 
         elif action == "get_alloted_coupon_data":
             coupon_group_id = int(self.get_argument('coupon_group_id'))
@@ -8260,16 +8271,32 @@ class ajaxAllotActivationKey(BaseHandler):
                 return self.write_api_response(response_data)
             return self.write_api_response('', False, 'Invalid credential or no package with activation code is alloted to user')
 
+        elif action == "get_available_live_class_courses":
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT ID, course_name FROM eg_live_class_courses WHERE active ORDER BY course_name;"
+                db_result_live_class_courses = await connection.fetch(q)
+            if db_result_live_class_courses is not None:
+                response_data = [[_['id'], _['course_name']] for _ in db_result_live_class_courses]
+                return self.write_api_response(response_data)
+            return self.write_api_response("", False, "No active course is available")
+
     @userLevel5
     async def post(self):
         # This will initiate coupon code activation on the selected student
         action = self.get_argument('action', None)
 
+
         if action == 'allot_coupon':
-            coupongroup_id = int(self.get_body_argument("coupongroup_id"))
             user_id = int(self.get_body_argument("user_id"))
-            pack_id = int(self.get_body_argument("pack_id"))
-            status = await allotActivationKeyFunc(self, user_id, coupongroup_id, pack_id)
+            coupon_for_live_class = self.get_body_argument('coupon_for_live_class') == 'true'
+            if coupon_for_live_class:
+                live_class_course_id = int(self.get_body_argument("live_class_course_id"))
+                status = await allotActivationKeyFunc(self, user_id, live_class_course_id=live_class_course_id)
+            else:
+                pack_id = int(self.get_body_argument("pack_id"))
+                coupongroup_id = int(self.get_body_argument("coupongroup_id"))
+                status = await allotActivationKeyFunc(self, user_id, coupongroup_id=coupongroup_id, pack_id=pack_id)
+
             if status:
                 return self.write_api_response(True)
             else:
