@@ -3195,6 +3195,7 @@ class UserProfileHandler(BaseHandler):
                         INNER JOIN eg_exam_packages AS EEP ON EEP.ID = EPT.package_id
                         INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.ID = EEP.ID
                         WHERE EPT.user_id = $1
+                        ORDER BY purchased_date DESC;
                         ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                     res = await connection.fetch(q, self.current_user)
                 response_ds = []
@@ -3221,7 +3222,8 @@ class UserProfileHandler(BaseHandler):
                         LEFT JOIN eg_ebook_courses AS EBC ON EBC.ID = EPT.ebook_course_id
                         LEFT JOIN eg_live_class_courses AS LCC ON LCC.ID = EPT.live_class_course_id
                         LEFT JOIN eg_personal_interview_packages AS PIP ON PIP.ID = EPT.pi_package_id
-                        WHERE EPT.user_id = $1;
+                        WHERE EPT.user_id = $1
+                        ORDER BY purchased_date DESC;
                         ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                     result = await connection.fetch(q, self.current_user)
 
