@@ -579,8 +579,7 @@
             let option_date = { day: 'numeric', month: '2-digit', year: 'numeric' };
             let start_date = new Date(purchased_date);
             start_date = start_date.toLocaleTimeString('en-IN', option_date);
-            purchased_date = start_date;
-            return purchased_date;
+            return start_date;
         }
         // This function will calculate the expiry date & remaining time of the package
         function calculatePackageExpiryNremainingTime(purchased_date, validity) {
@@ -689,7 +688,7 @@
                                 'image': package_data[i].ebook_course_mobile_image,
                                 'name': package_data[i].ebook_course_name,
                                 'txnid': package_data[i].txnid,
-                                'price': package_data[i].price,
+                                'price': packages_price.ebco,
                                 'purchased_date': purchase_date
                             };
                         }
@@ -699,7 +698,7 @@
                                 'image': package_data[i].video_course_mobile_image,
                                 'name': package_data[i].video_course_name,
                                 'txnid': package_data[i].txnid,
-                                'price': package_data[i].price,
+                                'price': packages_price.vdco,
                                 'purchased_date': purchase_date
                             };
                         }
@@ -709,7 +708,7 @@
                                 'image': package_data[i].live_class_course_mobile_image,
                                 'name': package_data[i].live_class_course_name,
                                 'txnid': package_data[i].txnid,
-                                'price': package_data[i].price,
+                                'price': packages_price.lcco,
                                 'purchased_date': purchase_date
                             };
                         }
@@ -718,9 +717,9 @@
                         'ts': ts_data,
                         'book': book_data,
                         'mi': mi_data,
-                        'lc': liveclass_data,
-                        'vc': videocourse_data,
-                        'eb': ebook_data,
+                        'lcco': liveclass_data,
+                        'vdco': videocourse_data,
+                        'ebco': ebook_data,
                         'ts_pack_id': package_data[i].ts_pack_id,
                         'book_id': package_data[i].book_id,
                         'mi_id': package_data[i].mi_id,
