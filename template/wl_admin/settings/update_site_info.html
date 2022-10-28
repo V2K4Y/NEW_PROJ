@@ -613,12 +613,14 @@
                     <form action="" method="post" id="form_6" onsubmit="sendSMSServiceProviderAndTemplateInfo(event);">
                         <div class="form-group row">
                             <label class="col-md-3 col-form-label">Enable OTP Verification</label>
-                            <div class="col-md-9 mt-2 mb-3">
-                                <label class="switch-sm switch-label switch-pill switch-primary" style="width:100%;">
-                                    <input class="switch-input" type="checkbox" id="enable_disable_otp_verification">
-                                    <span class="switch-slider" style="width:7%;" data-checked="on" data-unchecked="off"></span>
-                                    <div class="small text-muted mt-1">Enable OTP verification for users if template is approved by TRAI</div>
-                                </label>
+                            <div class="col-md-9 mt-2">
+                                <div style="margin-bottom: -12px;">
+                                    <label class="switch-sm switch-label switch-pill switch-primary">
+                                        <input class="switch-input" type="checkbox" id="enable_disable_otp_verification">
+                                        <span class="switch-slider" data-checked="on" data-unchecked="off"></span>
+                                    </label>
+                                </div>
+                                <span class="small text-muted">Enable OTP verification for users if template is approved by TRAI</span>
                             </div>
                             <label class="col-md-3 col-form-label" for="unregistered_client">Provide Brand Name With Registered Name</label>
                             <div class="col-md-9 mt-2 mb-3">
