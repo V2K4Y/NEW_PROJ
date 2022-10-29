@@ -31,7 +31,7 @@ class DesktopCoachingBookDemo extends Component {
                 $(".first_fold_text_and_image_change").fadeIn();
             });
         }, 3000);
-    }
+    } 
 
     componentDidUnmount() {
         clearInterval(this.timeout);
@@ -46,7 +46,7 @@ class DesktopCoachingBookDemo extends Component {
                         <div className="col-7">
                             <div className="gibbon_lp_v1" style={{ display: "none" }}>
                                 <p className="coaching_desktop_banner_heading1"> Starting an Online</p>
-                                <p className="coaching_desktop_banner_heading2">Coaching {WHY_GIBBON_SOLUTION_COACHING_CHANGING_TEXT_ARRAY[this.state.text_idx % WHY_GIBBON_SOLUTION_COACHING_CHANGING_TEXT_ARRAY.length]} <span style={{ color: "#F0512C" }}>?</span><br /></p>
+                                <p className="coaching_desktop_banner_heading2">Coaching <span  className="first_fold_text_and_image_change">{WHY_GIBBON_SOLUTION_COACHING_CHANGING_TEXT_ARRAY[this.state.text_idx % WHY_GIBBON_SOLUTION_COACHING_CHANGING_TEXT_ARRAY.length]}</span>  <span style={{ color: "#F0512C" }}>?</span><br /></p>
                                 <p className="coaching_desktop_banner_heading1" style={{ fontSize: "1.8em" }}>Earn Up To 3 Lakhs+ Per Month <br /> With Gibbon<br /></p>
                             </div>
                             <div className="gibbon_lp_v2" style={{ display: "none" }}>

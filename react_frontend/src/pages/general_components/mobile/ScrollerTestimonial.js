@@ -100,7 +100,7 @@ ScrollerTestimonial.defaultProps = {
     content_4: "Gibbon’s PLUG & PLAY solution with its multiple features like white label books, live classes,and live proctoring exams helps our business be promoted well in the online space. Our business’ profit increased by 4X.",
     image_5: "testimonials_v2_5.jpg",
     heading_5: "Er. Ankit Mishra",
-    content_5: "Gibbon is fantastic which has all qualities essential for Online Educational Platforms covering more than 4 million high grade questions of  all government examinations. Regular current affairs updates, interactive live class feature and elibrary is a plus point of this.",
+    content_5: "Gibbon is fantastic which has all qualities essential for Online Educational Platforms covering more than 4 million high grade questions of  all government examinations. Regular current affairs updates, interactive live class feature and e-library is a plus point of this.",
 }
 
 export default ScrollerTestimonial
