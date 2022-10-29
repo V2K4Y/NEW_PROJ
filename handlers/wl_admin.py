@@ -8273,8 +8273,12 @@ class ajaxAllotActivationKey(BaseHandler):
 
         elif action == "get_available_live_class_courses":
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT ID, course_name FROM eg_live_class_courses WHERE active ORDER BY course_name;"
-                db_result_live_class_courses = await connection.fetch(q)
+                q = '''
+                    SELECT ID, course_name FROM eg_live_class_courses
+                    WHERE active AND origin_wl_id = $1
+                    ORDER BY course_name;
+                    '''
+                db_result_live_class_courses = await connection.fetch(q, self.eg_hosttable_prefix)
             if db_result_live_class_courses is not None:
                 response_data = [[_['id'], _['course_name']] for _ in db_result_live_class_courses]
                 return self.write_api_response(response_data)
