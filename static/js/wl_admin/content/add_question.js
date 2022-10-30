@@ -194,7 +194,7 @@ function addAnotherOption() {
         </div>`;
 
     $('.card_002 .option:eq(0)').append(html);                                      // Initialize textarea with trumbowyg
-    $(`#editable-option${newOptionID}`).trumbowyg(createOption(`#editable-option${newOptionID}`));            // Update answer dropdown
+    init_trumbowyg([`#editable-option${newOptionID}`]);            // Update answer dropdown
     $('.card_002 .answer select').append(`<option value="${existingOptionsLength}">OPTION ${existingOptionsLength+1}</option>`);
     $('#answer').prop("selectedIndex",-1)
     if (existingOptionsLength >= 7) {
