@@ -441,14 +441,12 @@ function generateQuestionTagRowHtml(sec_index) {
         if (!$(`#check_all_exam_${sec_index}`).prop('checked')) {
             question_tags_header_html += addMoreL4Tags(sec_index);
         }
-        if (MODE !== "create_blueprint") {
-            available_que_in_selected_tag_heading_html = `
-                <label class="col-md-1 text-center">
-                    <div>
-                        <b>Available questions in selected tag</b>
-                    </div>
-                </label>`;
-        }
+        available_que_in_selected_tag_heading_html = `
+            <label class="col-md-1 text-center">
+                <div>
+                    <b>Available questions in selected tag</b>
+                </div>
+            </label>`;
 
         question_tags_header_html += `
             <button id="add_more_L4" class="btn btn-sm btn-warning" type="button" style="margin-bottom:10px; display: none;" onclick="addMoreRowInputTags('${sec_index}');" >
@@ -804,12 +802,10 @@ function addInputFieldsInTagRow(sec_index) {
     if($('.test_detail .btn-primary:last').prop('disabled') === false) {        // Checking for false here beacuse if we check for not i.e ! it can also execute for undefined.
         return generateAlert(false, "Please submit previous question selections first.");
     }
-    if (MODE !== "create_blueprint") {
-        available_que_in_selected_tag_input_field_html = `
-            <div class="col-md-1">
-                <input class="form-control" id="que_total_${QUE_TAG_COUNT}" name="${getTagRowInputName('que_total', sec_index, QUE_TAG_COUNT)}" disabled>
-            </div>`;
-    }
+    available_que_in_selected_tag_input_field_html = `
+        <div class="col-md-1">
+            <input class="form-control" id="que_total_${QUE_TAG_COUNT}" name="${getTagRowInputName('que_total', sec_index, QUE_TAG_COUNT)}" disabled>
+        </div>`;
 
     let tag_row_html = `
         <div class="form-group row que_tag_row" id="que_tag_div_${QUE_TAG_COUNT}">
@@ -894,10 +890,7 @@ function updateQuestions(tag_row, sec_index, show_next_available_passage_group_q
     $('#add_more_L4').remove();
     $(`.topic_tag_details_${QUE_TAG_COUNT - 1}`).removeAttr('disabled');   // remove attribute disabled when any topic tag is selected 
     $(`#select_l2_exams_${sec_index}`).attr("disabled", true);
-    if(MODE === "create_blueprint") {
-        $(`#que_required_${tag_row}`).removeAttr("disabled");
-        return;
-    }
+
     let url = `/wl_admin/content/add_test?action=get_question_count`;
     let tag_id = $(`#que_tags_${tag_row}`).val();
     if (tag_id === null) {
@@ -976,7 +969,9 @@ function updateQuestions(tag_row, sec_index, show_next_available_passage_group_q
                 $(`#next_available_passage_group_que_count_${tag_row}`).val(total_available_que);
             } else {
                 $(`#que_total_${tag_row}`).val(`${total_available_que}`);
-                $(`#que_required_${tag_row}`).attr("max", total_available_que);
+                if (MODE !== "create_blueprint") {
+                    $(`#que_required_${tag_row}`).attr("max", total_available_que);
+                }
             }
         }
     });
@@ -994,18 +989,16 @@ function confirmQuestion(tag_row, sec_index) {
     let selected_tag = $(`#que_tags_${tag_row}`).val();
     let selected_difficulty = $(`#que_difficulty_${tag_row}`).val();
     let total_questions = 0;
-    if (MODE !== "create_blueprint") {
-        let total_questions_input_text = $(`#que_total_${tag_row}`).val();
-        if(total_questions_input_text) {
-            total_questions = total_questions_input_text.match(/\d+/)[0];     // We are apply regex to get only total questions from input text
-        } else {
-            generateAlert(false, "Please select a tag first to view total available questions.");
-            return;
-        }
-        if(total_questions === "0") {
-            generateAlert(false, "This tag combination does not have any questions, please select a different tag or combination.");
-            return;
-        }
+    let total_questions_input_text = $(`#que_total_${tag_row}`).val();
+    if(total_questions_input_text) {
+        total_questions = total_questions_input_text.match(/\d+/)[0];     // We are apply regex to get only total questions from input text
+    } else {
+        generateAlert(false, "Please select a tag first to view total available questions.");
+        return;
+    }
+    if(total_questions === "0") {
+        generateAlert(false, "This tag combination does not have any questions, please select a different tag or combination.");
+        return;
     }
 
     if(total_required_questions === "") {
@@ -1569,10 +1562,12 @@ function genrateSectionDataHtmlForTestConfiguration() {
                     let que_required = parseInt(tag_details.total_questions_added);
                     let all_selected_q_tmpl = $(`select[name="${getTagRowInputName('que_template', sec_index, current_que_tag_row_index)}"] option:selected`).toArray().map(item => item.text).join(', ');
                     let que_difficulty_text = $(`select[name="${getTagRowInputName('que_difficulty', sec_index, current_que_tag_row_index)}"] option:selected`)[0].text;
-                    if (total_avail_que < que_required) {
-                        alert(`● Section "${PARSED_TEST_CONFIG_DATA.sections[0].sect_name[test_lang_supported[0]]}" needed ${que_required} questions with below combination, out of which 0 questions are available.\n    (1.) Tag Name: ${tag_name}\n    (2.) Que. Type: ${all_selected_q_tmpl}\n    (3.) Total Option: ${tag_details.total_options_allowed}\n    (4.) Dificulty Level: ${que_difficulty_text}\n\n● Therefore any configuration update after that tag in that section is stopped.`);
-                        error_in_prev_sec = true;
-                        return;
+                    if (MODE !== "create_blueprint") {
+                        if (total_avail_que < que_required) {
+                            alert(`● Section "${PARSED_TEST_CONFIG_DATA.sections[0].sect_name[test_lang_supported[0]]}" needed ${que_required} questions with below combination, out of which 0 questions are available.\n    (1.) Tag Name: ${tag_name}\n    (2.) Que. Type: ${all_selected_q_tmpl}\n    (3.) Total Option: ${tag_details.total_options_allowed}\n    (4.) Dificulty Level: ${que_difficulty_text}\n\n● Therefore any configuration update after that tag in that section is stopped.`);
+                            error_in_prev_sec = true;
+                            return;
+                        }
                     }
                     $(`input[name="${getTagRowInputName('que_required', sec_index, current_que_tag_row_index)}"]`).val(tag_details.total_questions_added).trigger('change');
 
