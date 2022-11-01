@@ -47,13 +47,28 @@ function addInstituteField() {
         <div class="form-group row justify-content-center">
             <label class="col-md-3 col-form-label  text-left" for="text-input">Institute<sup class="optional">optional</sup></label>
             <div class="col-md-6">
-                <select class="form-control" id="user_school_college" name="user_school_college">
+                <select class="form-control" id="user_school_college" name="user_school_college" onchange="hideUnhideCustomCollege()">
                     <option value="" disabled selected></option>
                     ${institute_html}
                 </select>
             </div>
+        </div>
+        <div class="form-group row justify-content-center" id="custom_college">
+            <label class="col-md-3 col-form-label  text-left" for="text-input">Institute Name<sup class="optional">optional</sup></label>
+            <div class="col-md-6">
+                <input class="form-control" id="custom_college_name" type="text" name="custom_college_name">
+            </div>
         </div>`;
     $('#hidden_extra_user_fields').append(html);
+    $('#custom_college').hide();
+}
+
+function hideUnhideCustomCollege() {
+    let is_other_college = $('#user_school_college').val().toLowerCase() === 'other';
+    $('#custom_college').toggle(is_other_college);
+    if (!is_other_college) {
+        $('#custom_college_name').val('');
+    }
 }
 
 function loadAllUserGroups() {
@@ -543,6 +558,7 @@ function resetFields() {
             $(`#${field.name}`).val('');
         }
     });
+    $('#custom_college').hide();
 }
 
 function resetCouponSelection() {

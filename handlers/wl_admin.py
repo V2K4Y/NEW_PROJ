@@ -5244,6 +5244,8 @@ class ajaxClassroomCreateUser(BaseHandler):
             # Below are custom fields requested by a client
             user_branch = self.get_body_argument('user_branch', None)
             user_school_college = self.get_body_argument('user_school_college', None)
+            if user_school_college and user_school_college.lower() == 'other':
+                user_school_college = await self.sanitize_input(self.get_body_argument('custom_college_name'))
             user_course = self.get_body_argument('user_course', None)
             user_meta_key_value_pair = {
                 'city': city,
