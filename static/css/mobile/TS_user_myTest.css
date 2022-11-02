@@ -106,6 +106,9 @@
   max-width: 100%;
   max-height: 100%;
   border-radius: 10px;
+  background: rgba(247, 247, 247, 0.95);
+  object-fit: contain;
+  object-position: 50% 50%;
 }
 .ts_MT_examTabs > li > a {
   padding: 5px 12px;
