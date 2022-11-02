@@ -574,25 +574,32 @@
                 }
             }            
         }
+        function getStandardDate(date) {
+            // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
+            // browser, on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
+            // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
+            // be omitted.
+            date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+            return date;
+        }
+
         // This Function will return the purchase date in a manner 
         function packagedate(purchased_date) {
-            let option_date = { day: 'numeric', month: '2-digit', year: 'numeric' };
-            let start_date = new Date(purchased_date);
-            start_date = start_date.toLocaleTimeString('en-IN', option_date);
-            return start_date;
+            let options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
+            purchased_date = getStandardDate(purchased_date);
+            return (new Date(purchased_date)).toLocaleDateString("en-US", options);
         }
         // This function will calculate the expiry date & remaining time of the package
         function calculatePackageExpiryNremainingTime(purchased_date, validity) {
-            let option_date = {day: 'numeric', month: '2-digit', year: 'numeric'};
-            let start_date = new Date(purchased_date);
-            start_date = start_date.toLocaleTimeString('en-IN', option_date);
+            let option_date = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
+            purchased_date = getStandardDate(purchased_date);
+            let start_date = new Date(purchased_date).toLocaleDateString("en-US", option_date)
             let date = new Date(purchased_date);
             let remaining_time = new Date() - date;
             date.setDate(date.getDate() + validity);
-            let period = date.toLocaleTimeString('en-IN', option_date);
-            let expiry_date = period.split(',')[0];
+            let expiry_date = date.toLocaleTimeString('en-US', option_date);
             purchased_date = start_date;
-            remaining_time = parseInt(remaining_time/(1000 * 3600 * 24));
+            remaining_time = parseInt(remaining_time / (1000 * 3600 * 24));
             remaining_time = validity - remaining_time;
             return [purchased_date, expiry_date, remaining_time];
         }

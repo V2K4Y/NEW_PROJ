@@ -491,7 +491,7 @@
 								<table class="ts_MTpkg_table">
 									<tr>
 										<td ng-bind="vernacularStaticTextContent['package_info'][2]"></td>
-										<td ng-bind="packages.ts.purchased_date.split(', ')[0]"></td>
+										<td ng-bind="packages.ts.purchased_date"></td>
 									</tr>
 									<tr>
 										<td ng-bind="vernacularStaticTextContent['package_info'][3]"></td>
@@ -621,19 +621,19 @@
 								<div class="mtSt_bottom_line"></div>
 								<div class="flex-container">
 									<div class="flex-item-left">
+										<img height="100" width="200" ng-src="{{!packages.vdco.image}}" />
+									</div>
+									<div class="flex-item-right">
 										<table class="ts_MTpkg_table">
 											<tr>
 												<td ng-bind="vernacularStaticTextContent['package_info'][2]"></td>
-												<td ng-bind="packages.vdco.purchased_date.split(', ')[0]"></td>
+												<td ng-bind="packages.vdco.purchased_date"></td>
 											</tr>
 											<tr>
 												<td ng-bind="vernacularStaticTextContent['package_info'][6]"></td>
 												<td ng-bind="packages.vdco.txnid"></td>
 											</tr>
 										</table>
-									</div>
-									<div class="flex-item-right">
-										<img hieght="100" width="100" ng-src="{{!packages.vdco.image}}" />
 									</div>
 								</div>
 							</div>
@@ -650,19 +650,19 @@
 								<div class="mtSt_bottom_line"></div>
 								<div class="flex-container">
 									<div class="flex-item-left">
+										<img height="100" width="200" ng-src="{{!packages.lcco.image}}" />
+								</div>
+									<div class="flex-item-right">
 										<table class="ts_MTpkg_table">
 											<tr>
 												<td ng-bind="vernacularStaticTextContent['package_info'][2]"></td>
-												<td ng-bind="packages.lcco.purchased_date.split(', ')[0]"></td>
+												<td ng-bind="packages.lcco.purchased_date"></td>
 											</tr>
 											<tr>
 												<td ng-bind="vernacularStaticTextContent['package_info'][6]"></td>
 												<td ng-bind="packages.lcco.txnid"></td>
 											</tr>
 										</table>
-									</div>
-									<div class="flex-item-right">
-											<img hieght="100" width="100" ng-src="{{!packages.lcco.image}}" />
 									</div>
 								</div>
 							</div>
@@ -678,19 +678,19 @@
 								<div class="mtSt_bottom_line"></div>
 								<div class="flex-container">
 									<div class="flex-item-left">
+										<img height="100" width="200" ng-src="{{!packages.ebco.image}}" />
+									</div>
+									<div class="flex-item-right">
 										<table class="ts_MTpkg_table">
 											<tr>
 												<td ng-bind="vernacularStaticTextContent['package_info'][2]"></td>
-												<td ng-bind="packages.ebco.purchased_date.split(', ')[0]"></td>
+												<td ng-bind="packages.ebco.purchased_date"></td>
 											</tr>
 											<tr>
 												<td ng-bind="vernacularStaticTextContent['package_info'][6]"></td>
 												<td ng-bind="packages.ebco.txnid"></td>
 											</tr>
 										</table>
-									</div>
-									<div class="flex-item-right">
-										<img hieght="100" width="100" ng-src="{{!packages.ebco.image}}" />
 									</div>
 								</div>
 							</div>
