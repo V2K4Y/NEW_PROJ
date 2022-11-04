@@ -1244,6 +1244,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *premium_packages
             ]
         },
+        # mockmantra.com
+        1385 : {
+            'allow_only_owned_packs': True,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages
+            ]
+        },
         # aakashglobalschools.com
         1407 : {
             'allow_only_owned_packs': False,
