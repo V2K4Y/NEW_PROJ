@@ -1022,6 +1022,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *premium_packages
             ]
         },
+        # testseries.createcurve.com
+        893 : {
+            'allow_only_owned_packs': True,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages
+            ]
+        },
         # classmayfirst.com	
         937 : {
             'allow_only_owned_packs': False,
