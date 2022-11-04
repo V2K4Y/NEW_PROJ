@@ -53,8 +53,8 @@ async def main():
         async with connection.transaction():
             q = '''
                 UPDATE eg_general_configurations_data
-                SET meta_value = $2
-                WHERE meta_key = $1;
+                SET meta_value = $1
+                WHERE meta_key = $2;
                 '''
             await connection.execute(q, additional_users, 'additional_users')
         
