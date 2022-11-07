@@ -44,7 +44,8 @@
 			"enabled_fleamartedutest": $scope.hostName === "fleamartedutest.com",
 			"enabled_we4uindia": $scope.hostName === "we4uindia.com",
 			"enabled_ceqt": $scope.hostName === "ceqt.in",
-			"enabled_acadole": $scope.hostName === "acadole.com"
+			"enabled_acadole": $scope.hostName === "acadole.com",
+			"enabled_thegenius": $scope.hostName === "thegenius.co.in"
 		}	
 		
         $scope.hide_text = ["app.onlinepcmb.com", "testseries.iitianschoice.com", "testseries.gameacademy.in"].includes($scope.hostName);
@@ -264,6 +265,14 @@
 					state: $("#state_name option:selected").text()
 				}
 				signup_data.custom_fields = custom_fields_data
+			}
+			if ($scope.client_configurations.enabled_thegenius){
+				custom_fields_data = {
+					district: $("#district_name option:selected").text(),
+					state: $("#state_name option:selected").text(),
+					pincode: $scope.pincode
+				};
+				signup_data.custom_fields = custom_fields_data;
 			}
 			if ($scope.client_configurations.enabled_acadole) {
 				custom_fields_data = {
