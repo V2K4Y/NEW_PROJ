@@ -632,9 +632,8 @@ def customerSupport(method):
             # 1         - Shashwat
             # 901       - Kshitij
             # 1955      - Vipul Mishra
-            # 448481    - Nidhi Prajapati
             # 709975    - Mudassir Usman
-            if self.current_user in [1, 901, 1955, 448481, 709975]:
+            if self.current_user in [1, 901, 1955, 709975]:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper
