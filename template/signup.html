@@ -243,15 +243,18 @@
 											<input type="text" name="father_name" ng-model="father_name" value="{{!father_name}}" autocomplete="father_name" class="form-control" placeholder="Father's Name*" required />
 										</div>
 										{% end %}
-										<div class="form-group has-error" ng-if="client_configurations.enabled_testguruonline">
+										<div class="form-group has-error" ng-if="client_configurations.enabled_testguruonline || client_configurations.enabled_thegenius">
 											<select class="form-control" name="state" id="state_name" ng-model="state" ng-options="state.name for state in allStates" ng-change="loadDistricts(state)">
 												<option value="" disabled selected>State Name</option>
 											</select>
 										</div>
-										<div class="form-group has-error" ng-if="client_configurations.enabled_testguruonline">
+										<div class="form-group has-error" ng-if="client_configurations.enabled_testguruonline || client_configurations.enabled_thegenius">
 											<select class="form-control" name="district" id="district_name" ng-model="district" ng-options="district for district in show_districts">
 												<option value="" disabled selected>District Name</option>
 											</select>
+										</div>
+										<div class="form-group has-error" ng-if="client_configurations.enabled_thegenius">
+											<input class="form-control" type="text" pattern="[0-9]{6}" ng-model="$parent.pincode" placeholder="Enter Pincode" required />
 										</div>
 										<div class="form-group has-error" ng-if="client_configurations.enabled_dpsfarrukhabad">
 											<select class="form-control" ng-model="$parent.class_name" required>
