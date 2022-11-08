@@ -194,8 +194,8 @@
             let total_exams_count = 0
             $.get(url, function(response) {
 				if (response.status) {
-					response_data = JSON.parse(response.result.data.tag_line);
-					$scope.enabled_sms_provider = response.result.data['enabled_sms_provider']
+					response_data = response.result.data.tag_line ? JSON.parse(response.result.data.tag_line) : {};
+					$scope.enabled_sms_provider = response.result.data['enabled_sms_provider'];
                     if ('tag_line' in response_data){
                         $('#tag_line').html(response_data['tag_line']);
                     } else {
