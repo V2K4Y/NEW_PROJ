@@ -610,8 +610,8 @@
             let url = '/signup?action=get_login_singup_features';
             $.get(url, function(response) {
 				if (response.status) {
-                    response_data = JSON.parse(response.result.data.tag_line);
-					$scope.enabled_sms_provider = response.result.data['enabled_sms_provider']
+                    response_data = response.result.data.tag_line ? JSON.parse(response.result.data.tag_line) : {};
+					$scope.enabled_sms_provider = response.result.data['enabled_sms_provider'];
                     if ('heading_1' in response_data){
                         $('#heading_1').html(response_data['heading_1']);
                     } else {
