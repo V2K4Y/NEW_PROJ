@@ -103,6 +103,11 @@ async def fetchQuestionList(pool, origin_wl_id, target_current_affairs_tag_ids_l
     optional_q, optional_q_args = list(), list()
     optional_argument_start_idx = 3
 
+    skipped_l2_ids = [87, 1323, 1324, 1325]         # In this list we add those L2 ids where we don't want to update the CA questions
+    if skipped_l2_ids:
+        q = "L2.ID != ALL($%s::INT[])" % (len(optional_q_args) + optional_argument_start_idx)
+        optional_q.append(q); optional_q_args.append(skipped_l2_ids)
+
     if target_l3s_l3_tag_name:
         q = "ELT.tag_name_1 = ANY($%s::VARCHAR[])" % (len(optional_q_args) + optional_argument_start_idx)
         optional_q.append(q); optional_q_args.append(target_l3s_l3_tag_name)
