@@ -176,8 +176,7 @@
 			</div>
 		</div>
 		{% end %}
-		{% if r_data['id'] not in [123, 680] %}
-		<div class="Nhm_TestCounter">
+		<div class="Nhm_TestCounter" ng-if="!client_without_statistics" >
 			<div class="container">
 				<div class="row" ng-if="isNotEmptyObj(analyticsData)">
 					<div class="col-xs-3 col-sm-3" ng-class="clientWithCourse ? 'col-md-6' : 'col-md-3'">
@@ -212,7 +211,6 @@
 				</div>
 			</div>
 		</div>
-		{% end %}
 		<!--WIP - To be implemented very soon-->
 		<div class="Nhm_tsFeature" ng-if="ft_show_news_and_current_affairs">
 			<div class="feat_overlay"></div>

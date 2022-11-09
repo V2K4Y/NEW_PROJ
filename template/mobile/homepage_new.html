@@ -181,8 +181,7 @@
 		{% end %}
 		<div class="Nw_mbHomeContent">
 			<div class="container">
-				{% if r_data['id'] not in [123, 680] %}
-				<div class="row Nw_mbH_countBg" ng-if="isNotEmptyObj(analyticsData)">
+				<div class="row Nw_mbH_countBg" ng-if="isNotEmptyObj(analyticsData) && !client_without_statistics">
 					<div class="col-sm-3" ng-class="clientWithCourse ? 'col-xs-6' : 'col-xs-3'">
 						<div class="Nw_mbH_counter">
 							<h4 ng-bind="analyticsData.users"></h4>
@@ -209,7 +208,6 @@
 						</div>
 					</div>
 				</div>
-				{% end %}
 				<div class="row" ng-if="ft_show_news_and_current_affairs">
 					<div class="col-xs-12 col-sm-12">
 						<h4 class="text-center Nw_mbH-heading" ng-bind='vernacularStaticTextContent["block_1_heading_text"]'></h4>
