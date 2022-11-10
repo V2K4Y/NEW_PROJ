@@ -264,9 +264,12 @@ async def updateCaQuestionInL5s(pool, target_l5_data, additional_user_auto_updat
                     if source_que_data_location:
                         if not len(source_que_data_location[0]['qid']):
                             del source_que_data_location[0]
-                        first_source_que_data_location = source_que_data_location[0]
-                        source_l5_id, source_sec_id, source_q_id = first_source_que_data_location['l5_id'], first_source_que_data_location['sec_id'], first_source_que_data_location['qid'][0]
-                        del source_que_data_location[0]['qid'][0]
+                        if len(source_que_data_location):
+                            first_source_que_data_location = source_que_data_location[0]
+                            source_l5_id, source_sec_id, source_q_id = first_source_que_data_location['l5_id'], first_source_que_data_location['sec_id'], first_source_que_data_location['qid'][0]
+                            del source_que_data_location[0]['qid'][0]
+                        else:
+                            print('|_ No latest question found for the same question requirement')
                     else:
                         print('|_ No latest question found for the same question requirement')
 
