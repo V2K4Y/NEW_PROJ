@@ -166,7 +166,8 @@ async def getEgUserCookie(additional_user_auto_update_script):
 async def updateCaQuestionInL5s(pool, target_l5_data, additional_user_auto_update_script):
     batch_size = 50
     target_l5_ids = list(target_l5_data.keys())
-    for row_idx in range(0, len(target_l5_data), batch_size):
+    total_target_l5_data = len(target_l5_data)
+    for row_idx in range(0, total_target_l5_data, batch_size):
         curr_batch_rows = target_l5_ids[row_idx : row_idx + batch_size]
         for target_l5_id in curr_batch_rows:
             old_target_l5_id = target_l5_id
@@ -324,6 +325,7 @@ async def updateCaQuestionInL5s(pool, target_l5_data, additional_user_auto_updat
                 else:
                     print("Something went wrong while creating test, please try again later.")
 
+        print('>> Total L5 Updated: %s/%s' % ( (row_idx+ len(curr_batch_rows)), total_target_l5_data))
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
 
