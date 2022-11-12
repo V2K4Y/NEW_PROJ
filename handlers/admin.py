@@ -4121,6 +4121,18 @@ class GlobalTagging(BaseHandler):
         SUPPORTED_LANG_IN_GLOBAL_TAG_ARTICLE = [1, 2]   # This variable contains the language code that are supported in global tag article.
 
         if action == 'save_global_tags':
+            '''
+            Allowed users to save the global tags.
+            1       :   Shashwat Vikram
+            901     :   Kshitij Srivastava
+            1436    :   Shubham Shukla
+            124663  :   Atif Zaheer Khan
+            685215  :   Sanjeev Pandey
+            '''
+
+            if self.current_user not in [1, 901, 124663, 685215, 1436]:
+                return self.write_api_response("", False, "You are not allowed to add global tags.")
+
             tags_list = escape.json_decode(self.get_body_argument('tags'))
             passage_required_in_question = True if self.get_body_argument('passage_required_in_question', None) == '1' else None
             update_data = [tag.strip() for tag in tags_list]
