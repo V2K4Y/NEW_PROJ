@@ -10,7 +10,6 @@ $('#erp_li').on('erp_base_url_loaded', function (event, base_url) {
     init();
 });
 
-
 function init() {
     // We needed to define "getCookie" again rather than using the one defined in "common.js" because that function
     // is not writtenn robustly and breaks for cases when the cookie value has "=" in between.
@@ -19,46 +18,34 @@ function init() {
         return keyValue ? keyValue[2].replace(/"/g, '') : null;
     }
 
-    // Make height of iframe equal to that of "main" container
-    let iframe = $("body iframe");
-    iframe.height($("main").height());
+    // Make height of initial loader same as container
+    $('.wpsp-preLoading').height($("main").height()).fadeIn();
 
+    let iframe = $("body iframe");
     // Add event listener for iframe-parent communication
     let event_method = iframe[0].addEventListener ? "addEventListener" : "attachEvent";
     let eventer = iframe[0][event_method];
     let message_event = event_method === "attachEvent" ? "onmessage" : "message";
     eventer(message_event, (e) => {
         if (e.data.if_action === 'page_loaded') {
-            // Set EduGorilla user session cookie inside iframe for any server-to-server API call to happen properly on ERP server
+            $('.wpsp-preLoading').hide();
+            iframe.fadeIn();
+        } else if (e.data.if_action === 'if_url_changed') {
+            iframe.hide();
+            $('.wpsp-preLoading').fadeIn();
+        } else if (e.data.if_action === 'height_changed') {
+            iframe.height(e.data.if_data);
+        } else if (e.data.if_action === 'wp_user_not_logged_in') {
             let message = {
-                'if_action': 'set_eg_user_cookie',
-                'if_data': `if_eg_user=${getCookie('eg_user')}`
+                'if_action': 'transport_eg_user_cookie',
+                'if_data': JSON.stringify({ 'eg_user': getCookie('eg_user') })
             };
             iframe[0].contentWindow.postMessage(message, "*");
-            iframe.show();
-        } else if (e.data.if_action === 'laravel_user_not_logged_in') {
-            // This event is relevant when a user is not logged in, ans 
-            let url = "/wl_admin/erp";
-            let data = {
-                'action': 'login_laravel_user'
-            }
-            $.post(url, data, function (resp) {
-                if (resp.status) {
-                    let message = {
-                        'if_action': 'set_laravel_login_cookies',
-                        'if_data': JSON.stringify(resp.result.data)
-                    };
-                    iframe[0].contentWindow.postMessage(message, "*");
-                } else {
-                    alert(resp.msg);
-                }
-            }).fail(function () {
-                console.log("Server side error");
-            });
-        } else if (e.data.if_action === 'laravel_user_logged_in_after_cookie_set') {
-            console.log("user explicit login message recived from iframe")
+        } else if (e.data.if_action === 'wp_user_logged_in_after_cookie_set') {
             // Reload the same iframe URL so that navigation starts from where it got left-off.
             iframe.attr("src", iframe.attr("src"));
+        } else if (e.data.if_action === 'scroll_window_for_popup_adjust') {
+            window.scrollTo({ top: e.data.if_data, behavior: 'smooth' });
         }
     });
 
@@ -68,35 +55,28 @@ function init() {
     // Update iframe URL as per digest
     let digest_data = JSON.parse(atob(url_all_params.get("digest")));
     if (digest_data.case === 1) {
-        $('#erp_students').addClass('active');
-        iframe.attr("src", `${BASE_URL}/student`);
+        $('#erp_dashboard').addClass('active');
+        iframe.attr("src", `${BASE_URL}/wp-admin/admin.php?page=sch-dashboard`);
     } else if (digest_data.case === 2) {
-        $('#erp_attendence_li').addClass('open');
-        $('#erp_student_attendance').addClass('active');
-        iframe.attr("src", `${BASE_URL}/student-attendance`);
-    } else if ([3, 4, 5].includes(digest_data.case)) {
+        $('#erp_students').addClass('active');
+        iframe.attr("src", `${BASE_URL}/wp-admin/admin.php?page=sch-student`);
+    } else if (digest_data.case === 3) {
+        $('#erp_teachers').addClass('active');
+        iframe.attr("src", `${BASE_URL}/wp-admin/admin.php?page=sch-teacher`);
+    } else if ([4, 5].includes(digest_data.case)) {
         $('#erp_academic_li').addClass('open');
-        if (digest_data.case === 3) {
+        if (digest_data.case === 4) {
             $('#erp_academic_class').addClass('active');
-            iframe.attr("src", `${BASE_URL}/academic/class`);
-        } else if (digest_data.case === 4) {
-            $('#erp_academic_section').addClass('active');
-            iframe.attr("src", `${BASE_URL}/academic/section`);
+            iframe.attr("src", `${BASE_URL}/wp-admin/admin.php?page=sch-class`);
         } else if (digest_data.case === 5) {
             $('#erp_academic_subject').addClass('active');
-            iframe.attr("src", `${BASE_URL}/academic/subject`);
+            iframe.attr("src", `${BASE_URL}/wp-admin/admin.php?page=sch-subject`);
         }
-    } else if (digest_data.case === 6) {
-        $('#erp_teachers').addClass('active');
-        iframe.attr("src", `${BASE_URL}/teacher`);
-    } else if ([7, 8].includes(digest_data.case)) {
-        $('#erp_administrator_li').addClass('open');
-        if (digest_data.case === 7) {
-            $('#erp_administrator_school_settings').addClass('active');
-            iframe.attr("src", `${BASE_URL}/settings/institute`);
-        } else if (digest_data.case === 8) {
-            $('#erp_administrator_academic_year').addClass('active');
-            iframe.attr("src", `${BASE_URL}/administrator/academic_year`);
+    } else if ([6].includes(digest_data.case)) {
+        $('#erp_attendence_li').addClass('open');
+        if (digest_data.case === 6) {
+            $('#erp_student_attendance').addClass('active');
+            iframe.attr("src", `${BASE_URL}/wp-admin/admin.php?page=sch-attendance`);
         }
     }
 }
