@@ -21,7 +21,7 @@ function init() {
     $('.wpsp-preLoading').height($("main").height()).fadeIn();
 
     const is_wl_admin = document.location.pathname.substring(0, 10) === "/wl_admin/";
-    let iframe = $("body iframe");
+    let iframe = $("#erp_iframe");
     // Add event listener for iframe-parent communication
     let event_method = iframe[0].addEventListener ? "addEventListener" : "attachEvent";
     let eventer = iframe[0][event_method];
@@ -34,6 +34,9 @@ function init() {
             iframe.hide();
             $('.wpsp-preLoading').fadeIn();
         } else if (e.data.if_action === 'height_changed') {
+            let height_gap_with_parent = iframe.parent().height() - iframe.height();
+            let min_iframe_height_to_reach_bottom = document.documentElement.clientHeight - (height_gap_with_parent + iframe.offset().top);
+            iframe.css("min-height", `${min_iframe_height_to_reach_bottom}px`);
             iframe.height(e.data.if_data);
         } else if (e.data.if_action === 'wp_user_not_logged_in') {
             let message = {
