@@ -1583,7 +1583,7 @@ async def createMenuJson(pool, eg_hosttable_prefix):
             return
         
         q = '''
-            SELECT L0.ID AS l0_id, COALESCE(LL0.exam_name, L0.exam_name) AS l0_name, L0.image_url AS l0_image, L1.ID AS l1_id, COALESCE(LL1.exam_name, L1.exam_name) AS l1_name, L2.ID AS l2_id, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name
+            SELECT L0.ID AS l0_id, COALESCE(LL0.exam_name, L0.exam_name) AS l0_name, COALESCE(LL0.image_url, L0.image_url) AS l0_image, L1.ID AS l1_id, COALESCE(LL1.exam_name, L1.exam_name) AS l1_name, L2.ID AS l2_id, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name
             FROM eg_exams AS L0
             INNER JOIN eg_%s_exam_subscription AS LL0 ON LL0.ID = L0.ID
             INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
