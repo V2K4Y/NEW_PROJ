@@ -239,6 +239,13 @@ function scheduleForLaterSubmitBtnHandler(btn_node, course_id, encoded_course_na
         form_node.find(':submit').click();
         return;
     }
+    // Check to prevent user from scheduling the live class before current time.
+    let start_date = new Date($("input[name='schedule_date']").val());
+    let today_date = new Date();
+    if (start_date.getTime() < today_date.getTime()) {
+        alert("You can't schedule a live class for a time that has already passed.");
+        return;
+    }
 
     // Disable the button before making API call
     $(btn_node).prop("disabled", true);
