@@ -37,7 +37,7 @@ function updateFeaturesVisibilityInMenuBasedOnStatus() {
             // Below trigger is intentionally called after document ready because "common.js" is executed before other JS files and hence
             // before they could attach thier listeners event would have already passed.
             $(document).ready(function () {
-                $('#erp_li').trigger('erp_base_url_loaded', [api_response_data['ft_allow_erp']]);
+                $('body').trigger('erp_base_url_loaded', [api_response_data['ft_allow_erp']]);
             });
             $('#erp_li').show();
         } else {
