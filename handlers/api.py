@@ -73,7 +73,7 @@ async def L2Details(pool, eg_hosttable_prefix, current_user, L1_id, L2_ids=None,
               that don't have their entry in ETM table. And all such tests should be deleted as they can create errors later.
         '''
         q = '''
-            SELECT L2.ID, COALESCE(LL2.exam_name, L2.exam_name) AS exam_name, L2.image_url, COUNT(ETM.ID) AS total_tests_count
+            SELECT L2.ID, COALESCE(LL2.exam_name, L2.exam_name) AS exam_name, COALESCE(LL2.image_url, L2.image_url) AS image_url, COUNT(ETM.ID) AS total_tests_count
             FROM eg_exams AS L2
             INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID %s
             LEFT JOIN eg_sections AS L4 ON L4.exam_id = L2.ID
@@ -509,7 +509,7 @@ class EC_L0(BaseHandler):
         q_args = "" if self.x_device_auth_mech == 'header_based' else "AND not_show_exam_on_web IS NULL"
         async with self.settings['pool'].acquire() as connection:
             q = '''
-                SELECT DISTINCT(LL0.ID), COALESCE(LL0.exam_name, L0.exam_name) AS exam_name, L0.image_url, LL0.popularity
+                SELECT DISTINCT(LL0.ID), COALESCE(LL0.exam_name, L0.exam_name) AS exam_name, COALESCE(LL0.image_url, L0.image_url) AS image_url, LL0.popularity
                 FROM eg_exams AS L0
                 INNER JOIN eg_%s_exam_subscription AS LL0 ON LL0.ID = L0.ID
                 INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
@@ -632,7 +632,7 @@ class EC_L3(BaseHandler):
                 data['total_users_count'] = self.eg_hosttable_meta['homepage_masthead']['usm_cceg']
 
             q = '''
-                SELECT L1.parent_id AS l0_id, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name, L2.image_url AS l2_image, L2.faq_data, L2.show_article_individually
+                SELECT L1.parent_id AS l0_id, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name, COALESCE(LL2.image_url, L2.image_url) AS l2_image, L2.faq_data, L2.show_article_individually
                 FROM eg_exams AS L1
                 INNER JOIN eg_exams AS L2 ON L2.parent_id=L1.ID
                 INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID=L2.ID
@@ -3275,7 +3275,7 @@ class UserProfileHandler(BaseHandler):
                 # Getting exam name as we had only ids stored
                 if coi_raw:
                     q = '''
-                        SELECT L2.ID AS l2_id, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name, L2.image_url AS image_url, L0.ID AS l0_id
+                        SELECT L2.ID AS l2_id, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name, COALESCE(LL2.image_url, L2.image_url) AS image_url, L0.ID AS l0_id
                         FROM eg_exams AS L0
                         INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
                         INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
@@ -6742,7 +6742,7 @@ class ExamNameAjaxSearch(BaseHandler):
                 # are encountered before L1. This assumption is used to give preference to an L2 when there exists an L1 with the same name.
                 # This property is exploited using the variable "selected_l2_name" also described below.
                 q = '''
-                    SELECT EE.ID, COALESCE(EES.exam_name, EE.exam_name) AS exam_name, EE.level, ETN.display_name, EE.image_url
+                    SELECT EE.ID, COALESCE(EES.exam_name, EE.exam_name) AS exam_name, EE.level, ETN.display_name, COALESCE(EES.image_url, EE.image_url) AS image_url
                     FROM eg_exams AS EE
                     INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID
                     LEFT JOIN eg_exams_tag_name_mapping AS ETNM ON ETNM.exam_id = EE.ID

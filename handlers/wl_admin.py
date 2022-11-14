@@ -7630,13 +7630,13 @@ class ContentAllTest(BaseHandler):
             return self.write_api_response("", True, "QC Passed Successfully")
 
 
-class RenameCategories(BaseHandler):
+class EditCategories(BaseHandler):
     @userLevel5
     async def get(self):
         action = self.get_argument('action', None)
 
         if action is None:
-            return self.render("wl_admin/content/rename_categories.html", rdata=self.eg_hosttable_meta)
+            return self.render("wl_admin/content/edit_categories.html", rdata=self.eg_hosttable_meta)
 
         elif action == 'populate_l3_l4':
             level = self.get_argument('level')
@@ -7685,7 +7685,7 @@ class RenameCategories(BaseHandler):
 
     @userLevel5
     async def post(self):
-        rename_level_id = self.get_argument('rename_level_id', None)
+        rename_level_id = int(self.get_argument('rename_level_id'))
         new_name = self.get_argument('new_name')
         selected_level = self.get_argument('selected_level')
         if selected_level in ('L3', 'L4'):
@@ -7704,14 +7704,34 @@ class RenameCategories(BaseHandler):
             else:
                 table_requirements = ("eg_%s_exam_subscription" % self.eg_hosttable_prefix, "exam_name")
 
+        level_thumbnail = self.request.files.get("level_thumbnail")
+        new_level_thumbnail_url = None
+        if level_thumbnail is not None:
+            new_level_thumbnail_url = saveImageFileUsingFileHandle('l2_exam_images', self.eg_hosttable_prefix, level_thumbnail[0])
+
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
+                if new_level_thumbnail_url is not None:
+                    if selected_level in ['L0', 'L1', 'L2']:
+                        q = '''
+                            UPDATE %s
+                            SET image_url = $1
+                            WHERE ID = $2 RETURNING (
+                                SELECT image_url FROM %s WHERE ID = $2
+                            );
+                            ''' % (table_requirements[0], table_requirements[0])
+                        old_image_url = await connection.fetchval(q, new_level_thumbnail_url, rename_level_id)
+                        if old_image_url is not None:
+                            # This may happen when the user adds image to an existing image
+                            old_image_url = old_image_url.lstrip("/")   # Remove the starting slash in image path
+                            os.remove(old_image_url)
                 # Uniqueness check
                 q = "SELECT COUNT(1) FROM %s WHERE %s = $1 AND ID = $2;" % (table_requirements[0], table_requirements[1])
                 count = await connection.fetchval(q, new_name, int(rename_level_id))
                 self.settings['log'].info(" ## DB_CALL: Uniqueness check for Level name: %s" % new_name)
-                if count > 0:
+                if count > 0 and new_level_thumbnail_url is None:
                     return self.write_api_response("", False, msg="Name Already Exists")
+
                 # If unique then update
                 if selected_level == 'L5':
                     if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
@@ -7725,11 +7745,11 @@ class RenameCategories(BaseHandler):
                     await connection.execute(q, int(rename_level_id), new_name)
                 else:
                     q = "UPDATE %s SET %s = $1 WHERE ID = $2;"  % (table_requirements[0], table_requirements[1])
-                    await connection.execute(q, new_name, int(rename_level_id))
+                    await connection.execute(q, new_name, rename_level_id)
 
             await createMenuJson(self.settings['pool'], self.eg_hosttable_prefix)
             await lazyUpdateClientJSONFiles(self.settings['pool'], self.eg_hosttable_prefix)    # Added to update name in packages data
-        return self.write_api_response("", True, msg="Renamed Successfully")
+        return self.write_api_response("", True, msg="Updated Successfully")
 
 class DeleteQuestion(BaseHandler):
     @userLevel7
