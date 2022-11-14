@@ -9,6 +9,10 @@ var PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA = {};        // This varibale is 
 window.onload = init();
 
 function init() {
+    let bulk_import_enabled_client  = ['testseries.smartprepindia.com', 'exam.campuscredentials.com', 'demo-site-bf54c8.edugorilla.com', 'indianexams.online', 'fica.ind.in', 'portal.fifthforce.in', 'collagenation.in', 'edulivven.in', 'testprep.ilrnu.com', 'onlineeducation.spims.in', 'g9learning.com', 'rankindia.co.in'];
+    if (!bulk_import_enabled_client.includes(location.host)) {
+        $('#bulk_import_user').remove();
+    }
     // Load City State JSON
     loadCityStateJson();
     // Remove default selection on user qualification
