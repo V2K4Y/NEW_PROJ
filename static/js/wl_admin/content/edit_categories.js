@@ -55,7 +55,9 @@ function showLevelName() {
     $('#level_new_name').val($(`#${SELECTED_LEVEL} :selected`).text().trim());
     $('input[name="level_thumbnail"]').val('');
     $('#level_thumbnail').hide();
-    $('#add_image_option').show();
+    if (['L0', 'L2'].includes(SELECTED_LEVEL)) {
+        $('#add_image_option').show();
+    }
 }
 
 function ToggleLevel(element){
