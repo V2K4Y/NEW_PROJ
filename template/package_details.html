@@ -131,6 +131,17 @@
 							</div>
 							<div class="pay_borderBottom"></div>
 						</div>
+						<div class="TS_payPkgDetail" ng-if="package.erpsf_package">
+							<div class="TS_payPkg_Name">
+								<span class="TS_payPkgImage"></span>
+								<span class="TS_pkgDes">
+									<p class="pay_orderHeading TS_pkgDesHeading" ng-bind="package.erpsf_package[1]"></p>
+									<p class="TS_pkgDesText">School Fees</p>
+								</span>
+								<span class="TS_pkgPrice" ng-bind="'₹' + package.erpsf_package[2]"></span>
+							</div>
+							<div class="pay_borderBottom"></div>
+						</div>
 						
 						<div class="TS_pay_promoCode" ng-if="!couponApplied">
 							<span class="TS_pay_Promotext" ng-bind="vernacularStaticTextContent['TS_payOrder_Details'][4]"></span>

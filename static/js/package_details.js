@@ -23,7 +23,8 @@
 		$scope.package = {
 			ts_package: null,
 			book_package: null,
-			pi_package: null
+			pi_package: null,
+			erpsf_package: null
 		};
 		$scope.totalPrice = 0;
 		$scope.couponApplied = false;
@@ -110,9 +111,11 @@
 		const ts_pack_id = urlParams.get('ts_pack_id');
 		const book_pack_id = urlParams.get('book_pack_id');
 		const pi_pack_id = urlParams.get('pi_pack_id');
+		const erpsf_id = urlParams.get('erpsf_id');
 		let ts_pack_price = 0;
 		let book_pack_price = 0;
 		let pi_pack_price = 0;
+		let erpsf_price = 0;
 		let final_package_name = '';
 		let no_of_items = 0;
 		if(book_pack_id === null) {
@@ -128,6 +131,7 @@
 			let query_parameters = {};
 			$scope.package.book_package = null;
 			$scope.package.pi_package = null;
+			$scope.package.erpsf_package = null;
 			if($scope.is_v2_url) {
 				if(ts_pack_id !== null) {
 					query_parameters['ts_pack_id'] = ts_pack_id;
@@ -138,19 +142,24 @@
 				if(pi_pack_id !== null) {
 					query_parameters['pi_pack_id'] = pi_pack_id;
 				}
+				if(erpsf_id !== null) {
+					query_parameters['erpsf_id'] = erpsf_id;
+				}
 				url = "/api/v2" + location.pathname;
 			} else {
 				url = '/api/v1' + location.pathname;
 				$scope.package.book_package = null;
 				$scope.package.pi_package = null;
+				$scope.package.erpsf_package = null;
 			}
 			$http({method:'GET', url: url, headers:{'Content-Type':'application/json'}, params: query_parameters}).then(function(response) {
 				if (response.data.status) {
 					if($scope.is_v2_url) {
-						const { package_ts, book_details, package_pi, payment_gateway_data } = response.data.result.data;
+						const { package_ts, book_details, package_pi, erpsf_package, payment_gateway_data } = response.data.result.data;
 						$scope.package.ts_package = package_ts;
 						$scope.package.book_package = book_details;
 						$scope.package.pi_package = package_pi;
+						$scope.package.erpsf_package = erpsf_package;
 						$scope.payment_gateway_data = payment_gateway_data;
 						let isPackAvailable = function(pack) {
 							if(pack === undefined || pack === '' || pack === null || pack.length === 0) {
@@ -163,18 +172,21 @@
 						} else {
 							$scope.package.ts_package = null;
 						}
-
 						if(isPackAvailable(book_details)) {
 							book_pack_price = $scope.package.book_package[2];
 						} else {
 							$scope.package.book_package = null;
 						}
-
 						if(isPackAvailable(package_pi)) {
 							pi_pack_price = $scope.package.pi_package[2];
 						} else {
 							$scope.package.pi_package = null;
-						}	
+						}
+						if(isPackAvailable(erpsf_package)) {
+							erpsf_price = $scope.package.erpsf_package[2];
+						} else {
+							$scope.package.erpsf_package = null;
+						}
 					} else {
 						$scope.package.ts_package = response.data.result.data;
 						ts_pack_price =  response.data.result.data[2];
@@ -219,6 +231,9 @@
 					if($scope.package.pi_package !== null) {
 						final_package_name_parts.push('Personal Interview Pack');
 					}
+					if($scope.package.erpsf_package !== null) {
+						final_package_name_parts.push('School Fees');
+					}
 					if(location.host == 'testseries.edugorilla.com') {
 						no_of_items = final_package_name_parts.length;
 						final_package_name = final_package_name_parts.join(', ');	// Here we concat all the selected package name
@@ -240,7 +255,7 @@
 	        });
 		};
 		$scope.getTotalPackPrice = function () {
-			return ts_pack_price + book_pack_price + pi_pack_price;
+			return ts_pack_price + book_pack_price + pi_pack_price + erpsf_price;
 		}
 		$scope.pack_discount = function (price, orig_price) {
 			return Math.round(((orig_price-price)/orig_price)*100);
@@ -327,7 +342,7 @@
 			$(".login_signup_msg").css('background-color', 'lightgreen');
 			var f_data = {"username": username,"password": password};
 			var req = {method:'POST',url:"/api/v1/auth/login",data:f_data,headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
-			$http(req).then(function(response){
+			$http(req).then(function(response) {
 				if(response.data.status) {
 					if(response.data.result.data == 1) {
 						$scope.loginMSG = "Login Successfull";
@@ -435,6 +450,9 @@
 				}
 				if($scope.package.pi_package !== null) {
 					payment_details_arg['pi_package_id'] = $scope.package.pi_package[0];
+				}
+				if($scope.package.erpsf_package !== null) {
+					payment_details_arg['erpsf_id'] = $scope.package.erpsf_package[0];
 				}
 			} else {
 				payment_details_arg['pack_id'] = $("#pack_id").val();

@@ -1331,6 +1331,23 @@ CREATE TABLE eg_%s_coupons (
 '''
 
 '''
+This table stores the fees structure against which the payment will be made in ERP module.
+'''
+eg_school_fees = '''
+CREATE TABLE eg_school_fees (
+    ID SERIAL NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
+    fees_name TEXT NOT NULL,
+    orig_price NUMERIC(7, 2) NOT NULL,
+    curr_price NUMERIC(7, 2) NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+);
+'''
+
+
+'''
 Important columns notes:
     • course_logo_desktop
         Course logo desktop column is not kept madaory because we don't have the web version ready yet.
@@ -1748,6 +1765,11 @@ The idea of the following fields are expressed below:
                         : The revenue realtionship id that client has with the affiliate
     • extra_order_data  : The idea of this column is extensively documents in table "eg_payment_transactions"
     • ebook_course_id   : Ebook course purchased in the transaction
+
+Now we have introduced the idea of optional columns in this table to prevent overloading tables of all clients, for features that we know will be enabled only for a substantial lower number of clients.
+Below listed columm correspond to features belonging to that optional category:
+    • erpsf_id
+
 Note: In the post payment stage, "gateway_txnid" will be used for completing the current order.
 '''
 eg_payment_temp_session = '''
@@ -1861,6 +1883,7 @@ The idea of the following fields are expressed below:
                                   'vdco': <float>,                      # 'vdco' key will only be there if video course was purchased
                                   'ebco': <float>,                      # 'ebco' key will only be there if eBook course was purchased
                                   'lcco': <float>                       # 'lcco' key will only be there if live class course was purchased
+                                  'erpsf': <float>                      # 'lcco' key will only be there if ERP school fees was purchased
                               },
                               pi_session_info: {                        # 'pi_session_info' key will be created after an unpdate regarding pi is recieved for the first time from order status page
                                   'pi_session_no': <scheduled date>     # 'pi_session_no' will be incrementing integer based on updation from order status page. it's value will store the session scheduled date
@@ -1870,6 +1893,10 @@ The idea of the following fields are expressed below:
                                   'transporter_name': <text> 
                               }
                           }
+
+Now we have introduced the idea of optional columns in this table to prevent overloading tables of all clients, for features that we know will be enabled only for a substantial lower number of clients.
+Below listed columm correspond to features belonging to that optional category:
+    • erpsf_id
 
 Note: In the post payment stage, "gateway_txnid" will be used for completing the current order.
 '''
@@ -4574,6 +4601,7 @@ async def addMainTables(pool):
             await connection.execute(eg_l3_id_package_map)
             await connection.execute(eg_coupon_groups)
             await connection.execute(eg_coupongroup_package_map)
+            await connection.execute(eg_school_fees)
             await connection.execute(eg_notifications)
             await connection.execute(eg_notification_messages)
             await connection.execute(eg_coupon_group_payment_temp_session)

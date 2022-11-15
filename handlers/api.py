@@ -279,6 +279,16 @@ async def getStudentPackagePurchaseDetails(self, page_no, mod_optional_q, *optio
     response_ds = dict()
 
     async with self.settings['pool'].acquire() as connection:
+        # Check if optional column is applicable for the client
+        erp_optional_school_args = ["", ""]
+        q = '''
+            SELECT COUNT(1) 
+            FROM information_schema.columns 
+            WHERE table_name='eg_%s_payment_temp_session' and column_name='erpsf_id';
+            ''' % self.eg_hosttable_prefix
+        if await connection.fetchval(q):
+            erp_optional_school_args = [", SF.fees_name", "LEFT JOIN eg_school_fees AS SF ON SF.ID = PT.erpsf_id"]
+
         q_count = '''
             SELECT COUNT(1)
             FROM eg_%s_payment_transactions AS PT
@@ -297,7 +307,7 @@ async def getStudentPackagePurchaseDetails(self, page_no, mod_optional_q, *optio
             %s
             ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
         q_data = '''
-            SELECT PT.txnid, PT.amount::FLOAT, PT.date_created::TEXT, EU.user_name, EU.user_email, EU.user_phone, COALESCE(EEPWC.pack_name, EEP.pack_name) as pack_name, EEP.validity::INTEGER, PT.gateway_type, XDA.device_name, APP.package_name AS android_package_name, EC.coupon_code , EBD.book_title as book_title, L2.exam_name as l2_name, PT.extra_order_data, PT.client_earning::FLOAT, VC.course_name AS video_course_name, EBC.course_name AS ebook_course_name, LCC.course_name AS live_class_course_name
+            SELECT PT.txnid, PT.amount::FLOAT, PT.date_created::TEXT, EU.user_name, EU.user_email, EU.user_phone, COALESCE(EEPWC.pack_name, EEP.pack_name) as pack_name, EEP.validity::INTEGER, PT.gateway_type, XDA.device_name, APP.package_name AS android_package_name, EC.coupon_code , EBD.book_title as book_title, L2.exam_name as l2_name, PT.extra_order_data, PT.client_earning::FLOAT, VC.course_name AS video_course_name, EBC.course_name AS ebook_course_name, LCC.course_name AS live_class_course_name %s
             FROM eg_%s_payment_transactions AS PT
             LEFT JOIN eg_%s_coupons AS EC ON PT.coupon_id = EC.ID
             INNER JOIN eg_%s_users AS EU ON EU.id = PT.user_id
@@ -313,11 +323,35 @@ async def getStudentPackagePurchaseDetails(self, page_no, mod_optional_q, *optio
             LEFT JOIN eg_personal_interview_packages AS PIP ON PIP.ID = PT.pi_package_id
             LEFT JOIN eg_exams AS L2 ON L2.ID = PIP.l2_id
             %s
+            %s
             ORDER BY PT.date_created DESC LIMIT %s OFFSET %s;
-            ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q, max_items_per_page, offset)
+            ''' % (erp_optional_school_args[0], self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, erp_optional_school_args[1], mod_optional_q, max_items_per_page, offset)
         paged_results = await connection.fetch(q_data, *optional_q_args)
         count = await connection.fetchval(q_count, *optional_q_args)
-    response_ds['paged_results'] = [[_['user_name'], _['user_phone'], _['user_email'], _['amount'], _['txnid'], _['gateway_type'], _['date_created'], _['pack_name'], _['validity'], _['device_name'], _['android_package_name'], _['coupon_code'], _['book_title'], _['l2_name'], _['extra_order_data'], _['video_course_name'], _['client_earning'], _['ebook_course_name'], _['live_class_course_name']] for _ in paged_results]
+    response_ds['paged_results'] = [
+        [
+            _['user_name'],
+            _['user_phone'],
+            _['user_email'],
+            _['amount'],
+            _['txnid'],
+            _['gateway_type'],
+            _['date_created'],
+            _['pack_name'],
+            _['validity'],
+            _['device_name'],
+            _['android_package_name'],
+            _['coupon_code'],
+            _['book_title'],
+            _['l2_name'],
+            _['extra_order_data'],
+            _['video_course_name'],
+            _['client_earning'],
+            _['ebook_course_name'],
+            _['live_class_course_name'],
+            _['fees_name'] if erp_optional_school_args[0] else None,
+        ] for _ in paged_results
+    ]
     response_ds['page_count'] = math.ceil(count / max_items_per_page) if count else 0
     return response_ds
 
@@ -4624,6 +4658,7 @@ class PackageDetailsAjax(BaseHandler):
             vdco_id = self.get_argument('vdco_id', None)
             ebco_id = self.get_argument('ebco_id', None)
             lcco_id = self.get_argument('lcco_id', None)
+            erpsf_id = self.get_argument('erpsf_id', None)
             if ts_pack_id:
                 ts_pack_id = int(ts_pack_id)
             if book_id:
@@ -4636,6 +4671,8 @@ class PackageDetailsAjax(BaseHandler):
                 ebco_id = int(ebco_id)
             if lcco_id:
                 lcco_id = int(lcco_id)
+            if erpsf_id:
+                erpsf_id = int(erpsf_id)
 
         else:
             return self.write_api_response("", False, "Invalid version")
@@ -4767,7 +4804,16 @@ class PackageDetailsAjax(BaseHandler):
                             WHERE live_class_course_id = $1 AND user_id = $2;
                             ''' % self.eg_hosttable_prefix
                         live_class_course_purchased = bool(await connection.fetchval(q, lcco_id, self.current_user))
- 
+
+                if erpsf_id:
+                    q = '''
+                        SELECT ID, fees_name, orig_price::FLOAT, curr_price::FLOAT
+                        FROM eg_school_fees
+                        WHERE origin_wl_id = $1 AND ID = $2;
+                        '''
+                    db_result_erpsf_details = await connection.fetchrow(q, self.eg_hosttable_prefix, erpsf_id)
+
+
         # Restructure the payment gateway status
         payment_gateway_status = {value: True if key not in [_['meta_key'] for _ in payment_gateway_data] else False for (key,value) in payment_gateway_metas.items()}
         payment_gateway_status['payu'] = payu_active_status
@@ -4845,6 +4891,14 @@ class PackageDetailsAjax(BaseHandler):
                     db_result_live_class_course_details["demo_video_thumbnail_preview_url"],
                     db_result_live_class_course_details["scheduled_class_data"],
                     live_class_course_purchased
+                ]
+
+            if erpsf_id and db_result_erpsf_details:
+                response_ds['erpsf_package'] = [
+                    db_result_erpsf_details["id"],
+                    db_result_erpsf_details["fees_name"],
+                    db_result_erpsf_details["curr_price"],
+                    db_result_erpsf_details["orig_price"]
                 ]
 
             response_ds['final_package_name'] = ' + '.join(final_package_name_parts)
@@ -5258,13 +5312,14 @@ class PaymentHandler(BaseHandler):
         vdco_id = payment_req.get('vdco_id')                                # Video course id
         ebco_id = payment_req.get('ebco_id')                                # Ebook course id
         lcco_id = payment_req.get('lcco_id')                                # Live Class course id
+        erpsf_id = payment_req.get('erpsf_id')                              # ERP School fees id
         shipping_details = payment_req.get('shipping_details')
         ##############################################################
 
         # 'extra_order_data' will be None, if only Testseries package is purchased. In other cases it will become 'dict'
         # Its DS is extensively documented in createTables.py in table "eg_payment_transactions"
         extra_order_data = None
-        if pi_package_id is not None or book_id is not None or vdco_id is not None or ebco_id is not None or lcco_id is not None:
+        if pi_package_id is not None or book_id is not None or vdco_id is not None or ebco_id is not None or lcco_id is not None or erpsf_id is not None:
             extra_order_data = dict()
 
         if shipping_details is not None:
@@ -5302,11 +5357,14 @@ class PaymentHandler(BaseHandler):
         if lcco_id is not None:
             # TODO: Remove the below integer conversion, after maiking sure that all devices send it as integer only. Its remnant from an old code.
             lcco_id = int(lcco_id)
+        if erpsf_id is not None:
+            # TODO: Remove the below integer conversion, after maiking sure that all devices send it as integer only. Its remnant from an old code.
+            erpsf_id = int(erpsf_id)
 
         # Below variables are defined here so that they have a default value, and optionally they can get updated based on intermediate logic
         coupon_id, coupon_discount = None, 0
         allow_runtime_revenue_sharing, affiliate_client_revenue_relationship = False, None
-        amount_ts_package, amount_pi_package, amount_book, amount_vdco, amount_ebco, amount_lcco = 0, 0, 0, 0, 0, 0
+        amount_ts_package, amount_pi_package, amount_book, amount_vdco, amount_ebco, amount_lcco, amount_erpsf = 0, 0, 0, 0, 0, 0, 0
         # "final_package_name_parts" array is used to dynamically create the package name that will be sent to the payment gateways to help people understand what was being purchased.
         final_package_name_parts = []
 
@@ -5398,8 +5456,32 @@ class PaymentHandler(BaseHandler):
                     amount_lcco = db_result_lcco['curr_price']
                     final_package_name_parts.append(db_result_lcco['course_name'] + " Live Class Course")
 
+            # School fees package details
+            if erpsf_id is not None:
+                # As this feature is based on the optional column architecture, we need to validate whether the column was created before carrying out the transaction.
+                q = '''
+                    SELECT COUNT(1) 
+                    FROM information_schema.columns 
+                    WHERE table_name='eg_%s_payment_temp_session' and column_name='erpsf_id';
+                    ''' % self.eg_hosttable_prefix
+                column_exists = await connection.fetchval(q)
+                if column_exists:
+                    q = '''
+                        SELECT fees_name, curr_price::FLOAT
+                        FROM eg_school_fees
+                        WHERE ID = $1 AND origin_wl_id = $2;
+                        '''
+                    db_result_school_fees = await connection.fetchrow(q, erpsf_id, self.eg_hosttable_prefix)
+                    if db_result_school_fees:
+                        amount_erpsf = db_result_school_fees['curr_price']
+                        final_package_name_parts.append(db_result_school_fees['fees_name'] + " School Fee")
+                    else:
+                        return self.write_api_response("", False, "Invalid school fee id.")
+                else:
+                    return self.write_api_response("", False, "One of the provided product's column doesn't exist in table. Contact admin to enable it.")
+
             # Revenue relationship details (As mentioned its only calculated when we have Testseries and Video course)
-            if vdco_id is not None or ts_package_id is not None or ebco_id is not None or lcco_id is not None:
+            if vdco_id is not None or ts_package_id is not None or ebco_id is not None or lcco_id is not None or erpsf_id is not None:
                 q = "SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key='ft_allow_runtime_revenue_sharing';"
                 allow_runtime_revenue_sharing = await connection.fetchval(q, self.eg_hosttable_prefix)
                 if allow_runtime_revenue_sharing:
@@ -5411,7 +5493,7 @@ class PaymentHandler(BaseHandler):
                     affiliate_client_revenue_relationship = await connection.fetchrow(q, self.eg_hosttable_prefix)
 
         # Calculate final amount
-        final_amount = max(0, amount_ts_package + amount_pi_package + amount_book + amount_vdco + amount_ebco + amount_lcco)
+        final_amount = max(0, amount_ts_package + amount_pi_package + amount_book + amount_vdco + amount_ebco + amount_lcco + amount_erpsf)
         final_amount -= coupon_discount
         final_package_name = ' + '.join(final_package_name_parts)
 
@@ -5432,6 +5514,8 @@ class PaymentHandler(BaseHandler):
                 extra_order_data['packages_price']['ebco'] = amount_ebco
             if lcco_id is not None:
                 extra_order_data['packages_price']['lcco'] = amount_lcco
+            if amount_erpsf is not None:
+                extra_order_data['packages_price']['erpsf'] = amount_erpsf
 
         ###########################################################################################################
         '''
@@ -5477,6 +5561,10 @@ class PaymentHandler(BaseHandler):
                     if os.getenv('LIVE_CLASS_COURSE_DEFAULT_VALIDITY') not in revenue_relationship_breakdown.get(os.getenv('LIVE_CLASS_COURSE_PACK_TYPE'), dict()):
                         return self.write_api_response("", False, "Live class course settlement not mentioned in revenue relationship. Cannot proceed.")
                     overall_transaction_base_price += revenue_relationship_breakdown[os.getenv('LIVE_CLASS_COURSE_PACK_TYPE')][os.getenv('LIVE_CLASS_COURSE_DEFAULT_VALIDITY')]
+                if erpsf_id:
+                    if os.getenv('ERP_SCHOOL_FEES_DEFAULT_VALIDITY') not in revenue_relationship_breakdown.get(os.getenv('ERP_SCHOOL_FEES_PACK_TYPE'), dict()):
+                        return self.write_api_response("", False, "School fees settlement not mentioned in revenue relationship. Cannot proceed.")
+                    overall_transaction_base_price += revenue_relationship_breakdown[os.getenv('ERP_SCHOOL_FEES_PACK_TYPE')][os.getenv('ERP_SCHOOL_FEES_DEFAULT_VALIDITY')]
                 client_revenue = max(0, final_amount - payment_gateway_charge - overall_transaction_base_price)
             elif affiliate_client_revenue_relationship['revenue_relationship_model_code'] == 2:
                 # % Sharing Model
@@ -5548,9 +5636,13 @@ class PaymentHandler(BaseHandler):
                 q = '''
                     INSERT INTO eg_%s_payment_temp_session
                         (txnid, gateway_txnid, amount, client_earning, client_earning_relationship_id, gateway_type, user_id, coupon_id, package_id, pi_package_id, book_id, video_course_id, ebook_course_id, live_class_course_id, extra_order_data, xda_device_id, android_app_package_version_id, ref_user_id)
-                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18);
+                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
+                    RETURNING ID;
                     ''' % self.eg_hosttable_prefix
-                await connection.execute(q, txnid, gateway_txnid, final_amount, client_earning, client_earning_relationship_id, gateway_type, allot_package_user_id, coupon_id, ts_package_id, pi_package_id, book_id, vdco_id, ebco_id, lcco_id, extra_order_data, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'], ref_user_id)
+                payment_temp_session_id = await connection.fetchval(q, txnid, gateway_txnid, final_amount, client_earning, client_earning_relationship_id, gateway_type, allot_package_user_id, coupon_id, ts_package_id, pi_package_id, book_id, vdco_id, ebco_id, lcco_id, extra_order_data, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'], ref_user_id)
+                if erpsf_id:
+                    q = "UPDATE eg_%s_payment_temp_session SET erpsf_id = $1 WHERE ID = $2;" % self.eg_hosttable_prefix
+                    await connection.execute(q, erpsf_id, payment_temp_session_id)
 
                 if gateway_type != '-':
                     # Update "eg_payment_webhook_temp_session" only for non-zero payment gateways, i.e. : gateways that are not '-'
@@ -6530,7 +6622,7 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
         6. Send response based on the payment gateways
     '''
     ############################################### TRANSACTION ########################################################
-    ts_package_id, txnid, book_id, pi_package_id, vdco_id, ebco_id, lcco_id = None, None, None, None, None, None, None
+    ts_package_id, txnid, book_id, pi_package_id, vdco_id, ebco_id, lcco_id, erpsf_id = None, None, None, None, None, None, None, None
     gateway_type, transaction_id, client_earning_initiated_by_edugorilla = None, None, None
     payment_already_completed = False
 
@@ -6541,6 +6633,8 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
             temp_session = await connection.fetchrow(q, gateway_txnid)
             if temp_session:
                 ts_package_id, txnid, book_id, pi_package_id, vdco_id, ebco_id, lcco_id = temp_session['package_id'], temp_session['txnid'], temp_session['book_id'], temp_session['pi_package_id'], temp_session['video_course_id'], temp_session['ebook_course_id'], temp_session['live_class_course_id']
+                if 'erpsf_id' in temp_session:
+                    erpsf_id = temp_session['erpsf_id']
                 # Obtain gateway type
                 gateway_type = temp_session['gateway_type']
                 # Updaing eg_payment_transactions
@@ -6551,6 +6645,9 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
                     RETURNING ID;
                     ''' % eg_hosttable_prefix
                 transaction_id = await connection.fetchval(q, temp_session['user_id'], temp_session['package_id'], temp_session['pi_package_id'], temp_session['book_id'], temp_session['video_course_id'], temp_session['ebook_course_id'], temp_session['live_class_course_id'], temp_session['extra_order_data'], temp_session['coupon_id'], temp_session['txnid'], temp_session['gateway_txnid'], gateway_type, amount, temp_session['client_earning'], temp_session['client_earning_relationship_id'], temp_session['xda_device_id'], temp_session['android_app_package_version_id'], temp_session['ref_user_id'])
+                if erpsf_id:
+                    q = "UPDATE eg_%s_payment_transactions SET erpsf_id = $1 WHERE ID = $2;" % eg_hosttable_prefix
+                    await connection.execute(q, erpsf_id, transaction_id)
 
                 if temp_session['client_earning']:
                     # We check before converting it into float, because if the T+2 is not enabled, then this can be None
