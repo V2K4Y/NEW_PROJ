@@ -82,6 +82,18 @@ async function init() {
                     EG_MEDIA_STREAMS.current_timestamp = null;
                 }
             }
+        } else if (e.data.if_action == 'mute_audio') {
+            if (EG_MEDIA_STREAMS.media_stream !== null) {
+                EG_MEDIA_STREAMS.media_stream.getAudioTracks().forEach(function(track) {
+                    track.enabled = false;
+                });
+            }
+        }  else if (e.data.if_action == 'unmute_audio') {
+            if (EG_MEDIA_STREAMS.media_stream !== null) {
+                EG_MEDIA_STREAMS.media_stream.getAudioTracks().forEach(function(track) {
+                    track.enabled = true;
+                });
+            }
         }
     }, false);
 }
