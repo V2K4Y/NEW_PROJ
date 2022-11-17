@@ -84,7 +84,6 @@ async def dumpTestJsonData(connection, test_ids):
                 for q_id in prev_year_l5_sec_q_id_and_l2_name_map[test_id][sec_id]:
                     prev_year_l5_sec_q_id_and_l2_name_map[test_id][sec_id][q_id] = sorted(list(prev_year_l5_sec_q_id_and_l2_name_map[test_id][sec_id][q_id]), key=lambda pyp_data: int(pyp_data[1]), reverse=True)[:max_prev_year_l2_name_year_list]  # Inverse sorting based on year and limiting result.
             test_json_data[test_id]['prev_year_data'] = prev_year_l5_sec_q_id_and_l2_name_map[test_id]
-        test_json_data[test_id]['answer'] = escape.json_decode(test['answer'])
         test_json_data[test_id]['sol_passage'] = test['sol_passage'] if test['sol_passage'] else dict()
 
         sect_data = escape.json_decode(test['sect_data'])
@@ -100,11 +99,9 @@ async def dumpTestJsonData(connection, test_ids):
             test_score_data[test_id]['average_score'] = randint(int(toppers_score/2), toppers_score)
             test_ids_to_create_random_insight.append(test_id)
     
-    test_insight_data = await dumpTestInsightData(connection, test_ids, test_ids_to_create_random_insight, test_reports)
+    answer_data = await dumpTestInsightData(connection, test_ids, test_ids_to_create_random_insight, test_reports)
     for test_id in test_json_data:
-        if test_id in test_insight_data:
-            test_json_data[test_id]['test-insight'] = test_insight_data[test_id]
-
+        test_json_data[test_id]['answer'] = answer_data[test_id]
     return test_json_data
 
 async def getTestScoreData(connection, test_ids):
@@ -148,13 +145,14 @@ async def getTestScoreData(connection, test_ids):
 
 
 async def dumpTestInsightData(connection, test_ids, test_ids_to_create_random_insight, reports):
-    test_insight_data = dict()
     overall_l5_insight = dict()
+    answer_data = dict()
 
-    q = "SELECT ID, test_name, qdata FROM eg_tests WHERE ID = ANY($1::INT[]) ORDER BY ID;"
+    q = "SELECT ID, test_name, answer, qdata FROM eg_tests WHERE ID = ANY($1::INT[]) ORDER BY ID;"
     l5_data_array = await connection.fetch(q, test_ids)
 
     for l5_data in l5_data_array:
+        answer_data[l5_data['id']] = escape.json_decode(l5_data['answer'])
         insight_ds, qdata, test_id = dict(), escape.json_decode(l5_data['qdata']), l5_data['id']
         for sec in qdata['sec_details']:
             lang_key = sorted(sec['sec_name'].keys(), key=lambda x: int(x))[0]
@@ -216,16 +214,11 @@ async def dumpTestInsightData(connection, test_ids, test_ids_to_create_random_in
     '''
     qd_id_and_percent_skipped_and_percent_correct_range_mapping = {
         'correct': {                        # case correct submitted answer
-            '0': (76, 95),                  # For easy level question 
-            '1': (34, 70),                  # For medium level question
-            '2': (5, 33)                    # For hard level question
+            '0': (76, 90),                  # For easy level question
+            '1': (40, 70),                  # For medium level question
+            '2': (10, 33)                    # For hard level question
         },
         'skipped': {                        # case skipped question
-            'neg_marks_available' : {
-                '0': (30, 49),              # For easy level question
-                '1': (50, 69),              # For medium level question
-                '2': (70, 90)               # For hard level question
-            },
             'neg_marks_unavailable' : {
                 '0': (0, 0),                # For easy level question
                 '1': (1, 2),                # For medium level question
@@ -237,26 +230,28 @@ async def dumpTestInsightData(connection, test_ids, test_ids_to_create_random_in
     for test_id in overall_l5_insight:
         l5_insight_data = overall_l5_insight[test_id]
         qno = 1
-        final_data_arr = dict()
         for sec_id, sec_data in l5_insight_data['insight_ds'].items():
-            for q_idx, que in enumerate(sec_data['sec_questions'].values()):
+            for qid in sec_data['sec_questions']:
+                que = sec_data['sec_questions'][qid]
                 if test_id in test_ids_to_create_random_insight:
+                    percent_correct_range = qd_id_and_percent_skipped_and_percent_correct_range_mapping['correct'][que['qd_id']]
+                    percent_correct = round(uniform(*percent_correct_range), 2)
+                    '''
+                    If neg_marks is present in question skipped range is calculated by: (100 - max of percent_correct_range) ~ (100 - percent_correct)
+                    else select from qd_id_and_percent_skipped_and_percent_correct_range_mapping
+                    '''
                     if que['neg_marks']:
-                        percent_skipped_range = qd_id_and_percent_skipped_and_percent_correct_range_mapping['skipped']['neg_marks_available'][que['qd_id']]
+                        percent_skipped_range = (100 - percent_correct_range[1], 100 - percent_correct)
                     else:
                         percent_skipped_range = qd_id_and_percent_skipped_and_percent_correct_range_mapping['skipped']['neg_marks_unavailable'][que['qd_id']]
                     percent_skipped = round(uniform(*percent_skipped_range), 2)
-
-                    percent_correct_range = qd_id_and_percent_skipped_and_percent_correct_range_mapping['correct'][que['qd_id']]
-                    percent_correct = round(((100 - percent_skipped) * uniform(*percent_correct_range)) / 100, 2)
-
                     percent_wrong = round(100 - percent_skipped - percent_correct, 2)
                 else:
                     percent_correct = round(que['marked_correct'] / l5_insight_data['l5_attempted_count'] * 100, 2) if que['marked_correct'] > 0 else 0
                     percent_wrong = round(que['marked_wrong'] / l5_insight_data['l5_attempted_count'] * 100, 2) if que['marked_correct'] > 0 else 0
                     percent_skipped = round(100 - percent_correct - percent_wrong, 2)
-                final_data_arr[qno] = [percent_correct, percent_wrong, percent_skipped]
+                for lang in answer_data[test_id][sec_id][qid]:
+                    answer_data[test_id][sec_id][qid][lang].append([percent_correct, percent_skipped])
                 qno += 1
-        test_insight_data[test_id] = final_data_arr
 
-    return test_insight_data
+    return answer_data
