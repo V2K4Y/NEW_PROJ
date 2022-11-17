@@ -310,26 +310,40 @@ async def main():
     '''
     All current affairs tag ids and their names:
 
-    443  : Current Affairs
-    3005 : Current Affairs of Rajasthan
-    3122 : Current affairs of Haryana
-    3132 : Current Affair (Eighteen)
-    3133 : Current Affair XVIII
-    3134 : Current Affair XV
-    3249 : Current Affairs of Maharastra
-    3290 : Current Affairs of Jammu Kashmir
-    3293 : Current affairs of Uttarakhand
-    3318 : Current Affairs in Agriculture
-    3476 : Current Affairs of Bihar
-    3477 : Current Affairs of Tamil Nadu
-    3660 : current affairs in Chhattisgarh
-    3935 : Current Affairs of Odisha
-    4244 : Current Affairs of Nagaland
-    4426 : Current Affairs of Madhya Pradesh
-    4443 : Current affairs of Jharkhand
-    4597 : Current Affairs (Uttar Pradesh)
+
+    id     |             tag_name
+    -------+-----------------------------------
+    63     |  Awards and Honours
+    113    |  Sports and Games
+    126    |  Economics
+    443    |  Current Affairs
+    834    |  Defence
+    870    |  Science and Technology
+    2048   |  Famous personalities
+    2364   |  Banking Awareness
+    2374   |  Books and Authors
+    2659   |  Index and Report
+    2710   |  Latest Appointments
+    3005   |  Current Affairs of Rajasthan
+    3122   |  Current affairs of Haryana
+    3132   |  Current Affair (Eighteen)
+    3133   |  Current Affair XVIII
+    3134   |  Current Affair XV
+    3249   |  Current Affairs of Maharastra
+    3290   |  Current Affairs of Jammu Kashmir
+    3293   |  Current affairs of Uttarakhand
+    3318   |  Current Affairs in Agriculture
+    3476   |  Current Affairs of Bihar
+    3477   |  Current Affairs of Tamil Nadu
+    3660   |  current affairs in Chhattisgarh
+    3935   |  Current Affairs of Odisha
+    4244   |  Current Affairs of Nagaland
+    4426   |  Current Affairs of Madhya Pradesh
+    4443   |  Current affairs of Jharkhand
+    4597   |  Current Affairs (Uttar Pradesh)
+    7026   |  National and International Events
     '''
-    target_current_affairs_tag_ids_list = [443, 3005, 3122, 3132, 3133, 3134, 3249, 3290, 3293, 3318, 3476, 3477, 3660, 3935, 4244, 4426, 4443, 4597]
+    target_current_affairs_tag_ids_list = [63, 113, 126, 443, 834, 870, 2048, 2364, 2374, 2659, 2710, 3005, 3122, 3132, 3133, 3134, 3249, 3290, 3293, 3318, 3476, 3477, 3660, 3935, 4244, 4426, 4443, 4597, 7026]
 
     async with pool.acquire() as connection:
         q = '''
