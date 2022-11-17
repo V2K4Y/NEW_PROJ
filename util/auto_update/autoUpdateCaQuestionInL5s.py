@@ -72,31 +72,6 @@ async def duplicateL5Data(connection, source_l5_id, new_l4_id):
 
     return new_l5_id
 
-async def getUsedTopicTaggedQueSignature(pool, l2_id, l3_id, que_topic_id):
-    '''
-    This function is used to get the que_signatures of those question which are tagged with particular topic and used with particular L2 Or L3.
-    We check within the L3 if we select the L2 for Book otherwise check within the L2.
-    l2_id 1937 is using for Book Project.
-    
-    Notes: Here we skipp the archieved tests
-    '''
-    column_name, level_id = 'exam_id', l2_id
-    if l2_id == 1937:
-        column_name, level_id = 'parent_id', l3_id
-    async with pool.acquire() as connection:
-        # In below query we are grouping by que_signature because we don't want to get the same question ids
-        q = '''
-            SELECT DISTINCT EGQTM.que_signature FROM eg_tests AS L5
-            INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
-            INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
-            INNER JOIN eg_global_question_tag_mapping AS EGQTM ON EGQTM.l5_id = L5.ID
-            WHERE L4.%s = $1 AND EGQTM.que_topic_id = $2 AND EGQTM.que_signature IS NOT NULL AND ETM.visibility != 5;
-            ''' % column_name
-        db_result_que_signatures = await connection.fetch(q, level_id, que_topic_id)
-    
-    return [_['que_signature'] for _ in db_result_que_signatures]
-
-
 async def fetchQuestionList(pool, origin_wl_id, target_current_affairs_tag_ids_list):
     target_l3s_l3_tag_name = ['Mock Test', 'Sectional Test', 'Topic-Wise Test']
 
@@ -326,6 +301,7 @@ async def updateCaQuestionInL5s(pool, target_l5_data, additional_user_auto_updat
                     print("Something went wrong while creating test, please try again later.")
 
         print('>> Total L5 Updated: %s/%s' % ( (row_idx+ len(curr_batch_rows)), total_target_l5_data))
+
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
 
