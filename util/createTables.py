@@ -165,6 +165,9 @@ The idea of the column name in "eg_tests"
             }
         }
 
+        NOTE : If ever the structure of answer column is changed also reflect those changes in "dumpTestInsightData" of "handlers\services\dump_book_test_data_json.py"
+        where insight data is appended in the inner list for every question.
+
     • sol_passage
         It store the explanation passage of the test if any. 
         e.g.:
