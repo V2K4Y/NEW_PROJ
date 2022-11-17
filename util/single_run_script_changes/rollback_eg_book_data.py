@@ -116,7 +116,7 @@ async def main():
 
 
     print('Updating data into live DB')
-    async with back_up_pool.acquire() as connection:
+    async with live_pool.acquire() as connection:
         async with connection.transaction():
             q = '''
                 UPDATE eg_book_data
