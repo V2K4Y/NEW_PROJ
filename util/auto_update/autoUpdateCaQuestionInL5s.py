@@ -307,7 +307,7 @@ async def updateCaQuestionInL5s(pool, target_l5_data, additional_user_auto_updat
                                     '''
                                 await connection.execute(q, old_target_l5_id)
                                 q = '''
-                                    UPDATE eg_book_data SET test_id = $1 WHERE ID = $2;
+                                    UPDATE eg_book_data SET test_id = $1 WHERE test_id = $2;
                                     '''
                                 await connection.execute(q, target_l5_id, old_target_l5_id)
                     else:
