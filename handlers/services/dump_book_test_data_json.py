@@ -99,7 +99,7 @@ async def dumpTestJsonData(connection, test_ids):
             test_score_data[test_id]['average_score'] = randint(int(toppers_score/2), toppers_score)
             test_ids_to_create_random_insight.append(test_id)
     
-    answer_data = await dumpTestInsightData(connection, test_ids, test_ids_to_create_random_insight, test_reports)
+    answer_data = await dumpTestInsightData(test_ids, test_ids_to_create_random_insight, test_reports, db_result_test_data)
     for test_id in test_json_data:
         test_json_data[test_id]['answer'] = answer_data[test_id]
     return test_json_data
@@ -144,14 +144,11 @@ async def getTestScoreData(connection, test_ids):
     return test_score_data, reports
 
 
-async def dumpTestInsightData(connection, test_ids, test_ids_to_create_random_insight, reports):
+async def dumpTestInsightData(test_ids, test_ids_to_create_random_insight, reports, db_result_test_data):
     overall_l5_insight = dict()
     answer_data = dict()
 
-    q = "SELECT ID, test_name, answer, qdata FROM eg_tests WHERE ID = ANY($1::INT[]) ORDER BY ID;"
-    l5_data_array = await connection.fetch(q, test_ids)
-
-    for l5_data in l5_data_array:
+    for l5_data in db_result_test_data:
         answer_data[l5_data['id']] = escape.json_decode(l5_data['answer'])
         insight_ds, qdata, test_id = dict(), escape.json_decode(l5_data['qdata']), l5_data['id']
         for sec in qdata['sec_details']:
@@ -172,7 +169,6 @@ async def dumpTestInsightData(connection, test_ids, test_ids_to_create_random_in
             'test_id': test_id,
             'insight_ds': insight_ds,
             'l5_attempted_count': 0,
-            'test_name': l5_data['test_name']
         }
 
     test_ids_for_anaylitics = list(set(test_ids).difference(test_ids_to_create_random_insight))
