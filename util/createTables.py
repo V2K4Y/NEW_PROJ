@@ -1332,6 +1332,9 @@ CREATE TABLE eg_%s_coupons (
 
 '''
 This table stores the fees structure against which the payment will be made in ERP module.
+Important columns notes:
+    • wp_product_id
+        This column holds the primary key of "wp_posts" table as per the clients configured wordpress installation.
 '''
 eg_school_fees = '''
 CREATE TABLE eg_school_fees (
@@ -1340,6 +1343,7 @@ CREATE TABLE eg_school_fees (
     fees_name TEXT NOT NULL,
     orig_price NUMERIC(7, 2) NOT NULL,
     curr_price NUMERIC(7, 2) NOT NULL,
+    wp_product_id INTEGER NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)

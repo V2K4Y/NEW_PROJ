@@ -12979,10 +12979,33 @@ class VideoCoursePackages(BaseHandler):
 class ERP(BaseHandler):
     @userLevel6
     async def get(self):
-        return self.render('wl_admin/erp.html', rdata=self.eg_hosttable_meta)
+        # Basic feature enable check for all requests due to the sensitivity of ERP.
+        async with self.settings['pool'].acquire() as connection:
+            q = "SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_erp';"
+            ft_allow_erp = await connection.fetchval(q, self.eg_hosttable_prefix)
+        if not ft_allow_erp:
+            return self.write_api_response("", False, "ERP not enabled on server")
+
+        action = self.get_argument('action', None)
+
+        if action is None:
+            return self.render('wl_admin/erp/erp.html', rdata=self.eg_hosttable_meta)
+
+        elif action == 'fee_structure':
+            return self.render('wl_admin/erp/fee_structure.html', rdata=self.eg_hosttable_meta)
+
+        else:
+            return self.write_api_response("", False, "Invalid action")
 
     @userLevel6
     async def post(self):
+        # Basic feature enable check for all API calls due to the sensitivity of ERP.
+        async with self.settings['pool'].acquire() as connection:
+            q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_erp';"
+            db_result_ft_allow_erp = await connection.fetchval(q, self.eg_hosttable_prefix)
+        if db_result_ft_allow_erp is None:
+            return self.write_api_response("", False, "ERP not enabled on server")
+
         action = self.get_body_argument("action")
 
         if action == "update_user_details_using_email":
@@ -13034,6 +13057,75 @@ class ERP(BaseHandler):
                     q = "DELETE FROM eg_%s_login_session WHERE user_id = $1;" % self.eg_hosttable_prefix
                     await connection.execute(q, user_id)
             return self.write_api_response(1)
+
+        elif action == "get_paid_classes_details":
+            ft_allow_erp = escape.json_decode(db_result_ft_allow_erp)
+
+            async with aiohttp.ClientSession() as session:
+                req_headers = {"Authorization": "Bearer %s" % ft_allow_erp['api_auth_token']}
+                url = "%s/wp-json/eg_shaman/v1/get_nonfree_class_details" % ft_allow_erp['base_url']
+                async with session.post(url, headers=req_headers) as resp:
+                    try:
+                        data = await resp.json()
+                        if data['status']:
+                            return self.write_api_response({
+                                'min_price': float(os.getenv('ERP_SCHOOL_FEES_BASE_PRICE')),
+                                'data': data['data']
+                            })
+                        else:
+                            return self.write_api_response("", False, data["msg"])
+                    except:
+                        return self.write_api_response("", False, "Invalid response from ERP server")
+
+        elif action == "load_existing_fees_data":
+            ft_allow_erp = escape.json_decode(db_result_ft_allow_erp)
+
+            async with aiohttp.ClientSession() as session:
+                req_headers = {"Authorization": "Bearer %s" % ft_allow_erp['api_auth_token']}
+                url = "%s/wp-json/eg_shaman/v1/get_existing_fee_structure" % ft_allow_erp['base_url']
+                async with session.post(url, headers=req_headers) as resp:
+                    try:
+                        data = await resp.json()
+                        if data['status']:
+                            return self.write_api_response(data['data'])
+                        else:
+                            return self.write_api_response("", False, data["msg"])
+                    except:
+                        return self.write_api_response("", False, "Invalid response from ERP server")
+
+        elif action == 'create_new_fee':
+            fee_name = await self.sanitize_input(self.get_body_argument('fee_name'))
+            class_id = int(self.get_body_argument('class_id'))
+            curr_price = float(self.get_body_argument('curr_price'))
+
+            ft_allow_erp = escape.json_decode(db_result_ft_allow_erp)
+
+            async with aiohttp.ClientSession() as session:
+                req_headers = { "Authorization": "Bearer %s" % ft_allow_erp['api_auth_token'] }
+                req_body = {
+                    'fee_name': fee_name,
+                    'curr_price': curr_price,
+                    '_related_class[]': class_id
+                }
+                url = "%s/wp-json/eg_shaman/v1/create_class_product" % ft_allow_erp['base_url']
+                async with session.post(url, data=req_body, headers=req_headers) as resp:
+                    try:
+                        data = await resp.json()
+                        if data['status']:
+                            # If the package is successfully created in the ERP database, then create the same in shaman database while also keeping a reference to the wordpress.
+                            product_id = int(data['data'])
+                            async with self.settings['pool'].acquire() as connection:
+                                async with connection.transaction():
+                                    q = '''
+                                        INSERT INTO eg_school_fees(origin_wl_id, fees_name, orig_price, curr_price, wp_product_id)
+                                        VALUES($1, $2, $3, $4, $5);
+                                        '''
+                                    await connection.execute(q, self.eg_hosttable_prefix, fee_name, curr_price, curr_price, product_id)
+                            return self.write_api_response(1)
+                        else:
+                            return self.write_api_response("", False, data["msg"])
+                    except:
+                        return self.write_api_response("", False, "Invalid response from ERP server")
 
 
 class ELibraryPackages(BaseHandler):
