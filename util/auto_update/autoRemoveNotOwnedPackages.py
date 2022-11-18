@@ -1301,6 +1301,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *all_l2_packages
             ]
         },
+        # thegenius.co.in
+        1521 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages
+            ]
+        },
         # examforyou.co.in
         1573 : {
             'allow_only_owned_packs': False,
