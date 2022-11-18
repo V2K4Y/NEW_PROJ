@@ -92,7 +92,7 @@ async def fetchQuestionList(pool, origin_wl_id, target_current_affairs_tag_ids_l
 
     async with pool.acquire() as connection:
         q = '''
-            SELECT L4S.popularity, L2.ID AS l2_id, L3.ID AS l3_id, L4.ID AS l4_id, EGQTM.l5_id, ARRAY_AGG(DISTINCT (EGQTM.sec_id, EGQTM.q_id, EGQTM.difficulty_level, EGQTM.que_template, EGQTM.total_option, EGQTM.que_topic_id)) AS target_que_details
+            SELECT L4S.popularity, L2.ID AS l2_id, L3.ID AS l3_id, L4.ID AS l4_id, EGQTM.l5_id, ARRAY_AGG(DISTINCT (EGQTM.sec_id, EGQTM.q_id, EGQTM.que_template, EGQTM.total_option, EGQTM.que_topic_id)) AS target_que_details
             FROM eg_global_question_tag_mapping AS EGQTM
             INNER JOIN eg_tests AS L5 ON L5.ID = EGQTM.l5_id
             INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
@@ -117,10 +117,10 @@ async def fetchQuestionList(pool, origin_wl_id, target_current_affairs_tag_ids_l
                 'target_que_details': dict()
             }
             for q_id_list in target_l5_data['target_que_details']:
-                target_que_sec_id, target_que_q_id, target_que_difficulty_level, target_que_que_template, target_que_total_option, target_que_que_topic_id = q_id_list
+                target_que_sec_id, target_que_q_id, target_que_que_template, target_que_total_option, target_que_que_topic_id = q_id_list
                 if target_que_sec_id not in structured_target_l5_data[target_l5_data['l5_id']]['target_que_details']:
                     structured_target_l5_data[target_l5_data['l5_id']]['target_que_details'][target_que_sec_id] = dict()
-                structured_target_l5_data[target_l5_data['l5_id']]['target_que_details'][target_que_sec_id][target_que_q_id] = [target_que_difficulty_level, target_que_que_template, target_que_total_option, target_que_que_topic_id]
+                structured_target_l5_data[target_l5_data['l5_id']]['target_que_details'][target_que_sec_id][target_que_q_id] = [target_que_que_template, target_que_total_option, target_que_que_topic_id]
         return structured_target_l5_data
 
 async def getEgUserCookie(additional_user_auto_update_script):
@@ -167,55 +167,49 @@ async def updateCaQuestionInL5s(pool, target_l5_data, additional_user_auto_updat
             tag_id_and_total_used_que_mapping = dict()
             for sec_id, que_detail_list in target_que_details.items():
                 for que_detail in que_detail_list.values():
-                    target_l5_difficulty_level, target_l5_que_template, target_l5_que_total_option, target_current_affairs_tag_id = que_detail
+                    target_l5_que_template, target_l5_que_total_option, target_current_affairs_tag_id = que_detail
 
                     if target_current_affairs_tag_id not in tag_id_and_total_used_que_mapping:
                         tag_id_and_total_used_que_mapping[target_current_affairs_tag_id] = dict()
 
-                    if target_l5_difficulty_level not in tag_id_and_total_used_que_mapping[target_current_affairs_tag_id]:
-                        tag_id_and_total_used_que_mapping[target_current_affairs_tag_id][target_l5_difficulty_level] = dict()
+                    if target_l5_que_template not in tag_id_and_total_used_que_mapping[target_current_affairs_tag_id]:
+                        tag_id_and_total_used_que_mapping[target_current_affairs_tag_id][target_l5_que_template] = dict()
 
-                    if target_l5_que_template not in tag_id_and_total_used_que_mapping[target_current_affairs_tag_id][target_l5_difficulty_level]:
-                        tag_id_and_total_used_que_mapping[target_current_affairs_tag_id][target_l5_difficulty_level][target_l5_que_template] = dict()
-
-                    if target_l5_que_total_option not in tag_id_and_total_used_que_mapping[target_current_affairs_tag_id][target_l5_difficulty_level][target_l5_que_template]:
-                        tag_id_and_total_used_que_mapping[target_current_affairs_tag_id][target_l5_difficulty_level][target_l5_que_template][target_l5_que_total_option] = {
+                    if target_l5_que_total_option not in tag_id_and_total_used_que_mapping[target_current_affairs_tag_id][target_l5_que_template]:
+                        tag_id_and_total_used_que_mapping[target_current_affairs_tag_id][target_l5_que_template][target_l5_que_total_option] = {
                             'total_que_requirement': 0,
                             'source_que_loc': []
                         }
 
-                    tag_id_and_total_used_que_mapping[target_current_affairs_tag_id][target_l5_difficulty_level][target_l5_que_template][target_l5_que_total_option]['total_que_requirement'] += 1
+                    tag_id_and_total_used_que_mapping[target_current_affairs_tag_id][target_l5_que_template][target_l5_que_total_option]['total_que_requirement'] += 1
             
             for target_current_affairs_tag_id in tag_id_and_total_used_que_mapping:
-                for target_l5_difficulty_level in tag_id_and_total_used_que_mapping[target_current_affairs_tag_id]:
-                    for target_l5_que_template in tag_id_and_total_used_que_mapping[target_current_affairs_tag_id][target_l5_difficulty_level]:
-                        for target_l5_que_total_option in tag_id_and_total_used_que_mapping[target_current_affairs_tag_id][target_l5_difficulty_level][target_l5_que_template]:
-                            total_question_required = tag_id_and_total_used_que_mapping[target_current_affairs_tag_id][target_l5_difficulty_level][target_l5_que_template][target_l5_que_total_option]['total_que_requirement']
-                            request_url = '%s/api/v1/generic_handler' % getenv('HOME_URL')
-                            data = {
-                                'action': 'fetch_questions_by_questions_topic_id',
-                                'tag_id': target_current_affairs_tag_id,
-                                'lang_supported': target_l5_lang_supported,
-                                'difficulty_level': target_l5_difficulty_level,
-                                'allowed_total_max_option': target_l5_que_total_option,
-                                'l2_id': target_l5_id_data['l2_id'],
-                                'l3_id': target_l5_id_data['l3_id'],
-                                'que_template': escape.json_encode([target_l5_que_template]),
-                                'selected_l2_exams': escape.json_encode([]),
-                                'selected_l3_exams': escape.json_encode([]),
-                                'selected_l4_exams': escape.json_encode([]),
-                                'limit': total_question_required
-                            }
+                for target_l5_que_template in tag_id_and_total_used_que_mapping[target_current_affairs_tag_id]:
+                    for target_l5_que_total_option in tag_id_and_total_used_que_mapping[target_current_affairs_tag_id][target_l5_que_template]:
+                        total_question_required = tag_id_and_total_used_que_mapping[target_current_affairs_tag_id][target_l5_que_template][target_l5_que_total_option]['total_que_requirement']
+                        request_url = '%s/api/v1/generic_handler' % getenv('HOME_URL')
+                        data = {
+                            'action': 'fetch_questions_by_questions_topic_id',
+                            'tag_id': target_current_affairs_tag_id,
+                            'lang_supported': target_l5_lang_supported,
+                            'allowed_total_max_option': target_l5_que_total_option,
+                            'l2_id': target_l5_id_data['l2_id'],
+                            'l3_id': target_l5_id_data['l3_id'],
+                            'que_template': escape.json_encode([target_l5_que_template]),
+                            'selected_l2_exams': escape.json_encode([]),
+                            'selected_l3_exams': escape.json_encode([]),
+                            'selected_l4_exams': escape.json_encode([]),
+                            'limit': total_question_required
+                        }
 
-                            print("Fetching latest question for l5_id", old_target_l5_id)
-                            resp_data = dict()
-                            async with aiohttp.ClientSession() as session:
-                                resp = await session.get(request_url, data=data, allow_redirects=False)
-                                if resp.status == 200:
-                                    resp_data = await resp.json()
-                                    source_que_data_location = resp_data['result']['data']
-                                    tag_id_and_total_used_que_mapping[target_current_affairs_tag_id][target_l5_difficulty_level][target_l5_que_template][target_l5_que_total_option]['source_que_loc'] = source_que_data_location
-
+                        print("Fetching latest question for l5_id", old_target_l5_id)
+                        resp_data = dict()
+                        async with aiohttp.ClientSession() as session:
+                            resp = await session.get(request_url, data=data, allow_redirects=False)
+                            if resp.status == 200:
+                                resp_data = await resp.json()
+                                source_que_data_location = resp_data['result']['data']
+                                tag_id_and_total_used_que_mapping[target_current_affairs_tag_id][target_l5_que_template][target_l5_que_total_option]['source_que_loc'] = source_que_data_location
 
             section_wise_que_dist_data_json = dict()
             tag_ids_section_wise = dict()
@@ -231,10 +225,10 @@ async def updateCaQuestionInL5s(pool, target_l5_data, additional_user_auto_updat
                     target_current_affairs_tag_id = None
 
                     if source_sec_id in target_que_details and target_l5_qnode['qid'] in target_que_details[source_sec_id]:
-                        target_l5_difficulty_level, target_l5_que_template, target_l5_que_total_option, target_current_affairs_tag_id = target_que_details[source_sec_id][target_l5_qnode['qid']]
+                        target_l5_que_template, target_l5_que_total_option, target_current_affairs_tag_id = target_que_details[source_sec_id][target_l5_qnode['qid']]
                         total_options_allowed = target_l5_que_total_option
 
-                        source_que_data_location = tag_id_and_total_used_que_mapping[target_current_affairs_tag_id][target_l5_difficulty_level][target_l5_que_template][target_l5_que_total_option]['source_que_loc']
+                        source_que_data_location = tag_id_and_total_used_que_mapping[target_current_affairs_tag_id][target_l5_que_template][target_l5_que_total_option]['source_que_loc']
 
                     tag_ids_selected_in_curr_sect_index.append(target_current_affairs_tag_id)
                     if source_que_data_location:

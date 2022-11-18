@@ -8255,7 +8255,8 @@ class GenericHandler(BaseHandler):
             que_template = escape.json_decode(self.get_argument('que_template'))
             difficulty_level = self.get_argument('difficulty_level', None)
             limit = int(self.get_argument('limit', 0))
-            difficulty_level = int(difficulty_level) if difficulty_level.isdigit() else difficulty_level
+            if difficulty_level is not None:
+                difficulty_level = int(difficulty_level) if difficulty_level.isdigit() else difficulty_level
             lang_supported = list(map(int, escape.json_decode(self.get_argument('lang_supported'))))
             allowed_total_max_option = self.get_argument('allowed_total_max_option')
             if allowed_total_max_option:
