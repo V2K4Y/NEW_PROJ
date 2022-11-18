@@ -138,6 +138,18 @@ async def getEgUserCookie(additional_user_auto_update_script):
 	if len(eg_user_cookie_val):
 		return eg_user_cookie_val[0].replace('"','')
 
+async def deleteNewCreatedL5(pool, target_l5_id):
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            q = '''
+                DELETE FROM eg_test_meta WHERE ID = $1;
+                '''
+            await connection.execute(q, target_l5_id)
+            q = '''
+                DELETE FROM eg_tests WHERE ID = $1;
+                '''
+            await connection.execute(q, target_l5_id)
+
 async def updateCaQuestionInL5s(pool, target_l5_data, additional_user_auto_update_script):
     batch_size = 50
     target_l5_ids = list(target_l5_data.keys())
@@ -213,6 +225,7 @@ async def updateCaQuestionInL5s(pool, target_l5_data, additional_user_auto_updat
 
             section_wise_que_dist_data_json = dict()
             tag_ids_section_wise = dict()
+            updated_with_latest_question = False    # This variable will be true if new question will be fetch and replace with old one, if true then we insert the question into newly created L5 otherwise we will delete that L5
             for target_l5_sec_idx, target_l5_sec in enumerate(target_l5_qdata['sec_details']):
                 temp_que_dist_data_json = dict()
                 tag_ids_selected_in_curr_sect_index = []
@@ -235,13 +248,12 @@ async def updateCaQuestionInL5s(pool, target_l5_data, additional_user_auto_updat
                         if not len(source_que_data_location[0]['qid']):
                             del source_que_data_location[0]
                         if len(source_que_data_location):
+                            updated_with_latest_question = True
                             first_source_que_data_location = source_que_data_location[0]
                             source_l5_id, source_sec_id, source_q_id = first_source_que_data_location['l5_id'], first_source_que_data_location['sec_id'], first_source_que_data_location['qid'][0]
                             del source_que_data_location[0]['qid'][0]
                         else:
                             print('|_ No latest question found for the same question requirement')
-                    else:
-                        print('|_ No latest question found for the same question requirement')
 
                     if source_l5_id not in temp_que_dist_data_json:
                         temp_que_dist_data_json[source_l5_id] = dict()
@@ -254,45 +266,41 @@ async def updateCaQuestionInL5s(pool, target_l5_data, additional_user_auto_updat
                     temp_que_dist_data_json[source_l5_id][source_sec_id]['qid'].append([source_q_id, [target_l5_qnode['max_marks'], target_l5_qnode['neg_marks']], None, target_current_affairs_tag_id])
                 section_wise_que_dist_data_json[target_l5_sec_idx] = temp_que_dist_data_json
                 tag_ids_section_wise[target_l5_sec_idx] = list(set(tag_ids_selected_in_curr_sect_index))
-            data = {
-                'L4': target_l4_id,
-                'l5_id': target_l5_id,
-                'que_dist_data_json': escape.json_encode(section_wise_que_dist_data_json),
-                'tag_ids_section_wise': escape.json_encode(tag_ids_section_wise)
-            }
-            dynamic_test_creation_url = "%s/wl_admin/content/dynamic_test_creation?action=test_create&test_mode=que_topic_test" % getenv('HOME_URL')
-            cookie = {
-                'eg_user': await getEgUserCookie(additional_user_auto_update_script)
-            }
-            async with aiohttp.ClientSession(cookies=cookie) as session:
-                resp = await session.post(dynamic_test_creation_url, data=data, allow_redirects=False)
-                if resp.status == 200:
-                    res_data = await resp.json()
-                    if res_data['status']:
-                        async with pool.acquire() as connection:
-                            async with connection.transaction():
-                                q = '''
-                                    UPDATE eg_test_meta SET visibility = 0 WHERE ID = $1;
-                                    '''
-                                await connection.execute(q, old_target_l5_id)
-                                q = '''
-                                    UPDATE eg_book_data SET test_id = $1 WHERE test_id = $2;
-                                    '''
-                                await connection.execute(q, target_l5_id, old_target_l5_id)
+
+            if updated_with_latest_question:
+                data = {
+                    'L4': target_l4_id,
+                    'l5_id': target_l5_id,
+                    'que_dist_data_json': escape.json_encode(section_wise_que_dist_data_json),
+                    'tag_ids_section_wise': escape.json_encode(tag_ids_section_wise)
+                }
+                dynamic_test_creation_url = "%s/wl_admin/content/dynamic_test_creation?action=test_create&test_mode=que_topic_test" % getenv('HOME_URL')
+                cookie = {
+                    'eg_user': await getEgUserCookie(additional_user_auto_update_script)
+                }
+                async with aiohttp.ClientSession(cookies=cookie) as session:
+                    resp = await session.post(dynamic_test_creation_url, data=data, allow_redirects=False)
+                    if resp.status == 200:
+                        res_data = await resp.json()
+                        if res_data['status']:
+                            async with pool.acquire() as connection:
+                                async with connection.transaction():
+                                    q = '''
+                                        UPDATE eg_test_meta SET visibility = 0 WHERE ID = $1;
+                                        '''
+                                    await connection.execute(q, old_target_l5_id)
+                                    q = '''
+                                        UPDATE eg_book_data SET test_id = $1 WHERE test_id = $2;
+                                        '''
+                                    await connection.execute(q, target_l5_id, old_target_l5_id)
+                        else:
+                            await deleteNewCreatedL5(pool, target_l5_id)
+                            print(res_data['msg'])
                     else:
-                        async with pool.acquire() as connection:
-                            async with connection.transaction():
-                                q = '''
-                                    DELETE FROM eg_test_meta WHERE ID = $1;
-                                    '''
-                                await connection.execute(q, target_l5_id)
-                                q = '''
-                                    DELETE FROM eg_tests WHERE ID = $1;
-                                    '''
-                                await connection.execute(q, target_l5_id)
-                        print(res_data['msg'])
-                else:
-                    print("Something went wrong while creating test, please try again later.")
+                        print("Something went wrong while creating test, please try again later.")
+            else:
+                print('No Questions are update for L5_id:', target_l5_id)
+                await deleteNewCreatedL5(pool, target_l5_id)
 
         print('>> Total L5 Updated: %s/%s' % ( (row_idx+ len(curr_batch_rows)), total_target_l5_data))
 
