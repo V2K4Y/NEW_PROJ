@@ -8526,6 +8526,20 @@ class GenericHandler(BaseHandler):
             ]
             return self.write_api_response(response_ds)
 
+        elif action == 'erp':
+            sub_action = self.get_argument('sub_action')
+            if sub_action == "get_product_purchase_url":
+                wp_product_id = int(self.get_body_argument('wp_product_id'))
+                async with self.settings['pool'].acquire() as connection:
+                    q = "SELECT ID FROM eg_school_fees WHERE origin_wl_id = $1 AND wp_product_id = $2;"
+                    product_id = await connection.fetchval(q, self.eg_hosttable_prefix, wp_product_id)
+                if product_id is None:
+                    return self.write_api_response("", False, "Invalid product id")
+                url = "/cart/exam_package/0?erpsf_id=%s" % product_id
+                return self.write_api_response(url)
+            else:
+                return self.write_api_response("", False, "Invalid action")
+
         else:
             return self.write_api_response('', False, 'Invalid Request')
 

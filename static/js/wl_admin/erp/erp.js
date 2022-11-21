@@ -55,6 +55,8 @@ function init() {
                 'if_data': is_wl_admin
             };
             iframe[0].contentWindow.postMessage(message, "*");
+        } else if (e.data.if_action === 'change_global_url') {
+            window.location.href = e.data.if_data;
         }
     });
 
