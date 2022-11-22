@@ -173,7 +173,9 @@
                 <nav class="navbar navbar-default TsH_Navigation" id="Tst_Fixed_navbar">
                     <div class="TsH_toolbar">
                         <div class="TsH_logo_image">
-                            <a target="_self" href="{{ r_data.get('header_logo_redirect_url', '/') }}"><span class="lg_logPopup_Logo" style="display: block;background: url({{ r_data['logo_header'] }}) no-repeat;height: 50px;background-size: contain;background-position: center;"></span></a>
+                            <a target="_self" href="{{ r_data.get('header_logo_redirect_url', '/') }}">
+                                <img src={{r_data['logo_header']}} alt="{{ r_data['name_brand'] }}" class="lg_logPopup_Logo" id="header_logo_img" style="display: block;height: 50px;background-size: contain;background-position: center;">
+                            </a>
                         </div>
                         <div class="TsH_searchBar">
                             <div class="TsH_searchList">
@@ -839,6 +841,10 @@
                         'background-color': api_response_data['custom_header_color_code'],
                         'border-radius': '0px'
                     });
+                    let logo_src_extension = $('#header_logo_img').attr('src').split('.').slice(-1)[0];
+                    if(logo_src_extension === 'png') {
+                        $('#header_logo_img').css("filter","invert(50%)");
+                    }
                 }
                 if (window.location.host === 'testseries.javatpoint.com') {
                     $("#masthead_background_color").css('background',`url('/static/images/javaTpoint_mobile.jpg') center center / 100% 100%`);
