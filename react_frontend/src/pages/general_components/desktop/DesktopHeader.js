@@ -37,7 +37,7 @@ function DesktopHeader(props) {
             <div className="col-2 pt-1">
                 <div className="desktop_connect row" onClick={openWhatsapp}>
                     <div className="col-2">
-                        <img src={images['whatsapp_icon.jpg'].default} alt="connect" className="desktop_whatsapp_icon" />
+                        <img src={images['icons8-whatsapp.svg'].default} alt="connect" className="desktop_whatsapp_icon" />
                     </div>
                     <div className="col-10">
                         <p className='desktop_top_content'>TALK TO EXPERTS</p>

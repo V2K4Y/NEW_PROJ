@@ -35,7 +35,7 @@ function Header(props) {
                     <div className="col-5" onClick={openWhatsapp}>
                         <div className="connect_2 row">
                             <div className="col-3">
-                                <img src={images['whatsapp_icon.jpg'].default} loading="lazy" width="85%" height="auto" style={{ marginTop: "0.2em" }} alt="Connect" />
+                                <img src={images['icons8-whatsapp.svg'].default} loading="lazy" width="85%" height="auto" alt="Connect" />
                             </div>
                             <div className="col-9">
                                 <div className='top_content'>TALK TO EXPERTS</div>
