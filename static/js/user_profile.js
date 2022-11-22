@@ -576,19 +576,32 @@
                 }
             }            
         }
+        function getStandardDate(date) {
+            // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
+            // browser, on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
+            // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
+            // be omitted.
+            date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+            return date;
+        }
 
+        // This Function will return the purchase date in a manner 
+        function packagedate(purchased_date) {
+            let options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
+            purchased_date = getStandardDate(purchased_date);
+            return (new Date(purchased_date)).toLocaleDateString("en-US", options);
+        }
         // This function will calculate the expiry date & remaining time of the package
         function calculatePackageExpiryNremainingTime(purchased_date, validity) {
-            let option_date = {day: 'numeric', month: '2-digit', year: 'numeric'};
-            let start_date = new Date(purchased_date);
-            start_date = start_date.toLocaleTimeString('en-IN', option_date);
+            let option_date = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
+            purchased_date = getStandardDate(purchased_date);
+            let start_date = new Date(purchased_date).toLocaleDateString("en-US", option_date)
             let date = new Date(purchased_date);
             let remaining_time = new Date() - date;
             date.setDate(date.getDate() + validity);
-            let period = date.toLocaleTimeString('en-IN', option_date);
-            let expiry_date = period.split(',')[0];
+            let expiry_date = date.toLocaleTimeString('en-US', option_date);
             purchased_date = start_date;
-            remaining_time = parseInt(remaining_time/(1000 * 3600 * 24));
+            remaining_time = parseInt(remaining_time / (1000 * 3600 * 24));
             remaining_time = validity - remaining_time;
             return [purchased_date, expiry_date, remaining_time];
         }
@@ -618,8 +631,11 @@
                 for (let i=0; i<package_data.length; i++) {
                     let ts_data = {},
                         book_data = {},
+                        ebook_data = {},
+                        liveclass_data = {},
+                        videocourse_data = {},
                         mi_data = {};
-                    if (package_data[i].ts_pack_id && !package_data[i].book_id && !package_data[i].mi_id) {
+                    if (package_data[i].ts_pack_id && !package_data[i].book_id && !package_data[i].mi_id && !package_data[i].ebook_course_id && !package_data[i].live_class_course_id && !package_data[i].video_course_id) {
                         let [purchase_date, expiry_date, remaining_time] = calculatePackageExpiryNremainingTime(package_data[i].purchased_date, package_data[i].validity);
                         ts_data = {
                             'pack_name': package_data[i].pack_name,
@@ -675,14 +691,50 @@
                                 'pi_session_info': pi_section_fresh
                             };
                         }
+                        if (package_data[i].ebook_course_id) {
+                            let purchase_date = packagedate(package_data[i].purchased_date)
+                            ebook_data = {
+                                'image': package_data[i].ebook_course_mobile_image,
+                                'name': package_data[i].ebook_course_name,
+                                'txnid': package_data[i].txnid,
+                                'price': packages_price.ebco,
+                                'purchased_date': purchase_date
+                            };
+                        }
+                        if (package_data[i].video_course_id) {
+                            let purchase_date = packagedate(package_data[i].purchased_date)
+                            videocourse_data = {
+                                'image': package_data[i].video_course_mobile_image,
+                                'name': package_data[i].video_course_name,
+                                'txnid': package_data[i].txnid,
+                                'price': packages_price.vdco,
+                                'purchased_date': purchase_date
+                            };
+                        }
+                        if (package_data[i].live_class_course_id) {
+                            let purchase_date = packagedate(package_data[i].purchased_date)
+                            liveclass_data = {
+                                'image': package_data[i].live_class_course_mobile_image,
+                                'name': package_data[i].live_class_course_name,
+                                'txnid': package_data[i].txnid,
+                                'price': packages_price.lcco,
+                                'purchased_date': purchase_date
+                            };
+                        }
                     }
                     $scope.purchasedPackages.push({
                         'ts': ts_data,
                         'book': book_data,
                         'mi': mi_data,
+                        'lcco': liveclass_data,
+                        'vdco': videocourse_data,
+                        'ebco': ebook_data,
                         'ts_pack_id': package_data[i].ts_pack_id,
                         'book_id': package_data[i].book_id,
-                        'mi_id': package_data[i].mi_id
+                        'mi_id': package_data[i].mi_id,
+                        'video_course_id': package_data[i].video_course_id,
+                        'live_class_course_id': package_data[i].live_class_course_id,
+                        'ebook_course_id': package_data[i].ebook_course_id
                     });
                 } 
                 $scope.ajaxLoading = false;             

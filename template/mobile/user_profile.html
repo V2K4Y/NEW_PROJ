@@ -501,7 +501,7 @@
 								<table class="ts_MTpkg_table">
 									<tr>
 										<td ng-bind="vernacularStaticTextContent['package_info'][2]"></td>
-										<td ng-bind="packages.ts.purchased_date.split(', ')[0]"></td>
+										<td ng-bind="packages.ts.purchased_date"></td>
 									</tr>
 									<tr>
 										<td ng-bind="vernacularStaticTextContent['package_info'][3]"></td>
@@ -621,7 +621,84 @@
 									</tr>
 								</table>
 							</div>
-
+							<div class="overborderheading" style="margin-left:35%" ng-if="packages.ebook_course_id != null"> E-Book
+							</div>
+							<div ng-if="packages.ebook_course_id != null" class="ts_MT_heading">
+								<div class="tsMt_examLeft_p">
+									<h3 class="ts_MT_textH" style="font-weight: bold;font-size: 1.5rem; margin-top: 3px;"
+										ng-bind="packages.ebco.name"></h3>
+								</div>
+								<div class="tsMt_examRight_p">
+									<h3 class="ts_MT_Ptext" ng-if="packages.ebco.price" ng-bind="'₹' + packages.ebco.price">
+									</h3>
+								</div>
+								<div class="mtSt_bottom_line"></div>
+								<div style="margin: auto;">
+									<img height="150" width="300" class="image_center" ng-src="{{!packages.ebco.image}}" />
+								</div>
+								<table class="ts_MTpkg_table">
+									<tr>
+										<td ng-bind="vernacularStaticTextContent['package_info'][2]"></td>
+										<td ng-bind="packages.ebco.purchased_date"></td>
+									</tr>
+									<tr>
+										<td ng-bind="vernacularStaticTextContent['package_info'][6]"></td>
+										<td ng-bind="packages.ebco.txnid"></td>
+									</tr>
+								</table>
+							</div>
+							<div class="overborderheading" style="margin-left:25%" ng-if="packages.video_course_id != null">Video Course
+							</div>
+							<div ng-if="packages.video_course_id != null" class="ts_MT_heading">
+								<div class="tsMt_examLeft_p">
+									<h3 class="ts_MT_textH" style="font-weight: bold;font-size: 1.5rem; margin-top: 3px;"
+										ng-bind="packages.vdco.name"></h3>
+								</div>
+								<div class="tsMt_examRight_p">
+									<h3 class="ts_MT_Ptext" ng-if="packages.vdco.price" ng-bind="'₹' + packages.vdco.price">
+									</h3>
+								</div>
+								<div class="mtSt_bottom_line"></div>
+								<div style="margin: auto;">
+									<img height="150" width="300" class="image_center" ng-src="{{!packages.vdco.image}}" />
+								</div>
+								<table class="ts_MTpkg_table">
+									<tr>
+										<td ng-bind="vernacularStaticTextContent['package_info'][2]"></td>
+										<td ng-bind="packages.vdco.purchased_date"></td>
+									</tr>
+									<tr>
+										<td ng-bind="vernacularStaticTextContent['package_info'][6]"></td>
+										<td ng-bind="packages.vdco.txnid"></td>
+									</tr>
+								</table>
+							</div>
+							<div class="overborderheading" style="margin-left:25%" ng-if="packages.live_class_course_id != null">Live Classes
+							</div>
+							<div ng-if="packages.live_class_course_id != null" class="ts_MT_heading">
+								<div class="tsMt_examLeft_p">
+									<h3 class="ts_MT_textH" style="font-weight: bold;font-size: 1.5rem; margin-top: 3px;"
+										ng-bind="packages.lcco.name"></h3>
+								</div>
+								<div class="tsMt_examRight_p">
+									<h3 class="ts_MT_Ptext" ng-if="packages.lcco.price" ng-bind="'₹' + packages.lcco.price">
+									</h3>
+								</div>
+								<div class="mtSt_bottom_line"></div>
+								<div style="margin: auto;">
+									<img height="150" width="300" class="image_center" ng-src="{{!packages.lcco.image}}" />
+								</div>
+								<table class="ts_MTpkg_table">
+									<tr>
+										<td ng-bind="vernacularStaticTextContent['package_info'][2]"></td>
+										<td ng-bind="packages.lcco.purchased_date"></td>
+									</tr>
+									<tr>
+										<td ng-bind="vernacularStaticTextContent['package_info'][6]"></td>
+										<td ng-bind="packages.lcco.txnid"></td>
+									</tr>
+								</table>
+							</div>
 						</div>
 					</div>
 					<div id="my_account" class="usrTS_tab_open">
