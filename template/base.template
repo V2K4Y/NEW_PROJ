@@ -517,7 +517,7 @@
                         </div>
                         {% end %}
                         <div class="col-xs-12 col-sm-3 col-md-2" id="help_section_footer">
-                            <p class="footer_heading">HELP</p>
+                            <p class="footer_heading" id="footer_article_heading_help">HELP</p>
                             <ul class="sub_menu">
                                 {% if r_data.get('url_contact_us') %}
                                     <li><a target="_blank" itemprop="url" href="{{ r_data['url_contact_us'] }}">Contact</a></li>
@@ -996,6 +996,9 @@
         // This is a very dirty solution to meet the requirements of the client that was procured without Tech team approval. Not at all proud of this solution and needs to be fixed later.
         $('#footer_article_heading_student, #footer_article_heading_blog').html("Blogs");
         $('#footer_article_heading_business, #footer_article_heading_advertise').html("Achievers");
+    } else if(window.location.host === 'edujoball.co.in') {
+        $('#footer_article_heading_student').html("Exam Notification");
+        $('#footer_article_heading_help').html("Job Notification");
     } else if(window.location.host === 'testseries.gurbiz.com') {
         $('#phoneMenu').html(($('#phoneMenu').html()).replace('+91-',''));
         $('#phoneMenu').attr('href',($('#phoneMenu').attr('href')).replace('+91-', ''));
