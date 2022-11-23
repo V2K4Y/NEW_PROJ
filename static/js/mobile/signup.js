@@ -45,7 +45,7 @@
 			"enabled_ceqt": $scope.hostName === "ceqt.in",
 			"enabled_acadole": $scope.hostName === "acadole.com",
 			"enabled_thegenius": $scope.hostName === "thegenius.co.in",
-		"enabled_skillio": $scope.hostName === "skillio.online"
+			"enabled_skillio": $scope.hostName === "skillio.online"
 		}		
 
 		$scope.load = function() {

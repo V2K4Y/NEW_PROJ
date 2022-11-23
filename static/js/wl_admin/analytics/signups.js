@@ -378,7 +378,14 @@ function generateTableHTML(filter_data, page_id = 1) {
                 <td>${custom_meta.course_enrolled_for || ''}</td>
                 <td>${custom_meta.qualification == '_ _ _' ? '' : custom_meta.qualification || ''}</td>
                 `;
-            } else if (special_client == '479') {
+            } else if (special_client == '256') {
+                client_td_html = `
+                <td>${custom_meta.school_college_name || ''}</td>
+                <td>${custom_meta.branch || ''}</td>
+                <td>${custom_meta.state || ''}</td>
+                <td>${custom_meta.pincode || ''}</td>
+                `;
+            }  else if (special_client == '479') {
                 client_td_html = `
                 <td>${custom_meta.class_name || ''}</td>
                 <td>${custom_meta.coaching_name || ''}</td>
@@ -472,14 +479,7 @@ function generateTableHTML(filter_data, page_id = 1) {
                 <td>${custom_meta.district || ''}</td>
                 <td>${custom_meta.pincode || ''}</td>
                 `;
-            }  else if (special_client == '256') {
-                client_td_html = `
-                <td>${custom_meta.school_college_name || ''}</td>
-                <td>${custom_meta.branch || ''}</td>
-                <td>${custom_meta.state || ''}</td>
-                <td>${custom_meta.pincode || ''}</td>
-                `;
-            } 
+            }
         }
         html += `
             <tr>
@@ -691,6 +691,8 @@ function getSignupReport() {
             let special_client = $('#wlc_id').text();
             if (special_client == '189') {
                 csvColumnTitle = 'Name,Email,Phone,Date,Branch,School / College,Course Enrolled For,qualification\n';
+            } else if (special_client == '256') {
+                csvColumnTitle = "Name,Email,Phone,Date,College Name,Branch,State,Pincode\n";
             } else if (special_client == '479') {
                 csvColumnTitle = 'Name,Email,Phone,Date,Class Name,Coaching Name,Whatsapp,DOB\n';
             } else if (special_client == '558') {
@@ -719,8 +721,6 @@ function getSignupReport() {
                 csvColumnTitle = "Name,Email,Phone,Date,Qualification,City,Adhaar/PAN\n";
             } else if (special_client == '1521') {
                 csvColumnTitle = "Name,Email,Phone,Date,State,District,Pincode\n";
-            } else if (special_client == '256') {
-                csvColumnTitle = "Name,Email,Phone,Date,College Name,Branch,State,Pincode\n";
             }
             let csvData = csvColumnTitle;
             data.forEach(function(row) {
@@ -735,6 +735,8 @@ function getSignupReport() {
                     }
                     if (special_client == '189') {
                         csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}",${meta.coaching_name || ''},${meta.school_college_name || ''},${meta.course_enrolled_for || ''},${meta.qualification || ''}\n`;
+                    } else if (special_client == '256') {
+                        csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}", ${meta.school_college_name ? meta.school_college_name: ''}, ${meta.branch ? meta.branch: ''}, ${meta.state ? meta.state: ''}, ${meta.pincode ? meta.pincode: ''}\n`;
                     } else if (special_client == '479') {
                         csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}",${meta['class_name'] || ''},${meta.coaching_name || ''},${meta.whatsapp_no || ''},${meta.dob ? meta.dob : ''}\n`;
                     } else if (special_client == '558') {
@@ -771,8 +773,6 @@ function getSignupReport() {
                         csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}", ${meta.qualification ? meta.qualification: ''}, ${meta.city ? meta.city: ''}, ${meta.adhaar_or_pan ? meta.adhaar_or_pan: ''}\n`;
                     } else if (special_client == '1521') {
                         csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}", ${meta.state ? meta.state: ''}, ${meta.district ? meta.district: ''}, ${meta.pincode ? meta.pincode: ''}\n`;
-                    } else if (special_client == '256') {
-                        csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}", ${meta.school_college_name ? meta.school_college_name: ''}, ${meta.branch ? meta.branch: ''}, ${meta.state ? meta.state: ''}, ${meta.pincode ? meta.pincode: ''}\n`;
                     }
                 } else {
                     csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}"\n`;
