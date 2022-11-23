@@ -1276,6 +1276,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *all_l2_packages
             ]
         },
+        # otw.co.in
+        1462 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
         # testprep.mycareerstream.com
         1479 : {
             'allow_only_owned_packs': False,
