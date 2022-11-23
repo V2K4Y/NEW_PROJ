@@ -6683,6 +6683,37 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
                 await connection.execute(q, gateway_txnid)
     ####################################################################################################################
 
+    # If ERP package was purchased, trigger ERP server to register it as well.
+    if not payment_already_completed and erpsf_id:
+        async with pool.acquire() as connection:
+            # Get ERP config variables
+            q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_erp';"
+            db_result_ft_allow_erp = await connection.fetchval(q, eg_hosttable_prefix)
+            # Get transaction details
+            q = '''
+                SELECT EU.user_email, SF.wp_product_id, PT.amount, PT.date_created
+                FROM eg_%s_payment_transactions AS PT
+                INNER JOIN eg_%s_users AS EU ON PT.user_id = EU.ID
+                INNER JOIN eg_school_fees AS SF ON SF.ID = PT.erpsf_id AND SF.origin_wl_id = $2
+                WHERE PT.ID = $1;
+                ''' % (eg_hosttable_prefix, eg_hosttable_prefix)
+            db_result_erp_transaction = await connection.fetchrow(q, transaction_id, eg_hosttable_prefix)
+        if db_result_erp_transaction:
+            # Update ERP server
+            ft_allow_erp = escape.json_decode(db_result_ft_allow_erp)
+            async with aiohttp.ClientSession() as session:
+                erp_req_headers = {"Authorization": "Bearer %s" % ft_allow_erp['api_auth_token']}
+                erp_req_url = "%s/wp-json/eg_shaman/v1/trigger_fee_payment_capture_changes" % ft_allow_erp['base_url']
+                erp_req_body = {
+                    'user_email': db_result_erp_transaction['user_email'],
+                    'product_id': db_result_erp_transaction['wp_product_id'],
+                    'eg_transaction_id': transaction_id,
+                    'eg_transaction_amount': db_result_erp_transaction['amount'],
+                    'eg_transaction_date': db_result_erp_transaction['date_created']
+                }
+                async with session.post(erp_req_url, data=erp_req_body, headers=erp_req_headers) as _:
+                    pass
+
     ############################################## NOTIFICATION ########################################################
     if not payment_already_completed and ts_package_id:
         # The below notitiation only make sense when the purchased package is of Testseries type, and is designed to work only for that.
