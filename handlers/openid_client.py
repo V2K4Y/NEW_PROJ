@@ -130,18 +130,22 @@ class SSO_User_Details_From_Cookie(BaseHandler):
     Based on the current flow, the other server shouldn't allow auto-signup, because their signup might need fields which test-series might not have.
     """
     async def post(self):
+        get_all_details = self.get_body_argument('get_all_details', '0') == '1'
         resp = {'status': False, 'msg': '', 'user_info': None}
         if self.current_user:
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    q = "SELECT user_email FROM eg_%s_users WHERE ID=$1;" % self.eg_hosttable_prefix
-                    user_email = await connection.fetchval(q, self.current_user)
-            if user_email:
+                q = "SELECT user_name, user_email, user_phone, access_level::INTEGER FROM eg_%s_users WHERE ID=$1;" % self.eg_hosttable_prefix
+                db_result_user = await connection.fetchrow(q, self.current_user)
+            if db_result_user:
                 resp['status'] = True
                 resp['msg'] = "Cookie is valid"
                 # Only send email. This will be checked on other server to auto-login user
                 # Logging in from non-verified parameters can be a security concern for the other server
-                resp['user_info'] = {'email': user_email}
+                resp['user_info'] = {'email': db_result_user['user_email']}
+                if get_all_details:
+                    resp['user_info']['phone'] = db_result_user['user_phone']
+                    resp['user_info']['name'] = db_result_user['user_name']
+                    resp['user_info']['access_level'] = db_result_user['access_level']
             else:
                 resp['msg'] = "No email exists for the user"
         else:
