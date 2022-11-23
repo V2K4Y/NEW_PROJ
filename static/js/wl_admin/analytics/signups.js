@@ -316,7 +316,9 @@ function generateTableHTML(filter_data, page_id = 1) {
     let additional_html = '';
     if (special_client == '189') {
         additional_html = `<th>Branch</th><th>School / College</th><th>Course Enrolled For</th><th>qualification</th>`;
-    } else if (special_client == '479') {
+    } else if (special_client == '256') {
+        additional_html = `<th>College Name</th><th>Branch</th><th>State</th><th>Pincode</th>`;
+    }else if (special_client == '479') {
         additional_html = `<th>Class Name</th><th>Coaching Name</th><th>Father's Name</th><th>DOB</th>`;
     } else if (special_client == '558') {
         additional_html = `<th>Institute Name</th>`;
@@ -356,15 +358,12 @@ function generateTableHTML(filter_data, page_id = 1) {
         additional_html = `<th>City</th><th>Qualification</th><th>Aadhar/PAN</th>`;
     } else if (special_client == '1521') {
         additional_html = `<th>State</th><th>District</th><th>Pincode</th>`;
-    } else if (special_client == '256') {
-        additional_html = `<th>College Name</th><th>Branch</th><th>State</th><th>Pincode</th>`;
-    }
-
+    } 
     var html = "";
     $.each(filter_data, function (index, data) {
         let custom_meta = {};
         let client_td_html = '';
-        let special_client_list = ['189', '479', '558', '550', '707', '710', '812','840', '851', '882', '886','953','967','978','1030', '1091', '1095', '1196', '1268', '1364', '1521','1'];
+        let special_client_list = ['189','256', '479', '558', '550', '707', '710', '812','840', '851', '882', '886','953','967','978','1030', '1091', '1095', '1196', '1268', '1364', '1521'];
         if (special_client_list.includes(special_client)) {
             let meta_ds = JSON.parse(data[9]);
             if (meta_ds) {
@@ -725,7 +724,7 @@ function getSignupReport() {
             }
             let csvData = csvColumnTitle;
             data.forEach(function(row) {
-                let special_client_list = ['189', '479', '558', '550', '707','710','812', '840', '851', '882','886', '953','967','978','1091', '1095', '1268', '1364', '1521','256'];
+                let special_client_list = ['189','256', '479', '558', '550', '707','710','812', '840', '851', '882','886', '953','967','978','1091', '1095', '1268', '1364', '1521'];
                 if (special_client_list.includes(special_client)) {
                     let meta = {};
                     let meta_ds = JSON.parse(row[4]);
