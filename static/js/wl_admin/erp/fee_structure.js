@@ -3,6 +3,9 @@
 window.onload = init;
 
 function init() {
+    // Activate sidebar option
+    $('#erp_li').addClass('open');
+    $('#erp_fee_structure').addClass('active');
     // Enable the loading animation
     toggleERPLoader("on");
     // Update classes dropdown that will be needed to create new fee structure
