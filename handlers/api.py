@@ -6776,7 +6776,23 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
         bought_book_name = "%s %s" % (db_result_book_data['book_title'], db_result_book_data['book_subtitle']) if book_id else ''
         bought_book_current_price = db_result_book_data['curr_price'] if book_id else ''
 
-        success_uri_data = b64encode(("%s+%s+%s+%s+%s+%s+%s+%s+%s+%s+%s+%s+%s+%s" % (amount, getCurrentTime().timestamp(), txnid, ts_package_id, urllib.parse.quote(bought_ts_package_name), bought_ts_package_validity, gateway_type, bought_ts_package_category_id, bought_ts_package_current_price, book_id, urllib.parse.quote(bought_book_name), bought_book_current_price, pi_package_id, pi_pack_price)).encode()).decode()
+        success_uri_data = b64encode(("%s+%s+%s+%s+%s+%s+%s+%s+%s+%s+%s+%s+%s+%s+%s" % (
+            amount,
+            getCurrentTime().timestamp(),
+            txnid,
+            ts_package_id,
+            urllib.parse.quote(bought_ts_package_name),
+            bought_ts_package_validity,
+            gateway_type,
+            bought_ts_package_category_id,
+            bought_ts_package_current_price,
+            book_id,
+            urllib.parse.quote(bought_book_name),
+            bought_book_current_price,
+            pi_package_id,
+            pi_pack_price,
+            erpsf_id
+        )).encode()).decode()
         # bought_ts_package_name is url encoded as the package name can have plus (+) sign which can break the logic, similar case can arise if we change the separator in front end logic.
         ########################################################################################################
 
