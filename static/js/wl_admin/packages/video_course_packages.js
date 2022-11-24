@@ -676,6 +676,11 @@ function finalizeVideoSelectionInCallout(slide_index, video_id, video_title, vid
 }
 
 function showImagePreview(input_object) {
+    if(input_object.files[0].size >= 1024 * 1024) {
+        alert("Image size must be less than 1 MB.");
+        input_object.value = "";
+        return;
+    }
     // This function update the "preview_container" to show the uploaded image
     function getPreviewImageHTML(img_src) {
         let html = `
