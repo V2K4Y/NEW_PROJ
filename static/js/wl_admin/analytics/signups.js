@@ -318,7 +318,7 @@ function generateTableHTML(filter_data, page_id = 1) {
         additional_html = `<th>Branch</th><th>School / College</th><th>Course Enrolled For</th><th>qualification</th>`;
     } else if (special_client == '256') {
         additional_html = `<th>College Name</th><th>Branch</th><th>State</th><th>Pincode</th>`;
-    }else if (special_client == '479') {
+    } else if (special_client == '479') {
         additional_html = `<th>Class Name</th><th>Coaching Name</th><th>Father's Name</th><th>DOB</th>`;
     } else if (special_client == '558') {
         additional_html = `<th>Institute Name</th>`;
@@ -363,7 +363,7 @@ function generateTableHTML(filter_data, page_id = 1) {
     $.each(filter_data, function (index, data) {
         let custom_meta = {};
         let client_td_html = '';
-        let special_client_list = ['189','256', '479', '558', '550', '707', '710', '812','840', '851', '882', '886','953','967','978','1030', '1091', '1095', '1196', '1268', '1364', '1521'];
+        let special_client_list = ['189', '256', '479', '558', '550', '707', '710', '812','840', '851', '882', '886','953','967','978','1030', '1091', '1095', '1196', '1268', '1364', '1521'];
         if (special_client_list.includes(special_client)) {
             let meta_ds = JSON.parse(data[9]);
             if (meta_ds) {
@@ -385,7 +385,7 @@ function generateTableHTML(filter_data, page_id = 1) {
                 <td>${custom_meta.state || ''}</td>
                 <td>${custom_meta.pincode || ''}</td>
                 `;
-            }  else if (special_client == '479') {
+            } else if (special_client == '479') {
                 client_td_html = `
                 <td>${custom_meta.class_name || ''}</td>
                 <td>${custom_meta.coaching_name || ''}</td>
