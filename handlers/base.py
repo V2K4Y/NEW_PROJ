@@ -600,10 +600,9 @@ def salesTeam(method):
             # 4130155   - Shivam Tiwari
             # 4239327   - Ritik Diwedi
             # 4382851   - Varsha Singh
-            # 4443250   - Vaibhav Mishra
             # 4466826   - Ananya Shukla
             # 4467345   - Sankalp Dwivedi
-            if self.current_user in [1, 120, 901, 1955, 41385, 2944592, 3067158, 3812513, 4055536, 4130155, 4239327, 4382851, 4443250, 4466826, 4467345]:
+            if self.current_user in [1, 120, 901, 1955, 41385, 2944592, 3067158, 3812513, 4055536, 4130155, 4239327, 4382851, 4466826, 4467345]:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper
