@@ -44,7 +44,8 @@
 			"enabled_we4uindia": $scope.hostName === "we4uindia.com",
 			"enabled_ceqt": $scope.hostName === "ceqt.in",
 			"enabled_acadole": $scope.hostName === "acadole.com",
-			"enabled_thegenius": $scope.hostName === "thegenius.co.in"
+			"enabled_thegenius": $scope.hostName === "thegenius.co.in",
+			"enabled_skillio": $scope.hostName === "skillio.online"
 		}		
 
 		$scope.load = function() {
@@ -292,6 +293,15 @@
 					city: $("select[name=city] option:selected").text(),
 					qualification: $scope.qualification,
 					adhaar_or_pan: $scope.adhaar_or_pan
+				};
+				signup_data.custom_fields = custom_fields_data;
+			}
+			if ($scope.client_configurations.enabled_skillio) {
+				custom_fields_data = {
+					school_college_name: $scope.school_college_name,
+					branch : $scope.branch,
+					state : $("#state_name option:selected").text(),
+					pincode : $scope.pincode
 				};
 				signup_data.custom_fields = custom_fields_data;
 			}
