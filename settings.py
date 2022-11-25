@@ -217,6 +217,7 @@ Hence trying to keep it as light as possible. Listed below are those functions:
     25. getIPAddress()                          : This function is used to get IP Address Of the current user during signup.
     26. createMenuJson()                        : This function will generate the json structured data for menu according to client.
     27. getTopicTagIdsWhichMustHasPassage()     : This function will return the topic_tag_ids which must has passage.
+    28. getCurrencyDetailsByCurrencyId()                  : This function will return the currency for given currency id.
 '''
 
 def seo_transform(x):
@@ -1241,6 +1242,13 @@ async def allotCouponsByReferralCode(self, connection, referrer_code, current_us
 def getSupportedCustomFieldsInUserSignUp(): 
     supported_custom_fields = ['coaching_name', 'school_college_name', 'course_enrolled_for', 'qualification', 'dob', 'class_name', 'coaching_name', 'father_name', 'state', 'district', 'mother_name', 'referral_code', 'certificate_no', 'city', 'exam_category', 'referral_code', 'referrer_code', 'experience', 'parents_occupation','year_of_passing','stream_of_12th', 'student_serial_number', 'parent_type', 'parent_name', 'fees', 'fee_receipt_number', 'address','adhaar_or_pan', 'promoter_code', 'partner_code', 'pincode', 'branch']
     return supported_custom_fields
+
+
+# This method will return the currency code and symbol for given currency id
+async def getCurrencyDetailsByCurrencyId(connection, currency_id='1'):
+    q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = $1;"
+    supported_currency_json = await connection.fetchval(q, 'supported_currency_mapping')
+    return escape.json_decode(supported_currency_json)[currency_id]
 
 
 async def sanitizePhoneNo(phone_no):

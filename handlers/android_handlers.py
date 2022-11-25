@@ -1,7 +1,7 @@
 import json, jwt, os, re, aiohttp, base64, hmac, time, hashlib
 from tornado import escape
 from tornado.web import authenticated
-from settings import getFormattedXDAHeaders, getCurrentTime
+from settings import getFormattedXDAHeaders, getCurrentTime, getCurrencyDetailsByCurrencyId
 from .base import BaseHandler, MULTIUSE_AUTH_MODES, XDA_MECHANISMS
 from datetime import datetime, timedelta
 from .api import L4Details
@@ -375,12 +375,16 @@ class AppFeatureAndFeatureStatus(BaseHandler):
                 FROM eg_whitelabel_client_features
                 WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
                 '''
-            meta_keys = ['ft_hide_popular_exams', 'ft_show_news_and_current_affairs', 'ft_show_quizes', 'ft_hide_android_paid_tests', 'ft_allow_live_classes', 'ft_allow_video_course', 'ft_allow_e_library']
+            meta_keys = ['ft_hide_popular_exams', 'ft_show_news_and_current_affairs', 'ft_show_quizes', 'ft_hide_android_paid_tests', 'ft_allow_live_classes', 'ft_allow_video_course', 'ft_allow_e_library', 'ft_allow_international_currency']
             db_result_rows_client_features = await connection.fetch(q, self.eg_hosttable_prefix, meta_keys)
             for row in db_result_rows_client_features:
-                # We are directly making the valie "True" because the design assumption of table "eg_whitelabel_client_features" is such that
+                # We are directly making the value "True" because the design assumption of table "eg_whitelabel_client_features" is such that
                 # the key is only present when the feature is enabled
-                response_ds[row['meta_key']] = True
+                if row['meta_key'] == 'ft_allow_international_currency':
+                    supported_currency = await getCurrencyDetailsByCurrencyId(connection, row['meta_value'])
+                    response_ds['currency'] = supported_currency['symbol']
+                else:
+                    response_ds[row['meta_key']] = True 
 
             q = '''
                 SELECT ft_allow_clap, ft_allow_l2_single

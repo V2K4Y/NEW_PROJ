@@ -360,11 +360,11 @@
 																		</select>
 																	</label>
 																	<p style="margin: 0; margin-bottom: -5px; font-size: 15px;">
-																		<strong>₹ {{!selectedTsPack.pack.length !== 0 ? (selectedTsPack.pack[0]/(selectedTsPack.pack[2]/30).toFixed(2).split('.')[0] | number: 0) : '0'}} per month</strong>
+																		<strong>{{!currency_symbol}} {{!selectedTsPack.pack.length !== 0 ? (selectedTsPack.pack[0]/(selectedTsPack.pack[2]/30).toFixed(2).split('.')[0] | number: 0) : '0'}} per month</strong>
 																	</p>
 																	<div>
 																		<span style="text-decoration: line-through; color: darkgrey; font-size: 11px;" class="lighter-price">
-																			₹ {{!selectedTsPack.pack.length !== 0 ? ((selectedTsPack.pack[1]/(selectedTsPack.pack[2]/30)).toFixed(2).split('.')[0] | number: 0) : '0'}} per month
+																			{{!currency_symbol}} {{!selectedTsPack.pack.length !== 0 ? ((selectedTsPack.pack[1]/(selectedTsPack.pack[2]/30)).toFixed(2).split('.')[0] | number: 0) : '0'}} per month
 																		</span>
 																		<span style="color:#57bd69; font-size: 12px; margin-left: 3px;"  class="lighter-price" ng-class="selectedTsPack.id === 0 ? 'unselected-texts' : ''">
 																			{{!selectedTsPack.pack.length !== 0 ? ((100 * (selectedTsPack.pack[1]-selectedTsPack.pack[0])/selectedTsPack.pack[1]) | number: 0) : '0'}} % off
@@ -414,11 +414,11 @@
 																		</select>
 																	</label>
 																	<p style="margin: 0; margin-bottom: -5px; font-size: 15px;">
-																		<strong>₹ {{!selectedBookPack.pack[2] || '0'}}</strong>
+																		<strong>{{!currency_symbol}} {{!selectedBookPack.pack[2] || '0'}}</strong>
 																	</p>
 																	<div>
 																		<span style="text-decoration: line-through; color: darkgrey; font-size: 11px;" class="lighter-price">
-																			₹ {{!selectedBookPack.pack[4] || '0'}}
+																			{{!currency_symbol}} {{!selectedBookPack.pack[4] || '0'}}
 																		</span>
 																		<span style="color:#57bd69; font-size: 12px; margin-left: 3px;" ng-class="selectedBookPack.id === 0 ? 'unselected-texts' : ''" class="lighter-price">
 																			{{!((100 * (selectedBookPack.pack[4]-selectedBookPack.pack[2])/selectedBookPack.pack[4]) | number: 0) || '0'}} % Off
@@ -453,11 +453,11 @@
 																		</select>
 																	</label>
 																	<p style="margin: 0; margin-bottom: -5px; font-size: 15px;">
-																		<strong>₹ {{!selectedPiPack.pack[2] || '0'}}</strong>
+																		<strong>{{!currency_symbol}} {{!selectedPiPack.pack[2] || '0'}}</strong>
 																	</p>
 																	<div>
 																		<span style="text-decoration: line-through; color: darkgrey; font-size: 11px;" class="lighter-price">
-																			₹ {{!selectedPiPack.pack[3] || '0'}} 
+																			{{!currency_symbol}} {{!selectedPiPack.pack[3] || '0'}} 
 																		</span>
 																		<span style="color:#57bd69; font-size: 12px; margin-left: 3px;"  class="lighter-price">
 																			{{!((100 * (selectedPiPack.pack[3] - selectedPiPack.pack[2])/selectedPiPack.pack[3]) | number: 0) || '0'}} % Off
@@ -483,10 +483,10 @@
 														<strong>Sub-Total</strong>
 													</p>
 													<p style="width: 30%;">
-														<strong>₹{{!(selectedTsPack.pack[0] + selectedBookPack.pack[2] + selectedPiPack.pack[2]) || '0'}}</strong>
+														<strong>{{!currency_symbol}}{{!(selectedTsPack.pack[0] + selectedBookPack.pack[2] + selectedPiPack.pack[2]) || '0'}}</strong>
 													</p>
 													<p style="width: 30%; text-align: center; color: #57bd69; padding-right: 3%;">
-														<strong>Save ₹{{!(selectedTsPack.pack[1] - selectedTsPack.pack[0] + selectedBookPack.pack[4] - selectedBookPack.pack[2]) || '0'}}</strong>
+														<strong>Save {{!currency_symbol}}{{!(selectedTsPack.pack[1] - selectedTsPack.pack[0] + selectedBookPack.pack[4] - selectedBookPack.pack[2]) || '0'}}</strong>
 													</p>
 												</div>
 												<div class="price-info" style="font-size: 16px;">
@@ -494,7 +494,7 @@
 														<strong>TOTAL AMOUNT</strong>
 													</p>
 													<p style="width: 30%; text-align: center; padding-left: 1%; margin: auto;">
-														<strong>₹ {{!(selectedTsPack.pack[0] + selectedBookPack.pack[2] + selectedPiPack.pack[2]) || '0'}}</strong>
+														<strong>{{!currency_symbol}} {{!(selectedTsPack.pack[0] + selectedBookPack.pack[2] + selectedPiPack.pack[2]) || '0'}}</strong>
 													</p>
 													<p style="width: 30%; text-align: center; color: white; padding-right: 3%;">
 														<button type="button" class="btn center-block" ng-click="redirectBundlePack()" ng-if="selectedTsPack.id !== 0 || selectedBookPack.id !== 0 || selectedPiPack.id !== 0" ng-bind='vernacularStaticTextContent["block_3_para_text"][5]' style="background-color: #57bd69;"></button>
@@ -562,10 +562,12 @@
 																<p class="tsUn_pkgHeading tsUn_pkgDays"><span class="tsUn_pkgFont" ng-bind="data[2]"></span> <span ng-bind='vernacularStaticTextContent["block_3_para_text"][3]'></span></p>
 																{% end %}
 																{% if r_data.get('whitelabel_priviledge_client') %}
-																<p class="tsP_paper_price"><span class="tsP_priceless" ng-bind="data[0] | packagePrice: data[2]"></span></p>
+																<p class="tsP_paper_price">
+																	<span class="tsP_priceless" style="width: fit-content" ng-bind="currency_symbol"></span>
+																	<span class="tsP_priceless" ng-bind="data[0] | packagePrice: data[2]"></span></p>
 																{% else %}
-																<p class="tsP_paper_price"><span class="tsP_priceless" ng-bind="'₹'+data[0]"></span> 
-																	<span class="tsP_realprice" ng-if="data[1]>data[0]"><span class="tsP_realprice_line"><span ng-bind="'₹'+data[1]"></span></span></span> 
+																<p class="tsP_paper_price"><span class="tsP_priceless" ng-bind="currency_symbol + data[0]"></span> 
+																	<span class="tsP_realprice" ng-if="data[1]>data[0]"><span class="tsP_realprice_line"><span ng-bind="currency_symbol + data[1]"></span></span></span> 
 																</p>
 																{% end %}
 															</label>
@@ -587,26 +589,26 @@
 							<div class="bundle_pack_bottomFixed" style="text-align: center;" ng-if="freshSinglePackageData.bundle_id === bundlePackage.ts_package_bundle_id">
 								<div class="container">
 									<div class="row" style="background-color: #f7f7f7; font-family: sans-serif;">
-										<div class="col-sm-12 col-md-12"><div ng-if="selectedTsPack.id !== 0 || selectedBookPack.id !== 0 || selectedPiPack.id !== 0" class="col-md-3 col-sm-3"><strong>Total: <span style="font-size:18px;color: #57bd69;">₹<span ng-bind="selectedTsPack.pack[0] + selectedBookPack.pack[2] + selectedPiPack.pack[2]"></span></span></strong></div></div>
+										<div class="col-sm-12 col-md-12"><div ng-if="selectedTsPack.id !== 0 || selectedBookPack.id !== 0 || selectedPiPack.id !== 0" class="col-md-3 col-sm-3"><strong>Total: <span style="font-size:18px;color: #57bd69;">{{!currency_symbol}}<span ng-bind="selectedTsPack.pack[0] + selectedBookPack.pack[2] + selectedPiPack.pack[2]"></span></span></strong></div></div>
 									</div>
 									<div class="row bundle_pack_bottomFixed_content">
 										<div class="col-md-3 col-sm-3 footer_package_box" ng-if="selectedTsPack.id !== 0">
 											<div><strong>Test Series</strong></div>
-											<div><span class="selectedBundlePackagePrice">₹<span ng-bind="selectedTsPack.pack[0]"></span></span></div>
+											<div><span class="selectedBundlePackagePrice">{{!currency_symbol}}<span ng-bind="selectedTsPack.pack[0]"></span></span></div>
 										</div>
 										<div class="col-md-1 col-sm-1 footer_package_box" ng-if="(selectedTsPack.id !== 0 && selectedBookPack.id !== 0) || (selectedTsPack.id !== 0 && selectedPiPack.id !== 0)" style="justify-content: center; font-size: 2rem; color: #57bd69; padding: 0;">
 											<div><strong>+</strong></div>
 										</div>
 										<div class="col-md-3 col-sm-3 footer_package_box" ng-if="selectedBookPack.id !== 0">
 											<div><strong>Book</strong></div>
-											<div><span class="selectedBundlePackagePrice">₹<span ng-bind="selectedBookPack.pack[2]"></span></span></div>
+											<div><span class="selectedBundlePackagePrice">{{!currency_symbol}}<span ng-bind="selectedBookPack.pack[2]"></span></span></div>
 										</div>
 										<div class="col-md-1 col-sm-1 footer_package_box" ng-if="(selectedBookPack.id !== 0 && selectedPiPack.id !== 0)" style="justify-content: center; font-size: 2rem; color: #57bd69; padding: 0;">
 											<div><strong>+</strong></div>
 										</div>
 										<div class="col-md-3 col-sm-3 footer_package_box" ng-if="selectedPiPack.id !== 0">
 											<div><strong>Mock Interview</strong></div>
-											<div><span class="selectedBundlePackagePrice">₹<span ng-bind="selectedPiPack.pack[2]"></span></span></div>
+											<div><span class="selectedBundlePackagePrice">{{!currency_symbol}}<span ng-bind="selectedPiPack.pack[2]"></span></span></div>
 										</div>
 										<div style="display: flex; flex-direction:column; justify-content:center;" class="col-md-3 col-sm-3" ng-if="selectedTsPack.id !== 0 || selectedBookPack.id !== 0 || selectedPiPack.id !== 0">
 											<span style="float: left;vertical-align: middle;" ng-click="redirectBundlePack()" class="fa fa-arrow-circle-right fa-2x green-icon" aria-hidden="true"></span>
