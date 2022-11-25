@@ -1,9 +1,19 @@
 "use strict";
 
-window.onload = init;
+let CURRENCY_SYMBOL = '₹';
+$('body').on('website_feature_loaded', function() {
+    init();
+});
 
 function init() {
     getPiPackagesData();
+    let features_cookie = getCookie('website_features_status');
+    if(features_cookie != null) {
+        let features_cookie_data = JSON.parse(decodeURIComponent(features_cookie));
+        if ('currency_symbol' in features_cookie_data) {
+            CURRENCY_SYMBOL  = features_cookie_data['currency_symbol'];
+        }
+    }
 }
 
 function getPiPackagesData(page_id = 1) {
@@ -89,8 +99,8 @@ function getTableRow(idx, node) {
             <td>${idx}.</td>
             <td>${node[3]}</td>
             <td>${node[4]}</td>
-            <td>&#8377; ${node[7]}</td>
-            <td>&#8377; ${node[5]}</td>
+            <td>${CURRENCY_SYMBOL} ${node[7]}</td>
+            <td>${CURRENCY_SYMBOL} ${node[5]}</td>
             <td><input type="checkbox" name="active" ${node[6] ? 'value ="1" checked' : 'value="0"'}></td>
             <td style="min-width:100px;">
             <form>
@@ -150,8 +160,8 @@ function updatePrice(obj) {
     $.post(url, request_ds).done(function(resp) {
         if (resp.status) {
             generateAlert(true, "Succesfully Updated");
-            tr_handle.find("td:eq(4)").html(`&#8377; ${new_curr_price}`);
-            tr_handle.find("td:eq(3)").html(`&#8377; ${new_orig_price}`);
+            tr_handle.find("td:eq(4)").html(`${CURRENCY_SYMBOL} ${new_curr_price}`);
+            tr_handle.find("td:eq(3)").html(`${CURRENCY_SYMBOL} ${new_orig_price}`);
             tr_handle.find("input[name=active]").val(request_ds['active']);
         }        
         else {

@@ -494,7 +494,7 @@
 									<p class="ts_MT_Pkgnob" ng-bind="packages.ts.total_tests" ng-bind="packages.ts.total_tests + ' ' + 'Tests'"></p>
 								</div>
 								<div class="tsMt_examRight_p">
-									<h3 class="ts_MT_Ptext" ng-if="packages.ts.price" ng-bind="'₹' +packages.ts.price ">
+									<h3 class="ts_MT_Ptext" ng-if="packages.ts.price" ng-bind="currency_symbol + packages.ts.price ">
 									</h3>
 								</div>
 								<div class="mtSt_bottom_line"></div>
@@ -535,7 +535,7 @@
 								</div>
 								<div class="tsMt_examRight_p">
 									<h3 class="ts_MT_Ptext" ng-if="packages.book.price"
-										ng-bind="'₹'+packages.book.price"></h3>
+										ng-bind="currency_symbol + packages.book.price"></h3>
 								</div>
 								<div class="mtSt_bottom_line"></div>
 								<table class="ts_MTpkg_table">
@@ -566,7 +566,7 @@
 									<h3 class="ts_MT_textH" style="font-weight: bold;font-size: 1.5rem; margin-top: 3px;" ng-bind="packages.mi.name"></h3>
 								</div>
 								<div class="tsMt_examRight_p">
-									<h3 class="ts_MT_Ptext" ng-if="packages.mi.price" ng-bind="'₹' + packages.mi.price">
+									<h3 class="ts_MT_Ptext" ng-if="packages.mi.price" ng-bind="currency_symbol + packages.mi.price">
 									</h3>
 								</div>
 								<div class="mtSt_bottom_line"></div>

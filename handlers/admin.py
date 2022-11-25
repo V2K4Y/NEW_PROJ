@@ -2364,10 +2364,13 @@ class ajaxToggleFeature(BaseHandler):
                     else:
                         remove_client_feature_values = [[wc_id, feature_name]]
                         if feature_name == 'pg_no_paytm':
-                            q = "SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key=$2;"
-                            check_t_plus_two_status = await connection.fetchval(q, wc_id, "ft_allow_runtime_revenue_sharing") == 1
-                            if check_t_plus_two_status:
-                                return self.write_api_response("", False, "Paytm pay feature can't be enabled.\nPlease disable T+2 for the client and try again")
+                            q = "SELECT meta_key FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);"
+                            db_result_client_feature = await connection.fetch(q, wc_id, ["ft_allow_runtime_revenue_sharing", "ft_allow_international_currency"])
+                            for row in db_result_client_feature:
+                                if row['meta_key'] == 'ft_allow_runtime_revenue_sharing':
+                                    return self.write_api_response("", False, "Paytm pay feature can't be enabled.\nPlease disable T+2 for the client and try again")
+                                if row['meta_key'] == 'ft_allow_international_currency':
+                                    return self.write_api_response("", False, "Paytm pay feature can't be enabled.\nInternational currency is enabled for the client")
                         elif feature_name == 'ft_allow_live_classes':
                             remove_client_feature_values.append([wc_id, 'ft_paid_zoom_account_live_class'])
                         q = "DELETE FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"

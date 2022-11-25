@@ -21,7 +21,7 @@ from tornado.ioloop import IOLoop
 from tornado.web import authenticated
 
 from settings import (getCurrentTime, getFormattedXDAHeaders, genPaySuccessAttrs, sendMailNotification, seo_transform, getDeviceIdsUsingXDAHeaders, requestHandlerErrorLogging,
-                      userTestAccessEligibility, insertNewUserInDB, sanitizePhoneNo, getIPAddress, getWhitelabelClientMediaLocation, saveImageFileUsingFileHandle, sendSMS, checkTestAlreadySubmittedForDelayedShowResultClients)
+                      userTestAccessEligibility, insertNewUserInDB, sanitizePhoneNo, getIPAddress, getWhitelabelClientMediaLocation, saveImageFileUsingFileHandle, sendSMS, checkTestAlreadySubmittedForDelayedShowResultClients, getCurrencyDetailsByCurrencyId)
 
 from .base import BaseHandler
 from oauth2client.service_account import ServiceAccountCredentials
@@ -5643,10 +5643,20 @@ async def razorPayPrePayment(self, txnid, final_package_name, final_amount, user
         "brand_name": self.eg_hosttable_meta['name_brand']
         }
 
+    async with self.settings['pool'].acquire() as connection:
+        q = '''
+            SELECT meta_value FROM eg_whitelabel_client_features 
+            WHERE meta_key = $1 AND client_id = $2;
+            '''
+        currency_code = await connection.fetchval(q, 'ft_allow_international_currency', self.eg_hosttable_prefix )
+        if currency_code is not None:
+            currency_supported = await getCurrencyDetailsByCurrencyId(connection, currency_code)
+            params["currency"] = currency_supported['code']
+    
     if razor_pay_route_ds is not None:
         params["transfers"] = [{
             "account": razor_pay_route_ds["razor_pay_account_id"],
-            "currency": "INR",
+            "currency": params["currency"],
             "amount": int(razor_pay_route_ds["client_revenue"]*100)
         }]
 
@@ -6047,14 +6057,18 @@ async def verifyrazorPayPostPayment(payment_id, order_id, signature, razorpay_ap
             res = await session.get(payment_fetch_url)
         if res:
             decode_res = await res.json()
+            amount_received_in_inr = None
 
             if 'error' in decode_res:
                 resp['msg'] = 'Invalid Transaction'
             elif decode_res['status'] == 'captured':
                 gateway_txnid = decode_res['order_id']
                 amount = int(decode_res['amount'])/100
+                if 'base_amount' in decode_res:
+                    amount_received_in_inr = int(decode_res['base_amount'])/100
+
                 resp['status'] = True
-                resp['result'] = {'gateway_txnid': gateway_txnid, 'amount': amount}
+                resp['result'] = {'gateway_txnid': gateway_txnid, 'amount': amount, 'amount_received_in_inr' : amount_received_in_inr}
             else:
                 resp['msg'] = 'Invalid response'
         else:
@@ -6096,7 +6110,7 @@ class RazorPayPostPayment(BaseHandler):
         if payment_response['status']:
             # Authorize payment in local table on success
             result = payment_response['result']
-            return await awaitPaymentSuccess(**genPaySuccessAttrs(self, result['gateway_txnid'], result['amount']))
+            return await awaitPaymentSuccess(**genPaySuccessAttrs(self, result['gateway_txnid'], result['amount'], amount_received_in_inr=result['amount_received_in_inr']))
         else:
             # Response according to device mechanism on failure
             if self.x_device_auth_mech == 'header_based':
@@ -6497,7 +6511,7 @@ class PaymentWebhook(BaseHandler):
         await awaitPaymentSuccess(**genPaySuccessAttrs(self_replica, gateway_txnid, amount, called_by_webhook=True))
 
 
-async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, handler_api_response, handler_redirect, gateway_txnid, amount, called_by_webhook=False):
+async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, handler_api_response, handler_redirect, gateway_txnid, amount, called_by_webhook=False, amount_received_in_inr=None):
     '''
     Argument details:
         • pool                  - DB connection pool key found in dictionary for "settings" attribute of "BaseHandler" instance defined in "handlers/base.py"
@@ -6508,6 +6522,7 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
         • gateway_txnid         - Payment gateway transaction id that may be required for any verification purpose
         • amount                - Amount of transaction
         • called_by_webhook     - Boolean flag indication whether it was called by Webhook integration or not
+        • amount_received_in_inr- For the transaction with international currency, the value of amount_received_in_inr will be evaluation of that currency in INR. It will be None for INR.
     To easily obtain arguments all the arguments from "self", use the function "genPaySuccessAttrs()" defined in settings.py
 
     Once the post-paymnet request is successfully verified, this function is triggered.
@@ -6550,11 +6565,11 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
                 # Updaing eg_payment_transactions
                 q = '''
                     INSERT INTO eg_%s_payment_transactions
-                        (user_id, package_id, pi_package_id, book_id, video_course_id, ebook_course_id, live_class_course_id, extra_order_data, coupon_id, txnid, gateway_txnid, gateway_type, amount, client_earning, client_earning_relationship_id, xda_device_id, android_app_package_version_id, ref_user_id)
-                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
+                        (user_id, package_id, pi_package_id, book_id, video_course_id, ebook_course_id, live_class_course_id, extra_order_data, coupon_id, txnid, gateway_txnid, gateway_type, amount, client_earning, client_earning_relationship_id, xda_device_id, android_app_package_version_id, ref_user_id, amount_received_in_inr)
+                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19)
                     RETURNING ID;
                     ''' % eg_hosttable_prefix
-                transaction_id = await connection.fetchval(q, temp_session['user_id'], temp_session['package_id'], temp_session['pi_package_id'], temp_session['book_id'], temp_session['video_course_id'], temp_session['ebook_course_id'], temp_session['live_class_course_id'], temp_session['extra_order_data'], temp_session['coupon_id'], temp_session['txnid'], temp_session['gateway_txnid'], gateway_type, amount, temp_session['client_earning'], temp_session['client_earning_relationship_id'], temp_session['xda_device_id'], temp_session['android_app_package_version_id'], temp_session['ref_user_id'])
+                transaction_id = await connection.fetchval(q, temp_session['user_id'], temp_session['package_id'], temp_session['pi_package_id'], temp_session['book_id'], temp_session['video_course_id'], temp_session['ebook_course_id'], temp_session['live_class_course_id'], temp_session['extra_order_data'], temp_session['coupon_id'], temp_session['txnid'], temp_session['gateway_txnid'], gateway_type, amount, temp_session['client_earning'], temp_session['client_earning_relationship_id'], temp_session['xda_device_id'], temp_session['android_app_package_version_id'], temp_session['ref_user_id'], amount_received_in_inr)
 
                 if temp_session['client_earning']:
                     # We check before converting it into float, because if the T+2 is not enabled, then this can be None
@@ -7912,6 +7927,8 @@ class GenericHandler(BaseHandler):
                 'ft_show_news_and_current_affairs': False
             }
 
+            meta_keys = ['ft_test_security_mechanisms', 'ft_allow_live_classes', 'ft_allow_live_class_recording', 'ft_allow_video_course', 'ft_disable_signup', 'ft_allow_e_library', 'ft_exam_calendar', 'ft_show_news_and_current_affairs', 'ft_allow_international_currency']
+
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT COUNT(1)
@@ -7925,12 +7942,17 @@ class GenericHandler(BaseHandler):
                     FROM eg_whitelabel_client_features
                     WHERE client_id=$1 AND meta_key = ANY($2::TEXT[]);
                     '''
-                db_result_rows_client_features = await connection.fetch(q, self.eg_hosttable_prefix, response_ds.keys())
+                db_result_rows_client_features = await connection.fetch(q, self.eg_hosttable_prefix, meta_keys)
                 for row in db_result_rows_client_features:
                     # We are directly making the valie "True" because the design assumption of table "eg_whitelabel_client_features" is such that
                     # the key is only present when the feature is enabled
-                    response_ds[row['meta_key']] = True
-
+                    
+                    if row['meta_key'] == 'ft_allow_international_currency':
+                        supported_currency = await getCurrencyDetailsByCurrencyId(connection, row['meta_value'])
+                        response_ds['currency_symbol'] = supported_currency['symbol']
+                    else:
+                        response_ds[row['meta_key']] = True
+                        
             return self.write_api_response(response_ds)
 
         elif action == 'get_client_meta':

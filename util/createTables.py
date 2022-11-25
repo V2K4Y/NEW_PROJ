@@ -1034,6 +1034,14 @@ Currently listed configurations:
                 'allow_to_activate_all_tests': <boolean>
             }
         ]
+    
+    • supported_currency_mapping
+        Used to save the json of currency with their code:
+        'currency_id' : {
+            'name' : <string>,
+            'code' : <string>,
+            'symbol' : <string>
+        }
 '''
 eg_general_configurations_data = '''
 CREATE TABLE eg_general_configurations_data (
@@ -1845,37 +1853,40 @@ The idea of the following fields are expressed below:
                                      }
     • order_processed_date_pi      : Date P.I was scheduled with user
     • extra_order_data             : Extra order is NULL when the user purchases only Testseries package as the existing columns are enough to tell everything about the transaction.
-                          When user buys any package except Testseries (E.g. PI or Book) it will be a JSON string storing extra information that will come handy when dealing with them.
-
-                          When 'extra_order_data' not NULL, then it can grow to have a maximum of below keys:
-                          {
-                              shipping_info: {                          # 'shipping_info' key will only be there if a book was purchased
-                                  'name': <text>,
-                                  'email': <text>,
-                                  'phone': <text>,
-                                  'address': <text>,
-                                  'city': <text>,
-                                  'state': <text>,
-                                  'pincode': <text>,
-                                  'landmark': <text>,
-                                  'alternate_phone: <text>
-                              },
-                              packages_price: {
-                                  'ts': <float>,                        # 'ts' key will only be there if Testseries package was purchases
-                                  'pi': <float>,                        # 'pi' key will only be there if Personal Interview package was purchases
-                                  'book': <float>,                      # 'book' key will only be there if book was purchased
-                                  'vdco': <float>,                      # 'vdco' key will only be there if video course was purchased
-                                  'ebco': <float>,                      # 'ebco' key will only be there if eBook course was purchased
-                                  'lcco': <float>                       # 'lcco' key will only be there if live class course was purchased
-                              },
-                              pi_session_info: {                        # 'pi_session_info' key will be created after an unpdate regarding pi is recieved for the first time from order status page
-                                  'pi_session_no': <scheduled date>     # 'pi_session_no' will be incrementing integer based on updation from order status page. it's value will store the session scheduled date
-                              },
-                              book_order_info: {                        # 'book_order_info' key will only be there after order status has been updated from Repro end
-                                  'awb': <text>,
-                                  'transporter_name': <text> 
-                              }
-                          }
+                                     When user buys any package except Testseries (E.g. PI or Book) it will be a JSON string storing extra information that will come handy when dealing with them.
+ 
+                                     When 'extra_order_data' not NULL, then it can grow to have a maximum of below keys:
+                                     {
+                                         shipping_info: {                          # 'shipping_info' key will only be there if a book was purchased
+                                             'name': <text>,
+                                             'email': <text>,
+                                             'phone': <text>,
+                                             'address': <text>,
+                                             'city': <text>,
+                                             'state': <text>,
+                                             'pincode': <text>,
+                                             'landmark': <text>,
+                                             'alternate_phone: <text>
+                                         },
+                                         packages_price: {
+                                             'ts': <float>,                        # 'ts' key will only be there if Testseries package was purchases
+                                             'pi': <float>,                        # 'pi' key will only be there if Personal Interview package was purchases
+                                             'book': <float>,                      # 'book' key will only be there if book was purchased
+                                             'vdco': <float>,                      # 'vdco' key will only be there if video course was purchased
+                                             'ebco': <float>,                      # 'ebco' key will only be there if eBook course was purchased
+                                             'lcco': <float>                       # 'lcco' key will only be there if live class course was purchased
+                                         },
+                                         pi_session_info: {                        # 'pi_session_info' key will be created after an unpdate regarding pi is recieved for the first time from order status page
+                                             'pi_session_no': <scheduled date>     # 'pi_session_no' will be incrementing integer based on updation from order status page. it's value will store the session scheduled date
+                                         },
+                                         book_order_info: {                        # 'book_order_info' key will only be there after order status has been updated from Repro end
+                                             'awb': <text>,
+                                             'transporter_name': <text> 
+                                         }
+                                     }
+    • amount_received_in_inr       : It stores the base price(in INR) of clients that support the international currency.
+                                     The value for this column will be sent by Razorpay when we will bring a transaction in international currency.
+                                     Note: Razorpay will send the amount in INR into the "base_amount" key after the success of the payment.
 
 Note: In the post payment stage, "gateway_txnid" will be used for completing the current order.
 '''
@@ -1895,6 +1906,7 @@ CREATE TABLE eg_%s_payment_transactions (
     gateway_txnid VARCHAR(255) UNIQUE NOT NULL,
     gateway_type VARCHAR(10) NOT NULL,
     amount NUMERIC(7, 2) NOT NULL,
+    amount_received_in_inr NUMERIC(7, 2),
     client_earning NUMERIC(7, 2),
     client_earning_relationship_id INTEGER,
     xda_device_id INTEGER NOT NULL,
@@ -2432,6 +2444,15 @@ Currently below are the defined feature keys:
         values are:
         1 : SMS service provider is enabled with unverified template
         2 : SMS service provider is enabled with verified template
+    
+    • ft_allow_international_currency
+        Idea:
+            Presence of this key in this table allow client to support currency other than INR
+        Values:
+            It represents currency id which is integrated for the client
+        Absence of this key represents clients that support INR
+        Currency json is stored in "eg_general_configurations_data" with meta key "supported_currency_mapping"
+        
 '''
 eg_whitelabel_client_features = '''
 CREATE TABLE eg_whitelabel_client_features (
@@ -4682,6 +4703,27 @@ async def addMainTables(pool):
                 VALUES($1, $2);
                 '''
             await connection.execute(q, 'additional_users', escape.json_encode(additional_users))
+
+            # Insert supported_currency_mapping into to eg_general_configurations_data
+            supported_currency_mapping = {
+                '1' : {
+                    'name' : 'Indian Rupee',
+                    'code' : 'INR',
+                    'symbol' : '₹'
+                },
+                '2' : {
+                    'name' : 'United States Dollar',
+                    'code' : 'USD',
+                    'symbol' : '$'
+                },
+                '3' : {
+                    'name' : 'European Euro',
+                    'code' : 'EUR',
+                    'symbol' : '€'
+                }
+            }
+            q = "INSERT INTO eg_general_configurations_data(meta_key, meta_value) VALUES($1, $2);"
+            await connection.execute(q, 'supported_currency_mapping', escape.json_encode(supported_currency_mapping))
 
 async def addWhiteLabelClient(pool, affiliate_id, brand_name, domain, fqdn, api_key, cookie_domain, default_user_details, add_default_user=False):
     if not brand_name:

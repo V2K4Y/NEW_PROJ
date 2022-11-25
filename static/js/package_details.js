@@ -6,8 +6,7 @@
 	TestSeries.filter('packagePrice', function() {
 		return function(pack_price, duration, month_string=true) {
 			if (!pack_price) return '';
-			let pack_price_per_month = Math.round(parseFloat(pack_price) / Math.round((parseInt(duration)/30)));
-			let pack_price_with_currency = `₹${pack_price_per_month}`;
+			let pack_price_with_currency = Math.round(parseFloat(pack_price) / Math.round((parseInt(duration)/30)));
 			return month_string ? `${pack_price_with_currency}/month` : pack_price_with_currency;
 		};
 	});
@@ -20,6 +19,9 @@
 	});
 	TestSeries.controller('paymentCtrl', ['$scope', '$sce', '$http', '$rootScope', '$interval', '$timeout', '$location', function($scope, $sce, $http, $rootScope, $interval, $timeout, $location){
 		// We are using a convention of taking package values as null when they are not available. After fetching the packages, those which are not available will be equated to null.
+		$('body').on('client_features_status_created', function() {
+			$scope.getCurencySymbol();
+		});
 		$scope.package = {
 			ts_package: null,
 			book_package: null,
@@ -54,6 +56,7 @@
 		$scope.add_new_phone_no_ongoing = false;
 		$scope.add_phone_no_error = null;
 		$scope.resend_otp_time = 60;
+		$scope.default_currency_symbol = '₹';
 		$scope.vernacularStaticTextContent = null;
 		$scope.shippingDetails = {
 			name: "",
@@ -75,7 +78,15 @@
             var keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
             return keyValue ? keyValue[2] : null;
         }
+		$scope.getCurencySymbol = function() {
+			let features_cookie = $.cookie('client_features_status');
+			if(features_cookie != null) {
+				let features_cookie_data = JSON.parse(decodeURIComponent(features_cookie));
+				$scope.currency_symbol = 'currency_symbol' in features_cookie_data ? features_cookie_data['currency_symbol'] : '₹';
+			}
+		}
 		$scope.load = function () {
+			$scope.getCurencySymbol();
 			getVernacularTextContent(getLanguageCode())
 			// paypal.Buttons({
 			// 	createOrder: paypalCreateOrder,
@@ -147,7 +158,7 @@
 			$http({method:'GET', url: url, headers:{'Content-Type':'application/json'}, params: query_parameters}).then(function(response) {
 				if (response.data.status) {
 					if($scope.is_v2_url) {
-						const { package_ts, book_details, package_pi, payment_gateway_data } = response.data.result.data;
+						const { package_ts, book_details, package_pi, payment_gateway_data} = response.data.result.data;
 						$scope.package.ts_package = package_ts;
 						$scope.package.book_package = book_details;
 						$scope.package.pi_package = package_pi;
