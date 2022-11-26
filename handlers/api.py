@@ -6429,6 +6429,7 @@ class PaymentWebhook(BaseHandler):
         '''
         gateway_txnid = None
         amount = None
+        amount_received_in_inr = None
         if gateway_type == 'razor':
             # Webhook Docs:- https://razorpay.com/docs/webhooks/
             raw_data = self.request.body
@@ -6442,6 +6443,8 @@ class PaymentWebhook(BaseHandler):
                 status = data['payload']['payment']['entity']['status']
                 gateway_txnid = data['payload']['payment']['entity']['order_id']
                 amount = int(data['payload']['payment']['entity']['amount'])/100
+                if 'base_amount' in data['payload']['payment']['entity']:
+                    amount_received_in_inr = int(data['payload']['payment']['entity']['base_amount'])/100
 
                 if status != 'captured':
                     return
@@ -6508,7 +6511,7 @@ class PaymentWebhook(BaseHandler):
         setattr(self_replica, "write_api_response", self.write_api_response)
         setattr(self_replica, "redirect", self.redirect)
 
-        await awaitPaymentSuccess(**genPaySuccessAttrs(self_replica, gateway_txnid, amount, called_by_webhook=True))
+        await awaitPaymentSuccess(**genPaySuccessAttrs(self_replica, gateway_txnid, amount, called_by_webhook=True, amount_received_in_inr=amount_received_in_inr))
 
 
 async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, handler_api_response, handler_redirect, gateway_txnid, amount, called_by_webhook=False, amount_received_in_inr=None):
