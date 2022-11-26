@@ -186,6 +186,9 @@
   margin: 0 0 0 0;
 }
 .tsMt_examRight_p {
+  text-align: center;
+}
+.tsMt_orderPriceRight_p {
   text-align: end;
 }
 .tsMt_lang span {
