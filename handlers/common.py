@@ -52,9 +52,15 @@ class Login(BaseHandler):
             return self.redirect("/")
         # login.js will take care of any 'next' argument appended in url
         if self.isMobile():
-            self.render("mobile/login.html", r_data=self.eg_hosttable_meta)
+            if self.eg_hosttable_prefix == 1006:
+                return self.render('cdi_zaossa/mobile/login.html', r_data=self.eg_hosttable_meta)
+            else:
+                return self.render("mobile/login.html", r_data=self.eg_hosttable_meta)
         else:
-            self.render("login.html", r_data=self.eg_hosttable_meta)
+            if self.eg_hosttable_prefix == 1006:
+                return self.render('cdi_zaossa/login.html', r_data=self.eg_hosttable_meta)
+            else:
+                return self.render("login.html", r_data=self.eg_hosttable_meta)
 
 
 class Signup(BaseHandler):
@@ -133,11 +139,15 @@ class HomePage(BaseHandler):
         if self.isMobile():
             if self.eg_hosttable_prefix == 369:
                 return self.render('cdi_iprep/mobile/homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
+            elif self.eg_hosttable_prefix == 1006:
+                return self.render('cdi_zaossa/mobile/homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
             else:
                 return self.render('mobile/homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
         else:
             if self.eg_hosttable_prefix == 369:
                 return self.render('cdi_iprep/homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
+            elif self.eg_hosttable_prefix == 1006:
+                return self.render('cdi_zaossa/homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
             else:
                 return self.render('homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
 
@@ -274,11 +284,15 @@ class ECatalog_L2Single(BaseHandler):
         if self.isMobile():
             if self.eg_hosttable_prefix == 369:
                 self.render('cdi_iprep/mobile/ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
+            elif self.eg_hosttable_prefix == 1006:
+                self.render('cdi_zaossa/mobile/ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
             else:
                 self.render('mobile/ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
         else:
             if self.eg_hosttable_prefix == 369:
                 self.render('cdi_iprep/ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
+            elif self.eg_hosttable_prefix == 1006:
+                self.render('cdi_zaossa/ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
             else:
                 self.render('ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
 

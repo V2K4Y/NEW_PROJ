@@ -2049,7 +2049,7 @@ class TaxonomyCreateL5(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT sec_timing_enabled, optional_sec_enabled, min_max_non_comp, duration, lang_supported, section_configuration
+                    SELECT sec_timing_enabled, optional_sec_enabled, optional_que_in_sec_enabled, min_max_non_comp, duration, lang_supported, section_configuration
                     FROM eg_topic_wise_test_configuration_blue_print
                     WHERE ID = $1;
                     '''
@@ -2061,6 +2061,7 @@ class TaxonomyCreateL5(BaseHandler):
                     'duration': db_result_test_config_data['duration'],
                     'sec_timing': db_result_test_config_data['sec_timing_enabled'],
                     'optional_sec': db_result_test_config_data['optional_sec_enabled'],
+                    'optional_que_in_sec': db_result_test_config_data['optional_que_in_sec_enabled'],
                     'min_max_non_comp': db_result_test_config_data['min_max_non_comp'],
                     'sections': db_result_test_config_data['section_configuration']
                 }
@@ -2176,6 +2177,7 @@ class TaxonomyCreateL5(BaseHandler):
             test_duration = int(self.get_body_argument('duration'))
             enable_sec_timing = self.get_body_argument('enable_sec_timing', None) == "1"
             enable_optional_sec = self.get_body_argument('enable_optional_sec', None) == "1"
+            optional_que_in_sec = self.get_body_argument('optional_que_in_sec', None) == '1'
             # We save all form arguments sent in request and delete mode key from it, and add que_dist_data_json so that DynamicTestCreation can handle the request.
             body_arguments = dict((key, value[0].decode("utf-8")) for key, value in self.request.arguments.items())
             body_arguments['lang_supported'] = list(map(str, lang_supported))
@@ -2220,6 +2222,7 @@ class TaxonomyCreateL5(BaseHandler):
             section_wise_que_dist_data_json = dict()          # Organize dictionary with section count, l5, section, and question ids to forward to DynamicTestCreation
             sect_index = 0
             section_configuration = dict()
+            tag_ids_section_wise = dict()
             while True:
                 tag_ids_in_section = self.get_body_arguments('tag_ids_in_section_%s' % (sect_index))
                 selected_levels_in_section = self.get_body_arguments('selected_levels_in_section_%s' % (sect_index))
@@ -2265,6 +2268,12 @@ class TaxonomyCreateL5(BaseHandler):
                     sec_time = int(self.get_body_argument('sec_time_%s' % (sect_index)))
                     section_configuration[sect_index]['sec_time'] = sec_time
 
+                if optional_que_in_sec:
+                    allowed_optional_question = self.get_body_argument('toggle_optional_que_in_sec_%s' % sect_index, None) == '1' if optional_que_in_sec else None
+                    mx_que_attempt = int(self.get_body_argument('mx_que_attempt_%s' % sect_index)) if allowed_optional_question else None
+                    if mx_que_attempt is not None:
+                        section_configuration[sect_index]['mx_que_attempt'] = mx_que_attempt
+
                 if enable_optional_sec:
                     non_compulsory = self.get_body_argument('non_compulsory_%s' % (sect_index), None) == "1"
                     section_configuration[sect_index]['non_compulsory'] = non_compulsory
@@ -2279,7 +2288,7 @@ class TaxonomyCreateL5(BaseHandler):
 
 
                 temp_que_dist_data_json = dict()     #temporary dictionary used to add data to section_wise_que_dist_data_json
-
+                tag_ids_selected_in_curr_sect_index = []
                 for tag_number in tag_ids_in_section:
                     que_template_list = list(map(int, self.get_body_arguments('que_template_%s_%s' % (sect_index, tag_number))))
                     total_options_allowed = self.get_body_argument('total_option_%s_%s' % (sect_index, tag_number), None)
@@ -2290,6 +2299,7 @@ class TaxonomyCreateL5(BaseHandler):
                     body_arguments['mark_pos_%s' % (sect_index)].append(pos_marks)
                     body_arguments['mark_neg_%s' % (sect_index)].append(neg_marks)
                     que_tag = int(self.get_body_argument('que_tags_%s_%s' % (sect_index, tag_number)))
+                    tag_ids_selected_in_curr_sect_index.append(que_tag)
                     difficulty_level = self.get_body_argument('que_difficulty_%s_%s' % (sect_index, tag_number))
                     difficulty_level = int(difficulty_level) if difficulty_level.isdigit() else difficulty_level
                     required_questions = int(self.get_body_argument('que_required_%s_%s' % (sect_index, tag_number)))
@@ -2320,6 +2330,7 @@ class TaxonomyCreateL5(BaseHandler):
                                 }
                             row['qid'] = [[_, [pos_marks, neg_marks], row['pid'], que_tag] for _ in row['qid']]
                             temp_que_dist_data_json[row['l5_id']][row['sec_id']]['qid'].extend(row['qid'])
+                tag_ids_section_wise[sect_index] = tag_ids_selected_in_curr_sect_index
 
                 if mode == 'test_by_question_topic':
                     section_wise_que_dist_data_json[sect_index] = temp_que_dist_data_json
@@ -2333,11 +2344,11 @@ class TaxonomyCreateL5(BaseHandler):
                 async with connection.transaction():
                     # Update eg_tests
                     q = '''
-                        INSERT INTO eg_topic_wise_test_configuration_blue_print (user_id, l3_id, blueprint_name, section_configuration, sec_timing_enabled, optional_sec_enabled, min_max_non_comp, duration, lang_supported, auto_created)
-                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+                        INSERT INTO eg_topic_wise_test_configuration_blue_print (user_id, l3_id, blueprint_name, section_configuration, sec_timing_enabled, optional_sec_enabled, optional_que_in_sec_enabled, min_max_non_comp, duration, lang_supported, auto_created)
+                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
                         RETURNING ID;
                         '''
-                    blueprint_id = await connection.fetchval(q, self.current_user, L3_id, blueprint_name, section_configuration, enable_sec_timing, enable_optional_sec, min_max_non_comp, test_duration, escape.json_encode(lang_supported), auto_created)
+                    blueprint_id = await connection.fetchval(q, self.current_user, L3_id, blueprint_name, section_configuration, enable_sec_timing, enable_optional_sec, optional_que_in_sec, min_max_non_comp, test_duration, escape.json_encode(lang_supported), auto_created)
 
             if mode == 'create_blueprint':
                 if blueprint_id:
@@ -2345,6 +2356,7 @@ class TaxonomyCreateL5(BaseHandler):
                 else:
                     return self.write("<h1>Something went wrong while creating blueprint, please try again later.</h1>")
             elif mode == 'test_by_question_topic':
+                body_arguments['tag_ids_section_wise'] = escape.json_encode(tag_ids_section_wise)
                 body_arguments['que_dist_data_json'] = escape.json_encode(section_wise_que_dist_data_json)
                 dynamic_test_creation_url = "%s/wl_admin/content/dynamic_test_creation?action=test_create&test_mode=que_topic_test" % self.eg_hosttable_meta['fqdn']
                 cookie = {"eg_user": self.get_cookie("eg_user")}
@@ -3019,7 +3031,9 @@ class DynamicTestCreation(BaseHandler):
             que_dist_data_json = escape.json_decode(self.get_body_argument('que_dist_data_json'))
             l5_id = self.get_body_argument('l5_id', None)
             que_l5_id_list = list()
+            tag_ids_section_wise = dict()
             if test_mode == "que_topic_test":
+                tag_ids_section_wise = escape.json_decode(self.get_body_argument('tag_ids_section_wise'))
                 for _ in que_dist_data_json:
                     que_l5_id_list.extend(que_dist_data_json[_].keys())
                 que_l5_id_list = list(map(int, set(que_l5_id_list)))
@@ -3384,7 +3398,7 @@ class DynamicTestCreation(BaseHandler):
                         # Copy questions from original references to destination
                         restructured_que_dist_data_json = restructuredQueDistDataJsonForTopicWise(que_dist_data_json)
                         for sect_count in restructured_que_dist_data_json:
-                            for que_tag_id in restructured_que_dist_data_json[sect_count]:
+                            for que_tag_id in tag_ids_section_wise[sect_count]:
                                 for origin_l5_id, sec_distribution in restructured_que_dist_data_json[sect_count][que_tag_id].items():
                                     test_has_passages, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list, prev_group_code, test_has_sol_passages, src_sec_old_pid_new_pid_mapping, src_sec_old_spid_new_spid_mapping = copyQuestionFromOriginalReferenceToDestination(origin_l5_id, sec_distribution, test_has_passages, prev_group_code, l2_tag_duplication_list, ques_tag_duplication_list, qp_qc_duplication_list, question_source_location_list, test_has_sol_passages, src_sec_old_pid_new_pid_mapping, src_sec_old_spid_new_spid_mapping)
                     else:
@@ -3459,8 +3473,11 @@ class DynamicTestCreation(BaseHandler):
                             dist_question_count += 1
                             dist_pos_count += 1
                             dist_neg_count += 1
-
-                        sec_handle['max_marks'] = round(sec_handle['max_marks'], 2)
+                        mx_que_attempt_in_sec = sec.get('mx_que_attempt')
+                        if mx_que_attempt_in_sec:
+                            mx_mark_for_optional_questions_section_enabled_sec = mx_que_attempt_in_sec * sec_handle['slug_pos'][0]
+                            sec_handle['max_marks'] = mx_mark_for_optional_questions_section_enabled_sec
+                            sec_handle['mx_que_attempt'] = mx_que_attempt_in_sec
                         new_l5_ds['sect_data'][sec['sec_id']] = sec_handle
 
                     # Update database
@@ -5227,6 +5244,8 @@ class ajaxClassroomCreateUser(BaseHandler):
             # Below are custom fields requested by a client
             user_branch = self.get_body_argument('user_branch', None)
             user_school_college = self.get_body_argument('user_school_college', None)
+            if user_school_college and user_school_college.lower() == 'other':
+                user_school_college = await self.sanitize_input(self.get_body_argument('custom_college_name'))
             user_course = self.get_body_argument('user_course', None)
             user_meta_key_value_pair = {
                 'city': city,
@@ -6190,12 +6209,20 @@ class ajaxUpdateSiteInfo(BaseHandler):
         elif self.get_argument('sms_service_info', None) is not None:
             allowed_non_file_keys = SETTINGS_META_KEYS['site_info']['card_7']
         elif self.get_argument('get_allowed_msg_templates', None) is not None:
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id = $1 AND meta_key = $2;"
+                sms_cred_and_templates = await connection.fetchval(q, self.eg_hosttable_prefix, 'sms_cred_and_templates')
+            name_brand_for_otp_template = self.eg_hosttable_meta['name_brand']
+            if sms_cred_and_templates:
+                ds_sms_cred_and_templates = escape.json_decode(sms_cred_and_templates)
+                if ds_sms_cred_and_templates.get('is_unregistered'):
+                    name_brand_for_otp_template = ds_sms_cred_and_templates['registered_name']
             template_ds = getSmsTemplates(self.eg_hosttable_prefix==self.settings['whitelabel_priviledge_client_id'])
             for temp_id in template_ds:
                 if temp_id == 1:
-                    template_ds[temp_id] = template_ds[temp_id] % (self.eg_hosttable_meta['name_brand'], "{'#var#'}")
+                    template_ds[temp_id] = template_ds[temp_id] % (name_brand_for_otp_template, "{'#var#'}")
                 elif temp_id == 2:
-                    template_ds[temp_id] = template_ds[temp_id] % (self.eg_hosttable_meta['name_brand'], "{'#var#'}", self.eg_hosttable_meta['fqdn'])
+                    template_ds[temp_id] = template_ds[temp_id] % (name_brand_for_otp_template, "{'#var#'}", self.eg_hosttable_meta['fqdn'])
                 elif temp_id == 3:
                     template_ds[temp_id] = template_ds[temp_id] % (self.eg_hosttable_meta['name_brand'], "{'#var#'}")
 
@@ -7611,13 +7638,13 @@ class ContentAllTest(BaseHandler):
             return self.write_api_response("", True, "QC Passed Successfully")
 
 
-class RenameCategories(BaseHandler):
+class EditCategories(BaseHandler):
     @userLevel5
     async def get(self):
         action = self.get_argument('action', None)
 
         if action is None:
-            return self.render("wl_admin/content/rename_categories.html", rdata=self.eg_hosttable_meta)
+            return self.render("wl_admin/content/edit_categories.html", rdata=self.eg_hosttable_meta)
 
         elif action == 'populate_l3_l4':
             level = self.get_argument('level')
@@ -7666,7 +7693,7 @@ class RenameCategories(BaseHandler):
 
     @userLevel5
     async def post(self):
-        rename_level_id = self.get_argument('rename_level_id', None)
+        rename_level_id = int(self.get_argument('rename_level_id'))
         new_name = self.get_argument('new_name')
         selected_level = self.get_argument('selected_level')
         if selected_level in ('L3', 'L4'):
@@ -7685,14 +7712,34 @@ class RenameCategories(BaseHandler):
             else:
                 table_requirements = ("eg_%s_exam_subscription" % self.eg_hosttable_prefix, "exam_name")
 
+        level_thumbnail = self.request.files.get("level_thumbnail")
+        new_level_thumbnail_url = None
+        if level_thumbnail is not None:
+            new_level_thumbnail_url = saveImageFileUsingFileHandle('l2_exam_images', self.eg_hosttable_prefix, level_thumbnail[0])
+
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
+                if new_level_thumbnail_url is not None:
+                    if selected_level in ['L0', 'L1', 'L2']:
+                        q = '''
+                            UPDATE %s
+                            SET image_url = $1
+                            WHERE ID = $2 RETURNING (
+                                SELECT image_url FROM %s WHERE ID = $2
+                            );
+                            ''' % (table_requirements[0], table_requirements[0])
+                        old_image_url = await connection.fetchval(q, new_level_thumbnail_url, rename_level_id)
+                        if old_image_url is not None:
+                            # This may happen when the user adds image to an existing image
+                            old_image_url = old_image_url.lstrip("/")   # Remove the starting slash in image path
+                            os.remove(old_image_url)
                 # Uniqueness check
                 q = "SELECT COUNT(1) FROM %s WHERE %s = $1 AND ID = $2;" % (table_requirements[0], table_requirements[1])
                 count = await connection.fetchval(q, new_name, int(rename_level_id))
                 self.settings['log'].info(" ## DB_CALL: Uniqueness check for Level name: %s" % new_name)
-                if count > 0:
+                if count > 0 and new_level_thumbnail_url is None:
                     return self.write_api_response("", False, msg="Name Already Exists")
+
                 # If unique then update
                 if selected_level == 'L5':
                     if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
@@ -7706,11 +7753,11 @@ class RenameCategories(BaseHandler):
                     await connection.execute(q, int(rename_level_id), new_name)
                 else:
                     q = "UPDATE %s SET %s = $1 WHERE ID = $2;"  % (table_requirements[0], table_requirements[1])
-                    await connection.execute(q, new_name, int(rename_level_id))
+                    await connection.execute(q, new_name, rename_level_id)
 
             await createMenuJson(self.settings['pool'], self.eg_hosttable_prefix)
             await lazyUpdateClientJSONFiles(self.settings['pool'], self.eg_hosttable_prefix)    # Added to update name in packages data
-        return self.write_api_response("", True, msg="Renamed Successfully")
+        return self.write_api_response("", True, msg="Updated Successfully")
 
 class DeleteQuestion(BaseHandler):
     @userLevel7
@@ -7973,11 +8020,22 @@ class CouponsStatus(BaseHandler):
                     ORDER BY CG.group_name, CG.validity;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 insight = await connection.fetch(q)
+                q = '''
+                    SELECT COUNT(coupongroup_id) AS active_count
+                    FROM eg_%s_coupons
+                    WHERE activation_count < total_issueable AND expiry_date > now() AT TIME ZONE 'UTC' AND coupon_type = 7
+                    ''' % self.eg_hosttable_prefix
+                live_class_course_coupons_count = await connection.fetchval(q)
                 self.settings['log'].info(" ## DB_CALL: Gathering coupon insights")
-            data = [(ins['id'], ins['group_name'], ins['total_issued'], ins['active_count'], ins['activation_code_only'],
-                     ins['level_applicable'], ins['validity'])
-                    for ins in insight]
-            self.write_api_response(data)
+            response_ds = {
+                'testseries_coupon': [
+                    (ins['id'], ins['group_name'], ins['total_issued'], ins['active_count'], ins['activation_code_only'], ins['level_applicable'], ins['validity'])
+                    for ins in insight
+                ]
+            }
+            if live_class_course_coupons_count:
+                response_ds['live_class_course_coupons_count'] = live_class_course_coupons_count
+            self.write_api_response(response_ds)
 
         elif action == "get_alloted_coupon_data":
             coupon_group_id = int(self.get_argument('coupon_group_id'))
@@ -8243,16 +8301,36 @@ class ajaxAllotActivationKey(BaseHandler):
                 return self.write_api_response(response_data)
             return self.write_api_response('', False, 'Invalid credential or no package with activation code is alloted to user')
 
+        elif action == "get_available_live_class_courses":
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT ID, course_name FROM eg_live_class_courses
+                    WHERE active AND origin_wl_id = $1
+                    ORDER BY course_name;
+                    '''
+                db_result_live_class_courses = await connection.fetch(q, self.eg_hosttable_prefix)
+            if db_result_live_class_courses is not None:
+                response_data = [[_['id'], _['course_name']] for _ in db_result_live_class_courses]
+                return self.write_api_response(response_data)
+            return self.write_api_response("", False, "No active course is available")
+
     @userLevel5
     async def post(self):
         # This will initiate coupon code activation on the selected student
         action = self.get_argument('action', None)
 
+
         if action == 'allot_coupon':
-            coupongroup_id = int(self.get_body_argument("coupongroup_id"))
             user_id = int(self.get_body_argument("user_id"))
-            pack_id = int(self.get_body_argument("pack_id"))
-            status = await allotActivationKeyFunc(self, user_id, coupongroup_id, pack_id)
+            coupon_for_live_class = self.get_body_argument('coupon_for_live_class') == 'true'
+            if coupon_for_live_class:
+                live_class_course_id = int(self.get_body_argument("live_class_course_id"))
+                status = await allotActivationKeyFunc(self, user_id, live_class_course_id=live_class_course_id)
+            else:
+                pack_id = int(self.get_body_argument("pack_id"))
+                coupongroup_id = int(self.get_body_argument("coupongroup_id"))
+                status = await allotActivationKeyFunc(self, user_id, coupongroup_id=coupongroup_id, pack_id=pack_id)
+
             if status:
                 return self.write_api_response(True)
             else:
@@ -8586,21 +8664,26 @@ class SignupsAnalytics(BaseHandler):
             offset = (page_no - 1) * page_max_row
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT L0.exam_name AS L0_name, L1.exam_name AS L1_name, L2.exam_name AS L2_name, L3.section_name AS L3_name, L4.section_name AS L4_name,
+                    SELECT COALESCE(LL0.exam_name, L0.exam_name) AS L0_name, COALESCE(LL1.exam_name, L1.exam_name) AS L1_name, COALESCE(LL2.exam_name, L2.exam_name) AS L2_name, COALESCE(LL3.section_name, L3.section_name) AS L3_name, COALESCE(LL4.section_name, L4.section_name) AS L4_name,
                            COALESCE(LL5.test_name, L5.test_name) AS test_name, UR.marks_scored::FLOAT, UR.date_submitted::TEXT, UR.id, UR.user_id, UR.test_id, COUNT(1) OVER() AS total_row_count, MAX(ER.marks_scored)::FLOAT AS topper_score
                     FROM eg_%s_user_report AS UR
                     LEFT JOIN eg_tests AS L5 ON L5.id = UR.test_id
                     LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
                     LEFT JOIN eg_%s_ranker AS ER ON ER.test_id = L5.ID
                     INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
+                    INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
                     INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
+                    INNER JOIN eg_%s_section_subscription AS LL3 ON LL3.ID = L3.ID
                     INNER JOIN eg_exams AS L2 ON L2.ID = L3.exam_id
+                    INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                     INNER JOIN eg_exams AS L1 ON L1.ID = L2.parent_id
+                    INNER JOIN eg_%s_exam_subscription AS LL1 ON LL1.ID = L1.ID
                     INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
+                    INNER JOIN eg_%s_exam_subscription AS LL0 ON LL0.ID = L0.ID
                     WHERE UR.user_id = $1
-                    GROUP BY UR.ID, L5.ID, LL5.ID, L0.ID, L1.ID, L2.ID, L3.ID, L4.ID
+                    GROUP BY UR.ID, L5.ID, LL5.ID, L0.ID, L1.ID, L2.ID, L3.ID, L4.ID, LL0.exam_name, LL1.exam_name, LL2.exam_name, LL3.section_name, LL4.section_name
                     ORDER BY UR.date_submitted DESC LIMIT %s OFFSET $2;
-                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, page_max_row)
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, page_max_row)
                 res = await connection.fetch(q, user_id, offset)
             response_ds = dict()
             response_ds['paged_results'] = [[_['test_name'], _['marks_scored'], _['topper_score'], _['date_submitted'], _['id'], _['user_id'], _['l0_name'], _['l1_name'], _['l2_name'], _['l3_name'], _['l4_name']] for _ in res]

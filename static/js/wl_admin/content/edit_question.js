@@ -60,7 +60,7 @@ function load_body() {
         $('.answer').html("");
         console.log("already_trumbowyg");
     } else {
-        init_trumbowyg(['#editable-passage', '#editable-question', '#editable-explanation', '#editable-explanation-passage']);
+        init_trumbowyg(['#editable-passage', '#editable-question', '#editable-explanation', '#editable-explanation-passage'], {'enable_fullscreen_option':true});
     }
 
     var hidden_q_obj = $('#hidden_q_no').length;

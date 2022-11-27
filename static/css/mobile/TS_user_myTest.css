@@ -99,6 +99,17 @@
     border: none;
     margin: 0px 0px 20px 0;
 }
+.image_center{
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 10px;
+  background: rgba(247, 247, 247, 0.95);
+  object-fit: contain;
+  object-position: 50% 50%;
+}
 .ts_MT_examTabs > li > a {
   padding: 5px 12px;
   margin-right: 14px;
@@ -172,6 +183,9 @@
 }
 .tsMt_examRight_p {
   text-align: center;
+}
+.tsMt_orderPriceRight_p {
+  text-align: end;
 }
 .tsMt_lang span {
   display: inline-block;
@@ -920,16 +934,15 @@ margin: 0 0 10px 0;
 }
 .ts_MTpkg_table {
   width: 100%;
-  font-family: 'Open Sans', sans-serif;
 }
 .ts_MTpkg_table > tbody > tr > td {
-  padding: 4px 0;
+  padding: 6px 0;
   font-size: 14px;
   word-break: break-all;
 }
 .ts_MTpkg_table {
   width: 100%;
-  font-family: 'Open Sans', sans-serif;
+  font-family: 'Roboto', sans-serif;
   margin: 10px 0 0 0;
 }
 .pkgPrint_btn {
@@ -1678,9 +1691,6 @@ margin: 0 0 10px 0;
 }
 .tsMt_tags {
   margin: 0 0 2px 0;
-}
-.ts_MTpkg_table > tbody > tr > td {
-  width: 44%;
 }
 .Tmt_bottomFixed {
   position: fixed;

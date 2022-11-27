@@ -20,7 +20,7 @@ from settings import (broadcastUpdate, externalServices,
 
 from . import services
 from .base import (BaseHandler, adminauthenticated, privdomainauthenticated,
-                   userLevel5, userLevel6, userLevel8, userLevel7, techTeam, salesTeam, customerSupport, contentTeam)
+                   userLevel5, userLevel6, userLevel8, userLevel7, techTeam, salesTeam, customerSupport, contentTeam, techManager)
 
 
 # Function to send Password to registered Mobile Number
@@ -1323,12 +1323,12 @@ class TaxonomyDeleteL3L4(BaseHandler):
 
 class AddLanguageToL5(BaseHandler):
     @privdomainauthenticated
-    @techTeam
+    @techManager
     async def get(self):
         return self.render('admin/taxonomy/add_language_L5.html')
     
     @privdomainauthenticated
-    @techTeam
+    @techManager
     async def post(self):
         l5_id = self.get_body_argument('L5')
         target_lang_code = self.get_body_argument('lang_code')
@@ -2355,17 +2355,22 @@ class ajaxToggleFeature(BaseHandler):
                 async with connection.transaction():
                     if not feature_current_status:
                         add_client_feature_values = [[wc_id, feature_name, feature_value]]
-                        if feature_name == 'ft_allow_live_classes':
+                        demo_portal_wl_ids = [143, 445, 684, 685]     # List of demo portal IDs
+                        # Checking for demo portal to prevent it from using paid pool accounts.
+                        if feature_name == 'ft_allow_live_classes' and wc_id not in demo_portal_wl_ids:
                             add_client_feature_values.append([wc_id, 'ft_paid_zoom_account_live_class', os.getenv('MAX_ALLOWED_MEMBERS_POOL_ACCOUNT')])
                         q = 'INSERT INTO eg_whitelabel_client_features (client_id, meta_key, meta_value) VALUES ($1, $2, $3);'
                         await connection.executemany(q, add_client_feature_values)
                     else:
                         remove_client_feature_values = [[wc_id, feature_name]]
                         if feature_name == 'pg_no_paytm':
-                            q = "SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key=$2;"
-                            check_t_plus_two_status = await connection.fetchval(q, wc_id, "ft_allow_runtime_revenue_sharing") == 1
-                            if check_t_plus_two_status:
-                                return self.write_api_response("", False, "Paytm pay feature can't be enabled.\nPlease disable T+2 for the client and try again")
+                            q = "SELECT meta_key FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);"
+                            db_result_client_feature = await connection.fetch(q, wc_id, ["ft_allow_runtime_revenue_sharing", "ft_allow_international_currency"])
+                            for row in db_result_client_feature:
+                                if row['meta_key'] == 'ft_allow_runtime_revenue_sharing':
+                                    return self.write_api_response("", False, "Paytm pay feature can't be enabled.\nPlease disable T+2 for the client and try again")
+                                if row['meta_key'] == 'ft_allow_international_currency':
+                                    return self.write_api_response("", False, "Paytm pay feature can't be enabled.\nInternational currency is enabled for the client")
                         elif feature_name == 'ft_allow_live_classes':
                             remove_client_feature_values.append([wc_id, 'ft_paid_zoom_account_live_class'])
                         q = "DELETE FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
@@ -3486,12 +3491,12 @@ class UpdateUserAccessLevel(BaseHandler):
     This handler is responsible for user's access level changes
     '''
     @privdomainauthenticated
-    @techTeam
+    @techManager
     async def get(self):
         return self.render('admin/update_user_access_level.html')
 
     @privdomainauthenticated
-    @techTeam
+    @techManager
     async def post(self):
         origin_wl_id = int(self.get_body_argument('wl_client_id'))
         user_email = await self.sanitize_input(self.get_body_argument('user_email'))
@@ -3518,13 +3523,13 @@ class UpdateUserAccessLevel(BaseHandler):
 
 class SwitchPackageRefundPayment(BaseHandler):
     @privdomainauthenticated
-    @techTeam
+    @techManager
     async def get(self):
         action = self.get_argument('action', None)
         return self.render('admin/switch_package_refund_transaction.html', action=action)
 
     @privdomainauthenticated
-    @techTeam
+    @techManager
     async def post(self):
         action = self.get_argument('action', None)
 
@@ -3877,12 +3882,12 @@ class UpdateTestAnswer(BaseHandler):
 
 class FixPassageOrderSign(BaseHandler):
     @privdomainauthenticated
-    @techTeam
+    @techManager
     def get(self):
         return self.render("admin/fix_passage_order_sign.html")
 
     @privdomainauthenticated
-    @techTeam
+    @techManager
     async def post(self):
         l5_id = int(self.get_body_argument('l5_id'))
         
@@ -4119,6 +4124,18 @@ class GlobalTagging(BaseHandler):
         SUPPORTED_LANG_IN_GLOBAL_TAG_ARTICLE = [1, 2]   # This variable contains the language code that are supported in global tag article.
 
         if action == 'save_global_tags':
+            '''
+            Allowed users to save the global tags.
+            1       :   Shashwat Vikram
+            901     :   Kshitij Srivastava
+            1436    :   Shubham Shukla
+            124663  :   Atif Zaheer Khan
+            685215  :   Sanjeev Pandey
+            '''
+
+            if self.current_user not in [1, 901, 124663, 685215, 1436]:
+                return self.write_api_response("", False, "You are not allowed to add global tags.")
+
             tags_list = escape.json_decode(self.get_body_argument('tags'))
             passage_required_in_question = True if self.get_body_argument('passage_required_in_question', None) == '1' else None
             update_data = [tag.strip() for tag in tags_list]

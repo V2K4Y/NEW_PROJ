@@ -41,7 +41,11 @@
 			"enabled_testyourstats": $scope.hostName === "testyourstats.in",
 			"enabled_questofeducation": $scope.hostName === "questofeducation.com",
 			"enabled_fleamartedutest": $scope.hostName === "fleamartedutest.com",
-			"enabled_we4uindia": $scope.hostName === "we4uindia.com"
+			"enabled_we4uindia": $scope.hostName === "we4uindia.com",
+			"enabled_ceqt": $scope.hostName === "ceqt.in",
+			"enabled_acadole": $scope.hostName === "acadole.com",
+			"enabled_thegenius": $scope.hostName === "thegenius.co.in",
+			"enabled_skillio": $scope.hostName === "skillio.online"
 		}		
 
 		$scope.load = function() {
@@ -183,6 +187,19 @@
 				}
 				signup_data.custom_fields = custom_fields_data;
 			}
+			if ($scope.client_configurations.enabled_ceqt) {
+				custom_fields_data = {
+					school_college_name: $scope.school_college_name
+				};
+				signup_data.custom_fields = custom_fields_data;
+			}
+			if ($scope.client_configurations.enabled_acadole) {
+				custom_fields_data = {
+					partner_code: $scope.partner_code,
+					promoter_code: $scope.promoter_code
+				};
+				signup_data.custom_fields = custom_fields_data
+			}
 			if ($scope.referrer_code){
 				custom_fields_data = {
 					referrer_code: $scope.referrer_code
@@ -207,6 +224,14 @@
 					city: $("select[name=city] option:selected").text(),
 					state: $("select[name=state] option:selected").text()
 				}
+				signup_data.custom_fields = custom_fields_data;
+			}
+			if ($scope.client_configurations.enabled_thegenius){
+				custom_fields_data = {
+					district: $("#district_name option:selected").text(),
+					state: $("#state_name option:selected").text(),
+					pincode: $scope.pincode
+				};
 				signup_data.custom_fields = custom_fields_data;
 			}
 			if($scope.client_configurations.enabled_educompusoft) {
@@ -268,6 +293,15 @@
 					city: $("select[name=city] option:selected").text(),
 					qualification: $scope.qualification,
 					adhaar_or_pan: $scope.adhaar_or_pan
+				};
+				signup_data.custom_fields = custom_fields_data;
+			}
+			if ($scope.client_configurations.enabled_skillio) {
+				custom_fields_data = {
+					school_college_name: $scope.school_college_name,
+					branch : $scope.branch,
+					state : $("#state_name option:selected").text(),
+					pincode : $scope.pincode
 				};
 				signup_data.custom_fields = custom_fields_data;
 			}
@@ -586,8 +620,8 @@
             let url = '/signup?action=get_login_singup_features';
             $.get(url, function(response) {
 				if (response.status) {
-                    response_data = JSON.parse(response.result.data.tag_line);
-					$scope.enabled_sms_provider = response.result.data['enabled_sms_provider']
+                    response_data = response.result.data.tag_line ? JSON.parse(response.result.data.tag_line) : {};
+					$scope.enabled_sms_provider = response.result.data['enabled_sms_provider'];
                     if ('heading_1' in response_data){
                         $('#heading_1').html(response_data['heading_1']);
                     } else {

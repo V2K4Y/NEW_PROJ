@@ -10,7 +10,7 @@ const images = importAll(require.context('../../../assets', false, /\.(png|jpe?g
 const ScrollerSolution = (props) => {
     const SCROLLER_SOLUTION_FLAGS = [
         { image: images['scroller1.png'].default, heading: "Tech + Content + Support 24x7", content: props.content_1 },
-        { image: images['scroller2.png'].default, heading: "Conduct Online Tests & LIVE Classes", content: "Gibbon’s user-friendly interface makes it simple for you to conduct Online Tests, LIVE Classes & much more." },
+        { image: images['scroller2.png'].default, heading: "Conduct Online Tests & Classes", content: "Gibbon’s user-friendly interface makes it simple for you to conduct Online Tests, LIVE Classes & much more." },
         { image: images['scroller3.png'].default, heading: "LIVE Proctoring Examination ", content: props.content_3, },
         { image: images['scroller4.png'].default, heading: "Record LIVE Classes", content: "Give your students a ‘watch - later’ feature & record LIVE Classes for multiple viewings." },
         { image: images[props.image_5].default, heading: props.heading_5, content: props.content_5 },

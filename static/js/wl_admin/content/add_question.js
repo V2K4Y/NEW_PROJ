@@ -194,7 +194,7 @@ function addAnotherOption() {
         </div>`;
 
     $('.card_002 .option:eq(0)').append(html);                                      // Initialize textarea with trumbowyg
-    $(`#editable-option${newOptionID}`).trumbowyg(createOption(`#editable-option${newOptionID}`));            // Update answer dropdown
+    init_trumbowyg([`#editable-option${newOptionID}`]);            // Update answer dropdown
     $('.card_002 .answer select').append(`<option value="${existingOptionsLength}">OPTION ${existingOptionsLength+1}</option>`);
     $('#answer').prop("selectedIndex",-1)
     if (existingOptionsLength >= 7) {
@@ -319,7 +319,7 @@ function add_template_3() {
     </div>`;
     $('#add_options').html("");
     $(".answer").html(html);
-    init_trumbowyg(['#editable-passage', '#editable-question', '#editable-explanation', '#editable-explanation-passage']);
+    init_trumbowyg(['#editable-passage', '#editable-question', '#editable-explanation', '#editable-explanation-passage'], {'enable_fullscreen_option':true});
     $('#add_another_option').hide();
 }
 
@@ -355,7 +355,7 @@ function add_template_4() {
             $('#max_ans').val($('#min_ans').val());
         }
     });
-    init_trumbowyg(['#editable-passage', '#editable-question', '#editable-explanation', '#editable-explanation-passage']);
+    init_trumbowyg(['#editable-passage', '#editable-question', '#editable-explanation', '#editable-explanation-passage'], {'enable_fullscreen_option':true});
     $('#add_another_option').hide();
 }
 
@@ -375,7 +375,7 @@ function add_template_5() {
     $('#add_options').html("");
     $(".answer").html(html);
     $(".answer").css({ "padding-left": "20%", "padding-right": "20%" });
-    init_trumbowyg(['#editable-passage', '#editable-question', '#editable-explanation', '#editable-explanation-passage', '#ans']);
+    init_trumbowyg(['#editable-passage', '#editable-question', '#editable-explanation', '#editable-explanation-passage', '#ans'], {'enable_fullscreen_option':true});
     $('#add_another_option').hide();
 }
 

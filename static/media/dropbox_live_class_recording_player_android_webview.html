@@ -75,6 +75,9 @@
 
     function getVideoPlayTimeForLaterResume() {
         // This function relevant for Android only at the moment, and serves as returning the current playtime of the video.
+        if(round2DecimalPlaces(player.currentTime) === 0) {
+            return -1;
+        }
         if (player.duration - player.currentTime > 4) {
             // When more then 4 seconds are left for video to end, only then we consider that its worth it to resume the video. 
             return round2DecimalPlaces(player.currentTime);

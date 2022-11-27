@@ -11,7 +11,7 @@ const DesktopSolutionV2 = () => {
     const desktop_solution_cards_content_v2 = [
         {
             image: images['scroller_v2_1.png'].default,
-            heading: "Tech + Content + Support, 24x7",
+            heading: "Tech + Content + Support 24x7",
             content: "Get Ready-made content for 1400+ exams with robust technology & dedicated support.",
         },
         {
@@ -26,7 +26,7 @@ const DesktopSolutionV2 = () => {
         },
         {
             image: images['scroller_v2_4.png'].default,
-            heading: <>{"Record Live"}<br />{"Classes"}</>,
+            heading: <>{"Record LIVE"}<br />{"Classes"}</>,
             content: "Give your students a ‘watch - later’ feature & record LIVE Classes for multiple viewings."
         },
         {

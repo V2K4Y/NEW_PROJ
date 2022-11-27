@@ -532,9 +532,37 @@ def techTeam(method):
             # Check access level for the logged in user
             # 1         - Shashwat
             # 901       - Kshitij
-            # 1967132   - Amit
-            # 2341860   - Vaibhav
-            if self.current_user in [1, 901, 1967132, 2341860]:
+            # 3912005   - Sandip
+            if self.current_user in [1, 901, 3912005]:
+                return method(self, *args, **kwargs)
+            raise HTTPError(403, "Not admin authenticated")
+    return wrapper
+
+
+def techManager(method):
+    '''
+    We are defining custome handlers for people for specific jobs as the current authentication methods cannot 
+    allow single person role access without creating a new level for it. And we are currently short of levels.
+    '''
+    @functools.wraps(method)
+    def wrapper(self, *args, **kwargs):
+        if not self.current_user:
+            # If user is not logged in, redirect to login page
+            url = self.settings['login_url']
+            if "?" not in url:
+                if urllib.parse.urlsplit(url).scheme:
+                    # if login url is absolute, make next absolute too
+                    next_url = self.request.full_url()
+                else:
+                    assert self.request.uri is not None
+                    next_url = self.request.uri
+                url += "?" + urlencode(dict(next=next_url))
+            self.redirect(url)
+        else:
+            # Check access level for the logged in user
+            # 1         - Shashwat
+            # 901       - Kshitij
+            if self.current_user in [1, 901]:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper
@@ -568,15 +596,13 @@ def salesTeam(method):
             # 2944592   - Dheerendra Mishra
             # 3067158   - Shweta Dwivedi
             # 3812513   - Anam Iqtidar
-            # 3956386   - Arpita Tripathi
             # 4055536   - Sahil Awasthi
             # 4130155   - Shivam Tiwari
             # 4239327   - Ritik Diwedi
             # 4382851   - Varsha Singh
-            # 4443250   - Vaibhav Mishra
             # 4466826   - Ananya Shukla
             # 4467345   - Sankalp Dwivedi
-            if self.current_user in [1, 120, 901, 1955, 41385, 2944592, 3067158, 3812513, 3956386, 4055536, 4130155, 4239327, 4382851, 4443250, 4466826, 4467345]:
+            if self.current_user in [1, 120, 901, 1955, 41385, 2944592, 3067158, 3812513, 4055536, 4130155, 4239327, 4382851, 4466826, 4467345]:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper
@@ -605,9 +631,8 @@ def customerSupport(method):
             # 1         - Shashwat
             # 901       - Kshitij
             # 1955      - Vipul Mishra
-            # 448481    - Nidhi Prajapati
             # 709975    - Mudassir Usman
-            if self.current_user in [1, 901, 1955, 448481, 709975]:
+            if self.current_user in [1, 901, 1955, 709975]:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper

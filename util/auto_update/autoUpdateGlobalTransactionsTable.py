@@ -28,7 +28,7 @@ async def updateTransactions(pool):
                     INSERT INTO all_wl_client_payment_transactions(
                         local_primary_key, origin_wl_id, sale_amount, date_created
                         )
-                        SELECT ID, $1, amount, date_created
+                        SELECT ID, $1, COALESCE(amount_received_in_inr, amount), date_created
                         FROM eg_%s_payment_transactions
                         WHERE ID NOT IN (
                             SELECT local_primary_key
@@ -58,7 +58,7 @@ async def updateRevenueEarning(pool):
 
             # Get only those rows for which the client earning is not calculated
             q = '''
-                SELECT WCPT.ID, PT.amount::FLOAT, PT.client_earning::FLOAT, PT.date_created, EP.pack_type AS ts_pack_type, EP.validity::TEXT
+                SELECT WCPT.ID, COALESCE(PT.amount_received_in_inr, PT.amount)::FLOAT AS amount, PT.client_earning::FLOAT, PT.date_created, EP.pack_type AS ts_pack_type, EP.validity::TEXT
                 FROM eg_%s_payment_transactions AS PT
                 LEFT JOIN eg_exam_packages AS EP ON EP.ID = PT.package_id
                 INNER JOIN all_wl_client_payment_transactions AS WCPT ON WCPT.local_primary_key = PT.ID

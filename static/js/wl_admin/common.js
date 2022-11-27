@@ -43,6 +43,9 @@ function updateFeaturesVisibilityInMenuBasedOnStatus() {
         } else {
             $('#erp_li').remove();
         }
+        $(document).ready(function () {
+            $('body').trigger('website_feature_loaded');
+        });
     }
 
     // Because features are not bound to change frequently, we cache its response in a cookie and only query server after 10 minutes.

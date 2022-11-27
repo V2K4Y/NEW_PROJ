@@ -4,11 +4,19 @@
 let editor;
 window.onload = renderMathEditorModalAndLatexModalAndCustomItems();
 
-function init_trumbowyg(t_elements, global_tagging_customized_option=false) {
+function init_trumbowyg(t_elements, custom_option={}) {
+    /*
+    Here we use custom_option to enable the options manually where we need.
+    Structure of custom_option:
+    {
+        enable_fullscreen_option: <boolean>,
+        global_tagging_customized_option: <boolean>
+    }
+    */
     initializeTrumbowygCleanPastePlugin();
     // initialize trumbowyg elements
     $.each(t_elements, function(_, elem_id) {
-        $(elem_id).trumbowyg(createOption(elem_id, global_tagging_customized_option));
+        $(elem_id).trumbowyg(createOption(elem_id, custom_option));
         $(elem_id).parent().parent().parent().fadeIn(1000);
     });
 }
@@ -27,7 +35,7 @@ function getBtn(id, tt) {
     }
 }
 
-function createOption(id, global_tagging_customized_option) {
+function createOption(id, custom_option) {
     let create_option = {
         btns: [
             ['strong', 'em', 'underline', '|'],
@@ -116,7 +124,10 @@ function createOption(id, global_tagging_customized_option) {
         }
     };
 
-    if (global_tagging_customized_option){
+    if (custom_option.enable_fullscreen_option === true){
+        create_option['btns'].push(['fullscreen']);
+    }
+    if (custom_option.global_tagging_customized_option === true){
         create_option['btns'].push(['customizeItems']);
         create_option['btnsDef']['customizeItems'] = {
             fn: function(obj) {

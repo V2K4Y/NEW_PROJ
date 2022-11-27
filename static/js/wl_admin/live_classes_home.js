@@ -10,12 +10,15 @@ let VIDEO_PLAYER_INSTANCE = null;
 let TEMP_DROPBOX_UPLOAD_CONFIG = null;
 let LANGUAGE_JSON = null;
 let LCCO_BASE_PRICE = 0;
+let INTERNATIONAL_CURRENCY = false;
 
 // Currently we have only allowed this domain selective sharing of URLs because it needs additional configuration at Web server level, which isn't automated till now.
 // Ideally this should be automated as well. With this feature we can directly open the course in Android app using the URLs.
 const ALLOW_COURSE_SHARE_URLS = location.host === 'thevyasa.com';
 
-window.onload = init;
+$('body').on('website_feature_loaded', function() {
+    init();
+});
 
 function init() {
     $.getJSON('/static/json/languages_map.json', function(json_data) {
@@ -32,6 +35,13 @@ function init() {
     if(SCREEN_WIDTH >= 768) {
         // We explicitly need to make the modal width 80% for WebView
         $("#modal_existing_classes_in_selected_course .modal-lg").css("max-width", "80%");
+    }
+    let features_cookie = getCookie('website_features_status');
+    if(features_cookie != null) {
+        let features_cookie_data = JSON.parse(decodeURIComponent(features_cookie));
+        if ('currency_symbol' in features_cookie_data) {
+            INTERNATIONAL_CURRENCY  = true;
+        }
     }
 }
 
@@ -237,6 +247,13 @@ function scheduleForLaterSubmitBtnHandler(btn_node, course_id, encoded_course_na
     let form_node = $("#card_live_classes form");
     if (!form_node[0].checkValidity()) {
         form_node.find(':submit').click();
+        return;
+    }
+    // Check to prevent user from scheduling the live class before current time.
+    let start_date = new Date($("input[name='schedule_date']").val());
+    let today_date = new Date();
+    if (start_date.getTime() < today_date.getTime()) {
+        alert("You can't schedule a live class for a time that has already passed.");
         return;
     }
 
@@ -502,6 +519,11 @@ function updateNextTaxonomyDropdownLevels(id_prefix, selected_level, selected_le
 }
 
 function showImagePreview(input_object) {
+    if(input_object.files[0].size >= 1024 * 1024) {
+        alert("Image size must be less than 1 MB.");
+        input_object.value = "";
+        return;
+    }
     // This function update the "preview_container" to show the uploaded image
     function getPreviewImageHTML(img_src) {
         let html = `
@@ -676,9 +698,9 @@ function updateExistingCoursesCard(page_id) {
         if (resp.status) {
             let html_pagiation = "", html_existing_courses = "";
             let json_data = resp.result.data;
-            LCCO_BASE_PRICE = json_data.lcco_base_price;
-            $("input[name='current_price']").attr("min", LCCO_BASE_PRICE)
-            $("input[name='original_price']").attr("min", LCCO_BASE_PRICE)
+            LCCO_BASE_PRICE = INTERNATIONAL_CURRENCY ? 1 : json_data.lcco_base_price;
+            $("input[name='current_price']").attr("min", LCCO_BASE_PRICE);
+            $("input[name='original_price']").attr("min", LCCO_BASE_PRICE);
             if (json_data['count'] > 0) {
                 html_existing_courses = getExistingCoursesHTML(json_data['courses_data'], json_data['max_row_per_page'], page_id);
                 html_pagiation = getPaginationHTML(json_data['count'], json_data['max_row_per_page'], page_id, "updateExistingCoursesCard");

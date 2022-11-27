@@ -1,16 +1,26 @@
 "use strict";
 
 let XHR = null;
-window.onload = init();
+let CURRENCY_SYMBOL = '₹';
+$('body').on('website_feature_loaded', function() {
+    init();
+});
 var BUNDLE_ID_INFO = null;
 var FT_ALLOW_PACKAGE_L5_TEST_LIMIT = false;
 
 function init() {
-    var url = "/static/json/package_bundle_info.json"
+    var url = "/static/json/package_bundle_info.json";
     $.getJSON(url, function(resp) {
         BUNDLE_ID_INFO = resp;
         getPackagesData();
-    })
+    });
+    let features_cookie = getCookie('website_features_status');
+    if(features_cookie != null) {
+        let features_cookie_data = JSON.parse(decodeURIComponent(features_cookie));
+        if ('currency_symbol' in features_cookie_data) {
+            CURRENCY_SYMBOL  = features_cookie_data['currency_symbol'];
+        }
+    }
 }
 
 function packageSearch(page_id){
@@ -43,6 +53,9 @@ function getPackagesData(page_id = 1, text=null) {
                 $(`#${node[1]} tbody`).append(getTableRow($(`#${node[1]} tbody tr`).length + 1, node));
             });
             $('[data-toggle="tooltip"]').tooltip();                 // Initialize tooltips in all the card elements
+            if (CURRENCY_SYMBOL !== '₹') {
+                $("input[name='pack_orig_price'], input[name='pack_curr_price']").attr('min', 1);
+            }
         }
         updatePaginationFooter(page_id, json_data['total_no_of_packages']);
         $('#search_card').fadeIn(500);
@@ -99,8 +112,8 @@ function getTableRow(idx, node) {
     <tr>
         <td>${idx}.</td>
         <td>${node[3]}</td>
-        <td>&#8377; ${node[4]}</td>
-        <td>&#8377; ${node[5]}</td>
+        <td>${CURRENCY_SYMBOL} ${node[4]}</td>
+        <td>${CURRENCY_SYMBOL} ${node[5]}</td>
         <td ${FT_ALLOW_PACKAGE_L5_TEST_LIMIT ? '':'style="display: none"'}>${node[7]}</td>
         <td style="min-width: 100px;">
             <form>
@@ -173,8 +186,8 @@ function updatePrice(obj) {
             // Generate Alert
             generateAlert(true, "Succesfully Updated");
             // Update the data in "tr" with what the user typed
-            tr_handle.find("td:eq(2)").html(`&#8377; ${new_l0_orig_price}`);
-            tr_handle.find("td:eq(3)").html(`&#8377; ${new_l0_curr_price}`);
+            tr_handle.find("td:eq(2)").html(`${CURRENCY_SYMBOL} ${new_l0_orig_price}`);
+            tr_handle.find("td:eq(3)").html(`${CURRENCY_SYMBOL} ${new_l0_curr_price}`);
             tr_handle.find("td:eq(4)").html(new_l5_nonfree_tests_allowed);
         },
         error: function (xhr, status, err) {

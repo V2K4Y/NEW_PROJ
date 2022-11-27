@@ -107,6 +107,7 @@ class Application(tornado.web.Application):
             (r"/api/v1/auth/loginsignup/fb/go/st2", handlers.api.LoginSignupGoogleFacebook_ST2),
             (r"/api/v1/auth/loginsignup/fb/go/st3", handlers.api.LoginSignupGoogleFacebook_ST3),
             (r"/api/v1/add_phone_no", handlers.api.UpdatePhoneWithWithoutVerifyOTP),
+            (r"/api/v1/add_email", handlers.api.UpdateEmailWithVerifyOTP),
             (r"/api/v1/auth/otp_login_signup", handlers.api.LoginSignUpWithWithoutOTPHandler),
             (r"/api/v1/auth/crypt_cbc_login", handlers.api.CryptCBCLogin),
             # API: Cart
@@ -161,7 +162,7 @@ class Application(tornado.web.Application):
             (r"/wl_admin/content/unsubscribe", handlers.wl_admin.ContentUnsubscribe),
             (r"/wl_admin/content/edit_test_properties", handlers.wl_admin.ContentEditTestProperties),
             (r"/wl_admin/content/all_test", handlers.wl_admin.ContentAllTest),
-            (r"/wl_admin/content/rename_categories", handlers.wl_admin.RenameCategories),
+            (r"/wl_admin/content/edit_categories", handlers.wl_admin.EditCategories),
             (r"/wl_admin/content/add_question", handlers.wl_admin.AddQuestion),
             (r"/wl_admin/content/delete_question", handlers.wl_admin.DeleteQuestion),
             (r"/wl_admin/content/add_categories", handlers.wl_admin.TaxonomyCreateL3L4),

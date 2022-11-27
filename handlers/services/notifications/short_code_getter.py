@@ -4,7 +4,7 @@ from .utils import (
     paymentGatewayTypeReadable
 )
 import json
-
+from tornado.web import escape
 ####################################### AUDIENCE SHORTCODES GETTER ###########################################
 
 async def AUD_USER_BY_user_id(connection, eg_hosttable_prefix, user_id):
@@ -161,14 +161,23 @@ async def EVE_PACK_PURCHASE_BY_payment_transaction_id(connection, eg_hosttable_p
         service_charge_gst = round(res['client_earning']*0.00295, 2)
         client_earning = round(res['client_earning'] - service_charge_gst, 2)
 
+    q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2;"
+    currency_id = await connection.fetchval(q, 'ft_allow_international_currency', eg_hosttable_prefix )
+    currency_symbol = '₹'
+    if currency_id:
+        q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = $1;"
+        supported_currency_json = await connection.fetchval(q, 'supported_currency_mapping')
+        supported_currency = escape.json_decode(supported_currency_json)
+        currency_symbol = supported_currency[currency_id]['symbol']
+    
     return {
         'pack_name': res['pack_name'],
         'pack_validity': "%s days" % res['validity'],
         'pack_description': convertJSONPackDescriptionTOHTML(res['pack_descr']),
-        'pack_curr_price': str(res['pack_curr_price']),
-        'pack_orig_price': str(res['pack_orig_price']),
-        'pack_final_amount_paid': str(res['amount']),
-        'pack_client_earning': str(client_earning),
+        'pack_curr_price': '%s %s' % (currency_symbol, res['pack_curr_price']),
+        'pack_orig_price': '%s %s' % (currency_symbol, res['pack_orig_price']),
+        'pack_final_amount_paid': '%s %s' % (currency_symbol, res['amount']),
+        'pack_client_earning': '%s %s' % (currency_symbol, client_earning),
         'l5_test_count': str(res['l5_test_count']),
         'purchase_datetime': datetime_Readable(datetime_UTC_ToLocal(res['date_created'])),
         'payment_gateway_type': paymentGatewayTypeReadable(res['gateway_type']),

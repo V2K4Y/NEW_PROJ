@@ -1,0 +1,220 @@
+(function() {
+    TestSeries.controller('loginCtrl', ['$scope', '$http', '$window', '$interval', '$timeout', function($scope, $http, $window, $interval, $timeout){
+        $scope.vernacularStaticTextContent = null;
+        $scope.enabled_mobile_otp = ["testseries.edugorilla.com", "mocktest247.com"].includes($scope.host_name);
+        $scope.load = function () {
+            $scope.loadder();
+        }
+        $scope.loadder = function () {
+            function delete_cookie(name) {
+                document.cookie = name +'=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
+            }
+            getVernacularTextContent(getLanguageCode())
+            $scope.logedin = $scope.fp = $scope.rot = $scope.rot_r = $scope.rot_v = $scope.sl = $scope.ph = 0;
+            $scope.timer = '(60)';
+            $scope.s = $scope.wrong_otp = '';
+            $scope.o_data = {};
+            var phone = 0;
+            var otp_data = '';
+            $scope.msg = '';
+            if ($scope.interval_count) {
+                $interval.cancel($scope.interval_count);
+            }
+            delete_cookie('gram_hatt_special_user');
+        }
+        // function to decode and get query argument in url based on key, if present
+        function getUrlArgument(arg) {
+            var vars = {};
+            var parts = window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function(m,key,value) {
+                vars[key] = value;
+            });
+            if (arg in vars) {
+                return decodeURIComponent(vars[arg]);
+            }
+            return "";
+        }
+        $scope.signin = function(formName) {
+            if($scope.sl == 0) {
+                $scope.sl = 1;
+                $scope.logedin = 0;
+                var f_data = {"username": formName.$$element[0][0].value,"password": formName.$$element[0][1].value};
+                var req = {method:'POST',url:"/api/v1/auth/login",data:f_data,headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
+                $http(req).then(function(response){
+                    $scope.sl = 0;
+                    let auth_type = "login";
+                    data = response.data;
+                    if (data.status) {
+                        if (data.result.data == 1) {
+                            notify_mo_engage_user_login_signup(auth_type, "edugorilla", true);
+                            $scope.logedin = 1;
+                        }
+                        else {
+                            notify_mo_engage_user_login_signup(auth_type, "edugorilla", false, data.msg);
+                            $scope.logedin = 2;
+                        }
+                    }
+                },
+                function(error) {
+                    console.log("Something went wrong! Please try again later!");
+                });
+            }
+            else {
+                return false;
+            }
+        }
+        
+        $scope.send_otp = function (){
+            $scope.forgot_pwd_error_msg = ''; 
+            phone = $scope.phone_no;
+            $scope.rot = 1;
+            $scope.s = '';
+            let data = {'phone': ''}
+            // Passing the below optinal keys makes the server identify if the OTP has to be sent via email or phone
+            if ($('#email_non_priviledge_client').length !== 0) {
+                data['email'] = $scope.verification_data;
+            } else {
+                data['phone'] = $scope.verification_data;
+            }
+            let req = {method:'POST',url:'/api/v1/auth/forgotpasswordst1',data:data,headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
+            $http(req).then(function (response) {
+                data = response.data;
+                if (data.status) {
+                    $scope.o_data = data.result;
+                    if ($scope.o_data.data == 1) {
+                        $scope.ph = 1;
+                        set_timer(60);
+                    }
+                    $scope.rot = 0;
+                }
+                else{
+                    $scope.rot = 0;
+                    $scope.forgot_pwd_error_msg = data.msg;
+                }
+            },
+            function(error) {
+                console.log("Something went wrong! Please try again later!");
+            });
+        }
+        var set_timer = function(net_time) {
+            console.log(net_time);
+            $scope.interval_count = $interval(function() {
+                if (net_time < 1) {
+                    $interval.cancel($scope.interval_count);
+                }
+                $scope.timer = "("+net_time+")";
+                net_time --;
+            }, 1000);
+        }
+        $scope.verify_otp = function (){
+            $scope.rot_v = 1; $scope.s = $scope.wrong_otp = '';
+            otp_data = $scope.otp;
+            let data = {'otp': $scope.otp};
+            // Passing the below optinal keys makes the server identify if the OTP was sent via email or phone
+            if ($('#email_non_priviledge_client').length !== 0) {
+                data['email'] = $scope.verification_data;
+            } else {
+                data['phone'] = $scope.verification_data;
+            }
+            let req = {method:'POST',url:'/api/v2/auth/forgotpasswordst2?type=verify_OTP',data:data,headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
+            $http(req).then(function (response) {
+                data = response.data;
+                if (data.status) {
+                    $scope.ph = 2;
+                }
+                else {
+                    $scope.wrong_otp = "Invalid OTP!!";
+                }
+                $scope.rot_v = 0;
+            },
+            function(error) {
+                console.log("Something went wrong! Please try again later!");
+            });
+        }
+        $scope.resend_otp = function (){
+            $scope.rot_r = 1; $scope.s = $scope.wrong_otp = '';
+            let data = {'phone': ''}
+            // Passing the below optinal keys makes the server identify if the OTP has to be sent via email or phone
+            if ($('#email_non_priviledge_client').length !== 0) {
+                data['email'] = $scope.verification_data;
+            } else {
+                data['phone'] = $scope.verification_data;
+            }
+            let req = {method:'POST',url:'/api/v1/auth/forgotpasswordst1',data:data,headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
+            $http(req).then(function (response) {
+                if (response.data.status) {
+                    if (response.data.result.data == 1) {
+                        $scope.s = "Success";
+                        set_timer(60);
+                    }
+                    $scope.rot_r = 0;
+                }
+            },
+            function(error) {
+                console.log("Something went wrong! Please try again later!");
+            });
+        }
+        $scope.createSignup = function () {
+            var url = "/signup"
+            next = getUrlArgument("next");
+            if (next != "") {
+                url = "/signup" + "?next=" + encodeURIComponent(next)
+            }
+            return url;
+        }
+
+        $scope.togglePass = false;
+        $scope.togglePassword = function () {
+            $scope.togglePass = !$scope.togglePass;
+        }
+        $scope.setNewPassword = function () {
+            $scope.rot_v = 1;
+            let data = {
+                'otp': otp_data,
+                'password': $scope.new_password,
+                'confirm_password': $scope.confirm_new_password
+            }
+            // Passing the below optinal keys makes the server identify if the OTP was sent via email or phone
+            if ($('#email_non_priviledge_client').length !== 0) {
+                data['email'] = $scope.verification_data;
+            } else {
+                data['phone'] = $scope.verification_data;
+            }
+            let req = {method:'POST',url:'/api/v2/auth/forgotpasswordst2?type=update_password',data:data,headers:{'Content-Type': 'application/json'}};
+            $http(req).then(function (response) {
+                data = response.data;
+                if (data.status) {
+                    $scope.ph = 3;
+                }
+                else {
+                    $scope.msg = data.msg;
+                }
+                $scope.rot_v = 0;
+            },
+            function(error) {
+                console.log("Something went wrong! Please try again later!");
+            });
+        };
+
+        // Get text data for different languages from json file to use on page
+        function getVernacularTextContent(lang_code) {
+            var json_file_path= 'static/json/final_static_text_json/login_'+lang_code+'.json'
+            $http.get(json_file_path).then(function Success(response) {
+                $scope.vernacularStaticTextContent = response.data;
+            },
+            function Error(response) {
+                if (response.status == 404) {
+                    getVernacularTextContent("1")
+                }
+            });
+        }
+
+        // initialize language code
+        function getLanguageCode() {
+            var languageCode = $.cookie("lang");
+            if (!languageCode) {
+                languageCode = "1"
+            }
+            return languageCode
+        }
+    }]);
+})(angular);

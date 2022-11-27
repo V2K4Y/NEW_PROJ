@@ -39,7 +39,7 @@ function DesktopSchoolLandingPageHome() {
                 <DesktopSchoolBookDemo />
                 <DesktopSolutionCards
                     heading_6="Create & Sell Video Courses"
-                    content_6="Upload your content in advance or Go L and sell it at your own marked price."
+                    content_6="Upload your content in advance or Go LIVE and sell it at your own marked price."
                     content_1="Get ready-made content from Kindergarten to Class 12th with robust technology & dedicated support."
                     content_3="Conduct tests like Scholarships through our LIVE Proctoring Feature & increase your admissions."
                     content_5="Get your School Future-Ready & reach out to the mass audience even while you sleep!"

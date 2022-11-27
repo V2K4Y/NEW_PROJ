@@ -2,7 +2,7 @@ import { Component } from 'react';
 import Coaching_img1 from '../../../assets/desktop_coaching_img1.png';
 import DesktopCoachingFormPopupButton from '../../coaching/desktop/DesktopCoachingFormPopupButton';
 import './DesktopSchoolBookDemo.css';
-import DesktopCoachingTrustedBy from '../../coaching/desktop/DesktopCoachingTrustedBy'
+import DesktopTrustedByV2 from '../../general_components/desktop/DesktopTrustedByV2';
 
 class DesktopSchoolBookDemo extends Component {
 
@@ -28,8 +28,8 @@ class DesktopSchoolBookDemo extends Component {
                             </div>
                         </div>
                     </div>
-                    <div style={{marginTop:"3%"}}>
-                        <DesktopCoachingTrustedBy
+                    <div >
+                        <DesktopTrustedByV2
                             text_1="Schools"
                             text_2="Cities"
                             text_3="1000+" />

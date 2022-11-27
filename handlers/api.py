@@ -21,7 +21,7 @@ from tornado.ioloop import IOLoop
 from tornado.web import authenticated
 
 from settings import (getCurrentTime, getFormattedXDAHeaders, genPaySuccessAttrs, sendMailNotification, seo_transform, getDeviceIdsUsingXDAHeaders, requestHandlerErrorLogging,
-                      userTestAccessEligibility, insertNewUserInDB, sanitizePhoneNo, getIPAddress, getWhitelabelClientMediaLocation, saveImageFileUsingFileHandle, sendSMS, checkTestAlreadySubmittedForDelayedShowResultClients)
+                      userTestAccessEligibility, insertNewUserInDB, sanitizePhoneNo, getIPAddress, getWhitelabelClientMediaLocation, saveImageFileUsingFileHandle, sendSMS, checkTestAlreadySubmittedForDelayedShowResultClients, getCurrencyDetailsByCurrencyId)
 
 from .base import BaseHandler
 from oauth2client.service_account import ServiceAccountCredentials
@@ -73,7 +73,7 @@ async def L2Details(pool, eg_hosttable_prefix, current_user, L1_id, L2_ids=None,
               that don't have their entry in ETM table. And all such tests should be deleted as they can create errors later.
         '''
         q = '''
-            SELECT L2.ID, COALESCE(LL2.exam_name, L2.exam_name) AS exam_name, L2.image_url, COUNT(ETM.ID) AS total_tests_count
+            SELECT L2.ID, COALESCE(LL2.exam_name, L2.exam_name) AS exam_name, COALESCE(LL2.image_url, L2.image_url) AS image_url, COUNT(ETM.ID) AS total_tests_count
             FROM eg_exams AS L2
             INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID %s
             LEFT JOIN eg_sections AS L4 ON L4.exam_id = L2.ID
@@ -156,7 +156,7 @@ async def L5Details(self, connection, L4_ids, package_bought):
             INNER JOIN eg_test_meta AS ETM
             ON ET.ID = ETM.ID
             WHERE ET.section_id = ANY($1::int[]) AND ETM.visibility = ANY($2::INT[]) AND ETM.origin_wl_id = ANY($3::int[])
-            ORDER BY ETM.popularity, ET.test_name;
+            ORDER BY ETM.popularity, ET.ID;
             '''
         L5_res = await connection.fetch(q, L4_ids, allowed_visiblity, allowed_origin_wl_ids)
 
@@ -172,7 +172,7 @@ async def L5Details(self, connection, L4_ids, package_bought):
                 WHERE user_id=$2
             ) AS UR ON UR.test_id = L5.ID
             WHERE L5.section_id = ANY($1::int[]) AND ETM.visibility = ANY($3::INT[]) AND ETM.origin_wl_id = ANY($4::int[])
-            ORDER BY  ETM.popularity, L5.test_name;
+            ORDER BY  ETM.popularity, L5.ID;
             ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
         L5_res = await connection.fetch(q, L4_ids, self.current_user, allowed_visiblity, allowed_origin_wl_ids)
 
@@ -233,17 +233,18 @@ async def getTestsReportDetailsWithCollegeAssoc(pool, eg_hosttable_prefix, curre
                 optional_q_args.append(report_download_assoc_with_college)
 
         q = '''
-            SELECT DISTINCT ON (EU.id, L5.ID) RANK() over (ORDER BY EUR.marks_scored DESC) as rank, EUR.user_id, EUR.ID, EUR.marks_scored, EUR.time_taken, EU.user_name, EU.user_email, EU.user_phone, L5.test_name, EUR.report_insight as report_insight, EUR.test_id
-            FROM eg_%s_user_report AS EUR
+            SELECT ER.user_id, ER.report_id, ER.marks_scored, ER.time_taken, EU.user_name, EU.user_email, EU.user_phone, L5.test_name, EUR.report_insight as report_insight, ER.test_id
+            FROM eg_%s_ranker AS ER
+            INNER JOIN eg_%s_user_report AS EUR ON EUR.ID = ER.report_id
             INNER JOIN eg_%s_users AS EU on EU.ID = EUR.user_id
             INNER JOIN eg_tests AS L5 ON L5.ID = EUR.test_id
             %s
             WHERE EUR.test_id = ANY($1::INT[]) AND EUR.date_submitted BETWEEN $2 AND $3 %s
-            ORDER BY EU.id, L5.ID, EUR.date_submitted DESC, EUR.marks_scored DESC;
-            ''' % (eg_hosttable_prefix, eg_hosttable_prefix, join_user_meta_table_q, optional_q)
+            ORDER BY ER.marks_scored DESC, ER.date_submitted DESC;
+            ''' % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix, join_user_meta_table_q, optional_q)
         db_result =  await connection.fetch(q, test_ids, datetime_from, datetime_to, *optional_q_args)
 
-    report_details_ds = [[_['user_name'], _['user_email'], _['user_phone'], float(_['marks_scored']), int(_['time_taken']), _['rank'], _['user_id'], _['id'], _['test_name'], _['report_insight'], _['test_id']] for _ in db_result]
+    report_details_ds = [[_['user_name'], _['user_email'], _['user_phone'], float(_['marks_scored']), int(_['time_taken']),  _['user_id'], _['report_id'], _['test_name'], _['report_insight'], _['test_id']] for _ in db_result]
 
     return report_details_ds
 
@@ -359,16 +360,16 @@ async def fetchQuestionsByQuestionsTopicId(pool, l2_id, l3_id, difficulty_level,
     '''
     This function fetch all the questions count and it's details at test by question topic 
     '''
-    current_affairs_tag_id = 443
-    # CASE: Need questions data list for tag_id 443 ( Current Affairs )
+    current_affairs_tag_ids = [443, 3005, 3122, 3132, 3133, 3134, 3249, 3290, 3293, 3318, 3476, 3477, 3660, 3935, 4244, 4426, 4443, 4597]
+    # CASE: Need questions data list for "Current Affairs" type Topic-tags
     q_group_by_test_date_created, q_order_by_test_date_created, q_join_test_meta = "", "", ""
     if not show_count:
-        if tag_id == current_affairs_tag_id:
+        if tag_id in current_affairs_tag_ids:
             q_group_by_test_date_created = ", ETMT.date_created"
             q_order_by_test_date_created = "ETMT.date_created DESC, " 
             q_join_test_meta = "INNER JOIN eg_test_meta AS ETMT ON ETMT.ID = EGQTMPL.l5_id"
     '''
-        In case of current_affairs_tag_id 
+        In case of current_affairs_tag_ids 
             - questions data list will be sorted in decreasing order according to the latest test first and then that sorted list will be sorted based on questions count in the same pid in decreasing order   
         In other cases questions data list will be sorted in decreasing order according to the questions count in the same pid  
     '''
@@ -542,7 +543,7 @@ class EC_L0(BaseHandler):
         q_args = "" if self.x_device_auth_mech == 'header_based' else "AND not_show_exam_on_web IS NULL"
         async with self.settings['pool'].acquire() as connection:
             q = '''
-                SELECT DISTINCT(LL0.ID), COALESCE(LL0.exam_name, L0.exam_name) AS exam_name, L0.image_url, LL0.popularity
+                SELECT DISTINCT(LL0.ID), COALESCE(LL0.exam_name, L0.exam_name) AS exam_name, COALESCE(LL0.image_url, L0.image_url) AS image_url, LL0.popularity
                 FROM eg_exams AS L0
                 INNER JOIN eg_%s_exam_subscription AS LL0 ON LL0.ID = L0.ID
                 INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
@@ -665,7 +666,7 @@ class EC_L3(BaseHandler):
                 data['total_users_count'] = self.eg_hosttable_meta['homepage_masthead']['usm_cceg']
 
             q = '''
-                SELECT L1.parent_id AS l0_id, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name, L2.image_url AS l2_image, L2.faq_data, L2.show_article_individually
+                SELECT L1.parent_id AS l0_id, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name, COALESCE(LL2.image_url, L2.image_url) AS l2_image, L2.faq_data, L2.show_article_individually
                 FROM eg_exams AS L1
                 INNER JOIN eg_exams AS L2 ON L2.parent_id=L1.ID
                 INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID=L2.ID
@@ -1372,7 +1373,8 @@ class TestReport(BaseHandler):
                 FROM eg_%s_users AS EU
                 INNER JOIN eg_%s_ranker AS ER ON ER.user_id = EU.ID
                 WHERE ER.test_id = $1
-                ORDER BY ER.marks_scored DESC LIMIT $2;
+                ORDER BY ER.marks_scored DESC, ER.date_submitted DESC 
+                LIMIT $2;
                 ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
             leaderboard = await connection.fetch(q, user_report['test_id'], int(os.getenv('LEADERBOARD_SIZE')))
 
@@ -3228,6 +3230,7 @@ class UserProfileHandler(BaseHandler):
                         INNER JOIN eg_exam_packages AS EEP ON EEP.ID = EPT.package_id
                         INNER JOIN eg_%s_exam_package_wl_client AS EEPWC ON EEPWC.ID = EEP.ID
                         WHERE EPT.user_id = $1
+                        ORDER BY purchased_date DESC;
                         ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                     res = await connection.fetch(q, self.current_user)
                 response_ds = []
@@ -3254,7 +3257,8 @@ class UserProfileHandler(BaseHandler):
                         LEFT JOIN eg_ebook_courses AS EBC ON EBC.ID = EPT.ebook_course_id
                         LEFT JOIN eg_live_class_courses AS LCC ON LCC.ID = EPT.live_class_course_id
                         LEFT JOIN eg_personal_interview_packages AS PIP ON PIP.ID = EPT.pi_package_id
-                        WHERE EPT.user_id = $1;
+                        WHERE EPT.user_id = $1
+                        ORDER BY purchased_date DESC;
                         ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                     result = await connection.fetch(q, self.current_user)
 
@@ -3306,7 +3310,7 @@ class UserProfileHandler(BaseHandler):
                 # Getting exam name as we had only ids stored
                 if coi_raw:
                     q = '''
-                        SELECT L2.ID AS l2_id, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name, L2.image_url AS image_url, L0.ID AS l0_id
+                        SELECT L2.ID AS l2_id, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name, COALESCE(LL2.image_url, L2.image_url) AS image_url, L0.ID AS l0_id
                         FROM eg_exams AS L0
                         INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
                         INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
@@ -5731,10 +5735,20 @@ async def razorPayPrePayment(self, txnid, final_package_name, final_amount, user
         "brand_name": self.eg_hosttable_meta['name_brand']
         }
 
+    async with self.settings['pool'].acquire() as connection:
+        q = '''
+            SELECT meta_value FROM eg_whitelabel_client_features 
+            WHERE meta_key = $1 AND client_id = $2;
+            '''
+        currency_code = await connection.fetchval(q, 'ft_allow_international_currency', self.eg_hosttable_prefix )
+        if currency_code is not None:
+            currency_supported = await getCurrencyDetailsByCurrencyId(connection, currency_code)
+            params["currency"] = currency_supported['code']
+    
     if razor_pay_route_ds is not None:
         params["transfers"] = [{
             "account": razor_pay_route_ds["razor_pay_account_id"],
-            "currency": "INR",
+            "currency": params["currency"],
             "amount": int(razor_pay_route_ds["client_revenue"]*100)
         }]
 
@@ -6135,14 +6149,18 @@ async def verifyrazorPayPostPayment(payment_id, order_id, signature, razorpay_ap
             res = await session.get(payment_fetch_url)
         if res:
             decode_res = await res.json()
+            amount_received_in_inr = None
 
             if 'error' in decode_res:
                 resp['msg'] = 'Invalid Transaction'
             elif decode_res['status'] == 'captured':
                 gateway_txnid = decode_res['order_id']
                 amount = int(decode_res['amount'])/100
+                if 'base_amount' in decode_res:
+                    amount_received_in_inr = int(decode_res['base_amount'])/100
+
                 resp['status'] = True
-                resp['result'] = {'gateway_txnid': gateway_txnid, 'amount': amount}
+                resp['result'] = {'gateway_txnid': gateway_txnid, 'amount': amount, 'amount_received_in_inr' : amount_received_in_inr}
             else:
                 resp['msg'] = 'Invalid response'
         else:
@@ -6184,7 +6202,7 @@ class RazorPayPostPayment(BaseHandler):
         if payment_response['status']:
             # Authorize payment in local table on success
             result = payment_response['result']
-            return await awaitPaymentSuccess(**genPaySuccessAttrs(self, result['gateway_txnid'], result['amount']))
+            return await awaitPaymentSuccess(**genPaySuccessAttrs(self, result['gateway_txnid'], result['amount'], amount_received_in_inr=result['amount_received_in_inr']))
         else:
             # Response according to device mechanism on failure
             if self.x_device_auth_mech == 'header_based':
@@ -6503,6 +6521,7 @@ class PaymentWebhook(BaseHandler):
         '''
         gateway_txnid = None
         amount = None
+        amount_received_in_inr = None
         if gateway_type == 'razor':
             # Webhook Docs:- https://razorpay.com/docs/webhooks/
             raw_data = self.request.body
@@ -6516,6 +6535,8 @@ class PaymentWebhook(BaseHandler):
                 status = data['payload']['payment']['entity']['status']
                 gateway_txnid = data['payload']['payment']['entity']['order_id']
                 amount = int(data['payload']['payment']['entity']['amount'])/100
+                if 'base_amount' in data['payload']['payment']['entity']:
+                    amount_received_in_inr = int(data['payload']['payment']['entity']['base_amount'])/100
 
                 if status != 'captured':
                     return
@@ -6582,10 +6603,10 @@ class PaymentWebhook(BaseHandler):
         setattr(self_replica, "write_api_response", self.write_api_response)
         setattr(self_replica, "redirect", self.redirect)
 
-        await awaitPaymentSuccess(**genPaySuccessAttrs(self_replica, gateway_txnid, amount, called_by_webhook=True))
+        await awaitPaymentSuccess(**genPaySuccessAttrs(self_replica, gateway_txnid, amount, called_by_webhook=True, amount_received_in_inr=amount_received_in_inr))
 
 
-async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, handler_api_response, handler_redirect, gateway_txnid, amount, called_by_webhook=False):
+async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, handler_api_response, handler_redirect, gateway_txnid, amount, called_by_webhook=False, amount_received_in_inr=None):
     '''
     Argument details:
         • pool                  - DB connection pool key found in dictionary for "settings" attribute of "BaseHandler" instance defined in "handlers/base.py"
@@ -6596,6 +6617,7 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
         • gateway_txnid         - Payment gateway transaction id that may be required for any verification purpose
         • amount                - Amount of transaction
         • called_by_webhook     - Boolean flag indication whether it was called by Webhook integration or not
+        • amount_received_in_inr- For the transaction with international currency, the value of amount_received_in_inr will be evaluation of that currency in INR. It will be None for INR.
     To easily obtain arguments all the arguments from "self", use the function "genPaySuccessAttrs()" defined in settings.py
 
     Once the post-paymnet request is successfully verified, this function is triggered.
@@ -6640,11 +6662,11 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
                 # Updaing eg_payment_transactions
                 q = '''
                     INSERT INTO eg_%s_payment_transactions
-                        (user_id, package_id, pi_package_id, book_id, video_course_id, ebook_course_id, live_class_course_id, extra_order_data, coupon_id, txnid, gateway_txnid, gateway_type, amount, client_earning, client_earning_relationship_id, xda_device_id, android_app_package_version_id, ref_user_id)
-                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
+                        (user_id, package_id, pi_package_id, book_id, video_course_id, ebook_course_id, live_class_course_id, extra_order_data, coupon_id, txnid, gateway_txnid, gateway_type, amount, client_earning, client_earning_relationship_id, xda_device_id, android_app_package_version_id, ref_user_id, amount_received_in_inr)
+                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19)
                     RETURNING ID;
                     ''' % eg_hosttable_prefix
-                transaction_id = await connection.fetchval(q, temp_session['user_id'], temp_session['package_id'], temp_session['pi_package_id'], temp_session['book_id'], temp_session['video_course_id'], temp_session['ebook_course_id'], temp_session['live_class_course_id'], temp_session['extra_order_data'], temp_session['coupon_id'], temp_session['txnid'], temp_session['gateway_txnid'], gateway_type, amount, temp_session['client_earning'], temp_session['client_earning_relationship_id'], temp_session['xda_device_id'], temp_session['android_app_package_version_id'], temp_session['ref_user_id'])
+                transaction_id = await connection.fetchval(q, temp_session['user_id'], temp_session['package_id'], temp_session['pi_package_id'], temp_session['book_id'], temp_session['video_course_id'], temp_session['ebook_course_id'], temp_session['live_class_course_id'], temp_session['extra_order_data'], temp_session['coupon_id'], temp_session['txnid'], temp_session['gateway_txnid'], gateway_type, amount, temp_session['client_earning'], temp_session['client_earning_relationship_id'], temp_session['xda_device_id'], temp_session['android_app_package_version_id'], temp_session['ref_user_id'], amount_received_in_inr)
                 if erpsf_id:
                     q = "UPDATE eg_%s_payment_transactions SET erpsf_id = $1 WHERE ID = $2;" % eg_hosttable_prefix
                     await connection.execute(q, erpsf_id, transaction_id)
@@ -6883,7 +6905,7 @@ class ExamNameAjaxSearch(BaseHandler):
                 # are encountered before L1. This assumption is used to give preference to an L2 when there exists an L1 with the same name.
                 # This property is exploited using the variable "selected_l2_name" also described below.
                 q = '''
-                    SELECT EE.ID, COALESCE(EES.exam_name, EE.exam_name) AS exam_name, EE.level, ETN.display_name, EE.image_url
+                    SELECT EE.ID, COALESCE(EES.exam_name, EE.exam_name) AS exam_name, EE.level, ETN.display_name, COALESCE(EES.image_url, EE.image_url) AS image_url
                     FROM eg_exams AS EE
                     INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID
                     LEFT JOIN eg_exams_tag_name_mapping AS ETNM ON ETNM.exam_id = EE.ID
@@ -7189,6 +7211,55 @@ class UpdatePhoneWithWithoutVerifyOTP(BaseHandler):
         else:
             return self.write_api_response("", False, "Invalid request!")
 
+
+class UpdateEmailWithVerifyOTP(BaseHandler):
+    @authenticated
+    async def post(self):
+        action = self.get_argument('action')
+        data = escape.json_decode(self.request.body)
+        email = data['email'].lower()
+        if email:
+            # Check if email already exist
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT ID FROM eg_%s_users WHERE user_email=$1" % self.eg_hosttable_prefix
+                res = await connection.fetchval(q, email)
+            if res:
+                return self.write_api_response("", False, "Email Already Exist")
+
+        if action == 'send_otp':
+            # Use to send OTP to the user
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "SELECT user_name, user_email, user_pass, user_phone FROM eg_%s_users WHERE ID=$1;" % self.eg_hosttable_prefix
+                    res = await connection.fetchrow(q, self.current_user)
+                    q = "SELECT ID, otp, token FROM eg_%s_signup_temp_session WHERE user_email=$1;" % self.eg_hosttable_prefix
+                    user_temp_data = await connection.fetchrow(q, email)
+                    if user_temp_data:
+                        session_id = user_temp_data['id']
+                        otp = user_temp_data['otp']
+                        token = user_temp_data['token']
+                    else:
+                        token = uuid4().hex
+                        otp = await IOLoop.current().run_in_executor(None, random.randint, 100000, 999999)
+                        xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
+                        q = "INSERT INTO eg_%s_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING ID;" % self.eg_hosttable_prefix
+                        session_id = await connection.fetchval(q, token, otp, res['user_name'], res['user_pass'], email, res['user_phone'], xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
+            # Send OTP
+            await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, "SIGNUP_EMAIL_SEND_OTP", "USER", session_id)
+            return self.write_api_response(1)
+
+        elif action == 'verify_otp':
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT * FROM eg_%s_signup_temp_session WHERE user_email = $1 AND otp = $2;" % self.eg_hosttable_prefix
+                res = await connection.fetchrow(q, email, int(data['otp']))
+                if not res:
+                    return self.write_api_response("", False, "Invalid auth data.")
+                else:
+                    q = "UPDATE eg_%s_users SET user_email = $1 where ID = $2" % self.eg_hosttable_prefix
+                    await connection.execute(q, email, self.current_user)
+
+            return self.write_api_response(1)
+        
 
 class SocialSigninCredentials(BaseHandler):
     '''
@@ -8004,6 +8075,8 @@ class GenericHandler(BaseHandler):
                 'ft_allow_erp': False
             }
 
+            meta_keys = ['ft_test_security_mechanisms', 'ft_allow_live_classes', 'ft_allow_live_class_recording', 'ft_allow_video_course', 'ft_disable_signup', 'ft_allow_e_library', 'ft_exam_calendar', 'ft_show_news_and_current_affairs', 'ft_allow_international_currency']
+
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT COUNT(1)
@@ -8017,15 +8090,18 @@ class GenericHandler(BaseHandler):
                     FROM eg_whitelabel_client_features
                     WHERE client_id=$1 AND meta_key = ANY($2::TEXT[]);
                     '''
-                db_result_rows_client_features = await connection.fetch(q, self.eg_hosttable_prefix, response_ds.keys())
+                db_result_rows_client_features = await connection.fetch(q, self.eg_hosttable_prefix, meta_keys)
                 for row in db_result_rows_client_features:
-                    if row['meta_key'] == 'ft_allow_erp':
+                    # We are directly making the valie "True" because the design assumption of table "eg_whitelabel_client_features" is such that
+                    # the key is only present when the feature is enabled
+                    if row['meta_key'] == 'ft_allow_international_currency':
+                        supported_currency = await getCurrencyDetailsByCurrencyId(connection, row['meta_value'])
+                        response_ds['currency_symbol'] = supported_currency['symbol']
+                    elif row['meta_key'] == 'ft_allow_erp':
                         response_ds[row['meta_key']] = escape.json_decode(row['meta_value'])['base_url']
                     else:
-                        # We are directly making the valie "True" because the design assumption of table "eg_whitelabel_client_features" is such that
-                        # the key is only present when the feature is enabled
                         response_ds[row['meta_key']] = True
-
+                        
             return self.write_api_response(response_ds)
 
         elif action == 'get_client_meta':
@@ -8351,7 +8427,8 @@ class GenericHandler(BaseHandler):
             que_template = escape.json_decode(self.get_argument('que_template'))
             difficulty_level = self.get_argument('difficulty_level', None)
             limit = int(self.get_argument('limit', 0))
-            difficulty_level = int(difficulty_level) if difficulty_level.isdigit() else difficulty_level
+            if difficulty_level is not None:
+                difficulty_level = int(difficulty_level) if difficulty_level.isdigit() else difficulty_level
             lang_supported = list(map(int, escape.json_decode(self.get_argument('lang_supported'))))
             allowed_total_max_option = self.get_argument('allowed_total_max_option')
             if allowed_total_max_option:
@@ -8526,7 +8603,7 @@ class GenericHandler(BaseHandler):
                     INNER JOIN eg_%s_users AS EU ON EU.ID = SLC.scheduler_user_id
                     INNER JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $2
                     LEFT JOIN eg_zoom_scheduled_class_attendee_data AS SCAD ON SCAD.zoom_schedule_id = SLC.ID
-                    WHERE LCC.origin_wl_id = $1 AND SLC.meeting_scheduled_date BETWEEN $4 AND $5
+                    WHERE LCC.origin_wl_id = $1 AND LCC.active AND SLC.meeting_scheduled_date BETWEEN $4 AND $5
                     GROUP BY SLC.ID, EU.user_name
                     ORDER BY SLC.meeting_scheduled_date;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
@@ -8559,7 +8636,7 @@ class GenericHandler(BaseHandler):
                     INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                     INNER JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $2
                     INNER JOIN eg_%s_users AS EU ON EU.ID = SLC.scheduler_user_id
-                    WHERE LCC.origin_wl_id = $1 AND SLC.meeting_scheduled_date BETWEEN $4 AND $5
+                    WHERE LCC.origin_wl_id = $1 AND LCC.active AND SLC.meeting_scheduled_date BETWEEN $4 AND $5
                     GROUP BY SLC.ID, SLC.meeting_scheduled_date
                     ORDER BY SLC.meeting_scheduled_date;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)

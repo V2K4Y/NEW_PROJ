@@ -36,6 +36,7 @@ EVENT_SHORT_CODES['TEST_COMPLETE'] = ['test_comp_exam_name', 'test_comp_datetime
 EVENT_SHORT_CODES['DASHBOARD_COUPONPURCHASE'] = []
 EVENT_SHORT_CODES['DASHBOARD_USERCREATION'] = ['user_password']                     # "user_password" is the unhashed password that is accessible only ones during user creation
 EVENT_SHORT_CODES['RESET_PASSWORD'] = ['reset_user_password']
+EVENT_SHORT_CODES['GENERIC_MAIL'] = ['generic_mail_subject', 'generic_mail_body']
 
 def ensureCodeUniqueness():
     # Aggregate all event short codes

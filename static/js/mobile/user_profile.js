@@ -81,8 +81,22 @@
         $scope.add_phone_no_error = "";
         $scope.alloted_coupon_data = null;
         $scope.show_refer_and_earn = false;
+        $scope.currency_symbol = '₹';
+
+        $('body').on('client_features_status_created', function() {
+            $scope.getCurencySymbol();
+        });
+
+        $scope.getCurencySymbol = function() {
+            let features_cookie = $.cookie('client_features_status');
+            if(features_cookie != null) {
+                let features_cookie_data = JSON.parse(decodeURIComponent(features_cookie));
+                $scope.currency_symbol = 'currency_symbol' in features_cookie_data ? features_cookie_data['currency_symbol'] : '₹';
+            }
+        }
 
         $scope.load = function(){
+            $scope.getCurencySymbol();
             showReferAndEarn();
             getVernacularTextContent(getLanguageCode())
             $scope.getLangs();
@@ -95,7 +109,6 @@
             
             $scope.getSchedule();
             $scope.getLiveData();
-            
         }
         $scope.loader = function(){
             $scope.rot_v = $scope.rot_s= 0;
