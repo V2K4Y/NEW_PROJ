@@ -1127,3 +1127,24 @@ class AgentDashboard(BaseHandler):
                 }
                 await autoLoginSignupSSO(self, user_details, just_get_user_id=True)
                 self.write_api_response(1)
+
+
+class MySchool(BaseHandler):
+    @authenticated
+    async def get(self):
+        action = self.get_argument("action", None)
+
+        if action is None:
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_erp';"
+                feature_enabled = await connection.fetchval(q, self.eg_hosttable_prefix)
+            if feature_enabled != 1:
+                return self.redirect("/")
+            # For admin users we don't allow opening this page as it might expose unauthorized feature whose analysis has not been done yet.
+            if self.access_level != 9:
+                return self.redirect("/")
+            else:
+                return self.render('erp.html', r_data=self.eg_hosttable_meta)
+
+        elif action == 'quick_access_level_check':
+            return self.write_api_response(1)

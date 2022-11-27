@@ -1345,6 +1345,27 @@ CREATE TABLE eg_%s_coupons (
 '''
 
 '''
+This table stores the fees structure against which the payment will be made in ERP module.
+Important columns notes:
+    • wp_product_id
+        This column holds the primary key of "wp_posts" table as per the clients configured wordpress installation.
+'''
+eg_school_fees = '''
+CREATE TABLE eg_school_fees (
+    ID SERIAL NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
+    fees_name TEXT NOT NULL,
+    orig_price NUMERIC(7, 2) NOT NULL,
+    curr_price NUMERIC(7, 2) NOT NULL,
+    wp_product_id INTEGER NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+);
+'''
+
+
+'''
 Important columns notes:
     • course_logo_desktop
         Course logo desktop column is not kept madaory because we don't have the web version ready yet.
@@ -1762,6 +1783,11 @@ The idea of the following fields are expressed below:
                         : The revenue realtionship id that client has with the affiliate
     • extra_order_data  : The idea of this column is extensively documents in table "eg_payment_transactions"
     • ebook_course_id   : Ebook course purchased in the transaction
+
+Now we have introduced the idea of optional columns in this table to prevent overloading tables of all clients, for features that we know will be enabled only for a substantial lower number of clients.
+Below listed columm correspond to features belonging to that optional category:
+    • erpsf_id
+
 Note: In the post payment stage, "gateway_txnid" will be used for completing the current order.
 '''
 eg_payment_temp_session = '''
@@ -1875,6 +1901,7 @@ The idea of the following fields are expressed below:
                                              'vdco': <float>,                      # 'vdco' key will only be there if video course was purchased
                                              'ebco': <float>,                      # 'ebco' key will only be there if eBook course was purchased
                                              'lcco': <float>                       # 'lcco' key will only be there if live class course was purchased
+                                             'erpsf': <float>                      # 'erpsf' key will only be there if ERP school fees was purchased
                                          },
                                          pi_session_info: {                        # 'pi_session_info' key will be created after an unpdate regarding pi is recieved for the first time from order status page
                                              'pi_session_no': <scheduled date>     # 'pi_session_no' will be incrementing integer based on updation from order status page. it's value will store the session scheduled date
@@ -1887,6 +1914,10 @@ The idea of the following fields are expressed below:
     • amount_received_in_inr       : It stores the base price(in INR) of clients that support the international currency.
                                      The value for this column will be sent by Razorpay when we will bring a transaction in international currency.
                                      Note: Razorpay will send the amount in INR into the "base_amount" key after the success of the payment.
+
+Now we have introduced the idea of optional columns in this table to prevent overloading tables of all clients, for features that we know will be enabled only for a substantial lower number of clients.
+Below listed columm correspond to features belonging to that optional category:
+    • erpsf_id
 
 Note: In the post payment stage, "gateway_txnid" will be used for completing the current order.
 '''
@@ -2437,22 +2468,28 @@ Currently below are the defined feature keys:
     • ft_allow_global_ranking
         Idea:
             Presence of this key in this table would allow client to show global ranking of their users.
-            
+
     • ft_allow_sms_provider
         Idea:
             Presence of this key in this table enables SMS service provider
         values are:
         1 : SMS service provider is enabled with unverified template
         2 : SMS service provider is enabled with verified template
-    
+
+    • ft_allow_erp
+        It stores the configs related to ERP feature
+        {
+            'base_url': <string>,
+            'api_auth_token': <string>
+        }
+
     • ft_allow_international_currency
         Idea:
             Presence of this key in this table allow client to support currency other than INR
         Values:
             It represents currency id which is integrated for the client
-        Absence of this key represents clients that support INR
-        Currency json is stored in "eg_general_configurations_data" with meta key "supported_currency_mapping"
-        
+            Absence of this key represents clients that support INR
+            Currency json is stored in "eg_general_configurations_data" with meta key "supported_currency_mapping"
 '''
 eg_whitelabel_client_features = '''
 CREATE TABLE eg_whitelabel_client_features (
@@ -4597,6 +4634,7 @@ async def addMainTables(pool):
             await connection.execute(eg_l3_id_package_map)
             await connection.execute(eg_coupon_groups)
             await connection.execute(eg_coupongroup_package_map)
+            await connection.execute(eg_school_fees)
             await connection.execute(eg_notifications)
             await connection.execute(eg_notification_messages)
             await connection.execute(eg_coupon_group_payment_temp_session)
