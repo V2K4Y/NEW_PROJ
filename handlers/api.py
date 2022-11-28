@@ -4776,7 +4776,7 @@ class PackageDetailsAjax(BaseHandler):
                     minimum_allowed_scheduled_time_without_host = getCurrentTime() - timedelta(seconds=int(os.getenv('MAX_IDLE_SECONDS_FOR_ZOOM_ACC_WITHOUT_HOST')))
                     # Get live class course details
                     q = '''
-                        SELECT LCC.ID, LCC.course_name, LCC.description, LCC.course_logo_desktop, LCC.course_logo_mobile, LCC.orig_price::FLOAT, LCC.curr_price::FLOAT, LCC.course_start_date::TEXT, LCC.course_end_date::TEXT, LCC.demo_video_file_ds, LCC.demo_video_thumbnail_preview_url,
+                        SELECT LCC.ID, LCC.course_name, LCC.description, LCC.course_logo_desktop, LCC.course_logo_mobile, LCC.orig_price::FLOAT, LCC.curr_price::FLOAT, LCC.course_start_date::TEXT, LCC.course_end_date::TEXT, LCC.demo_video_file_ds, LCC.demo_video_thumbnail_preview_url, LCC.lang_code,
                             ARRAY_AGG(
                                 (
                                     SLC.lecture_name,
@@ -4894,7 +4894,8 @@ class PackageDetailsAjax(BaseHandler):
                     db_result_live_class_course_details["demo_video_file_ds"],
                     db_result_live_class_course_details["demo_video_thumbnail_preview_url"],
                     db_result_live_class_course_details["scheduled_class_data"],
-                    live_class_course_purchased
+                    live_class_course_purchased,
+                    db_result_live_class_course_details["lang_code"]
                 ]
 
             if erpsf_id and db_result_erpsf_details:
