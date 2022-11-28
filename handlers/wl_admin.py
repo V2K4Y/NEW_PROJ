@@ -5265,6 +5265,11 @@ class ajaxClassroomCreateUser(BaseHandler):
             # To support creating new teacher from ERP we have added another optional argument "is_erp_teacher".
             # When its passed exclusively, we create a new user with access value of 6, otherwise the a user with default access value is created
             is_erp_teacher = bool(int(self.get_body_argument('is_erp_teacher', 0)))
+            # Currently we need to ensure that all users created from ERP should have minimum 10 digit phone number.
+            # As I don't know what side-effect it will have for non-ERP cases, I am conditionally ensuring only for ERP cases.
+            is_req_erp = bool(int(self.get_body_argument('is_req_erp', 0)))
+            if is_req_erp and len(user_phone) != 10:
+                return self.write_api_response("", False, 'Phone number should have 10 digits.')
 
             optional_q = []; optional_q_args = []
             for idx, (key, value) in enumerate(user_meta_key_value_pair.items()):
