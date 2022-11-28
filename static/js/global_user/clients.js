@@ -1783,4 +1783,7 @@ function changeInputBorderColorByValidatingDomain() {
     }
 }
 
+function changeToLower(elem) {
+    $(elem).val($(elem).val().toLowerCase());
+}
 // ####################################################################################################
