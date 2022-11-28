@@ -910,7 +910,7 @@ class Clients(GlobalUser_BaseHandler):
 
         elif action == 'add_new_client':
             name_brand = self.get_body_argument('name_brand').strip()
-            name_domain = self.get_body_argument('name_domain').strip()
+            name_domain = self.get_body_argument('name_domain').strip().lower()
             user_email = self.get_body_argument('email').strip()
             user_pass = self.get_body_argument('password').strip()
             user_phone = self.get_body_argument('phone').strip()
