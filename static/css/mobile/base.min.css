@@ -2517,7 +2517,8 @@ U+2193,
 U+2212,
 U+2215,
 U+FEFF,
-U+FFFD
+U+FFFD;
+font-display: swap;
 }
 @font-face{font-family:Raleway-Regular;font-style:normal;font-weight:400;src:url(../../matt-mcinerney_raleway/Raleway-Regular.ttf) format('woff2');
 unicode-range:U+0000-00FF,
@@ -2536,7 +2537,8 @@ U+2193,
 U+2212,
 U+2215,
 U+FEFF,
-U+FFFD
+U+FFFD;
+font-display: swap;
 }
 @font-face{font-family:Raleway-Medium;font-style:normal;font-weight:400;src:url(../../matt-mcinerney_raleway/Raleway-Medium.ttf) format('woff2');
 unicode-range:U+0000-00FF,
@@ -2555,7 +2557,8 @@ U+2193,
 U+2212,
 U+2215,
 U+FEFF,
-U+FFFD
+U+FFFD;
+font-display: swap;
 }
 body {
 	font-family:Raleway-Regular
