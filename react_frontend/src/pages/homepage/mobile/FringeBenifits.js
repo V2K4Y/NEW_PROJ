@@ -8,7 +8,7 @@ const FringeBenifits = () => {
         "Most Secured Video Hosting",
         <>{"Secure & Safe Live Streaming"}<br /><br /></>,
         "Create Unlimited Tests, Quizzes",
-        "Current Affairs, E-library",
+        "Current Affairs, E-library, Notes",
         <>{"Upload Unlimited Content"}<br /><br /></>,
         "Manage Admin Access & Roles",
         "Referral Programs",
