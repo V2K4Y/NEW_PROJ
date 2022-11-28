@@ -49,10 +49,13 @@ function init() {
             iframe.attr("src", iframe.attr("src"));
         } else if (e.data.if_action === 'scroll_window_for_popup_adjust') {
             window.scrollTo({ top: e.data.if_data, behavior: 'smooth' });
-        } else if (e.data.if_action === 'check_wl_admin_before_page_load_query') {
+        } else if (e.data.if_action === 'checks_before_page_load_query') {
             let message = {
-                'if_action': 'check_wl_admin_before_page_load_response',
-                'if_data': is_wl_admin
+                'if_action': 'checks_before_page_load_response',
+                'if_data': {
+                    'is_wl_admin': is_wl_admin,
+                    'user_cookie': { 'eg_user': getCookie('eg_user') }
+                }
             };
             iframe[0].contentWindow.postMessage(message, "*");
         } else if (e.data.if_action === 'change_global_url') {
