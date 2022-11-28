@@ -8,7 +8,7 @@ const DesktopFringeBenifits = (props) => {
         "Create Unlimited Tests, Quizzes",
         "Manage Admin Access & Roles",
         "Most Secured Video Hosting",
-        "Current Affairs, E-library",
+        "Current Affairs, E-library, Notes",
         "Referral Programs",
         "Secure & Safe Live Streaming",
         "Upload Unlimited Content",
