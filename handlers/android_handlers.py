@@ -589,7 +589,7 @@ class GenericHandler(BaseHandler):
                 # The query is written with much extra "WHERE" arguments than just "ID" because it serves as
                 # an extra security measure from exploits happening by API
                 q = '''
-                    SELECT SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.host_join_time, SLC.lecture_name, ZAP.zoom_jwt_api_key, ZAP.zoom_jwt_api_secret
+                    SELECT SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.host_join_time, SLC.lecture_name, SLC.host_explicitly_ended_meeting, ZAP.zoom_jwt_api_key, ZAP.zoom_jwt_api_secret
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                     LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID
@@ -600,7 +600,9 @@ class GenericHandler(BaseHandler):
             if db_result_data is None:
                 return self.write_api_response("", False, "Invalid schedule data")
             else:
-                if db_result_data['host_join_time'] is None:
+                if db_result_data['host_explicitly_ended_meeting']:
+                    return self.write_api_response("", False, "Meeting has already ended")
+                elif db_result_data['host_join_time'] is None:
                     return self.write_api_response("", False, "Please wait for host to join the meeting")
                 else:
                     if self.x_device_auth_mech == 'header_based':
