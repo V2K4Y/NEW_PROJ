@@ -52,20 +52,24 @@ export class AddMoreExamsScreen1 extends Component {
 
     togglePopularAllExamSelection = (is_popular_exam_tab) => {
         if (is_popular_exam_tab) {
-            $('.show_popular_exams').css('display', 'block');
-            $('.show_popular_exams_heading').css({ "font-weight": "600", "text-decoration": "rgb(167, 18, 18) underline", "text-decoration-thickness": " 25%", "text-underline-offset": "5px" });
-            $('.show_all_exam_category').css('display', 'none');
-            $('.card_tick').css('opacity', '0');
-            $('.show_all_exam_category_heading').css({ "font-weight": "500", "text-decoration": "none" });
+            $('.show_all_exam_category').css('display', 'none');        // Hide the tab for all exams
+            $('.show_popular_exams').css('display', 'block');           // Show the tab for popular exams
+            $('.all_exam_category_button').css('display', 'none');      // Hide the bottom button relevant to all exam tab
+            // Update the text of bottom button and make it visible. Text needs to be set as it changes with selection.
             $('#select_exam').text('Select an exam').css({ "background-color": "#fff", "color": "black", "border": "1px solid black", "display": "block"});
-            $('.all_exam_category_button').css('display', 'none');
+            // Add decoration on selected tab and remove from unselected
+            $('.show_popular_exams_heading').addClass('heading_active');
+            $('.show_all_exam_category_heading').removeClass('heading_active');
+            // Remove all the card-ticks to reset the state
+            $('.card_tick').css('opacity', '0');
         } else {
-            $('.show_all_exam_category').css('display', 'block');
-            $('.show_popular_exams').css('display', 'none');
-            $('.show_all_exam_category_heading').css({ "font-weight": "600", "text-decoration": "rgb(167, 18, 18) underline", "text-decoration-thickness": " 25%", "text-underline-offset": "5px" });
-            $('.show_popular_exams_heading').css({ "font-weight": "500", "text-decoration": "none" });
-            $('.all_exam_category_button').css('display', 'block');
-            $('#select_exam').css('display', 'none');
+            $('.show_all_exam_category').css('display', 'block');       // Show the tab for all exams
+            $('.show_popular_exams').css('display', 'none');            // Hide the tab for popular exams
+            $('.all_exam_category_button').css('display', 'block');     // Show the bottom button relevant to all exam tab
+            $('#select_exam').css('display', 'none');                   // Hide the button for popular exams
+            // Add decoration on selected tab and remove from unselected
+            $('.show_all_exam_category_heading').addClass('heading_active');
+            $('.show_popular_exams_heading').removeClass('heading_active');
         }
     }
 
@@ -112,7 +116,7 @@ export class AddMoreExamsScreen1 extends Component {
                         <Modal.Body>
                             <div className="text-center">
                                 <div className="row">
-                                    <div className="col-6 mb-3 show_popular_exams_heading" onClick={() => this.togglePopularAllExamSelection(true)}>Popular exams</div>
+                                    <div className="col-6 mb-3 show_popular_exams_heading heading_active" onClick={() => this.togglePopularAllExamSelection(true)}>Popular exams</div>
                                     <div className="col-6 mb-3 show_all_exam_category_heading" onClick={() => this.togglePopularAllExamSelection(false)}>All Exam category</div>
                                     <div className="choose_exams_nav_bottom_line mb-3"></div>
                                 </div>

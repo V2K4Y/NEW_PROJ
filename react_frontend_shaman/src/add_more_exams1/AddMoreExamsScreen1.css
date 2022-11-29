@@ -13,9 +13,13 @@
     font-weight: 500;
     font-size: 4vw;
     color: black;
+}
+
+.heading_active {
+    font-weight: 600 !important;
     text-decoration: underline;
     text-decoration-color: rgb(167, 18, 18);
-    text-decoration-thickness: 25%;
+    text-decoration-thickness: 4.5px;
     text-underline-offset: 5px;
 }
 
