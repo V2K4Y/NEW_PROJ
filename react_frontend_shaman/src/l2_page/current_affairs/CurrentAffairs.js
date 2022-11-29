@@ -5,6 +5,7 @@ import { MdArrowBackIosNew } from "react-icons/md";
 import { egAPICall } from '../../Constant';
 import InfiniteScroll from 'react-infinite-scroller';
 import LoaderImg from '../../general_components/loader/iPhone_loading_2.gif';
+import dateFormat from 'dateformat';
 
 export class CurrentAffairs extends Component {
     constructor(props) {
@@ -52,19 +53,6 @@ export class CurrentAffairs extends Component {
         })
     }
 
-    localDatetimeString = function (date) {
-        // Generate a user friendly, readable & local time from a string version of standard timestamp
-
-        // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
-        // browser, on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
-        // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
-        // be omitted.
-        // eslint-disable-next-line
-        date = (date.split('.')[0].replace(/\-/g, ' ') + "UTC");
-        let options = { year: 'numeric', month: 'short', day: 'numeric' };
-        return (new Date(date)).toLocaleDateString("en-US", options);
-    }
-
     render() {
         return (
             <div className={`row ${styles.current_affairs_container}`}>
@@ -85,12 +73,12 @@ export class CurrentAffairs extends Component {
                                     <div className={`row ${styles.current_affairs_card}`} key={`filter_list_${idx_ca}`} onClick={() => this.openCurrentAffiarDataById(ca[0])}>
                                         <div className={`col-2 ${styles.calendar_container}`}>
                                             <div className={`${styles.vertical_text_container}`}>
-                                                <div className={styles.vertical_text}>{this.localDatetimeString(ca[3]).split(" ")[2]}</div>
+                                                <div className={styles.vertical_text}>{dateFormat(ca[3], "yyyy")}</div>
                                             </div>
                                             <div className={` ${styles.horizontal_text_container}`}>
-                                                {/* accessed date here using "ca" instead of using localDateTimeString() to avoid uniformity and avoid design issues in UI*/}
+                                                {/* accessed date here using "ca" instead of using dateFormat to achieve uniformity and avoid design issues in UI*/}
                                                 <div className={styles.horizontal_text_1}>{ca[3].split('-')[2]}</div>
-                                                <div className={styles.horizontal_text_2}>{this.localDatetimeString(ca[3]).split(" ")[0]}</div>
+                                                <div className={styles.horizontal_text_2}>{dateFormat(ca[3], "mmm")}</div>
                                             </div>
                                         </div>
                                         <div className="col-10">
@@ -122,12 +110,12 @@ export class CurrentAffairs extends Component {
                                         <div className={`row ${styles.current_affairs_card}`} key={`list_${idx_ca}`} onClick={() => this.openCurrentAffiarDataById(ca[0])}>
                                             <div className={`col-2 ${styles.calendar_container}`}>
                                                 <div className={`${styles.vertical_text_container}`}>
-                                                    <div className={styles.vertical_text}>{this.localDatetimeString(ca[3]).split(" ")[2]}</div>
+                                                    <div className={styles.vertical_text}>{dateFormat(ca[3], "yyyy")}</div>
                                                 </div>
                                                 <div className={` ${styles.horizontal_text_container}`}>
-                                                    {/* accessed date here using "ca" instead of using localDateTimeString() to avoid uniformity and avoid design issues in UI*/}
+                                                    {/* accessed date here using "ca" instead of using dateFormat to achieve uniformity and avoid design issues in UI*/}
                                                     <div className={styles.horizontal_text_1}>{ca[3].split('-')[2]}</div>
-                                                    <div className={styles.horizontal_text_2}>{this.localDatetimeString(ca[3]).split(" ")[0]}</div>
+                                                    <div className={styles.horizontal_text_2}>{dateFormat(ca[3], "mmm")}</div>
                                                 </div>
                                             </div>
                                             <div className="col-10">
