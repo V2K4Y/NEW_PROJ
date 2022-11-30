@@ -293,12 +293,12 @@ export class L2Page extends Component {
                     } else if (e.data.if_action === 'test_exit') {
                         this.startTestToggleModal()
                     } else if (e.data.if_action === 'open_test_report') {
-                        this.setState({
-                            hide_test_application_page_header: false,
-                            api_call_data_loading: true // Enabling loader
-                        });
+                        this.setState({ hide_test_application_page_header: false });
                     } else if (e.data.if_action === 'page_loaded') {
-                        this.setState({ api_call_data_loading: false }); // Disabling loader
+                        // Disabling loader
+                        this.setState({
+                            api_call_data_loading: false,
+                        });
                     } else if (e.data.if_action === 'checkout_button_clicked') {
                         // Update the state "cart_page_iframe_url". This will also result in opening the cart page modal.
                         this.setState({ cart_page_iframe_url: BASE_URL + e.data.if_data }, () => {

@@ -32,7 +32,7 @@ export class Quizzes extends Component {
         this.QuizStartAndResultsModal();
     }
 
-    quizToggleModal() {
+    toggleModal() {
         this.setState({ show: !this.state.show });
     }
 
@@ -77,7 +77,7 @@ export class Quizzes extends Component {
                             <div className={styles.quizzes_content}>Quizzes assess yourself with daily new quizzes</div>
                         </div>
                         <div className="col-3">
-                            <div className={styles.view_all_quizzes} onClick={() => this.quizToggleModal()}> View all</div>
+                            <div className={styles.view_all_quizzes} onClick={() => this.toggleModal()}> View all</div>
                         </div>
                     </div>
                     {this.props.quiz_insight.quizzes.filter((_, idx_quiz) => idx_quiz < 3).map((quiz, idx_quiz) => {
@@ -103,8 +103,8 @@ export class Quizzes extends Component {
                             </div>
                         );
                     })}
-                    <Modal show={this.state.show} fullscreen={true} onHide={() => this.quizToggleModal}>
-                        <Modal.Header className={styles.quizzes_modal_header} style={{ display: 'inline' }}><MdArrowBackIosNew className={styles.back_arrow_quizzes} onClick={() => this.quizToggleModal()}></MdArrowBackIosNew> LATEST QUIZZES</Modal.Header>
+                    <Modal show={this.state.show} fullscreen={true} >
+                        <Modal.Header className={styles.quizzes_modal_header} style={{ display: 'inline' }}><MdArrowBackIosNew className={styles.back_arrow_quizzes} onClick={() => this.toggleModal()}></MdArrowBackIosNew> LATEST QUIZZES</Modal.Header>
                         <Modal.Body className={styles.modal_margin_bottom} style={{ paddingTop: "0" }}>
                             {this.props.quiz_insight.quizzes.map((quiz, idx_quiz) => {
                                 return (
@@ -131,7 +131,7 @@ export class Quizzes extends Component {
                             })}
                         </Modal.Body>
                     </Modal>
-                    <Modal show={this.state.show_quiz_start_and_results} fullscreen={true} onHide={() => this.QuizStartAndResultsModal}>
+                    <Modal show={this.state.show_quiz_start_and_results} fullscreen={true}>
                         {this.state.show_loader ? <Loader /> : null}
                         <Modal.Header style={{ display: this.state.hide_report_header ? 'none' : 'block' }} className={styles.quizzes_modal_header}><MdArrowBackIosNew className={styles.back_arrow_quizzes} onClick={() => this.QuizStartAndResultsModal()}></MdArrowBackIosNew> My performance </Modal.Header>
                         <Modal.Body className={styles.modal_margin_bottom} style={{ padding: "0" }}>
