@@ -987,6 +987,12 @@
 			});	
 		}
 		$scope.proceedToMyTest = function () {
+			if ($scope.cookie_for_iPhone !== null) {
+				let msg_parent = {
+					'if_action': 'test_submitted_proceed_to_report'
+				}
+				parent.postMessage(msg_parent, "*");
+			}
 			var test_mode_switch = 'render=test_mode';
 			// Under test mode, transfer to report page directly with the query string, so that shuffle.js will not affect the question order
 			$window.location.href = `/my_report/0/${$scope.rid}${location.href.includes(test_mode_switch) ? '?' + test_mode_switch : ''}`;

@@ -294,14 +294,15 @@ export class L2Page extends Component {
                         });
                     } else if (e.data.if_action === 'test_start_link_page_loaded') {
                         this.setState({ start_test_data_loading: false });
+                    } else if (e.data.if_action === 'test_submitted_proceed_to_report') {
+                        this.setState({ start_test_data_loading: true });
                     } else if (e.data.if_action === 'test_exit') {
                         this.startTestToggleModal()
-                    } else if (e.data.if_action === 'open_test_report') {
-                        this.setState({ hide_test_report_page_header: false });
                     } else if (e.data.if_action === 'page_loaded') {
                         // Disabling loader
                         this.setState({
                             api_call_data_loading: false,
+                            start_test_data_loading: false,
                             hide_test_report_page_header: false
                         });
                     } else if (e.data.if_action === 'checkout_button_clicked') {
