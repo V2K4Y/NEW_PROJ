@@ -554,37 +554,134 @@
 													<div class="saving-container">
 														<span style="color: #57bd69;"  ng-class="selectedPiPack.id === 0 ? 'unselected-text' : ''" class="ng-binding">- {{!currency_symbol}}{{!selectedPiPack.pack[3]-selectedPiPack.pack[2]}}</span>
 													</div>
-													
+												</div>
+											</div>
+											<div ng-if="bundlePackage.video_course.length !== 0" class="row sections-content">
+												<div style="margin: 0 -6px 5px 23px;" ng-class="selectedVideoCoursePack.id === 0 ? 'menu-display-unselected' : ''" class="col-xs-12 menu-display">
+													<div class="radio_check_box">
+														<label class="checkbox-label" ng-click="onClickVideoCourseCheckbox()">
+															<input class="regular-checkbox" type="checkbox" ng-model="checkbox.videoCourse">
+															<span class="checkbox-custom circular"></span>
+														</label>
+													</div>
+													<a class="thumbnail">
+														<img ng-src="{{!selectedVideoCoursePack.pack[3]}}" class="img-responsive" style="object-fit:contain;" alt="video_courses_pack">
+													</a>
+													<div class="details-container">
+														<h5 class="bundle-package-heading" style="margin: 0;" ng-class="selectedVideoCoursePack.id === 0 ? 'unselected-text' : ''"><strong>Video Course</strong></h5>
+														<div style="font-size: 12px;"> {{!selectedVideoCoursePack.pack[1]}} </div>
+														<label for="selectedVideoCoursePack" class="menu-label">
+															<select name="video_course_package" class="form-control form-select form-select-lg mb-3" ng-change="onChangeVideoCoursePack()" ng-model="selectedVideoCoursePack.id">
+																<option ng-value={{!videoCourse[0]}} ng-repeat="videoCourse in bundlePackage.video_course"> {{!videoCourse[1]}} </option>
+															</select>
+														</label>
+													</div>
+													<div class="price-container">
+														<div class="inner-price-div">
+															<p>{{!currency_symbol}}{{!selectedVideoCoursePack.pack[5] || '0'}}</p>
+															<p style="color:#57bd69;" class="lighter-price" ng-class="selectedVideoCoursePack.id === 0 ? 'unselected-text' : ''">( {{!((100 *(selectedVideoCoursePack.pack[4]-selectedVideoCoursePack.pack[5])/selectedVideoCoursePack.pack[4])| number: 0) || '0'}} % off )</p>
+															<p style="text-decoration: line-through; color: darkgrey;" class="lighter-price">{{!currency_symbol}}{{!selectedVideoCoursePack.pack[4] || '0'}}</p>
+														</div>
+													</div>
+													<div class="saving-container">
+														<span style="color: #57bd69;" ng-class="selectedVideoCoursePack.id === 0 ? 'unselected-text' : ''" class="ng-binding">-{{!currency_symbol}}{{!selectedVideoCoursePack.pack[4]-selectedVideoCoursePack.pack[5]}}</span>
+													</div>
+												</div>
+											</div>
+											<div ng-if="bundlePackage.live_class_course.length !== 0" class="row sections-content">
+												<div style="margin: 0 -6px 5px 23px;" ng-class="selectedLiveCoursePack.id === 0 ? 'menu-display-unselected' : ''" class="col-xs-12 menu-display">
+													<div class="radio_check_box">
+														<label class="checkbox-label" ng-click="onClickLive_CourseCheckbox()">
+															<input class="regular-checkbox" type="checkbox" ng-model="checkbox.liveCourse">
+															<span class="checkbox-custom circular"></span>
+														</label>
+													</div>
+													<a class="thumbnail">
+														<img ng-src="{{!selectedLiveCoursePack.pack[4]}}" style="object-fit:contain;" alt="Live Class Courses">
+													</a>
+													<div class="details-container">
+														<h5 class="bundle-package-heading" style="margin: 0;" ng-class="selectedLiveCoursePack.id === 0 ? 'unselected-text' : ''"> <strong>Live Class Courses</strong> </h5>
+														<div style="font-size: 12px;"> {{!selectedLiveCoursePack.pack[1]}} </div>
+														<label for="selectedLiveCoursePack" class="menu-label">
+															<select name="Live_course_package" class="form-control form-select form-select-lg mb-3" ng-change="onChangeLive_CoursePack()" ng-model="selectedLiveCoursePack.id">
+																<option ng-value={{!live_Course[0]}} ng-repeat="live_Course in bundlePackage.live_class_course"> {{!live_Course[1]}}</option>
+															</select>
+														</label>
+													</div>
+													<div class="price-container">
+														<div class="inner-price-div">
+															<p>{{!currency_symbol}} {{!selectedLiveCoursePack.pack[6] || '0'}}</p>
+															<p style="color:#57bd69;" class="lighter-price" ng-class="selectedLiveCoursePack.id === 0 ? 'unselected-text' : ''">( {{!((100 * (selectedLiveCoursePack.pack[5]-selectedLiveCoursePack.pack[6])/selectedLiveCoursePack.pack[5]) | number: 0) || '0'}} % off )
+															</p>
+															<p style="text-decoration: line-through; color: darkgrey;" class="lighter-price"> {{!currency_symbol}} {{!selectedLiveCoursePack.pack[5] || '0'}} </p>
+														</div>
+													</div>
+													<div class="saving-container">
+														<span style="color: #57bd69;" ng-class="selectedLiveCoursePack.id === 0 ? 'unselected-text' : ''" class="ng-binding">-{{!currency_symbol}}{{!selectedLiveCoursePack.pack[5]-selectedLiveCoursePack.pack[6]}}</span>
+													</div>
+												</div>
+											</div>
+											<div ng-if="bundlePackage.ebook_course.length !== 0" class="row sections-content">
+												<div style="margin: 0 -6px 5px 23px;" ng-class="selectedebookCoursePack.id === 0 ? 'menu-display-unselected' : ''" class="col-xs-12 menu-display">
+													<div class="radio_check_box">
+														<label class="checkbox-label" ng-click="onClickebookCourseCheckbox()">
+															<input class="regular-checkbox" type="checkbox" ng-model="checkbox.ebook_Course">
+															<span class="checkbox-custom circular"></span>
+														</label>
+													</div>
+													<a class="thumbnail">
+														<img ng-src="{{!selectedebookCoursePack.pack[3]}}" style="object-fit: contain;" alt="eBooks">
+													</a>
+													<div class="details-container">
+														<h5 class="bundle-package-heading" style="margin: 0;" ng-class="selectedebookCoursePack.id === 0 ? 'unselected-text' : ''">
+															<strong>eBook</strong>
+														</h5>
+														<div style="font-size: 12px;">{{!selectedebookCoursePack.pack[1]}}</div>
+														<label for="selectedebookCoursePack" class="menu-label">
+															<select name="ebook_course_package" class="form-control form-select form-select-lg mb-3" ng-change="onChangeebookCoursePack()" ng-model="selectedebookCoursePack.id">
+																<option ng-value={{!ebookCourse[0]}} ng-repeat="ebookCourse in bundlePackage.ebook_course">{{!ebookCourse[1]}}</option>
+															</select>
+														</label>
+													</div>
+													<div class="price-container">
+														<div class="inner-price-div">
+															<p>{{!currency_symbol}}{{!selectedebookCoursePack.pack[5] || '0'}}</p>
+															<p style="color:#57bd69;" class="lighter-price" ng-class="selectedebookCoursePack.id === 0 ? 'unselected-text' : ''"> ( {{!((100 * (selectedebookCoursePack.pack[4]-selectedebookCoursePack.pack[5])/selectedebookCoursePack.pack[4]) | number: 0) || '0'}} % off ) </p>
+															<p style="text-decoration: line-through; color: darkgrey;" class="lighter-price"> {{!currency_symbol}}{{!selectedebookCoursePack.pack[4] || '0'}} </p>
+														</div>
+													</div>
+													<div class="saving-container">
+														<span style="color: #57bd69;" ng-class="selectedebookCoursePack.id === 0 ? 'unselected-text' : ''" class="ng-binding">-{{!currency_symbol}}{{!selectedebookCoursePack.pack[4]-selectedebookCoursePack.pack[5]}}</span>
+													</div>
 												</div>
 											</div>
 											<div style="text-align: center; justify-content: center; display: flex; width: 100%; margin-top: 5px; font-family: Poppins; padding: 0px 10px; position: relative; justify-content: space-between;">
 												<div style="display: flex; flex-direction: column; justify-content: flex-start; text-align: left; height: 100%; padding-top: 5%; width: 40%;">
 													<div>
-														<h5 ng-if="selectedTsPack.id !== 0 || selectedBookPack.id !== 0 || selectedPiPack.id !== 0" style="font-size: 1.3rem; margin: 0;">Packages Includes</h5>
+														<h5 ng-if="selectedTsPack.id !== 0 || selectedBookPack.id !== 0 || selectedPiPack.id !== 0 || selectedVideoCoursePack.id !== 0 || selectedebookCoursePack.id !== 0 || selectedLiveCoursePack.id !== 0" style="font-size: 1.3rem; margin: 0;">Packages Includes</h5>
 													</div>
 													<div style="color: #57bd69;" >
 														<h5 style="font-size: 1.6rem;" ng-bind="active_packages"></h5>
-														<p style="width: 100%; text-align: left; padding-right: 5px; color: #b32726" ng-if="selectedTsPack.id === 0 && selectedBookPack.id === 0 && selectedPiPack.id === 0">
-															Please select atleast one pack												
+														<p style="width: 100%; text-align: left; padding-right: 5px; color: #b32726" ng-if="selectedTsPack.id === 0 && selectedBookPack.id === 0 && selectedPiPack.id === 0 && selectedVideoCoursePack.id === 0 && selectedebookCoursePack.id === 0 && selectedLiveCoursePack.id === 0">
+															Please select atleast one pack
 														</p>
 													</div>
 												</div>
 												<div style="display: flex; flex-direction: column; justify-content: center; text-align: center; position: relative; width: 60%;">
 													<div style="display: flex; font-weight: 900; border-bottom: 2px dashed darkgrey; margin: 3% 0 3% 0; padding-bottom: 3%;">
 														<h5 style="width: 39.5%; text-align: left; font-size: 1.2rem;">Sub Total</h5>
-														<h5 style="width: 29%; text-align: left; font-size: 1.2rem;">{{!currency_symbol}}{{!selectedTsPack.pack[0] + selectedBookPack.pack[2] + selectedPiPack.pack[2] || '0'}}</h5>
-														<h5 style="color: #57bd69; width: 24%; text-align: right; font-size: 1.2rem;">-{{!currency_symbol}}{{!selectedTsPack.pack[1] - selectedTsPack.pack[0] + selectedBookPack.pack[4] - selectedBookPack.pack[2] +  selectedPiPack.pack[3] - selectedPiPack.pack[2] || '0'}}</h5>
+														<h5 style="width: 29%; text-align: left; font-size: 1.2rem;">{{!currency_symbol}}{{!selectedTsPack.pack[0] + selectedBookPack.pack[2] + selectedPiPack.pack[2] + selectedVideoCoursePack.pack[5] + selectedebookCoursePack.pack[5] + selectedLiveCoursePack.pack[6] || '0'}}</h5>
+														<h5 style="color: #57bd69; width: 24%; text-align: right; font-size: 1.2rem;">-{{!currency_symbol}}{{!selectedTsPack.pack[1] - selectedTsPack.pack[0] + selectedBookPack.pack[4] - selectedBookPack.pack[2] + selectedPiPack.pack[3] - selectedPiPack.pack[2] + selectedVideoCoursePack.pack[4] - selectedVideoCoursePack.pack[5] + selectedebookCoursePack.pack[4] - selectedebookCoursePack.pack[5] + selectedLiveCoursePack.pack[5] - selectedLiveCoursePack.pack[6] || '0'}}</h5>
 													</div>
 													<div style="display: flex; font-size: 1.5rem; font-weight: 700; margin: 0 0 1% 0;">
 														<h5 style="width: 39.5%; text-align: left;font-size: 1.6rem; font-weight: 900;">TOTAL AMOUNT</h5>
-														<h5 style="color: #57bd69; width: 29%; font-size: 1.6rem; font-weight: 900; text-align: left;">{{!currency_symbol}}{{!selectedTsPack.pack[0] + selectedBookPack.pack[2] + selectedPiPack.pack[2] || '0'}}</h5>
-														<p style="width: 30%; text-align: right; padding-right: 5px;" ng-if="selectedTsPack.id !== 0 || selectedBookPack.id !== 0 || selectedPiPack.id !== 0">
-															<button type="button" class="btn" style="color:white; background-color: #57bd69;" ng-click="redirectBundlePack()" ng-bind='vernacularStaticTextContent["block_3_para_text"][5]'>Checkout</button>												
+														<h5 style="color: #57bd69; width: 29%; font-size: 1.6rem; font-weight: 900; text-align: left;">{{!currency_symbol}}{{!selectedTsPack.pack[0] + selectedBookPack.pack[2] + selectedPiPack.pack[2] + selectedVideoCoursePack.pack[5] + selectedebookCoursePack.pack[5] + selectedLiveCoursePack.pack[6] || '0'}}</h5>
+														<p style="width: 30%; text-align: right; padding-right: 5px;" ng-if="selectedTsPack.id !== 0 || selectedBookPack.id !== 0 || selectedPiPack.id !== 0 || selectedVideoCoursePack.id !==0 || selectedebookCoursePack.id !== 0 || selectedLiveCoursePack.id !== 0">	<button type="button" class="btn" style="color:white; background-color: #57bd69;" ng-click="redirectBundlePack()" ng-bind='vernacularStaticTextContent["block_3_para_text"][5]'>Checkout</button>
 														</p>
 													</div>
 												</div>
 											</div>
-										</div>	
+										</div>
 									</div>
 								</div>
 							</div>
