@@ -41,7 +41,12 @@
 			"enabled_loganpluspoint": $scope.hostName === "loganpluspoint.in",
 			"enabled_testyourstats": $scope.hostName === "testyourstats.in",
 			"enabled_questofeducation": $scope.hostName === "questofeducation.com",
-			"enabled_fleamartedutest": $scope.hostName === "fleamartedutest.com"
+			"enabled_fleamartedutest": $scope.hostName === "fleamartedutest.com",
+			"enabled_we4uindia": $scope.hostName === "we4uindia.com",
+			"enabled_ceqt": $scope.hostName === "ceqt.in",
+			"enabled_acadole": $scope.hostName === "acadole.com",
+			"enabled_thegenius": $scope.hostName === "thegenius.co.in",
+			"enabled_skillio": $scope.hostName === "skillio.online"
 		}	
 		
         $scope.hide_text = ["app.onlinepcmb.com", "testseries.iitianschoice.com", "testseries.gameacademy.in"].includes($scope.hostName);
@@ -56,7 +61,7 @@
 			getVernacularTextContent(getLanguageCode());
 			$scope.get_states_cities_districts('states');
 			delete_cookie('gram_hatt_special_user');
-			setTaglineTextOnBackgroundImage();
+			setTaglineHeadingTextOnBackgroundImage();
 		}
 
 		$scope.get_states_cities_districts = function (arg) {
@@ -186,19 +191,32 @@
 			});
 		}
 
-		function setTaglineTextOnBackgroundImage() {
-            let url = '/signup?action=get_login_singup_tag_line';
+		function setTaglineHeadingTextOnBackgroundImage() {
+            let url = '/signup?action=get_login_singup_features';
             let total_exams_count = 0
             $.get(url, function(response) {
 				if (response.status) {
-                    response_data = response.result.data
+					response_data = response.result.data.tag_line ? JSON.parse(response.result.data.tag_line) : {};
+					$scope.enabled_sms_provider = response.result.data['enabled_sms_provider'];
                     if ('tag_line' in response_data){
                         $('#tag_line').html(response_data['tag_line']);
-                    } else{
+                    } else {
                         $('#tag_line').html($scope.vernacularStaticTextContent['para_text_1'][0] + response_data['total_exams'] + $scope.vernacularStaticTextContent['para_text_1'][1]);
+                    }
+                    if ('heading_1' in response_data){
+                        $('#heading_1').html(response_data['heading_1']);
+                    } else {
+                        $('#heading_1').html($scope.vernacularStaticTextContent['hello']);
+                    }
+                    if ('heading_2' in response_data){
+                        $('#heading_2').html(response_data['heading_2']);
+                    } else {
+                        $('#heading_2').html($scope.vernacularStaticTextContent['fill_details']);
                     }
 				} else {
                     $('#tag_line').html($scope.vernacularStaticTextContent['para_text_1'][0] + total_exams_count + $scope.vernacularStaticTextContent['para_text_1'][1]);
+					$('#heading_1').html($scope.vernacularStaticTextContent['hello']);
+					$('#heading_2').html($scope.vernacularStaticTextContent['fill_details']);
 				}
 			});
         }
@@ -223,8 +241,14 @@
 			}
 			if($scope.client_configurations.enabled_exam_campuscredentials) {
 				custom_fields_data = {
-					school_college_name: $scope.school_college_name  
+					school_college_name: $scope.school_college_name != 'other' ? $scope.school_college_name : $scope.custom_college_name
 				}
+				signup_data.custom_fields = custom_fields_data;
+			}
+			if ($scope.client_configurations.enabled_ceqt) {
+				custom_fields_data = {
+					school_college_name: $scope.school_college_name
+				};
 				signup_data.custom_fields = custom_fields_data;
 			}
 			if ($scope.class_name && $scope.coaching_name && $scope.father_name && $scope.dob) {
@@ -241,6 +265,21 @@
 					district: $("#district_name option:selected").text(),
 					state: $("#state_name option:selected").text()
 				}
+				signup_data.custom_fields = custom_fields_data
+			}
+			if ($scope.client_configurations.enabled_thegenius){
+				custom_fields_data = {
+					district: $("#district_name option:selected").text(),
+					state: $("#state_name option:selected").text(),
+					pincode: $scope.pincode
+				};
+				signup_data.custom_fields = custom_fields_data;
+			}
+			if ($scope.client_configurations.enabled_acadole) {
+				custom_fields_data = {
+					partner_code: $scope.partner_code,
+					promoter_code: $scope.promoter_code
+				};
 				signup_data.custom_fields = custom_fields_data
 			}
 			if ($scope.hostName == 'recruitment.edugorilla.com') {
@@ -346,6 +385,23 @@
 					address: $scope.address,
 					fees: $scope.fees,
 					fee_receipt_number: $scope.fee_receipt_number
+				};
+				signup_data.custom_fields = custom_fields_data;
+			}
+			if ($scope.client_configurations.enabled_we4uindia) {
+				custom_fields_data = {
+					city: $("select[name=city] option:selected").text(),
+					qualification: $scope.qualification,
+					adhaar_or_pan: $scope.adhaar_or_pan
+				};
+				signup_data.custom_fields = custom_fields_data;
+			}
+			if ($scope.client_configurations.enabled_skillio) {
+				custom_fields_data = {
+					school_college_name: $scope.school_college_name,
+					branch : $scope.branch,
+					state : $("#state_name option:selected").text(),
+					pincode : $scope.pincode
 				};
 				signup_data.custom_fields = custom_fields_data;
 			}
@@ -525,8 +581,7 @@
 
 		$scope.signup = function () {
 			$scope.signup_ = 1;
-			if ($scope.client_configurations.enabled_mymaxacademy || $scope.client_configurations.enabled_dishahub || $scope.client_configurations.enable_mocktest247 || $scope.client_configurations.enabled_preparationexams || $scope.client_configurations.enabled_competitionskul || $scope.client_configurations.enabled_loganpluspoint || $scope.client_configurations.enabled_testyourstats || $scope.client_configurations.enabled_questofeducation || $scope.client_configurations.enabled_fleamartedutest) {
-
+			if ($scope.enabled_sms_provider) {
 				$scope.signupVerifyMobile().then(function () {
 					$scope.signup_ = 0;
 				});

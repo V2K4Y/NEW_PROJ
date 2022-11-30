@@ -35,7 +35,7 @@ function DesktopCoachingEducators() {
                         <div className="row">
                             <div className="col-6 educators_carousel">
                                 <p className="desktop_coaching_educators_card_heading1">Administrator</p>
-                                <p className="desktop_coaching_educators_card_heading2"> Whether a Coaching or a School, automate your operations to exponentially increase your admissions , and free up your staff's time..</p>
+                                <p className="desktop_coaching_educators_card_heading2"> Whether a Coaching or a School, automate your operations to exponentially increase your Admissions, and free up your staff's time.</p>
                             </div>
                             <div className="col-6 educators_carousel">
                                 <img
@@ -67,7 +67,7 @@ function DesktopCoachingEducators() {
                         <div className="row">
                             <div className="col-6 educators_carousel">
                                 <p className="desktop_coaching_educators_card_heading1">Manager</p>
-                                <p className="desktop_coaching_educators_card_heading2">Take your Brand to the next-level & revolutionize the education sector. Don't let your Institute fall behind in terms of E-Learning..</p>
+                                <p className="desktop_coaching_educators_card_heading2">Take your Brand to the next-level & revolutionize the education sector. Don't let your Institute fall behind in terms of E-Learning.</p>
                             </div>
                             <div className="col-6 educators_carousel">
                                 <img

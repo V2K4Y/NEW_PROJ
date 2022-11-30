@@ -483,15 +483,15 @@
 									<h3 class="ts_MT_textH" style="font-size: 1.5rem;font-weight: bold;"  ng-bind="packages.ts.pack_name"></h3>
 									<p class="ts_MT_Pkgnob" ng-if="packages.ts.total_tests" ng-bind="packages.ts.total_tests + ' ' + 'Tests'"></p>
 								</div>
-								<div class="tsMt_examRight_p">
-									<h3 class="ts_MT_Ptext" ng-if="packages.ts.price" ng-bind="'₹' +packages.ts.price ">
+								<div class="tsMt_orderPriceRight_p">
+									<h3 class="ts_MT_Ptext" ng-if="packages.ts.price" ng-bind="currency_symbol +packages.ts.price ">
 									</h3>
 								</div>
 								<div class="mtSt_bottom_line"></div>
 								<table class="ts_MTpkg_table">
 									<tr>
 										<td ng-bind="vernacularStaticTextContent['package_info'][2]"></td>
-										<td ng-bind="packages.ts.purchased_date.split(', ')[0]"></td>
+										<td ng-bind="packages.ts.purchased_date"></td>
 									</tr>
 									<tr>
 										<td ng-bind="vernacularStaticTextContent['package_info'][3]"></td>
@@ -522,9 +522,9 @@
 									<p class="ts_MT_Pkgnob"
 										ng-bind="detectBookOrderStatus(packages.book.order_status_book_history)"></p>
 								</div>
-								<div class="tsMt_examRight_p">
+								<div class="tsMt_orderPriceRight_p">
 									<h3 class="ts_MT_Ptext" ng-if="packages.book.price"
-										ng-bind="'₹'+packages.book.price"></h3>
+										ng-bind="currency_symbol + packages.book.price"></h3>
 								</div>
 								<div class="mtSt_bottom_line"></div>
 								<table class="ts_MTpkg_table">
@@ -553,8 +553,8 @@
 								<div class="tsMt_examLeft_p">
 									<h3 class="ts_MT_textH" style="font-size: 1.5rem;font-weight: bold;"  ng-bind="packages.mi.name"></h3>
 								</div>
-								<div class="tsMt_examRight_p">
-									<h3 class="ts_MT_Ptext" ng-if="packages.mi.price" ng-bind="'₹' + packages.mi.price">
+								<div class="tsMt_orderPriceRight_p">
+									<h3 class="ts_MT_Ptext" ng-if="packages.mi.price" ng-bind="currency_symbol + packages.mi.price">
 									</h3>
 								</div>
 								<div class="mtSt_bottom_line"></div>
@@ -609,8 +609,93 @@
 									</tr>
 								</table>
 							</div>
+							<div class="overborderheading" style="margin-left: 36.9%;" ng-if="packages.video_course_id != null">Video Course</div>
+							<div ng-if="packages.video_course_id != null" class="ts_MT_heading">
+								<div class="tsMt_examLeft_p">
+									<h3 class="ts_MT_textH" style="font-size: 1.5rem;font-weight: bold;" ng-bind="packages.vdco.name"></h3>
+								</div>
+								<div class="tsMt_orderPriceRight_p">
+									<h3 class="ts_MT_Ptext" ng-if="packages.vdco.price" ng-bind="'₹' + packages.vdco.price">
+									</h3>
+								</div>
+								<div class="mtSt_bottom_line"></div>
+								<div class="flex-container">
+									<div class="flex-item-left">
+										<img height="100" width="200" ng-src="{{!packages.vdco.image}}" />
+									</div>
+									<div class="flex-item-right">
+										<table class="ts_MTpkg_table">
+											<tr>
+												<td ng-bind="vernacularStaticTextContent['package_info'][2]"></td>
+												<td ng-bind="packages.vdco.purchased_date"></td>
+											</tr>
+											<tr>
+												<td ng-bind="vernacularStaticTextContent['package_info'][6]"></td>
+												<td ng-bind="packages.vdco.txnid"></td>
+											</tr>
+										</table>
+									</div>
+								</div>
+							</div>
+							<div class="overborderheading" style="margin-left: 36.9%;" ng-if="packages.live_class_course_id != null">Live Class
+							</div>
+							<div ng-if="packages.live_class_course_id != null" class="ts_MT_heading">
+								<div class="tsMt_examLeft_p">
+									<h3 class="ts_MT_textH" style="font-size: 1.5rem;font-weight: bold;" ng-bind="packages.lcco.name"></h3>
+								</div>
+								<div class="tsMt_orderPriceRight_p">
+									<h3 class="ts_MT_Ptext" ng-if="packages.lcco.price" ng-bind="'₹' + packages.lcco.price">
+									</h3>
+								</div>
+								<div class="mtSt_bottom_line"></div>
+								<div class="flex-container">
+									<div class="flex-item-left">
+										<img height="100" width="200" ng-src="{{!packages.lcco.image}}" />
+								</div>
+									<div class="flex-item-right">
+										<table class="ts_MTpkg_table">
+											<tr>
+												<td ng-bind="vernacularStaticTextContent['package_info'][2]"></td>
+												<td ng-bind="packages.lcco.purchased_date"></td>
+											</tr>
+											<tr>
+												<td ng-bind="vernacularStaticTextContent['package_info'][6]"></td>
+												<td ng-bind="packages.lcco.txnid"></td>
+											</tr>
+										</table>
+									</div>
+								</div>
+							</div>
+							<div class="overborderheading" style="margin-left: 40%;" ng-if="packages.ebook_course_id != null">E-Book</div>
+							<div ng-if="packages.ebook_course_id != null" class="ts_MT_heading">
+								<div class="tsMt_examLeft_p">
+									<h3 class="ts_MT_textH" style="font-size: 1.5rem;font-weight: bold;" ng-bind="packages.ebco.name"></h3>
+								</div>
+								<div class="tsMt_orderPriceRight_p">
+									<h3 class="ts_MT_Ptext" ng-if="packages.ebco.price" ng-bind="'₹' + packages.ebco.price">
+									</h3>
+								</div>
+								<div class="mtSt_bottom_line"></div>
+								<div class="flex-container">
+									<div class="flex-item-left">
+										<img height="100" width="200" ng-src="{{!packages.ebco.image}}" />
+									</div>
+									<div class="flex-item-right">
+										<table class="ts_MTpkg_table">
+											<tr>
+												<td ng-bind="vernacularStaticTextContent['package_info'][2]"></td>
+												<td ng-bind="packages.ebco.purchased_date"></td>
+											</tr>
+											<tr>
+												<td ng-bind="vernacularStaticTextContent['package_info'][6]"></td>
+												<td ng-bind="packages.ebco.txnid"></td>
+											</tr>
+										</table>
+									</div>
+								</div>
+							</div>
 						</div>
-					</div>
+					</div>	
 					<!--my account-->
 					<div id="my_account" class="usrTS_tab_open">
 						<div class="ts_MT_blog">
@@ -667,10 +752,9 @@
 											</div>
 											<div class="col-md-6 col-sm-6 col-xs-12 usrS_MT_inputs">
 												<div class="form-group">
-													<label
-														ng-bind="vernacularStaticTextContent['my_account'][9]"></label>
-													<input type="email" ng-model="userData.email" class="form-control"
-														readonly>
+													<label ng-bind="vernacularStaticTextContent['my_account'][9]"></label>
+													<input type="email" ng-model="userData.email" class="form-control" readonly>
+													<span ng-if="show_change_email_option" id="email_change_id" class="phone_change" ng-click="showPopUp(3);" style="width:auto; display:unset;">Change</span>
 												</div>
 											</div>
 											<div class="col-xs-12 col-sm-6 col-md-6 usrS_MT_inputs usrS_MT_select2">
@@ -1030,6 +1114,33 @@
 
 						<div ng-if="add_phone_no_error" style="text-align: center; margin-top: 35px;">
 							<p class="text-danger" ng-bind="add_phone_no_error"></p>
+						</div>
+					</form>
+
+					<form id="change_email_form" ng-submit="updateVerifiedEmailID(0, new_email)">
+						<div class="form-group chngPswd_input">
+							<input type="text" ng-model="new_email" class="form-control" placeholder="New Email">
+						</div>
+						<button class="btn Edit_save center-block" ng-disabled="!new_email || rot_v==1" type="submit">Change Email
+							<span ng-show="rot_v==1">
+								<span><i class="fa fa-spinner fa-spin" aria-hidden="true"></i></span>
+							</span>
+						</button>
+						<div ng-if="add_email_error" style="text-align: center; margin-top: 35px;">
+							<p class="text-danger" ng-bind="add_email_error"></p>
+						</div>
+					</form>
+
+					<form id="verify_email_otp" ng-submit="updateVerifiedEmailID(1, new_email, email_otp_input)">
+						<div class="form-group chngPswd_input">
+							<input type="text" ng-model="email_otp_input" class="form-control" placeholder="Enter OTP" maxlength="6" onkeypress="return event.charCode >= 48 && event.charCode <= 57">
+						</div>
+						<button class="btn Edit_save center-block" ng-disabled="!email_otp_input || email_otp_input.length != 6 ||  rot_s==1">VERIFY OTP 
+							<span ng-show="rot_s==1"><span><i class="fa fa-spinner fa-spin" aria-hidden="true"></i></span></span></button>
+						<button ng-disabled="timer_2 !== '(0)'" type="button" class="center-block resend_opt_btn" ng-click="updateVerifiedEmailID(0, new_email)">
+							<span>RESEND OTP </span><span ng-hide="timer_2 === '(0)'" ng-bind="timer_2"></span></button>
+						<div ng-if="add_email_error" style="text-align: center; margin-top: 35px;">
+							<p class="text-danger" ng-bind="add_email_error"></p>
 						</div>
 					</form>
 

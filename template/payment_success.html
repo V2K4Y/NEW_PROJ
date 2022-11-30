@@ -54,8 +54,22 @@
             });
             {% end %}
         } catch(err) {
-                console.log("Moengage Error : " + err)
+            console.log("Moengage Error : " + err)
+        }
+        function updateSuccessTextAndURLForERPIFApplicable() {
+            if (url_args) {
+                const data = atob(url_args).split('+');
+                if (data && data.length > 14 && data[14] && data[14] !== 'None') {
+                    // This implies that ERP was present in the URL and we should redirect the user to ERP dashboard.
+                    // Currently there is no concern for mixed bundled package hence we can be sure about that.
+                    document.querySelector("a.TS_pay_success_link").innerHTML = "Goto my school dashboard";
+                    document.querySelector("a.TS_pay_success_link").setAttribute('href', "/my_school");
+                }
             }
+        }
+        document.addEventListener("DOMContentLoaded", () => {
+            updateSuccessTextAndURLForERPIFApplicable();
+        });
     </script>
     <script>
 		Moengage.add_user_attribute("last_viewed_url", window.location.href)
@@ -139,6 +153,7 @@
                 data[8] : price of test series package
                 data[11] : price of book
                 data[13] : price of PI package
+                data[14] : Id of ERP package
 
                 At below line we detuct the GST from Test series and PI package.
                 And for the book we accept only profit amount.

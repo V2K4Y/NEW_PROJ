@@ -1,7 +1,6 @@
 import Header from "../../general_components/mobile/Header";
 import './SchoolLandingPageHome.css';
 import SchoolBookDemo from './SchoolBookDemo';
-import CoachingTrustedBy from "../../coaching/mobile/CoachingTrustedBy";
 import ScrollerSolution from '../../general_components/mobile/ScrollerSolution';
 import CoachingEducators from '../../coaching/mobile/CoachingEducators';
 import VedioSection from '../../general_components/mobile/VedioSection';
@@ -12,6 +11,7 @@ import CoachingForm from "../../coaching/mobile/CoachingForm";
 import Footer from "../../general_components/mobile/Footer";
 import FringeBenifits from "../../homepage/mobile/FringeBenifits"
 import { Helmet } from "react-helmet";
+import TrustedByV2 from "../../general_components/mobile/TrustedByV2";
 
 function SchoolLandingPageHome() {
     return (
@@ -35,19 +35,22 @@ function SchoolLandingPageHome() {
                 {/* twitter meta end */}
             </Helmet>
             <div className="container-fluid school_home_container">
-                <Header />
+                <Header logo='logo_school.png'/>
                 <SchoolBookDemo />
-                <CoachingTrustedBy
+                <TrustedByV2
                     text_1="Schools"
                     text_2="Cities"
                     text_3="1000+" />
                 <ScrollerSolution
                     heading_6="Create & Sell Video Courses"
-                    content_6="Upload your content in advance or Go Live and sell it at your own marked price."
+                    content_6="Upload your content in advance or Go LIVE and sell it at your own marked price."
                     content_1="Get ready-made content from Kindergarten to Class 12th with robust technology & dedicated support."
                     content_3="Conduct tests like Scholarships through our LIVE Proctoring Feature & increase your admissions."
                     content_5="Get your School Future-Ready & reach out to the mass audience even while you sleep!"
                     image_6="scroller6_2.png"
+                    image_5 = "Scroller5_school.png"
+                    image_5_1 = "scroller_blue5_school.png"
+                    heading_5 = "Reach More Students Online"
                 />
                 <FringeBenifits />
                 <CoachingEducators />

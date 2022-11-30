@@ -82,6 +82,18 @@ async function init() {
                     EG_MEDIA_STREAMS.current_timestamp = null;
                 }
             }
+        } else if (e.data.if_action == 'mute_audio') {
+            if (EG_MEDIA_STREAMS.media_stream !== null) {
+                EG_MEDIA_STREAMS.media_stream.getAudioTracks().forEach(function(track) {
+                    track.enabled = false;
+                });
+            }
+        }  else if (e.data.if_action == 'unmute_audio') {
+            if (EG_MEDIA_STREAMS.media_stream !== null) {
+                EG_MEDIA_STREAMS.media_stream.getAudioTracks().forEach(function(track) {
+                    track.enabled = true;
+                });
+            }
         }
     }, false);
 }
@@ -294,7 +306,8 @@ function uploadFileToDropBox(original_video_blob, video_duration_seconds, over_r
         task.then(function (response) {
             updateEgServerOfDropboxUploadSuccess(dropbox_file_path, response.result.id, live_class_schedule_id);
         }).catch(function (error) {
-            alert("Error uploading file");
+            alert("Error uploading file due to bad internet connection, click on OK to try again when the internet is connected");
+            uploadFileToDropBox(original_video_blob, video_duration_seconds, over_ride_ui_with_file_progress);
         });
     }
     return false;

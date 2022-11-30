@@ -1,7 +1,7 @@
 import json, jwt, os, re, aiohttp, base64, hmac, time, hashlib
 from tornado import escape
 from tornado.web import authenticated
-from settings import getFormattedXDAHeaders, getCurrentTime
+from settings import getFormattedXDAHeaders, getCurrentTime, getCurrencyDetailsByCurrencyId
 from .base import BaseHandler, MULTIUSE_AUTH_MODES, XDA_MECHANISMS
 from datetime import datetime, timedelta
 from .api import L4Details
@@ -380,12 +380,16 @@ class AppFeatureAndFeatureStatus(BaseHandler):
                 FROM eg_whitelabel_client_features
                 WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
                 '''
-            meta_keys = ['ft_hide_popular_exams', 'ft_show_news_and_current_affairs', 'ft_show_quizes', 'ft_hide_android_paid_tests', 'ft_allow_live_classes', 'ft_allow_video_course', 'ft_allow_e_library']
+            meta_keys = ['ft_hide_popular_exams', 'ft_show_news_and_current_affairs', 'ft_show_quizes', 'ft_hide_android_paid_tests', 'ft_allow_live_classes', 'ft_allow_video_course', 'ft_allow_e_library', 'ft_allow_international_currency']
             db_result_rows_client_features = await connection.fetch(q, self.eg_hosttable_prefix, meta_keys)
             for row in db_result_rows_client_features:
-                # We are directly making the valie "True" because the design assumption of table "eg_whitelabel_client_features" is such that
+                # We are directly making the value "True" because the design assumption of table "eg_whitelabel_client_features" is such that
                 # the key is only present when the feature is enabled
-                response_ds[row['meta_key']] = True
+                if row['meta_key'] == 'ft_allow_international_currency':
+                    supported_currency = await getCurrencyDetailsByCurrencyId(connection, row['meta_value'])
+                    response_ds['currency'] = supported_currency['symbol']
+                else:
+                    response_ds[row['meta_key']] = True 
 
             q = '''
                 SELECT ft_allow_clap, ft_allow_l2_single
@@ -590,7 +594,7 @@ class GenericHandler(BaseHandler):
                 # The query is written with much extra "WHERE" arguments than just "ID" because it serves as
                 # an extra security measure from exploits happening by API
                 q = '''
-                    SELECT SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.host_join_time, SLC.lecture_name, ZAP.zoom_jwt_api_key, ZAP.zoom_jwt_api_secret
+                    SELECT SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.host_join_time, SLC.lecture_name, SLC.host_explicitly_ended_meeting, ZAP.zoom_jwt_api_key, ZAP.zoom_jwt_api_secret
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                     LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID
@@ -601,7 +605,9 @@ class GenericHandler(BaseHandler):
             if db_result_data is None:
                 return self.write_api_response("", False, "Invalid schedule data")
             else:
-                if db_result_data['host_join_time'] is None:
+                if db_result_data['host_explicitly_ended_meeting']:
+                    return self.write_api_response("", False, "Meeting has already ended")
+                elif db_result_data['host_join_time'] is None:
                     return self.write_api_response("", False, "Please wait for host to join the meeting")
                 else:
                     if self.x_device_auth_mech == 'header_based':
@@ -1028,10 +1034,10 @@ class GenericHandler(BaseHandler):
                     ''' % (additional_select_q, self.eg_hosttable_prefix, additional_where_q)
                 db_result_upcoming_events = await connection.fetch(q, l2_id, self.eg_hosttable_prefix, self.current_user, minimum_allowed_scheduled_time_without_host)
 
-                if version == "1":
-                    upcoming_events_list = [[_["id"], _["subject_id"], _["course_id"], _["lecture_name"], _["zoom_meeting_id"], _["zoom_meeting_password"], _["meeting_scheduled_date"], _["duration_minutes"], _["live_class_course_purchased"], _['is_schedule_active'], _['is_free']] for _ in db_result_upcoming_events]
-                else:
-                    upcoming_events_list = [[_["id"], _["subject_id"], _["course_id"], _["lecture_name"], _["zoom_meeting_id"], _["zoom_meeting_password"], _["meeting_scheduled_date"], _["duration_minutes"], _["live_class_course_purchased"], _['is_free']] for _ in db_result_upcoming_events]
+            if version == "1":
+                upcoming_events_list = [[_["id"], _["subject_id"], _["course_id"], _["lecture_name"], _["zoom_meeting_id"], _["zoom_meeting_password"], _["meeting_scheduled_date"], _["duration_minutes"], _["live_class_course_purchased"], _['is_schedule_active'], _['is_free']] for _ in db_result_upcoming_events]
+            else:
+                upcoming_events_list = [[_["id"], _["subject_id"], _["course_id"], _["lecture_name"], _["zoom_meeting_id"], _["zoom_meeting_password"], _["meeting_scheduled_date"], _["duration_minutes"], _["live_class_course_purchased"], _['is_free']] for _ in db_result_upcoming_events]
 
             response_ds = {
                 'live_class_course_details': [[_["id"], _["course_name"], _["description"], _['lang_code'], _["course_logo_desktop"], _["course_logo_mobile"], _["curr_price"], _["orig_price"], _["course_start_date"], _["course_end_date"], _["live_class_course_purchased"], _['is_demo_available']] for _ in db_result_live_class_course_details],

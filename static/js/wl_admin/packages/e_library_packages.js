@@ -864,7 +864,7 @@ function showEbooksInSelectedCourse(html_btn_node, course_id, total_ebooks_in_co
                             <th>Name</th>
                             <th>Free</th>
                             <th>Date Created</th>
-                            <th>Click to Open PDF</th>
+                            <th>Click to Download PDF</th>
                             <th></th>
                         </tr>
                     </thead>
@@ -1000,9 +1000,7 @@ function getAttachedEbook(element, ebook_id){
         if (resp.status) {
             let dropbox_file_url = resp.result.data;
             $(element).removeAttr('onclick');
-            let added_ebook_node = $(element).parent();
-            let ebook_html = added_ebook_node.html();
-            added_ebook_node.html(`<a href="${dropbox_file_url}" target="_blank">${ebook_html}</a>`);
+            $(element).parent().wrap(`<a href="${dropbox_file_url}" target="_blank"></a>`);
             window.open(dropbox_file_url, '_blank');
         } else {
             alert(resp.msg);

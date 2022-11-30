@@ -82,7 +82,7 @@ const DesktopHighestEarners = () => {
                         );
                     })}
                 </div>
-                <div className="desktop_hr_content">Many Educational Brands have already joined Gibbon & started earning more than 3 Lakhs per month. Now it's your turn!!</div>
+                <div className="desktop_hr_content">Many Educational Brands have already joined EduGorilla & started earning more than 3 Lakhs per month. Now it's your turn!!</div>
                 <div className="desktop_hr_start_earning_container">
                     <a href="#get_started" className="desktop_hr_start_earning_text">Start Earning</a>
                 </div>

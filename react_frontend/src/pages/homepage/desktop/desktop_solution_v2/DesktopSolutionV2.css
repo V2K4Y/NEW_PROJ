@@ -44,10 +44,10 @@
 
 .desktop_solution_card_container_v2 {
     width: 24% !important;
-    height: 21vw;
+    height: 17vw;
     background-color: #ffff;
     margin-right: 9%;
-    margin-bottom: 8%;
+    margin-bottom: 6%;
     border: 1px solid transparent;
     border-radius: 25px;
     transform: matrix(1, 0.08, 0, 1, 0, 0);

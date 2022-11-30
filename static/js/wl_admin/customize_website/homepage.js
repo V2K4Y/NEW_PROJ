@@ -143,7 +143,7 @@ function sendMastheadDetails () {
         contentType: false,
         cache: false,
         success: function () {
-            generateAlert(true, "Succesfully Updated");
+            generateAlert(true, "Successfully Updated! The changes will become active for all users after a few minutes.");
         },
         error: function (xhr, status, err) {
             generateAlert(false, "Something went wrong");
@@ -403,7 +403,7 @@ function sendColorDetails(target) {
         contentType: false,
         cache: false,
         success: function () {
-            generateAlert(true, "Succesfully Updated");
+            generateAlert(true, "Successfully Updated! The changes will become active for all users after a few minutes.");
         },
         error: function (xhr, status, err) {
             generateAlert(false, "Something went wrong");
@@ -417,7 +417,7 @@ function sendColorDetails(target) {
 function preview_color (target) {
     let current_color = $(`#${target}_background_color`).val();
     // If color code not found then set default white color
-    if (current_color == '' || !current_color) current_color = "#fffff";
+    if (current_color == '' || !current_color) current_color = "#ffffff";
     $(`#color_preview_${target}`).css('background-color', `${current_color}`);
 }
 

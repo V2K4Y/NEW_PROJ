@@ -22,7 +22,7 @@ const ExplainedCardShowV2 = (props) => {
         {
             card_show_image: images['card_show_v2_2.jpg'].default,
             card_show_heading1: "Automated",
-            card_show_heading2: " Tests & Report Cards",
+            card_show_heading2: " Tests & Reports",
             card_show_content: props.content_2,
             card_show_heading1_color: "#000000",
             card_show_heading2_color: "#F0512C",
@@ -50,7 +50,7 @@ const ExplainedCardShowV2 = (props) => {
             card_show_image: images['card_show_v2_5.jpg'].default,
             card_show_heading1: "Powered by",
             card_show_heading2: "EduGorilla",
-            card_show_content: "Your portal will be powered by EduGorilla, one of India’s most trusted Educational portals with 4 Crores+ students enrolled.",
+            card_show_content: "Your portal will be powered by EduGorilla, one of India’s most trusted educational portals with 4 Crores+ Students enrolled.",
             card_show_heading1_color: "#F0512C",
             card_show_heading2_color: "#000000",
             background_color: '#ffffff'
@@ -90,11 +90,11 @@ const ExplainedCardShowV2 = (props) => {
 }
 
 ExplainedCardShowV2.defaultProps = {
-    content_1: "Earn upto ₹3 Lakhs+ per month from your Academy using Digital Classrooms & Online Tests",
+    content_1: "Earn upto ₹3 Lakhs+ per month from your Academy using Digital Classrooms & Online Tests.",
     heading3_2: "Online Academy",
     heading4_1: "India’s Largest",
     heading4_2: "Question Bank",
-    content_2: "Each Question in our 30 Lakhs+ Question Bank comes with a thorough explanation & automatic report cards for a quick evaluation of student performance..",
+    content_2: "Each Question in our 30 Lakhs+ Question Bank comes with a thorough explanation & automatic report cards for a quick evaluation of student performance.",
     content_3: "Become EduGorilla’s partner & get a fully customizable Website & App for your Academy.",
     content_4: "You can easily access high-quality content for the exams prepared by IIT/IIM faculty with an overall experience of 150+ years.",
     content_6: "Our content team has compiled a Question Bank of 30 Lakhs+ Questions that you can use to create tests for any exam.",

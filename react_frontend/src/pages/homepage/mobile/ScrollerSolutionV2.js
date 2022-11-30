@@ -10,14 +10,14 @@ const images = importAll(require.context('../../../assets', false, /\.(png|jpe?g
 const ScrollerSolutionV2 = (props) => {
     const SCROLLER_SOLUTION_FLAGS = [
         { image: images['scroller_v2_1.png'].default, heading: "Tech + Content + Support 24x7", content: props.content_1 },
-        { image: images['scroller_v2_2.png'].default, heading: " conduct Online Tests, LIVE Classes & much more.", content: "Gibbon’s user-friendly interface makes it simple for you to" },
+        { image: images['scroller_v2_2.png'].default, heading: "Conduct Online Tests & Classes", content: "Gibbon’s user-friendly interface makes it simple for you to conduct Online Tests, LIVE Classes & much more." },
         { image: images['scroller_v2_3.png'].default, heading: "LIVE Proctoring Examination ", content: props.content_3, },
-        { image: images['scroller_v2_4.png'].default, heading: "Record LIVE Classes for Students", content: "Give your students a ‘watch - later’ feature & record LIVE Classes for multiple viewings.." },
-        { image: images['scroller_v2_5.png'].default, heading: "Reach More Students Online", content: props.content_5 },
+        { image: images['scroller_v2_4.png'].default, heading: "Record LIVE Classes", content: "Give your students a ‘watch - later’ feature & record LIVE Classes for multiple viewings." },
+        { image: images['scroller_v2_5.png'].default, heading: "Create & Sell Video Courses", content: props.content_5 },
+        { image: images['scroller_v2_6.png'].default, heading: "Create / Upload Own Content", content: "Gibbon enables you to create or upload your own Tests, Courses, E-library. " },
+        { image: images['scroller_v2_7.png'].default, heading: "Complete Marketing Setup", content: "Optimize your landing page content, brand image & grow your online presence." },
         { image: images[props.image_6].default, heading: props.heading_6, content: props.content_6 },
-        { image: images['scroller_v2_7.png'].default, heading: "Create / Upload Own Content", content: "Gibbon enables you to create or upload your own tests, courses, E-library. " },
-        { image: images['scroller_v2_8.png'].default, heading: "Complete Marketing Setup", content: "Optimize your landing page content, brand image & grow your online presence." },
-        { image: images['scroller_v2_9.png'].default, heading: "Clear All Doubts", content: "Clear all your doubts with our dedicated Engagement Team & Scale up your Business." },
+        { image: images['scroller_v2_9.png'].default, heading: <>{"Clear All"}<br />{"Your Doubts"}<br /></>, content: "Clear up any confusions with our dedicated engagement team & grow your business." },
     ]
     return (
         <div id="solution" className="row mobile_banner_2">
@@ -45,11 +45,11 @@ const ScrollerSolutionV2 = (props) => {
 
 ScrollerSolutionV2.defaultProps = {
     heading_6: "Go LIVE in Just 30 Minutes!",
-    content_6: "Be ready with your marketing collateral as going LIVE with Gibbon only takes 30 minutes..",
+    content_6: "Be ready with your marketing collateral as going LIVE with Gibbon only takes 30 minutes.",
     content_1: "Get Ready-made content for 1400+ exams with robust technology & dedicated support.",
-    content_3: "Conduct tests like Scholarships, All-India Tests, and others using our LIVE Proctoring feature which ensures transparency & end-to-end security.",
-    content_5: "Scale up your Online Educational Academy exponentially by reaching out to the mass audience even while you sleep!",
-    image_6: "scroller_v2_6.png",
+    content_3: "Conduct tests like Scholarships, All-India Tests, and others using our LIVE Proctoring feature.",
+    content_5: "Upload your content in advance or Go LIVE and sell it at your own marked price.",
+    image_6: "scroller_v2_8.png",
 }
 
 export default ScrollerSolutionV2

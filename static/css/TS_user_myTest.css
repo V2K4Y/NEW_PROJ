@@ -110,6 +110,7 @@
 .ts_MT_Ptext {
   color: #888888;
   font-size: 16px;
+  right:0%;
   margin: 0 0 0 0;
 }
 .ts_MT_examTabs {
@@ -186,6 +187,9 @@
 }
 .tsMt_examRight_p {
   text-align: center;
+}
+.tsMt_orderPriceRight_p {
+  text-align: end;
 }
 .tsMt_lang span {
   display: inline-block;
@@ -955,6 +959,27 @@ margin: 0 0 10px 0;
   width: 100%;
   font-family: 'Open Sans', sans-serif;
   margin: 10px 0 0 0;
+}
+.flex-container {
+  display: flex;
+  flex-direction: row;
+}
+.flex-item-left {
+  padding-right: 10px;
+  flex: 25%;
+}
+.flex-item-left img{
+  object-fit: contain;
+  object-position: 50% 50%;
+  border-radius: 10px;
+  background: rgba(247, 247, 247, 0.95);
+  max-width: 100%;
+  max-height: 100%;
+}
+.flex-item-right {
+  padding-left: 30px;
+  padding-top:10px;
+  flex: 75%;
 }
 .pkgPrint_btn {
   display: block;

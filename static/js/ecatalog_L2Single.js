@@ -55,7 +55,7 @@
 	TestSeries.filter('packagePrice', function() {
 		return function(pack_price, duration) {
 			let pack_price_per_month = parseFloat(pack_price) / Math.round((parseInt(duration)/30));
-			let pack_price_string = `₹${Math.round(pack_price_per_month)}/Month`;
+			let pack_price_string = `${Math.round(pack_price_per_month)}/Month`;
 			return pack_price_string;
 		};
 	});
@@ -64,6 +64,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	$scope.toTrustedHTML = function(html) {
 		return $sce.trustAsHtml(html);
 	}
+	$('body').on('client_features_status_created', function() {
+		$scope.getCurencySymbol();
+	});
 
 	$scope.goToUnlock = function (arg) {
 		if($scope.allow_clients_to_see_package === false && arg === 'unlockTest'){
@@ -186,12 +189,20 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	$('#rating_user_count').html(`${selection_rating_data.rating_user_count}&nbsp;`);
 	CUSTOM_MOENGAGE_NAMESPACE.selection_rating = {'selection': $scope.total_selections, 'rating': $scope.rating};
 
+	$scope.getCurencySymbol = function() {
+		let features_cookie = $.cookie('client_features_status');
+		if(features_cookie != null) {
+			let features_cookie_data = JSON.parse(decodeURIComponent(features_cookie));
+			$scope.currency_symbol = 'currency_symbol' in features_cookie_data ? features_cookie_data['currency_symbol'] : '₹';
+		}
+	}
+
 	$scope.load = function() {
+		$scope.getCurencySymbol();
 		getVernacularTextContent(getLanguageCode());
 		$scope.langLoad();
 		$scope.loadDesc();
 		$scope.get_test_details("GET", "/api/v1/ecatalog/L3/" + location.pathname.split('/')[2], "all");
-
 		if ($scope.is_priveledged_client) {
 			CUSTOM_MOENGAGE_NAMESPACE.moengageViewExamPage();
 			// If user logged in then trigger the event

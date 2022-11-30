@@ -5,11 +5,14 @@ const CONST_MIN = CONST_SEC*60;
 const CONST_HOUR = CONST_MIN*60;
 const CONST_DAY = CONST_HOUR*24;
 const CONST_MONTH = CONST_DAY*30;
+let CURRENCY_SYMBOL = '₹';
 
 var SEARCH_FIELDS = ['transaction_id', 'user_info', 'xda_device', 'package_name', 'coupon_code'];
 var TRANSACTION_GRAPH = null;
 
-window.onload = init();
+$('body').on('website_feature_loaded', function() {
+    init();
+});
 
 function init() {
     initializeDateRangePicker();
@@ -19,6 +22,14 @@ function init() {
     if (WHITELABEL_PRIVILEDGE_CLIENT) {
         $("select[name=purchased_product]").parent().show();
     }
+    let features_cookie = getCookie('website_features_status');
+    if(features_cookie != null) {
+        let features_cookie_data = JSON.parse(decodeURIComponent(features_cookie));
+        if ('currency_symbol' in features_cookie_data) {
+            CURRENCY_SYMBOL  = features_cookie_data['currency_symbol'];
+        }
+    }
+    $('#currency').text(CURRENCY_SYMBOL);
 }
 
 // ######################################### Transactions Table #########################################
@@ -80,6 +91,10 @@ function getPaymentReport() {
     let url = `/wl_admin/analytics/payment?action=get_payment_report&show_zero_transaction=${show_zero_transaction}&duration=${report_option_value}`;
     let filename = `payment_report_${report_option_value}.csv`;
     $.getJSON(url, function(response) {
+        if(!response.status) {
+            generateAlert(false, response.msg);
+            return;
+        }
         // Generate payment details CSV file
         let data = response.result.data.data;
         let meta = response.result.data.meta;
@@ -102,8 +117,9 @@ function getPaymentReport() {
             let base_price = '';
             let percent_sharing = '';
             let extra_column_data = "";
+            let product_list = [];
             if (!WHITELABEL_PRIVILEDGE_CLIENT){
-                if (row[11] !== null){
+                if (row[11] !== null && row[13] !== null){
                     if (meta[row[12]][0] == 1) {
                         // Base Price sharing model
                         let base_price_sharing_model_ds = JSON.parse(meta[row[12]][1]);
@@ -117,7 +133,13 @@ function getPaymentReport() {
                 let eg_revenue = overall_revenue - client_revenue;
                 extra_column_data = `,"${percent_sharing}","${base_price}","${eg_revenue}","${client_revenue}","${gateway_routing_charge}","${client_revenue - gateway_routing_charge}"`;
             }
-            csvData += `"${row[0]}",${row[1]},${row[2]},"${row[3]}",${row[5]},"${localDatetimeString(row[6])}","${gatewaytype_fullnames[row[10]]}","${deviceNameInterpret(row[7], row[8])}",${row[4]},"${gateway_charge}","${overall_revenue}"${extra_column_data}\n`;
+            row[3] != null ? product_list.push(`Test Series: ${row[3]}`) : "";
+            row[14] != null ? product_list.push(`Book Title: ${row[14]}`) : "";
+            row[15] != null ? product_list.push(`Video Course: ${row[15]}`) : "";
+            row[16] != null ? product_list.push(`eBook Course: ${row[16]}`) : "";
+            row[17] != null ? product_list.push(`Live Class Course: ${row[17]}`) : "";
+            row[18] != null ? product_list.push(`Personal Interview Package: ${row[18]}`) : "";   
+            csvData += `"${row[0]}",${row[1]},${row[2]},"${product_list.join('\n')}",${row[5]},"${localDatetimeString(row[6])}","${gatewaytype_fullnames[row[10]]}","${deviceNameInterpret(row[7], row[8])}",${row[4]},"${gateway_charge}","${overall_revenue}"${extra_column_data}\n`;        
         });
 
         // Check if the element is already in DOM
@@ -142,19 +164,20 @@ function generateTableHTML(filter_data, page_id = null, priviledge_client) {
         let items_html = ``;
         let coupon_html = ``;
         let prices = da[14] != null ? JSON.parse(da[14]).packages_price : {};
-        let item_count = [da[7], da[12], da[13], da[15], da[17], da[18]].filter(Boolean).length;
+        let item_count = [da[7], da[12], da[13], da[15], da[17], da[18], da[19]].filter(Boolean).length;
         let client_earning = 0;
         let amount_transferred = 0;
         let client_earning_html = '';
         if(da[14] != null) {
             // Idea is that even when it's priviledge_client we will not show new style for normal orders (orders having only Testseries) because initially we won't have much orders for PI & Book to justify the overall change of UI.
             // Later when multi-type order will pile-up and the UI doesn't looks good we can do something about it.
-            items_html += da[12] != null ? `<li><div style="text-align:left;"><strong>Book:</strong> ${da[12]} ${item_count > 1 ? `&nbsp;(<strong>Price:</strong> &#8377;${prices.book})` : ``}</div></li>` : '';
-            items_html += da[13] != null ? `<li><div style="text-align:left;"><strong>P.I:</strong> ${da[13]} ${item_count > 1 ? `&nbsp;(<strong>Price:</strong> &#8377;${prices.pi})` : ``}</div></li>` : '';
-            items_html += da[7] != null ? `<li><div style="text-align:left;"><strong>Test Series:</strong> ${da[7]} ${item_count > 1 ? `&nbsp;(<strong>Price:</strong> &#8377;${prices.ts})` : ``}</div> <div class="small text-muted" style="text-align:left;">Validity: ${da[8]} days</div></li>` : '';
-            items_html += da[15] != null ? `<li><div style="text-align:left;"><strong>Video course:</strong> ${da[15]} ${item_count > 1 ? `&nbsp;(<strong>Price:</strong> &#8377;${prices.vdco})` : ``}</div>` : '';
-            items_html += da[17] != null ? `<li><div style="text-align:left;"><strong>E-Book course:</strong> ${da[17]} ${item_count > 1 ? `&nbsp;(<strong>Price:</strong> &#8377;${prices.ebco})` : ``}</div>` : '';
-            items_html += da[18] != null ? `<li><div style="text-align:left;"><strong>Live class course:</strong> ${da[18]} ${item_count > 1 ? `&nbsp;(<strong>Price:</strong> &#8377;${prices.lcco})` : ``}</div>` : '';
+            items_html += da[12] != null ? `<li><div style="text-align:left;"><strong>Book:</strong> ${da[12]} ${item_count > 1 ? `&nbsp;(<strong>Price:</strong>${CURRENCY_SYMBOL}${prices.book})` : ``}</div></li>` : '';
+            items_html += da[13] != null ? `<li><div style="text-align:left;"><strong>P.I:</strong> ${da[13]} ${item_count > 1 ? `&nbsp;(<strong>Price:</strong>${CURRENCY_SYMBOL}${prices.pi})` : ``}</div></li>` : '';
+            items_html += da[7] != null ? `<li><div style="text-align:left;"><strong>Test Series:</strong> ${da[7]} ${item_count > 1 ? `&nbsp;(<strong>Price:</strong>${CURRENCY_SYMBOL}${prices.ts})` : ``}</div> <div class="small text-muted" style="text-align:left;">Validity: ${da[8]} days</div></li>` : '';
+            items_html += da[15] != null ? `<li><div style="text-align:left;"><strong>Video course:</strong> ${da[15]} ${item_count > 1 ? `&nbsp;(<strong>Price:</strong>${CURRENCY_SYMBOL}${prices.vdco})` : ``}</div>` : '';
+            items_html += da[17] != null ? `<li><div style="text-align:left;"><strong>E-Book course:</strong> ${da[17]} ${item_count > 1 ? `&nbsp;(<strong>Price:</strong>${CURRENCY_SYMBOL}${prices.ebco})` : ``}</div>` : '';
+            items_html += da[18] != null ? `<li><div style="text-align:left;"><strong>Live class course:</strong> ${da[18]} ${item_count > 1 ? `&nbsp;(<strong>Price:</strong>${CURRENCY_SYMBOL}${prices.lcco})` : ``}</div>` : '';
+            items_html += da[19] != null ? `<li><div style="text-align:left;"><strong>School Fees:</strong> ${da[19]} ${item_count > 1 ? `&nbsp;(<strong>Price:</strong>${CURRENCY_SYMBOL}${prices.erpsf})` : ``}</div>` : '';
             items_html = `<ul class="mb-0">${items_html}</ul>`;
         } else {
             items_html = `<div>${da[7]}</div><div class="small text-muted">Validity: ${da[8]} days</div>`;
@@ -166,7 +189,7 @@ function generateTableHTML(filter_data, page_id = null, priviledge_client) {
                 amount_transferred = client_earning - gateway_routing_charge;
             }
             client_earning_html = `
-                <td>&#8377; ${amount_transferred}</td>`
+                <td>${CURRENCY_SYMBOL} ${amount_transferred}</td>`
         }
 
         if(da[11]) {
@@ -192,7 +215,7 @@ function generateTableHTML(filter_data, page_id = null, priviledge_client) {
                 </td>
                 <td>${device_name}</td>
                 <td>
-                    <div>&#8377; ${da[3]}</div>
+                    <div>${CURRENCY_SYMBOL} ${da[3]}</div>
                     <div>${coupon_html}</div>
                 </td>
                 ${client_earning_html}
@@ -256,7 +279,7 @@ function drawPaymentGraph() {
         });
         // Draw graph
         createGraph(sales_graph_ds, date_format, unit);
-        $("#total_amount").html('&#8377;' + total_amount.toLocaleString("en-IN"));
+        $("#total_amount").html(CURRENCY_SYMBOL + total_amount.toLocaleString("en-IN"));
         $("#total_volume").html(total_volume.toLocaleString("en-IN"));
    });
 }

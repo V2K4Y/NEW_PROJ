@@ -20,7 +20,7 @@ from settings import (broadcastUpdate, externalServices,
 
 from . import services
 from .base import (BaseHandler, adminauthenticated, privdomainauthenticated,
-                   userLevel5, userLevel6, userLevel8, userLevel7, techTeam, salesTeam, customerSupport, contentTeam)
+                   userLevel5, userLevel6, userLevel8, userLevel7, techTeam, salesTeam, customerSupport, contentTeam, techManager)
 
 
 # Function to send Password to registered Mobile Number
@@ -1323,12 +1323,12 @@ class TaxonomyDeleteL3L4(BaseHandler):
 
 class AddLanguageToL5(BaseHandler):
     @privdomainauthenticated
-    @techTeam
+    @techManager
     async def get(self):
         return self.render('admin/taxonomy/add_language_L5.html')
     
     @privdomainauthenticated
-    @techTeam
+    @techManager
     async def post(self):
         l5_id = self.get_body_argument('L5')
         target_lang_code = self.get_body_argument('lang_code')
@@ -1901,7 +1901,8 @@ class UpdateAjaxL5_SectionMarks(BaseHandler):
                         INNER JOIN eg_l2_id_global_question_tags_mapping AS QTM ON QTM.que_tag_id = EGQT.ID
                         INNER JOIN eg_sections AS L4 ON L4.exam_id = QTM.l2_id
                         INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
-                        WHERE L5.ID = $1;
+                        WHERE L5.ID = $1
+                        ORDER BY EGQT.tag_name;
                         '''
                     db_result_que_tag_data = await connection.fetch(q, L5_id)
                 else:
@@ -1917,7 +1918,9 @@ class UpdateAjaxL5_SectionMarks(BaseHandler):
                 self.settings['log'].info(" ## DB_CALL: Admin Page UpdateAjaxL5_SectionMarks ajax for L5_id: %s marks" % L5_id)
 
         if db_result_que_tag_data:
-            que_tag_data_ds = {_['id']: _['tag_name'] for _ in db_result_que_tag_data}
+            que_tag_data_ds = []
+            for _ in db_result_que_tag_data:
+                que_tag_data_ds.append([_['id'], _['tag_name']])            
         else:
             # Keeping "None" in general cases is important, to supress the "required" attribute of topic tagging kept in the front-end.
             # This nature is also documented near the query written for variable "db_result_que_tag_data"
@@ -1982,7 +1985,8 @@ class updateAjaxQuePreload(BaseHandler):
                     SELECT EGQT.ID, EGQT.tag_name
                     FROM eg_global_question_tags AS EGQT
                     INNER JOIN eg_l2_id_global_question_tags_mapping AS QTM ON QTM.que_tag_id = EGQT.ID
-                    WHERE QTM.l2_id = $1;
+                    WHERE QTM.l2_id = $1
+                    ORDER BY EGQT.tag_name;
                     '''
                 db_result_que_tag_data = await connection.fetch(q, L2_id)
             else:
@@ -1998,8 +2002,9 @@ class updateAjaxQuePreload(BaseHandler):
 
         # Prepare the question topic tagging data. Do make sure that it, any chagne doesn't breaks the existing design, that its None when there is no data as there are checks in frontend for `null`.
         if db_result_que_tag_data:
-            q_data['sec_topic'] = {_['id']: _['tag_name'] for _ in db_result_que_tag_data}
-
+            q_data['sec_topic'] = []
+            for _ in db_result_que_tag_data:
+                q_data['sec_topic'].append([_['id'], _['tag_name']])  
         # Update the other deatils related to the question
         if db_result_test_data:
             lang_supported = escape.json_decode(db_result_test_data['lang_supported'])
@@ -2254,7 +2259,7 @@ class ajaxToggleFeature(BaseHandler):
                     WHERE EWCF.meta_key = ANY($1::text[])
                     AND EWCF.client_id = ANY($2::INT[]);
                     '''
-                clients_features_2 = await connection.fetch(q, ['pg_no_razorpay', 'pg_no_paytm', 'ft_disallow_test_reattempt', 'ft_allow_coupon_menu', 'ft_hide_popular_exams', 'show_exam_menu', 'ft_allow_customize_extra_pages', 'ft_allow_test_report_pdf', 'ft_allow_online_tests', 'ft_show_in_review_tests','ft_hide_packages', 'ft_show_quizes', 'ft_dynamic_test_creation', 'ft_show_news_and_current_affairs', 'ft_homepage_exam_vertical_data', 'ft_test_security_mechanisms', 'ft_allow_live_class_recording', 'ft_allow_live_classes', 'ft_allow_no_min_value_discount', 'ft_refer_and_earn', 'ft_allow_e_library', 'ft_exam_calendar','ft_allow_video_course'], client_ids)
+                clients_features_2 = await connection.fetch(q, ['pg_no_razorpay', 'pg_no_paytm', 'ft_disallow_test_reattempt', 'ft_allow_coupon_menu', 'ft_hide_popular_exams', 'show_exam_menu', 'ft_allow_customize_extra_pages', 'ft_allow_test_report_pdf', 'ft_allow_online_tests', 'ft_show_in_review_tests','ft_hide_packages', 'ft_show_quizes', 'ft_dynamic_test_creation', 'ft_show_news_and_current_affairs', 'ft_homepage_exam_vertical_data', 'ft_test_security_mechanisms', 'ft_allow_live_class_recording', 'ft_allow_live_classes', 'ft_allow_no_min_value_discount', 'ft_refer_and_earn', 'ft_allow_e_library', 'ft_exam_calendar','ft_allow_video_course', 'ft_allow_sms_provider'], client_ids)
 
             # Remodel "clients_features_2" for quick access while arranging "clients_features_1"
             clients_features_2_remodelled = dict()
@@ -2338,7 +2343,7 @@ class ajaxToggleFeature(BaseHandler):
             feature_name = self.get_body_argument("feature")
             feature_current_status = int(self.get_body_argument('feature_current_status'))
             # Verify "feature_name" before updating database
-            allowed_feature_keys = {'pg_no_razorpay', 'pg_no_paytm', 'ft_disallow_test_reattempt', 'ft_allow_coupon_menu', 'ft_hide_popular_exams', 'show_exam_menu', 'ft_allow_customize_extra_pages', 'ft_allow_test_report_pdf', 'ft_allow_online_tests', 'ft_show_in_review_tests','ft_hide_packages', 'ft_show_quizes', 'ft_dynamic_test_creation', 'ft_show_news_and_current_affairs', 'ft_homepage_exam_vertical_data', 'ft_test_security_mechanisms', 'ft_allow_live_class_recording', 'ft_allow_live_classes', 'ft_allow_no_min_value_discount', 'ft_refer_and_earn', 'ft_allow_e_library', 'ft_exam_calendar', 'ft_allow_video_course'}
+            allowed_feature_keys = {'pg_no_razorpay', 'pg_no_paytm', 'ft_disallow_test_reattempt', 'ft_allow_coupon_menu', 'ft_hide_popular_exams', 'show_exam_menu', 'ft_allow_customize_extra_pages', 'ft_allow_test_report_pdf', 'ft_allow_online_tests', 'ft_show_in_review_tests','ft_hide_packages', 'ft_show_quizes', 'ft_dynamic_test_creation', 'ft_show_news_and_current_affairs', 'ft_homepage_exam_vertical_data', 'ft_test_security_mechanisms', 'ft_allow_live_class_recording', 'ft_allow_live_classes', 'ft_allow_no_min_value_discount', 'ft_refer_and_earn', 'ft_allow_e_library', 'ft_exam_calendar', 'ft_allow_video_course', 'ft_allow_sms_provider'}
             if feature_name not in allowed_feature_keys:
                 return self.write_api_response("", False, "Invalid keys provided")
 
@@ -2350,17 +2355,22 @@ class ajaxToggleFeature(BaseHandler):
                 async with connection.transaction():
                     if not feature_current_status:
                         add_client_feature_values = [[wc_id, feature_name, feature_value]]
-                        if feature_name == 'ft_allow_live_classes':
+                        demo_portal_wl_ids = [143, 445, 684, 685]     # List of demo portal IDs
+                        # Checking for demo portal to prevent it from using paid pool accounts.
+                        if feature_name == 'ft_allow_live_classes' and wc_id not in demo_portal_wl_ids:
                             add_client_feature_values.append([wc_id, 'ft_paid_zoom_account_live_class', os.getenv('MAX_ALLOWED_MEMBERS_POOL_ACCOUNT')])
                         q = 'INSERT INTO eg_whitelabel_client_features (client_id, meta_key, meta_value) VALUES ($1, $2, $3);'
                         await connection.executemany(q, add_client_feature_values)
                     else:
                         remove_client_feature_values = [[wc_id, feature_name]]
                         if feature_name == 'pg_no_paytm':
-                            q = "SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key=$2;"
-                            check_t_plus_two_status = await connection.fetchval(q, wc_id, "ft_allow_runtime_revenue_sharing") == 1
-                            if check_t_plus_two_status:
-                                return self.write_api_response("", False, "Paytm pay feature can't be enabled.\nPlease disable T+2 for the client and try again")
+                            q = "SELECT meta_key FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);"
+                            db_result_client_feature = await connection.fetch(q, wc_id, ["ft_allow_runtime_revenue_sharing", "ft_allow_international_currency"])
+                            for row in db_result_client_feature:
+                                if row['meta_key'] == 'ft_allow_runtime_revenue_sharing':
+                                    return self.write_api_response("", False, "Paytm pay feature can't be enabled.\nPlease disable T+2 for the client and try again")
+                                if row['meta_key'] == 'ft_allow_international_currency':
+                                    return self.write_api_response("", False, "Paytm pay feature can't be enabled.\nInternational currency is enabled for the client")
                         elif feature_name == 'ft_allow_live_classes':
                             remove_client_feature_values.append([wc_id, 'ft_paid_zoom_account_live_class'])
                         q = "DELETE FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
@@ -3481,12 +3491,12 @@ class UpdateUserAccessLevel(BaseHandler):
     This handler is responsible for user's access level changes
     '''
     @privdomainauthenticated
-    @techTeam
+    @techManager
     async def get(self):
         return self.render('admin/update_user_access_level.html')
 
     @privdomainauthenticated
-    @techTeam
+    @techManager
     async def post(self):
         origin_wl_id = int(self.get_body_argument('wl_client_id'))
         user_email = await self.sanitize_input(self.get_body_argument('user_email'))
@@ -3513,13 +3523,13 @@ class UpdateUserAccessLevel(BaseHandler):
 
 class SwitchPackageRefundPayment(BaseHandler):
     @privdomainauthenticated
-    @techTeam
+    @techManager
     async def get(self):
         action = self.get_argument('action', None)
         return self.render('admin/switch_package_refund_transaction.html', action=action)
 
     @privdomainauthenticated
-    @techTeam
+    @techManager
     async def post(self):
         action = self.get_argument('action', None)
 
@@ -3872,12 +3882,12 @@ class UpdateTestAnswer(BaseHandler):
 
 class FixPassageOrderSign(BaseHandler):
     @privdomainauthenticated
-    @techTeam
+    @techManager
     def get(self):
         return self.render("admin/fix_passage_order_sign.html")
 
     @privdomainauthenticated
-    @techTeam
+    @techManager
     async def post(self):
         l5_id = int(self.get_body_argument('l5_id'))
         
@@ -4114,6 +4124,18 @@ class GlobalTagging(BaseHandler):
         SUPPORTED_LANG_IN_GLOBAL_TAG_ARTICLE = [1, 2]   # This variable contains the language code that are supported in global tag article.
 
         if action == 'save_global_tags':
+            '''
+            Allowed users to save the global tags.
+            1       :   Shashwat Vikram
+            901     :   Kshitij Srivastava
+            1436    :   Shubham Shukla
+            124663  :   Atif Zaheer Khan
+            685215  :   Sanjeev Pandey
+            '''
+
+            if self.current_user not in [1, 901, 124663, 685215, 1436]:
+                return self.write_api_response("", False, "You are not allowed to add global tags.")
+
             tags_list = escape.json_decode(self.get_body_argument('tags'))
             passage_required_in_question = True if self.get_body_argument('passage_required_in_question', None) == '1' else None
             update_data = [tag.strip() for tag in tags_list]

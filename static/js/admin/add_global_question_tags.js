@@ -185,7 +185,7 @@ function renderGlobalTagArticle(tag_id) {
 function showArticleEditer(){
     $('#article_textarea').val(ARTICLE_DATA);
     $('#article_textarea').trumbowyg('html', ARTICLE_DATA);
-    init_trumbowyg(['#article_textarea'], true);
+    init_trumbowyg(['#article_textarea'], {'global_tagging_customized_option':true});
 }
 
 function showEditTagModal(tag_id, tag_name, passage_required_in_question) {

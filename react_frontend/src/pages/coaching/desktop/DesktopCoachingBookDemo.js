@@ -3,7 +3,7 @@ import Coaching_img1 from '../../../assets/desktop_coaching_img1.png'
 import $ from 'jquery';
 import DesktopCoachingFormPopupButton from './DesktopCoachingFormPopupButton'
 import './DesktopCoachingBookDemo.css'
-import DesktopCoachingTrustedBy from '../desktop/DesktopCoachingTrustedBy'
+import DesktopTrustedByV2 from '../../general_components/desktop/DesktopTrustedByV2';
 
 const WHY_GIBBON_SOLUTION_COACHING_CHANGING_TEXT_ARRAY = ['Center','Institute','Business','Classes']
 const url_query_arg_v = new URLSearchParams(window.location.search).get("v")
@@ -31,7 +31,7 @@ class DesktopCoachingBookDemo extends Component {
                 $(".first_fold_text_and_image_change").fadeIn();
             });
         }, 3000);
-    }
+    } 
 
     componentDidUnmount() {
         clearInterval(this.timeout);
@@ -46,7 +46,7 @@ class DesktopCoachingBookDemo extends Component {
                         <div className="col-7">
                             <div className="gibbon_lp_v1" style={{ display: "none" }}>
                                 <p className="coaching_desktop_banner_heading1"> Starting an Online</p>
-                                <p className="coaching_desktop_banner_heading2">Coaching {WHY_GIBBON_SOLUTION_COACHING_CHANGING_TEXT_ARRAY[this.state.text_idx % WHY_GIBBON_SOLUTION_COACHING_CHANGING_TEXT_ARRAY.length]} <span style={{ color: "#F0512C" }}>?</span><br /></p>
+                                <p className="coaching_desktop_banner_heading2">Coaching <span  className="first_fold_text_and_image_change">{WHY_GIBBON_SOLUTION_COACHING_CHANGING_TEXT_ARRAY[this.state.text_idx % WHY_GIBBON_SOLUTION_COACHING_CHANGING_TEXT_ARRAY.length]}</span>  <span style={{ color: "#F0512C" }}>?</span><br /></p>
                                 <p className="coaching_desktop_banner_heading1" style={{ fontSize: "1.8em" }}>Earn Up To 3 Lakhs+ Per Month <br /> With Gibbon<br /></p>
                             </div>
                             <div className="gibbon_lp_v2" style={{ display: "none" }}>
@@ -64,10 +64,10 @@ class DesktopCoachingBookDemo extends Component {
                         </div>
                     </div>
                     <div style={{ marginTop: "4em" }}>
-                        <DesktopCoachingTrustedBy />
+                        <DesktopTrustedByV2 />
                     </div>
-                    <div className="desktop_solution_card_arrow_container">
-                        <a href="#educators"><div className="desktop_solution_card_arrow"></div></a>
+                    <div className="desktop_coaching_arrow_container">
+                        <a href="#educators"><div className="desktop_coaching_arrow"></div></a>
                     </div>
                 </div>
             </div>

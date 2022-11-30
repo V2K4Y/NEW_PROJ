@@ -56,13 +56,11 @@
                     <i class="fa fa-align-justify"></i>
                     <strong>Create New User</strong>
                 </div>
-                {% if rdata['id'] in [189, 558, 445, 869, 870, 1016, 1041, 1084, 1110, 1113, 1348] %}
-                <div class="pull-right-md">
+                <div class="pull-right-md" id="bulk_import_user">
                     <button type="button" class="btn btn-secondary btn-sm margin-top-sm" onclick="showImportUsersModal()">
                         <i class="fa fa-upload"></i> Bulk Import Users
                     </button>
                 </div>
-                {% end %}
             </div>
             <form>
                 <div class="card-body">

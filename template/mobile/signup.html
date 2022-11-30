@@ -31,8 +31,8 @@
 							<div class="Ts_loginPage">
 								<div class="SignUp_Section_tst">
 									<div class="ts_lgText_section">
-										<span class="ts_lg_heading" ng-bind="vernacularStaticTextContent['hello']"></span>
-										<span class="ts_lg_text" ng-bind="vernacularStaticTextContent['fill_details']"></span>
+										<span id="heading_1" class="ts_lg_heading"></span>
+										<span id="heading_2" class="ts_lg_text"></span>
 									</div>
 									<p class="text-danger" ng-if="otp_data.error" ng-bind="otp_data.error"></p>
 									<form class="ts_lgForm" name="sign_up_user1" ng-show="signup_process < 2 && hostName != 'recruitment.edugorilla.com'" ng-submit="signup()">
@@ -133,6 +133,48 @@
 												<option value="Sanjivani College of Engineering, Kopargaon">Sanjivani College of Engineering, Kopargaon</option>
 												<option value="Mahatma Gandhi Mission’s College of Engineering and Technology">Mahatma Gandhi Mission’s College of Engineering and Technology</option>
 												<option value="Shri. G. P. M. Degree College of Science and Commerce">Shri. G. P. M. Degree College of Science and Commerce</option>
+												<option value="CDAC">CDAC</option>
+												<option value="SSBT's COLLEGE of ENGINEERING & TECHNOLOGY">SSBT's COLLEGE of ENGINEERING & TECHNOLOGY</option>
+												<option value="SVKM College Of Engineering And Pharmacy - Batch 2024">SVKM College Of Engineering And Pharmacy - Batch 2024</option>
+												<option  value="other">Other</option>
+											</select>
+										</div>
+										<div class="form-group has-error" ng-if="client_configurations.enabled_exam_campuscredentials && school_college_name == 'other'">
+											<input class="form-control" ng-model="$parent.custom_college_name" type="text" placeholder="College Name" required>
+										</div>
+										<div class="form-group has-error" ng-if = "client_configurations.enabled_ceqt">
+											<select class="form-control" ng-model="$parent.school_college_name" required>
+												<option value="" disabled selected>Select College/Institute</option>
+												<option value="ANU AUSTRALIAN NATIONAL UNIVERSITY">ANU AUSTRALIAN NATIONAL UNIVERSITY</option>
+												<option value="APF ACE PRO FACTOR">APF ACE PRO FACTOR</option>
+												<option value="BOSTON SCHOOL OF BUSINESS">BOSTON SCHOOL OF BUSINESS</option>
+												<option value="EDUPSCHOOL">EDUPSCHOOL</option>
+												<option value="DLC DAVID LEARNING CENTER">DLC DAVID LEARNING CENTER</option>
+												<option value="DUKE BUSINESS SCHOOL">DUKE BUSINESS SCHOOL</option>
+												<option value="GSPSD">GSPSD</option>
+												<option value="HARVARD BUSINESS SCHOOL">HARVARD BUSINESS SCHOOL</option>
+												<option value="KANPEKI GROUP">KANPEKI GROUP</option>
+												<option value="MIT">MIT</option>
+												<option value="MONTANA UNIVERSITY">MONTANA UNIVERSITY</option>
+												<option value="PILLAI UNIVERSITY">PILLAI UNIVERSITY</option>
+												<option value="RACL">RACL</option>
+												<option value="SYNP Skilled Young Nation Program">SYNP Skilled Young Nation Program</option>
+												<option value="TUA THE UPLEARN ACADEMY">TUA THE UPLEARN ACADEMY</option>
+												<option value="WHC">WHC</option>
+												<option value="CEQTAB11">CEQTAB11</option>
+												<option value="CEQTCD11">CEQTCD11</option>
+												<option value="CEQTEF11">CEQTEF11</option>
+												<option value="CEQTGH11">CEQTGH11</option>
+												<option value="CEQTIJ11">CEQTIJ11</option>
+												<option value="CEQTKL11">CEQTKL11</option>
+												<option value="CEQTMN11">CEQTMN11</option>
+												<option value="CEQTOP11">CEQTOP11</option>
+												<option value="CEQTQR11">CEQTQR11</option>
+												<option value="CEQTST11">CEQTST11</option>
+												<option value="CEQTUV11">CEQTUV11</option>
+												<option value="CEQTWX11">CEQTWX11</option>
+												<option value="CEQTYZ11">CEQTYZ11</option>
+												<option  value="other">Other</option>
 											</select>
 										</div>
 										{% if r_data['id'] == 189 %}
@@ -201,15 +243,18 @@
 											<input type="text" name="father_name" ng-model="father_name" value="{{!father_name}}" autocomplete="father_name" class="form-control" placeholder="Father's Name*"/>
 										</div>
 										{% end %}
-										<div class="form-group has-error" ng-if="client_configurations.enabled_testguruonline">
+										<div class="form-group has-error" ng-if="client_configurations.enabled_testguruonline || client_configurations.enabled_thegenius || client_configurations.enabled_skillio">
 											<select class="form-control" name="state" id="state_name" ng-model="state" ng-options="state.name for state in allStates" ng-change="loadDistricts(state)">
 												<option value="" disabled selected>State Name</option>
 											</select>
 										</div>
-										<div class="form-group has-error" ng-if="client_configurations.enabled_testguruonline">
+										<div class="form-group has-error" ng-if="client_configurations.enabled_testguruonline || client_configurations.enabled_thegenius">
 											<select class="form-control" name="district" id="district_name" ng-model="district" ng-options="district for district in show_districts">
 												<option value="" disabled selected>District name</option>
 											</select>
+										</div>
+										<div class="form-group has-error" ng-if="client_configurations.enabled_thegenius || client_configurations.enabled_skillio">
+											<input class="form-control" type="text" pattern="[0-9]{6}" ng-model="$parent.pincode" placeholder="Enter Pincode" required />
 										</div>
 										<div class="form-group has-error" ng-if="client_configurations.enabled_dpsfarrukhabad">
 											<select class="form-control" ng-model="$parent.class_name" required>
@@ -260,16 +305,6 @@
 												<option value="Other">Other</option>
 											</select>
 										</div>
-										<div class="form-group has-error" ng-if="show_refer_and_earn">
-											<div class="referral_code_btn">
-												<input type="text" class="form-control" ng-model="$parent.referrer_code" name="referrer_code" ng-model="$parent.referrer_code" placeholder="Referral Code (Optional)"/>
-												<input type="button" class="btn btn-primary" id="apply_referral_code" ng-click="applyReferralCode();" value="Apply"/>
-											</div>
-											<p id="referral_code_message"></p>
-										</div>
-										<div class="form-group has-error" ng-if="client_configurations.enabled_eepltest">
-											<input type="text" class="form-control" name="referral_code" ng-model="$parent.referral_code" placeholder="Referral Code (Optional)" />
-										</div>
 										<div class="form-group has-error" ng-if="client_configurations.enabled_dishahub">
 											<input type="text" class="form-control" name="school_college_name" ng-model="$parent.school_college_name" placeholder="Institute Name (Optional)" />
 										</div>
@@ -278,10 +313,30 @@
 												<option value="" disabled selected>State Name</option>
 											</select>
 										</div>
-										<div class="form-group has-error" ng-if="client_configurations.enabled_preparationexams || client_configurations.enable_testseries_collegedunia">
+										<div class="form-group has-error" ng-if="client_configurations.enabled_acadole">
+											<input type="text" name="partner_code" ng-model="$parent.partner_code" class="form-control" placeholder="Partner Code" required/>
+										</div>
+										<div class="form-group has-error" ng-if="client_configurations.enabled_acadole">
+											<input type="text" name="promoter_code" ng-model="$parent.promoter_code" class="form-control" placeholder="Promoter Code" required/>
+										</div>
+										<div class="form-group has-error" ng-if="client_configurations.enabled_we4uindia">
+											<select class="form-control" ng-model="$parent.qualification" required>
+												<option value="" disabled selected>Select Higher Qualification</option>
+												<option value="10th">10th</option>
+												<option value="12th">12th</option>
+												<option value="Graduated ">Graduated</option>
+												<option value="Post Graduate">Post Graduate</option>
+												<option value="Other">Other</option>
+											</select>
+										</div>
+										
+										<div class="form-group has-error" ng-if="client_configurations.enabled_preparationexams || client_configurations.enable_testseries_collegedunia || client_configurations.enabled_we4uindia">
 											<select class="form-control"  name="city" ng-model="city" ng-options="city.name for city in allCities" ng-change="loadDistricts(state)" required>
 												<option value="" disabled selected>City Name*</option>
 											</select>
+										</div>
+										<div class="form-group has-error" ng-if="client_configurations.enabled_we4uindia">
+											<input type="text" name="adhaar_or_pan" ng-model="$parent.adhaar_or_pan" autocomplete="adhaar_or_pan" class="form-control" placeholder="Adhaar/PAN" required />
 										</div>
 										<div class="form-group has-error" ng-if="client_configurations.enable_testseries_collegedunia">
 											<input type="text" class="form-control" name="exam_category" ng-model="$parent.exam_category" placeholder="Exam Name*" required />
@@ -343,6 +398,12 @@
 										<div class="form-group has-error" ng-if="client_configurations.enabled_gbrl_co_in">
 											<input type="text" class="form-control" name="parent_name" ng-model="$parent.parent_name" placeholder="Parent Name*" required />
 										</div>
+										<div class="form-group has-error" ng-if="client_configurations.enabled_skillio">
+											<input type="text" class="form-control" name="school_college_name" ng-model="$parent.school_college_name" placeholder="Enter College Name" required />
+										</div>
+										<div class="form-group has-error" ng-if="client_configurations.enabled_skillio">
+											<input type="text" class="form-control" name="branch" ng-model="$parent.branch" placeholder="Enter Branch" required />
+										</div>
 										<div class="form-group has-error" ng-if="client_configurations.enabled_gbrl_co_in">
 											<input type="text" class="form-control" name="address" ng-model="$parent.address" placeholder="Address*" required />
 										</div>
@@ -351,6 +412,16 @@
 										</div>
 										<div class="form-group has-error" ng-if="client_configurations.enabled_gbrl_co_in">
 											<input type="text" class="form-control" name="fee_receipt_number" ng-model="$parent.fee_receipt_number" placeholder="Fee Receipt Number*" required />
+										</div>
+										<div class="form-group has-error" ng-if="show_refer_and_earn">
+											<div class="referral_code_btn">
+												<input type="text" class="form-control" ng-model="$parent.referrer_code" name="referrer_code" ng-model="$parent.referrer_code" placeholder="Referral Code (Optional)"/>
+												<input type="button" class="btn btn-primary" id="apply_referral_code" ng-click="applyReferralCode();" value="Apply"/>
+											</div>
+											<p id="referral_code_message"></p>
+										</div>
+										<div class="form-group has-error" ng-if="client_configurations.enabled_eepltest">
+											<input type="text" class="form-control" name="referral_code" ng-model="$parent.referral_code" placeholder="Referral Code (Optional)" />
 										</div>
 										<div class="form-group" ng-if="is_priveledged_client">
 											<p style="font-size:12px; text-align: justify;">By clicking Sign Up, you agree to our <a href="https://edugorilla.com/terms-and-conditions/" target="_blank">Terms &amp; Conditions</a>, and <a href="https://edugorilla.com/privacy-policy-2/" target="_blank">Data Policy</a>. You may receive SMS notifications from us and can opt-out at any time.</p>

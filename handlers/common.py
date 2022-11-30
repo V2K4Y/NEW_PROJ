@@ -59,9 +59,15 @@ class Login(BaseHandler):
             return self.redirect("/")
         # login.js will take care of any 'next' argument appended in url
         if self.isMobile():
-            self.render("mobile/login.html", r_data=self.eg_hosttable_meta)
+            if self.eg_hosttable_prefix == 1006:
+                return self.render('cdi_zaossa/mobile/login.html', r_data=self.eg_hosttable_meta)
+            else:
+                return self.render("mobile/login.html", r_data=self.eg_hosttable_meta)
         else:
-            self.render("login.html", r_data=self.eg_hosttable_meta)
+            if self.eg_hosttable_prefix == 1006:
+                return self.render('cdi_zaossa/login.html', r_data=self.eg_hosttable_meta)
+            else:
+                return self.render("login.html", r_data=self.eg_hosttable_meta)
 
 
 class Signup(BaseHandler):
@@ -85,13 +91,19 @@ class Signup(BaseHandler):
             else:
                 self.render("signup.html", r_data=self.eg_hosttable_meta)
 
-        elif action == 'get_login_singup_tag_line':
+        elif action == 'get_login_singup_features':
             response_data = dict()
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
-                db_result_tag_line = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_login_signup_tag_line')
-                if db_result_tag_line is not None:
-                    response_data['tag_line'] = db_result_tag_line
+                q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);"
+                db_result_client_features = await connection.fetch(q, self.eg_hosttable_prefix, ['ft_login_signup_tag_line_heading', 'ft_allow_sms_provider'])
+
+                client_features = dict()
+                for row in db_result_client_features:
+                    client_features[row['meta_key']] = row['meta_value']
+                response_data['enabled_sms_provider'] =  True if client_features.get('ft_allow_sms_provider') == '2' else False
+
+                if client_features.get('ft_login_signup_tag_line_heading'):
+                    response_data['tag_line'] = client_features['ft_login_signup_tag_line_heading']
                 else:
                     q = "SELECT key_value FROM eg_cached_data_per_portal WHERE origin_wl_id = $1 AND key_name = $2;"
                     db_result_exams_count = await connection.fetchval(q, self.eg_hosttable_prefix, 'total_exams')
@@ -134,11 +146,15 @@ class HomePage(BaseHandler):
         if self.isMobile():
             if self.eg_hosttable_prefix == 369:
                 return self.render('cdi_iprep/mobile/homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
+            elif self.eg_hosttable_prefix == 1006:
+                return self.render('cdi_zaossa/mobile/homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
             else:
                 return self.render('mobile/homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
         else:
             if self.eg_hosttable_prefix == 369:
                 return self.render('cdi_iprep/homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
+            elif self.eg_hosttable_prefix == 1006:
+                return self.render('cdi_zaossa/homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
             else:
                 return self.render('homepage_new.html', data= data, r_data=self.eg_hosttable_meta)
 
@@ -275,11 +291,15 @@ class ECatalog_L2Single(BaseHandler):
         if self.isMobile():
             if self.eg_hosttable_prefix == 369:
                 self.render('cdi_iprep/mobile/ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
+            elif self.eg_hosttable_prefix == 1006:
+                self.render('cdi_zaossa/mobile/ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
             else:
                 self.render('mobile/ecatalog_L2Single.html', data=data,  r_data=self.eg_hosttable_meta)
         else:
             if self.eg_hosttable_prefix == 369:
                 self.render('cdi_iprep/ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
+            elif self.eg_hosttable_prefix == 1006:
+                self.render('cdi_zaossa/ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
             else:
                 self.render('ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
 
@@ -1114,3 +1134,24 @@ class AgentDashboard(BaseHandler):
                 }
                 await autoLoginSignupSSO(self, user_details, just_get_user_id=True)
                 self.write_api_response(1)
+
+
+class MySchool(BaseHandler):
+    @authenticated
+    async def get(self):
+        action = self.get_argument("action", None)
+
+        if action is None:
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_erp';"
+                feature_enabled = await connection.fetchval(q, self.eg_hosttable_prefix)
+            if feature_enabled != 1:
+                return self.redirect("/")
+            # For admin users we don't allow opening this page as it might expose unauthorized feature whose analysis has not been done yet.
+            if self.access_level != 9:
+                return self.redirect("/")
+            else:
+                return self.render('erp.html', r_data=self.eg_hosttable_meta)
+
+        elif action == 'quick_access_level_check':
+            return self.write_api_response(1)

@@ -1,38 +1,35 @@
 import './Header.css';
-import Whatsapp from '../../../assets/whatsapp_icon.jpg';
-import Logo from '../../../assets/logo.jpg';
+import { NavLink } from 'react-router-dom';
 
-const path_name = window.location.pathname
+function importAll(r) {
+    let images = {};
+    r.keys().forEach((item) => { images[item.replace('./', '')] = r(item); });
+    return images
+}
 
-function Header() {
+const images = importAll(require.context('../../../assets', false, /\.(png|jpe?g|svg)$/));
 
-    let openInstitute = () => {
-        window.open("/coaching");
-    }
-    let openSchool = () => {
-        window.open("/school");
-    }
+function Header(props) {
+    const color_onactive = {
+        color: '#EF4129'
+    };
+    const color_defined = {
+        color: '#8a8787'
+    };
     let openWhatsapp = () => {
-        window.open("https://wa.me/+917307069083");
+        window.open("https://wa.me/+918303174768");
     }
-    let openBlogs = () => {
-        window.open("/blog");
-    }
-    let openHomepage = () => {
-        window.open("/");
-    }
-
     return (
         <div className="row">
             <div className="col-12">
                 <div className="row header">
                     <div className="col-7">
-                        <img src={Logo} onClick={openHomepage} width="50%" loading="lazy" height="auto" alt="logo" />
+                        <img src={images[props.logo].default} width="50%" loading="lazy" height="auto" alt="logo" />
                     </div>
                     <div className="col-5" onClick={openWhatsapp}>
                         <div className="connect_2 row">
                             <div className="col-3">
-                                <img src={Whatsapp} loading="lazy" width="85%" height="auto" style={{ marginTop: "0.2em" }} alt="Connect" />
+                                <img src={images['icons8-whatsapp.svg'].default} loading="lazy" width="85%" height="auto" alt="Connect" />
                             </div>
                             <div className="col-9">
                                 <div className='top_content'>TALK TO EXPERTS</div>
@@ -44,14 +41,30 @@ function Header() {
                 <div className="btn-group toggle_button">
                     <button className="btn btn-sm dropdown-toggle header_dropdown" type="button" data-bs-toggle="dropdown" aria-expanded="false" ></button>
                     <ul className="dropdown-menu">
-                        <li onClick={openInstitute} style={{display: path_name === '/coaching' ? 'none' : 'block' }} className="toggle_option">Institute</li>
-                        <li onClick={openSchool} style={{display: path_name === '/school' ? 'none' : 'block' }} className="toggle_option">School</li>
-                        <li onClick={openBlogs} className="toggle_option">Blog</li>
+                        <li className="toggle_option">
+                            <NavLink to="/coaching" style={({ isActive }) =>
+                                isActive ? color_onactive : color_defined
+                            }>Institute</NavLink>
+                        </li>
+                        <li className="toggle_option">
+                            <NavLink to="/school" style={({ isActive }) =>
+                                isActive ? color_onactive : color_defined
+                            }>School</NavLink>
+                        </li>
+                        <li className="toggle_option">
+                            <NavLink style={({ isActive }) =>
+                                isActive ? color_onactive : color_defined
+                            } to="/blog">Blog</NavLink>
+                        </li>
                     </ul>
                 </div>
             </div>
         </div>
     )
+}
+
+Header.defaultProps = {
+    logo: "logo_homepage.png"
 }
 
 export default Header

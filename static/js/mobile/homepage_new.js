@@ -55,6 +55,8 @@
         $scope.hideTstExploreText = ['demo-site-2e8ab2.edugorilla.com', 'testseries.javatpoint.com'].includes(location.host);
         //Checking if the user is from the sales team of edugorilla and accessing the demo site
         $scope.demoSite = location.host === 'demo-site-2e8ab2.edugorilla.com';
+        $scope.clientWithCourse = ['ekagratapathshala.co.in'].includes(location.host);
+        $scope.client_without_statistics = ['testseries.physicsbyasingh.com', 'testseries.gameacademy.in', 'abbalearning.com'].includes(location.host);
         // Get url parameters
         let url_all_params = new URLSearchParams(window.location.search);
         let url_param = {
@@ -90,6 +92,10 @@
                 angular.element('.mbH_testSeies_head').show(50);
                 angular.element('.Nw_mbHomeContent').show(100);
                 angular.element('footer').slideDown(200);
+                if ($scope.clientWithCourse) {
+                    $(`#question-count`).remove();
+                    $(`#test-count`).remove();
+                }
                 $timeout(function() {
                     $(".NwBanner-Slider").lightSlider({
                         loop:true,
@@ -364,7 +370,7 @@
         // check to enable or disable news and current affairs
         function checkNewsAndCurrentAffairs() {
             return new Promise(function(resolve, reject) {
-                let url = '/api/v1/generic_handler?action=news_and_current_affairs_and_homepage_vertical_data';
+                let url = '/api/v1/generic_handler?action=get_client_meta_and_feature_for_homepage';
                 // Do Ajax GET request
                 $http.get(url).then(
                     function(response) {        // Success response
@@ -372,6 +378,11 @@
                             let data = response.data.result.data;
                             if (data.ft_show_news_and_current_affairs) {
                                 $scope.ft_show_news_and_current_affairs = data.ft_show_news_and_current_affairs;
+                            }
+                            if (data['homepage_title'] && data['homepage_title'] != '' && data['homepage_title'].toLowerCase() != 'homepage'){
+                                $('#og_title').attr('content', data['homepage_title']);
+                            } else {
+                                $('#og_title').attr('content', data['name_brand']);
                             }
                         }
                         resolve(1);

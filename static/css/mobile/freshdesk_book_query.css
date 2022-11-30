@@ -1,7 +1,9 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap');
 body {
     margin: 0px;
     padding: 0px;
-    font-family: 'Poppins', sans-serif;
+    font-family: poppins;
     max-width: 100%;
     overflow-x: hidden;
 }
@@ -20,7 +22,7 @@ body {
   }
 
 .heading-big {
-    font-size: 23px;
+    font-size: 2em;
     line-height: 1.2;
     font-weight: 600;
 }
@@ -28,7 +30,10 @@ body {
 .text_center {
     text-align: center;
 }
-
+.Main_heading{
+    font-size: 2rem;
+    font-weight: bold;
+}
 .form-control-lg-mobile {
     font-size: 4.5vw !important;
 }

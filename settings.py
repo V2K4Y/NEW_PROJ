@@ -170,7 +170,7 @@ async def get_config():
         'homepage_masthead_users_count': int(getenv('HOMEPAGE_MASTHEAD_USERS_COUNT')),
         'prestigious_exam_l0_ids': {518, 519, 520, 522, 528, 535, 541, 1096},
         'recruitment_client_id': 28,
-        'show_test_report_client_id_with_delay_time': {28: "15 DAY"},     # The idea is that a user can access test report and re attempt test after the given time interval in the key value, and the keys are represting the client's id. The values in keys are strictly written in SQL compatible format.
+        'show_test_report_client_id_with_delay_time': {28: "15 DAY", 558: "1 DAY"},     # The idea is that a user can access test report and re attempt test after the given time interval in the key value, and the keys are represting the client's id. The values in keys are strictly written in SQL compatible format.
         'languages_supported': getSupportedLanguages(),
         'log': logging.getLogger(),
         'default_handler_class': common.Default404Handler,
@@ -217,6 +217,7 @@ Hence trying to keep it as light as possible. Listed below are those functions:
     25. getIPAddress()                          : This function is used to get IP Address Of the current user during signup.
     26. createMenuJson()                        : This function will generate the json structured data for menu according to client.
     27. getTopicTagIdsWhichMustHasPassage()     : This function will return the topic_tag_ids which must has passage.
+    28. getCurrencyDetailsByCurrencyId()                  : This function will return the currency for given currency id.
 '''
 
 def seo_transform(x):
@@ -1239,8 +1240,15 @@ async def allotCouponsByReferralCode(self, connection, referrer_code, current_us
 
 
 def getSupportedCustomFieldsInUserSignUp(): 
-    supported_custom_fields = ['coaching_name', 'school_college_name', 'course_enrolled_for', 'qualification', 'dob', 'class_name', 'coaching_name', 'father_name', 'state', 'district', 'mother_name', 'referral_code', 'certificate_no', 'city', 'exam_category', 'referral_code', 'referrer_code', 'experience', 'parents_occupation','year_of_passing','stream_of_12th', 'student_serial_number', 'parent_type', 'parent_name', 'fees', 'fee_receipt_number', 'address']
+    supported_custom_fields = ['coaching_name', 'school_college_name', 'course_enrolled_for', 'qualification', 'dob', 'class_name', 'coaching_name', 'father_name', 'state', 'district', 'mother_name', 'referral_code', 'certificate_no', 'city', 'exam_category', 'referral_code', 'referrer_code', 'experience', 'parents_occupation','year_of_passing','stream_of_12th', 'student_serial_number', 'parent_type', 'parent_name', 'fees', 'fee_receipt_number', 'address','adhaar_or_pan', 'promoter_code', 'partner_code', 'pincode', 'branch']
     return supported_custom_fields
+
+
+# This method will return the currency code and symbol for given currency id
+async def getCurrencyDetailsByCurrencyId(connection, currency_id='1'):
+    q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = $1;"
+    supported_currency_json = await connection.fetchval(q, 'supported_currency_mapping')
+    return escape.json_decode(supported_currency_json)[currency_id]
 
 
 async def sanitizePhoneNo(phone_no):
@@ -1583,7 +1591,7 @@ async def createMenuJson(pool, eg_hosttable_prefix):
             return
         
         q = '''
-            SELECT L0.ID AS l0_id, COALESCE(LL0.exam_name, L0.exam_name) AS l0_name, L0.image_url AS l0_image, L1.ID AS l1_id, COALESCE(LL1.exam_name, L1.exam_name) AS l1_name, L2.ID AS l2_id, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name
+            SELECT L0.ID AS l0_id, COALESCE(LL0.exam_name, L0.exam_name) AS l0_name, COALESCE(LL0.image_url, L0.image_url) AS l0_image, L1.ID AS l1_id, COALESCE(LL1.exam_name, L1.exam_name) AS l1_name, L2.ID AS l2_id, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name
             FROM eg_exams AS L0
             INNER JOIN eg_%s_exam_subscription AS LL0 ON LL0.ID = L0.ID
             INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
@@ -1596,11 +1604,11 @@ async def createMenuJson(pool, eg_hosttable_prefix):
             INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
             WHERE ETM.visibility=9
             GROUP BY (L0.ID, LL0.ID, L1.ID, LL1.ID, L2.ID, LL2.ID)
-            ORDER BY L0.popularity;
+            ORDER BY LL0.popularity, LL1.popularity, LL2.popularity;
             ''' % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix)
         exams = await connection.fetch(q)
 
-    restructured_exams = {}
+    restructured_exams = OrderedDict()
     for exam in exams:
         if exam['l0_id'] in restructured_exams:
             # pass
@@ -1616,12 +1624,12 @@ async def createMenuJson(pool, eg_hosttable_prefix):
                     exam['l1_id']: [exam['l1_name'], [[exam['l2_id'], exam['l2_name']]]]
                 }
             ]
-    
+    restructured_exams_list = list(restructured_exams.items())
     menu_dir = getWhitelabelClientMediaLocation('emam_menu', eg_hosttable_prefix)
     if not exists(menu_dir):
         mkdir(menu_dir)
     with open('%s/main_menu.css' % menu_dir, 'w', encoding='utf-8') as f:
-        f.write(json.dumps(restructured_exams))
+        f.write(json.dumps(restructured_exams_list))
 
 
 def getSmsTemplates(is_priviledge_client=False):
@@ -1664,15 +1672,16 @@ async def sendSMS(pool, mobile_no, m_type, eg_hosttable_prefix, msg_args_ds):
 
     if db_result_sms_data:
         ds_sms_cred_and_templates = escape.json_decode(db_result_sms_data)
+        name_brand_for_otp_template = ds_sms_cred_and_templates['registered_name'] if ds_sms_cred_and_templates.get('is_unregistered') else msg_args_ds['name_brand']
         access_key = ds_sms_cred_and_templates['gateway_credentials']['access_key']
         sender_id = ds_sms_cred_and_templates['gateway_credentials']['sender_id']
         agent_code = ds_sms_cred_and_templates['gateway_credentials']['agent_code']
 
         template_id = ds_sms_cred_and_templates['sms_template_ids'][str(m_type)]
         if m_type == 1:
-            template_msg = template_msg % (msg_args_ds['name_brand'], msg_args_ds['otp'])
+            template_msg = template_msg % (name_brand_for_otp_template, msg_args_ds['otp'])
         elif m_type == 2:
-            template_msg = template_msg % (msg_args_ds['name_brand'], msg_args_ds['password'], msg_args_ds['site_url'])
+            template_msg = template_msg % (name_brand_for_otp_template, msg_args_ds['password'], msg_args_ds['site_url'])
         elif m_type == 3:
             template_msg = template_msg % (msg_args_ds['name_brand'], msg_args_ds['client_earning'])
 
