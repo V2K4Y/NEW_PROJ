@@ -110,19 +110,19 @@
             let count = 0;
             let students_with_attemped_test_ds = {};
             for (let values of page_data) {
-                let link = new URL(`${origin}/my_report/${values[6]}/${values[7]}?user=${values[0]}`);
+                let link = new URL(`${origin}/my_report/${values[5]}/${values[6]}?user=${values[0]}`);
                 let section_data = [];
                 let total_marks = 0;
                 let marks_scored = values[3];
                 if (test_ids_list.length === 1){
-                    $.each(JSON.parse(values[9]), function(idx, insight) {
+                    $.each(JSON.parse(values[8]), function(idx, insight) {
                         total_marks +=insight['total_marks'];
                         if(count == 0) column_name += insight['sec_name'] + ",";    // Used to add section name as name of column.
                         section_data += `${parseFloat(insight['marks_scored']).toFixed(2)} / ${insight['total_marks']},`;
                     });
                     count += 1;
                     marks_scored = values[3] + " / " + total_marks;
-                    csvData += `"${values[0]}","${values[1]}", ${values[2]}, ${section_data} ${marks_scored},"${values[4]}", ${values[5]}, ${link.href}\n`;
+                    csvData += `"${values[0]}","${values[1]}", ${values[2]}, ${section_data} ${marks_scored},"${values[4]}", ${count}, ${link.href}\n`;
                 } else {
                     /*Creating a structured DS to filter the students attempted the multiple exams
                     Sample DS:
@@ -131,20 +131,20 @@
                     }
                     */
                     if (values[1] in students_with_attemped_test_ds){
-                        students_with_attemped_test_ds[values[1]].push([values[0], values[2], values[3], values[10]]);     // if email already attempted other exam then append a new list
+                        students_with_attemped_test_ds[values[1]].push([values[0], values[2], values[3], values[9]]);     // if email already attempted other exam then append a new list
                     } else {
                         students_with_attemped_test_ds[values[1]] = [];     // If users is is not in ds then add email as key and list of list as value. In list we have to add user attempted exam related details.
-                        students_with_attemped_test_ds[values[1]].push([values[0], values[2], values[3], values[10]]);
+                        students_with_attemped_test_ds[values[1]].push([values[0], values[2], values[3], values[9]]);
                     }
                     // Creating column name and a list of exams selected.
-                    if (!all_attempted_test_ids.includes(values[10])) {
+                    if (!all_attempted_test_ids.includes(values[9])) {
                         // Calculate total marks to be used in heading name
-                        let report_insight = JSON.parse(values[9]), total_marks = 0;
+                        let report_insight = JSON.parse(values[8]), total_marks = 0;
                         for(const[sec_id, sec_insight] of Object.entries(report_insight)) {
                             total_marks += sec_insight['total_marks'];
                         }
-                        all_attempted_test_ids.push(values[10]);                                                // Used to test ids of attempted tests which are later used for adding row data
-                        column_name += values[8].replace(/,/g, " ") + ` (Total marks: ${total_marks})` + ',';   // Used to add test name as name of column. Adding regex to ignore issue of added unwanted column if test name contains comma.
+                        all_attempted_test_ids.push(values[9]);                                                // Used to test ids of attempted tests which are later used for adding row data
+                        column_name += values[7].replace(/,/g, " ") + ` (Total marks: ${total_marks})` + ',';   // Used to add test name as name of column. Adding regex to ignore issue of added unwanted column if test name contains comma.
                     }
                 }
             }

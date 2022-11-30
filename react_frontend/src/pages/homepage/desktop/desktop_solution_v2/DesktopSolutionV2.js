@@ -11,7 +11,7 @@ const DesktopSolutionV2 = () => {
     const desktop_solution_cards_content_v2 = [
         {
             image: images['scroller_v2_1.png'].default,
-            heading: "Tech + Content + Support, 24x7",
+            heading: "Tech + Content + Support 24x7",
             content: "Get Ready-made content for 1400+ exams with robust technology & dedicated support.",
         },
         {
@@ -22,22 +22,22 @@ const DesktopSolutionV2 = () => {
         {
             image: images['scroller_v2_3.png'].default,
             heading: "LIVE Proctoring Examination ",
-            content: " Conduct tests like Scholarships, All-India Tests, and others using our LIVE Proctoring feature which ensures transparency & end-to-end security.",
+            content: " Conduct tests like Scholarships, All-India Tests, and others using our LIVE Proctoring feature.",
         },
         {
             image: images['scroller_v2_4.png'].default,
-            heading: <>{"Record Live"}<br />{"Classes"}</>,
-            content: "Give your students a ‘watch - later’ feature & record LIVE Classes for multiple viewings.."
+            heading: <>{"Record LIVE"}<br />{"Classes"}</>,
+            content: "Give your students a ‘watch - later’ feature & record LIVE Classes for multiple viewings."
         },
         {
             image: images['scroller_v2_5.png'].default,
             heading: <>{"Create & Sell"}<br />{"Video Course"}</>,
-            content: "Upload your content in advance or Go Live and sell it at your own marked price."
+            content: "Upload your content in advance or Go LIVE and sell it at your own marked price."
         },
         {
             image: images["scroller_v2_6.png"].default,
             heading:  <>{"Create / Upload"}<br />{"Own Content"}</>,
-            content: "Gibbon enables you to create or upload your own tests, courses, E-library.",
+            content: "Gibbon enables you to create or upload your own Tests, Courses, E-library.",
         },
         {
             image: images['scroller_v2_7.png'].default,
@@ -47,12 +47,12 @@ const DesktopSolutionV2 = () => {
         {
             image: images['scroller_v2_8.png'].default,
             heading:  <>{"Go LIVE in Just 30"}<br />{" Minutes!"}</>,
-            content: "Be ready with your marketing collateral as going LIVE with Gibbon only takes 30 minutes.."
+            content: "Be ready with your marketing collateral as going LIVE with Gibbon only takes 30 minutes."
         },
         {
             image: images['scroller_v2_9.png'].default,
-            heading:  <>{"Clear All Doubts"}</>,
-            content: "Clear all your doubts with our dedicated Engagement Team & scale up your Business",
+            heading:  <>{"Clear All"}<br />{"Your Doubts"}<br /></>,
+            content: "Clear up any confusions with our dedicated engagement team & grow your business.",
         },
     ]
 

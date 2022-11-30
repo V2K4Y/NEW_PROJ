@@ -139,13 +139,9 @@ function enableDisableSignupButton() {
 }
 
 
-function submitTaglineText() {
-    let url = "/wl_admin/customize_website/customize_web_pages?action=customize_login_signup&sub_action=login_signup_tag_line"
-    if(!$('#form_tagline')[0].checkValidity() || $('#previous_tag_line').val() === $('#login_signup_tag_line').val()) {
-        generateAlert(false, "Please enter tag line!");
-        return false;
-    }
-    let form_data = new FormData($('#form_tagline')[0]);
+function submitTaglineHeadingText() {
+    let url = "/wl_admin/customize_website/customize_web_pages?action=customize_login_signup&sub_action=login_signup_tag_line_heading"
+    let form_data = new FormData($('#form_tagline_heading')[0]);
     $.ajax({
         type: 'POST',
         url: url,
@@ -157,6 +153,8 @@ function submitTaglineText() {
             if(response.status) {
                 generateAlert(true, response.msg);
                 $('#previous_tag_line').val($('#login_signup_tag_line').val());
+                $('#previous_heading_1').val($('#login_signup_heading_1').val());
+                $('#previous_heading_2').val($('#login_signup_heading_2').val());
             } else {
                 generateAlert(false, response.msg);
             }
@@ -168,18 +166,25 @@ function submitTaglineText() {
 }
 
 function resetLoginSignupText() {
-    let url = "/wl_admin/customize_website/customize_web_pages?action=customize_login_signup&sub_action=get_login_signup_tag_line";
-    if ($('#previous_tag_line').val() == '') {
+    let url = "/wl_admin/customize_website/customize_web_pages?action=customize_login_signup&sub_action=get_login_signup_tag_line_heading";
+    if (($('#previous_tag_line').val() == '') || ($('#previous_heading_1').val() == '') || ($('#previous_heading_2').val() == '')) {
         $.get(url, function (response) {
             if (response.status){
-                $('#login_signup_tag_line').val(response.result.data);
-                $('#previous_tag_line').val(response.result.data);
+                let response_data = JSON.parse(response.result.data);
+                $('#login_signup_tag_line').val(response_data.tag_line);
+                $('#previous_tag_line').val(response_data.tag_line);
+                $('#login_signup_heading_1').val(response_data.heading_1);
+                $('#previous_heading_1').val(response_data.heading_1);
+                $('#login_signup_heading_2').val(response_data.heading_2);
+                $('#previous_heading_2').val(response_data.heading_2);
             }
         }).fail(function () {
             alert("Server side error");
         });
     } else {
         $('#login_signup_tag_line').val($('#previous_tag_line').val());
+        $('#login_signup_heading_1').val($('#previous_heading_1').val());
+        $('#login_signup_heading_2').val($('#previous_heading_2').val());
     }
 }
 

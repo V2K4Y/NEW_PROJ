@@ -59,20 +59,34 @@
         <div class="card">
             <div class="card-header">
                 <i class="fa fa-align-justify"></i>
-                <b>Login/Signup Tag Line</b>
+                <b>Login/Signup Tag Line and Heading</b>
             </div>
-            <form class="form-horizontal" id="form_tagline">
+            <form class="form-horizontal" id="form_tagline_heading">
                 <div class="card-body">
                     <div class="form-group row">
                         <label class="col-md-2 col-form-label" for="text-input">Tag Line</label>
                         <div class="col-md-10">
-                            <textarea class="form-control" rows="2" name="login_signup_tag_line" id="login_signup_tag_line" placeholder="Enter tag line..." required></textarea>
+                            <textarea class="form-control" rows="2" name="login_signup_tag_line" id="login_signup_tag_line" placeholder="Enter tag line" required></textarea>
                             <input type="text" id="previous_tag_line" hidden>
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-md-2 col-form-label" for="text-input">Heading 1</label>
+                        <div class="col-md-10">
+                            <textarea class="form-control" rows="2" name="login_signup_heading_1" id="login_signup_heading_1" placeholder="Enter Heading 1" required></textarea>
+                            <input type="text" id="previous_heading_1" hidden>
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-md-2 col-form-label" for="text-input">Heading 2</label>
+                        <div class="col-md-10">
+                            <textarea class="form-control" rows="2" name="login_signup_heading_2" id="login_signup_heading_2" placeholder="Enter Heading 2" required></textarea>
+                            <input type="text" id="previous_heading_2" hidden>
                         </div>
                     </div>
                 </div>
                 <div class="card-footer">
-                    <button class="btn btn-sm btn-primary" type="button" onclick="submitTaglineText();"><i class="fa fa-dot-circle-o"></i> Submit</button>
+                    <button class="btn btn-sm btn-primary" type="button" onclick="submitTaglineHeadingText();"><i class="fa fa-dot-circle-o"></i> Submit</button>
                     <button class="btn btn-sm btn-danger" type="button" onclick="resetLoginSignupText();"><i class="fa fa-ban"></i> Reset</button>
                 </div>
             </form>

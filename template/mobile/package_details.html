@@ -66,7 +66,7 @@
 			</div>
 		</div>
 		<!-- Modal End-->
-		<div ng-if="!cookie_for_iPhone" class="TS_pay_heading">
+		<div ng-if="!cookie_for_iPhone" class="TS_pay_heading" style="padding-top: 55px;">
 			<div class="container">
 				<p ng-bind="vernacularStaticTextContent['TS_payOrder_Details'][0]"></p>
 			</div>
@@ -92,10 +92,12 @@
 									<p class="TS_pkgDesText" ng-bind="vernacularStaticTextContent['TS_payOrder_Details'][2]"></p>
 								</span>
 								{% if r_data.get('whitelabel_priviledge_client') %}
+								<span class="TS_pkgPrice" style="width: fit-content;" ng-bind="currency_symbol"></span>
 								<span class="TS_pkgPrice" ng-bind="package.ts_package[2] | packagePrice: package.ts_package[4]"></span><br>
-								<span ng-if="is_v2_url">Total: ₹{{!package.ts_package[2]}}</span>
+								<span ng-if="is_v2_url">Total: {{!currency_symbol}}{{!package.ts_package[2]}}</span>
 								{% else %}
-								<span class="TS_pkgPrice" ng-bind="'₹' + package.ts_package[2]"></span>
+								<span class="TS_pkgPrice" style="width: fit-content;" ng-bind="currency_symbol"></span>
+								<span class="TS_pkgPrice" ng-bind="package.ts_package[2]"></span>
 								{% end %}
 							</div>
 							<div class="pay_borderBottom"></div>
@@ -115,7 +117,7 @@
 									<p class="pay_orderHeading TS_pkgDesHeading" title="{{!package.book_package[1]}}" ng-bind="package.book_package[1]"></p>
 									<p class="TS_pkgDesText">Book</p>
 								</span>
-								<span class="TS_pkgPrice"><span>₹</span><span ng-bind="package.book_package[2]"></span></span>
+								<span class="TS_pkgPrice"><span>{{!currency_symbol}}</span><span ng-bind="package.book_package[2]"></span></span>
 							</div>
 							<div class="pay_borderBottom"></div>
 						</div>
@@ -127,7 +129,7 @@
 									<p class="TS_pkgDesText"><span ng-bind="package.pi_package[1]"></span><span>&nbsp;Sessions</span></p>
 									
 								</span>
-								<span class="TS_pkgPrice"><span>₹</span><span ng-bind="package.pi_package[2]"></span></span>
+								<span class="TS_pkgPrice"><span>{{!currency_symbol}}</span><span ng-bind="package.pi_package[2]"></span></span>
 							</div>
 							<div class="pay_borderBottom"></div>
 						</div>
@@ -166,10 +168,11 @@
 										<td class="TS_Table_Data">Amount</td>
 										<td class="TS_Table_Data TS_Table_rgtData">
 											<div ng-if="!is_v2_url">
+												<span class="TS_pkgPrice" style="width: fit-content;" ng-bind="currency_symbol"></span>
 												<span ng-bind="package.ts_package[2] | packagePrice: package.ts_package[4]: false"></span>
 												<span ng-bind="package.ts_package[4] | calMonths: true"></span>
 											</div>
-											<span ng-if="is_v2_url">₹{{!getTotalPackPrice()}}</span>
+											<span ng-if="is_v2_url">{{!currency_symbol}}{{!getTotalPackPrice()}}</span>
 										</td>
 									</tr>
 								</tbody>
@@ -182,15 +185,15 @@
 								<tbody>
 									<tr ng-if="couponResponse.status">
 										<td class="TS_Table_Data" ng-bind="vernacularStaticTextContent['TS_payOrder_Details'][8]"></td>
-										<td class="TS_Table_Data TS_Table_rgtData" ng-bind="'₹' + package.ts_package[2]"></td>
+										<td class="TS_Table_Data TS_Table_rgtData" ng-bind="currency_symbol + package.ts_package[2]"></td>
 									</tr>
 									<tr class="text-success" ng-if="couponResponse.status">
 										<td class="TS_Table_Data" ng-bind="vernacularStaticTextContent['TS_payOrder_Details'][9]"></td>
-										<td class="TS_Table_Data TS_Table_rgtData" ng-bind="'- ₹' + couponResponse.discount"></td>
+										<td class="TS_Table_Data TS_Table_rgtData" ng-bind="'-' + currency_symbol + couponResponse.discount"></td>
 									</tr>
 									<tr>
 										<td class="TS_Table_Data" ng-class="couponResponse.status?'TS_Table_bdrTop':''" ng-bind="vernacularStaticTextContent['TS_payOrder_Details'][10]"></td>
-										<td class="TS_Table_Data TS_Table_rgtData" ng-class="couponResponse.status?'TS_Table_bdrTop':''" ng-bind="'₹'+totalPrice"></td>
+										<td class="TS_Table_Data TS_Table_rgtData" ng-class="couponResponse.status?'TS_Table_bdrTop':''" ng-bind="currency_symbol + totalPrice"></td>
 									</tr>
 								</tbody>
 							</table>
@@ -597,7 +600,7 @@
 					</div>
 					<div class="Mob_tS_product_name">
 						<h3 class="Mob_tS_payHeading" ng-bind="vernacularStaticTextContent['TS_payment_Page'][3]"></h3>
-						<span class="Mob_ts_price" ng-bind="'₹ '+package.ts_package[2]"></span>
+						<span class="Mob_ts_price" ng-bind="'₹' + ' ' + package.ts_package[2]"></span>
 					</div>
 					{% if r_data['id'] != 72 %}
 					<div class="Mob_tS_product_name">
@@ -635,22 +638,22 @@
 			       	 	</span>
 					</div>
 					<div class="Mob_tS_product_name" ng-if="!couponApplied || !couponResponse.status">
-						<p class="TS_total"><span ng-bind="vernacularStaticTextContent['TS_payment_Page'][9]"></span> <span ng-bind="'₹ '+totalPrice"></span></p>
+						<p class="TS_total"><span ng-bind="vernacularStaticTextContent['TS_payment_Page'][9]"></span> <span ng-bind="'₹' + ' ' + totalPrice"></span></p>
 					</div>
 					<div colspan="2" class="Ts_pay_total" ng-if="couponApplied && couponResponse.status">
 		      			<table class="payment_table">
 							<tbody>
 								<tr>
 									<th ng-bind="vernacularStaticTextContent['TS_payment_Page'][10]"></th>
-									<td ng-bind="'₹ '+ package.ts_package[2]" class="ng-binding"></td>
+									<td ng-bind="'₹' + ' ' + package.ts_package[2]" class="ng-binding"></td>
 								</tr>
 								<tr>
 									<th ng-bind="vernacularStaticTextContent['TS_payment_Page'][11]"></th>
-									<td ng-bind="'- ₹ '+couponResponse.discount" class="ng-binding"></td>
+									<td ng-bind="'-' + '₹' + ' ' + couponResponse.discount" class="ng-binding"></td>
 								</tr>
 								<tr>
 									<th ng-bind="vernacularStaticTextContent['TS_payment_Page'][12]"></th>
-									<td class="ng-binding Coupon_pay"><span ng-bind="'₹ '+totalPrice"></span></td>
+									<td class="ng-binding Coupon_pay"><span ng-bind="'₹' + ' ' + totalPrice"></span></td>
 								</tr>
 							</tbody>
 						</table>

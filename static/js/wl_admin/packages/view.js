@@ -1,16 +1,26 @@
 "use strict";
 
 let XHR = null;
-window.onload = init();
+let CURRENCY_SYMBOL = '₹';
+$('body').on('website_feature_loaded', function() {
+    init();
+});
 var BUNDLE_ID_INFO = null;
 var FT_ALLOW_PACKAGE_L5_TEST_LIMIT = false;
 
 function init() {
-    var url = "/static/json/package_bundle_info.json"
+    var url = "/static/json/package_bundle_info.json";
     $.getJSON(url, function(resp) {
         BUNDLE_ID_INFO = resp;
         getPackagesData();
-    })
+    });
+    let features_cookie = getCookie('website_features_status');
+    if(features_cookie != null) {
+        let features_cookie_data = JSON.parse(decodeURIComponent(features_cookie));
+        if ('currency_symbol' in features_cookie_data) {
+            CURRENCY_SYMBOL  = features_cookie_data['currency_symbol'];
+        }
+    }
 }
 
 function packageSearch(page_id){
@@ -93,8 +103,8 @@ function getTableRow(idx, node) {
     <tr id="${node[0]}">
         <td>${idx}.</td>
         <td>${node[3]}</td>
-        <td>&#8377; ${node[4]}</td>
-        <td>&#8377; ${node[5]}</td>
+        <td>${CURRENCY_SYMBOL} ${node[4]}</td>
+        <td>${CURRENCY_SYMBOL} ${node[5]}</td>
         <td ${FT_ALLOW_PACKAGE_L5_TEST_LIMIT ? '':'style="display: none"'}>${node[7]}</td>
         <td>
             <span class="badge badge-success">Active</span>

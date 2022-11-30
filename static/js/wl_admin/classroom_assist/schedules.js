@@ -101,6 +101,7 @@ function addL5Tests(obj) {
     $('#selected_exams_card .card-body').append(html);
     $(obj).parent().fadeOut(500);
     $(obj).prop('checked', false);
+    $('#btn_add_schedule').prop("disabled", false);
 }
 
 function deleteSchedule(sch_id) {
@@ -360,6 +361,10 @@ function removeL5Tests(obj) {
     $(`input#btn_ids[value="${$(obj).parent().val()}"]`).remove();
     $(`.bucket-body input[value="${$(obj).parent().val()}"]`).parent().fadeIn(500);
     $(obj).parent().remove();
+    // Disable "Add Schedule" button when user removes all L5 Tests.
+    if ($("input[name = btn_ids]").length == 0) {
+        $('#btn_add_schedule').prop("disabled", true);
+    }
 }
 
 function dateCheck() {

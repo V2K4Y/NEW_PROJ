@@ -77,6 +77,7 @@ function getWCtable(page_id=1, text=null) {
                 <th>Allow E-Library</th>
                 <th>Show Exam Calendar</th>
                 <th>Allow Video Course</th>
+                <th>Allow SMS Provider</th>
                 <!--<th>Allow Test Report PDF Download</th>-->
             </tr>
             `;
@@ -119,6 +120,7 @@ function getWCtable(page_id=1, text=null) {
                         <td><input type="checkbox" name="ft_allow_e_library" onclick="submitForm(this, true, true)" ${'ft_allow_e_library' in dt[10] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_exam_calendar" onclick="submitForm(this, true, true)" ${'ft_exam_calendar' in dt[10] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_allow_video_course" onclick="submitVideoCourseCode(this)" ${'ft_allow_video_course' in dt[10] ? 'checked':''}></td>
+                        <td><input type="checkbox" name="ft_allow_sms_provider" onclick="submitForm(this, true, true)" ${'ft_allow_sms_provider' in dt[10] ? 'checked':''}></td>
                         <!--<td><input type="checkbox" name="ft_allow_test_report_pdf" onclick="submitForm(this, true, true)" ${'ft_allow_test_report_pdf' in dt[10] ? 'checked':''}></td>-->
                     </tr>`;
             });

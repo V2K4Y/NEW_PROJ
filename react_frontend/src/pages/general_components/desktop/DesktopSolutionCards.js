@@ -22,7 +22,7 @@ const DesktopSolutionCards = (props) => {
             image: images['scroller2.png'].default,
             image_hover: images['scroller_blue2.png'].default,
             is_hovered: false,
-            heading: " Conduct Online Test & Classes",
+            heading: " Conduct Online Tests & Classes",
             content: "Gibbon’s user-friendly interface makes it simple for you to conduct Online Tests, LIVE Classes & much more.",
         },
         {
@@ -37,28 +37,21 @@ const DesktopSolutionCards = (props) => {
             image_hover: images['scroller_blue4.png'].default,
             is_hovered: false,
             heading: "Record LIVE Classes",
-            content: "Give your students a ‘watch - later’ feature & record LIVE Classes for multiple viewings.."
+            content: "Give your students a ‘watch - later’ feature & record LIVE Classes for multiple viewings."
         },
         {
-            image: images['scroller5.png'].default,
-            image_hover: images['scroller_blue5.png'].default,
+            image: images[props.image_5].default,
+            image_hover: images[props.image_5_1].default,
             is_hovered: false,
-            heading: "Reach More Students Online",
-            content: props.content_5
-        },
-        {
-            image: images[props.image_6].default,
-            image_hover: images[props.image_6_1].default,
-            is_hovered: false,
-            heading: props.heading_6,
-            content: props.content_6,
+            heading: props.heading_5,
+            content: props.content_5,
         },
         {
             image: images['scroller7.png'].default,
             image_hover: images['scroller_blue7.png'].default,
             is_hovered: false,
             heading: "Create / Upload Own Content",
-            content: "Gibbon enables you to create or upload your own tests, courses, E-library. ",
+            content: "Gibbon enables you to create or upload your own Tests, Courses, E-library. ",
         },
         {
             image: images['scroller8.png'].default,
@@ -68,11 +61,18 @@ const DesktopSolutionCards = (props) => {
             content: "Optimize your landing page content, brand image & grow your online presence."
         },
         {
+            image: images[props.image_6].default,
+            image_hover: images[props.image_6_1].default,
+            is_hovered: false,
+            heading: props.heading_6,
+            content: props.content_6,
+        },
+        {
             image: images['scroller9.png'].default,
             image_hover: images['scroller_blue9.png'].default,
             is_hovered: false,
-            heading: "Clear All Doubts",
-            content: "Clear all your doubts with our dedicated Engagement Team & Scale up your Business.",
+            heading: "Clear All Your Doubts",
+            content: "Clear up any confusions with our dedicated engagement team & grow your business.",
         },
     ]
 
@@ -113,12 +113,15 @@ const DesktopSolutionCards = (props) => {
 
 DesktopSolutionCards.defaultProps = {
     heading_6: "Go LIVE in Just 30 Minutes!",
-    content_6: "Be ready with your marketing collateral as going LIVE with Gibbon only takes 30 minutes..",
+    content_6: "Be ready with your marketing collateral as going LIVE with Gibbon only takes 30 minutes.",
     content_1: "Get Ready-made content for 1400+ exams with robust technology &  dedicated support.",
-    content_3: "Conduct tests like Scholarships, All-India Tests, and others using our LIVE Proctoring feature which ensures transparency & end-to-end security.",
-    content_5: "Scale up your Online Educational Academy exponentially by reaching out to the mass audience even while you sleep!",
+    content_3: "Conduct tests like Scholarships, All-India Tests, and others using our LIVE Proctoring feature.",
+    content_5: "Upload your content in advance or Go LIVE and sell it at your own marked price.",
     image_6: "scroller6_1.png",
-    image_6_1: "scroller_blue6_1.png"
+    image_6_1: "scroller_blue6_1.png",
+    image_5: "scroller5.png",
+    image_5_1: "scroller_blue5.png",
+    heading_5: "Create & Sell Video Courses"
 }
 
 export default DesktopSolutionCards

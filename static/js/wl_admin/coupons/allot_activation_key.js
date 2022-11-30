@@ -1,8 +1,9 @@
 "use strict";
 
-var PURCHASABLE_COUPON_GROUP_DETAILS = {};                  // Details include 'various exams covered', 'validity', 'level_applicable'
-var PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA = {};        // This varibale is used to update to hold the coupon group data, obtained by API call at page load
+let PURCHASABLE_COUPON_GROUP_DETAILS = {};                  // Details include 'various exams covered', 'validity', 'level_applicable'
+let PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA = {};        // This varibale is used to update to hold the coupon group data, obtained by API call at page load
 let XHR = null;
+let COUPON_FOR_LIVE_CLASSS_COURSE = false;
 
 window.onload = init();
 
@@ -42,17 +43,29 @@ function fillCouponDropdownAndShowCard() {
     $.getJSON(url, function(resp) {
         var html = "";
         var data = resp.result.data;
-        if(data.length) {
-            $.each(data, function(_, dt) {
-                if(!dt[4] || dt[3] == 0) {
-                    // List only the coupon groups that are activation code and not yet exhausted.
-                    // Non-activation code coupon group can be those like % discount coupons.
-                    return;
+        if(data.testseries_coupon.length || data.live_class_course_coupons_count) {
+            if (data.testseries_coupon.length) {
+                $.each(data.testseries_coupon, function(_, dt) {
+                    if(!dt[4] || dt[3] == 0) {
+                        // List only the coupon groups that are activation code and not yet exhausted.
+                        // Non-activation code coupon group can be those like % discount coupons.
+                        return;
+                    }
+                    html += `<option value="${dt[0]}">${dt[1]} | ${dt[6]} days</option>`;
+                    // Update global variable to give live status update to user on coupon change
+                    PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA[dt[0]] = dt[3];
+                });
+            }
+            if (data.live_class_course_coupons_count) {
+                let features_cookie_value = getCookie('website_features_status');
+                if (features_cookie_value != null) {
+                    let website_features_status = JSON.parse(features_cookie_value);
+                    if (website_features_status.ft_allow_live_classes){
+                        html += `<option value="live_class_course">Live Class Course</option>`;
+                    }
                 }
-                html += `<option value="${dt[0]}">${dt[1]} | ${dt[6]} days</option>`;
-                // Update global variable to give live status update to user on coupon change
-                PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA[dt[0]] = dt[3];
-            });
+                PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA['live_class_coupon_count'] = data.live_class_course_coupons_count;
+            }
             $('#coupongroup_type select').html(html);
             // Check if a previous activation group exists in URL. In which case select it by default.
             // This will be useful when admin is alloting same group to many students. Otherwise select -1 index for onchange property to work properly.
@@ -97,7 +110,7 @@ function couponGroupSelect(coupongroup_id) {
                 <td>${PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA[coupongroup_id]}</td>
             </tr>`;
         $('#coupongroup_status tbody').html(html);
-        $('#coupongroup_status').fadeIn();
+        $('#coupongroup_status, #testseries_coupon_status').fadeIn();
         $('[data-toggle="tooltip"]').tooltip();                 // Initialize the added tooltip
 
         // STEP 2: Update dropdown data for packages
@@ -131,12 +144,44 @@ function couponGroupSelect(coupongroup_id) {
         $('#select_package').fadeIn();
     }
 
+    function showAllLiveClassCourses() {
+        let url = "/api/v1/wl_admin/ajax_allot_activation_key?action=get_available_live_class_courses";
+        $.get(url, function(response) {
+            if (response.status) {
+                let course_data = response.result.data;
+                let html = '<option value="" selected disabled>--- Select Course ---</option>';
+                $.each(course_data, function(_, data) {
+                    html += `<option value="${data[0]}">${data[1]}</option>`;
+                });
+                $('#select_live_class_course select').html(html);
+                $('#select_live_class_course').fadeIn();
+            } else {
+                generateAlert(false, response.msg);
+            }
+        })
+    }
+
     // Directly call the update function, if global variable is initialized, otherwise wait for 1 sec, and try again.
-    if(Object.keys(PURCHASABLE_COUPON_GROUP_DETAILS).length) {
-        updatePackagesInCouponGroupDropdown();
+    if (coupongroup_id == 'live_class_course') {
+        COUPON_FOR_LIVE_CLASSS_COURSE = true;
+        let coupon_count_html = `<strong>Available Coupons:</strong> ${PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA['live_class_coupon_count']}`;
+        showAllLiveClassCourses();
+        $('#coupongroup_status #live_class_coupon_status').html(coupon_count_html);
+        $('#coupongroup_status, #testseries_coupon_status, #select_package').fadeOut();
+        $('#coupongroup_status, #live_class_coupon_status').fadeIn();
+        $('#select_live_class_course select').prop('required', true);
+        $('#select_package select').prop('required', false);
     } else {
-        // If the global data wasn't initialized at this point try again after 1 second
-        setTimeout(updatePackagesInCouponGroupDropdown, 1000);
+        COUPON_FOR_LIVE_CLASSS_COURSE = false;
+        $('#select_package select').prop('required', true);
+        $('#select_live_class_course select').prop('required', false);
+        $('#live_class_coupon_status, #select_live_class_course').fadeOut();
+        if(Object.keys(PURCHASABLE_COUPON_GROUP_DETAILS).length) {
+            updatePackagesInCouponGroupDropdown();
+        } else {
+            // If the global data wasn't initialized at this point try again after 1 second
+            setTimeout(updatePackagesInCouponGroupDropdown, 1000);
+        }
     }
 }
 
@@ -193,16 +238,29 @@ function allotCoupon() {
 
     let url = `/api/v1/wl_admin/ajax_allot_activation_key?action=allot_coupon`;
     let data = {
-        coupongroup_id: $('#coupongroup_type select').val(),
-        user_id: $("input[name='student_id']:checked").val(),
-        pack_id: $('#select_package select').val()
+        coupon_for_live_class: COUPON_FOR_LIVE_CLASSS_COURSE,
+        user_id: $("input[name='student_id']:checked").val()
+    };
+
+    if (COUPON_FOR_LIVE_CLASSS_COURSE) {
+        data['live_class_course_id'] = $('#select_live_class_course select').val();
+    } else {
+        data['coupongroup_id']= $('#coupongroup_type select').val();
+        data['pack_id']= $('#select_package select').val();
     }
 
     $.post(url, data).done(function(resp) {
         if (resp.status) {
-            // Url is formed in this way instead of using "location.href", to prevent corner cases like query string already being present in the url
-            var url = `${location.protocol}//${location.hostname}${location.pathname}?prev_cpgrp=${data.coupongroup_id}&prev_pack=${data.pack_id}`;
-            window.location = url;
+            if (COUPON_FOR_LIVE_CLASSS_COURSE) {
+                generateAlert(true, 'Successfully alloted live class course to user.');
+                setTimeout(function(){
+                    window.location.reload(1);
+                }, 2000);
+            } else {
+                // Url is formed in this way instead of using "location.href", to prevent corner cases like query string already being present in the url
+                var url = `${location.protocol}//${location.hostname}${location.pathname}?prev_cpgrp=${data.coupongroup_id}&prev_pack=${data.pack_id}`;
+                window.location = url;
+            }
         } else {
             alert(resp.msg);
         }
@@ -280,18 +338,35 @@ function searchStudentWithActivationKey() {
         if (response.status) {
             let response_data = response.result.data;
             let html = '';
-            for (let data of response_data){
-                html += `
-                    <tr style="cursor: pointer;">
-                        <td><input type="radio" value="[${data[0]}, ${data[8]}]" name="user_info" onchange="selectStudentToDeactivateCoupon()" required></td>
-                        <td onclick="studentTDClick(this)">${data[1]}</td>
-                        <td onclick="studentTDClick(this)">${data[2]}</td>
-                        <td onclick="studentTDClick(this)">${data[3]}</td>
-                        <td onclick="studentTDClick(this)">${data[4]}</td>
-                        <td onclick="studentTDClick(this)">${data[5]}</td>
-                        <td onclick="studentTDClick(this)">${data[6]}</td>
-                        <td onclick="studentTDClick(this)">${data[7]}</td>
-                    </tr>`;
+            if (response_data.testseries_data){
+                for (let data of response_data.testseries_data){
+                    html += `
+                        <tr style="cursor: pointer;">
+                            <td><input type="radio" value="[${data[0]}, ${data[8]}]" name="user_info" onchange="selectStudentToDeactivateCoupon()" required></td>
+                            <td onclick="studentTDClick(this)">${data[1]}</td>
+                            <td onclick="studentTDClick(this)">${data[2]}</td>
+                            <td onclick="studentTDClick(this)">${data[3]}</td>
+                            <td onclick="studentTDClick(this)">${data[4]}</td>
+                            <td onclick="studentTDClick(this)">${data[5]}</td>
+                            <td onclick="studentTDClick(this)">${data[6]}</td>
+                            <td onclick="studentTDClick(this)">${data[7]}</td>
+                        </tr>`;
+                }
+            }
+            if (response_data.product_data){
+                for (let data of response_data.product_data){
+                    html += `
+                        <tr style="cursor: pointer;">
+                            <td><input type="radio" value="[${data[0]}, ${data[6]}]" name="user_info" onchange="selectStudentToDeactivateCoupon()" required></td>
+                            <td onclick="studentTDClick(this)">${data[1]}</td>
+                            <td onclick="studentTDClick(this)">${data[2]}</td>
+                            <td onclick="studentTDClick(this)">Live Class Course</td>
+                            <td onclick="studentTDClick(this)">${data[3]}</td>
+                            <td onclick="studentTDClick(this)">---</td>
+                            <td onclick="studentTDClick(this)">${data[4]}</td>
+                            <td onclick="studentTDClick(this)">${data[5]}</td>
+                        </tr>`;
+                }
             }
             $('#student_packages_detail tbody').html(html);
         } else {

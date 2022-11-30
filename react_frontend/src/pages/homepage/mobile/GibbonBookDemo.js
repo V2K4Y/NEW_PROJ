@@ -1,12 +1,12 @@
 import { Component } from 'react';
 import './GibbonBookDemo.css';
-import TrustedByV2 from './TrustedByV2'
 import $ from 'jquery';
 import Card from 'react-bootstrap/Card';
 import { CgNotes } from "react-icons/cg";
 import { FiVideo } from "react-icons/fi";
 import { MdSupportAgent, MdDevices } from "react-icons/md";
 import { BsArrowUp } from "react-icons/bs";
+import TrustedByV2 from '../../general_components/mobile/TrustedByV2';
 
 //https://codepen.io/hi-im-si/pen/ALgzqo:-refer here to know more about below code.
 class TxtRotate {
@@ -142,6 +142,9 @@ class GibbonBookDemo extends Component {
                     {/* Clicking an anchor with href="#" will move the scroll position to the top. */}
                     <a href="#on_top" className="fixed_top_arrow">Top<br /><BsArrowUp className="fixed_top_arrow_icon" /></a>
                     <TrustedByV2 />
+                    <div className="homepage_arrow_container">
+                        <a href="#educators"><div  className="homepage_arrow"></div></a>
+                    </div>
                 </div>
             </div>
         )

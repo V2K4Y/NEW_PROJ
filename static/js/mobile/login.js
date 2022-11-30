@@ -1,7 +1,6 @@
 (function() {
     TestSeries.controller('loginCtrl', ['$scope', '$http', '$window', '$interval', '$timeout', function($scope, $http, $window, $interval, $timeout){
         $scope.vernacularStaticTextContent = null;
-        $scope.enabled_mobile_otp = ["testseries.edugorilla.com", "mocktest247.com"].includes($scope.host_name);
         $scope.load = function () {
             $scope.loadder();
         }
@@ -21,6 +20,7 @@
                 $interval.cancel($scope.interval_count);
             }
             delete_cookie('gram_hatt_special_user');
+            setHeadingsText();
         }
         // function to decode and get query argument in url based on key, if present
         function getUrlArgument(arg) {
@@ -215,6 +215,28 @@
                 languageCode = "1"
             }
             return languageCode
+        }
+        function setHeadingsText() {
+            let url = '/signup?action=get_login_singup_features';
+            $.get(url, function(response) {
+				if (response.status) {
+                    response_data = response.result.data.tag_line ? JSON.parse(response.result.data.tag_line) : {};
+                    $scope.enabled_mobile_otp = response.result.data['enabled_sms_provider'];
+                    if ('heading_1' in response_data){
+                        $('#heading_1').html(response_data['heading_1']);
+                    } else {
+                        $('#heading_1').html($scope.vernacularStaticTextContent['lg_heading']);
+                    }
+                    if ('heading_2' in response_data){
+                        $('#heading_2').html(response_data['heading_2']);
+                    } else {
+                        $('#heading_2').html($scope.vernacularStaticTextContent['lg_text']);
+                    }       
+				} else {
+                    $('#heading_1').html($scope.vernacularStaticTextContent['lg_heading']);
+                    $('#heading_2').html($scope.vernacularStaticTextContent['lg_text']);
+                }
+            });
         }
     }]);
 })(angular);

@@ -600,7 +600,8 @@ class Clients(GlobalUser_BaseHandler):
                 'count': count,
                 'video_course_pack_type': os.getenv('VIDEO_COURSE_PACK_TYPE'),
                 'ebook_course_pack_type': os.getenv('EBOOK_COURSE_PACK_TYPE'),
-                'live_class_course_pack_type': os.getenv('LIVE_CLASS_COURSE_PACK_TYPE')
+                'live_class_course_pack_type': os.getenv('LIVE_CLASS_COURSE_PACK_TYPE'),
+                'erp_school_fees_pack_type': os.getenv('ERP_SCHOOL_FEES_PACK_TYPE')
             }
             return self.write_api_response(data)
 
@@ -909,7 +910,7 @@ class Clients(GlobalUser_BaseHandler):
 
         elif action == 'add_new_client':
             name_brand = self.get_body_argument('name_brand').strip()
-            name_domain = self.get_body_argument('name_domain').strip()
+            name_domain = self.get_body_argument('name_domain').strip().lower()
             user_email = self.get_body_argument('email').strip()
             user_pass = self.get_body_argument('password').strip()
             user_phone = self.get_body_argument('phone').strip()

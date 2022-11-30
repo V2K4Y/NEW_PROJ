@@ -1,7 +1,14 @@
 import { useState } from 'react'
 import Modal from 'react-bootstrap/Modal'
-import Logo from '../../../assets/logo.jpg'
 import DesktopCoachingForm from './DesktopCoachingForm'
+
+function importAll(r) {
+    let images = {};
+    r.keys().forEach((item) => { images[item.replace('./', '')] = r(item); });
+    return images
+}
+
+const images = importAll(require.context('../../../assets', false, /\.(png|jpe?g|svg)$/));
 
 function DesktopCoachingFormPopupButton(props) {
     const [show, setShow] = useState(false);
@@ -18,11 +25,11 @@ function DesktopCoachingFormPopupButton(props) {
                 <Modal show={show} fullscreen={true} onHide={() => setShow(false)}>
                     <Modal.Header closeButton>
                         <img
-                            src={Logo}
+                            src={images[props.logo].default}
                             width="8%"
                             height="auto"
                             className="d-inline-block align-top modal_logo"
-                            alt="gibbon logo"
+                            alt="logo"
                         />
                     </Modal.Header>
                     <Modal.Body><DesktopCoachingForm /></Modal.Body>
@@ -36,7 +43,8 @@ function DesktopCoachingFormPopupButton(props) {
 DesktopCoachingFormPopupButton.defaultProps = {
     button_style_css: "desktop_cards_get_started_text",
     button_text: "Get Started",
-    button_border_radius: "8px"
+    button_border_radius: "8px",
+    logo: "logo_institute.png"
 }
 
 export default DesktopCoachingFormPopupButton

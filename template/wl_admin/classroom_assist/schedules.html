@@ -147,7 +147,8 @@
                 </div>
                 <div class="card-footer text-center">
                     <input id="update_sch_id" name="update_sch_id" style="display: none;">
-                    <button type="submit" class="btn btn-sm btn-primary">
+                    <!-- This "Add Schedule" button will only be enabled when user has added at least one L5 Test. -->
+                    <button type="submit" id="btn_add_schedule" class="btn btn-sm btn-primary" disabled>
                         <i class="fa fa-dot-circle-o"></i> Add Schedule
                     </button>
                 </div>

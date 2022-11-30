@@ -6,16 +6,14 @@ let GA4_GOOGLE_ANALYTICS_ID_REGEX = /(G)-\w+/i;            //regular expression 
 let GTM_CODE_REGEX = /(GTM)-\w+/i;                         //regular expression to find GTM code
 
 function init() {
-    let allowed_clients_for_sms_service = ["testseries.edugorilla.com", "elfacademia.com", "mymaxacademy.com", "mytestex.com", "preparationexams.com", "examportal.cvacademy.in", "myexamcrack.com", "dishahub.com", "gibbonforschool.edugorilla.com", "preparationexams.com", "mocktest247.com", "fleamartedutest.com", "competitionskul.co.in", "mocktest.sarvjankari.com", "loganpluspoint.in", "testyourstats.in", "questofeducation.com"];
-    if (!allowed_clients_for_sms_service.includes(location.host)) {
-        $('#card_sms_service').hide();
-    }
+    checkAllowedSMSServiceForClient();
     resetCompanyDetails();
     resetUrlDetails();
     resetPaymentInfo();
     resetSEOMetaInfo();
     resetEmailServiceProviderInfo();
     resetSmsServiceProviderAndTemplateInfo();
+    hideUnhideDynamicName();
 }
 
 $('#seo_google_analytics_id').on('change', function(){
@@ -59,6 +57,15 @@ $('#seo_gtm_code').on('change', function(){
         generateAlert(false, "Enter Valid GTM Code");
     }
 });
+
+function hideUnhideDynamicName() {
+    let is_unregistered_client_checked = $('#unregistered_client').is(":checked");
+    $('.name-section').toggle(is_unregistered_client_checked);
+    $('#dynamic_name').prop("required", is_unregistered_client_checked);
+    if (!is_unregistered_client_checked) {
+        $('#dynamic_name').val('');
+    }
+}
 
 function sendCompanyDetails() {
     let header_logo_redirect_url = $('#header_logo_redirect_url').val();
@@ -109,6 +116,17 @@ function resetCompanyDetails() {
                 $(`.img-responsive.${key}`).attr('src', value);
             }
         });
+    });
+}
+
+function checkAllowedSMSServiceForClient() {
+    let url = "/api/v1/wl_admin/ajax_update_siteinfo?allowed_sms_provider";
+    $.getJSON(url, function (json_data) {
+        if (!json_data['enabled_sms_provider']) {
+            $('#card_sms_service').remove();
+        } else {
+            $('#enable_disable_otp_verification').prop("checked", json_data['enabled_sms_provider'] == '2' ? true : false);
+        }
     });
 }
 
@@ -376,6 +394,7 @@ function selectSMSService(val){
 function sendSMSServiceProviderAndTemplateInfo(e){
     e.preventDefault();    
     let formdata = new FormData();
+    formdata.append("otp_verification_status", $('#enable_disable_otp_verification').is(":checked") ? '2' : '1')
     let agent_code = $("#sms_service_dropdown").val();
     let html_id_selected_serivce = null;
     if (agent_code == 0) {
@@ -394,6 +413,10 @@ function sendSMSServiceProviderAndTemplateInfo(e){
     });
 
     let send_form_ds = {"gateway_credentials": {'agent_code': Number(agent_code), 'access_key': sms_access_key, 'sender_id': sms_sender_id}, "sms_template_ids" : sms_template_ids};
+    if ($('#unregistered_client').is(":checked")) {
+        send_form_ds['registered_name'] = $('#dynamic_name').val();
+        send_form_ds['is_unregistered'] = 1;
+    }
     formdata.append("sms_cred_and_templates", JSON.stringify(send_form_ds));
     let url = "/api/v1/wl_admin/ajax_update_siteinfo?send_sms_service";
     $("#card_6_submit").prop("disabled", true);
@@ -405,6 +428,7 @@ function sendSMSServiceProviderAndTemplateInfo(e){
         cache: false,
         success: function(response) {
             if (response) {
+                resetSmsServiceProviderAndTemplateInfo();
                 generateAlert(true, "Succesfully Updated");
             }
             else {
@@ -453,6 +477,11 @@ function resetSmsServiceProviderAndTemplateInfo() {
             $.each(json_data, function(key, value) {
                 delivery_agent = JSON.parse(value);
             });
+            if (delivery_agent['is_unregistered']) {
+                $('#unregistered_client').prop("checked", true)
+                $('.name-section').show();
+                $('#dynamic_name').val(delivery_agent['registered_name']);
+            }
             let agent_code = delivery_agent['gateway_credentials']['agent_code'];
             let sender_id = delivery_agent['gateway_credentials']['sender_id'];
             let access_key = delivery_agent['gateway_credentials']['access_key'];
@@ -461,6 +490,7 @@ function resetSmsServiceProviderAndTemplateInfo() {
             $(`#${sms_services_divs_id[agent_code]}`).find('input[name=sms_access_key]').val(access_key);
             $(`#${sms_services_divs_id[agent_code]}`).find('input[name=sms_sender_id]').val(sender_id);
             $(`#${sms_services_divs_id[agent_code]} input`).prop("required", true);
+            $(`#unregistered_client`).prop("required", false);
             $.each(delivery_agent['sms_template_ids'], function(key, value) {
                 $(`#${sms_services_divs_id[agent_code]}`).find(`.${key}`).val(value);
             });

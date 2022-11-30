@@ -461,8 +461,8 @@
 								</div>
 								<div class="report_submit testConf">
 									<center>
-										<button class="yes_conf yes" type="submit" ng-bind="vernacularStaticTextContent['section_text'][4]"></button>
-										<button class="no_conf" type="button" ng-click="checkOnSubmitTestConf(0)" ng-bind="vernacularStaticTextContent['section_text'][5]"></button>
+										<button class="yes_conf yes" type="submit" ng-disabled="onGoingTestSubmit" ng-bind="vernacularStaticTextContent['section_text'][4]"></button>
+										<button class="no_conf" type="button" ng-disabled="onGoingTestSubmit" ng-click="checkOnSubmitTestConf(0)" ng-bind="vernacularStaticTextContent['section_text'][5]"></button>
 									</center>
 								</div>
 							</form>

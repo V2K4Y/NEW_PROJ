@@ -612,6 +612,31 @@
                 <div class="card-body">
                     <form action="" method="post" id="form_6" onsubmit="sendSMSServiceProviderAndTemplateInfo(event);">
                         <div class="form-group row">
+                            <label class="col-md-3 col-form-label">Enable OTP Verification</label>
+                            <div class="col-md-9 mt-2">
+                                <div style="margin-bottom: -12px;">
+                                    <label class="switch-sm switch-label switch-pill switch-primary">
+                                        <input class="switch-input" type="checkbox" id="enable_disable_otp_verification">
+                                        <span class="switch-slider" data-checked="on" data-unchecked="off"></span>
+                                    </label>
+                                </div>
+                                <span class="small text-muted">Enable OTP verification for users if template is approved by TRAI</span>
+                            </div>
+                            <label class="col-md-3 col-form-label" for="unregistered_client">Do You Want a Different Brand Name in OTP Template?</label>
+                            <div class="col-md-9 mt-2 mb-3">
+                                <div style="margin-bottom: -12px;">
+                                    <label class="switch-sm switch-label switch-pill switch-primary">
+                                        <input class="switch-input" type="checkbox" id="unregistered_client" name="unregistered_client" onchange="hideUnhideDynamicName()">
+                                        <span class="switch-slider" data-checked="yes" data-unchecked="no"></span>
+                                    </label>
+                                </div>
+                                <span class="small text-muted">Provide customized brand name if existing brand name is not approved by TRAI</span>
+                            </div>
+                            <label class="col-md-3 col-form-label name-section">New Brand Name for OTP Template</label>
+                            <div class="col-md-9 mb-3 name-section">
+                                <input class="form-control" id="dynamic_name" type="text" placeholder="New Brand Name">
+                                <span class="small text-muted">Please provide registered brand name to show in OTP message</span>
+                            </div>
                             <label class="col-md-3 col-form-label" for="text-input">SMS Delivery Method</label>
                             <div class="col-md-9">
                                 <select class="form-control " name="sms_service_dropdown" id="sms_service_dropdown" placeholder="Select Sms Service" onchange="selectSMSService(this.value)" required>
@@ -637,7 +662,6 @@
                                     <span class="small text-muted">Your sender ID</span>
                                 </div>
                             </div>
-                            <hr>
                             <div class="text-center mb-3">
                                 <div><b>Message Templates</b></div>
                             </div>

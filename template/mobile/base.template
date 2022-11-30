@@ -40,9 +40,9 @@
         <link rel="manifest" href="/whitelabel-manifest.json">
         {% end %}
         <!-- twitter meta end -->
-        <link defer rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto|Roboto Slab|PT+Sans:700|Montserrat" media="print" onload="this.media='all'">
+        <link defer rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto|Roboto Slab|PT+Sans:700|Montserrat&display=swap" media="print" onload="this.media='all'">
         <link defer rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
-        <link defer rel="stylesheet" href="https://use.fontawesome.com/releases/v5.12.1/css/all.css" media="print" onload="this.media='all'">
+        <link defer rel="stylesheet" href="https://use.fontawesome.com/releases/v5.13.0/css/all.css" media="print" onload="this.media='all'">
         <link rel="stylesheet" href="{{ static_url('css/mobile/base.min.css') }}">
 
         <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
@@ -212,6 +212,7 @@
                     </li>
                     <li><a target="_self" href="/"><span class="tsN_leftIcons tsN_leftIC-1"></span><span  class="lang" key="home">Home</span></a> </li>
                     <li id="ex_exams"><a><span class="tsN_leftIcons tsN_leftIC-2"></span><span  class="lang" key="exammenu">Exam Menu</span></a></li>
+                    <li id="ex_courses"><a><span class="tsN_leftIcons tsN_leftIC-2"></span><span  class="lang" key="coursemenu">Course Menu</span></a></li>
                     <li ng-show="root_user_data"><a target="_self" href="/my_profile"><span class="tsN_leftIcons tsN_leftIC-3"></span><span class="lang" key="myprofile"style="margin-left:10px;"><span>My Profile</a> </li>
                     <li id="admin_li" ng-show="root_user_data && root_user_data.level != 9"><a target="_self" href="/wl_admin"><span class="tsN_leftIcons tsN_leftIC-2"></span><span  class="lang" key="admin">Admin Panel</span></a></li>
                     {% if r_data['homepage_masthead']['show_actv_key'] == '1' %}
@@ -540,7 +541,7 @@
                 </div>
                 {% end %}
                 <div class="eg_footer_meu_wrap" id="help_section_footer">
-                    <p class="eg_footer_menu_heading footer_heading"><b class="lang" key="help"></b><i class="fa fa-angle-down"></i></p>
+                    <p class="eg_footer_menu_heading footer_heading"><span id="footer_article_heading_help"><b class="lang" key="help"></b><i class="fa fa-angle-down"></i></p>
                     <ul class="sub_menu">
                         {% if r_data.get('url_contact_us') %}
                             <li><a itemprop="url" href="{{ r_data['url_contact_us'] }}" target="_blank" class="lang" key="contactus"></a></li>
@@ -875,6 +876,9 @@
 
         function updateFeatureVisibilility(api_response_data) {
             if (api_response_data != null){
+                $(document).ready(function () {
+                    $('body').trigger('client_features_status_created');
+                });
                 if (api_response_data['ft_disable_signup']) {
                     $("#signup_button").hide();
                     $("#login_page_signup_button").hide();
@@ -1068,6 +1072,9 @@
         // This is a very dirty solution to meet the requirements of the client that was procured without Tech team approval. Not at all proud of this solution and needs to be fixed later.
         $('#footer_article_heading_student, #footer_article_heading_blog').html("Blogs");
         $('#footer_article_heading_business, #footer_article_heading_advertise').html("Achievers");
+    } else if(window.location.host === 'edujoball.co.in') {
+        $('#footer_article_heading_student').html("Exam Notification");
+        $('#footer_article_heading_help').html("Job Notification");
     } else if(window.location.host === 'testseries.gurbiz.com') {
         $('#phoneMenu').attr('href',($('#phoneMenu').attr('href')).replace('+91-', ''));
     } else if(window.location.host === 'testseries.multitutor.in') {

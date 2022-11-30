@@ -162,8 +162,8 @@ async def getInshortsData(pool, max_page_count_old_data, image_path):
                 async with pool.acquire() as connection:
                     async with connection.transaction():
                         for curr_news in curr_batch_news_data:
-                            q = "INSERT INTO eg_current_news (title, content, image, date_created) VALUES ($1, $2, $3, $4) RETURNING ID;"
-                            cn_id = await connection.fetchval(q, curr_news['title'], curr_news['content'], curr_news['image'], curr_news['date_created'])
+                            q = "INSERT INTO eg_current_news (title, content, image, date_created, origin_wl_id) VALUES ($1, $2, $3, $4, $5) RETURNING ID;"
+                            cn_id = await connection.fetchval(q, curr_news['title'], curr_news['content'], curr_news['image'], curr_news['date_created'], 1)
                             q = "INSERT INTO eg_current_news_meta (ID, category_id, full_article_source, origin_source, origin_wl_id) VALUES ($1, $2, $3, $4, $5);"
                             await connection.execute(q, cn_id, curr_news['category_id'], curr_news['full_article_info'], SOURCE_NAME, 1)
                             lo_ids_with_current_news_id = [ [cn_id, x] for x in L0_IDS]

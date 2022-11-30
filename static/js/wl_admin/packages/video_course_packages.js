@@ -9,8 +9,11 @@ let VIDEO_PLAYER_INSTANCE = null;
 let TEMP_DROPBOX_UPLOAD_CONFIG = null;
 let NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE = false;
 let VDCO_BASE_PRICE = 0;
+let INTERNATIONAL_CURRENCY = false;
 
-window.onload = init;
+$('body').on('website_feature_loaded', function() {
+    init();
+});
 
 function init() {
     showCreateNewCourseCard();
@@ -21,6 +24,13 @@ function init() {
     if (screen_width > 768) {
         $("#modal_add_video_from_gallery .modal-dialog").css("max-width", "60%");
         $("#modal_new_video_upload .modal-dialog").css("max-width", "60%");
+    }
+    let features_cookie = getCookie('website_features_status');
+    if(features_cookie != null) {
+        let features_cookie_data = JSON.parse(decodeURIComponent(features_cookie));
+        if ('currency_symbol' in features_cookie_data) {
+            INTERNATIONAL_CURRENCY  = true;
+        }
     }
 }
 
@@ -58,8 +68,9 @@ function updateExistingCoursesCard(page_id) {
             let html_pagiation = "", html_existing_courses = "";
             let json_data = resp.result.data;
             VDCO_BASE_PRICE = json_data.vdco_base_price
-            $("input[name='current_price']").attr("min", VDCO_BASE_PRICE)
-            $("input[name='original_price']").attr("min", VDCO_BASE_PRICE)
+            let min_base_price = INTERNATIONAL_CURRENCY ? 1 : VDCO_BASE_PRICE;            
+            $("input[name='current_price']").attr("min", min_base_price)
+            $("input[name='original_price']").attr("min", min_base_price)
             if (json_data['count'] > 0) {
                 html_existing_courses = getExistingCoursesHTML(json_data['courses_data'], json_data['max_row_per_page'], page_id);
                 html_pagiation = getPaginationHTML(json_data['count'], json_data['max_row_per_page'], page_id, "updateExistingCoursesCard");
@@ -676,6 +687,11 @@ function finalizeVideoSelectionInCallout(slide_index, video_id, video_title, vid
 }
 
 function showImagePreview(input_object) {
+    if(input_object.files[0].size >= 1024 * 1024) {
+        alert("Image size must be less than 1 MB.");
+        input_object.value = "";
+        return;
+    }
     // This function update the "preview_container" to show the uploaded image
     function getPreviewImageHTML(img_src) {
         let html = `

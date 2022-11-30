@@ -1,7 +1,6 @@
 import Header from "../../general_components/mobile/Header";
 import CoachingBookDemo from "../../coaching/mobile/CoachingBookDemo";
 import ScrollerSolution from "../../general_components/mobile/ScrollerSolution";
-import CoachingTrustedBy from "../../coaching/mobile/CoachingTrustedBy";
 import CoachingEducators from '../../coaching/mobile/CoachingEducators';
 import VedioSection from '../../general_components/mobile/VedioSection';
 import FeaturedIn from '../../general_components/mobile/FeaturedIn';
@@ -11,6 +10,7 @@ import CoachingForm from '../../coaching/mobile/CoachingForm';
 import Footer from '../../general_components/mobile/Footer';
 import FringeBenifits from "../../homepage/mobile/FringeBenifits"
 import { Helmet } from "react-helmet";
+import TrustedByV2 from "../../general_components/mobile/TrustedByV2";
 
 const url_query_arg_v = new URLSearchParams(window.location.search).get("v")
 
@@ -62,16 +62,21 @@ function CoachingLandingPageHome() {
                 }
             })()}
             <div className="container_fluid home_container" >
-                <Header />
+                <Header logo='logo_institute.png'/>
                 <CoachingBookDemo />
-                <CoachingTrustedBy />
+                <TrustedByV2 />
                 <ScrollerSolution />
                 <FringeBenifits />
                 <CoachingEducators />
                 <VedioSection />
                 <FeaturedIn />
                 <ExplainedCardShow />
-                <ScrollerTestimonial />
+                <ScrollerTestimonial
+                    sub_heading_1= "Managing Director, iPrep"
+                    sub_heading_2= "Director, Eduinfy Academy"
+                    sub_heading_3= "President"
+                    sub_heading_4= "CEO, E Vikasam"
+                    sub_heading_5= "Founder, UPSC KUROOKSHETRA" />
                 <CoachingForm />
                 <Footer />
             </div>

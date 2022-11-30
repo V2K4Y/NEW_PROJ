@@ -98,8 +98,23 @@
         $scope.hostName = $location.host();
         $scope.msg_for_chnage = "";
         $scope.add_phone_no_error = "";
+        $scope.add_email_error = "";
         $scope.alloted_coupon_data = null;
         $scope.show_refer_and_earn = false;
+        $scope.currency_symbol = '₹';
+        $scope.show_change_email_option = $scope.hostName === 'g9learning.com';
+
+        $('body').on('client_features_status_created', function() {
+            $scope.getCurencySymbol();
+        });
+
+        $scope.getCurencySymbol = function() {
+            let features_cookie = $.cookie('client_features_status');
+            if(features_cookie != null) {
+                let features_cookie_data = JSON.parse(decodeURIComponent(features_cookie));
+                $scope.currency_symbol = 'currency_symbol' in features_cookie_data ? features_cookie_data['currency_symbol'] : '₹';
+            }
+        }
 
         $scope.load = function(){
             // Call ng-click handler if present in URL (this is applicable when control comes from iPhone)
@@ -109,14 +124,15 @@
                 $scope[bottom_nav_ng_click_handler]();
             }
             // Rest of the functionality
+            $scope.getCurencySymbol();
             showReferAndEarn();
             getVernacularTextContent(getLanguageCode())
             $scope.getAttemptedExams(0);
             $scope.getLiveData();
         }
         $scope.loader = function(){
-            $scope.rot_v = $scope.rot_s= 0;
-            $scope.msg_for_chnage = $scope.add_phone_no_error = $scope.otp_input =  "";
+            $scope.rot_v = $scope.rot_s = 0;
+            $scope.msg_for_chnage = $scope.add_phone_no_error = $scope.add_email_error = $scope.otp_input =  "";
             $scope.timer_2 = '(60)';
             if ($scope.interval_count) {
                 $interval.cancel($scope.interval_count);
@@ -619,19 +635,32 @@
                 }
             }            
         }
+        function getStandardDate(date) {
+            // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
+            // browser, on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
+            // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
+            // be omitted.
+            date = (date.split('.')[0].replace(/\-/g, ' ') + " UTC");
+            return date;
+        }
 
+        // This Function will return the purchase date in a manner 
+        function packagedate(purchased_date) {
+            let options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
+            purchased_date = getStandardDate(purchased_date);
+            return (new Date(purchased_date)).toLocaleDateString("en-US", options);
+        }
         // This function will calculate the expiry date & remaining time of the package
         function calculatePackageExpiryNremainingTime(purchased_date, validity) {
-            let option_date = {day: 'numeric', month: '2-digit', year: 'numeric'};
-            let start_date = new Date(purchased_date);
-            start_date = start_date.toLocaleTimeString('en-IN', option_date);
+            let option_date = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
+            purchased_date = getStandardDate(purchased_date);
+            let start_date = new Date(purchased_date).toLocaleDateString("en-US", option_date)
             let date = new Date(purchased_date);
             let remaining_time = new Date() - date;
             date.setDate(date.getDate() + validity);
-            let period = date.toLocaleTimeString('en-IN', option_date);
-            let expiry_date = period.split(',')[0];
+            let expiry_date = date.toLocaleTimeString('en-US', option_date);
             purchased_date = start_date;
-            remaining_time = parseInt(remaining_time/(1000 * 3600 * 24));
+            remaining_time = parseInt(remaining_time / (1000 * 3600 * 24));
             remaining_time = validity - remaining_time;
             return [purchased_date, expiry_date, remaining_time];
         }
@@ -661,8 +690,11 @@
                 for (let i=0; i<package_data.length; i++) {
                     let ts_data = {},
                         book_data = {},
+                        ebook_data = {},
+                        liveclass_data = {},
+                        videocourse_data = {},
                         mi_data = {};
-                    if (package_data[i].ts_pack_id && !package_data[i].book_id && !package_data[i].mi_id) {
+                    if (package_data[i].ts_pack_id && !package_data[i].book_id && !package_data[i].mi_id && !package_data[i].ebook_course_id && !package_data[i].live_class_course_id && !package_data[i].video_course_id) {
                         let [purchase_date, expiry_date, remaining_time] = calculatePackageExpiryNremainingTime(package_data[i].purchased_date, package_data[i].validity);
                         ts_data = {
                             'pack_name': package_data[i].pack_name,
@@ -718,14 +750,50 @@
                                 'pi_session_info': pi_section_fresh
                             };
                         }
+                        if (package_data[i].ebook_course_id) {
+                            let purchase_date = packagedate(package_data[i].purchased_date)
+                            ebook_data = {
+                                'image': package_data[i].ebook_course_mobile_image,
+                                'name': package_data[i].ebook_course_name,
+                                'txnid': package_data[i].txnid,
+                                'price': packages_price.ebco,
+                                'purchased_date': purchase_date
+                            };
+                        }
+                        if (package_data[i].video_course_id) {
+                            let purchase_date = packagedate(package_data[i].purchased_date)
+                            videocourse_data = {
+                                'image': package_data[i].video_course_mobile_image,
+                                'name': package_data[i].video_course_name,
+                                'txnid': package_data[i].txnid,
+                                'price': packages_price.vdco,
+                                'purchased_date': purchase_date
+                            };
+                        }
+                        if (package_data[i].live_class_course_id) {
+                            let purchase_date = packagedate(package_data[i].purchased_date)
+                            liveclass_data = {
+                                'image': package_data[i].live_class_course_mobile_image,
+                                'name': package_data[i].live_class_course_name,
+                                'txnid': package_data[i].txnid,
+                                'price': packages_price.lcco,
+                                'purchased_date': purchase_date
+                            };
+                        }
                     }
                     $scope.purchasedPackages.push({
                         'ts': ts_data,
                         'book': book_data,
                         'mi': mi_data,
+                        'lcco': liveclass_data,
+                        'vdco': videocourse_data,
+                        'ebco': ebook_data,
                         'ts_pack_id': package_data[i].ts_pack_id,
                         'book_id': package_data[i].book_id,
-                        'mi_id': package_data[i].mi_id
+                        'mi_id': package_data[i].mi_id,
+                        'video_course_id': package_data[i].video_course_id,
+                        'live_class_course_id': package_data[i].live_class_course_id,
+                        'ebook_course_id': package_data[i].ebook_course_id
                     });
                 } 
                 $scope.ajaxLoading = false;             
@@ -940,16 +1008,17 @@
         
         $scope.showPopUp = function (val){
             $("#Usr_changePswd").css("display", "block"); 
-            
+            $("#change_number_form, #verify_otp, #change_password_form, #verify_email_otp, #change_email_form").hide();
             if (val == 1) {
                 $scope.msg_for_chnage = "Change Password";
                 $("#change_password_form").show();
-                $("#change_number_form, #verify_otp").hide();
             }
             else if (val == 2) {
                 $scope.msg_for_chnage = "Change Mobile Number";
                 $("#change_number_form").show();
-                $("#change_password_form, #verify_otp").hide();
+            } else if (val == 3) {
+                $scope.msg_for_chnage = "Change Email";
+                $("#change_email_form").show();
             }
         }
 
@@ -1029,6 +1098,69 @@
 					function(error) {
 						console.log("Something went wrong! Please try again later!");
 					});
+				}
+            }
+        };
+
+        $scope.updateVerifiedEmailID = function(step, new_email, otp=null) {
+            new_email = new_email.toLowerCase();
+            $scope.add_email_error = '';
+            // Check if email is valid 
+            if (!(/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/.test(new_email))) {
+                $scope.add_email_error = 'Invalid Format';
+                return;
+            }
+            $scope.rot_v = 1;
+            if (step == 0 ) {
+                $http({
+                    method: 'POST',
+                    url: '/api/v1/add_email?action=send_otp',
+                    data: {'email': new_email},
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                })
+                .then(function(resp) {
+                    if(resp.data.status) {
+                        set_timer(60);
+                        $scope.msg_for_chnage = "Verify OTP";
+                        $("#change_email_form").hide();
+                        $("#verify_email_otp").show();
+                    } else {
+                        $scope.add_email_error = resp.data.msg;
+                    }
+                    $scope.rot_v = 0;
+                },
+                function(error) {
+                    alert("Something Went Wrong! Please Try Again Later!");
+                });
+            }
+            if (step == 1){
+                $scope.rot_s = 1;
+                if (otp) {
+                    $http({
+                        method: 'POST',
+                        url: '/api/v1/add_email?action=verify_otp',
+                        data: {
+                            'email': new_email,
+                            'otp': otp
+                        },
+                        headers: {
+                            'Content-Type': 'application/json'
+                        }
+                    })
+                    .then(function(resp) {
+                        if(resp.data.status) {
+                            $scope.add_email_error = "Success";
+                            location.reload();
+                        } else {
+                            $scope.add_email_error = resp.data.msg;
+                        }
+                        $scope.rot_s = 0;
+                    },
+                    function(error) {
+                        alert("Something Went Wrong! Please Try Again Later!");
+                    });
 				}
             }
         };

@@ -61,14 +61,19 @@ function DesktopCoachingLandingPageHome() {
                 }
             })()}
             <div className="container-fluid desktop_home_container">
-                <DesktopHeader />
+                <DesktopHeader logo='logo_institute.png'/>
                 <DesktopCoachingBookDemo />
                 <DesktopSolutionCards />
                 <DesktopFringeBenifits fringe_benifits_Container_padding= "5% 11% 5% 11%"/>
                 <DesktopCoachingEducators />
                 <DesktopVideoSection />
                 <DesktopExplainedCardShow />
-                <DesktopTestimonial />
+                <DesktopTestimonial
+                    sub_heading_1= "Managing Director, iPrep"
+                    sub_heading_2= "Director, Eduinfy Academy"
+                    sub_heading_3= "President"
+                    sub_heading_4= "CEO, E Vikasam"
+                    sub_heading_5= "Founder, UPSC KUROOKSHETRA" />
                 <DesktopCoachingForm />
                 <DesktopFeaturedIn />
                 <DesktopFooter />

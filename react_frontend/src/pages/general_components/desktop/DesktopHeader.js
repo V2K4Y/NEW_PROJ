@@ -1,40 +1,53 @@
+import { NavLink } from 'react-router-dom';
 import './DesktopHeader.css'
-import Whatsapp from '../../../assets/whatsapp_icon.jpg'
-import Logo from '../../../assets/logo.jpg'
 
-const path_name = window.location.pathname
+function importAll(r) {
+    let images = {};
+    r.keys().forEach((item) => { images[item.replace('./', '')] = r(item); });
+    return images
+}
 
-function DesktopHeader() {
+const images = importAll(require.context('../../../assets', false, /\.(png|jpe?g|svg)$/));
 
+
+function DesktopHeader(props) {
+    const color_onactive = {
+        color: '#EF4129'
+    };
+    const color_defined = {
+        color: '#8a8787'
+    };
     let openWhatsapp = () => {
-        window.open("https://wa.me/+917307069083");
+        window.open("https://wa.me/+918303174768");
     }
-    let openHomepage = () => {
-        window.open("/");
-    }
-
     return (
         <div className="row  desktop_main_container desktop_header">
             <div className="col-10">
                 <div className="row">
                     <div className="col-3 pt-2">
-                        <img src={Logo} onClick={openHomepage} width="55%" height="auto" className="desktop_gibbon_icon " alt="logo" />
-                    </div>
-                    <div className="option_col col-1 pt-4 pb-3" style={{ display: path_name === '/coaching' ? 'none' : 'block' }}>
-                        <a href="/coaching" style={{ color: path_name === '/coaching' ? '#EF4129' : '#939393' }} className="institue_active">Institute</a>
-                    </div>
-                    <div className="option_col col-1 pt-4 pb-3" style={{ display: path_name === '/school' ? 'none' : 'block' }}>
-                        <a href="/school" style={{ color: path_name === '/school' ? '#EF4129' : '#939393' }} className="school_active">School</a>
+                        <img src={images[props.logo].default} width="55%" height="auto" className="desktop_gibbon_icon " alt="logo" />
                     </div>
                     <div className="option_col col-1 pt-4 pb-3">
-                        <a href="/blog" style={{ color: '#939393' }} className="school_active">Blog</a>
+                        <NavLink to="/coaching" style={({ isActive }) =>
+                            isActive ? color_onactive : color_defined
+                        } className="institue_active">Institute</NavLink>
+                    </div>
+                    <div className="option_col col-1 pt-4 pb-3">
+                        <NavLink to="/school" style={({ isActive }) =>
+                            isActive ? color_onactive : color_defined
+                        } className="school_active">School</NavLink>
+                    </div>
+                    <div className="option_col col-1 pt-4 pb-3">
+                        <NavLink to="/blog" style={({ isActive }) =>
+                            isActive ? color_onactive : color_defined
+                        } className="school_active">Blog</NavLink>
                     </div>
                 </div>
             </div>
             <div className="col-2 pt-1">
                 <div className="desktop_connect row" onClick={openWhatsapp}>
                     <div className="col-2">
-                        <img src={Whatsapp} alt="connect" className="desktop_whatsapp_icon" />
+                        <img src={images['icons8-whatsapp.svg'].default} alt="connect" className="desktop_whatsapp_icon" />
                     </div>
                     <div className="col-10">
                         <p className='desktop_top_content'>TALK TO EXPERTS</p>
@@ -44,6 +57,10 @@ function DesktopHeader() {
             </div>
         </div>
     )
+}
+
+DesktopHeader.defaultProps = {
+    logo: "logo_homepage.png"
 }
 
 export default DesktopHeader
