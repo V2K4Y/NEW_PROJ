@@ -298,6 +298,7 @@ export class L2Page extends Component {
                         // Disabling loader
                         this.setState({
                             api_call_data_loading: false,
+                            hide_test_application_page_header: false
                         });
                     } else if (e.data.if_action === 'checkout_button_clicked') {
                         // Update the state "cart_page_iframe_url". This will also result in opening the cart page modal.
