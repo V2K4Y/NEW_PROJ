@@ -122,10 +122,16 @@
 		const ts_pack_id = urlParams.get('ts_pack_id');
 		const book_pack_id = urlParams.get('book_pack_id');
 		const pi_pack_id = urlParams.get('pi_pack_id');
+		const ebco_id = urlParams.get('ebco_id');
+		const vdco_id = urlParams.get('vdco_id');
+		const lcco_id = urlParams.get('lcco_id');
 		const erpsf_id = urlParams.get('erpsf_id');
 		let ts_pack_price = 0;
 		let book_pack_price = 0;
 		let pi_pack_price = 0;
+		let ebco_pack_price = 0;
+		let vdco_pack_price = 0;
+		let lcco_pack_price = 0;
 		let erpsf_price = 0;
 		let final_package_name = '';
 		let no_of_items = 0;
@@ -153,6 +159,15 @@
 				if(pi_pack_id !== null) {
 					query_parameters['pi_pack_id'] = pi_pack_id;
 				}
+				if(ebco_id !== null) {
+					query_parameters['ebco_id'] = ebco_id;
+				}
+				if(vdco_id !== null) {
+					query_parameters['vdco_id'] = vdco_id;
+				}
+				if(lcco_id !== null) {
+					query_parameters['lcco_id'] = lcco_id;
+				}
 				if(erpsf_id !== null) {
 					query_parameters['erpsf_id'] = erpsf_id;
 				}
@@ -161,15 +176,21 @@
 				url = '/api/v1' + location.pathname;
 				$scope.package.book_package = null;
 				$scope.package.pi_package = null;
+				$scope.package.ebco_package = null;
+				$scope.package.vdco_package = null;
+				$scope.package.lcco_package = null;
 				$scope.package.erpsf_package = null;
 			}
 			$http({method:'GET', url: url, headers:{'Content-Type':'application/json'}, params: query_parameters}).then(function(response) {
 				if (response.data.status) {
 					if($scope.is_v2_url) {
-						const { package_ts, book_details, package_pi, erpsf_package, payment_gateway_data } = response.data.result.data;
+						const { package_ts, book_details, package_pi, live_class_course_details, video_course_details, ebook_course_details, erpsf_package, payment_gateway_data } = response.data.result.data;
 						$scope.package.ts_package = package_ts;
 						$scope.package.book_package = book_details;
 						$scope.package.pi_package = package_pi;
+						$scope.package.ebco_package = ebook_course_details;
+						$scope.package.vdco_package = video_course_details;
+						$scope.package.lcco_package = live_class_course_details;
 						$scope.package.erpsf_package = erpsf_package;
 						$scope.payment_gateway_data = payment_gateway_data;
 						let isPackAvailable = function(pack) {
@@ -193,10 +214,25 @@
 						} else {
 							$scope.package.pi_package = null;
 						}
-						if(isPackAvailable(erpsf_package)) {
+						if(isPackAvailable(ebook_course_details)) {
+							ebco_pack_price = $scope.package.ebco_package[4];
+						} else {
+							$scope.package.ebco_package = null;
+						}
+						if(isPackAvailable(live_class_course_details)) {
+							lcco_pack_price = $scope.package.lcco_package[5];
+						} else {
+							$scope.package.lcco_package = null;
+						}
+						if (isPackAvailable(erpsf_package)) {
 							erpsf_price = $scope.package.erpsf_package[2];
 						} else {
 							$scope.package.erpsf_package = null;
+						}
+						if(isPackAvailable(video_course_details)) {
+							vdco_pack_price = $scope.package.vdco_package[5];
+						} else {
+							$scope.package.vdco_package = null;
 						}
 					} else {
 						$scope.package.ts_package = response.data.result.data;
@@ -266,7 +302,7 @@
 	        });
 		};
 		$scope.getTotalPackPrice = function () {
-			return ts_pack_price + book_pack_price + pi_pack_price + erpsf_price;
+			return ts_pack_price + book_pack_price + pi_pack_price + lcco_pack_price + vdco_pack_price + erpsf_price + ebco_pack_price;
 		}
 		$scope.pack_discount = function (price, orig_price) {
 			return Math.round(((orig_price-price)/orig_price)*100);
@@ -278,6 +314,9 @@
 				let ts_package_id = null;
 				let book_id = null;
 				let pi_package_id = null;
+				let ebco_id = null;
+				let lcco_id = null;
+				let vdco_id = null;
 				if($scope.package.book_package !== null) {
 					book_id = $scope.package.book_package[0];
 				}
@@ -287,10 +326,22 @@
 				if($scope.package.ts_package !== null) {
 					ts_package_id = $scope.package.ts_package[5];
 				}
+				if($scope.package.ebco_package !== null) {
+					ebco_id = $scope.package.ebco_package[0];
+				}
+				if($scope.package.lcco_package !== null) {
+					lcco_id = $scope.package.lcco_package[0];
+				}
+				if($scope.package.vdco_package !== null) {
+					vdco_id = $scope.package.vdco_package[0];
+				}
 				data = {
 					'ts_package_id': ts_package_id,
 					'book_id': book_id,
 					'pi_package_id': pi_package_id,
+					'ebco_id': ebco_id,
+					'vdco_id': vdco_id,
+					'lcco_id': lcco_id,
 					'coupon': couponCode
 				};
 				url = '/api/v2/couponApplyAjax';
@@ -461,6 +512,15 @@
 				}
 				if($scope.package.pi_package !== null) {
 					payment_details_arg['pi_package_id'] = $scope.package.pi_package[0];
+				}
+				if($scope.package.ebco_package !== null) {
+					payment_details_arg['ebco_id'] = $scope.package.ebco_package[0];
+				}
+				if($scope.package.vdco_package !== null) {
+					payment_details_arg['vdco_id'] = $scope.package.vdco_package[0];
+				}
+				if($scope.package.lcco_package !== null) {
+					payment_details_arg['lcco_id'] = $scope.package.lcco_package[0];
 				}
 				if($scope.package.erpsf_package !== null) {
 					payment_details_arg['erpsf_id'] = $scope.package.erpsf_package[0];

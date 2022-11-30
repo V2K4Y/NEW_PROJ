@@ -365,10 +365,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	$scope.load_packages = function (scroll_to_package_section = false) {
 		$scope.ajaxLoadingPk = true;
 		$scope.package_loader_animation = true;
-		let url = "/api/v1/ecatalog/unlock/" + current_subdata_id;
-		if ($scope.is_priveledged_client) {
-			url = "/api/v2/ecatalog/unlock/" + current_subdata_id;
-		}
+		let url = "/api/v2/ecatalog/unlock/" + current_subdata_id;
 		
 		$http({ method:'GET', url: url }).then(function(response) {
 			let data = response.data;
@@ -396,6 +393,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 					if ($scope.bundlePackage.ts_package_bundle_id != '') bundle_package_names.push('Test Series');
 					if ($scope.bundlePackage.books.length) bundle_package_names.push('Books');
 					if ($scope.bundlePackage.pi_packages.length) bundle_package_names.push('Mock Interview');
+					if ($scope.bundlePackage.ebook_course.length) bundle_package_names.push('eBooks');
+					if ($scope.bundlePackage.video_course.length) bundle_package_names.push('Video Courses');
+					if ($scope.bundlePackage.live_class_course.length) bundle_package_names.push('Live Class Courses');
 					$scope.all_packages_combined_name = bundle_package_names.join(" + ");
 
 					// Selected value of test series pack in bundle package is saved here
@@ -432,14 +432,64 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 						}
 					}
 					
+					// Selected value of Video Course in bundle package is saved here
+					if(rawMultiTypeBundlePackage.video_course.length === 0) {
+						$scope.selectedVideoCoursePack = {
+							id: 0,
+							pack: null,
+							imageUrl : {}
+						}
+					} else {
+						$scope.selectedVideoCoursePack = {
+							id: rawMultiTypeBundlePackage.video_course[rawMultiTypeBundlePackage.video_course.length-1][0],
+							pack: rawMultiTypeBundlePackage.video_course[rawMultiTypeBundlePackage.video_course.length-1],
+							imageUrl : rawMultiTypeBundlePackage.video_course[rawMultiTypeBundlePackage.video_course.length-1][3]
+						}
+					}
+
+					// Selected value of Ebook Course in bundle package is saved here
+					if(rawMultiTypeBundlePackage.ebook_course.length === 0) {
+						$scope.selectedebookCoursePack = {
+							id: 0,
+							pack: null,
+							imageUrl: {}
+						}
+					} else {
+						$scope.selectedebookCoursePack = {
+							id: rawMultiTypeBundlePackage.ebook_course[rawMultiTypeBundlePackage.ebook_course.length-1][0],
+							pack: rawMultiTypeBundlePackage.ebook_course[rawMultiTypeBundlePackage.ebook_course.length-1],
+							imageUrl : rawMultiTypeBundlePackage.ebook_course[rawMultiTypeBundlePackage.ebook_course.length-1][3]
+						}
+					}
+					// Selected value of Live Course in bundle package is saved here
+					if(rawMultiTypeBundlePackage.live_class_course.length === 0) {
+						$scope.selectedLiveCoursePack = {
+							id: 0,
+							pack: null,
+							imageUrl : {}
+						}
+					} else {
+						$scope.selectedLiveCoursePack = {
+							id: rawMultiTypeBundlePackage.live_class_course[rawMultiTypeBundlePackage.live_class_course.length-1][0],
+							pack: rawMultiTypeBundlePackage.live_class_course[rawMultiTypeBundlePackage.live_class_course.length-1],
+							imageUrl : rawMultiTypeBundlePackage.live_class_course[rawMultiTypeBundlePackage.live_class_course.length-1][3]
+						}
+					}
+					
 					//Variables to store the previous value of the ids
 					let prevTest = $scope.selectedTsPack.id;
 					let prevBook =  $scope.selectedBookPack.id;
 					let prevMockTest = $scope.selectedPiPack.id;
+					let prevEbookCourse = $scope.selectedebookCoursePack.id;
+					let prevVideoCourse = $scope.selectedVideoCoursePack.id;
+					let prevLiveCourse = $scope.selectedLiveCoursePack.id;
 					$scope.checkbox = {
 						test: $scope.selectedTsPack.id !== 0,
 						book: $scope.selectedBookPack.id !== 0,
 						mockInterview: $scope.selectedPiPack.id !== 0,
+						ebook_Course: $scope.selectedebookCoursePack.id !== 0,
+						videoCourse: $scope.selectedVideoCoursePack.id !== 0,
+						liveCourse: $scope.selectedLiveCoursePack.id !== 0,
 					};
 
 					//Detecting checkbox state in the following functions
@@ -467,6 +517,30 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 						}
 						$scope.onChangePiPack();
 					};
+					$scope.onClickebookCourseCheckbox = () => {
+						if(!$scope.checkbox.ebook_Course) {
+							$scope.selectedebookCoursePack.id = 0;
+						} else {
+							$scope.selectedebookCoursePack.id = prevEbookCourse;
+						}
+						$scope.onChangeebookCoursePack();
+					}
+					$scope.onClickVideoCourseCheckbox = () => {
+						if(!$scope.checkbox.videoCourse) {
+							$scope.selectedVideoCoursePack.id = 0;
+						} else {
+							$scope.selectedVideoCoursePack.id = prevVideoCourse;
+						}
+						$scope.onChangeVideoCoursePack();
+					}
+					$scope.onClickLive_CourseCheckbox = () => {
+						if(!$scope.checkbox.liveCourse) {
+							$scope.selectedLiveCoursePack.id = 0;
+						} else {
+							$scope.selectedLiveCoursePack.id = prevLiveCourse;
+						}
+						$scope.onChangeLive_CoursePack();
+					};
 
 					//Seeking the packages selected by the user and displaying on the checkout section
 					let getSelectedPackageName = () => {
@@ -479,6 +553,15 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 						}
 						if ($scope.selectedPiPack.id != 0) {
 							active_packages_arr.push('Mock Interviews');
+						}
+						if ($scope.selectedebookCoursePack.id != 0) {
+							active_packages_arr.push('eBooks');
+						}
+						if ($scope.selectedVideoCoursePack.id != 0) {
+							active_packages_arr.push('Video Courses');
+						}
+						if ($scope.selectedLiveCoursePack.id != 0) {
+							active_packages_arr.push('Live Class Courses');
 						}
 						$scope.active_packages = active_packages_arr.join(" + ");
 					}
@@ -531,7 +614,58 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 						}
 						getSelectedPackageName();
 					}
+					// For any Change in the Ebook Course select tag
+					$scope.onChangeebookCoursePack = () => {
+						if ($scope.selectedebookCoursePack.id === 0) {
+							$scope.checkbox.ebook_Course = false;
+							$scope.selectedebookCoursePack = {
+								id: 0,
+								pack: [],
+								imageUrl: rawMultiTypeBundlePackage.ebook_course.filter(package=>package[0]===$scope.selectedebookCoursePack.imageUrl)[3]
+							}
+						} else {
+							$scope.checkbox.ebook_Course = true;
+							prevebookCourse = $scope.selectedebookCoursePack.id;
+							$scope.selectedebookCoursePack.pack = rawMultiTypeBundlePackage.ebook_course.filter(package => package[0] === $scope.selectedebookCoursePack.id)[0]
+							$scope.selectedebookCoursePack.imageUrl = rawMultiTypeBundlePackage.ebook_course.filter(package => package[0] === $scope.selectedebookCoursePack.imageUrl)[3]
+						}
+						getSelectedPackageName();
+					}
+					// For any Change in the Video Course select tag
+					$scope.onChangeVideoCoursePack = () => {
+						if ($scope.selectedVideoCoursePack.id === 0) {
+							$scope.checkbox.videoCourse = false;
+							$scope.selectedVideoCoursePack = {
+								id: 0,
+								pack: [],
+								imageUrl: rawMultiTypeBundlePackage.video_course.filter(package=>package[0] === $scope.selectedVideoCoursePack.imageUrl)[3]
+							};
+						} else {
+							$scope.checkbox.videoCourse = true;
+							prevVideoCourse = $scope.selectedVideoCoursePack.id;
+							$scope.selectedVideoCoursePack.pack = rawMultiTypeBundlePackage.video_course.filter(package => package[0] === $scope.selectedVideoCoursePack.id)[0]
+							$scope.selectedVideoCoursePack.imageUrl = rawMultiTypeBundlePackage.video_course.filter(package=>package[0] === $scope.selectedVideoCoursePack.imageUrl)[3]
+						}
+						getSelectedPackageName();
+					}
 
+					// For any Change in the Live Course select tag
+					$scope.onChangeLive_CoursePack =()=>{
+						if($scope.selectedLiveCoursePack.id === 0){
+							$scope.checkbox.liveCourse = false;
+							$scope.selectedLiveCoursePack = {
+								id:0,
+								pack:[],
+								imageUrl:rawMultiTypeBundlePackage.live_class_course.filter(package=>package[0]===$scope.selectedLiveCoursePack.imageUrl)[4]
+							}
+						}else{
+							$scope.checkbox.liveCourse = true;
+							prevLiveCourse = $scope.selectedLiveCoursePack.id;
+							$scope.selectedLiveCoursePack.pack = rawMultiTypeBundlePackage.live_class_course.filter(package => package[0] === $scope.selectedLiveCoursePack.id)[0]
+							$scope.selectedLiveCoursePack.imageUrl = rawMultiTypeBundlePackage.live_class_course.filter(package=>package[0]=== $scope.selectedLiveCoursePack.imageUrl)[4]		
+						}
+						getSelectedPackageName();
+					}
 					$scope.ts_bundle_pack_meta = JSON.parse(rawPackagesMeta[rawMultiTypeBundlePackage.ts_package_bundle_id].desc);
 					$scope.bundlePackName = rawPackagesMeta[rawMultiTypeBundlePackage.ts_package_bundle_id].name;
 					$scope.ts_test_count = rawPackagesMeta[rawMultiTypeBundlePackage.ts_package_bundle_id].test_total;
@@ -650,9 +784,13 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 			$scope.checkbox.test = $scope.selectedTsPack.id !== 0;
 			$scope.checkbox.book = $scope.selectedBookPack.id !== 0;
 			$scope.checkbox.mockInterview = $scope.selectedPiPack.id !== 0;
+			$scope.checkbox.ebook_Course = $scope.selectedebookCoursePack.id !== 0;
+			$scope.checkbox.videoCourse = $scope.selectedVideoCoursePack.id !== 0;
+			$scope.checkbox.liveCourse = $scope.selectedLiveCoursePack.id !== 0;
 		}
 		$scope.currentPackageIndex = index;
 		$scope.freshSinglePackageData = $scope.freshPackageData[index];
+		$scope.checkbox.live_class_course = $scope.selectedLiveCoursePack.id !== 0;
 		$scope.packPrice = $scope.freshSinglePackageData.varieties[0][3];
 		$scope.totalTestCount = $scope.freshSinglePackageData.total_tests;
 		$scope.setTestNo($scope.packPrice);
@@ -716,6 +854,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		let testSeriesPackId = $scope.selectedTsPack.id;
 		let bookPackId = $scope.selectedBookPack.id;
 		let piPackId = $scope.selectedPiPack.id;
+		let ebcoPackId = $scope.selectedebookCoursePack.id;
+		let vdcoPackId = $scope.selectedVideoCoursePack.id;
+		let lccoPackId = $scope.selectedLiveCoursePack.id;
 		function encodeQueryData(query) {
 			let url_param = [];
 			for (let i in query)
@@ -732,9 +873,18 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		if(piPackId !== 0) {
 			query_parameters['pi_pack_id'] = piPackId;
 		}
+		if(ebcoPackId !== 0) {
+			query_parameters['ebco_id'] = ebcoPackId;
+		}
+		if(vdcoPackId !== 0) {
+			query_parameters['vdco_id'] = vdcoPackId;
+		}
+		if(lccoPackId !== 0) {
+			query_parameters['lcco_id'] = lccoPackId;
+		}
 		let url = `/cart/exam_package/0?source=exam&id=${$scope.l2_id}&${encodeQueryData(query_parameters)}`;
 		CUSTOM_MOENGAGE_NAMESPACE.moengageBuyNow().then(_ => location.href = url).catch(err => err);	
-	} 
+	}
 	let refreshDataTsBundleDescription = function(html) {
 		if (!html) return;
 		let result_html = "",
@@ -1189,6 +1339,15 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 		if($scope.selectedBookPack.id !== 0) {
 			selected_packs_price += $scope.selectedBookPack.pack[2];
 		}
+		if($scope.selectedebookCoursePack.id !== 0) {
+			selected_packs_price += $scope.selectedebookCoursePack.pack[5];
+		}
+		if($scope.selectedVideoCoursePack.id !== 0) {
+			selected_packs_price += $scope.selectedVideoCoursePack.pack[5];
+		}
+		if($scope.selectedLiveCoursePack.id !== 0) {
+			selected_packs_price += $scope.selectedLiveCoursePack.pack[6];
+		}
 		return selected_packs_price;
 	}
 
@@ -1248,6 +1407,15 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 				'mi_pack_name': $scope.selectedPiPack.id !== 0 ? mi_pack_name : null,
 				'book_pack_id': $scope.selectedBookPack.id !== 0 ? parseInt($scope.selectedBookPack.id) : null,
 				'book_name': $scope.selectedBookPack.id !== 0 ? $scope.selectedBookPack.pack[1] : null,
+				'ebco_id': $scope.selectedebookCoursePack.id !== 0 ? parseInt($scope.selectedebookCoursePack.id) : null,
+				'ebco_name': $scope.selectedebookCoursePack.id !== 0 ? $scope.selectedebookCoursePack.pack[1] : null,
+				'ebco_image': $scope.selectedebookCoursePack.id !== 0 ? $scope.selectedebookCoursePack.pack[3] : null,
+				'vdco_id': $scope.selectedVideoCoursePack.id !== 0 ? parseInt($scope.selectedVideoCoursePack.id) : null,
+				'vdco_name': $scope.selectedVideoCoursePack.id !== 0 ? $scope.selectedVideoCoursePack.pack[1] : null,
+				'vdco_image': $scope.selectedVideoCoursePack.id !== 0 ? $scope.selectedVideoCoursePack.pack[3] : null,
+				'lcco_id': $scope.selectedLiveCoursePack.id !== 0 ? parseInt($scope.selectedLiveCoursePack.id) : null,
+				'lcco_name': $scope.selectedLiveCoursePack.id !== 0 ? $scope.selectedLiveCoursePack.pack[1] : null,
+				'lcco_image': $scope.selectedLiveCoursePack.id !== 0 ? $scope.selectedLiveCoursePack.pack[4] : null,
 				'amount': parseInt($scope.getTotalAmount()),
 				'package_name': $scope.active_packages !== '' ? $scope.active_packages : null
 			}
@@ -1264,6 +1432,15 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 				'mi_pack_name': null,
 				'book_pack_id': null,
 				'book_name': null,
+				'ebco_id':  null,
+				'ebco_name':  null,
+				'ebco_image': null,
+				'vdco_id':  null,
+				'vdco_name':  null,
+				'vdco_image': null,
+				'lcco_id':  null,
+				'lcco_name':  null,
+				'lcco_image': null,
 				'amount': parseInt($scope.freshSinglePackageData.varieties.filter(index => index[3] == ts_pack_details_multi_type)[0][0]),
 				'package_name': $scope.freshSinglePackageData.name
 			}
