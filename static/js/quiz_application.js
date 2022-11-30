@@ -157,7 +157,7 @@
                         let msg_parent = {
                             'if_action': 'open_quiz_report'
                         }
-                    parent.postMessage(msg_parent, "*");
+                        parent.postMessage(msg_parent, "*");
                     }
                 }
                 else {
