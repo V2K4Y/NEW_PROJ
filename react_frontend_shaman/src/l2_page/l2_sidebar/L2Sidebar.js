@@ -37,22 +37,18 @@ export default class L2Sidebar extends Component {
 
     generateSidebarUrlAndOpenModal(id) {
         let url = BASE_URL;
-        let heading = ""
-        if (id === "my_account") {
+        if (id === "My Account") {
             url += `/my_profile?bottom_tab_class_identifier=TSfbLink_Maccount&open_activity_argument=my_account&bottom_nav_ng_click_handler=getCitiesStates`;
-            heading = "My Account"
-        } else if (id === "attempted_tests_and_quizzes") {
+        } else if (id === "Attempted Tests And Quizzes") {
             url += `/my_profile?bottom_tab_class_identifier=TSfbLink_MAttempted&open_activity_argument=TS_AttemptTests`;
-            heading = " Attempted Tests And Quizzes"
-        } else {
+        } else if (id === "Order History") {
             url += `/my_profile?bottom_tab_class_identifier=TSfbLink_Mpackages&open_activity_argument=package_info&bottom_nav_ng_click_handler=getUserTransactions`;
-            heading = "Order History"
         }
 
         // Update the state "sidebar_iframe_url"
         this.setState({
             sidebar_iframe_url: url,
-            sidebar_header_heading: heading
+            sidebar_header_heading: id
         });
 
         // Open the modal
@@ -110,15 +106,15 @@ export default class L2Sidebar extends Component {
                         <div className="sidebar_top_text">{this.state.myprofile_data.name}</div>
                     </div>
                     <div className="sidebar_hr_line">.</div>
-                    <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("my_account")}>
+                    <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("My Account")}>
                         <div className="sidebar_icons"><BsFillPersonFill></BsFillPersonFill></div>
                         <div className="sidebar_text"> My Account </div>
                     </div>
-                    <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("attempted_tests_and_quizzes")}>
+                    <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Attempted Tests And Quizzes")}>
                         <div className="sidebar_icons"><RiFileEditLine></RiFileEditLine></div>
                         <div className="sidebar_text"> Attempted Tests And Quizzes </div>
                     </div>
-                    <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal()}>
+                    <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Order History")}>
                         <div className="sidebar_icons"><BsCardList></BsCardList></div>
                         <div className="sidebar_text"> Order History </div>
                     </div>
