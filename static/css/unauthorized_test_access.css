@@ -6,8 +6,6 @@
     position: relative;
 }
 .nfp_center_block {
-    width: 700px;
-    margin: 60px auto 10px;
     text-align: center;
     background: #fff;
     padding: 80px 45px;
@@ -53,7 +51,7 @@ hr.hr-line {
 @media (min-width: 280px) and (max-width: 767px) {
     .nfp_center_block {
         width: 100%;
-        padding: 35px 23px;
+        height: 100vh;
     }
     .nfp_headingText {
         font-size: 23px;

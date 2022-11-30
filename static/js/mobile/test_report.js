@@ -166,6 +166,13 @@
             } else {
                 $scope.cookie_for_iPhone = false;
             }
+            // Showing header for iframe(test report) in iPhone using postMessages
+            if($scope.cookie_for_iPhone !== null){
+                let msg_parent = {
+                    'if_action': 'open_test_report'
+                }
+                parent.postMessage(msg_parent, "*");
+            }
             
             // Hiding report button for clients
             let hide_report_portals = ['cevtest.com', 'passkarlo.com', 'elfacademia.com', 'solveinfinite.com', 'praxi.paramesthin.com']
