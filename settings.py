@@ -809,7 +809,7 @@ async def userTestAccessEligibility(self, test_id):
         q = 'SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key=$2;'
         ft_disallow_test_reattempt = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_disallow_test_reattempt')
         if ft_disallow_test_reattempt:
-            q = 'SELECT COUNT(1) FROM eg_%s_user_report WHERE test_id=$1 AND user_id=$2;' % self.eg_hosttable_prefix
+            q = 'SELECT ID FROM eg_%s_user_report WHERE test_id=$1 AND user_id=$2;' % self.eg_hosttable_prefix
             previous_report_of_this_test = await connection.fetchval(q, test_id, self.current_user)
             if previous_report_of_this_test:
                 error_code = 414
