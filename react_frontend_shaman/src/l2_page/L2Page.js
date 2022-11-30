@@ -29,7 +29,7 @@ export class L2Page extends Component {
                 language_json: {},
                 quizzes: []
             },
-            hide_test_application_page_header: true,
+            hide_test_report_page_header: true,
             hide_cart_page_header: false,
             offer_banner_data: [],
             article_url: null,
@@ -43,7 +43,7 @@ export class L2Page extends Component {
             cart_page_iframe_url: ""
         }
         this.last_active_tab = 0;
-        this.eg_coi_cookie_name = "eg_coi"
+        this.eg_coi_cookie_name = "eg_coi";
 
         this.bottom_navigation_tabs = [
             createRef(),
@@ -264,7 +264,7 @@ export class L2Page extends Component {
             l2_name: l2_name
         }, () => {
             if (this.state.show) {
-                // Set the cookie with the passed data so that in subsequent opening state can be maintained
+                // Set the cookie with the passed data so that in subsequent opening state can be maintained and encoding l2_id and l2_name
                 document.cookie = `${this.eg_coi_cookie_name}=${btoa(JSON.stringify([l2_id, l2_name]))}`;
 
                 // Enabling loader
@@ -287,18 +287,18 @@ export class L2Page extends Component {
                     if (e.data.if_action === 'test_started') {
                         this.startTestToggleModal()
                         this.setState({
-                            hide_test_application_page_header: true,
+                            hide_test_report_page_header: true,
                             test_url: e.data.if_data
                         });
                     } else if (e.data.if_action === 'test_exit') {
                         this.startTestToggleModal()
                     } else if (e.data.if_action === 'open_test_report') {
-                        this.setState({ hide_test_application_page_header: false });
+                        this.setState({ hide_test_report_page_header: false });
                     } else if (e.data.if_action === 'page_loaded') {
                         // Disabling loader
                         this.setState({
                             api_call_data_loading: false,
-                            hide_test_application_page_header: false
+                            hide_test_report_page_header: false
                         });
                     } else if (e.data.if_action === 'checkout_button_clicked') {
                         // Update the state "cart_page_iframe_url". This will also result in opening the cart page modal.
@@ -363,7 +363,7 @@ export class L2Page extends Component {
                             <BottomNavigation tabSwitchL2Page={(idx_tab) => { this.tabSwitch(idx_tab) }} ref={this.bottom_navigation_component} />
                         </Modal>
                         <Modal show={this.state.start_test_show} fullscreen={true}>
-                            <Modal.Header className={styles.report_page_header} style={{ display: this.state.hide_test_application_page_header ? 'none' : 'block' }}><MdArrowBackIosNew className={styles.back_arrow} onClick={() => this.startTestToggleModal()}></MdArrowBackIosNew> My Performance </Modal.Header>
+                            <Modal.Header className={styles.report_page_header} style={{ display: this.state.hide_test_report_page_header ? 'none' : 'block' }}><MdArrowBackIosNew className={styles.back_arrow} onClick={() => this.startTestToggleModal()}></MdArrowBackIosNew> My Performance </Modal.Header>
                             <Modal.Body style={{ padding: "0" }}>
                                 <iframe src={this.state.test_url} title="iframe" style={{ display: "block", width: "100%", height: "100vh" }} ></iframe>
                             </Modal.Body>
