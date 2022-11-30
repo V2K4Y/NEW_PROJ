@@ -6,6 +6,7 @@ import { egAPICall } from '../../Constant';
 import InfiniteScroll from 'react-infinite-scroller';
 import LoaderImg from '../../general_components/loader/iPhone_loading_2.gif';
 import dateFormat from 'dateformat';
+import { Loader } from '../../general_components/loader/Loader';
 
 export class CurrentAffairs extends Component {
     constructor(props) {
@@ -15,7 +16,8 @@ export class CurrentAffairs extends Component {
             show_ca_list: false,
             show_ca_details: false,
             ca_details_title: null,
-            ca_details_html_data: null
+            ca_details_html_data: null,
+            show_loader: false
         }
     }
 
@@ -24,7 +26,14 @@ export class CurrentAffairs extends Component {
     }
 
     toggleCurrentAffairDetailsModal() {
-        this.setState({ show_ca_details: !this.state.show_ca_details });
+        this.setState({
+            show_ca_details: !this.state.show_ca_details,
+        }, () => {
+            if (this.state.show_ca_details) {
+                // Show loader when the modal is opened
+                this.setState({ show_loader: true });
+            }
+        });
     }
 
     fetchMoreCurrentAffairsData(page_no) {
@@ -32,6 +41,8 @@ export class CurrentAffairs extends Component {
     }
 
     async openCurrentAffiarDataById(ca_id) {
+        // Open Modal showing details of current affairs.
+        this.toggleCurrentAffairDetailsModal();
         function getHTMLFromData(data) {
             let final_html = '<div class= "ca_html_content">';
             for (let element of JSON.parse(data)) {
@@ -40,16 +51,14 @@ export class CurrentAffairs extends Component {
             final_html += '<div>';
             return final_html;
         }
-
         // Get the selected CA data from API
         let url = `/api/v1/currentAffairs?action=get_single_current_affair_by_id&id=${ca_id}`;
         let resp = await egAPICall(url, null);
         // Prepare HTML from the formatted data
         this.setState({
             ca_details_title: resp.result.data.title,
-            ca_details_html_data: getHTMLFromData(resp.result.data.content)
-        }, () => {
-            this.toggleCurrentAffairDetailsModal();
+            ca_details_html_data: getHTMLFromData(resp.result.data.content),
+            show_loader: false    // Hide loader as the data is loaded
         })
     }
 
@@ -128,6 +137,7 @@ export class CurrentAffairs extends Component {
                         </Modal.Body>
                     </Modal>
                     <Modal show={this.state.show_ca_details} fullscreen={true}>
+                        {this.state.show_loader ? <Loader /> : null}
                         <Modal.Header className={styles.ca_modal_header}><MdArrowBackIosNew className={styles.back_arrow_ca} onClick={() => this.toggleCurrentAffairDetailsModal()}></MdArrowBackIosNew>{this.state.ca_details_title}</Modal.Header>
                         <Modal.Body>
                             <div className={styles.current_affairs_details_text} dangerouslySetInnerHTML={{ __html: this.state.ca_details_html_data }}></div>
