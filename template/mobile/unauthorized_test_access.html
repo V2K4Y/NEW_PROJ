@@ -63,6 +63,18 @@
                 let final_url = `${window.location.pathname}?${urlParams}`;
                 $('#test_confirm_url > a').attr('href', final_url);
             }
+            function getCookie(key) {
+                let keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
+                return keyValue ? keyValue[2].replace(/"/g, '') : null;
+            }
+            // When "pextn" cookie is available, customizations according to WebView are done
+            let cookie_for_iPhone = getCookie("pextn");
+            if (cookie_for_iPhone !== null) {
+                let msg_parent = {
+                    'if_action': 'test_start_link_page_loaded'
+                }
+                parent.postMessage(msg_parent, "*");
+            }
         });
     </script>
 {% end %}

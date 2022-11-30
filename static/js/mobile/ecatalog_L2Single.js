@@ -1199,7 +1199,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		$scope.openTestApplication = function(test_details){
 			let test_url_iPhone = window.location.origin + test_details[5];
 			let msg_parent = {
-				'if_action': 'test_started',
+				'if_action': 'test_start_link_clicked',
 				'if_data': test_url_iPhone
 			}
 			parent.postMessage(msg_parent, "*");
