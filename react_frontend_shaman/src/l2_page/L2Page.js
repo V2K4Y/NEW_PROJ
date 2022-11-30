@@ -39,6 +39,7 @@ export class L2Page extends Component {
             lang_data: {},
             iframe_url: null,
             api_call_data_loading: false,
+            start_test_data_loading: false,
             test_url: "",
             cart_page_iframe_url: ""
         }
@@ -284,12 +285,15 @@ export class L2Page extends Component {
                 let eventer = this.test_page_iframe_component.current[event_method];
                 let message_event = event_method === "attachEvent" ? "onmessage" : "message";
                 eventer(message_event, (e) => {
-                    if (e.data.if_action === 'test_started') {
+                    if (e.data.if_action === 'test_start_link_clicked') {
                         this.startTestToggleModal()
                         this.setState({
                             hide_test_report_page_header: true,
-                            test_url: e.data.if_data
+                            test_url: e.data.if_data,
+                            start_test_data_loading: true
                         });
+                    } else if (e.data.if_action === 'test_start_link_page_loaded') {
+                        this.setState({ start_test_data_loading: false });
                     } else if (e.data.if_action === 'test_exit') {
                         this.startTestToggleModal()
                     } else if (e.data.if_action === 'open_test_report') {
@@ -363,6 +367,7 @@ export class L2Page extends Component {
                             <BottomNavigation tabSwitchL2Page={(idx_tab) => { this.tabSwitch(idx_tab) }} ref={this.bottom_navigation_component} />
                         </Modal>
                         <Modal show={this.state.start_test_show} fullscreen={true}>
+                            {this.state.start_test_data_loading ? <Loader /> : null}
                             <Modal.Header className={styles.report_page_header} style={{ display: this.state.hide_test_report_page_header ? 'none' : 'block' }}><MdArrowBackIosNew className={styles.back_arrow} onClick={() => this.startTestToggleModal()}></MdArrowBackIosNew> My Performance </Modal.Header>
                             <Modal.Body style={{ padding: "0" }}>
                                 <iframe src={this.state.test_url} title="iframe" style={{ display: "block", width: "100%", height: "100vh" }} ></iframe>

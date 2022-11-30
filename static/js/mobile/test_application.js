@@ -519,6 +519,13 @@
 					if($scope.availablePausedTest) {
 						$scope.start_test();
 					}
+
+					if ($scope.cookie_for_iPhone !== null) {
+						let msg_parent = {
+							'if_action': 'test_start_link_page_loaded'
+						}
+						parent.postMessage(msg_parent, "*");
+					}
 				}
 			},
 	        function(error) {
