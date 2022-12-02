@@ -36,8 +36,8 @@ async def main():
         # Get all clients id
         db_result_wl_clients = await connection.fetch("SELECT ID, domain FROM eg_whitelabel_clients ORDER BY ID;")
 
-        origin_wl_id_list = [whitelabel_priviledge_client_id]
         for client in db_result_wl_clients :
+            origin_wl_id_list = [whitelabel_priviledge_client_id]
             if client['id'] != whitelabel_priviledge_client_id:
                 origin_wl_id_list.append(client['id'])
 
@@ -72,10 +72,11 @@ async def main():
 
                     if data['count_tests'] == 0:
                         not_show_exam_on_web = True    # We are hiding exam in web when no test is added in exam
-                    elif (not any(exam_wise_product_count)):
+                    if (not any(exam_wise_product_count)):
                         # Checking exams having 0 product count
                         empty_l2_exam_ids.append(data['id'])
-                    updated_data.append([data['id'], not_show_exam_on_web])
+                    else:
+                        updated_data.append([data['id'], not_show_exam_on_web])
 
                 async with connection.transaction():
                     q = '''
