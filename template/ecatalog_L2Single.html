@@ -346,7 +346,7 @@
 										<h4 ng-if="ft_allow_package_l5_test_limit" ng-bind='vernacularStaticTextContent["block_3_para_text"][1]'><span ng-bind="totalTestCount < 10000 ? totalTestCount : 'all'"></span> <span ng-bind='vernacularStaticTextContent["block_3_para_text"][2]'></span></h4>
 										<div ng-if="freshSinglePackageData.bundle_id != bundlePackage.ts_package_bundle_id" class="tsUn_ExamScroll" ng-bind-html="toTrustedHTML(freshSinglePackageData.desc)"></div>
 										<div ng-if="freshSinglePackageData.bundle_id === bundlePackage.ts_package_bundle_id">
-											<div class="row">
+											<div ng-if="is_priveledged_client" class="row">
 												<div class="bundle-package-header">
 													<p>
 														Get the <span style="color: #57bd69;" ng-bind="all_packages_combined_name"></span> with Special Discounts and <br/>and Start Your Journey of Success.
