@@ -236,13 +236,16 @@
 	let cookie_for_iPhone = getCookie("pextn");
 	if(cookie_for_iPhone !== null) {
 		$('#Bought_packages_button_iPhone').css('display','block')
-        function showBoughtPackages(){
-            //Showing header for iframe(test report) in iPhone using postMessages
+        function showBoughtPackages() {
             let msg_parent = {
-                'if_action': 'open_l2_home_page'
+                'if_action': 'show_bought_packages'
             }
             parent.postMessage(msg_parent, "*");
         }
+        let msg_parent = {
+            'if_action': 'payment_success_page_loaded'
+        }
+        parent.postMessage(msg_parent, "*");
 	} else {
 		$('#Bought_packages_button_web').css('display','block')
 	}

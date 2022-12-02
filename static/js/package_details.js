@@ -265,6 +265,12 @@
 							currency: 'INR'
 						});
 					}
+					if ($scope.cookie_for_iPhone !== null) {
+						let msg_parent = {
+							'if_action': 'cart_page_loaded'
+						}
+						parent.postMessage(msg_parent, "*");
+					}
 				} else {
 					console.log(response.data.msg);
 				}
@@ -651,6 +657,12 @@
 			});
 		};
 		var razorpay_response = function (result) {
+			if ($scope.cookie_for_iPhone !== null) {
+				let msg_parent = {
+					'if_action': 'razorpay_payment_response_handler_called'
+				}
+				parent.postMessage(msg_parent, "*");
+			}
 			var req = {
 				method: 'POST',
 				url: '/payment/gateways/razor',
