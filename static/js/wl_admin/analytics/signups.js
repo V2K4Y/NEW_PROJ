@@ -784,7 +784,7 @@ function getSignupReport() {
                 $('body').append('<a id="csvHiddenLink" hidden>hidden</a>');                    // Need to append a hidden link in present DOM
             }
             let hiddenElement = document.getElementById("csvHiddenLink");
-            hiddenElement.href = 'data:text/csv;charset=utf-8,' + encodeURI(csvData);           // Add the string formated payment data into the href in encoded URI format
+            hiddenElement.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csvData);           // Add the string formated payment data into the href in encoded URI format
             hiddenElement.target = '_blank';
             hiddenElement.download = filename;                                                  // File name
             hiddenElement.click();                                                              // Auto click the hidden link to generate the CSV file
