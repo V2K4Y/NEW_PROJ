@@ -154,16 +154,23 @@
        
         // Created function showResultsIphoneAttemptedTest() and showResultsIphoneAttemptedQuiz() to provide reports url for iframe and open results Modal in iPhone using postMessages
 		if($scope.cookie_for_iPhone !== null){
+			$scope.iphoneReattemptTest = function (test_url) {
+				let msg_parent = {
+					'if_action': 'reattempt_test',
+                    'if_data': test_url
+				}
+				parent.postMessage(msg_parent, "*");
+			}
 			$scope.showResultsIphoneAttemptedTest = function (test_report_url) {
 				let msg_parent = {
-					'if_action': 'show_attempted_test_results',
+					'if_action': 'show_test_or_quiz_result',
                     'if_data': test_report_url
 				}
 				parent.postMessage(msg_parent, "*");
 			}
             $scope.showResultsIphoneAttemptedQuiz = function (quiz_report_url) {
 				let msg_parent = {
-					'if_action': 'show_attempted_quiz_results',
+					'if_action': 'show_test_or_quiz_result',
                     'if_data': quiz_report_url
 				}
 				parent.postMessage(msg_parent, "*");
@@ -507,7 +514,7 @@
                 // Hiding iPhone loader after the page is loaded using post message
                 if($scope.cookie_for_iPhone !== null){
                     let msg_parent = {
-                        'if_action': 'page_loaded'
+                        'if_action': 'user_profile_page_loaded'
                     }
                     parent.postMessage(msg_parent, "*");
                 }

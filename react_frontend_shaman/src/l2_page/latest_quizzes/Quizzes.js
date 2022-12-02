@@ -49,12 +49,16 @@ export class Quizzes extends Component {
                 let eventer = this.quiz_iframe_component.current[event_method];
                 let message_event = event_method === "attachEvent" ? "onmessage" : "message";
                 eventer(message_event, (e) => {
-                    if (e.data.if_action === 'page_loaded') {
+                    if (e.data.if_action === 'quiz_application_loaded') {
                         this.setState({ show_loader: false });
                     } else if (e.data.if_action === 'open_quiz_report') {
                         this.setState({
-                            hide_report_header: false,
                             show_loader: true
+                        });
+                    } else if (e.data.if_action === 'quiz_report_page_loaded') {
+                        this.setState({
+                            hide_report_header: false,
+                            show_loader: false
                         });
                     }
                 });

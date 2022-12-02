@@ -21,9 +21,9 @@ export class L2Page extends Component {
         super(props)
 
         this.state = {
-            show: false,
+            show_modal_l2_page: false,
+            show_modal_start_test: false,
             is_eg_coi_set: true, // Initial state is set to true to prevent circular loading of this component from "AddMoreExamsScreen1"
-            start_test_show: false,
             l3_insight: [],
             quiz_insight: {
                 language_json: {},
@@ -255,16 +255,16 @@ export class L2Page extends Component {
     }
 
     startTestToggleModal() {
-        this.setState({ start_test_show: !this.state.start_test_show });
+        this.setState({ show_modal_start_test: !this.state.show_modal_start_test });
     }
 
     toggleModal(l2_id = 907, l2_name = "Axis Bank CSO") {
         this.setState({
-            show: !this.state.show,
+            show_modal_l2_page: !this.state.show_modal_l2_page,
             l2_id: l2_id,
             l2_name: l2_name
         }, () => {
-            if (this.state.show) {
+            if (this.state.show_modal_l2_page) {
                 // Set the cookie with the passed data so that in subsequent opening state can be maintained and encoding l2_id and l2_name
                 document.cookie = `${this.eg_coi_cookie_name}=${btoa(JSON.stringify([l2_id, l2_name]))}`;
 
@@ -286,25 +286,27 @@ export class L2Page extends Component {
                 let message_event = event_method === "attachEvent" ? "onmessage" : "message";
                 eventer(message_event, (e) => {
                     if (e.data.if_action === 'test_start_link_clicked') {
-                        this.startTestToggleModal()
+                        this.startTestToggleModal();
                         this.setState({
                             hide_test_report_page_header: true,
                             test_url: e.data.if_data,
                             start_test_data_loading: true
                         });
                     } else if (e.data.if_action === 'test_start_link_page_loaded') {
+                        // There is a reason why we are calling it "test_start_link_page_loaded" instead of "test_application_loaded".
+                        // Its because clicking on start test link, a user can land on multiple pages depending on the sites configuration.
                         this.setState({ start_test_data_loading: false });
                     } else if (e.data.if_action === 'test_submitted_proceed_to_report') {
                         this.setState({ start_test_data_loading: true });
-                    } else if (e.data.if_action === 'test_exit') {
-                        this.startTestToggleModal()
-                    } else if (e.data.if_action === 'page_loaded') {
-                        // Disabling loader
+                    } else if (e.data.if_action === 'test_report_page_loaded') {
                         this.setState({
-                            api_call_data_loading: false,
                             start_test_data_loading: false,
                             hide_test_report_page_header: false
                         });
+                    } else if (e.data.if_action === 'test_exit') {
+                        this.startTestToggleModal();
+                    } else if (e.data.if_action === 'page_loaded') {
+                        this.setState({ api_call_data_loading: false });
                     } else if (e.data.if_action === 'checkout_button_clicked') {
                         // Update the state "cart_page_iframe_url". This will also result in opening the cart page modal.
                         this.setState({ cart_page_iframe_url: BASE_URL + e.data.if_data }, () => {
@@ -349,7 +351,7 @@ export class L2Page extends Component {
                 {!this.state.is_eg_coi_set
                     ? <AddMoreExamsScreen1 ref={this.ref_add_more_exam_page1} hide_cross_from_header={true} />
                     : <div>
-                        <Modal show={this.state.show} fullscreen={true}>
+                        <Modal show={this.state.show_modal_l2_page} fullscreen={true}>
                             {this.state.api_call_data_loading ? <Loader /> : null}
                             <Header l2_name={this.state.l2_name} />
                             <Modal.Body className={styles.modal_body_padding}>
@@ -367,7 +369,7 @@ export class L2Page extends Component {
                             </Modal.Body>
                             <BottomNavigation tabSwitchL2Page={(idx_tab) => { this.tabSwitch(idx_tab) }} ref={this.bottom_navigation_component} />
                         </Modal>
-                        <Modal show={this.state.start_test_show} fullscreen={true}>
+                        <Modal show={this.state.show_modal_start_test} fullscreen={true}>
                             {this.state.start_test_data_loading ? <Loader /> : null}
                             <Modal.Header className={styles.report_page_header} style={{ display: this.state.hide_test_report_page_header ? 'none' : 'block' }}><MdArrowBackIosNew className={styles.back_arrow} onClick={() => this.startTestToggleModal()}></MdArrowBackIosNew> My Performance </Modal.Header>
                             <Modal.Body style={{ padding: "0" }}>
