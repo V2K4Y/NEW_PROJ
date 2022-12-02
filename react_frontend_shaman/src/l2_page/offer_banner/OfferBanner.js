@@ -9,8 +9,7 @@ export class OfferBanner extends Component {
 
         this.state = {
             show: false,
-            cart_page_iframe_url: "",
-            hide_confirm_page_header: false
+            cart_page_iframe_url: ""
         }
         this.ref_cart_page = createRef();
     }
