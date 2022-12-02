@@ -883,7 +883,14 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 			query_parameters['lcco_id'] = lccoPackId;
 		}
 		let url = `/cart/exam_package/0?source=exam&id=${$scope.l2_id}&${encodeQueryData(query_parameters)}`;
-		CUSTOM_MOENGAGE_NAMESPACE.moengageBuyNow().then(_ => location.href = url).catch(err => err);	
+		// I used this error handling because sometimes the moengage is not working and we are unable to redirect to the given URL.
+		try {
+			CUSTOM_MOENGAGE_NAMESPACE.moengageBuyNow().then(_ => location.href = url).catch(err => err);
+		}
+		catch (err) {
+			console.log(err.message);
+			location.href = url;
+		}
 	}
 	let refreshDataTsBundleDescription = function(html) {
 		if (!html) return;
