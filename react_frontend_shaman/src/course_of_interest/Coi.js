@@ -27,26 +27,27 @@ export class Coi extends Component {
     }
 
     toggleModal() {
-        this.setState({ show: !this.state.show });
-        if (!this.state.show) {
-            this.setState({ api_call_data_loading: true });
-            let url = "/api/v2/userprofile?action=myaccount";
-            let callback = (eg_this, resp) => {
-                eg_this.setState({
-                    myprofile_data: resp.result.data.coi,
-                    api_call_data_loading: false
-                });
+        this.setState({ show: !this.state.show }, () => {
+            if (this.state.show) {
+                this.setState({ api_call_data_loading: true });
+                let url = "/api/v2/userprofile?action=myaccount";
+                let callback = (eg_this, resp) => {
+                    eg_this.setState({
+                        myprofile_data: resp.result.data.coi,
+                        api_call_data_loading: false
+                    });
+                }
+                egAPICall(url, callback, this);
             }
-            egAPICall(url, callback, this);
-        }
+        });
     }
 
     render() {
         return (
             <div className="row">
-                {this.state.api_call_data_loading ? <Loader /> : null}
                 <div className="col-12">
-                    <Modal show={this.state.show} fullscreen={true} onHide={() => this.toggleModal}>
+                    <Modal show={this.state.show} fullscreen={true}>
+                        {this.state.api_call_data_loading ? <Loader /> : null}
                         <Modal.Header className={styles.coi_modal_header} closeButton onClick={() => this.toggleModal()}>Course of Interest</Modal.Header>
                         <Modal.Body className={styles.modal_margin_bottom}>
                             {this.state.myprofile_data.map((data, idx) => {
