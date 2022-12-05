@@ -63,9 +63,9 @@ export class AddMoreExamsScreen2 extends Component {
     render() {
         return (
             <div className="row">
-                {this.state.api_call_data_loading ? <Loader /> : null}
                 <div className="col-12">
                     <Modal show={this.state.show_modal} fullscreen={true}>
+                        {this.state.api_call_data_loading ? <Loader /> : null}
                         <Modal.Header className="l1_modal_header"><MdArrowBackIosNew className="back_arrow_l1" onClick={() => this.toggleModal()}></MdArrowBackIosNew>{this.state.l0_name}</Modal.Header>
                         <Modal.Body className="l1_modal_body">
                             <Accordion>
