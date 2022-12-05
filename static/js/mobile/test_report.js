@@ -170,7 +170,7 @@
             // Hiding report button for clients
             let hide_report_portals = ['cevtest.com', 'passkarlo.com', 'elfacademia.com', 'solveinfinite.com', 'praxi.paramesthin.com']
 		    $scope.hideReportButton = hide_report_portals.includes(location.host) ? true : false;
-            $scope.hide_view_solution_section = location.host === 'skillio.online';
+            $scope.hide_view_solution_section = location.host === 'skillio.online' || $scope.cookie_for_iPhone;
             $scope.load = function() {
                 getVernacularTextContent(getLanguageCode());
                 if ($location.search().user) {
