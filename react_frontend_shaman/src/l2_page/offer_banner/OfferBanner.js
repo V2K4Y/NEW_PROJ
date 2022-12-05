@@ -66,7 +66,7 @@ export class OfferBanner extends Component {
                             );
                         })}
                     </Carousel>
-                    {this.state.cart_page_iframe_url ? <CartPage ref={this.ref_cart_page} cart_page_iframe_url={this.state.cart_page_iframe_url} /> : null}
+                    {this.state.cart_page_iframe_url ? <CartPage ref={this.ref_cart_page} cart_page_iframe_url={this.state.cart_page_iframe_url} refreshL2PageModal={this.props.refreshL2PageModal} /> : null}
                 </div>
             </div>
         )
