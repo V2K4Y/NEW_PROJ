@@ -271,6 +271,9 @@ export class L2Page extends Component {
                     // Enabling loader
                     this.setState({ api_call_data_loading: true });
 
+                    // Switch the tab to 0th position as user can be on other tab as well
+                    this.tabSwitch(0);
+
                     // API call of knowing App feature status which will update the features(articles, current affairs, daily news) UI(show and hide) according to availablity.
                     this.getAppFeatureStatus(this.state.l2_id);
 
@@ -369,7 +372,7 @@ export class L2Page extends Component {
                             <Header l2_name={this.state.l2_name} toggleL2Modal={(l2_id, l2_name) => { this.toggleModal(l2_id, l2_name, true) }} />
                             <Modal.Body className={styles.modal_body_padding}>
                                 <div ref={this.bottom_navigation_tabs[0]} className={styles.l2_padding}>
-                                    <OfferBanner offer_banner_data={this.state.offer_banner_data} refreshL2PageModal={() => { this.toggleModal(...this.getCOISavedInCookie(), true); this.tabSwitch(0); }} />
+                                    <OfferBanner offer_banner_data={this.state.offer_banner_data} refreshL2PageModal={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} />
                                     {this.state.app_features_data.ft_show_news_and_current_affairs === true ? <DailyNewsAndCurrentAffairs dn_data={this.state.dn_data} concatDailyNewsPageData={(page_no) => { this.concatDailyNewsPageData(page_no) }} ca_list_data={this.state.ca_list_data} concatNewCurrentAffairPageData={(page_no) => { this.concatNewCurrentAffairPageData(page_no) }} /> : null}
                                     <ProgessList l3_insight={this.state.l3_insight} tabSwitch={(idx_tab, l3_id) => { this.tabSwitch(idx_tab, l3_id) }} />
                                     <Quizzes refreshQuizzesData={() => { this.apiCallForQuizAndTests(this.state.l2_id) }} quiz_insight={this.state.quiz_insight} lang_data={this.state.lang_data} />
@@ -389,7 +392,7 @@ export class L2Page extends Component {
                                 <iframe src={this.state.test_url} title="iframe" style={{ display: "block", width: "100%", height: "100vh" }} ></iframe>
                             </Modal.Body>
                         </Modal>
-                        {this.state.cart_page_iframe_url ? <CartPage ref={this.ref_cart_page} cart_page_iframe_url={this.state.cart_page_iframe_url} refreshL2PageModal={() => { this.toggleModal(...this.getCOISavedInCookie(), true); this.tabSwitch(0); }} /> : null}
+                        {this.state.cart_page_iframe_url ? <CartPage ref={this.ref_cart_page} cart_page_iframe_url={this.state.cart_page_iframe_url} refreshL2PageModal={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} /> : null}
                     </div>
                 }
             </div>
