@@ -4,51 +4,44 @@ import { Modal, Accordion, Card } from 'react-bootstrap';
 import { egAPICall, BASE_URL } from '../Constant';
 import { Loader } from '../general_components/loader/Loader';
 import { MdArrowBackIosNew } from "react-icons/md";
-import L2Page from '../l2_page/L2Page';
 
 export class AddMoreExamsScreen2 extends Component {
     constructor(props) {
         super(props)
 
         this.state = {
-            l1_name: null,
+            l0_name: null,
             l1_ds_array: [],
             all_exams_data: [],
-            showModalL1: false,
+            show_modal: false,
             api_call_data_loading: false
         }
         this.ref_l2_page = createRef();
     }
 
-    toggleModal(l1_name = null, l1_data_get_url = null) {
-        this.setState({ showModalL1: !this.state.showModalL1 });
-
-        if (!this.state.show && l1_name !== null) {
-            this.setState({
-                api_call_data_loading: true,
-                l1_name: l1_name
-            });
-            let callback = (eg_this, resp) => {
-                eg_this.setState({
+    toggleModal(l0_name = null, l1_data_get_url = null) {
+        this.setState({ show_modal: !this.state.show_modal }, () => {
+            if (this.state.show_modal && l0_name !== null) {
+                this.setState({
                     api_call_data_loading: true,
-                    l1_ds_array: resp.result.data
+                    l0_name: l0_name
                 });
+                let callback = (eg_this, resp) => {
+                    eg_this.setState({
+                        api_call_data_loading: false,
+                        l1_ds_array: resp.result.data
+                    });
+                }
+                egAPICall(l1_data_get_url, callback, this);
             }
-            egAPICall(l1_data_get_url, callback, this);
-        }
-
+        });
     }
 
     async openl2page(l2_id, l2_name) {
-        // Update user's COI by sending the selection data to server
-        let opt_req_parameters = {
-            data: JSON.stringify({'coi': l2_id}),
-            method: 'POST'
-        }
-        let url = '/api/v2/get_update_coi?action=append_coi';
-        await egAPICall(url, null, null, opt_req_parameters);
-        // Open L2 page by passing the selection data
-        this.ref_l2_page.current.toggleModal(l2_id, l2_name);
+        // Open the L2 page using the common function
+        this.props.openL2PageCommonScreen1Screen2(l2_id, l2_name);
+        // Close the current modal
+        this.toggleModal();
     }
 
     getL2DetailsFromL1Id(l1_index) {
@@ -72,8 +65,8 @@ export class AddMoreExamsScreen2 extends Component {
             <div className="row">
                 {this.state.api_call_data_loading ? <Loader /> : null}
                 <div className="col-12">
-                    <Modal show={this.state.showModalL1} fullscreen={true} onHide={() => this.toggleModal}>
-                        <Modal.Header className="l1_modal_header"><MdArrowBackIosNew className="back_arrow_l1" onClick={() => this.toggleModal()}></MdArrowBackIosNew>{this.state.l1_name}</Modal.Header>
+                    <Modal show={this.state.show_modal} fullscreen={true}>
+                        <Modal.Header className="l1_modal_header"><MdArrowBackIosNew className="back_arrow_l1" onClick={() => this.toggleModal()}></MdArrowBackIosNew>{this.state.l0_name}</Modal.Header>
                         <Modal.Body className="l1_modal_body">
                             <Accordion>
                                 {this.state.l1_ds_array.map((data_l1, idx_l1) => {
@@ -107,7 +100,6 @@ export class AddMoreExamsScreen2 extends Component {
                             <button className="add_more_examsl0_button">Select an Exam category</button>
                         </div>
                     </Modal>
-                    <L2Page ref={this.ref_l2_page} preventautoload={true} />
                 </div>
             </div>
         )

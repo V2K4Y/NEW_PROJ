@@ -9,7 +9,7 @@ export class HeaderL2 extends Component {
         super(props)
         this.coi_ref = createRef();
     }
-    
+
     openCoiPage() {
         this.coi_ref.current.toggleModal();
     }
@@ -22,7 +22,7 @@ export class HeaderL2 extends Component {
                         <Sidebar pageWrapId={'page-wrap'} outerContainerId={'outer-container'} />
                         <div onClick={() => this.openCoiPage()} className={styles.l2_name}> {this.props.l2_name} <RiArrowDownSLine className={styles.down_arrow} ></RiArrowDownSLine> </div>
                     </div>
-                    <Coi ref={this.coi_ref}></Coi>
+                    <Coi ref={this.coi_ref} toggleL2Modal={this.props.toggleL2Modal}></Coi>
                 </div>
             </div>
         )
@@ -30,5 +30,3 @@ export class HeaderL2 extends Component {
 }
 
 export default HeaderL2
-
-
