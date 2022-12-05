@@ -265,8 +265,9 @@ export class L2Page extends Component {
             l2_name: l2_name
         }, () => {
             if (this.state.show_modal_l2_page) {
-                // Set the cookie with the passed data so that in subsequent opening state can be maintained and encoding l2_id and l2_name
-                document.cookie = `${this.eg_coi_cookie_name}=${btoa(JSON.stringify([l2_id, l2_name]))}`;
+                // Set the cookie with the passed data so that in subsequent opening state can be maintained and encoding l2_id and l2_name.
+                // Also we are setting an expiry date of cookie to be 1 year, because without expiry, the cookie becomes a session cookie.
+                document.cookie = `${this.eg_coi_cookie_name}=${btoa(JSON.stringify([l2_id, l2_name]))}; expires=${new Date(new Date().getTime() + 1000 * 60 * 60 * 24 * 365).toGMTString()}`;
                 this.setState({ is_eg_coi_set: true }, () => {
                     // Enabling loader
                     this.setState({ api_call_data_loading: true });

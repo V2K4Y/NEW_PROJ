@@ -109,8 +109,10 @@ export default class L2Sidebar extends Component {
     }
 
     logoutFunctionality() {
-        window.confirm("Do you really want to logout");
-        document.cookie = "eg_user= ; expires=Thu, 01 Jan 1970 00:00:00 UTC;";
+        const cookies_to_remove = ['eg_user', 'eg_coi'];
+        cookies_to_remove.map((cookie_name) => {
+            document.cookie = `${cookie_name}= ; expires=Thu, 01 Jan 1970 00:00:00 UTC;`;
+        });
         window.open(`${BASE_URL}/login?next=${IPHONE_HOME_URL}`, '_self');
     }
 
