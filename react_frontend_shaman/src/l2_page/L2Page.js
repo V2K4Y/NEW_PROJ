@@ -325,21 +325,27 @@ export class L2Page extends Component {
         });
     }
 
-    componentWillMount() {
+    getCOISavedInCookie() {
         function getCookie(key) {
             let key_value = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
             return key_value ? key_value[2].replace(/"/g, '') : null;
         }
+        let eg_coi_selection_data = getCookie(this.eg_coi_cookie_name);
+        if (eg_coi_selection_data !== null) {
+            eg_coi_selection_data = JSON.parse(atob(eg_coi_selection_data));
+        }
+        return eg_coi_selection_data;
+    }
 
+    componentWillMount() {
         if (!this.props.preventautoload) {
             // We have passed "toggleModal" as success callback which will only be called if the user is logged in. Otherwise user will be sent to login page.
             this.verifyLogIn(() => {
                 // Check if data of previous active L2 exists. Otherwise send the user to exam selection page
-                let eg_coi_selection_data = getCookie(this.eg_coi_cookie_name);
+                let eg_coi_selection_data = this.getCOISavedInCookie();
                 if (eg_coi_selection_data !== null) {
                     // Update state
                     this.setState({ is_eg_coi_set: true });
-                    eg_coi_selection_data = JSON.parse(atob(eg_coi_selection_data));
                     // Show the modal
                     this.toggleModal(eg_coi_selection_data[0], eg_coi_selection_data[1]);
                 } else {
@@ -363,7 +369,7 @@ export class L2Page extends Component {
                             <Header l2_name={this.state.l2_name} toggleL2Modal={(l2_id, l2_name) => { this.toggleModal(l2_id, l2_name, true) }} />
                             <Modal.Body className={styles.modal_body_padding}>
                                 <div ref={this.bottom_navigation_tabs[0]} className={styles.l2_padding}>
-                                    <OfferBanner offer_banner_data={this.state.offer_banner_data} />
+                                    <OfferBanner offer_banner_data={this.state.offer_banner_data} refreshL2PageModal={() => { this.toggleModal(...this.getCOISavedInCookie(), true); this.tabSwitch(0); }} />
                                     {this.state.app_features_data.ft_show_news_and_current_affairs === true ? <DailyNewsAndCurrentAffairs dn_data={this.state.dn_data} concatDailyNewsPageData={(page_no) => { this.concatDailyNewsPageData(page_no) }} ca_list_data={this.state.ca_list_data} concatNewCurrentAffairPageData={(page_no) => { this.concatNewCurrentAffairPageData(page_no) }} /> : null}
                                     <ProgessList l3_insight={this.state.l3_insight} tabSwitch={(idx_tab, l3_id) => { this.tabSwitch(idx_tab, l3_id) }} />
                                     <Quizzes refreshQuizzesData={() => { this.apiCallForQuizAndTests(this.state.l2_id) }} quiz_insight={this.state.quiz_insight} lang_data={this.state.lang_data} />
@@ -383,7 +389,7 @@ export class L2Page extends Component {
                                 <iframe src={this.state.test_url} title="iframe" style={{ display: "block", width: "100%", height: "100vh" }} ></iframe>
                             </Modal.Body>
                         </Modal>
-                        {this.state.cart_page_iframe_url ? <CartPage ref={this.ref_cart_page} cart_page_iframe_url={this.state.cart_page_iframe_url} /> : null}
+                        {this.state.cart_page_iframe_url ? <CartPage ref={this.ref_cart_page} cart_page_iframe_url={this.state.cart_page_iframe_url} refreshL2PageModal={() => { this.toggleModal(...this.getCOISavedInCookie(), true); this.tabSwitch(0); }} /> : null}
                     </div>
                 }
             </div>
