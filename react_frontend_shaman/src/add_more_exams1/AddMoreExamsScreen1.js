@@ -15,7 +15,7 @@ export class AddMoreExamsScreen1 extends Component {
         this.state = {
             all_exams_data: [],
             popular_exams_data: [],
-            showModal: false,
+            show_modal: false,
             api_call_data_loading: false
         }
         this.add_more_exam_page2_ref = createRef();
@@ -26,8 +26,8 @@ export class AddMoreExamsScreen1 extends Component {
     }
 
     toggleModal() {
-        this.setState({ showModal: !this.state.showModal }, () => {
-            if (this.state.showModal) {
+        this.setState({ show_modal: !this.state.show_modal }, () => {
+            if (this.state.show_modal) {
                 this.setState({ api_call_data_loading: true });
                 let url = "/api/v2/live_stats?p=homepage_popular_exams";
                 let callback = (eg_this, resp) => {
@@ -113,9 +113,9 @@ export class AddMoreExamsScreen1 extends Component {
     render() {
         return (
             <div className="row">
-                {this.state.api_call_data_loading ? <Loader /> : null}
                 <div className="col-12">
-                    <Modal show={this.state.showModal} fullscreen={true} onHide={() => this.toggleModal}>
+                    <Modal show={this.state.show_modal} fullscreen={true}>
+                        {this.state.api_call_data_loading ? <Loader /> : null}
                         {
                             this.props.hide_cross_from_header
                                 ? <Modal.Header className="add_more_exams_modal_header" onHide={() => this.toggleModal()}>Choose your exam</Modal.Header>
@@ -152,7 +152,7 @@ export class AddMoreExamsScreen1 extends Component {
                                                 <Card className="col-4 choose_popular_exam_cards" onClick={() => this.openAddMoreExamsPage2(data.name, data.url)} key={`all_exams${idx}`}>
                                                     <div className="choose_exam_cards_content" >
                                                         <div className="choose_all_exam_cards_img_container">
-                                                            <img className="choose_all_exam_cards_img" loading='lazy' src={`${BASE_URL}/${data.image_url}`} alt='img'></img>
+                                                            <img className="choose_all_exam_cards_img" loading='lazy' src={`${BASE_URL}${data.image_url}`} alt='img'></img>
                                                         </div>
                                                         <div className="choose_popular_cards_exam_name">{data.name}</div>
                                                     </div>
