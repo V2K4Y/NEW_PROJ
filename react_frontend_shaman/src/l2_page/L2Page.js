@@ -258,59 +258,66 @@ export class L2Page extends Component {
         this.setState({ show_modal_start_test: !this.state.show_modal_start_test });
     }
 
-    toggleModal(l2_id = 907, l2_name = "Axis Bank CSO") {
+    toggleModal(l2_id = 907, l2_name = "Axis Bank CSO", preserve_modal_show_state = false) {
         this.setState({
-            show_modal_l2_page: !this.state.show_modal_l2_page,
+            show_modal_l2_page: preserve_modal_show_state ? this.state.show_modal_l2_page : !this.state.show_modal_l2_page,
             l2_id: l2_id,
             l2_name: l2_name
         }, () => {
             if (this.state.show_modal_l2_page) {
                 // Set the cookie with the passed data so that in subsequent opening state can be maintained and encoding l2_id and l2_name
                 document.cookie = `${this.eg_coi_cookie_name}=${btoa(JSON.stringify([l2_id, l2_name]))}`;
+                this.setState({ is_eg_coi_set: true }, () => {
+                    // Enabling loader
+                    this.setState({ api_call_data_loading: true });
 
-                // Enabling loader
-                this.setState({ api_call_data_loading: true });
+                    // API call of knowing App feature status which will update the features(articles, current affairs, daily news) UI(show and hide) according to availablity.
+                    this.getAppFeatureStatus(this.state.l2_id);
 
-                // API call of knowing App feature status which will update the features(articles, current affairs, daily news) UI(show and hide) according to availablity.
-                this.getAppFeatureStatus(this.state.l2_id);
+                    // API call Tests and Quizzes
+                    this.apiCallForQuizAndTests(this.state.l2_id);
 
-                // API call Tests and Quizzes
-                this.apiCallForQuizAndTests(this.state.l2_id);
+                    // API call offer banner data
+                    this.getOfferBannerData(this.state.l2_id);
 
-                // API call offer banner data
-                this.getOfferBannerData(this.state.l2_id);
-
-                // Add the event listener to iframe
-                let event_method = this.test_page_iframe_component.current.addEventListener ? "addEventListener" : "attachEvent";
-                let eventer = this.test_page_iframe_component.current[event_method];
-                let message_event = event_method === "attachEvent" ? "onmessage" : "message";
-                eventer(message_event, (e) => {
-                    if (e.data.if_action === 'test_start_link_clicked') {
-                        this.startTestToggleModal();
-                        this.setState({
-                            hide_test_report_page_header: true,
-                            test_url: e.data.if_data,
-                            start_test_data_loading: true
-                        });
-                    } else if (e.data.if_action === 'test_start_link_page_loaded') {
-                        // There is a reason why we are calling it "test_start_link_page_loaded" instead of "test_application_loaded".
-                        // Its because clicking on start test link, a user can land on multiple pages depending on the sites configuration.
-                        this.setState({ start_test_data_loading: false });
-                    } else if (e.data.if_action === 'test_submitted_proceed_to_report') {
-                        this.setState({ start_test_data_loading: true });
-                    } else if (e.data.if_action === 'test_report_page_loaded') {
-                        this.setState({
-                            start_test_data_loading: false,
-                            hide_test_report_page_header: false
-                        });
-                    } else if (e.data.if_action === 'test_exit') {
-                        this.startTestToggleModal();
-                    } else if (e.data.if_action === 'page_loaded') {
-                        this.setState({ api_call_data_loading: false });
-                    } else if (e.data.if_action === 'checkout_button_clicked') {
-                        // Update the state "cart_page_iframe_url". This will also result in opening the cart page modal.
-                        this.setState({ cart_page_iframe_url: BASE_URL + e.data.if_data }, () => {
-                            this.ref_cart_page.current.cartPageToggleModal();
+                    /*
+                    Add the event listener to iframe when modal is being opened for the first time.
+                    We validate whether the modal is being opened for the first time using "preserve_modal_show_state".
+                    It was the created to solve the problem of updating an already opened L2 modal with newly choosen L2 course of interest.
+                    */
+                    if (!preserve_modal_show_state) {
+                        let event_method = this.test_page_iframe_component.current.addEventListener ? "addEventListener" : "attachEvent";
+                        let eventer = this.test_page_iframe_component.current[event_method];
+                        let message_event = event_method === "attachEvent" ? "onmessage" : "message";
+                        eventer(message_event, (e) => {
+                            if (e.data.if_action === 'test_start_link_clicked') {
+                                this.startTestToggleModal();
+                                this.setState({
+                                    hide_test_report_page_header: true,
+                                    test_url: e.data.if_data,
+                                    start_test_data_loading: true
+                                });
+                            } else if (e.data.if_action === 'test_start_link_page_loaded') {
+                                // There is a reason why we are calling it "test_start_link_page_loaded" instead of "test_application_loaded".
+                                // Its because clicking on start test link, a user can land on multiple pages depending on the sites configuration.
+                                this.setState({ start_test_data_loading: false });
+                            } else if (e.data.if_action === 'test_submitted_proceed_to_report') {
+                                this.setState({ start_test_data_loading: true });
+                            } else if (e.data.if_action === 'test_report_page_loaded') {
+                                this.setState({
+                                    start_test_data_loading: false,
+                                    hide_test_report_page_header: false
+                                });
+                            } else if (e.data.if_action === 'test_exit') {
+                                this.startTestToggleModal();
+                            } else if (e.data.if_action === 'page_loaded') {
+                                this.setState({ api_call_data_loading: false });
+                            } else if (e.data.if_action === 'checkout_button_clicked') {
+                                // Update the state "cart_page_iframe_url". This will also result in opening the cart page modal.
+                                this.setState({ cart_page_iframe_url: BASE_URL + e.data.if_data }, () => {
+                                    this.ref_cart_page.current.cartPageToggleModal();
+                                });
+                            }
                         });
                     }
                 });
@@ -349,11 +356,11 @@ export class L2Page extends Component {
         return (
             <div className="container-fluid">
                 {!this.state.is_eg_coi_set
-                    ? <AddMoreExamsScreen1 ref={this.ref_add_more_exam_page1} hide_cross_from_header={true} />
+                    ? <AddMoreExamsScreen1 ref={this.ref_add_more_exam_page1} toggleL2Modal={(l2_id, l2_name) => { this.toggleModal(l2_id, l2_name, false) }} hide_cross_from_header={true} />
                     : <div>
                         <Modal show={this.state.show_modal_l2_page} fullscreen={true}>
                             {this.state.api_call_data_loading ? <Loader /> : null}
-                            <Header l2_name={this.state.l2_name} />
+                            <Header l2_name={this.state.l2_name} toggleL2Modal={(l2_id, l2_name) => { this.toggleModal(l2_id, l2_name, true) }} />
                             <Modal.Body className={styles.modal_body_padding}>
                                 <div ref={this.bottom_navigation_tabs[0]} className={styles.l2_padding}>
                                     <OfferBanner offer_banner_data={this.state.offer_banner_data} />

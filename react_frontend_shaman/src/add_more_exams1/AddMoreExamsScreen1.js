@@ -6,7 +6,6 @@ import { egAPICall, BASE_URL } from '../Constant';
 import { Loader } from '../general_components/loader/Loader';
 import { RiCheckboxCircleFill } from "react-icons/ri";
 import AddMoreExamsScreen2 from '../add_more_exams2/AddMoreExamsScreen2';
-import L2Page from '../l2_page/L2Page';
 
 export class AddMoreExamsScreen1 extends Component {
     constructor(props) {
@@ -20,11 +19,10 @@ export class AddMoreExamsScreen1 extends Component {
             api_call_data_loading: false
         }
         this.add_more_exam_page2_ref = createRef();
-        this.ref_l2_page = createRef();
     }
 
-    openAddMoreExamsPage2(l1_name, l1_data_url, l2_data_url) {
-        this.add_more_exam_page2_ref.current.toggleModal(l1_name, l1_data_url, l2_data_url);
+    openAddMoreExamsPage2(l0_name, l1_data_get_url) {
+        this.add_more_exam_page2_ref.current.toggleModal(l0_name, l1_data_get_url);
     }
 
     toggleModal() {
@@ -50,13 +48,13 @@ export class AddMoreExamsScreen1 extends Component {
         });
     }
 
-    togglePopularAllExamSelection = (is_popular_exam_tab) => {
+    togglePopularAllExamTab = (is_popular_exam_tab) => {
         if (is_popular_exam_tab) {
             $('.show_all_exam_category').css('display', 'none');        // Hide the tab for all exams
             $('.show_popular_exams').css('display', 'block');           // Show the tab for popular exams
             $('.all_exam_category_button').css('display', 'none');      // Hide the bottom button relevant to all exam tab
             // Update the text of bottom button and make it visible. Text needs to be set as it changes with selection.
-            $('#select_exam').text('Select an exam').css({ "background-color": "#fff", "color": "black", "border": "1px solid black", "display": "block"});
+            $('#select_exam').text('Select an exam').css({ "background-color": "#fff", "color": "black", "border": "1px solid black", "display": "block" });
             // Add decoration on selected tab and remove from unselected
             $('.show_popular_exams_heading').addClass('heading_active');
             $('.show_all_exam_category_heading').removeClass('heading_active');
@@ -87,19 +85,29 @@ export class AddMoreExamsScreen1 extends Component {
         this.last_selected_popular_card_index = card_idx;
     };
 
-    async openl2page() {
-        // Get seelected L2 name and ID
-        let l2_id = parseInt(this.state.popular_exams_data[this.last_selected_popular_card_index].url.split('/')[2]);
-        let l2_name = this.state.popular_exams_data[this.last_selected_popular_card_index].name;
+    openL2PageCommonScreen1Screen2(l2_id, l2_name) {
         // Update user's COI by sending the selection data to server
         let opt_req_parameters = {
-            data: JSON.stringify({'coi': l2_id}),
+            data: JSON.stringify({ 'coi': l2_id }),
             method: 'POST'
         }
         let url = '/api/v2/get_update_coi?action=append_coi';
-        await egAPICall(url, null, null, opt_req_parameters);
-        // Open L2 page by passing the selection data
-        this.ref_l2_page.current.toggleModal(l2_id, l2_name);
+        egAPICall(url, null, null, opt_req_parameters);
+        // Open L2 page by passing the selected data, close the current modal and also close the COI modal if it was opened.
+        // Normally COI modal will not be opened for cases, when app is opened for the first time, which is why we conditionally check as well.
+        this.props.toggleL2Modal(l2_id, l2_name);
+        this.toggleModal();
+        if (this.props.toggleCoiModal) {
+            this.props.toggleCoiModal();
+        }
+    }
+
+    async openL2Page() {
+        // Get selected L2 name and ID
+        let l2_id = parseInt(this.state.popular_exams_data[this.last_selected_popular_card_index].url.split('/')[2]);
+        let l2_name = this.state.popular_exams_data[this.last_selected_popular_card_index].name;
+        // Open the L2 page
+        this.openL2PageCommonScreen1Screen2(l2_id, l2_name);
     }
 
     render() {
@@ -116,8 +124,8 @@ export class AddMoreExamsScreen1 extends Component {
                         <Modal.Body>
                             <div className="text-center">
                                 <div className="row">
-                                    <div className="col-6 mb-3 show_popular_exams_heading heading_active" onClick={() => this.togglePopularAllExamSelection(true)}>Popular exams</div>
-                                    <div className="col-6 mb-3 show_all_exam_category_heading" onClick={() => this.togglePopularAllExamSelection(false)}>All Exam category</div>
+                                    <div className="col-6 mb-3 show_popular_exams_heading heading_active" onClick={() => this.togglePopularAllExamTab(true)}>Popular exams</div>
+                                    <div className="col-6 mb-3 show_all_exam_category_heading" onClick={() => this.togglePopularAllExamTab(false)}>All Exam category</div>
                                     <div className="choose_exams_nav_bottom_line mb-3"></div>
                                 </div>
                                 <div className="show_popular_exams" style={{ display: "block" }}>
@@ -156,14 +164,13 @@ export class AddMoreExamsScreen1 extends Component {
                             </div>
                         </Modal.Body>
                         <div className="add_more_exams_button_bottom_nav" >
-                            <button className="add_more_examsl0_button" onClick={() => this.openl2page()} id="select_exam" style={{ display: "block" }} >Select an Exam</button>
+                            <button className="add_more_examsl0_button" onClick={() => this.openL2Page()} id="select_exam" style={{ display: "block" }} >Select an Exam</button>
                         </div>
                         <div className="add_more_exams_button_bottom_nav all_exam_category_button" style={{ display: "none" }}>
                             <button className="add_more_examsl0_button" >Select an Exam Category</button>
                         </div>
                     </Modal>
-                    <AddMoreExamsScreen2 ref={this.add_more_exam_page2_ref}></AddMoreExamsScreen2>
-                    <L2Page ref={this.ref_l2_page} preventautoload={true} />
+                    <AddMoreExamsScreen2 ref={this.add_more_exam_page2_ref} openL2PageCommonScreen1Screen2={(l2_id, l2_name) => { this.openL2PageCommonScreen1Screen2(l2_id, l2_name) }}></AddMoreExamsScreen2>
                 </div>
             </div>
         )
@@ -171,5 +178,3 @@ export class AddMoreExamsScreen1 extends Component {
 }
 
 export default AddMoreExamsScreen1
-
-
