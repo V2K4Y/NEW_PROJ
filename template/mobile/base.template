@@ -955,6 +955,14 @@
             if (event_success) {
                 getUserProfileData().done(function(response){
                     if (response.status) {
+                        if (getCookieValueByName("pextn") !== null) {
+                            // Control here implies iphone cases and parent event handler will take care of the rest. Hence returning control.
+                            let msg_parent = {
+                                'if_action': 'login_success'
+                            }
+                            parent.postMessage(msg_parent, "*");
+                            return;
+                        }
                         try {
                             Moengage.add_user_name(response.result.data.name);
                             Moengage.add_email(response.result.data.email);

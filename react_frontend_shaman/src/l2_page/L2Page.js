@@ -42,9 +42,11 @@ export default class L2Page extends Component {
             // "show" states of modals
             show_modal_l2_page: false,
             show_modal_test_app: false,
+            show_modal_login: false,
             // Loader visibility state of each modal
             show_loader_l2_page_modal: false,
             show_loader_test_app_modal: false,
+            show_loader_login: false,
         }
         this.last_active_tab = 0;
         this.eg_coi_cookie_name = "eg_coi";
@@ -61,9 +63,11 @@ export default class L2Page extends Component {
         // Refs of iframes in modals in order to update their URLs and attach event listeners
         this.ref_test_page_iframe = createRef();
         this.ref_test_app_iframe = createRef();
+        this.ref_login_iframe = createRef();
         // Refs of modals to detect if they are on top so that events coming from iframes can be rejected conditionally
         this.ref_l2_modal = createRef();
         this.ref_test_app_modal = createRef();
+        this.ref_login_modal = createRef();
     }
 
     updateTestTabIframeUrl(l3_id = null) {
@@ -102,13 +106,42 @@ export default class L2Page extends Component {
         }
     }
 
+    toggleLoginModal(logged_in_callback) {
+        this.setState({
+            show_modal_login: !this.state.show_modal_login,
+        }, () => {
+            if (this.state.show_modal_login) {
+                // Show loader as the modal is opened
+                this.setState({ show_loader_login: true });
+                // Add event listener to iframe
+                let event_method = this.ref_login_iframe.current.addEventListener ? "addEventListener" : "attachEvent";
+                let eventer = this.ref_login_iframe.current[event_method];
+                let message_event = event_method === "attachEvent" ? "onmessage" : "message";
+                eventer(message_event, (e) => {
+                    // Listen to events only when its the top modal to prevent any side-effects
+                    if (!this.ref_login_modal.current.isTopModal()) {
+                        return;
+                    }
+                    if (['login_page_loaded', 'signup_page_loaded'].includes(e.data.if_action)) {
+                        this.setState({ show_loader_login: false });
+                    } else if (['goto_login_page', 'goto_signup_page'].includes(e.data.if_action)) {
+                        this.setState({ show_loader_login: true });
+                    } else if (e.data.if_action === 'login_success') {
+                        this.toggleLoginModal();
+                        logged_in_callback();
+                    }
+                });
+            }
+        });
+    }
+
     verifyLogIn(logged_in_callback) {
         let url = "/api/v2/userprofile?action=myaccount";
         egAPICall(url, null).always((_, __, xhr) => {
             let logged_in = !xhr.getResponseHeader("content-type").includes("text/html");
             //If user is not logged in redirect to login page
             if (logged_in === false) {
-                window.open(`${BASE_URL}/login?pextn=1&?next=${IPHONE_HOME_URL}`, '_self');
+                this.toggleLoginModal(logged_in_callback);
             } else {
                 logged_in_callback();
             }
@@ -426,6 +459,12 @@ export default class L2Page extends Component {
                         {this.state.iframe_url_cart_page ? <CartPage ref={this.ref_cart_page} iframe_url_cart_page={this.state.iframe_url_cart_page} refreshL2PageModal={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} /> : null}
                     </div>
                 }
+                <Modal ref={this.ref_login_modal} show={this.state.show_modal_login} fullscreen={true}>
+                    {this.state.show_loader_login ? <Loader /> : null}
+                    <Modal.Body style={{ padding: "0" }}>
+                        <iframe ref={this.ref_login_iframe} src={`${BASE_URL}/login?pextn=1&?next=${IPHONE_HOME_URL}`} title="iframe" style={{ display: "block", width: "100%", height: "100vh" }} ></iframe>
+                    </Modal.Body>
+                </Modal>
             </div>
         )
     }

@@ -21,6 +21,17 @@
             }
             delete_cookie('gram_hatt_special_user');
             setHeadingsText();
+            // iPhone related dependency
+            function getCookie(key) {
+                let keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
+                return keyValue ? keyValue[2].replace(/"/g, '') : null;
+            }
+            $scope.cookie_for_iPhone = getCookie("pextn");
+            if ($scope.cookie_for_iPhone !== null) {
+                $scope.cookie_for_iPhone = true;
+            } else {
+                $scope.cookie_for_iPhone = false;
+            }
         }
         // function to decode and get query argument in url based on key, if present
         function getUrlArgument(arg) {
@@ -162,6 +173,14 @@
             return url;
         }
 
+        $scope.signupIphone = function () {
+            let msg_parent = {
+                'if_action': 'goto_signup_page'
+            }
+            parent.postMessage(msg_parent, "*");
+            window.location = $scope.createSignup();
+        }
+
         $scope.togglePass = false;
         $scope.togglePassword = function () {
             $scope.togglePass = !$scope.togglePass;
@@ -235,6 +254,12 @@
 				} else {
                     $('#heading_1').html($scope.vernacularStaticTextContent['lg_heading']);
                     $('#heading_2').html($scope.vernacularStaticTextContent['lg_text']);
+                }
+                if ($scope.cookie_for_iPhone !== null) {
+                    let msg_parent = {
+                        'if_action': 'login_page_loaded'
+                    }
+                    parent.postMessage(msg_parent, "*");
                 }
             });
         }
