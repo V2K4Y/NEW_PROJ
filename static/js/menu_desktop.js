@@ -219,6 +219,7 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
         $scope.errorMsg = "";
         $scope.packageId = "";
         $scope.successCoupon = "";
+        $scope.dropdown_menu_data = null;
         $scope.btnStatus = true;
         $scope.selectedPack = [];
         $scope.showCouponData = [];
@@ -614,8 +615,8 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
                 if (data.status) {
                     let json_menu_url = data.result.data.exam_menu_url;
                     $http.get(json_menu_url).then(function(response) {
-                        let html = generateHTMLforMenu(response.data);
-                        $('.TsH_rgtMenu_link').prepend(html);
+                        $scope.dropdown_menu_data = response.data;
+                        $('.TsH_rgtMenu_link').prepend(generateHTMLforMenu());
                         initilizeMenuHoverJs();
                     },
                     function(error) {
@@ -628,15 +629,8 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
             });
         }
 
-        function generateHTMLforMenu(exam_data) {
-            let custom_header_class = '';
-            if ($('#Tst_Fixed_navbar').css("background-color") !== 'rgb(255, 255, 255)'){
-                custom_header_class = 'custom_header'
-            }
-            let html = '',
-                main_menu_html = '',
-                sub_menu_html = '',
-                l0_count = 0;
+        function generateHTMLforSubMenu(exam_data) {
+            let html = "", main_menu_html = '', sub_menu_html = '', l0_count = 0;
             if (Object.entries(exam_data).length > 0) {
                 for (let [_, l0_exam] of Object.entries(exam_data)) {
                     l0_count += 1;
@@ -673,27 +667,35 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
                 }
 
                 html = `
-                    <li class="dropdown menu-large">
-                        <a class="dropdown-toggle exam-head ${custom_header_class}"data-toggle="dropdown">  ${['ekagratapathshala.co.in'].includes(window.location.host) ? 'Courses' : 'Exams' }
-                            <span style="padding-left: 5px;">
-                                <i class="fa fa-chevron-right fa-rotate-90" aria-hidden="true" style="font-size: 10px;"></i>
-                            </span>
-                        </a>
-                        <ul class="dropdown-menu megamenu row menu-drop" style="overflow:hidden;">
-                            <li class="col-xs-3 col-3 menu_lo_list">
-                                <ul>
-                                    ${main_menu_html}
-                                </ul>
+                    <ul class="dropdown-menu megamenu row menu-drop" style="overflow:hidden;">
+                        <li class="col-xs-3 col-3 menu_lo_list">
+                            <ul>
+                                ${main_menu_html}
+                            </ul>
+                        </li>
+                        <div class="col-xs-9 col-9 child_exam_div">
+                            <li class="child_exams">
+                                ${sub_menu_html}
                             </li>
-                            <div class="col-xs-9 col-9 child_exam_div">
-                                <li class="child_exams">
-                                    ${sub_menu_html}
-                                </li>
-                            </div>
-                        </ul>
-                    </li>
-                `;
+                        </div>
+                    </ul>`;
             }
+            return html;
+        }
+
+        function generateHTMLforMenu() {
+            let custom_header_class = '';
+            if ($('#Tst_Fixed_navbar').css("background-color") !== 'rgb(255, 255, 255)'){
+                custom_header_class = 'custom_header';
+            }
+            let html = `
+                <li class="dropdown menu-large">
+                    <a class="dropdown-toggle exam-head ${custom_header_class}"data-toggle="dropdown">  ${['ekagratapathshala.co.in'].includes(window.location.host) ? 'Courses' : 'Exams' }
+                        <span style="padding-left: 5px;">
+                            <i class="fa fa-chevron-right fa-rotate-90" aria-hidden="true" style="font-size: 10px;"></i>
+                        </span>
+                    </a>
+                </li>`;
             return html;
         }
 
@@ -727,25 +729,25 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
         }
 
         function initilizeMenuHoverJs() {
-            let count = 0;
             $(".dropdown").hover(function() {
-                $('.dropdown-menu', this).stop().fadeIn("fast");
-                if (count === 0){
+                if ($('.dropdown-menu').length === 0) {
+                    let html = generateHTMLforSubMenu($scope.dropdown_menu_data);
+                    $('.menu-large').append(html);
                     $('.div1').show();
                     $('.main-li:first').addClass('menu_selected');
+                    $('.showSingle').hover(function() {
+                        $('.main-li').removeClass('menu_selected');
+                        $(this).parent().addClass('menu_selected');
+                        $('.targetDiv').hide();
+                        $('.div'+($(this).parent().index()+1)).show();
+                    });
                 }
-                count = count + 1
+                $('.dropdown-menu', this).stop().fadeIn("fast");
             },
             function() {
                 $('.dropdown-menu', this).stop().fadeOut("fast");
             });
 
-            $('.showSingle').hover(function() {
-                $('.main-li').removeClass('menu_selected');
-                $(this).parent().addClass('menu_selected');
-                $('.targetDiv').hide();
-                $('.div'+($(this).parent().index()+1)).show();
-            });
         }
     }]);
 })();
