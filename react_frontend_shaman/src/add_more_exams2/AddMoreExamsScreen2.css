@@ -82,7 +82,8 @@
 }
 
 .l2_data_cards_img_container {
-    border: solid 0.5px rgb(12, 12, 12);
+    padding: 2% 2% !important;
+    border: solid 0.5px rgb(224, 20, 20);
     border-radius: 5px;
 }
 
