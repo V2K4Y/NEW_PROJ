@@ -141,14 +141,14 @@
   margin: 0 0 10px 0;
   border-radius: 4px;
 }
-.tsMt_examLeft_p, .tsMt_examRight_p {
+.tsMt_examLeft_p, .tsMt_examRight_p, .tsMt_orderPriceRight_p {
   display: inline-block;
   vertical-align: middle;
 }
 .tsMt_examLeft_p {
   width: 74%;
 }
-.tsMt_examRight_p {
+.tsMt_examRight_p, .tsMt_orderPriceRight_p {
   width: 24%;
   padding-left: 10px;
 }
@@ -1215,7 +1215,7 @@ margin: 0 0 10px 0;
   .tsMt_examLeft_p {
     width: 71%;
   }
-  .tsMt_examRight_p {
+  .tsMt_examRight_p, .tsMt_orderPriceRight_p {
     width: 27%;
     padding-left: 4px;
   }

@@ -594,14 +594,14 @@ class GenericHandler(BaseHandler):
                 # The query is written with much extra "WHERE" arguments than just "ID" because it serves as
                 # an extra security measure from exploits happening by API
                 q = '''
-                    SELECT SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.host_join_time, SLC.lecture_name, SLC.host_explicitly_ended_meeting, ZAP.zoom_jwt_api_key, ZAP.zoom_jwt_api_secret
+                    SELECT SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.host_join_time, SLC.lecture_name, SLC.host_explicitly_ended_meeting, SLC.is_free, ZAP.zoom_jwt_api_key, ZAP.zoom_jwt_api_secret, LCC.ID AS live_class_course_id, PT.user_id AS user_purchased_live_class
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
-                    LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID
+                    LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $1
                     INNER JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.ID = SLC.zoom_account_id
-                    WHERE SLC.ID = $1;
+                    WHERE SLC.ID = $2;
                     ''' % self.eg_hosttable_prefix
-                db_result_data = await connection.fetchrow(q, live_class_schedule_id)
+                db_result_data = await connection.fetchrow(q, self.current_user, live_class_schedule_id)
             if db_result_data is None:
                 return self.write_api_response("", False, "Invalid schedule data")
             else:
@@ -612,11 +612,14 @@ class GenericHandler(BaseHandler):
                 else:
                     if self.x_device_auth_mech == 'header_based':
                         # Control here implies that request came from android app
-                        response_ds = {
-                            'meeting_id': db_result_data['zoom_meeting_id'],
-                            'meeting_password': db_result_data['zoom_meeting_password']
-                        }
-                        return self.write_api_response(response_ds)
+                        if db_result_data['user_purchased_live_class'] or db_result_data["is_free"]:
+                            response_ds = {
+                                'meeting_id': db_result_data['zoom_meeting_id'],
+                                'meeting_password': db_result_data['zoom_meeting_password']
+                            }
+                            return self.write_api_response(response_ds)
+                        else:
+                            return self.write_api_response("", False, "", db_result_data['live_class_course_id'])
                     else:
                         # Control here implies that request came from browser
                         def getSignature(api_key, api_secret, meeting_id, role):
