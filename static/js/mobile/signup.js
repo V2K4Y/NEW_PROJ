@@ -57,6 +57,17 @@
 			delete_cookie('gram_hatt_special_user');
 			showReferAndEarn();
 			setHeadingsText();
+			// iPhone related dependency
+			function getCookie(key) {
+				let keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
+				return keyValue ? keyValue[2].replace(/"/g, '') : null;
+			}
+			$scope.cookie_for_iPhone = getCookie("pextn");
+			if ($scope.cookie_for_iPhone !== null) {
+				$scope.cookie_for_iPhone = true;
+			} else {
+				$scope.cookie_for_iPhone = false;
+			}
 		}
 
 		$scope.get_states_cities_districts = function (arg) {
@@ -581,6 +592,14 @@
             return url;
 		}
 
+		$scope.loginIphone = function () {
+            let msg_parent = {
+                'if_action': 'goto_login_page'
+            }
+            parent.postMessage(msg_parent, "*");
+            window.location = $scope.createLogin();
+        }
+
 		// Get text data for different languages from json file to use on page
 		function getVernacularTextContent(lang_code) {
 			var json_file_path= 'static/json/final_static_text_json/sign_up_'+lang_code+'.json'
@@ -635,6 +654,12 @@
 				} else {
                     $('#heading_1').html($scope.vernacularStaticTextContent['hello']);
 					$('#heading_2').html($scope.vernacularStaticTextContent['fill_details']);
+				}
+				if ($scope.cookie_for_iPhone !== null) {
+					let msg_parent = {
+						'if_action': 'signup_page_loaded'
+					}
+					parent.postMessage(msg_parent, "*");
 				}
 			});
 		}
