@@ -15,16 +15,24 @@ export default class L2Sidebar extends Component {
 
         this.state = {
             myprofile_data: [],
-            show_modal_sidebar: false,
-            show_modal_result: false,
-            sidebar_iframe_url: "",
-            show_result_iframe_url: "",
             sidebar_header_heading: "",
             hide_report_modal_header: false,
+            // Iframe URLs
+            iframe_url_sidebar: null,
+            iframe_url_show_result: null,
+            // "show" states of modals
+            show_modal_sidebar: false,
+            show_modal_result: false,
+            // Loader visibility state of each modal
             show_loader_sidebar_modal: false,
             show_loader_result_modal: false
         }
-        this.sidebar_iframe_component = createRef();
+        // Refs of modals to detect if they are on top so that events coming from iframes can be rejected conditionally
+        this.ref_sidebar_modal = createRef();
+        this.ref_result_modal = createRef();
+        // Refs of iframes in modals in order to update their URLs and attach event listeners
+        this.ref_sidebar_iframe = createRef();
+        this.ref_result_iframe = createRef();
     }
 
     componentWillMount() {
@@ -46,55 +54,34 @@ export default class L2Sidebar extends Component {
         } else if (heading_name === "Order History") {
             url += `/my_profile?bottom_tab_class_identifier=TSfbLink_Mpackages&open_activity_argument=package_info&bottom_nav_ng_click_handler=getUserTransactions`;
         }
-
-        // Update the state "sidebar_iframe_url"
+        // Update the state "iframe_url_sidebar"
         this.setState({
-            sidebar_iframe_url: url,
+            iframe_url_sidebar: url,
             sidebar_header_heading: heading_name
         });
-
         // Open the modal
         this.sidebarToggleModal();
     }
 
     showResultsToggleModal() {
-        this.setState({ show_modal_result: !this.state.show_modal_result });
-    }
-
-    sidebarToggleModal() {
-        this.setState({
-            show_modal_sidebar: !this.state.show_modal_sidebar,
-        }, () => {
-            if (this.state.show_modal_sidebar) {
+        this.setState({ show_modal_result: !this.state.show_modal_result }, () => {
+            if (this.state.show_modal_result) {
                 // Show loader as the modal is opened
-                this.setState({ show_loader_sidebar_modal: true });
+                this.setState({ show_loader_result_modal: true });
                 // Add the event listener to iframe
-                let event_method = this.sidebar_iframe_component.current.addEventListener ? "addEventListener" : "attachEvent";
-                let eventer = this.sidebar_iframe_component.current[event_method];
+                let event_method = this.ref_result_iframe.current.addEventListener ? "addEventListener" : "attachEvent";
+                let eventer = this.ref_result_iframe.current[event_method];
                 let message_event = event_method === "attachEvent" ? "onmessage" : "message";
                 eventer(message_event, (e) => {
-                    if (e.data.if_action === 'user_profile_page_loaded') {
-                        this.setState({ show_loader_sidebar_modal: false });
-                    } else if (e.data.if_action === 'show_test_or_quiz_result') {
-                        this.showResultsToggleModal();
-                        let url = e.data.if_data;
-                        // For quiz, the URL doesn't have backslash at the beginning. Hence optionally fixing it.
-                        if (url[0] !== '/') { url = '/' + url };
-                        this.setState({
-                            show_result_iframe_url: BASE_URL + url,
-                            show_loader_result_modal: true
-                        });
-                    } else if (['test_report_page_loaded', 'quiz_report_page_loaded'].includes(e.data.if_action)) {
+                    // Listen to events only when its the top modal to prevent any side-effects
+                    if (!this.ref_result_modal.current.isTopModal()) {
+                        return;
+                    }
+                    // Event based actions
+                    if (['test_report_page_loaded', 'quiz_report_page_loaded'].includes(e.data.if_action)) {
                         this.setState({
                             hide_report_modal_header: false,
                             show_loader_result_modal: false
-                        });
-                    } else if (e.data.if_action === 'reattempt_test') {
-                        this.showResultsToggleModal();
-                        this.setState({
-                            show_result_iframe_url: BASE_URL + e.data.if_data,
-                            show_loader_result_modal: true,
-                            hide_report_modal_header: true
                         });
                     } else if (e.data.if_action === 'test_start_link_page_loaded') {
                         this.setState({ show_loader_result_modal: false });
@@ -108,11 +95,50 @@ export default class L2Sidebar extends Component {
         });
     }
 
+    sidebarToggleModal() {
+        this.setState({
+            show_modal_sidebar: !this.state.show_modal_sidebar,
+        }, () => {
+            if (this.state.show_modal_sidebar) {
+                // Show loader as the modal is opened
+                this.setState({ show_loader_sidebar_modal: true });
+                // Add the event listener to iframe
+                let event_method = this.ref_sidebar_iframe.current.addEventListener ? "addEventListener" : "attachEvent";
+                let eventer = this.ref_sidebar_iframe.current[event_method];
+                let message_event = event_method === "attachEvent" ? "onmessage" : "message";
+                eventer(message_event, (e) => {
+                    // Listen to events only when its the top modal to prevent any side-effects
+                    if (!this.ref_sidebar_modal.current.isTopModal()) {
+                        return;
+                    }
+                    // Event based actions
+                    if (e.data.if_action === 'user_profile_page_loaded') {
+                        this.setState({ show_loader_sidebar_modal: false });
+                    } else if (e.data.if_action === 'show_test_or_quiz_result') {
+                        this.showResultsToggleModal();
+                        let url = e.data.if_data;
+                        // For quiz, the URL doesn't have backslash at the beginning. Hence optionally fixing it.
+                        if (url[0] !== '/') { url = '/' + url };
+                        this.setState({
+                            iframe_url_show_result: BASE_URL + url
+                        });
+                    } else if (e.data.if_action === 'reattempt_test') {
+                        this.showResultsToggleModal();
+                        this.setState({
+                            iframe_url_show_result: BASE_URL + e.data.if_data,
+                            hide_report_modal_header: true
+                        });
+                    }
+                });
+            }
+        });
+    }
+
     logoutFunctionality() {
         const cookies_to_remove = ['eg_user', 'eg_coi'];
-        cookies_to_remove.map((cookie_name) => {
+        for (let cookie_name of cookies_to_remove) {
             document.cookie = `${cookie_name}= ; expires=Thu, 01 Jan 1970 00:00:00 UTC;`;
-        });
+        };
         window.open(`${BASE_URL}/login?next=${IPHONE_HOME_URL}`, '_self');
     }
 
@@ -141,21 +167,21 @@ export default class L2Sidebar extends Component {
                         <div className="sidebar_icons"><RiLogoutBoxRLine></RiLogoutBoxRLine></div>
                         <div className="sidebar_text"> Logout </div>
                     </div>
-                    <Modal show={this.state.show_modal_result} fullscreen={true}>
+                    <Modal ref={this.ref_result_modal} show={this.state.show_modal_result} fullscreen={true}>
                         {this.state.show_loader_result_modal ? <Loader /> : null}
                         {!this.state.hide_report_modal_header
                             ? <Modal.Header className="sidebar_modal_header"><MdArrowBackIosNew className="sidebar_back_arrow" onClick={() => this.showResultsToggleModal()}></MdArrowBackIosNew>My Performance</Modal.Header>
                             : null
                         }
                         <Modal.Body className="sidebar_modal_margin_bottom" style={{ padding: "0" }}>
-                            <iframe src={this.state.show_result_iframe_url} title="iframe" style={{ display: "block", width: "100%", height: "100vh" }} ></iframe>
+                            <iframe ref={this.ref_result_iframe} src={this.state.iframe_url_show_result} title="iframe" style={{ display: "block", width: "100%", height: "100vh" }} ></iframe>
                         </Modal.Body>
                     </Modal>
-                    <Modal show={this.state.show_modal_sidebar} fullscreen={true} onHide={() => this.sidebarToggleModal}>
+                    <Modal ref={this.ref_sidebar_modal} show={this.state.show_modal_sidebar} fullscreen={true} onHide={() => this.sidebarToggleModal}>
                         {this.state.show_loader_sidebar_modal ? <Loader /> : null}
                         <Modal.Header className="sidebar_modal_header"><MdArrowBackIosNew className="sidebar_back_arrow" onClick={() => this.sidebarToggleModal()}></MdArrowBackIosNew>{this.state.sidebar_header_heading}</Modal.Header>
                         <Modal.Body className="sidebar_modal_margin_bottom" style={{ padding: "0" }}>
-                            <iframe ref={this.sidebar_iframe_component} src={this.state.sidebar_iframe_url} title="iframe" style={{ display: "block", width: "100%", height: "100vh" }} ></iframe>
+                            <iframe ref={this.ref_sidebar_iframe} src={this.state.iframe_url_sidebar} title="iframe" style={{ display: "block", width: "100%", height: "100vh" }} ></iframe>
                         </Modal.Body>
                     </Modal>
                 </Menu>
