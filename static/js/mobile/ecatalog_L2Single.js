@@ -761,15 +761,28 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				}
 			}
 			if(val){
-				location.href = val;
+				if ($scope.cookie_for_iPhone !== null) {
+					let msg_parent = {
+						'if_action': 'checkout_button_clicked',
+						'if_data': val
+					}
+					parent.postMessage(msg_parent, "*");
+				} else {
+					location.href = val;
+				}
 			}
 		}
 		if ($scope.is_priveledged_client) {
-			CUSTOM_MOENGAGE_NAMESPACE.moengageBuyNow().then(() => {
+			if ($scope.cookie_for_iPhone !== null) {
+				// We have called "redirectPack" instead of relying on below, because when its called in callback, then there is a delay.
 				redirectPack();
-			}).catch(err => {
-				return err;
-			});
+			} else {
+				CUSTOM_MOENGAGE_NAMESPACE.moengageBuyNow().then(() => {
+					redirectPack();
+				}).catch(err => {
+					return err;
+				});
+			}
 		}
 		else {
 			redirectPack();
@@ -796,16 +809,14 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			query_parameters['pi_pack_id'] = piPackId;
 		}
 		let url = `/cart/exam_package/0?source=exam&id=${$scope.l2_id}&${encodeQueryData(query_parameters)}`;
-		if($scope.cookie_for_iPhone == false){
-			CUSTOM_MOENGAGE_NAMESPACE.moengageBuyNow().then(_ => location.href = url).catch(err => err);
-		}
-		// Hiding header for iframe in iPhone using postMessage
-		if($scope.cookie_for_iPhone !== null){
+		if ($scope.cookie_for_iPhone !== null) {
 			let msg_parent = {
 				'if_action': 'checkout_button_clicked',
 				'if_data': url
 			}
 			parent.postMessage(msg_parent, "*");
+		} else {
+			CUSTOM_MOENGAGE_NAMESPACE.moengageBuyNow().then(_ => location.href = url).catch(err => err);
 		}
 	}	 
 

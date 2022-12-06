@@ -9,7 +9,7 @@ export class OfferBanner extends Component {
 
         this.state = {
             show: false,
-            cart_page_iframe_url: ""
+            iframe_url_cart_page: ""
         }
         this.ref_cart_page = createRef();
     }
@@ -30,8 +30,8 @@ export class OfferBanner extends Component {
             url += `/cart/exam_package/${pi_pack_id}` + extra_q_str;
         }
 
-        // Update the state "cart_page_iframe_url". This will also result in opening the cart page modal.
-        this.setState({ cart_page_iframe_url: url }, () => {
+        // Update the state "iframe_url_cart_page". This will also result in opening the cart page modal.
+        this.setState({ iframe_url_cart_page: url }, () => {
             this.ref_cart_page.current.cartPageToggleModal();
         });
     };
@@ -66,7 +66,7 @@ export class OfferBanner extends Component {
                             );
                         })}
                     </Carousel>
-                    {this.state.cart_page_iframe_url ? <CartPage ref={this.ref_cart_page} cart_page_iframe_url={this.state.cart_page_iframe_url} refreshL2PageModal={this.props.refreshL2PageModal} /> : null}
+                    {this.state.iframe_url_cart_page ? <CartPage ref={this.ref_cart_page} iframe_url_cart_page={this.state.iframe_url_cart_page} refreshL2PageModal={this.props.refreshL2PageModal} /> : null}
                 </div>
             </div>
         )

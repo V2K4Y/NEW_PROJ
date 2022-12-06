@@ -52,14 +52,14 @@ export class CartPage extends Component {
     render() {
         return (
             <>
-                {!this.props.cart_page_iframe_url
+                {!this.props.iframe_url_cart_page
                     ? null
                     : <div>
                         <Modal show={this.state.show_modal} fullscreen={true} onHide={() => this.cartPageToggleModal}>
                             {this.state.show_loader ? <Loader/> : null}
                             <Modal.Header style={{ display: this.state.hide_header ? 'none' : 'block' }} className={styles.modal_header}><MdArrowBackIosNew className={styles.back_arrow} onClick={() => this.cartPageToggleModal()}></MdArrowBackIosNew>Confirm Purchase</Modal.Header>
                             <Modal.Body style={{ padding: "0" }}>
-                                <iframe ref={this.iframe_component} src={this.props.cart_page_iframe_url} title="iframe" style={{ display: "block", width: "100%", height: "100vh" }} />
+                                <iframe ref={this.iframe_component} src={this.props.iframe_url_cart_page} title="iframe" style={{ display: "block", width: "100%", height: "100vh" }} />
                             </Modal.Body>
                         </Modal>
                     </div>
