@@ -4,6 +4,7 @@ import { Card, Modal, Button } from 'react-bootstrap';
 import { egAPICall, BASE_URL } from '../Constant';
 import { Loader } from '../general_components/loader/Loader';
 import AddMoreExamsScreen1 from '../add_more_exams1/AddMoreExamsScreen1'
+import minus_icon from '../assests/minus_icon.svg';
 
 export class Coi extends Component {
     constructor(props) {
@@ -42,6 +43,27 @@ export class Coi extends Component {
         });
     }
 
+    async removeCOI(event, l2_id) {
+        event.stopPropagation();
+        this.setState({ api_call_data_loading: true });
+        let coi_ids = [], new_myprofile_data = [];
+        for (let coi_ds of this.state.myprofile_data) {
+            if (coi_ds[0] === l2_id) continue;
+            coi_ids.push(coi_ds[0]);
+            new_myprofile_data.push(coi_ds);
+        }
+        let opt_req_parameters = {
+            data: JSON.stringify({ 'coi': coi_ids }),
+            method: 'POST'
+        };
+        let url = '/api/v2/get_update_coi?action=update_coi';
+        await egAPICall(url, null, null, opt_req_parameters);
+        this.setState({
+            myprofile_data: new_myprofile_data,
+            api_call_data_loading: false
+        });
+    }
+
     render() {
         return (
             <div className="row">
@@ -59,7 +81,11 @@ export class Coi extends Component {
                                                     <img className={`text-center ${styles.coi_data_cards_img}`} loading='lazy' src={`${BASE_URL}${data[3]}`} alt='img'></img>
                                                 </div>
                                                 <div className="col-10 d-flex align-items-center">
-                                                    <div className={styles.coi_data_cards_examname}>{data[1]}</div>
+                                                    <span className={styles.coi_data_cards_examname}>{data[1]}</span>
+                                                    {data[0] !== this.props.l2_id ?
+                                                        <img style={{ marginLeft: "auto" }} onClick={(e) => this.removeCOI(e, data[0])} src={minus_icon} alt='remove-img' width={"6%"}></img>
+                                                        : null
+                                                    }
                                                 </div>
                                             </div>
                                         </Card.Body>

@@ -433,7 +433,7 @@ export default class L2Page extends Component {
                     : <div>
                         <Modal ref={this.ref_l2_modal} show={this.state.show_modal_l2_page} fullscreen={true}>
                             {this.state.show_loader_l2_page_modal ? <Loader /> : null}
-                            <Header l2_name={this.state.l2_name} toggleL2Modal={(l2_id, l2_name) => { this.toggleModal(l2_id, l2_name, true) }} />
+                            <Header l2_name={this.state.l2_name} l2_id={this.state.l2_id} toggleL2Modal={(l2_id, l2_name) => { this.toggleModal(l2_id, l2_name, true) }} />
                             <Modal.Body className={styles.modal_body_padding}>
                                 <div ref={this.ref_bottom_navigation_tabs[0]} className={styles.l2_padding}>
                                     <OfferBanner offer_banner_data={this.state.offer_banner_data} refreshL2PageModal={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} />
