@@ -22,7 +22,7 @@ export class HeaderL2 extends Component {
                         <Sidebar pageWrapId={'page-wrap'} outerContainerId={'outer-container'} />
                         <div onClick={() => this.openCoiPage()} className={styles.l2_name}> {this.props.l2_name} <RiArrowDownSLine className={styles.down_arrow} ></RiArrowDownSLine> </div>
                     </div>
-                    <Coi ref={this.coi_ref} toggleL2Modal={this.props.toggleL2Modal}></Coi>
+                    <Coi ref={this.coi_ref} toggleL2Modal={this.props.toggleL2Modal} l2_id={this.props.l2_id}></Coi>
                 </div>
             </div>
         )
