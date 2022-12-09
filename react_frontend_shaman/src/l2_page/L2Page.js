@@ -4,7 +4,7 @@ import Header from './HeaderL2';
 import { Modal } from 'react-bootstrap';
 import OfferBanner from './offer_banner/OfferBanner';
 import DailyNewsAndCurrentAffairs from './DailyNewsAndCurrentAffairs';
-import ProgessList from './progress_list/ProgressList';
+import ProgressList from './progress_list/ProgressList';
 import Quizzes from './latest_quizzes/Quizzes';
 import CurrentAffairs from './current_affairs/CurrentAffairs';
 import Articles from './articles/Articles';
@@ -438,7 +438,7 @@ export default class L2Page extends Component {
                                 <div ref={this.ref_bottom_navigation_tabs[0]} className={styles.l2_padding}>
                                     <OfferBanner offer_banner_data={this.state.offer_banner_data} refreshL2PageModal={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} />
                                     {this.state.app_features_data.ft_show_news_and_current_affairs === true ? <DailyNewsAndCurrentAffairs dn_data={this.state.dn_data} concatDailyNewsPageData={(page_no) => { this.concatDailyNewsPageData(page_no) }} ca_list_data={this.state.ca_list_data} concatNewCurrentAffairPageData={(page_no) => { this.concatNewCurrentAffairPageData(page_no) }} /> : null}
-                                    <ProgessList l3_insight={this.state.l3_insight} tabSwitch={(idx_tab, l3_id) => { this.tabSwitch(idx_tab, l3_id) }} />
+                                    <ProgressList l3_insight={this.state.l3_insight} tabSwitch={(idx_tab, l3_id) => { this.tabSwitch(idx_tab, l3_id) }} />
                                     <Quizzes refreshQuizzesData={() => { this.apiCallForQuizAndTests(this.state.l2_id) }} quiz_insight={this.state.quiz_insight} lang_data={this.state.lang_data} />
                                     {this.state.ca_list_data.length ? <CurrentAffairs ca_list_data={this.state.ca_list_data} concatNewCurrentAffairPageData={(page_no) => { this.concatNewCurrentAffairPageData(page_no) }} /> : null}
                                     {this.state.app_features_data.ft_allow_l2_single === true ? <Articles article_url={this.state.article_url} l2_name={this.state.l2_name} /> : null}
