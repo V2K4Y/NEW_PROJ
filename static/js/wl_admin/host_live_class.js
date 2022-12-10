@@ -91,7 +91,13 @@ async function init() {
         }  else if (e.data.if_action == 'unmute_audio') {
             if (EG_MEDIA_STREAMS.media_stream !== null) {
                 EG_MEDIA_STREAMS.media_stream.getAudioTracks().forEach(function(track) {
-                    track.enabled = true;
+                    track.enabled = track.label.toLowerCase() !== "system audio";
+                });
+            }
+        }  else if (e.data.if_action == 'leave_computer_audio') {
+            if (EG_MEDIA_STREAMS.media_stream !== null) {
+                EG_MEDIA_STREAMS.media_stream.getAudioTracks().forEach(function(track) {
+                    track.enabled = track.label.toLowerCase() === "system audio";
                 });
             }
         }
