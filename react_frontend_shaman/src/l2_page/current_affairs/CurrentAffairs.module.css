@@ -94,12 +94,12 @@
     margin-right: 2%;
 }
 
-.ca_modal_header{
+.ca_modal_header {
     font-family: poppins;
     font-weight: 600 !important;
     font-size: 3.8vw !important;
     box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.2) !important;
-    display: inline !important;
+    justify-content: unset !important;
 }
 
 .loading_img {
