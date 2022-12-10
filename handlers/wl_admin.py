@@ -12160,7 +12160,7 @@ class VideoCoursePackages(BaseHandler):
                     INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
                     INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
                     WHERE VC.origin_wl_id = $1 AND VC.ID = $2
-                    ORDER BY CVM.popularity;
+                    ORDER BY CVM.popularity = 0, CVM.popularity;
                     '''
                 db_result_videos = await connection.fetch(q, self.eg_hosttable_prefix, course_id)
             if len(db_result_videos) == 0:
