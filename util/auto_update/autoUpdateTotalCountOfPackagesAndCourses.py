@@ -37,10 +37,6 @@ async def main():
         db_result_wl_clients = await connection.fetch("SELECT ID, domain FROM eg_whitelabel_clients ORDER BY ID;")
 
         for client in db_result_wl_clients :
-            origin_wl_id_list = [whitelabel_priviledge_client_id]
-            if client['id'] != whitelabel_priviledge_client_id:
-                origin_wl_id_list.append(client['id'])
-
             q = '''
                 SELECT L2.ID, COUNT(DISTINCT(ETM.ID)) count_tests, COUNT(DISTINCT(BD.ID)) AS count_books, COUNT(DISTINCT(PIP.ID)) AS count_pi, COUNT(DISTINCT(VC.ID)) AS count_video_courses, COUNT(DISTINCT(EBC.ID)) AS count_ebook_courses, COUNT(DISTINCT(LCC.ID)) AS count_live_class_courses
                 FROM eg_exams AS L2
@@ -48,7 +44,7 @@ async def main():
                 LEFT JOIN eg_sections AS L4 ON L4.exam_id = L2.ID
                 LEFT JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
                 LEFT JOIN eg_tests AS L5 ON L5.section_ID = L4.ID
-                LEFT JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID AND ETM.visibility = 9 AND ETM.origin_wl_id = ANY($1::INT[])
+                LEFT JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID AND ((ETM.visibility = 9 AND ETM.origin_wl_id = $1) OR (ETM.origin_wl_id = $2))
                 LEFT JOIN eg_book_details AS BD ON BD.l2_id = L2.ID AND BD.flipkart_pod_status
                 LEFT JOIN eg_personal_interview_packages AS PIP ON PIP.l2_id = L2.ID AND PIP.active
                 LEFT JOIN eg_video_courses AS VC ON VC.l2_id = L2.ID AND VC.active AND VC.origin_wl_id = $2
@@ -58,7 +54,7 @@ async def main():
                 GROUP BY L2.ID
                 ORDER BY L2.ID;
                 ''' % (client['id'], client['id'])
-            db_result_packages_or_courses_count = await connection.fetch(q, origin_wl_id_list, client['id'])
+            db_result_packages_or_courses_count = await connection.fetch(q, whitelabel_priviledge_client_id, client['id'])
 
             if db_result_packages_or_courses_count is not None:
                 updated_data = list()
