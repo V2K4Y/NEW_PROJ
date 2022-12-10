@@ -173,15 +173,15 @@ export default class L2Sidebar extends Component {
                             ? <Modal.Header className="sidebar_modal_header"><MdArrowBackIosNew className="sidebar_back_arrow" onClick={() => this.showResultsToggleModal()}></MdArrowBackIosNew>My Performance</Modal.Header>
                             : null
                         }
-                        <Modal.Body className="sidebar_modal_margin_bottom" style={{ padding: "0" }}>
-                            <iframe ref={this.ref_result_iframe} src={this.state.iframe_url_show_result} title="iframe" style={{ display: "block", width: "100%", height: "100vh" }} ></iframe>
+                        <Modal.Body className="sidebar_modal_margin_bottom" style={{ padding: "0", height: "100%" }}>
+                            <iframe ref={this.ref_result_iframe} src={this.state.iframe_url_show_result} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} ></iframe>
                         </Modal.Body>
                     </Modal>
                     <Modal ref={this.ref_sidebar_modal} show={this.state.show_modal_sidebar} fullscreen={true} onHide={() => this.sidebarToggleModal}>
                         {this.state.show_loader_sidebar_modal ? <Loader /> : null}
                         <Modal.Header className="sidebar_modal_header"><MdArrowBackIosNew className="sidebar_back_arrow" onClick={() => this.sidebarToggleModal()}></MdArrowBackIosNew>{this.state.sidebar_header_heading}</Modal.Header>
-                        <Modal.Body className="sidebar_modal_margin_bottom" style={{ padding: "0" }}>
-                            <iframe ref={this.ref_sidebar_iframe} src={this.state.iframe_url_sidebar} title="iframe" style={{ display: "block", width: "100%", height: "100vh" }} ></iframe>
+                        <Modal.Body className="sidebar_modal_margin_bottom" style={{ padding: "0", height: "100%" }}>
+                            <iframe ref={this.ref_sidebar_iframe} src={this.state.iframe_url_sidebar} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} ></iframe>
                         </Modal.Body>
                     </Modal>
                 </Menu>
