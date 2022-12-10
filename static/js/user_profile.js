@@ -405,7 +405,12 @@
                 if($scope.hostName === "testseries.multitutor.in") {
                     window.parent.postMessage($scope.boughtPackages.length, "*");
                 }
-                
+                if ($scope.cookie_for_iPhone !== null) {
+                    let msg_parent = {
+                        'if_action': 'page_loaded_attempted_tests'
+                    }
+                    parent.postMessage(msg_parent, "*");
+                }
             },
             function(error){
                 console.log(error);
@@ -614,11 +619,11 @@
                     $scope.cityID = $scope.userData.address.split(',')[0];
                     $scope.loadCities($scope.stateID);
                     $scope.ajaxLoading = false;
-                    // This function's completion is choosen to conclude that profile page loading in iPhone,
-                    // by following the same convention as kept in AngularJS which maps it with "ng-click" of profile page.
+                    // This function's completion is choosen to conclude that my account page is loaded in iPhone, because the
+                    // same convention is followed by AngularJS which maps "ng-click" of account page with "getCitiesStates".
                     if ($scope.cookie_for_iPhone !== null) {
                         let msg_parent = {
-                            'if_action': 'user_profile_page_loaded'
+                            'if_action': 'page_loaded_my_account'
                         }
                         parent.postMessage(msg_parent, "*");
                     }
@@ -811,7 +816,15 @@
                         'ebook_course_id': package_data[i].ebook_course_id
                     });
                 } 
-                $scope.ajaxLoading = false;             
+                $scope.ajaxLoading = false;
+                // This function's completion is choosen to conclude that my order history page is loaded in iPhone, because the
+                // same convention is followed by AngularJS which maps "ng-click" of a order history page with "getUserTransactions".
+                if ($scope.cookie_for_iPhone !== null) {
+                    let msg_parent = {
+                        'if_action': 'page_loaded_order_history'
+                    }
+                    parent.postMessage(msg_parent, "*");
+                }
             }, 
             function(error){
                 console.log(error);
