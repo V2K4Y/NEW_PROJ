@@ -59,7 +59,7 @@ function SliderLayout(props) {
         } else {
             setShow(true);
         }
-    });
+    }, [navigate]);
 
     return (
         show ? <SliderLayoutMaster {...props} navigate={navigate} /> : null
