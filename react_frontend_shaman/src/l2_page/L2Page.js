@@ -106,7 +106,7 @@ export default class L2Page extends Component {
         }
     }
 
-    toggleLoginModal(logged_in_callback) {
+    toggleLoginModal() {
         this.setState({
             show_modal_login: !this.state.show_modal_login,
         }, () => {
@@ -127,23 +127,35 @@ export default class L2Page extends Component {
                     } else if (['goto_login_page', 'goto_signup_page'].includes(e.data.if_action)) {
                         this.setState({ show_loader_login: true });
                     } else if (e.data.if_action === 'login_success') {
-                        this.toggleLoginModal();
-                        logged_in_callback();
+                        this.setState({ show_modal_login: false });
+                        this.verifyLoginAndOpenNext();
                     }
                 });
             }
         });
     }
 
-    verifyLogIn(logged_in_callback) {
+    verifyLoginAndOpenNext() {
         let url = "/api/v2/userprofile?action=myaccount";
         egAPICall(url, null).always((_, __, xhr) => {
             let logged_in = !xhr.getResponseHeader("content-type").includes("text/html");
-            //If user is not logged in redirect to login page
+            // If user is not logged, then open the login modal
             if (logged_in === false) {
-                this.toggleLoginModal(logged_in_callback);
+                this.toggleLoginModal();
             } else {
-                logged_in_callback();
+                // Check if data of previous active L2 exists. Otherwise send the user to exam selection page
+                let eg_coi_selection_data = this.getCOISavedInCookie();
+                if (eg_coi_selection_data !== null) {
+                    // Update state
+                    this.setState({ is_eg_coi_set: true });
+                    // Show the modal
+                    this.toggleModal(eg_coi_selection_data[0], eg_coi_selection_data[1]);
+                } else {
+                    // Send user to COI page
+                    this.setState({ is_eg_coi_set: false }, () => {
+                        this.ref_add_more_exam_page1.current.toggleModal();
+                    });
+                }
             }
         });
     }
@@ -406,22 +418,7 @@ export default class L2Page extends Component {
 
     componentWillMount() {
         if (!this.props.preventautoload) {
-            // We have passed "toggleModal" as success callback which will only be called if the user is logged in. Otherwise user will be sent to login page.
-            this.verifyLogIn(() => {
-                // Check if data of previous active L2 exists. Otherwise send the user to exam selection page
-                let eg_coi_selection_data = this.getCOISavedInCookie();
-                if (eg_coi_selection_data !== null) {
-                    // Update state
-                    this.setState({ is_eg_coi_set: true });
-                    // Show the modal
-                    this.toggleModal(eg_coi_selection_data[0], eg_coi_selection_data[1]);
-                } else {
-                    // Send user to COI page
-                    this.setState({ is_eg_coi_set: false }, () => {
-                        this.ref_add_more_exam_page1.current.toggleModal();
-                    });
-                }
-            });
+            this.verifyLoginAndOpenNext();
         }
     }
 
@@ -433,7 +430,7 @@ export default class L2Page extends Component {
                     : <div>
                         <Modal ref={this.ref_l2_modal} show={this.state.show_modal_l2_page} fullscreen={true}>
                             {this.state.show_loader_l2_page_modal ? <Loader /> : null}
-                            <Header l2_name={this.state.l2_name} l2_id={this.state.l2_id} toggleL2Modal={(l2_id, l2_name) => { this.toggleModal(l2_id, l2_name, true) }} />
+                            <Header l2_name={this.state.l2_name} l2_id={this.state.l2_id} toggleL2Modal={(l2_id, l2_name, preserve_state = true) => { this.toggleModal(l2_id, l2_name, preserve_state) }} toggleLoginModal={() => { this.toggleLoginModal() }} />
                             <Modal.Body className={styles.modal_body_padding}>
                                 <div ref={this.ref_bottom_navigation_tabs[0]} className={styles.l2_padding}>
                                     <OfferBanner offer_banner_data={this.state.offer_banner_data} refreshL2PageModal={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} />

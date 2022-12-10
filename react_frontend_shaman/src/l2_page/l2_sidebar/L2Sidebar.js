@@ -139,7 +139,8 @@ export default class L2Sidebar extends Component {
         for (let cookie_name of cookies_to_remove) {
             document.cookie = `${cookie_name}= ; expires=Thu, 01 Jan 1970 00:00:00 UTC;`;
         };
-        window.open(`${BASE_URL}/login?next=${IPHONE_HOME_URL}`, '_self');
+        this.props.toggleLoginModal();
+        this.props.toggleL2Modal(null, null, false);
     }
 
     render() {
