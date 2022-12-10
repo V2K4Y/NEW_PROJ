@@ -443,8 +443,8 @@ export default class L2Page extends Component {
                                     {this.state.ca_list_data.length ? <CurrentAffairs ca_list_data={this.state.ca_list_data} concatNewCurrentAffairPageData={(page_no) => { this.concatNewCurrentAffairPageData(page_no) }} /> : null}
                                     {this.state.app_features_data.ft_allow_l2_single === true ? <Articles article_url={this.state.article_url} l2_name={this.state.l2_name} /> : null}
                                 </div>
-                                <div ref={this.ref_bottom_navigation_tabs[1]} style={{ display: 'none' }}>
-                                    <iframe ref={this.ref_test_page_iframe} src={this.state.iframe_url_test_tab} title="iframe" style={{ display: "block", width: "100%", height: "100vh" }} ></iframe>
+                                <div ref={this.ref_bottom_navigation_tabs[1]} style={{ display: 'none', height: '100%' }}>
+                                    <iframe ref={this.ref_test_page_iframe} src={this.state.iframe_url_test_tab} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} ></iframe>
                                 </div>
                             </Modal.Body>
                             <BottomNavigation tabSwitchL2Page={(idx_tab) => { this.tabSwitch(idx_tab) }} ref={this.ref_bottom_navigation} />
@@ -452,8 +452,8 @@ export default class L2Page extends Component {
                         <Modal ref={this.ref_test_app_modal} show={this.state.show_modal_test_app} fullscreen={true}>
                             {this.state.show_loader_test_app_modal ? <Loader /> : null}
                             <Modal.Header className={styles.report_page_header} style={{ display: this.state.hide_test_report_page_header ? 'none' : 'block' }}><MdArrowBackIosNew className={styles.back_arrow} onClick={() => this.testAppToggleModal()}></MdArrowBackIosNew> My Performance </Modal.Header>
-                            <Modal.Body style={{ padding: "0" }}>
-                                <iframe ref={this.ref_test_app_iframe} src={this.state.iframe_url_test_app} title="iframe" style={{ display: "block", width: "100%", height: "100vh" }} ></iframe>
+                            <Modal.Body style={{ padding: "0", height: "100%" }}>
+                                <iframe ref={this.ref_test_app_iframe} src={this.state.iframe_url_test_app} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} ></iframe>
                             </Modal.Body>
                         </Modal>
                         {this.state.iframe_url_cart_page ? <CartPage ref={this.ref_cart_page} iframe_url_cart_page={this.state.iframe_url_cart_page} refreshL2PageModal={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} /> : null}
@@ -461,8 +461,8 @@ export default class L2Page extends Component {
                 }
                 <Modal ref={this.ref_login_modal} show={this.state.show_modal_login} fullscreen={true}>
                     {this.state.show_loader_login ? <Loader /> : null}
-                    <Modal.Body style={{ padding: "0" }}>
-                        <iframe ref={this.ref_login_iframe} src={`${BASE_URL}/login?pextn=1&?next=${IPHONE_HOME_URL}`} title="iframe" style={{ display: "block", width: "100%", height: "100vh" }} ></iframe>
+                    <Modal.Body style={{ padding: "0", height: "100%" }}>
+                        <iframe ref={this.ref_login_iframe} src={`${BASE_URL}/login?pextn=1&?next=${IPHONE_HOME_URL}`} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} ></iframe>
                     </Modal.Body>
                 </Modal>
             </div>
