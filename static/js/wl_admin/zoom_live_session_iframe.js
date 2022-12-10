@@ -53,7 +53,6 @@ function zoomJoinMeet() {
                 }, ZOOM_URL_DS.host_ping_duration_second * 1000);
                 // Send signal to start recording, if it was enabled for the schedule
                 if (ZOOM_URL_DS.recording_enabled) {
-                    $('[aria-label="Record"]').parent().remove();        // Added to remove unnecessary record button when recording is enabled
                     if (ZOOM_URL_DS.recording_type === 1) {
                         egScreenRecordingHandling()
                     } else {
