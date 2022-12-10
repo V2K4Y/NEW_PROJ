@@ -35,7 +35,6 @@ export class ProgressList extends Component {
         }
         // We need to ensure that props has changed by comparing their signature in order to avoid updating the UI un-necessarily.
         if (getL3InsightSignature(prev_props.l3_insight) !== getL3InsightSignature(this.props.l3_insight)) {
-            console.log('getSnapshotBeforeUpdate - Props updated:', prev_props.l3_insight, this.props.l3_insight);
             return true;
         }
         return null;

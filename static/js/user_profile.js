@@ -468,7 +468,7 @@
             return return_str.replace(',', ' at');
         };
 
-        $scope.getProfileCard = function(){
+        $scope.getProfileCard = function(callback=null) {
             // $scope.ajaxLoading = true;
             var req = {
                 method: 'GET',
@@ -509,16 +509,11 @@
                     // console.log($scope.coiID);
                     // $scope.getCitiesStates();
                     // $scope.getCitiesStates();
+                    if (callback !== null) {
+                        callback();
+                    }
                 }
                 // $scope.ajaxLoading = false;
-                // Hiding iPhone loader after the page is loaded using post message
-                if($scope.cookie_for_iPhone !== null){
-                    let msg_parent = {
-                        'if_action': 'user_profile_page_loaded'
-                    }
-                    parent.postMessage(msg_parent, "*");
-                }
-                
             }, function(error){
                 console.log(error);
             });
@@ -583,11 +578,17 @@
 
         }
 
-        $scope.getCitiesStates = function(){
+        $scope.getCitiesStates = function() {
             if($scope.statesList.length > 0 && $scope.cityList.length > 0)
                 return;
             $scope.ajaxLoading = true;
-            
+            // The way "getCitiesStates" is called has a flaw in the way, that it relies on "getProfileCard" to be completed first before calling itself.
+            // However this dependency is not getting ensured by way code is written correctly. This error doesn't show up in AngularJS because it ends up calling "getCitiesStates" twice.
+            // Hence to prevent issue from coming in iphone's React, we need to call it again in a conditional way after data is loaded from "getProfileCard".
+            if (!$scope.userData.address && $scope.cookie_for_iPhone !== null) {
+                $scope.getProfileCard($scope.getCitiesStates);
+                return;
+            }
             var cityReq = {
                 method: 'GET',
                 url: '/static/json/cities.json',
@@ -613,6 +614,14 @@
                     $scope.cityID = $scope.userData.address.split(',')[0];
                     $scope.loadCities($scope.stateID);
                     $scope.ajaxLoading = false;
+                    // This function's completion is choosen to conclude that profile page loading in iPhone,
+                    // by following the same convention as kept in AngularJS which maps it with "ng-click" of profile page.
+                    if ($scope.cookie_for_iPhone !== null) {
+                        let msg_parent = {
+                            'if_action': 'user_profile_page_loaded'
+                        }
+                        parent.postMessage(msg_parent, "*");
+                    }
                 });
             });
             
