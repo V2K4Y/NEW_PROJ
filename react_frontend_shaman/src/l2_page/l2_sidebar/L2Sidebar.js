@@ -112,7 +112,7 @@ export default class L2Sidebar extends Component {
                         return;
                     }
                     // Event based actions
-                    if (e.data.if_action === 'user_profile_page_loaded') {
+                    if (['page_loaded_my_account', 'page_loaded_order_history', 'page_loaded_attempted_tests'].includes(e.data.if_action)) {
                         this.setState({ show_loader_sidebar_modal: false });
                     } else if (e.data.if_action === 'show_test_or_quiz_result') {
                         this.showResultsToggleModal();
