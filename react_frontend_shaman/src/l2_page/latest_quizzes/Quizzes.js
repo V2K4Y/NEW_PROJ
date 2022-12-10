@@ -142,8 +142,8 @@ export default class Quizzes extends Component {
                     <Modal ref={this.ref_quiz_app_modal} show={this.state.show_quiz_app_modal} fullscreen={true}>
                         {this.state.show_quiz_app_loader ? <Loader /> : null}
                         <Modal.Header style={{ display: this.state.hide_report_header ? 'none' : 'block' }} className={styles.quizzes_modal_header}><MdArrowBackIosNew className={styles.back_arrow_quizzes} onClick={() => this.quizStartAndResultsModal()}></MdArrowBackIosNew> My performance </Modal.Header>
-                        <Modal.Body className={styles.modal_margin_bottom} style={{ padding: "0" }}>
-                            <iframe ref={this.ref_quiz_app_iframe} src={this.state.iframe_url_quiz_app} title="iframe" style={{ display: "block", width: "100%", height: "100vh" }} ></iframe>
+                        <Modal.Body className={styles.modal_margin_bottom} style={{ padding: "0", height: "100%" }}>
+                            <iframe ref={this.ref_quiz_app_iframe} src={this.state.iframe_url_quiz_app} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} ></iframe>
                         </Modal.Body>
                     </Modal>
                 </div>

@@ -59,8 +59,8 @@ export default class Articles extends Component {
                                 <Modal ref={this.ref_article_modal} show={this.state.show} fullscreen={true} onHide={() => this.toggleModal}>
                                     {this.state.show_loader ? <Loader /> : null}
                                     <Modal.Header className={styles.arcticles_modal_header}><MdArrowBackIosNew className={styles.articles_back_arrow} onClick={() => this.toggleModal()}></MdArrowBackIosNew> About Exam </Modal.Header>
-                                    <Modal.Body style={{ padding: "0" }}>
-                                        <iframe ref={this.ref_article_iframe} src={this.props.article_url.data} title="iframe" style={{ display: "block", width: "100%", height: "100vh" }} ></iframe>
+                                    <Modal.Body style={{ padding: "0", height: "100%" }}>
+                                        <iframe ref={this.ref_article_iframe} src={this.props.article_url.data} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} ></iframe>
                                     </Modal.Body>
                                 </Modal>
                             </div>
