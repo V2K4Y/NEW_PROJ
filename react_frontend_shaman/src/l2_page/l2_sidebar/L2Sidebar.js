@@ -5,7 +5,7 @@ import { GiHamburgerMenu } from 'react-icons/gi';
 import { BsFillPersonFill, BsCardList } from 'react-icons/bs';
 import { RiLogoutBoxRLine, RiFileEditLine } from 'react-icons/ri';
 import { MdArrowBackIosNew } from "react-icons/md";
-import { egAPICall, BASE_URL, IPHONE_HOME_URL } from '../../Constant';
+import { egAPICall, BASE_URL } from '../../Constant';
 import { Modal } from 'react-bootstrap';
 import { Loader } from '../../general_components/loader/Loader';
 
@@ -35,7 +35,7 @@ export default class L2Sidebar extends Component {
         this.ref_result_iframe = createRef();
     }
 
-    componentWillMount() {
+    updateProfileData() {
         let url = "/api/v2/userprofile?action=myaccount";
         let callback = (eg_this, resp) => {
             eg_this.setState({
@@ -43,6 +43,10 @@ export default class L2Sidebar extends Component {
             });
         }
         egAPICall(url, callback, this);
+    }
+
+    componentWillMount() {
+        this.updateProfileData();
     }
 
     generateSidebarUrlAndOpenModal(heading_name) {
@@ -128,6 +132,8 @@ export default class L2Sidebar extends Component {
                             iframe_url_show_result: BASE_URL + e.data.if_data,
                             hide_report_modal_header: true
                         });
+                    } else if (e.data.if_action === 'profile_updated') {
+                        this.updateProfileData();
                     }
                 });
             }

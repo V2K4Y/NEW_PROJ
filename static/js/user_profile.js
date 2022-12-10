@@ -945,6 +945,12 @@
 					if (data.result.data == 1) {
 						$scope.ajaxLoading = false;
 						$scope.profileUPdateResult = "Success!";
+						if ($scope.cookie_for_iPhone !== null) {
+							let msg_parent = {
+								'if_action': 'profile_updated',
+							}
+							parent.postMessage(msg_parent, "*");
+						}
 					}
 					else {
 						$scope.profileUPdateResult = "Failed!";
