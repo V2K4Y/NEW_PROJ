@@ -566,18 +566,16 @@
             
             
         }
-        
+
         $scope.findCityStateID = function(name, s) {
             if( s == "state" ) {
                 if($scope.statesList.length > 0) {
                     for(let i = 0; i < $scope.statesList.length; i++) {
-                       
                         if(name == $scope.statesList[i].name) {
                             return $scope.statesList[i];
-                        } else {
-                            return name;
                         }
                     }
+                    return name;
                 }
             } else {
                 if($scope.cityList.length > 0) {
@@ -588,8 +586,9 @@
                         }
                     }
                 }
-            }            
+            }
         }
+
         function getStandardDate(date) {
             // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
             // browser, on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
