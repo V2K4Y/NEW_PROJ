@@ -5,14 +5,15 @@ import { Modal } from 'react-bootstrap';
 import { MdArrowBackIosNew } from "react-icons/md";
 import { Loader } from '../../general_components/loader/Loader';
 
-export class Articles extends Component {
+export default class Articles extends Component {
     constructor(props) {
         super(props)
 
         this.state = {
             show: false
         }
-        this.article_iframe_component = createRef();
+        this.ref_article_iframe = createRef();
+        this.ref_article_modal = createRef();
     }
 
     toggleModal() {
@@ -23,10 +24,14 @@ export class Articles extends Component {
                 // Show loader as the modal is opened
                 this.setState({ show_loader: true });
                 // Add the event listener to iframe
-                let event_method = this.article_iframe_component.current.addEventListener ? "addEventListener" : "attachEvent";
-                let eventer = this.article_iframe_component.current[event_method];
+                let event_method = this.ref_article_iframe.current.addEventListener ? "addEventListener" : "attachEvent";
+                let eventer = this.ref_article_iframe.current[event_method];
                 let message_event = event_method === "attachEvent" ? "onmessage" : "message";
                 eventer(message_event, (e) => {
+                    // Listen to events only when its the top modal to prevent any side-effects
+                    if (!this.ref_article_modal.current.isTopModal()) {
+                        return;
+                    }
                     if (e.data.if_action === 'page_loaded') {
                         this.setState({ show_loader: false });
                     }
@@ -51,11 +56,11 @@ export class Articles extends Component {
                                     <div className={`col-7 align-self-center ${styles.artciles_name}`}>{this.props.l2_name}</div>
                                     <div className="col-3 align-self-center" style={{ padding: "0" }}><button className={styles.get_articles_detail_button} onClick={() => this.toggleModal()}> Get details </button></div>
                                 </div>
-                                <Modal show={this.state.show} fullscreen={true} onHide={() => this.toggleModal}>
+                                <Modal ref={this.ref_article_modal} show={this.state.show} fullscreen={true} onHide={() => this.toggleModal}>
                                     {this.state.show_loader ? <Loader /> : null}
                                     <Modal.Header className={styles.arcticles_modal_header}><MdArrowBackIosNew className={styles.articles_back_arrow} onClick={() => this.toggleModal()}></MdArrowBackIosNew> About Exam </Modal.Header>
                                     <Modal.Body style={{ padding: "0" }}>
-                                        <iframe ref={this.article_iframe_component} src={this.props.article_url.data} title="iframe" style={{ display: "block", width: "100%", height: "100vh" }} ></iframe>
+                                        <iframe ref={this.ref_article_iframe} src={this.props.article_url.data} title="iframe" style={{ display: "block", width: "100%", height: "100vh" }} ></iframe>
                                     </Modal.Body>
                                 </Modal>
                             </div>
@@ -66,5 +71,3 @@ export class Articles extends Component {
         )
     }
 }
-
-export default Articles
