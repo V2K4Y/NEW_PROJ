@@ -148,7 +148,7 @@ export default class L2Sidebar extends Component {
             <div className="row">
                 <Menu customBurgerIcon={<GiHamburgerMenu></GiHamburgerMenu>} className="col-12">
                     <div className="sidebar_pannel_container sidebar_top_container">
-                        <img src={`${BASE_URL}${this.state.myprofile_data.profile_image}`} className="sidebar_profile_img" alt="profile_img"></img>
+                        <img src={`${BASE_URL}/${this.state.myprofile_data.profile_image}`} className="sidebar_profile_img" alt="profile_img"></img>
                         <div className="sidebar_top_text">{this.state.myprofile_data.name}</div>
                     </div>
                     <div className="sidebar_hr_line">.</div>
