@@ -57,7 +57,7 @@
         //Checking if the user is from the sales team of edugorilla and accessing the demo site
         $scope.demoSite = location.host === 'demo-site-2e8ab2.edugorilla.com';
         $scope.clientWithCourse = ['ekagratapathshala.co.in'].includes(location.host);
-        $scope.client_without_statistics = ['testseries.physicsbyasingh.com', 'testseries.gameacademy.in', 'abbalearning.com'].includes(location.host);
+        $scope.client_without_statistics = ['testseries.physicsbyasingh.com', 'testseries.gameacademy.in', 'abbalearning.com', 'finefityoga.com'].includes(location.host);
         // Get url parameters
         let url_all_params = new URLSearchParams(window.location.search);
         let url_param = {
