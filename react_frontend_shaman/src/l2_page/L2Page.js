@@ -10,7 +10,7 @@ import CurrentAffairs from './current_affairs/CurrentAffairs';
 import Articles from './articles/Articles';
 import BottomNavigation from './bottom_navigation/BottomNavigation';
 import AddMoreExamsScreen1 from '../add_more_exams1/AddMoreExamsScreen1'
-import { egAPICall, BASE_URL, IPHONE_HOME_URL } from '../Constant';
+import { egAPICall, BASE_URL, IPHONE_HOME_URL, randString } from '../Constant';
 import $ from 'jquery';
 import { Loader } from '../general_components/loader/Loader';
 import { MdArrowBackIosNew } from 'react-icons/md';
@@ -117,9 +117,15 @@ export default class L2Page extends Component {
                 let event_method = this.ref_login_iframe.current.addEventListener ? "addEventListener" : "attachEvent";
                 let eventer = this.ref_login_iframe.current[event_method];
                 let message_event = event_method === "attachEvent" ? "onmessage" : "message";
+                const ev_sign = randString(); this.ref_login_iframe.current.setAttribute('ev_sign', ev_sign);
                 eventer(message_event, (e) => {
                     // Listen to events only when its the top modal to prevent any side-effects
                     if (!this.ref_login_modal.current.isTopModal()) {
+                        return;
+                    }
+                    // Reject if the event listener's signature doesn't match the current iframe. It's important because even though iframe is getting removed from DOM when the modal is closed
+                    // its event listener isn't. Hence multiple listeners become active after consecutive modal open/close, and we need to ignore the ones not associated with the current modal.
+                    if (ev_sign != this.ref_login_iframe.current.getAttribute('ev_sign')) {
                         return;
                     }
                     if (['login_page_loaded', 'signup_page_loaded'].includes(e.data.if_action)) {
@@ -318,9 +324,15 @@ export default class L2Page extends Component {
                 let event_method = this.ref_test_app_iframe.current.addEventListener ? "addEventListener" : "attachEvent";
                 let eventer = this.ref_test_app_iframe.current[event_method];
                 let message_event = event_method === "attachEvent" ? "onmessage" : "message";
+                const ev_sign = randString(); this.ref_test_app_iframe.current.setAttribute('ev_sign', ev_sign);
                 eventer(message_event, (e) => {
                     // Listen to events only when its the top modal to prevent any side-effects
                     if (!this.ref_test_app_modal.current.isTopModal()) {
+                        return;
+                    }
+                    // Reject if the event listener's signature doesn't match the current iframe. It's important because even though iframe is getting removed from DOM when the modal is closed
+                    // its event listener isn't. Hence multiple listeners become active after consecutive modal open/close, and we need to ignore the ones not associated with the current modal.
+                    if (ev_sign != this.ref_test_app_iframe.current.getAttribute('ev_sign')) {
                         return;
                     }
                     // Event based actions
@@ -378,9 +390,15 @@ export default class L2Page extends Component {
                         let event_method = this.ref_test_page_iframe.current.addEventListener ? "addEventListener" : "attachEvent";
                         let eventer = this.ref_test_page_iframe.current[event_method];
                         let message_event = event_method === "attachEvent" ? "onmessage" : "message";
+                        const ev_sign = randString(); this.ref_test_page_iframe.current.setAttribute('ev_sign', ev_sign);
                         eventer(message_event, (e) => {
                             // Listen to events only when its the top modal to prevent any side-effects
                             if (!this.ref_l2_modal.current.isTopModal()) {
+                                return;
+                            }
+                            // Reject if the event listener's signature doesn't match the current iframe. It's important because even though iframe is getting removed from DOM when the modal is closed
+                            // its event listener isn't. Hence multiple listeners become active after consecutive modal open/close, and we need to ignore the ones not associated with the current modal.
+                            if (ev_sign != this.ref_test_page_iframe.current.getAttribute('ev_sign')) {
                                 return;
                             }
                             // Event based actions
