@@ -526,15 +526,19 @@ CREATE INDEX ON eg_%s_test_subscription(ID);
 
 ################################################################################################################
 # Tables for classroom assistance program
-
+'''
+    • is_open : True value of this column indicates that the user group(classroom) is open for all signed up users.
+'''
 # User group table
 eg_user_groups = '''
 CREATE TABLE eg_%s_user_groups (
     ID SERIAL NOT NULL,
     name VARCHAR(255) NOT NULL,
+    is_open BOOLEAN,
     description TEXT NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
-    PRIMARY KEY(ID)
+    PRIMARY KEY(ID),
+    UNIQUE(is_open)
 );
 '''
 

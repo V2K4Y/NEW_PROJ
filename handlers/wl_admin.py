@@ -5044,7 +5044,7 @@ class ajaxClassroomGroups(BaseHandler):
             # Called at page load time
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT id, name, description, date_created FROM eg_%s_user_groups;" % self.eg_hosttable_prefix
+                    q = "SELECT id, name, description, date_created FROM eg_%s_user_groups WHERE is_open IS NOT true;" % self.eg_hosttable_prefix
                     res = await connection.fetch(q)
                 dt = [[data['id'], data['name'], data['description'], str(data['date_created'])] for data in res]
             self.write_api_response(dt)
@@ -5642,8 +5642,9 @@ class ClassroomAssistSchedules(BaseHandler):
         test_descr = self.get_body_argument('test_descr')
         start_test_time = self.get_body_argument('test_start_time')
         end_test_time = self.get_body_argument('test_end_time')
-        user_group = self.get_body_argument('user_group')
+        user_group = self.get_body_argument('user_group', default = 0)
         btn_ids = self.get_body_arguments('btn_ids')
+        open_classroom = self.get_body_arguments('open_classroom')
         ##############################################################
         # Conversions
         start_test_time = datetime.strptime(start_test_time, "%m/%d/%Y %I:%M %p").replace(tzinfo=tz.gettz('Asia/Kolkata'))
@@ -5658,6 +5659,22 @@ class ClassroomAssistSchedules(BaseHandler):
             async with connection.transaction():
 
                 if action == 'sch_add':
+                    # If classroom is open to all, Fetch group id of open classroom if it exist, Insert otherwise.
+                    if open_classroom:
+                        q = '''
+                            SELECT ID
+                            FROM eg_%s_user_groups
+                            WHERE name = $1 AND is_open = $2;
+                            '''% self.eg_hosttable_prefix
+                        user_group = await connection.fetchval(q, "Open to All", True)
+                        if not user_group:
+                            q = '''
+                                INSERT INTO eg_%s_user_groups(name, description, is_open) 
+                                VALUES($1, $2, $3)
+                                RETURNING ID;
+                                ''' % self.eg_hosttable_prefix
+                            user_group = await connection.fetchval(q, "Open to All", "This group contains all signed up users", True)
+
                     # Insert in test schedule
                     q = "INSERT INTO eg_%s_test_schedules(name, description, sch_start, sch_end, user_group_id) VALUES($1, $2, $3, $4, $5) RETURNING id;" % self.eg_hosttable_prefix
                     sch_id = await connection.fetchval(q, test_name, test_descr, start_test_time, end_test_time, user_group)

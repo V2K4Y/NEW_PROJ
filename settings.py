@@ -854,6 +854,17 @@ async def userTestAccessEligibility(self, test_id):
         if test_free:
             return (True, "", "")
         else:
+            q = '''
+                SELECT UG.ID
+                FROM eg_%s_user_groups AS UG
+                INNER JOIN eg_%s_test_schedules AS ETS ON ETS.user_group_id = UG.ID
+                INNER JOIN eg_%s_test_schedule_l5_map AS ETSLM ON ETSLM.sch_id = ETS.id
+                WHERE UG.is_open = $1 AND ETSLM.l5_id = $2;
+                '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+            open_classroom_test = await connection.fetchval(q, True, test_id)
+            if open_classroom_test:
+                return (True, "", "")
+                
             if self.eg_hosttable_meta['ft_allow_package_l5_test_limit']:
                 '''
                 Below query cheks for:

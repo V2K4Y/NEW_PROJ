@@ -916,37 +916,40 @@ class Offers(BaseHandler):
 ##########################################################################################
 ##########################################################################################
 # CLASSROOM ASSISTANCE PROGRAM API
-
-
 class ClassroomAssistance(BaseHandler):
-    @authenticated
     async def post(self):
         # Get period range
         month_period = escape.json_decode(self.request.body)
-        month, year = month_period['period'].split(':')
-        # Create start timestamp
-        date_start = "%s-%s-1 00:0:00" % (year, month)
-        date_start = datetime.strptime(date_start, "%Y-%m-%d %H:%M:%S")
-        # Get the end day for the month
-        end_day_of_month = calendar.monthrange(int(year), int(month))[1]
-        # Create end timestamp
-        date_end = "%s-%s-%s 23:59:59" % (year, month, end_day_of_month)
-        date_end = datetime.strptime(date_end, "%Y-%m-%d %H:%M:%S")
+        if month_period.get('period'):
+            month, year = month_period['period'].split(':')
+            # Create start timestamp
+            date_start = "%s-%s-1 00:0:00" % (year, month)
+            date_start = datetime.strptime(date_start, "%Y-%m-%d %H:%M:%S")
+            # Get the end day for the month
+            end_day_of_month = calendar.monthrange(int(year), int(month))[1]
+            # Create end timestamp
+            date_end = "%s-%s-%s 23:59:59" % (year, month, end_day_of_month)
+            date_end = datetime.strptime(date_end, "%Y-%m-%d %H:%M:%S")
+        else:
+            date_start = datetime.now(tz.gettz('Asia/Kolkata')).replace(hour=0, minute=0, second=0, microsecond=0)
+            date_end = date_start + timedelta(30)
         async with self.settings['pool'].acquire() as connection:
             '''
             If two or more schedules have same start and end time then sch_id is used for ordering the result
             '''
             q = '''
-                SELECT ETS.ID AS sch_id, ETS.name AS sch_name, ETS.description AS sch_desp, ETS.sch_start::TEXT, ETS.sch_end::TEXT, L5.id as test_id, COALESCE(LL5.test_name, L5.test_name) AS test_name
-                FROM eg_%s_group_user_map AS GUM
-                INNER JOIN eg_%s_test_schedules AS ETS ON ETS.user_group_id = GUM.user_group_id
+                SELECT ETS.ID AS sch_id, ETS.name AS sch_name, ETS.description AS sch_desp, ETS.sch_start::TEXT, ETS.sch_end::TEXT, L5.id as test_id, COALESCE(LL5.test_name, L5.test_name) AS test_name, L5M.lang_supported
+                FROM eg_%s_user_groups AS UG
+                INNER JOIN eg_%s_test_schedules AS ETS ON ETS.user_group_id = UG.ID
                 INNER JOIN eg_%s_test_schedule_l5_map AS ETSLM ON ETSLM.sch_id = ETS.id
                 INNER JOIN eg_tests AS L5 ON L5.id = ETSLM.l5_id
+                INNER JOIN eg_test_meta AS L5M ON L5M.ID = L5.ID
+                LEFT JOIN eg_%s_group_user_map AS GUM ON GUM.user_group_id = UG.ID
                 LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
-                WHERE GUM.user_id = $1 AND sch_start BETWEEN $2 AND $3
-                ORDER BY sch_start DESC, sch_end ASC, sch_id ASC;
-                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-            schedules = await connection.fetch(q, self.current_user, date_start, date_end)
+                WHERE (GUM.user_id = $1 OR UG.is_open = $2) AND (sch_start BETWEEN $3 AND $4 OR (sch_start <= $3 AND sch_end >= $3))
+                ORDER BY ETS.sch_start DESC, sch_end ASC, sch_id ASC;
+                '''% (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+            schedules = await connection.fetch(q, self.current_user, True, date_start, date_end)
 
         DS = []
         prev_sch_id = -1
@@ -961,13 +964,13 @@ class ClassroomAssistance(BaseHandler):
                     'sch_start' : row['sch_start'],
                     'sch_end' : row['sch_end'],
                     'test_details' : [{
-                            'test_id': row['test_id'], 'test_name': row['test_name']
+                            'test_id' : row['test_id'], 'test_name': row['test_name'], 'lang_supported' : row['lang_supported']
                         }]
                     })
             else:
-                DS[-1]['test_details'].append({'test_id': row['test_id'], 'test_name': row['test_name']})
+                DS[-1]['test_details'].append({'test_id': row['test_id'], 'test_name': row['test_name'], 'lang_supported' : row['lang_supported']})
             prev_sch_id = row['sch_id']
-        self.write_api_response(DS)
+        return self.write_api_response(DS)
 
 
 ###########################################################################################
