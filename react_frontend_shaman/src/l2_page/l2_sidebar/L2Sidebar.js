@@ -5,7 +5,7 @@ import { GiHamburgerMenu } from 'react-icons/gi';
 import { BsFillPersonFill, BsCardList } from 'react-icons/bs';
 import { RiLogoutBoxRLine, RiFileEditLine } from 'react-icons/ri';
 import { MdArrowBackIosNew } from "react-icons/md";
-import { egAPICall, BASE_URL } from '../../Constant';
+import { egAPICall, BASE_URL, randString } from '../../Constant';
 import { Modal } from 'react-bootstrap';
 import { Loader } from '../../general_components/loader/Loader';
 
@@ -76,9 +76,15 @@ export default class L2Sidebar extends Component {
                 let event_method = this.ref_result_iframe.current.addEventListener ? "addEventListener" : "attachEvent";
                 let eventer = this.ref_result_iframe.current[event_method];
                 let message_event = event_method === "attachEvent" ? "onmessage" : "message";
+                const ev_sign = randString(); this.ref_result_iframe.current.setAttribute('ev_sign', ev_sign);
                 eventer(message_event, (e) => {
                     // Listen to events only when its the top modal to prevent any side-effects
                     if (!this.ref_result_modal.current.isTopModal()) {
+                        return;
+                    }
+                    // Reject if the event listener's signature doesn't match the current iframe. It's important because even though iframe is getting removed from DOM when the modal is closed
+                    // its event listener isn't. Hence multiple listeners become active after consecutive modal open/close, and we need to ignore the ones not associated with the current modal.
+                    if (ev_sign != this.ref_result_iframe.current.getAttribute('ev_sign')) {
                         return;
                     }
                     // Event based actions
@@ -110,9 +116,15 @@ export default class L2Sidebar extends Component {
                 let event_method = this.ref_sidebar_iframe.current.addEventListener ? "addEventListener" : "attachEvent";
                 let eventer = this.ref_sidebar_iframe.current[event_method];
                 let message_event = event_method === "attachEvent" ? "onmessage" : "message";
+                const ev_sign = randString(); this.ref_sidebar_iframe.current.setAttribute('ev_sign', ev_sign);
                 eventer(message_event, (e) => {
                     // Listen to events only when its the top modal to prevent any side-effects
                     if (!this.ref_sidebar_modal.current.isTopModal()) {
+                        return;
+                    }
+                    // Reject if the event listener's signature doesn't match the current iframe. It's important because even though iframe is getting removed from DOM when the modal is closed
+                    // its event listener isn't. Hence multiple listeners become active after consecutive modal open/close, and we need to ignore the ones not associated with the current modal.
+                    if (ev_sign != this.ref_sidebar_iframe.current.getAttribute('ev_sign')) {
                         return;
                     }
                     // Event based actions

@@ -23,3 +23,7 @@ export function egAPICall(rel_url, callback, eg_this = null, opt_req_parameters 
         });
     }
 }
+
+export function randString() {
+    return Math.random().toString(36).slice(2, 8);
+}
