@@ -34,6 +34,11 @@ function updateCard1() {
     });
 }
 
+function makeClassroomOpen() {
+    $('#user_group').prop('disabled', $('#open_classroom').prop("checked"));           // Disable groups if classroom is open to all
+    $('#user_group').val(""); 
+}
+
 function updateCard2() {
     // Updating the existing or Past Schedules
     let url = "/wl_admin/classroom_assist/schedules?action=get_all_schedules"

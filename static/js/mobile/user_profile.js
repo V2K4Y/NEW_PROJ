@@ -551,18 +551,10 @@
         }
 
         $scope.getSchedule = function() {
-            // $scope.ajaxLoading = true;
-            var d = new Date();
-            var option_date = {month: '2-digit', year: 'numeric'};
-            var period = d.toLocaleTimeString('en-IN', option_date);
-            period = period.split(', ')[0];    
-            period = period.replace('/', ':');
             var req = {
                 method: 'POST',
                 url: "/api/v1/classroomAssistance",
-                data: {
-                    period: period
-                },
+                data: {},
                 headers: {
                     'Content-Type': 'application/json'
                 }
