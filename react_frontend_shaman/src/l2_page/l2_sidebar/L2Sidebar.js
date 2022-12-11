@@ -84,7 +84,7 @@ export default class L2Sidebar extends Component {
                     }
                     // Reject if the event listener's signature doesn't match the current iframe. It's important because even though iframe is getting removed from DOM when the modal is closed
                     // its event listener isn't. Hence multiple listeners become active after consecutive modal open/close, and we need to ignore the ones not associated with the current modal.
-                    if (ev_sign != this.ref_result_iframe.current.getAttribute('ev_sign')) {
+                    if (ev_sign !== this.ref_result_iframe.current.getAttribute('ev_sign')) {
                         return;
                     }
                     // Event based actions
@@ -124,7 +124,7 @@ export default class L2Sidebar extends Component {
                     }
                     // Reject if the event listener's signature doesn't match the current iframe. It's important because even though iframe is getting removed from DOM when the modal is closed
                     // its event listener isn't. Hence multiple listeners become active after consecutive modal open/close, and we need to ignore the ones not associated with the current modal.
-                    if (ev_sign != this.ref_sidebar_iframe.current.getAttribute('ev_sign')) {
+                    if (ev_sign !== this.ref_sidebar_iframe.current.getAttribute('ev_sign')) {
                         return;
                     }
                     // Event based actions

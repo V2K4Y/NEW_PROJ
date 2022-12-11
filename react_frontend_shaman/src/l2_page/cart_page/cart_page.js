@@ -37,7 +37,7 @@ export class CartPage extends Component {
                     }
                     // Reject if the event listener's signature doesn't match the current iframe. It's important because even though iframe is getting removed from DOM when the modal is closed
                     // its event listener isn't. Hence multiple listeners become active after consecutive modal open/close, and we need to ignore the ones not associated with the current modal.
-                    if (ev_sign != this.ref_iframe.current.getAttribute('ev_sign')) {
+                    if (ev_sign !== this.ref_iframe.current.getAttribute('ev_sign')) {
                         return;
                     }
                     if (e.data.if_action === 'cart_page_loaded') {
