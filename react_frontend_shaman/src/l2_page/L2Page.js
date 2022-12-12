@@ -135,6 +135,24 @@ export default class L2Page extends Component {
                     } else if (e.data.if_action === 'login_success') {
                         this.setState({ show_modal_login: false });
                         this.verifyLoginAndOpenNext();
+                    } else if (e.data.if_action === 'ios_google_login_clicked') {
+                        // Send message to iOS that google login has been clicked
+                        let msg_wv = {
+                            'wv_action': e.data.if_action,
+                        }
+                        window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+                        // Add a function to global scope which the iOS can call after google login is successfully done
+                        window.iOSGoogleSigninPostSuccessHandler = (data) => {
+                            let iframe = document.querySelector(`iframe[ev_sign="${this.ref_login_iframe.current.getAttribute('ev_sign')}"]`);
+                            if (iframe !== null) {
+                                // Send data to AngularJS
+                                let msg_child = {
+                                    'if_action': 'ios_google_login_success',
+                                    'if_data': data
+                                }
+                                iframe.contentWindow.postMessage(msg_child, '*');
+                            }
+                        };
                     }
                 });
             }
