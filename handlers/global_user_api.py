@@ -762,8 +762,14 @@ class Clients(GlobalUser_BaseHandler):
                                 return self.write_api_response("", False, "There are some package issue with client! Uncovered package type %s" % uncovered_pack_type['pack_type'])
                             revenue_model_ds['model_breakdown'][uncovered_pack_type['pack_type']] = uncovered_packs_ordered_dict
 
-                q = "SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key=$2;"
-                ft_key_exists = await connection.fetchval(q, origin_wl_id, ft_key_name)
+                q = "SELECT meta_key FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);"
+                db_result_client_feature = await connection.fetch(q, origin_wl_id, [ft_key_name, "ft_allow_international_currency"])
+                ft_key_exists = None
+                for row in db_result_client_feature:
+                    if row['meta_key'] == 'ft_allow_international_currency':
+                        return self.write_api_response("", False, "T+2 can't be enabled.\nInternational currency is enabled for the client")
+                    if row['meta_key'] == ft_key_name:
+                        ft_key_exists = 1
                 if not ft_key_exists:
                     # Update relationship in database
                     async with connection.transaction():
