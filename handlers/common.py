@@ -93,7 +93,13 @@ class Signup(BaseHandler):
                 return self.redirect(url)
             # signup.js will take care of any 'next' argument appended in url
             if self.isMobile():
-                self.render("mobile/signup.html", r_data=self.eg_hosttable_meta)
+                r_data = self.eg_hosttable_meta
+                if self.isMobile() == 'ios':
+                    async with self.settings['pool'].acquire() as connection:
+                        q = 'SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;'
+                        ft_ios_google_login = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_ios_google_login')
+                    r_data = {**self.eg_hosttable_meta, 'ft_ios_google_login': ft_ios_google_login}
+                self.render("mobile/signup.html", r_data=r_data)
             else:
                 self.render("signup.html", r_data=self.eg_hosttable_meta)
 
