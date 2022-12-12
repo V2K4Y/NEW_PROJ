@@ -155,17 +155,12 @@
                 your_score: 0
             };
 
+            // When "pextn" cookie is present, it implies page is opened in iOS app and we update UI accordingly
             function getCookie(key) {
                 let keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
                 return keyValue ? keyValue[2].replace(/"/g, '') : null;
             }
-    
             $scope.cookie_for_iPhone = getCookie("pextn");
-            if($scope.cookie_for_iPhone !== null) {
-                $scope.cookie_for_iPhone = true;
-            } else {
-                $scope.cookie_for_iPhone = false;
-            }
 
             // Hiding report button for clients
             let hide_report_portals = ['cevtest.com', 'passkarlo.com', 'elfacademia.com', 'solveinfinite.com', 'praxi.paramesthin.com']
