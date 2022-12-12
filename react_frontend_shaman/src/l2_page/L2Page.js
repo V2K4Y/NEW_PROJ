@@ -177,6 +177,12 @@ export default class L2Page extends Component {
                             show_loader_login: false,
                             hide_login_page_header: false
                         });
+                    } else if (e.data.if_action === 'signup_page_open_url') {
+                        let msg_wv = {
+                            'wv_action': 'open_branding_offer_url',
+                            'wv_data': e.data.if_data
+                        }
+                        window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
                     }
                 });
             }

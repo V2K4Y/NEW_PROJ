@@ -640,6 +640,14 @@
             window.location = $scope.createLogin();
         }
 
+		$scope.openIphoneURL = function (url) {
+			let msg_parent = {
+                'if_action': 'signup_page_open_url',
+				'if_data': url
+            }
+            parent.postMessage(msg_parent, "*");
+		}
+
 		// Get text data for different languages from json file to use on page
 		function getVernacularTextContent(lang_code) {
 			var json_file_path= 'static/json/final_static_text_json/sign_up_'+lang_code+'.json'
