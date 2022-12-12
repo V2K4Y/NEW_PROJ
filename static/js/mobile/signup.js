@@ -490,6 +490,13 @@
             });
 		}
 
+		$scope.iosGoogleLogin = function() {
+			let msg_parent = {
+				'if_action': 'ios_google_login_clicked'
+			}
+			parent.postMessage(msg_parent, "*");
+		}
+
 		$scope.signup = function () {
 			$scope.signup_ = 1;
 			if ($scope.enabled_sms_provider) {
@@ -659,7 +666,8 @@
 					let msg_parent = {
 						'if_action': 'signup_page_loaded'
 					}
-					parent.postMessage(msg_parent, "*");
+					// Calling with timeout as there was slight jerking effect coming
+					setTimeout(() => { parent.postMessage(msg_parent, "*"); }, 700);
 				}
 			});
 		}
