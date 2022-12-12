@@ -3,6 +3,7 @@ import os, asyncpg, asyncio, aiohttp
 from datetime import datetime
 from dotenv import load_dotenv
 from bs4 import BeautifulSoup
+import html
 
 dotenv_path = os.path.join(os.path.dirname(__file__), '../../.env')
 load_dotenv(dotenv_path)
@@ -38,7 +39,8 @@ async def currentAffairScrapper(pool):
             print("New CA data not available to update!")
             return False
 
-    raw_current_date = list(filter(None, raw_ca_json_data[0]['title']['rendered'].split(" ")))
+    raw_date_string = html.unescape(raw_ca_json_data[0]['title']['rendered'])
+    raw_current_date = list(filter(None, raw_date_string.split(" ")))
     current_date = " ".join(raw_current_date[-3:])
     target_date = '%s %s %s' % (raw_current_date[-2], raw_current_date[-3], raw_current_date[-1])
     raw_current_affairs_data = raw_ca_json_data[0]['content']['rendered']
@@ -74,7 +76,7 @@ async def currentAffairScrapper(pool):
     current_affairs_aticles_list = str_ca_content.split('<p><span style="color: #0000ff;">')[1:]
     encoded_current_affairs_aticles = escape.json_encode(current_affairs_aticles_list)
 
-    current_affairs_title = 'Current Affairs Daily Digest - %s' % current_date
+    current_affairs_title = 'Current Affairs Daily Digest - %s' % " ".join(raw_current_date[2:])
 
     async with pool.acquire() as connection:
         async with connection.transaction():
