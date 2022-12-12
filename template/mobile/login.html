@@ -12,11 +12,12 @@
 
 {% block body %}
 <div class="content" ng-controller="loginCtrl" ng-cloak ng-init="load()">
-	<div class="TestSeriesLoginPage">
+	<div ng-class="!cookie_for_iPhone ? TestSeriesLoginPage : ''">
 		<div class="container-fluid">
 			<div ng-if="!cookie_for_iPhone" id="ajaxLoadingSignUp" class="update_loading">
 				<center><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
 			</div>
+			<!-- Had to add this loader for iphone cases, because the previous one was not getting rendered properly  -->
 			<div ng-if="cookie_for_iPhone" id="ajaxLoadingSignUp" class="update_loading" style="margin-left: -15px; ">
 				<div><img src="{{ static_url('images/gif/loading.gif') }}" /></div>
 			</div>
@@ -27,7 +28,7 @@
 						</span>
 					</div>
 				</div>
-				<div class="ts_lg_rightPart ts_resize_form">
+				<div class="ts_lg_rightPart ts_resize_form" ng-style="cookie_for_iPhone && {'position': 'fixed'}">
 					<div class="tS_center_form">
 						<div class="tS_Form_Scroll">
 							<div class="Ts_loginPage">
@@ -72,6 +73,9 @@
 								</div>
 								{% end %}
 								{% if r_data.get('ft_ios_google_login') %}
+								<div ng-if="cookie_for_iPhone" style="margin: 25px 0 25px 0;">
+									<span class="ts_lgConnect" ng-bind="vernacularStaticTextContent['lg_connect']"></span>
+								</div>
 								<div ng-if="cookie_for_iPhone" class="ts_lg_eduSign" ng-click="iosGoogleLogin()">
 									<div style="width: 100%; display: flex; height: 42px; background-color: #4285f4; border-radius: 2px; box-shadow: 0 3px 4px 0 rgba(0,0,0,.25);">
 										<div style="margin-top: 1px; margin-left: 1px; width: 40px; height: 40px; border-radius: 2px; background-color: #fff;">
@@ -200,6 +204,27 @@
 	function onFailure () {
 		console.log("Failed!!");
 	}
+	window.addEventListener('message', function (e) {
+		// Below event is relevant for listening to google signin success events coming for iOS
+		if (e.data.if_action === 'ios_google_login_success') {
+			const json_data = JSON.parse(e.data.if_data);
+			// Reformat iOS received data into the one expected by already written function "onSignIn"
+			let data = {
+				'getBasicProfile': () => {
+					return {
+						'getId': () => json_data['user_id'],
+						'getName': () => json_data['name'],
+						'getImageUrl': () => json_data['image_url'],
+						'getEmail': () => json_data['email'],
+					}
+				},
+				'getAuthResponse': () => {
+					return { 'id_token': json_data['id_token'] }
+				}
+			}
+			onSignIn(data);
+		}
+	});
 	{% end %}
 	{% if r_data.get('social_login_fb_app_id') %}
 	function fbLogin() {
@@ -296,26 +321,5 @@
 		$('.ts_lgForm, .logPage_seprator').hide();
     }
 
-	window.addEventListener('message', function (e) {
-		// Below event is relevant for listening to google signin success events coming for iOS
-		if (e.data.if_action === 'ios_google_login_success') {
-			const json_data = JSON.parse(e.data.if_data);
-			// Reformat iOS received data into the one expected by already written function "onSignIn"
-			let data = {
-				'getBasicProfile': () => {
-					return {
-						'getId': () => json_data['user_id'],
-						'getName': () => json_data['name'],
-						'getImageUrl': () => json_data['image_url'],
-						'getEmail': () => json_data['email'],
-					}
-				},
-				'getAuthResponse': () => {
-					return { 'id_token': json_data['id_token'] }
-				}
-			}
-			onSignIn(data);
-		}
-	});
 </script>
 {% end %}
