@@ -41,7 +41,10 @@ export class CartPage extends Component {
                         return;
                     }
                     if (e.data.if_action === 'cart_page_loaded') {
-                        this.setState({ show_loader: false });
+                        this.setState({
+                            show_loader: false,
+                            hide_header: false
+                        });
                     } else if (e.data.if_action === 'payment_modal_open') {
                         this.setState({ hide_header: true });
                     } else if (e.data.if_action === 'payment_modal_closed') {
