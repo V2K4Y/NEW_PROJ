@@ -29,6 +29,7 @@ export default class L2Page extends Component {
             },
             hide_test_report_page_header: true,
             hide_cart_page_header: false,
+            hide_login_page_header: true,
             offer_banner_data: [],
             article_url: null,
             ca_list_data: [],
@@ -106,6 +107,22 @@ export default class L2Page extends Component {
         }
     }
 
+    loginModalBackButtonClicked() {
+        // Start the loader and hide header
+        this.setState({
+            hide_login_page_header: true,
+            show_loader_login: true
+        }, () => {
+            // Hide the loader automatically after 500ms of setting state as there wasn't any API call involved
+            setTimeout(() => { this.setState({ show_loader_login: false }) }, 500);
+        });
+        // Send data to AngularJS to update UI
+        let msg_child = {
+            'if_action': 'signup_otp_verification_back_clicked',
+        }
+        this.ref_login_iframe.current.contentWindow.postMessage(msg_child, '*');
+    }
+
     toggleLoginModal() {
         this.setState({
             show_modal_login: !this.state.show_modal_login,
@@ -153,6 +170,13 @@ export default class L2Page extends Component {
                                 iframe.contentWindow.postMessage(msg_child, '*');
                             }
                         };
+                    } else if (e.data.if_action === 'signup_otp_verification_page_loading') {
+                        this.setState({ show_loader_login: true });
+                    } else if (e.data.if_action === 'signup_otp_verification_page_loaded') {
+                        this.setState({
+                            show_loader_login: false,
+                            hide_login_page_header: false
+                        });
                     }
                 });
             }
@@ -494,6 +518,7 @@ export default class L2Page extends Component {
                 }
                 <Modal ref={this.ref_login_modal} show={this.state.show_modal_login} fullscreen={true}>
                     {this.state.show_loader_login ? <Loader /> : null}
+                    {!this.state.hide_login_page_header ? <Modal.Header><MdArrowBackIosNew className={styles.back_arrow} onClick={() => this.loginModalBackButtonClicked()}></MdArrowBackIosNew></Modal.Header> : ""}
                     <Modal.Body style={{ padding: "0", height: "100%" }}>
                         <iframe ref={this.ref_login_iframe} src={`${BASE_URL}/login?pextn=1&?next=${IPHONE_HOME_URL}`} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} ></iframe>
                     </Modal.Body>
