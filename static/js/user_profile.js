@@ -139,19 +139,13 @@
             }
         }
 
+        // When "pextn" cookie is present, it implies page is opened in iOS app and we update UI accordingly
         function getCookie(key) {
             let keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
             return keyValue ? keyValue[2].replace(/"/g, '') : null;
         }
-
-        // When "pextn" cookie is available hide quizzes section, mobEx_Series_Breadcrumb and mobile_ContentTab  in Iphone
         $scope.cookie_for_iPhone = getCookie("pextn");
-        if($scope.cookie_for_iPhone !== null) {
-            $scope.cookie_for_iPhone = true;
-        } else {
-            $scope.cookie_for_iPhone = false;
-        }
-       
+
         // Created function showResultsIphoneAttemptedTest() and showResultsIphoneAttemptedQuiz() to provide reports url for iframe and open results Modal in iPhone using postMessages
 		if($scope.cookie_for_iPhone !== null){
 			$scope.iphoneReattemptTest = function (test_url) {
