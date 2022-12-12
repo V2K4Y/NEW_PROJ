@@ -411,8 +411,9 @@ export default class L2Page extends Component {
                     // Enabling loader
                     this.setState({ show_loader_l2_page_modal: true });
 
-                    // Switch the tab to 0th position as user can be on other tab as well
+                    // Switch the tab to 0th position as user can be on other tab as well, and reset the state of second tab
                     this.tabSwitch(0);
+                    this.setState({ iframe_url_test_tab: null });
 
                     // API call of knowing App feature status which will update the features(articles, current affairs, daily news) UI(show and hide) according to availablity.
                     this.getAppFeatureStatus(this.state.l2_id);
