@@ -75,17 +75,13 @@
 		$scope.toTrustedHTML = function(html) {
 			return $sce.trustAsHtml(html);
 		};
+
+		// When "pextn" cookie is present, it implies page is opened in iOS app and we update UI accordingly
 		function getCookie(key) {
-            var keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
-            return keyValue ? keyValue[2] : null;
-        }
-		// When "pextn" cookie is available hide quizzes section, mobEx_Series_Breadcrumb and mobile_ContentTab  in Iphone
-		$scope.cookie_for_iPhone = getCookie("pextn");
-		if($scope.cookie_for_iPhone !== null) {
-			$scope.cookie_for_iPhone = true;
-		} else {
-			$scope.cookie_for_iPhone = false;
+			let keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
+			return keyValue ? keyValue[2].replace(/"/g, '') : null;
 		}
+		$scope.cookie_for_iPhone = getCookie("pextn");
 
 		$scope.getCurencySymbol = function() {
 			let features_cookie = $.cookie('client_features_status');
@@ -554,7 +550,11 @@
 				triggerECommerceTracking('checkout', gateway_type);
 				triggerMoenageTracking('payment_initiation', gateway_type);
 			}
-			$("#signupLoadingPayment").show();
+			if ($scope.cookie_for_iPhone !== null) {
+				$("#ajaxLoadingSignUpBase").show();
+			} else {
+				$("#signupLoadingPayment").show();
+			}
 			payment_details = get_payment_details_argument();
 			payment_details['gateway_type'] = gateway_type;
 			var req = {
@@ -632,7 +632,11 @@
 					}
 					document.payment_form.submit();
 				}
-				$("#signupLoadingPayment").hide();
+				if ($scope.cookie_for_iPhone !== null) {
+					$("#ajaxLoadingSignUpBase").hide();
+				} else {
+					$("#signupLoadingPayment").hide();
+				}
 			},
 			function(){
 				console.log('Something went wrong! Please try again later!');
@@ -643,7 +647,11 @@
 				triggerECommerceTracking('checkout', 'razor');
 				triggerMoenageTracking('payment_initiation', 'razor');
 			}
-			$("#signupLoadingPayment").show();
+			if ($scope.cookie_for_iPhone !== null) {
+				$("#ajaxLoadingSignUpBase").show();
+			} else {
+				$("#signupLoadingPayment").show();
+			}
 			payment_details = get_payment_details_argument();
 			payment_details['gateway_type'] = 'razor';
 			var req = {
@@ -654,7 +662,11 @@
 			}
 			$http(req).then(function(response){
 				if(response.data.status){
-					$("#signupLoadingPayment").hide();
+					if ($scope.cookie_for_iPhone !== null) {
+						$("#ajaxLoadingSignUpBase").hide();
+					} else {
+						$("#signupLoadingPayment").hide();
+					}
 					let data = response.data.result.data;
 					$scope.eg_order_id = data.order_id;
 					let options = {
