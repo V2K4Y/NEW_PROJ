@@ -30,7 +30,7 @@
 						<div class="tS_Form_Scroll">
 							<div class="Ts_loginPage">
 								<div class="SignUp_Section_tst">
-									<div class="ts_lgText_section">
+									<div ng-if="!cookie_for_iPhone" class="ts_lgText_section">
 										<span id="heading_1" class="ts_lg_heading"></span>
 										<span id="heading_2" class="ts_lg_text"></span>
 									</div>
@@ -521,12 +521,12 @@
 						</div>
 						<div class="Ts_email_verification" style="display: none; height: 750px;">
 							<form ng-submit="signupVerifyEmailOtp()">
-								<div class="ts_lgText_section">
+								<div ng-if="!cookie_for_iPhone" class="ts_lgText_section">
 									<span class="ts_lg_heading" ng-bind="vernacularStaticTextContent['hello']">!</span>
 									<span class="ts_lg_text" ng-bind="vernacularStaticTextContent['fill_details']"></span>
 									<span class="ts_lg_text" ng-bind="vernacularStaticTextContent['verify_email_text']"></span>
 								</div>
-								<div class="form-group">
+								<div class="form-group" ng-style="cookie_for_iPhone && {'width': '85vw', 'margin-top': '10%'}">
 									<input type="text" name="email_verification_code" pattern="[0-9]{6}" class="form-control email_verification_code" placeholder="Enter Verification Code*" required>
 									<p class="text-danger" ng-bind="wrong_otp"></p>
 								</div>
@@ -535,12 +535,12 @@
 						</div>
 						<div class="Ts_mobile_verification" style="display: none; height: 750px;">
 							<form ng-submit="signupVerifyMobileOtp()">
-								<div class="ts_lgText_section">
+								<div ng-if="!cookie_for_iPhone" class="ts_lgText_section">
 									<span class="ts_lg_heading" ng-bind="vernacularStaticTextContent['hello']">!</span>
 									<span class="ts_lg_text" ng-bind="vernacularStaticTextContent['fill_details']"></span>
 									<span class="ts_lg_text" ng-bind="vernacularStaticTextContent['verify_otp_text']"></span>
 								</div>
-								<div class="form-group">
+								<div class="form-group" ng-style="cookie_for_iPhone && {'width': '85vw', 'margin-top': '10%'}">
 									<input type="text" name="mobile_verification_code" pattern="[0-9]{6}" class="form-control mobile_verification_code" placeholder="Enter Verification Code*" required>
 									<p class="text-danger" ng-bind="wrong_otp"></p>
 								</div>
