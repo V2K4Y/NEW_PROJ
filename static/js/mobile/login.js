@@ -164,6 +164,14 @@
                 console.log("Something went wrong! Please try again later!");
             });
         }
+
+        $scope.iosGoogleLogin = function() {
+            let msg_parent = {
+                'if_action': 'ios_google_login_clicked'
+            }
+            parent.postMessage(msg_parent, "*");
+        }
+
         $scope.createSignup = function () {
             var url = "/signup"
             next = getUrlArgument("next");

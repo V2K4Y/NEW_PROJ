@@ -2490,6 +2490,10 @@ Currently below are the defined feature keys:
             It represents currency id which is integrated for the client
             Absence of this key represents clients that support INR
             Currency json is stored in "eg_general_configurations_data" with meta key "supported_currency_mapping"
+
+    • ft_ios_google_login
+        Google social login credentials for iOS app. Idea is similar to that of meta key "social_login_google_cl_id"
+        kept in table "eg_whitelabel_client_meta", but for python app server memory efficiency reasons kept in this table.
 '''
 eg_whitelabel_client_features = '''
 CREATE TABLE eg_whitelabel_client_features (
@@ -2936,6 +2940,7 @@ Right now the table will contain only five rows as there are only five possibili
     3.  web_mobile          : Mobile Site
     4.  sso                 : Single Sign-On
     5.  unknown_device      : If no device is specified
+    6.  ios                 : iPhone App
 eg_xda_devices will be populated at the time of its creation. No device will be inserted from anywhere else in the query
 so as to avoid any issue occur due to this and also to identify the source of this device.
 '''

@@ -4262,10 +4262,14 @@ class LoginSignupGoogleFacebookTruecaller_ST1(BaseHandler):
                         if social_signin_credentials.get('google_client_id'):
                             GOOGLE_CLIENT_ID = social_signin_credentials['google_client_id']
                 else:
-                    # FB credentials for web set from wl_admim
-                    FB_ID = self.eg_hosttable_meta['social_login_fb_app_id']
-                    FB_SECRET = self.eg_hosttable_meta['social_login_fb_secret']
-                    GOOGLE_CLIENT_ID = self.eg_hosttable_meta['social_login_google_cl_id']
+                    if self.isMobile() == 'ios':
+                        q = 'SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;'
+                        GOOGLE_CLIENT_ID = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_ios_google_login')
+                    else:
+                        # FB credentials for web set from wl_admim
+                        FB_ID = self.eg_hosttable_meta['social_login_fb_app_id']
+                        FB_SECRET = self.eg_hosttable_meta['social_login_fb_secret']
+                        GOOGLE_CLIENT_ID = self.eg_hosttable_meta['social_login_google_cl_id']
 
             # Ensure token authenticity with back-end server
             if social_login_type == 'google':
