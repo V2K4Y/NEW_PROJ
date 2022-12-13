@@ -12,8 +12,6 @@ from settings import seo_transform, userTestAccessEligibility, getWhitelabelClie
 from .base import BaseHandler, privdomainauthenticated
 from .sso_utils import crossDomainCookie_DELETE, autoLoginSignupSSO
 from .api import getPackageDetails
-
-
 ##############################################
 # Daily News
 
@@ -301,7 +299,7 @@ class ECatalog_L2Single(BaseHandler):
             elif self.eg_hosttable_prefix == 1006:
                 self.render('cdi_zaossa/mobile/ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
             else:
-                self.render('mobile/ecatalog_L2Single.html', data=data,  r_data=self.eg_hosttable_meta)
+                self.render('mobile/ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
         else:
             if self.eg_hosttable_prefix == 369:
                 self.render('cdi_iprep/ecatalog_L2Single.html', data=data, r_data=self.eg_hosttable_meta)
