@@ -124,8 +124,8 @@ class BaseHandler(RequestHandler):
         if self.eg_hosttable_prefix is None:
             raise HTTPError(403, "Host not authenticated")
 
-        pextn = self.get_cookie('pextn') # If 'pextn' cookie is available, the page relevant to Android/iPhone will open
-        if pextn and self.isMobile():
+        if self.isMobile() == 'ios':
+            # Pass additional arguments to "eg_hosttable_meta", which will adjust the AngularJS pages UI if request is coming from iOS app
             self.eg_hosttable_meta = {**self.settings['whitelabel_clientlist'][hostname], **{'hide_header_menu_and_popup': True, 'hide_footer': True}}
         else:
             self.eg_hosttable_meta = self.settings['whitelabel_clientlist'][hostname]
