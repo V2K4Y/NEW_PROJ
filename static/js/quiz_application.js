@@ -66,6 +66,13 @@
             loadLanguages().then(e => loadTest(quizId));
         };
 
+        // When "pextn" cookie is present, it implies page is opened in iOS app and we update UI accordingly
+        function getCookie(key) {
+            let keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
+            return keyValue ? keyValue[2].replace(/"/g, '') : null;
+        }
+        $scope.cookie_for_iPhone = getCookie("pextn");
+
         // Return to previous question
         $scope.prevQuestion = function() {
             let index = $scope.currentQuestionIndex - 1;
@@ -139,6 +146,13 @@
                 if (response.data.status) {
                     $scope.testSubmitted = true;
                     $window.location.href = `/quiz_report/${response.data.result.data.rid}`;
+                    //Showing header for iframe(quiz test report) in iPhone using postMessages
+                    if($scope.cookie_for_iPhone !== null){
+                        let msg_parent = {
+                            'if_action': 'open_quiz_report'
+                        }
+                        parent.postMessage(msg_parent, "*");
+                    }
                 }
                 else {
                     $scope.errorMsg = response.msg;
@@ -207,6 +221,13 @@
                     initTest(structuredQuizData);
                 }
             });
+            // Hiding iPhone loader after the page is loaded using post message
+            if($scope.cookie_for_iPhone !== null){
+                let msg_parent = {
+                    'if_action': 'quiz_application_loaded'
+                }
+                parent.postMessage(msg_parent, "*");
+            }
         }
 
         // Initilize the quiz and start

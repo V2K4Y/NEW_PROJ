@@ -13,7 +13,7 @@
 
 {% block body %}
 <div class="content" ng-controller="signupCtrl" ng-init="load()" ng-cloak>
-	<div class="TestSeriesLoginPage">
+	<div ng-class="!cookie_for_iPhone ? TestSeriesLoginPage : ''">
 		<div class="container-fluid">
 			<div id="ajaxLoadingSignUp" class="update_loading">
 				<center><img src="{{ static_url('images/gif/loading.gif') }}" alt="loading"></center>
@@ -25,12 +25,12 @@
 						</span>
 					</div>
 				</div>
-				<div class="ts_lg_rightPart ts_resize_form">
+				<div class="ts_lg_rightPart ts_resize_form" ng-style="cookie_for_iPhone && {'position': 'fixed'}">
 					<div class="tS_center_form">
 						<div class="tS_Form_Scroll">
 							<div class="Ts_loginPage">
 								<div class="SignUp_Section_tst">
-									<div class="ts_lgText_section">
+									<div ng-if="!cookie_for_iPhone" class="ts_lgText_section">
 										<span id="heading_1" class="ts_lg_heading"></span>
 										<span id="heading_2" class="ts_lg_text"></span>
 									</div>
@@ -424,7 +424,8 @@
 											<input type="text" class="form-control" name="referral_code" ng-model="$parent.referral_code" placeholder="Referral Code (Optional)" />
 										</div>
 										<div class="form-group" ng-if="is_priveledged_client">
-											<p style="font-size:12px; text-align: justify;">By clicking Sign Up, you agree to our <a href="https://edugorilla.com/terms-and-conditions/" target="_blank">Terms &amp; Conditions</a>, and <a href="https://edugorilla.com/privacy-policy-2/" target="_blank">Data Policy</a>. You may receive SMS notifications from us and can opt-out at any time.</p>
+											<p ng-if="!cookie_for_iPhone" style="font-size:12px; text-align: justify;">By clicking Sign Up, you agree to our <a href="https://edugorilla.com/terms-and-conditions/" target="_blank">Terms &amp; Conditions</a>, and <a href="https://edugorilla.com/privacy-policy-2/" target="_blank">Data Policy</a>. You may receive SMS notifications from us and can opt-out at any time.</p>
+											<p ng-if="cookie_for_iPhone" style="font-size:12px; text-align: justify;">By clicking Sign Up, you agree to our <a ng-click="openIphoneURL('https://edugorilla.com/terms-and-conditions')">Terms &amp; Conditions</a>, and <a ng-click="openIphoneURL('https://edugorilla.com/privacy-policy-2')">Data Policy</a>. You may receive SMS notifications from us and can opt-out at any time.</p>
 										</div>
 										<div class="form-group has-error" ng-if="client_configurations.enabled_gyanubhav">
 											<input type="text" class="form-control" name="certificate_no" ng-model="$parent.certificate_no" placeholder="Income Certificate No./BPL Card No. (Optional)" />
@@ -478,13 +479,14 @@
 										</div>
 										<button type="submit" class="btn ts_log_btn" ng-disabled="!enableSignupButton()"><span ng-bind="vernacularStaticTextContent['sign_up']"> <span class="rotate_icon" ng-hide="signup_ == 0"><i class="fa fa-spinner" aria-hidden="true"></i></span></button>
 									</form>
-									<span class="ts_lg_text ts_lgAccText"><span ng-bind="vernacularStaticTextContent['have_acc']"></span><a target="_self" ng-href="{{! createLogin() }}" ng-bind="vernacularStaticTextContent['login']"></a></span>
+									<span ng-if="!cookie_for_iPhone" class="ts_lg_text ts_lgAccText"><span ng-bind="vernacularStaticTextContent['have_acc']"></span><a target="_self" ng-href="{{! createLogin() }}" ng-bind="vernacularStaticTextContent['login']"></a></span>
+									<span ng-if="cookie_for_iPhone" class="ts_lg_text ts_lgAccText"><span ng-bind="vernacularStaticTextContent['have_acc']"></span><a target="_self" ng-click="loginIphone()" ng-bind="vernacularStaticTextContent['login']"></a></span>
 								</div>
 								{% if r_data.get('ft_allow_sso') %}
-								<div class="ts_lgSepratorText logPage_seprator">
+								<div ng-if="!cookie_for_iPhone" class="ts_lgSepratorText logPage_seprator">
 									<span class="ts_lgConnect" ng-bind="vernacularStaticTextContent['lg_connect']"></span>
 								</div>
-								<div class="ts_lg_eduSign">
+								<div ng-if="!cookie_for_iPhone" class="ts_lg_eduSign">
 									<div class="eduSignBtn" onclick="SSOPopup()">
 										<span class="ts_lg_eduLogo"><img src="{{ r_data['logo_favicon'] }}" class="img-responsive" alt="EduIcon"></span>
 										<span class="ts_lg_eduText" {% if not r_data.get('whitelabel_priviledge_client') %} style="font-size:13px;" {% end %}><span ng-bind="vernacularStaticTextContent['login_with']"></span> {{ r_data['name_brand'] }}</span>
@@ -492,12 +494,25 @@
 								</div>
 								{% end %}
 								{% if r_data.get('social_login_google_cl_id') %}
-								<div class="ts_lg_eduSign">
+								<div ng-if="!cookie_for_iPhone" class="ts_lg_eduSign">
 									<div class="eduSignBtn g-signin2" data-width="240" data-height="40" data-longtitle="true" data-theme="dark" data-onsuccess="onSignIn" data-onfailure="onFailure" data-scope="profile"></div>
 								</div>
 								{% end %}
+								{% if r_data.get('ft_ios_google_login') %}
+								<div ng-if="cookie_for_iPhone" style="margin: 25px 0 25px 0;">
+									<span class="ts_lgConnect" ng-bind="vernacularStaticTextContent['lg_connect']"></span>
+								</div>
+								<div ng-if="cookie_for_iPhone" class="ts_lg_eduSign" ng-click="iosGoogleLogin()">
+									<div style="width: 100%; display: flex; height: 42px; background-color: #4285f4; border-radius: 2px; box-shadow: 0 3px 4px 0 rgba(0,0,0,.25);">
+										<div style="margin-top: 1px; margin-left: 1px; width: 40px; height: 40px; border-radius: 2px; background-color: #fff;">
+											<img src="https://upload.wikimedia.org/wikipedia/commons/5/53/Google_%22G%22_Logo.svg" style="margin-top: 11px; margin-left: 11px; width: 18px; height: 18px;" width="18" height="18">
+										</div>
+										<div style="color: #fff; font-size: 14px; letter-spacing: 0.2px; font-family: 'Roboto'; flex-grow: 1; display: flex; align-items: center; justify-content: center;">Sign in with Google</div>
+									</div>
+								</div>
+								{% end %}
 								{% if r_data.get('social_login_fb_app_id') %}
-								<div class="ts_lg_eduSign">
+								<div ng-if="!cookie_for_iPhone" class="ts_lg_eduSign">
 									<div class="eduSignBtn">
 										<fb:login-button scope="public_profile,email" onlogin="fbLogin();" data-width="240" data-height="40" data-max-rows="1" data-size="large" data-button-type="login_with" data-show-faces="false" data-auto-logout-link="false" data-use-continue-as="false"></fb:login-button>
 									</div>
@@ -507,12 +522,12 @@
 						</div>
 						<div class="Ts_email_verification" style="display: none; height: 750px;">
 							<form ng-submit="signupVerifyEmailOtp()">
-								<div class="ts_lgText_section">
+								<div ng-if="!cookie_for_iPhone" class="ts_lgText_section">
 									<span class="ts_lg_heading" ng-bind="vernacularStaticTextContent['hello']">!</span>
 									<span class="ts_lg_text" ng-bind="vernacularStaticTextContent['fill_details']"></span>
 									<span class="ts_lg_text" ng-bind="vernacularStaticTextContent['verify_email_text']"></span>
 								</div>
-								<div class="form-group">
+								<div class="form-group" ng-style="cookie_for_iPhone && {'width': '85vw', 'margin-top': '10%'}">
 									<input type="text" name="email_verification_code" pattern="[0-9]{6}" class="form-control email_verification_code" placeholder="Enter Verification Code*" required>
 									<p class="text-danger" ng-bind="wrong_otp"></p>
 								</div>
@@ -521,12 +536,12 @@
 						</div>
 						<div class="Ts_mobile_verification" style="display: none; height: 750px;">
 							<form ng-submit="signupVerifyMobileOtp()">
-								<div class="ts_lgText_section">
+								<div ng-if="!cookie_for_iPhone" class="ts_lgText_section">
 									<span class="ts_lg_heading" ng-bind="vernacularStaticTextContent['hello']">!</span>
 									<span class="ts_lg_text" ng-bind="vernacularStaticTextContent['fill_details']"></span>
 									<span class="ts_lg_text" ng-bind="vernacularStaticTextContent['verify_otp_text']"></span>
 								</div>
-								<div class="form-group">
+								<div class="form-group" ng-style="cookie_for_iPhone && {'width': '85vw', 'margin-top': '10%'}">
 									<input type="text" name="mobile_verification_code" pattern="[0-9]{6}" class="form-control mobile_verification_code" placeholder="Enter Verification Code*" required>
 									<p class="text-danger" ng-bind="wrong_otp"></p>
 								</div>
@@ -593,7 +608,7 @@
 		return "";
 	}
 
-	{% if r_data.get('social_login_google_cl_id') %}
+	{% if r_data.get('social_login_google_cl_id') or r_data.get('ft_ios_google_login')%}
 	function onSignIn (googleUser) {
 		document.getElementById("ajaxLoadingSignUpBase").style.display = 'block';
 		var profile = googleUser.getBasicProfile();
@@ -607,10 +622,12 @@
 				if (this.status == 200) {
 					var data = JSON.parse(xhttp.responseText);
 					document.getElementById("ajaxLoadingSignUpBase").style.display = 'none';
-					var auth2 = gapi.auth2.getAuthInstance();
-					auth2.signOut().then(function () {
-						console.log('Fired!!');
-					});
+					if (gapi.auth2) {
+						var auth2 = gapi.auth2.getAuthInstance();
+						auth2.signOut().then(function () {
+							console.log('Fired!!');
+						});
+					}
 					if(data.status) {
 						auth_type = data.result.data.type;
 						notify_mo_engage_user_login_signup(auth_type, "google", true);
@@ -633,6 +650,27 @@
 	function onFailure () {
 		console.log("Failed!!");
 	}
+	window.addEventListener('message', function (e) {
+		// Below event is relevant for listening to google signin success events coming for iOS
+		if (e.data.if_action === 'ios_google_login_success') {
+			const json_data = JSON.parse(e.data.if_data);
+			// Reformat iOS received data into the one expected by already written function "onSignIn"
+			let data = {
+				'getBasicProfile': () => {
+					return {
+						'getId': () => json_data['user_id'],
+						'getName': () => json_data['name'],
+						'getImageUrl': () => json_data['image_url'],
+						'getEmail': () => json_data['email'],
+					}
+				},
+				'getAuthResponse': () => {
+					return { 'id_token': json_data['id_token'] }
+				}
+			}
+			onSignIn(data);
+		}
+	});
 	{% end %}
 	{% if r_data.get('social_login_google_cl_id') %}
 	function fbLogin() {

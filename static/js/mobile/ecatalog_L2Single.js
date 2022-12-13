@@ -199,6 +199,14 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		utm_source: url_all_params.get('utm_source'),
 		campaign_name: url_all_params.get('campaign_name')
 	}
+	// When "l3_id" is available in URL, we open the L3 directly in the tests section
+	$scope.url_l3_id = url_all_params.get("l3_id");
+	if($scope.url_l3_id !== null) {
+		$scope.url_l3_id = parseInt($scope.url_l3_id);
+	}
+	
+	// When "pextn" cookie is present, it implies page is opened in iOS app and we update UI accordingly
+	$scope.cookie_for_iPhone = getCookie("pextn");
 
 	let selection_rating_data = getSelectionsAndRating(location.pathname.split('/')[2], url_all_params.get('text4'));
 	$scope.rating = selection_rating_data.rating;
@@ -260,6 +268,15 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 						students: $scope.all_test.students,
 						test_and_quizes: ($scope.all_test.tests_available + $scope.all_test.quizes.length)
 					};
+					// When "l3_id" is present in query string open the particular l3_id
+					if($scope.url_l3_id !== null) {
+						for(let L3 of $scope.all_test.L3) {
+							if (L3.id === $scope.url_l3_id) {
+								$scope.load_another_data(L3.name, L3.url, false);
+								break;
+							}
+						}
+					}
 					if ($scope.client_features_configurations.hide_total_users_count) {
 						$scope.key_features_text = "Trusted by students";
 					} else {
@@ -327,7 +344,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
         });
 	}
 
-	$scope.load_another_data = function(sub_name, next_url) {
+	$scope.load_another_data = function(sub_name, next_url, show_category_popup=true) {
 		$scope.zero_test = 0;
 		$scope.moreValue = $scope.ajaxLoading = false;
 		var index_id = $scope.all_test.L3.findIndex(a_key => a_key.name === sub_name);
@@ -341,7 +358,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			$scope.ajaxLoading = true;
 			$scope.get_test_details("GET", next_url, sub_name);
 		}
-		$scope.toggleCategoryPopUp();
+		if(show_category_popup) {
+			$scope.toggleCategoryPopUp();
+		}
 	}
 
 	$scope.toggleCategoryPopUp = function () {
@@ -649,6 +668,13 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					generateStructureData();
 				}
 				$scope.ajaxLoadingPk = false;
+				// Hiding iPhone loader after the page is loaded using post message
+                if($scope.cookie_for_iPhone !== null){
+                    let msg_parent = {
+                        'if_action': 'page_loaded'
+                    }
+                    parent.postMessage(msg_parent, "*");
+                }
 					$timeout(function() {
 						var all_package = $(".tsUn_ExamScroll");
 						var down_keys = $(".un_pkg_down");
@@ -730,15 +756,28 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				}
 			}
 			if(val){
-				location.href = val;
+				if ($scope.cookie_for_iPhone !== null) {
+					let msg_parent = {
+						'if_action': 'checkout_button_clicked',
+						'if_data': val
+					}
+					parent.postMessage(msg_parent, "*");
+				} else {
+					location.href = val;
+				}
 			}
 		}
 		if ($scope.is_priveledged_client) {
-			CUSTOM_MOENGAGE_NAMESPACE.moengageBuyNow().then(() => {
+			if ($scope.cookie_for_iPhone !== null) {
+				// We have called "redirectPack" instead of relying on below, because when its called in callback, then there is a delay.
 				redirectPack();
-			}).catch(err => {
-				return err;
-			});
+			} else {
+				CUSTOM_MOENGAGE_NAMESPACE.moengageBuyNow().then(() => {
+					redirectPack();
+				}).catch(err => {
+					return err;
+				});
+			}
 		}
 		else {
 			redirectPack();
@@ -765,8 +804,17 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			query_parameters['pi_pack_id'] = piPackId;
 		}
 		let url = `/cart/exam_package/0?source=exam&id=${$scope.l2_id}&${encodeQueryData(query_parameters)}`;
-		CUSTOM_MOENGAGE_NAMESPACE.moengageBuyNow().then(_ => location.href = url).catch(err => err);
-	}	
+		if ($scope.cookie_for_iPhone !== null) {
+			let msg_parent = {
+				'if_action': 'checkout_button_clicked',
+				'if_data': url
+			}
+			parent.postMessage(msg_parent, "*");
+		} else {
+			CUSTOM_MOENGAGE_NAMESPACE.moengageBuyNow().then(_ => location.href = url).catch(err => err);
+		}
+	}	 
+
 	let refreshData = function(html) {
 		if (!html) return;
 		let result_html = "",
@@ -1149,6 +1197,18 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		}
 		else {
 			location.href = $(event.target)[0].href;
+		}
+	}
+
+	// Hiding header and footer for iframe in iPhone using postMessage
+	if($scope.cookie_for_iPhone !== null){
+		$scope.openTestApplication = function(test_details){
+			let test_url_iPhone = window.location.origin + test_details[5];
+			let msg_parent = {
+				'if_action': 'test_start_link_clicked',
+				'if_data': test_url_iPhone
+			}
+			parent.postMessage(msg_parent, "*");
 		}
 	}
 	

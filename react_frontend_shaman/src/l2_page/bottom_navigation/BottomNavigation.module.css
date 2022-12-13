@@ -1,0 +1,18 @@
+.bottom_nav {
+    background: #fff;
+    border: solid 1px rgb(206, 205, 205);
+    box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.2);
+    border-top-left-radius: 28px !important;
+    z-index: 999 !important;
+    padding: 1%;
+}
+
+.icons{
+    font-size: 1.5em;
+}
+
+.icons_name{
+    font-family: poppins;
+    font-size: 0.7em;
+    font-weight: 600;
+}

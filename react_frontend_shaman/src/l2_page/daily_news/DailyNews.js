@@ -1,0 +1,59 @@
+import { Component } from 'react';
+import styles from './DailyNews.module.css';
+import { Modal } from 'react-bootstrap';
+import { MdArrowBackIosNew } from "react-icons/md";
+import InfiniteScroll from 'react-infinite-scroller';
+import LoaderImg from '../../general_components/loader/iPhone_loading_2.gif';
+import DailyNewsSingleItem from './DailyNewsSingleItem'
+
+export class DailyNews extends Component {
+    constructor(props) {
+        super(props)
+
+        this.state = {
+            show: false
+        }
+    }
+
+    fetchMoreDailyNewsData(page_no) {
+        this.props.concatDailyNewsPageData(page_no);
+    }
+
+    toggleDailyNewsModal() {
+        this.setState({ show: !this.state.show });
+    }
+
+    render() {
+        return (
+            <div className="row">
+                <div className="col-12">
+                    <Modal show={this.state.show} fullscreen={true}>
+                        <Modal.Header className={styles.daily_news_modal_header}><MdArrowBackIosNew className={styles.back_arrow_daily_news} onClick={() => this.toggleDailyNewsModal()}></MdArrowBackIosNew> Daily News</Modal.Header>
+                        <Modal.Body className={styles.daily_news_modal_body}>
+                            <InfiniteScroll
+                                pageStart={1}
+                                loadMore={(page_no) => { this.fetchMoreDailyNewsData(page_no) }}
+                                hasMore={true}
+                                loader={<div className="loader" key={0}>
+                                    <div className={styles.loading}>
+                                        <img className={styles.loading_img} src={LoaderImg} alt="loader_img" />
+                                    </div>
+                                </div>}
+                                useWindow={false}
+                                initialLoad={false}
+                            >
+                                {this.props.dn_data.map((dn, idx_dn) => {
+                                    return (
+                                        <DailyNewsSingleItem data={dn} key={idx_dn}/>
+                                    );
+                                })}
+                            </InfiniteScroll>
+                        </Modal.Body>
+                    </Modal>
+                </div>
+            </div>
+        )
+    }
+}
+
+export default DailyNews

@@ -123,7 +123,12 @@ class BaseHandler(RequestHandler):
         self.eg_hosttable_prefix = self.settings['whitelabel_clientlist'].get(hostname, dict()).get('id')   # This ugly construct is just to do 2 operations into 1 (key check & value access)
         if self.eg_hosttable_prefix is None:
             raise HTTPError(403, "Host not authenticated")
-        self.eg_hosttable_meta = self.settings['whitelabel_clientlist'][hostname]
+
+        if self.isMobile() == 'ios':
+            # Pass additional arguments to "eg_hosttable_meta", which will adjust the AngularJS pages UI if request is coming from iOS app
+            self.eg_hosttable_meta = {**self.settings['whitelabel_clientlist'][hostname], **{'hide_header_menu_and_popup': True, 'hide_footer': True}}
+        else:
+            self.eg_hosttable_meta = self.settings['whitelabel_clientlist'][hostname]
 
         # Redirect the user to profile page to get access for only live class feature if testseries is disabled for the client portal
         if 'handlers.common' == self.__class__.__module__:
@@ -294,8 +299,27 @@ class BaseHandler(RequestHandler):
 
     def isMobile(self):
         '''
-        Distinguish client device based on header
+        Distinguish client device based on header & cookie.
+        Also, as the return type of this function can be String or Boolean, we have suggested guidelines on how to correctly build logic on top of this function:
+            1. If the boolean of return evaluates to false, consider it coming from desktop
+            2. If the boolean of return evaluates to true, add 2 additional checks:
+                >> If its value is 'ios' consider it ios
+                >> If its value is not 'ios' consider it mobile
+            Above 2 points can be written in below fashion:
+                is_mobile = isMobile()
+                if is_mobile:
+                    if is_mobile == 'ios':
+                        print('ios')
+                    else:
+                        print('web_mobile')
+                else:
+                    print('web_desktop')
         '''
+        # If 'pextn' cookie is available, then its coming from iphone app
+        pextn = self.get_cookie('pextn')
+        if pextn == '1':
+            return 'ios'
+
         UA = self.request.headers.get('User-Agent')
         if UA:
             if 'Mobile' in UA:

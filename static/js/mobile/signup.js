@@ -57,6 +57,26 @@
 			delete_cookie('gram_hatt_special_user');
 			showReferAndEarn();
 			setHeadingsText();
+			// When "pextn" cookie is present, it implies page is opened in iOS app and we update UI accordingly
+			function getCookie(key) {
+				let keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
+				return keyValue ? keyValue[2].replace(/"/g, '') : null;
+			}
+			$scope.cookie_for_iPhone = getCookie("pextn");
+			if ($scope.cookie_for_iPhone !== null) {
+				window.addEventListener('message', function (e) {
+					// Below event is relevant for listening to message events coming for iOS
+					if (e.data.if_action === 'signup_otp_verification_back_clicked') {
+						// Hide in general both the verification phases
+						$(".Ts_email_verification").hide();
+						$(".Ts_mobile_verification").hide();
+						// Show the signup form
+						$(".Ts_loginPage").show();
+						// Manually trigger changed in form's state which will inturn trigger "enableSignupButton" for signup button to look enabled
+						$scope.$apply();
+					}
+				});
+			}
 		}
 
 		$scope.get_states_cities_districts = function (arg) {
@@ -479,16 +499,47 @@
             });
 		}
 
+		$scope.iosGoogleLogin = function() {
+			let msg_parent = {
+				'if_action': 'ios_google_login_clicked'
+			}
+			parent.postMessage(msg_parent, "*");
+		}
+
 		$scope.signup = function () {
 			$scope.signup_ = 1;
 			if ($scope.enabled_sms_provider) {
+				if ($scope.cookie_for_iPhone !== null) {
+					let msg_parent = {
+						'if_action': 'signup_otp_verification_page_loading'
+					}
+					parent.postMessage(msg_parent, "*");
+				}
 				$scope.signupVerifyMobile().then(function () {
 					$scope.signup_ = 0;
+					if ($scope.cookie_for_iPhone !== null) {
+						let msg_parent = {
+							'if_action': 'signup_otp_verification_page_loaded'
+						}
+						parent.postMessage(msg_parent, "*");
+					}
 				});
 			} else {
 				if ($scope.email != '' && $scope.email != undefined && !$scope.client_configurations.enable_testseries_collegedunia && !$scope.client_configurations.enabled_pathprism && !$scope.client_configurations.enabled_examgoogle && !$scope.client_configurations.enabled_pariksharthi) {
+					if ($scope.cookie_for_iPhone !== null) {
+						let msg_parent = {
+							'if_action': 'signup_otp_verification_page_loading'
+						}
+						parent.postMessage(msg_parent, "*");
+					}
 					$scope.signupVerifyEmail().then(function () {
 						$scope.signup_ = 0;
+						if ($scope.cookie_for_iPhone !== null) {
+							let msg_parent = {
+								'if_action': 'signup_otp_verification_page_loaded'
+							}
+							parent.postMessage(msg_parent, "*");
+						}
 					});
 				} else {
 					$scope.signupWithoutVerification().then(function () {
@@ -581,6 +632,22 @@
             return url;
 		}
 
+		$scope.loginIphone = function () {
+            let msg_parent = {
+                'if_action': 'goto_login_page'
+            }
+            parent.postMessage(msg_parent, "*");
+            window.location = $scope.createLogin();
+        }
+
+		$scope.openIphoneURL = function (url) {
+			let msg_parent = {
+                'if_action': 'signup_page_open_url',
+				'if_data': url
+            }
+            parent.postMessage(msg_parent, "*");
+		}
+
 		// Get text data for different languages from json file to use on page
 		function getVernacularTextContent(lang_code) {
 			var json_file_path= 'static/json/final_static_text_json/sign_up_'+lang_code+'.json'
@@ -635,6 +702,13 @@
 				} else {
                     $('#heading_1').html($scope.vernacularStaticTextContent['hello']);
 					$('#heading_2').html($scope.vernacularStaticTextContent['fill_details']);
+				}
+				if ($scope.cookie_for_iPhone !== null) {
+					let msg_parent = {
+						'if_action': 'signup_page_loaded'
+					}
+					// Calling with timeout as there was slight jerking effect coming
+					setTimeout(() => { parent.postMessage(msg_parent, "*"); }, 700);
 				}
 			});
 		}

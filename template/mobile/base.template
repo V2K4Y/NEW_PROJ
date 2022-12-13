@@ -955,6 +955,14 @@
             if (event_success) {
                 getUserProfileData().done(function(response){
                     if (response.status) {
+                        if (getCookieValueByName("pextn") !== null) {
+                            // Control here implies iphone cases and parent event handler will take care of the rest. Hence returning control.
+                            let msg_parent = {
+                                'if_action': 'login_success'
+                            }
+                            parent.postMessage(msg_parent, "*");
+                            return;
+                        }
                         try {
                             Moengage.add_user_name(response.result.data.name);
                             Moengage.add_email(response.result.data.email);
@@ -1062,6 +1070,11 @@
 
 		Moengage.add_user_attribute("last_viewed_url", window.location.href)
         Moengage.add_user_attribute("dashboard", window.location.href);
+
+        // Inject UI fixes style tags relevant for iPhone
+        if (getCookieValueByName("pextn") !== null) {
+            document.head.insertAdjacentHTML("beforeend", '<style>::-webkit-scrollbar { display: none; } * { -webkit-user-select: none; -webkit-touch-callout: none; overscroll-behavior-y: none; } </style>');
+        }
 	</script>
     <script>
     // This is done to add separator between footer items like Disclaimer, Terms & Conditions, etc

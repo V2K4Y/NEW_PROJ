@@ -16,6 +16,14 @@
 		$scope.load = function () {
 			$scope.get_article_details(url_slug, true);
 		}
+
+		// When "pextn" cookie is present, it implies page is opened in iOS app and we update UI accordingly
+		function getCookie(key) {
+			let keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
+			return keyValue ? keyValue[2].replace(/"/g, '') : null;
+		}
+		$scope.cookie_for_iPhone = getCookie("pextn");
+
 		// get sidebar links with article 
 		$scope.get_article_details = function (url_slug, article_slug = false, scroll=false) {
 			$scope.selected_article_slug = url_slug;
@@ -48,6 +56,13 @@
 					$("title").html($scope.api_result_ds.seo_post_title);
 					$("head").append($scope.api_result_ds.meta_tags_data);
 					$scope.ajaxLoading = false;
+					// Hiding iPhone loader after the page is loaded using post message
+					if($scope.cookie_for_iPhone !== null) {
+						let msg_parent = {
+							'if_action': 'page_loaded'
+						}
+						parent.postMessage(msg_parent, "*");
+					}
 					$('#loading_article').hide();
 				}
 			},

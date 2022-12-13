@@ -810,7 +810,7 @@ async def userTestAccessEligibility(self, test_id):
         q = 'SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key=$2;'
         ft_disallow_test_reattempt = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_disallow_test_reattempt')
         if ft_disallow_test_reattempt:
-            q = 'SELECT COUNT(1) FROM eg_%s_user_report WHERE test_id=$1 AND user_id=$2;' % self.eg_hosttable_prefix
+            q = 'SELECT ID FROM eg_%s_user_report WHERE test_id=$1 AND user_id=$2;' % self.eg_hosttable_prefix
             previous_report_of_this_test = await connection.fetchval(q, test_id, self.current_user)
             if previous_report_of_this_test:
                 error_code = 414
@@ -987,8 +987,12 @@ def getFormattedXDAHeaders(self):
         xda += ' | ' + self.request.headers.get('X-Device-App-package-name', '-')
     else:
         # For web based devices
-        if self.isMobile():
-            xda = 'web_mobile'
+        is_mobile = self.isMobile()
+        if is_mobile:
+            if is_mobile == 'ios':
+                xda = 'ios'
+            else:
+                xda = 'web_mobile'
         else:
             xda = 'web_desktop'
     return xda[:255]
@@ -1029,7 +1033,13 @@ async def getDeviceIdsUsingXDAHeaders(connection, eg_hosttable_prefix, request_h
             android_app_package = request_headers.get('X-Device-App-package-name', '-')    # Get "android_app_package" from headers
             android_app_version = int(android_app_version)                                 # Change "android_app_version" to int if it is not None
     else:
-        device_name = 'web_mobile' if is_mobile else 'web_desktop'
+        if is_mobile:
+            if is_mobile == 'ios':
+                device_name = 'ios'
+            else:
+                device_name = 'web_mobile'
+        else:
+            device_name = 'web_desktop'
 
     # Structure of the response by this function
     device_ids_ds = {'xda_device_id': None, 'android_app_package_version_id': None}

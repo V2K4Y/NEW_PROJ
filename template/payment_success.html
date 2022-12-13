@@ -219,12 +219,37 @@
                         <p>Congratulations! Your payment was
                             <span class="success_text">successful</span>.</p>
                         <img src="{{ static_url('images/happy.png') }}" class="img-responsive " alt="successimage">
-                        <a href="/my_profile?type=bought" class="TS_pay_success_link">Show my bought packages</a>
+                        <div class="TS_pay_success_link"  style="display:none" id="Bought_packages_button_iPhone" onclick="showBoughtPackages()" >Start Preparing</div>
+                        <a href="/my_profile?type=bought" style="display:none" id="Bought_packages_button_web" class="TS_pay_success_link">Show my bought packages</a>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 </body>
+<script>
+    function getCookie(key) {
+        var keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
+        return keyValue ? keyValue[2] : null;
+    }
+	// When "pextn" cookie is available hide quizzes section, mobEx_Series_Breadcrumb and mobile_ContentTab  in Iphone
+	let cookie_for_iPhone = getCookie("pextn");
+	if(cookie_for_iPhone !== null) {
+		$('#Bought_packages_button_iPhone').css('display','block')
+        function showBoughtPackages() {
+            let msg_parent = {
+                'if_action': 'show_bought_packages'
+            }
+            parent.postMessage(msg_parent, "*");
+        }
+        let msg_parent = {
+            'if_action': 'payment_success_page_loaded'
+        }
+        parent.postMessage(msg_parent, "*");
+	} else {
+		$('#Bought_packages_button_web').css('display','block')
+	}
+    
+</script>
 
 </html>

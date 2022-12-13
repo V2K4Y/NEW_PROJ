@@ -55,7 +55,7 @@
 {% end %}
 
 {% block body %}
-<div class="Mytest_View" ng-controller="UserProfileCtrl" ng-cloak ng-init="load()">
+<div  ng-class="cookie_for_iPhone ? 'Mytest_View' : 'Mytest_View padding_top'" ng-controller="UserProfileCtrl" ng-cloak ng-init="load()">
 	<div ng-show="ajaxLoading" class="update_loading update_loadings">
 		<center style="margin-top: 0%;"><img src="{{ static_url('images/gif/loading.gif') }}" /></center>
 	</div>
@@ -76,7 +76,7 @@
 					</div> -->
 			</div>
 
-			<div class="Tmt_bottomFixed" id="btm_navbar">
+			<div  ng-if="!cookie_for_iPhone" class="Tmt_bottomFixed" id="btm_navbar"  >
 				<ul class="TSfb_tabList">
 					<li class="Ts_bottomTab TSfbLink_Mtest" onclick="openActivity(event, 'TS_MyTests')" id="defaultOpen"
 						ng-click="showFilter = true;">
@@ -253,7 +253,7 @@
 					</div>
 					<div id="TS_AttemptTests" class="usrTS_tab_open">
 						<div class="ts_MT_blog">
-							<div class="ts_MT_heading">
+							<div  ng-if="!cookie_for_iPhone" class="ts_MT_heading">
 								<h3 class="ts_MT_textH" ng-bind="vernacularStaticTextContent['TS_AttemptTests'][0]">
 								</h3>
 								<p class="ts_MT_Ptext" ng-bind="vernacularStaticTextContent['TS_AttemptTests'][1]"></p>
@@ -286,10 +286,15 @@
 												</div>
 												<div class="tsMt_examRight_p">
 													<a ng-href="{{!location.host+'/testapp/'+exams[5]}}" target="_self"
-														class="tsMt_startLink tsMt_re-start" ng-if="!disallowReattempt"
+														class="tsMt_startLink tsMt_re-start" ng-if="!disallowReattempt && !cookie_for_iPhone"
 														ng-bind="vernacularStaticTextContent['TS_AttemptTests'][2]"></a>
-													<a ng-href="{{!exams[4]}}" target="_self" class="tsMt_startLink"
+													<a target="_self"
+														class="tsMt_startLink tsMt_re-start" ng-if="!disallowReattempt && cookie_for_iPhone"
+														ng-bind="vernacularStaticTextContent['TS_AttemptTests'][2]" ng-click="iphoneReattemptTest(location.host+'/testapp/'+exams[5])"></a>
+													<a ng-href="{{!exams[4]}}" ng-if="!cookie_for_iPhone" target="_self" class="tsMt_startLink"
 														ng-bind="vernacularStaticTextContent['TS_AttemptTests'][3]"></a>
+													<div ng-if="cookie_for_iPhone" ng-click="showResultsIphoneAttemptedTest(exams[4])" class="tsMt_startLink"
+														ng-bind="vernacularStaticTextContent['TS_AttemptTests'][3]"></div>	
 												</div>
 											</div>
 											<div id="load_more_test" ng-show="toLoad.test"><a href="#"
@@ -311,8 +316,10 @@
 													<p ng-bind="getStrDate(quizes[6])" class="tsM_dateT"></p>
 												</div>
 												<div class="tsMt_examRight_p">
-													<a ng-href="{{!quizes[4]}}" target="_self" class="tsMt_startLink"
+													<a ng-href="{{!quizes[4]}}" ng-if="!cookie_for_iPhone" target="_self" class="tsMt_startLink"
 														ng-bind="vernacularStaticTextContent['TS_AttemptTests'][3]"></a>
+													<div ng-if="cookie_for_iPhone" class="tsMt_startLink" ng-click="showResultsIphoneAttemptedQuiz(quizes[4])"
+														ng-bind="vernacularStaticTextContent['TS_AttemptTests'][3]"></div>
 												</div>
 											</div>
 											<div id="load_more_quiz" ng-show="toLoad.quiz"><a href=""
@@ -475,7 +482,7 @@
 					</div>
 					<!--package_info-->
 					<div id="package_info" class="usrTS_tab_open">
-						<div class="ts_MT_heading">
+						<div class="ts_MT_heading" ng-if="!cookie_for_iPhone" >
 							<h3 class="ts_MT_textH" ng-bind="vernacularStaticTextContent['package_info'][0]"></h3>
 							<p class="ts_MT_Ptext" ng-bind="vernacularStaticTextContent['package_info'][1]"></p>
 						</div>
@@ -703,7 +710,7 @@
 					</div>
 					<div id="my_account" class="usrTS_tab_open">
 						<div class="ts_MT_blog">
-							<div class="ts_MT_heading">
+							<div class="ts_MT_heading" ng-if="!cookie_for_iPhone">
 								<h3 class="ts_MT_textH" ng-bind="vernacularStaticTextContent['my_account'][0]"></h3>
 								<p class="ts_MT_Ptext" ng-bind="vernacularStaticTextContent['my_account'][1]"></p>
 							</div>
@@ -785,7 +792,7 @@
 													</select>
 												</div>
 											</div>
-											<div class="col-xs-12 col-sm-12 col-md-12 usrS_MT_inputs  usrS_MT_select2">
+											<div ng-if="!cookie_for_iPhone" class="col-xs-12 col-sm-12 col-md-12 usrS_MT_inputs  usrS_MT_select2">
 												<div class="form-group usrS_MT_Slct">
 													<label
 														ng-bind="vernacularStaticTextContent['my_account'][12]"></label>
@@ -851,7 +858,7 @@
 					</div>
 				</div>
 			</div>
-			<div class="col-xs-12 col-sm-3 col-md-3 usrMT_RightSide_Bar">
+			<div class="col-xs-12 col-sm-3 col-md-3 usrMT_RightSide_Bar" ng-if="!cookie_for_iPhone">
 				<div class="Mtest_sidebar">
 					<div class="Mtest_DeskTopFilter" ng-show="userData.coi.length > 0">
 						<div class="Mtest_filterSlct">
@@ -1173,6 +1180,18 @@
 				document.getElementById("btm_navbar").style.bottom = "-55px";
 			}
 			prevScrollpos = currentScrollPos;
+		}
+
+		let url_all_params = new URLSearchParams(window.location.search);
+		let bottom_tab_class_identifier = url_all_params.get("bottom_tab_class_identifier");
+		if(bottom_tab_class_identifier !== null) {
+			let open_activity_argument = url_all_params.get("open_activity_argument");
+			let eg_event = {
+				currentTarget: document.getElementsByClassName(bottom_tab_class_identifier)[0]
+			}
+			// Click handler for iPhone
+			openActivity(eg_event, open_activity_argument);
+			// ng-Click handler is also written but its covered inside "$scope.load". Its written in that fashion because "$(document).ready" doesn't necessarily ensures that angular is also ready.
 		}
 	});
 

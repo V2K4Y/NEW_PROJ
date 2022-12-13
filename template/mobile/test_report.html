@@ -50,7 +50,7 @@
 {% end %}
 
 {% block body %}
-<div class="mob_performance_page" ng-app="TestReportApp" ng-controller="TestReportCtrl" ng-cloak ng-init="load()">
+<div ng-class="cookie_for_iPhone ? 'mob_performance_page_iPhone' : 'mob_performance_page'" ng-app="TestReportApp" ng-controller="TestReportCtrl" ng-cloak ng-init="load()">
     <div class="test_data_full">
     </div>
     <div ng-if="ajaxLoading" class="update_loading">
@@ -58,7 +58,7 @@
     </div>
     <div class="row mob_pf_test_perform">
         <div>
-            <div class=" card header align-items-center justify-content-between mb-4 mt-4">
+            <div ng-if="!cookie_for_iPhone" class=" card header align-items-center justify-content-between mb-4 mt-4">
                 <h1 class="h4 mb-0 text-gray-800 text-center"><span ng-show="show_one"><span ng-bind="vernacularStaticTextContent['content'][0]"></span> <br> </span>
                     <span ng-show="!show_one"><span ng-bind="vernacularStaticTextContent['content'][1]"></span> <span ng-bind="vernacularStaticTextContent['content'][2]"></span><span class="text-primary" ng-bind="report_data.test_details.L5"></span></h1>
             </div>
@@ -483,7 +483,7 @@
                 </div>
 
                 {% if r_data.get('whitelabel_priviledge_client') %}
-                <div class="row bg-light py-5 px-5" style="border-radius: 20px; border-radius: 20px; background: rgb(55,111,230);
+                <div ng-if="!cookie_for_iPhone" class="row bg-light py-5 px-5" style="border-radius: 20px; border-radius: 20px; background: rgb(55,111,230);
                 background: -moz-linear-gradient(90deg, rgba(55,111,230,1) 0%, rgba(32,70,195,1) 100%);
                 background: -webkit-linear-gradient(90deg, rgba(55,111,230,1) 0%, rgba(32,70,195,1) 100%);
                 background: linear-gradient(90deg, rgba(55,111,230,1) 0%, rgba(32,70,195,1) 100%);

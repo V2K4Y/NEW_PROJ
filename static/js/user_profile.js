@@ -117,6 +117,13 @@
         }
 
         $scope.load = function(){
+            // Call ng-click handler if present in URL (this is applicable when control comes from iPhone)
+            let url_all_params = new URLSearchParams(window.location.search);
+            let bottom_nav_ng_click_handler = url_all_params.get("bottom_nav_ng_click_handler");
+            if(bottom_nav_ng_click_handler !== null) {
+                $scope[bottom_nav_ng_click_handler]();
+            }
+            // Rest of the functionality
             $scope.getCurencySymbol();
             showReferAndEarn();
             getVernacularTextContent(getLanguageCode())
@@ -131,6 +138,38 @@
                 $interval.cancel($scope.interval_count);
             }
         }
+
+        // When "pextn" cookie is present, it implies page is opened in iOS app and we update UI accordingly
+        function getCookie(key) {
+            let keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
+            return keyValue ? keyValue[2].replace(/"/g, '') : null;
+        }
+        $scope.cookie_for_iPhone = getCookie("pextn");
+
+        // Created function showResultsIphoneAttemptedTest() and showResultsIphoneAttemptedQuiz() to provide reports url for iframe and open results Modal in iPhone using postMessages
+		if($scope.cookie_for_iPhone !== null){
+			$scope.iphoneReattemptTest = function (test_url) {
+				let msg_parent = {
+					'if_action': 'reattempt_test',
+                    'if_data': test_url
+				}
+				parent.postMessage(msg_parent, "*");
+			}
+			$scope.showResultsIphoneAttemptedTest = function (test_report_url) {
+				let msg_parent = {
+					'if_action': 'show_test_or_quiz_result',
+                    'if_data': test_report_url
+				}
+				parent.postMessage(msg_parent, "*");
+			}
+            $scope.showResultsIphoneAttemptedQuiz = function (quiz_report_url) {
+				let msg_parent = {
+					'if_action': 'show_test_or_quiz_result',
+                    'if_data': quiz_report_url
+				}
+				parent.postMessage(msg_parent, "*");
+			}
+		}
        
         $rootScope.$on("getUserTransactions", function(){
             $scope.getUserTransactions();
@@ -360,7 +399,12 @@
                 if($scope.hostName === "testseries.multitutor.in") {
                     window.parent.postMessage($scope.boughtPackages.length, "*");
                 }
-                
+                if ($scope.cookie_for_iPhone !== null) {
+                    let msg_parent = {
+                        'if_action': 'page_loaded_attempted_tests'
+                    }
+                    parent.postMessage(msg_parent, "*");
+                }
             },
             function(error){
                 console.log(error);
@@ -423,7 +467,7 @@
             return return_str.replace(',', ' at');
         };
 
-        $scope.getProfileCard = function(){
+        $scope.getProfileCard = function(callback=null) {
             // $scope.ajaxLoading = true;
             var req = {
                 method: 'GET',
@@ -464,9 +508,11 @@
                     // console.log($scope.coiID);
                     // $scope.getCitiesStates();
                     // $scope.getCitiesStates();
+                    if (callback !== null) {
+                        callback();
+                    }
                 }
                 // $scope.ajaxLoading = false;
-                
             }, function(error){
                 console.log(error);
             });
@@ -531,11 +577,17 @@
 
         }
 
-        $scope.getCitiesStates = function(){
+        $scope.getCitiesStates = function() {
             if($scope.statesList.length > 0 && $scope.cityList.length > 0)
                 return;
             $scope.ajaxLoading = true;
-            
+            // The way "getCitiesStates" is called has a flaw in the way, that it relies on "getProfileCard" to be completed first before calling itself.
+            // However this dependency is not getting ensured by way code is written correctly. This error doesn't show up in AngularJS because it ends up calling "getCitiesStates" twice.
+            // Hence to prevent issue from coming in iphone's React, we need to call it again in a conditional way after data is loaded from "getProfileCard".
+            if (!$scope.userData.address && $scope.cookie_for_iPhone !== null) {
+                $scope.getProfileCard($scope.getCitiesStates);
+                return;
+            }
             var cityReq = {
                 method: 'GET',
                 url: '/static/json/cities.json',
@@ -561,6 +613,14 @@
                     $scope.cityID = $scope.userData.address.split(',')[0];
                     $scope.loadCities($scope.stateID);
                     $scope.ajaxLoading = false;
+                    // This function's completion is choosen to conclude that my account page is loaded in iPhone, because the
+                    // same convention is followed by AngularJS which maps "ng-click" of account page with "getCitiesStates".
+                    if ($scope.cookie_for_iPhone !== null) {
+                        let msg_parent = {
+                            'if_action': 'page_loaded_my_account'
+                        }
+                        parent.postMessage(msg_parent, "*");
+                    }
                 });
             });
             
@@ -750,7 +810,15 @@
                         'ebook_course_id': package_data[i].ebook_course_id
                     });
                 } 
-                $scope.ajaxLoading = false;             
+                $scope.ajaxLoading = false;
+                // This function's completion is choosen to conclude that my order history page is loaded in iPhone, because the
+                // same convention is followed by AngularJS which maps "ng-click" of a order history page with "getUserTransactions".
+                if ($scope.cookie_for_iPhone !== null) {
+                    let msg_parent = {
+                        'if_action': 'page_loaded_order_history'
+                    }
+                    parent.postMessage(msg_parent, "*");
+                }
             }, 
             function(error){
                 console.log(error);
@@ -864,6 +932,12 @@
 					if (data.result.data == 1) {
 						$scope.ajaxLoading = false;
 						$scope.profileUPdateResult = "Success!";
+						if ($scope.cookie_for_iPhone !== null) {
+							let msg_parent = {
+								'if_action': 'profile_updated',
+							}
+							parent.postMessage(msg_parent, "*");
+						}
 					}
 					else {
 						$scope.profileUPdateResult = "Failed!";

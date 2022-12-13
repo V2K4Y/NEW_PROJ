@@ -286,7 +286,12 @@ class AppFeatureAndFeatureStatus(BaseHandler):
     '''
     async def get(self):
         xda_device = getFormattedXDAHeaders(self)
-        xda_package_name = xda_device.split(" | ")[2]
+        xda_device_splits = xda_device.split(" | ")
+        if len(xda_device_splits) >= 2:
+            xda_package_name = xda_device.split(" | ")[2]
+        else:
+            # We have chosen the value '-' because when "X-Device-App-package-name" header is not present in request, the function "getFormattedXDAHeaders" assigns the default value '-' to package name, and we are following the same convention here.
+            xda_package_name = '-'
 
         # Out of the multiple feature keys in variable "response_ds", the "active_current_affairs" key primarily depends on the exam and not package name like other feature keys.
         # This is because after exam switching feature was enabled, exam from another package can start reflecting in currently active package.

@@ -163,6 +163,13 @@
 			});
 		}
 
+		// When "pextn" cookie is present, it implies page is opened in iOS app and we update UI accordingly
+		function getCookie(key) {
+			let keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
+			return keyValue ? keyValue[2].replace(/"/g, '') : null;
+		}
+		$scope.cookie_for_iPhone = getCookie("pextn");
+
 		$scope.confAlang = function (arg) {
 			if(typeof $scope.all_lang_instructions.available_langs == 'undefined' ){
 				return;
@@ -503,6 +510,13 @@
 					Moengage.add_user_attribute("last_attempted_test_name", $scope.test_name)
 					if($scope.availablePausedTest) {
 						$scope.start_test();
+					}
+
+					if ($scope.cookie_for_iPhone !== null) {
+						let msg_parent = {
+							'if_action': 'test_start_link_page_loaded'
+						}
+						parent.postMessage(msg_parent, "*");
 					}
 				}
 			},
@@ -965,9 +979,24 @@
 			});	
 		}
 		$scope.proceedToMyTest = function () {
+			if ($scope.cookie_for_iPhone !== null) {
+				let msg_parent = {
+					'if_action': 'test_submitted_proceed_to_report'
+				}
+				parent.postMessage(msg_parent, "*");
+			}
 			var test_mode_switch = 'render=test_mode';
 			// Under test mode, transfer to report page directly with the query string, so that shuffle.js will not affect the question order
 			$window.location.href = `/my_report/0/${$scope.rid}${location.href.includes(test_mode_switch) ? '?' + test_mode_switch : ''}`;
+		}
+		// Created exit button for test Application and Unhiding header and footer for iframe in iPhone using postMessages
+		if($scope.cookie_for_iPhone !== null){
+			$scope.exitTestIphone = function () {
+				let msg_parent = {
+					'if_action': 'test_exit'
+				}
+				parent.postMessage(msg_parent, "*");
+			}
 		}
 		$scope.nis = function(tt) {
 			if(tt == 'next') {

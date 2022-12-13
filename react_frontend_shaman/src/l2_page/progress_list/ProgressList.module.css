@@ -1,0 +1,65 @@
+.progress_card_container {
+    gap: 3px;
+    padding-left: 0.5em;
+    margin-top: 2% !important;
+}
+
+.progress_card {
+    padding: 10% 5% !important;
+    box-shadow: 0px 0px 10px rgba(0, 0, 0, 11%);
+    border-radius: 12px !important;
+    border-color: none !important;
+    justify-content: center;
+    min-height: 11.5em;
+    min-width: 8em !important;
+}
+
+.start_button {
+    border: solid 1px rgb(17, 102, 17);
+    border-radius: 15px;
+    background-color: rgb(227, 243, 227);
+    padding: 2% 3%;
+    font-size: 0.7em;
+}
+
+.circle_container {
+    border: solid 1px rgb(199, 193, 193);
+    padding: 7%;
+    border-radius: 50%;
+    margin: 10% auto;
+}
+
+.progress_cards_heading_container {
+    font-family: poppins;
+    font-weight: 500;
+    font-size: 0.8em;
+    /* Ensure that popular exam card doesn't have more than 3 lines */
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    -webkit-box-pack: center;
+    overflow: hidden;
+    /***************************************************************/
+}
+
+.progress_cards_heading_text {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.test_series_heading {
+    font-family: poppins;
+    font-weight: 600;
+    font-size: 1em;
+    text-align: left;
+}
+
+.test_series_sub_content {
+    font-family: poppins;
+    font-weight: 400;
+    font-size: 0.75em;
+    color: rgb(168, 168, 168);
+    margin-top: 1%;
+    text-align: left;
+}

@@ -21,6 +21,13 @@
             }
             delete_cookie('gram_hatt_special_user');
             setHeadingsText();
+
+            // When "pextn" cookie is present, it implies page is opened in iOS app and we update UI accordingly
+            function getCookie(key) {
+                let keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
+                return keyValue ? keyValue[2].replace(/"/g, '') : null;
+            }
+            $scope.cookie_for_iPhone = getCookie("pextn");
         }
         // function to decode and get query argument in url based on key, if present
         function getUrlArgument(arg) {
@@ -153,6 +160,14 @@
                 console.log("Something went wrong! Please try again later!");
             });
         }
+
+        $scope.iosGoogleLogin = function() {
+            let msg_parent = {
+                'if_action': 'ios_google_login_clicked'
+            }
+            parent.postMessage(msg_parent, "*");
+        }
+
         $scope.createSignup = function () {
             var url = "/signup"
             next = getUrlArgument("next");
@@ -160,6 +175,14 @@
                 url = "/signup" + "?next=" + encodeURIComponent(next)
             }
             return url;
+        }
+
+        $scope.signupIphone = function () {
+            let msg_parent = {
+                'if_action': 'goto_signup_page'
+            }
+            parent.postMessage(msg_parent, "*");
+            window.location = $scope.createSignup();
         }
 
         $scope.togglePass = false;
@@ -235,6 +258,12 @@
 				} else {
                     $('#heading_1').html($scope.vernacularStaticTextContent['lg_heading']);
                     $('#heading_2').html($scope.vernacularStaticTextContent['lg_text']);
+                }
+                if ($scope.cookie_for_iPhone !== null) {
+                    let msg_parent = {
+                        'if_action': 'login_page_loaded'
+                    }
+                    parent.postMessage(msg_parent, "*");
                 }
             });
         }

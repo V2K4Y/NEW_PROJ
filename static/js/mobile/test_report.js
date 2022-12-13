@@ -154,10 +154,18 @@
                 total_score: 0,
                 your_score: 0
             };
+
+            // When "pextn" cookie is present, it implies page is opened in iOS app and we update UI accordingly
+            function getCookie(key) {
+                let keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
+                return keyValue ? keyValue[2].replace(/"/g, '') : null;
+            }
+            $scope.cookie_for_iPhone = getCookie("pextn");
+
             // Hiding report button for clients
             let hide_report_portals = ['cevtest.com', 'passkarlo.com', 'elfacademia.com', 'solveinfinite.com', 'praxi.paramesthin.com']
 		    $scope.hideReportButton = hide_report_portals.includes(location.host) ? true : false;
-            $scope.hide_view_solution_section = location.host === 'skillio.online';
+            $scope.hide_view_solution_section = location.host === 'skillio.online' || $scope.cookie_for_iPhone;
             $scope.load = function() {
                 getVernacularTextContent(getLanguageCode());
                 if ($location.search().user) {
@@ -558,6 +566,14 @@
                                 $scope.reviewed = false;
                             }
                             $scope.ajaxLoading = false;
+
+                            // Hiding iPhone loader after the page is loaded using post message
+                            if($scope.cookie_for_iPhone !== null){
+                                let msg_parent = {
+                                    'if_action': 'test_report_page_loaded'
+                                }
+                                parent.postMessage(msg_parent, "*");
+                            }
 
                             /************** Mo Engage event *************/
                             let test_name = $scope.report_data['test_details']['L5'];

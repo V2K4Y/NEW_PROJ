@@ -1,0 +1,210 @@
+import { Component, createRef } from 'react';
+import { slide as Menu } from 'react-burger-menu';
+import './L2Sidebar.css';
+import { GiHamburgerMenu } from 'react-icons/gi';
+import { BsFillPersonFill, BsCardList } from 'react-icons/bs';
+import { RiLogoutBoxRLine, RiFileEditLine } from 'react-icons/ri';
+import { MdArrowBackIosNew } from "react-icons/md";
+import { egAPICall, BASE_URL, randString } from '../../Constant';
+import { Modal } from 'react-bootstrap';
+import { Loader } from '../../general_components/loader/Loader';
+
+export default class L2Sidebar extends Component {
+    constructor(props) {
+        super(props)
+
+        this.state = {
+            myprofile_data: [],
+            sidebar_header_heading: "",
+            hide_report_modal_header: false,
+            // Iframe URLs
+            iframe_url_sidebar: null,
+            iframe_url_show_result: null,
+            // "show" states of modals
+            show_modal_sidebar: false,
+            show_modal_result: false,
+            // Loader visibility state of each modal
+            show_loader_sidebar_modal: false,
+            show_loader_result_modal: false
+        }
+        // Refs of modals to detect if they are on top so that events coming from iframes can be rejected conditionally
+        this.ref_sidebar_modal = createRef();
+        this.ref_result_modal = createRef();
+        // Refs of iframes in modals in order to update their URLs and attach event listeners
+        this.ref_sidebar_iframe = createRef();
+        this.ref_result_iframe = createRef();
+    }
+
+    updateProfileData() {
+        let url = "/api/v2/userprofile?action=myaccount";
+        let callback = (eg_this, resp) => {
+            eg_this.setState({
+                myprofile_data: resp.result.data,
+            });
+        }
+        egAPICall(url, callback, this);
+    }
+
+    componentWillMount() {
+        this.updateProfileData();
+    }
+
+    generateSidebarUrlAndOpenModal(heading_name) {
+        let url = BASE_URL;
+        if (heading_name === "My Account") {
+            url += `/my_profile?bottom_tab_class_identifier=TSfbLink_Maccount&open_activity_argument=my_account&bottom_nav_ng_click_handler=getCitiesStates`;
+        } else if (heading_name === "Attempted Tests And Quizzes") {
+            url += `/my_profile?bottom_tab_class_identifier=TSfbLink_MAttempted&open_activity_argument=TS_AttemptTests`;
+        } else if (heading_name === "Order History") {
+            url += `/my_profile?bottom_tab_class_identifier=TSfbLink_Mpackages&open_activity_argument=package_info&bottom_nav_ng_click_handler=getUserTransactions`;
+        }
+        // Update the state "iframe_url_sidebar"
+        this.setState({
+            iframe_url_sidebar: url,
+            sidebar_header_heading: heading_name
+        });
+        // Open the modal
+        this.sidebarToggleModal();
+    }
+
+    showResultsToggleModal() {
+        this.setState({ show_modal_result: !this.state.show_modal_result }, () => {
+            if (this.state.show_modal_result) {
+                // Show loader as the modal is opened
+                this.setState({ show_loader_result_modal: true });
+                // Add the event listener to iframe
+                let event_method = this.ref_result_iframe.current.addEventListener ? "addEventListener" : "attachEvent";
+                let eventer = this.ref_result_iframe.current[event_method];
+                let message_event = event_method === "attachEvent" ? "onmessage" : "message";
+                const ev_sign = randString(); this.ref_result_iframe.current.setAttribute('ev_sign', ev_sign);
+                eventer(message_event, (e) => {
+                    // Listen to events only when its the top modal to prevent any side-effects
+                    if (!this.ref_result_modal.current.isTopModal()) {
+                        return;
+                    }
+                    // Reject if the event listener's signature doesn't match the current iframe. It's important because even though iframe is getting removed from DOM when the modal is closed
+                    // its event listener isn't. Hence multiple listeners become active after consecutive modal open/close, and we need to ignore the ones not associated with the current modal.
+                    if (ev_sign !== this.ref_result_iframe.current.getAttribute('ev_sign')) {
+                        return;
+                    }
+                    // Event based actions
+                    if (['test_report_page_loaded', 'quiz_report_page_loaded'].includes(e.data.if_action)) {
+                        this.setState({
+                            hide_report_modal_header: false,
+                            show_loader_result_modal: false
+                        });
+                    } else if (e.data.if_action === 'test_start_link_page_loaded') {
+                        this.setState({ show_loader_result_modal: false });
+                    } else if (e.data.if_action === 'test_submitted_proceed_to_report') {
+                        this.setState({ show_loader_result_modal: true });
+                    } else if (e.data.if_action === 'test_exit') {
+                        this.showResultsToggleModal();
+                    }
+                });
+            }
+        });
+    }
+
+    sidebarToggleModal() {
+        this.setState({
+            show_modal_sidebar: !this.state.show_modal_sidebar,
+        }, () => {
+            if (this.state.show_modal_sidebar) {
+                // Show loader as the modal is opened
+                this.setState({ show_loader_sidebar_modal: true });
+                // Add the event listener to iframe
+                let event_method = this.ref_sidebar_iframe.current.addEventListener ? "addEventListener" : "attachEvent";
+                let eventer = this.ref_sidebar_iframe.current[event_method];
+                let message_event = event_method === "attachEvent" ? "onmessage" : "message";
+                const ev_sign = randString(); this.ref_sidebar_iframe.current.setAttribute('ev_sign', ev_sign);
+                eventer(message_event, (e) => {
+                    // Listen to events only when its the top modal to prevent any side-effects
+                    if (!this.ref_sidebar_modal.current.isTopModal()) {
+                        return;
+                    }
+                    // Reject if the event listener's signature doesn't match the current iframe. It's important because even though iframe is getting removed from DOM when the modal is closed
+                    // its event listener isn't. Hence multiple listeners become active after consecutive modal open/close, and we need to ignore the ones not associated with the current modal.
+                    if (ev_sign !== this.ref_sidebar_iframe.current.getAttribute('ev_sign')) {
+                        return;
+                    }
+                    // Event based actions
+                    if (['page_loaded_my_account', 'page_loaded_order_history', 'page_loaded_attempted_tests'].includes(e.data.if_action)) {
+                        this.setState({ show_loader_sidebar_modal: false });
+                    } else if (e.data.if_action === 'show_test_or_quiz_result') {
+                        this.showResultsToggleModal();
+                        let url = e.data.if_data;
+                        // For quiz, the URL doesn't have backslash at the beginning. Hence optionally fixing it.
+                        if (url[0] !== '/') { url = '/' + url };
+                        this.setState({
+                            iframe_url_show_result: BASE_URL + url
+                        });
+                    } else if (e.data.if_action === 'reattempt_test') {
+                        this.showResultsToggleModal();
+                        this.setState({
+                            iframe_url_show_result: BASE_URL + e.data.if_data,
+                            hide_report_modal_header: true
+                        });
+                    } else if (e.data.if_action === 'profile_updated') {
+                        this.updateProfileData();
+                    }
+                });
+            }
+        });
+    }
+
+    logoutFunctionality() {
+        const cookies_to_remove = ['eg_user', 'eg_coi'];
+        for (let cookie_name of cookies_to_remove) {
+            document.cookie = `${cookie_name}= ; expires=Thu, 01 Jan 1970 00:00:00 UTC;`;
+        };
+        this.props.toggleLoginModal();
+        this.props.toggleL2Modal(null, null, false);
+    }
+
+    render() {
+        return (
+            <div className="row">
+                <Menu customBurgerIcon={<GiHamburgerMenu></GiHamburgerMenu>} className="col-12">
+                    <div className="sidebar_pannel_container sidebar_top_container">
+                        <img src={`${BASE_URL}/${this.state.myprofile_data.profile_image}`} className="sidebar_profile_img" alt="profile_img"></img>
+                        <div className="sidebar_top_text">{this.state.myprofile_data.name}</div>
+                    </div>
+                    <div className="sidebar_hr_line">.</div>
+                    <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("My Account")}>
+                        <div className="sidebar_icons"><BsFillPersonFill></BsFillPersonFill></div>
+                        <div className="sidebar_text"> My Account </div>
+                    </div>
+                    <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Attempted Tests And Quizzes")}>
+                        <div className="sidebar_icons"><RiFileEditLine></RiFileEditLine></div>
+                        <div className="sidebar_text"> Attempted Tests And Quizzes </div>
+                    </div>
+                    <div className="sidebar_pannel_container" onClick={() => this.generateSidebarUrlAndOpenModal("Order History")}>
+                        <div className="sidebar_icons"><BsCardList></BsCardList></div>
+                        <div className="sidebar_text"> Order History </div>
+                    </div>
+                    <div className="sidebar_pannel_container" onClick={() => this.logoutFunctionality()}>
+                        <div className="sidebar_icons"><RiLogoutBoxRLine></RiLogoutBoxRLine></div>
+                        <div className="sidebar_text"> Logout </div>
+                    </div>
+                    <Modal ref={this.ref_result_modal} show={this.state.show_modal_result} fullscreen={true}>
+                        {this.state.show_loader_result_modal ? <Loader /> : null}
+                        {!this.state.hide_report_modal_header
+                            ? <Modal.Header className="sidebar_modal_header"><MdArrowBackIosNew className="sidebar_back_arrow" onClick={() => this.showResultsToggleModal()}></MdArrowBackIosNew>My Performance</Modal.Header>
+                            : null
+                        }
+                        <Modal.Body className="sidebar_modal_margin_bottom" style={{ padding: "0", height: "100%" }}>
+                            <iframe ref={this.ref_result_iframe} src={this.state.iframe_url_show_result} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} ></iframe>
+                        </Modal.Body>
+                    </Modal>
+                    <Modal ref={this.ref_sidebar_modal} show={this.state.show_modal_sidebar} fullscreen={true} onHide={() => this.sidebarToggleModal}>
+                        {this.state.show_loader_sidebar_modal ? <Loader /> : null}
+                        <Modal.Header className="sidebar_modal_header"><MdArrowBackIosNew className="sidebar_back_arrow" onClick={() => this.sidebarToggleModal()}></MdArrowBackIosNew>{this.state.sidebar_header_heading}</Modal.Header>
+                        <Modal.Body className="sidebar_modal_margin_bottom" style={{ padding: "0", height: "100%" }}>
+                            <iframe ref={this.ref_sidebar_iframe} src={this.state.iframe_url_sidebar} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} ></iframe>
+                        </Modal.Body>
+                    </Modal>
+                </Menu>
+            </div>
+        )
+    }
+}

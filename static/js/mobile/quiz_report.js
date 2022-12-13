@@ -127,6 +127,14 @@
             your_score: 0
         };
         $scope.vernacularStaticTextContent = null;
+
+        // When "pextn" cookie is present, it implies page is opened in iOS app and we update UI accordingly
+        function getCookie(key) {
+            let keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
+            return keyValue ? keyValue[2].replace(/"/g, '') : null;
+        }
+        $scope.cookie_for_iPhone = getCookie("pextn");
+
         $scope.load = function() {
             getVernacularTextContent(getLanguageCode());
             if ($location.search().user) {
@@ -184,6 +192,13 @@
                     }
                     $scope.ajaxLoading = false;
                     
+                }
+                // Hiding iPhone loader after the page is loaded using post message
+                if($scope.cookie_for_iPhone !== null){
+                    let msg_parent = {
+                        'if_action': 'quiz_report_page_loaded'
+                    }
+                    parent.postMessage(msg_parent, "*");
                 }
             },
             function(error) {
@@ -331,7 +346,7 @@
             }
             return solutions;
         }
-
+        
         // Get text data for different languages from json file to use on page
 		function getVernacularTextContent(lang_code) {
 			var json_file_path= 'static/json/final_static_text_json/quiz_report_'+lang_code+'.json'

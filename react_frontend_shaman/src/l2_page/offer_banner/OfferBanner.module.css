@@ -1,0 +1,20 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap');
+
+.offer_banner_img {
+    width: 100%;
+    margin-bottom: 4%;
+    height: 46vw
+}
+
+.modal_header {
+    font-family: poppins;
+    font-weight: 600 !important;
+    font-size: 4.5vw !important;
+    box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.2) !important;
+    border-bottom-left-radius: 28px !important;
+}
+
+.back_arrow {
+    margin-right: 2%;
+}

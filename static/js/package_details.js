@@ -75,10 +75,14 @@
 		$scope.toTrustedHTML = function(html) {
 			return $sce.trustAsHtml(html);
 		};
+
+		// When "pextn" cookie is present, it implies page is opened in iOS app and we update UI accordingly
 		function getCookie(key) {
-            var keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
-            return keyValue ? keyValue[2] : null;
-        }
+			let keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
+			return keyValue ? keyValue[2].replace(/"/g, '') : null;
+		}
+		$scope.cookie_for_iPhone = getCookie("pextn");
+
 		$scope.getCurencySymbol = function() {
 			let features_cookie = $.cookie('client_features_status');
 			if(features_cookie != null) {
@@ -292,6 +296,12 @@
 							value: ($scope.totalPrice * 100) / 118,		// Here we are calculating this because we want to send the total price after excluding the GST. 
 							currency: 'INR'
 						});
+					}
+					if ($scope.cookie_for_iPhone !== null) {
+						let msg_parent = {
+							'if_action': 'cart_page_loaded'
+						}
+						parent.postMessage(msg_parent, "*");
 					}
 				} else {
 					console.log(response.data.msg);
@@ -540,7 +550,11 @@
 				triggerECommerceTracking('checkout', gateway_type);
 				triggerMoenageTracking('payment_initiation', gateway_type);
 			}
-			$("#signupLoadingPayment").show();
+			if ($scope.cookie_for_iPhone !== null) {
+				$("#ajaxLoadingSignUpBase").show();
+			} else {
+				$("#signupLoadingPayment").show();
+			}
 			payment_details = get_payment_details_argument();
 			payment_details['gateway_type'] = gateway_type;
 			var req = {
@@ -618,7 +632,11 @@
 					}
 					document.payment_form.submit();
 				}
-				$("#signupLoadingPayment").hide();
+				if ($scope.cookie_for_iPhone !== null) {
+					$("#ajaxLoadingSignUpBase").hide();
+				} else {
+					$("#signupLoadingPayment").hide();
+				}
 			},
 			function(){
 				console.log('Something went wrong! Please try again later!');
@@ -629,7 +647,11 @@
 				triggerECommerceTracking('checkout', 'razor');
 				triggerMoenageTracking('payment_initiation', 'razor');
 			}
-			$("#signupLoadingPayment").show();
+			if ($scope.cookie_for_iPhone !== null) {
+				$("#ajaxLoadingSignUpBase").show();
+			} else {
+				$("#signupLoadingPayment").show();
+			}
 			payment_details = get_payment_details_argument();
 			payment_details['gateway_type'] = 'razor';
 			var req = {
@@ -640,7 +662,11 @@
 			}
 			$http(req).then(function(response){
 				if(response.data.status){
-					$("#signupLoadingPayment").hide();
+					if ($scope.cookie_for_iPhone !== null) {
+						$("#ajaxLoadingSignUpBase").hide();
+					} else {
+						$("#signupLoadingPayment").hide();
+					}
 					let data = response.data.result.data;
 					$scope.eg_order_id = data.order_id;
 					let options = {
@@ -657,6 +683,17 @@
 						'notes': data.notes,
 						'handler': razorpay_response
 					};
+					if($scope.cookie_for_iPhone !== null){
+						options['modal'] = {
+							"ondismiss": function() {
+								//Showing header for iframe(cart page) in iPhone using postMessages
+								let msg_parent = {
+									'if_action': 'payment_modal_closed'
+								}
+								parent.postMessage(msg_parent, "*");
+							}
+						}
+					}
 					// Disabling UPI payment for testseries.marvelprofs.com, onlinetest123.com
 					let upi_payment_disable_ids = ["279", "335"];
 					let wl_client_id = $('#wl_client_id').val();
@@ -667,6 +704,13 @@
 					}
 					let rzp1 = new Razorpay(options);
 					rzp1.open();
+					//Showing header for iframe(test report) in iPhone using postMessages
+					if($scope.cookie_for_iPhone !== null){
+						let msg_parent = {
+							'if_action': 'payment_modal_open'
+						}
+						parent.postMessage(msg_parent, "*");
+					}
 					if(location.host == 'testseries.edugorilla.com') {
 			            /* ******* FB Pixel Tracking For Initiate Checkout ******* */
 						fbq('track', 'InitiateCheckout', {
@@ -685,6 +729,12 @@
 			});
 		};
 		var razorpay_response = function (result) {
+			if ($scope.cookie_for_iPhone !== null) {
+				let msg_parent = {
+					'if_action': 'razorpay_payment_response_handler_called'
+				}
+				parent.postMessage(msg_parent, "*");
+			}
 			var req = {
 				method: 'POST',
 				url: '/payment/gateways/razor',

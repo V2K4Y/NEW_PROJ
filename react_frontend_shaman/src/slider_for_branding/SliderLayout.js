@@ -1,0 +1,70 @@
+import { Component, useState, useEffect } from 'react';
+import { Carousel } from 'react-bootstrap';
+import './SliderLayout.css';
+import Lottie from "lottie-react";
+import Slide1 from './slide1.json';
+import Slide2 from './slide2.json';
+import Slide3 from './slide3.json';
+import Slide4 from './slide4.json';
+import { useNavigate } from 'react-router-dom';
+import { HOSTED_URL } from './../Constant';
+
+function getCookie(key) {
+    let key_value = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
+    return key_value ? key_value[2].replace(/"/g, '') : null;
+}
+
+class SliderLayoutMaster extends Component {
+    openApplication = () => {
+        // We are setting an expiry date of cookie to be 10 years, because without expiry, the cookie becomes a session cookie.
+        // "pextn" cookie is to tell AngularJS to update UI as per iPhone, and "eg_fto" is used to differentiate app first open.
+        const cookies_to_set = { 'pextn': 1, 'eg_fto': 1 }
+        for (const [key, value] of Object.entries(cookies_to_set)) {
+            document.cookie = `${key}=${value}; expires=${new Date(new Date().getTime() + 1000 * 60 * 60 * 24 * 365 * 10).toGMTString()}`;
+        }
+        // Navigate to root page
+        this.props.navigate(`${HOSTED_URL}/l2_page`);
+    }
+
+    render() {
+        return (
+            <Carousel className="slider_indicators" indicators={true} interval={null} controls={true} wrap={false}>
+                <Carousel.Item>
+                    <Lottie animationData={Slide1} />
+                </Carousel.Item>
+                <Carousel.Item>
+                    <Lottie animationData={Slide2} />
+                </Carousel.Item>
+                <Carousel.Item>
+                    <Lottie animationData={Slide3} />
+                </Carousel.Item>
+                <Carousel.Item >
+                    <Lottie animationData={Slide4} />
+                    <Carousel.Caption>
+                        <button className="crousel_button" onClick={() => this.openApplication()} > TAKE ME TO THE TESTS</button>
+                    </Carousel.Caption>
+                </Carousel.Item>
+            </Carousel>
+        )
+    }
+}
+
+function SliderLayout(props) {
+    const [show, setShow] = useState(false);
+    const navigate = useNavigate();
+
+    useEffect(() => {
+        if (getCookie("eg_fto") === "1") {
+            // Control here implies that the app is not being opened for the first time. Hence we navigate to root page directly.
+            navigate(`${HOSTED_URL}/l2_page`);
+        } else {
+            setShow(true);
+        }
+    }, [navigate]);
+
+    return (
+        show ? <SliderLayoutMaster {...props} navigate={navigate} /> : null
+    );
+}
+
+export default SliderLayout;
