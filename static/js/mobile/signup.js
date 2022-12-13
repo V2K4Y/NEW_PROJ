@@ -56,7 +56,6 @@
 			$scope.get_states_cities_districts('states');
 			delete_cookie('gram_hatt_special_user');
 			showReferAndEarn();
-			setHeadingsText();
 			// When "pextn" cookie is present, it implies page is opened in iOS app and we update UI accordingly
 			function getCookie(key) {
 				let keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
@@ -653,6 +652,7 @@
 			var json_file_path= 'static/json/final_static_text_json/sign_up_'+lang_code+'.json'
 			$http.get(json_file_path).then(function Success(response) {
 				$scope.vernacularStaticTextContent = response.data;
+				setHeadingsText();
 			},
 			function Error(response) {
 				if (response.status == 404) {

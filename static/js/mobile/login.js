@@ -20,7 +20,6 @@
                 $interval.cancel($scope.interval_count);
             }
             delete_cookie('gram_hatt_special_user');
-            setHeadingsText();
 
             // When "pextn" cookie is present, it implies page is opened in iOS app and we update UI accordingly
             function getCookie(key) {
@@ -223,6 +222,7 @@
             var json_file_path= 'static/json/final_static_text_json/login_'+lang_code+'.json'
             $http.get(json_file_path).then(function Success(response) {
                 $scope.vernacularStaticTextContent = response.data;
+                setHeadingsText();
             },
             function Error(response) {
                 if (response.status == 404) {
