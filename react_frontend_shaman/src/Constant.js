@@ -1,8 +1,9 @@
 import $ from 'jquery';
+import package_json from '../package.json'
 
-export const EG_ENVIRONMENT = "LIVE";
-export const BASE_URL = (EG_ENVIRONMENT === "STG") ? "http://localhost:8001" : "";
-export const IPHONE_HOME_URL = (EG_ENVIRONMENT === "STG") ? "http://localhost:3000" : "/exams_nw";
+const EG_ENVIRON = 'LIVE';
+export const BASE_URL = EG_ENVIRON === 'LIVE' ? window.location.origin : `${window.location.origin.replace('3000', '8001')}`;
+export const HOSTED_URL = EG_ENVIRON === 'LIVE' ? `${package_json.homepage}/index.html` : '';
 
 export function egAPICall(rel_url, callback, eg_this = null, opt_req_parameters = {}) {
     let url = BASE_URL + rel_url

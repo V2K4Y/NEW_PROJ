@@ -7,6 +7,7 @@ import Slide2 from './slide2.json';
 import Slide3 from './slide3.json';
 import Slide4 from './slide4.json';
 import { useNavigate } from 'react-router-dom';
+import { HOSTED_URL } from './../Constant';
 
 function getCookie(key) {
     let key_value = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
@@ -22,7 +23,7 @@ class SliderLayoutMaster extends Component {
             document.cookie = `${key}=${value}; expires=${new Date(new Date().getTime() + 1000 * 60 * 60 * 24 * 365 * 10).toGMTString()}`;
         }
         // Navigate to root page
-        this.props.navigate('/');
+        this.props.navigate(`${HOSTED_URL}/l2_page`);
     }
 
     render() {
@@ -55,7 +56,7 @@ function SliderLayout(props) {
     useEffect(() => {
         if (getCookie("eg_fto") === "1") {
             // Control here implies that the app is not being opened for the first time. Hence we navigate to root page directly.
-            navigate('/');
+            navigate(`${HOSTED_URL}/l2_page`);
         } else {
             setShow(true);
         }
