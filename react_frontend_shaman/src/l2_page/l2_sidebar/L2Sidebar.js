@@ -8,6 +8,7 @@ import { MdArrowBackIosNew } from "react-icons/md";
 import { egAPICall, BASE_URL, randString } from '../../Constant';
 import { Modal } from 'react-bootstrap';
 import { Loader } from '../../general_components/loader/Loader';
+import package_json from '../../../package.json';
 
 export default class L2Sidebar extends Component {
     constructor(props) {
@@ -153,9 +154,12 @@ export default class L2Sidebar extends Component {
     }
 
     logoutFunctionality() {
+        const cookie_paths = [package_json.homepage, "/"];          // Cookie path is kept considering both staging and live configuration
         const cookies_to_remove = ['eg_user', 'eg_coi'];
         for (let cookie_name of cookies_to_remove) {
-            document.cookie = `${cookie_name}= ; expires=Thu, 01 Jan 1970 00:00:00 UTC;`;
+            for (let path of cookie_paths) {
+                document.cookie = `${cookie_name}= ; path=${path}; expires=Thu, 01 Jan 1970 00:00:00 UTC;`;
+            }
         };
         this.props.toggleLoginModal();
         this.props.toggleL2Modal(null, null, false);
