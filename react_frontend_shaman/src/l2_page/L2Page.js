@@ -10,7 +10,7 @@ import CurrentAffairs from './current_affairs/CurrentAffairs';
 import Articles from './articles/Articles';
 import BottomNavigation from './bottom_navigation/BottomNavigation';
 import AddMoreExamsScreen1 from '../add_more_exams1/AddMoreExamsScreen1'
-import { egAPICall, BASE_URL, IPHONE_HOME_URL, randString } from '../Constant';
+import { egAPICall, BASE_URL, randString } from '../Constant';
 import $ from 'jquery';
 import { Loader } from '../general_components/loader/Loader';
 import { MdArrowBackIosNew } from 'react-icons/md';
@@ -527,7 +527,7 @@ export default class L2Page extends Component {
                     {this.state.show_loader_login ? <Loader /> : null}
                     {!this.state.hide_login_page_header ? <Modal.Header><MdArrowBackIosNew className={styles.back_arrow} onClick={() => this.loginModalBackButtonClicked()}></MdArrowBackIosNew></Modal.Header> : ""}
                     <Modal.Body style={{ padding: "0", height: "100%" }}>
-                        <iframe ref={this.ref_login_iframe} src={`${BASE_URL}/login?pextn=1&?next=${IPHONE_HOME_URL}`} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} ></iframe>
+                        <iframe ref={this.ref_login_iframe} src={`${BASE_URL}/login`} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} ></iframe>
                     </Modal.Body>
                 </Modal>
             </div>
