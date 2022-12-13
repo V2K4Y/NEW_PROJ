@@ -154,15 +154,32 @@ export default class L2Sidebar extends Component {
     }
 
     logoutFunctionality() {
+        function getPossibleDomains() {
+            let hostname_splits = window.location.host.split("."), domains = [];
+            for (let idx = 0; idx < hostname_splits.length - 1; ++idx) {
+                // We are choosing cookie versions with and without dot as well, because we don't know the site's config
+                domains.push(hostname_splits.slice(idx, hostname_splits.length).join('.'));
+                domains.push('.' + domains[domains.length - 1]);
+            }
+            if (domains.length === 0) {
+                // This usually happens for staging cases
+                return [""];
+            } else {
+                return domains;
+            }
+        }
+
         const cookie_paths = [package_json.homepage, "/"];          // Cookie path is kept considering both staging and live configuration
         const cookies_to_remove = ['eg_user', 'eg_coi'];
-        for (let cookie_name of cookies_to_remove) {
-            for (let path of cookie_paths) {
-                document.cookie = `${cookie_name}= ; path=${path}; expires=Thu, 01 Jan 1970 00:00:00 UTC;`;
-            }
-        };
-        this.props.toggleLoginModal();
-        this.props.toggleL2Modal(null, null, false);
+        for (let domain of getPossibleDomains()) {
+            for (let cookie_name of cookies_to_remove) {
+                for (let path of cookie_paths) {
+                    document.cookie = `${cookie_name}= ; path=${path}; domain=${domain}; expires=Thu, 01 Jan 1970 00:00:00 UTC;`;
+                }
+            };
+            this.props.toggleLoginModal();
+            this.props.toggleL2Modal(null, null, false);
+        }
     }
 
     render() {
