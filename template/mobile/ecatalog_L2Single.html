@@ -267,7 +267,7 @@
 									</div>
 								</div>
 							</div>
-							<div class="exam_course_test_section" ng-if="leftSideBar.length>0">
+							<div class="exam_course_test_section" ng-if="leftSideBar.length>0 && !cookie_for_iPhone">
 								<div class="getTs_About_div {{!transformSpace(leftBarD[0])}}_" id="exam_course_test_section_id">
 									<div ng-if="!show_article_individually" id="{{!transformSpace(leftBarD[0])}}" ng-repeat="leftBarD in leftSideBar">
 										<h2 class="getTs_AbtHeading getTs_headingTwo" ng-bind="leftBarD[1]"></h2>
