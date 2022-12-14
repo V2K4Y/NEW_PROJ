@@ -4,6 +4,7 @@ from datetime import datetime
 from dotenv import load_dotenv
 from bs4 import BeautifulSoup
 import html
+from dateutil import tz
 
 dotenv_path = os.path.join(os.path.dirname(__file__), '../../.env')
 load_dotenv(dotenv_path)
@@ -22,6 +23,7 @@ PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['
 async def currentAffairScrapper(pool):
     AFFAIRSCLOUD_BASE_URL = "https://affairscloud.com/wp-json/wp/v2/posts?categories=2534&page=1&order=desc&per_page=5&context=view&status=publish"
     ORIGIN_SOURCE = 'affairscloud'
+    cron_start_date = datetime.utcnow().replace(tzinfo=tz.gettz('UTC'))
 
     async with aiohttp.ClientSession() as session:
         async with session.get(AFFAIRSCLOUD_BASE_URL) as res:
@@ -31,6 +33,12 @@ async def currentAffairScrapper(pool):
             raw_ca_json_data = await res.json()
 
     async with pool.acquire() as connection:
+        q = "SELECT ID FROM eg_cron_services WHERE script_name = 'autoUpdateDailyCurrentAffairs.py'"
+        CRON_ID = await connection.fetchval(q)
+        if CRON_ID is None:
+            print(">> Script not registered in eg_cron_services")
+            return 
+
         q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = 'most_recent_current_affair_id';"
         most_recent_current_affair_id = await connection.fetchval(q)
     current_affair_data = []
@@ -78,9 +86,11 @@ async def currentAffairScrapper(pool):
         current_affairs_title = 'Current Affairs Daily Digest - %s' % " ".join(raw_current_date[2:])
         current_affair_data.append([current_affairs_title, encoded_current_affairs_aticles, ORIGIN_SOURCE, 1, datetime.strptime(target_date, '%B %d %Y')])
 
-    if len(current_affair_data) > 0:
-        async with pool.acquire() as connection:
-            async with connection.transaction():
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            q = "INSERT INTO eg_cron_services_log (cron_id, date_created) VALUES ($1, $2);"
+            await connection.execute(q, CRON_ID, cron_start_date)
+            if len(current_affair_data) > 0:
                 q = "INSERT INTO eg_current_affairs (title_1, content_1, origin_source, origin_wl_id, target_date) VALUES ($1, $2, $3, $4, $5);"
                 await connection.executemany(q, current_affair_data)
 
