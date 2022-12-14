@@ -245,7 +245,7 @@
 																<p class="lang_style">
 																		<span class="new_abc" ng-repeat="x in parseYourJSON(paper[6]) track by $index" title="{{!langObj[x].fullname}}" ng-bind="langObj[x].symbol"></span>
 																</p>
-																<a ng-if="cookie_for_iPhone" ng-click="goToUnlock('unlockTestiPhone')"><i class="fa fa-lock" aria-hidden="true"></i> <span ng-bind='vernacularStaticTextContent["unlock"]'></span></a>
+																<a ng-if="cookie_for_iPhone" ng-click="goToUnlock('unlockTest')"><i class="fa fa-lock" aria-hidden="true"></i> <span ng-bind='vernacularStaticTextContent["unlock"]'></span></a>
 																<a ng-if="!cookie_for_iPhone" ng-click="show_pk();goToUnlock('unlockTest')"><i class="fa fa-lock" aria-hidden="true"></i> <span ng-bind='vernacularStaticTextContent["unlock"]'></span></a>
 															</div>
 														</div>
@@ -330,7 +330,6 @@
 															</p>
 														</div>
 													</div>
-													<div ng-if="cookie_for_iPhone" id="unlockTestiPhone"></div>
 													<div class="row" style="text-align: center;">
 														<div class="col-xs-12 col-md-12" style="padding: 5px;">
 															<div class="category-container" ng-class="selectedTsPack.id === 0 ? 'unselected-category-container' : ''">
