@@ -594,18 +594,18 @@ class GenericHandler(BaseHandler):
                 # The query is written with much extra "WHERE" arguments than just "ID" because it serves as
                 # an extra security measure from exploits happening by API
                 q = '''
-                    SELECT SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.host_join_time, SLC.lecture_name, SLC.host_explicitly_ended_meeting, SLC.is_free, ZAP.zoom_jwt_api_key, ZAP.zoom_jwt_api_secret, LCC.ID AS live_class_course_id, PT.user_id AS user_purchased_live_class
+                    SELECT SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.host_join_time, SLC.lecture_name, SLC.host_explicitly_ended_meeting, SLC.is_free, ZAP.is_meeting_active, ZAP.zoom_jwt_api_key, ZAP.zoom_jwt_api_secret, LCC.ID AS live_class_course_id, PT.user_id AS user_purchased_live_class
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                     LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $1
-                    INNER JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.ID = SLC.zoom_account_id
+                    LEFT JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.ID = SLC.zoom_account_id
                     WHERE SLC.ID = $2;
                     ''' % self.eg_hosttable_prefix
                 db_result_data = await connection.fetchrow(q, self.current_user, live_class_schedule_id)
             if db_result_data is None:
                 return self.write_api_response("", False, "Invalid schedule data")
             else:
-                if db_result_data['host_explicitly_ended_meeting']:
+                if db_result_data['is_meeting_active'] is None or db_result_data['host_explicitly_ended_meeting']:
                     return self.write_api_response("", False, "Meeting has already ended")
                 elif db_result_data['host_join_time'] is None:
                     return self.write_api_response("", False, "Please wait for host to join the meeting")
