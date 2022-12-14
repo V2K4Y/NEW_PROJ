@@ -5044,7 +5044,7 @@ class ajaxClassroomGroups(BaseHandler):
             # Called at page load time
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "SELECT id, name, description, date_created FROM eg_%s_user_groups WHERE is_open IS NOT true;" % self.eg_hosttable_prefix
+                    q = "SELECT id, name, description, date_created FROM eg_%s_user_groups WHERE is_open IS NOT TRUE;" % self.eg_hosttable_prefix
                     res = await connection.fetch(q)
                 dt = [[data['id'], data['name'], data['description'], str(data['date_created'])] for data in res]
             self.write_api_response(dt)
@@ -5642,7 +5642,7 @@ class ClassroomAssistSchedules(BaseHandler):
         test_descr = self.get_body_argument('test_descr')
         start_test_time = self.get_body_argument('test_start_time')
         end_test_time = self.get_body_argument('test_end_time')
-        user_group = self.get_body_argument('user_group', default = 0)
+        user_group = self.get_body_argument('user_group', 0)
         btn_ids = self.get_body_arguments('btn_ids')
         open_classroom = self.get_body_arguments('open_classroom')
         ##############################################################
