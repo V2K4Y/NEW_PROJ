@@ -74,6 +74,11 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		if($scope.allow_clients_to_see_package === false && arg === 'unlockTest'){
 			return;
 		}
+		if ($scope.cookie_for_iPhone !== null) {
+			// We are using explicit scrolling for iphone in a different way than to rely on existing code because old code is buggy
+			document.getElementById(arg).scrollIntoView({'behavior': "smooth"});
+			return;
+		}
 		$(".exam_course_pattern").css("padding", "10px 0 0 0");
 		var t = 100;
 		$timeout(function(){
