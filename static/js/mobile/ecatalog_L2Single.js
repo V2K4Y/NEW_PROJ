@@ -212,6 +212,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	
 	// When "pextn" cookie is present, it implies page is opened in iOS app and we update UI accordingly
 	$scope.cookie_for_iPhone = getCookie("pextn");
+	$scope.iPhone_no_packages_case = false;
 
 	let selection_rating_data = getSelectionsAndRating(location.pathname.split('/')[2], url_all_params.get('text4'));
 	$scope.rating = selection_rating_data.rating;
@@ -241,6 +242,14 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 			if (getCookie('eg_user')) {
 				CUSTOM_MOENGAGE_NAMESPACE.moengageCampaignUserSignedin(error_msg=null);
 			}
+		}
+		if ($scope.cookie_for_iPhone !== null) {
+			window.addEventListener('message', function (e) {
+				if (e.data.if_action === 'iphone_no_packages') {
+					$scope.iPhone_no_packages_case = true;
+					$scope.pk = false;
+				}
+			});
 		}
 	}
 
@@ -387,8 +396,8 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		}
 	}
 
-	$scope.show_pk = function(){
-		$scope.pk = true;
+	$scope.show_pk = function() {
+		$scope.pk = true && !$scope.iPhone_no_packages_case;
 		current_subdata_id = $scope.sub_data.id;
 		if(true) {
 			$scope.freshPackageData = [];
