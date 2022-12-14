@@ -821,11 +821,21 @@ class Clients(GlobalUser_BaseHandler):
         elif action == 'bank_account_details_submit':
             json_data = escape.json_decode(self.request.body.decode())
             data = ['bank_ac_holder_name', 'bank_ac_no', 'bank_ifsc', 'bank_name']
-            data = [(json_data[key], key, client_id) for key in data]
+            update_meta_data = [(json_data[key], key, client_id) for key in data if json_data[key] != '']
+            delete_meta_data = [(key, client_id) for key in data if json_data[key] == '']
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    q = "UPDATE eg_whitelabel_client_meta SET meta_value=$1 WHERE meta_key=$2 AND client_id=$3;"
-                    await connection.executemany(q, data)
+                    if update_meta_data:
+                        q = '''
+                            INSERT INTO eg_whitelabel_client_meta(meta_value, meta_key, client_id)
+                            VALUES($1, $2, $3)
+                            ON CONFLICT(client_id, meta_key) DO UPDATE
+                            SET meta_value = $1;
+                            '''
+                        await connection.executemany(q, update_meta_data)
+                    if delete_meta_data:
+                        q = "DELETE FROM eg_whitelabel_client_meta WHERE meta_key=$1 AND client_id=$2;"
+                        await connection.executemany(q, delete_meta_data)
             self.write_api_response(1)
 
         elif action == 'sales_representative_details_submit':
