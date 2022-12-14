@@ -51,6 +51,7 @@ export default class L2Page extends Component {
         }
         this.last_active_tab = 0;
         this.eg_coi_cookie_name = "eg_coi";
+        this.user_email = null;
 
         // Ref to bottom navigation HTML DOMs
         this.ref_bottom_navigation_tabs = [
@@ -195,8 +196,11 @@ export default class L2Page extends Component {
             let logged_in = !xhr.getResponseHeader("content-type").includes("text/html");
             // If user is not logged, then open the login modal
             if (logged_in === false) {
+                this.user_email = null;
                 this.toggleLoginModal();
             } else {
+                // Save user's email, if login is successfull, as we will be using it later
+                this.user_email = xhr.responseJSON.result.data.email;
                 // Check if data of previous active L2 exists. Otherwise send the user to exam selection page
                 let eg_coi_selection_data = this.getCOISavedInCookie();
                 if (eg_coi_selection_data !== null) {
@@ -453,6 +457,13 @@ export default class L2Page extends Component {
                             // Event based actions
                             if (e.data.if_action === 'page_loaded') {
                                 this.setState({ show_loader_l2_page_modal: false });
+                                // As per user's email, tell AngularJS to hide the payment's section
+                                if (this.user_email === 'androiddemosupport@testseries.com') {
+                                    let msg_child = {
+                                        'if_action': 'iphone_no_packages',
+                                    }
+                                    this.ref_test_page_iframe.current.contentWindow.postMessage(msg_child, '*');
+                                }
                             } else if (e.data.if_action === 'test_start_link_clicked') {
                                 this.testAppToggleModal();
                                 this.setState({
