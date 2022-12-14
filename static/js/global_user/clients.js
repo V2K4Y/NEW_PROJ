@@ -182,7 +182,7 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
     // Update remainig details
     let url = `/api/v1/global_user/ajax_clients?action=client_detail&client_id=${client_id}`;
     $.getJSON(url, function(resp) {
-        function genFormHTML(fontawesome_class, form_name, form_key_name, form_key_value, form_type="text", textarea=false, select_input=false, form_type_number_steps=1) {
+        function genFormHTML(fontawesome_class, form_name, form_key_name, form_key_value="", form_type="text", textarea=false, select_input=false, form_type_number_steps=1) {
             // This is areally awesome function
             let html_input = `<div class="col-md-9"><input class="form-control" type="${form_type}" name="${form_key_name}" value="${form_key_value}" ${form_type == 'number' ? 'step="' + String(form_type_number_steps) + '"':''} disabled></div>`;
             let html_textarea = `<div class="col-md-9"><textarea class="form-control" id="client_id" name="${form_key_name}" disabled>${form_key_value}</textarea></div>`;
