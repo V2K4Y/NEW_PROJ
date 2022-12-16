@@ -605,10 +605,10 @@ class GenericHandler(BaseHandler):
             if db_result_data is None:
                 return self.write_api_response("", False, "Invalid schedule data")
             else:
-                if db_result_data['is_meeting_active'] is None or db_result_data['host_explicitly_ended_meeting']:
-                    return self.write_api_response("", False, "Meeting has already ended")
-                elif db_result_data['host_join_time'] is None:
+                if db_result_data['host_join_time'] is None:
                     return self.write_api_response("", False, "Please wait for host to join the meeting")
+                elif db_result_data['is_meeting_active'] is None or db_result_data['host_explicitly_ended_meeting']:
+                    return self.write_api_response("", False, "Meeting has already ended")
                 else:
                     if self.x_device_auth_mech == 'header_based':
                         # Control here implies that request came from android app
