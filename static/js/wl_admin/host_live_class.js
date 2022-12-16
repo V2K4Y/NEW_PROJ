@@ -267,7 +267,8 @@ function uploadFileToDropBox(original_video_blob, video_duration_seconds, over_r
                 }
                 updateEgServerOfDropboxUploadSuccess(dropbox_file_path, response.result.id, live_class_schedule_id);
             }).catch(function (error) {
-                alert("Error uploading file");
+                alert("Error uploading file due to bad internet connection, click on OK to try again when the internet is connected");
+                uploadFileToDropBox(original_video_blob, video_duration_seconds, over_ride_ui_with_file_progress);
             });
     } else {
         // File is bigger than 20 Mb - use filesUploadSession API
