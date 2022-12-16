@@ -1004,6 +1004,8 @@
         // This is a very dirty solution to meet the requirements of the client that was procured without Tech team approval. Not at all proud of this solution and needs to be fixed later.
         $('#footer_article_heading_student, #footer_article_heading_blog').html("Blogs");
         $('#footer_article_heading_business, #footer_article_heading_advertise').html("Achievers");
+    } else if(window.location.host === 'lore-light.com') {
+        $('#footer_article_heading_blog').html("Auro Scholarship");
     } else if(window.location.host === 'edujoball.co.in') {
         $('#footer_article_heading_student').html("Exam Notification");
         $('#footer_article_heading_help').html("Job Notification");
