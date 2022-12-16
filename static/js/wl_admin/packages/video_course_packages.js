@@ -639,7 +639,7 @@ function appendVideoUploadHTML(existing_course_getting_edited) {
                 // When new slide is added in existing course video modal and overall height becomes more than modal, then scrolling down is needed in most of the cases to improve UI experience.
                 // This concern is not there when new slide is added in newly wly created course video list. Hence we make decision based on that.
                 $("#modal_existing_video_in_selected_course .modal-body").animate({
-                    scrollTop: $("#modal_existing_video_in_selected_course .modal-body").height()
+                    scrollTop: $("#modal_existing_video_in_selected_course .modal-body").prop("scrollHeight")
                 }, "slow");
             }
         });
