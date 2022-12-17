@@ -86,17 +86,9 @@ async def dumpTestJsonData(connection, test_ids):
             test_json_data[test_id]['prev_year_data'] = prev_year_l5_sec_q_id_and_l2_name_map[test_id]
         test_json_data[test_id]['sol_passage'] = test['sol_passage'] if test['sol_passage'] else dict()
 
-        sect_data = escape.json_decode(test['sect_data'])
-        test_score_data[test_id]['total_marks'] = sum([sect_data[_]['max_marks'] for _ in sect_data])
-        test_json_data[test_id]['test-score-data'] = test_score_data[test_id]
-
     test_ids_to_create_random_insight = []
     for test_id in test_score_data:
-        total_marks = test_score_data[test_id]['total_marks']
         if test_score_data[test_id]['valid_attempted_test_count'] < 15:
-            toppers_score = int((total_marks * randint(55, 75)) / 100)
-            test_score_data[test_id]['toppers_score'] = toppers_score
-            test_score_data[test_id]['average_score'] = randint(int(toppers_score/2), toppers_score)
             test_ids_to_create_random_insight.append(test_id)
     
     answer_data = await dumpTestInsightData(test_ids, test_ids_to_create_random_insight, test_reports, db_result_test_data)
@@ -105,22 +97,9 @@ async def dumpTestJsonData(connection, test_ids):
     return test_json_data
 
 async def getTestScoreData(connection, test_ids):
-    q = '''
-        SELECT L5.ID, AVG(ER.marks_scored) AS average_score, MAX(ER.marks_scored) AS toppers_score
-        FROM eg_tests AS L5
-        LEFT JOIN eg_1_ranker AS ER ON ER.test_id = L5.ID
-        WHERE L5.ID = ANY($1::INT[])
-        GROUP BY L5.ID;
-        '''
-    db_result_score_data = await connection.fetch(q, [test_ids])
-
     test_score_data = dict()
-    for score_data in db_result_score_data:
-        average_score = score_data['average_score'] if score_data['average_score'] is not None else 0
-        toppers_score = score_data['toppers_score'] if score_data['toppers_score'] is not None else 0
-        test_score_data[score_data['id']] = {
-            'average_score': round(average_score),
-            'toppers_score': round(toppers_score),
+    for test_id in test_ids:
+        test_score_data[test_id] = {
             'valid_attempted_test_count': 0
         }
 
