@@ -502,15 +502,44 @@ class Clients(GlobalUser_BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT EU.user_name, EP.pack_name, EP.validity::INT, EP.pack_type, PT.amount::FLOAT, PT.client_earning::FLOAT, PT.date_created::TEXT, COUNT(1) OVER() AS total_row_count
+                    SELECT EU.user_name, EP.pack_name, EP.validity::INT, EP.pack_type, COALESCE(PT.amount_received_in_inr, PT.amount)::FLOAT AS amount, PT.client_earning::FLOAT, PT.date_created::TEXT, COUNT(1) OVER() AS total_row_count, VC.course_name AS video_course_name, EBC.course_name AS ebook_course_name, LCC.course_name AS live_class_course_name, EBD.book_title as book_title, L2.exam_name as pi_package_name, PT.extra_order_data
                     FROM eg_%s_payment_transactions AS PT
-                    INNER JOIN eg_exam_packages AS EP ON EP.ID = PT.package_id
                     INNER JOIN eg_%s_users AS EU ON EU.ID = PT.user_id
+                    LEFT JOIN eg_exam_packages AS EP ON EP.id = PT.package_id
+                    LEFT JOIN eg_video_courses AS VC ON VC.ID = PT.video_course_id
+                    LEFT JOIN eg_ebook_courses AS EBC ON EBC.ID = PT.ebook_course_id
+                    LEFT JOIN eg_live_class_courses AS LCC ON LCC.ID = PT.live_class_course_id
+                    LEFT JOIN eg_book_details AS EBD ON EBD.ID = PT.book_id
+                    LEFT JOIN eg_personal_interview_packages AS PIP ON PIP.ID = PT.pi_package_id
+                    LEFT JOIN eg_exams AS L2 ON L2.ID = PIP.l2_id
                     ORDER BY PT.date_created DESC LIMIT $1 OFFSET $2;
                     ''' % (client_id, client_id)
                 db_result_array = await connection.fetch(q, max_rows_per_page, offset)
             page_count = math.ceil(db_result_array[0]['total_row_count']/max_rows_per_page) if db_result_array else 0
-            paged_results = [(_['user_name'], _['pack_name'],  _['validity'], _['pack_type'], _['amount'], _['client_earning'], _['date_created']) for _ in db_result_array]
+            paged_results = [
+                (
+                    _['user_name'],
+                    [
+                        _['pack_name'], 
+                        _['video_course_name'], 
+                        _['ebook_course_name'], 
+                        _['live_class_course_name'], 
+                        _['book_title'], 
+                        _['pi_package_name']
+                    ],                                     
+                    _['validity'], 
+                    [
+                        _['pack_type'] if _['pack_name'] else None, 
+                        os.getenv('VIDEO_COURSE_PACK_TYPE') if _['video_course_name'] else None, 
+                        os.getenv('EBOOK_COURSE_PACK_TYPE') if _['ebook_course_name'] else None, 
+                        os.getenv('LIVE_CLASS_COURSE_PACK_TYPE') if _['live_class_course_name'] else None
+                    ], 
+                    _['amount'], 
+                    _['client_earning'], 
+                    _['date_created'], 
+                    _['extra_order_data']
+                ) for _ in db_result_array
+            ]
             response_ds = {
                 'page_count':  page_count,
                 'paged_results': paged_results

@@ -1158,15 +1158,36 @@ function tabClientRevenueSettlementTransactions(page_id=1) {
         let html = "";
         if(data.length) {
             $.each(data, function(idx, node) {
+                let package_ds = node[1];
+                let prices = node[7] ? JSON.parse(node[7]).packages_price : {};
+                let item_count = [package_ds[0], package_ds[1], package_ds[2], package_ds[3], package_ds[4], package_ds[5]].filter(Boolean).length;
+                let package_list = '';
+                if(package_ds) {
+                    package_list += package_ds[0] ? `<li><div style="text-align:left;"><strong>Test Series:</strong> ${package_ds[0]} <div class="small text-muted" style="text-align:left;">${item_count > 1 ? `Price: ${prices.ts} days &nbsp;&nbsp;` : ''} <span>Validity: ${node[2]} days</span></div></div></li>` : '';
+                    package_list += package_ds[4] ? `<li><div style="text-align:left;"><strong>Book:</strong> ${package_ds[4] } ${item_count > 1 ? `<div class="small text-muted" style="text-align:left;">Price: ${prices.book} days</div>` : ''}</div></li>` : '';
+                    package_list += package_ds[5] ? `<li><div style="text-align:left;"><strong>P.I:</strong> ${package_ds[5]} ${item_count > 1 ? `<div class="small text-muted" style="text-align:left;">Price: ${prices.pi} days</div>` : ''}</div></li>` : '';
+                    package_list += package_ds[1] ? `<li><div style="text-align:left;"><strong>Video Course:</strong> ${package_ds[1]} ${item_count > 1 ? `<div class="small text-muted" style="text-align:left;">Price: ${prices.vdco} days</div>` : ``}</div>` : '';
+                    package_list += package_ds[2] ? `<li><div style="text-align:left;"><strong>E-Book Course:</strong> ${package_ds[2]} ${item_count > 1 ? `<div class="small text-muted" style="text-align:left;">Price: ${prices.ebco} days</div>` : ``}</div>` : '';
+                    package_list += package_ds[3] ? `<li><div style="text-align:left;"><strong>Live Class Course:</strong> ${package_ds[3]} ${item_count > 1 ? `<div class="small text-muted" style="text-align:left;">Price: ${prices.lcco} days</div>` : ``}</div></li>` : '';
+                    package_list = `<ul class="mb-0">${package_list}</ul>`;
+                }
+                let pacage_type = node[3];
+                let package_type_list = ''; 
+                if(pacage_type) {
+                    package_type_list += pacage_type[0] ? `<li><div style="text-align:left;"><strong>Test Series:</strong> ${pacage_type[0] }</div></li>` : '';
+                    package_type_list += pacage_type[1] ? `<li><div style="text-align:left;"><strong>Video Course:</strong> ${pacage_type[1]}</div></li>` : '';
+                    package_type_list += pacage_type[2] ? `<li><div style="text-align:left;"><strong>E-Book Course:</strong> ${pacage_type[2]}</div></li>` : '';
+                    package_type_list += pacage_type[3] ? `<li><div style="text-align:left;"><strong>Live Class Course:</strong> ${pacage_type[3]}</div></li>` : '';
+                    package_type_list = `<ul class="mb-0">${package_type_list}</ul>`;
+                }
                 html += `
                     <tr>
                         <td>${idx + 1 + (page_id - 1) * 25}</td>
                         <td>${node[0]}</td>
                         <td>
-                            <div>${node[1]}</div>
-                            <div class="small text-muted">Validity: ${node[2]} days</div>
+                            <div>${package_list}</div>
                         </td>
-                        <td>${node[3]}</td>
+                        <td>${package_type_list}</td>
                         <td>${node[4]}</td>
                         <td>${node[5] === null ? '-' : node[5]}</td>
                         <td style="min-width: 17em">
