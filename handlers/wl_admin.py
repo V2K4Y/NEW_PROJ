@@ -6214,6 +6214,7 @@ class ajaxUpdateSiteInfo(BaseHandler):
     @userLevel5
     async def get(self):
         res = None
+        target_table = 'eg_whitelabel_client_meta'
         if self.get_argument('company_details', None) is not None:
             allowed_non_file_keys = SETTINGS_META_KEYS['site_info']['card_1']
             if self.eg_hosttable_meta['payu_exclusive']:
@@ -6229,10 +6230,11 @@ class ajaxUpdateSiteInfo(BaseHandler):
         elif self.get_argument('email_service_info', None) is not None:
             allowed_non_file_keys = SETTINGS_META_KEYS['site_info']['card_6']
         elif self.get_argument('sms_service_info', None) is not None:
+            target_table = 'eg_whitelabel_client_features'
             allowed_non_file_keys = SETTINGS_META_KEYS['site_info']['card_7']
         elif self.get_argument('get_allowed_msg_templates', None) is not None:
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id = $1 AND meta_key = $2;"
+                q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
                 sms_cred_and_templates = await connection.fetchval(q, self.eg_hosttable_prefix, 'sms_cred_and_templates')
             name_brand_for_otp_template = self.eg_hosttable_meta['name_brand']
             if sms_cred_and_templates:
@@ -6261,7 +6263,7 @@ class ajaxUpdateSiteInfo(BaseHandler):
         # Get the values for the keys
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
-                q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key = ANY($2::text[]);"
+                q = "SELECT meta_key, meta_value FROM %s WHERE client_id=$1 AND meta_key = ANY($2::text[]);" % target_table
                 res = await connection.fetch(q, self.eg_hosttable_prefix, allowed_non_file_keys)
         # Aggregate data and send response
         data = {x['meta_key']:x['meta_value'] for x in res}
@@ -6287,6 +6289,8 @@ class ajaxUpdateSiteInfo(BaseHandler):
                     continue
                 value = await self.sanitize_input(self.get_body_argument(key))
                 data.append([value, key, self.eg_hosttable_prefix])
+                feature_keys = ['sms_cred_and_templates']
+                target_table = 'eg_whitelabel_client_features' if key in feature_keys else 'eg_whitelabel_client_meta'
 
                 # condition is used to check if client is adding the android app url
                 if key == "android_main_app_url" and len(value) > 0:
@@ -6334,11 +6338,11 @@ class ajaxUpdateSiteInfo(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = """
-                        INSERT INTO eg_whitelabel_client_meta(meta_value, meta_key, client_id)
+                        INSERT INTO %s(meta_value, meta_key, client_id)
                         VALUES($1, $2, $3)
                         ON CONFLICT(meta_key, client_id) DO UPDATE
                         SET meta_value=$1;
-                        """
+                        """ % target_table
                     await connection.executemany(q, data)
                     if otp_verification_status:
                         q = '''

@@ -1683,7 +1683,7 @@ async def sendSMS(pool, mobile_no, m_type, eg_hosttable_prefix, msg_args_ds):
             }
         })
         '''
-        q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE meta_key='sms_cred_and_templates' AND client_id=$1;"
+        q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key='sms_cred_and_templates' AND client_id=$1;"
         if m_type == 3:
             db_result_sms_data = await connection.fetchval(q, int(getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')))
             template_msg = getSmsTemplates(is_priviledge_client=True)[m_type]

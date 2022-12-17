@@ -3342,7 +3342,7 @@ class UserProfileHandler(BaseHandler):
                     if db_result_alloted_coupon:
                         alloted_coupon_data = [db_result_alloted_coupon['coupon_code'], db_result_alloted_coupon['percent_discount']]
 
-                q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE meta_key = 'sms_cred_and_templates' AND client_id = $1;"
+                q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = 'sms_cred_and_templates' AND client_id = $1;"
                 db_result_sms_service_data = await connection.fetchval(q, self.eg_hosttable_prefix)
                 allow_user_to_update_phone_no = False
                 if db_result_sms_service_data:
