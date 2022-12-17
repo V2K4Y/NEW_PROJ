@@ -360,7 +360,7 @@ async def fetchQuestionsByQuestionsTopicId(pool, l2_id, l3_id, difficulty_level,
     '''
     This function fetch all the questions count and it's details at test by question topic 
     '''
-    current_affairs_tag_ids = [443, 3005, 3122, 3132, 3133, 3134, 3249, 3290, 3293, 3318, 3476, 3477, 3660, 3935, 4244, 4426, 4443, 4597]
+    current_affairs_tag_ids = [63, 113, 126, 443, 834, 870, 2048, 2364, 2374, 2659, 2710, 3005, 3122, 3132, 3133, 3134, 3249, 3290, 3293, 3318, 3476, 3477, 3660, 3935, 4244, 4426, 4443, 4597, 7026]
     # CASE: Need questions data list for "Current Affairs" type Topic-tags
     q_group_by_test_date_created, q_order_by_test_date_created, q_join_test_meta = "", "", ""
     if not show_count:
