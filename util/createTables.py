@@ -2285,8 +2285,6 @@ Optional key added in table:
         Used to save the URL of sitemap page.
     • show_whatsapp_contact
         Used to show whatsapp chat in nav bar instead of standard calling.
-    • sms_cred_and_templates
-        Used to store SMS provider credentials and template.
 '''
 
 eg_whitelabel_client_meta = '''
@@ -2479,6 +2477,10 @@ Currently below are the defined feature keys:
         values are:
         1 : SMS service provider is enabled with unverified template
         2 : SMS service provider is enabled with verified template
+    
+    • sms_cred_and_templates
+        Idea:
+            This key stores SMS service provider credentials for the clients who has this service enabled.
 
     • ft_allow_erp
         It stores the configs related to ERP feature
