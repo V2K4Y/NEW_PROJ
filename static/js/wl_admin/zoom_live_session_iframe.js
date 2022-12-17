@@ -273,6 +273,9 @@ function egScreenRecordingHandling() {
                         clearStreamCapturingInterval(isSelectedStream);
                         $('.sharer-button--stop').parent().hide();
                         element.parent().parent().remove();    // Added to remove Screen Share button once host started sharing the screen.
+                        setTimeout(() => {
+                            $(".sharing-performant-tooltip").hide();        // Added to hide "video disabled" warning popup after 5 seconds.
+                          }, 5000);
                     }
                 }, 150);
             }
