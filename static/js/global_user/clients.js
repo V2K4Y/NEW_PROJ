@@ -1163,12 +1163,12 @@ function tabClientRevenueSettlementTransactions(page_id=1) {
                 let item_count = [package_ds[0], package_ds[1], package_ds[2], package_ds[3], package_ds[4], package_ds[5]].filter(Boolean).length;
                 let package_list = '';
                 if(package_ds) {
-                    package_list += package_ds[0] ? `<li><div style="text-align:left;"><strong>Test Series:</strong> ${package_ds[0]} <div class="small text-muted" style="text-align:left;">${item_count > 1 ? `Price: ${prices.ts} days &nbsp;&nbsp;` : ''} <span>Validity: ${node[2]} days</span></div></div></li>` : '';
-                    package_list += package_ds[4] ? `<li><div style="text-align:left;"><strong>Book:</strong> ${package_ds[4] } ${item_count > 1 ? `<div class="small text-muted" style="text-align:left;">Price: ${prices.book} days</div>` : ''}</div></li>` : '';
-                    package_list += package_ds[5] ? `<li><div style="text-align:left;"><strong>P.I:</strong> ${package_ds[5]} ${item_count > 1 ? `<div class="small text-muted" style="text-align:left;">Price: ${prices.pi} days</div>` : ''}</div></li>` : '';
-                    package_list += package_ds[1] ? `<li><div style="text-align:left;"><strong>Video Course:</strong> ${package_ds[1]} ${item_count > 1 ? `<div class="small text-muted" style="text-align:left;">Price: ${prices.vdco} days</div>` : ``}</div>` : '';
-                    package_list += package_ds[2] ? `<li><div style="text-align:left;"><strong>E-Book Course:</strong> ${package_ds[2]} ${item_count > 1 ? `<div class="small text-muted" style="text-align:left;">Price: ${prices.ebco} days</div>` : ``}</div>` : '';
-                    package_list += package_ds[3] ? `<li><div style="text-align:left;"><strong>Live Class Course:</strong> ${package_ds[3]} ${item_count > 1 ? `<div class="small text-muted" style="text-align:left;">Price: ${prices.lcco} days</div>` : ``}</div></li>` : '';
+                    package_list += package_ds[0] ? `<li><div style="text-align:left;"><strong>Test Series:</strong> ${package_ds[0]} <div class="small text-muted" style="text-align:left;">${item_count > 1 ? `Price: ${prices.ts}&nbsp;&nbsp;` : ''} <span>Validity: ${node[2]} days</span></div></div></li>` : '';
+                    package_list += package_ds[4] ? `<li><div style="text-align:left;"><strong>Book:</strong> ${package_ds[4] } ${item_count > 1 ? `<div class="small text-muted" style="text-align:left;">Price: ${prices.book}</div>` : ''}</div></li>` : '';
+                    package_list += package_ds[5] ? `<li><div style="text-align:left;"><strong>P.I:</strong> ${package_ds[5]} ${item_count > 1 ? `<div class="small text-muted" style="text-align:left;">Price: ${prices.pi}</div>` : ''}</div></li>` : '';
+                    package_list += package_ds[1] ? `<li><div style="text-align:left;"><strong>Video Course:</strong> ${package_ds[1]} ${item_count > 1 ? `<div class="small text-muted" style="text-align:left;">Price: ${prices.vdco}</div>` : ``}</div>` : '';
+                    package_list += package_ds[2] ? `<li><div style="text-align:left;"><strong>E-Book Course:</strong> ${package_ds[2]} ${item_count > 1 ? `<div class="small text-muted" style="text-align:left;">Price: ${prices.ebco}</div>` : ``}</div>` : '';
+                    package_list += package_ds[3] ? `<li><div style="text-align:left;"><strong>Live Class Course:</strong> ${package_ds[3]} ${item_count > 1 ? `<div class="small text-muted" style="text-align:left;">Price: ${prices.lcco}</div>` : ``}</div></li>` : '';
                     package_list = `<ul class="mb-0">${package_list}</ul>`;
                 }
                 let pacage_type = node[3];
