@@ -369,7 +369,8 @@ class ManageBookOperations(BaseHandler):
                         '1': 'In Progress',
                         '2': 'Created',
                         '3': 'Failed',
-                        '4': 'In Queue'
+                        '4': 'In Queue',
+                        '5': 'Render after Docx Submission'
                     }
                     for book_details in book_list:
                         all_img_links = escape.json_decode(book_details['all_img_links'])
