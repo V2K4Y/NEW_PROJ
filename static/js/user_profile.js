@@ -147,7 +147,7 @@
         $scope.cookie_for_iPhone = getCookie("pextn");
 
         // Created function showResultsIphoneAttemptedTest() and showResultsIphoneAttemptedQuiz() to provide reports url for iframe and open results Modal in iPhone using postMessages
-		if($scope.cookie_for_iPhone !== null){
+		if ($scope.cookie_for_iPhone !== null) {
 			$scope.iphoneReattemptTest = function (test_url) {
 				let msg_parent = {
 					'if_action': 'reattempt_test',
@@ -162,13 +162,21 @@
 				}
 				parent.postMessage(msg_parent, "*");
 			}
-            $scope.showResultsIphoneAttemptedQuiz = function (quiz_report_url) {
+			$scope.showResultsIphoneAttemptedQuiz = function (quiz_report_url) {
 				let msg_parent = {
 					'if_action': 'show_test_or_quiz_result',
-                    'if_data': quiz_report_url
+					'if_data': quiz_report_url
 				}
 				parent.postMessage(msg_parent, "*");
 			}
+			// Overwrite the alert functionalities as HTML native alert won't show in iPhone
+			window.alert = function(msg) {
+				let msg_parent = {
+					'if_action': 'profile_error_dialog',
+                    'if_data': msg
+				}
+				parent.postMessage(msg_parent, "*");
+			};
 		}
        
         $rootScope.$on("getUserTransactions", function(){

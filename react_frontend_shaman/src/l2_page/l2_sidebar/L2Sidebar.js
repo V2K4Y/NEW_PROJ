@@ -26,7 +26,15 @@ export default class L2Sidebar extends Component {
             show_modal_result: false,
             // Loader visibility state of each modal
             show_loader_sidebar_modal: false,
-            show_loader_result_modal: false
+            show_loader_result_modal: false,
+            // General purpose alert dialog
+            general_dialog: {
+                show: false,
+                body_msg: "",
+                type: "",
+                btn_cancel: null,
+                btn_ok: null
+            }
         }
         // Refs of modals to detect if they are on top so that events coming from iframes can be rejected conditionally
         this.ref_sidebar_modal = createRef();
@@ -34,6 +42,29 @@ export default class L2Sidebar extends Component {
         // Refs of iframes in modals in order to update their URLs and attach event listeners
         this.ref_sidebar_iframe = createRef();
         this.ref_result_iframe = createRef();
+    }
+
+    alertDialogHandler(show, body_msg, type = 'danger', btn_cancel = { 'txt': 'Close', 'handler': () => { this.alertDialogHandler(false) } }, btn_ok = null) {
+        if (show) {
+            this.setState({
+                general_dialog: {
+                    show: true,
+                    body_msg: body_msg,
+                    type: type,
+                    btn_cancel: btn_cancel,
+                    btn_ok: btn_ok
+                }
+            });
+        } else {
+            // Set state is being done in the below fashion because we need to preserve the state of all the
+            // variables in "general_dialog" so that the close transition is smooth
+            this.setState({
+                general_dialog: {
+                    ...this.state.general_dialog,
+                    show: false
+                }
+            });
+        }
     }
 
     updateProfileData() {
@@ -147,6 +178,8 @@ export default class L2Sidebar extends Component {
                         });
                     } else if (e.data.if_action === 'profile_updated') {
                         this.updateProfileData();
+                    } else if (e.data.if_action === 'profile_error_dialog') {
+                        this.alertDialogHandler(true, e.data.if_data);
                     }
                 });
             }
@@ -223,6 +256,22 @@ export default class L2Sidebar extends Component {
                         <Modal.Body className="sidebar_modal_margin_bottom" style={{ padding: "0", height: "100%" }}>
                             <iframe ref={this.ref_sidebar_iframe} src={this.state.iframe_url_sidebar} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} ></iframe>
                         </Modal.Body>
+                    </Modal>
+                    {/* General purpose alert dialog */}
+                    <Modal show={this.state.general_dialog.show} onHide={() => { this.alertDialogHandler(false) }} centered>
+                        <Modal.Body>{this.state.general_dialog.body_msg}</Modal.Body>
+                        <Modal.Footer>
+                            {
+                                this.state.general_dialog.btn_cancel !== null
+                                    ? <button className={`btn btn-outline-${this.state.general_dialog.type}`} onClick={this.state.general_dialog.btn_cancel.handler}>{this.state.general_dialog.btn_cancel.txt}</button>
+                                    : ""
+                            }
+                            {
+                                this.state.general_dialog.btn_ok !== null
+                                    ? <button className={`btn btn-${this.state.general_dialog.type} text-white`} onClick={this.state.general_dialog.btn_ok.handler}>{this.state.general_dialog.btn_ok.txt}</button>
+                                    : ""
+                            }
+                        </Modal.Footer>
                     </Modal>
                 </Menu>
             </div>
