@@ -389,7 +389,7 @@ async def fetchQuestionsByQuestionsTopicId(pool, l2_id, l3_id, difficulty_level,
 
     # CASE: Query to exclude previous year paper questions
     if tag_id in current_affairs_tag_ids:
-        q = "ELT.tag_name_1" != 'Previous Year Paper'
+        q = "ELT.tag_name_1 != 'Previous Year Paper'"
         optional_q_selected_exam_levels.append(q)
 
     # CASE: Selective Level 2 exams
