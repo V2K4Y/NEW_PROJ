@@ -4,9 +4,10 @@ import './L2Sidebar.css';
 import { GiHamburgerMenu } from 'react-icons/gi';
 import { BsFillPersonFill, BsCardList } from 'react-icons/bs';
 import { RiLogoutBoxRLine, RiFileEditLine } from 'react-icons/ri';
+import { BsInfoLg } from 'react-icons/bs';
 import { MdArrowBackIosNew } from "react-icons/md";
 import { egAPICall, BASE_URL, randString } from '../../Constant';
-import { Modal } from 'react-bootstrap';
+import { Modal, ListGroup } from 'react-bootstrap';
 import { Loader } from '../../general_components/loader/Loader';
 import package_json from '../../../package.json';
 
@@ -18,12 +19,14 @@ export default class L2Sidebar extends Component {
             myprofile_data: [],
             sidebar_header_heading: "",
             hide_report_modal_header: false,
+            hide_profile_header_info: true,
             // Iframe URLs
             iframe_url_sidebar: null,
             iframe_url_show_result: null,
             // "show" states of modals
             show_modal_sidebar: false,
             show_modal_result: false,
+            show_profile_header_info_modal: false,
             // Loader visibility state of each modal
             show_loader_sidebar_modal: false,
             show_loader_result_modal: false,
@@ -33,7 +36,8 @@ export default class L2Sidebar extends Component {
                 body_msg: "",
                 type: "",
                 btn_cancel: null,
-                btn_ok: null
+                btn_ok: null,
+                centered: true
             }
         }
         // Refs of modals to detect if they are on top so that events coming from iframes can be rejected conditionally
@@ -44,7 +48,7 @@ export default class L2Sidebar extends Component {
         this.ref_result_iframe = createRef();
     }
 
-    alertDialogHandler(show, body_msg, type = 'danger', btn_cancel = { 'txt': 'Close', 'handler': () => { this.alertDialogHandler(false) } }, btn_ok = null) {
+    alertDialogHandler(show, body_msg, type = 'danger', btn_cancel = { 'txt': 'Close', 'handler': () => { this.alertDialogHandler(false) } }, btn_ok = null, centered = true) {
         if (show) {
             this.setState({
                 general_dialog: {
@@ -52,7 +56,8 @@ export default class L2Sidebar extends Component {
                     body_msg: body_msg,
                     type: type,
                     btn_cancel: btn_cancel,
-                    btn_ok: btn_ok
+                    btn_ok: btn_ok,
+                    centered: centered
                 }
             });
         } else {
@@ -142,8 +147,11 @@ export default class L2Sidebar extends Component {
             show_modal_sidebar: !this.state.show_modal_sidebar,
         }, () => {
             if (this.state.show_modal_sidebar) {
-                // Show loader as the modal is opened
-                this.setState({ show_loader_sidebar_modal: true });
+                // Show loader as the modal is opened and reset the state of "hide_profile_header_info"
+                this.setState({
+                    show_loader_sidebar_modal: true,
+                    hide_profile_header_info: true
+                });
                 // Add the event listener to iframe
                 let event_method = this.ref_sidebar_iframe.current.addEventListener ? "addEventListener" : "attachEvent";
                 let eventer = this.ref_sidebar_iframe.current[event_method];
@@ -162,6 +170,9 @@ export default class L2Sidebar extends Component {
                     // Event based actions
                     if (['page_loaded_my_account', 'page_loaded_order_history', 'page_loaded_attempted_tests'].includes(e.data.if_action)) {
                         this.setState({ show_loader_sidebar_modal: false });
+                        if (e.data.if_action === 'page_loaded_my_account') {
+                            this.setState({ hide_profile_header_info: false });
+                        }
                     } else if (e.data.if_action === 'show_test_or_quiz_result') {
                         this.showResultsToggleModal();
                         let url = e.data.if_data;
@@ -184,6 +195,43 @@ export default class L2Sidebar extends Component {
                 });
             }
         });
+    }
+
+    accountDeletionHandler() {
+        // Hide the header info modal
+        this.setState({ show_profile_header_info_modal: false });
+        // Confirm from user using the alert modal
+        this.alertDialogHandler(
+            true,
+            "Are you sure you want to delete your account?",
+            undefined,
+            {
+                'txt': 'No',
+                'handler': () => { this.alertDialogHandler(false) }
+            },
+            {
+                'txt': 'Delete Account',
+                'handler': () => {
+                    // Close the alert dialog modal and start the loader
+                    this.alertDialogHandler(false);
+                    this.setState({ show_loader_sidebar_modal: true });
+                    // Do API call to server for account deletion
+                    let url = "/api/v1/generic_handler?action=delete_user";
+                    egAPICall(url, (eg_this, resp) => {
+                        // Hide the loader in general
+                        eg_this.setState({ show_loader_sidebar_modal: false });
+                        if (resp.status) {
+                            // Delete local cookies and toggle login and L2 modal states
+                            eg_this.logoutFunctionality();
+                        } else {
+                            // Update error issue via the alert dialog modal
+                            eg_this.alertDialogHandler(true, resp.msg, undefined, undefined, undefined, false);
+                        }
+                    }, this, { 'method': 'POST' });
+                }
+            },
+            false
+        );
     }
 
     logoutFunctionality() {
@@ -252,13 +300,27 @@ export default class L2Sidebar extends Component {
                     </Modal>
                     <Modal ref={this.ref_sidebar_modal} show={this.state.show_modal_sidebar} fullscreen={true} onHide={() => this.sidebarToggleModal}>
                         {this.state.show_loader_sidebar_modal ? <Loader /> : null}
-                        <Modal.Header className="sidebar_modal_header"><MdArrowBackIosNew className="sidebar_back_arrow" onClick={() => this.sidebarToggleModal()}></MdArrowBackIosNew>{this.state.sidebar_header_heading}</Modal.Header>
+                        <Modal.Header className="sidebar_modal_header">
+                            <MdArrowBackIosNew className="sidebar_back_arrow" onClick={() => this.sidebarToggleModal()}></MdArrowBackIosNew>
+                            <span>{this.state.sidebar_header_heading}</span>
+                            {this.state.hide_profile_header_info
+                                ? null
+                                : <BsInfoLg style={{ 'float': 'right' }} onClick={() => { this.setState({ show_profile_header_info_modal: true }) }} />
+                            }
+                        </Modal.Header>
                         <Modal.Body className="sidebar_modal_margin_bottom" style={{ padding: "0", height: "100%" }}>
                             <iframe ref={this.ref_sidebar_iframe} src={this.state.iframe_url_sidebar} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} ></iframe>
                         </Modal.Body>
                     </Modal>
+                    <Modal show={this.state.show_profile_header_info_modal} onHide={() => { this.setState({ show_profile_header_info_modal: false }) }}>
+                        <Modal.Body>
+                            <ListGroup>
+                                <ListGroup.Item variant="danger" onClick={() => { this.accountDeletionHandler() }}>Delete Account</ListGroup.Item>
+                            </ListGroup>
+                        </Modal.Body>
+                    </Modal>
                     {/* General purpose alert dialog */}
-                    <Modal show={this.state.general_dialog.show} onHide={() => { this.alertDialogHandler(false) }} centered>
+                    <Modal show={this.state.general_dialog.show} onHide={() => { this.alertDialogHandler(false) }} centered={this.state.general_dialog.centered}>
                         <Modal.Body>{this.state.general_dialog.body_msg}</Modal.Body>
                         <Modal.Footer>
                             {

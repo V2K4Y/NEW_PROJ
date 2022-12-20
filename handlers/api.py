@@ -8679,6 +8679,44 @@ class GenericHandler(BaseHandler):
             else:
                 return self.write_api_response("", False, "Invalid action")
 
+        elif action == 'delete_user':
+            # Currently its only being called from iPhone and is very limited in covering the number of tables. Its was created just to bypass the compliance regulations of the iphone in minimal way.
+            # TODO: Handle payment table deletions properly to prevent accounting issues later.
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = "DELETE FROM eg_%s_test_session WHERE user_id = $1;" % self.eg_hosttable_prefix
+                    await connection.execute(q, self.current_user)
+                    q = "DELETE FROM eg_%s_ranker WHERE user_id = $1;" % self.eg_hosttable_prefix
+                    await connection.execute(q, self.current_user)
+                    q = "DELETE FROM eg_%s_user_report WHERE user_id = $1;" % self.eg_hosttable_prefix
+                    await connection.execute(q, self.current_user)
+                    q = '''
+                        DELETE FROM eg_%s_quiz_ranker
+                        WHERE report_id IN (
+                            SELECT ID
+                            FROM eg_%s_quiz_report
+                            WHERE user_id = $1
+                        );
+                        ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                    await connection.execute(q, self.current_user)
+                    q = "DELETE FROM eg_%s_quiz_report WHERE user_id = $1;" % self.eg_hosttable_prefix
+                    await connection.execute(q, self.current_user)
+                    q = "DELETE FROM eg_%s_quiz_session WHERE user_id = $1;" % self.eg_hosttable_prefix
+                    await connection.execute(q, self.current_user)
+                    q = "DELETE FROM eg_%s_payment_temp_session WHERE user_id = $1;" % self.eg_hosttable_prefix
+                    await connection.execute(q, self.current_user)
+                    q = "DELETE FROM eg_%s_payment_transactions WHERE user_id = $1;" % self.eg_hosttable_prefix
+                    await connection.execute(q, self.current_user)
+                    q = "DELETE FROM eg_%s_report_question WHERE user_id = $1;" % self.eg_hosttable_prefix
+                    await connection.execute(q, self.current_user)
+                    q = "DELETE FROM eg_%s_login_session WHERE user_id = $1;" % self.eg_hosttable_prefix
+                    await connection.execute(q, self.current_user)
+                    q = "DELETE FROM eg_%s_usermeta WHERE user_id = $1;" % self.eg_hosttable_prefix
+                    await connection.execute(q, self.current_user)
+                    q = "DELETE FROM eg_%s_users WHERE id = $1;" % self.eg_hosttable_prefix
+                    await connection.execute(q, self.current_user)
+            return self.write_api_response(1)
+
         else:
             return self.write_api_response('', False, 'Invalid Request')
 
