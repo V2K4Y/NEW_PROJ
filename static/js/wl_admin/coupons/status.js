@@ -151,7 +151,7 @@ function getCouponStatus() {
     var url = "/wl_admin/coupons/status?action=get_coupon_status_data";
     $.get(url, function(resp) {
         var html = "";
-        var data = resp.result.data;
+        var data = resp.result.data.testseries_coupon;
         if(data.length) {
             $.each(data, function(_, row) {
                 html += `
