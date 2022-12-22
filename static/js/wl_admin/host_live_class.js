@@ -137,12 +137,17 @@ function updatePageTitle() {
 
 async function egRecordingStart(recording_type) {
     async function getRecordingStream(recording_type){
-        if (recording_type === 1){
-            let voice_stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            let tracks = [...window[0].eg_media_stream.getTracks(), ...voice_stream.getAudioTracks()]
-            return new MediaStream(tracks);
-        } else {
-            return navigator.mediaDevices.getUserMedia({ audio: true, video: true })
+        try {
+            if (recording_type === 1){
+                let voice_stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                let tracks = [...window[0].eg_media_stream.getTracks(), ...voice_stream.getAudioTracks()]
+                return new MediaStream(tracks);
+            } else {
+                return navigator.mediaDevices.getUserMedia({ audio: true, video: true })
+            }
+        } catch(err) {
+                alert("This meeting is not being recorded.\nPlease allow mic and camera permissions and then, to apply updated settings, reload this page for recording to start!");
+                return;
         }
     }
 
