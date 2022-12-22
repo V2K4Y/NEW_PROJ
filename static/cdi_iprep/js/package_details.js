@@ -83,7 +83,9 @@
 			// }).render('#paypal-button-container');
 			console.log(getCookie('name'), getCookie('email'), getCookie('picture'), getCookie('phonenumber'))
 			if (getCookie('eg_user')) {
+
 				$scope.loggedin = true;
+				
 			}
 			get_product_details();
 			var gtagFired = false;

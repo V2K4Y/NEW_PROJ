@@ -7,16 +7,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" href="" />
 
-    <meta name="author" content="{{ r_data['name_brand'] }}" />
-    <meta name="language" content="English" />
+    <meta name="author" content= "IPrep" />
+    <meta name="language" content= "English" />
     <link href='https://fonts.googleapis.com/css?family=Poppins' rel='stylesheet'>
     
-
     
     
 
     <link rel="manifest" href="/whitelabel-manifest.json">
-
     
     <link defer rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto|Roboto Slab|PT+Sans|Montserrat"
         media="print" onload="this.media='all'">
@@ -38,24 +36,19 @@
     
     <script>
         (function (i, s, o, g, r, a, m, n) { i.moengage_object = r; t = {}; q = function (f) { return function () { (i.moengage_q = i.moengage_q || []).push({ f: f, a: arguments }) } }; f = ['track_event', 'add_user_attribute', 'add_first_name', 'add_last_name', 'add_email', 'add_mobile', 'add_user_name', 'add_gender', 'add_birthday', 'destroy_session', 'add_unique_user_id', 'moe_events', 'call_web_push', 'track', 'location_type_attribute'], h = { onsite: ["getData", "registerCallback"] }; for (k in f) { t[f[k]] = q(f[k]) } for (k in h) for (l in h[k]) { null == t[k] && (t[k] = {}), t[k][h[k][l]] = q(k + "." + h[k][l]) } a = s.createElement(o); m = s.getElementsByTagName(o)[0]; a.async = 1; a.src = g; m.parentNode.insertBefore(a, m); i.moe = i.moe || function () { n = arguments[0]; return t }; a.onload = function () { if (n) { i[r] = moe(n) } } })(window, document, 'script', 'https://cdn.moengage.com/webpush/moe_webSdk.min.latest.js', 'Moengage')
-
-
-        Moengage = moe({
+          Moengage = moe({
             app_id: "",
             debug_logs: 0
-        });
+          });
 
     </script>
     
     <script src="/static/cdi_iprep/js/menu_desktop.js?v=462f6dd057733e4f95139913d3fbce99" defer></script>
 
-
-
-
-    <title>Exam Preparation Site – {{ r_data['name_brand'] }}</title>
+    <title>Exam Preparation Site – IPrep</title>
 
     <meta name="description"
-        content="{{ r_data['name_brand'] }}’s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us." />
+        content="IPrep’s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us." />
     <meta name="author" content="{{ r_data['name_brand'] }}" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="language" content="English, Hindi" />
@@ -64,7 +57,7 @@
     <meta property="og:locale" content="en_US" />
     <meta property="og:title" content="Exam Preparation Site – {{ r_data['name_brand'] }}" />
     <meta property="og:type" content="image" />
-    <meta property="og:url" content="http://examsarathi.in" />
+    <meta property="og:url" content="http://exams.iprep.in" />
     <meta property="og:image" content="" />
     <meta property="og:image:alt" content="Exam Preparation Site – {{ r_data['name_brand'] }}" />
     <meta property="og:description"
@@ -107,6 +100,8 @@
 
 <body ng-app="TestSeries">
     <header>
+        
+        
         
         <div ng-controller="MenuCtrl" ng-init="header_init()">
 
@@ -227,26 +222,20 @@
             <div id="popular_exam_tracker"></div>
             <div class="Nhm_popularExam mainContent">
                 <div class="row">
-                    <div class="col-xs-12 col-sm-12 col-md-12">
-                        <h2 class="Nhm_heading-1 Nhm_heading-2" style="display: inline-block;">Test Prep</h2>
-
-
-                        <div ng-controller="MenuCtrl" ng-init="header_init()">
-
-                            <div class="TsH_searchBar" style="position: relative; float: right; top: -55px;">
+                    <div class="col-xs-12 col-sm-12 col-md-12"   >
+                  <div style="display:flex; gap: 10px;margin-bottom:50px;">
+                        <div >
+                        <h2 style="font-size: 22px;margin-top: 25px;">Test Prep</h2>
+                        </div>
+                         
+                <div style="display:flex; width:80%; justify-content: space-between;">
+                        <div  ng-controller="MenuCtrl" ng-init="header_init()">
+                            
+                           <div class="TsH_searchBar" style=" margin-top: 20px;  width:323px; height:40px">
                                 <div class="TsH_searchList">
                                     <div class="input-group TsH_searchView" style="border-radius: 10px;">
-                                        <div class="input-group-btn">
-                                            <button style="background: none;top: 1px; width: 31px;"
-                                                class="btn btn-default" type="button"
-                                                ng-click="examAjaxSearchHead(examSearchTextHead, $event)">
-                                                <i class="glyphicon glyphicon-search"></i>
-                                            </button>
-                                        </div>
-                                        <input type="text" style="width: 256px;" ng-model="examSearchTextHead"
-                                            ng-keyup="examAjaxSearchHead(examSearchTextHead, $event)"
-                                            class="form-control TsH_examCourseBox" placeholder="Search Exams"
-                                            ng-value="currentSearchTitle" />
+                                        
+                                        
                                     </div>
                                     <div class="TsH_examSearch_list" ng-show="examSearchStatusHead">
                                         <ul class="TsH_Exam_nameList" ng-if="searchExamResultHead.length == 0">
@@ -260,56 +249,94 @@
                                         </ul>
                                     </div>
                                 </div>
-                            </div>
+                            </div> 
                         </div>
-
-                        <div class="col-xs-12 col-sm-12 col-md-12" style="margin-top: -33px;margin-left: -6px;">
+                        <div>
                             
-                            <div class="Nhm-popularDiv categories" ng-if="index > 0 && index < 5"
-                                ng-repeat="(index,examData) in firebaseData">
-                                <span>
-                                    <a target="_self" ng-href="{{!examData[0].href}}" class="Nw_ExmPopular">
-                                        <img class="img-responsive lozad" width="18px" height="16px"
+                            
+                            
+                            
+                       </div>
+                    </div>
+                    
+                       
+                    </div>
+                        
+                        
+
+                        <div class="col-xs-12 col-sm-12 col-md-12" style="margin-top:-33px ; margin-left: -24px; ">
+                            
+                            <div   class="Nhm-popularDiv categories" ng-if="index > 0 && index < 8"
+                                ng-repeat="(index,examData) in firebaseData"  >
+                                <div style ="display:flex; gap:8px;cursor:pointer;" ng-click="callapi(examData[0].name)" >
+                                    <div>
+                                        <span>
+                                            <span target="_self" class="Nw_ExmPopular">
+                                           <img class="img-responsive lozad" width="18px" height="16px"
                                             data-src="{{!examData[0].icon}}" alt="icon">
-                                </span>&nbsp;&nbsp;
-                                <p ng-bind="examData[0].name"></p>
-                                </a>
+                                        </span>&nbsp;&nbsp;
+                                     </div>
+                                     <div>
+                                        <p ng-bind="examData[0].name"></p>
+                                        
+                                    </div>
+                                </span>
+                                </div>
+                               
                             </div>
-                            <select class="form-control mbH_examCourseBox"
-                                onchange="javascript:location.href = this.value"
-                                style="width: 13%;font-size: 12px;display: initial;float: right;">
-                                <option value="Categories">Categories</option>
-                                <option ng-if="index > 0" value="{{!examData[0].href}}"
-                                    ng-repeat="(index,examData) in firebaseData">{{!examData[0].name}}</option>
-                            </select>
+                           
+                             
+                            
 
                         </div>
                     </div>
+                    
                 </div>
 
+    
+    
+</div>
                 
                 <div class="Nhm_popularExam" ng-if="!isShownSeeAll"
                     style="display: block !important;position: relative !important;min-width: 80%;">
-                    <div class="row" ng-repeat="data in firebaseData">
+                    
+                    
+                    <div class="row" ng-repeat="data in exams_shortcuts">
                         <div class="col-xs-12 col-sm-12 col-md-12">
-                            <h2 class="Nhm_heading-1 Nhm_heading-2" style="display: inline-block;">{{!data[0].name}}</h2>
-                            <span class="expMore" ng-if="data[0].name == 'Popular exams'"
-                                ng-click="showAllData(data[0].name);">Explore More</span>
+                            <h2 class="Nhm_heading-1 Nhm_heading-2" style="display: inline-block;margin-left:20px">{{!data[0].name}}</h2>
                             
-                            <span class="expMore" ng-if="data[0].name != 'Popular exams'"
-                                style="float: right;position: relative; top: 48px;"
-                                ng-click="showAllData(data[0].name);">See All</span>
+                            
+                         
 
+                            
+
+                            <span class="expMore" ng-if="data[0].name != 'Popular exams'"
+                                style="float:right; position: relative; top: 48px; cursor:pointer;"
+                                ng-click="callapi(data[0].name);"
+                               
+                                >
+                             See All</span>
+
+                            
                         </div>
+                        
+                        
                         <div class="col-xs-12 col-sm-12 col-md-12" style="margin-bottom: 2%;">
-                            <div class="Nhm-popularDiv" ng-repeat="categories in data[0].sub_category">
-                                <a target="_self" ng-href="{{!categories.href}}" class="Nw_ExmPopular">
-                                    <span class="Nw_ExmPoprIcon">
-                                        <img class="img-responsive lozad" data-src="{{!categories.icon}}"
-                                            alt="exam icon">
+                            <div class="Nhm-popularDiv"  ng-repeat="categories in data[0].sub_category">
+                                
+                                
+                                
+                                    <div class="Nw_ExmPopular" style="display:flex;cursor:pointer;"ng-click="shortcutsData(categories.l0,categories.href)">
+                                    <span class="Nw_ExmPoprIcon" >
+                                        <img class="img-responsive lozad" ng-src="{{!categories.icon}}"
+                                        onerror = "this.src='https://i.postimg.cc/3xfZ2fwP/plh.png'"
+                                        src="https://i.postimg.cc/3xfZ2fwP/plh.png"
+                                            >
                                     </span>&nbsp;&nbsp;
                                     <p ng-bind="categories.name"></p>
-                                </a>
+                                    
+                                </div>
+                                
                             </div>
                         </div>
                     </div>
@@ -324,7 +351,9 @@
                     <div class="col-xs-12 col-sm-12 Nhm-popularDiv" ng-repeat="categories in data[0].sub_category">
                         <a target="_self" ng-href="{{!categories.href}}" class="Nw_ExmPopular">
                             <span class="Nw_ExmPoprIcon">
-                                <img class="img-responsive lozad" data-src="{{!categories.icon}}" alt="exam icon">
+                                <img class="img-responsive lozad" ng-src="{{!categories.icon}}" 
+                                onerror="this.src='https://i.postimg.cc/xC7NJyVX/download-2x.png'"
+                                src="https://i.postimg.cc/xC7NJyVX/download-2x.png">
                             </span>&nbsp;
                             <p ng-bind="categories.name"></p>
                         </a>
@@ -552,7 +581,7 @@
         //                 categoriesData = arr[0];
         //             });
         //         });
-
+    
 
 
 
@@ -712,3 +741,4 @@
 </body>
 
 </html>
+

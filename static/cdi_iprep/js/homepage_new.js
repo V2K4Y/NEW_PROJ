@@ -18,8 +18,6 @@
             return min + ' Min ' + ((sec > 0) ? sec + ' Sec' : '');
         };
     }]);
-
-
     // Homepage controller
     TestSeries.controller('NewHomePageController', ['$scope', '$rootScope', '$http', '$timeout', '$q', function ($scope, $rootScope, $http, $timeout, $q) {
 
@@ -35,6 +33,7 @@
         $scope.currentL1Data = [];
         $scope.examL1Data = [];
         $scope.firebaseData = [];
+        $scope.exams_shortcuts = [];
         $scope.allPacks = [];
         $scope.currentL0Index = 0;
         $scope.showL2 = false;
@@ -92,7 +91,7 @@
                 messagingSenderId: "746715371704",
                 appId: "1:746715371704:web:8c2725e067901ec028bc4d",
                 measurementId: "G-P4DB4S55KQ"
-            };
+             };
 
             firebase.initializeApp(firebaseConfig);
 
@@ -105,6 +104,13 @@
                     $scope.firebaseData = arr[0];
                     return $scope.firebaseData;
                 });
+            });    
+
+
+            var ref = firebase.database().ref('l0_exams_shortcuts'); //
+
+            await ref.once('value').then((snapshot) => {
+                $scope.exams_shortcuts = snapshot.val()
             });
 
             getVernacularTextContent(getLanguageCode());
@@ -144,6 +150,7 @@
                         pauseOnHover: true,
                         pager: true,
                     });
+                    
                     $(".NwPartnerSlider").lightSlider({
                         loop: true,
                         keyPress: true,
@@ -160,7 +167,7 @@
             return Object.keys(obj).length > 0;
         };
 
-        // Fetch single L0 exam data
+        // Fetch single L0 exam data 
         $scope.fetchSingleL0ExamData = function (l0_index_id) {
             if ($scope.allExamsData.length == 0) return;
             $scope.showL2 = false;
@@ -179,9 +186,12 @@
                             $scope.allExamsData[l0_index_id].L1 = response.data.result.data;
                             $scope.currentL0Data[l0_index_id] = $scope.allExamsData[l0_index_id];
                             if ($scope.currentL0Data.length > 0) {
+
+                                
                                 //     for(var j=0; j<$scope.currentL0Data[i].L1.length; j++){
                                 //      $scope.fetchSingleL1ExamData(j)
                                 // }
+
                             }
                         }
                         $scope.l0AjaxOngoing = false;
@@ -223,6 +233,200 @@
             $scope.seeAllCategoryName = event;
             $scope.isShownSeeAll = true;
         }
+
+        // $scope.alertnow=function (category){
+        //     alert(category);
+        // }
+
+
+        $scope.shortcutsData=function (package,link){
+
+            // alert(package);
+            // alert(link);
+            $scope.activate_package(package,link)
+            //window.location.href=link;
+        }
+
+        $scope.getcookies=function(){
+            
+                var cookies = document.cookie.split(';');
+                var ret = '';
+                for(var i = 1; i <= cookies.length; i++) {
+                    
+                    ret += i + ' - ' + cookies[i - 1] + "<br>";
+                }
+               
+                // console.log(ret,"cookie value")
+            }
+        
+        $scope.activate_package= function (package_name,link) {
+        
+       
+           var cookie_data=document.cookie;
+          
+             fetch('https://learn.iprep.in/api/testprep/activate', {
+                method:'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    "package_name": package_name,
+                    "user_data":cookie_data
+                }),
+             }).then(res => res.json()
+             ).then(res => {        
+                  window.location.href=link;
+            }).catch(error =>{
+                
+                console.log('error: ', error);
+                 window.location.href=link;
+               // result= 0;
+              // alert("check error");
+             }) 
+            
+            // alert(result);
+       //      alert("function over")
+
+            //  fetch("https://george-unblock.herokuapp.com/unblock?url=https://reqres.in/api/login",{
+            //      method: "POST",
+            //    body: {
+            //         "email": "eve.holt@reqres.in",
+            //         "password": "cityslicka"
+            //     }
+            // } ).then((res)=>{
+            //     console.log(res,"fetch result")
+            //       result=1;
+            //       alert("fetch post request is working")
+
+            //  }).catch((err)=>{
+    
+            //     result=0;
+            //     alert("error")
+            //  })
+
+            // fetch("http://localhost:9004/api/hi",
+            //   ).then(res=>
+            //    res.json()
+            // ).then((res)=>{
+            //     console.log(res,"fetch result")
+            // }).catch((err) =>{
+            //     console.log(err);
+            // })
+
+            // remove all console.logs
+             
+            //  $.ajax({
+            //     type:"POST",
+            //     url:"http://localhost:9004/api/testprep/activate",
+            //     data:JSON.stringify(act_object),
+            //     dataType:"json",
+            //     success: function(data) {
+            //       alert("hi")
+            //     }
+            //     });
+            //  $.ajax('http://localhost:9004/api/testprep/activate', {
+            //     type: 'POST',  // http method
+            //     data: act_object,  // data to submit
+            //     success: function (data, status, xhr) {
+                    
+            //         return 1
+            //     },
+            //     error: function (jqXhr, textStatus, errorMessage) {
+            //             return 0
+            //     }
+            // });
+            // fetch("https://localhost:9004/api/testprep/activate",{
+            //     method: 'POST',
+            //     body: JSON.stringify(act_object)
+            // }).then((res)=>{
+            //     return 1
+            // }).catch((err)=>{
+            //     alert(err)
+            //     return 0
+            // })
+
+            
+
+        }
+
+        $scope.secondfunction=function(argum){
+            alert(argum);
+        }
+        $scope.alertnow=function(){
+
+          //  alert("hi");
+            $scope.secondfunction("yo");
+
+        }
+
+        $scope.callapi=function(category){
+            
+           // alert("call api")
+           
+            var link;
+            
+// getting link based on category and call activation package based on new link
+
+
+// transfer all links to firebase node
+// add numbers to each case
+            switch(category){
+                case "Engineering Entrance":
+                   link = "https://exams.iprep.in/exams/engineering-entrance/528";
+                    break;
+                case "Medical":
+                   link =  "https://exams.iprep.in/exams/medical/520";
+                    break;
+                case "Law, Arts & Commerce":
+                   link =  "https://exams.iprep.in/exams/law-arts-commerce/530";
+                    break;
+                case "Defence & Police":
+                    link = "https://exams.iprep.in/exams/defence-police/517";
+                    break;
+                case "Computer & Information Technology":
+                    link = "https://exams.iprep.in/exams/computer-information-technology/524";
+                    break;
+                case "Management":
+                    link = "https://exams.iprep.in/exams/management/519";
+                    break;
+                case "Government Exams":
+                    link = "https://exams.iprep.in/exams/government-exams/525";
+                    break;
+                case "SSC":
+                   link = "https://exams.iprep.in/exams/ssc/531";
+                    break;
+                case "Skill Aptitutde & Language Testing":
+                    link = "https://exams.iprep.in/exams/skill-aptitude-and-language-test/523";
+                    break;
+                case "Foreign Education":
+                    link = "https://exams.iprep.in/exams/foreign-education/532";
+                    break;
+                case "Designing":
+                    link = "https://exams.iprep.in/exams/designing/522";
+                    break;
+                case "Civil Services":
+                    link = "https://exams.iprep.in/exams/civil-services/518";
+                    break;
+                case "Others":
+                    link = "https://exams.iprep.in/exams/others/533";
+                    break;
+                case "School Level - All India":
+                    link = "https://exams.iprep.in/exams/school-level-all-india/529";
+                    break;
+                default:alert(category," not found");
+                        break;
+            }
+    
+          //  alert(link)
+         // activates package link of specific category
+
+            $scope.activate_package(category,link);
+
+            // completes package activation
+
+
+        }
+
 
         // Fetch single L1 exam data
         $scope.fetchSingleL1ExamData = function (l1_index_id) {
