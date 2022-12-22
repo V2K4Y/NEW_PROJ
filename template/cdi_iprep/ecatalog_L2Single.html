@@ -6,18 +6,14 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" href="" />
-
     <meta name="author" content="{{ r_data['name_brand'] }}" />
     <meta name="language" content="English" />
     <link href='https://fonts.googleapis.com/css?family=Poppins' rel='stylesheet'>
     
-
-
     
     
 
     <link rel="manifest" href="/whitelabel-manifest.json">
-
     
     <link defer rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto|Roboto Slab|PT+Sans|Montserrat"
         media="print" onload="this.media='all'">
@@ -33,8 +29,6 @@
     
     <script>
         (function (i, s, o, g, r, a, m, n) { i.moengage_object = r; t = {}; q = function (f) { return function () { (i.moengage_q = i.moengage_q || []).push({ f: f, a: arguments }) } }; f = ['track_event', 'add_user_attribute', 'add_first_name', 'add_last_name', 'add_email', 'add_mobile', 'add_user_name', 'add_gender', 'add_birthday', 'destroy_session', 'add_unique_user_id', 'moe_events', 'call_web_push', 'track', 'location_type_attribute'], h = { onsite: ["getData", "registerCallback"] }; for (k in f) { t[f[k]] = q(f[k]) } for (k in h) for (l in h[k]) { null == t[k] && (t[k] = {}), t[k][h[k][l]] = q(k + "." + h[k][l]) } a = s.createElement(o); m = s.getElementsByTagName(o)[0]; a.async = 1; a.src = g; m.parentNode.insertBefore(a, m); i.moe = i.moe || function () { n = arguments[0]; return t }; a.onload = function () { if (n) { i[r] = moe(n) } } })(window, document, 'script', 'https://cdn.moengage.com/webpush/moe_webSdk.min.latest.js', 'Moengage')
-
-
         Moengage = moe({
             app_id: "",
             debug_logs: 0
@@ -84,7 +78,6 @@
         gtag('js', new Date());
         gtag('config', 'UA-77283231-2');
     </script>
-
     <script>
         window.dataLayer = window.dataLayer || [];
         function gtag() { dataLayer.push(arguments); }
@@ -152,7 +145,7 @@
             <div ng-show="ajaxLoading" class="update_loading l3Loading">
                 <img src="/static/images/gif/loading.gif?v=aa73183f96aa5e6acf1ed11f76680221" alt="loading_bar" />
             </div>
-
+                
             <div class="container" ng-show="show_quizes_section">
                 <div class="row" style="display: none;" id="quiz_cointaoner">
 
@@ -174,7 +167,8 @@
                                 </div>
 
                                 <div style="padding-left: 1.4%; padding-bottom: 1%;">
-                                    <span style="color: #0070FF;font-size: 18px;">Test Prep</span>
+                                    <span>Back Button</span>
+                                    <span style="color: #0070FF;font-size: 18px;"><a href="/" target="_self">Test Prep</a> </span>
                                     <span style="font-size: 18px;"> > &nbsp;{{!categoryName}}</span>
                                 </div>
 
@@ -186,7 +180,8 @@
                                             for="exam{{!$index}}" ng-bind="x.name"
                                             ng-click="load_another_data(x.name, x.url);"
                                             ng-class="((sub_data.name == x.name) ? 'active' : '')">
-                                            {{!x.name}}</button>
+                                            {{!x.name}} 
+                                        </button>
                                     </div>
                                 </div>
 
@@ -250,6 +245,7 @@
                                                             <span
                                                                 ng-bind='vernacularStaticTextContent["re_attempt"]'></span>
                                                         </a>
+
                                                         <a class="start_Exam"
                                                             ng-if="!paper[7] || all_test.disallow_reattempt"
                                                             target="_self" ng-href="{{!paper[5]}}" rel="nofollow"
@@ -257,16 +253,10 @@
                                                             ng-bind='vernacularStaticTextContent["start_test"]'></a>
                                                     </div>
 
-                                                    <div style="display: inline-block; position: relative; top: -21px;"
-                                                        ng-if="paper[4] != 1">
-                                                        <div class="unlock" onclick="showDialouge()">
-                                                            
-                                                            <a ng-click="" 
-                                                                style="text-decoration: none; color: #9E9E9E;"><span
-                                                                    ng-bind='vernacularStaticTextContent["unlock"]'></span></a>
-                                                        </div>
-                                                    </div>
                                                     
+                                                    <div style="display: inline-block; border-color: #0070FF;" class="unlock" ng-if="paper[4] != 1">
+<a class="start_Exam" ng-click="show_pk();goToUnlock('unlockTest')"><span  ng-bind='vernacularStaticTextContent["start_test"]'></span></a>
+</div>
                                                 </div>
                                             </div>
                                         </div>
@@ -279,7 +269,7 @@
                                     </div>
                                     <div class="test_exam_load_more" ng-if="(sub_data.L4.length > 10)"
                                         ng-click="show_all_data();updateCord();" ng-show="moreValue == false">
-                                        <a href=""
+                                         <a href=""
                                             id="loadMore_test">{{!vernacularStaticTextContent["more_text_block"][1]}}<span
                                                 ng-bind="sub_data.L4.length - 10"></span> <span
                                                 ng-bind='vernacularStaticTextContent["more_text_block"][2]'></span><span
@@ -663,18 +653,34 @@
     <script src="/static/cdi_iprep/js/sweetalert.min.js"></script>
 
     <script>
-        const showDialouge = function() {
+
+        const showupgrade=function (){
+            Swal.fire(" Upgraded user.Go to test").then((res)=>{
+          alert("inside showupgrade")
+                if(res.isConfirmed){
+
+                  //  alert("hi")
+                 // window.location.replace("http://127.0.0.1:8003/testapp/23095");
+                    show_pk()
+                    goToUnlock('unlockTest')
+
+                }
+            }
+
+            );
+
+
+        }
+        const showDialogue = function() {
             Swal.fire({
-                icon: 'info',
-                iconHtml: `<div><img src="${require("../assets/svgs/exclaimation.svg").default}" alt=""/></div>`,
-                html: `<div><span>You don't have any active subscription plan.</span></div>`,
-                title: 'Plan Expired',
-                confirmButtonText: 'Upgrade Now',
-                denyButtonText: "Do it Later",
-                showCloseButton: true,
-                closeButtonHtml: `<img src="${require("../assets/svgs/closeCircle.svg").default}" alt=""/>`,
-                showDenyButton: true,
-                customClass: {
+                 icon:'info',
+                 html: `<div><span>You don't have any active subscription plan.</span></div>`,
+                 title:'Plan Expired',
+                 confirmButtonText: 'Upgrade Now',
+                 denyButtonText: "Do it Later",
+                 showCloseButton: true,
+                 showDenyButton: true,
+                 customClass: {
                     title: 'PlanTitle',
                     popup: 'PopupContainer PlanDialog',
                     confirmButton: 'PlanOk',
@@ -682,13 +688,49 @@
                     actions: 'PlanActions',
                     icon: 'PopupIcon PlanIcon',
                     closeButton: 'planDialogueClose'
-                }
-            }).then((res) => {
-                if (res.isConfirmed) {
-                    history.push('/Upgrade')
-                }
-            })
+                 },
+                
+             }).then((res) => {
+                 if (res.isConfirmed) {
+                    alert("hi");
+                   // history.push('/Upgrade');
+                   window.location.replace("https://learn.iprep.in/Upgrade");
+                 }
+                })
+
+            // Swal.fire({
+            //     icon: 'info',
+            //     iconHtml: `<div><img src="${require("../assets/svgs/exclaimation.svg").default}" alt=""/></div>`,
+            //     html: `<div><span>You don't have any active subscription plan.</span></div>`,
+            //     title: 'Plan Expired',
+            //     confirmButtonText: 'Upgrade Now',
+            //     denyButtonText: "Do it Later",
+            //     showCloseButton: true,
+            //     closeButtonHtml: `<img src="${require("../assets/svgs/closeCircle.svg").default}" alt=""/>`,
+            //     showDenyButton: true,
+            //     customClass: {
+            //         title: 'PlanTitle',
+            //         popup: 'PopupContainer PlanDialog',
+            //         confirmButton: 'PlanOk',
+            //         denyButton: 'PlanDeny',
+            //         actions: 'PlanActions',
+            //         icon: 'PopupIcon PlanIcon',
+            //         closeButton: 'planDialogueClose'
+            //     }
+            // }).then((res) => {
+            //     if (res.isConfirmed) {
+            //         history.push('/Upgrade')
+            //     }
+            // })
         };
+    </script>
+    <script  src="/static/cdi_iprep/js/sweetalert.min.js">
+
+        const simplealert=function(){
+
+            console.log("Unlocked");
+
+        }
     </script>
 </body>
 

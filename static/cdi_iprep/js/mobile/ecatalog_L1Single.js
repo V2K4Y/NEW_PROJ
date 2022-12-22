@@ -23,6 +23,7 @@
 			$scope.categoryL0 = splitUrl[index];
 			var arr = [];
 			const firebaseConfig = {
+
 				apiKey: "AIzaSyC5CfgoBpjI09nel7ON4m-JfM9n_pM9MAI",
 				authDomain: "testprep-96355.firebaseapp.com",
 				databaseURL: "https://testprep-96355-default-rtdb.firebaseio.com",
@@ -31,6 +32,7 @@
 				messagingSenderId: "746715371704",
 				appId: "1:746715371704:web:8c2725e067901ec028bc4d",
 				measurementId: "G-P4DB4S55KQ"
+				
 			};
 			firebase.initializeApp(firebaseConfig); 
 			var messagesRef = firebase.database().ref('cbse');

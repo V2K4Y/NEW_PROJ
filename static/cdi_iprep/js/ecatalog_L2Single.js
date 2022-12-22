@@ -213,7 +213,9 @@
 			$http(req).then(function (result) {
 				let data = result.data;
 				if (data.result.data.name != null) {
+
 					$scope.categoryName = data.result.data.name;
+					
 				}
 				if (data.status) {
 					data = data.result.data;
@@ -399,8 +401,10 @@
 							}
 						} else {
 							$scope.selectedPiPack = {
+
 								id: rawMultiTypeBundlePackage.pi_packages[rawMultiTypeBundlePackage.pi_packages.length - 1][0],
 								pack: rawMultiTypeBundlePackage.pi_packages[rawMultiTypeBundlePackage.pi_packages.length - 1]
+
 							}
 						}
 

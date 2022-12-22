@@ -29,6 +29,7 @@
 				appId: "1:746715371704:web:8c2725e067901ec028bc4d",
 				measurementId: "G-P4DB4S55KQ"
 			};
+			
 			firebase.initializeApp(firebaseConfig);
 			var messagesRef = firebase.database().ref('cbse');
 			var newMessageRef = await messagesRef.once('value').then((snapshot) => {

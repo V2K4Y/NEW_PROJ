@@ -76,10 +76,13 @@
         function pauseBelow(){
             if (window.innerWidth < settings.pauseBelow){ $multislider.addClass('ms-PAUSE'); }
             $(window).on('resize',function(){
+                
                 if (window.innerWidth < settings.pauseBelow){
                     $multislider.addClass('ms-PAUSE');
                 } else {
+
                     $multislider.removeClass('ms-PAUSE');
+
                 }
             });
         }

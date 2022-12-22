@@ -13,9 +13,11 @@
 
         // Convert seconds to minutes
         $rootScope.min_converter = function(sec_) {
+
             var min = Math.floor(sec_/60);
             var sec = Math.floor(sec_ - (min*60));
             return min + ' Min ' + ((sec>0) ? sec + ' Sec': '');
+            
         };
     }]);
 
@@ -95,9 +97,9 @@
             var newMessageRef = await messagesRef.once('value').then((snapshot) => {
              Object.keys(snapshot.val()).forEach((key) => {
                 arr.push(snapshot.val().english);
-                console.log('Array...!' , arr[0])
+              //  console.log('Array...!' , arr[0])
                 $scope.firebaseData = arr[0];    
-                console.log('Firebase data',$scope.firebaseData )
+              //  console.log('Firebase data',$scope.firebaseData )
                 return $scope.firebaseData;
             });
         });
