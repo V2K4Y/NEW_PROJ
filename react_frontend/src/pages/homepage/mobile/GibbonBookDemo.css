@@ -4,10 +4,10 @@
 }
 
 .book_demo_heading_container {
-    padding-top: 28%;
+    padding-top: 25%;
     text-align: center;
     font-weight: 600;
-    font-size: 8.6vw;
+    font-size: 6.6vw;
 }
 
 .book_demo_heading_static {
@@ -15,13 +15,19 @@
 }
 
 .book_demo_heading_dynamic {
-    color: #F0502E;
+    color: #f0502E;
+    font-weight: 600;
+    font-size: 10vw;
 }
 
 .book_demo_top_content {
     font-weight: 400;
     font-size: 4.5vw;
     color: #000000;
+    text-align: center;
+}
+
+.mobile_book_demo_img_div {
     text-align: center;
 }
 
@@ -33,44 +39,25 @@
     position: absolute;
     content: "";
     left: 0;
-    top: 80%;
-    width: 130%;
+    top: 62%;
+    width: 98.9%;
     right: 0;
-    border-top: 2vw solid #FF8E74;
-    border-radius: 16.5px;
-    -webkit-transform: rotate(-4deg);
-    -moz-transform: rotate(-4deg);
-    -ms-transform: rotate(-4deg);
-    -o-transform: rotate(-4deg);
-    transform: rotate(-4deg);
+    border-top: 1.5vw solid #FF8E74;
+    opacity: .5;
+    border-radius: 0.8px;
+    -webkit-transform: rotate(-.1deg);
+    -moz-transform: rotate(-.1deg);
+    -ms-transform: rotate(-.1deg);
+    -o-transform: rotate(-.1deg);
+    transform: rotate(-.1deg);
 }
 
 .txt-rotate>.wrap {
-    border-right: 1vw solid #F0502E;
+    border-right: 1.5vw solid #F0502E;
 }
 
 .image_and_card_change_container {
     margin-top: 4% !important;
-}
-
-.card_col_change_container {
-    padding-top: 4% !important;
-}
-
-.col_chaning_card {
-    border: transparent !important;
-    font-size: 3.2vw;
-    font-weight: 500;
-    color: #404040;
-}
-
-.cards_icons {
-    padding-top: 5% !important;
-    font-size: 4vw !important;
-}
-
-.card-body {
-    padding: 0.5rem 0.5rem !important;
 }
 
 .book_demo_mob_container {
@@ -118,21 +105,18 @@
     position: sticky !important;
 }
 
-.homepage_arrow_container {
+.review_container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 4%;
+    margin-top: 4%;
+}
+
+.homepage_review {
+    width: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 7%;
-    margin-top: 7%;
-}
-
-.homepage_arrow {
-    box-sizing: border-box;
-    height: 2em;
-    width: 2em !important;
-    border-style: solid;
-    border-color: #787878;
-    border-width: 0px 1px 1px 0px;
-    transform: rotate(45deg);
-    transition: border-width 150ms ease-in-out;
 }
