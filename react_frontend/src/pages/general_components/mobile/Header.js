@@ -41,12 +41,12 @@ function Header(props) {
                 <div className="btn-group toggle_button">
                     <button className="btn btn-sm dropdown-toggle header_dropdown" type="button" data-bs-toggle="dropdown" aria-expanded="false" ></button>
                     <ul className="dropdown-menu">
-                        <li className="toggle_option">
+                        <li className="toggle_option" style={window.location.pathname == '/' ? {display:'none'} : {} }>
                             <NavLink to="/coaching" style={({ isActive }) =>
                                 isActive ? color_onactive : color_defined
                             }>Institute</NavLink>
                         </li>
-                        <li className="toggle_option">
+                        <li className="toggle_option" style={window.location.pathname == '/' ? {display:'none'} : {} }>
                             <NavLink to="/school" style={({ isActive }) =>
                                 isActive ? color_onactive : color_defined
                             }>School</NavLink>
