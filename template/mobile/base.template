@@ -1052,6 +1052,7 @@
         }
 
         function initiatePhone(phone_no) {
+            phone_no = phone_no.replaceAll('-', '');
             if (WHITELABEL_PRIVILEDGE_CLIENT) {
                 let current_hour = new Date().getHours();
                 if (current_hour <= 10 && current_hour > 19) {
@@ -1061,9 +1062,9 @@
                 }
             }
             if (JSON.parse($.cookie("client_features_status"))['show_whatsapp_contact']) {
-                window.open(`https://wa.me/+91${phone_no}`, '_blank');
+                window.open(`https://wa.me/${phone_no}`, '_blank');
             } else {
-                location.href = `tel:+91-${phone_no}`;
+                location.href = `tel:${phone_no}`;
             }
         }
 
