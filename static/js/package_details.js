@@ -234,7 +234,7 @@
 							$scope.package.erpsf_package = null;
 						}
 						if(isPackAvailable(video_course_details)) {
-							vdco_pack_price = $scope.package.vdco_package[5];
+							vdco_pack_price = $scope.package.vdco_package[4];
 						} else {
 							$scope.package.vdco_package = null;
 						}
