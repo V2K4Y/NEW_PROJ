@@ -11,9 +11,6 @@
 	<link rel="stylesheet" type="text/css" href="{{ static_url('css/select2.min.css') }}">
 	<script src="https://apis.google.com/js/platform.js" async defer></script>
 	<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-	{% if r_data['id'] == 1 %}
-	<script src="https://www.paypal.com/sdk/js?client-id=Acmb2IiC3xLxTYTykHFwXOxa8R3WEV9Y9r01O_zDnniiz1bAPmYVbkU5saBG15hmLxkldqvnkjyEm5nt&currency=INR"></script>
-	{% end %}
 {% end %}
 
 {% block body %}
@@ -151,7 +148,7 @@
 									<p class="pay_orderHeading TS_pkgDesHeading" title="{{!package.vdco_package[1]}}" ng-bind="package.vdco_package[1]"></p>
 									<p class="TS_pkgDesText">Video Course</p>
 								</span>
-								<span class="TS_pkgPrice"><span>{{!currency_symbol}}</span><span ng-bind="package.vdco_package[5]"></span></span>
+								<span class="TS_pkgPrice"><span>{{!currency_symbol}}</span><span ng-bind="package.vdco_package[4]"></span></span>
 							</div>
 							<div class="pay_borderBottom"></div>
 						</div>
@@ -426,6 +423,12 @@
 													<span ng-bind="vernacularStaticTextContent['TS_Payment_Method'][5]"></span>
 												</a>
 											</li>
+											<li class="Paypal" ng-if="package.ts_package[6].paypal || payment_gateway_data.paypal">
+												<a data-toggle="tab" href='#paypl' aria-expanded="false" ng-click="send_paypal()">
+													<span class="payMethodTabs"></span>
+													<span ng-bind="vernacularStaticTextContent['TS_Payment_Method'][15]"></span>
+												</a>
+											</li>
 											{% if r_data.get('whitelabel_priviledge_client') %}
 											<!-- <li class="Pay_CoD">
 												<a data-toggle="tab" href="#mobikwik" aria-expanded="false" ng-click="send_payment('mobik')">
@@ -441,13 +444,22 @@
 												</a>
 											</li>
 										</ul>
-										{% if False %}
-										<div style="width:100%; background: unset; box-shadow: unset;">
-										<!-- <center> -->
-											<div style="width: 50%; background: white; box-shadow: 0 0 2px #fff, 0 2px 2px #a2a2a2;" id="paypal-button-container"></div>
-										<!-- </center> -->
+										<div class="modal fade" id="paypl_modal" role="dialog">
+											<div class="modal-dialog" style="position: relative;top: 60px;">
+												<div class="modal-content">
+													<div class="modal-header">
+														<h4 class="modal-title" style="color: #000000;"><strong>Pay with PayPal</strong></h4>
+														<button type="button" class="close" data-dismiss="modal" aria-label="Close" style="position: relative;bottom: 23px;opacity: .7;    color: #FF0000;"><span aria-hidden="true">&times;</span>
+														</button>
+													</div>
+													<div class="modal-body">
+														<div style="width:100%; background: unset; box-shadow: unset;" id="paypl_container">
+															<div style="width: 60%; display: block; margin-left: auto; margin-right: auto;position: relative;top: 20px;" id="paypal-button-container"></div>
+														</div>
+													</div>
+												</div>
+											</div>
 										</div>
-										{% end %}
 										{% if r_data.get('whitelabel_priviledge_client') %}
 										<div class="Ts_payTabs_Open">
 											<div class="tab-content">
@@ -455,6 +467,8 @@
 
 												</div>
 												<div id="paytm" class="tab-pane fade">
+												</div>
+												<div id="paypl" class="tab-pane fade">
 												</div>
 												<div id="epay" class="tab-pane fade">
 													

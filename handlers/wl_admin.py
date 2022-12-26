@@ -2699,7 +2699,7 @@ class ContentEditTestProperties(BaseHandler):
                         q = "UPDATE eg_test_meta SET custom_features = $1, last_date_marks_updated = NOW() WHERE ID = $2;"
                         await connection.execute(q, custom_features, l5_id)
                     else:
-                        q = "UPDATE eg_test_meta SET custom_features = $1 WHERE ID = $2;"
+                        q = "UPDATE eg_test_meta SET custom_features = $1, last_updated = NOW() WHERE ID = $2;"
                         await connection.execute(q, custom_features, l5_id)
             self.write_api_response(1)
 

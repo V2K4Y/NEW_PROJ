@@ -4698,12 +4698,23 @@ class PackageDetailsAjax(BaseHandler):
         # Payment gateways meta keys maped with view keys
         payment_gateway_metas = {
             'pg_no_razorpay': 'razorpay',
-            'pg_no_paytm': 'paytm'
+            'pg_no_paytm': 'paytm',
+            'ft_custom_paypal_json': 'paypal'
         }
+        payment_gateway_data, paypal_cred = dict(), dict()
         async with self.settings['pool'].acquire() as connection:
-            # Get active payment gateway info
+            # Get active payment gateway info and internation currency support status
             q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_features WHERE meta_key=ANY($1::TEXT[]) AND client_id=$2;"
-            payment_gateway_data = await connection.fetch(q, payment_gateway_metas.keys(), self.eg_hosttable_prefix)
+            db_result_payment_gateway_data = await connection.fetch(q, ['ft_allow_international_currency', *payment_gateway_metas.keys()], self.eg_hosttable_prefix)
+            payment_gateway_data = {row['meta_key'] : row['meta_value'] for row in db_result_payment_gateway_data}
+            if 'ft_custom_paypal_json' in payment_gateway_data:
+                custom_paypal_json = escape.json_decode(payment_gateway_data['ft_custom_paypal_json'])
+                paypal_cred['client_id'] = custom_paypal_json['client_id']
+                if 'ft_allow_international_currency' in payment_gateway_data:
+                    currency_supported = await getCurrencyDetailsByCurrencyId(connection, payment_gateway_data['ft_allow_international_currency'])
+                    paypal_cred['paypal_currency'] = currency_supported['code']
+                else:
+                    paypal_cred['paypal_currency'] = None
 
             # Get payu payment gateway active info
             q = "SELECT payu_exclusive FROM eg_whitelabel_clients WHERE ID = $1;"
@@ -4832,12 +4843,16 @@ class PackageDetailsAjax(BaseHandler):
                     db_result_erpsf_details = await connection.fetchrow(q, self.eg_hosttable_prefix, erpsf_id)
 
 
-        # Restructure the payment gateway status
-        payment_gateway_status = {value: True if key not in [_['meta_key'] for _ in payment_gateway_data] else False for (key,value) in payment_gateway_metas.items()}
+        payment_gateway_status = dict()
+        for (key,value) in payment_gateway_metas.items():
+            if value == 'paypal':
+                payment_gateway_status[value] = key in payment_gateway_data
+            else:
+                payment_gateway_status[value] = key not in payment_gateway_data
         payment_gateway_status['payu'] = payu_active_status
 
         if version == '1':
-            response_ds = [db_result_package_ts['pack_name'], db_result_package_ts['description'], db_result_package_ts['pack_curr_price'], db_result_package_ts['pack_orig_price'], db_result_package_ts['validity'], ts_pack_id, payment_gateway_status, db_result_package_ts['package_active']]
+            response_ds = [db_result_package_ts['pack_name'], db_result_package_ts['description'], db_result_package_ts['pack_curr_price'], db_result_package_ts['pack_orig_price'], db_result_package_ts['validity'], ts_pack_id, payment_gateway_status, db_result_package_ts['package_active'], paypal_cred]
 
         elif version == '2':
             response_ds = dict()
@@ -4922,6 +4937,7 @@ class PackageDetailsAjax(BaseHandler):
 
             response_ds['final_package_name'] = ' + '.join(final_package_name_parts)
             response_ds['payment_gateway_data'] = payment_gateway_status
+            response_ds['paypal_cred'] = paypal_cred
 
         self.write_api_response(response_ds)
 
@@ -5870,9 +5886,33 @@ async def payTmPrePayment(self, txnid, final_package_name, final_amount, user, v
 
 
 async def payPalPrePayment(self, txnid, final_package_name, final_amount, user):
+    if self.eg_hosttable_prefix != 1732:
+        return None
     PAYPAL_CLIENT = os.getenv('PAYPAL_CLIENT')
     PAYPAL_SECRET = os.getenv('PAYPAL_SECRET')
-    basicAuth = b64encode(bytes((PAYPAL_CLIENT + ':' + PAYPAL_SECRET).encode('utf-8')))
+    
+    async with self.settings['pool'].acquire() as connection:
+        paypal_keys = ['ft_custom_paypal_json', 'ft_allow_international_currency']
+        # Get payment gateway info
+        q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_features WHERE meta_key = ANY($1::TEXT[]) AND client_id = $2;"
+        db_result_payment_credentials = await connection.fetch(q, paypal_keys, self.eg_hosttable_prefix)
+        paypal_credentials = {row['meta_key'] : row['meta_value'] for row in db_result_payment_credentials}
+
+        if 'ft_custom_paypal_json' in paypal_credentials:
+            custom_paypal_json = escape.json_decode(paypal_credentials['ft_custom_paypal_json'])
+            PAYPAL_CLIENT, PAYPAL_SECRET = custom_paypal_json['client_id'], custom_paypal_json['client_secret']
+            if 'ft_allow_international_currency' in paypal_credentials:
+                currency_supported = await getCurrencyDetailsByCurrencyId(connection, paypal_credentials['ft_allow_international_currency'])
+                currency_code = currency_supported['code']
+            else:
+                currency_code = 'INR'
+        else:
+            return None
+
+        q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key = $2;"
+        name_brand = await connection.fetchval(q, self.eg_hosttable_prefix, 'name_brand')
+
+    basicAuth = b64encode(('%s:%s' % (PAYPAL_CLIENT, PAYPAL_SECRET)).encode('utf-8'))
     headers = {
         'Content-Type': 'application/x-www-form-urlencoded',
         'Authorization': 'Basic %s' % basicAuth.decode('utf-8')
@@ -5884,107 +5924,55 @@ async def payPalPrePayment(self, txnid, final_package_name, final_amount, user):
         auth_response = await auth.json()
         if 'error' in auth_response:
             return None
-        STC_headers = {
+        headers = {
+            'Authorization': 'Bearer %s' % auth_response['access_token'],
             'Content-Type': 'application/json',
-            'Authorization': 'Bearer %s' % auth_response['access_token']
+            'PayPal-Request-Id': txnid
         }
-        STC_data = {
-            'tracking_id': txnid,
-            'additional_data':[{
-                'key':'sender_account_id',
-                'value': self.current_user
+        order_data = {
+            "intent": "CAPTURE",
+            'payer':{
+                'name':{
+                    'given_name':user['user_name'],
+                    'surname':''
+                },
+                'email_address':user['user_email'],
+                'phone':{
+                    'phone_number':{
+                        'national_number':user['user_phone']
+                    }
+                }
             },
-            {
-                'key': 'sender_email',
-                'value': user['user_email']
-            },
-            {
-                'key':'sender_phone',
-                'value':user['user_phone']
-            },
-            {
-                'key':'sender_first_name',
-                'value':user['user_name']
-            },
-            {
-                'key':'sender_country_code',
-                'value':'IN'
-            },
-            {
-                'key':'sender_create_date',
-                'value':datetime.now().strftime('%Y-%m-%d')
-            }]
+            'purchase_units': [{
+                'amount': {
+                    'currency_code': currency_code,
+                    'value': str(final_amount)
+                }
+            }],
+            "payment_source": {
+                "paypal": {
+                    "experience_context": {
+                        "payment_method_preference": "IMMEDIATE_PAYMENT_REQUIRED",
+                        "payment_method_selected": "PAYPAL",
+                        "brand_name": name_brand,
+                        "locale": "en-US",
+                        "landing_page": "LOGIN",
+                        "shipping_preference": "NO_SHIPPING",
+                        "user_action": "PAY_NOW"
+                    }
+                }
+            }
         }
-        # Set transaction context
-        # Reference:- https://developer.paypal.com/docs/limited-release/raas/v1/api/#transaction-contexts_set
-        STC_API = os.getenv('PAYPAL_STC_API') + os.getenv('PAYPAL_MARCHENT_ID') + '/' + txnid
+        # Create order Api call
+        # Reference:- https://developer.paypal.com/docs/api/orders/v2/#orders_create
         async with aiohttp.ClientSession() as session:
-            STC = await session.put(STC_API, data=escape.json_encode(STC_data), headers=STC_headers)
-        if STC.status == 200:
-            headers = {
-                'Authorization': 'Bearer %s' % auth_response['access_token'],
-                'Content-Type': 'application/json',
-                'Prefer': 'return=representation'
-            }
-            order_data = {
-                'intent': 'CAPTURE',
-                'application_context':{
-                    'brand_name':'EduGorilla',
-                    'user_action':'PAY_NOW',
-                    'shipping_preference':'NO_SHIPPING',
-                    'payment_method':{
-                        'payer_selected':'PAYPAL'
-                    }
-                },
-                'payer':{
-                    'name':{
-                        'given_name':user['user_name'],
-                        'surname':''
-                    },
-                    'email_address':user['user_email'],
-                    'phone':{
-                        'phone_number':{
-                            'national_number':user['user_phone']
-                        }
-                    }
-                },
-                'purchase_units': [{
-                    'amount': {
-                        'currency_code': 'INR',
-                        'value': str(final_amount),
-                        'breakdown':{
-                            'item_total':{
-                                'currency_code':'INR',
-                                'value':str(final_amount)
-                            }
-                        }
-                    },
-                    'invoice_id': txnid,
-                    'soft_descriptor':'EduGorilla',
-                    'items':[{
-                        'name':'EduGorilla TestSeries %s Payment' % final_package_name,
-                        'description':'EduGorilla TestSeries %s Payment' % final_package_name,
-                        'quantity':'1',
-                        'unit_amount':{
-                            'currency_code':'INR',
-                            'value':str(final_amount)
-                        },
-                        'category':'DIGITAL_GOODS'
-                    }]
-                }]
-            }
-            # Create order Api call
-            # Reference:- https://developer.paypal.com/docs/api/orders/v2/#orders_create
-            async with aiohttp.ClientSession() as session:
-                order = await session.post(os.getenv('PAYPAL_ORDER_API'), data=escape.json_encode(order_data), headers=headers)
-            if order.status == 201:
-                order_response = await order.json()
-                self.write_api_response({'orderId':order_response['id']})
-                return order_response['id']
-            else:
+            order = await session.post(os.getenv('PAYPAL_ORDER_API'), data=escape.json_encode(order_data), headers=headers)
+        if order.status == 200:
+            order_response = await order.json()
+            self.write_api_response({'orderId':order_response['id']})
+            return order_response['id']
+        else:
                 return None
-        else :
-            return None
     else:
         return None
 
@@ -6292,15 +6280,21 @@ class PaypalPostPayment(BaseHandler):
     async def post(self):
         data = escape.json_decode(self.request.body)
         order_id = data['order_id']
-        payment_id = data['order_id']
-
         PAYPAL_CLIENT = os.getenv('PAYPAL_CLIENT')
         PAYPAL_SECRET = os.getenv('PAYPAL_SECRET')
-        basicAuth = b64encode(bytes((PAYPAL_CLIENT + ':' + PAYPAL_SECRET).encode('utf-8')))
+        
         # Get txnid from payment_temp_session table
         async with self.settings['pool'].acquire() as connection:
             q = "SELECT txnid FROM eg_%s_payment_temp_session WHERE gateway_txnid = $1" % self.eg_hosttable_prefix
             txn = await connection.fetchrow(q, order_id)
+            # Get payment gateway info
+            q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2;"
+            ft_custom_paypal_json = await connection.fetchval(q, 'ft_custom_paypal_json', self.eg_hosttable_prefix)
+            if ft_custom_paypal_json:
+                custom_paypal_json = escape.json_decode(ft_custom_paypal_json)
+                PAYPAL_CLIENT, PAYPAL_SECRET = custom_paypal_json['client_id'], custom_paypal_json['client_secret']
+        
+        basicAuth = b64encode(('%s:%s' % (PAYPAL_CLIENT, PAYPAL_SECRET)).encode('utf-8'))
         headers = {
             'Content-Type': 'application/x-www-form-urlencoded',
             'Authorization': 'Basic %s' % basicAuth.decode('utf-8')
@@ -6328,11 +6322,14 @@ class PaypalPostPayment(BaseHandler):
                 if payment_response['status'] == 'COMPLETED':
                     gateway_txnid = payment_response['id']
                     amount = payment_response['purchase_units'][0]['payments']['captures'][0]['amount']['value']
-                    return await awaitPaymentSuccess(**genPaySuccessAttrs(self, gateway_txnid, amount))
+                    amount_received_in_inr = None
+                    if self.eg_hosttable_prefix == 1732:
+                        amount_received_in_inr = 0
+                    return await awaitPaymentSuccess(**genPaySuccessAttrs(self, gateway_txnid, amount, amount_received_in_inr=amount_received_in_inr))
                 else:
                     return self.write_api_response(0)
             else:
-                return self.write_api_response(0)
+                return self.write_api_response("", False, "Payment failed", payment.status)
 
 class GoogleInAppPostPayment(BaseHandler):
     async def post(self):
@@ -6528,7 +6525,7 @@ class PaymentWebhook(BaseHandler):
             hash_string = hmac.new(bytes(secret_key.encode('utf-8')), bytes(data.encode('utf-8')), digestmod=sha256).hexdigest()
             return hash_string
 
-        if gateway_type not in ['razor', 'paytm', 'mobik']:
+        if gateway_type not in ['razor', 'paytm', 'mobik', 'paypl']:
             return
         '''
         gateway_txnid:- Payment gateway transaction id that is required to verify the payment
@@ -6600,6 +6597,53 @@ class PaymentWebhook(BaseHandler):
             gateway_txnid = txn_data['txns'][0]['orderId']
             amount = txn_data['txns'][0]['amount']
             amount = int(amount)/100
+        
+        elif gateway_type == 'paypl':
+            raw_data = escape.json_decode(self.request.body.decode("utf-8"))
+            request_header = self.request.headers
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2;"
+                ft_custom_paypal_json = await connection.fetchval(q, 'ft_custom_paypal_json', self.eg_hosttable_prefix)
+            
+            custom_paypal_json = escape.json_decode(ft_custom_paypal_json)
+            PAYPAL_CLIENT, PAYPAL_SECRET, WEBHOOK_ID = custom_paypal_json['client_id'], custom_paypal_json['client_secret'], custom_paypal_json['webhook_id']
+            
+            basicAuth = b64encode(('%s:%s' % (PAYPAL_CLIENT, PAYPAL_SECRET)).encode('utf-8'))
+            headers = {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'Authorization': 'Basic %s' % basicAuth.decode('utf-8')
+            }
+            auth_data = 'grant_type=client_credentials'
+            async with aiohttp.ClientSession() as session:
+                auth = await session.post(os.getenv('PAYPAL_OAUTH_API'), data=auth_data, headers=headers)
+            if auth.status != 200:
+                return
+            
+            auth_response = await auth.json()
+            headers = {
+                'Authorization': 'Bearer %s' % auth_response['access_token'],
+                'Content-Type': 'application/json'
+            }          
+            webhook_data = {
+                "transmission_id": request_header["Paypal-Transmission-Id"],
+                "transmission_time": request_header["Paypal-Transmission-Time"],
+                "cert_url": request_header["Paypal-Cert-Url"],
+                "auth_algo": request_header["Paypal-Auth-Algo"],
+                "transmission_sig": request_header["Paypal-Transmission-Sig"],
+                "webhook_id": WEBHOOK_ID,
+                "webhook_event": raw_data,
+            }
+            async with aiohttp.ClientSession() as session:
+                verified_webhook = await session.post(os.getenv('PAYPAL_VERIFY_API'), data=escape.json_encode(webhook_data), headers=headers)
+            
+            if verified_webhook.status != 200:
+                return
+            response = await verified_webhook.json()
+            if response['verification_status'] == 'FAILURE':
+                return
+            
+            gateway_txnid = raw_data['resource']['id']
+            amount = float(raw_data['resource']['purchase_units'][0]['amount']['value'])            
 
         async with self.settings['pool'].acquire() as connection:
             # Get "origin_wl_id"

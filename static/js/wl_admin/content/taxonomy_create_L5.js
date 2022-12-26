@@ -782,8 +782,7 @@ function addMoreRowInputTags(sec_index) {
     }
     $(`.disable_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).prop('disabled', true);  // disable L2 $ L3 for previous tag , user only change l4 now
     SEC_LEVEL_ROW_COUNT += 1;
-    let question_tags_header_html = addMoreL4Tags(sec_index);
-    $(`#add_more_l4_tags_${sec_index}`).append(question_tags_header_html);
+    $(addMoreL4Tags(sec_index)).insertBefore($(`#add_more_L4`));
     let html = `
         <button class="btn btn-sm btn-danger remove_button" type="button" onclick="removeL4TagRow(${SEC_LEVEL_ROW_COUNT}, ${sec_index})">
             <i class="fa fa-remove"></i>

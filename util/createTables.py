@@ -2500,6 +2500,17 @@ Currently below are the defined feature keys:
     • ft_ios_google_login
         Google social login credentials for iOS app. Idea is similar to that of meta key "social_login_google_cl_id"
         kept in table "eg_whitelabel_client_meta", but for python app server memory efficiency reasons kept in this table.
+    
+    • ft_custom_paypal_json
+        Idea:
+            Presence of this key represents that paypal gateway is enabled for the client.
+        Values:
+            It stores paypal crenentials
+            {
+                'client_id': 'XXXXXXXXXXX',
+                'client_secret': 'XXXXXXXXXXX',
+                'webhook_id': 'XXXXXXXXXX'
+            }
 '''
 eg_whitelabel_client_features = '''
 CREATE TABLE eg_whitelabel_client_features (

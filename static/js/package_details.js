@@ -188,7 +188,7 @@
 			$http({method:'GET', url: url, headers:{'Content-Type':'application/json'}, params: query_parameters}).then(function(response) {
 				if (response.data.status) {
 					if($scope.is_v2_url) {
-						const { package_ts, book_details, package_pi, live_class_course_details, video_course_details, ebook_course_details, erpsf_package, payment_gateway_data } = response.data.result.data;
+						const { package_ts, book_details, package_pi, live_class_course_details, video_course_details, ebook_course_details, erpsf_package, payment_gateway_data, paypal_cred } = response.data.result.data;
 						$scope.package.ts_package = package_ts;
 						$scope.package.book_package = book_details;
 						$scope.package.pi_package = package_pi;
@@ -197,6 +197,7 @@
 						$scope.package.lcco_package = live_class_course_details;
 						$scope.package.erpsf_package = erpsf_package;
 						$scope.payment_gateway_data = payment_gateway_data;
+						$scope.paypal_cred = paypal_cred;
 						let isPackAvailable = function(pack) {
 							if(pack === undefined || pack === '' || pack === null || pack.length === 0) {
 								return false;
@@ -234,13 +235,20 @@
 							$scope.package.erpsf_package = null;
 						}
 						if(isPackAvailable(video_course_details)) {
-							vdco_pack_price = $scope.package.vdco_package[5];
+							vdco_pack_price = $scope.package.vdco_package[4];
 						} else {
 							$scope.package.vdco_package = null;
 						}
 					} else {
 						$scope.package.ts_package = response.data.result.data;
 						ts_pack_price =  response.data.result.data[2];
+						$scope.paypal_cred =  response.data.result.data[8];
+					}
+					if ($scope.paypal_cred) {
+						let paypal_script = `https://www.paypal.com/sdk/js?client-id=${$scope.paypal_cred.client_id}&components=buttons&currency=${$scope.paypal_cred.paypal_currency}`;
+						let script = document.createElement('script');
+						script.setAttribute('src', paypal_script);
+						document.head.appendChild(script);
 					}
 					if ($('#wl_client_id').val() == 1) $scope.get_product_category_details();
 					$rootScope.root_user_data = response.data.result.user;
@@ -642,6 +650,78 @@
 				console.log('Something went wrong! Please try again later!');
 			});
 		};
+
+		$scope.send_paypal = function () {
+			$('#paypal-button-container').html('');
+			let gateway_type = 'paypl';
+			if(location.host == 'testseries.edugorilla.com') {
+				fbq('track', 'InitiateCheckout');
+			}
+			if($scope.package.ts_package !== null) {
+				triggerECommerceTracking('checkout', gateway_type);
+				triggerMoenageTracking('payment_initiation', gateway_type);
+			}
+			$("#signupLoadingPayment").show();
+			let payment_details = get_payment_details_argument();
+			payment_details['gateway_type'] = gateway_type;
+			let req = {
+				method: 'POST',
+				url: '/payment?version=2',
+				data: payment_details,
+				headers: {'Content-Type': 'application/x-www-form-urlencoded'}
+			};
+			$http(req).then(function(response) {
+				$("#signupLoadingPayment").hide();
+				let payment_data = response.data;
+				if (payment_data.status) {
+					paypal.Buttons({
+						style: {
+							layout: 'vertical',
+							shape:  'pill',
+							label:  'buynow',
+							height : 45
+						},
+						createOrder: paypalCreateOrder,
+						onApprove: paypalDoPayment
+					}).render('#paypal-button-container');
+					$(`#paypl_modal`).modal({backdrop: 'static', keyboard: false});
+					$scope.paypal_order_id = payment_data.result.data.orderId;
+				} else {
+					console.log('Something went wrong! Please try again later!');
+				}
+			},
+			function(){
+				console.log('Something went wrong! Please try again later!');
+			});
+		}
+
+		function paypalCreateOrder(data, actions) {
+			return $scope.paypal_order_id;
+		}
+
+		function paypalDoPayment(data, actions) {
+			$("#signupLoadingPayment").show();
+			let req = {
+				method: 'POST',
+				url: '/payment/gateways/paypal',
+				data: {'order_id': data.orderID},
+				headers: {'Content-Type': 'application/json'}
+			};
+			$http(req).then(function(response) {
+				if(response.data.status) {
+					$("#signupLoadingPayment").hide();
+					if(response.data.result.data.status == 1) {
+						location.href = `/payment/success?exam_id=${exam_id}&q=${response.data.result.data.uri}`;
+					}
+				} else {
+					console.log('Something went wrong! Please try again later!');
+				}
+			},
+			function (error) {
+				console.log('Something went wrong! Please try again later!');
+			});
+		}
+
 		$scope.razorpay_st1 = function () {
 			if($scope.package.ts_package !== null) {
 				triggerECommerceTracking('checkout', 'razor');
