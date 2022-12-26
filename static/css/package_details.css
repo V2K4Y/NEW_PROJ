@@ -179,6 +179,11 @@ body{
     width: 47px;
     height: 35px;
 }
+.TS_Method_Tabs .Paypal .payMethodTabs {
+    background-position: 0px -98px;
+    width: 47px;
+    height: 35px;
+}
 .PaytmText {
     font-size: 14px;
     margin: 31px 0 31px 0;
