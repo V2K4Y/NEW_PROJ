@@ -1276,6 +1276,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *all_l2_packages
             ]
         },
+        # mocktest.shoafatimagirlsintercollege.com
+        1457 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
         # otw.co.in
         1462 : {
             'allow_only_owned_packs': False,
