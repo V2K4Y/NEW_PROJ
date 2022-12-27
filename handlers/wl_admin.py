@@ -10927,6 +10927,29 @@ class LiveClasses(BaseHandler):
                             return self.write_api_response('', True, "Successfully removed!")
                 self.write_api_response("", False, "Something went wrong!")
 
+        elif action == 'delete_scheduled_live_class':
+            live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT SCAD.attendee_user_id, SLC.is_free 
+                    FROM eg_zoom_scheduled_live_classes AS SLC
+                    LEFT JOIN eg_zoom_scheduled_class_attendee_data AS SCAD ON SCAD.zoom_schedule_id = SLC.ID
+                    WHERE SLC.ID = $1;
+                    '''
+                db_result_schedule_class_data = await connection.fetchrow(q, live_class_schedule_id)
+                if not db_result_schedule_class_data:
+                    return self.write_api_response('', False, "Invalid Schedule!")
+                if db_result_schedule_class_data['is_free'] and db_result_schedule_class_data['attendee_user_id'] is not None:
+                   return self.write_api_response('', False, "You are not authorized to delete a free class that students have attended!")
+                async with connection.transaction():
+                    # Deleting reference of scheduled live class if exists in attendee table.
+                    q = "DELETE FROM eg_zoom_scheduled_class_attendee_data WHERE zoom_schedule_id = $1;"
+                    await connection.fetch(q, live_class_schedule_id)
+
+                    q = "DELETE FROM eg_zoom_scheduled_live_classes WHERE ID = $1;"
+                    await connection.execute(q, live_class_schedule_id)
+            return self.write_api_response('', True, "Class Successfully Deleted!")
+
         elif action == 'get_attendee_students_data':
             live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))
             async with self.settings['pool'].acquire() as connection:

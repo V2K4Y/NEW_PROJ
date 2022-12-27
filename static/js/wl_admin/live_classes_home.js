@@ -1352,7 +1352,7 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, subjects_d
                 html_btn_schedule_action = `
                     <button class="btn btn-sm btn-success" type="button" onclick="getAttendeeStudentData(${row[0]}, '${row[1]}')">
                         <i class="fa fa-users"></i> <span>Attendees Details</span>
-                    </button>`
+                    </button>`;
             }
             html += `
                 <tr>
@@ -1369,7 +1369,13 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, subjects_d
                         <div>${showFormattedDate(row[4])}</div>
                         <div class="small text-muted">${getTimeDifference(row[4])}</div>
                     </td>
-                    <td>${html_btn_schedule_action}${html_btn_share_url}</td>
+                    <td>
+                        ${html_btn_schedule_action}
+                        ${html_btn_share_url}
+                        <button class="btn btn-sm btn-danger mb-1" type="button" onclick="deleteScheduledLiveClass(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete Class">
+                            <i class="fa fa-trash"></i>
+                        </button>
+                    </td>
                 </tr>`
         });
         html = `
@@ -1505,6 +1511,36 @@ function deleteSelectedLiveClassCourse(btn_node, course_id) {
                 alert("Course deleted.");
             } else {
                 alert(response.msg);
+                btnAfterSubmitAction();
+            }
+        }).fail(function () {
+            alert("Server side error");
+            btnAfterSubmitAction();
+        });
+    } else {
+        alert("Delete operation cancelled.");
+        btnAfterSubmitAction();
+    }
+}
+
+function deleteScheduledLiveClass(btn_node, live_class_schedule_id) {
+    function btnAfterSubmitAction() {
+        // Enable the disabled button
+        $(btn_node).attr("disabled", false);
+        // Hide the tooltip after click as it doesnt gets hidden automatically until clicking on it again
+        $(btn_node).tooltip("hide");
+    }
+
+    $(btn_node).attr("disabled", true);
+    let request_ds = {
+        "action": "delete_scheduled_live_class",
+        "live_class_schedule_id": live_class_schedule_id
+    };
+    let url = "/wl_admin/live_classes";
+    if (confirm("Do you really want to delete this class?")) {
+        $.post(url, request_ds, function (response) {
+            alert(response.msg);
+            if (!response.status) {
                 btnAfterSubmitAction();
             }
         }).fail(function () {
