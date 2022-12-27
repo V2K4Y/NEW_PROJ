@@ -36,7 +36,7 @@
                     <div class="row form-group justify-content-center">
                         <label class="col-md-3 col-form-label">Original Price :</label>
                         <div class="col-md-6">
-                            <input class="form-control" type="number" min="1" step="0.01" name="original_price" required>
+                            <input class="form-control" type="number" min="1" step="0.01" max="99999" name="original_price" required>
                         </div>
                     </div>
                     <div class="row form-group justify-content-center">
@@ -61,8 +61,7 @@
                                 <!-- In case you relocate the position of "preview_image_container" please update the logic of function "getInputPreviewContainerByName()" defined in JS -->
                                 <div class="preview_image_container" style="display: none;"></div>
                                 <div class="input_image_container">
-                                    <input class="form-control-file" type="file" name="course_image_mobile"
-                                        onchange="showImagePreview(this)" required>
+                                    <input class="form-control-file" type="file" name="course_image_mobile" accept="image/png, image/jpeg" onchange="showImagePreview(this)" required>
                                     <span class="small text-muted">Image size must be less than 1 MB.</span><br>
                                     <span class="small text-muted">Mobile screen image (Recommended size: 600 x 300)</span>
                                 </div>
