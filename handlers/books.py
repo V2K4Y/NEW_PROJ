@@ -482,11 +482,14 @@ class ManageBookOperations(BaseHandler):
                             INNER JOIN eg_tests AS L5 ON L5.ID = EBD.test_id
                             INNER JOIN eg_sections AS L4 ON L4.ID = L5.section_id
                             INNER JOIN eg_sections AS L3 ON L3.ID = L4.parent_id
-                            WHERE book_id = $1;
+                            WHERE book_id = $1
+                            ORDER BY chapter_serial;
                             ''' % conditional_select
                         book_test_data_list = await connection.fetch(q, book_id)
+                        response_ds = []
                     for test_data_row in book_test_data_list:
-                        response_ds[test_data_row['test_id']] = {
+                        records = {
+                            "test_id": test_data_row['test_id'],
                             'chapter_id': test_data_row['chapter_id'],
                             'l3_id': test_data_row['l3_id'],
                             'book_sec_name': test_data_row['section_name'],
@@ -495,10 +498,10 @@ class ManageBookOperations(BaseHandler):
                             'generate_status': test_data_row['generate_status']
                         }
                         if book_type == 1:
-                            response_ds[test_data_row['test_id']]['orig_l3_name'] = test_data_row['orig_l3_name']
+                            records['orig_l3_name'] = test_data_row['orig_l3_name']
                         else:
-                            response_ds[test_data_row['test_id']]['orig_l4_name'] = test_data_row['orig_l4_name']
-
+                            records['orig_l4_name'] = test_data_row['orig_l4_name']
+                        response_ds.append(records)
                     return self.write_api_response(response_ds)
 
             elif action == 'get_l5_topic_list':
