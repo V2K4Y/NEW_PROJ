@@ -8542,7 +8542,7 @@ class PaymentAnalytics(BaseHandler):
         # CASE: Package Name
         if package_name:
             package_name = '%' + package_name + '%'
-            q ='EEP.pack_name ILIKE $%s' % str(len(optional_q) + 1)
+            q = '(EEP.pack_name ILIKE $%s OR VC.course_name ILIKE $%s OR EBC.course_name ILIKE $%s OR LCC.course_name ILIKE $%s OR EBD.book_title ILIKE $%s OR L2.exam_name ILIKE $%s)' % (str(len(optional_q) + 1), str(len(optional_q) + 1), str(len(optional_q) + 1), str(len(optional_q) + 1), str(len(optional_q) + 1), str(len(optional_q) + 1))
             optional_q.append(q); optional_q_args.append(package_name)
         # CASE: Coupon Code
         if coupon_code:
@@ -8583,6 +8583,12 @@ class PaymentAnalytics(BaseHandler):
                     INNER JOIN eg_xda_devices AS XDA ON XDA.ID=PT.xda_device_id
                     LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=PT.android_app_package_version_id
                     LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
+                    LEFT JOIN eg_video_courses AS VC ON VC.ID = PT.video_course_id
+                    LEFT JOIN eg_ebook_courses AS EBC ON EBC.ID = PT.ebook_course_id
+                    LEFT JOIN eg_live_class_courses AS LCC ON LCC.ID = PT.live_class_course_id
+                    LEFT JOIN eg_book_details AS EBD ON EBD.ID = PT.book_id
+                    LEFT JOIN eg_personal_interview_packages AS PIP ON PIP.ID = PT.pi_package_id
+                    LEFT JOIN eg_exams AS L2 ON L2.ID = PIP.l2_id
                     %s
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
                 results = await connection.fetchrow(q, *optional_q_args)
@@ -8599,6 +8605,12 @@ class PaymentAnalytics(BaseHandler):
                         INNER JOIN eg_xda_devices AS XDA ON XDA.ID=PT.xda_device_id
                         LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=PT.android_app_package_version_id
                         LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
+                        LEFT JOIN eg_video_courses AS VC ON VC.ID = PT.video_course_id
+                        LEFT JOIN eg_ebook_courses AS EBC ON EBC.ID = PT.ebook_course_id
+                        LEFT JOIN eg_live_class_courses AS LCC ON LCC.ID = PT.live_class_course_id
+                        LEFT JOIN eg_book_details AS EBD ON EBD.ID = PT.book_id
+                        LEFT JOIN eg_personal_interview_packages AS PIP ON PIP.ID = PT.pi_package_id
+                        LEFT JOIN eg_exams AS L2 ON L2.ID = PIP.l2_id
                         %s
                         GROUP BY truncated_date ORDER BY truncated_date;
                         ''' % (date_unit, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
