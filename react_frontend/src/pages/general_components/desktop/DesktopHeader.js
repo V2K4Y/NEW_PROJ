@@ -38,9 +38,7 @@ function DesktopHeader(props) {
                         } className="school_active">School</NavLink>
                     </div>
                     <div className="option_col col-1 pt-4 pb-3">
-                        <NavLink to="/blog" style={({ isActive }) =>
-                            isActive ? color_onactive : color_defined
-                        } className="school_active">Blog</NavLink>
+                        <a className="school_active" href='https://gibbon.edugorilla.com/blog/'>Blog</a>
                     </div>
                 </div>
             </div>
