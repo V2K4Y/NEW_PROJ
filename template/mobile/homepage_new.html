@@ -14,10 +14,16 @@
 	
 	<link rel="canonical" href="https://testseries.edugorilla.com/" />
 	{% else %}
-	{% if r_data.get('homepage_title')  %}
-	<title> {{ r_data['homepage_title'] }}</title>
+	{% if r_data.get('homepage_title') and r_data.get('homepage_title') != ''%}
+	<title>{{ r_data['homepage_title'] }}</title>
+	<meta property="og:title" content="{{ r_data['homepage_title'] }}"/>
+	<meta property="og:image:alt" content="{{ r_data['homepage_title'] }}"/>
+	<meta name="twitter:title" content="{{ r_data['homepage_title'] }}"/>
 	{% else %}
-	<title>Exam Preparation Site – {{ r_data['name_brand'] }}</title>
+	<title>{{ r_data['name_brand'] }}</title>
+	<meta property="og:title" content="{{ r_data['name_brand'] }}"/>
+	<meta property="og:image:alt" content="{{ r_data['name_brand'] }}"/>
+	<meta name="twitter:title" content="{{ r_data['name_brand'] }}"/>
 	{% end %}
 	<meta name="description" content="{{ r_data['name_brand'] }}’s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us."/>
 	<meta name="author" content="{{ r_data['name_brand'] }}"/>
@@ -25,16 +31,13 @@
 	<meta name="language" content="English, Hindi"/>
 	<meta name="classification" content=" {{ r_data['name_brand'] }}’s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us."/>
 	<meta property="og:locale" content="en_US" />
-	<meta id="og_title" property="og:title"/>
 	<meta property="og:type" content="image"/>
 	<meta property="og:url" content="{{ r_data['fqdn'] }}"/>
 	<meta property="og:image" content=""/>
-	<meta property="og:image:alt" content="Exam Preparation Site – {{ r_data['name_brand'] }}" />
 	<meta property="og:description" content=" {{ r_data['name_brand'] }}’s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us."/>
 	<meta property="og:site_name" content=""/>
 	<meta name="twitter:card" content="summary"/>
 	<meta name="twitter:site" content=""/>
-	<meta name="twitter:title" content=" Exam Preparation Site – {{ r_data['name_brand'] }}"/>
 	<meta name="twitter:description" content=" {{ r_data['name_brand'] }}’s Test Series have a great number of tests for you to attempt and polish your preparation. Prepare for your exams with us."/>
 	<meta name="twitter:image:src" content=""/>
 	{% end %}

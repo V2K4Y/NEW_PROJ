@@ -402,11 +402,6 @@
                             if (data.ft_homepage_exam_vertical_data) {
                                 $scope.ft_homepage_exam_vertical_data = data.ft_homepage_exam_vertical_data;
                             }
-                            if (data['homepage_title'] && data['homepage_title'] != '' && data['homepage_title'].toLowerCase() != 'homepage') {
-                                $('#og_title').attr('content', data['homepage_title']);
-                            } else {
-                                $('#og_title').attr('content', data['name_brand']);
-                            }
                         }
                         resolve(1);
                     },

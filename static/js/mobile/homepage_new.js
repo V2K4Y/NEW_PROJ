@@ -379,11 +379,6 @@
                             if (data.ft_show_news_and_current_affairs) {
                                 $scope.ft_show_news_and_current_affairs = data.ft_show_news_and_current_affairs;
                             }
-                            if (data['homepage_title'] && data['homepage_title'] != '' && data['homepage_title'].toLowerCase() != 'homepage'){
-                                $('#og_title').attr('content', data['homepage_title']);
-                            } else {
-                                $('#og_title').attr('content', data['name_brand']);
-                            }
                         }
                         resolve(1);
                     },
