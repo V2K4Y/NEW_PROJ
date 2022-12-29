@@ -10945,10 +10945,11 @@ class LiveClasses(BaseHandler):
                 q = '''
                     SELECT SCAD.attendee_user_id, SLC.is_free 
                     FROM eg_zoom_scheduled_live_classes AS SLC
+                    INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                     LEFT JOIN eg_zoom_scheduled_class_attendee_data AS SCAD ON SCAD.zoom_schedule_id = SLC.ID
-                    WHERE SLC.ID = $1;
+                    WHERE SLC.ID = $1 AND LCC.origin_wl_id = $2;
                     '''
-                db_result_schedule_class_data = await connection.fetchrow(q, live_class_schedule_id)
+                db_result_schedule_class_data = await connection.fetchrow(q, live_class_schedule_id, self.eg_hosttable_prefix)
                 if not db_result_schedule_class_data:
                     return self.write_api_response('', False, "Invalid Schedule!")
                 if db_result_schedule_class_data['is_free'] and db_result_schedule_class_data['attendee_user_id'] is not None:
