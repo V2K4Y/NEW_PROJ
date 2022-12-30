@@ -6102,8 +6102,8 @@ class ajaxCurrentAffairs(BaseHandler):
                     q = '''
                         INSERT INTO eg_current_affairs(title_1, title_2, content_1, content_2, target_date, origin_wl_id)
                         VALUES($1, $2, $3, $4, $5, $6)
-                        ON CONFLICT(target_date) DO UPDATE
-                        SET title_1 = $1, title_2 = $2, content_1 = $3, content_2 = $4, target_date = $5, origin_wl_id = $6;
+                        ON CONFLICT(origin_wl_id, target_date) DO UPDATE
+                        SET title_1 = $1, title_2 = $2, content_1 = $3, content_2 = $4;
                         '''
                     await connection.execute(q, content["1"]['title'], content["2"]['title'], escape.json_encode(content["1"]['desc']), escape.json_encode(content["2"]['desc']), target_date, self.eg_hosttable_prefix)
 
