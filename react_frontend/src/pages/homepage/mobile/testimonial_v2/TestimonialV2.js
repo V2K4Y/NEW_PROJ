@@ -108,34 +108,44 @@ class TestimonialV2 extends Component {
     render() {
         return (
             <div id="customers" className="row">
-                <div className="col-12" style={{ paddingLeft: '0px', paddingRight: '0px' }}>
-                    <p className="testimonial_v2_heading">
-                        <span style={{ color: "#000000" }}>Here's What</span>
-                        <span style={{ color: "#F0512C" }}>  Our Customers Say</span>
-                    </p>
+                <div className="col-12">
+                    <div className="row">
+                        <p className="col-12 testimonial_v2_heading">
+                            <span style={{ color: "#000000" }}>Here's What</span>
+                            <span style={{ color: "#F0512C" }}>  Our Customers Say</span>
+                        </p>
+                    </div>
                     <div className="row">
                         {this.TESTIMONIAL_V2_DESCRIPTION.map((testimonial_v2_desc, i) => {
                             return (
-                                <div className="col-6" key={i} style={{ paddingBottom: '2%' }}>
-                                    <Card className="tst_v2_card">
-                                        <div className="tst_v2_card_img_container"><img className="tst_v2_card_img" loading="lazy" alt="testimonial_v2" src={testimonial_v2_desc.img}></img></div>
-                                        <div className="tst_v2_card_content_text_1">{testimonial_v2_desc.text_1}</div>
-                                        <div className="tst_v2_card_content_text_2">{testimonial_v2_desc.text_2}</div>
-                                    </Card>
-                                </div>
+                                <>
+                                    {/* .gx-* classes can be used to control the horizontal gutter widths. The .container or .container-fluid parent may need to be adjusted if larger gutters are used too to avoid unwanted overflow.*/}
+                                    <div className="col-6 gx-0" key={i} style={{ paddingBottom: '2%' }}>
+                                        <Card className="tst_v2_card">
+                                            <div className="tst_v2_card_img_container"><img className="tst_v2_card_img" loading="lazy" alt="testimonial_v2" src={testimonial_v2_desc.img}></img></div>
+                                            <div className="tst_v2_card_content_text_1">{testimonial_v2_desc.text_1}</div>
+                                            <div className="tst_v2_card_content_text_2">{testimonial_v2_desc.text_2}</div>
+                                        </Card>
+                                    </div>
+                                </>
                             );
                         })}
                     </div>
-                    <Carousel indicators={false} interval={3000} ref={this.ref_carousal} style={this.state.carousel_height ? { height: `${this.state.carousel_height}px` } : null}>
-                        {this.SCROLLER_TESTIMONIAL_V2.map((scroller_testimonial_v2) => {
-                            return (
-                                <Carousel.Item>
-                                    <img className="w-100 scroller_testimonial_v2_img" src={scroller_testimonial_v2.image} alt="testimonial_img" />
-                                    <p className='scroller_testimonial_v2_text'>{scroller_testimonial_v2.content}</p>
-                                </Carousel.Item>
-                            );
-                        })}
-                    </Carousel>
+                    <div className="row">
+                        {/*.gx-* classes can be used to control the horizontal gutter widths. The .container or .container-fluid parent may need to be adjusted if larger gutters are used too to avoid unwanted overflow.*/}
+                        <div className='col-12 gx-0'>
+                            <Carousel indicators={false} interval={3000} ref={this.ref_carousal} style={this.state.carousel_height ? { height: `${this.state.carousel_height}px` } : null}>
+                                {this.SCROLLER_TESTIMONIAL_V2.map((scroller_testimonial_v2) => {
+                                    return (
+                                        <Carousel.Item>
+                                            <img className="w-100 scroller_testimonial_v2_img" src={scroller_testimonial_v2.image} alt="testimonial_img" />
+                                            <p className='scroller_testimonial_v2_text'>{scroller_testimonial_v2.content}</p>
+                                        </Carousel.Item>
+                                    );
+                                })}
+                            </Carousel>
+                        </div>
+                    </div>
                 </div>
             </div>
         )
