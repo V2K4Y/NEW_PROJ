@@ -1847,7 +1847,8 @@ class UpdateAjaxL5(BaseHandler):
                 FROM eg_tests AS L5
                 LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
                 INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
-                WHERE L5.section_id = $1 AND ETM.origin_wl_id = ANY($2::INT[]) %s;
+                WHERE L5.section_id = $1 AND ETM.origin_wl_id = ANY($2::INT[]) %s
+                ORDER BY ETM.popularity;
                 ''' % (self.eg_hosttable_prefix, mod_optional_q)
             db_result_l5_data = await connection.fetch(q, L4_id, allowed_origin_ids)
             self.settings['log'].info(" ## DB_CALL: Admin Page UpdateL2 ajax.")
