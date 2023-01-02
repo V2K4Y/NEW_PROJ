@@ -22,6 +22,7 @@
 <script>
     window.onload = createLiveClassPlayer;
     let player = null;
+    const seek_time = 10;
 
     function createLiveClassPlayer() {
         const digest = JSON.parse(atob(new URLSearchParams(window.location.search).get('digest')));
@@ -57,6 +58,7 @@
 
                 • "pip" is also removed because it wouldn't make sense when opened in android web-view.
             */
+            'fullscreen': false,    // When implementing double tap to seek backward/forward, this property is added to prevent the default behavior of Plyr library which enters and exits full screen mode on double click.
             'controls': ['play-large', 'play', 'progress', 'current-time', 'mute', 'volume', 'captions', 'settings', 'airplay']
         });
         player.on('ready', event => {
@@ -65,6 +67,18 @@
             document.getElementsByClassName("plyr__video-wrapper")[0].style.height = `${window.innerHeight}px`;
             if (digest.start_time !== 0) {
                 player.forward(digest.start_time);
+            }
+        });
+        let video_element = document.getElementsByClassName('plyr__video-wrapper')[0];
+        video_element.addEventListener('dblclick', event => {
+            // Calculate the position of the double click relative to the player element
+            const bounding_client_rect = video_element.getBoundingClientRect();
+            const x_coordinates = event.clientX - bounding_client_rect.left;
+            // Seek 10 seconds forward if the double click was on the right half of the player, otherwise seek 10 seconds backward
+            if (x_coordinates > bounding_client_rect.width / 2) {
+                player.forward(seek_time);     // Seek 10 seconds forward.
+            } else {
+                player.rewind(seek_time);      // Seek 10 seconds backward
             }
         });
     }
