@@ -1,3 +1,4 @@
+import GibbonLine from './GibbonLine';
 import './ScrollerSolutionV2.css'
 
 function importAll(r) {
@@ -22,10 +23,22 @@ const ScrollerSolutionV2 = (props) => {
     return (
         <div id="solution" className="row mobile_banner_2">
             <div className="col-12">
-                <p className="heading1_v2"><span style={{ color: "#F0512C" }}>Gibbon’s</span> <span style={{ color: "#000000" }}>Plug {'&'} Play Solution</span></p>
-                <div className="scroller_v2_app">
-                    <ul className="hs_v2 full no-scrollbar_v2">
-                        {SCROLLER_SOLUTION_FLAGS.map((scroller_solution,i) => {
+                <div className='row  pos-relative'>
+                    {/* We add circle div for adding the background color effect to this component*/}
+                    <div className='col-12 circle'></div>
+                </div>
+                <div className='row'>
+                    <div className="col-12 heading1_v2">
+                        <p style={{ color: "#F0512C" }}>Gibbon’s <span style={{ color: "#000000", marginBottom: '20px' }}>Plug {'&'} Play Solution</span>
+                            <div style={{ marginTop: '2%' }}>
+                                <GibbonLine />
+                            </div>
+                        </p>
+                    </div>
+                </div>
+                <div className="row scroller_v2_app">
+                    <ul className="col-12 gx-0 hs_v2 full no-scrollbar_v2">
+                        {SCROLLER_SOLUTION_FLAGS.map((scroller_solution, i) => {
                             return (
                                 <li className="item_v2" key={i}>
                                     <div className='image_container_v2'>
@@ -46,8 +59,8 @@ const ScrollerSolutionV2 = (props) => {
 ScrollerSolutionV2.defaultProps = {
     heading_6: "Go LIVE in Just 30 Minutes!",
     content_6: "Be ready with your marketing collateral as going LIVE with Gibbon only takes 30 minutes.",
-    content_1: "Get Ready-made content for 1400+ exams with robust technology & dedicated support.",
-    content_3: "Conduct tests like Scholarships, All-India Tests, and others using our LIVE Proctoring feature.",
+    content_1: "Get Ready-made content from Kindergarten to higher education & beyond with robust technology & dedicated support.",
+    content_3: "Conduct tests like Scholarships, All-India Tests, and others; through our LIVE Proctoring feature which ensures transparency.",
     content_5: "Upload your content in advance or Go LIVE and sell it at your own marked price.",
     image_6: "scroller_v2_8.png",
 }
