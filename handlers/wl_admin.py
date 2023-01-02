@@ -4731,6 +4731,26 @@ class ExamReordering(BaseHandler):
 
             return self.write_api_response(1)
 
+        elif data['choosen_order_level'] in [5]:
+            async with self.settings['pool'].acquire() as connection:
+                for tests_meta_data in data['hidden_exam_ids_order']:
+                    tests_meta_data.append(self.eg_hosttable_prefix)
+                
+                async with connection.transaction():
+                    q = "UPDATE eg_test_meta SET popularity = $2 WHERE ID = $1 AND origin_wl_id = $3;"
+                    await connection.executemany(q, data['hidden_exam_ids_order'])
+
+                    if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                        q = "SELECT exam_id FROM eg_sections WHERE ID = $1;"
+                        examid = await connection.fetchval(q, data['exam_id'])  
+                        q = '''
+                            INSERT INTO eg_tracking_exams_reordering(user_id, exam_id, section_id, level)
+                            VALUES ($1, $2, $3, $4);
+                            '''
+                        await connection.execute(q, self.current_user, examid, data['exam_id'], data['choosen_order_level'])
+
+            return self.write_api_response(1)
+
 
 class SEO_L2PageTitleExamname(BaseHandler):
     @userLevel7
