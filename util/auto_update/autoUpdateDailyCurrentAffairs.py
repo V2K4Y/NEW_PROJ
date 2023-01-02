@@ -59,7 +59,7 @@ async def currentAffairScrapper(pool):
             ul_tag.wrap(soup.new_tag("p"))
 
         content_html = soup('p')
-        content_html = content_html[4:-5]        # Deleting extra data with html
+        content_html = content_html[4:-8]        # Deleting extra data with html
         for html_data in content_html:
             for img_tag in html_data("img"):
                 img_tag.decompose()
