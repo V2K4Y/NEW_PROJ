@@ -82,6 +82,8 @@ async def main():
         async with connection.transaction():
             q = "UPDATE eg_book_details SET flipkart_pod_status = $1 WHERE isbn = $2;"
             await connection.executemany(q, db_update_data)
+            q = "UPDATE eg_book_details SET flipkart_pod_status = NULL WHERE isbn IS NULL;"
+            await connection.execute(q)
     print('>> Data Updated!')
 
 
