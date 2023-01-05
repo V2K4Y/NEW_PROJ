@@ -900,7 +900,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         # ugcnettbr.talentblazer.in
         710 : {
             'allow_only_owned_packs': False,
-            'exclude_packages': [1004, 3807, 1018],     # Client doesn't want 90 and 180 days packages
+            'exclude_packages': [3807],     # Client doesn't want 180 days packages
             'package_owned_ranges': [
                 # Client need packages with the validity of 30, 90 and 180 days
                 [12357, 12359],
