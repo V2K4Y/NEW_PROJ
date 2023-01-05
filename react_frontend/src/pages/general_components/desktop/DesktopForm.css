@@ -51,13 +51,6 @@
     box-shadow: none !important;
 }
 
-.desktop_selectMenu[type=tel]:focus {
-    outline: 0;
-    font-size: 0.9em;
-    border-color: transparent transparent #F0512C transparent !important;
-    box-shadow: none !important;
-}
-
 .selectmenu_option {
     border-radius: 1px !important;
     width: 100% !important;

@@ -3,6 +3,7 @@ import Form from 'react-bootstrap/Form';
 import $ from 'jquery';
 import { useNavigate } from 'react-router-dom';
 import './DesktopForm.css';
+import EGPhoneInput from '../common/eg_phone_input/EGPhoneInput';
 
 const url_all_params = new URLSearchParams(window.location.search);
 const path_name = window.location.pathname
@@ -29,7 +30,7 @@ let url_param = {
 }
 class DesktopFormClass extends Component {
     constructor(props) {
-        super(props)
+        super(props);
         this.state = {
             form: {
                 FirstName: "",
@@ -56,7 +57,7 @@ class DesktopFormClass extends Component {
             disabled: false,
         }
     }
-
+    
     handleSubmit = (event) => {
         event.preventDefault();
         //Disable button
@@ -71,8 +72,7 @@ class DesktopFormClass extends Component {
         $.post(url, data).done((response) => {
             if (response.status) {
                 navigate('/submitted');
-            }
-            else {
+            } else {
                 alert(response.msg);
                 this.setState({ disabled: false });
             }
@@ -107,7 +107,7 @@ class DesktopFormClass extends Component {
                             </Form.Group>
                             <Form.Group className="mb-2" controlId="formBasicMobile">
                                 <Form.Label className="form_label" >Mobile<span className="text_red">*</span></Form.Label>
-                                <Form.Control className="desktop_selectMenu" name='Mobile' onChange={this.handleInputChange} type="tel" maxLength="10" required />
+                                <EGPhoneInput name={'Mobile'} parentChangeHandler={(event) => { this.handleInputChange(event); }}/>
                             </Form.Group>
                             <Form.Group style={{ display: path_name === '/school' ? 'none' : 'block' }}>
                                 <Form.Group className="mb-2" controlId="formBasicproffesion">
@@ -132,7 +132,7 @@ class DesktopFormClass extends Component {
                             <Form.Group className="mb-2" controlId="formBasicproffesion">
                                 <Form.Label>
                                     <span className="form_label" style={{ display: path_name === '/school' ? 'none' : 'block', paddingTop: "23%" }}>I am<span className="text_red">*</span></span>
-                                    <span className="form_label" style={{ display: path_name === '/school' ? 'block' : 'none'}}>Role in the School<span className="text_red">*</span></span>
+                                    <span className="form_label" style={{ display: path_name === '/school' ? 'block' : 'none' }}>Role in the School<span className="text_red">*</span></span>
                                 </Form.Label><br />
                                 <Form.Select name={jobtitle_select_name} className="desktop_selectMenu empty_selected" type="select" required onChange={this.handleInputChange} >
                                     {jobtitle_select_options.map(jobtitle_select => <option className="selectmenu_option" value={jobtitle_select}>{jobtitle_select}</option>)}
