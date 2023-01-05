@@ -59,6 +59,8 @@
 		$scope.resend_otp_time = 60;
 		$scope.default_currency_symbol = '₹';
 		$scope.vernacularStaticTextContent = null;
+		$scope.paypal_script_loaded = false;
+		$scope.paypal_order_id = null;
 		$scope.shippingDetails = {
 			name: "",
 			email: "",
@@ -120,6 +122,10 @@
 				$scope.get_user_data();
 			}
 			getAllStates();	
+			// Add event listener for paypal script ready
+			$('body').on('paypal_script_ready', function (event) {
+				$scope.createPaypalButton();
+			});
 		};
 		const urlParams = new URLSearchParams(window.location.search);
 		const exam_id = urlParams.get('id');
@@ -188,7 +194,7 @@
 			$http({method:'GET', url: url, headers:{'Content-Type':'application/json'}, params: query_parameters}).then(function(response) {
 				if (response.data.status) {
 					if($scope.is_v2_url) {
-						const { package_ts, book_details, package_pi, live_class_course_details, video_course_details, ebook_course_details, erpsf_package, payment_gateway_data, paypal_cred } = response.data.result.data;
+						const { package_ts, book_details, package_pi, live_class_course_details, video_course_details, ebook_course_details, erpsf_package, payment_gateway_data } = response.data.result.data;
 						$scope.package.ts_package = package_ts;
 						$scope.package.book_package = book_details;
 						$scope.package.pi_package = package_pi;
@@ -197,7 +203,6 @@
 						$scope.package.lcco_package = live_class_course_details;
 						$scope.package.erpsf_package = erpsf_package;
 						$scope.payment_gateway_data = payment_gateway_data;
-						$scope.paypal_cred = paypal_cred;
 						let isPackAvailable = function(pack) {
 							if(pack === undefined || pack === '' || pack === null || pack.length === 0) {
 								return false;
@@ -242,13 +247,6 @@
 					} else {
 						$scope.package.ts_package = response.data.result.data;
 						ts_pack_price =  response.data.result.data[2];
-						$scope.paypal_cred =  response.data.result.data[8];
-					}
-					if ($scope.paypal_cred) {
-						let paypal_script = `https://www.paypal.com/sdk/js?client-id=${$scope.paypal_cred.client_id}&components=buttons&currency=${$scope.paypal_cred.paypal_currency}`;
-						let script = document.createElement('script');
-						script.setAttribute('src', paypal_script);
-						document.head.appendChild(script);
 					}
 					if ($('#wl_client_id').val() == 1) $scope.get_product_category_details();
 					$rootScope.root_user_data = response.data.result.user;
@@ -651,6 +649,21 @@
 			});
 		};
 
+		$scope.createPaypalButton = function() {
+			paypal.Buttons({
+				style: {
+					layout: 'vertical',
+					shape:  'pill',
+					label:  'buynow',
+					height : 45
+				},
+				createOrder: paypalCreateOrder,
+				onApprove: paypalDoPayment
+			}).render('#paypal-button-container');
+			$(`#paypl_modal`).modal({backdrop: 'static', keyboard: false});
+			$scope.paypal_order_id = $scope.paypal_order_id;
+		}
+
 		$scope.send_paypal = function () {
 			$('#paypal-button-container').html('');
 			let gateway_type = 'paypl';
@@ -673,19 +686,16 @@
 			$http(req).then(function(response) {
 				$("#signupLoadingPayment").hide();
 				let payment_data = response.data;
-				if (payment_data.status) {
-					paypal.Buttons({
-						style: {
-							layout: 'vertical',
-							shape:  'pill',
-							label:  'buynow',
-							height : 45
-						},
-						createOrder: paypalCreateOrder,
-						onApprove: paypalDoPayment
-					}).render('#paypal-button-container');
-					$(`#paypl_modal`).modal({backdrop: 'static', keyboard: false});
-					$scope.paypal_order_id = payment_data.result.data.orderId;
+				if (payment_data.status && !$scope.paypal_script_loaded) {
+					let paypal_script = `https://www.paypal.com/sdk/js?client-id=${payment_data.result.data.client_id}&components=buttons&currency=${payment_data.result.data.currency_code}`;
+					let script = document.createElement('script');
+					script.setAttribute('src', paypal_script);
+					script.onload = () => { 
+						$('body').trigger('paypal_script_ready');
+						$scope.paypal_script_loaded = true;
+						$scope.paypal_order_id = payment_data.result.data.orderId;
+					}
+					document.head.appendChild(script);
 				} else {
 					console.log('Something went wrong! Please try again later!');
 				}

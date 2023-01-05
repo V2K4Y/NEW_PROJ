@@ -4701,20 +4701,11 @@ class PackageDetailsAjax(BaseHandler):
             'pg_no_paytm': 'paytm',
             'ft_custom_paypal_json': 'paypal'
         }
-        payment_gateway_data, paypal_cred = dict(), dict()
+        payment_gateway_data = dict()
         async with self.settings['pool'].acquire() as connection:
             # Get active payment gateway info and internation currency support status
-            q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_features WHERE meta_key=ANY($1::TEXT[]) AND client_id=$2;"
-            db_result_payment_gateway_data = await connection.fetch(q, ['ft_allow_international_currency', *payment_gateway_metas.keys()], self.eg_hosttable_prefix)
-            payment_gateway_data = {row['meta_key'] : row['meta_value'] for row in db_result_payment_gateway_data}
-            if 'ft_custom_paypal_json' in payment_gateway_data:
-                custom_paypal_json = escape.json_decode(payment_gateway_data['ft_custom_paypal_json'])
-                paypal_cred['client_id'] = custom_paypal_json['client_id']
-                if 'ft_allow_international_currency' in payment_gateway_data:
-                    currency_supported = await getCurrencyDetailsByCurrencyId(connection, payment_gateway_data['ft_allow_international_currency'])
-                    paypal_cred['paypal_currency'] = currency_supported['code']
-                else:
-                    paypal_cred['paypal_currency'] = None
+            q = "SELECT ARRAY_AGG(meta_key) FROM eg_whitelabel_client_features WHERE meta_key=ANY($1::TEXT[]) AND client_id=$2;"
+            payment_gateway_data = await connection.fetchval(q, ['ft_allow_international_currency', *payment_gateway_metas.keys()], self.eg_hosttable_prefix)
 
             # Get payu payment gateway active info
             q = "SELECT payu_exclusive FROM eg_whitelabel_clients WHERE ID = $1;"
@@ -4852,7 +4843,7 @@ class PackageDetailsAjax(BaseHandler):
         payment_gateway_status['payu'] = payu_active_status
 
         if version == '1':
-            response_ds = [db_result_package_ts['pack_name'], db_result_package_ts['description'], db_result_package_ts['pack_curr_price'], db_result_package_ts['pack_orig_price'], db_result_package_ts['validity'], ts_pack_id, payment_gateway_status, db_result_package_ts['package_active'], paypal_cred]
+            response_ds = [db_result_package_ts['pack_name'], db_result_package_ts['description'], db_result_package_ts['pack_curr_price'], db_result_package_ts['pack_orig_price'], db_result_package_ts['validity'], ts_pack_id, payment_gateway_status, db_result_package_ts['package_active']]
 
         elif version == '2':
             response_ds = dict()
@@ -4937,7 +4928,6 @@ class PackageDetailsAjax(BaseHandler):
 
             response_ds['final_package_name'] = ' + '.join(final_package_name_parts)
             response_ds['payment_gateway_data'] = payment_gateway_status
-            response_ds['paypal_cred'] = paypal_cred
 
         self.write_api_response(response_ds)
 
@@ -5890,6 +5880,7 @@ async def payPalPrePayment(self, txnid, final_package_name, final_amount, user):
         return None
     PAYPAL_CLIENT = os.getenv('PAYPAL_CLIENT')
     PAYPAL_SECRET = os.getenv('PAYPAL_SECRET')
+    currency_code = None
     
     async with self.settings['pool'].acquire() as connection:
         paypal_keys = ['ft_custom_paypal_json', 'ft_allow_international_currency']
@@ -5969,7 +5960,12 @@ async def payPalPrePayment(self, txnid, final_package_name, final_amount, user):
             order = await session.post(os.getenv('PAYPAL_ORDER_API'), data=escape.json_encode(order_data), headers=headers)
         if order.status == 200:
             order_response = await order.json()
-            self.write_api_response({'orderId':order_response['id']})
+            respons_ds = {
+                'client_id': PAYPAL_CLIENT,
+                'currency_code': currency_code,
+                'orderId': order_response['id']
+            }
+            self.write_api_response(respons_ds)
             return order_response['id']
         else:
                 return None
