@@ -47,7 +47,8 @@
 			"enabled_acadole": $scope.hostName === "acadole.com",
 			"enabled_thegenius": $scope.hostName === "thegenius.co.in",
 			"enabled_skillio": $scope.hostName === "skillio.online",
-			"enable_shikshaprapti": $scope.hostName === "shikshaprapti.com"
+			"enable_shikshaprapti": $scope.hostName === "shikshaprapti.com",
+			"enable_assamtest": $scope.hostName === "test.assamtest.in"
 		}	
 		
         $scope.hide_text = ["app.onlinepcmb.com", "testseries.iitianschoice.com", "testseries.gameacademy.in"].includes($scope.hostName);
@@ -587,7 +588,7 @@
 					$scope.signup_ = 0;
 				});
 			} else {
-				if ($scope.email != '' && $scope.email != undefined && !$scope.client_configurations.enable_testseries_collegedunia && !$scope.client_configurations.enabled_pathprism && !$scope.client_configurations.enabled_examgoogle && !$scope.client_configurations.enabled_pariksharthi && !$scope.client_configurations.enable_shikshaprapti) {
+				if ($scope.email != '' && $scope.email != undefined && !$scope.client_configurations.enable_testseries_collegedunia && !$scope.client_configurations.enabled_pathprism && !$scope.client_configurations.enabled_examgoogle && !$scope.client_configurations.enabled_pariksharthi && !$scope.client_configurations.enable_shikshaprapti && !$scope.client_configurations.enable_assamtest) {
 					$scope.signupVerifyEmail().then(function () {
 						$scope.signup_ = 0;
 					});
