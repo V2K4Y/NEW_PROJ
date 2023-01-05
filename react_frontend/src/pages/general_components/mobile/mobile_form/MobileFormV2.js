@@ -4,6 +4,7 @@ import Button from 'react-bootstrap/Button'
 import $ from 'jquery'
 import { useNavigate } from 'react-router-dom'
 import './MobileFormV2.css'
+import EGPhoneInput from '../../common/eg_phone_input/EGPhoneInput'
 
 const path_name = window.location.pathname
 const url_all_params = new URLSearchParams(window.location.search);
@@ -30,7 +31,7 @@ let url_param = {
 
 class MobileFormClassV2 extends Component {
     constructor(props) {
-        super(props)
+        super(props);
         this.state = {
             form: {
                 FirstName: '',
@@ -55,7 +56,7 @@ class MobileFormClassV2 extends Component {
                 utm_campaign: url_param.utm_campaign
             },
             disabled: false,
-        }
+        };
     }
 
     handleSubmit = (event) => {
@@ -109,7 +110,7 @@ class MobileFormClassV2 extends Component {
                     </Form.Group>
                     <Form.Group className="mb-3">
                         <Form.Label className="form_label_v2" >Mobile<span className="text-red_v2">*</span></Form.Label>
-                        <Form.Control className="select_menu_v2" name='Mobile' onChange={this.handleInputChange} type="tel" maxLength="10" minLength="10" required />
+                        <EGPhoneInput name={'Mobile'} parentChangeHandler={(event) => { this.handleInputChange(event); }} />
                     </Form.Group>
                     <Form.Group className="mb-3">
                         <Form.Label className="form_label_v2" >
@@ -179,5 +180,3 @@ const MobileFormV2 = (props) => {
     return <MobileFormClassV2 {...props} navigate={navigate} />
 };
 export default MobileFormV2;
-
-

@@ -13,6 +13,9 @@ let DROPBOX_VARS = {
     'upload_directory': null
 }
 let SCREEN_AWAKE = null;
+let SYSTEM_AUDIO_NODE = null;
+let MIC_AUDIO_NODE = null;
+let AUDIO_DESTINATION_NODE = null;
 
 async function init() {
     SCREEN_AWAKE = await navigator.wakeLock.request('screen');
@@ -86,19 +89,29 @@ async function init() {
             if (EG_MEDIA_STREAMS.media_stream !== null) {
                 EG_MEDIA_STREAMS.media_stream.getAudioTracks().forEach(function(track) {
                     track.enabled = false;
-                });
+                }); 
             }
         }  else if (e.data.if_action == 'unmute_audio') {
             if (EG_MEDIA_STREAMS.media_stream !== null) {
                 EG_MEDIA_STREAMS.media_stream.getAudioTracks().forEach(function(track) {
-                    track.enabled = track.label.toLowerCase() !== "system audio";
+                    track.enabled = true;
                 });
             }
-        }  else if (e.data.if_action == 'leave_computer_audio') {
+        }  else if (e.data.if_action == 'join_system_audio') {
             if (EG_MEDIA_STREAMS.media_stream !== null) {
+                // When join system audio, disconnect to mic audio node connect to system audio node.
+                MIC_AUDIO_NODE.disconnect();
+                SYSTEM_AUDIO_NODE.connect(AUDIO_DESTINATION_NODE);
+                // Enabling audio tracks here because mute audio is always triggred before joining system audion which disables audio tracks.
                 EG_MEDIA_STREAMS.media_stream.getAudioTracks().forEach(function(track) {
-                    track.enabled = track.label.toLowerCase() === "system audio";
+                    track.enabled = true;
                 });
+            }
+        }  else if (e.data.if_action == 'leave_system_audio') {
+            if (EG_MEDIA_STREAMS.media_stream !== null) {
+                // When leave system audio, disconnect to system audio node connect to mic audio node.
+                SYSTEM_AUDIO_NODE.disconnect();
+                MIC_AUDIO_NODE.connect(AUDIO_DESTINATION_NODE);
             }
         }
     }, false);
@@ -137,17 +150,29 @@ function updatePageTitle() {
 
 async function egRecordingStart(recording_type) {
     async function getRecordingStream(recording_type){
-        try {
-            if (recording_type === 1){
-                let voice_stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                let tracks = [...window[0].eg_media_stream.getTracks(), ...voice_stream.getAudioTracks()]
-                return new MediaStream(tracks);
-            } else {
-                return navigator.mediaDevices.getUserMedia({ audio: true, video: true })
-            }
-        } catch(err) {
-                alert("This meeting is not being recorded.\nPlease allow mic and camera permissions and then, to apply updated settings, reload this page for recording to start!");
+        if (recording_type === 1){
+            let voice_stream = await navigator.mediaDevices.getUserMedia({ audio: true }).catch((err) => {
+                alert("This meeting is not being recorded.\nPlease allow mic permissions and then, to apply updated settings, reload this page for recording to start!");
                 return;
+            });
+            // Using audio context here, since we have to handle system audio and mic audio both.
+            const audio_context = new AudioContext();
+            MIC_AUDIO_NODE = audio_context.createMediaStreamSource(voice_stream);
+            AUDIO_DESTINATION_NODE = audio_context.createMediaStreamDestination();
+            if (window[0].eg_media_stream.getAudioTracks()[0]) {
+                // If sharing system audio, connect system audio source node to audio destination node, else connect mic audio source node to audio destination node.
+                SYSTEM_AUDIO_NODE = audio_context.createMediaStreamSource(window[0].eg_media_stream);
+                SYSTEM_AUDIO_NODE.connect(AUDIO_DESTINATION_NODE);
+            } else {
+                MIC_AUDIO_NODE.connect(AUDIO_DESTINATION_NODE);                    
+            }
+            let tracks = [...window[0].eg_media_stream.getVideoTracks(), ...AUDIO_DESTINATION_NODE.stream.getAudioTracks()]
+            return new MediaStream(tracks);
+        } else {
+            return navigator.mediaDevices.getUserMedia({ audio: true, video: true }).catch((err) => {
+                alert("This meeting is not being recorded.\nPlease allow camera and mic permissions and then, to apply updated settings, reload this page for recording to start!");
+                return;
+            });
         }
     }
 

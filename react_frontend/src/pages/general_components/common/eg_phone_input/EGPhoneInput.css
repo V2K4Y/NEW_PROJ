@@ -1,0 +1,19 @@
+ .flag-dropdown {
+    font-size: 0.9em;
+    border: none !important;
+    background:transparent
+}
+
+.react-tel-input {
+    outline: 0;
+    background-color: transparent !important;
+    border-color: transparent transparent #F0512C transparent !important;
+    border-bottom: 3px solid #F0512C !important;
+    border-radius: 3px; 
+    font-size: 0.9em;
+}
+
+.react-tel-input input[type="tel"] {
+    padding-left: 38px;
+    font-size: 0.9em !important;
+}

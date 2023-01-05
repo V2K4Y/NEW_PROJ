@@ -39,6 +39,10 @@
         {% else %}
         <link rel="manifest" href="/whitelabel-manifest.json">
         {% end %}
+        {% if r_data.get('id') == 886 %}
+        <meta name="robots" content="noindex,nofollow"/>
+        <meta name="googlebot" content="noindex,nofollow"/>
+        {% end %}
         <!-- twitter meta end -->
         <link defer rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto|Roboto Slab|PT+Sans:700|Montserrat&display=swap" media="print" onload="this.media='all'">
         <link defer rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">

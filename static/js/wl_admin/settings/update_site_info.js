@@ -67,6 +67,14 @@ function hideUnhideDynamicName() {
     }
 }
 
+function validateContactNumber(event) {
+    let key = event.keyCode;
+    if (!(key == 43 || key == 45 || (key > 47 && key < 58))) {     // Allow only digits and specific characters ('+' and '-')
+        event.preventDefault();
+        return false;
+    }
+}
+
 function sendCompanyDetails() {
     let header_logo_redirect_url = $('#header_logo_redirect_url').val();
     if (header_logo_redirect_url !='' && !isUrlValid(header_logo_redirect_url)){

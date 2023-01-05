@@ -4731,6 +4731,26 @@ class ExamReordering(BaseHandler):
 
             return self.write_api_response(1)
 
+        elif data['choosen_order_level'] in [5]:
+            async with self.settings['pool'].acquire() as connection:
+                for tests_meta_data in data['hidden_exam_ids_order']:
+                    tests_meta_data.append(self.eg_hosttable_prefix)
+                
+                async with connection.transaction():
+                    q = "UPDATE eg_test_meta SET popularity = $2 WHERE ID = $1 AND origin_wl_id = $3;"
+                    await connection.executemany(q, data['hidden_exam_ids_order'])
+
+                    if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                        q = "SELECT exam_id FROM eg_sections WHERE ID = $1;"
+                        examid = await connection.fetchval(q, data['exam_id'])  
+                        q = '''
+                            INSERT INTO eg_tracking_exams_reordering(user_id, exam_id, section_id, level)
+                            VALUES ($1, $2, $3, $4);
+                            '''
+                        await connection.execute(q, self.current_user, examid, data['exam_id'], data['choosen_order_level'])
+
+            return self.write_api_response(1)
+
 
 class SEO_L2PageTitleExamname(BaseHandler):
     @userLevel7
@@ -6102,8 +6122,8 @@ class ajaxCurrentAffairs(BaseHandler):
                     q = '''
                         INSERT INTO eg_current_affairs(title_1, title_2, content_1, content_2, target_date, origin_wl_id)
                         VALUES($1, $2, $3, $4, $5, $6)
-                        ON CONFLICT(target_date) DO UPDATE
-                        SET title_1 = $1, title_2 = $2, content_1 = $3, content_2 = $4, target_date = $5, origin_wl_id = $6;
+                        ON CONFLICT(origin_wl_id, target_date) DO UPDATE
+                        SET title_1 = $1, title_2 = $2, content_1 = $3, content_2 = $4;
                         '''
                     await connection.execute(q, content["1"]['title'], content["2"]['title'], escape.json_encode(content["1"]['desc']), escape.json_encode(content["2"]['desc']), target_date, self.eg_hosttable_prefix)
 
@@ -7922,7 +7942,7 @@ class ajaxPackages(BaseHandler):
                         _['pack_orig_price'],
                         _['pack_curr_price'],
                         # For some client's having special agreements, we are allowing minimum price to be 10
-                        10 if self.eg_hosttable_prefix in [405, 438, 454, 490, 505, 556, 586, 627, 637, 638, 672, 709, 725, 812, 851, 974, 1027, 1110, 1146, 1316, 1622] else _['min_curr_price'],
+                        10 if self.eg_hosttable_prefix in [405, 438, 454, 490, 504, 505, 556, 586, 627, 637, 638, 672, 709, 725, 812, 851, 974, 1027, 1110, 1146, 1316, 1622] else _['min_curr_price'],
                         _['l5_nonfree_tests_allowed'
                     ]
                 ] for _ in res]
@@ -8542,7 +8562,7 @@ class PaymentAnalytics(BaseHandler):
         # CASE: Package Name
         if package_name:
             package_name = '%' + package_name + '%'
-            q ='EEP.pack_name ILIKE $%s' % str(len(optional_q) + 1)
+            q = '(EEP.pack_name ILIKE $%s OR VC.course_name ILIKE $%s OR EBC.course_name ILIKE $%s OR LCC.course_name ILIKE $%s OR EBD.book_title ILIKE $%s OR L2.exam_name ILIKE $%s)' % (str(len(optional_q) + 1), str(len(optional_q) + 1), str(len(optional_q) + 1), str(len(optional_q) + 1), str(len(optional_q) + 1), str(len(optional_q) + 1))
             optional_q.append(q); optional_q_args.append(package_name)
         # CASE: Coupon Code
         if coupon_code:
@@ -8583,6 +8603,12 @@ class PaymentAnalytics(BaseHandler):
                     INNER JOIN eg_xda_devices AS XDA ON XDA.ID=PT.xda_device_id
                     LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=PT.android_app_package_version_id
                     LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
+                    LEFT JOIN eg_video_courses AS VC ON VC.ID = PT.video_course_id
+                    LEFT JOIN eg_ebook_courses AS EBC ON EBC.ID = PT.ebook_course_id
+                    LEFT JOIN eg_live_class_courses AS LCC ON LCC.ID = PT.live_class_course_id
+                    LEFT JOIN eg_book_details AS EBD ON EBD.ID = PT.book_id
+                    LEFT JOIN eg_personal_interview_packages AS PIP ON PIP.ID = PT.pi_package_id
+                    LEFT JOIN eg_exams AS L2 ON L2.ID = PIP.l2_id
                     %s
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
                 results = await connection.fetchrow(q, *optional_q_args)
@@ -8599,6 +8625,12 @@ class PaymentAnalytics(BaseHandler):
                         INNER JOIN eg_xda_devices AS XDA ON XDA.ID=PT.xda_device_id
                         LEFT JOIN eg_android_app_package_versions AS APV ON APV.ID=PT.android_app_package_version_id
                         LEFT JOIN eg_android_app_packages AS APP ON APP.ID=APV.app_package_id
+                        LEFT JOIN eg_video_courses AS VC ON VC.ID = PT.video_course_id
+                        LEFT JOIN eg_ebook_courses AS EBC ON EBC.ID = PT.ebook_course_id
+                        LEFT JOIN eg_live_class_courses AS LCC ON LCC.ID = PT.live_class_course_id
+                        LEFT JOIN eg_book_details AS EBD ON EBD.ID = PT.book_id
+                        LEFT JOIN eg_personal_interview_packages AS PIP ON PIP.ID = PT.pi_package_id
+                        LEFT JOIN eg_exams AS L2 ON L2.ID = PIP.l2_id
                         %s
                         GROUP BY truncated_date ORDER BY truncated_date;
                         ''' % (date_unit, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, mod_optional_q)
@@ -10926,6 +10958,30 @@ class LiveClasses(BaseHandler):
                         if await connection.execute(q, live_class_schedule_id):
                             return self.write_api_response('', True, "Successfully removed!")
                 self.write_api_response("", False, "Something went wrong!")
+
+        elif action == 'delete_scheduled_live_class':
+            live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT SCAD.attendee_user_id, SLC.is_free 
+                    FROM eg_zoom_scheduled_live_classes AS SLC
+                    INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
+                    LEFT JOIN eg_zoom_scheduled_class_attendee_data AS SCAD ON SCAD.zoom_schedule_id = SLC.ID
+                    WHERE SLC.ID = $1 AND LCC.origin_wl_id = $2;
+                    '''
+                db_result_schedule_class_data = await connection.fetchrow(q, live_class_schedule_id, self.eg_hosttable_prefix)
+                if not db_result_schedule_class_data:
+                    return self.write_api_response('', False, "Invalid Schedule!")
+                if db_result_schedule_class_data['is_free'] and db_result_schedule_class_data['attendee_user_id'] is not None:
+                   return self.write_api_response('', False, "You are not authorized to delete a free class that students have attended!")
+                async with connection.transaction():
+                    # Deleting reference of scheduled live class if exists in attendee table.
+                    q = "DELETE FROM eg_zoom_scheduled_class_attendee_data WHERE zoom_schedule_id = $1;"
+                    await connection.fetch(q, live_class_schedule_id)
+
+                    q = "DELETE FROM eg_zoom_scheduled_live_classes WHERE ID = $1;"
+                    await connection.execute(q, live_class_schedule_id)
+            return self.write_api_response('', True, "Class Successfully Deleted!")
 
         elif action == 'get_attendee_students_data':
             live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))

@@ -52,9 +52,7 @@ function Header(props) {
                             }>School</NavLink>
                         </li>
                         <li className="toggle_option">
-                            <NavLink style={({ isActive }) =>
-                                isActive ? color_onactive : color_defined
-                            } to="/blog">Blog</NavLink>
+                            <a href='https://gibbon.edugorilla.com/blog' style={{ color: '#8a8787' }}>Blog</a>
                         </li>
                     </ul>
                 </div>
