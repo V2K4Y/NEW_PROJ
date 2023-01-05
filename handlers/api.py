@@ -5876,7 +5876,10 @@ async def payTmPrePayment(self, txnid, final_package_name, final_amount, user, v
 
 
 async def payPalPrePayment(self, txnid, final_package_name, final_amount, user):
-    if self.eg_hosttable_prefix != 1732:
+    # Allow paypal for client 
+    # 2         - testseries.careerbreeder.com
+    # 1732      - vrcommercesolution.com
+    if self.eg_hosttable_prefix not in [2, 1732]:
         return None
     PAYPAL_CLIENT = os.getenv('PAYPAL_CLIENT')
     PAYPAL_SECRET = os.getenv('PAYPAL_SECRET')
@@ -6319,7 +6322,10 @@ class PaypalPostPayment(BaseHandler):
                     gateway_txnid = payment_response['id']
                     amount = payment_response['purchase_units'][0]['payments']['captures'][0]['amount']['value']
                     amount_received_in_inr = None
-                    if self.eg_hosttable_prefix == 1732:
+                    # Allow paypal for client 
+                    # 2         - testseries.careerbreeder.com
+                    # 1732      - vrcommercesolution.com
+                    if self.eg_hosttable_prefix not in [2, 1732]:
                         amount_received_in_inr = 0
                     return await awaitPaymentSuccess(**genPaySuccessAttrs(self, gateway_txnid, amount, amount_received_in_inr=amount_received_in_inr))
                 else:
