@@ -118,7 +118,7 @@ class MobileFormClassV2 extends Component {
                             <span style={{ display: path_name === '/school' ? 'block' : 'none' }}>Role in the School<span className="text-red_v2">*</span></span>
                         </Form.Label><br />
                         <Form.Select name={jobtitle_select_name} className="select_menu_v2 empty_selected" type="select" required onChange={this.handleInputChange} >
-                            {jobtitle_select_options.map((jobtitle_select, index) => <option value={jobtitle_select} key={index}>{jobtitle_select}</option>)}
+                            {jobtitle_select_options.map(jobtitle_select => <option value={jobtitle_select}>{jobtitle_select}</option>)}
                         </Form.Select>
                     </Form.Group>
                     <Form.Group style={{ display: path_name === '/school' ? 'none' : 'block' }}>

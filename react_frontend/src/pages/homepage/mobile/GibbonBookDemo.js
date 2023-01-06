@@ -104,7 +104,7 @@ class GibbonBookDemo extends Component {
         }, 3000);
     }
 
-    componentWillUnmount() {
+    componentDidUnmount() {
         clearInterval(this.timeout);
     }
 
@@ -125,8 +125,8 @@ class GibbonBookDemo extends Component {
                             <img src={TEXT_IMAGE_CHANGE_GROUP[this.state.text_idx % TEXT_IMAGE_CHANGE_GROUP.length][2]} alt='brand' loading="lazy" style={{ width: "100%" }}></img>
                         </div>
                         <div className='col-6 card_col_change_container'>
-                            {TEXT_IMAGE_CHANGE_GROUP.map((text_img_changing_group, index) =>
-                                <Card body id={text_img_changing_group[1]} key={index} className="col_chaning_card" style={{ backgroundColor: "transparent" }}>
+                            {TEXT_IMAGE_CHANGE_GROUP.map(text_img_changing_group =>
+                                <Card body id={text_img_changing_group[1]} className="col_chaning_card" style={{ backgroundColor: "transparent" }}>
                                     <div className="row">
                                         <div className="col-2 cards_icons">{text_img_changing_group[4]}</div>
                                         <div className="col-10"><span style={{ padding: "0%" }}>{text_img_changing_group[0]}</span></div>
