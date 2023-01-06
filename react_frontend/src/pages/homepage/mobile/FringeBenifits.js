@@ -24,8 +24,8 @@ const FringeBenifits = () => {
     return (
         <div className="fringe_benifits_Container row">
             <div className="fringe_benifits_heading"><span style={{ color: "#F0512C" }}>Gibbon’s</span> <span style={{ color: "#000000" }}>Fringe Benefits</span></div>
-            {Fringe_Benifits_content.map(fringe_items =>
-                <div className="fringe_benifits_points">
+            {Fringe_Benifits_content.map((fringe_items, index) =>
+                <div className="fringe_benifits_points" key={index}>
                     <span className='fringe_benifits_icon'><MdOutlineSchool /></span>
                     {fringe_items}
                 </div>
