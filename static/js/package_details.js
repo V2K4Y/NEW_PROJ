@@ -819,6 +819,7 @@
 			});
 		};
 		var razorpay_response = function (result) {
+			$("#signupLoadingPayment").show();
 			if ($scope.cookie_for_iPhone !== null) {
 				let msg_parent = {
 					'if_action': 'razorpay_payment_response_handler_called'
@@ -842,6 +843,7 @@
 			};
 			$http(req).then(function(response) {
 				if(response.data.status) {
+					$("#signupLoadingPayment").hide();
 					if(response.data.result.data.status == 1) {
 						location.href = `/payment/success?exam_id=${exam_id}&q=${response.data.result.data.uri}`;
 					}
