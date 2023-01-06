@@ -274,8 +274,8 @@
                                         <span class="switch-slider" data-checked="✓" data-unchecked="✕"></span>
                                     </label>
                                     <div class="pl-3" id="select_recording_type" style="display: none;">
-                                        <label class="form-check-inline"><input type="radio" name="recording_type" value="1" onclick="showScreenSharingInstructionsModal();">&nbsp Screen Recording</label><br>
-                                        <label class="form-check-inline"><input type="radio" name="recording_type" value="2">&nbsp Camera Recording</label>
+                                        <label class="form-check-inline"><input type="radio" name="recording_type" value="1">&nbsp; Screen Recording</label><br>
+                                        <label class="form-check-inline"><input type="radio" name="recording_type" value="2">&nbsp; Camera Recording</label>
                                     </div>
                                 </div>
                             </div>
@@ -327,42 +327,6 @@
         <button type="button" class="close" aria-label="Close" onclick="$(this).parent().parent().hide();">
             <span aria-hidden="true">&times;</span>
         </button>
-    </div>
-</div>
-
-
-<!--Modal-->
-<div class="row" style="z-index: 1;">
-    <div class="modal fade" id="screen_recording_info_modal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" style="display: none;"
-        aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-warning" role="document">
-            <div class="modal-content" style="margin-top: 70px;">
-                <div class="modal-header">
-                    <h5 class="modal-title">Screen Recording Instructions</h5>
-                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">×</span>
-                    </button>
-                </div>
-                <div class="modal-body">
-                    <ol>
-                        <li>You can choose to share and select the screen only once.</li>
-                        <li>
-                            You can play or pause the screen recording anytime by clicking on the button at the top of the screen.
-                            <div>
-                                <img class="img-responsive" src="{{ static_url('images/wl_admin/live_classes/play_pause_screen_share.png') }}" style="width: 40%;">
-                            </div>
-                        </li>
-                        <li>
-                            Avoid clicking on 'Stop sharing' button unless you completely want to stop the screen sharing. The sharing once stopped cannot be resumed.
-                            <div>
-                                <img class="img-responsive" src="{{ static_url('images/wl_admin/live_classes/screen_sharing_bar.png') }}" style="width: 50%;">
-                            </div>
-                        </li>
-                    </ol>
-                </div>
-                <div class="modal-footer justify-content-center" style="display: none;"></div>
-            </div>
-        </div>
     </div>
 </div>
 

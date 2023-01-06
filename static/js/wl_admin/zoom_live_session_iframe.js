@@ -258,27 +258,7 @@ function egVideoRecordingHandling() {
 }
 
 function egScreenRecordingHandling() {
-    function clearStreamCapturingInterval(interval) {
-        clearInterval(interval)
-    }
-    let element = $(".sharing-entry-button-container--green");
-    if (element.length == 0){
-        // If the video button is not found try agin after 150 ms
-        setTimeout(egScreenRecordingHandling, 150);
-    } else {
-        element.click(function(){
-            if (element.find('span').html() == 'Share Screen') {
-                let isSelectedStream = setInterval(function(){
-                    if (typeof(window.eg_media_stream) !== 'undefined'){
-                        clearStreamCapturingInterval(isSelectedStream);
-                        $('.sharer-button--stop').parent().hide();
-                        element.parent().parent().remove();    // Added to remove Screen Share button once host started sharing the screen.
-                        setTimeout(() => {
-                            $(".sharing-performant-tooltip").hide();        // Added to hide "video disabled" warning popup after 5 seconds.
-                          }, 5000);
-                    }
-                }, 150);
-            }
-        });
-    }
+    setTimeout(() => {
+        $(".sharing-performant-tooltip").hide();        // Added to hide "video disabled" warning popup after 5 seconds.
+    }, 5000);
 }
