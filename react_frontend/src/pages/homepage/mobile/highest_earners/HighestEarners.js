@@ -55,10 +55,10 @@ const HighestEarners = () => {
         // id="earners" is used here so that user can be directly directed to this section when #earners appended to the url.
         <div id="earners" className="row hr_main_container">
             <p className="hr_main_heading"><span style={{ color: "#020202" }}>Highest Earners <br /> with</span> Gibbon</p>
-            {HIGHEST_EARNERS_CARD_CONTENT.map((card_content) => {
+            {HIGHEST_EARNERS_CARD_CONTENT.map((card_content, index) => {
                 return (
-                    <>
-                        <div className="col-6" >
+                    <div className="row" key={index}>
+                        <div className="col-6">
                             <Card className="highest_earners_card">
                                 <div className="row">
                                     <div className="col-8 hr_card_content_text_1">{card_content.text_1_left}</div>
@@ -78,7 +78,7 @@ const HighestEarners = () => {
                                 <div className="hr_card_content_text_3">{card_content.text_3_right}</div>
                             </Card>
                         </div>
-                    </>
+                    </div>
                 );
             })}
             <div className="hr_content">Many Educational Brands have already joined EduGorilla & started earning more than 3 Lakhs per month. Now it's your turn!!</div>
