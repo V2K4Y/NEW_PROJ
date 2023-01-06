@@ -532,12 +532,12 @@ class PackagesEditPrice(BaseHandler):
 # Classroom Assistance
 
 class ClassroomAssistCreateUser(BaseHandler):
-    @userLevel6
+    @userLevel7
     def get(self):
         self.render("wl_admin/classroom_assist/create_user.html", rdata=self.eg_hosttable_meta)
 
 class ClassroomAssistEditUser(BaseHandler):
-    @userLevel5
+    @userLevel7
     async def get(self):
         action = self.get_argument("action",None)
         if action is None:
@@ -2996,7 +2996,7 @@ class SocialLogin_SSO(BaseHandler):
 
 
 class DynamicTestCreation(BaseHandler):
-    @userLevel6
+    @userLevel7
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -3009,7 +3009,7 @@ class DynamicTestCreation(BaseHandler):
                 res = await connection.fetchval(q, l5_id)
             self.write_api_response(res)
 
-    @userLevel6
+    @userLevel7
     async def post(self):
         action = self.get_argument('action')
 
@@ -4669,14 +4669,14 @@ class CurrentNews(BaseHandler):
             return self.write_api_response(1)
 
 class ExamReordering(BaseHandler):
-    @userLevel7
+    @userLevel6
     async def get(self):
         if self.eg_hosttable_prefix == 77:
             with open('exampur_log.txt', 'a') as f:
                 f.write(str(self.request.headers) + '\n\n')
         self.render("wl_admin/customize_website/exam_reordering.html", rdata=self.eg_hosttable_meta)
 
-    @userLevel7
+    @userLevel6
     async def post(self):
         data = escape.json_decode(self.request.body)
 
@@ -4753,7 +4753,7 @@ class ExamReordering(BaseHandler):
 
 
 class SEO_L2PageTitleExamname(BaseHandler):
-    @userLevel7
+    @userLevel6
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -4805,7 +4805,7 @@ class SEO_L2PageTitleExamname(BaseHandler):
             DS['paged_results'] = [(_['l0_name'], _['l1_name'], _['l2_name'], _['l2_id'], _['seo_page_title'], _['seo_exam_name'], _['tags']) for _ in res]
             self.write_api_response(DS)
 
-    @userLevel7
+    @userLevel6
     async def post(self):
         action = self.get_argument('action')
 
@@ -5504,7 +5504,7 @@ class ajaxClassroomCreateUser(BaseHandler):
 
 
 class ClassroomAssistSchedules(BaseHandler):
-    @userLevel6
+    @userLevel7
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -5653,7 +5653,7 @@ class ClassroomAssistSchedules(BaseHandler):
 
         raise HTTPError(500)
 
-    @userLevel5
+    @userLevel7
     async def post(self):
         action = self.get_argument('action')
         ##############################################################
@@ -5722,7 +5722,7 @@ class ClassroomAssistSchedules(BaseHandler):
         self.redirect("/wl_admin/classroom_assist/schedules")
 
 class ClassroomAssistAddOpenTests(BaseHandler):
-    @userLevel6
+    @userLevel7
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -5750,7 +5750,7 @@ class ClassroomAssistAddOpenTests(BaseHandler):
         else:
             return self.write_api_response("", False, "Invalid request!")
 
-    @userLevel5
+    @userLevel7
     async def post(self):
         action = self.get_argument('action')
 
@@ -6048,7 +6048,7 @@ class ajaxOffers(BaseHandler):
 
 
 class ajaxCurrentAffairs(BaseHandler):
-    @userLevel6
+    @userLevel7
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -6095,7 +6095,7 @@ class ajaxCurrentAffairs(BaseHandler):
             response_ds['current_affair_preference'] = client_preference_result
             return self.write_api_response(response_ds)
 
-    @userLevel6
+    @userLevel7
     async def post(self):
         action = self.get_argument('action', None)
         if action == 'set_current_affair_preference':
@@ -6131,7 +6131,7 @@ class ajaxCurrentAffairs(BaseHandler):
 
 
 class ajaxDailyNews(BaseHandler):
-    @userLevel6
+    @userLevel7
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -6176,7 +6176,7 @@ class ajaxDailyNews(BaseHandler):
             response_ds['count'] = res[0]['total_count'] if res else 0
             return self.write_api_response(response_ds)
 
-    @userLevel6
+    @userLevel7
     async def post(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -7581,7 +7581,7 @@ class ContentAllTest(BaseHandler):
             return self.write_api_response(response_ds)
 
 
-    @userLevel6
+    @userLevel7
     async def post(self):
         action = self.get_argument('action', None)
 
@@ -7685,7 +7685,7 @@ class ContentAllTest(BaseHandler):
 
 
 class EditCategories(BaseHandler):
-    @userLevel5
+    @userLevel7
     async def get(self):
         action = self.get_argument('action', None)
 
@@ -7737,7 +7737,7 @@ class EditCategories(BaseHandler):
         else:
             return self.write_api_response("", False, "Invalid action")
 
-    @userLevel5
+    @userLevel7
     async def post(self):
         rename_level_id = int(self.get_argument('rename_level_id'))
         new_name = self.get_argument('new_name')
@@ -12061,11 +12061,11 @@ class CustomizeWebPages(BaseHandler):
 
 
 class VideoCoursePackages(BaseHandler):
-    @userLevel6
+    @userLevel7
     def get(self):
         return self.render("wl_admin/packages/video_course_packages.html", rdata=self.eg_hosttable_meta)
 
-    @userLevel6
+    @userLevel7
     async def post(self):
         action = self.get_body_argument('action')
         
@@ -13294,11 +13294,11 @@ class ERP(BaseHandler):
 
 
 class ELibraryPackages(BaseHandler):
-    @userLevel6
+    @userLevel7
     def get(self):
         return self.render("wl_admin/packages/e_library_packages.html", rdata=self.eg_hosttable_meta)
 
-    @userLevel6
+    @userLevel7
     async def post(self):
         action = self.get_body_argument('action')
 

@@ -455,6 +455,11 @@ def userLevel7(method):
                 url += "?" + urlencode(dict(next=next_url))
             self.redirect(url)
         else:
+            if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                if int(self.access_level) > 5 and self.__class__.__name__ in ['ClassroomAssistEditUser', 'EditCategories']:
+                    raise HTTPError(403, "Not admin authenticated")
+                if int(self.access_level) > 6 and self.__class__.__name__ in ['ClassroomAssistCreateUser', 'DynamicTestCreation', 'ClassroomAssistSchedules', 'ClassroomAssistAddOpenTests', 'ContentAllTest', 'ajaxCurrentAffairs', 'ajaxDailyNews', 'VideoCoursePackages', 'ELibraryPackages']:
+                    raise HTTPError(403, "Not admin authenticated")
             # Check access level for the logged in user
             if int(self.access_level) <= 7:
                 return method(self, *args, **kwargs)
@@ -506,6 +511,9 @@ def userLevel6(method):
             # Check access level for the logged in user
             if int(self.access_level) <= 6:
                 return method(self, *args, **kwargs)
+            if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                if int(self.access_level) <= 7 and self.__class__.__name__ in ['ExamReordering', 'SEO_L2PageTitleExamname']:
+                    return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper
 
