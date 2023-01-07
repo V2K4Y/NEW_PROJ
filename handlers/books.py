@@ -331,6 +331,7 @@ class ManageBookOperations(BaseHandler):
                     optional_q.append('EBD.book_lang = $%s' % (len(optional_q_args) + 1))
                     optional_q_args.append(int(book_lang))
 
+                conditional_group_by = ''
                 if export_book_data:
                     optional_join ='''
                         INNER JOIN eg_exams AS L2 ON L2.ID = EBD.l2_id
@@ -338,6 +339,7 @@ class ManageBookOperations(BaseHandler):
                         INNER JOIN eg_exams AS L0 ON L0.ID = L1.parent_id
                         '''
                     conditional_select = ', L0.exam_name AS l0_name, L1.exam_name AS l1_name, EBD.l2_id, L2.exam_name AS l2_name, EBD.test_url'
+                    conditional_group_by = ', L0.exam_name, L1.exam_name, EBD.l2_id, L2.exam_name'
                 else:
                     conditional_select = '''
                         , EBD.book_volume, EBD.orig_price_hard_cover::FLOAT, EBD.curr_price_hard_cover::FLOAT, EBD.orig_price_ebook::FLOAT,
@@ -348,13 +350,14 @@ class ManageBookOperations(BaseHandler):
                 mod_optional_q = "WHERE %s" % optional_q if optional_q else ""
 
                 q = '''
-                    SELECT EBD.ID AS book_id, EBD.isbn, EBD.book_title, EBD.book_subtitle, EBD.edition, EBD.orig_price::FLOAT, EBD.curr_price::FLOAT, EBD.book_lang, EBD.cover_page_data, EBD.all_img_links, EBD.status, EBD.total_pages_in_book %s
-                    FROM eg_book_details AS EBD
+                    SELECT EBD.ID AS book_id, EBD.isbn, EBD.book_title, EBD.book_subtitle, EBD.edition, EBD.orig_price::FLOAT, EBD.curr_price::FLOAT, EBD.book_lang, EBD.cover_page_data, EBD.all_img_links, EBD.status, (ARRAY_AGG(ETTBPA.date_created ORDER BY ETTBPA.date_created DESC))[1] AS last_book_generated_date, EBD.total_pages_in_book %s
+                    FROM eg_book_details AS EBD 
+                    LEFT JOIN eg_tracking_testseries_book_project_activities AS ETTBPA ON ETTBPA.book_id = EBD.ID AND ETTBPA.activity_type = 2
                     %s
                     %s
+                    GROUP BY EBD.ID %s
                     ORDER BY EBD.ID DESC;
-                    ''' % (conditional_select, optional_join, mod_optional_q)
-
+                    ''' % (conditional_select, optional_join, mod_optional_q, conditional_group_by)
                 async with self.settings['pool'].acquire() as connection:
                         book_list = await connection.fetch(q, *optional_q_args)
 
@@ -375,6 +378,8 @@ class ManageBookOperations(BaseHandler):
                     for book_details in book_list:
                         all_img_links = escape.json_decode(book_details['all_img_links'])
                         cover_page_data = escape.json_decode(book_details['cover_page_data'])
+                        last_updated_time = book_details['last_book_generated_date'].strftime('%Y-%m-%d %I:%M:%S %p') if book_details['last_book_generated_date'] is not None else None
+
                         book_lang_full_name = self.settings['languages_supported'][str(book_details['book_lang'])]['fullname']
                         chapter_distribution = cover_page_data.get('chapter_distribution', {})
                         book_status = book_status_map[str(book_details['status'])]
@@ -397,6 +402,7 @@ class ManageBookOperations(BaseHandler):
                         book_detail['Book Subtitle'] = '' if not book_details['book_subtitle'] else book_details['book_subtitle']
                         book_detail['After Book Subtitle'] = cover_page_data.get('after_book_subtitle','')
                         book_detail['Edition'] = book_details['edition']
+                        book_detail['Last Updated Date'] = last_updated_time
                         book_detail['Original Price'] = book_details['orig_price']
                         book_detail['Current Price'] = book_details['curr_price']
                         book_detail['Total Pages In Book'] = '' if not book_details['total_pages_in_book'] else book_details['total_pages_in_book']
