@@ -95,6 +95,9 @@ function init() {
                 $('#erp_student_attendance').addClass('active');
                 iframe.attr("src", `${WLA_BASE_URL}/wp-admin/admin.php?page=sch-attendance`);
             }
+        } else if (digest_data.case === 7) {
+            $('#erp_event').addClass('active');
+            iframe.attr("src", `${WLA_BASE_URL}/wp-admin/admin.php?page=sch-events`);
         }
     } else {
         /* Control here implies that page is opened outside wl-admin for a normal student / teacher */
