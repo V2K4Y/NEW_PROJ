@@ -48,7 +48,8 @@
 			"enabled_thegenius": $scope.hostName === "thegenius.co.in",
 			"enabled_skillio": $scope.hostName === "skillio.online",
 			"enable_shikshaprapti": $scope.hostName === "shikshaprapti.com",
-			"enable_assamtest": $scope.hostName === "test.assamtest.in"
+			"enable_assamtest": $scope.hostName === "test.assamtest.in",
+			"enable_dishaayodhyaonline": $scope.hostName === "dishaayodhyaonline.com"
 		}	
 		
         $scope.hide_text = ["app.onlinepcmb.com", "testseries.iitianschoice.com", "testseries.gameacademy.in"].includes($scope.hostName);
@@ -404,6 +405,13 @@
 					branch : $scope.branch,
 					state : $("#state_name option:selected").text(),
 					pincode : $scope.pincode
+				};
+				signup_data.custom_fields = custom_fields_data;
+			}
+			if ($scope.client_configurations.enable_dishaayodhyaonline) {
+				custom_fields_data = {
+					father_name: $scope.father_name,
+					class_name : $scope.class_name
 				};
 				signup_data.custom_fields = custom_fields_data;
 			}

@@ -358,12 +358,14 @@ function generateTableHTML(filter_data, page_id = 1) {
         additional_html = `<th>City</th><th>Qualification</th><th>Aadhar/PAN</th>`;
     } else if (special_client == '1521') {
         additional_html = `<th>State</th><th>District</th><th>Pincode</th>`;
+    } else if (special_client == '1894') {
+        additional_html = `<th>Father's Name</th><th>Batch</th>`;
     } 
     var html = "";
     $.each(filter_data, function (index, data) {
         let custom_meta = {};
         let client_td_html = '';
-        let special_client_list = ['189', '256', '479', '558', '550', '707', '710', '812','840', '851', '882', '886','953','967','978','1030', '1091', '1095', '1196', '1268', '1364', '1521'];
+        let special_client_list = ['189', '256', '479', '558', '550', '707', '710', '812','840', '851', '882', '886','953','967','978','1030', '1091', '1095', '1196', '1268', '1364', '1521', '1894'];
         if (special_client_list.includes(special_client)) {
             let meta_ds = JSON.parse(data[9]);
             if (meta_ds) {
@@ -478,6 +480,11 @@ function generateTableHTML(filter_data, page_id = 1) {
                 <td>${custom_meta.state || ''}</td>
                 <td>${custom_meta.district || ''}</td>
                 <td>${custom_meta.pincode || ''}</td>
+                `;
+            } else if (special_client == '1894') {
+                client_td_html = `
+                <td>${custom_meta.father_name || ''}</td>
+                <td>${custom_meta.class_name || ''}</td>
                 `;
             }
         }
@@ -721,10 +728,12 @@ function getSignupReport() {
                 csvColumnTitle = "Name,Email,Phone,Date,Qualification,City,Adhaar/PAN\n";
             } else if (special_client == '1521') {
                 csvColumnTitle = "Name,Email,Phone,Date,State,District,Pincode\n";
+            } else if (special_client == '1894') {
+                csvColumnTitle = "Name,Email,Phone,Date,Father's Name,Batch\n";
             }
             let csvData = csvColumnTitle;
             data.forEach(function(row) {
-                let special_client_list = ['189','256', '479', '558', '550', '707','710','812', '840', '851', '882','886', '953','967','978','1091', '1095', '1268', '1364', '1521'];
+                let special_client_list = ['189','256', '479', '558', '550', '707','710','812', '840', '851', '882','886', '953','967','978','1091', '1095', '1268', '1364', '1521', '1894'];
                 if (special_client_list.includes(special_client)) {
                     let meta = {};
                     let meta_ds = JSON.parse(row[4]);
@@ -773,6 +782,8 @@ function getSignupReport() {
                         csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}", ${meta.qualification ? meta.qualification: ''}, ${meta.city ? meta.city: ''}, ${meta.adhaar_or_pan ? meta.adhaar_or_pan: ''}\n`;
                     } else if (special_client == '1521') {
                         csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}", ${meta.state ? meta.state: ''}, ${meta.district ? meta.district: ''}, ${meta.pincode ? meta.pincode: ''}\n`;
+                    } else if (special_client == '1894') {
+                        csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}", ${meta.father_name || ''}, ${meta.class_name || ''}\n`;
                     }
                 } else {
                     csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}"\n`;

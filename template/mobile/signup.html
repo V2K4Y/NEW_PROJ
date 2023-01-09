@@ -43,7 +43,7 @@
 										<div class="form-group has-error" ng-if="client_configurations.enabled_dpsfarrukhabad || client_configurations.enabled_iamnotfailed">
 											<input type="text" name="mother_name" ng-model="$parent.mother_name" value="{{!mother_name}}" autocomplete="mother_name" class="form-control" placeholder="Mother's Name*" required />
 										</div>
-										<div class="form-group has-error" ng-if="client_configurations.enabled_dpsfarrukhabad || client_configurations.enabled_iamnotfailed">
+										<div class="form-group has-error" ng-if="client_configurations.enabled_dpsfarrukhabad || client_configurations.enabled_iamnotfailed || client_configurations.enable_dishaayodhyaonline">
 											<input type="text" name="father_name" ng-model="$parent.father_name" value="{{!father_name}}" autocomplete="father_name" class="form-control" placeholder="Father's Name*" required />
 										</div>
 										<div class="form-group has-error">
@@ -303,6 +303,29 @@
 												<option value="Non - Government ">Non - Government </option>
 												<option value="Politician ">Politician</option>
 												<option value="Other">Other</option>
+											</select>
+										</div>
+										<div class="form-group has-error" ng-if="client_configurations.enable_dishaayodhyaonline">
+											<select class="form-control" ng-model="$parent.class_name" required>
+												<option value="" disabled selected>Select Batch</option>
+												<option value="DISHA 7A">DISHA 7A</option>
+												<option value="DISHA 7B">DISHA 7B</option>
+												<option value="DISHA 7MB">DISHA 7MB</option>
+												<option value="DISHA 7MG">DISHA 7MG</option>
+												<option value="DISHA 2B">DISHA 2B</option>
+												<option value="DISHA 2G">DISHA 2G</option>
+												<option value="DISHA CM">DISHA CM</option>
+												<option value="DISHA CE">DISHA CE</option>
+												<option value="DISHA OL">DISHA OL</option>
+												<option value="DIKSHA 10B">DIKSHA 10B</option>
+												<option value="DIKSHA 10G">DIKSHA 10G</option>
+												<option value="DIKSHA 11B">DIKSHA 11B</option>
+												<option value="DIKSHA 11G">DIKSHA 11G</option>
+												<option value="DIKSHA 2B">DIKSHA 2B</option>
+												<option value="DIKSHA 2G">DIKSHA 2G</option>
+												<option value="DIKSHA 2BB">DIKSHA 2BB</option>
+												<option value="DIKSHA 3A">DIKSHA 3A</option>
+												<option value="DIKSHA 3B">DIKSHA 3B</option>	
 											</select>
 										</div>
 										<div class="form-group has-error" ng-if="client_configurations.enabled_dishahub">
