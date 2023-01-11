@@ -304,6 +304,18 @@ function uploadFileToDropBox(original_video_blob, video_duration_seconds, over_r
         // Align progress area in middle and make it visible
         verticalCenterElement("overall_file_upload_progress_area");
         $("#overall_file_upload_progress_area").fadeIn();
+        if (window.location.hostname === 'thevyasa.com' ) {
+            $("#overall_file_upload_progress_area").append(`<button id="download_button" style="margin: 10px">Download</button>`)
+            $("#download_button").click(function() {
+                let a = document.createElement('a');
+                let video_data_url = URL.createObjectURL(original_video_blob);
+                a.href = video_data_url;
+                a.download = "recorded-live-class-video.webm";
+                document.body.appendChild(a);
+                a.click();
+                a.remove();    
+            });
+        }
     }
 
     // Initialize dropbox service. This code is taken from the official dropbox JS SDK documentation: https://github.com/dropbox/dropbox-sdk-js/blob/main/examples/javascript/upload/index.html
