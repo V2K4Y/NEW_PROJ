@@ -49,7 +49,8 @@
 			"enabled_skillio": $scope.hostName === "skillio.online",
 			"enable_shikshaprapti": $scope.hostName === "shikshaprapti.com",
 			"enable_assamtest": $scope.hostName === "test.assamtest.in",
-			"enable_dishaayodhyaonline": $scope.hostName === "dishaayodhyaonline.com"
+			"enable_dishaayodhyaonline": $scope.hostName === "dishaayodhyaonline.com",
+			"enable_booksmyexams": $scope.hostName === "booksmyexams.com"
 		}	
 		
         $scope.hide_text = ["app.onlinepcmb.com", "testseries.iitianschoice.com", "testseries.gameacademy.in"].includes($scope.hostName);
@@ -412,6 +413,12 @@
 				custom_fields_data = {
 					father_name: $scope.father_name,
 					class_name : $scope.class_name
+				};
+				signup_data.custom_fields = custom_fields_data;
+			}
+			if ($scope.client_configurations.enable_booksmyexams) {
+				custom_fields_data = {
+					school_college_name: $scope.school_college_name
 				};
 				signup_data.custom_fields = custom_fields_data;
 			}
