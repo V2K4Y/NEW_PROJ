@@ -1046,6 +1046,15 @@ Currently listed configurations:
             'code' : <string>,
             'symbol' : <string>
         }
+
+    • global_user_dynamic_cards
+        Used to show dynamically captured data in global user dashboard. Made basically for investor demo purpose.
+        It holds JSON string of below format:
+        [
+            [<simple_icon_class_name>, <metric_value>, <metric_title>],
+            [<simple_icon_class_name>, <metric_value>, <metric_title>],
+            ....
+        ]
 '''
 eg_general_configurations_data = '''
 CREATE TABLE eg_general_configurations_data (
