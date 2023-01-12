@@ -60,6 +60,9 @@ function init() {
             iframe[0].contentWindow.postMessage(message, "*");
         } else if (e.data.if_action === 'change_global_url') {
             window.location.href = e.data.if_data;
+        } else if (e.data.if_action === 'wp_user_not_exist') {
+            alert("Please contact to Admin!");
+            window.location.href = '/';
         }
     });
 
