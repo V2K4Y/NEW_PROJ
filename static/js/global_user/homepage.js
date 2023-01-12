@@ -85,7 +85,7 @@ function updateTopCardsTotalSalesGraph(clients_meta_reformed, total_sales_dist, 
                             <div class="h1 text-muted text-right mb-2">
                                 <i class="${data_ds[0]}"></i>
                             </div>
-                            <div class="text-value">${data_ds[1]}</div>
+                            <div class="text-value">${parseFloat(data_ds[1]).toLocaleString("en-IN")}</div>
                             <small class="text-muted text-uppercase font-weight-bold">${data_ds[2]}</small>
                         </div>
                     </div>
@@ -219,7 +219,7 @@ window.addEventListener('keydown', function (event) {
                     <div class="form-group row">
                         <label class="col-md-3 text-center">Card ${i+1}</label>
                         <div class="col-md-3"><input class="form-control" type="text" name="simple_icon_class_name" value="${curr_data[0]}"/></div>
-                        <div class="col-md-3"><input class="form-control" type="text" name="metric_value" value="${curr_data[1]}"/></div>
+                        <div class="col-md-3"><input class="form-control" type="number" name="metric_value" value="${curr_data[1]}" step="0.01"/></div>
                         <div class="col-md-3"><input class="form-control" type="text" name="metric_title" value="${curr_data[2]}"/></div>
                     </div>`;
             }
