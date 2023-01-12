@@ -1346,6 +1346,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'allow_only_owned_packs': False,
             'exclude_packages': [949, 998, 1500],    # Exclude management L0 package with validity 30, 90 and 180 days
             'package_owned_ranges': []
+        },
+        # toppergenix.com
+        1816 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                 *premium_packages
+            ]
         }
     }
 
