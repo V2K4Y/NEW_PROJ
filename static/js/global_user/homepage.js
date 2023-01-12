@@ -4,6 +4,7 @@ const CONST_SEC = 1000;
 const CONST_MIN = CONST_SEC * 60;
 const CONST_HOUR = CONST_MIN * 60;
 const CONST_DAY = CONST_HOUR * 24;
+let DYNAMIC_CARDS_JSON = [];
 
 window.onload = init();
 function init() {
@@ -22,12 +23,12 @@ function update() {
             clients_meta_reformed[node[0]][node[1]] = node[2];
         });
         // Update recent sales
-        updateTopCardsTotalSalesGraph(clients_meta_reformed, resp.result.data.total_sales_dist);
+        updateTopCardsTotalSalesGraph(clients_meta_reformed, resp.result.data.total_sales_dist, resp.result.data.dynamic_cards);
         updateRecentSales(clients_meta_reformed, resp.result.data.recent_sales);
     });
 }
 
-function updateTopCardsTotalSalesGraph(clients_meta_reformed, total_sales_dist) {
+function updateTopCardsTotalSalesGraph(clients_meta_reformed, total_sales_dist, dynamic_cards) {
     // Update top 2 cards and total sales pie chart
     var param_pie_chart = {
         name: [],
@@ -72,10 +73,31 @@ function updateTopCardsTotalSalesGraph(clients_meta_reformed, total_sales_dist) 
             </div>`
         );
     }
-    $('#client_count').html(param_cards.client_count.toLocaleString("en-IN"));
-    $('#total_sales').html(param_cards.total_sales.toLocaleString("en-IN"));
-    $('#client_count').parents('.card').fadeTo(500, 1);
-    $('#total_sales').parents('.card').fadeTo(500, 1);
+    // If dynamic cards data is available, we update HTML from there, else we show the original cards.
+    if (dynamic_cards) {
+        let dynamic_cards_html = "";
+        DYNAMIC_CARDS_JSON = JSON.parse(dynamic_cards);
+        DYNAMIC_CARDS_JSON.map((data_ds) => {
+            dynamic_cards_html += `
+                <div class="col-md-2 col-6">
+                    <div class="card text-white bg-primary">
+                        <div class="card-body">
+                            <div class="h1 text-muted text-right mb-2">
+                                <i class="${data_ds[0]}"></i>
+                            </div>
+                            <div class="text-value">${data_ds[1]}</div>
+                            <small class="text-muted text-uppercase font-weight-bold">${data_ds[2]}</small>
+                        </div>
+                    </div>
+                </div>`;
+        });
+        document.getElementById('first_row_analytics_cards').innerHTML = dynamic_cards_html;
+    } else {
+        $('#client_count').html(param_cards.client_count.toLocaleString("en-IN"));
+        $('#total_sales').html(param_cards.total_sales.toLocaleString("en-IN"));
+        $('#client_count').parents('.card').fadeTo(500, 1);
+        $('#total_sales').parents('.card').fadeTo(500, 1);
+    }
     $('#total_sales_dist').fadeTo(500, 1);
 }
 
@@ -157,7 +179,7 @@ function downloadCatalogue(previous_year = false) {
     });
 }
 
-//######## UTILITY FUNCTIONS #################################
+// ######################## UTILITY FUNCTIONS #################################
 
 function getTimeDifference(date) {
     var difference_ms = (new Date()).getTime() - date.getTime();
@@ -177,4 +199,101 @@ function getTimeDifference(date) {
     }
 }
 
-//############################################################
+// ############################################################################
+
+
+// #################### DYNAMIC CARDS FUNCTIONALITY ###########################
+
+window.addEventListener('keydown', function (event) {
+    if (event.ctrlKey && event.shiftKey && event.altKey && event.code === 'KeyE') {
+        // Add if modal doesn't exist in body. Its not directly written in HTML, as its sensitive and wasn't intended to be accessible easily.
+        let modal_id = "dynamic_cards_input_modal";
+        if (!document.getElementById(modal_id)) {
+            let form_input_html = "";
+            for (let i=0; i<5; ++i) {
+                let curr_data = ["", "", ""];
+                if(i < DYNAMIC_CARDS_JSON.length) {
+                    curr_data =  DYNAMIC_CARDS_JSON[i];
+                }
+                form_input_html += `
+                    <div class="form-group row">
+                        <label class="col-md-3 text-center">Card ${i+1}</label>
+                        <div class="col-md-3"><input class="form-control" type="text" name="simple_icon_class_name" value="${curr_data[0]}"/></div>
+                        <div class="col-md-3"><input class="form-control" type="text" name="metric_value" value="${curr_data[1]}"/></div>
+                        <div class="col-md-3"><input class="form-control" type="text" name="metric_title" value="${curr_data[2]}"/></div>
+                    </div>`;
+            }
+            form_input_html = `
+                <div class="row">
+                    <div class="modal fade" id="${modal_id}" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Configure Dynamic Cards</h5>
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                        </button>
+                                    </div>
+                                <div class="modal-body" style="padding-right: 2em;">
+                                    <div class="form-group row">
+                                        <div class="col-md-3"></div>
+                                        <div class="col-md-3" style="font-weight: bold;"><a href="/static/media/line-icons.html" target="_blank" style="text-decoration: underline;">Class Name</a></div>
+                                        <div class="col-md-3" style="font-weight: bold;">Metric Value</div>
+                                        <div class="col-md-3" style="font-weight: bold;">Metric Title</div>
+                                    </div>
+                                    ${form_input_html}
+                                    <div class="text-center text-faded small"><b>Note:</b> If no cards are filled, the original 2 default cards will be shown</div>
+                                </div>
+                                <div class="modal-footer justify-content-center">
+                                    <button type="button" class="btn btn-primary" onclick="dynamicFirstRowCardsFormSubmitHandler(this, '${modal_id}')">Submit</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            $(document.querySelector("main")).append(form_input_html);
+        }
+        $(`#${modal_id}`).modal();
+    }
+});
+
+function dynamicFirstRowCardsFormSubmitHandler(btn_node, modal_id) {
+    // Disable button to prevent multiple submissions
+    $(btn_node).prop('disabled', true);
+    // Prepare data
+    let data = []
+    $(`#${modal_id} input[name='simple_icon_class_name']`).each((_, node) => {
+        data.push([node.value]);
+    })
+    $(`#${modal_id} input[name='metric_value']`).each((idx, node) => {
+        data[idx].push(node.value);
+    });
+    $(`#${modal_id} input[name='metric_title']`).each((idx, node) => {
+        data[idx].push(node.value);
+    });
+    // Remove those indexes which are not all filled
+    let sanitized_data = [];
+    for (let i=0; i<data.length; ++i) {
+        if (data[i][0].trim() !== "" && data[i][1].trim() !== "" && data[i][2].trim() !== "") {
+            sanitized_data.push(data[i])
+        }
+    }
+    // Send to server
+    let url = "/api/v1/global_user/ajax_homepage?action=get_sales_data";
+    let request_ds = {
+        'action': 'save_dynamic_cards_data',
+        'data': JSON.stringify(sanitized_data)
+    }
+    $.get(url, request_ds, function (resp) {
+        if (resp.status) {
+            // Reloading is important so that updated data start to reflect as per natural flow and also the global variable "DYNAMIC_CARDS_JSON" will get updated.
+            location.reload();
+        } else {
+            alert(resp.msg);
+        }
+    }).fail(function () {
+        alert("Server side error");
+    });
+}
+
+// ############################################################################

@@ -81,14 +81,23 @@ class Homepage(GlobalUser_BaseHandler):
                 res_recent_sales = await connection.fetch(q)
                 self.settings['log'].info(" ## DB_CALL: Gathering sales data")
 
+                # Fetch dynamic cards data. These cards are configured for investor demo purposes only.
+                q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key = 'global_user_dynamic_cards';"
+                db_result_dynamic_cards = await connection.fetchval(q)
+
             clients_meta = [(cl['client_id'], cl['meta_key'], cl['meta_value']) for cl in clients_meta]
             total_sales_dist = [(row['client_id'], float(row['total'])) for row in res_total_sales_dist]
             recent_sales = [(row['client_id'], str(row['date_created']), float(row['amount'])) for row in res_recent_sales]
 
-            data = {'total_sales_dist': total_sales_dist, 'recent_sales': recent_sales, 'clients_meta': clients_meta}
+            data = {
+                'total_sales_dist': total_sales_dist,
+                'recent_sales': recent_sales,
+                'clients_meta': clients_meta,
+                'dynamic_cards': db_result_dynamic_cards
+            }
             return self.write_api_response(data)
 
-        if action == 'get_catalogue_data':
+        elif action == 'get_catalogue_data':
             whitelabel_priviledge_client_id = self.settings['whitelabel_priviledge_client_id']
             previous_year_query_filter = ''
             if self.get_argument('previous_year', None) is not None:
@@ -151,6 +160,19 @@ class Homepage(GlobalUser_BaseHandler):
             data = [(_['l0_name'], _['l1_name'], _['l2_name'], _['test_count'], q_count_for_l2[_['l2_id']]) for _ in catalogue_data]
 
             return self.write_api_response(data)
+
+        elif action == 'save_dynamic_cards_data':
+            data = escape.json_decode(self.get_argument('data'))
+            async with self.settings['pool'].acquire() as connection:
+                # Delete in general so that we don't need to check presence before updating. This will also ensure that
+                # meta-key gets deleted when the length of "data" is 0.
+                q = "DELETE FROM eg_general_configurations_data WHERE meta_key = 'global_user_dynamic_cards';"
+                await connection.execute(q)
+                # Insert the key with updated value, in case its length is non-zero
+                if len(data) > 0:
+                    q = "INSERT INTO eg_general_configurations_data(meta_key, meta_value) VALUES('global_user_dynamic_cards', $1);"
+                    await connection.execute(q, self.get_argument('data'))
+            self.write_api_response(1)
 
 
 class Clients(GlobalUser_BaseHandler):
