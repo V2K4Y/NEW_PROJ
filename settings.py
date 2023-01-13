@@ -3,6 +3,7 @@ import json
 import logging
 import re
 import sys
+from bisect import bisect_left
 import traceback
 import random
 from collections import OrderedDict
@@ -217,7 +218,8 @@ Hence trying to keep it as light as possible. Listed below are those functions:
     25. getIPAddress()                          : This function is used to get IP Address Of the current user during signup.
     26. createMenuJson()                        : This function will generate the json structured data for menu according to client.
     27. getTopicTagIdsWhichMustHasPassage()     : This function will return the topic_tag_ids which must has passage.
-    28. getCurrencyDetailsByCurrencyId()                  : This function will return the currency for given currency id.
+    28. getCurrencyDetailsByCurrencyId()        : This function will return the currency for given currency id.
+    29. getAppleTierClosestValue()              : Return the next closest value of Apple's pricing slab tier for the passed value in function argument.
 '''
 
 def seo_transform(x):
@@ -1334,6 +1336,18 @@ async def trackL0L1L2AddUpdateOperation(connection, exam_id, user_id, activity_t
             VALUES($1, $2, $3, $4, $5);
         '''
     await connection.execute(q, exam_id, user_id, activity_type, curr_name, updated_name)
+
+
+def getAppleTierClosestValue(curr_value):
+    if curr_value == 0:
+        # This check is important because if a product price is zero, then it will change its nearest value to be non-zero, which is not correct
+        return 0
+    # Get closest value in "log(n)" time complexity for the various apple pricing slabs
+    apple_price_tiers = [9, 29, 89, 179, 269, 349, 449, 549, 599, 699, 799, 899, 999, 1099, 1199, 1249, 1299, 1399, 1499, 1599, 1699, 1799, 1899, 1949, 1999, 2099, 2199, 2299, 2399, 2499, 2599, 2699, 2749, 2799, 2899, 2999, 3099, 3199, 3249, 3299, 3399, 3499, 3599, 3699, 3799, 3899, 3999, 4099, 4199, 4299, 4399, 4499, 4999, 5200, 5500, 5900, 6500, 6900, 7500, 7900, 8500, 8900, 9900, 10500, 10900, 11900, 12500, 12900, 13900, 14900, 15500, 15900, 16900, 17900, 18900, 19900, 20900, 21500, 21900, 27900, 29900, 34900, 39900, 44900, 54900, 59900, 69900, 79900, 89900]
+    pos = bisect_left(apple_price_tiers, curr_value)
+    if pos == len(apple_price_tiers):
+        return apple_price_tiers[-1]
+    return apple_price_tiers[pos]
 
 
 ################################################################################################################################

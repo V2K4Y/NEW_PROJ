@@ -61,6 +61,7 @@
 		$scope.vernacularStaticTextContent = null;
 		$scope.paypal_script_loaded = false;
 		$scope.paypal_order_id = null;
+		$scope.ios_final_amount_delta = $scope.ios_final_amount_delta_before_coupon_discount = 0;
 		$scope.shippingDetails = {
 			name: "",
 			email: "",
@@ -194,7 +195,7 @@
 			$http({method:'GET', url: url, headers:{'Content-Type':'application/json'}, params: query_parameters}).then(function(response) {
 				if (response.data.status) {
 					if($scope.is_v2_url) {
-						const { package_ts, book_details, package_pi, live_class_course_details, video_course_details, ebook_course_details, erpsf_package, payment_gateway_data } = response.data.result.data;
+						const { package_ts, book_details, package_pi, live_class_course_details, video_course_details, ebook_course_details, erpsf_package, payment_gateway_data, ios_final_amount_delta } = response.data.result.data;
 						$scope.package.ts_package = package_ts;
 						$scope.package.book_package = book_details;
 						$scope.package.pi_package = package_pi;
@@ -203,6 +204,10 @@
 						$scope.package.lcco_package = live_class_course_details;
 						$scope.package.erpsf_package = erpsf_package;
 						$scope.payment_gateway_data = payment_gateway_data;
+						// Update "$scope.ios_final_amount_delta" global variable in case we receive a value from API
+						if (ios_final_amount_delta) {
+							$scope.ios_final_amount_delta = ios_final_amount_delta;
+						}
 						let isPackAvailable = function(pack) {
 							if(pack === undefined || pack === '' || pack === null || pack.length === 0) {
 								return false;
@@ -250,7 +255,7 @@
 					}
 					if ($('#wl_client_id').val() == 1) $scope.get_product_category_details();
 					$rootScope.root_user_data = response.data.result.user;
-					$scope.totalPrice = $scope.getTotalPackPrice();
+					$scope.totalPrice = $scope.getTotalPackPrice() + $scope.ios_final_amount_delta;
 					let final_package_name_parts = [];	// In this variable, we store the all those package names which were selected by the user.
 					if($scope.package.ts_package !== null) {
 						final_package_name_parts.push($scope.package.ts_package[0]);
@@ -383,7 +388,12 @@
 					var data = response.data.result.data;
 					$scope.couponResponse.status = true;
 					$scope.couponResponse.discount = data.discount;
-					$scope.totalPrice = $scope.getTotalPackPrice() - parseFloat(($scope.couponResponse.discount).toFixed(2));
+					if (data.ios_final_amount_delta) {
+						// We are saving the original value in "ios_final_amount_delta_before_coupon_discount", so that if coupon is removed, we can restore back its value.
+						$scope.ios_final_amount_delta_before_coupon_discount = $scope.ios_final_amount_delta;
+						$scope.ios_final_amount_delta = data.ios_final_amount_delta;
+					} 
+					$scope.totalPrice = $scope.getTotalPackPrice() + $scope.ios_final_amount_delta - parseFloat(($scope.couponResponse.discount).toFixed(2));
 					$scope.couponID = $scope.couponResponse.id;
 					analyticsProductData['coupon'] = couponCode; // Adding coupon code on E-Commerce analytics data
 					analyticsProductData['price'] = $scope.totalPrice;
@@ -406,7 +416,8 @@
 				return;
 			}
 			$scope.couponResponse = {};
-			$scope.totalPrice = $scope.getTotalPackPrice();
+			$scope.ios_final_amount_delta = $scope.ios_final_amount_delta_before_coupon_discount;
+			$scope.totalPrice = $scope.getTotalPackPrice() + $scope.ios_final_amount_delta;
 			$scope.couponApplied = false;
 			$scope.coupon_code = null;
 			$scope.couponID = null;

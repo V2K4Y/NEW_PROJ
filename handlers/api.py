@@ -21,7 +21,8 @@ from tornado.ioloop import IOLoop
 from tornado.web import authenticated
 
 from settings import (getCurrentTime, getFormattedXDAHeaders, genPaySuccessAttrs, sendMailNotification, seo_transform, getDeviceIdsUsingXDAHeaders, requestHandlerErrorLogging,
-                      userTestAccessEligibility, insertNewUserInDB, sanitizePhoneNo, getIPAddress, getWhitelabelClientMediaLocation, saveImageFileUsingFileHandle, sendSMS, checkTestAlreadySubmittedForDelayedShowResultClients, getCurrencyDetailsByCurrencyId)
+                      userTestAccessEligibility, insertNewUserInDB, sanitizePhoneNo, getIPAddress, getWhitelabelClientMediaLocation, saveImageFileUsingFileHandle, sendSMS,
+                      checkTestAlreadySubmittedForDelayedShowResultClients, getCurrencyDetailsByCurrencyId, getAppleTierClosestValue)
 
 from .base import BaseHandler
 from oauth2client.service_account import ServiceAccountCredentials
@@ -4564,6 +4565,26 @@ async def getPackageDetails(self, version, L3_id):
             # Also in this case we don't do a length check because L0 packages exist for all and created whenever a new L0 is created
             db_result_ts_packages = list(filter(lambda db_row: db_row['pack_type'] != 'PT_3', db_result_ts_packages))
 
+    # If the device is iOS, we need to change the package price to one of the available iOS price tiers
+    # The reason we went with the design to apply slab matching at an individual product level and not just on the final amount is to optimize for cases when the user purchase happens with only 1 product in the cart, in which case user will pay without realizing final price is getting changed.
+    # This case was choosen for optimization, because it accounts for more than 80% of all transactions on portal.
+    if self.isMobile() == 'ios':
+        # Converting data into 'dict' type, as 'asyncpg.Record' is immutable
+        db_result_ts_packages = list(map(lambda row: dict(row), db_result_ts_packages))
+        db_result_pi_packages = list(map(lambda row: dict(row), db_result_pi_packages))
+        db_result_books = list(map(lambda row: dict(row), db_result_books))
+        db_result_video_courses = list(map(lambda row: dict(row), db_result_video_courses))
+        db_result_ebook_courses = list(map(lambda row: dict(row), db_result_ebook_courses))
+        db_result_live_class_courses = list(map(lambda row: dict(row), db_result_live_class_courses))
+        # Update as per the Apple's pricing slabs
+        for row in db_result_ts_packages:
+            row['pack_orig_price'] = getAppleTierClosestValue(row['pack_orig_price'])
+            row['pack_curr_price'] = getAppleTierClosestValue(row['pack_curr_price'])
+        for db_results_curr_product in [db_result_pi_packages, db_result_books, db_result_video_courses, db_result_ebook_courses, db_result_live_class_courses]:
+            for row in db_results_curr_product:
+                row['orig_price'] = getAppleTierClosestValue(row['orig_price'])
+                row['curr_price'] = getAppleTierClosestValue(row['curr_price'])
+
     # Below is a quick fix to make sure that for a given client no packages are shown.
     # TODO: Fix below convention by introducing a meta in "eg_whitelabel_client_meta". Bceauae this is a special case when
     # packages have to remain in local table so that coupons can be used but packages shouldn't be visible in Android & Website
@@ -4833,15 +4854,63 @@ class PackageDetailsAjax(BaseHandler):
                         '''
                     db_result_erpsf_details = await connection.fetchrow(q, self.eg_hosttable_prefix, erpsf_id)
 
+        # If the device is iOS, we need to change the package price to one of the available iOS price tiers
+        # The reason we went with the design to apply slab matching at an individual level and not just on the final amount is to optimize for cases when the user purchase happens with only 1 product in the cart, in which case user will pay without realizing final price is getting changed.
+        # This case was choosen for optimization, because it accounts for more than 80% of all transactions on portal.
+        ios_final_amount_delta = None
+        if self.isMobile() == 'ios':
+            final_amount = 0
+            # Converting data into 'dict' type, as 'asyncpg.Record' is immutable and update as per the Apple's pricing slabs.
+            # The logic to compare "ts_pack_id" with "[None, 0]" is kept to match with the convention done in this function some lines above.
+            if ts_pack_id not in [None, 0]:
+                db_result_package_ts = dict(db_result_package_ts)
+                db_result_package_ts['pack_orig_price'] = getAppleTierClosestValue(db_result_package_ts['pack_orig_price'])
+                db_result_package_ts['pack_curr_price'] = getAppleTierClosestValue(db_result_package_ts['pack_curr_price'])
+                final_amount += db_result_package_ts['pack_curr_price']
+            if pi_pack_id:
+                db_result_package_pi = dict(db_result_package_pi)
+                db_result_package_pi['curr_price'] = getAppleTierClosestValue(db_result_package_pi['curr_price'])
+                final_amount += db_result_package_pi['curr_price']
+            # Aggregating different product types into "db_result_curr_available_product_arrays" so that update operation can be done at ones
+            db_result_curr_available_product_arrays = []
+            if book_id:
+                db_result_book_details = dict(db_result_book_details)
+                db_result_curr_available_product_arrays.append(db_result_book_details)
+            if vdco_id:
+                db_result_video_course_details = dict(db_result_video_course_details)
+                db_result_curr_available_product_arrays.append(db_result_video_course_details)
+            if ebco_id:
+                db_result_ebook_course_details = dict(db_result_ebook_course_details)
+                db_result_curr_available_product_arrays.append(db_result_ebook_course_details)
+            if lcco_id:
+                db_result_live_class_course_details = dict(db_result_live_class_course_details)
+                db_result_curr_available_product_arrays.append(db_result_live_class_course_details)
+            if erpsf_id:
+                db_result_erpsf_details = dict(db_result_erpsf_details)
+                db_result_curr_available_product_arrays.append(db_result_erpsf_details)
+            for db_result_curr_product in db_result_curr_available_product_arrays:
+                db_result_curr_product['orig_price'] = getAppleTierClosestValue(db_result_curr_product['orig_price'])
+                db_result_curr_product['curr_price'] = getAppleTierClosestValue(db_result_curr_product['curr_price'])
+                final_amount += db_result_curr_product['curr_price']
+            # Send extra value of apple roundoff
+            ios_final_amount_delta = getAppleTierClosestValue(final_amount) - final_amount
 
-        payment_gateway_status = dict()
-        payment_gateway_data = payment_gateway_data if payment_gateway_data else []
-        for (key,value) in payment_gateway_metas.items():
-            if value == 'paypal':
-                payment_gateway_status[value] = key in payment_gateway_data
-            else:
-                payment_gateway_status[value] = key not in payment_gateway_data
-        payment_gateway_status['payu'] = payu_active_status
+            # Disable all payment gateways for iOS as currently we are only allowing in-app purchase
+            payment_gateway_status = {
+                'razorpay': False,
+                'paytm': False,
+                'paypal': False,
+                'payu': False
+            }
+        else:
+            payment_gateway_status = dict()
+            payment_gateway_data = payment_gateway_data if payment_gateway_data else []
+            for (key,value) in payment_gateway_metas.items():
+                if value == 'paypal':
+                    payment_gateway_status[value] = key in payment_gateway_data
+                else:
+                    payment_gateway_status[value] = key not in payment_gateway_data
+            payment_gateway_status['payu'] = payu_active_status
 
         if version == '1':
             response_ds = [db_result_package_ts['pack_name'], db_result_package_ts['description'], db_result_package_ts['pack_curr_price'], db_result_package_ts['pack_orig_price'], db_result_package_ts['validity'], ts_pack_id, payment_gateway_status, db_result_package_ts['package_active']]
@@ -4929,6 +4998,10 @@ class PackageDetailsAjax(BaseHandler):
 
             response_ds['final_package_name'] = ' + '.join(final_package_name_parts)
             response_ds['payment_gateway_data'] = payment_gateway_status
+            # If its the iOS device then we would need to round-off further as per Apple's tier.
+            # Hence sending the delta to frontend so that user can be informed for the same in UI.
+            if ios_final_amount_delta:
+                response_ds['ios_final_amount_delta'] = ios_final_amount_delta
 
         self.write_api_response(response_ds)
 
@@ -4937,7 +5010,7 @@ class PackageDetailsAjax(BaseHandler):
 # Activaties related to payment / coupon transactions
 
 # Coupon Discount Logic
-async def checkCouponDiscount(pool, log, eg_hosttable_prefix, coupon_code, current_user, ts_package_id = None, book_id = None, pi_package_id = None, lcco_id = None):
+async def checkCouponDiscount(pool, log, eg_hosttable_prefix, is_mobile, coupon_code, current_user, ts_package_id = None, book_id = None, pi_package_id = None, lcco_id = None):
     DS = {
         'id': None,
         'error': None,
@@ -5002,14 +5075,20 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, coupon_code, curre
                 if ts_package_id:
                     ts_price_q = "SELECT pack_curr_price::FLOAT FROM eg_%s_exam_package_wl_client WHERE ID = $1;" % eg_hosttable_prefix
                     ts_price = await connection.fetchval(ts_price_q, ts_package_id)
+                    if is_mobile == 'ios':
+                        ts_price = getAppleTierClosestValue(ts_price)
                     cart_value += ts_price
                 if book_id:
                     book_price_q = "SELECT curr_price::FLOAT FROM eg_book_details WHERE ID = $1;"
                     book_price = await connection.fetchval(book_price_q, book_id)
+                    if is_mobile == 'ios':
+                        book_price = getAppleTierClosestValue(book_price)
                     cart_value += book_price
                 if pi_package_id:
                     pi_price_q = "SELECT curr_price::FLOAT FROM eg_personal_interview_packages WHERE ID = $1;"
                     pi_price = await connection.fetchval(pi_price_q, pi_package_id)
+                    if is_mobile == 'ios':
+                        pi_price = getAppleTierClosestValue(pi_price)
                     cart_value += pi_price
 
             # Here we are checking for coupon type 7 which is applicable only on purchase of live class courses
@@ -5019,6 +5098,8 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, coupon_code, curre
                 if lcco_id:
                     live_class_course_price_q = "SELECT curr_price::FLOAT FROM eg_live_class_courses WHERE ID = $1;"
                     live_class_course_price = await connection.fetchval(live_class_course_price_q, lcco_id)
+                    if is_mobile == 'ios':
+                        live_class_course_price = getAppleTierClosestValue(live_class_course_price)
                     cart_value += live_class_course_price
                 else:
                     DS['error'] = "Coupon is not valid for this package"
@@ -5074,6 +5155,12 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, coupon_code, curre
     if DS['status']:
         DS['id'] = coupon['id']
         DS['discount'] = float(DS['discount'])
+
+    if is_mobile == 'ios':
+        # If its the iOS device then we would need to round-off further as per Apple's tier.
+        # Hence this delta amount would need to be sent so that the user can be informed for the same in UI.
+        final_amount = cart_value - DS['discount']
+        DS['ios_final_amount_delta'] =  getAppleTierClosestValue(final_amount) - final_amount
 
     return DS
 
@@ -5152,7 +5239,7 @@ class CouponApplyAjax(BaseHandler):
             coupon_code = await self.sanitize_input(data["coupon"])
             user_id = int(data['user_id']) if data.get('user_id') else self.current_user
             
-            response_ds = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, coupon_code, user_id, ts_package_id = int(pack_id))
+            response_ds = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, self.isMobile(), coupon_code, user_id, ts_package_id = int(pack_id))
             if response_ds['status']:
                 resp = {'id': response_ds['id'], 'discount': response_ds['discount']}
                 return self.write_api_response(resp)
@@ -5174,9 +5261,11 @@ class CouponApplyAjax(BaseHandler):
                 pi_package_id = int(pi_package_id)
             if lcco_id:
                 lcco_id = int(lcco_id)
-            response_ds = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, coupon_code, self.current_user, ts_package_id = ts_package_id, book_id = book_id, pi_package_id = pi_package_id, lcco_id = lcco_id)
+            response_ds = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, self.isMobile(), coupon_code, self.current_user, ts_package_id = ts_package_id, book_id = book_id, pi_package_id = pi_package_id, lcco_id = lcco_id)
             if response_ds['status']:
                 resp = {'id': response_ds['id'], 'discount': response_ds['discount']}
+                if self.isMobile() == 'ios':
+                    resp['ios_final_amount_delta'] = response_ds['ios_final_amount_delta']
                 return self.write_api_response(resp)
             else:
                 return self.write_api_response("", False, response_ds['error'])
@@ -5230,7 +5319,7 @@ class OfflineModePrePayment(BaseHandler):
         pack_id = int(pack_id)
         coupon_id, coupon_discount = None, 0
         if coupon_code:
-            DS = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, coupon_code, self.current_user, ts_package_id = pack_id)
+            DS = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, self.isMobile(), coupon_code, self.current_user, ts_package_id = pack_id)
             if DS['status']:
                 coupon_id = DS['id']
                 coupon_discount = DS['discount']
@@ -5396,7 +5485,7 @@ class PaymentHandler(BaseHandler):
 
         # Validate coupon & discount if applicable (Currently coupons are only applicable on Testseries package)
         if coupon_code:
-            DS = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, coupon_code, allot_package_user_id, ts_package_id = ts_package_id, book_id = book_id, pi_package_id = pi_package_id, lcco_id = lcco_id)
+            DS = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, self.isMobile(), coupon_code, allot_package_user_id, ts_package_id = ts_package_id, book_id = book_id, pi_package_id = pi_package_id, lcco_id = lcco_id)
             if DS['status']:
                 coupon_id = DS['id']
                 coupon_discount = DS['discount']
@@ -5518,10 +5607,27 @@ class PaymentHandler(BaseHandler):
                         '''
                     affiliate_client_revenue_relationship = await connection.fetchrow(q, self.eg_hosttable_prefix)
 
+        # If the device is iOS, we need to change the package price to one of the available iOS price tiers
+        if self.isMobile() == 'ios':
+            # The reason we went with the design to apply slab matching at an individual product level and not just on the final amount is to optimize for cases when the user purchase happens with only 1 product in the cart, in which case user will pay without realizing final price is getting changed.
+            # This case was choosen for optimization, because it accounts for more than 80% of all transactions on portal.
+            amount_ts_package = getAppleTierClosestValue(amount_ts_package)
+            amount_pi_package = getAppleTierClosestValue(amount_pi_package)
+            amount_book       = getAppleTierClosestValue(amount_book)
+            amount_vdco       = getAppleTierClosestValue(amount_vdco)
+            amount_ebco       = getAppleTierClosestValue(amount_ebco)
+            amount_lcco       = getAppleTierClosestValue(amount_lcco)
+            amount_erpsf      = getAppleTierClosestValue(amount_erpsf)
+
         # Calculate final amount
         final_amount = max(0, amount_ts_package + amount_pi_package + amount_book + amount_vdco + amount_ebco + amount_lcco + amount_erpsf)
         final_amount -= coupon_discount
         final_package_name = ' + '.join(final_package_name_parts)
+
+        # Final amount also need Apple's price slab matching for iOS devices.
+        # This case will be relevant when user choose multiple products in cart or when discount gets applied.
+        if self.isMobile() == 'ios':
+            final_amount = getAppleTierClosestValue(final_amount)
 
         # Update 'extra_order_data' with current pricing information of the packages when necessary
         if extra_order_data is not None:
@@ -6454,7 +6560,7 @@ class EdwaarPostPayment(BaseHandler):
             
             coupon_code, coupon_discount, package_actual_price = None, None, None
             if txn_data['coupon_code']:
-                coupon_response = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, txn_data['coupon_code'], self.current_user, ts_package_id=txn_data['package_id'])
+                coupon_response = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, self.isMobile(), txn_data['coupon_code'], self.current_user, ts_package_id=txn_data['package_id'])
                 if coupon_response['status']:
                     coupon_code = txn_data['coupon_code']
                     package_actual_price = txn_data['pack_curr_price']
