@@ -160,7 +160,7 @@ class ImportFromDoc(BaseHandler):
                     q = "UPDATE eg_all_imports SET L5_id = $1 WHERE ID = $2;"
                     await connection.execute(q, L5_id, import_id)
             self.write_api_response(1)
-        elif action == "submit_docx_to_import":
+        elif action == "submit_docx_or_csv_to_import":
             L0_id               = self.get_body_argument('L0')
             L1_id               = self.get_body_argument('L1')
             L2_id               = self.get_body_argument('L2')
@@ -200,11 +200,11 @@ class ImportFromDoc(BaseHandler):
                 # In this loop we are checking if any of the uploaded files are not in docx format/extension.
                 fname = uploadDocFile[idx]['filename']
                 extn = os.path.splitext(fname)[1]
-                if extn != ".docx":
+                if extn != ".docx" and extn != ".csv":
                     wrong_extension = True
 
             if wrong_extension:
-                return self.write_api_response("", False, "Invalid File. Please select a Docx File!")
+                return self.write_api_response("", False, "Invalid File. Please select a Docx or Csv File!")
             else:
                 origin_wl_id = self.eg_hosttable_prefix
                 import_status = 0

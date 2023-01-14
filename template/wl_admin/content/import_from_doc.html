@@ -103,38 +103,19 @@
                             </select>
                         </div>
                     </div>
-                    <div class="callout callout-info b-t-1 b-r-1 b-b-1">
-                        <br />
-                        <div class="form-group row section_name">
-                            <label class="col-md-3 col-form-label">Section Name</label>
-                            <div class="col-md-9">
-                                <input class="form-control" type="text" name="section_name" placeholder="Enter name" required>
-                            </div>
-                        </div>
-                        <div class="form-group row positiveMarks">
-                            <label class="col-md-3 col-form-label">Section Positive Marks</label>
-                            <div class="col-md-9">
-                                <select class="form-control question_marks" type="text" name="positive_marks_1" required></select>
-                            </div>
-                        </div>
-                        <div class="form-group row negativeMarks">
-                            <label class="col-md-3 col-form-label">Section Negative Marks</label>
-                            <div class="col-md-9">
-                                <select class="form-control question_marks" type="text" name="negative_marks_1" required></select>
-                            </div>
-                        </div>
-                        <div class="form-group row uploadDocFile">
-                            <label class="col-md-3 col-form-label">Upload Section Doc File<br/><a href="https://www.dropbox.com/s/ukt807u1og48hdy/bulk_import_sample.docx?dl=1" download><span class="fa fa-download"></span> download sample file</a></label>
-                            <div class="col-md-9">
-                                <input class="form-control-file" type="file" name="uploadDocFile" onchange="fileValidation(this, event);" required>
-                            </div>
+                    <div class="form-group row">
+                        <label class="col-md-3 col-form-label">Choose Source File Type </label>
+                        <div class="col-md-9">
+                            <select class="form-control" id="source_file_type"  name="origin_source" required>
+                                <option  value="Docx">Docx</option>
+                                <option  value="Csv">Csv</option>
+                            </select>
                         </div>
                     </div>
                 </div>
                 <div class="card-footer text-center">
-                    <input type="hidden" name="origin_source" value="Docx">
                     <input type="hidden" name="base_api_url" id="base_api_url">
-                    <button class="btn btn-sm btn-warning" type="submit">
+                    <button class="btn btn-sm btn-warning" type="submit" id="test_input_card_submit_button" disabled>
                         <i class="fa fa-check-circle"></i>&nbsp; <span id="add_section_btn_txt">Submit</span>
                     </button>
                     <button class="btn btn-sm btn-primary" type="button" onclick="addSectionInput();">
