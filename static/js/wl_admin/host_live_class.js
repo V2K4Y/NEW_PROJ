@@ -315,6 +315,7 @@ function uploadFileToDropBox(original_video_blob, video_duration_seconds, over_r
                 a.click();
                 a.remove();    
             });
+            $("#download_button").click();
         }
     }
 
