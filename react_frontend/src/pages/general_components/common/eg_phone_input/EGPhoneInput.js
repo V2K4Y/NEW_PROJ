@@ -47,6 +47,7 @@ class EGPhoneInput extends Component {
                     this.handleChange(phone_val, country, event);
                 }}
                 inputStyle={{
+                    width: '100%',
                     border: 'none',
                     fontFamily: 'Poppins',
                     fontWeight: '500',
