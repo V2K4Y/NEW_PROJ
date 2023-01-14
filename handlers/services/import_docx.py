@@ -2,6 +2,7 @@ from pypandoc import convert_file
 import hashlib, json, os, requests, sys
 from shutil import rmtree
 import csv
+import bs4
 
 def update_import_status(import_id, import_status, import_msg, user_cookie, base_api_url):
 	'''
@@ -34,17 +35,21 @@ def chopSubStringFromString(thestring, subStringArr):
 	return thestring
 
 
-#### working on csv file
-def csv_extracter(csv_file_folder_path,finalFname_list,positiveMarks, negativeMarks, idx,lang_supported, base_api_url, section_name):
+def removeAnchorTags( text ):
+	soup = bs4.BeautifulSoup( text, "html.parser" )
+	[s.extract() for s in soup('script')]
+	return str( soup )
+
+def csvExtracter(csv_file_folder_path,positiveMarks, negativeMarks, idx,lang_supported, base_api_url, section_name):
 	section_ques = []
-	
 	with open(csv_file_folder_path) as csvfile:
 		file_reader = csv.reader(csvfile, delimiter=',', quotechar='|')
 		for key,row in enumerate(file_reader):
-			question = row[0]
+			question = removeAnchorTags(row[0])
 			qno = question.split(" ")[0]
-			exp = row[7]
-			answer = row[8]
+			exp = removeAnchorTags(row[7])
+			answer = removeAnchorTags(row[8])
+	
 			if key == 0:
 				continue
 			
@@ -60,21 +65,20 @@ def csv_extracter(csv_file_folder_path,finalFname_list,positiveMarks, negativeMa
 				update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
 				rmtree(csv_file_folder_path)
 				exit()
-
 			for i in range(2,6):
-				options.append(row[i])
+				options.append(removeAnchorTags(row[i]))
+			
+			if len(options) < 1:
+				import_msg = "Option not available in question %s of section %s" % (qno, section_name[idx])
+				update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
+				rmtree(csv_file_folder_path)
+				exit()
 			
 			temp_arr['que'][lang_supported] = dict()
 			temp_arr['que'][lang_supported]['q_option'] = options
 			temp_arr['que'][lang_supported]['q_string'] = question
 			temp_arr['que'][lang_supported]['q_answer'] = {'q_exp':exp}
 			temp_arr['que'][lang_supported]['answer_type'] = "single_select"
-
-			if len(options) < 1:
-				import_msg = "Option not available in question %s of section %s" % (qno, section_name[idx])
-				update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
-				rmtree(csv_file_folder_path)
-				exit()
 
 			if answer: 
 				for option in options:
@@ -277,7 +281,7 @@ def importDoc(session_id , user_cookie , testData):
 
 		elif origin_source == "Csv":
 			temp_sec_questions_list = list()
-			temp_sec_questions_list = csv_extracter(docx_file_path,finalFname_list,positiveMarks, negativeMarks,idx,lang_supported,base_api_url, section_name)
+			temp_sec_questions_list = csvExtracter(docx_file_path,positiveMarks, negativeMarks,idx,lang_supported,base_api_url, section_name)
 			temp_section['sec_questions'] = temp_sec_questions_list
 		
 		test_array_dump['sections'].append(temp_section)
