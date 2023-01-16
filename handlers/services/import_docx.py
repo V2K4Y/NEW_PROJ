@@ -35,7 +35,7 @@ def chopSubStringFromString(thestring, subStringArr):
 	return thestring
 
 
-def removeAnchorTags( text ):
+def removeScriptsTags( text ):
 	soup = bs4.BeautifulSoup( text, "html.parser" )
 	[s.extract() for s in soup('script')]
 	return str( soup )
@@ -44,15 +44,12 @@ def csvExtracter(csv_file_folder_path,positiveMarks, negativeMarks, idx,lang_sup
 	section_ques = []
 	with open(csv_file_folder_path) as csvfile:
 		file_reader = csv.reader(csvfile, delimiter=',', quotechar='|')
-		for key,row in enumerate(file_reader):
-			question = removeAnchorTags(row[0])
+		next(file_reader)
+		for row in file_reader:
+			question = removeScriptsTags(row[0])
 			qno = question.split(" ")[0]
-			exp = removeAnchorTags(row[6])
-			answer = removeAnchorTags(row[7])
-	
-			if key == 0:
-				continue
-			
+			exp = removeScriptsTags(row[6])
+			answer = removeScriptsTags(row[7])
 			options = list()
 			answer_arr = list()
 			temp_arr = dict()
@@ -64,10 +61,10 @@ def csvExtracter(csv_file_folder_path,positiveMarks, negativeMarks, idx,lang_sup
 				import_msg = "Question Not available In CSV file for section %s." % section_name[idx]
 				update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
 				rmtree(csv_file_folder_path)
-				exit()
+				return
 			for i in range(1,6):
-				if row[i]:
-					options.append(removeAnchorTags(row[i]))
+				if row[i] != "":
+					options.append(removeScriptsTags(row[i]))
 				else:
 					break
 
@@ -75,7 +72,7 @@ def csvExtracter(csv_file_folder_path,positiveMarks, negativeMarks, idx,lang_sup
 				import_msg = "Option not available in question %s of section %s" % (qno, section_name[idx])
 				update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
 				rmtree(csv_file_folder_path)
-				exit()
+				return
 			
 			temp_arr['que'][lang_supported] = dict()
 			temp_arr['que'][lang_supported]['q_option'] = options
@@ -96,7 +93,7 @@ def csvExtracter(csv_file_folder_path,positiveMarks, negativeMarks, idx,lang_sup
 				import_msg = "Answer Not available in question %s of section %s" % (qno, section_name[idx])
 				update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
 				rmtree(csv_file_folder_path)
-				exit()
+				return
 			
 			temp_arr['que'][lang_supported]['q_answer']['q_ans'] = answer_arr
 			section_ques.append(temp_arr)
@@ -322,7 +319,7 @@ def importDoc(session_id , user_cookie , testData):
 		}
 	# send request to import json usin pluggable_import API
 	agent_url = 'http://localhost:%s/process_queues/pluggable_import' % os.getenv('BROADCAST_AGENT_PORT')
-	request = requests.post( agent_url, data=data )
+	requests.post( agent_url, data=data )
 
 if __name__ == "__main__":
 	session_id = sys.argv[1]
