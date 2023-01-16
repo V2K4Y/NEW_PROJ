@@ -566,6 +566,7 @@ function appendVideoUploadHTML(existing_course_getting_edited) {
     }
 
     let new_video_parent_container_id = getNewVideoParentContainerId();
+    let video_title = $("#new_video_title").val();
     let slide_index = $(`#${new_video_parent_container_id} .callout`).length;
     // Check normnal form validity
     let form_node = $(`#${new_video_parent_container_id} .callout:last`).find("form");
@@ -575,7 +576,7 @@ function appendVideoUploadHTML(existing_course_getting_edited) {
     }
     // Check if video was attahced to the previosly added slide before adding a new slide
     if (form_node.length && !form_node.find(".finalized_video_selection").length) {
-        alert(`Please select a file for "Video ${slide_index}" from the video source.`);
+        alert(`Please select a file for "${video_title}" from the video source.`);
         return;
     }
 
@@ -595,15 +596,10 @@ function appendVideoUploadHTML(existing_course_getting_edited) {
     let html = `
         <div class="callout callout-info b-t-1 b-r-1 b-b-1 new_course_video_callout" id="new_course_video_callout_slide_${slide_index}">
             <form>
-                <div class="form-group row mt-1">
-                    <div class="col-md-12 text-center">
-                        <span class="small text-muted">Video ${slide_index + 1}</span>
-                    </div>
-                </div>
-                <div class="row form-group justify-content-center">
+                <div class="row form-group justify-content-center mt-3">
                     <label class="col-md-3 col-form-label">Video Title :</label>
                     <div class="col-md-6">
-                        <input class="form-control" type="text" name="video_title" minlength="6" required>
+                        <input class="form-control" type="text" name="video_title" minlength="6" id="new_video_title" required>
                     </div>
                 </div>
                 <div class="row form-group justify-content-center row_video_source">
