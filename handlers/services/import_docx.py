@@ -50,10 +50,12 @@ def csvExtracter(csv_file_folder_path,positiveMarks, negativeMarks, idx,lang_sup
 			qno = question.split(" ")[0]
 			exp = removeScriptTags(row[6])
 			answer = removeScriptTags(row[7])
-			temp_arr = dict()
-			temp_arr['max_marks'] = positiveMarks[idx][0]
-			temp_arr['neg_marks'] = negativeMarks[idx][0]
-			temp_arr['que'] = dict()
+			temp_arr = {
+				'max_marks': positiveMarks[idx][0],
+				'neg_marks': negativeMarks[idx][0],
+				'que': dict()
+			}
+			
 			if question == "":
 				import_msg = "Question Not available In CSV file for section %s." % section_name[idx]
 				update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
@@ -86,12 +88,11 @@ def csvExtracter(csv_file_folder_path,positiveMarks, negativeMarks, idx,lang_sup
 				answer_index = int(answer) - 1
 				if answer_index < len(options)-1:
 					answer_arr[int(answer) - 1] = '1'
-					print(answer_arr)
 				else:
 					import_msg = "Invalid answer in question %s of section %s" % (qno, section_name[idx])
 					update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
 					rmtree(csv_file_folder_path)
-					exit()
+					return
 			else:
 				import_msg = "Answer Not available in question %s of section %s" % (qno, section_name[idx])
 				update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
