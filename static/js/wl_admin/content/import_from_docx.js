@@ -1,6 +1,6 @@
 window.onload = init();
 
-let SECTION_COUNT = 1;
+let SECTION_COUNT = 0;
 let MAX_FILE_SIZE = 0;
 
 function init() {
@@ -116,7 +116,7 @@ jQuery(document).ready(function($) {
         let duration = formData.get('duration');
         formData.set('duration', duration * 60);
         $.ajax({
-            url: '/wl_admin/content/import_from_doc?action=submit_docx_to_import',
+            url: '/wl_admin/content/import_from_doc?action=submit_docx_or_csv_to_import',
             type: 'POST',
             data: formData,
             dataType: "json",
@@ -130,15 +130,19 @@ jQuery(document).ready(function($) {
             }
             else {
                 generateAlert(false, response.msg);
+                $("#source_file_type").prop("disabled", true);
             }
         }).fail(function() {
             generateAlert(false, "Server Side Error!");
+            $("#source_file_type").prop("disabled", true);
         });
     });
 });
 
 function addSectionInput() {
     SECTION_COUNT += 1;
+    let source_file_type = $('#source_file_type').val();
+    let upload_option_html = '';
     let html = `
         <div class="callout callout-info b-t-1 b-r-1 b-b-1 sec_details_card">
             <br />
@@ -160,16 +164,36 @@ function addSectionInput() {
                     <select class="form-control question_marks" type="text" name="negative_marks_${SECTION_COUNT}" required></select>
                 </div>
             </div>
-            <div class="form-group row uploadDocFile">
-                <label class="col-md-3 col-form-label">Upload Section Doc File<br/><a href="https://www.dropbox.com/s/ukt807u1og48hdy/bulk_import_sample.docx?dl=1" download><span class="fa fa-download"></span> download sample file</a></label>
-                <div class="col-md-9">
-                    <input class="form-control-file" type="file" name="uploadDocFile" onchange="fileValidation(this, event);" required>
-                </div>
-            </div>
+           
         </div>`;
+    
+    if(source_file_type == 'Docx'){
+        upload_option_html = `
+                    <div class="form-group row file_upload">
+                        <label class="col-md-3 col-form-label">Upload Section Doc File<br/><a href="https://www.dropbox.com/s/ukt807u1og48hdy/bulk_import_sample.docx?dl=1" download><span class="fa fa-download"></span> download sample file</a></label>
+                        <div class="col-md-9">
+                            <input class="form-control-file" type="file" name="uploadDocFile" accept=".docx" onchange="fileValidation(this, event);" required>
+                        </div>
+                    </div>`;
+    }
+    else{
+        upload_option_html = `
+                    <div class="form-group row file_upload">
+                        <label class="col-md-3 col-form-label">Upload Section CSV File<br/><a href="static/demo-files/csv-import-demo-file.csv" download><span class="fa fa-download"></span> download sample file</a></label>
+                        <div class="col-md-9">
+                            <input class="form-control-file" type="file" name="uploadDocFile" accept=".csv" onchange="fileValidation(this, event);" required>
+                        </div>
+                    </div>`;
+    }
+
+    
+   
     $('.test_input_card').append(html);
+    $('.sec_details_card:last').append(upload_option_html);
+    $("#source_file_type").prop("disabled", true);
+    $("#test_input_card_submit_button").prop("disabled", false);
     initializeSelect2($(`select[name=positive_marks_${SECTION_COUNT}], select[name=negative_marks_${SECTION_COUNT}]`));
-    if(SECTION_COUNT > 1) {
+    if(SECTION_COUNT > 0) {
         $('#remove_section_btn').show();
     }
 }
@@ -182,8 +206,8 @@ function fileValidation (element, event) {
     if (file.length > 0) {
         const file_size = file.item(0).size / 1024;
         const file_extension = file.item(0).name.split('.').pop();
-        if(file_extension != "docx"){
-            generateAlert(false, "Invalid File. Please select a Docx File!");
+        if(file_extension != "docx" && file_extension != "csv"){
+            generateAlert(false, "Invalid File. Please select a Docx or Csv File!");
             $(element).val('');
             event.preventDefault();
             return;
@@ -199,9 +223,13 @@ function fileValidation (element, event) {
 
 function removeSectionInput() {
     SECTION_COUNT -= 1;
+    $('.file_upload').remove('.sec_details_card:last');
     $('.sec_details_card:last').remove();
-    if(SECTION_COUNT === 1) {
+    if(SECTION_COUNT === 0) {
         $('#remove_section_btn').hide();
+        $("#source_file_type").prop("disabled", false);
+        $("#test_input_card_submit_button").prop("disabled", true)
+
     }
 }
 
