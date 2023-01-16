@@ -235,14 +235,23 @@ function uploadNewVideo(slide_index, trigger_file_select) {
         // Get handle to video file
         let video_file_object = file_node[0].files[0];
         let file_extention = (video_file_object.name).split('.').pop();
-        if (file_extention !== 'mp4'){
-            alert("Selected wrong file! Only '.mp4' files are allowed.");
+        if (file_extention !== 'mp4' && file_extention !== 'webm'){
+            alert("Selected wrong file! Only '.mp4' and '.webm' files are allowed.");
             $(file_node).val('');
             return false;
         }
         // Read video file, generate its thumbnail and then upload video+thumbnail to dropbox
         getThumbnailFromVideoAndDoCallback(video_file_object, function (thumbnail_file_object, video_duration) {
             let video_title = form_node.find('input[name="video_title"]').val().trim();
+            // This is added to get the duration of live class downloaded video from file name where video duration comes infinity for webm files. 
+            if (file_extention === 'webm' && video_duration === Infinity) {
+                try {
+                    let file_name_properties = (video_file_object.name).match(/- ([0-9.]+)\.([a-zA-Z0-9]+)/);
+                    video_duration = parseFloat(file_name_properties[1]);
+                } catch (error) {
+                    alert("This file is not supported.");
+                } 
+            }
             uploadFileToDropBox(video_file_object, video_duration, video_title, thumbnail_file_object, function (video_id, video_thumbnail_preview_url) {
                 finalizeVideoSelectionInCallout(slide_index, video_id, video_title, video_duration, video_thumbnail_preview_url);
             });
@@ -319,10 +328,10 @@ function getThumbnailFromVideoAndDoCallback(video_file_object_or_url, callback) 
     temp_video_element.crossOrigin = "anonymous";
     temp_video_element.ontimeupdate = () => { loadedVideoDataCallback(temp_video_element) };
     temp_video_element.onerror = function (event) {
-        if (video_file_object_or_url instanceof File && video_file_object_or_url.name.split(".").pop().toLocaleLowerCase().includes("mp4")) {
-            alert("Invalid MP4 file.");
+        if (video_file_object_or_url instanceof File && (video_file_object_or_url.name.split(".").pop().toLocaleLowerCase().includes("mp4") || video_file_object_or_url.name.split(".").pop().toLocaleLowerCase().includes("webm"))) {
+            alert("Invalid file.");
         } else {
-            alert("Only MP4 video file is supported.");
+            alert("Only '.mp4' and '.webm' video files are supported.");
         }
     };
     if (video_file_object_or_url instanceof File) {
@@ -612,7 +621,7 @@ function appendVideoUploadHTML(existing_course_getting_edited) {
                             <i class="fa fa-cloud-upload"></i>&nbsp;<span>Upload New</span>
                         </button>
                         ${btn_use_video_from_live_class_html}
-                        <input type="file" accept="video/mp4" name="new_video_file" onchange="uploadNewVideo(${slide_index}, false)" style="display: none;">
+                        <input type="file" accept="video/mp4, video/webm" name="new_video_file" onchange="uploadNewVideo(${slide_index}, false)" style="display: none;">
                     </div>
                 </div>
                 <input type="submit" style="display: none;">
