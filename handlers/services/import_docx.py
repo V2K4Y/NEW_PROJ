@@ -47,8 +47,8 @@ def csvExtracter(csv_file_folder_path,positiveMarks, negativeMarks, idx,lang_sup
 		for key,row in enumerate(file_reader):
 			question = removeAnchorTags(row[0])
 			qno = question.split(" ")[0]
-			exp = removeAnchorTags(row[7])
-			answer = removeAnchorTags(row[8])
+			exp = removeAnchorTags(row[6])
+			answer = removeAnchorTags(row[7])
 	
 			if key == 0:
 				continue
@@ -65,7 +65,7 @@ def csvExtracter(csv_file_folder_path,positiveMarks, negativeMarks, idx,lang_sup
 				update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
 				rmtree(csv_file_folder_path)
 				exit()
-			for i in range(2,6):
+			for i in range(1,6):
 				if row[i]:
 					options.append(removeAnchorTags(row[i]))
 				else:
@@ -323,7 +323,6 @@ def importDoc(session_id , user_cookie , testData):
 	# send request to import json usin pluggable_import API
 	agent_url = 'http://localhost:%s/process_queues/pluggable_import' % os.getenv('BROADCAST_AGENT_PORT')
 	request = requests.post( agent_url, data=data )
-	print('request ->',request.__dict__)
 
 if __name__ == "__main__":
 	session_id = sys.argv[1]
