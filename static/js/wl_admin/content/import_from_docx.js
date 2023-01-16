@@ -169,21 +169,21 @@ function addSectionInput() {
     
     if(source_file_type == 'Docx'){
         upload_option_html = `
-                            <div class="form-group row file_upload">
-                                <label class="col-md-3 col-form-label">Upload Section Doc File<br/><a href="https://www.dropbox.com/s/ukt807u1og48hdy/bulk_import_sample.docx?dl=1" download><span class="fa fa-download"></span> download sample file</a></label>
-                                <div class="col-md-9">
-                                    <input class="form-control-file" type="file" name="uploadDocFile" accept=".docx" onchange="fileValidation(this, event);" required>
-                                </div>
-                            </div>`;
+                    <div class="form-group row file_upload">
+                        <label class="col-md-3 col-form-label">Upload Section Doc File<br/><a href="https://www.dropbox.com/s/ukt807u1og48hdy/bulk_import_sample.docx?dl=1" download><span class="fa fa-download"></span> download sample file</a></label>
+                        <div class="col-md-9">
+                            <input class="form-control-file" type="file" name="uploadDocFile" accept=".docx" onchange="fileValidation(this, event);" required>
+                        </div>
+                    </div>`;
     }
     else{
         upload_option_html = `
-                            <div class="form-group row file_upload">
-                                <label class="col-md-3 col-form-label">Upload Section CSV File<br/><a href="static/demo-files/csv-import-demo-file.csv" download><span class="fa fa-download"></span> download sample file</a></label>
-                                <div class="col-md-9">
-                                    <input class="form-control-file" type="file" name="uploadDocFile" accept=".csv" onchange="fileValidation(this, event);" required>
-                                </div>
-                            </div>`;
+                    <div class="form-group row file_upload">
+                        <label class="col-md-3 col-form-label">Upload Section CSV File<br/><a href="static/demo-files/csv-import-demo-file.csv" download><span class="fa fa-download"></span> download sample file</a></label>
+                        <div class="col-md-9">
+                            <input class="form-control-file" type="file" name="uploadDocFile" accept=".csv" onchange="fileValidation(this, event);" required>
+                        </div>
+                    </div>`;
     }
 
     

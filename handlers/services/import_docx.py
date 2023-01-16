@@ -50,18 +50,17 @@ def csvExtracter(csv_file_folder_path,positiveMarks, negativeMarks, idx,lang_sup
 			qno = question.split(" ")[0]
 			exp = removeScriptTags(row[6])
 			answer = removeScriptTags(row[7])
-			options = list()
-			answer_arr = list()
 			temp_arr = dict()
 			temp_arr['max_marks'] = positiveMarks[idx][0]
 			temp_arr['neg_marks'] = negativeMarks[idx][0]
 			temp_arr['que'] = dict()
-
 			if question == "":
 				import_msg = "Question Not available In CSV file for section %s." % section_name[idx]
 				update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
 				rmtree(csv_file_folder_path)
 				return
+
+			options = list()
 			for i in range(1,6):
 				if row[i] != "":
 					options.append(removeScriptTags(row[i]))
@@ -74,17 +73,21 @@ def csvExtracter(csv_file_folder_path,positiveMarks, negativeMarks, idx,lang_sup
 				rmtree(csv_file_folder_path)
 				return
 			
-			temp_arr['que'][lang_supported] = dict()
-			temp_arr['que'][lang_supported]['q_option'] = options
-			temp_arr['que'][lang_supported]['q_string'] = question
-			temp_arr['que'][lang_supported]['q_answer'] = {'q_exp':exp}
-			temp_arr['que'][lang_supported]['answer_type'] = "single_select"
-
+			temp_arr['que'][lang_supported] = {
+				'q_option' : options,
+				'q_string' : question,
+				'q_answer' : {'q_exp':exp},
+				'answer_type' : "single_select"
+			}
+			
+			answer_arr = list()
 			if answer: 
-				answer_arr = ['0'] * len(options)
-				try:
+				answer_arr = ['0'] * len(options) # it creates a list with "0" according to the options length
+				answer_index = int(answer) - 1
+				if answer_index < len(options)-1:
 					answer_arr[int(answer) - 1] = '1'
-				except IndexError:
+					print(answer_arr)
+				else:
 					import_msg = "Invalid answer in question %s of section %s" % (qno, section_name[idx])
 					update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
 					rmtree(csv_file_folder_path)
