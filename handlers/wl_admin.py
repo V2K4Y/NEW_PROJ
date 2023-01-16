@@ -8144,17 +8144,19 @@ class CouponsStatus(BaseHandler):
                 '''
                 q = '''
                     SELECT CG.ID, CG.validity::INTEGER, CG.level_applicable::INTEGER, EPMT.package_id,
-                           ARRAY_AGG(EE.exam_name) AS exam_names, ARRAY_AGG(ES.section_name) AS section_names
+                           ARRAY_AGG(COALESCE(EES.exam_name, EE.exam_name)) AS exam_names, ARRAY_AGG(COALESCE(ESS.section_name, ES.section_name)) AS section_names
                     FROM eg_coupon_groups AS CG
                     INNER JOIN eg_coupongroup_package_map AS CGPM ON CGPM.coupongroup_id = CG.ID
                     INNER JOIN eg_examid_package_map_theoretical AS EPMT ON EPMT.package_id = CGPM.package_id
                     INNER JOIN eg_%s_exam_package_wl_client AS EPWC ON EPWC.ID = EPMT.package_id
                     LEFT JOIN eg_exams AS EE ON EE.ID = EPMT.exam_id
-                    LEFT JOIN eg_sections AS ES ON ES.ID = EPMT.section_id
+                    INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID
+                    LEFT JOIN eg_%s_section_subscription AS ESS ON ESS.ID = EPMT.section_id
+                    LEFT JOIN eg_sections AS ES ON ES.ID = ESS.ID
                     WHERE CG.activation_code_only=true
                     GROUP BY (CG.ID, EPMT.package_id)
-                    ORDER BY CG.ID
-                    ''' % self.eg_hosttable_prefix
+                    ORDER BY CG.ID;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 coupon_groups_insight = await connection.fetch(q)
             data = [dict(cgi) for cgi in coupon_groups_insight]
             self.write_api_response(data)
