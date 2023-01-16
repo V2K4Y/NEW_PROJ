@@ -130,9 +130,11 @@ jQuery(document).ready(function($) {
             }
             else {
                 generateAlert(false, response.msg);
+                $("#source_file_type").prop("disabled", true);
             }
         }).fail(function() {
             generateAlert(false, "Server Side Error!");
+            $("#source_file_type").prop("disabled", true);
         });
     });
 });
@@ -191,7 +193,7 @@ function addSectionInput() {
     $("#source_file_type").prop("disabled", true);
     $("#test_input_card_submit_button").prop("disabled", false);
     initializeSelect2($(`select[name=positive_marks_${SECTION_COUNT}], select[name=negative_marks_${SECTION_COUNT}]`));
-    if(SECTION_COUNT >=1) {
+    if(SECTION_COUNT > 0) {
         $('#remove_section_btn').show();
     }
 }

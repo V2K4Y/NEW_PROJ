@@ -200,9 +200,10 @@ class ImportFromDoc(BaseHandler):
                 # In this loop we are checking if any of the uploaded files are not in docx format/extension.
                 fname = uploadDocFile[idx]['filename']
                 extn = os.path.splitext(fname)[1]
-                if extn != ".docx" and extn != ".csv":
+                if extn == '.docx' and origin_source != "Docx":
                     wrong_extension = True
-
+                elif extn =='.csv' and origin_source != "Csv":
+                    wrong_extension = True
             if wrong_extension:
                 return self.write_api_response("", False, "Invalid File. Please select a Docx or Csv File!")
             else:

@@ -66,8 +66,11 @@ def csvExtracter(csv_file_folder_path,positiveMarks, negativeMarks, idx,lang_sup
 				rmtree(csv_file_folder_path)
 				exit()
 			for i in range(2,6):
-				options.append(removeAnchorTags(row[i]))
-			
+				if row[i]:
+					options.append(removeAnchorTags(row[i]))
+				else:
+					break
+
 			if len(options) < 1:
 				import_msg = "Option not available in question %s of section %s" % (qno, section_name[idx])
 				update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
@@ -81,22 +84,19 @@ def csvExtracter(csv_file_folder_path,positiveMarks, negativeMarks, idx,lang_sup
 			temp_arr['que'][lang_supported]['answer_type'] = "single_select"
 
 			if answer: 
-				for option in options:
-					if option == row[8]:
-						answer_arr.append("1")
-					else:
-						answer_arr.append("0")
+				answer_arr = ['0'] * len(options)
+				try:
+					answer_arr[int(answer) - 1] = '1'
+				except IndexError:
+					import_msg = "Invalid answer in question %s of section %s" % (qno, section_name[idx])
+					update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
+					rmtree(csv_file_folder_path)
+					exit()
 			else:
 				import_msg = "Answer Not available in question %s of section %s" % (qno, section_name[idx])
 				update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
 				rmtree(csv_file_folder_path)
 				exit()
-			
-			if answer_arr.count("0") == len(options):
-					import_msg = "Invalid answer in question %s of section %s" % (qno, section_name[idx])
-					update_import_status(session_id, 3, import_msg, user_cookie, base_api_url)
-					rmtree(csv_file_folder_path)
-					exit()
 			
 			temp_arr['que'][lang_supported]['q_answer']['q_ans'] = answer_arr
 			section_ques.append(temp_arr)
