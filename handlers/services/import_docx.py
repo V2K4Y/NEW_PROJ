@@ -35,7 +35,7 @@ def chopSubStringFromString(thestring, subStringArr):
 	return thestring
 
 
-def removeScriptsTags( text ):
+def removeScriptTags( text ):
 	soup = bs4.BeautifulSoup( text, "html.parser" )
 	[s.extract() for s in soup('script')]
 	return str( soup )
@@ -46,10 +46,10 @@ def csvExtracter(csv_file_folder_path,positiveMarks, negativeMarks, idx,lang_sup
 		file_reader = csv.reader(csvfile, delimiter=',', quotechar='|')
 		next(file_reader)
 		for row in file_reader:
-			question = removeScriptsTags(row[0])
+			question = removeScriptTags(row[0])
 			qno = question.split(" ")[0]
-			exp = removeScriptsTags(row[6])
-			answer = removeScriptsTags(row[7])
+			exp = removeScriptTags(row[6])
+			answer = removeScriptTags(row[7])
 			options = list()
 			answer_arr = list()
 			temp_arr = dict()
@@ -64,7 +64,7 @@ def csvExtracter(csv_file_folder_path,positiveMarks, negativeMarks, idx,lang_sup
 				return
 			for i in range(1,6):
 				if row[i] != "":
-					options.append(removeScriptsTags(row[i]))
+					options.append(removeScriptTags(row[i]))
 				else:
 					break
 
