@@ -64,10 +64,9 @@ def csvExtracter(csv_file_folder_path,positiveMarks, negativeMarks, idx,lang_sup
 
 			options = list()
 			for i in range(1,6):
-				if row[i] != "":
-					options.append(removeScriptTags(row[i]))
-				else:
+				if row[i] == "":
 					break
+				options.append(removeScriptTags(row[i]))
 
 			if len(options) < 1:
 				import_msg = "Option not available in question %s of section %s" % (qno, section_name[idx])
