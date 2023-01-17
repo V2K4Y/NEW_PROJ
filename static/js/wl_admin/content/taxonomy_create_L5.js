@@ -438,7 +438,8 @@ function generateQuestionTagRowHtml(sec_index) {
     if($(`input[name="tag_ids_in_section_${sec_index}"]`).length == 0) {
         let available_que_in_selected_tag_heading_html = '';
         question_tags_header_html += '<hr id="que_tag_hr" style="margin-top:20px; margin-bottom:20px;">';
-        if (!$(`#check_all_exam_${sec_index}`).prop('checked')) {
+        // If all exams are not to be included and the funciton is called for the first time then show the level selector menu
+        if (!$(`#check_all_exam_${sec_index}`).prop('checked') && $(`input[name="selected_levels_in_section_${sec_index}"]`).length === 0) {
             question_tags_header_html += addMoreL4Tags(sec_index);
         }
         available_que_in_selected_tag_heading_html = `
@@ -518,7 +519,7 @@ function generateQuestionTagRowHtml(sec_index) {
 
 function addMoreL4Tags(sec_index) {
     return `<div id='add_more_l4_tags_${sec_index}'>
-                <div class="form-group row" id="que_tag_selected_l2_${SEC_LEVEL_ROW_COUNT}_${sec_index}">
+                <div class="form-group row que_tag_selected_l2_${sec_index}" id="que_tag_selected_l2_${SEC_LEVEL_ROW_COUNT}_${sec_index}">
                     <div class="col-md-4">
                         <div>
                             <label class="text-center hide-label-${SEC_LEVEL_ROW_COUNT}" style="font-weight: bold;">Search Level 2 Exams</label>
@@ -1093,8 +1094,8 @@ function removeTagRow(tag_row, sec_index) {
     $(`#line_${tag_row}`).remove();
     $(`#que_tag_div_${tag_row}`).remove();
     if($(`input[name="tag_ids_in_section_${sec_index}"]`).length == 0) {
-        $(`#que_tag_header, #que_tag_hr, #add_more_l4_tags_${sec_index}, #add_more_L4`).remove();
-        $(`.question_marks, #check_all_exam_${sec_index}, #sec_que_template_${sec_index}`).removeAttr("disabled");
+        $(`#que_tag_header, #que_tag_hr`).remove();
+        $(`.question_marks, #sec_que_template_${sec_index}`).removeAttr("disabled");
         VISITED_L2_AND_L3_IN_SECTION[sec_index] = {};
         // remove disabled from total option at sectional level only if "Single Choice" or "Multiple Choice" are selected at the question template in the sectional level
         let inputed_que_template = $(`#sec_que_template_${sec_index}`).val();
@@ -1103,6 +1104,13 @@ function removeTagRow(tag_row, sec_index) {
             $(`#sec_total_option_${sec_index}`).prop("required", true);
         }
         initializeSelect2($(`#mark_pos_${sec_index}, #mark_neg_${sec_index}`));
+        $(`#add_questions_${sec_index}`).click();
+        // If the level selector menu has anything set at any level then enable the topic selction menu
+        if ($(`.que_tag_selected_l2_${sec_index}`).length) {
+            if ($(`#check_all_L3_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).prop('checked') || $(`#check_all_L2_${SEC_LEVEL_ROW_COUNT}_${sec_index}`).prop('checked')) {
+                $(`#que_tags_${QUE_TAG_COUNT - 1}`).removeAttr('disabled');
+            }
+        }
     }
 }
 
