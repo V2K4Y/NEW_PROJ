@@ -40,6 +40,8 @@ function zoomJoinMeet() {
             // Start service that enables auto-joining host's audio.
             // This is very important to make the switcing experience smooth once when the meeting is auto-renewed
             egServiceAudioAutoJoin();
+            // This is used to remove the record button provided by zoom since we do not use zoom recording feature.
+            removeZoomRecordButton();
             // Start necessary service based on Participant ("role" value 1) vs Host ("role" value 0).
             if (ZOOM_URL_DS.role === "1") {
                 // Update server of the join time of the host.
@@ -137,6 +139,18 @@ function egServiceAudioAutoJoin(element_found_and_click_done = false) {
         setTimeout(() => {
             egServiceAudioAutoJoin(true);
         }, 150);
+    } else {
+        alert("Invalid DOM configuration");
+    }
+}
+
+function removeZoomRecordButton() {
+    let element = $('button[aria-label="Record"]');
+    if (element.length === 0) {
+         // If Record button is not found try agin after 150 ms.
+        setTimeout(removeZoomRecordButton() , 150);
+    } else if (element.length === 1) {
+        element.remove();
     } else {
         alert("Invalid DOM configuration");
     }
