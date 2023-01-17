@@ -1354,6 +1354,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'package_owned_ranges': [
                  *premium_packages
             ]
+        },
+        # dishaayodhyaonline.com
+        1894 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages
+            ]
         }
     }
 

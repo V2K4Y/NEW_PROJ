@@ -6254,22 +6254,14 @@ class ajaxUpdateSiteInfo(BaseHandler):
             target_table = 'eg_whitelabel_client_features'
             allowed_non_file_keys = SETTINGS_META_KEYS['site_info']['card_7']
         elif self.get_argument('get_allowed_msg_templates', None) is not None:
-            async with self.settings['pool'].acquire() as connection:
-                q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
-                sms_cred_and_templates = await connection.fetchval(q, self.eg_hosttable_prefix, 'sms_cred_and_templates')
-            name_brand_for_otp_template = self.eg_hosttable_meta['name_brand']
-            if sms_cred_and_templates:
-                ds_sms_cred_and_templates = escape.json_decode(sms_cred_and_templates)
-                if ds_sms_cred_and_templates.get('is_unregistered'):
-                    name_brand_for_otp_template = ds_sms_cred_and_templates['registered_name']
             template_ds = getSmsTemplates(self.eg_hosttable_prefix==self.settings['whitelabel_priviledge_client_id'])
             for temp_id in template_ds:
                 if temp_id == 1:
-                    template_ds[temp_id] = template_ds[temp_id] % (name_brand_for_otp_template, "{'#var#'}")
+                    template_ds[temp_id] = template_ds[temp_id] % ('name_brand_for_otp_template', "{'#var#'}")
                 elif temp_id == 2:
-                    template_ds[temp_id] = template_ds[temp_id] % (name_brand_for_otp_template, "{'#var#'}", self.eg_hosttable_meta['fqdn'])
+                    template_ds[temp_id] = template_ds[temp_id] % ('name_brand_for_otp_template', "{'#var#'}", self.eg_hosttable_meta['fqdn'])
                 elif temp_id == 3:
-                    template_ds[temp_id] = template_ds[temp_id] % (self.eg_hosttable_meta['name_brand'], "{'#var#'}")
+                    template_ds[temp_id] = template_ds[temp_id] % ('name_brand_for_otp_template', "{'#var#'}")
 
             return self.write(template_ds)
         elif self.get_argument('allowed_sms_provider', None) is not None:
@@ -7943,7 +7935,7 @@ class ajaxPackages(BaseHandler):
                         _['pack_orig_price'],
                         _['pack_curr_price'],
                         # For some client's having special agreements, we are allowing minimum price to be 10
-                        10 if self.eg_hosttable_prefix in [405, 438, 454, 490, 504, 505, 556, 586, 627, 637, 638, 672, 709, 725, 812, 851, 974, 1027, 1110, 1146, 1316, 1622, 1873] else _['min_curr_price'],
+                        10 if self.eg_hosttable_prefix in [405, 438, 454, 490, 504, 505, 556, 586, 627, 637, 638, 672, 709, 725, 812, 851, 974, 1027, 1110, 1146, 1316, 1622, 1873, 1926] else _['min_curr_price'],
                         _['l5_nonfree_tests_allowed'
                     ]
                 ] for _ in res]
@@ -8145,17 +8137,19 @@ class CouponsStatus(BaseHandler):
                 '''
                 q = '''
                     SELECT CG.ID, CG.validity::INTEGER, CG.level_applicable::INTEGER, EPMT.package_id,
-                           ARRAY_AGG(EE.exam_name) AS exam_names, ARRAY_AGG(ES.section_name) AS section_names
+                           ARRAY_AGG(COALESCE(EES.exam_name, EE.exam_name)) AS exam_names, ARRAY_AGG(COALESCE(ESS.section_name, ES.section_name)) AS section_names
                     FROM eg_coupon_groups AS CG
                     INNER JOIN eg_coupongroup_package_map AS CGPM ON CGPM.coupongroup_id = CG.ID
                     INNER JOIN eg_examid_package_map_theoretical AS EPMT ON EPMT.package_id = CGPM.package_id
                     INNER JOIN eg_%s_exam_package_wl_client AS EPWC ON EPWC.ID = EPMT.package_id
                     LEFT JOIN eg_exams AS EE ON EE.ID = EPMT.exam_id
-                    LEFT JOIN eg_sections AS ES ON ES.ID = EPMT.section_id
+                    INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID
+                    LEFT JOIN eg_%s_section_subscription AS ESS ON ESS.ID = EPMT.section_id
+                    LEFT JOIN eg_sections AS ES ON ES.ID = ESS.ID
                     WHERE CG.activation_code_only=true
                     GROUP BY (CG.ID, EPMT.package_id)
-                    ORDER BY CG.ID
-                    ''' % self.eg_hosttable_prefix
+                    ORDER BY CG.ID;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 coupon_groups_insight = await connection.fetch(q)
             data = [dict(cgi) for cgi in coupon_groups_insight]
             self.write_api_response(data)

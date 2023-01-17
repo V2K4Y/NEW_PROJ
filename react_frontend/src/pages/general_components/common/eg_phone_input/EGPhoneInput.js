@@ -41,12 +41,13 @@ class EGPhoneInput extends Component {
                     this.props.parentChangeHandler({
                         target: {
                             name: this.props.name,
-                            value: '+' + phone_val
+                            value: '+' + phone_val.slice(0, country.dialCode.length) + '-' + phone_val.slice(country.dialCode.length)
                         }
                     })
                     this.handleChange(phone_val, country, event);
                 }}
                 inputStyle={{
+                    width: '100%',
                     border: 'none',
                     fontFamily: 'Poppins',
                     fontWeight: '500',
