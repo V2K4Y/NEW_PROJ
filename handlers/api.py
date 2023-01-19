@@ -5880,7 +5880,8 @@ async def payPalPrePayment(self, txnid, final_package_name, final_amount, user):
     # Allow paypal for client 
     # 2         - testseries.careerbreeder.com
     # 1732      - vrcommercesolution.com
-    if self.eg_hosttable_prefix not in [2, 1732]:
+    # 1952      - demo-site-052f8a.edugorilla.com
+    if self.eg_hosttable_prefix not in [2, 1732, 1952]:
         return None
     PAYPAL_CLIENT = os.getenv('PAYPAL_CLIENT')
     PAYPAL_SECRET = os.getenv('PAYPAL_SECRET')
@@ -6326,7 +6327,8 @@ class PaypalPostPayment(BaseHandler):
                     # Allow paypal for client 
                     # 2         - testseries.careerbreeder.com
                     # 1732      - vrcommercesolution.com
-                    if self.eg_hosttable_prefix not in [2, 1732]:
+                    # 1952      - demo-site-052f8a.edugorilla.com
+                    if self.eg_hosttable_prefix not in [2, 1732, 1952]:
                         amount_received_in_inr = 0
                     return await awaitPaymentSuccess(**genPaySuccessAttrs(self, gateway_txnid, amount, amount_received_in_inr=amount_received_in_inr))
                 else:
