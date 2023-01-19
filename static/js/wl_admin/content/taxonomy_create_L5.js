@@ -5,6 +5,7 @@ let QUE_TAG_COUNT = 0;
 let SEC_LEVEL_ROW_COUNT = 0;
 let VISITED_L2_AND_L3_IN_SECTION = {};
 let MODE = "";
+let SUB_SECTION_COUNTER_IN_SECTION = 0;
 /*
     Structure of TAG_DIFFICULTY_MAPPING
     {
@@ -216,6 +217,7 @@ function updateLanguage() {
 
 function addSection() {
     // General existing form checks
+    SUB_SECTION_COUNTER_IN_SECTION = 0;
     if (!$('#myForm')[0].checkValidity()) {
         $('#myForm input[type="submit"]').click();
         return;
@@ -389,6 +391,9 @@ function addSection() {
             input_name = `disable_shuffling_${SEC_COUNT}`;
             text_visible = `Disable Shuffling`;
             html += getInputBox(input_name, text_visible, '', 'checkbox');
+            $(`<button id="add_sub_section_in_sec_${SEC_COUNT}" class="btn btn-sm btn-warning" type="button" style="margin-right:10px;" onclick="initiateSubSectionCreationInSec(${SEC_COUNT})">
+                <i class="fa fa-plus"></i>&nbsp; Add Sub Sections
+            </button>`).insertBefore(submit_btn);
         } else {
             // Add Topic button
             html += `
@@ -407,6 +412,28 @@ function addSection() {
     }
     VISITED_L2_AND_L3_IN_SECTION[SEC_COUNT] = {};
     SEC_COUNT += 1;
+}
+
+function initiateSubSectionCreationInSec(sec_index) {
+    if ($(`#sub_section_in_sec_${sec_index}`).length === 0) {
+        $(`#section_details_card_body`).append(`
+            <div id='sub_section_in_sec_${sec_index}'>
+                <hr id="que_tag_hr" style="margin-top:20px; margin-bottom:20px;">
+                <i class="fa fa-edit"></i>&nbsp;
+                Sub-Section Details
+                <hr id="que_tag_hr" style="margin-top:20px; margin-bottom:20px;">
+            </div>`);
+    }
+    $(`#sub_section_in_sec_${sec_index}`).append(`
+        <div class="form-group row">
+            <label class="col-md-3 col-form-label">
+                Sub Section Name (English)
+            </label>
+            <div class="col-md-9">
+                <input class="form-control" type="text" name="sub_section_${SUB_SECTION_COUNTER_IN_SECTION}_in_section_${sec_index}" placeholder="Enter Sub Section Name" required="">
+            </div>
+        </div>`);
+    SUB_SECTION_COUNTER_IN_SECTION += 1;
 }
 
 function toggleOptionalQuestionsInSection(sec_index) {
@@ -454,9 +481,12 @@ function generateQuestionTagRowHtml(sec_index) {
     if($(`input[name="tag_ids_in_section_${sec_index}"]`).length == 0) {
         let available_que_in_selected_tag_heading_html = '';
         question_tags_header_html += '<hr id="que_tag_hr" style="margin-top:20px; margin-bottom:20px;">';
-        // If all exams are not to be included and the funciton is called for the first time then show the level selector menu
-        if (!$(`#check_all_exam_${sec_index}`).prop('checked') && $(`input[name="selected_levels_in_section_${sec_index}"]`).length === 0) {
+        if (!$(`#check_all_exam_${sec_index}`).prop('checked')) {
             question_tags_header_html += addMoreL4Tags(sec_index);
+            question_tags_header_html += `
+                <button id="auto_fill_from_previous_section_${sec_index}" class="btn btn-sm btn-warning" type="button" style="margin-bottom:10px; display:none;" onclick="openAutofillModal(${sec_index});">
+                    <i class="fa fa-copy"></i>&nbsp; Copy Exam Question Preference From Previous Section
+                </button>`;
         }
         available_que_in_selected_tag_heading_html = `
             <label class="col-md-1 text-center">
@@ -531,11 +561,86 @@ function generateQuestionTagRowHtml(sec_index) {
     initializeSectionalL2ExamSelect2(`#select_l2_exams_${SEC_LEVEL_ROW_COUNT}_${sec_index}`);
     initializeTopicTagSelect2(tag_id);
     $(`#que_template_${QUE_TAG_COUNT - 1}`).select2({placeholder: "Select Question Type"});
+
+    if (sec_index > 0 && !$(`#check_all_exam_${sec_index}`).prop('checked')) {
+        $(`#auto_fill_from_previous_section_${sec_index}`).show();
+    }
+}
+
+function openAutofillModal(sec_index) {
+    let section_details = '';
+    $(`#autofill_section_selection_modal_form`).remove();
+    for (let temp_section_count = 0; temp_section_count < SEC_COUNT - 1; temp_section_count++) {
+        section_details += `
+        <tr>
+            <td>${temp_section_count + 1}</td>
+            <td>${getSectName(temp_section_count)}</td>
+            <td><input value=${temp_section_count} name='from_sec_index' type="radio"></td>
+        </tr>`
+    }
+
+    let form = `
+    <form id='autofill_section_selection_modal_form' onsubmit="autoFillSectionDetailsIntoSection(${sec_index}); return false;">
+        <table id='autofill_section_selection_modal_table' class="table table-bordered" style="width:100%;">
+            <thead>
+                <tr>
+                    <th>S.No.</th>
+                    <th>Section Name</th>
+                    <th>Select Section</th>
+                </tr>
+                ${section_details}
+            </thead>
+        </table>
+        <button class="btn btn-sm btn-primary mt-3" type="submit">
+            Import Question Preferences
+        </button>
+    </form>`;
+
+    $(`#autofill_section_selection_modal_body`).append(form);
+    $(`#autofill_section_selection_modal`).modal('show');
+}
+
+function autoFillSectionDetailsIntoSection(sec_index) {
+    // Fills in section data from previous sections (selected by user) into the current section
+    $('#ajax_loader').fadeIn();
+    if ($('input[type=radio][name="from_sec_index"]:checked').prop('checked')) {
+        from_sec_index = Number($('input[type=radio][name="from_sec_index"]:checked').attr("value"));
+        for (let i = 0; i < $(`.l4_tags_of_section_${from_sec_index}`).length; i++) {
+            if (i !== 0) {
+                $(`#add_more_L4`).trigger('click');
+            }
+
+            let l2 = $(`#select_l2_exams_${i}_${from_sec_index}`);
+            let l2_exams_select_node = `#select_l2_exams_${i}_${sec_index}`;
+
+            initializeSectionalL2ExamSelect2(l2_exams_select_node, data = [
+                {
+                    "id": l2.val(),
+                    "text": l2[0].innerText
+                }
+            ]
+            );
+
+            let l3 = $(`#select_l3_exams_${i}_${from_sec_index}`);
+            let l3_exams_select_node = `#select_l3_exams_${i}_${sec_index}`;
+
+            let l4 = $(`#select_l4_exams_${i}_${from_sec_index}`);
+            let l4_exams_select_node = `#select_l4_exams_${i}_${sec_index}`;
+
+            $(l2_exams_select_node).val(l2.val()).trigger('change');
+            $(l3_exams_select_node).val(l3.val()).trigger('change');
+            $(l4_exams_select_node).val(l4.val()).trigger('change');
+
+            $(`#auto_fill_from_previous_section_${sec_index}`).hide();
+            $('#ajax_loader').fadeOut();
+            $(`#autofill_section_selection_modal`).modal('hide');
+        }
+    }
 }
 
 function addMoreL4Tags(sec_index) {
-    return `<div id='add_more_l4_tags_${sec_index}'>
-                <div class="form-group row que_tag_selected_l2_${sec_index}" id="que_tag_selected_l2_${SEC_LEVEL_ROW_COUNT}_${sec_index}">
+    return `<div id='add_more_l4_tags_${sec_index}' class='l4_tags_of_section_${sec_index}'>
+                <div class="form-group row" id="que_tag_selected_l2_${SEC_LEVEL_ROW_COUNT}_${sec_index}">
                     <div class="col-md-4">
                         <div>
                             <label class="text-center hide-label-${SEC_LEVEL_ROW_COUNT}" style="font-weight: bold;">Search Level 2 Exams</label>
