@@ -83,7 +83,7 @@ function init() {
         } else if (digest_data.case === 3) {
             $('#erp_teachers').addClass('active');
             iframe.attr("src", `${WLA_BASE_URL}/wp-admin/admin.php?page=sch-teacher`);
-        } else if ([4, 5].includes(digest_data.case)) {
+        } else if ([4, 5, 9].includes(digest_data.case)) {
             $('#erp_academic_li').addClass('open');
             if (digest_data.case === 4) {
                 $('#erp_academic_class').addClass('active');
@@ -91,6 +91,9 @@ function init() {
             } else if (digest_data.case === 5) {
                 $('#erp_academic_subject').addClass('active');
                 iframe.attr("src", `${WLA_BASE_URL}/wp-admin/admin.php?page=sch-subject`);
+            } else if (digest_data.case === 9) {
+                $('#erp_academic_exam').addClass('active');
+                iframe.attr("src", `${WLA_BASE_URL}/wp-admin/admin.php?page=sch-exams`);
             }
         } else if ([6].includes(digest_data.case)) {
             $('#erp_attendence_li').addClass('open');
