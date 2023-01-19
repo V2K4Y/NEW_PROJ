@@ -608,7 +608,7 @@ CREATE TABLE eg_%s_signup_temp_session (
     user_name VARCHAR(255) NOT NULL,
     user_pass VARCHAR(255) NOT NULL,
     user_email VARCHAR(255) NOT NULL,
-    user_phone VARCHAR(10) NOT NULL,
+    user_phone VARCHAR(13) NOT NULL,
     xda_device_id INTEGER NOT NULL,
     android_app_package_version_id INTEGER,
     date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
