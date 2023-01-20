@@ -1,36 +1,79 @@
+import { Component } from 'react'
 import './FeaturedIn.css'
+import GibbonLine from '../../homepage/mobile/GibbonLine'
+import Carousel from 'react-bootstrap/Carousel'
 
 function importAll(r) {
     let images = {};
     r.keys().forEach((item) => { images[item.replace('./', '')] = r(item); });
     return images
 }
-const images = importAll(require.context('../../../assets', false, /\.(jpg|jpe?g|svg)$/));
-const FeaturedIn = () => {
-    const FLAGS = [
-        { image: images['featured_in1.jpg'].default },
-        { image: images['featured_in2.jpg'].default },
-        { image: images['featured_in3.jpg'].default },
-        { image: images['featured_in4.jpg'].default },
-        { image: images['featured_in5.jpg'].default }
-    ]
-    return (
-        <div className="row">
-            <div className="featured_in_container col-12">
-                <div style={{ width: "55%" }}><p className="featured_in">Featured In</p></div>
-                <div className="scroller_app" style={{ backgroundColor: "#F7F7F7", width: "99%" }}>
-                    <ul className="hs full no-scrollbar" style={{ gridAutoColumns: "calc(70% - var(--gutter) * 7)", gridTemplateRows: "minmax(0px, 1fr)", padding: "0" }} >
-                        {FLAGS.map((featured_in,i) => {
-                            return (
-                                <li className="item" key={i} style={{ backgroundColor: "#F7F7F7" }}>
-                                    <img src={featured_in.image} loading="lazy" alt='featured_in' />
-                                </li>
-                            );
-                        })}
-                    </ul>
+const images = importAll(require.context('../../../assets', false, /\.(png|jpe?g|svg)$/));
+class FeaturedIn extends Component {
+    constructor(props) {
+        super(props)
+        this.FLAGS = [
+            [
+                images['featured_in_1.png'].default,
+                images['featured_in_2.png'].default,
+                images['featured_in_3.png'].default
+            ],
+            [
+                images['featured_in_4.png'].default,
+                images['featured_in_5.png'].default,
+                images['featured_in_6.png'].default
+            ],
+            [
+                images['featured_in_7.png'].default,
+                images['featured_in_8.png'].default,
+                images['featured_in_9.png'].default
+            ],
+            [
+                images['featured_in_10.png'].default,
+                images['featured_in_11.png'].default,
+                images['featured_in_12.png'].default
+            ]
+
+        ]
+    }
+
+    render() {
+        return (
+            <div className="row featured_in_container">
+                <div className=" col-12">
+                    <div className='row'>
+                        <div className='col-12'>
+                            <p className="featured_in_heading">As Seen On</p>
+                            <div style={{ marginBottom: '2%' }}>
+                                <GibbonLine />
+                            </div>
+                        </div>
+                    </div>
+                    <div className='row'>
+                        <div className="col-12 gx-0" style={{ paddingTop: '2%', paddingBottom: '8%' }}>
+                            <Carousel indicators={false} interval={3000}>
+                                {this.FLAGS.map((featured_in, index) => {
+                                    return (
+                                        <Carousel.Item key={index}>
+                                            <div className="d-flex justify-content-between" style={{ paddingLeft: '3%', paddingRight: '3%' }}>
+                                                {
+                                                    featured_in.map((images, index2) => {
+                                                        return (
+                                                            <img key={index2} loading="lazy" src={images} alt="featured_in" />
+                                                        )
+                                                    })
+                                                }
+                                            </div>
+                                        </Carousel.Item>
+                                    );
+                                })}
+                            </Carousel>
+                        </div>
+                    </div>
                 </div>
             </div>
-        </div>
-    )
+        )
+    }
 }
+
 export default FeaturedIn
