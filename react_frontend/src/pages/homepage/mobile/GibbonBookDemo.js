@@ -93,7 +93,7 @@ class GibbonBookDemo extends Component {
         }, 1200);
     }
 
-    componentDidUnmount() {
+    componentWillUnmount() {
         clearInterval(this.changing_img);
     }
 
