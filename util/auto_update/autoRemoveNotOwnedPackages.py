@@ -1325,6 +1325,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *premium_packages
             ]
         },
+        # exampaperbox.com
+        1564 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages
+            ]
+        },
         # examforyou.co.in
         1573 : {
             'allow_only_owned_packs': False,
