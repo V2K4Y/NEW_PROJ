@@ -327,11 +327,12 @@ function getThumbnailFromVideoAndDoCallback(video_file_object_or_url, callback) 
     let temp_video_element = document.createElement('video');
     temp_video_element.crossOrigin = "anonymous";
     temp_video_element.ontimeupdate = () => { loadedVideoDataCallback(temp_video_element) };
-    temp_video_element.onerror = function (event) {
+    temp_video_element.onerror = function (error) {
+        console.log(error);
         if (video_file_object_or_url instanceof File && (video_file_object_or_url.name.split(".").pop().toLocaleLowerCase().includes("mp4") || video_file_object_or_url.name.split(".").pop().toLocaleLowerCase().includes("webm"))) {
             alert("Invalid file.");
         } else {
-            alert("Only '.mp4' and '.webm' video files are supported.");
+            alert("Something went wrong.");
         }
     };
     if (video_file_object_or_url instanceof File) {
