@@ -29,11 +29,11 @@ const ScrollerSolutionV2 = (props) => {
                 </div>
                 <div className='row'>
                     <div className="col-12 heading1_v2">
-                        <p style={{ color: "#F0512C" }}>Gibbon’s <span style={{ color: "#000000", marginBottom: '20px' }}>Plug {'&'} Play Solution</span>
+                        <div style={{ color: "#F0512C" }}>Gibbon’s <span style={{ color: "#000000", marginBottom: '20px' }}>Plug {'&'} Play Solution</span>
                             <div style={{ marginTop: '2%' }}>
                                 <GibbonLine />
                             </div>
-                        </p>
+                        </div>
                     </div>
                 </div>
                 <div className="row scroller_v2_app">

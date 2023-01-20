@@ -60,10 +60,10 @@ const HighestEarners = () => {
                     <GibbonLine />
                 </div>
             </div>
-            {HIGHEST_EARNERS_CARD_CONTENT.map((card_content) => {
+            {HIGHEST_EARNERS_CARD_CONTENT.map((card_content, index) => {
                 return (
-                    <>
-                        <div className="col-6" style={{paddingLeft:'2%',paddingRight:'1%'}}>
+                    <div className='row' key={index} style={{ marginLeft: 'auto', marginRight: 'auto' }}>
+                        <div className="col-6" style={{ paddingLeft: '0%', paddingRight: '1.2%' }}>
                             <Card className="highest_earners_card">
                                 <div className="row">
                                     <div className="col-8 hr_card_content_text_1">{card_content.text_1_left}
@@ -74,7 +74,7 @@ const HighestEarners = () => {
                                 <div className="hr_card_content_text_3">{card_content.text_3_left}</div>
                             </Card>
                         </div>
-                        <div className="col-6" style={{ marginTop: card_content.cards_right_margin, visibility: card_content.cards_right_display,paddingLeft:'1%',paddingRight:'2%' }} >
+                        <div className="col-6" style={{ marginTop: card_content.cards_right_margin, visibility: card_content.cards_right_display,paddingLeft:'1.2%',paddingRight:'0%' }} >
                             <Card className="highest_earners_card">
                                 <div className="row">
                                     <div className="col-8 hr_card_content_text_1">{card_content.text_1_right}</div>
@@ -84,7 +84,7 @@ const HighestEarners = () => {
                                 <div className="hr_card_content_text_3">{card_content.text_3_right}</div>
                             </Card>
                         </div>
-                    </>
+                    </div>
                 );
             })}
             <div className="hr_content">Many Educational Brands have already joined EduGorilla & have seen an increase in their revenue by <span style={{ color: '#F0512C',fontWeight:'500' }}>25X.</span> Now it's your turn!!
