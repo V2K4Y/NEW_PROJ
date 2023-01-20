@@ -11197,6 +11197,15 @@ class LiveClasses(BaseHandler):
                 if check_default_course:
                     return self.write_api_response("", False, "You are not allowed to delete this course.")
 
+                q = '''
+                    SELECT COUNT(1) FROM eg_video_courses_dropbox_videos AS VCDV
+                    INNER JOIN eg_zoom_scheduled_live_classes AS SLC ON SLC.ID = VCDV.linked_live_class_schedule_id 
+                    WHERE SLC.course_id = $1 AND VCDV.origin_wl_id = $2;
+                    '''
+                live_class_video_used_in_video_course = await connection.fetchval(q, course_id, self.eg_hosttable_prefix)
+                if live_class_video_used_in_video_course:
+                    return self.write_api_response("", False, "This course cannot be deleted since its live class recorded videos are used in a video course.")
+
                 async with connection.transaction():
                     # Deleting reference of live class course if exist in payment temp session table.
                     q = "DELETE FROM eg_%s_payment_temp_session WHERE live_class_course_id = $1;" % self.eg_hosttable_prefix
@@ -11209,7 +11218,7 @@ class LiveClasses(BaseHandler):
                         WHERE SLC.ID = SCAD.zoom_schedule_id AND course_id = $1;
                         '''
                     await connection.fetch(q, course_id)
-
+                    
                     # Remove classes scheduled in a course.
                     q = "DELETE FROM eg_zoom_scheduled_live_classes WHERE course_id = $1;"
                     await connection.fetch(q, course_id)
