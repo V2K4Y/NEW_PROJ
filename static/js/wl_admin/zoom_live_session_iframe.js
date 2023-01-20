@@ -65,6 +65,8 @@ function zoomJoinMeet() {
             } else {
                 alert("Invalid role provided");
             }
+            // This is used to remove the record button provided by zoom since we do not use zoom recording feature.
+            removeZoomRecordButton();
         },
         error: (error) => {
         }
@@ -139,6 +141,26 @@ function egServiceAudioAutoJoin(element_found_and_click_done = false) {
         }, 150);
     } else {
         alert("Invalid DOM configuration");
+    }
+}
+
+function removeZoomRecordButton(counter = 0) {
+    let element = $('button[aria-label="Record"]');
+    if (counter >= 60){
+        // Since Record button does not appear when we do not use paid zoom pools, exit the function after some time.
+        if (window.location.hostname === 'testseries.careerbreeder.com') {
+            console.log("Zoom Button was not found after 1 minute.");
+        }
+        return;
+    }
+    if (element.length === 0) {
+         // If Record button is not found try agin after 1000 ms.
+        setTimeout(removeZoomRecordButton(counter+1) , 1000);
+    } else if (element.length === 1) {
+        element.remove();
+        if (window.location.hostname === 'testseries.careerbreeder.com') {
+            console.log("Zoom Button was found and removed.");
+        }
     }
 }
 
