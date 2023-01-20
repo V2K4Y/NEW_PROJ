@@ -1655,3 +1655,9 @@ $('#video_player_modal').on('hide.bs.modal', function (e) {
     $("#video_player_modal .modal-body").html("");
     $('#modal_existing_classes_in_selected_course').modal('show');
 })
+
+// Clearing form data after closing of "live classes schedule" modal
+$("#modal_existing_classes_in_selected_course").on("hidden.bs.modal", function(){
+    $('#card_live_classes form').trigger("reset");
+    $('#select_recording_type').css("display","none");
+});
