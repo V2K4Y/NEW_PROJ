@@ -2998,6 +2998,12 @@ Idea of other columns:
     • unaccounted_sales : Many time we back-calculate the revenue that could have been earned using the current revenue rekationship of the client.
                           And in this process when the revenue model for the client was base price, and the relationship was not made for a particular package sold back in time,
                           it would result in an unaccounted sale because we cannot calculate how much earning EduGorilla made from it.
+    • ts_amount         : The amount paid by user for the Testseries package
+    • pi_amount         : The amount paid by user for the Interview package
+    • book_amount       : The amount paid by user for the Books
+    • vdco_amount       : The amount paid by user for the Video Course
+    • ebco_amount       : The amount paid by user for the eBooks
+    • lcco_amount       : The amount paid by user for the Live Class Course
 '''
 all_wl_clients_transactions = '''
 CREATE TABLE all_wl_client_payment_transactions (
@@ -3008,10 +3014,16 @@ CREATE TABLE all_wl_client_payment_transactions (
     client_earning NUMERIC(7, 2),
     edugorilla_earning NUMERIC(7, 2),
     unaccounted_sales NUMERIC(7, 2),
+    ts_amount NUMERIC(7, 2),
+    pi_amount NUMERIC(7, 2),
+    book_amount NUMERIC(7, 2),
+    vdco_amount NUMERIC(7, 2),
+    ebco_amount NUMERIC(7, 2),
+    lcco_amount NUMERIC(7, 2),
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
-    UNIQUE(local_primary_key, origin_wl_id)
+    UNIQUE(local_primary_key, origin_wl_id)  
 );
 '''
 
