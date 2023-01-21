@@ -6,7 +6,7 @@ const CONST_HOUR = CONST_MIN*60;
 const CONST_DAY = CONST_HOUR*24;
 const CONST_MONTH = CONST_DAY*30;
 
-var TRANSACTION_GRAPH = null;
+let TRANSACTION_GRAPH = null, PRODUCT_CATEGORY_GRAPH = null;
 
 window.onload = init();
 
@@ -89,6 +89,35 @@ function getTransactionDetails(page_id=1) {
             $("#total_client_earnings").html('&#8377;' + total_client_earnings.toLocaleString("en-IN"));
             $("#total_edugorilla_earnings").html('&#8377;' + total_edugorilla_earnings.toLocaleString("en-IN"));
        });
+       // Update product category graph data
+        $.post(`${url}?action=get_product_category_graph_data`, request_ds, function(response) {
+            let json_data = response.result.data;
+            let dataset = json_data['data'];
+            let unit = json_data['date_unit'];
+            let date_format = getDateFormatFromDateUnit(unit);
+            let product_category_graph_ds = {
+                'date': [],
+                'ts_amount': [],
+                'pi_amount': [],
+                'book_amount': [],
+                'vdco_amount': [],
+                'ebco_amount': [],
+                'lcco_amount': []
+            };
+            // ################################################################################
+            // Update product_category_graph_ds, this will be used by  createProductCategoryGraph
+            $.each(dataset, function(_, data) {
+                product_category_graph_ds['date'].push(data[0]);
+                product_category_graph_ds['ts_amount'].push(data[1]);
+                product_category_graph_ds['pi_amount'].push(data[2]);
+                product_category_graph_ds['book_amount'].push(data[3]);
+                product_category_graph_ds['vdco_amount'].push(data[4]);
+                product_category_graph_ds['ebco_amount'].push(data[5]);
+                product_category_graph_ds['lcco_amount'].push(data[6]);
+            });
+            // Draw product category graph
+            createProductCategoryGraph(product_category_graph_ds, date_format, unit);
+        });
     }
 
     // Update table data
@@ -138,6 +167,10 @@ function applyFilters() {
     getTransactionDetails();
 }
 
+function resetFilters(){
+    updateDatedaterangepickerValue();
+    clearClientName();
+}
 
 function generateTableHTML(filter_data, clients_meta, page_id = null) {
     var html = "";
@@ -203,7 +236,7 @@ function createGraph(sales_graph_ds, date_format, unit) {
     // Showing graph initially makes the graph animation visible
     $('#card_transactions_graph .canvasAreaWrapper').fadeIn();      // Show canvas
     $('#card_transactions_graph .no_data').hide();                  // Hide no-data message
-    $('.canvasAreaWrapper canvas').prop('height', 200);             // Explicit height setting
+    $('#card_transactions_graph .canvasAreaWrapper canvas').prop('height', 200);             // Explicit height setting
 
     // Prepare chart
     TRANSACTION_GRAPH = new Chart($('#card_transactions_graph canvas'), {
@@ -278,6 +311,116 @@ function createGraph(sales_graph_ds, date_format, unit) {
     });
 }
 
+function createProductCategoryGraph(product_category_graph_ds, date_format, unit) {
+    /* Really proud to say that, this graph has reached a magical status. One more occassion to share the grace. */
+    $('#card_product_category_graph').fadeTo(400, 1);
+
+    if (PRODUCT_CATEGORY_GRAPH != null) {
+        // To update the current graph, its important to destroy the original
+        PRODUCT_CATEGORY_GRAPH.destroy();
+    }
+
+    if(!product_category_graph_ds['date'].length) {
+        // Handle No data case
+        $('#card_product_category_graph .canvasAreaWrapper').hide();
+        $('#card_product_category_graph .no_data').fadeIn();
+        return;
+    }
+
+    // Showing graph initially makes the graph animation visible
+    $('#card_product_category_graph .canvasAreaWrapper').fadeIn();      // Show canvas
+    $('#card_product_category_graph .no_data').hide();                  // Hide no-data message
+    $('#card_product_category_graph .canvasAreaWrapper canvas').prop('height', 200);             // Explicit height setting
+
+    // Prepare chart
+    PRODUCT_CATEGORY_GRAPH = new Chart($('#card_product_category_graph canvas'), {
+        responsive: true,
+        type: 'line',
+        data: {
+            labels: product_category_graph_ds['date'],
+            datasets: [
+                {
+                    "label": "Testseries",
+                    "data": product_category_graph_ds['ts_amount'],
+                    "fill": false,
+                    "borderColor": "#eb3636",
+                    "yAxisID": 'y-axis-1'
+                },
+                {
+                    "label": "Personal Interview",
+                    "data": product_category_graph_ds['pi_amount'],
+                    "fill": false,
+                    "borderColor": "#eba036",
+                    "yAxisID": 'y-axis-1',
+                },
+                {
+                    "label": "Books",
+                    "data": product_category_graph_ds['book_amount'],
+                    "fill": false,
+                    "borderColor": "#c4eb36",
+                    "yAxisID": 'y-axis-1',
+                },
+                {
+                    "label": "Video Course",
+                    "data": product_category_graph_ds['vdco_amount'],
+                    "fill": false,
+                    "borderColor": "#36eb48",
+                    "yAxisID": 'y-axis-1',
+                },
+                {
+                    "label": "eBook Course",
+                    "data": product_category_graph_ds['ebco_amount'],
+                    "fill": false,
+                    "borderColor": "#399bcc",
+                    "yAxisID": 'y-axis-1',
+                },
+                {
+                    "label": "Live Class Course",
+                    "data": product_category_graph_ds['lcco_amount'],
+                    "fill": false,
+                    "borderColor": "#ed34e7",
+                    "yAxisID": 'y-axis-1',
+                },
+                
+            ]
+        },
+        options: {
+            scales: {
+                xAxes: [{
+                    type: 'time',
+                    distribution: 'series',
+                    time: {
+                        tooltipFormat: date_format,
+                        unit: unit,
+                    },
+                    ticks: {
+                        autoSkip: true,
+                        autoSkipPadding: 90,
+                        maxRotation: 0                          // We don't trust chart.js for this
+                    }
+                }],
+                yAxes: [
+                    {
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                        id: 'y-axis-1',
+                        scaleLabel: {
+                            display: true,
+                            labelString: 'Sales',
+                        }
+                    },
+                ],
+            },
+            tooltips: {
+                mode: 'index',                  // Show information of all datasets on hover
+                intersect: false                // If true, the tooltip mode applies only when the mouse position intersects with an element. If false, the mode will be applied at all times.
+            },
+            maintainAspectRatio: false,         // We set the height & width explicitly to achieve a consistent, non-cluttered look. So no need for this parameter.
+        }
+    });
+}
+
 function generateRequestDS() {
     // Generate the datastructure that will be sent to the server as part of POST request
     var request_ds = {};
@@ -302,10 +445,6 @@ function toggleTransactionOfNoMoney() {
 
 // ##################################### EVENT LISTENERS ##############################################
 
-$('#date_filter').on('apply.daterangepicker', function(_, picker) {
-    applyFilters();         // Automatic fetch data when date-time gets updated, instead of making the user press "Apply" button
-});
-
 // Make filter form enter button to prevent default submit and choose get
 $('form').on('keypress', function(e) {
     var keyCode = e.keyCode || e.which;
@@ -321,7 +460,6 @@ $('form').on('keypress', function(e) {
 
 // ################################### UTILITY FUNCTIONS ##############################################
 
-
 function clearClientName() {
     // Empty the visible client name
     $('#wl_client_name').val('');
@@ -330,6 +468,10 @@ function clearClientName() {
     // Update the data
     applyFilters();
 }
+
+$('#date_filter').on('apply.daterangepicker', function(_, picker) {
+    applyFilters();         // Automatic fetch data when date-time gets updated, instead of making the user press "Apply" button
+});
 
 
 function updateDatedaterangepickerValue(days=null) {
