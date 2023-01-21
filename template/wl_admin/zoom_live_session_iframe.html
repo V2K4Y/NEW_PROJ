@@ -3,6 +3,15 @@
         <!-- import #zmmtg-root css -->
         <link type="text/css" rel="stylesheet" href="https://source.zoom.us/2.6.0/css/bootstrap.css" />
         <link type="text/css" rel="stylesheet" href="https://source.zoom.us/2.6.0/css/react-select.css" />
+        <!-- 
+        This style tag is added hide the record button provided by zoom.
+        It is added explicitly here because if we try to remove it from JS level, it is added again by zoom SDK.
+        -->
+        <style>
+            button[aria-label="Record"] {
+                display: none !important;
+            }
+        </style>
     </head>
 
     <body>
