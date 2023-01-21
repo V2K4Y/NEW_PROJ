@@ -255,7 +255,7 @@
 											<input type="text" name="father_name" ng-model="father_name" value="{{!father_name}}" autocomplete="father_name" class="form-control" placeholder="Father's Name*" required />
 										</div>
 										{% end %}
-										<div class="form-group has-error" ng-if="client_configurations.enabled_testguruonline || client_configurations.enabled_thegenius || client_configurations.enabled_skillio">
+										<div class="form-group has-error" ng-if="client_configurations.enabled_testguruonline || client_configurations.enabled_thegenius || client_configurations.enabled_skillio || client_configurations.enabled_rightexams">
 											<select class="form-control" name="state" id="state_name" ng-model="state" ng-options="state.name for state in allStates" ng-change="loadDistricts(state)">
 												<option value="" disabled selected>State Name</option>
 											</select>
@@ -370,10 +370,22 @@
 												<option value="Other">Other</option>
 											</select>
 										</div>
-										<div class="form-group has-error" ng-if="client_configurations.enabled_preparationexams || client_configurations.enable_testseries_collegedunia || client_configurations.enabled_we4uindia">
+										<div class="form-group has-error" ng-if="client_configurations.enabled_preparationexams || client_configurations.enable_testseries_collegedunia || client_configurations.enabled_we4uindia || client_configurations.enabled_rightexams" >
 											<select class="form-control"  name="city" ng-model="city" ng-options="city.name for city in allCities" ng-change="loadDistricts(city)" required>
 												<option value="" disabled selected>City Name*</option>
 											</select>
+										</div>
+										<div class="form-group has-error" ng-if="client_configurations.enabled_rightexams">
+											<select class="form-control prefrence" name="preference" ng-model="$parent.preference" required>
+												<option value="" disabled selected>Select Preference</option>
+												<option value="Right Exams">Right Exams</option>
+												<option value="Social Media">Social Media</option>
+												<option value="Rudra Welfare Society Panipat">Rudra Welfare Society Panipat</option>
+												<option value="Other">Other</option>
+											</select>
+											<div class="form-group has-error" ng-if="client_configurations.enabled_rightexams && preference == 'Other'">
+												<input type="text" class="form-control" name="custom_preference" ng-model="$parent.$parent.custom_preference" placeholder="Preference*" required />
+											</div>
 										</div>
 										<div class="form-group has-error" ng-if="client_configurations.enabled_we4uindia">
 											<input type="text" name="adhaar_or_pan" ng-model="$parent.adhaar_or_pan" autocomplete="adhaar_or_pan" class="form-control" placeholder="Adhaar/PAN" required />
