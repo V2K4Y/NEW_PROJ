@@ -19,6 +19,7 @@ let SYSTEM_AUDIO_NODE = null;
 let MIC_AUDIO_NODE = null;
 let AUDIO_DESTINATION_NODE = null;
 let RECORDING_STOP_COUNTER = null;
+let UPLOAD_FAILURE_COUNTER = null;
 
 async function init() {
     SCREEN_AWAKE = await navigator.wakeLock.request('screen');
@@ -304,7 +305,11 @@ function uploadFileToDropBox(original_video_blob, video_duration_seconds, over_r
         // Align progress area in middle and make it visible
         verticalCenterElement("overall_file_upload_progress_area");
         $("#overall_file_upload_progress_area").fadeIn();
-        if (window.location.hostname === 'thevyasa.com' ) {
+        /* 
+        We are providing the feature to download the live class recorded video for the client 'thevyasa.com'.
+        For clients other than 'thevyasa.com', the download feature is available only after two failed uploading attempts.
+        */
+        if (window.location.hostname === 'thevyasa.com' || (window.location.hostname !== 'thevyasa.com' && UPLOAD_FAILURE_COUNTER === 2)) {
             $("#overall_file_upload_progress_area").append(`<button id="download_button" style="margin: 10px">Download</button>`)
             $("#download_button").click(function() {
                 let a = document.createElement('a');
@@ -341,6 +346,7 @@ function uploadFileToDropBox(original_video_blob, video_duration_seconds, over_r
                 }
                 updateEgServerOfDropboxUploadSuccess(dropbox_file_path, response.result.id, live_class_schedule_id);
             }).catch(function (error) {
+                UPLOAD_FAILURE_COUNTER += 1;
                 alert("Error uploading file due to bad internet connection, click on OK to try again when the internet is connected");
                 uploadFileToDropBox(original_video_blob, video_duration_seconds, over_ride_ui_with_file_progress);
             });
@@ -387,6 +393,7 @@ function uploadFileToDropBox(original_video_blob, video_duration_seconds, over_r
         task.then(function (response) {
             updateEgServerOfDropboxUploadSuccess(dropbox_file_path, response.result.id, live_class_schedule_id);
         }).catch(function (error) {
+            UPLOAD_FAILURE_COUNTER += 1;
             alert("Error uploading file due to bad internet connection, click on OK to try again when the internet is connected");
             uploadFileToDropBox(original_video_blob, video_duration_seconds, over_ride_ui_with_file_progress);
         });
