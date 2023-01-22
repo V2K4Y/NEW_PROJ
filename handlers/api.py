@@ -2,12 +2,12 @@ import os, sys, re, random, calendar, urllib, imghdr, traceback, math
 from base64 import b64encode, urlsafe_b64decode, urlsafe_b64encode, b64decode
 from collections import OrderedDict
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from dateutil import tz
 from os import getenv
 
 from hashlib import sha256, sha512
-import hmac
+import hmac, jwt
 from uuid import uuid4
 from Crypto.Cipher import AES
 from Crypto.PublicKey import RSA
@@ -4900,7 +4900,8 @@ class PackageDetailsAjax(BaseHandler):
                 'razorpay': False,
                 'paytm': False,
                 'paypal': False,
-                'payu': False
+                'payu': False,
+                'apple': True
             }
         else:
             payment_gateway_status = dict()
@@ -5442,10 +5443,10 @@ class PaymentHandler(BaseHandler):
                 return self.write_api_response("", False, "Shipping details passed but required package id not passed")
             extra_order_data["shipping_info"] = shipping_details
 
-        # Verify gateway_type: ['payu', 'razor', 'paytm', 'mobik', 'paypl', 'googl']
+        # Verify gateway_type: ['payu', 'razor', 'paytm', 'mobik', 'paypl', 'googl', 'apple', 'edwar']
         # There is one more possible value of this 'COD'
         # That has a separate pre payment class "OfflineModePrePayment" (as its flow didn't fit directly) instead of functions like "payUmoneyPrePayment" as called here.
-        if gateway_type not in ['payu', 'razor', 'paytm', 'mobik', 'paypl', 'googl', 'edwar']:
+        if gateway_type not in ['payu', 'razor', 'paytm', 'mobik', 'paypl', 'googl', 'apple', 'edwar']:
             return self.write_api_response("", False, "Invalid payment gateway")
 
         if allot_package_user_id:
@@ -5734,6 +5735,8 @@ class PaymentHandler(BaseHandler):
                     # Currently in google playstore, only testseries products are listed.
                     # No gateway txn_id is received on payment initiation in googleInApp Purchases hence using txn_id same as of gateway_txnid
                     gateway_txnid = await payGoogleInAppPrePayment(self, txnid, ts_package_id)
+            elif gateway_type == 'apple':
+                gateway_txnid = await appleInAppPrePayment(self, txnid, final_amount)
             if not gateway_txnid:
                 return self.write_api_response("", False, "No gateway_txnid received")
         else:
@@ -6169,6 +6172,146 @@ async def payGoogleInAppPrePayment(self, txnid, ts_package_id):
     return txnid
 
 
+async def appleInAppPrePayment(self, txnid, final_price):
+    def getWebApiJWTToken(apple_appstore_admin_account_config):
+        # Have token with 5 minutes expiry
+        datetime_utc_current = datetime.utcnow().replace(tzinfo=timezone.utc)
+        datetime_utc_expiry = datetime_utc_current + timedelta(minutes=5)
+        # Create token and return
+        header = {
+            "kid": apple_appstore_admin_account_config['app_store_connect_api_key_id']
+        }
+        payload = {
+            "iss": apple_appstore_admin_account_config['issuer_id'],
+            "exp": int(datetime_utc_expiry.timestamp()),
+            "aud": "appstoreconnect-v1"
+        }
+        jwt_token = jwt.encode(payload, b64decode(apple_appstore_admin_account_config['app_store_connect_api_key_data']), algorithm='ES256', headers=header)
+        # Due to "JWT" library version change, we ensure byte check for safety
+        if isinstance(jwt_token, bytes):
+            jwt_token = jwt_token.decode('utf-8')
+        return jwt_token
+
+    # Check if an apple product exist for the given price point
+    async with self.settings['pool'].acquire() as connection:
+        q = "SELECT product_iap_reporting_id FROM eg_apple_inapp_purchase_products WHERE origin_wl_id = $1 AND price = $2;"
+        product_iap_reporting_id = await connection.fetchval(q, self.eg_hosttable_prefix, final_price)
+
+    # In case there is no product with the given price point, we need to create a new product
+    if product_iap_reporting_id is None:
+        # Generate JWT token that will be used in API calls.
+        # We are using the global configuration saved in table "eg_general_configurations_data", as it will remain same until the account from which app gets published is not changed.
+        async with self.settings['pool'].acquire() as connection:
+            q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key='apple_appstore_admin_account_config';"
+            apple_appstore_admin_account_config = await connection.fetchval(q)
+            q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key='ft_ios_app_created';"
+            ios_app_id = await connection.fetchval(q, self.eg_hosttable_prefix)
+        if apple_appstore_admin_account_config is None or ios_app_id is None:
+            # Returning "None" would stop the payment from proceeding.
+            return None
+        apple_appstore_admin_account_config = escape.json_decode(apple_appstore_admin_account_config)
+        jwt_token = await IOLoop.current().run_in_executor(None, getWebApiJWTToken, apple_appstore_admin_account_config)
+        # Generate the product on apple store
+        async with aiohttp.ClientSession() as session:
+            # We are using a try-except block in this because multiple network requests are getting chained leading to a higher probability of unknown error cases.
+            try:
+                req_headers = {
+                    'Authorization': 'Bearer %s' % jwt_token
+                }
+                # Create product
+                url = "https://api.appstoreconnect.apple.com/v2/inAppPurchases"
+                payload = {
+                    "data": {
+                        "type": "inAppPurchases",
+                        "attributes": {
+                                "name": "%s Package - %s" % (self.eg_hosttable_meta['name_brand'], final_price),
+                                "productId": uuid4().hex,
+                                "inAppPurchaseType": "CONSUMABLE"
+                            },
+                            "relationships": {
+                                "app": {
+                                    "data": {
+                                        "type": "apps",
+                                        "id": ios_app_id
+                                    }
+                                }
+                        }
+                    }
+                }
+                async with session.post(url, headers=req_headers, json=payload) as _:
+                    resp_inapp_data = (await _.json())['data']
+                # Get the price point's ID from tier code
+                price_tier_code = getAppleTierClosestValue(final_price, True)
+                url = "https://api.appstoreconnect.apple.com/v2/inAppPurchases/%s/pricePoints?filter[territory]=IND&filter[priceTier]=%s" % (resp_inapp_data['id'], price_tier_code)
+                async with session.get(url, headers=req_headers) as _:
+                    price_point_id = (await _.json())['data'][0]['id']
+                # Update the price of the created product using the "price_point_id"
+                url = "https://api.appstoreconnect.apple.com/v1/inAppPurchasePriceSchedules"
+                payload = {
+                    "data": {
+                        "type": "inAppPurchasePriceSchedules",
+                        "relationships": {
+                            "inAppPurchase": {
+                                "data": {
+                                    "type": "inAppPurchases",
+                                    "id": resp_inapp_data['id']
+                                }
+                            },
+                            "manualPrices": {
+                                "data": [
+                                    {
+                                        "type": "inAppPurchasePrices",
+                                        "id": str(final_price)
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    "included": [
+                        {
+                            "type": "inAppPurchasePrices",
+                            "id": str(final_price),
+                            "relationships": {
+                                "inAppPurchasePricePoint": {
+                                    "data": {
+                                        "type": "inAppPurchasePricePoints",
+                                        "id": price_point_id
+                                    }
+                                },
+                                "inAppPurchaseV2": {
+                                    "data": {
+                                        "type": "inAppPurchases",
+                                        "id": resp_inapp_data['id']
+                                    }
+                                }
+                            }
+                        }
+                    ]
+                }
+                async with session.post(url, headers=req_headers, json=payload) as _:
+                    pass
+            except:
+                # Log the error so that it can be debugged later and return "None" to prevent the payment from proceeding.
+                requestHandlerErrorLogging(self, sys.exc_info())
+                return None
+        # Register the apple store created product in database so that it can be used in future.
+        async with self.settings['pool'].acquire() as connection:
+            q = '''
+                INSERT INTO eg_apple_inapp_purchase_products(origin_wl_id, product_iap_id, product_iap_reporting_id, product_iap_name, price)
+                VALUES($1, $2, $3, $4, $5);
+                '''
+            await connection.execute(q, self.eg_hosttable_prefix, resp_inapp_data['id'], resp_inapp_data['attributes']['productId'], resp_inapp_data['attributes']['name'], final_price)
+        # Update the variable to fit into normal flow
+        product_iap_reporting_id = resp_inapp_data['attributes']['productId']
+    response_ds = {
+        'product_iap_reporting_id': product_iap_reporting_id,
+        'txnid': txnid,
+        'amount': final_price
+    }
+    self.write_api_response(response_ds)
+    return txnid
+
+
 async def mobikwikPrePayment(self, txnid, final_package_name, final_amount, user):
     def generateChecksumHash(data, secret_key):
         final_string = ''
@@ -6201,6 +6344,21 @@ class ZeroAmountPostPayment(BaseHandler):
             return await awaitPaymentSuccess(**genPaySuccessAttrs(self, gateway_txnid, amount))
         else:
             self.write_api_response("", False, status)
+
+
+class AppleInAppPostPayment(BaseHandler):
+    async def post(self):
+        gateway_txnid = await self.sanitize_input(self.get_body_argument('gateway_txnid'))
+        amount = float(await self.sanitize_input(self.get_body_argument('amount')))
+        # TODO: Implement server side verification of the transaction
+        # Ensure that the passed amount matches the one in temp transaction table
+        async with self.settings['pool'].acquire() as connection:
+            q = "SELECT COUNT(1) FROM eg_%s_payment_temp_session WHERE gateway_txnid=$1 AND amount=$2;" % self.eg_hosttable_prefix
+            record_found = await connection.fetchval(q, gateway_txnid, amount)
+        if record_found:
+            return await awaitPaymentSuccess(**genPaySuccessAttrs(self, gateway_txnid, amount))
+        else:
+            self.write_api_response("", False, "Invalid transaction")
 
 
 class PayUMoneyPostPayment(BaseHandler):
@@ -7022,7 +7180,7 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
                 handler_api_response(1)
             else:
                 handler_redirect("/payment/success?q=%s" % success_uri_data)
-        elif gateway_type in ['razor', 'paypl', 'googl', 'edwar']:
+        elif gateway_type in ['razor', 'paypl', 'googl', 'apple', 'edwar']:
             if x_device_auth_mech == 'header_based':
                 handler_api_response(1)
             else:

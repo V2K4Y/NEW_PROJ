@@ -127,6 +127,20 @@
 			$('body').on('paypal_script_ready', function (event) {
 				$scope.createPaypalButton();
 			});
+			// In case of iOS, we need to add event listener to listen to events coming from inapp purchase flow
+			if ($scope.cookie_for_iPhone !== null) {
+				window.addEventListener('message', function (e) {
+					// Send the same event back to ReactJS. Unfortunately we had to write things this way in order to get control back inside ReactJS from Javascript.
+					if (e.data.if_action === 'apple_pay_purchase_status') {
+						// Update parent about payment status
+						let msg_parent = {
+							'if_action': e.data.if_action,
+							'if_data': e.data.if_data
+						}
+						parent.postMessage(msg_parent, "*");
+					}
+				});
+			}
 		};
 		const urlParams = new URLSearchParams(window.location.search);
 		const exam_id = urlParams.get('id');
@@ -743,6 +757,47 @@
 			});
 		}
 
+		$scope.send_inapp_applepay = function() {
+			// Update iPhone that button has been clicked
+			let msg_parent = {
+				'if_action': 'apple_pay_button_clicked_step_1',
+			}
+			parent.postMessage(msg_parent, "*");
+			// Send API call to server to initiate the payment pre-process
+			payment_details = get_payment_details_argument();
+			payment_details['gateway_type'] = 'apple';
+			let req = {
+				method: 'POST',
+				url: '/payment',
+				data: payment_details,
+				headers: {'Content-Type': 'application/x-www-form-urlencoded'}
+			};
+			$http(req).then(function(response) {
+				if (response.data.status) {
+					// Update iPhone about the payment pre-process status in case of success
+					let msg_parent = {
+						'if_action': 'apple_pay_button_clicked_step_2',
+						'if_data': {
+							'product_iap_reporting_id': response.data.result.data.product_iap_reporting_id,
+							'txnid': response.data.result.data.txnid,
+							'amount': response.data.result.data.amount,
+						}
+					}
+					parent.postMessage(msg_parent, "*");
+				} else {
+					// In case of error send the error message
+					let msg_parent = {
+						'if_action': 'apple_pay_button_clicked_step_1_error',
+						'if_data': response.data.msg
+					}
+					parent.postMessage(msg_parent, "*");
+				}
+			},
+			function () {
+				console.log('Something went wrong! Please try again later!');
+			});
+		};
+	
 		$scope.razorpay_st1 = function () {
 			if($scope.package.ts_package !== null) {
 				triggerECommerceTracking('checkout', 'razor');
@@ -789,7 +844,7 @@
 							"ondismiss": function() {
 								//Showing header for iframe(cart page) in iPhone using postMessages
 								let msg_parent = {
-									'if_action': 'payment_modal_closed'
+									'if_action': 'razorpay_payment_modal_closed'
 								}
 								parent.postMessage(msg_parent, "*");
 							}
@@ -808,7 +863,7 @@
 					//Showing header for iframe(test report) in iPhone using postMessages
 					if($scope.cookie_for_iPhone !== null){
 						let msg_parent = {
-							'if_action': 'payment_modal_open'
+							'if_action': 'razorpay_payment_modal_open'
 						}
 						parent.postMessage(msg_parent, "*");
 					}

@@ -429,6 +429,12 @@
 													<span ng-bind="vernacularStaticTextContent['TS_Payment_Method'][15]"></span>
 												</a>
 											</li>
+											<li class="payOnline" ng-if="payment_gateway_data.apple">
+												<a data-toggle="tab" href="#onlinePay" aria-expanded="true" ng-click="send_inapp_applepay()">
+													<span class="payMethodTabs"></span>
+													<span ng-bind="vernacularStaticTextContent['TS_Payment_Method'][4]"></span>
+												</a>
+											</li>
 											{% if r_data.get('whitelabel_priviledge_client') %}
 											<!-- <li class="Pay_CoD">
 												<a data-toggle="tab" href="#mobikwik" aria-expanded="false" ng-click="send_payment('mobik')">
