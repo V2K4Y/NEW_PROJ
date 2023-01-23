@@ -26,6 +26,9 @@ function updateNewDiscountCouponCard() {
     if (location.host === 'g9learning.com') {
         $("input[name='percent_discount']").attr('max', 99);
     }
+    if (location.host === 'meritbodhi.com') {
+        $("input[name='percent_discount']").attr('max', 100);
+    }
 }
 
 
