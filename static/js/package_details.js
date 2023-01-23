@@ -711,16 +711,21 @@
 			$http(req).then(function(response) {
 				$("#signupLoadingPayment").hide();
 				let payment_data = response.data;
-				if (payment_data.status && !$scope.paypal_script_loaded) {
-					let paypal_script = `https://www.paypal.com/sdk/js?client-id=${payment_data.result.data.client_id}&components=buttons&currency=${payment_data.result.data.currency_code}`;
-					let script = document.createElement('script');
-					script.setAttribute('src', paypal_script);
-					script.onload = () => { 
-						$('body').trigger('paypal_script_ready');
-						$scope.paypal_script_loaded = true;
+				if (payment_data.status){
+					if(!$scope.paypal_script_loaded) {
+						let paypal_script = `https://www.paypal.com/sdk/js?client-id=${payment_data.result.data.client_id}&components=buttons&currency=${payment_data.result.data.currency_code}`;
+						let script = document.createElement('script');
+						script.setAttribute('src', paypal_script);
+						script.onload = () => { 
+							$('body').trigger('paypal_script_ready');
+							$scope.paypal_script_loaded = true;
+							$scope.paypal_order_id = payment_data.result.data.orderId;
+						}
+						document.head.appendChild(script);
+					} else {
 						$scope.paypal_order_id = payment_data.result.data.orderId;
+						$scope.createPaypalButton();
 					}
-					document.head.appendChild(script);
 				} else {
 					console.log('Something went wrong! Please try again later!');
 				}
