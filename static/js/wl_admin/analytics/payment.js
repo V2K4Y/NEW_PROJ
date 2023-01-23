@@ -597,6 +597,7 @@ function getGateWayNameFromType(gateway_type) {
     if(gateway_type == 'razor') return 'RazorPay';
     if(gateway_type == 'paytm') return 'PayTM';
     if(gateway_type == 'payu')  return 'PayU';
+    if(gateway_type == 'apple')  return 'Apple';
     return gateway_type.charAt(0).toUpperCase() + gateway_type.slice(1);
 }
 

@@ -117,6 +117,7 @@ class Application(tornado.web.Application):
             (r"/payment/gateways/offline_mode", handlers.api.OfflineModePrePayment),
             (r"/payment_transition_nologin", handlers.api.PaymentTransitionNologin),
             (r"/payment/gateways/zero_amount_bypass", handlers.api.ZeroAmountPostPayment),
+            (r"/payment/gateways/apple_inapp_postpayment", handlers.api.AppleInAppPostPayment),
             (r"/payment/gateways/payu", handlers.api.PayUMoneyPostPayment),
             (r"/payment/gateways/razor", handlers.api.RazorPayPostPayment),
             (r"/payment/gateways/googleInApp", handlers.api.GoogleInAppPostPayment),
