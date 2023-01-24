@@ -216,8 +216,11 @@ async def L5Details(self, connection, L4_ids, package_bought):
 async def getTestsReportDetailsWithCollegeAssoc(pool, eg_hosttable_prefix, current_user, test_ids, datetime_from, datetime_to, report_download_assoc_with_college=None):
     join_user_meta_table_q = ""
     optional_q = ""
-    optional_q_args = list()
+    optional_q_args = []
     default_args_count = 3
+    special_meta_data = ""
+    special_meta_data_key = ""
+    custom_meta_keys_args = []
     async with pool.acquire() as connection:
         if report_download_assoc_with_college:
             if isinstance(report_download_assoc_with_college, str):
@@ -232,20 +235,28 @@ async def getTestsReportDetailsWithCollegeAssoc(pool, eg_hosttable_prefix, curre
                 join_user_meta_table_q = "INNER JOIN eg_%s_usermeta AS EUM on EUM.user_id = EU.id" % eg_hosttable_prefix
                 optional_q = "AND EUM.meta_value = ANY($%s::TEXT[])" % (len(optional_q_args) + default_args_count + 1)
                 optional_q_args.append(report_download_assoc_with_college)
+        
+        if eg_hosttable_prefix == 256:
+            custom_meta_keys = ['state', 'pincode', 'branch', 'school_college_name']
+            special_meta_data = "LEFT JOIN eg_%s_usermeta AS CUM ON CUM.user_id = EU.ID AND CUM.meta_key = ANY($%s::TEXT[])" % (eg_hosttable_prefix, len(optional_q_args) + default_args_count + 1)
+            special_meta_data_key = ", json_agg(DISTINCT json_build_object(CUM.meta_key::TEXT, CUM.meta_value::TEXT)::TEXT) AS custom_meta"
+            custom_meta_keys_args.append(custom_meta_keys)
 
         q = '''
-            SELECT ER.user_id, ER.report_id, ER.marks_scored, ER.time_taken, EU.user_name, EU.user_email, EU.user_phone, L5.test_name, EUR.report_insight as report_insight, ER.test_id
+            SELECT ER.user_id, ER.report_id, ER.marks_scored, ER.time_taken, EU.user_name, EU.user_email, EU.user_phone, L5.test_name, EUR.report_insight as report_insight, ER.test_id %s
             FROM eg_%s_ranker AS ER
             INNER JOIN eg_%s_user_report AS EUR ON EUR.ID = ER.report_id
             INNER JOIN eg_%s_users AS EU on EU.ID = EUR.user_id
             INNER JOIN eg_tests AS L5 ON L5.ID = EUR.test_id
             %s
+            %s
             WHERE EUR.test_id = ANY($1::INT[]) AND EUR.date_submitted BETWEEN $2 AND $3 %s
+            GROUP BY ER.user_id, ER.report_id, ER.marks_scored, ER.time_taken, EU.user_name, EU.user_email, EU.user_phone, L5.test_name, EUR.report_insight, ER.test_id
             ORDER BY ER.marks_scored DESC, ER.date_submitted DESC;
-            ''' % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix, join_user_meta_table_q, optional_q)
-        db_result =  await connection.fetch(q, test_ids, datetime_from, datetime_to, *optional_q_args)
-
-    report_details_ds = [[_['user_name'], _['user_email'], _['user_phone'], float(_['marks_scored']), int(_['time_taken']),  _['user_id'], _['report_id'], _['test_name'], _['report_insight'], _['test_id']] for _ in db_result]
+            ''' % (special_meta_data_key, eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix, special_meta_data, join_user_meta_table_q, optional_q)
+        db_result =  await connection.fetch(q, test_ids, datetime_from, datetime_to, *optional_q_args, *custom_meta_keys_args)
+    
+    report_details_ds = [[_['user_name'], _['user_email'], _['user_phone'], float(_['marks_scored']), int(_['time_taken']),  _['user_id'], _['report_id'], _['test_name'], _['report_insight'], _['test_id'], dict(_).get('custom_meta')] for _ in db_result]
 
     return report_details_ds
 
