@@ -6424,10 +6424,12 @@ async def verifyrazorPayPostPayment(payment_id, order_id, signature, razorpay_ap
     # Signature Checks
     if generated_signature == signature:
         payment_fetch_url = 'https://%s:%s@%s/v1/payments/%s' % (razorpay_api_key, razorpay_api_secret, os.getenv('RAZORPAY_API_DOMAIN'), payment_id)
+        decode_res = None
         async with aiohttp.ClientSession() as session:
-            res = await session.get(payment_fetch_url)
-        if res:
-            decode_res = await res.json()
+            async with session.get(payment_fetch_url) as res:
+                if res:
+                    decode_res = await res.json()
+        if decode_res:
             amount_received_in_inr = None
 
             if 'error' in decode_res:
