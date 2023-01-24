@@ -383,6 +383,12 @@
 		}
 
 		$scope.signupVerifyEmailOtp = function () {
+			if ($scope.cookie_for_iPhone !== null) {
+				let msg_parent = {
+					'if_action': 'signup_otp_submit'
+				}
+				parent.postMessage(msg_parent, "*");
+			}
 			let otp =  $(".email_verification_code").val();
 			let login_data = {
 				"password": $scope.password,
@@ -409,6 +415,12 @@
 				}
 				else {
 					$scope.wrong_otp = "Invalid OTP!";
+					if ($scope.cookie_for_iPhone !== null) {
+						let msg_parent = {
+							'if_action': 'signup_otp_submit_invalid_response'
+						}
+						parent.postMessage(msg_parent, "*");
+					}
 				}
 			},
 			function(error) {
@@ -446,6 +458,12 @@
 		}
 
 		$scope.signupVerifyMobileOtp = function () {
+			if ($scope.cookie_for_iPhone !== null) {
+				let msg_parent = {
+					'if_action': 'signup_otp_submit'
+				}
+				parent.postMessage(msg_parent, "*");
+			}
 			let otp =  $(".mobile_verification_code").val();
 			let formData = new FormData();
 			formData.append('otp', otp)
@@ -469,6 +487,12 @@
 				}
 				else {
 					$scope.wrong_otp = "Invalid OTP!";
+					if ($scope.cookie_for_iPhone !== null) {
+						let msg_parent = {
+							'if_action': 'signup_otp_submit_invalid_response'
+						}
+						parent.postMessage(msg_parent, "*");
+					}
 				}
 			},
 			function(error) {
@@ -715,6 +739,11 @@
 				if (response.status) {
                     response_data = response.result.data.tag_line ? JSON.parse(response.result.data.tag_line) : {};
 					$scope.enabled_sms_provider = response.result.data['enabled_sms_provider'];
+					// If SMS provider is enabled and the device is iPhone, then we strictly consider that SMS provider is not enbaled,
+					// because our current vendors are unable to send SMS to international phone numbers, due to which users will not be able to signup.
+					if ($scope.cookie_for_iPhone !== null && $scope.enabled_sms_provider) {
+						$scope.enabled_sms_provider = false;
+					}
                     if ('heading_1' in response_data){
                         $('#heading_1').html(response_data['heading_1']);
                     } else {
