@@ -6521,10 +6521,11 @@ class HomePage(BaseHandler):
                 # Idea of this query is to get all the users who give test without purchasing package
                 q = "SELECT key_value, last_update_date::TEXT FROM eg_cached_data_per_portal WHERE origin_wl_id=$1 AND key_name=$2"
                 res = await connection.fetchrow(q, self.eg_hosttable_prefix, key_name)
-            response_ds['free_tests_attempted_distribution'] = {
-                'data': escape.json_decode(res['key_value']),
-                'last_update_date': res['last_update_date']
-            }
+            if res:
+                response_ds['free_tests_attempted_distribution'] = {
+                    'data': escape.json_decode(res['key_value']),
+                    'last_update_date': res['last_update_date']
+                }
 
         if action in ['user_test_attempted', 'all']:
             async with self.settings['pool'].acquire() as connection:
@@ -6532,10 +6533,11 @@ class HomePage(BaseHandler):
                 # Idea of this query is to get all the users who give test without purchasing package
                 q = "SELECT key_value, last_update_date::TEXT FROM eg_cached_data_per_portal WHERE origin_wl_id=$1 AND key_name=$2"
                 res = await connection.fetchrow(q, self.eg_hosttable_prefix, key_name)
-            response_ds['user_test_attempted'] = {
-                'data': escape.json_decode(res['key_value']),
-                'last_update_date': res['last_update_date']
-            } 
+            if res:    
+                response_ds['user_test_attempted'] = {
+                    'data': escape.json_decode(res['key_value']),
+                    'last_update_date': res['last_update_date']
+                } 
 
         self.write_api_response(response_ds)
 
