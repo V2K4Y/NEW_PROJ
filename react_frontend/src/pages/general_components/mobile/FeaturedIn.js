@@ -59,7 +59,7 @@ class FeaturedIn extends Component {
                                                 {
                                                     featured_in.map((images, index2) => {
                                                         return (
-                                                            <img key={index2} loading="lazy" src={images} alt="featured_in" />
+                                                            <img key={index2} loading="lazy" src={images} alt="featured_in" style={{width:'31%'}} />
                                                         )
                                                     })
                                                 }
