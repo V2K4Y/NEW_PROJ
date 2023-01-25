@@ -50,7 +50,8 @@
 			"enable_assamtest": $scope.hostName === "test.assamtest.in",
 			"enable_dishaayodhyaonline": $scope.hostName === "dishaayodhyaonline.com",
 			"enable_booksmyexams": $scope.hostName === "booksmyexams.com",
-			"enabled_rightexams": $scope.hostName == "rightexams.com"
+			"enabled_rightexams": $scope.hostName == "rightexams.com",
+			"enabled_knowup": $scope.hostName == "knowup.in"
 		}		
 
 		$scope.load = function() {
@@ -347,6 +348,12 @@
 					state: $("#state_name option:selected").text(),
 					city: $("select[name=city] option:selected").text(),
 					preference: $scope.preference === 'Other' ? $scope.custom_preference : $scope.preference
+				}
+				signup_data.custom_fields = custom_fields_data;
+			}
+			if ($scope.client_configurations.enabled_knowup){
+				custom_fields_data = {
+					school_college_name: $scope.custom_college_name
 				}
 				signup_data.custom_fields = custom_fields_data;
 			}
