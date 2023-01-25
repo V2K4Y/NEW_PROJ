@@ -83,10 +83,10 @@ def csvExtracter(csv_file_folder_path,positiveMarks, negativeMarks, idx,lang_sup
 			}
 			
 			answer_arr = list()
-			if answer: 
+			if answer:
 				answer_arr = ['0'] * len(options) # it creates a list with "0" according to the options length
 				answer_index = int(answer) - 1
-				if answer_index < len(options)-1:
+				if answer_index < len(options):
 					answer_arr[int(answer) - 1] = '1'
 				else:
 					import_msg = "Invalid answer in question %s of section %s" % (qno, section_name[idx])
