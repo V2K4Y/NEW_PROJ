@@ -139,8 +139,8 @@
 												<option  value="other">Other</option>
 											</select>
 										</div>
-										<div class="form-group has-error" ng-if="client_configurations.enabled_exam_campuscredentials && school_college_name == 'other'">
-											<input class="form-control" ng-model="$parent.custom_college_name" type="text" placeholder="College Name" required>
+										<div class="form-group has-error" ng-if="client_configurations.enabled_exam_campuscredentials && school_college_name == 'other' || client_configurations.enabled_knowup">
+											<input class="form-control" ng-model="$parent.custom_college_name" type="text" placeholder="College Name*" required>
 										</div>
 										<div class="form-group has-error" ng-if = "client_configurations.enabled_ceqt">
 											<select class="form-control" ng-model="$parent.school_college_name" required>
