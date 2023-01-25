@@ -1194,9 +1194,11 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
 
 function allowVideoReordering(){
     $("#modal_existing_video_in_selected_course table td").children().prop('disabled', true);    // Added to disabled the input elements inside the table.
-    // Allow reordering of rows in table by drag and drop mechanism
-    $("#modal_existing_video_in_selected_course .table").tableDnD({
-        onDragClass: "row_hover",
+    // Allow reordering of rows in the table using jquery-ui js.
+    $("#modal_existing_video_in_selected_course .table tbody").sortable({
+        items: "tr",
+        appendTo: "parent",
+        helper: "clone"
     });
     $("#btn_add_video_in_existing_course_videos_modal_add_new, #btn_reorder_videos").hide();
     $("#btn_save_videos_order").show();
