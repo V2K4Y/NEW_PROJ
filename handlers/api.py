@@ -221,6 +221,11 @@ async def getTestsReportDetailsWithCollegeAssoc(pool, eg_hosttable_prefix, curre
     special_meta_data = ""
     special_meta_data_key = ""
     custom_meta_keys_args = []
+    custom_meta_keys = []
+    if eg_hosttable_prefix == 256:
+        custom_meta_keys = ['state', 'pincode', 'branch', 'school_college_name']
+    if eg_hosttable_prefix == 1894:
+        custom_meta_keys = ['father_name', 'class_name']
     async with pool.acquire() as connection:
         if report_download_assoc_with_college:
             if isinstance(report_download_assoc_with_college, str):
@@ -235,11 +240,10 @@ async def getTestsReportDetailsWithCollegeAssoc(pool, eg_hosttable_prefix, curre
                 join_user_meta_table_q = "INNER JOIN eg_%s_usermeta AS EUM on EUM.user_id = EU.id" % eg_hosttable_prefix
                 optional_q = "AND EUM.meta_value = ANY($%s::TEXT[])" % (len(optional_q_args) + default_args_count + 1)
                 optional_q_args.append(report_download_assoc_with_college)
-        
-        if eg_hosttable_prefix == 256:
-            custom_meta_keys = ['state', 'pincode', 'branch', 'school_college_name']
+
+        if custom_meta_keys:
             special_meta_data = "LEFT JOIN eg_%s_usermeta AS CUM ON CUM.user_id = EU.ID AND CUM.meta_key = ANY($%s::TEXT[])" % (eg_hosttable_prefix, len(optional_q_args) + default_args_count + 1)
-            special_meta_data_key = ", json_agg(DISTINCT json_build_object(CUM.meta_key::TEXT, CUM.meta_value::TEXT)::TEXT) AS custom_meta"
+            special_meta_data_key = ", json_agg(DISTINCT CASE WHEN CUM.meta_key IS NOT NULL THEN json_build_object(CUM.meta_key::TEXT, CUM.meta_value::TEXT)::TEXT ELSE NULL END) AS custom_meta"
             custom_meta_keys_args.append(custom_meta_keys)
 
         q = '''
@@ -255,7 +259,7 @@ async def getTestsReportDetailsWithCollegeAssoc(pool, eg_hosttable_prefix, curre
             ORDER BY ER.marks_scored DESC, ER.date_submitted DESC;
             ''' % (special_meta_data_key, eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix, special_meta_data, join_user_meta_table_q, optional_q)
         db_result =  await connection.fetch(q, test_ids, datetime_from, datetime_to, *optional_q_args, *custom_meta_keys_args)
-    
+
     report_details_ds = [[_['user_name'], _['user_email'], _['user_phone'], float(_['marks_scored']), int(_['time_taken']),  _['user_id'], _['report_id'], _['test_name'], _['report_insight'], _['test_id'], dict(_).get('custom_meta')] for _ in db_result]
 
     return report_details_ds
