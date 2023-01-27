@@ -9,6 +9,7 @@ import FeaturedIn from '../../general_components/mobile/FeaturedIn'
 import ExplainedCardShowV2 from './why_gibbon_v2/ExplainedCardShowV2'
 import HighestEarners from './highest_earners/HighestEarners'
 import TestimonialV2 from './testimonial_v2/TestimonialV2'
+import GibbonFAQ from './faq/GibbonFAQ'
 import GibbonFormContainer from './GibbonFormContainer'
 import Footer from '../../general_components/mobile/Footer'
 import './GibbonLandingPageHome.css'
@@ -47,6 +48,7 @@ class GibbonLandingPageHome extends Component {
                     <ExplainedCardShowV2 />
                     <HighestEarners />
                     <TestimonialV2 />
+                    <GibbonFAQ />
                     <GibbonFormContainer />
                     <Footer />
                 </div>
