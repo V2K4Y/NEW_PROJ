@@ -62,6 +62,7 @@
 		$scope.paypal_script_loaded = false;
 		$scope.paypal_order_id = null;
 		$scope.ios_final_amount_delta = $scope.ios_final_amount_delta_before_coupon_discount = 0;
+		$scope.wl_name_brand = $('#wl_name_brand').val();
 		$scope.shippingDetails = {
 			name: "",
 			email: "",
