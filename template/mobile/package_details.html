@@ -398,9 +398,12 @@
 							<li ng-style="{'cursor':!(loggedin && is_shipping_details_form_required)?'not-allowed':''}"><span ng-class="!(loggedin && is_shipping_details_form_required)?'disable-card':''"><img src="{{static_url('images/login_icon1.png')}}" class="img-responsive" alt="PayIcon"></span> <span ng-class="!(loggedin || is_shipping_details_form_required)?'disable-card':''" ng-bind="vernacularStaticTextContent['TS_Payment_Method'][0]"></span>
 								<div class="TS_pay_SignUp" ng-class="!(loggedin && is_shipping_details_form_required)?'toggle_cards':''">
 									<div class="TS_Payment_Method">
-										<div class="TS_PayMethod_text">
+										<div class="TS_PayMethod_text" ng-if="!cookie_for_iPhone">
 											<h3 ng-bind="vernacularStaticTextContent['TS_Payment_Method'][1]"></h3>
 											<p ng-bind="vernacularStaticTextContent['TS_Payment_Method'][2]"></p>	
+										</div>
+										<div class="TS_PayMethod_text" ng-if="cookie_for_iPhone">
+											<h3>Apple In-App Purchase</h3>
 										</div>
 										<ul class="nav nav-tabs TS_Method_Tabs" ng-if="totalPrice==0">
 											<li class="" style="width:unset !important;height:unset !important;background:unset !important;box-shadow:unset !important;">
@@ -432,7 +435,7 @@
 											<li class="payOnline" ng-if="payment_gateway_data.apple">
 												<a data-toggle="tab" href="#onlinePay" aria-expanded="true" ng-click="send_inapp_applepay()">
 													<span class="payMethodTabs"></span>
-													<span ng-bind="vernacularStaticTextContent['TS_Payment_Method'][4]"></span>
+													<span ng-bind="wl_name_brand + ' Package - ' + totalPrice"></span>
 												</a>
 											</li>
 											{% if r_data.get('whitelabel_priviledge_client') %}

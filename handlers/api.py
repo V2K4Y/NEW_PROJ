@@ -6302,6 +6302,28 @@ async def appleInAppPrePayment(self, txnid, final_price):
                 }
                 async with session.post(url, headers=req_headers, json=payload) as _:
                     pass
+                # Add localization to better communicate the idea of the package. Otherwise apple tends to reject the app.
+                url = "https://api.appstoreconnect.apple.com/v1/inAppPurchaseLocalizations"
+                payload = {
+                    "data": {
+                        "type": "inAppPurchaseLocalizations",
+                        "relationships": {
+                            "inAppPurchaseV2": {
+                                "data": {
+                                    "type": "inAppPurchases",
+                                    "id": resp_inapp_data['id']
+                                }
+                            }
+                        },
+                        "attributes": {
+                            "locale": "en-US",
+                            "name": "Package - %s" % final_price,
+                            "description": "Consumable package with limited validity."
+                        }
+                    }
+                }
+                async with session.post(url, headers=req_headers, json=payload) as _:
+                    pass
             except:
                 # Log the error so that it can be debugged later and return "None" to prevent the payment from proceeding.
                 requestHandlerErrorLogging(self, sys.exc_info())
