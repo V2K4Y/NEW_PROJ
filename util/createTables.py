@@ -608,7 +608,7 @@ CREATE TABLE eg_%s_signup_temp_session (
     user_name VARCHAR(255) NOT NULL,
     user_pass VARCHAR(255) NOT NULL,
     user_email VARCHAR(255) NOT NULL,
-    user_phone VARCHAR(10) NOT NULL,
+    user_phone VARCHAR(13) NOT NULL,
     xda_device_id INTEGER NOT NULL,
     android_app_package_version_id INTEGER,
     date_created TIMESTAMP WITHOUT TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
@@ -1045,6 +1045,24 @@ Currently listed configurations:
             'name' : <string>,
             'code' : <string>,
             'symbol' : <string>
+        }
+
+    • global_user_dynamic_cards
+        Used to show dynamically captured data in global user dashboard. Made basically for investor demo purpose.
+        It holds JSON string of below format:
+        [
+            [<simple_icon_class_name>, <metric_value>, <metric_title>],
+            [<simple_icon_class_name>, <metric_value>, <metric_title>],
+            ....
+        ]
+
+    • apple_appstore_admin_account_config
+        Stores JSON string having relevant configuration for admin account in which app is published.
+        Based on our current model, as all the apps will be published from 1 account, hence we are saving it ones globally.
+        {
+            'app_store_connect_api_key_id'  : <string>,     # ID of the key.
+            'app_store_connect_api_key_data': <string>,     # Stores the base64 encoded value of the private key's bytestring.
+            'issuer_id'  : <string>,                        # Identifies the issuer who created the authentication token.
         }
 '''
 eg_general_configurations_data = '''
@@ -1593,6 +1611,28 @@ CREATE TABLE eg_personal_interview_packages (
 );
 '''
 
+'''
+This table stores the inapp purchase products registered with apple for a given iOS app. 
+Column details:
+    • product_iap_id           : ID of the created in-app product.
+    • product_iap_reporting_id : A unique alphanumeric ID that is used for reporting. After you use a Product ID for one product, it can’t be used again, even if the product is deleted.
+    • product_iap_name         : Name of product displayed to user.
+    • price                    : Price of the product corresponding to one of Apple's tier pricing.
+'''
+eg_apple_inapp_purchase_products = '''
+CREATE TABLE eg_apple_inapp_purchase_products (
+    ID SERIAL NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
+    product_iap_id VARCHAR(255) NOT NULL,
+    product_iap_reporting_id VARCHAR(255) NOT NULL,
+    product_iap_name TEXT NOT NULL,
+    price NUMERIC(7, 2) NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (NOW() AT TIME ZONE 'UTC') NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
+    UNIQUE(origin_wl_id, product_iap_reporting_id)
+);
+'''
 
 '''
 For testpackages that will be offered
@@ -2500,7 +2540,11 @@ Currently below are the defined feature keys:
     • ft_ios_google_login
         Google social login credentials for iOS app. Idea is similar to that of meta key "social_login_google_cl_id"
         kept in table "eg_whitelabel_client_meta", but for python app server memory efficiency reasons kept in this table.
-    
+
+    • ft_ios_app_created
+        Presence of this key will imply that client has an iOS app created.
+        Its value will be having the app id, which is also used internally.
+
     • ft_custom_paypal_json
         Idea:
             Presence of this key represents that paypal gateway is enabled for the client.
@@ -2989,6 +3033,12 @@ Idea of other columns:
     • unaccounted_sales : Many time we back-calculate the revenue that could have been earned using the current revenue rekationship of the client.
                           And in this process when the revenue model for the client was base price, and the relationship was not made for a particular package sold back in time,
                           it would result in an unaccounted sale because we cannot calculate how much earning EduGorilla made from it.
+    • ts_amount         : The amount paid by user for the Testseries package
+    • pi_amount         : The amount paid by user for the Interview package
+    • book_amount       : The amount paid by user for the Books
+    • vdco_amount       : The amount paid by user for the Video Course
+    • ebco_amount       : The amount paid by user for the eBooks
+    • lcco_amount       : The amount paid by user for the Live Class Course
 '''
 all_wl_clients_transactions = '''
 CREATE TABLE all_wl_client_payment_transactions (
@@ -2999,10 +3049,16 @@ CREATE TABLE all_wl_client_payment_transactions (
     client_earning NUMERIC(7, 2),
     edugorilla_earning NUMERIC(7, 2),
     unaccounted_sales NUMERIC(7, 2),
+    ts_amount NUMERIC(7, 2),
+    pi_amount NUMERIC(7, 2),
+    book_amount NUMERIC(7, 2),
+    vdco_amount NUMERIC(7, 2),
+    ebco_amount NUMERIC(7, 2),
+    lcco_amount NUMERIC(7, 2),
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     PRIMARY KEY (ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
-    UNIQUE(local_primary_key, origin_wl_id)
+    UNIQUE(local_primary_key, origin_wl_id)  
 );
 '''
 
@@ -4734,6 +4790,7 @@ async def addMainTables(pool):
             await connection.execute(eg_ebook_course_and_ebook_mapping)
             await connection.execute(eg_dropbox_video_play_analytics)
             await connection.execute(eg_whitelabel_client_user_global_ranking)
+            await connection.execute(eg_apple_inapp_purchase_products)
 
             # Insert all possible xda device name to eg_xda_devices
             q = "INSERT INTO eg_xda_devices(device_name) VALUES($1);"

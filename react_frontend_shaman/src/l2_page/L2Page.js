@@ -171,9 +171,9 @@ export default class L2Page extends Component {
                                 iframe.contentWindow.postMessage(msg_child, '*');
                             }
                         };
-                    } else if (e.data.if_action === 'signup_otp_verification_page_loading') {
+                    } else if (['signup_otp_verification_page_loading', 'signup_otp_submit'].includes(e.data.if_action)) {
                         this.setState({ show_loader_login: true });
-                    } else if (e.data.if_action === 'signup_otp_verification_page_loaded') {
+                    } else if (['signup_otp_verification_page_loaded', 'signup_otp_submit_invalid_response'].includes(e.data.if_action)) {
                         this.setState({
                             show_loader_login: false,
                             hide_login_page_header: false

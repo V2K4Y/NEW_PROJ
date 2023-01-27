@@ -87,14 +87,14 @@ class GibbonBookDemo extends Component {
                 new TxtRotate(elements[i], JSON.parse(data_rotate), period);
             }
         }
-        this.changing_img = setInterval(() => {
+        this.image_animate_interval = setInterval(() => {
             let current_idx = this.state.image_counter_idx;
             this.setState({ image_counter_idx: current_idx + 1 });
         }, 1200);
     }
 
     componentWillUnmount() {
-        clearInterval(this.changing_img);
+        clearInterval(this.image_animate_interval);
     }
 
     render() {
@@ -112,7 +112,7 @@ class GibbonBookDemo extends Component {
                     <div className="book_demo_top_content">Create Video Courses, Conduct LIVE <br /> Classes  & much more.</div>
                     <div className="row  mobile_book_demo_img_div">
                         <div className="col-12" >
-                            <img src={IMAGE_CHANGE_GROUP[(this.state.image_counter_idx+1) % IMAGE_CHANGE_GROUP.length]} alt='brand' loading="lazy"></img>
+                            <img src={IMAGE_CHANGE_GROUP[(this.state.image_counter_idx) % IMAGE_CHANGE_GROUP.length]} alt='brand' loading="lazy"></img>
                         </div>
                     </div>
                     <div className="book_demo_mob_container">
@@ -123,7 +123,7 @@ class GibbonBookDemo extends Component {
                     <div className="review_container">
                         <img src={images['partners_img.png'].default} alt='partners_img' loading='lazy' style={{ width: '80%' }} />
                         <div className='homepage_review'>
-                            <img src={images['review_img.png'].default} alt='review_img' loading='lazy' style={{ width: '43%'}} />
+                            <img className='shimmer_animation' src={images['review_img.png'].default} alt='review_img' loading='lazy' style={{ width: '43%'}} />
                             <span className='review_txt' style={{ fontWeight: '700', fontSize: '3.5vw', textAlign:'center', marginLeft: '2px'}}>4.8 from 2000+ Reviews</span>
                         </div>
                     </div>                   

@@ -58,16 +58,37 @@ function createTestReport() {
     $.post(url, request_ds, function (response) {
         let page_data = response.result.data;
         let filename = `given_exam_details.csv`;
-        let column_name = [], section_ids_order_array = [], all_attempted_test_ids = [], csvData= "", csvColumnNames = "";   
+        let column_name = [], section_ids_order_array = [], all_attempted_test_ids = [], meta_keys = [], meta_values = [], csvData= "", csvColumnNames = "", meta_key_string = "";   
         let origin = window.location.origin;
         let count = 0;
         let students_with_attemped_test_ds = {};
+        for (let data of page_data) {
+            if (data[10]) {
+                let custom_fields_data = JSON.parse(data[10]);
+                if (custom_fields_data[0]) {
+                    for (let meta_data_pair of custom_fields_data) {
+                        let key = Object.keys(JSON.parse(meta_data_pair))[0];
+                        if (!Object.values(meta_keys).includes(key)) {
+                            meta_keys.push(key);
+                            meta_key_string += key + ",";
+                        }                            
+                    }
+                }
+                if (location.hostname === 'skillio.online') {
+                    meta_key_string = meta_key_string.replace("school_college_name", "Institute name");
+                }
+                if (location.hostname === 'dishaayodhyaonline.com') {
+                    meta_key_string = meta_key_string.replace("father_name", "Father name").replace("class_name", "Batch");                    
+                } 
+            }
+        }
         for (let values of page_data) {
             let link = new URL(`${origin}/my_report/${values[5]}/${values[6]}?user=${values[0]}`);
             let section_data = [];
             let total_marks = 0;
             let marks_scored = values[3];
             let report_insight = JSON.parse(values[8]);
+            // Checking for special client data if available 
             if (test_ids_list.length === 1){
                 if(count == 0) {
                     for(let [sec_id, sec_insight] of Object.entries(report_insight)) {
@@ -82,7 +103,20 @@ function createTestReport() {
                 }
                 count += 1;
                 marks_scored = values[3] + " / " + total_marks;
-                csvData += `"${values[0]}","${values[1]}", ${values[2]}, ${section_data} ${marks_scored},"${values[4]}", ${count}, ${link.href}\n`;
+                if (values[10]) {
+                    let custom_fields_data = JSON.parse(values[10]);
+                    meta_values = [];
+                    if (custom_fields_data[0]) {
+                        for (let meta_data_pair of custom_fields_data) {
+                            meta_values += Object.values(JSON.parse(meta_data_pair)) + ",";
+                        }
+                    } else {
+                        for (let key of meta_keys) {
+                            meta_values += "NA ,";
+                        }
+                    } 
+                } 
+                csvData += `"${values[0]}","${values[1]}", ${values[2]}, ${meta_values} ${section_data} ${marks_scored},"${values[4]}", ${count}, ${link.href}\n`;
             } else {
                 /*Creating a structured DS to filter the students attempted the multiple exams
                 Sample DS:
@@ -93,8 +127,12 @@ function createTestReport() {
                 if (values[1] in students_with_attemped_test_ds) {
                     students_with_attemped_test_ds[values[1]].push([values[0], values[2], values[3], values[9]]);     // if email already attempted other exam then append a new list
                 } else {
-                    students_with_attemped_test_ds[values[1]] = [];     // If users is is not in ds then add email as key and list of list as value. In list we have to add user attempted exam related details.
-                    students_with_attemped_test_ds[values[1]].push([values[0], values[2], values[3], values[9]]);
+                    students_with_attemped_test_ds[values[1]] = [];     // If users is is not in ds then add email as key and list of list as value. In list we have to add user attempted exam related details.                 
+                    if (values[10]) {
+                        students_with_attemped_test_ds[values[1]].push([values[0], values[2], values[3], values[9], values[10]]);
+                    } else {
+                        students_with_attemped_test_ds[values[1]].push([values[0], values[2], values[3], values[9]]);
+                    }
                 }
                 // Creating column name and a list of exams selected.
                 if (!all_attempted_test_ids.includes(values[9])) {
@@ -110,14 +148,28 @@ function createTestReport() {
             }
         }
         if (test_ids_list.length === 1){
-            csvColumnNames = `User name,User email, User phone, ${column_name} Marks Scored, Time taken, Rank, Link\n`;
+            csvColumnNames = `User name,User email, User phone, ${meta_key_string} ${column_name} Marks Scored, Time taken, Rank, Link\n`;
         } else {
             Object.keys(students_with_attemped_test_ds).forEach(function(student_email) {
+                if (students_with_attemped_test_ds[student_email][0][4]) {
+                    custom_fields_data = JSON.parse(students_with_attemped_test_ds[student_email][0][4]);
+                    for (let key of meta_keys) {
+                        meta_values[key] = "NA";
+                    }
+                    if (custom_fields_data[0]) {
+                        for (let meta_data_pair of custom_fields_data) {
+                            meta_values[Object.keys(JSON.parse(meta_data_pair))] = Object.values(JSON.parse(meta_data_pair))[0];
+                        }
+                    }
+                }
                 let temp_list = [];
                 //  Creating rows for csv data
                 all_attempted_test_ids.forEach(function(test_id, idx) {
                     if (idx === 0){
                         temp_list = [students_with_attemped_test_ds[student_email][idx][0], student_email, students_with_attemped_test_ds[student_email][idx][1]];
+                        if (students_with_attemped_test_ds[student_email][0][4]) {
+                            Object.values(meta_values).forEach(val => temp_list.push(val));
+                        }
                     }
                     let test_attempted_by_user = false;
                     for(let attempted_test_ds of students_with_attemped_test_ds[student_email]) {
@@ -133,7 +185,7 @@ function createTestReport() {
                 });
                 csvData += `${temp_list.join(',')} \n`;
             });
-            csvColumnNames = `User name,User email, User phone, ${column_name} \n`;
+            csvColumnNames = `User name,User email, User phone, ${meta_key_string} ${column_name} \n`;
         }
         let hiddenElement = document.createElement('a');
         hiddenElement.href = 'data:text/csv;charset=utf-8,' + encodeURI(csvColumnNames + csvData);

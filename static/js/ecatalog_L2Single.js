@@ -170,7 +170,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$rootScope', '$sce', '$http
 	$scope.active_packages = '';
 	$scope.client_features_configurations = {
 		"hide_header_exams_details": $scope.host_name === "testseries.gameacademy.in",
-		"hide_test_taken_students_count" : ["testseriespoint.com", "testseries.ferenceo.com", "testseries.marvelprofs.com", "examsharks.in", "exams.heats.co.in"].includes($scope.host_name),
+		"hide_test_taken_students_count" : ["testseriespoint.com", "testseries.ferenceo.com", "testseries.marvelprofs.com", "examsharks.in", "exams.heats.co.in", "meritbodhi.com"].includes($scope.host_name),
 		"hide_total_users_count": ["testseries.gameacademy.in"].includes($scope.host_name)
 	}
 	

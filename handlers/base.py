@@ -455,6 +455,11 @@ def userLevel7(method):
                 url += "?" + urlencode(dict(next=next_url))
             self.redirect(url)
         else:
+            if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                if int(self.access_level) > 5 and self.__class__.__name__ in ['ClassroomAssistEditUser', 'EditCategories']:
+                    raise HTTPError(403, "Not admin authenticated")
+                if int(self.access_level) > 6 and self.__class__.__name__ in ['ClassroomAssistCreateUser', 'DynamicTestCreation', 'ClassroomAssistSchedules', 'ClassroomAssistAddOpenTests', 'ContentAllTest', 'ajaxCurrentAffairs', 'ajaxDailyNews', 'VideoCoursePackages', 'ELibraryPackages']:
+                    raise HTTPError(403, "Not admin authenticated")
             # Check access level for the logged in user
             if int(self.access_level) <= 7:
                 return method(self, *args, **kwargs)
@@ -506,6 +511,9 @@ def userLevel6(method):
             # Check access level for the logged in user
             if int(self.access_level) <= 6:
                 return method(self, *args, **kwargs)
+            if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                if int(self.access_level) <= 7 and self.__class__.__name__ in ['ExamReordering', 'SEO_L2PageTitleExamname']:
+                    return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper
 
@@ -617,7 +625,6 @@ def salesTeam(method):
             # 901       - Kshitij
             # 1955      - Vipul Mishra
             # 41385     - Anusar Srivastava
-            # 2944592   - Dheerendra Mishra
             # 3067158   - Shweta Dwivedi
             # 3812513   - Anam Iqtidar
             # 4055536   - Sahil Awasthi
@@ -626,7 +633,7 @@ def salesTeam(method):
             # 4382851   - Varsha Singh
             # 4466826   - Ananya Shukla
             # 4467345   - Sankalp Dwivedi
-            if self.current_user in [1, 120, 901, 1955, 41385, 2944592, 3067158, 3812513, 4055536, 4130155, 4239327, 4382851, 4466826, 4467345]:
+            if self.current_user in [1, 120, 901, 1955, 41385, 3067158, 3812513, 4055536, 4130155, 4239327, 4382851, 4466826, 4467345]:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper

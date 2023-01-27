@@ -4,6 +4,7 @@ window.onload = init;
 
 let EG_MEDIA_STREAMS = {
     media_stream: null,
+    audio_stream: null,
     media_recorder: null,
     current_timestamp: null,
     recording_duration: 0
@@ -13,9 +14,12 @@ let DROPBOX_VARS = {
     'upload_directory': null
 }
 let SCREEN_AWAKE = null;
+let AUDIO_CONTEXT = null;
 let SYSTEM_AUDIO_NODE = null;
 let MIC_AUDIO_NODE = null;
 let AUDIO_DESTINATION_NODE = null;
+let RECORDING_STOP_COUNTER = null;
+let UPLOAD_FAILURE_COUNTER = null;
 
 async function init() {
     SCREEN_AWAKE = await navigator.wakeLock.request('screen');
@@ -48,6 +52,17 @@ async function init() {
                     egRecordingStart(url_ds['recording_type']);
                 }
             } else {
+                if (RECORDING_STOP_COUNTER !== null) {
+                    // Pass updated stream to MultiStreamRecorder because SDK media_stream is changed when recording is stopped and then started again.
+                    if (window[0].eg_media_stream.getAudioTracks()[0]) {
+                        // If sharing system audio, update system audio node.
+                        SYSTEM_AUDIO_NODE = AUDIO_CONTEXT.createMediaStreamSource(window[0].eg_media_stream);
+                    }
+                    let updated_tracks = [...window[0].eg_media_stream.getVideoTracks(), ...EG_MEDIA_STREAMS.audio_stream.getAudioTracks()]
+                    let updated_stream = new MediaStream(updated_tracks);
+                    EG_MEDIA_STREAMS.media_stream = updated_stream;
+                    EG_MEDIA_STREAMS.media_recorder.resetVideoStreams(updated_stream);
+                }
                 EG_MEDIA_STREAMS.media_recorder.resume();
                 EG_MEDIA_STREAMS.current_timestamp = Date.now();
             }
@@ -77,12 +92,23 @@ async function init() {
             } else {
                 alert("Invalid role provided");
             }
-        } else if (e.data.if_action == 'pause_recording') {
+        } else if (e.data.if_action == 'stop_recording') {
             if (EG_MEDIA_STREAMS.media_stream !== null) {
                 EG_MEDIA_STREAMS.media_recorder.pause();
+                RECORDING_STOP_COUNTER += 1;
                 if (EG_MEDIA_STREAMS.current_timestamp !== null) {
                     EG_MEDIA_STREAMS.recording_duration += parseInt((Date.now() - EG_MEDIA_STREAMS.current_timestamp)/1000);
                     EG_MEDIA_STREAMS.current_timestamp = null;
+                }
+            }
+        } else if (e.data.if_action == 'pause_recording') {
+            if (EG_MEDIA_STREAMS.media_stream !== null) {
+                if(EG_MEDIA_STREAMS.media_recorder.state !== "paused") {
+                    EG_MEDIA_STREAMS.media_recorder.pause();
+                    if (EG_MEDIA_STREAMS.current_timestamp !== null) {
+                        EG_MEDIA_STREAMS.recording_duration += parseInt((Date.now() - EG_MEDIA_STREAMS.current_timestamp)/1000);
+                        EG_MEDIA_STREAMS.current_timestamp = null;
+                    }
                 }
             }
         } else if (e.data.if_action == 'mute_audio') {
@@ -156,16 +182,17 @@ async function egRecordingStart(recording_type) {
                 return;
             });
             // Using audio context here, since we have to handle system audio and mic audio both.
-            const audio_context = new AudioContext();
-            MIC_AUDIO_NODE = audio_context.createMediaStreamSource(voice_stream);
-            AUDIO_DESTINATION_NODE = audio_context.createMediaStreamDestination();
+            AUDIO_CONTEXT = new AudioContext();
+            MIC_AUDIO_NODE = AUDIO_CONTEXT.createMediaStreamSource(voice_stream);
+            AUDIO_DESTINATION_NODE = AUDIO_CONTEXT.createMediaStreamDestination();
             if (window[0].eg_media_stream.getAudioTracks()[0]) {
                 // If sharing system audio, connect system audio source node to audio destination node, else connect mic audio source node to audio destination node.
-                SYSTEM_AUDIO_NODE = audio_context.createMediaStreamSource(window[0].eg_media_stream);
+                SYSTEM_AUDIO_NODE = AUDIO_CONTEXT.createMediaStreamSource(window[0].eg_media_stream);
                 SYSTEM_AUDIO_NODE.connect(AUDIO_DESTINATION_NODE);
             } else {
-                MIC_AUDIO_NODE.connect(AUDIO_DESTINATION_NODE);                    
+                MIC_AUDIO_NODE.connect(AUDIO_DESTINATION_NODE);
             }
+            EG_MEDIA_STREAMS.audio_stream = AUDIO_DESTINATION_NODE.stream;
             let tracks = [...window[0].eg_media_stream.getVideoTracks(), ...AUDIO_DESTINATION_NODE.stream.getAudioTracks()]
             return new MediaStream(tracks);
         } else {
@@ -175,37 +202,42 @@ async function egRecordingStart(recording_type) {
             });
         }
     }
-
+    let track_settings = null;
     // Access the camera and microphone
-    let media_stream = await getRecordingStream(recording_type)
+    let media_stream = await getRecordingStream(recording_type);
     EG_MEDIA_STREAMS.media_stream = media_stream;
+    // Created array of streams to be passed to MultiStreamRecorder.
+    let streams_array = [media_stream];
+    media_stream.getVideoTracks().forEach((track) => {
+        track_settings = track.getSettings();
+    });
     // Create a new MediaRecorder instance. We prefer "webm" with "vp9" codec as it has better compression than "mp4" with "H.264" codec thereby reducing the bandwidth requirements.
     // Also do note that it is important to mention the codec explicitly otherwise, browsers start to take their respective default value, creating issues while playing the video.
-    const media_recorder = new MediaRecorder(media_stream, { mimeType: "video/webm;codecs=vp9" });
-    EG_MEDIA_STREAMS.media_recorder = media_recorder;
-    EG_MEDIA_STREAMS.current_timestamp = Date.now();
-
-    let chunks = [];
-    media_recorder.ondataavailable = (e) => {
-        if (e.data.size > 0) {
-            chunks.push(e.data);
+    let constraints = {
+        mimeType: "video/webm;codecs=vp9",
+        frameInterval: track_settings.frameRate,
+        video: { 
+            width: track_settings.width, 
+            height: track_settings.height
         }
     };
-    media_recorder.onstop = () => {
+    const media_recorder = new MultiStreamRecorder(streams_array, constraints);
+    EG_MEDIA_STREAMS.media_recorder = media_recorder;
+    EG_MEDIA_STREAMS.current_timestamp = Date.now();
+    media_recorder.record();
+}
+
+function egRecordingStop() {
+    // Resuming the recording before stopping explicitly to cover the case in which user has not resumed recording after stopping it.
+    EG_MEDIA_STREAMS.media_recorder.resume();
+    // Stop the recording
+    EG_MEDIA_STREAMS.media_recorder.stop(function(blob) {
         if (EG_MEDIA_STREAMS.current_timestamp) {
             EG_MEDIA_STREAMS.recording_duration += parseInt((Date.now() - EG_MEDIA_STREAMS.current_timestamp)/1000);
         }
         let video_duration_seconds = EG_MEDIA_STREAMS.recording_duration;
-        const blob = new Blob(chunks, { type: "video/webm" });
         uploadFileToDropBox(blob, video_duration_seconds, true);
-        chunks = [];
-    };
-    media_recorder.start();
-}
-
-function egRecordingStop() {
-    // Stop the recording
-    EG_MEDIA_STREAMS.media_recorder.stop();
+    });
     // Stop the media streams
     EG_MEDIA_STREAMS.media_stream.getTracks().forEach((track) => {
         track.stop();
@@ -273,6 +305,23 @@ function uploadFileToDropBox(original_video_blob, video_duration_seconds, over_r
         // Align progress area in middle and make it visible
         verticalCenterElement("overall_file_upload_progress_area");
         $("#overall_file_upload_progress_area").fadeIn();
+        /* 
+        We are providing the feature to download the live class recorded video for the client 'thevyasa.com'.
+        For clients other than 'thevyasa.com', the download feature is available only after two failed uploading attempts.
+        */
+        if (window.location.hostname === 'thevyasa.com' || (window.location.hostname !== 'thevyasa.com' && UPLOAD_FAILURE_COUNTER === 2)) {
+            $("#overall_file_upload_progress_area").append(`<button id="download_button" style="margin: 10px">Download</button>`)
+            $("#download_button").click(function() {
+                let a = document.createElement('a');
+                let video_data_url = URL.createObjectURL(original_video_blob);
+                a.href = video_data_url;
+                a.download = `${Date.now()} - ${video_duration_seconds}.webm`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();    
+            });
+            $("#download_button").click();
+        }
     }
 
     // Initialize dropbox service. This code is taken from the official dropbox JS SDK documentation: https://github.com/dropbox/dropbox-sdk-js/blob/main/examples/javascript/upload/index.html
@@ -297,6 +346,7 @@ function uploadFileToDropBox(original_video_blob, video_duration_seconds, over_r
                 }
                 updateEgServerOfDropboxUploadSuccess(dropbox_file_path, response.result.id, live_class_schedule_id);
             }).catch(function (error) {
+                UPLOAD_FAILURE_COUNTER += 1;
                 alert("Error uploading file due to bad internet connection, click on OK to try again when the internet is connected");
                 uploadFileToDropBox(original_video_blob, video_duration_seconds, over_ride_ui_with_file_progress);
             });
@@ -343,6 +393,7 @@ function uploadFileToDropBox(original_video_blob, video_duration_seconds, over_r
         task.then(function (response) {
             updateEgServerOfDropboxUploadSuccess(dropbox_file_path, response.result.id, live_class_schedule_id);
         }).catch(function (error) {
+            UPLOAD_FAILURE_COUNTER += 1;
             alert("Error uploading file due to bad internet connection, click on OK to try again when the internet is connected");
             uploadFileToDropBox(original_video_blob, video_duration_seconds, over_ride_ui_with_file_progress);
         });

@@ -1325,6 +1325,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *premium_packages
             ]
         },
+        # exampaperbox.com
+        1564 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages
+            ]
+        },
         # examforyou.co.in
         1573 : {
             'allow_only_owned_packs': False,
@@ -1346,6 +1354,30 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'allow_only_owned_packs': False,
             'exclude_packages': [949, 998, 1500],    # Exclude management L0 package with validity 30, 90 and 180 days
             'package_owned_ranges': []
+        },
+        # toppergenix.com
+        1816 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                 *premium_packages
+            ]
+        },
+        # preparetest.com
+        1842 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
+        # dishaayodhyaonline.com
+        1894 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages
+            ]
         }
     }
 

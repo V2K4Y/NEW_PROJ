@@ -160,7 +160,7 @@ class ImportFromDoc(BaseHandler):
                     q = "UPDATE eg_all_imports SET L5_id = $1 WHERE ID = $2;"
                     await connection.execute(q, L5_id, import_id)
             self.write_api_response(1)
-        elif action == "submit_docx_to_import":
+        elif action == "submit_docx_or_csv_to_import":
             L0_id               = self.get_body_argument('L0')
             L1_id               = self.get_body_argument('L1')
             L2_id               = self.get_body_argument('L2')
@@ -200,11 +200,12 @@ class ImportFromDoc(BaseHandler):
                 # In this loop we are checking if any of the uploaded files are not in docx format/extension.
                 fname = uploadDocFile[idx]['filename']
                 extn = os.path.splitext(fname)[1]
-                if extn != ".docx":
+                if origin_source != "Docx" and extn == '.docx':
                     wrong_extension = True
-
+                elif origin_source != "Csv" and extn =='.csv':
+                    wrong_extension = True
             if wrong_extension:
-                return self.write_api_response("", False, "Invalid File. Please select a Docx File!")
+                return self.write_api_response("", False, "Invalid File. Please select a Docx or Csv File!")
             else:
                 origin_wl_id = self.eg_hosttable_prefix
                 import_status = 0
@@ -532,12 +533,12 @@ class PackagesEditPrice(BaseHandler):
 # Classroom Assistance
 
 class ClassroomAssistCreateUser(BaseHandler):
-    @userLevel6
+    @userLevel7
     def get(self):
         self.render("wl_admin/classroom_assist/create_user.html", rdata=self.eg_hosttable_meta)
 
 class ClassroomAssistEditUser(BaseHandler):
-    @userLevel5
+    @userLevel7
     async def get(self):
         action = self.get_argument("action",None)
         if action is None:
@@ -2996,7 +2997,7 @@ class SocialLogin_SSO(BaseHandler):
 
 
 class DynamicTestCreation(BaseHandler):
-    @userLevel6
+    @userLevel7
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -3009,7 +3010,7 @@ class DynamicTestCreation(BaseHandler):
                 res = await connection.fetchval(q, l5_id)
             self.write_api_response(res)
 
-    @userLevel6
+    @userLevel7
     async def post(self):
         action = self.get_argument('action')
 
@@ -4669,14 +4670,14 @@ class CurrentNews(BaseHandler):
             return self.write_api_response(1)
 
 class ExamReordering(BaseHandler):
-    @userLevel7
+    @userLevel6
     async def get(self):
         if self.eg_hosttable_prefix == 77:
             with open('exampur_log.txt', 'a') as f:
                 f.write(str(self.request.headers) + '\n\n')
         self.render("wl_admin/customize_website/exam_reordering.html", rdata=self.eg_hosttable_meta)
 
-    @userLevel7
+    @userLevel6
     async def post(self):
         data = escape.json_decode(self.request.body)
 
@@ -4753,7 +4754,7 @@ class ExamReordering(BaseHandler):
 
 
 class SEO_L2PageTitleExamname(BaseHandler):
-    @userLevel7
+    @userLevel6
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -4805,7 +4806,7 @@ class SEO_L2PageTitleExamname(BaseHandler):
             DS['paged_results'] = [(_['l0_name'], _['l1_name'], _['l2_name'], _['l2_id'], _['seo_page_title'], _['seo_exam_name'], _['tags']) for _ in res]
             self.write_api_response(DS)
 
-    @userLevel7
+    @userLevel6
     async def post(self):
         action = self.get_argument('action')
 
@@ -5504,7 +5505,7 @@ class ajaxClassroomCreateUser(BaseHandler):
 
 
 class ClassroomAssistSchedules(BaseHandler):
-    @userLevel6
+    @userLevel7
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -5653,7 +5654,7 @@ class ClassroomAssistSchedules(BaseHandler):
 
         raise HTTPError(500)
 
-    @userLevel5
+    @userLevel7
     async def post(self):
         action = self.get_argument('action')
         ##############################################################
@@ -5722,7 +5723,7 @@ class ClassroomAssistSchedules(BaseHandler):
         self.redirect("/wl_admin/classroom_assist/schedules")
 
 class ClassroomAssistAddOpenTests(BaseHandler):
-    @userLevel6
+    @userLevel7
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -5750,7 +5751,7 @@ class ClassroomAssistAddOpenTests(BaseHandler):
         else:
             return self.write_api_response("", False, "Invalid request!")
 
-    @userLevel5
+    @userLevel7
     async def post(self):
         action = self.get_argument('action')
 
@@ -6048,7 +6049,7 @@ class ajaxOffers(BaseHandler):
 
 
 class ajaxCurrentAffairs(BaseHandler):
-    @userLevel6
+    @userLevel7
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -6095,7 +6096,7 @@ class ajaxCurrentAffairs(BaseHandler):
             response_ds['current_affair_preference'] = client_preference_result
             return self.write_api_response(response_ds)
 
-    @userLevel6
+    @userLevel7
     async def post(self):
         action = self.get_argument('action', None)
         if action == 'set_current_affair_preference':
@@ -6131,7 +6132,7 @@ class ajaxCurrentAffairs(BaseHandler):
 
 
 class ajaxDailyNews(BaseHandler):
-    @userLevel6
+    @userLevel7
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -6176,7 +6177,7 @@ class ajaxDailyNews(BaseHandler):
             response_ds['count'] = res[0]['total_count'] if res else 0
             return self.write_api_response(response_ds)
 
-    @userLevel6
+    @userLevel7
     async def post(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -6253,22 +6254,14 @@ class ajaxUpdateSiteInfo(BaseHandler):
             target_table = 'eg_whitelabel_client_features'
             allowed_non_file_keys = SETTINGS_META_KEYS['site_info']['card_7']
         elif self.get_argument('get_allowed_msg_templates', None) is not None:
-            async with self.settings['pool'].acquire() as connection:
-                q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
-                sms_cred_and_templates = await connection.fetchval(q, self.eg_hosttable_prefix, 'sms_cred_and_templates')
-            name_brand_for_otp_template = self.eg_hosttable_meta['name_brand']
-            if sms_cred_and_templates:
-                ds_sms_cred_and_templates = escape.json_decode(sms_cred_and_templates)
-                if ds_sms_cred_and_templates.get('is_unregistered'):
-                    name_brand_for_otp_template = ds_sms_cred_and_templates['registered_name']
             template_ds = getSmsTemplates(self.eg_hosttable_prefix==self.settings['whitelabel_priviledge_client_id'])
             for temp_id in template_ds:
                 if temp_id == 1:
-                    template_ds[temp_id] = template_ds[temp_id] % (name_brand_for_otp_template, "{'#var#'}")
+                    template_ds[temp_id] = template_ds[temp_id] % ('name_brand_for_otp_template', "{'#var#'}")
                 elif temp_id == 2:
-                    template_ds[temp_id] = template_ds[temp_id] % (name_brand_for_otp_template, "{'#var#'}", self.eg_hosttable_meta['fqdn'])
+                    template_ds[temp_id] = template_ds[temp_id] % ('name_brand_for_otp_template', "{'#var#'}", self.eg_hosttable_meta['fqdn'])
                 elif temp_id == 3:
-                    template_ds[temp_id] = template_ds[temp_id] % (self.eg_hosttable_meta['name_brand'], "{'#var#'}")
+                    template_ds[temp_id] = template_ds[temp_id] % ('name_brand_for_otp_template', "{'#var#'}")
 
             return self.write(template_ds)
         elif self.get_argument('allowed_sms_provider', None) is not None:
@@ -6528,10 +6521,11 @@ class HomePage(BaseHandler):
                 # Idea of this query is to get all the users who give test without purchasing package
                 q = "SELECT key_value, last_update_date::TEXT FROM eg_cached_data_per_portal WHERE origin_wl_id=$1 AND key_name=$2"
                 res = await connection.fetchrow(q, self.eg_hosttable_prefix, key_name)
-            response_ds['free_tests_attempted_distribution'] = {
-                'data': escape.json_decode(res['key_value']),
-                'last_update_date': res['last_update_date']
-            }
+            if res:
+                response_ds['free_tests_attempted_distribution'] = {
+                    'data': escape.json_decode(res['key_value']),
+                    'last_update_date': res['last_update_date']
+                }
 
         if action in ['user_test_attempted', 'all']:
             async with self.settings['pool'].acquire() as connection:
@@ -6539,10 +6533,11 @@ class HomePage(BaseHandler):
                 # Idea of this query is to get all the users who give test without purchasing package
                 q = "SELECT key_value, last_update_date::TEXT FROM eg_cached_data_per_portal WHERE origin_wl_id=$1 AND key_name=$2"
                 res = await connection.fetchrow(q, self.eg_hosttable_prefix, key_name)
-            response_ds['user_test_attempted'] = {
-                'data': escape.json_decode(res['key_value']),
-                'last_update_date': res['last_update_date']
-            } 
+            if res:    
+                response_ds['user_test_attempted'] = {
+                    'data': escape.json_decode(res['key_value']),
+                    'last_update_date': res['last_update_date']
+                } 
 
         self.write_api_response(response_ds)
 
@@ -7581,7 +7576,7 @@ class ContentAllTest(BaseHandler):
             return self.write_api_response(response_ds)
 
 
-    @userLevel6
+    @userLevel7
     async def post(self):
         action = self.get_argument('action', None)
 
@@ -7685,7 +7680,7 @@ class ContentAllTest(BaseHandler):
 
 
 class EditCategories(BaseHandler):
-    @userLevel5
+    @userLevel7
     async def get(self):
         action = self.get_argument('action', None)
 
@@ -7737,7 +7732,7 @@ class EditCategories(BaseHandler):
         else:
             return self.write_api_response("", False, "Invalid action")
 
-    @userLevel5
+    @userLevel7
     async def post(self):
         rename_level_id = int(self.get_argument('rename_level_id'))
         new_name = self.get_argument('new_name')
@@ -7942,7 +7937,7 @@ class ajaxPackages(BaseHandler):
                         _['pack_orig_price'],
                         _['pack_curr_price'],
                         # For some client's having special agreements, we are allowing minimum price to be 10
-                        10 if self.eg_hosttable_prefix in [405, 438, 454, 490, 504, 505, 556, 586, 627, 637, 638, 672, 709, 725, 812, 851, 974, 1027, 1110, 1146, 1316, 1622] else _['min_curr_price'],
+                        10 if self.eg_hosttable_prefix in [405, 438, 454, 490, 504, 505, 556, 586, 627, 637, 638, 672, 709, 725, 812, 851, 974, 1027, 1110, 1146, 1316, 1622, 1873, 1926] else _['min_curr_price'],
                         _['l5_nonfree_tests_allowed'
                     ]
                 ] for _ in res]
@@ -8144,17 +8139,19 @@ class CouponsStatus(BaseHandler):
                 '''
                 q = '''
                     SELECT CG.ID, CG.validity::INTEGER, CG.level_applicable::INTEGER, EPMT.package_id,
-                           ARRAY_AGG(EE.exam_name) AS exam_names, ARRAY_AGG(ES.section_name) AS section_names
+                           ARRAY_AGG(COALESCE(EES.exam_name, EE.exam_name)) AS exam_names, ARRAY_AGG(COALESCE(ESS.section_name, ES.section_name)) AS section_names
                     FROM eg_coupon_groups AS CG
                     INNER JOIN eg_coupongroup_package_map AS CGPM ON CGPM.coupongroup_id = CG.ID
                     INNER JOIN eg_examid_package_map_theoretical AS EPMT ON EPMT.package_id = CGPM.package_id
                     INNER JOIN eg_%s_exam_package_wl_client AS EPWC ON EPWC.ID = EPMT.package_id
                     LEFT JOIN eg_exams AS EE ON EE.ID = EPMT.exam_id
-                    LEFT JOIN eg_sections AS ES ON ES.ID = EPMT.section_id
+                    INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID
+                    LEFT JOIN eg_%s_section_subscription AS ESS ON ESS.ID = EPMT.section_id
+                    LEFT JOIN eg_sections AS ES ON ES.ID = ESS.ID
                     WHERE CG.activation_code_only=true
                     GROUP BY (CG.ID, EPMT.package_id)
-                    ORDER BY CG.ID
-                    ''' % self.eg_hosttable_prefix
+                    ORDER BY CG.ID;
+                    ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 coupon_groups_insight = await connection.fetch(q)
             data = [dict(cgi) for cgi in coupon_groups_insight]
             self.write_api_response(data)
@@ -11202,6 +11199,15 @@ class LiveClasses(BaseHandler):
                 if check_default_course:
                     return self.write_api_response("", False, "You are not allowed to delete this course.")
 
+                q = '''
+                    SELECT COUNT(1) FROM eg_video_courses_dropbox_videos AS VCDV
+                    INNER JOIN eg_zoom_scheduled_live_classes AS SLC ON SLC.ID = VCDV.linked_live_class_schedule_id 
+                    WHERE SLC.course_id = $1 AND VCDV.origin_wl_id = $2;
+                    '''
+                live_class_video_used_in_video_course = await connection.fetchval(q, course_id, self.eg_hosttable_prefix)
+                if live_class_video_used_in_video_course:
+                    return self.write_api_response("", False, "This course cannot be deleted since its live class recorded videos are used in a video course.")
+
                 async with connection.transaction():
                     # Deleting reference of live class course if exist in payment temp session table.
                     q = "DELETE FROM eg_%s_payment_temp_session WHERE live_class_course_id = $1;" % self.eg_hosttable_prefix
@@ -11214,7 +11220,7 @@ class LiveClasses(BaseHandler):
                         WHERE SLC.ID = SCAD.zoom_schedule_id AND course_id = $1;
                         '''
                     await connection.fetch(q, course_id)
-
+                    
                     # Remove classes scheduled in a course.
                     q = "DELETE FROM eg_zoom_scheduled_live_classes WHERE course_id = $1;"
                     await connection.fetch(q, course_id)
@@ -12061,11 +12067,11 @@ class CustomizeWebPages(BaseHandler):
 
 
 class VideoCoursePackages(BaseHandler):
-    @userLevel6
+    @userLevel7
     def get(self):
         return self.render("wl_admin/packages/video_course_packages.html", rdata=self.eg_hosttable_meta)
 
-    @userLevel6
+    @userLevel7
     async def post(self):
         action = self.get_body_argument('action')
         
@@ -13294,11 +13300,11 @@ class ERP(BaseHandler):
 
 
 class ELibraryPackages(BaseHandler):
-    @userLevel6
+    @userLevel7
     def get(self):
         return self.render("wl_admin/packages/e_library_packages.html", rdata=self.eg_hosttable_meta)
 
-    @userLevel6
+    @userLevel7
     async def post(self):
         action = self.get_body_argument('action')
 

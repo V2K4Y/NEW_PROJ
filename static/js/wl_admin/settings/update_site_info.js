@@ -1,4 +1,5 @@
 "use strict";
+let TEMPLATE_BRAND_NAME = '';
 window.onload = init()
 
 let GA3_GOOGLE_ANALYTICS_ID_REGEX = /(UA)-\d+-\d+/i;       //regular expression to find 3rd version google analytics ID
@@ -12,7 +13,6 @@ function init() {
     resetPaymentInfo();
     resetSEOMetaInfo();
     resetEmailServiceProviderInfo();
-    resetSmsServiceProviderAndTemplateInfo();
     hideUnhideDynamicName();
 }
 
@@ -64,6 +64,9 @@ function hideUnhideDynamicName() {
     $('#dynamic_name').prop("required", is_unregistered_client_checked);
     if (!is_unregistered_client_checked) {
         $('#dynamic_name').val('');
+        if (TEMPLATE_BRAND_NAME !== '') {
+            updateTemplate('');
+        }
     }
 }
 
@@ -124,6 +127,7 @@ function resetCompanyDetails() {
                 $(`.img-responsive.${key}`).attr('src', value);
             }
         });
+        resetSmsServiceProviderAndTemplateInfo();
     });
 }
 
@@ -462,11 +466,12 @@ function resetSmsServiceProviderAndTemplateInfo() {
         url: "/api/v1/wl_admin/ajax_update_siteinfo?get_allowed_msg_templates",
         success: function (resp) {
             let caption_html = `<span class="small text-muted">Verify Your SMS Template <a target="_blank" href="https://smartping.live/entity/">here</a> and Paste Template ID</span>`
+            TEMPLATE_BRAND_NAME = $('#name_brand').val();
             $.each(resp, function(key, val) {
                 html +=`<div class="form-group row mt-4 ml-1 msg_template">
                             <div class="col-md-7">  
                                 <input class="temp_msg_id" name="temp_msg_id" style="display: none;" value="${key}">
-                                <textarea class="temp_msg"  rows="3" cols="50" style="text-align: justify; " disabled>${val}</textarea>
+                                <textarea class="temp_msg" rows="3" cols="50" style="text-align: justify; " disabled>${val.replace('name_brand_for_otp_template', TEMPLATE_BRAND_NAME)}</textarea>
                             </div>
                             <div class="col-md-5">
                                 <input class="form-control ${key}" type="text" name="verified_temp_id" placeholder="Paste template id here">
@@ -489,6 +494,7 @@ function resetSmsServiceProviderAndTemplateInfo() {
                 $('#unregistered_client').prop("checked", true)
                 $('.name-section').show();
                 $('#dynamic_name').val(delivery_agent['registered_name']);
+                updateTemplate(delivery_agent['registered_name']);
             }
             let agent_code = delivery_agent['gateway_credentials']['agent_code'];
             let sender_id = delivery_agent['gateway_credentials']['sender_id'];
@@ -504,6 +510,14 @@ function resetSmsServiceProviderAndTemplateInfo() {
             });
         }
     });
+}
+
+function updateTemplate(dynamic_brand_name) {
+    let new_brand_name = dynamic_brand_name === '' ? $('#name_brand').val() : dynamic_brand_name;
+    $.each($('.temp_msg'), function(key, value) {
+        value.value = value.value.replace(TEMPLATE_BRAND_NAME, new_brand_name);
+    });
+    TEMPLATE_BRAND_NAME = new_brand_name;
 }
 
 function resetEmailServiceProviderInfo() {

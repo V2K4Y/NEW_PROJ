@@ -163,21 +163,6 @@ function directGoLive() {
     openLiveClass(false, null, null, lecture_name, recording_enabled, recording_type);
 }
 
-function showScreenSharingInstructionsModal() {
-    $('#screen_recording_info_modal .modal-footer').hide();
-    $('#screen_recording_info_modal').modal("show");
-}
-
-function openScheduledClass(live_class_schedule_id, course_id, recording_type) {
-    if (recording_type === 1) {
-        let start_btn_html = `<button class="btn btn-success" type="button" data-dismiss="modal" onclick="openLiveClass(${true}, ${live_class_schedule_id}, ${course_id});"> Start </button>`;
-        $('#screen_recording_info_modal .modal-footer').html(start_btn_html).show();
-        $('#screen_recording_info_modal').modal("show");
-    } else{
-        openLiveClass(true, live_class_schedule_id, course_id);
-    }
-}
-
 function openLiveClass(opening_prescheduled = false, live_class_schedule_id = null, course_id =null, lecture_name = null, recording_enabled = null, recording_type = null) {
     // If we are opening pre-scheduled classes, i.e. "opening_prescheduled" is "true", the only key that matters is "live_class_schedule_id"
     // Hence everything else apart from that case is written in "else" block of first "if"
@@ -1338,7 +1323,7 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, subjects_d
             if (row[7]) {
                 // Control here implies that class isn't over
                 html_btn_schedule_action = `
-                    <button class="btn btn-sm btn-primary" type="button" onclick="openScheduledClass(${row[0]}, ${course_id})">
+                    <button class="btn btn-sm btn-primary" type="button" onclick="openLiveClass(${true}, ${row[0]}, ${course_id})">
                         <i class="fa fa-dot-circle-o"></i> <span>Start Now</span>
                     </button>`;
                 // If share URL is allowed for the client, then we show it. Also this button should be visible only as long as class isn't over.
@@ -1670,3 +1655,9 @@ $('#video_player_modal').on('hide.bs.modal', function (e) {
     $("#video_player_modal .modal-body").html("");
     $('#modal_existing_classes_in_selected_course').modal('show');
 })
+
+// Clearing form data after closing of "live classes schedule" modal
+$("#modal_existing_classes_in_selected_course").on("hidden.bs.modal", function(){
+    $('#card_live_classes form').trigger("reset");
+    $('#select_recording_type').css("display","none");
+});
