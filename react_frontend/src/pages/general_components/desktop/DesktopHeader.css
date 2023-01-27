@@ -45,31 +45,18 @@
 }
 
 .desktop_main_container {
-    padding-right: 11%;
-    padding-left: 11%;
+    padding-right: 10%;
+    padding-left: 10%;
 }
 
-.institue_active {
+.blog_active {
+    padding-left: 15% !important;
     text-decoration: none !important;
-    color: #939393;;
-    font-size: 1vw;
+    color: #000000;
+    font-size: 1.2vw;
     font-weight: 500;
 }
 
-.school_active {
-    text-decoration: none !important;
-    color: #939393;
-    font-size: 1vw;
-    font-weight: 500;
-}
-
-.institue_active:hover {
+.blog_active:hover {
     color: #EF4129 !important;
-}
-
-.school_active:hover {
-    color: #EF4129 !important;
-}
-.option_col{
-    padding-top: 1%!important;
 }
