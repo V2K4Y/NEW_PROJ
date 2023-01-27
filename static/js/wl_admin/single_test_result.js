@@ -68,7 +68,7 @@ function createTestReport() {
             let total_marks = 0;
             let marks_scored = values[3];
             let report_insight = JSON.parse(values[8]);
-            // Checking for special client data if available                  
+            // Checking for special client data if available 
             if (test_ids_list.length === 1){
                 if(count == 0) {
                     for(let [sec_id, sec_insight] of Object.entries(report_insight)) {
@@ -85,13 +85,23 @@ function createTestReport() {
                 marks_scored = values[3] + " / " + total_marks;
                 if (values[10]) {
                     let custom_fields_data = JSON.parse(values[10]);
-                    for (let meta_data_pair of custom_fields_data) {
-                        meta_keys += Object.keys(JSON.parse(meta_data_pair)) + ",";
-                        meta_values += Object.values(JSON.parse(meta_data_pair)) + ",";
+                    if (custom_fields_data[0]) {
+                        meta_values = []
+                        for (let meta_data_pair of custom_fields_data) {
+                            let key = Object.keys(JSON.parse(meta_data_pair))[0];
+                            if (!Object.values(meta_keys).includes(key)) {
+                                meta_keys.push(key);
+                                meta_key_string += key + ",";
+                            }
+                            meta_values += Object.values(JSON.parse(meta_data_pair)) + ",";
+                        }
                     }
                     if (location.hostname === 'skillio.online') {
-                        meta_keys = meta_keys.replace("school_college_name", "Institute name");
+                        meta_key_string = meta_key_string.replace("school_college_name", "Institute name");
                     }
+                    if (location.hostname === 'dishaayodhyaonline.com') {
+                        meta_key_string = meta_key_string.replace("father_name", "Father name").replace("class_name", "Batch");                    
+                    } 
                 } 
                 csvData += `"${values[0]}","${values[1]}", ${values[2]}, ${meta_values} ${section_data} ${marks_scored},"${values[4]}", ${count}, ${link.href}\n`;
             } else {
@@ -124,21 +134,26 @@ function createTestReport() {
                 }
                 if (values[10]) {
                     let custom_fields_data = JSON.parse(values[10]);
-                    for (let meta_data_pair of custom_fields_data) {
-                        let key = Object.keys(JSON.parse(meta_data_pair))[0];
-                        if (!Object.values(meta_keys).includes(key)){
-                            meta_keys.push(key);
-                            meta_key_string += key + ",";
-                        }
-                    } 
+                    if (custom_fields_data[0]) {
+                        for (let meta_data_pair of custom_fields_data) {
+                            let key = Object.keys(JSON.parse(meta_data_pair))[0];
+                            if (!Object.values(meta_keys).includes(key)) {
+                                meta_keys.push(key);
+                                meta_key_string += key + ",";
+                            }
+                        } 
+                    }
                     if (location.hostname === 'skillio.online') {
                         meta_key_string = meta_key_string.replace("school_college_name", "Institute name");
+                    }
+                    if (location.hostname === 'dishaayodhyaonline.com') {
+                        meta_key_string = meta_key_string.replace("father_name", "Father name").replace("class_name", "Batch");                    
                     }                
                 } 
             }
         }
         if (test_ids_list.length === 1){
-            csvColumnNames = `User name,User email, User phone, ${meta_keys} ${column_name} Marks Scored, Time taken, Rank, Link\n`;
+            csvColumnNames = `User name,User email, User phone, ${meta_key_string} ${column_name} Marks Scored, Time taken, Rank, Link\n`;
         } else {
             Object.keys(students_with_attemped_test_ds).forEach(function(student_email) {
                 if (students_with_attemped_test_ds[student_email][0][4]) {
@@ -146,8 +161,10 @@ function createTestReport() {
                     for (let key of meta_keys) {
                         meta_values[key] = "NA";
                     }
-                    for (let meta_data_pair of custom_fields_data) {
-                        meta_values[Object.keys(JSON.parse(meta_data_pair))] = Object.values(JSON.parse(meta_data_pair))[0];
+                    if (custom_fields_data[0]) {
+                        for (let meta_data_pair of custom_fields_data) {
+                            meta_values[Object.keys(JSON.parse(meta_data_pair))] = Object.values(JSON.parse(meta_data_pair))[0];
+                        }
                     }
                 }
                 let temp_list = [];
