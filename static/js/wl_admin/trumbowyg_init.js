@@ -10,7 +10,8 @@ function init_trumbowyg(t_elements, custom_option={}) {
     Structure of custom_option:
     {
         enable_fullscreen_option: <boolean>,
-        global_tagging_customized_option: <boolean>
+        global_tagging_customized_option: <boolean>,
+        fontsize: <boolean>                         // Requires importing "trumbowyg.fontsize.min.js" from any suitable CDN/provider (e.g. "https://cdnjs.cloudflare.com/ajax/libs/Trumbowyg/2.26.0/plugins/fontsize/trumbowyg.fontsize.min.js") as a script for proper functionality
     }
     */
     initializeTrumbowygCleanPastePlugin();
@@ -48,6 +49,16 @@ function createOption(id, custom_option) {
             ['latexInput'],
             ['link']
         ],
+        plugins: {
+            fontsize: {
+                sizeList: [
+                    '8px',
+                    '10px',
+                    '12px',
+                    '14px'
+                ]
+            }
+        },
         btnsDef: {
             symbols: {
                 dropdown: ['sum', 'delta', 'theta', 'Omega', 'phi', 'lambda', 'nu', 'cap_lambda', 'eta', 'psi', 'pi', 'omega', 'tau',
@@ -127,6 +138,11 @@ function createOption(id, custom_option) {
     if (custom_option.enable_fullscreen_option === true){
         create_option['btns'].push(['fullscreen']);
     }
+
+    if (custom_option.fontsize === true) {
+        create_option['btns'].push(['fontsize']);
+    }
+
     if (custom_option.global_tagging_customized_option === true){
         create_option['btns'].push(['customizeItems']);
         create_option['btnsDef']['customizeItems'] = {
