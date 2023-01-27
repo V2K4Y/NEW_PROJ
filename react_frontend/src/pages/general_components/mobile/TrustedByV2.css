@@ -5,26 +5,15 @@
 
 .trusted_by_v2_col {
     padding-top: 2.5%  5%;
-    border: 1px solid;
     background-color: #FFFFFF;
 }
 
 .trusted_by_v2_heading {
-    font-size: 6vw;
+    font-size: 5vw;
     text-align: center;
     color: #000000;
-    font-weight: 600;
+    font-weight: 500;
     padding-top:5%;
-}
-
-.trusted_by_v2_underline{
-    width: 20%;
-    margin-left: 40%;
-    text-align: center;
-    height: 1px;
-    background: #F0512C;
-    margin-bottom: 6%;
-    color: #ffff
 }
 
 .trusted_by_v2_img {

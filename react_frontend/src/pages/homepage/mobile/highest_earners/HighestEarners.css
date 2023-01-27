@@ -29,16 +29,16 @@
 }
 
 .hr_card_content_text_1 {
-    font-weight: 500;
-    font-size: 2.9vw;
+    font-weight: 600;
+    font-size: 2.7vw;
     color: #F0512C;
-    padding-top: 3%;
 }
 
 .hr_card_content_text_2 {
-    font-weight: 600;
-    font-size: 6vw;
-    color: #2E2D2C;
+    font-weight: 650;
+    font-size: 4.7vw;
+    color:#000080;
+    margin-top: -7%;
 }
 
 .hr_card_content_text_3 {
@@ -50,10 +50,10 @@
 .hr_content {
     color: #000000;
     font-weight: 400;
-    font-size: 4.6vw;
+    font-size: 4.2vw;
     text-align: center;
     padding-top: 8%;
-    padding-bottom: 8%;
+    padding-bottom: 5%;
 }
 
 .hr_start_earning_container {

@@ -17,51 +17,44 @@
 .tst_v2_card_content_text_1 {
     text-align: center;
     font-weight: 600;
-    font-size: 5vw;
+    font-size: 4.9vw;
     color: #F0512C;
 }
 
 .tst_v2_card_content_text_2 {
     text-align: center;
     font-weight: 600;
-    font-size: 4.3vw;
+    font-size: 4.5vw;
     color: #000000;
 }
 
 .scroller_testimonial_v2_img {
-    width: 100%;
-}
-
-.testimonial_v2_img_container {
-    display: block;
+    height: 22em !important;
+    display: block !important;
     margin-left: auto;
     margin-right: auto;
-    width: 72%;
-    max-width: 350px;
-    align-items: center;
-    margin-top: 5%;
-    margin-bottom: 2%;
+    padding-left: 3%;
+    padding-right: 3%;
+    padding-bottom: '0px';
+    padding-top: 13%;
 }
 
 .scroller_testimonial_v2_text {
-    font-weight: 400;
-    font-size: 3vw;
-    padding-bottom: 3.5%;
+    font-size: 4vw;
     color: #605D5D;
     text-align: center;
+    font-weight: 500;
+    padding-left: 5%;
+    padding-right: 5%;
+    padding-bottom: 13%;
 }
 
 .testimonial_v2_heading {
-    font-size: 5.7vw;
+    font-size: 5.5vw;
     color: #f0512c;
     font-weight: 600;
     text-align: center;
     padding-top: 7%;
-}
-
-ul.testimonial_v2_hs.full{
-    padding: 0%;
-    margin: 0%;
 }
 
 .testimonial_v2_cards_heading {
@@ -71,51 +64,6 @@ ul.testimonial_v2_hs.full{
     font-weight: 600;
 }
 
-.scroller_testimonial_v2 {
-    padding: var(--gutter) 3%;
-    display: grid;
-    align-content: start;
-    grid-gap: var(--gutter) 0;
-    overflow-y: scroll;
-    margin-bottom: 10%;
-}
-
-.scroller_testimonial_v2>* {
-    grid-column: 2 / -2;
-}
-
-.scroller_testimonial_v2>.full {
-    grid-column: 1 / -1;
-}
-
-.testimonial_v2_hs {
-    display: grid;
-    overflow-x: auto;
-    grid-gap: calc(var(--gutter) / 0.5);
-    grid-template-columns: 0;
-    grid-template-rows: minmax(150px, 1fr);
-    grid-auto-flow: column;
-    grid-auto-columns: calc(70% - var(--gutter) * 1);
-    scroll-snap-type: x mandatory;
-    padding-bottom: calc(.75 * var(--gutter));
-    margin-bottom: calc(.25 * var(--gutter));
-}
-
-.testimonial_v2_hs:before, .testimonial_v2_hs:after {
-    content: '';
-    width: 20%;
-}
-
-.testimonial_v2_hs>li, .scroller_testimonial_v2_item {
-    scroll-snap-align: center;
-    padding: calc(var(--gutter) / 1 * 1.5);
-    display: flex;
-    flex-direction: column;
-    justify-content: left;
-    margin-top: 2%;
-    width: 100%;
-    background-color: #FFFFFF;
-}
 
 ::-webkit-scrollbar {
     display: none;

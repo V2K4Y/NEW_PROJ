@@ -9,9 +9,9 @@ import FeaturedIn from '../../general_components/mobile/FeaturedIn';
 import ScrollerTestimonial from "../../general_components/mobile/ScrollerTestimonial";
 import CoachingForm from "../../coaching/mobile/CoachingForm";
 import Footer from "../../general_components/mobile/Footer";
-import FringeBenifits from "../../homepage/mobile/FringeBenifits"
 import { Helmet } from "react-helmet";
 import TrustedByV2 from "../../general_components/mobile/TrustedByV2";
+import FringeBenifits from "../../homepage/mobile/fringe_benifits/FringeBenifits";
 
 function SchoolLandingPageHome() {
     return (

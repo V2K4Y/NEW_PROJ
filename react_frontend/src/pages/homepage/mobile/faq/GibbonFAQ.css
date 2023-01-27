@@ -1,0 +1,39 @@
+.faq_container {
+    padding-bottom: 7% !important;
+    margin-top: 5% !important;
+}
+
+.faq_main_heading {
+    font-size: 6vw !important;
+    font-weight: 600 !important;
+    text-align: center;
+    padding-bottom: 5%;
+    padding-left: 5%;
+}
+
+.faq_ques_heading {
+    border-bottom: none !important;
+    box-shadow: none !important;
+    background: #FFF4F4 !important;
+    color: #211E1E !important;
+    font-size: 3.4vw !important;
+    font-weight: 600;
+    padding-left: 4% !important;
+}
+
+.faq_ans_heading {
+    background: #FFF4F4;
+    color: #606060;
+    font-size: 3.4vw;
+    font-weight: 600;
+    padding-left: 4% !important;
+    padding-right: 13% !important;
+}
+
+.accordion-body {
+    padding: 0px !important;
+}
+
+.accordion-button:after {
+    background-image: url("./asests/Vector.png") !important;
+}

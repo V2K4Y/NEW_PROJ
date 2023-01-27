@@ -1,12 +1,13 @@
-.featured_in{
-    color: #F0512C;
-    font-size: 4vw;
-    font-weight: 700;
-    padding-top: 18%;
-    padding-left: 15%;
-}
 .featured_in_container{
-    padding: 0% !important;
-    display:flex;
-    background-image: linear-gradient(to right, #ECECEC, #F7F7F7);
+    background: #FFF3F2 !important;
+    padding-top: 5% !important;
+}
+
+.featured_in_heading {
+    font-size: 6vw;
+    font-weight: 600;
+    text-align: center;
+    padding-top: 0.5em;
+    padding-bottom: 0.2em;
+    margin-bottom: 1%;
 }

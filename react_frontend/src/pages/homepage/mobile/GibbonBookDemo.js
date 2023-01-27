@@ -1,12 +1,7 @@
 import { Component } from 'react';
 import './GibbonBookDemo.css';
 import $ from 'jquery';
-import Card from 'react-bootstrap/Card';
-import { CgNotes } from "react-icons/cg";
-import { FiVideo } from "react-icons/fi";
-import { MdSupportAgent, MdDevices } from "react-icons/md";
 import { BsArrowUp } from "react-icons/bs";
-import TrustedByV2 from '../../general_components/mobile/TrustedByV2';
 
 //https://codepen.io/hi-im-si/pen/ALgzqo:-refer here to know more about below code.
 class TxtRotate {
@@ -57,11 +52,12 @@ function importAll(r) {
 }
 
 const images = importAll(require.context('../../../assets', false, /\.(png|jpe?g|svg)$/));
-const TEXT_IMAGE_CHANGE_GROUP = [
-    ["Get Free Tech + Content + Support", "card_1", images['mobile_book_demo_1.jpg'].default, "#card_1", <MdSupportAgent />],
-    ["Your Own Website & Android App", "card_2", images['mobile_book_demo_2.jpg'].default, "#card_2", <MdDevices />],
-    ["Get Content for 1400+ Exams", "card_3", images['mobile_book_demo_3.jpg'].default, "#card_3", <CgNotes />],
-    [<>{"Record live"}<br />{"classes"}<br /></>, "card_4", images['mobile_book_demo_4.jpg'].default, "#card_4", <FiVideo />],
+const IMAGE_CHANGE_GROUP = [
+    images['mobile_book_demo_1.png'].default,
+    images['mobile_book_demo_2.png'].default,
+    images['mobile_book_demo_3.png'].default,
+    images['mobile_book_demo_4.png'].default,
+    images['mobile_book_demo_5.png'].default
 ]
 
 // When the user scrolls down 20px from the top of the document, show the button
@@ -78,7 +74,7 @@ class GibbonBookDemo extends Component {
     constructor(props) {
         super(props)
         this.state = {
-            text_idx: 0,
+            image_counter_idx: 0
         }
     }
 
@@ -91,21 +87,14 @@ class GibbonBookDemo extends Component {
                 new TxtRotate(elements[i], JSON.parse(data_rotate), period);
             }
         }
-        this.timeout = setInterval(() => {
-            $(".first_fold_text_and_image_change").fadeOut(400, () => {
-                this.setState({ text_idx: (this.state.text_idx + 1) % TEXT_IMAGE_CHANGE_GROUP.length });
-                $(".first_fold_text_and_image_change").fadeIn();
-                // eslint-disable-next-line
-                if (this.state.text_idx === this.state.text_idx) {
-                    $(TEXT_IMAGE_CHANGE_GROUP[this.state.text_idx % TEXT_IMAGE_CHANGE_GROUP.length][3]).css({ 'background-color': '#F0502E', 'color': '#FFFFFF' })
-                    $(TEXT_IMAGE_CHANGE_GROUP[this.state.text_idx % TEXT_IMAGE_CHANGE_GROUP.length][3]).siblings().css({ 'background-color': 'transparent', 'color': '#404040' })
-                }
-            });
-        }, 3000);
+        this.image_animate_interval = setInterval(() => {
+            let current_idx = this.state.image_counter_idx;
+            this.setState({ image_counter_idx: current_idx + 1 });
+        }, 1200);
     }
 
-    componentDidUnmount() {
-        clearInterval(this.timeout);
+    componentWillUnmount() {
+        clearInterval(this.image_animate_interval);
     }
 
     render() {
@@ -114,37 +103,30 @@ class GibbonBookDemo extends Component {
             <div className="row mobile_book_demo_banner" id="on_top">
                 <div className="col-12">
                     <div className="book_demo_heading_container">
-                        <div className="book_demo_heading_static">Make your <br />
-                            <span className="txt-rotate book_demo_heading_dynamic" data_period="2000" data_rotate_array='[ "SCHOOL", "COLLEGE", "COACHING INSTITUTE", "TRAINING CENTER", "ACADEMY" ]'></span>
+                        <div className="book_demo_heading_static">Get Online Ready <br />
+                        <span className="book_demo_underline">Educational Platform</span> <span> for </span><br/>
+                            <span className="txt-rotate book_demo_heading_dynamic" data_period="2000" data_rotate_array='[ "CREATORS", "EDUCATORS", "INSTITUTES", "SCHOOLS" ]'></span>
                         </div>
-                        <div className="book_demo_heading_static">Online Ready</div>
+                        <div className="book_demo_heading_static">in 30 Minutes</div>
                     </div>
-                    <div className="book_demo_top_content">Create Video Courses, Conduct LIVE <br /> Classes  & much more <br /> with <span className="book_demo_underline">Gibbon</span></div>
-                    <div className="row image_and_card_change_container">
-                        <div className="col-6 first_fold_text_and_image_change">
-                            <img src={TEXT_IMAGE_CHANGE_GROUP[this.state.text_idx % TEXT_IMAGE_CHANGE_GROUP.length][2]} alt='brand' loading="lazy" style={{ width: "100%" }}></img>
-                        </div>
-                        <div className='col-6 card_col_change_container'>
-                            {TEXT_IMAGE_CHANGE_GROUP.map(text_img_changing_group =>
-                                <Card body id={text_img_changing_group[1]} className="col_chaning_card" style={{ backgroundColor: "transparent" }}>
-                                    <div className="row">
-                                        <div className="col-2 cards_icons">{text_img_changing_group[4]}</div>
-                                        <div className="col-10"><span style={{ padding: "0%" }}>{text_img_changing_group[0]}</span></div>
-                                    </div>
-                                </Card>
-                            )}
+                    <div className="book_demo_top_content">Create Video Courses, Conduct LIVE <br /> Classes  & much more.</div>
+                    <div className="row  mobile_book_demo_img_div">
+                        <div className="col-12" >
+                            <img src={IMAGE_CHANGE_GROUP[(this.state.image_counter_idx) % IMAGE_CHANGE_GROUP.length]} alt='brand' loading="lazy"></img>
                         </div>
                     </div>
-                    <div className="book_demo_top_content" style={{ fontWeight: "600", marginTop: "5%" }}>Ready To Get Started?</div>
                     <div className="book_demo_mob_container">
                         <a href="#get_started" className="book_demo_mob_text">Book A Free Demo</a>
                     </div>
                     {/* Clicking an anchor with href="#" will move the scroll position to the top. */}
                     <a href="#on_top" className="fixed_top_arrow">Top<br /><BsArrowUp className="fixed_top_arrow_icon" /></a>
-                    <TrustedByV2 />
-                    <div className="homepage_arrow_container">
-                        <a href="#educators"><div  className="homepage_arrow"></div></a>
-                    </div>
+                    <div className="review_container">
+                        <img src={images['partners_img.png'].default} alt='partners_img' loading='lazy' style={{ width: '80%' }} />
+                        <div className='homepage_review'>
+                            <img className='shimmer_animation' src={images['review_img.png'].default} alt='review_img' loading='lazy' style={{ width: '43%'}} />
+                            <span className='review_txt' style={{ fontWeight: '700', fontSize: '3.5vw', textAlign:'center', marginLeft: '2px'}}>4.8 from 2000+ Reviews</span>
+                        </div>
+                    </div>                   
                 </div>
             </div>
         )

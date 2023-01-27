@@ -1,4 +1,5 @@
 import Carousel from 'react-bootstrap/Carousel'
+import GibbonLine from '../../homepage/mobile/GibbonLine';
 import './CoachingEducators.css'
 
 function importAll(r) {
@@ -7,55 +8,66 @@ function importAll(r) {
     return images
 }
 
-const images = importAll(require.context('../../../assets', false, /\.(jpg|jpe?g|svg)$/));
+const images = importAll(require.context('../../../assets', false, /\.(png|jpe?g|svg)$/));
 
 function CoachingEducators() {
     return (
         <div id="educators" className="row">
+            <div className='laptop_background_img'></div>
             <div className="col-12">
-                <p className="coaching_educators_heading"> Designed for Educators <span style={{ color: "#020202" }}>of All Levels</span></p>
-                <Carousel indicators={true} interval={3000}>
-                    <Carousel.Item>
-                        <div className="educators_img">
-                            <img className="d-block w-100 carousel_img" loading="lazy" src={images['teacher_laptop.jpg'].default} alt="teacher" />
+                <div className='row'>
+                    <div className='col-12'>
+                        <p className="coaching_educators_heading"> Designed <span style={{ color: "#F0512C" }}>for ALL</span></p>
+                        <div style={{ marginBottom: '3%' }}>
+                            <GibbonLine />
                         </div>
-                        <div className="educators_content_container">
-                            <p className="coaching_educators_card_heading1">Teacher</p>
-                            <p className="coaching_educators_card_heading2">You can improve your students' cognitive abilities and thus their success rate using our E-Learning material. </p>
-                        </div>
-                    </Carousel.Item>
-                    <Carousel.Item>
-                        <div className="educators_img">
-                            <img className="d-block w-100 carousel_img" loading="lazy" src={images['admin_laptop.jpg'].default} alt="admin" />
-                        </div>
-                        <div className="educators_content_container">
-                            <p className="coaching_educators_card_heading1">Administrator</p>
-                            <p className="coaching_educators_card_heading2"> Whether a Coaching or a School, automate your operations to exponentially increase your Admissions, and free up your staff's time.</p>
-                        </div>
-                    </Carousel.Item>
-                    <Carousel.Item>
-                        <div className="educators_img">
-                            <img className="d-block w-100 carousel_img" loading="lazy" src={images['principal_laptop.jpg'].default} alt="principal" />
-                        </div>
-                        <div className="educators_content_container">
-                            <p className="coaching_educators_card_heading1">Principal</p>
-                            <p className="coaching_educators_card_heading2">Using our E-Learning material, you can improve your students' cognitive abilities while also increasing the productivity of your teachers.</p>
-                        </div>
-                    </Carousel.Item>
-                    <Carousel.Item>
-                        <div className="educators_img">
-                            <img className="d-block w-100 carousel_img" loading="lazy" src={images['manager_laptop.jpg'].default} alt="manager" />
-                        </div>
-                        <div className="educators_content_container">
-                            <p className="coaching_educators_card_heading1">Manager</p>
-                            <p className="coaching_educators_card_heading2">Take your Brand to the next-level & revolutionize the education sector. Don't let your Institute fall behind in terms of E-Learning.</p>
-                        </div>
-                    </Carousel.Item>
-                </Carousel>
+                    </div>
+                </div>
+                <div className='row'>
+                    <div className='col-12 gx-0'>
+                        <Carousel indicators={true} interval={3000}>
+                            <Carousel.Item>
+                                <div className="educators_img">
+                                    <img className="d-block w-100 carousel_img" loading="lazy" src={images['creator_laptop.png'].default} alt="creator" />
+                                </div>
+                                <div className="educators_content_container">
+                                    <p className="coaching_educators_card_heading1">Creators</p>
+                                    <p className="coaching_educators_card_heading2">Take your creator <br></br>skills to the next-level and <br></br>establish your own digital identity in the Global market.<br></br></p>
+                                </div>
+                            </Carousel.Item>
+                            <Carousel.Item>
+                                <div className="educators_img">
+                                    <img className="d-block w-100 carousel_img" loading="lazy" src={images['educators_laptop.png'].default} alt="educator" />
+                                </div>
+                                <div className="educators_content_container">
+                                    <p className="coaching_educators_card_heading1">Educators</p>
+                                    <p className="coaching_educators_card_heading2"> Improve your students'<br></br> cognitive abilities and thus <br></br> their  success rate using<br></br>our E-Learning material.</p>
+                                </div>
+                            </Carousel.Item>
+                            <Carousel.Item>
+                                <div className="educators_img">
+                                    <img className="d-block w-100 carousel_img" loading="lazy" src={images['institute_laptop.png'].default} alt="institute" />
+                                </div>
+                                <div className="educators_content_container">
+                                    <p className="coaching_educators_card_heading1">Institutes</p>
+                                    <p className="coaching_educators_card_heading2">Take your Brand to the next-level & revolutionize the education sector. Don't let your Institute fall behind in terms of E-Learning.</p>
+                                </div>
+                            </Carousel.Item>
+                            <Carousel.Item>
+                                <div className="educators_img">
+                                    <img className="d-block w-100 carousel_img" loading="lazy" src={images['school_laptop.png'].default} alt="school" />
+                                </div>
+                                <div className="educators_content_container">
+                                    <p className="coaching_educators_card_heading1">Schools</p>
+                                    <p className="coaching_educators_card_heading2">Automate your school <br></br>operations to exponentially<br></br> increase your admissions, and <br></br>free up your staff's time.</p>
+                                </div>
+                            </Carousel.Item>
+                        </Carousel>
+                    </div>
+                </div>
             </div>
         </div>
     )
 }
 
 export default CoachingEducators
-
