@@ -6957,8 +6957,13 @@ class PaymentWebhook(BaseHandler):
             # Get "origin_wl_id"
             q = "SELECT origin_wl_id FROM eg_payment_webhook_temp_session WHERE gateway_txnid=$1;"
             origin_wl_id = await connection.fetchval(q, gateway_txnid)
+            target_user = "user"
             if origin_wl_id is None:
-                return
+                q = "SELECT origin_wl_id FROM eg_coupon_group_payment_temp_session WHERE gateway_txnid=$1;"
+                origin_wl_id = await connection.fetchval(q, gateway_txnid)
+                target_user = "admin"
+                if origin_wl_id is None:
+                    return
 
         # Create a self replica to be used by "genPaySuccessAttrs()" to create proper variables.
         # "genPaySuccessAttrs()" was created to prevent filter out the required variables from a real "self" (instance of BaseHandler).
@@ -6969,8 +6974,10 @@ class PaymentWebhook(BaseHandler):
         setattr(self_replica, "x_device_auth_mech", None)
         setattr(self_replica, "write_api_response", self.write_api_response)
         setattr(self_replica, "redirect", self.redirect)
-
-        await awaitPaymentSuccess(**genPaySuccessAttrs(self_replica, gateway_txnid, amount, called_by_webhook=True, amount_received_in_inr=amount_received_in_inr))
+        if target_user == "user":
+            await awaitPaymentSuccess(**genPaySuccessAttrs(self_replica, gateway_txnid, amount, called_by_webhook=True, amount_received_in_inr=amount_received_in_inr))
+        elif target_user == "admin":
+            await awaitCouponGroupPaymentSuccess(self, gateway_txnid)
 
 
 async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, handler_api_response, handler_redirect, gateway_txnid, amount, called_by_webhook=False, amount_received_in_inr=None):
