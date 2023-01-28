@@ -313,7 +313,7 @@ function createGraph(sales_graph_ds, date_format, unit) {
 
 function createProductCategoryGraph(product_category_graph_ds, date_format, unit) {
     /* Really proud to say that, this graph has reached a magical status. One more occassion to share the grace. */
-    $('#card_product_category_graph').fadeTo(400, 1);
+    // $('#card_product_category_graph').fadeTo(400, 1);
 
     if (PRODUCT_CATEGORY_GRAPH != null) {
         // To update the current graph, its important to destroy the original
