@@ -12,15 +12,15 @@ from tornado.ioloop import IOLoop
 
 from settings import (broadcastUpdate, getDropboxAppsBasePaths, initializeWhiteLabelClientConfig,
                       privilegeClientL1L2L3L4Creation, replaceImage, getCurrentTime,
-                      replaceSupSub, saveFileUsingFileHandle, saveImageFileUsingFileHandle, deleteImageFileUsingIdFilename, generateType3Coupons,
-                      seo_transform, updateCouponPopupJSON, updateNewL3packageMap, getDeviceIdsUsingXDAHeaders,
+                      replaceSupSub, saveFileUsingFileHandle, saveImageFileUsingFileHandle, deleteImageFileUsingIdFilename,
+                      seo_transform, updateNewL3packageMap, getDeviceIdsUsingXDAHeaders,
                       updatePackInfo, sendMailNotification, lazyUpdateClientJSONFiles, getDateUnitUsingDaysgap, 
                       externalServices, sanitizePhoneNo, requestHandlerErrorLogging, getWhitelabelClientMediaLocation, getTopicTagIdsWhichMustHasPassage, getSmsTemplates, sendSMS,
                       getSupportedCustomFieldsInUserSignUp, createMenuJson)
 
 from .api import (L2Details, awaitPaymentSuccess, razorPayPrePayment, getStudentPackagePurchaseDetails,
                   genPaySuccessAttrs, verifyrazorPayPostPayment, zeroAmountPrePayment, getTestsReportDetailsWithCollegeAssoc, getTestIdsBetweenDateWithCollegeAssoc,
-                  fetchQuestionsByQuestionsTopicId)
+                  fetchQuestionsByQuestionsTopicId, awaitCouponGroupPaymentSuccess)
 from .base import BaseHandler, userLevel5, userLevel6, userLevel7, userLevel8, privdomainauthenticated, userAccessByRole, wlAdminAccess
 from .sso_utils import allotActivationKeyFunc, allotActivationKeyWithoutNetworkCall
 from .services.firebase_cloud_messaging import FCMManager
@@ -8249,41 +8249,6 @@ class CouponsStatus(BaseHandler):
                     return self.write_api_response(1)
                 else:
                     return self.write_api_response("", False, payment_response['msg'])
-
-
-async def awaitCouponGroupPaymentSuccess(self, gateway_txnid):
-    '''
-    Post success handler for coupon paymnet. Also responsible for alloting coupons via `generateType3Coupons()`
-    '''
-    async with self.settings['pool'].acquire() as connection:
-        async with connection.transaction():
-            q = "DELETE FROM eg_coupon_group_payment_temp_session WHERE gateway_txnid=$1 RETURNING *;"
-            temp_session = await connection.fetchrow(q, gateway_txnid)
-            self.settings['log'].info(" ## DB_CALL: Deleted the row for transaction id %s in table eg_payment_temp_session" % gateway_txnid)
-            if temp_session:
-                # Updaing eg_coupon_group_payments 
-                q = "INSERT INTO eg_coupon_group_payments(origin_wl_id, user_id, coupongroup_id, txnid, gateway_txnid, gateway_type, quantity, amount) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *;"
-                result = await connection.fetchrow(q, temp_session['origin_wl_id'], self.current_user, temp_session['coupongroup_id'], temp_session['txnid'], gateway_txnid, temp_session['gateway_type'], temp_session['quantity'], temp_session['amount'])
-                # Get the coupon group code to be used in coupon name
-                q = "SELECT group_code FROM eg_coupon_groups WHERE id=$1;"
-                group_code = await connection.fetchval(q, result['coupongroup_id'])
-                # Get batch_id which is length of table eg_coupons+1
-                q = "SELECT COUNT(1) FROM eg_%s_coupons" % self.eg_hosttable_prefix
-                coupon_table_length = await connection.fetchval(q)
-                batch_id = coupon_table_length + 1
-                # Allocate new coupons
-                date_created = await generateType3Coupons(connection, self.eg_hosttable_prefix, result['coupongroup_id'], group_code, result['quantity'], batch_id)
-            else:
-                raise Exception
-
-    # Send mail notification. This is outside the previous connection, as generated coupons won't be commited to table before connection close
-    ds_couponpurchase = {'user_id': self.current_user, 'date_created': date_created}
-    await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, "DASHBOARD_COUPONPURCHASE", "COMPANY_ADMIN", ds_couponpurchase)
-
-    # Update the coupon pop-up JSON
-    async with self.settings['pool'].acquire() as connection:
-        async with connection.transaction():
-            await updateCouponPopupJSON(connection, self.eg_hosttable_prefix)
 
 
 class ajaxAllotActivationKey(BaseHandler):
