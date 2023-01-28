@@ -565,7 +565,8 @@ def techTeam(method):
             # 1         - Shashwat
             # 901       - Kshitij
             # 3912005   - Sandip
-            if self.current_user in [1, 901, 3912005]:
+            # 4246905   - Rajesh
+            if self.current_user in [1, 901, 3912005, 4246905]:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper
