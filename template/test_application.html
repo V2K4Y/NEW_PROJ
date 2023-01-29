@@ -574,7 +574,7 @@
 							<table class="table table-bordered ts_inst_marks_table">
 								<thead>
 									<tr>
-										<th ng-repeat="head in all_lang_instructions.page_2.table_head[viewLangINS]" ng-bind="head" ng-if="$index < 6 || ($index == 6 && test_data.sec_timing) || ($index == 7 && optionalCats.length > 0) "></th>
+										<th ng-repeat="head in all_lang_instructions.page_2.table_head[viewLangINS]" ng-bind="head" ng-if="[0,2,3,4,5,6].includes($index) || ($index == 1 && sec_parent_details.length) || ($index == 7 && test_data.sec_timing) || ($index == 8 && optionalCats.length > 0)"></th>
 									</tr>
 								</thead>
 								<tbody>

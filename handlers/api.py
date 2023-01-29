@@ -1419,7 +1419,7 @@ class TestReport(BaseHandler):
                 return self.write_api_response("", False, "Result will be announced by administrator.")
             # Get current report insight from eg_user_report
             q = '''
-                SELECT COALESCE(LL5.test_name, L5.test_name) AS test_name, UR.test_id, UR.report_insight, UR.marks_scored, UR.time_taken, UR.date_submitted, UR.test_rating::INTEGER, ETM.test_free
+                SELECT COALESCE(LL5.test_name, L5.test_name) AS test_name, UR.test_id, UR.report_insight, UR.marks_scored, UR.time_taken, UR.date_submitted, UR.test_rating::INTEGER, ETM.test_free, UR.default_language, L5.qdata
                 FROM eg_tests AS L5
                 LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
                 INNER JOIN eg_%s_user_report AS UR ON UR.test_id = L5.ID
@@ -1486,6 +1486,15 @@ class TestReport(BaseHandler):
                 'strength': []
             },
         }
+
+        # If parent section exists then add an optional 'sec_parent_details' key with structure into the response DS
+        qdata = escape.json_decode(res_user_report['qdata'])
+        if 'sec_parent_details' in qdata:
+            sec_parent_details = qdata['sec_parent_details']
+            for parent_sec in sec_parent_details:
+                parent_sec['sec_name'] = parent_sec['sec_name'][str(res_user_report['default_language'])]
+            DS['sec_parent_details'] = sec_parent_details
+
         # Updating scorecard
         insight = escape.json_decode(res_user_report['report_insight'])
         # We need to sort using the section order index so that in report its ordered properly

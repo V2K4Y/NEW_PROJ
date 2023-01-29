@@ -577,11 +577,15 @@ class TestApp(BaseHandler):
         if self.isMobile():
             if self.eg_hosttable_prefix == 369:
                 self.render('cdi_iprep/mobile/test_application_mobile.html', r_data=self.eg_hosttable_meta)
+            elif self.eg_hosttable_prefix == 1894:
+                self.render('cdi_dishaayodhya/mobile/test_application_mobile.html', r_data=self.eg_hosttable_meta)
             else:
                 self.render('mobile/test_application_mobile.html', r_data=self.eg_hosttable_meta)
         else:
             if self.eg_hosttable_prefix == 369:
                 self.render('cdi_iprep/test_application.html', r_data=self.eg_hosttable_meta)
+            elif self.eg_hosttable_prefix == 1894:
+                self.render('cdi_dishaayodhya/test_application.html', r_data=self.eg_hosttable_meta)
             else:
                 self.render('test_application.html', r_data=self.eg_hosttable_meta)
 
@@ -650,11 +654,15 @@ class MyReport(BaseHandler):
         if self.isMobile():
             if self.eg_hosttable_prefix == 369:
                 self.render("cdi_iprep/mobile/test_report.html", r_data=self.eg_hosttable_meta)
+            elif self.eg_hosttable_prefix == 1894:
+                self.render("cdi_dishaayodhya/mobile/test_report.html", r_data=self.eg_hosttable_meta)
             else:
                 self.render("mobile/test_report.html", r_data=self.eg_hosttable_meta)
         else:
             if self.eg_hosttable_prefix == 369:
                 self.render("cdi_iprep/test_report.html", r_data=self.eg_hosttable_meta)
+            elif self.eg_hosttable_prefix == 1894:
+                self.render("cdi_dishaayodhya/test_report.html", r_data=self.eg_hosttable_meta)
             else:
                 self.render("test_report.html", r_data=self.eg_hosttable_meta)
 
