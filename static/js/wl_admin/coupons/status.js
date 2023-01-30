@@ -460,8 +460,10 @@ function razorpay_response(result) {
         'payment_id': result.razorpay_payment_id,
         'signature': result.razorpay_signature
     }
+    $("#signupLoadingPayment").show();
     $.post(url, formData).done(function(resp) {
         if(resp.status) {
+            $("#signupLoadingPayment").hide();
             successfullPaymentRedirect();
         } else {
             alert(resp.msg);
