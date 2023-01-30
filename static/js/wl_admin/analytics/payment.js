@@ -189,7 +189,7 @@ function generateTableHTML(filter_data, page_id = null, priviledge_client) {
                 amount_transferred = client_earning - gateway_routing_charge;
             }
             client_earning_html = `
-                <td>${CURRENCY_SYMBOL} ${amount_transferred}</td>`
+                <td>${CURRENCY_SYMBOL} ${amount_transferred.toFixed(2)}</td>`
         }
 
         if(da[11]) {
