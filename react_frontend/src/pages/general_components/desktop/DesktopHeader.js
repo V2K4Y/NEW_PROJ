@@ -8,14 +8,7 @@ function importAll(r) {
 
 const images = importAll(require.context('../../../assets', false, /\.(png|jpe?g|svg)$/));
 
-
 function DesktopHeader(props) {
-    const color_onactive = {
-        color: '#EF4129'
-    };
-    const color_defined = {
-        color: '#8a8787'
-    };
     let openWhatsapp = () => {
         window.open("https://wa.me/+918303174768");
     }

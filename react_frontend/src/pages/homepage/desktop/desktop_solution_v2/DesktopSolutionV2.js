@@ -63,7 +63,7 @@ const DesktopSolutionV2 = () => {
                 <div className="row desktop_soloution_banner_v2">
                     {desktop_solution_cards_content_v2.map((desktop_solution_cards, index) => {
                         return (
-                            <div className="col-4 desktop_solution_card_container_v2">
+                            <div className="col-4 desktop_solution_card_container_v2" key={index}>
                                 <div className='desktop_solution_image_container_v2'>
                                     <img className="desktop_solution_card_img_v2" id={`solution_card_img_${index}`} src={desktop_solution_cards.image} alt='scroller' />
                                 </div>

@@ -96,7 +96,7 @@ class DesktopGibbonBookDemo extends Component {
     }
 
 
-    componentDidUnmount() {
+    componentWillUnmount() {
         clearInterval(this.changing_img);
     }
 
