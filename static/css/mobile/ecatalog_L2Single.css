@@ -1274,7 +1274,6 @@ padding: 0 0 0 27px;
 }
 .exam_course_test_paper_name h3 {
   font-size: 20px;
-  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   max-width: 98%;
