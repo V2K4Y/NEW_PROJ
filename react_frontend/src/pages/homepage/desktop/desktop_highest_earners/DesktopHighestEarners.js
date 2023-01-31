@@ -51,9 +51,9 @@ const DesktopHighestEarners = () => {
             <div className="col-12">
                 <p className="desktop_hr_main_heading"><span style={{ color: "#020202" }}>Highest Earners with</span> Gibbon</p>
                 <div className="row cards_row_1">
-                    {DESKTOP_HIGHEST_EARNERS_CARD_CONTENT_ROW_1.map((card_content) => {
+                    {DESKTOP_HIGHEST_EARNERS_CARD_CONTENT_ROW_1.map((card_content, index) => {
                         return (
-                            <div className="col-4" >
+                            <div className="col-4" key={index}>
                                 <Card className="desktop_highest_earners_card">
                                     <div className="row">
                                         <div className="col-8 desktop_hr_card_content_text_1">{card_content.text_1}</div>
@@ -67,9 +67,9 @@ const DesktopHighestEarners = () => {
                     })}
                 </div>
                 <div className="row cards_row_2">
-                    {DESKTOP_HIGHEST_EARNERS_CARD_CONTENT_ROW_2.map((card_content) => {
+                    {DESKTOP_HIGHEST_EARNERS_CARD_CONTENT_ROW_2.map((card_content, index) => {
                         return (
-                            <div className="col-4" style={{marginLeft:card_content.margin_left}} >
+                            <div className="col-4" key={index} style={{marginLeft:card_content.margin_left}} >
                                 <Card className="desktop_highest_earners_card">
                                     <div className="row">
                                         <div className="col-8 desktop_hr_card_content_text_1">{card_content.text_1}</div>

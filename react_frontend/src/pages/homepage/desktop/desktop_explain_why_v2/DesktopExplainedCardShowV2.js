@@ -70,9 +70,9 @@ const DesktopExplainedCardShow = (props) => {
                         <span style={{ color: "#020202" }}>?</span>
                     </p>
                 </div>
-                {desktop_explained_card_show.map((card_show) => {
+                {desktop_explained_card_show.map((card_show, index) => {
                     return (
-                        <>
+                        <div key={index}>
                           {/* id="why" is used here so that user can be directly directed to this section when #why appended to the url. */}
                             <div className="desktop_main_container_v2 row" id="why">
                                 <div className="col-6  desktop_card_heading_container_v2">
@@ -112,7 +112,7 @@ const DesktopExplainedCardShow = (props) => {
                                     </div>
                                 </div>
                             </div>
-                        </>
+                        </div>
                     );
                 })}
             </div>

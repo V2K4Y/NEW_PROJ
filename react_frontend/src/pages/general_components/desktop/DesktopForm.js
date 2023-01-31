@@ -135,7 +135,7 @@ class DesktopFormClass extends Component {
                                     <span className="form_label" style={{ display: path_name === '/school' ? 'block' : 'none' }}>Role in the School<span className="text_red">*</span></span>
                                 </Form.Label><br />
                                 <Form.Select name={jobtitle_select_name} className="desktop_selectMenu empty_selected" type="select" required onChange={this.handleInputChange} >
-                                    {jobtitle_select_options.map(jobtitle_select => <option className="selectmenu_option" value={jobtitle_select}>{jobtitle_select}</option>)}
+                                    {jobtitle_select_options.map((jobtitle_select, index) => <option className="selectmenu_option" value={jobtitle_select} key={index}>{jobtitle_select}</option>)}
                                 </Form.Select>
                             </Form.Group>
                             <Form.Group className="mb-2" controlId="formBasicCity" style={{ display: path_name === '/school' ? 'none' : 'block' }}>

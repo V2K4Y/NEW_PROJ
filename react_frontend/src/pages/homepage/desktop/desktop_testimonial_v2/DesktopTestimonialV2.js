@@ -90,9 +90,9 @@ const DesktopTestimonialV2 = (props) => {
                     <span style={{ color: "#000000" }}>What Our</span><span style={{ color: "#F0512C" }}> Customers Say</span>
                 </div>
                 <div className='row testimonial_v2_top_row text-center'>
-                    {desktop_testimonial_content_1.map((desktop_testimonial_top) => {
+                    {desktop_testimonial_content_1.map((desktop_testimonial_top, index) => {
                         return (
-                            <div className="col-3">
+                            <div className="col-3" key={index}>
                                 <div className="testimonial_top_v2_images_container">
                                     <img src={desktop_testimonial_top.image} loading="lazy" alt='description' />
                                 </div>
@@ -111,9 +111,9 @@ const DesktopTestimonialV2 = (props) => {
                     <div className="col-8">
                         <div className="desktop_testimonial_scroller">
                             <ul className="desktop_scrollbar_v2 full no-scrollbar">
-                                {desktop_testimonial_content_2.map((desktop_testimonial) => {
+                                {desktop_testimonial_content_2.map((desktop_testimonial, index) => {
                                     return (
-                                        <li className="item">
+                                        <li className="item" key={index}>
                                             <div className="desktop_testimonial_img_container_v2">
                                                 <img src={desktop_testimonial.image} alt='client_logo' className="desktop_testimonial_img_v2" />
                                             </div>

@@ -28,16 +28,16 @@ const DesktopFringeBenifits = (props) => {
             <div className="col-12">
                 <div className="desktop_fringe_benifits_heading"><span style={{ color: "#F0512C" }}>Gibbon’s</span> <span style={{ color: "#000000" }}>Fringe Benefits</span></div>
                 <div className="row frindge_content_row_1">
-                    {DESKTOP_FRINGE_BENIFITS_CONTENT_ROW_1.map(fringe_items =>
-                        <div className="col-4 desktop_fringe_benifits_points">
+                    {DESKTOP_FRINGE_BENIFITS_CONTENT_ROW_1.map((fringe_items, index) =>
+                        <div className="col-4 desktop_fringe_benifits_points" key={index}>
                             <span className='desktop_fringe_benifits_icon'><MdOutlineSchool /></span>
                             {fringe_items}
                         </div>
                     )}
                 </div>
                 <div className="row frindge_content_row_2">
-                    {DESKTOP_FRINGE_BENIFITS_CONTENT_ROW_2.map(fringe_items =>
-                        <div className="col-6 desktop_fringe_benifits_points">
+                    {DESKTOP_FRINGE_BENIFITS_CONTENT_ROW_2.map((fringe_items, index) =>
+                        <div className="col-6 desktop_fringe_benifits_points" key={index}>
                             <span className='desktop_fringe_benifits_icon'><MdOutlineSchool /></span>
                             {fringe_items}
                         </div>
