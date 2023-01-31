@@ -20,6 +20,7 @@ let MIC_AUDIO_NODE = null;
 let AUDIO_DESTINATION_NODE = null;
 let RECORDING_STOP_COUNTER = null;
 let UPLOAD_FAILURE_COUNTER = null;
+let CHUNKS = [];
 
 async function init() {
     SCREEN_AWAKE = await navigator.wakeLock.request('screen');
@@ -97,12 +98,14 @@ async function init() {
                 // Resuming the recording before stopping explicitly to cover the case in which user has not resumed recording after stopping it.
                 EG_MEDIA_STREAMS.media_recorder.resume();
                 // Stop the recording
-                EG_MEDIA_STREAMS.media_recorder.stop(function(blob) {
+                EG_MEDIA_STREAMS.media_recorder.stop(function(e) {
+                    const blob = new Blob(CHUNKS, { type: "video/webm" });
+                    CHUNKS = [];
                     if (EG_MEDIA_STREAMS.current_timestamp) {
                         EG_MEDIA_STREAMS.recording_duration += parseInt((Date.now() - EG_MEDIA_STREAMS.current_timestamp)/1000);
                     }
                     let video_duration_seconds = EG_MEDIA_STREAMS.recording_duration;
-                    downloadVideoLocally(blob,video_duration_seconds);
+                    downloadVideoLocally(blob, video_duration_seconds);
                 });
                 // Stop the media streams
                 EG_MEDIA_STREAMS.media_stream.getTracks().forEach((track) => {
@@ -236,6 +239,13 @@ async function egRecordingStart(recording_type) {
         video: { 
             width: track_settings.width, 
             height: track_settings.height
+        },
+        timeSlice: 10000,   // Timeslice prameter decides the interval at which blob chunks will be available to ondataavailable function.
+        // Concatenating intervals based blob chunks.
+        ondataavailable: function(data){
+            if (data.size > 0) {
+                CHUNKS.push(data);
+            }
         }
     };
     const media_recorder = new MultiStreamRecorder(streams_array, constraints);
@@ -248,7 +258,9 @@ function egRecordingStop() {
     // Resuming the recording before stopping explicitly to cover the case in which user has not resumed recording after stopping it.
     EG_MEDIA_STREAMS.media_recorder.resume();
     // Stop the recording
-    EG_MEDIA_STREAMS.media_recorder.stop(function(blob) {
+    EG_MEDIA_STREAMS.media_recorder.stop(function(e) {
+        const blob = new Blob(CHUNKS, { type: "video/webm" });
+        CHUNKS = [];
         if (EG_MEDIA_STREAMS.current_timestamp) {
             EG_MEDIA_STREAMS.recording_duration += parseInt((Date.now() - EG_MEDIA_STREAMS.current_timestamp)/1000);
         }
