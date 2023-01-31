@@ -35,7 +35,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             SELECT ID FROM eg_exam_packages 
             WHERE validity = $1 AND level_applicable = $2 AND visibility = $3 AND pack_type = $4;
             '''
-        all_l2_packages_with_180_days_vlidity = [[row['id'], row['id']] for row in await connection.fetch(q, 180, 2, 9, 'PT_4')]
+        all_l2_packages_with_180_days_vlidity = [[row['id'], row['id']] for row in await connection.fetch(q, 180, 2, 9, 'PT_4')] 
     # Currently 6 month package is not added as it might increase the overall height of package purchase card
     # Hence we are selectively offering it to the clients who demand it. We are not even using it for ourselves, hence not included for "priviledge_client_id"
     np_6_month_package_range = [
@@ -1385,6 +1385,37 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'exclude_packages': [],
             'package_owned_ranges': [
                 *all_l2_packages
+            ]
+        },
+        # kavala.app
+        2017: {
+            'allow_only_owned_packs': True,
+            'exclude_packages': getRange(mega_packages),
+            'package_owned_ranges': [
+                # packages with 365 days validity
+                [938, 938], 
+                [940, 940], 
+                [942, 942], 
+                [944, 944], 
+                [946, 946], 
+                [948, 948], 
+                [950, 950], 
+                [952, 952], 
+                [954, 954], 
+                [956, 956], 
+                [958, 958], 
+                [960, 960], 
+                [962, 962], 
+                [964, 964], 
+                [966, 966], 
+                [968, 968], 
+                [970, 970], 
+                [972, 972], 
+                [974, 974],
+                [979, 979], 
+                [1164, 1164], 
+                [1489, 1489], 
+                [2159, 2159] 
             ]
         }
     }
