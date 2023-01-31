@@ -92,6 +92,23 @@ async function init() {
             } else {
                 alert("Invalid role provided");
             }
+        } else if (e.data.if_action == 'meeting_error') {
+            if (EG_MEDIA_STREAMS.media_recorder !== null) {
+                // Resuming the recording before stopping explicitly to cover the case in which user has not resumed recording after stopping it.
+                EG_MEDIA_STREAMS.media_recorder.resume();
+                // Stop the recording
+                EG_MEDIA_STREAMS.media_recorder.stop(function(blob) {
+                    if (EG_MEDIA_STREAMS.current_timestamp) {
+                        EG_MEDIA_STREAMS.recording_duration += parseInt((Date.now() - EG_MEDIA_STREAMS.current_timestamp)/1000);
+                    }
+                    let video_duration_seconds = EG_MEDIA_STREAMS.recording_duration;
+                    downloadVideoLocally(blob,video_duration_seconds);
+                });
+                // Stop the media streams
+                EG_MEDIA_STREAMS.media_stream.getTracks().forEach((track) => {
+                    track.stop();
+                }); 
+            }
         } else if (e.data.if_action == 'stop_recording') {
             if (EG_MEDIA_STREAMS.media_stream !== null) {
                 EG_MEDIA_STREAMS.media_recorder.pause();
@@ -312,13 +329,7 @@ function uploadFileToDropBox(original_video_blob, video_duration_seconds, over_r
         if (window.location.hostname === 'thevyasa.com' || (window.location.hostname !== 'thevyasa.com' && UPLOAD_FAILURE_COUNTER === 2)) {
             $("#overall_file_upload_progress_area").append(`<button id="download_button" style="margin: 10px">Download</button>`)
             $("#download_button").click(function() {
-                let a = document.createElement('a');
-                let video_data_url = URL.createObjectURL(original_video_blob);
-                a.href = video_data_url;
-                a.download = `${Date.now()} - ${video_duration_seconds}.webm`;
-                document.body.appendChild(a);
-                a.click();
-                a.remove();    
+                downloadVideoLocally(original_video_blob, video_duration_seconds);
             });
             $("#download_button").click();
         }
@@ -404,3 +415,13 @@ function uploadFileToDropBox(original_video_blob, video_duration_seconds, over_r
 function getIframeURLFromOriginal(url) {
     return url.replace("sub_action=host_live_class&", "sub_action=zoom_live_session_iframe&");
 }
+
+function downloadVideoLocally(blob,video_duration_seconds) {
+    // This function is added to download the recording locally.
+    let a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${Date.now()} - ${video_duration_seconds}.webm`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+} 
