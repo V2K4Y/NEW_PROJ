@@ -43,7 +43,7 @@ def removeScriptTags( text ):
 def csvExtracter(csv_file_folder_path,positiveMarks, negativeMarks, idx,lang_supported, base_api_url, section_name):
 	section_ques = []
 	with open(csv_file_folder_path) as csvfile:
-		file_reader = csv.reader(csvfile, delimiter=',', quotechar='|')
+		file_reader = csv.reader(csvfile, delimiter=',', escapechar='\\', quotechar='"')
 		next(file_reader)
 		for row in file_reader:
 			question = removeScriptTags(row[0])
