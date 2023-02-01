@@ -50,8 +50,9 @@
 			"enable_assamtest": $scope.hostName === "test.assamtest.in",
 			"enable_dishaayodhyaonline": $scope.hostName === "dishaayodhyaonline.com",
 			"enable_booksmyexams": $scope.hostName === "booksmyexams.com",
-			"enabled_rightexams": $scope.hostName == "rightexams.com",
-			"enabled_knowup": $scope.hostName == "knowup.in"
+			"enabled_rightexams": $scope.hostName === "rightexams.com",
+			"enabled_knowup": $scope.hostName === "knowup.in",
+			"enabled_xtremstudy": $scope.hostName === "xtremstudy.com"
 		}		
 
 		$scope.load = function() {
@@ -581,7 +582,7 @@
 					}
 				});
 			} else {
-				if ($scope.email != '' && $scope.email != undefined && !$scope.client_configurations.enable_testseries_collegedunia && !$scope.client_configurations.enabled_pathprism && !$scope.client_configurations.enabled_examgoogle && !$scope.client_configurations.enabled_pariksharthi &&  !$scope.client_configurations.enable_shikshaprapti && !$scope.client_configurations.enable_assamtest) {
+				if ($scope.email != '' && $scope.email != undefined && !$scope.client_configurations.enable_testseries_collegedunia && !$scope.client_configurations.enabled_pathprism && !$scope.client_configurations.enabled_examgoogle && !$scope.client_configurations.enabled_pariksharthi &&  !$scope.client_configurations.enable_shikshaprapti && !$scope.client_configurations.enable_assamtest && !$scope.client_configurations.enabled_xtremstudy) {
 					if ($scope.cookie_for_iPhone !== null) {
 						let msg_parent = {
 							'if_action': 'signup_otp_verification_page_loading'
