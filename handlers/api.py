@@ -5741,31 +5741,31 @@ class PaymentHandler(BaseHandler):
         if final_amount > 0:
             # Use payment gateway for non-zero amounts
             if gateway_type == 'payu':
-                gateway_txnid = await payUmoneyPrePayment(self, txnid, final_package_name, final_amount, user)
+                gateway_txnid, msg = await payUmoneyPrePayment(self, txnid, final_package_name, final_amount, user)
             elif gateway_type == 'razor':
-                gateway_txnid = await razorPayPrePayment(self, txnid, final_package_name, final_amount, user, razor_pay_route_ds)
+                gateway_txnid, msg = await razorPayPrePayment(self, txnid, final_package_name, final_amount, user, razor_pay_route_ds)
             elif gateway_type == 'paytm':
-                gateway_txnid = await payTmPrePayment(self, txnid, final_package_name, final_amount, user, paytm_version)
+                gateway_txnid, msg = await payTmPrePayment(self, txnid, final_package_name, final_amount, user, paytm_version)
             elif gateway_type == 'mobik':
-                gateway_txnid = await mobikwikPrePayment(self, txnid, final_package_name, final_amount, user)
+                gateway_txnid, msg = await mobikwikPrePayment(self, txnid, final_package_name, final_amount, user)
             elif gateway_type == 'paypl':
-                gateway_txnid = await payPalPrePayment(self, txnid, final_package_name, final_amount, user)
+                gateway_txnid, msg = await payPalPrePayment(self, txnid, final_package_name, final_amount, user)
             elif gateway_type == 'edwar':
-                gateway_txnid = await edwaarPrePayment(self, txnid, final_package_name, final_amount, user)
+                gateway_txnid, msg = await edwaarPrePayment(self, txnid, final_package_name, final_amount, user)
                 if not gateway_txnid:
                     return
             elif gateway_type == 'googl':
                 if ts_package_id is not None:
                     # Currently in google playstore, only testseries products are listed.
                     # No gateway txn_id is received on payment initiation in googleInApp Purchases hence using txn_id same as of gateway_txnid
-                    gateway_txnid = await payGoogleInAppPrePayment(self, txnid, ts_package_id)
+                    gateway_txnid, msg = await payGoogleInAppPrePayment(self, txnid, ts_package_id)
             elif gateway_type == 'apple':
-                gateway_txnid = await appleInAppPrePayment(self, txnid, final_amount)
+                gateway_txnid, msg = await appleInAppPrePayment(self, txnid, final_amount)
             if not gateway_txnid:
-                return self.write_api_response("", False, "No gateway_txnid received")
+                return self.write_api_response("", False, msg)
         else:
             # Payment gateways can be bypassed for zero amounts
-            gateway_txnid = await zeroAmountPrePayment(self, txnid, final_amount)
+            gateway_txnid, msg = await zeroAmountPrePayment(self, txnid, final_amount)
             gateway_type = '-'               # Over-writing gateway info for correctness (!! important !!)
 
         '''
@@ -5816,7 +5816,7 @@ async def zeroAmountPrePayment(self, txnid, final_amount):
     # Below URL structire makes local testing easy, otherwise it will render with "eg_hosttable_meta['fqdn']"
     data['surl'] = '/payment/gateways/zero_amount_bypass'
     self.write_api_response(data)
-    return txnid
+    return txnid, '' # Blank message is returned to follow the convention which is followed in other payment functions for returnig error message with "None" if there is any error.
 
 
 async def payUmoneyPrePayment(self, txnid, final_package_name, final_amount, user):
@@ -5860,7 +5860,7 @@ async def payUmoneyPrePayment(self, txnid, final_package_name, final_amount, use
     self.write_api_response(data)
 
     # TODO: This has to be updated with a secure gateway transaction ID obtained from Gateway
-    return txnid
+    return txnid, '' # Blank message is returned to follow the convention which is followed in other payment functions for returnig error message with "None" if there is any error.
 
 
 async def razorPayPrePayment(self, txnid, final_package_name, final_amount, user, razor_pay_route_ds):
@@ -5933,7 +5933,7 @@ async def razorPayPrePayment(self, txnid, final_package_name, final_amount, user
         if res:
             response_data = await res.json()
             if 'error' in response_data:
-                return None
+                return None, response_data.error
             else:
                 data = {
                     'key': razorpay_api_key,
@@ -5952,7 +5952,7 @@ async def razorPayPrePayment(self, txnid, final_package_name, final_amount, user
                     }
                 }
                 self.write_api_response(data)
-                return response_data['id']
+                return response_data['id'], ''
 
 
 async def payTmPrePayment(self, txnid, final_package_name, final_amount, user, version):
@@ -6006,7 +6006,7 @@ async def payTmPrePayment(self, txnid, final_package_name, final_amount, user, v
     data['CHECKSUMHASH'] = checksum_hash
     data['paytm_gateway_url'] = os.getenv('PAYTM_GATEWAY_URL')
     self.write_api_response(data)
-    return txnid
+    return txnid, '' # Blank message is returned to follow the convention which is followed in other payment functions for returnig error message with "None" if there is any error.
 
 
 async def payPalPrePayment(self, txnid, final_package_name, final_amount, user):
@@ -6015,7 +6015,7 @@ async def payPalPrePayment(self, txnid, final_package_name, final_amount, user):
     # 1732      - vrcommercesolution.com
     # 1952      - demo-site-052f8a.edugorilla.com
     if self.eg_hosttable_prefix not in [2, 1732, 1952]:
-        return None
+        return None, 'You are not registered with PayPal'
     PAYPAL_CLIENT = os.getenv('PAYPAL_CLIENT')
     PAYPAL_SECRET = os.getenv('PAYPAL_SECRET')
     currency_code = None
@@ -6036,7 +6036,7 @@ async def payPalPrePayment(self, txnid, final_package_name, final_amount, user):
             else:
                 currency_code = 'INR'
         else:
-            return None
+            return None, 'Credentials not found'
 
         q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key = $2;"
         name_brand = await connection.fetchval(q, self.eg_hosttable_prefix, 'name_brand')
@@ -6052,7 +6052,7 @@ async def payPalPrePayment(self, txnid, final_package_name, final_amount, user):
     if auth.status == 200:
         auth_response = await auth.json()
         if 'error' in auth_response:
-            return None
+            return None, auth_response.error
         headers = {
             'Authorization': 'Bearer %s' % auth_response['access_token'],
             'Content-Type': 'application/json',
@@ -6104,11 +6104,11 @@ async def payPalPrePayment(self, txnid, final_package_name, final_amount, user):
                 'orderId': order_response['id']
             }
             self.write_api_response(respons_ds)
-            return order_response['id']
+            return order_response['id'], ''
         else:
-                return None
+                return None, 'Unable to Order'
     else:
-        return None
+        return None, 'Wrong Credentials'
 
 
 async def edwaarPrePayment(self, txnid, final_package_name, final_amount, user):
@@ -6124,7 +6124,7 @@ async def edwaarPrePayment(self, txnid, final_package_name, final_amount, user):
         vle_id = await connection.fetchval(q, 'vle_id', self.current_user)
     vle_session = self.get_cookie('vle_session')
     if not vle_id or not vle_session:
-        return
+        return None, "Invalid vle details"
 
     # header
     headers = {
@@ -6154,8 +6154,9 @@ async def edwaarPrePayment(self, txnid, final_package_name, final_amount, user):
         if transaction_res:
             transaction_response = escape.json_decode(await transaction_res.text())
             if transaction_response.get('status') != 'Success':
-                self.write_api_response("", False, transaction_response.get('message'))
-                return False
+                message = transaction_response.get('message')
+                self.write_api_response("", False, message)
+                return False, message
 
         # STEP 2. Transaction Confirmation
         # generate hash string
@@ -6178,10 +6179,11 @@ async def edwaarPrePayment(self, txnid, final_package_name, final_amount, user):
                     'txnid' : txnid 
                 }
                 self.write_api_response(response_ds)
-                return transaction_confirmation_response_data['data']['txn_id']
+                return transaction_confirmation_response_data['data']['txn_id'], ''
             else:
-                self.write_api_response("", False, transaction_confirmation_response_data.get('message'))
-                return False
+                message = transaction_confirmation_response_data.get('message')
+                self.write_api_response("", False, message)
+                return False, message
 
 
 async def payGoogleInAppPrePayment(self, txnid, ts_package_id):
@@ -6194,7 +6196,7 @@ async def payGoogleInAppPrePayment(self, txnid, ts_package_id):
         self.write_api_response(response_ds)
     else:
         self.write_api_response("", False, "No relevant package found") # product_id is the id of in app purchase product
-    return txnid
+    return txnid, '' # Blank message is returned to follow the convention which is followed in other payment functions for returnig error message with "None" if there is any error.
 
 
 async def appleInAppPrePayment(self, txnid, final_price):
@@ -6215,7 +6217,7 @@ async def appleInAppPrePayment(self, txnid, final_price):
         # Due to "JWT" library version change, we ensure byte check for safety
         if isinstance(jwt_token, bytes):
             jwt_token = jwt_token.decode('utf-8')
-        return jwt_token
+        return jwt_token, '' # Blank message is returned to follow the convention which is followed in other payment functions for returnig error message with "None" if there is any error.
 
     # Check if an apple product exist for the given price point
     async with self.settings['pool'].acquire() as connection:
@@ -6233,7 +6235,7 @@ async def appleInAppPrePayment(self, txnid, final_price):
             ios_app_id = await connection.fetchval(q, self.eg_hosttable_prefix)
         if apple_appstore_admin_account_config is None or ios_app_id is None:
             # Returning "None" would stop the payment from proceeding.
-            return None
+            return None, 'Invalid account config.'
         apple_appstore_admin_account_config = escape.json_decode(apple_appstore_admin_account_config)
         jwt_token = await IOLoop.current().run_in_executor(None, getWebApiJWTToken, apple_appstore_admin_account_config)
         # Generate the product on apple store
@@ -6340,7 +6342,7 @@ async def appleInAppPrePayment(self, txnid, final_price):
             except:
                 # Log the error so that it can be debugged later and return "None" to prevent the payment from proceeding.
                 requestHandlerErrorLogging(self, sys.exc_info())
-                return None
+                return None, 'Invalid product on store'
         # Register the apple store created product in database so that it can be used in future.
         async with self.settings['pool'].acquire() as connection:
             q = '''
@@ -6356,7 +6358,7 @@ async def appleInAppPrePayment(self, txnid, final_price):
         'amount': final_price
     }
     self.write_api_response(response_ds)
-    return txnid
+    return txnid, ''
 
 
 async def mobikwikPrePayment(self, txnid, final_package_name, final_amount, user):
@@ -6379,7 +6381,7 @@ async def mobikwikPrePayment(self, txnid, final_package_name, final_amount, user
     data['checksum'] = checksum_hash
     data['mobikwik_gateway_url'] = os.getenv('MOBIKWIK_GATEWAY_URL')
     self.write_api_response(data)
-    return txnid
+    return txnid, '' # Blank message is returned to follow the convention which is followed in other payment functions for returnig error message with "None" if there is any error.
 
 
 class ZeroAmountPostPayment(BaseHandler):

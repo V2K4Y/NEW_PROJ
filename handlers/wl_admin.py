@@ -8182,15 +8182,15 @@ class CouponsStatus(BaseHandler):
             txnid = 'EG_%s_%s' % (uuid4().hex, str(random.randint(0,10000)))                    # Local reference order id generated from random token
             if final_amount > 0:
                 # Use payment gateway
-                gateway_txnid = await razorPayPrePayment(self, txnid, "WL Admin Coupon Sale", final_amount, user, None)
+                gateway_txnid, msg = await razorPayPrePayment(self, txnid, "WL Admin Coupon Sale", final_amount, user, None)
                 if not gateway_txnid:
-                    return self.write_api_response("", False, "No gateway_txnid received")
+                    return self.write_api_response("", False, msg)
                 else:
                     # razorPayPrePayment() is responsible for writing the resposne. Hence you won't find it here
                     pass
             else:
                 # Payment gateways can be bypassed for zero amounts. Also zeroAmountPrePayment() is responsible for writing the resposne. Hence you won't find it here.
-                gateway_txnid = await zeroAmountPrePayment(self, txnid, final_amount)
+                gateway_txnid, msg = await zeroAmountPrePayment(self, txnid, final_amount)
                 gateway_type = '-'               # Over-writing gateway info for correctness (!! important !!)
 
             # Updating the temporary transaction data in eg_coupon_group_payment_temp_session for verification in post-payment-gateway phase
