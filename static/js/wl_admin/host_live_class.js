@@ -265,6 +265,10 @@ function egRecordingStop() {
             EG_MEDIA_STREAMS.recording_duration += parseInt((Date.now() - EG_MEDIA_STREAMS.current_timestamp)/1000);
         }
         let video_duration_seconds = EG_MEDIA_STREAMS.recording_duration;
+        // We are providing the feature to auto download the live class recorded video before uploading for the client 'thevyasa.com'.
+        if (window.location.hostname === 'thevyasa.com') {
+            downloadVideoLocally(blob, video_duration_seconds);
+        }
         uploadFileToDropBox(blob, video_duration_seconds, true);
     });
     // Stop the media streams
@@ -334,11 +338,8 @@ function uploadFileToDropBox(original_video_blob, video_duration_seconds, over_r
         // Align progress area in middle and make it visible
         verticalCenterElement("overall_file_upload_progress_area");
         $("#overall_file_upload_progress_area").fadeIn();
-        /* 
-        We are providing the feature to download the live class recorded video for the client 'thevyasa.com'.
-        For clients other than 'thevyasa.com', the download feature is available only after two failed uploading attempts.
-        */
-        if (window.location.hostname === 'thevyasa.com' || (window.location.hostname !== 'thevyasa.com' && UPLOAD_FAILURE_COUNTER === 2)) {
+        // We are providing the feature to download the live class recorded video for clients other than 'thevyasa.com' only after two failed uploading attempts.
+        if (window.location.hostname !== 'thevyasa.com' && UPLOAD_FAILURE_COUNTER === 2) {
             $("#overall_file_upload_progress_area").append(`<button id="download_button" style="margin: 10px">Download</button>`)
             $("#download_button").click(function() {
                 downloadVideoLocally(original_video_blob, video_duration_seconds);
