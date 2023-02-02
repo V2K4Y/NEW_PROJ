@@ -676,16 +676,20 @@
 		};
 
 		$scope.createPaypalButton = function() {
-			paypal.Buttons({
-				style: {
-					layout: 'vertical',
-					shape:  'pill',
-					label:  'buynow',
-					height : 45
-				},
-				createOrder: paypalCreateOrder,
-				onApprove: paypalDoPayment
-			}).render('#paypal-button-container');
+			let allowed_payment_option = [paypal.FUNDING.CARD];   // Refer https://developer.paypal.com/sdk/js/reference/#link-funding for all payment option available
+			allowed_payment_option.forEach(function(fundingSource) {
+				paypal.Buttons({
+					style: {
+						layout: 'vertical',
+						shape:  'pill',
+						label:  'buynow',
+						height : 45
+					},
+					createOrder: paypalCreateOrder,
+					onApprove: paypalDoPayment,
+					fundingSource: fundingSource
+				}).render('#paypal-button-container');
+			});
 			$(`#paypl_modal`).modal({backdrop: 'static', keyboard: false});
 			$scope.paypal_order_id = $scope.paypal_order_id;
 		}
