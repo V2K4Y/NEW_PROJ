@@ -338,16 +338,18 @@ function uploadFileToDropBox(original_video_blob, video_duration_seconds, over_r
         // Align progress area in middle and make it visible
         verticalCenterElement("overall_file_upload_progress_area");
         $("#overall_file_upload_progress_area").fadeIn();
-        // We are providing the feature to download the live class recorded video for clients other than 'thevyasa.com' only after two failed uploading attempts.
-        if (window.location.hostname !== 'thevyasa.com' && UPLOAD_FAILURE_COUNTER === 2) {
+        // We are providing the download button explicitly for the client 'thevyasa.com'
+        if (window.location.hostname === 'thevyasa.com') {
             $("#overall_file_upload_progress_area").append(`<button id="download_button" style="margin: 10px">Download</button>`)
             $("#download_button").click(function() {
                 downloadVideoLocally(original_video_blob, video_duration_seconds);
             });
-            $("#download_button").click();
+        // We are providing the feature to auto download the live class recorded video for clients other than 'thevyasa.com' only after two failed uploading attempts.
+        } else if (UPLOAD_FAILURE_COUNTER === 2) {
+            downloadVideoLocally(original_video_blob, video_duration_seconds);
         }
     }
-
+    
     // Initialize dropbox service. This code is taken from the official dropbox JS SDK documentation: https://github.com/dropbox/dropbox-sdk-js/blob/main/examples/javascript/upload/index.html
     let live_class_schedule_id = JSON.parse(atob(new URLSearchParams(window.location.search).get('digest')))['live_class_schedule_id'];
     // The naming convention used below has assumptions used in the back-end handlers present in wl_admin to derive information like duration from filename.
