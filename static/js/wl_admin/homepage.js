@@ -348,6 +348,8 @@ function updateGlobalBarChartDataset(api_response) {
             if ($('#bar_chart_sort_param_dropdown option[value="qc"]').length === 0) $('#bar_chart_sort_param_dropdown').append(`<option value="qc">QC</option>`);
             // Chenge the card title if qc data is present to draw graph
             $('#singup_payment_qc_title').html('Signup vs Payment | QC Percentage');
+        } else {
+            $('#qc_note').remove();
         }
         let payment_distirbution_ds = {};
         let qc_distribution_ds = {};
