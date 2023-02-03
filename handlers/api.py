@@ -4891,31 +4891,32 @@ class PackageDetailsAjax(BaseHandler):
                 db_result_package_ts['pack_orig_price'] = getAppleTierClosestValue(db_result_package_ts['pack_orig_price'])
                 db_result_package_ts['pack_curr_price'] = getAppleTierClosestValue(db_result_package_ts['pack_curr_price'])
                 final_amount += db_result_package_ts['pack_curr_price']
-            if pi_pack_id:
-                db_result_package_pi = dict(db_result_package_pi)
-                db_result_package_pi['curr_price'] = getAppleTierClosestValue(db_result_package_pi['curr_price'])
-                final_amount += db_result_package_pi['curr_price']
-            # Aggregating different product types into "db_result_curr_available_product_arrays" so that update operation can be done at ones
-            db_result_curr_available_product_arrays = []
-            if book_id:
-                db_result_book_details = dict(db_result_book_details)
-                db_result_curr_available_product_arrays.append(db_result_book_details)
-            if vdco_id:
-                db_result_video_course_details = dict(db_result_video_course_details)
-                db_result_curr_available_product_arrays.append(db_result_video_course_details)
-            if ebco_id:
-                db_result_ebook_course_details = dict(db_result_ebook_course_details)
-                db_result_curr_available_product_arrays.append(db_result_ebook_course_details)
-            if lcco_id:
-                db_result_live_class_course_details = dict(db_result_live_class_course_details)
-                db_result_curr_available_product_arrays.append(db_result_live_class_course_details)
-            if erpsf_id:
-                db_result_erpsf_details = dict(db_result_erpsf_details)
-                db_result_curr_available_product_arrays.append(db_result_erpsf_details)
-            for db_result_curr_product in db_result_curr_available_product_arrays:
-                db_result_curr_product['orig_price'] = getAppleTierClosestValue(db_result_curr_product['orig_price'])
-                db_result_curr_product['curr_price'] = getAppleTierClosestValue(db_result_curr_product['curr_price'])
-                final_amount += db_result_curr_product['curr_price']
+            if version == '2':
+                if pi_pack_id:
+                    db_result_package_pi = dict(db_result_package_pi)
+                    db_result_package_pi['curr_price'] = getAppleTierClosestValue(db_result_package_pi['curr_price'])
+                    final_amount += db_result_package_pi['curr_price']
+                # Aggregating different product types into "db_result_curr_available_product_arrays" so that update operation can be done at ones
+                db_result_curr_available_product_arrays = []
+                if book_id:
+                    db_result_book_details = dict(db_result_book_details)
+                    db_result_curr_available_product_arrays.append(db_result_book_details)
+                if vdco_id:
+                    db_result_video_course_details = dict(db_result_video_course_details)
+                    db_result_curr_available_product_arrays.append(db_result_video_course_details)
+                if ebco_id:
+                    db_result_ebook_course_details = dict(db_result_ebook_course_details)
+                    db_result_curr_available_product_arrays.append(db_result_ebook_course_details)
+                if lcco_id:
+                    db_result_live_class_course_details = dict(db_result_live_class_course_details)
+                    db_result_curr_available_product_arrays.append(db_result_live_class_course_details)
+                if erpsf_id:
+                    db_result_erpsf_details = dict(db_result_erpsf_details)
+                    db_result_curr_available_product_arrays.append(db_result_erpsf_details)
+                for db_result_curr_product in db_result_curr_available_product_arrays:
+                    db_result_curr_product['orig_price'] = getAppleTierClosestValue(db_result_curr_product['orig_price'])
+                    db_result_curr_product['curr_price'] = getAppleTierClosestValue(db_result_curr_product['curr_price'])
+                    final_amount += db_result_curr_product['curr_price']
             # Send extra value of apple roundoff
             ios_final_amount_delta = getAppleTierClosestValue(final_amount) - final_amount
 
