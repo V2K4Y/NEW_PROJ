@@ -1395,6 +1395,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *all_l2_packages
             ]
         },
+        # assess.c2hire.com
+        1992 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
         # kavala.app
         2017: {
             'allow_only_owned_packs': True,
