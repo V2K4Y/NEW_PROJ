@@ -53,7 +53,8 @@
 			"enable_booksmyexams": $scope.hostName === "booksmyexams.com",
 			"enabled_rightexams": $scope.hostName === "rightexams.com",
 			"enabled_knowup": $scope.hostName === "knowup.in",
-			"enabled_xtremstudy": $scope.hostName === "xtremstudy.com"
+			"enabled_xtremstudy": $scope.hostName === "xtremstudy.com",
+			"enabled_testseries_ambitiousedu": $scope.hostName === "testseries.ambitiousedu.in"			
 		}	
 		
         $scope.hide_text = ["app.onlinepcmb.com", "testseries.iitianschoice.com", "testseries.gameacademy.in"].includes($scope.hostName);
@@ -437,6 +438,12 @@
 				custom_fields_data = {
 					school_college_name: $scope.custom_college_name
 				}
+				signup_data.custom_fields = custom_fields_data;
+			}
+			if ($scope.client_configurations.enabled_testseries_ambitiousedu) {
+				custom_fields_data = {
+					course_enrolled_for: $scope.course_enrolled_for
+				};
 				signup_data.custom_fields = custom_fields_data;
 			}
 			return signup_data
