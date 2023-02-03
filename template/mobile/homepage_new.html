@@ -165,7 +165,24 @@
 					<span>To Activate Online PCMB Please Register & WhatsApp Your Registered E-mail & Mobile To 9015786464. Activation Gives You Full Access To Online PCMB For All Test Free Of Cost.</span>
 				</div>
 				{% end %}
-				<div ng-if="!hideTstExploreText" class="mbH_tst_explore_text" {% if r_data['id'] == 89 %} style="visibility: hidden;" {% end %}>
+				<div ng-if="kavala_app" class="mbH_tst_explore_text">
+					<div class="mbH_tst_banner_text_seprator">
+						<p>Test Series</p>
+					</div>
+					<div class="vertical_line"></div>
+					<div class="mbH_tst_banner_text_seprator">
+						<p>Notes</p>
+					</div>
+					<div class="vertical_line"></div>
+					<div class="mbH_tst_banner_text_seprator">
+						<p>Mentorship</p>
+					</div>
+					<div class="vertical_line"></div>
+					<div class="mbH_tst_banner_text_seprator">
+						<p>Video Courses</p>
+					</div>
+				</div>
+				<div ng-if="!hideTstExploreText && !kavala_app" class="mbH_tst_explore_text" {% if r_data['id'] == 89 %} style="visibility: hidden;" {% end %}>
 					<div class="mbH_tst_banner_text_seprator">
 						<p ng-bind='vernacularStaticTextContent["tst_explore_text"][0]'></p>
 					</div>
