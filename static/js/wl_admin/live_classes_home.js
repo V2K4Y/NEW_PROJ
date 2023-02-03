@@ -578,8 +578,8 @@ function calculateDurationOfCourse() {
     }
     let start_date_obj =  new Date(start_date);
     let end_date_obj = new Date(end_date);
-    if (start_date_obj >= end_date_obj) {
-        alert(`Please select end date of course later than ${start_date}`);
+    if (start_date_obj > end_date_obj) {
+        alert(`Please select end date of course equal or later than ${start_date}`);
         end_date = $('input[name=end_date]').val('');
         return false;
     }
