@@ -35,7 +35,10 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             SELECT ID FROM eg_exam_packages 
             WHERE validity = $1 AND level_applicable = $2 AND visibility = $3 AND pack_type = $4;
             '''
-        all_l2_packages_with_180_days_vlidity = [[row['id'], row['id']] for row in await connection.fetch(q, 180, 2, 9, 'PT_4')] 
+        all_l2_packages_with_180_days_vlidity = [[row['id'], row['id']] for row in await connection.fetch(q, 180, 2, 9, 'PT_4')]
+
+        q = "SELECT ID FROM eg_exam_packages WHERE validity = ANY($1::INT[]) AND pack_type = ANY($2::TEXT[]);"
+        packages_with_180_and_90_days_vlidity = [[row['id'], row['id']] for row in await connection.fetch(q, [90, 180], ['PT_1', 'PT_2', 'PT_4'])]       
     # Currently 6 month package is not added as it might increase the overall height of package purchase card
     # Hence we are selectively offering it to the clients who demand it. We are not even using it for ourselves, hence not included for "priviledge_client_id"
     np_6_month_package_range = [
@@ -1395,6 +1398,16 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *all_l2_packages
             ]
         },
+        # examinstitute.in
+        1984 : {
+            'allow_only_owned_packs': True,
+            'exclude_packages': getRange(mega_packages),
+            'package_owned_ranges': [
+                *packages_with_180_and_90_days_vlidity,
+                [2305, 2305],                   # Premium Package 90 days
+                [7910, 7910]                    # Premium Package 180 days
+            ]
+        },                   
         # assess.c2hire.com
         1992 : {
             'allow_only_owned_packs': False,
