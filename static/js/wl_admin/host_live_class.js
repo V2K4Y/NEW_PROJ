@@ -23,7 +23,10 @@ let UPLOAD_FAILURE_COUNTER = null;
 let CHUNKS = [];
 
 async function init() {
-    SCREEN_AWAKE = await navigator.wakeLock.request('screen');
+    // Here we check this condition because firefox is not supported the wakeLock 
+    if (!navigator.userAgent.search("Firefox") > -1) {
+        SCREEN_AWAKE = await navigator.wakeLock.request('screen');
+    }
     // Update the title of the page
     updatePageTitle();
 
@@ -73,7 +76,9 @@ async function init() {
                 // For a host, end mending is multi-step process
                 classExplicitlyEndedByUser(live_class_schedule_id).then(function (resp) {
                     if (resp.status) {
-                        SCREEN_AWAKE.release();
+                        if (SCREEN_AWAKE !== null) {
+                            SCREEN_AWAKE.release();
+                        }
                         // Stop EduGorilla recording service if it was running
                         if (EG_MEDIA_STREAMS.media_recorder !== null) {
                             egRecordingStop();
