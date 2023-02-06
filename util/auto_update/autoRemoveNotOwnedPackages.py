@@ -1401,11 +1401,9 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         # examinstitute.in
         1984 : {
             'allow_only_owned_packs': True,
-            'exclude_packages': getRange(mega_packages),
+            'exclude_packages': [*getRange(mega_packages), *getRange(all_l0_packages)],
             'package_owned_ranges': [
-                *packages_with_180_and_90_days_vlidity,
-                [2305, 2305],                   # Premium Package 90 days
-                [7910, 7910]                    # Premium Package 180 days
+                *packages_with_180_and_90_days_vlidity
             ]
         },                   
         # assess.c2hire.com
@@ -1457,10 +1455,9 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             ]
         }
     }
-
     priviledge_client_id = 1
     priviledge_client_packages = getRange(package_owners[priviledge_client_id]['package_owned_ranges'])
-
+    
     async with pool.acquire() as connection:
         async with connection.transaction():
             ##############################################################################################################################
