@@ -1417,7 +1417,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         # kavala.app
         2017: {
             'allow_only_owned_packs': True,
-            'exclude_packages': getRange(mega_packages),
+            'exclude_packages': [*getRange(mega_packages), *getRange(premium_packages)],
             'package_owned_ranges': [
                 # packages with 365 days validity
                 [938, 938],
