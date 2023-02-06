@@ -54,7 +54,8 @@
 			"enabled_rightexams": $scope.hostName === "rightexams.com",
 			"enabled_knowup": $scope.hostName === "knowup.in",
 			"enabled_xtremstudy": $scope.hostName === "xtremstudy.com",
-			"enabled_testseries_ambitiousedu": $scope.hostName === "testseries.ambitiousedu.in"			
+			"enabled_testseries_ambitiousedu": $scope.hostName === "testseries.ambitiousedu.in",
+			"enabled_courses_bankwhizz": $scope.hostName === "courses.bankwhizz.com"			
 		}	
 		
         $scope.hide_text = ["app.onlinepcmb.com", "testseries.iitianschoice.com", "testseries.gameacademy.in"].includes($scope.hostName);
@@ -627,7 +628,7 @@
 					$scope.signup_ = 0;
 				});
 			} else {
-				if ($scope.email != '' && $scope.email != undefined && !$scope.client_configurations.enable_testseries_collegedunia && !$scope.client_configurations.enabled_pathprism && !$scope.client_configurations.enabled_examgoogle && !$scope.client_configurations.enabled_pariksharthi && !$scope.client_configurations.enable_shikshaprapti && !$scope.client_configurations.enable_assamtest && !$scope.client_configurations.enabled_xtremstudy) {
+				if ($scope.email != '' && $scope.email != undefined && !$scope.client_configurations.enable_testseries_collegedunia && !$scope.client_configurations.enabled_pathprism && !$scope.client_configurations.enabled_examgoogle && !$scope.client_configurations.enabled_pariksharthi && !$scope.client_configurations.enable_shikshaprapti && !$scope.client_configurations.enable_assamtest && !$scope.client_configurations.enabled_xtremstudy && !$scope.client_configurations.enabled_courses_bankwhizz) {
 					$scope.signupVerifyEmail().then(function () {
 						$scope.signup_ = 0;
 					});
