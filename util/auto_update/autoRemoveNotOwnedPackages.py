@@ -1447,6 +1447,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 [2159, 2159],
                 [11888, 11888]
             ]
+        },
+        # skill3m.com
+        2018: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages
+            ]
         }
     }
 
