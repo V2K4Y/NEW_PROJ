@@ -5934,7 +5934,7 @@ async def razorPayPrePayment(self, txnid, final_package_name, final_amount, user
         if res:
             response_data = await res.json()
             if 'error' in response_data:
-                return None, response_data.error
+                return None, response_data['error']
             else:
                 data = {
                     'key': razorpay_api_key,
@@ -6053,7 +6053,7 @@ async def payPalPrePayment(self, txnid, final_package_name, final_amount, user):
     if auth.status == 200:
         auth_response = await auth.json()
         if 'error' in auth_response:
-            return None, auth_response.error
+            return None, auth_response['error']
         headers = {
             'Authorization': 'Bearer %s' % auth_response['access_token'],
             'Content-Type': 'application/json',
