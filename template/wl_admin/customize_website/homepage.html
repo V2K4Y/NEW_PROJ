@@ -104,9 +104,9 @@
         <div class="card">
             <div class="card-header">
                 <i class="fa fa-align-justify"></i>
-                <b>Customized Header</b>
+                <b id="customize_header_footer">Customized Header and Footer</b>
             </div>
-            <form class="form-horizontal" action="" method="post" id="form_4_header">
+            <form class="form-horizontal" action="" method="post" id="form_4">
                 <div class="card-body">
                     <div class="form-group row">
                         <label class="col-md-3 col-form-label" for="header_background_color">Header Color</label>
@@ -125,29 +125,7 @@
                             <div class="help-block text-muted">Background color used on header</div>
                         </div>
                     </div>
-                </div>
-                <div class="card-footer">
-                    <button class="btn btn-sm btn-primary" id="submit_header_color" type="button" onclick="sendColorDetails('header');">
-                        <i class="fa fa-dot-circle-o"></i> Submit
-                    </button>
-                    <input type="submit" style="display: none;">
-                    <button class="btn btn-sm btn-danger" id="reset_header_color" type="button" onclick="resetHeaderFooterBackgroundColor('header');">
-                        <i class="fa fa-ban"></i> Reset
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <div class="col-md-10 col-sm-10" id="customized_footer_section">
-        <div class="card">
-            <div class="card-header">
-                <i class="fa fa-align-justify"></i>
-                <b>Customized Footer</b>
-            </div>
-            <form class="form-horizontal" action="" method="post" id="form_4_footer">
-                <div class="card-body">
-                    <div class="form-group row">
+                    <div class="form-group row" id="customized_footer_section">
                         <label class="col-md-3 col-form-label" for="footer_background_color">Footer Color</label>
                         <div class="col-md-9">
                             <div class="row">
@@ -166,11 +144,11 @@
                     </div>
                 </div>
                 <div class="card-footer">
-                    <button class="btn btn-sm btn-primary" id="submit_footer_color" type="button" onclick="sendColorDetails('footer');">
+                    <button class="btn btn-sm btn-primary" id="submit_color" type="button" onclick="sendColorDetails();">
                         <i class="fa fa-dot-circle-o"></i> Submit
                     </button>
                     <input type="submit" style="display: none;">
-                    <button class="btn btn-sm btn-danger" id="reset_footer_color" type="button" onclick="resetHeaderFooterBackgroundColor('footer');">
+                    <button class="btn btn-sm btn-danger" id="reset_color" type="button" onclick="resetHeaderFooterBackgroundColor();">
                         <i class="fa fa-ban"></i> Reset
                     </button>
                 </div>
