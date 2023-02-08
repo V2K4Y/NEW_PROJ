@@ -21,7 +21,7 @@
 
     // Homepage controller
     TestSeries.controller('NewHomePageController', ['$scope', '$rootScope', '$http', '$timeout', '$q', function ($scope, $rootScope, $http, $timeout, $q){
-        
+
         // Initialized variables inside '$scope'
         $scope.offerData = {};
         $scope.analyticsData = {};
@@ -41,6 +41,7 @@
         $scope.vernacularStaticTextContent = null;
         $scope.ft_show_news_and_current_affairs = false;
         $scope.ft_homepage_exam_vertical_data = false;
+        $scope.currency_symbol = '₹';
         // Package id from banner click
         $scope.banner_click_ts_pack_id = null;
         $scope.banner_click_book_pack_id = null;
@@ -69,9 +70,18 @@
         $scope.rating = selection_rating_data.rating;
         $scope.total_selections = selection_rating_data.total_selections;
         CUSTOM_MOENGAGE_NAMESPACE.selection_rating = { 'selection': $scope.total_selections, 'rating': $scope.rating };
-       
-        //############################ EXTERNAL FUNCTIONS ############################
 
+        $('body').on('client_features_status_created', function() {
+            let features_cookie = $.cookie('client_features_status');
+            if(features_cookie != null) {
+                let features_cookie_data = JSON.parse(decodeURIComponent(features_cookie));
+                if ('currency_symbol' in features_cookie_data){
+                    $scope.currency_symbol = features_cookie_data['currency_symbol'];
+                }
+            }
+        });
+        //############################ EXTERNAL FUNCTIONS ############################
+        
         // Auto invoked after page load
         $scope.initialLoading = function() {
             if ($scope.is_priveledged_client) {
@@ -423,11 +433,12 @@
                     function(response) {        // Success response
                         if (response.status) {
                             let data = response.data.result.data;
+                            let ft_allow_international_currency = $scope.currency_symbol !== '₹'; 
                             $scope.analyticsData = {
-                                'exams': convertToIndianNumberSystem(data.exams_covered),
-                                'questions_attempted': convertToIndianNumberSystem(data.questions_attempted),
-                                'tests': convertToIndianNumberSystem(data.tests_available),
-                                'users': convertToIndianNumberSystem(data.users_month)
+                                'exams': convertToNumberSystem(data.exams_covered, ft_allow_international_currency),
+                                'questions_attempted': convertToNumberSystem(data.questions_attempted, ft_allow_international_currency),
+                                'tests': convertToNumberSystem(data.tests_available, ft_allow_international_currency),
+                                'users': convertToNumberSystem(data.users_month, ft_allow_international_currency)
                             };
                             $scope.allExamsData = data.L0;
                             $scope.fetchSingleL0ExamData(0);
@@ -442,16 +453,33 @@
             });
         }
 
-        // Convert count into indian number system format
-        function convertToIndianNumberSystem(number) {
-            if (number > 10000000) {
-                number = Math.floor(number/10000000) + ' Crore+'
-            }
-            else if (number > 100000) {
-                number = Math.floor(number/100000) + ' Lakh+'
-            }
-            else if (number) {
-                number = number.toLocaleString('en-IN');
+        function convertToNumberSystem(number, ft_allow_international_currency) {
+            if (ft_allow_international_currency) {
+                // Convert count into international number system format
+                if (number > 1000000000) {
+                    number = Math.floor(number/1000000000);
+                    number = `${number} Billion+`;
+                }
+                else if (number > 1000000) {
+                    number = Math.floor(number/1000000);
+                    number = `${number} Million+`;
+                }
+                else if (number) {
+                    number = number.toLocaleString('en-US');
+                }
+            } else {
+                // Convert count into indian number system format
+                if (number > 10000000) {
+                    number = Math.floor(number/10000000);
+                    number = `${number} Crore+`;
+                }
+                else if (number > 100000) {
+                    number = Math.floor(number/100000);
+                    number = `${number} Lakh+`;
+                }
+                else if (number) {
+                    number = number.toLocaleString('en-IN');
+                }
             }
             return number;
         }
