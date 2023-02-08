@@ -1398,6 +1398,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *all_l2_packages
             ]
         },
+        # meritbodhi.com
+        1926 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages
+            ]
+        },
         # examinstitute.in
         1984 : {
             'allow_only_owned_packs': True,
