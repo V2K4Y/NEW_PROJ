@@ -88,6 +88,11 @@ function loadExistingFeesData(success_callback) {
             } else {
                 $('#card_existing_fees .card-body').html(getNoDataHTML("No fees created"));
             }
+            if (resp.result.user.level === 6) {
+                $("#fee_form_card").remove();
+            } else {
+                $("#fee_form_card").show();
+            }
             success_callback ? success_callback() : "";
         } else {
             alert(resp.msg);
