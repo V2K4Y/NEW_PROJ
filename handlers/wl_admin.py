@@ -8114,7 +8114,14 @@ class CouponsStatus(BaseHandler):
                 coupon_groups_price_data = escape.json_decode(await connection.fetchval(q, self.eg_hosttable_prefix))
                 coupon_groups_price_data = {int(key): value for key, value in coupon_groups_price_data.items()}     # Keys are expected to be integer ids
                 # Get the details of these coupon groups
-                q = "SELECT id, group_name, group_code, validity::INTEGER FROM eg_coupon_groups WHERE ID = ANY($1::int[]) AND purchasable=true ORDER BY group_code;"
+                q = '''
+                    SELECT CG.ID, CG.group_name, CG.validity::INTEGER, CG.group_code
+                    FROM eg_%s_exam_package_wl_client AS PWC
+                    INNER JOIN eg_coupongroup_package_map AS CGPM ON CGPM.package_id = PWC.ID
+                    INNER JOIN eg_coupon_groups AS CG ON CG.ID = CGPM.coupongroup_id
+                    WHERE CG.ID = ANY($1::INT[]) AND CG.purchasable = true
+                    GROUP BY CG.group_name, CG.ID, CG.group_code;
+                    ''' % (self.eg_hosttable_prefix)
                 result = await connection.fetch(q, coupon_groups_price_data.keys())
             data = [(dt['id'], dt['group_name'], dt['validity'], coupon_groups_price_data[dt['id']]) for dt in result ]
             self.write_api_response(data)
@@ -8145,7 +8152,7 @@ class CouponsStatus(BaseHandler):
                     INNER JOIN eg_examid_package_map_theoretical AS EPMT ON EPMT.package_id = CGPM.package_id
                     INNER JOIN eg_%s_exam_package_wl_client AS EPWC ON EPWC.ID = EPMT.package_id
                     LEFT JOIN eg_exams AS EE ON EE.ID = EPMT.exam_id
-                    INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID
+                    LEFT JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID
                     LEFT JOIN eg_%s_section_subscription AS ESS ON ESS.ID = EPMT.section_id
                     LEFT JOIN eg_sections AS ES ON ES.ID = ESS.ID
                     WHERE CG.activation_code_only=true
