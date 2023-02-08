@@ -5,9 +5,23 @@
 */
 
 "use strict";
-window.onload = updateNextCard(-1, null);
+window.onload = init;
 var SESSION_STORE_KEY_NAME = 'EDUGORILLA_NOTIFICATION_DATA';
 var STORE_AGE = 4;       // In seconds
+let CURRENCY_SYMBOL = '₹';
+
+function init() {
+    updateNextCard(-1, null);
+    $('body').on('website_feature_loaded', function() {
+        let features_cookie = getCookie('website_features_status');
+        if(features_cookie != null) {
+            let features_cookie_data = JSON.parse(decodeURIComponent(features_cookie));
+            if ('currency_symbol' in features_cookie_data) {
+                CURRENCY_SYMBOL = features_cookie_data['currency_symbol'];
+            }
+        }
+    });
+}
 
 function btnAction(obj) {
     /*
@@ -316,7 +330,7 @@ function extractCanvasDataAndUpdateOffersDatabase(package_data) {
                 gradient.addColorStop("0", "magenta");
                 gradient.addColorStop("1","blue");
                 ctx.fillStyle = gradient;
-                ctx.fillText(days + " DAYS ₹" + final_price, width - 570, (height/2)  + 16);
+                ctx.fillText(days + " DAYS "+ CURRENCY_SYMBOL + final_price, width - 570, (height/2)  + 16);
 
                 // Middle Section 
                 ctx.font = "Bolder 48px Calibri";
@@ -372,7 +386,7 @@ function extractCanvasDataAndUpdateOffersDatabase(package_data) {
                 gradient.addColorStop("0", "magenta");
                 gradient.addColorStop("1","blue");
                 ctx.fillStyle = gradient;
-                ctx.fillText(days + " DAYS ₹" + final_price, width/2 + 33, (height/2)  + 32);
+                ctx.fillText(days + " DAYS "+ CURRENCY_SYMBOL + final_price, width/2 + 33, (height/2)  + 32);
 
                 // Middle Section
                 ctx.font = "Bolder 17px Calibri"; 
@@ -443,7 +457,6 @@ function updateOfferDatabase(data) {
     formData.append('packages', data.packages);
     formData.append('offer_image_desktop', dataURItoBlob(data.offer_image_desktop), 'banner.png');
     formData.append('offer_image_mobile', dataURItoBlob(data.offer_image_mobile), 'banner_mobile.png');
-
     // Submit data to server and return the promise so that it can be awaited
     return $.ajax({
         type: 'POST',
