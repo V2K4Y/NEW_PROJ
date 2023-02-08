@@ -50,14 +50,6 @@ function createOption(id, custom_option) {
             ['link']
         ],
         plugins: {
-            fontsize: {
-                sizeList: [
-                    '8px',
-                    '10px',
-                    '12px',
-                    '14px'
-                ]
-            }
         },
         btnsDef: {
             symbols: {
@@ -141,6 +133,19 @@ function createOption(id, custom_option) {
 
     if (custom_option.fontsize === true) {
         create_option['btns'].push(['fontsize']);
+        create_option['plugins']['fontsize'] = {
+            sizeList: [
+                '8pt',
+                '9pt',
+                '10pt',
+                '11pt',
+                '12pt',
+                '13pt',
+                '14pt'
+            ],
+            allowCustomSize: false
+        }
+
     }
 
     if (custom_option.global_tagging_customized_option === true){
