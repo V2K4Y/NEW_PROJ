@@ -1382,6 +1382,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *all_l2_packages
             ]
         },
+        # assess.skilltej.com
+        1859 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
         # dishaayodhyaonline.com
         1894 : {
             'allow_only_owned_packs': False,
