@@ -1424,34 +1424,10 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         },
         # kavala.app
         2017: {
-            'allow_only_owned_packs': True,
-            'exclude_packages': [*getRange(mega_packages), *getRange(premium_packages)],
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
             'package_owned_ranges': [
-                # packages with 365 days validity
-                [938, 938],
-                [940, 940],
-                [942, 942],
-                [944, 944],
-                [946, 946],
-                [948, 948],
-                [950, 950],
-                [952, 952],
-                [954, 954],
-                [956, 956],
-                [958, 958],
-                [960, 960],
-                [962, 962],
-                [964, 964],
-                [966, 966],
-                [968, 968],
-                [970, 970],
-                [972, 972],
-                [974, 974],
-                [979, 979],
-                [1164, 1164],
-                [1489, 1489],
-                [2159, 2159],
-                [11888, 11888]
+                *all_l2_packages                    
             ]
         },
         # skill3m.com
