@@ -140,9 +140,9 @@ function deleteRecordedVideo(element, schedule_id){
             element.parent().fadeOut("normal", function() {
                 this.remove();
             });
-            generateAlert(true, response.msg)
+            alert(response.msg);
         } else {
-            generateAlert(false, response.msg)
+            alert(response.msg);
         }
     }).fail(function () {
         alert("Server side error");
