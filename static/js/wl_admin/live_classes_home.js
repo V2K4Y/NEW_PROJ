@@ -130,23 +130,25 @@ function generateAttendeeStudentsTableHtml(attendees_data) {
 }
 
 function deleteRecordedVideo(element, schedule_id){
-    let url = "/wl_admin/live_classes";
-    let request_ds = {
-        action: 'delete_recorded_class',
-        live_class_schedule_id: schedule_id
-    }
-    $.post(url, request_ds, function(response){
-        if (response.status){
-            element.parent().fadeOut("normal", function() {
-                this.remove();
-            });
-            alert(response.msg);
-        } else {
-            alert(response.msg);
+    if (confirm("Do you really want to delete this recording?")) {
+        let url = "/wl_admin/live_classes";
+        let request_ds = {
+            action: 'delete_recorded_class',
+            live_class_schedule_id: schedule_id
         }
-    }).fail(function () {
-        alert("Server side error");
-    })
+        $.post(url, request_ds, function(response){
+            if (response.status){
+                element.parent().fadeOut("normal", function() {
+                    this.remove();
+                });
+                alert(response.msg);
+            } else {
+                alert(response.msg);
+            }
+        }).fail(function () {
+            alert("Server side error");
+        })
+    }
 }
 
 
