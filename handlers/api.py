@@ -226,6 +226,8 @@ async def getTestsReportDetailsWithCollegeAssoc(pool, eg_hosttable_prefix, curre
         custom_meta_keys = ['state', 'pincode', 'branch', 'school_college_name']
     if eg_hosttable_prefix == 1894:
         custom_meta_keys = ['father_name', 'class_name']
+    if eg_hosttable_prefix == 558:
+        custom_meta_keys = ['school_college_name']
     async with pool.acquire() as connection:
         if report_download_assoc_with_college:
             if isinstance(report_download_assoc_with_college, str):

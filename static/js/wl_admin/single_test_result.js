@@ -74,7 +74,7 @@ function createTestReport() {
                         }                            
                     }
                 }
-                if (location.hostname === 'skillio.online') {
+                if (location.hostname === 'skillio.online' || location.hostname === 'exam.campuscredentials.com') {
                     meta_key_string = meta_key_string.replace("school_college_name", "Institute name");
                 }
                 if (location.hostname === 'dishaayodhyaonline.com') {
