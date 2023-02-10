@@ -544,7 +544,7 @@
 								</div>
 								{% end %}
 								{% if r_data.get('social_login_google_cl_id') %}
-								<div ng-if="!cookie_for_iPhone" class="ts_lg_eduSign">
+								<div ng-show="!cookie_for_iPhone" class="ts_lg_eduSign">
 									<div class="eduSignBtn g-signin2" data-width="240" data-height="40" data-longtitle="true" data-theme="dark" data-onsuccess="onSignIn" data-onfailure="onFailure" data-scope="profile"></div>
 								</div>
 								{% end %}
