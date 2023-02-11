@@ -299,7 +299,8 @@
 			<div class="container">
 				<div class="row">
 					<div class="col-xs-12 col-sm-12 col-md-12">
-						<h2 class="Nhm_heading-1 Nhm_heading-2" ng-bind='vernacularStaticTextContent["block_2_heading_text"]'></h2>
+						<h2 class="Nhm_heading-1 Nhm_heading-2" ng-if="!clientWithCourse" ng-bind='vernacularStaticTextContent["block_2_heading_text"]'></h2>
+						<h2 class="Nhm_heading-1 Nhm_heading-2" ng-if="clientWithCourse" ng-bind='vernacularStaticTextContent["block_2_heading_text_1"]'></h2>
 					</div>
 					<div class="col-xs-12 col-sm-12 col-md-12">
 						<div class="Nhm-popularDiv" ng-repeat="popularExam in popularExamsData">
