@@ -765,6 +765,7 @@ function getSignupReport() {
             let csvData = csvColumnTitle + '\n';
             data.forEach(function(row) {
                 let special_client_list = ['189','256', '412', '479', '558', '550', '616', '707','710','812', '840', '851', '882','886', '953','967','978','1091', '1095', '1268', '1364', '1521','1622', '1894', '1915'];
+                csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}"`;
                 if (special_client_list.includes(special_client)) {
                     let meta = {};
                     let meta_ds = JSON.parse(row[4]);
@@ -773,7 +774,6 @@ function getSignupReport() {
                             meta[Object.keys(element)[0]] = element[Object.keys(element)[0]];
                         });
                     }
-                    csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}"`;
                     if (special_client == '189') {
                         csvData += `,${meta.coaching_name || ''},${meta.school_college_name || ''},${meta.course_enrolled_for || ''},${meta.qualification || ''}\n`;
                     } else if (special_client == '256') {
