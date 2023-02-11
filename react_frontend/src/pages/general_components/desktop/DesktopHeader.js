@@ -12,19 +12,20 @@ function DesktopHeader(props) {
     let openWhatsapp = () => {
         window.open("https://wa.me/+918303174768");
     }
+
     return (
         <div className="row  desktop_main_container desktop_header">
             <div className="col-10">
                 <div className="row">
-                    <div className="col-3 pt-2 pb-2">
-                        <img src={images[props.logo].default} width="65%" height="auto" className="desktop_gibbon_icon " alt="logo" />
-                    </div>
-                    <div className=" col-2 pt-3 pb-1">
+                    <div className="col-4">
+                        <img src={images[props.logo].default} width="63%" height="auto" className="desktop_gibbon_icon " alt="logo" />
+                    <span>
                         <a className="blog_active" href='https://gibbon.edugorilla.com/blog/'>Blog</a>
+                    </span>
                     </div>
                 </div>
             </div>
-            <div className="col-2 pt-1">
+            <div className="col-2">
                 <div className="desktop_connect row" onClick={openWhatsapp}>
                     <div className="col-2">
                         <img src={images['icons8-whatsapp.svg'].default} alt="connect" className="desktop_whatsapp_icon" />
@@ -44,6 +45,3 @@ DesktopHeader.defaultProps = {
 }
 
 export default DesktopHeader
-
-
-
