@@ -4,7 +4,6 @@ import GibbonBookDemo from './GibbonBookDemo'
 import ScrollerSolutionV2 from './ScrollerSolutionV2'
 import FringeBenifits from './fringe_benifits/FringeBenifits'
 import CoachingEducators from '../../coaching/mobile/CoachingEducators'
-import GibbonExplained from './gibbon_explained/GibbonExplained'
 import FeaturedIn from '../../general_components/mobile/FeaturedIn'
 import ExplainedCardShowV2 from './why_gibbon_v2/ExplainedCardShowV2'
 import HighestEarners from './highest_earners/HighestEarners'
@@ -43,7 +42,6 @@ class GibbonLandingPageHome extends Component {
                     <ScrollerSolutionV2 />
                     <FringeBenifits />
                     <CoachingEducators />
-                    <GibbonExplained />
                     <FeaturedIn />
                     <ExplainedCardShowV2 />
                     <HighestEarners />
