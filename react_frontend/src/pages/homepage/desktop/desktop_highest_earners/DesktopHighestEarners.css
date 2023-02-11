@@ -1,14 +1,18 @@
+#earners {
+    padding-top: 4% !important;
+    padding-bottom: 4% !important;
+}
 .desktop_highest_earners_card {
-    margin-bottom: 2%;
+    margin-bottom: 3%;
     margin-top: 3%;
     border : none!important;
     box-shadow: 0px 14px 26px rgba(0, 0, 0, 0.15) !important;
     border-radius: 10px !important;    
-    padding: 2% 6%;
+    padding: 1% 6%;
 }
 
 .desktop_hr_main_heading {
-    font-size: 1.7vw;
+    font-size: 2.3vw;
     padding-bottom: 0.5%;
     color: #F0512C;
     font-weight: 600;
@@ -17,17 +21,21 @@
 
 .desktop_hr_main_container {
     overflow: hidden;
-    padding: 2% 11% !important;
+    padding-bottom: 2% !important;
+    padding-top: 2% !important;
+    padding-left: 8% !important;
+    padding-right: 10% !important;
     background-color: rgb(247, 247, 247);
 }
 
 .desktop_hr_card_img {
-    width: 80%;
+    width: 75%;
+    padding-top: 6%;
 }
 
 .desktop_hr_card_img_container {
-    height: 3.5vw;
-    width: 5vw;
+    height: 5.5vw;
+    width: 6vw;
     padding-top: 4%;
 }
 
@@ -37,57 +45,57 @@
 
 .desktop_hr_card_content_text_1 {
     font-weight: 500;
-    font-size: 1.3vw;
+    font-size: 1.5vw;
     color: #F0512C;
-    padding-top: 4%;
+    padding-top: 10.5%;
 }
 
 .desktop_hr_card_content_text_2 {
     font-weight: 600;
-    font-size: 1.8vw;
-    color: #2E2D2C;
+    font-size: 2vw;
+    color: #000080;
 }
 
 .desktop_hr_card_content_text_3 {
     font-weight: 500;
-    font-size: 1vw;
+    font-size: 1.3vw;
     color: #6B6B6B;
-    padding-bottom: 8%;
-    padding-top: 3%;
+    padding-bottom: 10%;
+    padding-top: 2%;
 }
 
 .desktop_hr_content {
     color: #000000;
     font-weight: 400;
-    font-size: 1.5vw;
+    font-size: 1.7vw;
     text-align: center;
-    padding-top: 3%;
-    margin-right:13%;
+    padding-top: 2%;
+    margin-right:11%;
     margin-left:12%;
 }
 
 .desktop_hr_start_earning_container {
     align-items: center;
-    margin: 2% 2% 2% 40%;
+    margin: 3% 2% 2% 40%;
     border-radius: 4px;
 }
 
 .desktop_hr_start_earning_text {
     background: #F0502E;
     font-weight: 600;
-    font-size: 1vw;
+    font-size: 1.4vw;
     color: #FFFFFF;
     text-align: center;
-    padding: 1.5% 8%;
+    padding: 1% 6%;
     text-decoration: none;
     border-radius: 6px;
     box-shadow: 0px 9px 12px rgba(240, 81, 44, 0.35);
 }
 .cards_row_1{
-    max-width: 90% !important;
+    max-width: 93% !important;
     margin-left: 4.5% !important;
 }
 .cards_row_2{
-    max-width: 90% !important;
+    max-width: 93% !important;
     margin-left: 4.5% !important;
 }
