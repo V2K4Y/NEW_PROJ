@@ -2,7 +2,6 @@ import { Component } from 'react';
 import './DesktopGibbonBookDemo.css';
 import { BsArrowUp } from "react-icons/bs";
 import $ from 'jquery';
-import DesktopTrustedByV2 from '../../../general_components/desktop/DesktopTrustedByV2';
 
 //https://codepen.io/hi-im-si/pen/ALgzqo:-refer here to know more about below code.
 class TxtRotate {
@@ -55,11 +54,11 @@ function importAll(r) {
 const images = importAll(require.context('./assets', false, /\.(png|jpe?g|svg)$/));
 
 const IMAGE_CHANGE_GROUP = [
-    [images['top_banner_img1.jpg'].default, images['book_demo_1.jpg'].default],
-    [images['top_banner_img2.jpg'].default, images['book_demo_2.jpg'].default],
-    [images['top_banner_img3.jpg'].default, images['book_demo_3.jpg'].default],
-    [images['top_banner_img4.jpg'].default, images['book_demo_4.jpg'].default],
-    [images['top_banner_img5.jpg'].default, images['book_demo_5.jpg'].default]
+    [images['top_banner_img1.png'].default, images['book_demo_1.png'].default],
+    [images['top_banner_img2.png'].default, images['book_demo_2.png'].default],
+    [images['top_banner_img3.png'].default, images['book_demo_3.png'].default],
+    [images['top_banner_img4.png'].default, images['book_demo_4.png'].default],
+    [images['top_banner_img5.png'].default, images['book_demo_5.png'].default]
 ]
 
 // When the user scrolls down 20px from the top of the document, show the button
@@ -77,9 +76,9 @@ class DesktopGibbonBookDemo extends Component {
         super(props)
         this.state = {
             image_counter_idx: 0,
+            add_fade_in_out_classes: 'img_fade'
         }
     }
-
     componentDidMount() {
         let elements = document.getElementsByClassName('txt-rotate');
         for (let i = 0; i < elements.length; i++) {
@@ -89,56 +88,67 @@ class DesktopGibbonBookDemo extends Component {
                 new TxtRotate(elements[i], JSON.parse(data_rotate), period);
             }
         }
-        this.changing_img = setInterval(() => {
+        this.animate_img_interval = setInterval(() => {
             let current_idx = this.state.image_counter_idx;
-            this.setState({ image_counter_idx: current_idx + 1 });
+            this.setState({
+                add_fade_in_out_classes: 'img_fade hide'
+            }, () => {
+                setTimeout(() => {
+                    this.setState({
+                        image_counter_idx: current_idx + 1,
+                        add_fade_in_out_classes: 'img_fade'
+                    })
+                }, 200)
+            })
         }, 3000);
     }
 
-
     componentWillUnmount() {
-        clearInterval(this.changing_img);
+        clearInterval(this.animate_img_interval);
     }
 
     render() {
         return (
-            <div className="row desktop_book_demo_banner desktop_main_container">
+            <div className="row desktop_book_demo_banner book_demo_container">
                 <div className="col-12">
                     <div className="desktop_book_demo_heading_container">
-                        <div className="desktop_book_demo_heading_static">Make your <br />
-                            <span className="txt-rotate desktop_book_demo_heading_dynamic" data_period="2000" data_rotate_array='[ "SCHOOL", "COLLEGE", "COACHING INSTITUTE", "TRAINING CENTER", "ACADEMY" ]'></span>
+                        <div className="desktop_book_demo_heading_static">Get Online Ready
+                            <span className="desktop_book_demo_underline">Educational Platform</span> for
                         </div>
-                        <div className="desktop_book_demo_heading_static">Online Ready</div>
-                        <div className="desktop_book_demo_top_content">Create Video Courses, Conduct LIVE Classes & <br /> much more with <span className="desktop_book_demo_underline">Gibbon</span></div>
+                        <div className="txt-rotate desktop_book_demo_heading_dynamic" data_period="2000" data_rotate_array='[ "CREATORS", "EDUCATORS", "INSTITUTES", "SCHOOLS" ]'></div>
+                        <div className="desktop_book_demo_heading_static">in 30 Minutes</div>
+                        <div className="desktop_book_demo_top_content">Create Video Courses, Conduct LIVE Classes & much more.</div>
                     </div>
-                    <div className="row desktop_semi_circle_background text-center">
-                        <div className="col-2">
-                            <img src={IMAGE_CHANGE_GROUP[(this.state.image_counter_idx + 5) % IMAGE_CHANGE_GROUP.length][0]} className="image_change_1" loading="lazy" alt="img_1" ></img>
+                    <div className="row desktop_semi_circle_background text-center">        
+                        <div className="col-2 img_fade">
+                            <img src={IMAGE_CHANGE_GROUP[(this.state.image_counter_idx + 5) % IMAGE_CHANGE_GROUP.length][0]} className={`image_change_1 size_check ${this.state.add_fade_in_out_classes}`} loading="lazy" alt="img_1" ></img>
                         </div>
-                        <div className="col-2">
-                            <img src={IMAGE_CHANGE_GROUP[(this.state.image_counter_idx + 4) % IMAGE_CHANGE_GROUP.length][0]} className="image_change_2" loading="lazy" alt="img_2" ></img>
+                        <div className="col-2 img_fade">
+                            <img src={IMAGE_CHANGE_GROUP[(this.state.image_counter_idx + 4) % IMAGE_CHANGE_GROUP.length][0]} className={`image_change_2 size_check ${this.state.add_fade_in_out_classes}`} loading="lazy" alt="img_2" ></img>
                         </div>
-                        <div className="col-4">
-                            <img src={IMAGE_CHANGE_GROUP[(this.state.image_counter_idx + 3) % IMAGE_CHANGE_GROUP.length][1]} className="image_change_3 size_check" loading="lazy" alt="img_4" ></img>
-                            <div className="desktop_book_demo_top_content2">Ready To Get Started?</div>
+                        <div className="col-4 img_fade">       
+                            <img src={IMAGE_CHANGE_GROUP[(this.state.image_counter_idx + 3) % IMAGE_CHANGE_GROUP.length][1]} className={`image_change_3 size_check ${this.state.add_fade_in_out_classes}`} loading="lazy" alt="img_4" ></img>
                             <div className="book_demo_desktop_container">
                                 <a href="#get_started" className="book_demo_desktop_text">Book A Free Demo</a>
                             </div>
+                            <div className="desktop_review_container">
+                                <img src={images['partners_img.png'].default} alt='partners_img' loading='lazy' style={{width:'100%'}} />
+                                <div className='desktop_book_demo_review'>
+                                    <img className='shimmer_animation' src={images['review_img.png'].default} alt='review_img' loading='lazy' style={{ width: '45%' }} />
+                                    <span style={{ fontWeight: '700', fontSize: '.9vw', marginLeft: '2px' }}>4.8 from 2000+ Reviews</span>
+                                </div>
+                            </div>
                         </div>
-                        <div className="col-2">
-                            <img src={IMAGE_CHANGE_GROUP[(this.state.image_counter_idx + 2) % IMAGE_CHANGE_GROUP.length][0]} className="image_change_4" loading="lazy" alt="img_5" ></img>
+                        <div className="col-2 img_fade">
+                            <img src={IMAGE_CHANGE_GROUP[(this.state.image_counter_idx + 2) % IMAGE_CHANGE_GROUP.length][0]} className={`image_change_4 size_check ${this.state.add_fade_in_out_classes}`} loading="lazy" alt="img_5" ></img>
                         </div>
-                        <div className="col-2">
-                            <img src={IMAGE_CHANGE_GROUP[(this.state.image_counter_idx + 1) % IMAGE_CHANGE_GROUP.length][0]} className="image_change_5" loading="lazy" alt="img_6" ></img>
+                        <div className="col-2 img_fade">
+                            <img src={IMAGE_CHANGE_GROUP[(this.state.image_counter_idx + 1) % IMAGE_CHANGE_GROUP.length][0]} className={`image_change_5 size_check ${this.state.add_fade_in_out_classes}`} loading="lazy" alt="img_6" ></img>
                         </div>
                     </div>
                     {/* Clicking an anchor with href="#" will move the scroll position to the top. */}
                     {/* eslint-disable-next-line */}
                     <a href="#" className="desktop_fixed_top_arrow">Top<br /><BsArrowUp className="desktop_fixed_top_arrow_icon" /></a>
-                    <DesktopTrustedByV2  />
-                    <div className="row desktop_homepage_arrow_container">
-                        <a href="#educators"><div className="desktop_homepage_arrow"></div></a>
-                    </div>
                 </div>
             </div>
         )
