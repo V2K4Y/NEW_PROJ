@@ -690,7 +690,7 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
             }
             let html = `
                 <li class="dropdown menu-large">
-                    <a class="dropdown-toggle exam-head ${custom_header_class}"data-toggle="dropdown">  ${['ekagratapathshala.co.in', 'finefityoga.com'].includes(window.location.host) ? 'Courses' : 'Exams' }
+                    <a class="dropdown-toggle exam-head ${custom_header_class}"data-toggle="dropdown">  ${['ekagratapathshala.co.in', 'finefityoga.com', 'portal.araqsa.com'].includes(window.location.host) ? 'Courses' : 'Exams' }
                         <span style="padding-left: 5px;">
                             <i class="fa fa-chevron-right fa-rotate-90" aria-hidden="true" style="font-size: 10px;"></i>
                         </span>
