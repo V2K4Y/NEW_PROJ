@@ -1,3 +1,4 @@
+import DesktopLine from '../DesktopLine';
 import './DesktopSolutionV2.css'
 
 function importAll(r) {
@@ -7,22 +8,23 @@ function importAll(r) {
 }
 
 const images = importAll(require.context('../../../../assets', false, /\.(png|jpe?g|svg)$/));
+
 const DesktopSolutionV2 = () => {
     const desktop_solution_cards_content_v2 = [
         {
             image: images['scroller_v2_1.png'].default,
-            heading: "Tech + Content + Support 24x7",
-            content: "Get Ready-made content for 1400+ exams with robust technology & dedicated support.",
+            heading: <>{"Tech + Content +"}<br />{"Support 24x7"}</>,
+            content: "Get Ready-made content from Kindergarten to higher education & beyond with robust technology & dedicated support.",
         },
         {
             image: images['scroller_v2_2.png'].default,
             heading: <>{"Conduct Online"}<br />{"Tests & Classes"}</>,
-            content: "Gibbon’s user-friendly interface makes it simple for you to conduct Online Tests, LIVE Classes & much more.",
+            content:<>{"Gibbon’s user-friendly interface makes it "}<br />{"simple for you to conduct Online Tests, LIVE Classes & much more."}</>,
         },
         {
             image: images['scroller_v2_3.png'].default,
             heading: "LIVE Proctoring Examination ",
-            content: " Conduct tests like Scholarships, All-India Tests, and others using our LIVE Proctoring feature.",
+            content: "Conduct tests like Scholarships, All-India Tests, and others through our LIVE Proctoring feature which ensures transparency.",
         },
         {
             image: images['scroller_v2_4.png'].default,
@@ -36,31 +38,35 @@ const DesktopSolutionV2 = () => {
         },
         {
             image: images["scroller_v2_6.png"].default,
-            heading:  <>{"Create / Upload"}<br />{"Own Content"}</>,
+            heading: <>{"Create / Upload"}<br />{"Own Content"}</>,
             content: "Gibbon enables you to create or upload your own Tests, Courses, E-library.",
         },
         {
             image: images['scroller_v2_7.png'].default,
-            heading: "Complete Marketing Setup",
+            heading: <>{"Complete "}<br />{"Marketing Setup"}</>,
             content: "Optimize your landing page content, brand image & grow your online presence.",
         },
         {
             image: images['scroller_v2_8.png'].default,
-            heading:  <>{"Go LIVE in Just 30"}<br />{" Minutes!"}</>,
+            heading: <>{"Go LIVE in Just 30"}<br />{" Minutes!"}</>,
             content: "Be ready with your marketing collateral as going LIVE with Gibbon only takes 30 minutes."
         },
         {
             image: images['scroller_v2_9.png'].default,
-            heading:  <>{"Clear All"}<br />{"Your Doubts"}<br /></>,
+            heading: <>{"Clear All Your"}<br />{"Doubts"}<br /></>,
             content: "Clear up any confusions with our dedicated engagement team & grow your business.",
         },
     ]
 
     return (
-        <div id="solution" className='row desktop_main_container'>
+        <div id="desktop_solution" className='row desktop_solutions_container'>
             <div className="col-12">
-                <div className="desktop_solution_cards_heading_v2">Gibbon’s <br /> <span style={{ color: "#020202" }}>Plug {'&'} Play Solution</span> <div className="desktop_solution_card_v2_underline">.</div></div>
-                <div className="row desktop_soloution_banner_v2">
+                <div className="desktop_solution_cards_heading_v2">Gibbon’s <br /> <span style={{ color: "#020202" }}>Plug {'&'} Play Solution</span>
+                    <div style={{ marginTop: "1.5%", marginBottom: '4%' }}>
+                        <DesktopLine />
+                    </div>
+                </div>
+                <div className="row" style={{ marginLeft: '6%' }}>
                     {desktop_solution_cards_content_v2.map((desktop_solution_cards, index) => {
                         return (
                             <div className="col-4 desktop_solution_card_container_v2" key={index}>
