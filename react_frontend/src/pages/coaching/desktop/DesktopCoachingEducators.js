@@ -1,4 +1,5 @@
 import Carousel from 'react-bootstrap/Carousel'
+import DesktopLine from '../../homepage/desktop/DesktopLine';
 import './DesktopCoachingEducators.css'
 
 function importAll(r) {
@@ -7,78 +8,59 @@ function importAll(r) {
     return images
 }
 
-const images = importAll(require.context('../../../assets', false, /\.(jpg|jpe?g|svg)$/));
+const images = importAll(require.context('../../../assets', false, /\.(png|jpe?g|svg)$/));
 
 function DesktopCoachingEducators() {
+
+    const design_for_all = [
+        {
+            image: images['creator_laptop.png'].default,
+            heading: 'Creators',
+            sub_heading: `Take your creator skills to the next-level and establish your own digital identity in the Global market.`
+        },
+        {
+            image: images['educators_laptop.png'].default,
+            heading: 'Educators',
+            sub_heading: `Improve your students' cognitive abilities and increase their success rate using our E-Learning material.`
+        },
+        {
+            image: images['institute_laptop.png'].default,
+            heading: 'Institutes',
+            sub_heading: `Take your Brand to the next-level & revolutionize the education sector. Don't let your Institute fall behind in terms of E-Learning.`
+        },
+        {
+            image: images['school_laptop.png'].default,
+            heading: 'Schools',
+            sub_heading: `Automate your school operations to exponentially increase your admissions, and free up your staff's time.`
+        }
+    ]
+
     return (
-        <div id="educators" className="row desktop_main_container" style={{ marginBottom: "-4em" }}>
+        <div id="desktop_educators" className="row desktop_main_container">
             <div className="col-12">
-                <p className="desktop_coaching_educators_heading">Designed for Educators <span style={{ color: "#020202" }}>of All Levels</span></p>
-                <Carousel indicators={false} interval={3000}  pause={false}>
-                    <Carousel.Item>
-                        <div className="row" >
-                            <div className="col-6 educators_carousel">
-                                <p className="desktop_coaching_educators_card_heading1">Teacher</p>
-                                <p className="desktop_coaching_educators_card_heading2">You can improve your students' cognitive abilities and thus their success rate using our E-Learning material. </p>
-                            </div>
-                            <div className="col-6 educators_carousel">
-                                <img
-                                    className="d-block w-100 carousel_img"
-                                    src={images['teacher_laptop.jpg'].default}
-                                    alt="teacher"
-                                    loading="lazy"
-                                />
-                            </div>
-                        </div>
-                    </Carousel.Item>
-                    <Carousel.Item>
-                        <div className="row">
-                            <div className="col-6 educators_carousel">
-                                <p className="desktop_coaching_educators_card_heading1">Administrator</p>
-                                <p className="desktop_coaching_educators_card_heading2"> Whether a Coaching or a School, automate your operations to exponentially increase your Admissions, and free up your staff's time.</p>
-                            </div>
-                            <div className="col-6 educators_carousel">
-                                <img
-                                    className="d-block w-100 carousel_img"
-                                    src={images['admin_laptop.jpg'].default}
-                                    alt="administrator"
-                                    loading="lazy"
-                                />
-                            </div>
-                        </div>
-                    </Carousel.Item>
-                    <Carousel.Item>
-                        <div className="row">
-                            <div className="col-6 educators_carousel">
-                                <p className="desktop_coaching_educators_card_heading1">Principal</p>
-                                <p className="desktop_coaching_educators_card_heading2">Using our E-Learning material, you can improve your students' cognitive abilities while also increasing the productivity of your teachers.</p>
-                            </div>
-                            <div className="col-6 educators_carousel">
-                                <img
-                                    className="d-block w-100 carousel_img"
-                                    src={images['principal_laptop.jpg'].default}
-                                    alt="principal"
-                                    loading="lazy"
-                                />
-                            </div>
-                        </div>
-                    </Carousel.Item>
-                    <Carousel.Item>
-                        <div className="row">
-                            <div className="col-6 educators_carousel">
-                                <p className="desktop_coaching_educators_card_heading1">Manager</p>
-                                <p className="desktop_coaching_educators_card_heading2">Take your Brand to the next-level & revolutionize the education sector. Don't let your Institute fall behind in terms of E-Learning.</p>
-                            </div>
-                            <div className="col-6 educators_carousel">
-                                <img
-                                    className="d-block w-100 carousel_img"
-                                    src={images['manager_laptop.jpg'].default}
-                                    alt="manager"
-                                    loading="lazy"
-                                />
-                            </div>
-                        </div>
-                    </Carousel.Item>
+                <div className="desktop_coaching_educators_heading">Designed for <span style={{ color: "#F0512C" }}>ALL</span>
+                    <div style={{ marginTop: '1%' }}>
+                        <DesktopLine />
+                    </div>
+                </div>
+                <Carousel indicators={false} interval={3000} pause={false}>
+                    {
+                        design_for_all.map((design_element, index) => {
+                            return (
+                                <Carousel.Item key={index}>
+                                    <div className="row">
+                                        <div className="col-6 carousel_text_container">
+                                            <p className="desktop_coaching_educators_card_heading1">{design_element.heading}</p>
+                                            <p className="desktop_coaching_educators_card_heading2">{design_element.sub_heading}</p>
+                                        </div>
+                                        <div className="col-6 carousel_img_container">
+                                            <img className="d-block w-85 carousel_img" src={design_element.image} loading="lazy" alt="design_for_all_images"/>
+                                        </div>
+                                    </div>
+                                </Carousel.Item>
+                            )
+                        })
+                    }
                 </Carousel>
             </div>
         </div>
@@ -86,11 +68,3 @@ function DesktopCoachingEducators() {
 }
 
 export default DesktopCoachingEducators
-
-
-
-
-
-
-
-
