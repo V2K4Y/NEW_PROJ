@@ -3,16 +3,13 @@
 }
 
 .desktop_coaching_educators_heading {
-    font-size: 2.5em;
-    color: #F0512C;
+    font-size: 2.5vw;
     font-weight: 600;
     text-align: center;
-    padding-top: 1.5em;
-    padding-bottom: 1.2em;
 }
 
 .desktop_coaching_educators_card_heading1 {
-    font-size: 2.4em;
+    font-size: 2.5vw;
     color: #F0512C;
     font-weight: 600;
     text-align: left;
@@ -20,15 +17,22 @@
 }
 
 .desktop_coaching_educators_card_heading2 {
-    font-size: 1.4em;
+    font-size: 1.7vw;
     color: #020202;
     font-weight: 400;
     text-align: left;
 }
-.educators_carousel{
-    padding: 6em;
+
+.carousel_text_container {
+    padding-left: 3% !important;
+}
+.carousel_img_container {
+    padding-left: 9% !important;
 }
 
-#educators {
+#desktop_educators {
     scroll-margin-top: 70px;
+    background-color: #F7F7F7;
+    padding-top: 4%;
+    margin-top: 5%;
 }

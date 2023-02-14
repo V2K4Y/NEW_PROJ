@@ -1,17 +1,18 @@
 .desktop_featured_in_container {
-    background-image: linear-gradient(to right, #ECECEC, #F7F7F7);
+    background: #FFF3F2 !important;
+    padding-top: 2% !important;
 }
 
 .desktop_featured_in_heading {
-    color: #F0512C;
-    font-size: 1.9vw;
+    font-size: 2.5vw;
     font-weight: 600;
-    margin-left: -3%;
-    padding-top: 15.5%;
+    text-align: center;
+    padding-top: 0.2em;
+    padding-bottom: 0.2em;
+    margin-bottom: 1%;
 }
 
 .desktop_featured_in_img {
-    background-color: #F7F7F7 !important;
     padding-top: 1%;
     padding-bottom: 1%;
 }

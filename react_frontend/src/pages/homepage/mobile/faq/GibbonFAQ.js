@@ -46,7 +46,7 @@ class GibbonFAQ extends Component {
                             return (
                                 <div className="col-12 accordion-item" key={index} style={{ marginBottom: '2.5%', border: 'none' }}>
                                     <h2 className="accordion-header">
-                                        <button className={`accordion-button ${index !== 0 ? 'collapsed' : ''} faq_ques_heading`} type="button" data-bs-toggle="collapse" data-bs-target={`#collapse${index + 1}`} aria-expanded={`${index === 0 ? 'true' : 'false'}`} aria-controls={`collapse${index + 1}`}>
+                                        <button className={`accordion-button ${index !== 0 ? 'collapsed' : ''} faq_ques_heading`} type="button" data-bs-toggle="collapse" data-bs-target={`#collapse${index + 1}`} aria-expanded={index === 0 ? true : false} aria-controls={`collapse${index + 1}`}>
                                             {faqs_text.question}
                                         </button>
                                     </h2>

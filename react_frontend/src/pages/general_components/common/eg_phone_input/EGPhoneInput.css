@@ -1,7 +1,7 @@
  .flag-dropdown {
     font-size: 0.9em;
     border: none !important;
-    background:transparent
+    background:transparent !important;
 }
 
 .react-tel-input {
@@ -16,4 +16,5 @@
 .react-tel-input input[type="tel"] {
     padding-left: 38px;
     font-size: 0.9em !important;
+    background-color: transparent !important;
 }
