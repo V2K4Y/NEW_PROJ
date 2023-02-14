@@ -4,7 +4,11 @@
 
 .desktop_gibbon_form_container {
     margin-bottom: 3em;
-    font-family: Poppins
+    font-family: Poppins;
+    background-color: #F7F7F7;
+    padding-top: 4%;
+    padding-left: 8%;
+    padding-right: 8%;
 }
 
 .desktop_main_container {
@@ -13,7 +17,7 @@
 }
 
 .desktop_gibbon_form_heading {
-    font-size: 1.8vw;
+    font-size: 2.5vw;
     color: #F0512C;
     font-weight: 600;
     text-align: center;
