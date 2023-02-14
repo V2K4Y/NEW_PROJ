@@ -1,6 +1,6 @@
 import { Component } from 'react';
 import DesktopForm from '../../general_components/desktop/DesktopForm';
-import DesktopformImg from '../../../assets/desktopform_img.jpg';
+import DesktopformImg from '../../../assets/desktopform_img.png';
 import './DesktopCoachingForm.css';
 
 const WHY_GIBBON_SOLUTION_COACHING_CHANGING_TEXT_ARRAY = ['Center', 'Institute', 'Business', 'Classes']
