@@ -1256,9 +1256,10 @@ class MyTestsList(BaseHandler):
         async with self.settings['pool'].acquire() as connection:
             # Get a general list
             q = '''
-                SELECT L1.parent_id AS l0_id, L2.exam_name AS l2_name, L2.image_url AS l2_image, L3.ID AS l3_id, L3.section_name AS l3_name, L3.more_tests_coming, PB.l3_id IS NOT NULL AS pack_bought
+                SELECT L1.parent_id AS l0_id, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name, L2.image_url AS l2_image, L3.ID AS l3_id, COALESCE(SS.section_name, L3.section_name) AS l3_name, L3.more_tests_coming, PB.l3_id IS NOT NULL AS pack_bought
                 FROM eg_exams AS L1
                 INNER JOIN eg_exams AS L2 ON L2.parent_id = L1.ID
+                INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                 INNER JOIN eg_sections AS L3 ON L3.exam_id=L2.ID
                 INNER JOIN eg_%s_section_subscription AS SS ON SS.ID=L3.ID
                 LEFT JOIN (
@@ -1269,7 +1270,7 @@ class MyTestsList(BaseHandler):
                 ) AS PB ON PB.l3_id=L3.ID
                 WHERE L2.ID=$2 AND L3.level=3
                 ORDER BY SS.popularity;
-                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
             L3s = await connection.fetch(q, self.current_user, L2_id)
             # Getting stats data for tests_available & tests_taken
             stat = [0, 0, 0] # [tests_available, tests_taken, total users]
