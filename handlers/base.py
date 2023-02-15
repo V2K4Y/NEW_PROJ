@@ -595,7 +595,8 @@ def techManager(method):
             # Check access level for the logged in user
             # 1         - Shashwat
             # 901       - Kshitij
-            if self.current_user in [1, 901]:
+            # 4246905   - Rajesh Kewat
+            if self.current_user in [1, 901, 4246905]:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper
