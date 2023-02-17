@@ -27,15 +27,16 @@ body{
 }
 
 .quiz_heading_padding{
-  padding-left: 1.9%;
-  padding-right: 6.5%;
+  padding-left: 2.5%;
+  padding-right: 2.5%;
   padding-top: 10px;
   padding-bottom: 10px;
 }
 
 @media only screen and (max-width: 580px) {
   .quiz_heading_padding{
-    padding-right: 7%;
+    padding-left: 2.2%;
+    padding-right: 2.2%;;
   }
 }
 
