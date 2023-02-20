@@ -1785,7 +1785,7 @@ details summary::-webkit-details-marker {
     width: 100%;
     height: calc(1.5em + 0.75rem + 2px);
     padding: 0.375rem 0.75rem;
-    font-size: 1rem;
+    font-size: 1.6rem;
     font-weight: 400;
     line-height: 1.5;
     color: #6e707e;
