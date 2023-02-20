@@ -160,6 +160,7 @@ function resetBannerDetails() {
         let html = getBlockElement(card_id, json_data['title'], json_data['descr'], json_data['img']);
         // Update card
         $(`#${card_id}`).html(html);
+        $(`#${card_id} input[type='file']`).attr('accept','.jpg, .png');
         $(`#${card_id}`).parent().parent().parent().fadeIn(500);
     });
 }
@@ -194,6 +195,7 @@ function resetSliderDetails() {
         });
         // Update card
         $(`#${card_id}`).html(html);
+        $(`#${card_id} input[type='file']`).attr('accept','.jpg, .png');
         $(`#${card_id}`).parent().parent().parent().fadeIn(500);
     });
 }
@@ -345,6 +347,7 @@ function addSlide() {
             generateAlert(false, "Complete the last slide !");
         }
     }
+    $(`#${card_id} input[type='file']`).attr('accept','.jpg, .png');
 }
 
 // ####################### UTILITY FUNCTIONS ###########################################
