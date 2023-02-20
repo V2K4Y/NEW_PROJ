@@ -1464,7 +1464,8 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 [974, 974],
                 [979, 979], 
                 [1489, 1489], 
-                [2159, 2159]    
+                [2159, 2159],
+                [11888, 11888]    
             ]
         },
         # skill3m.com
