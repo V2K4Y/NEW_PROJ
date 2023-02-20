@@ -231,6 +231,32 @@
 				$scope.t_con = consume_time < 0 ? 0 : consume_time;
 			}, 1000);
 		}
+		
+		function parentSecTimeClock(parent_sec_time_of_current_part) {
+			$scope.test_start_clock_time = currentTimeInSeconds();
+			$interval.cancel($scope.interval_count);
+			$scope.interval_count = $interval(function () {
+				let available_parent_sec_time = parent_sec_time_of_current_part - (currentTimeInSeconds() - $scope.test_start_clock_time);
+				if (available_parent_sec_time <= 0) {
+					if ($scope.sec_parent_details.length) {
+						$interval.cancel($scope.interval_count);
+						if($scope.s == 0) {
+							if ($scope.sec_parent_details.length === $scope.show_current_parent_index + 1) {
+								$scope.submit_test();
+							}
+							else if ($scope.sec_parent_details.length > $scope.show_current_parent_index + 1) {
+								$scope.section_timer_flag = true;
+								$scope.show_subsection($scope.show_current_parent_index + 1);
+								$scope.section_timer_flag = false;
+								parentSecTimeClock($scope.sec_parent_details[$scope.show_current_parent_index].sec_time);
+							}
+						}
+					}
+				}
+				updateDisplayTime(available_parent_sec_time);
+			}, 1000);
+		}
+
 		function sec_time_clock (getTime) {
 			$scope.test_start_clock_time = currentTimeInSeconds();
 			let total_sec_time = getTime;
@@ -328,7 +354,7 @@
 						$scope.section_timer_flag = true;
 					}
 					$scope.test_start_clock_time = currentTimeInSeconds();
-					if (!$scope.test_data.sec_timing || $scope.test_mode) {
+					if ((!$scope.test_data.sec_timing || $scope.test_mode) && !$scope.sec_parent_details.length) {
 						let total_test_time = $scope.test_data['test_time'];
 						$scope.interval_count = $interval(function() {
 							let test_time = total_test_time - (currentTimeInSeconds() - $scope.test_start_clock_time);
@@ -351,6 +377,11 @@
 						else {
 							test_time = $scope.show_questions.sec_time;
 						}
+						if ($scope.sec_parent_details.length) {
+							test_time = $scope.sec_parent_details[$scope.show_current_parent_index].sec_time
+							parentSecTimeClock(test_time);
+						}
+						else {
 						sec_time_clock(test_time);
 						background_timer();
 					}
@@ -365,15 +396,16 @@
 							$http.get($scope.allImagesData[i][j]);
 						}
 					}
-					autoBackupDataToLocalStorage()
+					autoBackupDataToLocalStorage();
 				}
-		        jQuery(document).ready(function($) {
-			  		$('.Select_report').select2({
-			    		placeholder: "Select your problem",
-			    		dropdownParent: $("#mobQS_ReportQuesModal")
-					});
-			  	});
-        	},
+        	}
+			jQuery(document).ready(function($) {
+				  $('.Select_report').select2({
+					placeholder: "Select your problem",
+					dropdownParent: $("#mobQS_ReportQuesModal")
+				});
+			  });
+			},
             function(error) {
                 console.log("Something went wrong! Please try again later!");
             });
@@ -421,6 +453,7 @@
 					$scope.test_data['test_time'] = json_data[0]['test_time'];
 					$scope.original_test_time = json_data[0]['test_time'];
 					$scope.test_data['sec_details'] = json_data[0]['sec_details'];
+					$scope.test_data['sec_parent_details'] = 'sec_parent_details' in json_data[0] ? json_data[0]['sec_parent_details'] : [];
 					$scope.hasOptionalSection = json_data[0]['optional_sec'];
 					$scope.test_data['mn_non_comp'] = (json_data[0]['optional_sec'] && json_data[0]['mn_non_comp']) ? json_data[0]['mn_non_comp'] : 0;
 					$scope.test_data['mx_non_comp'] = (json_data[0]['optional_sec'] && json_data[0]['mx_non_comp']) ? json_data[0]['mx_non_comp'] : 0;
@@ -461,6 +494,18 @@
 					}
 					
 					$scope.sections = $scope.test_data['sec_details'];
+					$scope.sec_parent_details = $scope.test_data['sec_parent_details'];
+					$scope.sec_id_to_parent_index_mapping = {};
+					$scope.parent_index_to_sec_id_mapping = {};
+					if ($scope.sec_parent_details.length) {
+						$scope.show_current_parent_index = 0;
+						$scope.sec_parent_details.forEach(function (parent, parent_index) {
+							for (let i = 0; i < parent.sub_sec.length; i++) {
+								$scope.sec_id_to_parent_index_mapping[parent.sub_sec[i]] = parent_index;
+								$scope.parent_index_to_sec_id_mapping[parent_index] = parent.sub_sec;
+							}
+						});
+					}
 					$scope.test_time_default = $scope.min_converter($scope.test_data['test_time']); // For NaN Removal
 					for(var i = 0; i < json_data[2].length; i++) {
 						$scope.totalLang.push(enLangChange(json_data[2][i], true));
@@ -571,9 +616,20 @@
 			return (arg < 10) ? "0"+arg : arg;
 		} 
 	
+		$scope.show_subsection = function (parent_sec_index) {
+			$scope.show_current_parent_index = parent_sec_index;
+			let sec_id_of_section_to_show = $scope.parent_index_to_sec_id_mapping[$scope.show_current_parent_index][0];
+			$scope.sections.forEach(function (section_object, section_object_index) {
+				if (sec_id_of_section_to_show == section_object.sec_id) {
+					$scope.load_questions(section_object_index);
+				}
+			});
+		}
+
 		//loading questions
 		$scope.load_questions = function (arg) {
 			if ((!$scope.section_timer_flag && !$scope.show_questions.sec_time) || ($scope.section_timer_flag && $scope.show_questions.sec_time) || ($scope.section_timer_flag && !$scope.show_questions.sec_time)) {
+				$scope.show_current_parent_index = $scope.sec_id_to_parent_index_mapping[$scope.sections[arg].sec_id];
 				if(!$scope.cheatingAlertStatus) {
 					$scope.show_questions = $scope.sections[arg];
 					$scope.currentSecIndex = arg;
@@ -665,7 +721,8 @@
 						}
 					}
 					else {
-						if(!$scope.show_questions.sec_timing) {
+						let next_sec_id = $scope.sections[sec_index + 1].sec_id;
+						if ((!$scope.sec_parent_details.length && !$scope.show_questions.sec_timing) || ($scope.sec_parent_details.length && $scope.sec_id_to_parent_index_mapping[next_sec_id] == $scope.show_current_parent_index)) {
 							$scope.load_questions(sec_index+1);
 							$scope.change_counter('res');
 						}
@@ -1291,6 +1348,7 @@
 			}, 1000);
 		}
 
+		// Converts time in seconds to <minutes>:<seconds> and add preceding zeroes
 		var convert_to_timer = function(secTime) {
 			var hours = Math.floor(secTime/3600);
 			var min_left = Math.floor(secTime - (hours*3600));
@@ -1360,10 +1418,12 @@
 			return languageCode
 		}
 		
+		// Convert datetime object to seconds
 		function currentTimeInSeconds() {
 			return Date.now() / 1000;
 		}
-
+		
+		// Converts time in seconds to <hours>:<minutes>:<seconds> format
 		function updateDisplayTime(time_in_sec) {
 			if (time_in_sec < 0) return;
 			let hours = Math.floor(time_in_sec/3600);

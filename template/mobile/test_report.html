@@ -392,6 +392,7 @@
                                 <table class="table table-bordered table-grid section-table customScrollBar">
                                     <thead>
                                         <tr>
+                                            <th scope="col" ng-if="sec_parent_details.length" ng-bind="vernacularStaticTextContent['detail_section'][6]"></th>
                                             <th scope="col" ng-bind="vernacularStaticTextContent['detail_section'][1]"></th>
                                             <th scope="col" class="progressTr" ng-bind="vernacularStaticTextContent['detail_section'][2]"></th>
                                             <th scope="col" class="progressTr" ng-bind="vernacularStaticTextContent['detail_section'][3]"></th>
@@ -401,6 +402,9 @@
                                     </thead>
                                     <tbody>
                                         <tr ng-repeat="x in report_data.scorecard">
+                                            <!-- Part Name -->
+                                            <th scope="row" ng-if="sec_parent_details.length" ng-bind="sec_parent_details[sec_id_to_parent_index_mapping[x[7]]]['sec_name']"></th>
+                                            <!-- Section Name -->
                                             <th scope="row" ng-bind="x[0]"></th>
                                             <!-- Attempted -->
                                             <td>
@@ -525,189 +529,214 @@
                 <div style="width: 100%; margin-bottom: 10px;" class="btn btn-sm btn-secondary">
                     <a ng-click="toogle_div('open'); refresh_charts();"> <i class="fas fa-caret-left"></i> <span ng-bind="vernacularStaticTextContent['TS_breadcrumb_div'][2]"></span></a>
                 </div>
+            </div>
 
+            <ul ng-if="sec_parent_details.length" class="nav nav-tabs mob_pf_score_camparison_tabs" id="sol-tabs">
+                <li ng-init="part_count=0" ng-repeat="parent_sec in sec_parent_details track by $index" ng-click="get_sub_sec_details(part_count + $index)" ng-class="$index===show_current_parent_index?'active':''">
+                    <a ng-bind="parent_sec['sec_name']"></a>
+                </li>
+            </ul>
+            <div ng-class="sec_parent_details.length ? 'sub_section' : ''">
                 <ul class="nav nav-tabs mob_pf_score_camparison_tabs" id="sol-tabs">
-                    <li ng-repeat="z in report_data.scorecard" ng-click="get_sec_details($index)" ng-class="$index==current_sec?'active':''">
-                        <a ng-bind="z[0]"></a>
+                    <li ng-repeat="section in report_data.scorecard track by $index" ng-if="(!sec_parent_details.length || (sec_parent_details.length && sec_id_to_parent_index_mapping[section[7]] === show_current_parent_index))" ng-click="get_sec_details($index)" ng-class="$index==current_sec?'active':''">
+                        <a ng-bind="section[0]"></a>
                     </li>
                 </ul>
-            </div>
-
-
-            <div class="mob_pf_test_series_score mob_pf_solution" id="sol-body" ng-if="show_data.length==0">
-                <center>
-                    <h4 ng-bind="vernacularStaticTextContent['no_show'][2]"></h4>
-                </center>
-            </div>
-            <div class="mob_pf_test_series_score mob_pf_solution" ng-show="show_data.length>0">
-                <div class="mob_pf_ts_repo_heading">
-                    <div class="mob_pf_ts_repo_left_part">
-                        <h3 style="color: #36b9cc;" ng-bind="vernacularStaticTextContent['no_show'][1]"></h3>
-                    </div>
-
+                <div class="mob_pf_test_series_score mob_pf_solution" id="sol-body" ng-if="show_data.length==0">
+                    <center>
+                        <h4 ng-bind="vernacularStaticTextContent['no_show'][2]"></h4>
+                    </center>
                 </div>
-                <div class="tab-content">
-                    <div id="answer_view_physics" class="tab-pane fade in active">
-                        <div class="mob_pf_ques_analysis_tab" style="padding-right: 5px; padding-left: 5px;">
-                            <button class="mob_pf_ques_analysis_links" ng-repeat="x in show_data" ng-click="next_jump($index)" ng-class="current_index==$index?'active':''"><span
-										ng-bind="$index+1"></span>
-									<span ng-show="x[1]!=null"
-										ng-class="x[1]==1 ? 'mob_pf_ques_attempt_mark mob_pf_ques_attempt_green_mark' : 'mob_pf_ques_attempt_mark'"></span>
-								</button>
+                <div class="mob_pf_test_series_score mob_pf_solution" ng-show="show_data.length>0">
+                    <div class="mob_pf_ts_repo_heading">
+                        <div class="mob_pf_ts_repo_left_part">
+                            <h3 style="color: #36b9cc;" ng-bind="vernacularStaticTextContent['no_show'][1]"></h3>
                         </div>
-                        <div class="mob_pf_ques_analysis_content">
-                            <div class="mob_pf_Ts_ques_solution">
-                                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12" style="padding:0;">
-                                    <div class="row timer_section">
-                                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-xs-6" style="padding:0;">
-                                            <h3 ng-bind="vernacularStaticTextContent['no_show'][3]"> <span ng-bind="current_index+1"></span>:</h3>
-                                            <!-- report popup start -->
-                                            <div class="col-xs-12 col-sm-12 col-md-12 report_btn_style">
-                                                <div id="ReportQuesModal" class="modal ts_reportQModel confSubmitModel" ng-show="showReport" style="display: block;">
-                                                    <div class="modal-dialog marginConf">
-                                                        <div class="modal-content">
-                                                            <div class="modal-header">
-                                                                <button type="button" class="close" ng-click="showReport=false;reportType='';commentBox='';reportOn=false;">&times;</button>
-                                                            </div>
-                                                            <div class="modal-body">
-                                                                <div class="Ts_report_blog">
-                                                                    <form method="post" ng-submit="reportQuestion(current_index, reportType, commentBox)">
-                                                                        <div class="ts_select_reprt">
-                                                                            <select class="Select_report" ng-model="reportType" required="required">
-																					<option></option>
-																					<option value="1" ng-bind="vernacularStaticTextContent['report_popup'][0]">
-																					</option>
-																					<option value="2" ng-bind="vernacularStaticTextContent['report_popup'][1]">
-																					</option>
-																					<option value="3" ng-bind="vernacularStaticTextContent['report_popup'][2]">
-																						</option>
-																					<option value="4" ng-bind="vernacularStaticTextContent['report_popup'][3]">
-																					</option>
-																					<option value="5" ng-bind="vernacularStaticTextContent['report_popup'][4]">
-																					</option>
-																					<option value="6" ng-bind="vernacularStaticTextContent['report_popup'][5]"></option>
-																					<option value="7" ng-bind="vernacularStaticTextContent['report_popup'][6]">
-																					</option>
-																				</select>
-                                                                        </div>
-                                                                        <div class="form-group Ts_report_input">
-                                                                            <textarea ng-model="commentBox" class="form-control" rows="5" placeholder="Please write your report here..."></textarea>
-                                                                        </div>
-                                                                        <div class="report_submit">
-                                                                            <b ng-if="reportOn">
-																					<span class="text-success"
-																						ng-if="reportStatus"><i
-																							class="fa fa-check-circle-o"></i>
-																						<span ng-bind="vernacularStaticTextContent['report_popup'][7]"></span></span>
-
-																					<span class="text-danger"
-																						ng-if="!reportStatus"><i
-																							class="fa fa-times-circle-o"></i>
-																						<span
-																							ng-bind="errorMSG"></span></span>
-																				</b>
-                                                                            <button type="submit" ng-bind="vernacularStaticTextContent['report_popup'][8]">
-																					</button>
-                                                                        </div>
-                                                                    </form>
+                    </div>
+                    <div class="tab-content">
+                        <div id="answer_view_physics" class="tab-pane fade in active">
+                            <div class="mob_pf_ques_analysis_tab" style="padding-right: 5px; padding-left: 5px;">
+                                <button class="mob_pf_ques_analysis_links" ng-repeat="x in show_data" ng-click="next_jump($index)" ng-class="current_index==$index?'active':''">
+                                    <span ng-bind="$index+1"></span>
+                                    <span ng-show="x[1]!=null" ng-class="x[1]==1 ? 'mob_pf_ques_attempt_mark mob_pf_ques_attempt_green_mark' : 'mob_pf_ques_attempt_mark'"></span>
+                                </button>
+                            </div>
+                            <div class="mob_pf_ques_analysis_content">
+                                <div class="mob_pf_Ts_ques_solution">
+                                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12" style="padding:0;">
+                                        <div class="row timer_section">
+                                            <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-xs-6" style="padding:0;">
+                                                <h3 ng-bind="vernacularStaticTextContent['no_show'][3]">
+                                                    <span ng-bind="current_index+1"></span>:
+                                                </h3>
+                                                <!-- report popup start -->
+                                                <div class="col-xs-12 col-sm-12 col-md-12 report_btn_style">
+                                                    <div id="ReportQuesModal" class="modal ts_reportQModel confSubmitModel" ng-show="showReport" style="display: block;">
+                                                        <div class="modal-dialog marginConf">
+                                                            <div class="modal-content">
+                                                                <div class="modal-header">
+                                                                    <button type="button" class="close" ng-click="showReport=false;reportType='';commentBox='';reportOn=false;">&times;</button>
+                                                                </div>
+                                                                <div class="modal-body">
+                                                                    <div class="Ts_report_blog">
+                                                                        <form method="post" ng-submit="reportQuestion(current_index, reportType, commentBox)">
+                                                                            <div class="ts_select_reprt">
+                                                                                <select class="Select_report" ng-model="reportType" required="required">
+                                                                                    <option></option>
+                                                                                    <option value="1" ng-bind="vernacularStaticTextContent['report_popup'][0]"></option>
+                                                                                    <option value="2" ng-bind="vernacularStaticTextContent['report_popup'][1]"></option>
+                                                                                    <option value="3" ng-bind="vernacularStaticTextContent['report_popup'][2]"></option>
+                                                                                    <option value="4" ng-bind="vernacularStaticTextContent['report_popup'][3]"></option>
+                                                                                    <option value="5" ng-bind="vernacularStaticTextContent['report_popup'][4]"></option>
+                                                                                    <option value="6" ng-bind="vernacularStaticTextContent['report_popup'][5]"></option>
+                                                                                    <option value="7" ng-bind="vernacularStaticTextContent['report_popup'][6]"></option>
+                                                                                </select>
+                                                                            </div>
+                                                                            <div class="form-group Ts_report_input">
+                                                                                <textarea ng-model="commentBox" class="form-control" rows="5" placeholder="Please write your report here..."></textarea>
+                                                                            </div>
+                                                                            <div class="report_submit">
+                                                                                <b ng-if="reportOn">
+                                                                                    <span class="text-success" ng-if="reportStatus">
+                                                                                        <i class="fa fa-check-circle-o"></i>
+                                                                                        <span ng-bind="vernacularStaticTextContent['report_popup'][7]"></span>
+                                                                                    </span>
+                                                                                    <span class="text-danger" ng-if="!reportStatus">
+                                                                                        <i class="fa fa-times-circle-o"></i>
+                                                                                        <span ng-bind="errorMSG"></span>
+                                                                                    </span>
+                                                                                </b>
+                                                                                <button type="submit" ng-bind="vernacularStaticTextContent['report_popup'][8]"></button>
+                                                                            </div>
+                                                                        </form>
+                                                                    </div>
                                                                 </div>
                                                             </div>
                                                         </div>
                                                     </div>
                                                 </div>
+                                                <!-- report popup end -->
                                             </div>
-                                            <!-- report popup end -->
-                                        </div>
-                                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-xs-6 Ques_attemptTime">
-                                            <h4 ng-if="show_single_data[11]" class="TS_timerWatch"><span ng-if="show_single_data[1] != null"><i
-															class="fas fa-hourglass-half"></i> <span
-															ng-bind="convert_to_timer(show_single_data[11])"></span></span>
-                                            </h4>
-                                            <div ng-if="!hideReportButton" class="NwQsExplore_modal" ng-click="toggleFeedbackDiv(true)">
-                                                <span class="icon_nob_cirle">
-                                                    <img src="{{ static_url('images/report-Icon.png') }}" alt="report">
-                                                </span>
-                                            </div>
-                                            <div ng-if="root_user_data.level < 9" style="display: inline-block;">
-                                                <button class="btn btn-light btn-xs" type="button" ng-click="buildQuestionEditHistoryUrl()" ng-bind="vernacularStaticTextContent['no_show'][5]"></button>
+                                            <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-xs-6 Ques_attemptTime">
+                                                <h4 ng-if="show_single_data[11]" class="TS_timerWatch">
+                                                    <span ng-if="show_single_data[1] != null">
+                                                        <i class="fas fa-hourglass-half"></i>
+                                                        <span ng-bind="convert_to_timer(show_single_data[11])"></span>
+                                                    </span>
+                                                </h4>
+                                                <div ng-if="!hideReportButton" class="NwQsExplore_modal" ng-click="showReport=true">
+                                                    <span class="icon_nob_cirle">
+                                                        <img src="{{ static_url('images/report-Icon.png') }}" alt="report">
+                                                    </span>
+                                                </div>
+                                                <div ng-if="root_user_data.level < 9" style="display: inline-block;">
+                                                    <button class="btn btn-light btn-xs" type="button" ng-click="buildQuestionEditHistoryUrl()" ng-bind="vernacularStaticTextContent['no_show'][5]"></button>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
-                                </div>
-                                <div ng-if="show_single_data[8]">
-                                    <iframe iframe-set-dimensions-onload ng-src="{{! 'static/media/qdump/' + show_single_data[7] + '/' + show_single_data[8] }}" width="100%">
-											<p ng-bind="vernacularStaticTextContent['show_single_data'][0]"></p>
-										</iframe>
-                                </div>
-                                <div ng-if="show_single_data[14]">
-                                    <p ng-bind-html="toTrustedHTML(show_data_passages[show_single_data[14]][show_single_data[13]])">
+                                    <div ng-if="show_single_data[8]">
+                                        <iframe iframe-set-dimensions-onload ng-src="{{! 'static/media/qdump/' + show_single_data[7] + '/' + show_single_data[8] }}" width="100%">
+                                            <p ng-bind="vernacularStaticTextContent['show_single_data'][0]"></p>
+                                        </iframe>
+                                    </div>
+                                    <div ng-if="show_single_data[14]">
+                                        <p ng-bind-html="toTrustedHTML(show_data_passages[show_single_data[14]][show_single_data[13]])"></p>
+                                    </div>
+                                    <p>
+                                        <span class="question_class" ng-bind-html="toTrustedHTML(show_single_data[2])"></span>
                                     </p>
-                                </div>
-                                <p> <span class="question_class" ng-bind-html="toTrustedHTML(show_single_data[2])"></span></p>
-                                <ul class="mob_pf_Ts_solution_list" ng-if="show_single_data[10] == 1 || show_single_data[10] == 3">
-                                    <li ng-class="($index==show_single_data[4][0]) ? 'mob_pf_ts_right_ans' : ((show_single_data[1]==0) && ($index.toString()==show_single_data[5][0]) ? 'mob_pf_ts_wrong_ans' : '')" ng-repeat="y in show_single_data[3]">
-                                        <span class="mob_pf_solution_nob" ng-bind="'('+_toString($index)+')'"></span>&nbsp;<span class="mob_pf_TsSolution_Ans" ng-bind-html="toTrustedHTML(y)"></span>
-                                        <span class="mob_pf_solution_right_ans" ng-if="($index==show_single_data[4][0])" ng-bind="vernacularStaticTextContent['show_single_data'][1]"></span>
-                                        <span class="mob_pf_solution_wrong_ans" ng-if="(show_single_data[1]==0) && ($index.toString()==show_single_data[5][0])" ng-bind="vernacularStaticTextContent['show_single_data'][2]">
-												</span><span class="your_ans_tag" ng-if="$index==show_single_data[5][0]"><b ng-bind="vernacularStaticTextContent['show_single_data'][3]"></b></span></li>
-                                </ul>
-                                <ul class="mob_pf_Ts_solution_list" ng-if="show_single_data[10] == 2">
-                                    <li ng-class="check_right_wrong_ans_class($index, show_single_data[4], show_single_data[5])" ng-repeat="y in show_single_data[3] track by $index">
-                                        <span class="mob_pf_solution_nob" ng-bind="'('+_toString($index)+')'"></span>&nbsp;<span class="mob_pf_TsSolution_Ans" ng-bind-html="toTrustedHTML(y)"></span><span class="mob_pf_solution_right_ans" ng-if="check_right_wrong_ans_class($index, show_single_data[4], show_single_data[5])=='mob_pf_ts_right_ans'" ng-bind="vernacularStaticTextContent['show_single_data'][1]">
-												</span>
-                                        <span class="mob_pf_solution_wrong_ans" ng-if="check_right_wrong_ans_class($index, show_single_data[4], show_single_data[5])=='mob_pf_ts_wrong_ans'" ng-bind="vernacularStaticTextContent['show_single_data'][2]">
-												</span><span class="your_ans_tag" ng-if="show_single_data[5].indexOf($index.toString()) > -1"><b ng-bind="vernacularStaticTextContent['show_single_data'][3]">
-													</b></span></li>
-                                </ul>
-                                <ul class="mob_pf_Ts_solution_list" ng-if="show_single_data[10] == 4">
-                                    <li ng-if="show_single_data[5]" ng-class="show_single_data[1] == 1 ? 'mob_pf_ts_right_ans' : (show_single_data[1] == 0 ? 'mob_pf_ts_wrong_ans' : '')">
-                                        <span ng-bind="show_single_data[5][0]"></span>
-                                        <span class="mob_pf_solution_right_ans" ng-if="show_single_data[1] == 1" ng-bind="vernacularStaticTextContent['show_single_data'][1]"></span>
-                                        <span class="mob_pf_solution_wrong_ans" ng-if="show_single_data[1] == 0" ng-bind="vernacularStaticTextContent['show_single_data'][2]"></span>
-                                        <span class="your_ans_tag"><b ng-bind="vernacularStaticTextContent['show_single_data'][3]"></b></span>
-                                    </li>
-                                    <li ng-if="show_single_data[1] == 0 || !show_single_data[1]" class="mob_pf_ts_right_ans">
-                                        <span ng-if="show_single_data[4][0] != show_single_data[4][1]"><span ng-bind="vernacularStaticTextContent['show_single_data'][4]"></span> <span ng-bind="show_single_data[4][0]"></span> <span ng-bind="vernacularStaticTextContent['show_single_data'][5]"></span> <span ng-bind="show_single_data[4][1]"></span></span>
-                                        <span ng-if="show_single_data[4][0] == show_single_data[4][1]" ng-bind="show_single_data[4][0]"></span>
-                                        <span class="mob_pf_solution_right_ans" ng-bind="vernacularStaticTextContent['show_single_data'][1]"></span>
-                                        <span class="your_ans_tag" ng-if="show_single_data[4] == show_single_data[5]"><b ng-bind="vernacularStaticTextContent['show_single_data'][3]">
-													</b></span>
-                                    </li>
-                                </ul>
-                                <ul class="mob_pf_Ts_solution_list" ng-if="show_single_data[10] == 5">
-                                    <li ng-if="show_single_data[5]" ng-class="show_single_data[1] == 1 ? 'mob_pf_ts_right_ans' : (show_single_data[1] == 0 ? 'mob_pf_ts_wrong_ans' : '')">
-                                        <span ng-bind="show_single_data[5][0]"></span>
-                                        <span class="mob_pf_solution_right_ans" ng-if="show_single_data[1] == 1" ng-bind="vernacularStaticTextContent['show_single_data'][1]"></span>
-                                        <span class="mob_pf_solution_wrong_ans" ng-if="show_single_data[1] == 0" ng-bind="vernacularStaticTextContent['show_single_data'][2]"></span>
-                                        <span class="your_ans_tag"><b ng-bind="vernacularStaticTextContent['show_single_data'][3]"></b></span>
-                                    </li>
-                                    <li ng-if="show_single_data[1] == 0 || !show_single_data[1]" class="mob_pf_ts_right_ans">
-                                        <p><span ng-bind-html="toTrustedHTML(show_single_data[4][0])"></span></p>
-                                        <span class="mob_pf_solution_right_ans" ng-bind="vernacularStaticTextContent['show_single_data'][1]"></span>
-                                        <span class="your_ans_tag" ng-if="show_single_data[4] == show_single_data[5]"><b ng-bind="vernacularStaticTextContent['show_single_data'][2]">
-													</b></span>
-                                    </li>
-                                </ul>
-                                <div class="mob_pf_Ts_ques_explanation" ng-if="show_single_data[6]">
-                                    <h3 ng-bind="vernacularStaticTextContent['show_single_data'][6]"></h3>
-                                    <div ng-if="show_single_data[15]">
-                                        <p ng-bind-html="toTrustedHTML(show_data_sol_passage[show_single_data[15]][show_single_data[13]])">
+                                    <ul class="mob_pf_Ts_solution_list" ng-if="show_single_data[10] == 1 || show_single_data[10] == 3">
+                                        <li ng-class="($index==show_single_data[4][0]) ? 'mob_pf_ts_right_ans' : ((show_single_data[1]==0) && ($index.toString()==show_single_data[5][0]) ? 'mob_pf_ts_wrong_ans' : '')" ng-repeat="y in show_single_data[3]">
+                                            <span class="mob_pf_solution_nob" ng-bind="'('+_toString($index)+')'"></span>&nbsp;
+                                            <span class="mob_pf_TsSolution_Ans" ng-bind-html="toTrustedHTML(y)"></span>
+                                            <span class="mob_pf_solution_right_ans" ng-if="($index==show_single_data[4][0])" ng-bind="vernacularStaticTextContent['show_single_data'][1]"></span>
+                                            <span class="mob_pf_solution_wrong_ans" ng-if="(show_single_data[1]==0) && ($index.toString()==show_single_data[5][0])" ng-bind="vernacularStaticTextContent['show_single_data'][2]"></span>
+                                            <span class="your_ans_tag" ng-if="$index==show_single_data[5][0]">
+                                                <b ng-bind="vernacularStaticTextContent['show_single_data'][3]"></b>
+                                            </span>
+                                        </li>
+                                    </ul>
+                                    <ul class="mob_pf_Ts_solution_list" ng-if="show_single_data[10] == 2">
+                                        <li ng-class="check_right_wrong_ans_class($index, show_single_data[4], show_single_data[5])" ng-repeat="y in show_single_data[3] track by $index">
+                                            <span class="mob_pf_solution_nob" ng-bind="'('+_toString($index)+')'"></span>&nbsp;
+                                            <span class="mob_pf_TsSolution_Ans" ng-bind-html="toTrustedHTML(y)"></span>
+                                            <span class="mob_pf_solution_right_ans" ng-if="check_right_wrong_ans_class($index, show_single_data[4], show_single_data[5])=='mob_pf_ts_right_ans'" ng-bind="vernacularStaticTextContent['show_single_data'][1]"></span>
+                                            <span class="mob_pf_solution_wrong_ans" ng-if="check_right_wrong_ans_class($index, show_single_data[4], show_single_data[5])=='mob_pf_ts_wrong_ans'" ng-bind="vernacularStaticTextContent['show_single_data'][2]"></span>
+                                            <span class="your_ans_tag" ng-if="show_single_data[5].indexOf($index.toString()) > -1">
+                                                <b ng-bind="vernacularStaticTextContent['show_single_data'][3]"></b>
+                                            </span>
+                                        </li>
+                                    </ul>
+                                    <ul class="mob_pf_Ts_solution_list" ng-if="show_single_data[10] == 4">
+                                        <li ng-if="show_single_data[5]" ng-class="show_single_data[1] == 1 ? 'mob_pf_ts_right_ans' : (show_single_data[1] == 0 ? 'mob_pf_ts_wrong_ans' : '')">
+                                            <span ng-bind="show_single_data[5][0]"></span>
+                                            <span class="mob_pf_solution_right_ans" ng-if="show_single_data[1] == 1" ng-bind="vernacularStaticTextContent['show_single_data'][1]"></span>
+                                            <span class="mob_pf_solution_wrong_ans" ng-if="show_single_data[1] == 0" ng-bind="vernacularStaticTextContent['show_single_data'][2]"></span>
+                                            <span class="your_ans_tag">
+                                                <b ng-bind="vernacularStaticTextContent['show_single_data'][3]"></b>
+                                            </span>
+                                        </li>
+                                        <li ng-if="show_single_data[1] == 0 || !show_single_data[1]" class="mob_pf_ts_right_ans">
+                                            <span ng-if="show_single_data[4][0] != show_single_data[4][1]">
+                                                <span ng-bind="vernacularStaticTextContent['show_single_data'][4]"></span>
+                                                <span ng-bind="show_single_data[4][0]"></span>
+                                                <span ng-bind="vernacularStaticTextContent['show_single_data'][5]"></span>
+                                                <span ng-bind="show_single_data[4][1]"></span>
+                                            </span>
+                                            <span ng-if="show_single_data[4][0] == show_single_data[4][1]" ng-bind="show_single_data[4][0]"></span>
+                                            <span class="mob_pf_solution_right_ans" ng-bind="vernacularStaticTextContent['show_single_data'][1]"></span>
+                                            <span class="your_ans_tag" ng-if="show_single_data[4] == show_single_data[5]">
+                                                <b ng-bind="vernacularStaticTextContent['show_single_data'][3]"></b>
+                                            </span>
+                                        </li>
+                                    </ul>
+                                    <ul class="mob_pf_Ts_solution_list" ng-if="show_single_data[10] == 5">
+                                        <li ng-if="show_single_data[5]" ng-class="show_single_data[1] == 1 ? 'mob_pf_ts_right_ans' : (show_single_data[1] == 0 ? 'mob_pf_ts_wrong_ans' : '')">
+                                            <span ng-bind="show_single_data[5][0]"></span>
+                                            <span class="mob_pf_solution_right_ans" ng-if="show_single_data[1] == 1" ng-bind="vernacularStaticTextContent['show_single_data'][1]"></span>
+                                            <span class="mob_pf_solution_wrong_ans" ng-if="show_single_data[1] == 0" ng-bind="vernacularStaticTextContent['show_single_data'][2]"></span>
+                                            <span class="your_ans_tag">
+                                                <b ng-bind="vernacularStaticTextContent['show_single_data'][3]"></b>
+                                            </span>
+                                        </li>
+                                        <li ng-if="show_single_data[1] == 0 || !show_single_data[1]" class="mob_pf_ts_right_ans">
+                                            <p>
+                                                <span ng-bind-html="toTrustedHTML(show_single_data[4][0])"></span>
+                                            </p>
+                                            <span class="mob_pf_solution_right_ans" ng-bind="vernacularStaticTextContent['show_single_data'][1]"></span>
+                                            <span class="your_ans_tag" ng-if="show_single_data[4] == show_single_data[5]">
+                                                <b ng-bind="vernacularStaticTextContent['show_single_data'][2]"></b>
+                                            </span>
+                                        </li>
+                                    </ul>
+                                    <div class="mob_pf_Ts_ques_explanation" ng-if="show_single_data[6]">
+                                        <h3 ng-bind="vernacularStaticTextContent['show_single_data'][6]"></h3>
+                                        <div ng-if="show_single_data[15]">
+                                            <p ng-bind-html="toTrustedHTML(show_data_sol_passage[show_single_data[15]][show_single_data[13]])"></p>
+                                        </div>
+                                        <p>
+                                            <span class="question_exp" ng-bind-html="toTrustedHTML(show_single_data[6])"></span>
                                         </p>
                                     </div>
-                                    <p> <span class="question_exp" ng-bind-html="toTrustedHTML(show_single_data[6])"></span></p>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
-            <div class="mob_pf_Ts_ques_chnge_btn" ng-if="show_data.length>0">
-                <div class="mob_pf_ques_chnge_btn_prev" ng-style="{visibility:(current_index > 0 ? '' : 'hidden')}">
-                    <button type="button" class="btn btn-secondary mob_pf_ques_chnge_btn mob_pf_prev_bttn_ts" ng-click="next_jump(current_index - 1)"><i
-								class="fa fa-angle-left"></i>&nbsp;<span ng-bind="vernacularStaticTextContent['show_single_data'][7]"></span></button>
-                </div>
-                <div class="mob_pf_ques_chnge_btn_next" ng-if="current_index < show_data.length - 1">
-                    <button type="button" class="btn mob_pf_ques_chnge_btn mob_pf_next_bttn_ts" ng-click="next_jump(current_index + 1)"><span ng-bind="vernacularStaticTextContent['show_single_data'][8]"></span>&nbsp;<i class="fa fa-angle-right"></i></button>
+                <div class="mob_pf_Ts_ques_chnge_btn" ng-if="show_data.length>0">
+                    <div class="mob_pf_ques_chnge_btn_prev" ng-style="{visibility:(current_index > 0 ? '' : 'hidden')}">
+                        <button type="button" class="btn btn-secondary mob_pf_ques_chnge_btn mob_pf_prev_bttn_ts" ng-click="next_jump(current_index - 1)">
+                            <i class="fa fa-angle-left"></i>&nbsp;
+                            <span ng-bind="vernacularStaticTextContent['show_single_data'][7]"></span>
+                        </button>
+                    </div>
+                    <div class="mob_pf_ques_chnge_btn_next" ng-if="current_index < show_data.length - 1">
+                        <button type="button" class="btn mob_pf_ques_chnge_btn mob_pf_next_bttn_ts" ng-click="next_jump(current_index + 1)">
+                            <span ng-bind="vernacularStaticTextContent['show_single_data'][8]"></span>&nbsp;
+                            <i class="fa fa-angle-right"></i>
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>

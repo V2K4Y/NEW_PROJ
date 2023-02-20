@@ -156,12 +156,13 @@
                             <table class="table table-bordered MobQsIns_marks_table">
                                 <thead>
                                     <tr>
-                                        <th ng-repeat="head in all_lang_instructions.page_2.table_head[viewLangINS]" ng-bind="head" ng-if="[0,2,3,4,5,6].includes($index) || ($index == 1 && sec_parent_details.length) || ($index == 7 && test_data.sec_timing) || ($index == 8 && optionalCats.length > 0)"></th>
+                                        <th ng-repeat="head in all_lang_instructions.page_2.table_head[viewLangINS] track by $index" ng-bind="head" ng-if="[0,2,3,4,5,6].includes($index) || ($index == 1 && sec_parent_details.length) || ($index == 7 && test_data.sec_timing) || ($index == 8 && optionalCats.length > 0)"></th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr ng-repeat="sec in sections">
                                         <td ng-bind="$index+1"></td>
+                                        <td ng-bind="sec_parent_details[sec_id_to_parent_index_mapping[sec.sec_id]]['sec_name'][viewLangInt]" ng-if="sec_parent_details.length"></td>
                                         <td ng-bind="sec['sec_name'][viewLangInt]"></td>
                                         <td ng-if="sec['mx_que_attempt']" ng-bind="sec['mx_que_attempt']"></td>
                                         <td ng-if="!sec['mx_que_attempt']" ng-bind="sec['sec_questions'].length"></td>
@@ -303,23 +304,42 @@
 				</div>
 			</div>
         </nav>
-		<div class="MobN_Qs_exam_hedaer MobN_QsExamStart_top">
-			<div class="MobN_ExamName"><span ng-bind="test_name"></span> </div>
-            <div class="MobN_timer" style="text-align:right;" ng-if="!test_data.sec_timing || test_mode" ng-style="{width: custom_features.show_calculator ? '48%' : ''}">
+        <div class="MobN_Qs_exam_hedaer MobN_QsExamStart_top">
+            <div class="MobN_ExamName">
+                <span ng-bind="test_name"></span>
+            </div>
+            <div class="MobN_timer" style="text-align:right;" ng-if="!test_data.sec_parent_details.length && !test_data.sec_timing || test_mode" ng-style="{width: custom_features.show_calculator ? '48%' : ''}">
                 <span>{{!vernacularStaticTextContent['time']}} {{!display_time}}</span>
             </div>
-            <div class="MobN_timer" ng-if="test_data.sec_timing && !test_mode"><span>{{!vernacularStaticTextContent['section_time']}} {{!display_time}}</span> </div>
-            <div title="calculator" ng-show="custom_features.show_calculator" class="calculator_icon_div" id=""><i class="fa fa-calculator"></i></div>
-		</div>
+            <div class="MobN_timer" ng-if="!test_data.sec_parent_details.length && test_data.sec_timing && !test_mode">
+                <span>{{!vernacularStaticTextContent['section_time']}} {{!display_time}}</span>
+            </div>
+            <div class="MobN_timer" ng-if="test_data.sec_parent_details.length && !test_data.sec_timing">
+                <span>{{!vernacularStaticTextContent['feature_text'][14]}} {{!display_time}}</span>
+            </div>
+            <div title="calculator" ng-show="custom_features.show_calculator" class="calculator_icon_div" id="">
+                <i class="fa fa-calculator"></i>
+            </div>
+        </div>
 		<div class="MobQs_ins MobQs_part">
-			<div class="MobQsSet_paper">
+            
+            <div class="MobQsSet_paper" ng-if="sec_parent_details.length">
+                <select id="parent_section_dropdown">
+                    <option title="{{!parent['sec_name'][viewLangInt]}}" ng-selected="show_current_parent_index === (parent_count + $index)" ng-init="parent_count=0" ng-repeat="parent in sec_parent_details track by $index" ng-click="show_subsection(parent_count + $index)" ng-class="(show_current_parent_index === (parent_count + $index)) ? 'active':''" ng-disabled="parent.sec_time && !section_timer_flag && show_current_parent_index !== (parent_count + $index)" ng-value="{{!parent['sec_name'][viewLangInt]}}" ng-bind="parent['sec_name'][viewLangInt]"></option>
+                </select>
+            </div>
+
+            <div class="MobQsSet_paper">
 				<div class="MobQs_paper_1">
 					 <div class="dropdown">
-						<button class="btn btn-primary dropdown-toggle" type="button" data-toggle="dropdown">{{!show_questions.sec_name[viewLangInt]}}<span class="caret"></span></button>
+						<button class="btn btn-primary dropdown-toggle" type="button" data-toggle="dropdown">
+                            {{!show_questions.sec_name[viewLangInt]}}
+                            <span class="caret"></span>
+                        </button>
 						<ul class="dropdown-menu" style="width:100%">
-						    <li title="{{!sec['sec_name'][viewLangInt]}}" ng-init="sec_count=0" ng-repeat="sec in sections" ng-click="load_questions(sec_count+$index)" ng-class="(show_questions.sec_id==sec.sec_id)?'active':''" ng-disabled="test_data.sec_timing && !section_timer_flag && show_questions.sec_id!=sec.sec_id">
+						    <li title="{{!sec['sec_name'][viewLangInt]}}" ng-init="sec_count=0" ng-repeat="sec in sections track by $index" ng-click="load_questions(sec_count + $index)" ng-class="((sec_id_to_parent_index_mapping[show_questions.sec_id] === show_current_parent_index && show_questions.sec_id === sec.sec_id) || (show_questions.sec_id === sec.sec_id))?'active':''" ng-if="(!sec_parent_details.length || (sec_parent_details.length && sec_id_to_parent_index_mapping[sec.sec_id] === show_current_parent_index))" ng-disabled="test_data.sec_timing && !section_timer_flag && show_questions.sec_id !== sec.sec_id">
                                 <a>
-                                    <i ng-if="test_data.sec_timing && !section_timer_flag && show_questions.sec_id!=sec.sec_id" class="fa fa-lock"></i>
+                                    <i ng-if="test_data.sec_timing && !section_timer_flag && show_questions.sec_id !== sec.sec_id" class="fa fa-lock"></i>
                                     <span ng-bind="sec['sec_name'][viewLangInt]"></span>
                                 </a>
                             </li>

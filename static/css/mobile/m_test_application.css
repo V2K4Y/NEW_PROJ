@@ -457,6 +457,15 @@ body{
 	border-right: 6px solid transparent;
 	border-top: 7px solid #495271;
 }
+
+#parent_section_dropdown {
+	width: 95vw;
+	background: #fff;
+	padding: 6px 12px;
+	text-align: center;
+	border-radius: 4px;
+}
+
 .MobQs_pause {
 	display: block;
 	color: #495271;
