@@ -7090,6 +7090,7 @@ class ContentUnsubscribe(BaseHandler):
                         ON CONFLICT DO NOTHING;
                         '''
                     await connection.execute(q, self.eg_hosttable_prefix, 'ft_update_sitemap', '1')
+            await createMenuJson(self.settings['pool'], self.eg_hosttable_prefix)
             if parent_recursive_delete_happened:
                 # In general page is not reloaded when a delete button is triggered, so that user can delete in continuity.
                 # However, in some cases when parents also start getting deleted, then page reload gets triggered.
