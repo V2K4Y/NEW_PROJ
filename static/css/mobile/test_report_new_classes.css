@@ -4107,6 +4107,12 @@ details summary::-webkit-details-marker {
     padding-bottom: 0px;
 }
 
+.sub_section {
+    border: 1px solid #2ce5fe;
+    padding: 0 7px 7px 7px;
+    margin: -1px 0 10px 0;
+}
+
 #sol-body {
     margin-top: 0px !important;
 }

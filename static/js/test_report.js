@@ -176,7 +176,7 @@
             };
             // Hiding report button for clients
             let hide_report_portals = ['cevtest.com', 'passkarlo.com', 'elfacademia.com', 'solveinfinite.com', 'praxi.paramesthin.com']
-		    $scope.hideReportButton = hide_report_portals.includes(location.host) ? true : false;
+            $scope.hideReportButton = hide_report_portals.includes(location.host) ? true : false;
             $scope.hide_view_solution_section = location.host === 'skillio.online';
 
             $scope.load = function() {
@@ -215,29 +215,29 @@
                     if($(".NwQs_ExamName_scroll")[0].clientWidth < $(".NwQs_ExamName_scroll")[0].scrollWidth) {
                         $(".right-NwQs_paddle").css('display', 'block');
                     }
-					$('.right-NwQs_paddle').click(function(event) {
-						event.preventDefault();
-						$('.NwQs_ExamName_scroll').animate({scrollLeft: `+=${slideAmount}px`}, "slow");
-					});
+                    $('.right-NwQs_paddle').click(function(event) {
+                        event.preventDefault();
+                        $('.NwQs_ExamName_scroll').animate({scrollLeft: `+=${slideAmount}px`}, "slow");
+                    });
                     $('.left-NwQs_paddle').click(function(event) {
-						event.preventDefault();
-						$('.NwQs_ExamName_scroll').animate({scrollLeft: `-=${slideAmount}px`}, "slow");
-					});
-					$('.NwQs_ExamName_scroll').scroll(function() {
-						if ($('.NwQs_ExamName_scroll')[0].scrollLeft > 0) {
-							$('.left-NwQs_paddle').css('display', 'block');
-						}
-						else {
-							$('.left-NwQs_paddle').css('display', 'none');
-						}
+                        event.preventDefault();
+                        $('.NwQs_ExamName_scroll').animate({scrollLeft: `-=${slideAmount}px`}, "slow");
+                    });
+                    $('.NwQs_ExamName_scroll').scroll(function() {
+                        if ($('.NwQs_ExamName_scroll')[0].scrollLeft > 0) {
+                            $('.left-NwQs_paddle').css('display', 'block');
+                        }
+                        else {
+                            $('.left-NwQs_paddle').css('display', 'none');
+                        }
 
-						if ($('.NwQs_ExamName_scroll')[0].scrollWidth > $('.NwQs_ExamName_scroll')[0].scrollLeft + $('.NwQs_ExamName_scroll')[0].clientWidth) {
-							$('.right-NwQs_paddle').css('display', 'block');
-						}
-						else {
-							$('.right-NwQs_paddle').css('display', 'none');
-						}
-					});
+                        if ($('.NwQs_ExamName_scroll')[0].scrollWidth > $('.NwQs_ExamName_scroll')[0].scrollLeft + $('.NwQs_ExamName_scroll')[0].clientWidth) {
+                            $('.right-NwQs_paddle').css('display', 'block');
+                        }
+                        else {
+                            $('.right-NwQs_paddle').css('display', 'none');
+                        }
+                    });
                 }, 500);
             }
 
@@ -548,6 +548,18 @@
                     function(response) {
                         if (response.data.status) {
                             $scope.report_data = response.data.result.data;
+                            $scope.sec_parent_details = $scope.report_data['sec_parent_details'];
+                            $scope.sec_id_to_parent_index_mapping = {};
+                            $scope.parent_index_to_sec_id_mapping = {};
+                            if ($scope.sec_parent_details) {
+                                $scope.show_current_parent_index = 0;
+                                $scope.sec_parent_details.forEach(function (parent, parent_index) {
+                                    for (let i = 0; i < parent.sub_sec.length; i++) {
+                                        $scope.sec_id_to_parent_index_mapping[parent.sub_sec[i]] = parent_index;
+                                        $scope.parent_index_to_sec_id_mapping[parent_index] = parent.sub_sec;
+                                    }
+                                });
+                            }
                             $scope.global_ranking_enabled = "global_ranking_enabled" in $scope.report_data;
                             $rootScope.root_user_data = response.data.result.user;
                             for (var i = 0; i < $scope.report_data.scorecard.length; i++) {
@@ -1716,6 +1728,16 @@
 
             $scope.scJsonDcode = function(data) {
                 return data ? JSON.parse(data) : []
+            }
+
+            $scope.get_sub_sec_details = function (parent_section_index) {
+                $scope.show_current_parent_index = parent_section_index;
+                let section_id_to_show = $scope.parent_index_to_sec_id_mapping[$scope.show_current_parent_index][0];
+                $scope.report_data.scorecard.forEach(function (section_object, section_index) {
+                    if (section_object[7] === section_id_to_show) {
+                        $scope.get_sec_details(section_index);
+                    }
+                });
             }
 
             $scope.get_sec_details = function(index_id) {

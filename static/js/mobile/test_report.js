@@ -472,6 +472,18 @@
                     function(response) {
                         if (response.data.status) {
                             $scope.report_data = response.data.result.data;
+                            $scope.sec_parent_details = $scope.report_data['sec_parent_details'];
+                            $scope.sec_id_to_parent_index_mapping = {};
+                            $scope.parent_index_to_sec_id_mapping = {};
+                            if ($scope.sec_parent_details) {
+                                $scope.show_current_parent_index = 0;
+                                $scope.sec_parent_details.forEach(function (parent, parent_index) {
+                                    for (let i = 0; i < parent.sub_sec.length; i++) {
+                                        $scope.sec_id_to_parent_index_mapping[parent.sub_sec[i]] = parent_index;
+                                        $scope.parent_index_to_sec_id_mapping[parent_index] = parent.sub_sec;
+                                    }
+                                });
+                            }
                             $scope.global_ranking_enabled = "global_ranking_enabled" in $scope.report_data;
                             $rootScope.root_user_data = response.data.result.user;
                             for (var i = 0; i < $scope.report_data.scorecard.length; i++) {
@@ -1064,6 +1076,17 @@
                     }
                 );
             };
+
+            $scope.get_sub_sec_details = function (parent_section_index) {
+                $scope.show_current_parent_index = parent_section_index;
+                let section_id_to_show = $scope.parent_index_to_sec_id_mapping[$scope.show_current_parent_index][0];
+                $scope.report_data.scorecard.forEach(function (section_object, section_index) {
+                    if (section_object[7] === section_id_to_show) {
+                        $scope.get_sec_details(section_index);
+                    }
+                });
+            }
+
             $scope.get_sec_details = function(index_id) {
                 $scope.current_index = 0;
                 $scope.current_sec = index_id;
