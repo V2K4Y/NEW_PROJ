@@ -1149,7 +1149,7 @@ class AgentDashboard(BaseHandler):
                 self.write_api_response(1)
 
 
-class MySchool(BaseHandler):
+class Institute(BaseHandler):
     @authenticated
     async def get(self):
         action = self.get_argument("action", None)

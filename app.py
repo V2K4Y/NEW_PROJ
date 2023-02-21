@@ -51,7 +51,7 @@ class Application(tornado.web.Application):
             # route for agent dashboard
             (r"/agent_dashboard", handlers.common.AgentDashboard),
             (r"/book_query", handlers.common.BookQueryLandingPage),
-            (r"/my_school", handlers.common.MySchool),
+            (r"/institute", handlers.common.Institute),
 
             ##################
             # API : Ecatalog

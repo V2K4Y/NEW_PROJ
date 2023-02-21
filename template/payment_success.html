@@ -62,8 +62,8 @@
                 if (data && data.length > 14 && data[14] && data[14] !== 'None') {
                     // This implies that ERP was present in the URL and we should redirect the user to ERP dashboard.
                     // Currently there is no concern for mixed bundled package hence we can be sure about that.
-                    document.querySelector("a.TS_pay_success_link").innerHTML = "Goto my school dashboard";
-                    document.querySelector("a.TS_pay_success_link").setAttribute('href', "/my_school");
+                    document.querySelector("a.TS_pay_success_link").innerHTML = "Goto Institute dashboard";
+                    document.querySelector("a.TS_pay_success_link").setAttribute('href', "/institute");
                 }
             }
         }
