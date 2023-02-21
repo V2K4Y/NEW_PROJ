@@ -1,5 +1,6 @@
-.carousel-control-next-icon, .carousel-control-prev-icon {
-   display: none !important;
+.carousel-control-next-icon,
+.carousel-control-prev-icon {
+    display: none !important;
 }
 
 .carousel-indicators [data-bs-target] {
@@ -10,11 +11,11 @@
 
 .coaching_educators_heading {
     font-size: 1.2em;
-    color: #F0512C;
     font-weight: 600;
     text-align: center;
     padding-top: 0.5em;
     padding-bottom: 0.2em;
+    margin-bottom: 1%;
 }
 
 .coaching_educators_card_heading1 {
@@ -22,6 +23,7 @@
     color: #F0512C;
     font-weight: 600;
     text-align: center;
+    margin-bottom: 1%;
 }
 
 .coaching_educators_card_heading2 {
@@ -32,6 +34,7 @@
 }
 
 .educators_content_container {
+    margin-top: -1.9em;
     padding: 0 10% 10% 10%;
 }
 
@@ -44,4 +47,6 @@
 
 #educators {
     scroll-margin-top: 70px;
+    padding-bottom: 4%;
+    padding-top: 6.5%;
 }

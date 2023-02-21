@@ -416,6 +416,7 @@
                                 <table class="table table-bordered table-grid section-table customScrollBar">
                                     <thead>
                                         <tr>
+                                            <th scope="col" ng-if="sec_parent_details.length" ng-bind="vernacularStaticTextContent['detail_section'][6]"></th>
                                             <th scope="col" ng-bind="vernacularStaticTextContent['detail_section'][1]"></th>
                                             <th scope="col" class="progressTr" ng-bind="vernacularStaticTextContent['detail_section'][2]"></th>
                                             <th scope="col" class="progressTr" ng-bind="vernacularStaticTextContent['detail_section'][3]"></th>
@@ -425,6 +426,9 @@
                                     </thead>
                                     <tbody>
                                         <tr ng-repeat="x in report_data.scorecard">
+                                            <!-- Part Name -->
+                                            <th scope="row" ng-if="sec_parent_details.length" ng-bind="sec_parent_details[sec_id_to_parent_index_mapping[x[7]]]['sec_name']"></th>
+                                            <!-- Section Name -->
                                             <th scope="row" ng-bind="x[0]"></th>
                                             <!-- Attempted -->
                                             <td>
@@ -612,20 +616,48 @@
             <!-- NO SHOW -->
             <div class="row" ng-if="!show_one">
                 <div class="col col-md-12">
-                    <div class="NwQs_ExamTopic">
+                    <div class="NwQs_ExamTopic" ng-if="sec_parent_details.length">
                         <div class="NwQs_ExamNameTab">
-                            <span class="NwQs_sectionText" ng-bind="vernacularStaticTextContent['no_show'][0] + ' |'"></span>
+                            <span class="NwQs_sectionText" ng-bind="vernacularStaticTextContent['no_show'][7] + ' |'"></span>
                             <div class="NwQs_ExamName_scroll">
-                                <button class="NwQs_Exname" title="{{!z[0]}}" ng-repeat="z in report_data.scorecard" ng-click="get_sec_details($index)" ng-class="$index==current_sec?'active':''">
-                                    <span ng-bind="z[0]"></span>
+                                <button class="NwQs_Exname" title="{{!parent_sec['sec_name']}}" ng-init="part_count=0" ng-repeat="parent_sec in sec_parent_details track by $index" ng-click="get_sub_sec_details(part_count + $index)" ng-class="$index===show_current_parent_index?'active':''">
+                                    <span ng-bind="parent_sec['sec_name']"></span>
                                 </button>
                             </div>
                             <div class="NwQs_paddles">
                                 <div class="btn_NwQs_paddle_box left-NwQs_paddle">
-                                    <button class="NwQs_paddle"> <i class="fa fa-angle-left" aria-hidden="true"></i> </button>
+                                    <button class="NwQs_paddle">
+                                        <i class="fa fa-angle-left" aria-hidden="true"></i>
+                                    </button>
                                 </div>
                                 <div class="btn_NwQs_paddle_box right-NwQs_paddle">
-                                    <button class="NwQs_paddle"> <i class="fa fa-angle-right" aria-hidden="true"></i> </button>
+                                    <button class="NwQs_paddle">
+                                        <i class="fa fa-angle-right" aria-hidden="true"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="NwQs_ExamTopic">
+                        <div class="NwQs_ExamNameTab">
+                            <span class="NwQs_sectionText" ng-bind="vernacularStaticTextContent['no_show'][0] + ' |'"></span>
+                            <div class="NwQs_ExamName_scroll">
+                                <div ng-repeat="section in report_data.scorecard track by $index" ng-if="(!sec_parent_details.length || (sec_parent_details.length && sec_id_to_parent_index_mapping[section[7]] === show_current_parent_index))" class="visible-sm-inline visible-md-inline visible-lg-inline">
+                                    <button class="NwQs_Exname" title="{{!section[0]}}" ng-init="section_count=0" ng-click="get_sec_details(section_count + $index)" ng-class="($index==current_sec)?'active':''">
+                                        <span ng-bind="section[0]"></span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="NwQs_paddles">
+                                <div class="btn_NwQs_paddle_box left-NwQs_paddle">
+                                    <button class="NwQs_paddle">
+                                        <i class="fa fa-angle-left" aria-hidden="true"></i>
+                                    </button>
+                                </div>
+                                <div class="btn_NwQs_paddle_box right-NwQs_paddle">
+                                    <button class="NwQs_paddle">
+                                        <i class="fa fa-angle-right" aria-hidden="true"></i>
+                                    </button>
                                 </div>
                             </div>
                         </div>

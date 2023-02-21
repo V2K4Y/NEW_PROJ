@@ -54,6 +54,10 @@ function zoomJoinMeet() {
                 // Send signal to start recording, if it was enabled for the schedule
                 if (ZOOM_URL_DS.recording_enabled) {
                     if (ZOOM_URL_DS.recording_type === 1) {
+                        // Added to enable the zoom cloud recording feature. 
+                        ZoomMtg.record({
+                            record: true
+                        });
                         egScreenRecordingHandling()
                     } else {
                         egVideoRecordingHandling();
@@ -86,10 +90,12 @@ function egHostPingService(action) {
                 }
             }
         } else {
+            sendMeetingErrorToParentByPostMessage();
             alert(resp.msg);
         }
     }).fail(function () {
-        console.log("Server side error");
+        sendMeetingErrorToParentByPostMessage();
+        alert("Server side error");
     });
 }
 
@@ -108,9 +114,11 @@ function egHostMeetingAutoRenew() {
             }
             parent.postMessage(msg_parent, "*");
         } else {
+            sendMeetingErrorToParentByPostMessage();
             alert(resp.msg);
         }
     }).fail(function () {
+        sendMeetingErrorToParentByPostMessage();
         console.log("Server side error");
     });
 }
@@ -171,11 +179,13 @@ function egParticipantMeetingAutoRenewService() {
                     parent.postMessage(msg_parent, "*");
                 }
             } else {
+                sendMeetingErrorToParentByPostMessage();
                 // We have used "console.log" instead of "alert" because its very common that meeting id got changed and host will join after few seconds.
                 console.log(resp.msg);
                 setTimeout(getRenewedZoomMeetingCredentials, recheck_delay);
             }
         }).fail(function () {
+            sendMeetingErrorToParentByPostMessage();
             // We have used "console.log" instead of "alert" because for the sake of robustness (a server may have some seconds of downtime), and that is why its also coupled with calling itself again.
             console.log("Server side error");
             setTimeout(getRenewedZoomMeetingCredentials, recheck_delay);
@@ -193,9 +203,11 @@ function egParticipantMeetingAutoRenewService() {
             let difference_ms = meeting_end_date.getTime() - (new Date()).getTime();
             setTimeout(getRenewedZoomMeetingCredentials, difference_ms);
         } else {
+            sendMeetingErrorToParentByPostMessage();
             alert(resp.msg);
         }
     }).fail(function () {
+        sendMeetingErrorToParentByPostMessage();
         alert("Server side error");
     });
 }
@@ -261,4 +273,11 @@ function egScreenRecordingHandling() {
     setTimeout(() => {
         $(".sharing-performant-tooltip").hide();        // Added to hide "video disabled" warning popup after 5 seconds.
     }, 5000);
+}
+
+function sendMeetingErrorToParentByPostMessage() {
+    let msg_parent = {
+        'if_action': 'meeting_error'
+    };
+    parent.postMessage(msg_parent, "*");
 }

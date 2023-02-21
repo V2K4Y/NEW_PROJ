@@ -61,6 +61,8 @@
 		$scope.vernacularStaticTextContent = null;
 		$scope.paypal_script_loaded = false;
 		$scope.paypal_order_id = null;
+		$scope.ios_final_amount_delta = $scope.ios_final_amount_delta_before_coupon_discount = 0;
+		$scope.wl_name_brand = $('#wl_name_brand').val();
 		$scope.shippingDetails = {
 			name: "",
 			email: "",
@@ -126,6 +128,20 @@
 			$('body').on('paypal_script_ready', function (event) {
 				$scope.createPaypalButton();
 			});
+			// In case of iOS, we need to add event listener to listen to events coming from inapp purchase flow
+			if ($scope.cookie_for_iPhone !== null) {
+				window.addEventListener('message', function (e) {
+					// Send the same event back to ReactJS. Unfortunately we had to write things this way in order to get control back inside ReactJS from Javascript.
+					if (e.data.if_action === 'apple_pay_purchase_status') {
+						// Update parent about payment status
+						let msg_parent = {
+							'if_action': e.data.if_action,
+							'if_data': e.data.if_data
+						}
+						parent.postMessage(msg_parent, "*");
+					}
+				});
+			}
 		};
 		const urlParams = new URLSearchParams(window.location.search);
 		const exam_id = urlParams.get('id');
@@ -194,7 +210,7 @@
 			$http({method:'GET', url: url, headers:{'Content-Type':'application/json'}, params: query_parameters}).then(function(response) {
 				if (response.data.status) {
 					if($scope.is_v2_url) {
-						const { package_ts, book_details, package_pi, live_class_course_details, video_course_details, ebook_course_details, erpsf_package, payment_gateway_data } = response.data.result.data;
+						const { package_ts, book_details, package_pi, live_class_course_details, video_course_details, ebook_course_details, erpsf_package, payment_gateway_data, ios_final_amount_delta } = response.data.result.data;
 						$scope.package.ts_package = package_ts;
 						$scope.package.book_package = book_details;
 						$scope.package.pi_package = package_pi;
@@ -203,6 +219,10 @@
 						$scope.package.lcco_package = live_class_course_details;
 						$scope.package.erpsf_package = erpsf_package;
 						$scope.payment_gateway_data = payment_gateway_data;
+						// Update "$scope.ios_final_amount_delta" global variable in case we receive a value from API
+						if (ios_final_amount_delta) {
+							$scope.ios_final_amount_delta = ios_final_amount_delta;
+						}
 						let isPackAvailable = function(pack) {
 							if(pack === undefined || pack === '' || pack === null || pack.length === 0) {
 								return false;
@@ -250,7 +270,7 @@
 					}
 					if ($('#wl_client_id').val() == 1) $scope.get_product_category_details();
 					$rootScope.root_user_data = response.data.result.user;
-					$scope.totalPrice = $scope.getTotalPackPrice();
+					$scope.totalPrice = $scope.getTotalPackPrice() + $scope.ios_final_amount_delta;
 					let final_package_name_parts = [];	// In this variable, we store the all those package names which were selected by the user.
 					if($scope.package.ts_package !== null) {
 						final_package_name_parts.push($scope.package.ts_package[0]);
@@ -383,7 +403,12 @@
 					var data = response.data.result.data;
 					$scope.couponResponse.status = true;
 					$scope.couponResponse.discount = data.discount;
-					$scope.totalPrice = $scope.getTotalPackPrice() - parseFloat(($scope.couponResponse.discount).toFixed(2));
+					if (data.ios_final_amount_delta) {
+						// We are saving the original value in "ios_final_amount_delta_before_coupon_discount", so that if coupon is removed, we can restore back its value.
+						$scope.ios_final_amount_delta_before_coupon_discount = $scope.ios_final_amount_delta;
+						$scope.ios_final_amount_delta = data.ios_final_amount_delta;
+					} 
+					$scope.totalPrice = $scope.getTotalPackPrice() + $scope.ios_final_amount_delta - parseFloat(($scope.couponResponse.discount).toFixed(2));
 					$scope.couponID = $scope.couponResponse.id;
 					analyticsProductData['coupon'] = couponCode; // Adding coupon code on E-Commerce analytics data
 					analyticsProductData['price'] = $scope.totalPrice;
@@ -406,7 +431,8 @@
 				return;
 			}
 			$scope.couponResponse = {};
-			$scope.totalPrice = $scope.getTotalPackPrice();
+			$scope.ios_final_amount_delta = $scope.ios_final_amount_delta_before_coupon_discount;
+			$scope.totalPrice = $scope.getTotalPackPrice() + $scope.ios_final_amount_delta;
 			$scope.couponApplied = false;
 			$scope.coupon_code = null;
 			$scope.couponID = null;
@@ -650,16 +676,20 @@
 		};
 
 		$scope.createPaypalButton = function() {
-			paypal.Buttons({
-				style: {
-					layout: 'vertical',
-					shape:  'pill',
-					label:  'buynow',
-					height : 45
-				},
-				createOrder: paypalCreateOrder,
-				onApprove: paypalDoPayment
-			}).render('#paypal-button-container');
+			let allowed_payment_option = [paypal.FUNDING.CARD];   // Refer https://developer.paypal.com/sdk/js/reference/#link-funding for all payment option available
+			allowed_payment_option.forEach(function(fundingSource) {
+				paypal.Buttons({
+					style: {
+						layout: 'vertical',
+						shape:  'pill',
+						label:  'buynow',
+						height : 45
+					},
+					createOrder: paypalCreateOrder,
+					onApprove: paypalDoPayment,
+					fundingSource: fundingSource
+				}).render('#paypal-button-container');
+			});
 			$(`#paypl_modal`).modal({backdrop: 'static', keyboard: false});
 			$scope.paypal_order_id = $scope.paypal_order_id;
 		}
@@ -686,16 +716,21 @@
 			$http(req).then(function(response) {
 				$("#signupLoadingPayment").hide();
 				let payment_data = response.data;
-				if (payment_data.status && !$scope.paypal_script_loaded) {
-					let paypal_script = `https://www.paypal.com/sdk/js?client-id=${payment_data.result.data.client_id}&components=buttons&currency=${payment_data.result.data.currency_code}`;
-					let script = document.createElement('script');
-					script.setAttribute('src', paypal_script);
-					script.onload = () => { 
-						$('body').trigger('paypal_script_ready');
-						$scope.paypal_script_loaded = true;
+				if (payment_data.status){
+					if(!$scope.paypal_script_loaded) {
+						let paypal_script = `https://www.paypal.com/sdk/js?client-id=${payment_data.result.data.client_id}&components=buttons&currency=${payment_data.result.data.currency_code}`;
+						let script = document.createElement('script');
+						script.setAttribute('src', paypal_script);
+						script.onload = () => { 
+							$('body').trigger('paypal_script_ready');
+							$scope.paypal_script_loaded = true;
+							$scope.paypal_order_id = payment_data.result.data.orderId;
+						}
+						document.head.appendChild(script);
+					} else {
 						$scope.paypal_order_id = payment_data.result.data.orderId;
+						$scope.createPaypalButton();
 					}
-					document.head.appendChild(script);
 				} else {
 					console.log('Something went wrong! Please try again later!');
 				}
@@ -732,6 +767,47 @@
 			});
 		}
 
+		$scope.send_inapp_applepay = function() {
+			// Update iPhone that button has been clicked
+			let msg_parent = {
+				'if_action': 'apple_pay_button_clicked_step_1',
+			}
+			parent.postMessage(msg_parent, "*");
+			// Send API call to server to initiate the payment pre-process
+			payment_details = get_payment_details_argument();
+			payment_details['gateway_type'] = 'apple';
+			let req = {
+				method: 'POST',
+				url: '/payment',
+				data: payment_details,
+				headers: {'Content-Type': 'application/x-www-form-urlencoded'}
+			};
+			$http(req).then(function(response) {
+				if (response.data.status) {
+					// Update iPhone about the payment pre-process status in case of success
+					let msg_parent = {
+						'if_action': 'apple_pay_button_clicked_step_2',
+						'if_data': {
+							'product_iap_reporting_id': response.data.result.data.product_iap_reporting_id,
+							'txnid': response.data.result.data.txnid,
+							'amount': response.data.result.data.amount,
+						}
+					}
+					parent.postMessage(msg_parent, "*");
+				} else {
+					// In case of error send the error message
+					let msg_parent = {
+						'if_action': 'apple_pay_button_clicked_step_1_error',
+						'if_data': response.data.msg
+					}
+					parent.postMessage(msg_parent, "*");
+				}
+			},
+			function () {
+				console.log('Something went wrong! Please try again later!');
+			});
+		};
+	
 		$scope.razorpay_st1 = function () {
 			if($scope.package.ts_package !== null) {
 				triggerECommerceTracking('checkout', 'razor');
@@ -778,7 +854,7 @@
 							"ondismiss": function() {
 								//Showing header for iframe(cart page) in iPhone using postMessages
 								let msg_parent = {
-									'if_action': 'payment_modal_closed'
+									'if_action': 'razorpay_payment_modal_closed'
 								}
 								parent.postMessage(msg_parent, "*");
 							}
@@ -797,7 +873,7 @@
 					//Showing header for iframe(test report) in iPhone using postMessages
 					if($scope.cookie_for_iPhone !== null){
 						let msg_parent = {
-							'if_action': 'payment_modal_open'
+							'if_action': 'razorpay_payment_modal_open'
 						}
 						parent.postMessage(msg_parent, "*");
 					}

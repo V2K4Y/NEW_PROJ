@@ -45,11 +45,92 @@
 
 {% block main %}
 <div class="row">
+        <!-- Filter -->
+    <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
+            <div class="card" id="card_filters">
+                <div class="card-header text-center">
+                    <div class="pull-left-md">
+                        <i class="fa fa-align-justify"></i>
+                        <strong>Filters</strong>
+                    </div>
+                    <div class="pull-right-md">
+                        <div class="btn btn-secondary btn-sm margin-top-sm">
+                            <label for="no_money_transaction_checkbox" style="margin: 0;">
+                                <input type="checkbox" id="no_money_transaction_checkbox" style="vertical-align: middle" onclick="toggleTransactionOfNoMoney()">
+                                <span>Show &#8377;0 Transactions</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <form>
+                        <div class="row justify-content-center">
+                            <div class="col-sm-12 col-md-5">
+                                <div class="callout callout-info margin-tb">
+                                    <small class="text-muted">Filter By Date</small>
+                                    <div class="input-group">
+                                        <!-- Cursor for date_filter will not be visible by applying inline styling -->
+                                        <input class="form-control" id="date_filter" name="date_filter" autocomplete="off" onkeydown="return false" style="color: transparent; text-shadow: 0 0 0 #5c6873;">
+                                        <span class="cross pull-right mt-2 mb-1" onclick="clearDateFilter();">
+                                            <i class="cui-circle-x" style="font-size: 1.2em;"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-5">
+                                <div class="callout callout-info margin-tb">
+                                    <small class="text-muted">Client</small>
+                                    <div class="input-group">
+                                        <!-- Below holds the actual clientname -->
+                                        <input class="form-control dropdown-input" id="wl_client_name">
+                                        <!-- Below holds the ID that is hidden but will be used in API call -->
+                                        <input type="number" id="wl_client_id" style="display: none;">
+                                        <span class="cross pull-right mt-2 mb-1" onclick="clearClientName();">
+                                            <i class="cui-circle-x" style="font-size: 1.2em;"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <input type="submit" style="display: none;">
+                    </form>
+                    <div class="col-sm-12 col-md-12 text-center mt-3 mb-4">
+                        <button type="button" class="btn btn-brand btn-github btn-sm" id="applytBtn" onclick="applyFilters()">Apply</button>
+                        <button type="button" class="btn btn-brand btn-youtube btn-sm" id="resetBtn" onclick="resetFilters()">Reset</button>
+                    </div>
+                </div>
+                <div class="card-footer">
+                </div>
+            </div>
+    </div>
+    <!-- Filter End  -->
+
     <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12">
         <div class="card" style="opacity: 0;" id="card_transactions_graph">
             <div class="card-header">
                 <i class="fa fa-align-justify"></i>
                 <strong>Transactions Graph</strong>
+            </div>
+            <div class="card-body">
+                <!-- This construct allows for scrolling -->
+                <div class="canvasWrapper">
+                    <div class="canvasAreaWrapper">
+                        <canvas class="chartjs-render-monitor">
+                        </canvas>
+                    </div>
+                    <div class="no_data text-center" style="display: none;">
+                        <div><i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i></div>
+                        <div class="text-muted">No Activity</div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+            </div>
+        </div>
+        <div class="card" style="opacity: 0; display: none;" id="card_product_category_graph">
+            <div class="card-header">
+                <i class="fa fa-align-justify"></i>
+                <strong>Product Category Graph</strong>
             </div>
             <div class="card-body">
                 <!-- This construct allows for scrolling -->
@@ -75,14 +156,6 @@
                 <div class="pull-left-md">
                     <i class="fa fa-align-justify"></i>
                     <strong>Transactions</strong>
-                </div>
-                <div class="pull-right-md">
-                    <div class="btn btn-secondary btn-sm margin-top-sm">
-                        <label for="no_money_transaction_checkbox" style="margin: 0;">
-                            <input type="checkbox" id="no_money_transaction_checkbox" style="vertical-align: middle" onclick="toggleTransactionOfNoMoney()">
-                            <span>Show &#8377;0 Transactions</span>
-                        </label>
-                    </div>
                 </div>
             </div>
             <div class="card-body">
@@ -114,38 +187,6 @@
                         </table>
                     </div>
                 </div>
-                <!-- Filters -->
-                <form>
-                    <div class="row justify-content-center">
-                        <div class="col-sm-12 col-md-5">
-                            <div class="callout callout-info margin-tb">
-                                <small class="text-muted">Filter By Date</small>
-                                <div class="input-group">
-                                    <!-- Cursor for date_filter will not be visible by applying inline styling -->
-                                    <input class="form-control" id="date_filter" name="date_filter" autocomplete="off" onkeydown="return false" style="color: transparent; text-shadow: 0 0 0 #5c6873;">
-                                    <span class="cross pull-right mt-2 mb-1" onclick="clearDateFilter();">
-                                        <i class="cui-circle-x" style="font-size: 1.2em;"></i>
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-sm-12 col-md-5">
-                            <div class="callout callout-info margin-tb">
-                                <small class="text-muted">Client</small>
-                                <div class="input-group">
-                                    <!-- Below holds the actual clientname -->
-                                    <input class="form-control dropdown-input" id="wl_client_name">
-                                    <!-- Below holds the ID that is hidden but will be used in API call -->
-                                    <input type="number" id="wl_client_id" style="display: none;">
-                                    <span class="cross pull-right mt-2 mb-1" onclick="clearClientName();">
-                                        <i class="cui-circle-x" style="font-size: 1.2em;"></i>
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <input type="submit" style="display: none;">
-                </form>
                 <!-- Table -->
                 <div id="table_data" class="mt-2">
                 </div>

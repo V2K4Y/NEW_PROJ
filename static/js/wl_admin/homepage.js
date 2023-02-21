@@ -54,7 +54,9 @@ function updateHomepageElements(days) {
         QC_BAR_CHART_DATASET = resp_data['user_passed_qc'];
         updateGlobalBarChartDataset(resp_data);
         updateGlobalPieChartDataset(resp_data, days);
-        updateGlobalLineChartDataset(resp_data['user_test_attempted']);
+        if (resp_data['user_test_attempted']) {
+            updateGlobalLineChartDataset(resp_data['user_test_attempted']);
+        }
         // Update all homepage elements
         drawSignupPaymentQCBarChart();                                                      // Bar-chart
         drawExamAnalyticsLineGraph('user_test_attempted');                                // Multi-line-chart
@@ -173,7 +175,7 @@ function drawExamAnalyticsLineGraph(card_id, show_trend_graph = false) {
         MULTI_LINE_CHART_INSTANCE.destroy();
     }
 
-    if(!MULTI_LINE_CHART_DS['data'][dataset_index].length) {
+    if(!MULTI_LINE_CHART_DS['data'] || (MULTI_LINE_CHART_DS['data'] && !MULTI_LINE_CHART_DS['data'][dataset_index].length)) {
         $(`#${card_id} .canvasAreaWrapper`).hide();
         $(`#${card_id} .chart-legend`).hide();
         $(`#${card_id} .no_data`).fadeIn(500);
@@ -346,6 +348,8 @@ function updateGlobalBarChartDataset(api_response) {
             if ($('#bar_chart_sort_param_dropdown option[value="qc"]').length === 0) $('#bar_chart_sort_param_dropdown').append(`<option value="qc">QC</option>`);
             // Chenge the card title if qc data is present to draw graph
             $('#singup_payment_qc_title').html('Signup vs Payment | QC Percentage');
+        } else {
+            $('#qc_note').remove();
         }
         let payment_distirbution_ds = {};
         let qc_distribution_ds = {};

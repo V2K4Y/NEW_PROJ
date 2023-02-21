@@ -43,7 +43,7 @@ def removeScriptTags( text ):
 def csvExtracter(csv_file_folder_path,positiveMarks, negativeMarks, idx,lang_supported, base_api_url, section_name):
 	section_ques = []
 	with open(csv_file_folder_path) as csvfile:
-		file_reader = csv.reader(csvfile, delimiter=',', quotechar='|')
+		file_reader = csv.reader(csvfile, delimiter=',', escapechar='\\', quotechar='"')
 		next(file_reader)
 		for row in file_reader:
 			question = removeScriptTags(row[0])
@@ -82,10 +82,10 @@ def csvExtracter(csv_file_folder_path,positiveMarks, negativeMarks, idx,lang_sup
 			}
 			
 			answer_arr = list()
-			if answer: 
+			if answer:
 				answer_arr = ['0'] * len(options) # it creates a list with "0" according to the options length
 				answer_index = int(answer) - 1
-				if answer_index < len(options)-1:
+				if answer_index < len(options):
 					answer_arr[int(answer) - 1] = '1'
 				else:
 					import_msg = "Invalid answer in question %s of section %s" % (qno, section_name[idx])

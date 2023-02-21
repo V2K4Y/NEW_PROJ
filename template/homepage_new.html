@@ -162,7 +162,24 @@
 					<span>To Activate Online PCMB Please Register & WhatsApp Your Registered E-mail & Mobile To 9015786464. Activation Gives You Full Access To Online PCMB For All Test Free Of Cost.</span>
 				</div>
 				{% end %}
-				<div ng-if="!hideTstExploreText" class="tst_explore_text">
+				<div ng-if="kavala_app" class="tst_explore_text">
+					<div class="tst_banner_text_seprator">
+						<p>Test Series</p>
+					</div>
+					<div class="vertical_line"></div>
+					<div class="tst_banner_text_seprator">
+						<p>Notes</p>
+					</div>
+					<div class="vertical_line"></div>
+					<div class="tst_banner_text_seprator">
+						<p>Mentorship</p>
+					</div>
+					<div class="vertical_line"></div>
+					<div class="tst_banner_text_seprator1">
+						<p>Video Courses</p>
+					</div>
+				</div>
+				<div ng-if="!hideTstExploreText && !kavala_app" class="tst_explore_text">
 					<div class="tst_banner_text_seprator">
 						<p ng-bind='vernacularStaticTextContent["tst_explore_text"][0]'></p>
 					</div>
@@ -282,7 +299,8 @@
 			<div class="container">
 				<div class="row">
 					<div class="col-xs-12 col-sm-12 col-md-12">
-						<h2 class="Nhm_heading-1 Nhm_heading-2" ng-bind='vernacularStaticTextContent["block_2_heading_text"]'></h2>
+						<h2 class="Nhm_heading-1 Nhm_heading-2" ng-if="!clientWithCourse" ng-bind='vernacularStaticTextContent["block_2_heading_text"]'></h2>
+						<h2 class="Nhm_heading-1 Nhm_heading-2" ng-if="clientWithCourse" ng-bind='vernacularStaticTextContent["block_2_heading_text_1"]'></h2>
 					</div>
 					<div class="col-xs-12 col-sm-12 col-md-12">
 						<div class="Nhm-popularDiv" ng-repeat="popularExam in popularExamsData">

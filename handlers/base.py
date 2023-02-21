@@ -564,8 +564,9 @@ def techTeam(method):
             # Check access level for the logged in user
             # 1         - Shashwat
             # 901       - Kshitij
-            # 3912005   - Sandip
-            if self.current_user in [1, 901, 3912005]:
+            # 4246905   - Rajesh
+            # 4370791   - Shivam
+            if self.current_user in [1, 901, 4246905, 4370791]:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper
@@ -594,7 +595,8 @@ def techManager(method):
             # Check access level for the logged in user
             # 1         - Shashwat
             # 901       - Kshitij
-            if self.current_user in [1, 901]:
+            # 4246905   - Rajesh Kewat
+            if self.current_user in [1, 901, 4246905]:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper
@@ -625,6 +627,7 @@ def salesTeam(method):
             # 901       - Kshitij
             # 1955      - Vipul Mishra
             # 41385     - Anusar Srivastava
+            # 709975    - Mudassir Usman
             # 3067158   - Shweta Dwivedi
             # 3812513   - Anam Iqtidar
             # 4055536   - Sahil Awasthi
@@ -633,7 +636,7 @@ def salesTeam(method):
             # 4382851   - Varsha Singh
             # 4466826   - Ananya Shukla
             # 4467345   - Sankalp Dwivedi
-            if self.current_user in [1, 120, 901, 1955, 41385, 3067158, 3812513, 4055536, 4130155, 4239327, 4382851, 4466826, 4467345]:
+            if self.current_user in [1, 120, 901, 1955, 41385, 709975, 3067158, 3812513, 4055536, 4130155, 4239327, 4382851, 4466826, 4467345]:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper

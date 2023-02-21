@@ -130,23 +130,25 @@ function generateAttendeeStudentsTableHtml(attendees_data) {
 }
 
 function deleteRecordedVideo(element, schedule_id){
-    let url = "/wl_admin/live_classes";
-    let request_ds = {
-        action: 'delete_recorded_class',
-        live_class_schedule_id: schedule_id
-    }
-    $.post(url, request_ds, function(response){
-        if (response.status){
-            element.parent().fadeOut("normal", function() {
-                this.remove();
-            });
-            generateAlert(true, response.msg)
-        } else {
-            generateAlert(false, response.msg)
+    if (confirm("Do you really want to delete this recording?")) {
+        let url = "/wl_admin/live_classes";
+        let request_ds = {
+            action: 'delete_recorded_class',
+            live_class_schedule_id: schedule_id
         }
-    }).fail(function () {
-        alert("Server side error");
-    })
+        $.post(url, request_ds, function(response){
+            if (response.status){
+                element.parent().fadeOut("normal", function() {
+                    this.remove();
+                });
+                alert(response.msg);
+            } else {
+                alert(response.msg);
+            }
+        }).fail(function () {
+            alert("Server side error");
+        })
+    }
 }
 
 
@@ -578,8 +580,8 @@ function calculateDurationOfCourse() {
     }
     let start_date_obj =  new Date(start_date);
     let end_date_obj = new Date(end_date);
-    if (start_date_obj >= end_date_obj) {
-        alert(`Please select end date of course later than ${start_date}`);
+    if (start_date_obj > end_date_obj) {
+        alert(`Please select end date of course equal or later than ${start_date}`);
         end_date = $('input[name=end_date]').val('');
         return false;
     }
@@ -1655,3 +1657,9 @@ $('#video_player_modal').on('hide.bs.modal', function (e) {
     $("#video_player_modal .modal-body").html("");
     $('#modal_existing_classes_in_selected_course').modal('show');
 })
+
+// Clearing form data after closing of "live classes schedule" modal
+$("#modal_existing_classes_in_selected_course").on("hidden.bs.modal", function(){
+    $('#card_live_classes form').trigger("reset");
+    $('#select_recording_type').css("display","none");
+});

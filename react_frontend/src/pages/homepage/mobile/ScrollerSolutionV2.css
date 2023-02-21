@@ -4,15 +4,24 @@
 }
 
 .mobile_banner_2 {
-    background-color: #fbf7f7;
+    background: linear-gradient(180deg, #F2F1F1 0%, #F6F6F6 100%);
+    position: relative;
 }
-          
+
+.circle {
+    position: absolute;
+    height: 372px;
+    width: 342px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: #FDDFDA;
+    filter: blur(150px);
+}
+
 .scroller_v2_app {
-    padding: var(--gutter) 3vw;
     display: grid;
     align-content: start;
     grid-gap: var(--gutter) 0;
-    margin-left: -5%;
     margin-bottom: 10%;
 }
 
@@ -32,18 +41,18 @@
 .hs_v2 {
     display: grid;
     overflow-x: auto;
-    grid-gap: calc(var(--gutter) / 0.5);
+    grid-gap: 1.8rem;
     grid-template-columns: 0;
     grid-template-rows: minmax(150px, 1fr);
     grid-auto-flow: column;
     grid-auto-columns: calc(80% - var(--gutter) * 1);
     scroll-snap-type: x mandatory;
-    padding-bottom: calc(.75 * var(--gutter));
     margin-bottom: calc(-.25 * var(--gutter));
-    margin-left: -3%;
+    padding-bottom: 10%;
 }
 
-.hs_v2:before, .hs_v2:after {
+.hs_v2:before,
+.hs_v2:after {
     content: '';
     width: 20%;
 }
@@ -53,17 +62,20 @@ ul {
     padding: 0;
 }
 
-.hs_v2>li, .item_v2 {
+.hs_v2>li,
+.item_v2 {
     scroll-snap-align: center;
-    padding: calc(var(--gutter) / 1 * 1.5);
+    padding-left: calc(var(--gutter) / 1 * 3.0);
+    padding-right: calc(var(--gutter) / 1 * 3.0);
+    padding-bottom: calc(var(--gutter) / 1 * .5);
     display: flex;
     flex-direction: column;
     justify-content: left;
     margin-top: 21%;
-    width: 100%;
+    width: 102%;
     background-color: #FFFFFF;
     border: 1px solid #FFFFFF;
-    border-radius: 10px;
+    border-radius: 25px;
     transform: matrix(1, 0.09, 0, 1, 0, 0);
 }
 
@@ -80,14 +92,17 @@ ul {
 
 .scroller_v2_text {
     font-weight: 400;
-    font-size: 4vw;
+    font-size: 5vw;
     color: #808080;
-    transform: matrix(1, -0.09, 0, 1, 0, 0);
+    transform: matrix(1, -0.07, 0, 1, 0, 0);
+    padding-right: 4%;
 }
 
 .image_container_v2 {
     width: 40%;
     margin-top: -20%;
+    margin-bottom: 10px;
+    transform: matrix(1, -0.080, 0, 1, 0, 0);
 }
 
 .scroller_img_v2 {
@@ -100,5 +115,6 @@ ul {
     color: #F0512C;
     font-weight: 600;
     text-align: center;
-    padding-top: 5%;
+    padding-top: 10%;
+    padding-bottom: 1.5%;
 }

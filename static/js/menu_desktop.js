@@ -130,8 +130,8 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
                 'searchexams': 'Search Exams',
                 'bitsat': '"e.g. BITSAT, Bank, MBA"',
                 'nrfound': 'No Result Found',
-                'login': 'Login',
-                'signup': 'Signup',
+                'login': 'Log In',
+                'signup': 'Sign Up',
                 'myprofile': 'My Profile',
                 'admin': 'Admin Panel',
                 'logout': 'Logout',
@@ -690,7 +690,7 @@ TestSeries.run(['$rootScope', '$timeout', function($rootScope, $timeout) {
             }
             let html = `
                 <li class="dropdown menu-large">
-                    <a class="dropdown-toggle exam-head ${custom_header_class}"data-toggle="dropdown">  ${['ekagratapathshala.co.in'].includes(window.location.host) ? 'Courses' : 'Exams' }
+                    <a class="dropdown-toggle exam-head ${custom_header_class}"data-toggle="dropdown">  ${['ekagratapathshala.co.in', 'finefityoga.com', 'portal.araqsa.com'].includes(window.location.host) ? 'Courses' : 'Exams' }
                         <span style="padding-left: 5px;">
                             <i class="fa fa-chevron-right fa-rotate-90" aria-hidden="true" style="font-size: 10px;"></i>
                         </span>

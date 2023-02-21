@@ -327,9 +327,9 @@ function initializePurchasableCouponGroupsDetails() {
                 }
             }
             // Either "exam_name" or "section_name" can be present, not both
-            if(cg['exam_names']) {
+            if(cg['exam_names'][0]) {
                 PURCHASABLE_COUPON_GROUP_DETAILS[cg['id']]['coverage'].push(cg['exam_names']);
-            } else if(cg['section_names']) {
+            } else if(cg['section_names'][0]) {
                 PURCHASABLE_COUPON_GROUP_DETAILS[cg['id']]['coverage'].push(cg['section_names']);
             }
         });
@@ -460,8 +460,10 @@ function razorpay_response(result) {
         'payment_id': result.razorpay_payment_id,
         'signature': result.razorpay_signature
     }
+    $("#signupLoadingPayment").show();
     $.post(url, formData).done(function(resp) {
         if(resp.status) {
+            $("#signupLoadingPayment").hide();
             successfullPaymentRedirect();
         } else {
             alert(resp.msg);

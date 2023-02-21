@@ -13,36 +13,35 @@ const DesktopTrustedByV2 = (props) => {
             image: images['trusted_by_v2_1.png'].default,
             txt_1: "3,000+",
             txt_2: props.text_1,
-            border_radius: "6px 0 0 6px",
-            border_color: "#ECECEC"
+            border_radius: "14px 0 0 14px",
+            border_color: "#C8CFDC #ECECEC #C8CFDC #C8CFDC"
         },
         {
             image: images['trusted_by_v2_2.png'].default,
             txt_1: props.text_3,
             txt_2: props.text_2,
             border_radius: "0",
-            border_color: "#ECECEC #ECECEC #ECECEC #FFFFFF"
+            border_color: "#C8CFDC #ECECEC"
         },
         {
             image: images['trusted_by_v2_3.png'].default,
-            txt_1: "20,000+",
-            txt_2: "Teachers",
+            txt_1: "15,000+",
+            txt_2: "Creators",
             border_radius: "0",
-            border_color: "#ECECEC #ECECEC #ECECEC #FFFFFF"
+            border_color: "#C8CFDC #ECECEC #C8CFDC"
         },
         {
             image: images['trusted_by_v2_4.png'].default,
-            txt_1: "4 Cr+",
-            txt_2: "Students",
-            border_radius: "0 6px 6px 0",
-            border_color: "#ECECEC #ECECEC #ECECEC #FFFFFF"
+            txt_1: "20,000+",
+            txt_2: "Educators",
+            border_radius: "0 14px 14px 0",
+            border_color: "#C8CFDC #C8CFDC #C8CFDC #ECECEC"
         },
     ]
     return (
-        <div className="row">
+        <div className="row" style={{ paddingBottom:'.8%' }}>
             <div className="col-12">
                 <div className="desktop_trusted_by_v2_heading">Trusted By</div>
-                <div className="desktop_trusted_by_v2_underline">.</div>
                 <div className='row desktop_trusted_by_v2_content_container'>
                     {/* below design can not have more than four columns in a row */}
                     {DESKTOP_TRUSTED_BY_V2_IMAGES.map((trusted_by_v2, i) => {

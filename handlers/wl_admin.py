@@ -12,15 +12,15 @@ from tornado.ioloop import IOLoop
 
 from settings import (broadcastUpdate, getDropboxAppsBasePaths, initializeWhiteLabelClientConfig,
                       privilegeClientL1L2L3L4Creation, replaceImage, getCurrentTime,
-                      replaceSupSub, saveFileUsingFileHandle, saveImageFileUsingFileHandle, deleteImageFileUsingIdFilename, generateType3Coupons,
-                      seo_transform, updateCouponPopupJSON, updateNewL3packageMap, getDeviceIdsUsingXDAHeaders,
+                      replaceSupSub, saveFileUsingFileHandle, saveImageFileUsingFileHandle, deleteImageFileUsingIdFilename,
+                      seo_transform, updateNewL3packageMap, getDeviceIdsUsingXDAHeaders,
                       updatePackInfo, sendMailNotification, lazyUpdateClientJSONFiles, getDateUnitUsingDaysgap, 
                       externalServices, sanitizePhoneNo, requestHandlerErrorLogging, getWhitelabelClientMediaLocation, getTopicTagIdsWhichMustHasPassage, getSmsTemplates, sendSMS,
                       getSupportedCustomFieldsInUserSignUp, createMenuJson)
 
 from .api import (L2Details, awaitPaymentSuccess, razorPayPrePayment, getStudentPackagePurchaseDetails,
                   genPaySuccessAttrs, verifyrazorPayPostPayment, zeroAmountPrePayment, getTestsReportDetailsWithCollegeAssoc, getTestIdsBetweenDateWithCollegeAssoc,
-                  fetchQuestionsByQuestionsTopicId)
+                  fetchQuestionsByQuestionsTopicId, awaitCouponGroupPaymentSuccess)
 from .base import BaseHandler, userLevel5, userLevel6, userLevel7, userLevel8, privdomainauthenticated, userAccessByRole, wlAdminAccess
 from .sso_utils import allotActivationKeyFunc, allotActivationKeyWithoutNetworkCall
 from .services.firebase_cloud_messaging import FCMManager
@@ -6521,10 +6521,11 @@ class HomePage(BaseHandler):
                 # Idea of this query is to get all the users who give test without purchasing package
                 q = "SELECT key_value, last_update_date::TEXT FROM eg_cached_data_per_portal WHERE origin_wl_id=$1 AND key_name=$2"
                 res = await connection.fetchrow(q, self.eg_hosttable_prefix, key_name)
-            response_ds['free_tests_attempted_distribution'] = {
-                'data': escape.json_decode(res['key_value']),
-                'last_update_date': res['last_update_date']
-            }
+            if res:
+                response_ds['free_tests_attempted_distribution'] = {
+                    'data': escape.json_decode(res['key_value']),
+                    'last_update_date': res['last_update_date']
+                }
 
         if action in ['user_test_attempted', 'all']:
             async with self.settings['pool'].acquire() as connection:
@@ -6532,10 +6533,11 @@ class HomePage(BaseHandler):
                 # Idea of this query is to get all the users who give test without purchasing package
                 q = "SELECT key_value, last_update_date::TEXT FROM eg_cached_data_per_portal WHERE origin_wl_id=$1 AND key_name=$2"
                 res = await connection.fetchrow(q, self.eg_hosttable_prefix, key_name)
-            response_ds['user_test_attempted'] = {
-                'data': escape.json_decode(res['key_value']),
-                'last_update_date': res['last_update_date']
-            } 
+            if res:    
+                response_ds['user_test_attempted'] = {
+                    'data': escape.json_decode(res['key_value']),
+                    'last_update_date': res['last_update_date']
+                } 
 
         self.write_api_response(response_ds)
 
@@ -7088,6 +7090,7 @@ class ContentUnsubscribe(BaseHandler):
                         ON CONFLICT DO NOTHING;
                         '''
                     await connection.execute(q, self.eg_hosttable_prefix, 'ft_update_sitemap', '1')
+            await createMenuJson(self.settings['pool'], self.eg_hosttable_prefix)
             if parent_recursive_delete_happened:
                 # In general page is not reloaded when a delete button is triggered, so that user can delete in continuity.
                 # However, in some cases when parents also start getting deleted, then page reload gets triggered.
@@ -8112,7 +8115,14 @@ class CouponsStatus(BaseHandler):
                 coupon_groups_price_data = escape.json_decode(await connection.fetchval(q, self.eg_hosttable_prefix))
                 coupon_groups_price_data = {int(key): value for key, value in coupon_groups_price_data.items()}     # Keys are expected to be integer ids
                 # Get the details of these coupon groups
-                q = "SELECT id, group_name, group_code, validity::INTEGER FROM eg_coupon_groups WHERE ID = ANY($1::int[]) AND purchasable=true ORDER BY group_code;"
+                q = '''
+                    SELECT CG.ID, CG.group_name, CG.validity::INTEGER, CG.group_code
+                    FROM eg_%s_exam_package_wl_client AS PWC
+                    INNER JOIN eg_coupongroup_package_map AS CGPM ON CGPM.package_id = PWC.ID
+                    INNER JOIN eg_coupon_groups AS CG ON CG.ID = CGPM.coupongroup_id
+                    WHERE CG.ID = ANY($1::INT[]) AND CG.purchasable = true
+                    GROUP BY CG.group_name, CG.ID, CG.group_code;
+                    ''' % (self.eg_hosttable_prefix)
                 result = await connection.fetch(q, coupon_groups_price_data.keys())
             data = [(dt['id'], dt['group_name'], dt['validity'], coupon_groups_price_data[dt['id']]) for dt in result ]
             self.write_api_response(data)
@@ -8143,7 +8153,7 @@ class CouponsStatus(BaseHandler):
                     INNER JOIN eg_examid_package_map_theoretical AS EPMT ON EPMT.package_id = CGPM.package_id
                     INNER JOIN eg_%s_exam_package_wl_client AS EPWC ON EPWC.ID = EPMT.package_id
                     LEFT JOIN eg_exams AS EE ON EE.ID = EPMT.exam_id
-                    INNER JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID
+                    LEFT JOIN eg_%s_exam_subscription AS EES ON EE.ID = EES.ID
                     LEFT JOIN eg_%s_section_subscription AS ESS ON ESS.ID = EPMT.section_id
                     LEFT JOIN eg_sections AS ES ON ES.ID = ESS.ID
                     WHERE CG.activation_code_only=true
@@ -8180,15 +8190,15 @@ class CouponsStatus(BaseHandler):
             txnid = 'EG_%s_%s' % (uuid4().hex, str(random.randint(0,10000)))                    # Local reference order id generated from random token
             if final_amount > 0:
                 # Use payment gateway
-                gateway_txnid = await razorPayPrePayment(self, txnid, "WL Admin Coupon Sale", final_amount, user, None)
+                gateway_txnid, msg = await razorPayPrePayment(self, txnid, "WL Admin Coupon Sale", final_amount, user, None)
                 if not gateway_txnid:
-                    return self.write_api_response("", False, "No gateway_txnid received")
+                    return self.write_api_response("", False, msg)
                 else:
                     # razorPayPrePayment() is responsible for writing the resposne. Hence you won't find it here
                     pass
             else:
                 # Payment gateways can be bypassed for zero amounts. Also zeroAmountPrePayment() is responsible for writing the resposne. Hence you won't find it here.
-                gateway_txnid = await zeroAmountPrePayment(self, txnid, final_amount)
+                gateway_txnid, msg = await zeroAmountPrePayment(self, txnid, final_amount)
                 gateway_type = '-'               # Over-writing gateway info for correctness (!! important !!)
 
             # Updating the temporary transaction data in eg_coupon_group_payment_temp_session for verification in post-payment-gateway phase
@@ -8247,41 +8257,6 @@ class CouponsStatus(BaseHandler):
                     return self.write_api_response(1)
                 else:
                     return self.write_api_response("", False, payment_response['msg'])
-
-
-async def awaitCouponGroupPaymentSuccess(self, gateway_txnid):
-    '''
-    Post success handler for coupon paymnet. Also responsible for alloting coupons via `generateType3Coupons()`
-    '''
-    async with self.settings['pool'].acquire() as connection:
-        async with connection.transaction():
-            q = "DELETE FROM eg_coupon_group_payment_temp_session WHERE gateway_txnid=$1 RETURNING *;"
-            temp_session = await connection.fetchrow(q, gateway_txnid)
-            self.settings['log'].info(" ## DB_CALL: Deleted the row for transaction id %s in table eg_payment_temp_session" % gateway_txnid)
-            if temp_session:
-                # Updaing eg_coupon_group_payments 
-                q = "INSERT INTO eg_coupon_group_payments(origin_wl_id, user_id, coupongroup_id, txnid, gateway_txnid, gateway_type, quantity, amount) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *;"
-                result = await connection.fetchrow(q, temp_session['origin_wl_id'], self.current_user, temp_session['coupongroup_id'], temp_session['txnid'], gateway_txnid, temp_session['gateway_type'], temp_session['quantity'], temp_session['amount'])
-                # Get the coupon group code to be used in coupon name
-                q = "SELECT group_code FROM eg_coupon_groups WHERE id=$1;"
-                group_code = await connection.fetchval(q, result['coupongroup_id'])
-                # Get batch_id which is length of table eg_coupons+1
-                q = "SELECT COUNT(1) FROM eg_%s_coupons" % self.eg_hosttable_prefix
-                coupon_table_length = await connection.fetchval(q)
-                batch_id = coupon_table_length + 1
-                # Allocate new coupons
-                date_created = await generateType3Coupons(connection, self.eg_hosttable_prefix, result['coupongroup_id'], group_code, result['quantity'], batch_id)
-            else:
-                raise Exception
-
-    # Send mail notification. This is outside the previous connection, as generated coupons won't be commited to table before connection close
-    ds_couponpurchase = {'user_id': self.current_user, 'date_created': date_created}
-    await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, "DASHBOARD_COUPONPURCHASE", "COMPANY_ADMIN", ds_couponpurchase)
-
-    # Update the coupon pop-up JSON
-    async with self.settings['pool'].acquire() as connection:
-        async with connection.transaction():
-            await updateCouponPopupJSON(connection, self.eg_hosttable_prefix)
 
 
 class ajaxAllotActivationKey(BaseHandler):
@@ -11197,6 +11172,15 @@ class LiveClasses(BaseHandler):
                 if check_default_course:
                     return self.write_api_response("", False, "You are not allowed to delete this course.")
 
+                q = '''
+                    SELECT COUNT(1) FROM eg_video_courses_dropbox_videos AS VCDV
+                    INNER JOIN eg_zoom_scheduled_live_classes AS SLC ON SLC.ID = VCDV.linked_live_class_schedule_id 
+                    WHERE SLC.course_id = $1 AND VCDV.origin_wl_id = $2;
+                    '''
+                live_class_video_used_in_video_course = await connection.fetchval(q, course_id, self.eg_hosttable_prefix)
+                if live_class_video_used_in_video_course:
+                    return self.write_api_response("", False, "This course cannot be deleted since its live class recorded videos are used in a video course.")
+
                 async with connection.transaction():
                     # Deleting reference of live class course if exist in payment temp session table.
                     q = "DELETE FROM eg_%s_payment_temp_session WHERE live_class_course_id = $1;" % self.eg_hosttable_prefix
@@ -11209,7 +11193,7 @@ class LiveClasses(BaseHandler):
                         WHERE SLC.ID = SCAD.zoom_schedule_id AND course_id = $1;
                         '''
                     await connection.fetch(q, course_id)
-
+                    
                     # Remove classes scheduled in a course.
                     q = "DELETE FROM eg_zoom_scheduled_live_classes WHERE course_id = $1;"
                     await connection.fetch(q, course_id)
@@ -11559,15 +11543,16 @@ class CustomizeWebPages(BaseHandler):
                 return self.write(res)
 
             elif sub_action == 'background_color':
-                target = self.get_argument('target')
+                meta_keys = ['custom_header_color_code', 'custom_footer_color_code']
                 async with self.settings['pool'].acquire() as connection:
                     q = '''
-                        SELECT meta_value 
-                        FROM eg_whitelabel_client_meta 
-                        WHERE client_id = $1 AND meta_key = 'custom_%s_color_code';
-                        ''' % target
-                    color_code = await connection.fetchval(q, self.eg_hosttable_prefix)
-                return self.write_api_response(color_code)
+                        SELECT meta_key, meta_value
+                        FROM eg_whitelabel_client_meta
+                        WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
+                        ''' 
+                    color_meta_data = await connection.fetch(q, self.eg_hosttable_prefix, meta_keys)
+                    response_ds = {_['meta_key'] : _['meta_value'] for _ in color_meta_data}
+                return self.write_api_response(response_ds)
 
             elif sub_action == 'homepage_black_strip':
                 # Single Handle for Homapage black strip
@@ -11957,17 +11942,19 @@ class CustomizeWebPages(BaseHandler):
 
             elif sub_action == 'background_color':
                 #getting data from frontend
-                target = self.get_argument('target')
-                color = self.get_body_argument('%s_background_color' % target)
+                color_list = [[self.eg_hosttable_prefix, 'custom_header_color_code', self.get_body_argument('header_background_color')]]
+                if self.eg_hosttable_prefix != 1:
+                    color_list.append([self.eg_hosttable_prefix, 'custom_footer_color_code', self.get_body_argument('footer_background_color')])
                 # Update DB
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
                         q = '''
                             INSERT INTO eg_whitelabel_client_meta(client_id, meta_key, meta_value)
-                            VALUES($1, $2 , $3)
-                            ON CONFLICT(client_id, meta_key) DO UPDATE SET meta_value = $3;
+                            VALUES($1, $2, $3)
+                            ON CONFLICT(client_id, meta_key) 
+                            DO UPDATE SET meta_value = $3;
                             '''
-                        await connection.execute(q, self.eg_hosttable_prefix, 'custom_%s_color_code' % target, color)
+                        await connection.executemany(q, color_list)
                 self.clear_cookie(name="client_meta", domain=self.eg_hosttable_meta['cookie_domain'], path="/")
                 await broadcastUpdate(self.settings['log'], self.eg_hosttable_prefix)
 

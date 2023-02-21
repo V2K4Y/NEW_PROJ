@@ -19,9 +19,14 @@ let SYSTEM_AUDIO_NODE = null;
 let MIC_AUDIO_NODE = null;
 let AUDIO_DESTINATION_NODE = null;
 let RECORDING_STOP_COUNTER = null;
+let UPLOAD_FAILURE_COUNTER = null;
+let CHUNKS = [];
 
 async function init() {
-    SCREEN_AWAKE = await navigator.wakeLock.request('screen');
+    // Here we check this condition because firefox is not supported the wakeLock 
+    if (!(navigator.userAgent.search("Firefox") > -1)) {
+        SCREEN_AWAKE = await navigator.wakeLock.request('screen');
+    }
     // Update the title of the page
     updatePageTitle();
 
@@ -71,7 +76,9 @@ async function init() {
                 // For a host, end mending is multi-step process
                 classExplicitlyEndedByUser(live_class_schedule_id).then(function (resp) {
                     if (resp.status) {
-                        SCREEN_AWAKE.release();
+                        if (SCREEN_AWAKE !== null) {
+                            SCREEN_AWAKE.release();
+                        }
                         // Stop EduGorilla recording service if it was running
                         if (EG_MEDIA_STREAMS.media_recorder !== null) {
                             egRecordingStop();
@@ -90,6 +97,25 @@ async function init() {
                 window.close();
             } else {
                 alert("Invalid role provided");
+            }
+        } else if (e.data.if_action == 'meeting_error') {
+            if (EG_MEDIA_STREAMS.media_recorder !== null) {
+                // Resuming the recording before stopping explicitly to cover the case in which user has not resumed recording after stopping it.
+                EG_MEDIA_STREAMS.media_recorder.resume();
+                // Stop the recording
+                EG_MEDIA_STREAMS.media_recorder.stop(function(e) {
+                    const blob = new Blob(CHUNKS, { type: "video/webm" });
+                    CHUNKS = [];
+                    if (EG_MEDIA_STREAMS.current_timestamp) {
+                        EG_MEDIA_STREAMS.recording_duration += parseInt((Date.now() - EG_MEDIA_STREAMS.current_timestamp)/1000);
+                    }
+                    let video_duration_seconds = EG_MEDIA_STREAMS.recording_duration;
+                    downloadVideoLocally(blob, video_duration_seconds);
+                });
+                // Stop the media streams
+                EG_MEDIA_STREAMS.media_stream.getTracks().forEach((track) => {
+                    track.stop();
+                }); 
             }
         } else if (e.data.if_action == 'stop_recording') {
             if (EG_MEDIA_STREAMS.media_stream !== null) {
@@ -218,6 +244,13 @@ async function egRecordingStart(recording_type) {
         video: { 
             width: track_settings.width, 
             height: track_settings.height
+        },
+        timeSlice: 10000,   // Timeslice prameter decides the interval at which blob chunks will be available to ondataavailable function.
+        // Concatenating intervals based blob chunks.
+        ondataavailable: function(data){
+            if (data.size > 0) {
+                CHUNKS.push(data);
+            }
         }
     };
     const media_recorder = new MultiStreamRecorder(streams_array, constraints);
@@ -230,11 +263,17 @@ function egRecordingStop() {
     // Resuming the recording before stopping explicitly to cover the case in which user has not resumed recording after stopping it.
     EG_MEDIA_STREAMS.media_recorder.resume();
     // Stop the recording
-    EG_MEDIA_STREAMS.media_recorder.stop(function(blob) {
+    EG_MEDIA_STREAMS.media_recorder.stop(function(e) {
+        const blob = new Blob(CHUNKS, { type: "video/webm" });
+        CHUNKS = [];
         if (EG_MEDIA_STREAMS.current_timestamp) {
             EG_MEDIA_STREAMS.recording_duration += parseInt((Date.now() - EG_MEDIA_STREAMS.current_timestamp)/1000);
         }
         let video_duration_seconds = EG_MEDIA_STREAMS.recording_duration;
+        // We are providing the feature to auto download the live class recorded video before uploading for the client 'thevyasa.com'.
+        if (window.location.hostname === 'thevyasa.com') {
+            downloadVideoLocally(blob, video_duration_seconds);
+        }
         uploadFileToDropBox(blob, video_duration_seconds, true);
     });
     // Stop the media streams
@@ -304,21 +343,18 @@ function uploadFileToDropBox(original_video_blob, video_duration_seconds, over_r
         // Align progress area in middle and make it visible
         verticalCenterElement("overall_file_upload_progress_area");
         $("#overall_file_upload_progress_area").fadeIn();
-        if (window.location.hostname === 'thevyasa.com' ) {
+        // We are providing the download button explicitly for the client 'thevyasa.com'
+        if (window.location.hostname === 'thevyasa.com') {
             $("#overall_file_upload_progress_area").append(`<button id="download_button" style="margin: 10px">Download</button>`)
             $("#download_button").click(function() {
-                let a = document.createElement('a');
-                let video_data_url = URL.createObjectURL(original_video_blob);
-                a.href = video_data_url;
-                a.download = `${Date.now()} - ${video_duration_seconds}.webm`;
-                document.body.appendChild(a);
-                a.click();
-                a.remove();    
+                downloadVideoLocally(original_video_blob, video_duration_seconds);
             });
-            $("#download_button").click();
+        // We are providing the feature to auto download the live class recorded video for clients other than 'thevyasa.com' only after two failed uploading attempts.
+        } else if (UPLOAD_FAILURE_COUNTER === 2) {
+            downloadVideoLocally(original_video_blob, video_duration_seconds);
         }
     }
-
+    
     // Initialize dropbox service. This code is taken from the official dropbox JS SDK documentation: https://github.com/dropbox/dropbox-sdk-js/blob/main/examples/javascript/upload/index.html
     let live_class_schedule_id = JSON.parse(atob(new URLSearchParams(window.location.search).get('digest')))['live_class_schedule_id'];
     // The naming convention used below has assumptions used in the back-end handlers present in wl_admin to derive information like duration from filename.
@@ -341,6 +377,7 @@ function uploadFileToDropBox(original_video_blob, video_duration_seconds, over_r
                 }
                 updateEgServerOfDropboxUploadSuccess(dropbox_file_path, response.result.id, live_class_schedule_id);
             }).catch(function (error) {
+                UPLOAD_FAILURE_COUNTER += 1;
                 alert("Error uploading file due to bad internet connection, click on OK to try again when the internet is connected");
                 uploadFileToDropBox(original_video_blob, video_duration_seconds, over_ride_ui_with_file_progress);
             });
@@ -387,6 +424,7 @@ function uploadFileToDropBox(original_video_blob, video_duration_seconds, over_r
         task.then(function (response) {
             updateEgServerOfDropboxUploadSuccess(dropbox_file_path, response.result.id, live_class_schedule_id);
         }).catch(function (error) {
+            UPLOAD_FAILURE_COUNTER += 1;
             alert("Error uploading file due to bad internet connection, click on OK to try again when the internet is connected");
             uploadFileToDropBox(original_video_blob, video_duration_seconds, over_ride_ui_with_file_progress);
         });
@@ -397,3 +435,13 @@ function uploadFileToDropBox(original_video_blob, video_duration_seconds, over_r
 function getIframeURLFromOriginal(url) {
     return url.replace("sub_action=host_live_class&", "sub_action=zoom_live_session_iframe&");
 }
+
+function downloadVideoLocally(blob,video_duration_seconds) {
+    // This function is added to download the recording locally.
+    let a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${Date.now()} - ${video_duration_seconds}.webm`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+} 

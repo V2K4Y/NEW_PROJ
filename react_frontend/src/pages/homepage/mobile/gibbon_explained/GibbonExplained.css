@@ -1,0 +1,16 @@
+.gibbon_explained {
+    background: linear-gradient(180deg, #EEEEEE 0%, #EFEEEE 100%);
+    padding-top: 5%;
+    padding-bottom: 10%;
+}
+
+.gibbon_explained_heading {
+    font-size: 5vw;
+    font-weight: 600;
+    text-align: center;
+    padding-top: 0.5em;
+    padding-bottom: 0.2em;
+    margin-bottom: 1%;
+    margin-left: 10%;
+    margin-right: 10%;
+}

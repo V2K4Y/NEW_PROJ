@@ -189,7 +189,7 @@ function generateTableHTML(filter_data, page_id = null, priviledge_client) {
                 amount_transferred = client_earning - gateway_routing_charge;
             }
             client_earning_html = `
-                <td>${CURRENCY_SYMBOL} ${amount_transferred}</td>`
+                <td>${CURRENCY_SYMBOL} ${amount_transferred.toFixed(2)}</td>`
         }
 
         if(da[11]) {
@@ -597,6 +597,7 @@ function getGateWayNameFromType(gateway_type) {
     if(gateway_type == 'razor') return 'RazorPay';
     if(gateway_type == 'paytm') return 'PayTM';
     if(gateway_type == 'payu')  return 'PayU';
+    if(gateway_type == 'apple')  return 'Apple';
     return gateway_type.charAt(0).toUpperCase() + gateway_type.slice(1);
 }
 

@@ -27,7 +27,17 @@ body{
 }
 
 .quiz_heading_padding{
-  padding:10px 25px;
+  padding-left: 2.5%;
+  padding-right: 2.5%;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+@media only screen and (max-width: 580px) {
+  .quiz_heading_padding{
+    padding-left: 2.2%;
+    padding-right: 2.2%;;
+  }
 }
 
 .lead_scroll.nostyle:link {
@@ -1265,7 +1275,6 @@ padding: 0 0 0 27px;
   max-width: 87%;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap !important;
 }
 .exam_course_test_paper_name h3, .tst_exam_topic_name_lft h3 {
   color: #616161;
@@ -1274,7 +1283,6 @@ padding: 0 0 0 27px;
 }
 .exam_course_test_paper_name h3 {
   font-size: 20px;
-  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   max-width: 98%;

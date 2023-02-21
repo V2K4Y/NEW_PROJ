@@ -1,34 +1,43 @@
 .card_container_v2 {
     border: none !important;
     text-align: center;
-    margin-top: 5%;
-    padding-right: 5%;
-    padding-left: 5%;
 }
 
 .card_img_v2 {
+    padding-left: 5%;
+    padding-right: 5%;
+    padding-bottom: 5%;
     margin-bottom: 5%;
+    margin-top: 2%;
+    opacity: 0.9;
+    filter: drop-shadow(0px 2px 25px rgba(240, 81, 44, 0.40));
 }
 
 .card_heading1_v2 {
-    font-size: 5.5vw;
+    font-size: 5vw;
     color: #F0512C;
     font-weight: bold;
-    margin-top: 7%;
+    padding-left: 5%;
+    padding-right: 5%;
+    margin-bottom: 2%;
+    margin-top: 6%;
 }
 
-.card_heading2_v2 {
+.card_sub_heading2_v2 {
+    word-wrap: break-word !important;
+    font-family: 'Poppins';
     font-style: normal;
     font-weight: 400;
-    font-size: 4.4vw;
+    font-size: 4.6vw;
     text-align: center;
     color: #000000;
-    margin-top: -3%;
+    padding-left: 6%;
+    padding-right: 6%;
 }
 
-.explained_cardsv2_heading{
+.explained_cardsv2_heading {
     font-size: 6vw;
-    color: #F0512C;
+    color: #020202;
     font-weight: 600;
     text-align: center;
 }

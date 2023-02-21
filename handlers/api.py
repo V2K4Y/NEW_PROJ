@@ -2,12 +2,12 @@ import os, sys, re, random, calendar, urllib, imghdr, traceback, math
 from base64 import b64encode, urlsafe_b64decode, urlsafe_b64encode, b64decode
 from collections import OrderedDict
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from dateutil import tz
 from os import getenv
 
 from hashlib import sha256, sha512
-import hmac
+import hmac, jwt
 from uuid import uuid4
 from Crypto.Cipher import AES
 from Crypto.PublicKey import RSA
@@ -21,7 +21,8 @@ from tornado.ioloop import IOLoop
 from tornado.web import authenticated
 
 from settings import (getCurrentTime, getFormattedXDAHeaders, genPaySuccessAttrs, sendMailNotification, seo_transform, getDeviceIdsUsingXDAHeaders, requestHandlerErrorLogging,
-                      userTestAccessEligibility, insertNewUserInDB, sanitizePhoneNo, getIPAddress, getWhitelabelClientMediaLocation, saveImageFileUsingFileHandle, sendSMS, checkTestAlreadySubmittedForDelayedShowResultClients, getCurrencyDetailsByCurrencyId)
+                      userTestAccessEligibility, insertNewUserInDB, sanitizePhoneNo, getIPAddress, getWhitelabelClientMediaLocation, saveImageFileUsingFileHandle, sendSMS,
+                      checkTestAlreadySubmittedForDelayedShowResultClients, getCurrencyDetailsByCurrencyId, getAppleTierClosestValue, updateCouponPopupJSON, generateType3Coupons)
 
 from .base import BaseHandler
 from oauth2client.service_account import ServiceAccountCredentials
@@ -215,8 +216,18 @@ async def L5Details(self, connection, L4_ids, package_bought):
 async def getTestsReportDetailsWithCollegeAssoc(pool, eg_hosttable_prefix, current_user, test_ids, datetime_from, datetime_to, report_download_assoc_with_college=None):
     join_user_meta_table_q = ""
     optional_q = ""
-    optional_q_args = list()
+    optional_q_args = []
     default_args_count = 3
+    special_meta_data = ""
+    special_meta_data_key = ""
+    custom_meta_keys_args = []
+    custom_meta_keys = []
+    if eg_hosttable_prefix == 256:
+        custom_meta_keys = ['state', 'pincode', 'branch', 'school_college_name']
+    if eg_hosttable_prefix == 1894:
+        custom_meta_keys = ['father_name', 'class_name']
+    if eg_hosttable_prefix == 558:
+        custom_meta_keys = ['school_college_name']
     async with pool.acquire() as connection:
         if report_download_assoc_with_college:
             if isinstance(report_download_assoc_with_college, str):
@@ -232,19 +243,26 @@ async def getTestsReportDetailsWithCollegeAssoc(pool, eg_hosttable_prefix, curre
                 optional_q = "AND EUM.meta_value = ANY($%s::TEXT[])" % (len(optional_q_args) + default_args_count + 1)
                 optional_q_args.append(report_download_assoc_with_college)
 
+        if custom_meta_keys:
+            special_meta_data = "LEFT JOIN eg_%s_usermeta AS CUM ON CUM.user_id = EU.ID AND CUM.meta_key = ANY($%s::TEXT[])" % (eg_hosttable_prefix, len(optional_q_args) + default_args_count + 1)
+            special_meta_data_key = ", json_agg(DISTINCT CASE WHEN CUM.meta_key IS NOT NULL THEN json_build_object(CUM.meta_key::TEXT, CUM.meta_value::TEXT)::TEXT ELSE NULL END) AS custom_meta"
+            custom_meta_keys_args.append(custom_meta_keys)
+
         q = '''
-            SELECT ER.user_id, ER.report_id, ER.marks_scored, ER.time_taken, EU.user_name, EU.user_email, EU.user_phone, L5.test_name, EUR.report_insight as report_insight, ER.test_id
+            SELECT ER.user_id, ER.report_id, ER.marks_scored, ER.time_taken, EU.user_name, EU.user_email, EU.user_phone, L5.test_name, EUR.report_insight as report_insight, ER.test_id %s
             FROM eg_%s_ranker AS ER
             INNER JOIN eg_%s_user_report AS EUR ON EUR.ID = ER.report_id
             INNER JOIN eg_%s_users AS EU on EU.ID = EUR.user_id
             INNER JOIN eg_tests AS L5 ON L5.ID = EUR.test_id
             %s
+            %s
             WHERE EUR.test_id = ANY($1::INT[]) AND EUR.date_submitted BETWEEN $2 AND $3 %s
+            GROUP BY ER.user_id, ER.report_id, ER.marks_scored, ER.time_taken, EU.user_name, EU.user_email, EU.user_phone, L5.test_name, EUR.report_insight, ER.test_id
             ORDER BY ER.marks_scored DESC, ER.date_submitted DESC;
-            ''' % (eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix, join_user_meta_table_q, optional_q)
-        db_result =  await connection.fetch(q, test_ids, datetime_from, datetime_to, *optional_q_args)
+            ''' % (special_meta_data_key, eg_hosttable_prefix, eg_hosttable_prefix, eg_hosttable_prefix, special_meta_data, join_user_meta_table_q, optional_q)
+        db_result =  await connection.fetch(q, test_ids, datetime_from, datetime_to, *optional_q_args, *custom_meta_keys_args)
 
-    report_details_ds = [[_['user_name'], _['user_email'], _['user_phone'], float(_['marks_scored']), int(_['time_taken']),  _['user_id'], _['report_id'], _['test_name'], _['report_insight'], _['test_id']] for _ in db_result]
+    report_details_ds = [[_['user_name'], _['user_email'], _['user_phone'], float(_['marks_scored']), int(_['time_taken']),  _['user_id'], _['report_id'], _['test_name'], _['report_insight'], _['test_id'], dict(_).get('custom_meta')] for _ in db_result]
 
     return report_details_ds
 
@@ -1403,7 +1421,7 @@ class TestReport(BaseHandler):
                 return self.write_api_response("", False, "Result will be announced by administrator.")
             # Get current report insight from eg_user_report
             q = '''
-                SELECT COALESCE(LL5.test_name, L5.test_name) AS test_name, UR.test_id, UR.report_insight, UR.marks_scored, UR.time_taken, UR.date_submitted, UR.test_rating::INTEGER, ETM.test_free
+                SELECT COALESCE(LL5.test_name, L5.test_name) AS test_name, UR.test_id, UR.report_insight, UR.marks_scored, UR.time_taken, UR.date_submitted, UR.test_rating::INTEGER, ETM.test_free, UR.default_language, L5.qdata
                 FROM eg_tests AS L5
                 LEFT JOIN eg_%s_test_subscription AS LL5 ON LL5.ID = L5.ID
                 INNER JOIN eg_%s_user_report AS UR ON UR.test_id = L5.ID
@@ -1470,6 +1488,15 @@ class TestReport(BaseHandler):
                 'strength': []
             },
         }
+
+        # If parent section exists then add an optional 'sec_parent_details' key with structure into the response DS
+        qdata = escape.json_decode(res_user_report['qdata'])
+        if 'sec_parent_details' in qdata:
+            sec_parent_details = qdata['sec_parent_details']
+            for parent_sec in sec_parent_details:
+                parent_sec['sec_name'] = parent_sec['sec_name'][str(res_user_report['default_language'])]
+            DS['sec_parent_details'] = sec_parent_details
+
         # Updating scorecard
         insight = escape.json_decode(res_user_report['report_insight'])
         # We need to sort using the section order index so that in report its ordered properly
@@ -4564,6 +4591,26 @@ async def getPackageDetails(self, version, L3_id):
             # Also in this case we don't do a length check because L0 packages exist for all and created whenever a new L0 is created
             db_result_ts_packages = list(filter(lambda db_row: db_row['pack_type'] != 'PT_3', db_result_ts_packages))
 
+    # If the device is iOS, we need to change the package price to one of the available iOS price tiers
+    # The reason we went with the design to apply slab matching at an individual product level and not just on the final amount is to optimize for cases when the user purchase happens with only 1 product in the cart, in which case user will pay without realizing final price is getting changed.
+    # This case was choosen for optimization, because it accounts for more than 80% of all transactions on portal.
+    if self.isMobile() == 'ios':
+        # Converting data into 'dict' type, as 'asyncpg.Record' is immutable
+        db_result_ts_packages = list(map(lambda row: dict(row), db_result_ts_packages))
+        db_result_pi_packages = list(map(lambda row: dict(row), db_result_pi_packages))
+        db_result_books = list(map(lambda row: dict(row), db_result_books))
+        db_result_video_courses = list(map(lambda row: dict(row), db_result_video_courses))
+        db_result_ebook_courses = list(map(lambda row: dict(row), db_result_ebook_courses))
+        db_result_live_class_courses = list(map(lambda row: dict(row), db_result_live_class_courses))
+        # Update as per the Apple's pricing slabs
+        for row in db_result_ts_packages:
+            row['pack_orig_price'] = getAppleTierClosestValue(row['pack_orig_price'])
+            row['pack_curr_price'] = getAppleTierClosestValue(row['pack_curr_price'])
+        for db_results_curr_product in [db_result_pi_packages, db_result_books, db_result_video_courses, db_result_ebook_courses, db_result_live_class_courses]:
+            for row in db_results_curr_product:
+                row['orig_price'] = getAppleTierClosestValue(row['orig_price'])
+                row['curr_price'] = getAppleTierClosestValue(row['curr_price'])
+
     # Below is a quick fix to make sure that for a given client no packages are shown.
     # TODO: Fix below convention by introducing a meta in "eg_whitelabel_client_meta". Bceauae this is a special case when
     # packages have to remain in local table so that coupons can be used but packages shouldn't be visible in Android & Website
@@ -4833,15 +4880,65 @@ class PackageDetailsAjax(BaseHandler):
                         '''
                     db_result_erpsf_details = await connection.fetchrow(q, self.eg_hosttable_prefix, erpsf_id)
 
+        # If the device is iOS, we need to change the package price to one of the available iOS price tiers
+        # The reason we went with the design to apply slab matching at an individual level and not just on the final amount is to optimize for cases when the user purchase happens with only 1 product in the cart, in which case user will pay without realizing final price is getting changed.
+        # This case was choosen for optimization, because it accounts for more than 80% of all transactions on portal.
+        ios_final_amount_delta = None
+        if self.isMobile() == 'ios':
+            final_amount = 0
+            # Converting data into 'dict' type, as 'asyncpg.Record' is immutable and update as per the Apple's pricing slabs.
+            # The logic to compare "ts_pack_id" with "[None, 0]" is kept to match with the convention done in this function some lines above.
+            if ts_pack_id not in [None, 0]:
+                db_result_package_ts = dict(db_result_package_ts)
+                db_result_package_ts['pack_orig_price'] = getAppleTierClosestValue(db_result_package_ts['pack_orig_price'])
+                db_result_package_ts['pack_curr_price'] = getAppleTierClosestValue(db_result_package_ts['pack_curr_price'])
+                final_amount += db_result_package_ts['pack_curr_price']
+            if version == '2':
+                if pi_pack_id:
+                    db_result_package_pi = dict(db_result_package_pi)
+                    db_result_package_pi['curr_price'] = getAppleTierClosestValue(db_result_package_pi['curr_price'])
+                    final_amount += db_result_package_pi['curr_price']
+                # Aggregating different product types into "db_result_curr_available_product_arrays" so that update operation can be done at ones
+                db_result_curr_available_product_arrays = []
+                if book_id:
+                    db_result_book_details = dict(db_result_book_details)
+                    db_result_curr_available_product_arrays.append(db_result_book_details)
+                if vdco_id:
+                    db_result_video_course_details = dict(db_result_video_course_details)
+                    db_result_curr_available_product_arrays.append(db_result_video_course_details)
+                if ebco_id:
+                    db_result_ebook_course_details = dict(db_result_ebook_course_details)
+                    db_result_curr_available_product_arrays.append(db_result_ebook_course_details)
+                if lcco_id:
+                    db_result_live_class_course_details = dict(db_result_live_class_course_details)
+                    db_result_curr_available_product_arrays.append(db_result_live_class_course_details)
+                if erpsf_id:
+                    db_result_erpsf_details = dict(db_result_erpsf_details)
+                    db_result_curr_available_product_arrays.append(db_result_erpsf_details)
+                for db_result_curr_product in db_result_curr_available_product_arrays:
+                    db_result_curr_product['orig_price'] = getAppleTierClosestValue(db_result_curr_product['orig_price'])
+                    db_result_curr_product['curr_price'] = getAppleTierClosestValue(db_result_curr_product['curr_price'])
+                    final_amount += db_result_curr_product['curr_price']
+            # Send extra value of apple roundoff
+            ios_final_amount_delta = getAppleTierClosestValue(final_amount) - final_amount
 
-        payment_gateway_status = dict()
-        payment_gateway_data = payment_gateway_data if payment_gateway_data else []
-        for (key,value) in payment_gateway_metas.items():
-            if value == 'paypal':
-                payment_gateway_status[value] = key in payment_gateway_data
-            else:
-                payment_gateway_status[value] = key not in payment_gateway_data
-        payment_gateway_status['payu'] = payu_active_status
+            # Disable all payment gateways for iOS as currently we are only allowing in-app purchase
+            payment_gateway_status = {
+                'razorpay': False,
+                'paytm': False,
+                'paypal': False,
+                'payu': False,
+                'apple': True
+            }
+        else:
+            payment_gateway_status = dict()
+            payment_gateway_data = payment_gateway_data if payment_gateway_data else []
+            for (key,value) in payment_gateway_metas.items():
+                if value == 'paypal':
+                    payment_gateway_status[value] = key in payment_gateway_data
+                else:
+                    payment_gateway_status[value] = key not in payment_gateway_data
+            payment_gateway_status['payu'] = payu_active_status
 
         if version == '1':
             response_ds = [db_result_package_ts['pack_name'], db_result_package_ts['description'], db_result_package_ts['pack_curr_price'], db_result_package_ts['pack_orig_price'], db_result_package_ts['validity'], ts_pack_id, payment_gateway_status, db_result_package_ts['package_active']]
@@ -4929,6 +5026,10 @@ class PackageDetailsAjax(BaseHandler):
 
             response_ds['final_package_name'] = ' + '.join(final_package_name_parts)
             response_ds['payment_gateway_data'] = payment_gateway_status
+            # If its the iOS device then we would need to round-off further as per Apple's tier.
+            # Hence sending the delta to frontend so that user can be informed for the same in UI.
+            if ios_final_amount_delta:
+                response_ds['ios_final_amount_delta'] = ios_final_amount_delta
 
         self.write_api_response(response_ds)
 
@@ -4937,7 +5038,7 @@ class PackageDetailsAjax(BaseHandler):
 # Activaties related to payment / coupon transactions
 
 # Coupon Discount Logic
-async def checkCouponDiscount(pool, log, eg_hosttable_prefix, coupon_code, current_user, ts_package_id = None, book_id = None, pi_package_id = None, lcco_id = None):
+async def checkCouponDiscount(pool, log, eg_hosttable_prefix, is_mobile, coupon_code, current_user, ts_package_id = None, book_id = None, pi_package_id = None, lcco_id = None):
     DS = {
         'id': None,
         'error': None,
@@ -5002,14 +5103,20 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, coupon_code, curre
                 if ts_package_id:
                     ts_price_q = "SELECT pack_curr_price::FLOAT FROM eg_%s_exam_package_wl_client WHERE ID = $1;" % eg_hosttable_prefix
                     ts_price = await connection.fetchval(ts_price_q, ts_package_id)
+                    if is_mobile == 'ios':
+                        ts_price = getAppleTierClosestValue(ts_price)
                     cart_value += ts_price
                 if book_id:
                     book_price_q = "SELECT curr_price::FLOAT FROM eg_book_details WHERE ID = $1;"
                     book_price = await connection.fetchval(book_price_q, book_id)
+                    if is_mobile == 'ios':
+                        book_price = getAppleTierClosestValue(book_price)
                     cart_value += book_price
                 if pi_package_id:
                     pi_price_q = "SELECT curr_price::FLOAT FROM eg_personal_interview_packages WHERE ID = $1;"
                     pi_price = await connection.fetchval(pi_price_q, pi_package_id)
+                    if is_mobile == 'ios':
+                        pi_price = getAppleTierClosestValue(pi_price)
                     cart_value += pi_price
 
             # Here we are checking for coupon type 7 which is applicable only on purchase of live class courses
@@ -5019,6 +5126,8 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, coupon_code, curre
                 if lcco_id:
                     live_class_course_price_q = "SELECT curr_price::FLOAT FROM eg_live_class_courses WHERE ID = $1;"
                     live_class_course_price = await connection.fetchval(live_class_course_price_q, lcco_id)
+                    if is_mobile == 'ios':
+                        live_class_course_price = getAppleTierClosestValue(live_class_course_price)
                     cart_value += live_class_course_price
                 else:
                     DS['error'] = "Coupon is not valid for this package"
@@ -5074,6 +5183,12 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, coupon_code, curre
     if DS['status']:
         DS['id'] = coupon['id']
         DS['discount'] = float(DS['discount'])
+
+    if is_mobile == 'ios':
+        # If its the iOS device then we would need to round-off further as per Apple's tier.
+        # Hence this delta amount would need to be sent so that the user can be informed for the same in UI.
+        final_amount = cart_value - DS['discount']
+        DS['ios_final_amount_delta'] =  getAppleTierClosestValue(final_amount) - final_amount
 
     return DS
 
@@ -5152,7 +5267,7 @@ class CouponApplyAjax(BaseHandler):
             coupon_code = await self.sanitize_input(data["coupon"])
             user_id = int(data['user_id']) if data.get('user_id') else self.current_user
             
-            response_ds = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, coupon_code, user_id, ts_package_id = int(pack_id))
+            response_ds = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, self.isMobile(), coupon_code, user_id, ts_package_id = int(pack_id))
             if response_ds['status']:
                 resp = {'id': response_ds['id'], 'discount': response_ds['discount']}
                 return self.write_api_response(resp)
@@ -5174,9 +5289,11 @@ class CouponApplyAjax(BaseHandler):
                 pi_package_id = int(pi_package_id)
             if lcco_id:
                 lcco_id = int(lcco_id)
-            response_ds = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, coupon_code, self.current_user, ts_package_id = ts_package_id, book_id = book_id, pi_package_id = pi_package_id, lcco_id = lcco_id)
+            response_ds = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, self.isMobile(), coupon_code, self.current_user, ts_package_id = ts_package_id, book_id = book_id, pi_package_id = pi_package_id, lcco_id = lcco_id)
             if response_ds['status']:
                 resp = {'id': response_ds['id'], 'discount': response_ds['discount']}
+                if self.isMobile() == 'ios':
+                    resp['ios_final_amount_delta'] = response_ds['ios_final_amount_delta']
                 return self.write_api_response(resp)
             else:
                 return self.write_api_response("", False, response_ds['error'])
@@ -5230,7 +5347,7 @@ class OfflineModePrePayment(BaseHandler):
         pack_id = int(pack_id)
         coupon_id, coupon_discount = None, 0
         if coupon_code:
-            DS = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, coupon_code, self.current_user, ts_package_id = pack_id)
+            DS = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, self.isMobile(), coupon_code, self.current_user, ts_package_id = pack_id)
             if DS['status']:
                 coupon_id = DS['id']
                 coupon_discount = DS['discount']
@@ -5353,10 +5470,10 @@ class PaymentHandler(BaseHandler):
                 return self.write_api_response("", False, "Shipping details passed but required package id not passed")
             extra_order_data["shipping_info"] = shipping_details
 
-        # Verify gateway_type: ['payu', 'razor', 'paytm', 'mobik', 'paypl', 'googl']
+        # Verify gateway_type: ['payu', 'razor', 'paytm', 'mobik', 'paypl', 'googl', 'apple', 'edwar']
         # There is one more possible value of this 'COD'
         # That has a separate pre payment class "OfflineModePrePayment" (as its flow didn't fit directly) instead of functions like "payUmoneyPrePayment" as called here.
-        if gateway_type not in ['payu', 'razor', 'paytm', 'mobik', 'paypl', 'googl', 'edwar']:
+        if gateway_type not in ['payu', 'razor', 'paytm', 'mobik', 'paypl', 'googl', 'apple', 'edwar']:
             return self.write_api_response("", False, "Invalid payment gateway")
 
         if allot_package_user_id:
@@ -5396,7 +5513,7 @@ class PaymentHandler(BaseHandler):
 
         # Validate coupon & discount if applicable (Currently coupons are only applicable on Testseries package)
         if coupon_code:
-            DS = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, coupon_code, allot_package_user_id, ts_package_id = ts_package_id, book_id = book_id, pi_package_id = pi_package_id, lcco_id = lcco_id)
+            DS = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, self.isMobile(), coupon_code, allot_package_user_id, ts_package_id = ts_package_id, book_id = book_id, pi_package_id = pi_package_id, lcco_id = lcco_id)
             if DS['status']:
                 coupon_id = DS['id']
                 coupon_discount = DS['discount']
@@ -5518,10 +5635,27 @@ class PaymentHandler(BaseHandler):
                         '''
                     affiliate_client_revenue_relationship = await connection.fetchrow(q, self.eg_hosttable_prefix)
 
+        # If the device is iOS, we need to change the package price to one of the available iOS price tiers
+        if self.isMobile() == 'ios':
+            # The reason we went with the design to apply slab matching at an individual product level and not just on the final amount is to optimize for cases when the user purchase happens with only 1 product in the cart, in which case user will pay without realizing final price is getting changed.
+            # This case was choosen for optimization, because it accounts for more than 80% of all transactions on portal.
+            amount_ts_package = getAppleTierClosestValue(amount_ts_package)
+            amount_pi_package = getAppleTierClosestValue(amount_pi_package)
+            amount_book       = getAppleTierClosestValue(amount_book)
+            amount_vdco       = getAppleTierClosestValue(amount_vdco)
+            amount_ebco       = getAppleTierClosestValue(amount_ebco)
+            amount_lcco       = getAppleTierClosestValue(amount_lcco)
+            amount_erpsf      = getAppleTierClosestValue(amount_erpsf)
+
         # Calculate final amount
         final_amount = max(0, amount_ts_package + amount_pi_package + amount_book + amount_vdco + amount_ebco + amount_lcco + amount_erpsf)
         final_amount -= coupon_discount
         final_package_name = ' + '.join(final_package_name_parts)
+
+        # Final amount also need Apple's price slab matching for iOS devices.
+        # This case will be relevant when user choose multiple products in cart or when discount gets applied.
+        if self.isMobile() == 'ios':
+            final_amount = getAppleTierClosestValue(final_amount)
 
         # Update 'extra_order_data' with current pricing information of the packages when necessary
         if extra_order_data is not None:
@@ -5610,29 +5744,31 @@ class PaymentHandler(BaseHandler):
         if final_amount > 0:
             # Use payment gateway for non-zero amounts
             if gateway_type == 'payu':
-                gateway_txnid = await payUmoneyPrePayment(self, txnid, final_package_name, final_amount, user)
+                gateway_txnid, msg = await payUmoneyPrePayment(self, txnid, final_package_name, final_amount, user)
             elif gateway_type == 'razor':
-                gateway_txnid = await razorPayPrePayment(self, txnid, final_package_name, final_amount, user, razor_pay_route_ds)
+                gateway_txnid, msg = await razorPayPrePayment(self, txnid, final_package_name, final_amount, user, razor_pay_route_ds)
             elif gateway_type == 'paytm':
-                gateway_txnid = await payTmPrePayment(self, txnid, final_package_name, final_amount, user, paytm_version)
+                gateway_txnid, msg = await payTmPrePayment(self, txnid, final_package_name, final_amount, user, paytm_version)
             elif gateway_type == 'mobik':
-                gateway_txnid = await mobikwikPrePayment(self, txnid, final_package_name, final_amount, user)
+                gateway_txnid, msg = await mobikwikPrePayment(self, txnid, final_package_name, final_amount, user)
             elif gateway_type == 'paypl':
-                gateway_txnid = await payPalPrePayment(self, txnid, final_package_name, final_amount, user)
+                gateway_txnid, msg = await payPalPrePayment(self, txnid, final_package_name, final_amount, user)
             elif gateway_type == 'edwar':
-                gateway_txnid = await edwaarPrePayment(self, txnid, final_package_name, final_amount, user)
+                gateway_txnid, msg = await edwaarPrePayment(self, txnid, final_package_name, final_amount, user)
                 if not gateway_txnid:
                     return
             elif gateway_type == 'googl':
                 if ts_package_id is not None:
                     # Currently in google playstore, only testseries products are listed.
                     # No gateway txn_id is received on payment initiation in googleInApp Purchases hence using txn_id same as of gateway_txnid
-                    gateway_txnid = await payGoogleInAppPrePayment(self, txnid, ts_package_id)
+                    gateway_txnid, msg = await payGoogleInAppPrePayment(self, txnid, ts_package_id)
+            elif gateway_type == 'apple':
+                gateway_txnid, msg = await appleInAppPrePayment(self, txnid, final_amount)
             if not gateway_txnid:
-                return self.write_api_response("", False, "No gateway_txnid received")
+                return self.write_api_response("", False, msg)
         else:
             # Payment gateways can be bypassed for zero amounts
-            gateway_txnid = await zeroAmountPrePayment(self, txnid, final_amount)
+            gateway_txnid, msg = await zeroAmountPrePayment(self, txnid, final_amount)
             gateway_type = '-'               # Over-writing gateway info for correctness (!! important !!)
 
         '''
@@ -5683,7 +5819,7 @@ async def zeroAmountPrePayment(self, txnid, final_amount):
     # Below URL structire makes local testing easy, otherwise it will render with "eg_hosttable_meta['fqdn']"
     data['surl'] = '/payment/gateways/zero_amount_bypass'
     self.write_api_response(data)
-    return txnid
+    return txnid, '' # Blank message is returned to follow the convention which is followed in other payment functions for returnig error message with "None" if there is any error.
 
 
 async def payUmoneyPrePayment(self, txnid, final_package_name, final_amount, user):
@@ -5727,7 +5863,7 @@ async def payUmoneyPrePayment(self, txnid, final_package_name, final_amount, use
     self.write_api_response(data)
 
     # TODO: This has to be updated with a secure gateway transaction ID obtained from Gateway
-    return txnid
+    return txnid, '' # Blank message is returned to follow the convention which is followed in other payment functions for returnig error message with "None" if there is any error.
 
 
 async def razorPayPrePayment(self, txnid, final_package_name, final_amount, user, razor_pay_route_ds):
@@ -5800,7 +5936,7 @@ async def razorPayPrePayment(self, txnid, final_package_name, final_amount, user
         if res:
             response_data = await res.json()
             if 'error' in response_data:
-                return None
+                return None, response_data['error']
             else:
                 data = {
                     'key': razorpay_api_key,
@@ -5819,7 +5955,7 @@ async def razorPayPrePayment(self, txnid, final_package_name, final_amount, user
                     }
                 }
                 self.write_api_response(data)
-                return response_data['id']
+                return response_data['id'], ''
 
 
 async def payTmPrePayment(self, txnid, final_package_name, final_amount, user, version):
@@ -5873,15 +6009,16 @@ async def payTmPrePayment(self, txnid, final_package_name, final_amount, user, v
     data['CHECKSUMHASH'] = checksum_hash
     data['paytm_gateway_url'] = os.getenv('PAYTM_GATEWAY_URL')
     self.write_api_response(data)
-    return txnid
+    return txnid, '' # Blank message is returned to follow the convention which is followed in other payment functions for returnig error message with "None" if there is any error.
 
 
 async def payPalPrePayment(self, txnid, final_package_name, final_amount, user):
     # Allow paypal for client 
     # 2         - testseries.careerbreeder.com
     # 1732      - vrcommercesolution.com
-    if self.eg_hosttable_prefix not in [2, 1732]:
-        return None
+    # 1952      - demo-site-052f8a.edugorilla.com
+    if self.eg_hosttable_prefix not in [2, 1732, 1952]:
+        return None, 'You are not registered with PayPal'
     PAYPAL_CLIENT = os.getenv('PAYPAL_CLIENT')
     PAYPAL_SECRET = os.getenv('PAYPAL_SECRET')
     currency_code = None
@@ -5902,7 +6039,7 @@ async def payPalPrePayment(self, txnid, final_package_name, final_amount, user):
             else:
                 currency_code = 'INR'
         else:
-            return None
+            return None, 'Credentials not found'
 
         q = "SELECT meta_value FROM eg_whitelabel_client_meta WHERE client_id=$1 AND meta_key = $2;"
         name_brand = await connection.fetchval(q, self.eg_hosttable_prefix, 'name_brand')
@@ -5918,7 +6055,7 @@ async def payPalPrePayment(self, txnid, final_package_name, final_amount, user):
     if auth.status == 200:
         auth_response = await auth.json()
         if 'error' in auth_response:
-            return None
+            return None, auth_response['error']
         headers = {
             'Authorization': 'Bearer %s' % auth_response['access_token'],
             'Content-Type': 'application/json',
@@ -5970,11 +6107,11 @@ async def payPalPrePayment(self, txnid, final_package_name, final_amount, user):
                 'orderId': order_response['id']
             }
             self.write_api_response(respons_ds)
-            return order_response['id']
+            return order_response['id'], ''
         else:
-                return None
+                return None, 'Unable to Order'
     else:
-        return None
+        return None, 'Wrong Credentials'
 
 
 async def edwaarPrePayment(self, txnid, final_package_name, final_amount, user):
@@ -5990,7 +6127,7 @@ async def edwaarPrePayment(self, txnid, final_package_name, final_amount, user):
         vle_id = await connection.fetchval(q, 'vle_id', self.current_user)
     vle_session = self.get_cookie('vle_session')
     if not vle_id or not vle_session:
-        return
+        return None, "Invalid vle details"
 
     # header
     headers = {
@@ -6020,8 +6157,9 @@ async def edwaarPrePayment(self, txnid, final_package_name, final_amount, user):
         if transaction_res:
             transaction_response = escape.json_decode(await transaction_res.text())
             if transaction_response.get('status') != 'Success':
-                self.write_api_response("", False, transaction_response.get('message'))
-                return False
+                message = transaction_response.get('message')
+                self.write_api_response("", False, message)
+                return False, message
 
         # STEP 2. Transaction Confirmation
         # generate hash string
@@ -6044,10 +6182,11 @@ async def edwaarPrePayment(self, txnid, final_package_name, final_amount, user):
                     'txnid' : txnid 
                 }
                 self.write_api_response(response_ds)
-                return transaction_confirmation_response_data['data']['txn_id']
+                return transaction_confirmation_response_data['data']['txn_id'], ''
             else:
-                self.write_api_response("", False, transaction_confirmation_response_data.get('message'))
-                return False
+                message = transaction_confirmation_response_data.get('message')
+                self.write_api_response("", False, message)
+                return False, message
 
 
 async def payGoogleInAppPrePayment(self, txnid, ts_package_id):
@@ -6060,7 +6199,169 @@ async def payGoogleInAppPrePayment(self, txnid, ts_package_id):
         self.write_api_response(response_ds)
     else:
         self.write_api_response("", False, "No relevant package found") # product_id is the id of in app purchase product
-    return txnid
+    return txnid, '' # Blank message is returned to follow the convention which is followed in other payment functions for returnig error message with "None" if there is any error.
+
+
+async def appleInAppPrePayment(self, txnid, final_price):
+    def getWebApiJWTToken(apple_appstore_admin_account_config):
+        # Have token with 5 minutes expiry
+        datetime_utc_current = datetime.utcnow().replace(tzinfo=timezone.utc)
+        datetime_utc_expiry = datetime_utc_current + timedelta(minutes=5)
+        # Create token and return
+        header = {
+            "kid": apple_appstore_admin_account_config['app_store_connect_api_key_id']
+        }
+        payload = {
+            "iss": apple_appstore_admin_account_config['issuer_id'],
+            "exp": int(datetime_utc_expiry.timestamp()),
+            "aud": "appstoreconnect-v1"
+        }
+        jwt_token = jwt.encode(payload, b64decode(apple_appstore_admin_account_config['app_store_connect_api_key_data']), algorithm='ES256', headers=header)
+        # Due to "JWT" library version change, we ensure byte check for safety
+        if isinstance(jwt_token, bytes):
+            jwt_token = jwt_token.decode('utf-8')
+        return jwt_token, '' # Blank message is returned to follow the convention which is followed in other payment functions for returnig error message with "None" if there is any error.
+
+    # Check if an apple product exist for the given price point
+    async with self.settings['pool'].acquire() as connection:
+        q = "SELECT product_iap_reporting_id FROM eg_apple_inapp_purchase_products WHERE origin_wl_id = $1 AND price = $2;"
+        product_iap_reporting_id = await connection.fetchval(q, self.eg_hosttable_prefix, final_price)
+
+    # In case there is no product with the given price point, we need to create a new product
+    if product_iap_reporting_id is None:
+        # Generate JWT token that will be used in API calls.
+        # We are using the global configuration saved in table "eg_general_configurations_data", as it will remain same until the account from which app gets published is not changed.
+        async with self.settings['pool'].acquire() as connection:
+            q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key='apple_appstore_admin_account_config';"
+            apple_appstore_admin_account_config = await connection.fetchval(q)
+            q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key='ft_ios_app_created';"
+            ios_app_id = await connection.fetchval(q, self.eg_hosttable_prefix)
+        if apple_appstore_admin_account_config is None or ios_app_id is None:
+            # Returning "None" would stop the payment from proceeding.
+            return None, 'Invalid account config.'
+        apple_appstore_admin_account_config = escape.json_decode(apple_appstore_admin_account_config)
+        jwt_token = await IOLoop.current().run_in_executor(None, getWebApiJWTToken, apple_appstore_admin_account_config)
+        # Generate the product on apple store
+        async with aiohttp.ClientSession() as session:
+            # We are using a try-except block in this because multiple network requests are getting chained leading to a higher probability of unknown error cases.
+            try:
+                req_headers = {
+                    'Authorization': 'Bearer %s' % jwt_token
+                }
+                # Create product
+                url = "https://api.appstoreconnect.apple.com/v2/inAppPurchases"
+                payload = {
+                    "data": {
+                        "type": "inAppPurchases",
+                        "attributes": {
+                                "name": "%s Package - %s" % (self.eg_hosttable_meta['name_brand'], final_price),
+                                "productId": uuid4().hex,
+                                "inAppPurchaseType": "CONSUMABLE"
+                            },
+                            "relationships": {
+                                "app": {
+                                    "data": {
+                                        "type": "apps",
+                                        "id": ios_app_id
+                                    }
+                                }
+                        }
+                    }
+                }
+                async with session.post(url, headers=req_headers, json=payload) as _:
+                    resp_inapp_data = (await _.json())['data']
+                # Get the price point's ID from tier code
+                price_tier_code = getAppleTierClosestValue(final_price, True)
+                url = "https://api.appstoreconnect.apple.com/v2/inAppPurchases/%s/pricePoints?filter[territory]=IND&filter[priceTier]=%s" % (resp_inapp_data['id'], price_tier_code)
+                async with session.get(url, headers=req_headers) as _:
+                    price_point_id = (await _.json())['data'][0]['id']
+                # Update the price of the created product using the "price_point_id"
+                url = "https://api.appstoreconnect.apple.com/v1/inAppPurchasePriceSchedules"
+                payload = {
+                    "data": {
+                        "type": "inAppPurchasePriceSchedules",
+                        "relationships": {
+                            "inAppPurchase": {
+                                "data": {
+                                    "type": "inAppPurchases",
+                                    "id": resp_inapp_data['id']
+                                }
+                            },
+                            "manualPrices": {
+                                "data": [
+                                    {
+                                        "type": "inAppPurchasePrices",
+                                        "id": str(final_price)
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    "included": [
+                        {
+                            "type": "inAppPurchasePrices",
+                            "id": str(final_price),
+                            "relationships": {
+                                "inAppPurchasePricePoint": {
+                                    "data": {
+                                        "type": "inAppPurchasePricePoints",
+                                        "id": price_point_id
+                                    }
+                                },
+                                "inAppPurchaseV2": {
+                                    "data": {
+                                        "type": "inAppPurchases",
+                                        "id": resp_inapp_data['id']
+                                    }
+                                }
+                            }
+                        }
+                    ]
+                }
+                async with session.post(url, headers=req_headers, json=payload) as _:
+                    pass
+                # Add localization to better communicate the idea of the package. Otherwise apple tends to reject the app.
+                url = "https://api.appstoreconnect.apple.com/v1/inAppPurchaseLocalizations"
+                payload = {
+                    "data": {
+                        "type": "inAppPurchaseLocalizations",
+                        "relationships": {
+                            "inAppPurchaseV2": {
+                                "data": {
+                                    "type": "inAppPurchases",
+                                    "id": resp_inapp_data['id']
+                                }
+                            }
+                        },
+                        "attributes": {
+                            "locale": "en-US",
+                            "name": "Package - %s" % final_price,
+                            "description": "Consumable package with limited validity."
+                        }
+                    }
+                }
+                async with session.post(url, headers=req_headers, json=payload) as _:
+                    pass
+            except:
+                # Log the error so that it can be debugged later and return "None" to prevent the payment from proceeding.
+                requestHandlerErrorLogging(self, sys.exc_info())
+                return None, 'Invalid product on store'
+        # Register the apple store created product in database so that it can be used in future.
+        async with self.settings['pool'].acquire() as connection:
+            q = '''
+                INSERT INTO eg_apple_inapp_purchase_products(origin_wl_id, product_iap_id, product_iap_reporting_id, product_iap_name, price)
+                VALUES($1, $2, $3, $4, $5);
+                '''
+            await connection.execute(q, self.eg_hosttable_prefix, resp_inapp_data['id'], resp_inapp_data['attributes']['productId'], resp_inapp_data['attributes']['name'], final_price)
+        # Update the variable to fit into normal flow
+        product_iap_reporting_id = resp_inapp_data['attributes']['productId']
+    response_ds = {
+        'product_iap_reporting_id': product_iap_reporting_id,
+        'txnid': txnid,
+        'amount': final_price
+    }
+    self.write_api_response(response_ds)
+    return txnid, ''
 
 
 async def mobikwikPrePayment(self, txnid, final_package_name, final_amount, user):
@@ -6083,7 +6384,7 @@ async def mobikwikPrePayment(self, txnid, final_package_name, final_amount, user
     data['checksum'] = checksum_hash
     data['mobikwik_gateway_url'] = os.getenv('MOBIKWIK_GATEWAY_URL')
     self.write_api_response(data)
-    return txnid
+    return txnid, '' # Blank message is returned to follow the convention which is followed in other payment functions for returnig error message with "None" if there is any error.
 
 
 class ZeroAmountPostPayment(BaseHandler):
@@ -6095,6 +6396,21 @@ class ZeroAmountPostPayment(BaseHandler):
             return await awaitPaymentSuccess(**genPaySuccessAttrs(self, gateway_txnid, amount))
         else:
             self.write_api_response("", False, status)
+
+
+class AppleInAppPostPayment(BaseHandler):
+    async def post(self):
+        gateway_txnid = await self.sanitize_input(self.get_body_argument('gateway_txnid'))
+        amount = float(await self.sanitize_input(self.get_body_argument('amount')))
+        # TODO: Implement server side verification of the transaction
+        # Ensure that the passed amount matches the one in temp transaction table
+        async with self.settings['pool'].acquire() as connection:
+            q = "SELECT COUNT(1) FROM eg_%s_payment_temp_session WHERE gateway_txnid=$1 AND amount=$2;" % self.eg_hosttable_prefix
+            record_found = await connection.fetchval(q, gateway_txnid, amount)
+        if record_found:
+            return await awaitPaymentSuccess(**genPaySuccessAttrs(self, gateway_txnid, amount))
+        else:
+            self.write_api_response("", False, "Invalid transaction")
 
 
 class PayUMoneyPostPayment(BaseHandler):
@@ -6148,10 +6464,12 @@ async def verifyrazorPayPostPayment(payment_id, order_id, signature, razorpay_ap
     # Signature Checks
     if generated_signature == signature:
         payment_fetch_url = 'https://%s:%s@%s/v1/payments/%s' % (razorpay_api_key, razorpay_api_secret, os.getenv('RAZORPAY_API_DOMAIN'), payment_id)
+        decode_res = None
         async with aiohttp.ClientSession() as session:
-            res = await session.get(payment_fetch_url)
-        if res:
-            decode_res = await res.json()
+            async with session.get(payment_fetch_url) as res:
+                if res:
+                    decode_res = await res.json()
+        if decode_res:
             amount_received_in_inr = None
 
             if 'error' in decode_res:
@@ -6326,7 +6644,8 @@ class PaypalPostPayment(BaseHandler):
                     # Allow paypal for client 
                     # 2         - testseries.careerbreeder.com
                     # 1732      - vrcommercesolution.com
-                    if self.eg_hosttable_prefix not in [2, 1732]:
+                    # 1952      - demo-site-052f8a.edugorilla.com
+                    if self.eg_hosttable_prefix not in [2, 1732, 1952]:
                         amount_received_in_inr = 0
                     return await awaitPaymentSuccess(**genPaySuccessAttrs(self, gateway_txnid, amount, amount_received_in_inr=amount_received_in_inr))
                 else:
@@ -6454,7 +6773,7 @@ class EdwaarPostPayment(BaseHandler):
             
             coupon_code, coupon_discount, package_actual_price = None, None, None
             if txn_data['coupon_code']:
-                coupon_response = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, txn_data['coupon_code'], self.current_user, ts_package_id=txn_data['package_id'])
+                coupon_response = await checkCouponDiscount(self.settings['pool'], self.settings['log'], self.eg_hosttable_prefix, self.isMobile(), txn_data['coupon_code'], self.current_user, ts_package_id=txn_data['package_id'])
                 if coupon_response['status']:
                     coupon_code = txn_data['coupon_code']
                     package_actual_price = txn_data['pack_curr_price']
@@ -6652,8 +6971,13 @@ class PaymentWebhook(BaseHandler):
             # Get "origin_wl_id"
             q = "SELECT origin_wl_id FROM eg_payment_webhook_temp_session WHERE gateway_txnid=$1;"
             origin_wl_id = await connection.fetchval(q, gateway_txnid)
+            target_user = "user"
             if origin_wl_id is None:
-                return
+                q = "SELECT origin_wl_id FROM eg_coupon_group_payment_temp_session WHERE gateway_txnid=$1;"
+                origin_wl_id = await connection.fetchval(q, gateway_txnid)
+                target_user = "admin"
+                if origin_wl_id is None:
+                    return
 
         # Create a self replica to be used by "genPaySuccessAttrs()" to create proper variables.
         # "genPaySuccessAttrs()" was created to prevent filter out the required variables from a real "self" (instance of BaseHandler).
@@ -6664,8 +6988,10 @@ class PaymentWebhook(BaseHandler):
         setattr(self_replica, "x_device_auth_mech", None)
         setattr(self_replica, "write_api_response", self.write_api_response)
         setattr(self_replica, "redirect", self.redirect)
-
-        await awaitPaymentSuccess(**genPaySuccessAttrs(self_replica, gateway_txnid, amount, called_by_webhook=True, amount_received_in_inr=amount_received_in_inr))
+        if target_user == "user":
+            await awaitPaymentSuccess(**genPaySuccessAttrs(self_replica, gateway_txnid, amount, called_by_webhook=True, amount_received_in_inr=amount_received_in_inr))
+        elif target_user == "admin":
+            await awaitCouponGroupPaymentSuccess(self, gateway_txnid)
 
 
 async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, handler_api_response, handler_redirect, gateway_txnid, amount, called_by_webhook=False, amount_received_in_inr=None):
@@ -6916,7 +7242,7 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
                 handler_api_response(1)
             else:
                 handler_redirect("/payment/success?q=%s" % success_uri_data)
-        elif gateway_type in ['razor', 'paypl', 'googl', 'edwar']:
+        elif gateway_type in ['razor', 'paypl', 'googl', 'apple', 'edwar']:
             if x_device_auth_mech == 'header_based':
                 handler_api_response(1)
             else:
@@ -6934,6 +7260,41 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
     else:
         handler_api_response("", False, "No matching gateway_txnid found in database: %s" % gateway_txnid)
     ####################################################################################################################
+
+
+async def awaitCouponGroupPaymentSuccess(self, gateway_txnid):
+    '''
+    Post success handler for coupon paymnet. Also responsible for alloting coupons via `generateType3Coupons()`
+    '''
+    async with self.settings['pool'].acquire() as connection:
+        async with connection.transaction():
+            q = "DELETE FROM eg_coupon_group_payment_temp_session WHERE gateway_txnid=$1 RETURNING *;"
+            temp_session = await connection.fetchrow(q, gateway_txnid)
+            self.settings['log'].info(" ## DB_CALL: Deleted the row for transaction id %s in table eg_payment_temp_session" % gateway_txnid)
+            if temp_session:
+                # Updaing eg_coupon_group_payments 
+                q = "INSERT INTO eg_coupon_group_payments(origin_wl_id, user_id, coupongroup_id, txnid, gateway_txnid, gateway_type, quantity, amount) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *;"
+                result = await connection.fetchrow(q, temp_session['origin_wl_id'], self.current_user, temp_session['coupongroup_id'], temp_session['txnid'], gateway_txnid, temp_session['gateway_type'], temp_session['quantity'], temp_session['amount'])
+                # Get the coupon group code to be used in coupon name
+                q = "SELECT group_code FROM eg_coupon_groups WHERE id=$1;"
+                group_code = await connection.fetchval(q, result['coupongroup_id'])
+                # Get batch_id which is length of table eg_coupons+1
+                q = "SELECT COUNT(1) FROM eg_%s_coupons" % self.eg_hosttable_prefix
+                coupon_table_length = await connection.fetchval(q)
+                batch_id = coupon_table_length + 1
+                # Allocate new coupons
+                date_created = await generateType3Coupons(connection, self.eg_hosttable_prefix, result['coupongroup_id'], group_code, result['quantity'], batch_id)
+            else:
+                raise Exception
+
+    # Send mail notification. This is outside the previous connection, as generated coupons won't be commited to table before connection close
+    ds_couponpurchase = {'user_id': self.current_user, 'date_created': date_created}
+    await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, "DASHBOARD_COUPONPURCHASE", "COMPANY_ADMIN", ds_couponpurchase)
+
+    # Update the coupon pop-up JSON
+    async with self.settings['pool'].acquire() as connection:
+        async with connection.transaction():
+            await updateCouponPopupJSON(connection, self.eg_hosttable_prefix)
 
 
 # Ajax Exam Name Search

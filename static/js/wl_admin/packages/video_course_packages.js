@@ -327,11 +327,12 @@ function getThumbnailFromVideoAndDoCallback(video_file_object_or_url, callback) 
     let temp_video_element = document.createElement('video');
     temp_video_element.crossOrigin = "anonymous";
     temp_video_element.ontimeupdate = () => { loadedVideoDataCallback(temp_video_element) };
-    temp_video_element.onerror = function (event) {
+    temp_video_element.onerror = function (error) {
+        console.log(error);
         if (video_file_object_or_url instanceof File && (video_file_object_or_url.name.split(".").pop().toLocaleLowerCase().includes("mp4") || video_file_object_or_url.name.split(".").pop().toLocaleLowerCase().includes("webm"))) {
             alert("Invalid file.");
         } else {
-            alert("Only '.mp4' and '.webm' video files are supported.");
+            alert("Something went wrong.");
         }
     };
     if (video_file_object_or_url instanceof File) {
@@ -1193,9 +1194,11 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
 
 function allowVideoReordering(){
     $("#modal_existing_video_in_selected_course table td").children().prop('disabled', true);    // Added to disabled the input elements inside the table.
-    // Allow reordering of rows in table by drag and drop mechanism
-    $("#modal_existing_video_in_selected_course .table").tableDnD({
-        onDragClass: "row_hover",
+    // Allow reordering of rows in the table using jquery-ui js.
+    $("#modal_existing_video_in_selected_course .table tbody").sortable({
+        items: "tr",
+        appendTo: "parent",
+        helper: "clone"
     });
     $("#btn_add_video_in_existing_course_videos_modal_add_new, #btn_reorder_videos").hide();
     $("#btn_save_videos_order").show();

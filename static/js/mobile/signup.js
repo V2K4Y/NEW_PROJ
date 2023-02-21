@@ -49,7 +49,12 @@
 			"enable_shikshaprapti": $scope.hostName === "shikshaprapti.com",
 			"enable_assamtest": $scope.hostName === "test.assamtest.in",
 			"enable_dishaayodhyaonline": $scope.hostName === "dishaayodhyaonline.com",
-			"enable_booksmyexams": $scope.hostName === "booksmyexams.com"
+			"enable_booksmyexams": $scope.hostName === "booksmyexams.com",
+			"enabled_rightexams": $scope.hostName === "rightexams.com",
+			"enabled_knowup": $scope.hostName === "knowup.in",
+			"enabled_xtremstudy": $scope.hostName === "xtremstudy.com",
+			"enabled_testseries_ambitiousedu": $scope.hostName === "testseries.ambitiousedu.in",
+			"enabled_courses_bankwhizz": $scope.hostName === "courses.bankwhizz.com"
 		}		
 
 		$scope.load = function() {
@@ -341,7 +346,27 @@
 				};
 				signup_data.custom_fields = custom_fields_data;
 			}
-			return signup_data
+			if ($scope.client_configurations.enabled_rightexams){
+				custom_fields_data = {
+					state: $("#state_name option:selected").text(),
+					city: $("select[name=city] option:selected").text(),
+					preference: $scope.preference === 'Other' ? $scope.custom_preference : $scope.preference
+				}
+				signup_data.custom_fields = custom_fields_data;
+			}
+			if ($scope.client_configurations.enabled_knowup){
+				custom_fields_data = {
+					school_college_name: $scope.custom_college_name
+				}
+				signup_data.custom_fields = custom_fields_data;
+			}
+			if ($scope.client_configurations.enabled_testseries_ambitiousedu) {
+				custom_fields_data = {
+					course_enrolled_for: $scope.course_enrolled_for
+				};
+				signup_data.custom_fields = custom_fields_data;
+			}
+			return signup_data;
 		}
 
 		$scope.signupVerifyEmail = function () {
@@ -374,6 +399,12 @@
 		}
 
 		$scope.signupVerifyEmailOtp = function () {
+			if ($scope.cookie_for_iPhone !== null) {
+				let msg_parent = {
+					'if_action': 'signup_otp_submit'
+				}
+				parent.postMessage(msg_parent, "*");
+			}
 			let otp =  $(".email_verification_code").val();
 			let login_data = {
 				"password": $scope.password,
@@ -400,6 +431,12 @@
 				}
 				else {
 					$scope.wrong_otp = "Invalid OTP!";
+					if ($scope.cookie_for_iPhone !== null) {
+						let msg_parent = {
+							'if_action': 'signup_otp_submit_invalid_response'
+						}
+						parent.postMessage(msg_parent, "*");
+					}
 				}
 			},
 			function(error) {
@@ -437,6 +474,12 @@
 		}
 
 		$scope.signupVerifyMobileOtp = function () {
+			if ($scope.cookie_for_iPhone !== null) {
+				let msg_parent = {
+					'if_action': 'signup_otp_submit'
+				}
+				parent.postMessage(msg_parent, "*");
+			}
 			let otp =  $(".mobile_verification_code").val();
 			let formData = new FormData();
 			formData.append('otp', otp)
@@ -460,6 +503,12 @@
 				}
 				else {
 					$scope.wrong_otp = "Invalid OTP!";
+					if ($scope.cookie_for_iPhone !== null) {
+						let msg_parent = {
+							'if_action': 'signup_otp_submit_invalid_response'
+						}
+						parent.postMessage(msg_parent, "*");
+					}
 				}
 			},
 			function(error) {
@@ -541,7 +590,7 @@
 					}
 				});
 			} else {
-				if ($scope.email != '' && $scope.email != undefined && !$scope.client_configurations.enable_testseries_collegedunia && !$scope.client_configurations.enabled_pathprism && !$scope.client_configurations.enabled_examgoogle && !$scope.client_configurations.enabled_pariksharthi &&  !$scope.client_configurations.enable_shikshaprapti && !$scope.client_configurations.enable_assamtest) {
+				if ($scope.email != '' && $scope.email != undefined && !$scope.client_configurations.enable_testseries_collegedunia && !$scope.client_configurations.enabled_pathprism && !$scope.client_configurations.enabled_examgoogle && !$scope.client_configurations.enabled_pariksharthi &&  !$scope.client_configurations.enable_shikshaprapti && !$scope.client_configurations.enable_assamtest && !$scope.client_configurations.enabled_xtremstudy && !$scope.client_configurations.enabled_courses_bankwhizz) {
 					if ($scope.cookie_for_iPhone !== null) {
 						let msg_parent = {
 							'if_action': 'signup_otp_verification_page_loading'
@@ -706,6 +755,11 @@
 				if (response.status) {
                     response_data = response.result.data.tag_line ? JSON.parse(response.result.data.tag_line) : {};
 					$scope.enabled_sms_provider = response.result.data['enabled_sms_provider'];
+					// If SMS provider is enabled and the device is iPhone, then we strictly consider that SMS provider is not enbaled,
+					// because our current vendors are unable to send SMS to international phone numbers, due to which users will not be able to signup.
+					if ($scope.cookie_for_iPhone !== null && $scope.enabled_sms_provider) {
+						$scope.enabled_sms_provider = false;
+					}
                     if ('heading_1' in response_data){
                         $('#heading_1').html(response_data['heading_1']);
                     } else {

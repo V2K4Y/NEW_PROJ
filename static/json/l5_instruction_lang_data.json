@@ -155,6 +155,7 @@
     "table_head": {
       "ENG": [
         "Sl No.",
+        "Part Name",
         "Section Name",
         "No. of Question",
         "Maximum Marks",
@@ -165,6 +166,7 @@
       ],
       "HIN": [
         "अनु क्रमांक",
+        "भाग का नाम",
         "अनुभाग का नाम",
         "प्रश्न संख्या",
         "अधिकतम अंक",
@@ -175,6 +177,7 @@
       ],
       "TEL": [
         "సీపీ నెం.",
+        "భాగం పేరు",
         "విభాగం పేరు",
         "ప్రశ్న సంఖ్య",
         "గరిష్ట మార్కులు",
@@ -185,6 +188,7 @@
       ],
       "BEN": [
         "ক্রম নং",
+        "নামের অংশ",
         "বিভাগের নাম",
         "প্রশ্নের সংখ্যা",
         "সর্বোচ্চ নম্বর",
@@ -194,6 +198,7 @@
       ],
       "SAN": [
         "Sl No.",
+        "Part Name",
         "Section Name",
         "No. of Question",
         "Maximum Marks",
@@ -204,6 +209,7 @@
       ],
 	  "MAR": [
         "Sl No.",
+        "Part Name",
         "Section Name",
         "No. of Question",
         "Maximum Marks",
@@ -214,6 +220,7 @@
       ],
 	  "GUJ": [
         "Sl No.",
+        "Part Name",
         "Section Name",
         "No. of Question",
         "Maximum Marks",
@@ -224,6 +231,7 @@
       ],
 	  "KAN": [
         "Sl No.",
+        "Part Name",
         "Section Name",
         "No. of Question",
         "Maximum Marks",
@@ -234,6 +242,7 @@
       ],
       "BIL": [
         "Sl No.",
+        "Part Name",
         "Section Name",
         "No. of Question",
         "Maximum Marks",
@@ -243,7 +252,8 @@
         "Type"
       ],
 	  "ODI": [
-        "Sl No.",
+      "Sl No.",
+      "Part Name",
         "Section Name",
         "No. of Question",
         "Maximum Marks",

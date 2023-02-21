@@ -36,6 +36,15 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             WHERE validity = $1 AND level_applicable = $2 AND visibility = $3 AND pack_type = $4;
             '''
         all_l2_packages_with_180_days_vlidity = [[row['id'], row['id']] for row in await connection.fetch(q, 180, 2, 9, 'PT_4')]
+
+        q = '''
+            SELECT ID FROM eg_exam_packages 
+            WHERE validity = $1 AND level_applicable = $2 AND visibility = $3 AND pack_type = $4;
+            '''
+        all_l2_packages_with_365_days_vlidity = [[row['id'], row['id']] for row in await connection.fetch(q, 365, 2, 9, 'PT_4')]
+
+        q = "SELECT ID FROM eg_exam_packages WHERE validity = ANY($1::INT[]) AND pack_type = ANY($2::TEXT[]);"
+        packages_with_180_and_90_days_vlidity = [[row['id'], row['id']] for row in await connection.fetch(q, [90, 180], ['PT_1', 'PT_2', 'PT_4'])]       
     # Currently 6 month package is not added as it might increase the overall height of package purchase card
     # Hence we are selectively offering it to the clients who demand it. We are not even using it for ourselves, hence not included for "priviledge_client_id"
     np_6_month_package_range = [
@@ -1325,6 +1334,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *premium_packages
             ]
         },
+        # exampaperbox.com
+        1564 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages
+            ]
+        },
         # examforyou.co.in
         1573 : {
             'allow_only_owned_packs': False,
@@ -1355,6 +1372,30 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                  *premium_packages
             ]
         },
+        # lillykidsprioritizelearningcourses.in
+        1818 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
+        # preparetest.com
+        1842 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
+        # assess.skilltej.com
+        1859 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
         # dishaayodhyaonline.com
         1894 : {
             'allow_only_owned_packs': False,
@@ -1362,12 +1403,84 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'package_owned_ranges': [
                 *premium_packages
             ]
+        },
+        # geniuslearning.co.in  
+        1908 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
+        # meritbodhi.com
+        1926 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages
+            ]
+        },
+        # examinstitute.in
+        1984 : {
+            'allow_only_owned_packs': True,
+            'exclude_packages': [*getRange(mega_packages), *getRange(all_l0_packages)],
+            'package_owned_ranges': [
+                *packages_with_180_and_90_days_vlidity
+            ]
+        },                   
+        # assess.c2hire.com
+        1992 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages,
+                *premium_packages
+            ]
+        },
+        # kavala.app
+        2017: {
+            'allow_only_owned_packs': True,
+            'exclude_packages': getRange(mega_packages),
+            'package_owned_ranges': [
+                *all_l2_packages_with_365_days_vlidity,
+                # packages with 365 days validity
+                [938, 938], 
+                [940, 940], 
+                [942, 942], 
+                [944, 944], 
+                [946, 946], 
+                [948, 948], 
+                [950, 950], 
+                [952, 952], 
+                [954, 954], 
+                [956, 956], 
+                [958, 958], 
+                [960, 960], 
+                [962, 962], 
+                [964, 964], 
+                [966, 966], 
+                [968, 968], 
+                [970, 970], 
+                [972, 972], 
+                [974, 974],
+                [979, 979], 
+                [1489, 1489], 
+                [2159, 2159],
+                [11888, 11888]    
+            ]
+        },
+        # skill3m.com
+        2018: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages
+            ]
         }
     }
-
     priviledge_client_id = 1
     priviledge_client_packages = getRange(package_owners[priviledge_client_id]['package_owned_ranges'])
-
+    
     async with pool.acquire() as connection:
         async with connection.transaction():
             ##############################################################################################################################

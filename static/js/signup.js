@@ -50,7 +50,12 @@
 			"enable_shikshaprapti": $scope.hostName === "shikshaprapti.com",
 			"enable_assamtest": $scope.hostName === "test.assamtest.in",
 			"enable_dishaayodhyaonline": $scope.hostName === "dishaayodhyaonline.com",
-			"enable_booksmyexams": $scope.hostName === "booksmyexams.com"
+			"enable_booksmyexams": $scope.hostName === "booksmyexams.com",
+			"enabled_rightexams": $scope.hostName === "rightexams.com",
+			"enabled_knowup": $scope.hostName === "knowup.in",
+			"enabled_xtremstudy": $scope.hostName === "xtremstudy.com",
+			"enabled_testseries_ambitiousedu": $scope.hostName === "testseries.ambitiousedu.in",
+			"enabled_courses_bankwhizz": $scope.hostName === "courses.bankwhizz.com"			
 		}	
 		
         $scope.hide_text = ["app.onlinepcmb.com", "testseries.iitianschoice.com", "testseries.gameacademy.in"].includes($scope.hostName);
@@ -422,6 +427,26 @@
 				};
 				signup_data.custom_fields = custom_fields_data;
 			}
+			if ($scope.client_configurations.enabled_rightexams){
+				custom_fields_data = {
+					state: $("#state_name option:selected").text(),
+					city: $("select[name=city] option:selected").text(),
+					preference: $scope.preference === 'Other' ? $scope.custom_preference : $scope.preference
+				}
+				signup_data.custom_fields = custom_fields_data;
+			}
+			if ($scope.client_configurations.enabled_knowup){
+				custom_fields_data = {
+					school_college_name: $scope.custom_college_name
+				}
+				signup_data.custom_fields = custom_fields_data;
+			}
+			if ($scope.client_configurations.enabled_testseries_ambitiousedu) {
+				custom_fields_data = {
+					course_enrolled_for: $scope.course_enrolled_for
+				};
+				signup_data.custom_fields = custom_fields_data;
+			}
 			return signup_data
 		}
 
@@ -603,7 +628,7 @@
 					$scope.signup_ = 0;
 				});
 			} else {
-				if ($scope.email != '' && $scope.email != undefined && !$scope.client_configurations.enable_testseries_collegedunia && !$scope.client_configurations.enabled_pathprism && !$scope.client_configurations.enabled_examgoogle && !$scope.client_configurations.enabled_pariksharthi && !$scope.client_configurations.enable_shikshaprapti && !$scope.client_configurations.enable_assamtest) {
+				if ($scope.email != '' && $scope.email != undefined && !$scope.client_configurations.enable_testseries_collegedunia && !$scope.client_configurations.enabled_pathprism && !$scope.client_configurations.enabled_examgoogle && !$scope.client_configurations.enabled_pariksharthi && !$scope.client_configurations.enable_shikshaprapti && !$scope.client_configurations.enable_assamtest && !$scope.client_configurations.enabled_xtremstudy && !$scope.client_configurations.enabled_courses_bankwhizz) {
 					$scope.signupVerifyEmail().then(function () {
 						$scope.signup_ = 0;
 					});

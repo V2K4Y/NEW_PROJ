@@ -26,6 +26,9 @@ function updateNewDiscountCouponCard() {
     if (location.host === 'g9learning.com') {
         $("input[name='percent_discount']").attr('max', 99);
     }
+    if (location.host === 'meritbodhi.com') {
+        $("input[name='percent_discount']").attr('max', 100);
+    }
 }
 
 
@@ -103,11 +106,8 @@ function updateMinPriceConstant() {
                     'disabled': false,
                     'required': true
                 });
-                $('input[name="percent_discount"]').removeAttr('onclick onkeyup');
-            } else{
-                // We call the "discountPercentChange()" so that the minimum product price shows a value (by default its in empty state)
-                discountPercentChange();
             }
+            discountPercentChange();
         } else {
             generateAlert(false, resp.msg);
         }
@@ -170,9 +170,9 @@ function discountPercentChange() {
         // This is to prevent directly exposing constant value for "MIN_PRICE_CONSTANT" in the UI, or becoming invalid 
         $('#create_discount_coupon input[name="percent_discount"]').val('1');
         discountPercentChange();
-    } else if(current_percentage >= 100) {
+    } else if((MIN_PRICE_CONSTANT === 0 && current_percentage > 100) || (MIN_PRICE_CONSTANT != 0 && current_percentage >= 100)) {
         // This is to prevent "min_cart_value" to become negative or invalid
-        $('#create_discount_coupon input[name="percent_discount"]').val('99');
+        $('#create_discount_coupon input[name="percent_discount"]').val(MIN_PRICE_CONSTANT === 0 ? '100' : '99');
         discountPercentChange();
     }
     else {

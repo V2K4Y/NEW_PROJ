@@ -11,6 +11,9 @@
         body {
             margin: auto;
         }
+        #header_logo_img {
+            filter: invert(100%) grayscale(100%) contrast(1) opacity(0.5) saturate(1);
+        }
     </style>
 </head>
 
@@ -36,16 +39,26 @@
             html_div.className = "container";
             html_div.style = "position: absolute;top: 0.2%;left: 0.2%;z-index:10;"
             html_div.innerHTML = `
-                <div class="row">
-                    <div class="col-4 col-sm-4 col-md-3 col-lg-2 col-xl-2">
+            <div class="row">
+                <button onclick="closePlayer()" style="margin: 5px; background-color: transparent; border:transparent;"><svg fill="#ffffff" height="20px" width="20px" version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 492 492" xml:space="preserve" stroke="#ffffff"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <g> <g> <path d="M464.344,207.418l0.768,0.168H135.888l103.496-103.724c5.068-5.064,7.848-11.924,7.848-19.124 c0-7.2-2.78-14.012-7.848-19.088L223.28,49.538c-5.064-5.064-11.812-7.864-19.008-7.864c-7.2,0-13.952,2.78-19.016,7.844 L7.844,226.914C2.76,231.998-0.02,238.77,0,245.974c-0.02,7.244,2.76,14.02,7.844,19.096l177.412,177.412 c5.064,5.06,11.812,7.844,19.016,7.844c7.196,0,13.944-2.788,19.008-7.844l16.104-16.112c5.068-5.056,7.848-11.808,7.848-19.008 c0-7.196-2.78-13.592-7.848-18.652L134.72,284.406h329.992c14.828,0,27.288-12.78,27.288-27.6v-22.788 C492,219.198,479.172,207.418,464.344,207.418z"></path> </g> </g> </g></svg></button>
+                    <div class="col-4 col-sm-4 col-md-3 col-lg-2 col-xl-2" style=" margin-left: auto">
                         <img src="${digest.logo_url}" id="header_logo_img" class="img-fluid" alt="logo_img"/>
                     </div>
                 </div>`;
             document.getElementsByClassName('plyr__video-wrapper')[0].appendChild(html_div);
+            backward_button = document.createElement("div");
+            backward_button.id = "backward_button";
+            backward_button.style = "position: absolute; top: 47%; left: 17%; z-index:10; display:none;"
+            backward_button.innerHTML = `
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" stroke-width="2.5" stroke="#00b3ff" fill="none" class="duration-300 transform transition-all" style="width: 50px; height: 50px;"><path stroke-linecap="round" d="M9.57 15.41l2.6 8.64 8.64-2.61M26.93 41.41V23a.09.09 0 00-.16-.07s-2.58 3.69-4.17 4.78"></path><rect x="32.19" y="22.52" width="11.41" height="18.89" rx="5.7"></rect><path d="M12.14 23.94a21.91 21.91 0 11-.91 13.25" stroke-linecap="round"></path></svg>`;
+            document.getElementsByClassName('plyr__video-wrapper')[0].appendChild(backward_button);
+            let forward_button = document.createElement("div");
+            forward_button.id = "forward_button";
+            forward_button.style = "position: absolute; top: 47%; right: 20%; z-index:10; display:none;"
+            forward_button.innerHTML = `
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" stroke-width="2.5" stroke="#00b3ff" fill="none" class="duration-300 transform transition-all" style="width: 50px; height: 50px;"><path d="M23.93 41.41V23a.09.09 0 00-.16-.07s-2.58 3.69-4.17 4.78" stroke-linecap="round"></path><rect x="29.19" y="22.52" width="11.41" height="18.89" rx="5.7"></rect><path stroke-linecap="round" d="M54.43 15.41l-2.6 8.64-8.64-2.61M51.86 23.94a21.91 21.91 0 10.91 13.25"></path></svg>`;
+            document.getElementsByClassName('plyr__video-wrapper')[0].appendChild(forward_button);
             let logo_src_extension = document.getElementById('header_logo_img').src.split('.').slice(-1)[0];
-            if(logo_src_extension === 'png') {
-                document.getElementById('header_logo_img').style.filter = "invert(50%)";
-            }
         }, 100);
         document.getElementById('video_container').innerHTML = html;
         player = new Plyr(document.getElementsByTagName("video")[0], {
@@ -69,6 +82,11 @@
                 player.forward(digest.start_time);
             }
         });
+        player.on('seeked', event => {
+            // Hide buttons again after seeking is done.
+            document.getElementById('backward_button').style.display = "none";
+            document.getElementById('forward_button').style.display = "none";
+        });
         let video_element = document.getElementsByClassName('plyr__video-wrapper')[0];
         video_element.addEventListener('dblclick', event => {
             // Calculate the position of the double click relative to the player element
@@ -76,11 +94,22 @@
             const x_coordinates = event.clientX - bounding_client_rect.left;
             // Seek 10 seconds forward if the double click was on the right half of the player, otherwise seek 10 seconds backward
             if (x_coordinates > bounding_client_rect.width / 2) {
-                player.forward(seek_time);     // Seek 10 seconds forward.
+                // Seek 10 seconds forward and show forward button.
+                player.forward(seek_time);
+                document.getElementById('forward_button').style.display = "block";
             } else {
-                player.rewind(seek_time);      // Seek 10 seconds backward
+                // Seek 10 seconds backward and show backward button.
+                player.rewind(seek_time);
+                document.getElementById('backward_button').style.display = "block";
             }
         });
+    }
+
+    function closePlayer() {
+        // Destroy player instance when the close button is clicked.
+        player.destroy();
+        // Calling Android function to close the video webview from here.
+        Android.closeVideoWebview();
     }
 
     function round2DecimalPlaces(value) {

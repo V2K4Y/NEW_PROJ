@@ -100,8 +100,12 @@
 			<a class="NwQs_logo_image" href="#"> <img src="{{ r_data['logo_header'] }}" class="img-responsive" alt="logo"></a>
 			<span class="NwQs_QuesPaperName NwQs_marking" ng-bind="test_name"></span>
 		</div>
-		<p ng-if="test_status != 0 && display_time && (!test_data.sec_timing || test_mode)" class="NwQs_marking_time"><span ng-bind="vernacularStaticTextContent['feature_text'][0]"></span><span ng-bind="display_time"></span></p>
-		<p ng-if="test_status != 0 && display_time && (test_data.sec_timing && !test_mode)" class="NwQs_marking_time"><span ng-bind="vernacularStaticTextContent['feature_text'][1]"></span><span ng-bind="display_time"></span></p>
+		<p ng-if="(test_status != 0 && display_time)" class="NwQs_marking_time">
+			<span ng-if="(!test_data.sec_parent_details.length && !test_data.sec_timing || test_mode)" ng-bind="vernacularStaticTextContent['feature_text'][0]"></span>
+			<span ng-if="(!test_data.sec_parent_details.length && test_data.sec_timing && !test_mode)" ng-bind="vernacularStaticTextContent['feature_text'][1]"></span>
+			<span ng-if="(test_data.sec_parent_details.length)" ng-bind="vernacularStaticTextContent['feature_text'][14]"></span>
+			<span ng-bind="display_time"></span>
+		</p>
 		<div class="NwQs_langS" ng-show="test_status != 0">
 			<a class="NwQs_marking toogleScrBtn calculator-icon" ng-show="custom_features.show_calculator" ng-bind="vernacularStaticTextContent['feature_text'][2]"></a>
 			<a ng-click="toggleFullScreen(document.documentElement)" class="NwQs_marking toogleScrBtn"><span ng-if="!isFullScreen()" ng-bind="vernacularStaticTextContent['feature_text'][3]"></span><span ng-if="isFullScreen()" ng-bind="vernacularStaticTextContent['feature_text'][4]"></span></a>
@@ -145,34 +149,62 @@
 			</div>
 		</div>
 		<div id="main">
-			<div class="NwQs_ExamTopic">
-				<div class="NwQs_ExamNameTab">
-					<span class="NwQs_sectionText" ng-bind="vernacularStaticTextContent['feature_text'][7]"></span>
-					<div class="NwQs_ExamName_scroll">
-						<button class="NwQs_Exname" title="{{!sec['sec_name'][viewLangInt]}}" ng-init="sec_count=0" ng-repeat="sec in sections" ng-click="load_questions(sec_count+$index)" ng-class="(show_questions.sec_id==sec.sec_id)?'active':''" ng-disabled="test_data.sec_timing && !section_timer_flag && show_questions.sec_id!=sec.sec_id">
-							<i ng-if="test_data.sec_timing && !section_timer_flag && show_questions.sec_id!=sec.sec_id" class="fa fa-lock"></i>
-							<span ng-bind="sec['sec_name'][viewLangInt]"></span>
-						</button>
-					</div>
-					<div class="NwQs_paddles">
-						<div class="btn_NwQs_paddle_box left-NwQs_paddle">
-							<button class="NwQs_paddle"> <i class="fa fa-angle-left" aria-hidden="true"></i> </button>
-						</div>
-						<div class="btn_NwQs_paddle_box right-NwQs_paddle">
-							<button class="NwQs_paddle"> <i class="fa fa-angle-right" aria-hidden="true"></i> </button>
-						</div>
-					</div>
-				</div>
-				<div class="NwQs_langS NwQs_langSelectOption" ng-if="totalLang.length > 1">
-					<div class="form-group NwQsSelect_Lang">
-						<label for="sel1" ng-bind="vernacularStaticTextContent['feature_text'][8]"></label>
-						<select class="form-control" ng-model="viewLang" ng-change="changeLang(viewLang)" style="width:35%;">
-							<option ng-repeat="x in totalLang" value="{{!x[0]}}" ng-bind="x[1]"></option>
-						</select>
-					</div> 
-				</div>
-				<!-- <div class="NwQsExplore_modal" ng-click="showReport=true"><span class="icon_nob_cirle"><i class="fa fa-exclamation" aria-hidden="true"></i></span>Report</div> -->
-			</div>
+            <div class="NwQs_ExamTopic" ng-if="sec_parent_details.length">
+                <div class="NwQs_ExamNameTab">
+                    <span class="NwQs_sectionText" ng-bind="vernacularStaticTextContent['feature_text'][13]"></span>
+                    <div class="NwQs_ExamName_scroll">
+                        <button class="NwQs_Exname" title="{{!parent['sec_name'][viewLangInt]}}" ng-init="parent_count=0" ng-repeat="parent in sec_parent_details track by $index" ng-click="show_subsection(parent_count + $index)" ng-class="(show_current_parent_index === (parent_count + $index)) ? 'active':''" ng-disabled="parent.sec_time && !section_timer_flag && show_current_parent_index !== (parent_count + $index)">
+                            <i ng-if="parent.sec_time && !section_timer_flag && show_current_parent_index !== (parent_count + $index)" class="fa fa-lock"></i>
+                            <span ng-bind="parent['sec_name'][viewLangInt]"></span>
+                        </button>
+                    </div>
+                    <div class="NwQs_paddles">
+                        <div class="btn_NwQs_paddle_box left-NwQs_paddle">
+                            <button class="NwQs_paddle">
+                                <i class="fa fa-angle-left" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                        <div class="btn_NwQs_paddle_box right-NwQs_paddle">
+                            <button class="NwQs_paddle">
+                                <i class="fa fa-angle-right" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="NwQs_ExamTopic">
+                <div class="NwQs_ExamNameTab">
+                    <span class="NwQs_sectionText" ng-bind="vernacularStaticTextContent['feature_text'][7]"></span>
+                    <div class="NwQs_ExamName_scroll">
+                        <div ng-repeat="sec in sections track by $index" ng-if="(!sec_parent_details.length || (sec_parent_details.length && sec_id_to_parent_index_mapping[sec.sec_id] === show_current_parent_index))" class="visible-sm-inline visible-md-inline visible-lg-inline">
+                            <button ng-disabled="test_data.sec_timing && !section_timer_flag && show_questions.sec_id !== sec.sec_id && sec_id_to_parent_index_mapping[show_questions.sec_id] !== show_current_parent_index" ng-init="sec_count=0" ng-click="load_questions(sec_count + $index)" ng-class="((sec_id_to_parent_index_mapping[show_questions.sec_id] === show_current_parent_index && show_questions.sec_id === sec.sec_id) || (show_questions.sec_id === sec.sec_id))?'active':''" class="NwQs_Exname" title="{{!sec['sec_name'][viewLangInt]}}">
+                                <i ng-if="test_data.sec_timing && !section_timer_flag && show_questions.sec_id !== sec.sec_id || test_data.sec_timing" class="fa fa-lock"></i>
+                                <span ng-bind="sec['sec_name'][viewLangInt]"></span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="NwQs_paddles">
+                        <div class="btn_NwQs_paddle_box left-NwQs_paddle">
+                            <button class="NwQs_paddle">
+                                <i class="fa fa-angle-left" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                        <div class="btn_NwQs_paddle_box right-NwQs_paddle">
+                            <button class="NwQs_paddle">
+                                <i class="fa fa-angle-right" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="NwQs_langS NwQs_langSelectOption" ng-if="totalLang.length > 1">
+                    <div class="form-group NwQsSelect_Lang">
+                        <label for="sel1" ng-bind="vernacularStaticTextContent['feature_text'][8]"></label>
+                        <select class="form-control" ng-model="viewLang" ng-change="changeLang(viewLang)" style="width:35%;">
+                            <option ng-repeat="x in totalLang" value="{{!x[0]}}" ng-bind="x[1]"></option>
+                        </select>
+                    </div>
+                </div>
+            </div>
 			<div class="NwQs_ExamTopic NwQs_ExTiming" style="padding:1px;" ng-show="!insideInstruction">
 				<div class="NwQs_ExamNameTab">
 					<ul class="ques_paper_breadcrumb" style="padding:0px 23px;">
@@ -406,7 +438,7 @@
 
 		<!-- report popup start -->
 		<div class="col-xs-12 col-sm-12 col-md-12 report_btn_style">
-			<div id="ReportQuesModal" class="modal ts_reportQModel confSubmitModel" ng-show="showReport" style="display: block;">
+			<div id="ReportQuesModal" class="modal ts_reportQModel confSubmitModel visible-lg-block" ng-show="showReport">
 				<div class="modal-dialog marginConf">
 					<div class="modal-content">
 						<div class="modal-header">
@@ -574,12 +606,13 @@
 							<table class="table table-bordered ts_inst_marks_table">
 								<thead>
 									<tr>
-										<th ng-repeat="head in all_lang_instructions.page_2.table_head[viewLangINS]" ng-bind="head" ng-if="$index < 6 || ($index == 6 && test_data.sec_timing) || ($index == 7 && optionalCats.length > 0) "></th>
+										<th ng-repeat="head in all_lang_instructions.page_2.table_head[viewLangINS] track by $index" ng-bind="head" ng-if="[0,2,3,4,5,6].includes($index) || ($index == 1 && sec_parent_details.length) || ($index == 7 && test_data.sec_timing) || ($index == 8 && optionalCats.length > 0)"></th>
 									</tr>
 								</thead>
 								<tbody>
 									<tr ng-repeat="sec in sections">
 										<td ng-bind="$index+1"></td>
+										<td ng-bind="sec_parent_details[sec_id_to_parent_index_mapping[sec.sec_id]]['sec_name'][viewLangInt]" ng-if="sec_parent_details.length"></td>
 										<td ng-bind="sec['sec_name'][viewLangInt]"></td>
 										<td ng-if="sec['mx_que_attempt']" ng-bind="sec['mx_que_attempt']"></td>
 										<td ng-if="!sec['mx_que_attempt']" ng-bind="sec['sec_questions'].length"></td>

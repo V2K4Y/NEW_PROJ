@@ -21,6 +21,7 @@ function init() {
 function removeCustomizedFooterSection() {
     if (WHITELABEL_PRIVILEDGE_CLIENT) {
         $('#customized_footer_section').remove();
+        $('#customize_header_footer').html('Customize Header');
     }
 }
 
@@ -159,6 +160,7 @@ function resetBannerDetails() {
         let html = getBlockElement(card_id, json_data['title'], json_data['descr'], json_data['img']);
         // Update card
         $(`#${card_id}`).html(html);
+        $(`#${card_id} input[type='file']`).attr('accept','.jpg, .png');
         $(`#${card_id}`).parent().parent().parent().fadeIn(500);
     });
 }
@@ -193,6 +195,7 @@ function resetSliderDetails() {
         });
         // Update card
         $(`#${card_id}`).html(html);
+        $(`#${card_id} input[type='file']`).attr('accept','.jpg, .png');
         $(`#${card_id}`).parent().parent().parent().fadeIn(500);
     });
 }
@@ -344,6 +347,7 @@ function addSlide() {
             generateAlert(false, "Complete the last slide !");
         }
     }
+    $(`#${card_id} input[type='file']`).attr('accept','.jpg, .png');
 }
 
 // ####################### UTILITY FUNCTIONS ###########################################
@@ -390,11 +394,11 @@ function previewMastheadColor () {
     $("#color_preview").css('background', `linear-gradient(${$('input[name="masthead_background_shade1"]').val()}, ${$('input[name="masthead_background_shade2"]').val()})`);
 }
 
-function sendColorDetails(target) {
-    $(`#submit_${target}_color, #reset_${target}_color`).prop('disabled', true);
-    let formData = new FormData($(`#form_4_${target}`)[0]);
+function sendColorDetails() {
+    $(`#submit_color, #reset_color`).prop('disabled', true);
+    let formData = new FormData($(`#form_4`)[0]);
     // Send data
-    let url = `/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=background_color&target=${target}`;
+    let url = `/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=background_color`;
     $.ajax({
         type: 'POST',
         url: url,
@@ -409,7 +413,7 @@ function sendColorDetails(target) {
             generateAlert(false, "Something went wrong");
         },
         complete: function (xhr, status, err) {
-            $(`#submit_${target}_color, #reset_${target}_color`).prop('disabled', false);
+            $(`#submit_color, #reset_color`).prop('disabled', false);
         }
     });
 }
@@ -421,11 +425,13 @@ function preview_color (target) {
     $(`#color_preview_${target}`).css('background-color', `${current_color}`);
 }
 
-function resetHeaderFooterBackgroundColor(target) {
-    let url = `/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=background_color&target=${target}`;
+function resetHeaderFooterBackgroundColor() {
+    let url = `/wl_admin/customize_website/customize_web_pages?action=customize_homepage&sub_action=background_color`;
     $.getJSON(url, function (resp) {
-        $(`#${target}_background_color`).val(resp.result.data);
-        $(`#color_preview_${target}`).css('background-color', `${resp.result.data}`);
+        $(`#header_background_color`).val(resp.result.data['custom_header_color_code']);
+        $(`#footer_background_color`).val(resp.result.data['custom_footer_color_code']);
+        $(`#color_preview_header`).css('background-color', `${resp.result.data['custom_header_color_code']}`);
+        $(`#color_preview_footer`).css('background-color', `${resp.result.data['custom_footer_color_code']}`);
     });
 }
 

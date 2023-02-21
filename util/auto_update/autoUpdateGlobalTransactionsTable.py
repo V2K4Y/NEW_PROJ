@@ -1,6 +1,6 @@
 import os, json
 from datetime import datetime, timezone
-
+from tornado.web import escape
 from dotenv import load_dotenv
 import asyncpg, asyncio
 
@@ -23,20 +23,42 @@ async def updateTransactions(pool):
         wl_clients = await connection.fetch("SELECT ID, domain FROM eg_whitelabel_clients ORDER BY ID;")
         for wlc in wl_clients:
             print('>> Taking data from domain: %s' % wlc['domain'])
+            q = '''
+                SELECT ID, amount, date_created, extra_order_data
+                FROM eg_%s_payment_transactions
+                WHERE ID NOT IN (
+                    SELECT local_primary_key
+                    FROM all_wl_client_payment_transactions
+                    WHERE origin_wl_id = $1 
+                );
+                ''' % wlc['id']
+            db_result_transaction_data = await connection.fetch(q, wlc['id'])
+            updated_transaction_data = list()
+            for data_db_result in db_result_transaction_data:
+                extra_order_data = data_db_result['extra_order_data']
+
+                if extra_order_data is None:
+                    updated_transaction_data.append(
+                        [data_db_result['id'], wlc['id'], data_db_result['amount'], data_db_result['date_created'],
+                        float(data_db_result['amount']), None, None, None, None, None]
+                    )
+                else:
+                    extra_order_data = escape.json_decode(extra_order_data)
+                    packages_price = extra_order_data['packages_price']
+                    updated_transaction_data.append(
+                        [data_db_result['id'], wlc['id'], data_db_result['amount'], data_db_result['date_created'],
+                        packages_price.get('ts'), packages_price.get('pi'), packages_price.get('book'), 
+                        packages_price.get('vdco'), packages_price.get('ebco'), packages_price.get('lcco')]
+                    )
             async with connection.transaction():
                 q = '''
                     INSERT INTO all_wl_client_payment_transactions(
-                        local_primary_key, origin_wl_id, sale_amount, date_created
+                        local_primary_key, origin_wl_id, sale_amount, date_created, ts_amount,
+                        pi_amount, book_amount, vdco_amount, ebco_amount, lcco_amount
                         )
-                        SELECT ID, $1, COALESCE(amount_received_in_inr, amount), date_created
-                        FROM eg_%s_payment_transactions
-                        WHERE ID NOT IN (
-                            SELECT local_primary_key
-                            FROM all_wl_client_payment_transactions
-                            WHERE origin_wl_id=$1
-                        )
-                    ''' % wlc['id']
-                await connection.execute(q, wlc['id'])
+                    VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10);
+                    '''
+                await connection.executemany(q, updated_transaction_data)
 
 
 async def updateRevenueEarning(pool):
