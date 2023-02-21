@@ -206,8 +206,8 @@ function fileValidation (element, event) {
     if (file.length > 0) {
         const file_size = file.item(0).size / 1024;
         const file_extension = file.item(0).name.split('.').pop();
-        origin_source = $('#source_file_type').val();
-        if(origin_source == 'Docx' && file_extension != "docx"){
+        let origin_source = $('#source_file_type').val();
+        if(origin_source === 'Docx' && file_extension !== "docx"){
             generateAlert(false, "Invalid File. Please select a Docx File!");
             $(element).val('');
             event.preventDefault();
