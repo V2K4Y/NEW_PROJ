@@ -2260,7 +2260,7 @@ class ajaxToggleFeature(BaseHandler):
                     WHERE EWCF.meta_key = ANY($1::text[])
                     AND EWCF.client_id = ANY($2::INT[]);
                     '''
-                clients_features_2 = await connection.fetch(q, ['pg_no_razorpay', 'pg_no_paytm', 'ft_disallow_test_reattempt', 'ft_allow_coupon_menu', 'ft_hide_popular_exams', 'show_exam_menu', 'ft_allow_customize_extra_pages', 'ft_allow_test_report_pdf', 'ft_allow_online_tests', 'ft_show_in_review_tests','ft_hide_packages', 'ft_show_quizes', 'ft_dynamic_test_creation', 'ft_show_news_and_current_affairs', 'ft_homepage_exam_vertical_data', 'ft_test_security_mechanisms', 'ft_allow_live_class_recording', 'ft_allow_live_classes', 'ft_allow_no_min_value_discount', 'ft_refer_and_earn', 'ft_allow_e_library', 'ft_exam_calendar','ft_allow_video_course', 'ft_allow_sms_provider'], client_ids)
+                clients_features_2 = await connection.fetch(q, ['pg_no_razorpay', 'pg_no_paytm', 'ft_disallow_test_reattempt', 'ft_allow_coupon_menu', 'ft_hide_popular_exams', 'show_exam_menu', 'ft_allow_customize_extra_pages', 'ft_allow_test_report_pdf', 'ft_allow_online_tests', 'ft_show_in_review_tests','ft_hide_packages', 'ft_show_quizes', 'ft_dynamic_test_creation', 'ft_show_news_and_current_affairs', 'ft_homepage_exam_vertical_data', 'ft_test_security_mechanisms', 'ft_allow_live_class_recording', 'ft_allow_live_classes', 'ft_allow_no_min_value_discount', 'ft_refer_and_earn', 'ft_allow_e_library', 'ft_exam_calendar','ft_allow_video_course', 'ft_allow_sms_provider', 'ft_disable_portal'], client_ids)
 
             # Remodel "clients_features_2" for quick access while arranging "clients_features_1"
             clients_features_2_remodelled = dict()
@@ -2317,7 +2317,7 @@ class ajaxToggleFeature(BaseHandler):
             feature_name = self.get_body_argument("feature")
 
             # Verify "feature_name" before updating database
-            allowed_feature_keys = {'payu_exclusive', 'show_poweredby', 'ft_allow_clap', 'ft_allow_offers', 'ft_allow_offline_pay', 'ft_allow_sso', 'ft_allow_l2_single', 'ft_allow_package_l5_test_limit'}
+            allowed_feature_keys = {'payu_exclusive', 'show_poweredby', 'ft_allow_clap', 'ft_allow_offers', 'ft_allow_offline_pay', 'ft_allow_sso', 'ft_allow_l2_single', 'ft_allow_package_l5_test_limit', 'ft_disable_portal'}
             if feature_name not in allowed_feature_keys:
                 return self.write_api_response("", False, "Invalid keys provided")
 
@@ -2344,13 +2344,18 @@ class ajaxToggleFeature(BaseHandler):
             feature_name = self.get_body_argument("feature")
             feature_current_status = int(self.get_body_argument('feature_current_status'))
             # Verify "feature_name" before updating database
-            allowed_feature_keys = {'pg_no_razorpay', 'pg_no_paytm', 'ft_disallow_test_reattempt', 'ft_allow_coupon_menu', 'ft_hide_popular_exams', 'show_exam_menu', 'ft_allow_customize_extra_pages', 'ft_allow_test_report_pdf', 'ft_allow_online_tests', 'ft_show_in_review_tests','ft_hide_packages', 'ft_show_quizes', 'ft_dynamic_test_creation', 'ft_show_news_and_current_affairs', 'ft_homepage_exam_vertical_data', 'ft_test_security_mechanisms', 'ft_allow_live_class_recording', 'ft_allow_live_classes', 'ft_allow_no_min_value_discount', 'ft_refer_and_earn', 'ft_allow_e_library', 'ft_exam_calendar', 'ft_allow_video_course', 'ft_allow_sms_provider'}
+            allowed_feature_keys = {'pg_no_razorpay', 'pg_no_paytm', 'ft_disallow_test_reattempt', 'ft_allow_coupon_menu', 'ft_hide_popular_exams', 'show_exam_menu', 'ft_allow_customize_extra_pages', 'ft_allow_test_report_pdf', 'ft_allow_online_tests', 'ft_show_in_review_tests','ft_hide_packages', 'ft_show_quizes', 'ft_dynamic_test_creation', 'ft_show_news_and_current_affairs', 'ft_homepage_exam_vertical_data', 'ft_test_security_mechanisms', 'ft_allow_live_class_recording', 'ft_allow_live_classes', 'ft_allow_no_min_value_discount', 'ft_refer_and_earn', 'ft_allow_e_library', 'ft_exam_calendar', 'ft_allow_video_course', 'ft_allow_sms_provider', 'ft_disable_portal'}
             if feature_name not in allowed_feature_keys:
                 return self.write_api_response("", False, "Invalid keys provided")
 
             feature_value = '1'    # To enable toggle feature '1' is added as value but only in case of 'ft_allow_live_classes' value must be parllel classes count.
             if feature_name == 'ft_allow_live_classes' or feature_name == 'ft_allow_video_course':
                 feature_value = self.get_body_argument("feature_value")
+            
+            if feature_name == 'ft_disable_portal' and wc_id == self.settings['whitelabel_priviledge_client_id']:
+                # Do not allow disabling portal for priviledge client
+                return self.write_api_response("", False, "Portal can't be Disabled for Priviledged Client")
+            
             # Update key in database
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
@@ -2408,6 +2413,8 @@ class ajaxToggleFeature(BaseHandler):
             if feature_name in feature_broadcast:
                 # Broadcase app-servers to update their memory
                 await broadcastUpdate(self.settings['log'], wc_id)
+            elif feature_name == 'ft_disable_portal':
+                await broadcastUpdate(self.settings['log'], wc_id, 'disable_client_portal')
             elif feature_name == 'show_exam_menu':
                 await createMenuJson(self.settings['pool'], wc_id)
 
