@@ -1434,10 +1434,13 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
                             FROM eg_whitelabel_client_features AS EWCF 
                             WHERE EWCF.meta_key = ANY($1::text[]) AND  EWCF.client_id = $2;
                             '''
-                        db_result_features = await connection.fetch(q, ['ft_allow_coupon_menu', 'ft_allow_customize_extra_pages', 'ft_allow_test_report_pdf', 'ft_dynamic_test_creation', 'ft_disable_testseries', 'ft_exam_calendar'] , client['client_id'])
+                        db_result_features = await connection.fetch(q, ['ft_allow_coupon_menu', 'ft_allow_customize_extra_pages', 'ft_allow_test_report_pdf', 'ft_dynamic_test_creation', 'ft_disable_testseries', 'ft_exam_calendar', 'ft_disable_portal'] , client['client_id'])
                         features_remodelled = dict()
                         for row_ft_2 in db_result_features:
                             features_remodelled[row_ft_2['meta_key']] = int(row_ft_2['meta_value'])
+
+                        if features_remodelled.get('ft_disable_portal'):
+                            continue
 
                         data[dom] = {
                             'id': client['client_id'],
@@ -1477,7 +1480,7 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
                     FROM eg_whitelabel_client_features AS EWCF 
                     WHERE EWCF.meta_key = ANY($1::text[]) AND  EWCF.client_id = $2;
                     '''
-                db_result_features = await connection.fetch(q, ['ft_allow_coupon_menu', 'ft_allow_customize_extra_pages', 'ft_allow_test_report_pdf', 'ft_dynamic_test_creation', 'ft_disable_testseries', 'ft_exam_calendar'] , eg_hosttable_prefix)
+                db_result_features = await connection.fetch(q, ['ft_allow_coupon_menu', 'ft_allow_customize_extra_pages', 'ft_allow_test_report_pdf', 'ft_dynamic_test_creation', 'ft_disable_testseries', 'ft_exam_calendar', 'ft_disable_portal'] , eg_hosttable_prefix)
                 features_remodelled = dict()
                 for row_ft_2 in db_result_features:
                     features_remodelled[row_ft_2['meta_key']] = int(row_ft_2['meta_value'])
@@ -1490,40 +1493,42 @@ async def initializeWhiteLabelClientConfig(config, eg_hosttable_prefix=None):
                     '''
                 res = await connection.fetch(q, eg_hosttable_prefix)
                 dom = res[0]['domain']
-                data = {
-                    'id': eg_hosttable_prefix,
-                    'fqdn': res[0]['fqdn'],
-                    'cookie_domain': res[0]['cookie_domain'],
-                    'payu_exclusive': res[0]['payu_exclusive'],
-                    'show_poweredby': res[0]['show_poweredby'],
-                    'ft_allow_clap': res[0]['ft_allow_clap'],
-                    'ft_allow_offers': res[0]['ft_allow_offers'],
-                    'ft_allow_offline_pay': res[0]['ft_allow_offline_pay'],
-                    'ft_allow_sso': res[0]['ft_allow_sso'],
-                    'ft_allow_l2_single': res[0]['ft_allow_l2_single'],
-                    'ft_allow_package_l5_test_limit': res[0]['ft_allow_package_l5_test_limit'],
-                    'ft_allow_coupon_menu': features_remodelled.get('ft_allow_coupon_menu'),
-                    'ft_allow_customize_extra_pages': features_remodelled.get('ft_allow_customize_extra_pages'),
-                    'ft_allow_test_report_pdf': features_remodelled.get('ft_allow_test_report_pdf')
-                }
-
-                if features_remodelled.get('ft_disable_testseries'):
-                    data['ft_disable_testseries'] = features_remodelled.get('ft_disable_testseries')
-                if features_remodelled.get('ft_dynamic_test_creation'):
-                    data['ft_dynamic_test_creation'] = features_remodelled.get('ft_dynamic_test_creation')
-                if features_remodelled.get('ft_exam_calendar'):
-                    data['ft_exam_calendar'] = features_remodelled.get('ft_exam_calendar')
-                if eg_hosttable_prefix == config['whitelabel_priviledge_client_id']:
-                    data['whitelabel_priviledge_client'] = True
-                for client in res:
-                    if client['meta_key'] in json_encoded_keys:
-                        data[client['meta_key']] = escape.json_decode(client['meta_value'])
-                    else:
-                        data[client['meta_key']] = client['meta_value']
-                    config['log'].info('Updated %s --> %s' % (client['domain'], client['meta_key']))
-                # Global dictionary key update shouldn't corrupt data as GIL would serialize the update. Moreover the event loop is single threaded as well.
-                # This method of update is also apt for cases when a new client gets added for which no key with his domain will exist in "config['whitelabel_clientlist']"
-                config['whitelabel_clientlist'][dom] = data
+                if 'ft_disable_portal' in features_remodelled:
+                    config['whitelabel_clientlist'].pop(dom, None)
+                else:
+                    data = {
+                        'id': eg_hosttable_prefix,
+                        'fqdn': res[0]['fqdn'],
+                        'cookie_domain': res[0]['cookie_domain'],
+                        'payu_exclusive': res[0]['payu_exclusive'],
+                        'show_poweredby': res[0]['show_poweredby'],
+                        'ft_allow_clap': res[0]['ft_allow_clap'],
+                        'ft_allow_offers': res[0]['ft_allow_offers'],
+                        'ft_allow_offline_pay': res[0]['ft_allow_offline_pay'],
+                        'ft_allow_sso': res[0]['ft_allow_sso'],
+                        'ft_allow_l2_single': res[0]['ft_allow_l2_single'],
+                        'ft_allow_package_l5_test_limit': res[0]['ft_allow_package_l5_test_limit'],
+                        'ft_allow_coupon_menu': features_remodelled.get('ft_allow_coupon_menu'),
+                        'ft_allow_customize_extra_pages': features_remodelled.get('ft_allow_customize_extra_pages'),
+                        'ft_allow_test_report_pdf': features_remodelled.get('ft_allow_test_report_pdf')
+                    }
+                    if features_remodelled.get('ft_disable_testseries'):
+                        data['ft_disable_testseries'] = features_remodelled.get('ft_disable_testseries')
+                    if features_remodelled.get('ft_dynamic_test_creation'):
+                        data['ft_dynamic_test_creation'] = features_remodelled.get('ft_dynamic_test_creation')
+                    if features_remodelled.get('ft_exam_calendar'):
+                        data['ft_exam_calendar'] = features_remodelled.get('ft_exam_calendar')
+                    if eg_hosttable_prefix == config['whitelabel_priviledge_client_id']:
+                        data['whitelabel_priviledge_client'] = True
+                    for client in res:
+                        if client['meta_key'] in json_encoded_keys:
+                            data[client['meta_key']] = escape.json_decode(client['meta_value'])
+                        else:
+                            data[client['meta_key']] = client['meta_value']
+                        config['log'].info('Updated %s --> %s' % (client['domain'], client['meta_key']))
+                    # Global dictionary key update shouldn't corrupt data as GIL would serialize the update. Moreover the event loop is single threaded as well.
+                    # This method of update is also apt for cases when a new client gets added for which no key with his domain will exist in "config['whitelabel_clientlist']"
+                    config['whitelabel_clientlist'][dom] = data
 #################################################################
 
 # 3. getSupportedLanguages()              :  Loads the JSON data from supported languages file, for internal use

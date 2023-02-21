@@ -26,9 +26,8 @@ class WLClientRefresh(RequestHandler):
         eg_hosttable_prefix = int(eg_hosttable_prefix)
 
         # Action based handling
-        if action == "update_origin_wl_id":
+        if action == "update_origin_wl_id" or action == 'disable_client_portal':
             await initializeWhiteLabelClientConfig(self.settings, eg_hosttable_prefix)
             return self.write("1")
-
         else:
             raise HTTPError(403, "Ivalid Action")
