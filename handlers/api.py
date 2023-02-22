@@ -7561,10 +7561,10 @@ class UpdatePhoneWithWithoutVerifyOTP(BaseHandler):
                     res = await connection.fetchval(q, phone_no)
                     # Check if the phone_no already exists or not in the database
                     if res == 0:
-                        q = "SELECT user_name, user_email, user_pass, user_phone FROM eg_%s_users WHERE ID=$1;" % self.eg_hosttable_prefix
+                        q = "SELECT user_name, user_email, user_pass FROM eg_%s_users WHERE ID=$1;" % self.eg_hosttable_prefix
                         res = await connection.fetchrow(q, self.current_user)
                         q = "SELECT otp, token FROM eg_%s_signup_temp_session WHERE user_phone=$1;" % self.eg_hosttable_prefix
-                        user_temp_data = await connection.fetchrow(q, res['user_phone'])
+                        user_temp_data = await connection.fetchrow(q, phone_no)
                         if user_temp_data:
                             otp = user_temp_data['otp']
                             token = user_temp_data['token']
@@ -7573,7 +7573,7 @@ class UpdatePhoneWithWithoutVerifyOTP(BaseHandler):
                             otp = await IOLoop.current().run_in_executor(None, random.randint, 100000, 999999)
                             xda_device_ids_ds = await getDeviceIdsUsingXDAHeaders(connection, self.eg_hosttable_prefix, self.request.headers, self.isMobile())
                             q = "INSERT INTO eg_%s_signup_temp_session (token, otp, user_name, user_pass, user_email, user_phone, xda_device_id, android_app_package_version_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8);" % self.eg_hosttable_prefix
-                            await connection.execute(q, token, otp, res['user_name'], res['user_pass'], res['user_email'], res['user_phone'], xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
+                            await connection.execute(q, token, otp, res['user_name'], res['user_pass'], res['user_email'], phone_no, xda_device_ids_ds['xda_device_id'], xda_device_ids_ds['android_app_package_version_id'])
                     else:
                         return self.write_api_response("", False, "Phone number already registered!")
             # Set token for authentication
@@ -7598,14 +7598,14 @@ class UpdatePhoneWithWithoutVerifyOTP(BaseHandler):
                     res = await connection.fetchval(q, phone_no)
                     # Check if the phone_no already exists or not
                     if res == 0:
-                        q = "SELECT user_phone, otp FROM eg_%s_signup_temp_session WHERE token=$1;" % self.eg_hosttable_prefix
+                        q = "SELECT user_email, otp FROM eg_%s_signup_temp_session WHERE token=$1;" % self.eg_hosttable_prefix
                         res = await connection.fetchrow(q, token)
                         if res:
                             # Check the OTP
                             if res['otp'] == otp:
                                 # Update phone no
-                                q = "UPDATE eg_%s_users SET user_phone=$1, phone_verified=$2 WHERE user_phone=$3;" % self.eg_hosttable_prefix
-                                await connection.execute(q, phone_no, True, res['user_phone'])
+                                q = "UPDATE eg_%s_users SET user_phone=$1, phone_verified=$2 WHERE user_email=$3;" % self.eg_hosttable_prefix
+                                await connection.execute(q, phone_no, True, res['user_email'])
                                 # Delete row from eg_signup_temp_session which was used for OTP verification
                                 q = "DELETE FROM eg_%s_signup_temp_session WHERE token=$1;" % self.eg_hosttable_prefix
                                 await connection.execute(q, token)
