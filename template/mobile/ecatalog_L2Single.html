@@ -152,7 +152,7 @@
 														<p class="lang_style">
 															<span class="new_abc" ng-repeat="x in parseYourJSON(quiz.lang) track by $index" title="{{!langObj[x].fullname}}" ng-bind="langObj[x].symbol"></span>
 														</p>
-														<a ng-href="{{!'quizapp/'+quiz.id}}" target="_self" ng-bind='vernacularStaticTextContent["start_test"]' ng-show="quiz.report_id==null" ng-click="quizStartMoengageEvent(quiz, $event)"></a>
+														<a ng-href="{{!'quizapp/'+quiz.id}}" target="_self" ng-bind='vernacularStaticTextContent["start_quiz"]' ng-show="quiz.report_id==null" ng-click="quizStartMoengageEvent(quiz, $event)"></a>
 														<a ng-href="{{!'quiz_report/'+quiz.report_id}}" target="_self" ng-show="quiz.report_id!=null" class="tst_reAtmptLink">Report</a>
 													</div>
 												</div>
