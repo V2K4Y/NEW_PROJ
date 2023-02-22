@@ -325,20 +325,23 @@ function editTestProperties(l5_id) {
 
 function deleteTest(el, l5_id) {
     // This function delete test of given l5_id
-    let url = `/wl_admin/content/all_test?action=delete_l5_test`;
-    let request_ds = {
-        'l5_id': l5_id,
-    };
-    $.post(url, request_ds).done(function(resp) {
-        if(resp.status) {
-            generateAlert(true, resp.msg);
-            $(el).parent().parent().parent().parent().fadeOut(500);
-        } else {
-            generateAlert(false, resp.msg);
-        }
-    }).fail(function() {
-        generateAlert(false, "Something went wrong!");
-    });
+    let confirmation = confirm('Do you want to delete the test?');
+    if (confirmation) {
+        let url = `/wl_admin/content/all_test?action=delete_l5_test`;
+        let request_ds = {
+            'l5_id': l5_id,
+        };
+        $.post(url, request_ds).done(function(resp) {
+            if(resp.status) {
+                generateAlert(true, resp.msg);
+                $(el).parent().parent().parent().parent().fadeOut(500);
+            } else {
+                generateAlert(false, resp.msg);
+            }
+        }).fail(function() {
+            generateAlert(false, "Something went wrong!");
+        });
+    }
 }
 
 // ###################################### PASS QC FOR TEST #####################################################
