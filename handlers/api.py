@@ -1397,14 +1397,15 @@ class TestReport(BaseHandler):
 
             # Calculating leaderboard data
             q = '''
-                SELECT EU.user_name, ER.marks_scored, ER.report_id
+                SELECT EU.user_name, ER.marks_scored, ER.report_id, UM.meta_value as profile_pic
                 FROM eg_%s_users AS EU
                 INNER JOIN eg_%s_ranker AS ER ON ER.user_id = EU.ID
-                WHERE ER.test_id = $1
+                LEFT JOIN eg_%s_usermeta AS UM ON UM.user_id = EU.ID 
+                WHERE ER.test_id = $1 AND UM.meta_key = $2
                 ORDER BY ER.marks_scored DESC, ER.date_submitted DESC 
-                LIMIT $2;
-                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
-            leaderboard = await connection.fetch(q, user_report['test_id'], int(os.getenv('LEADERBOARD_SIZE')))
+                LIMIT $3;
+                ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
+            leaderboard = await connection.fetch(q, user_report['test_id'], 'profile_pic', int(os.getenv('LEADERBOARD_SIZE')))
 
             # Get topperdata from eg_user_report
             q = "SELECT report_insight, time_taken FROM eg_%s_user_report WHERE ID = $1;" % self.eg_hosttable_prefix
@@ -1507,7 +1508,8 @@ class TestReport(BaseHandler):
             )
         # Updating leaderboard
         for lead in leaderboard:
-            DS['leaderboard'].append([lead['user_name'], float(lead['marks_scored'])])
+            lead = dict(lead)
+            DS['leaderboard'].append([lead['user_name'], float(lead['marks_scored']), "/%s/%s" % (os.getenv('USER_MEDIA_IMAGE_PATH'), lead['profile_pic']) if lead.get('profile_pic') else "/static/images/user_profile.png"])
         # Updating comparison
         topper_insight = escape.json_decode(topper_report['report_insight'])
         DS['comparison']['topper_timing'] = int(topper_report['time_taken'])                # Because its datatype in schema in numeric
