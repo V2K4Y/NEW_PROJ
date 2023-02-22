@@ -72,18 +72,19 @@
         CUSTOM_MOENGAGE_NAMESPACE.selection_rating = { 'selection': $scope.total_selections, 'rating': $scope.rating };
 
         $('body').on('client_features_status_created', function() {
-            let features_cookie = $.cookie('client_features_status');
-            if(features_cookie != null) {
-                let features_cookie_data = JSON.parse(decodeURIComponent(features_cookie));
-                if ('currency_symbol' in features_cookie_data){
-                    $scope.currency_symbol = features_cookie_data['currency_symbol'];
-                }
-            }
+            $scope.getCurencySymbol();
         });
         //############################ EXTERNAL FUNCTIONS ############################
-        
+        $scope.getCurencySymbol = function() {
+			let features_cookie = $.cookie('client_features_status');
+			if(features_cookie != null) {
+				let features_cookie_data = JSON.parse(decodeURIComponent(features_cookie));
+				$scope.currency_symbol = 'currency_symbol' in features_cookie_data ? features_cookie_data['currency_symbol'] : '₹';
+			}
+		}
         // Auto invoked after page load
         $scope.initialLoading = function() {
+            $scope.getCurencySymbol();
             if ($scope.is_priveledged_client) {
                 // If user logged in then trigger the event
                 if(getCookie('eg_user')) {
