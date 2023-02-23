@@ -196,10 +196,10 @@
 			</div>
 		</div>
 		{% end %}
-		<div class="Nhm_TestCounter" ng-if="!client_without_statistics" >
+		<div class="Nhm_TestCounter" ng-if="!client_without_statistics">
 			<div class="container">
 				<div class="row" ng-if="isNotEmptyObj(analyticsData)">
-					<div class="col-xs-3 col-sm-3" ng-class="clientWithCourse ? 'col-md-6' : 'col-md-3'">
+					<div class="col-xs-3 col-sm-3 col-md-3" ng-class="clientWithCourse ? 'col-md-6' : 'col-md-3'">
 						<div class="Nhm_countNob Nhm_rightLine">
 							<span class="countIcon nobs_icon-1"></span>
 							<h3 ng-bind="analyticsData.users"></h3>
@@ -213,7 +213,7 @@
 							<p ng-bind='vernacularStaticTextContent["analytics_data_text"][1]'></p>
 						</div>
 					</div>
-					<div class="col-xs-3 col-sm-3" ng-class="clientWithCourse ? 'col-md-6' : 'col-md-3'">
+					<div class="col-xs-3 col-sm-3" ng-class="clientWithCourse ? 'col-md-6' : 'col-md-2'">
 						<div class="Nhm_countNob" ng-class="!clientWithCourse ? 'Nhm_rightLine' : ''">
 							<span class="countIcon nobs_icon-3"></span>
 							<h3 ng-bind="analyticsData.exams"></h3>
@@ -221,11 +221,18 @@
 							<p ng-if="clientWithCourse" ng-bind='vernacularStaticTextContent["analytics_data_text"][4]'></p>
 						</div>
 					</div>
-					<div class="col-xs-3 col-sm-3 col-md-3" id="test-count">
-						<div class="Nhm_countNob">
+					<div class="col-xs-3 col-sm-3" id="test-count" ng-class="analyticsData.products ? 'col-md-2' : col-md-3 ">
+						<div class="Nhm_countNob"  ng-class ="analyticsData.products ? 'Nhm_rightLine' : ''">
 							<span class="countIcon nobs_icon-4"></span>
 							<h3 ng-bind="analyticsData.tests"></h3>
 							<p ng-bind='vernacularStaticTextContent["analytics_data_text"][3]'></p>
+						</div>
+					</div>
+					<div class="col-xs-2 col-sm-2" id="products" ng-if="analyticsData.products">
+						<div class="Nhm_countNob">
+							<span class="countIcon" ng-class="current_product[0]"></span>
+							<h3 ng-bind="current_product[1]"></h3>
+							<p ng-bind="current_product[2]"></p>
 						</div>
 					</div>
 				</div>

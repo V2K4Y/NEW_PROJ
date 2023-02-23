@@ -208,23 +208,29 @@
 							<p ng-bind='vernacularStaticTextContent["analytics_data_text"][0]'></p>
 						</div>
 					</div>
-					<div class="col-xs-3 col-sm-3" id="question-count">
+					<div class="" id="question-count" ng-class="analyticsData.products ? ' col-xs-2 col-sm-2' : 'col-xs-3 col-sm-3'">
 						<div class="Nw_mbH_counter">
 							<h4 ng-bind="analyticsData.questions_attempted"></h4>
 							<p ng-bind='vernacularStaticTextContent["analytics_data_text"][1]'></p>
 						</div>
 					</div>
-					<div class="col-sm-3" ng-class="clientWithCourse ? 'col-xs-6' : 'col-xs-3'">
+					<div class="col-sm-2" ng-class="clientWithCourse ? 'col-xs-6' : 'col-xs-3'">
 						<div class="Nw_mbH_counter">
 							<h4 ng-bind="analyticsData.exams"></h4>
 							<p ng-if="!clientWithCourse" ng-bind='vernacularStaticTextContent["analytics_data_text"][2]'></p>
 							<p ng-if="clientWithCourse" ng-bind='vernacularStaticTextContent["analytics_data_text"][4]'></p>
 						</div>
 					</div>
-					<div class="col-xs-3 col-sm-3" id="test-count">
+					<div class="col-xs-2 col-sm-2"  id="test-count" >
 						<div class="Nw_mbH_counter">
 							<h4 ng-bind="analyticsData.tests"></h4>
 							<p ng-bind='vernacularStaticTextContent["analytics_data_text"][3]'></p>
+						</div>
+					</div>
+					<div class="col-xs-2 col-sm-2" id="products" ng-if="analyticsData.products">
+						<div class="Nw_mbH_counter">
+							<h4 ng-bind="current_product[0]"></h4>
+							<p ng-bind='current_product[1]'></p>
 						</div>
 					</div>
 				</div>
