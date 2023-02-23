@@ -5,6 +5,8 @@
 	{% if r_data.get('social_login_google_cl_id') %}
 	<script src="https://apis.google.com/js/platform.js" async defer></script>
 	{% end %}
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/css/intlTelInput.css" integrity="sha512-gxWow8Mo6q6pLa1XH/CcH8JyiSDEtiwJV78E+D+QP0EVasFs8wKXq16G8CLD4CJ2SnonHr4Lm/yY2fSI2+cbmw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/js/intlTelInput.min.js" integrity="sha512-+gShyB8GWoOiXNwOlBaYXdLTiZt10Iy6xjACGadpqMs20aJOoh+PJt3bwUVA6Cefe7yF7vblX6QwyXZiVwTWGg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 	<link href='https://fonts.googleapis.com/css?family=Roboto' rel='stylesheet'>
 	<link rel="stylesheet" href="{{ static_url('css/select2.min.css') }}">
 	<link rel="stylesheet" href="{{ static_url('css/signup.css') }}">
@@ -50,12 +52,10 @@
 											<input type="email" name="email" ng-model="email" value="{{!email}}" autocomplete="email" class="form-control" placeholder="{{!client_configurations.enabled_mymaxacademy ? 'Email address*' : 'Email address'}}" ng-required="client_configurations.enabled_mymaxacademy">
 											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.email.$touched && sign_up_user1.email.$error.email" ng-bind="vernacularStaticTextContent['validation_text'][1]"></span>
 										</div>
-										<div class="form-group has-error" ng-if="!is_priveledged_client"> 
-											<input type="text" pattern="[0-9]{10,10}" name="phone_no" ng-model="$parent.phone_no" value="{{!phone_no}}" autocomplete="phone_no" class="form-control" placeholder="Phone Number*" required>
-											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.phone_no.$touched && sign_up_user1.phone_no.$error.pattern" ng-bind="vernacularStaticTextContent['validation_text'][2]"></span>
-										</div>
-										<div class="form-group has-error" ng-if="is_priveledged_client"> 
-											<input type="text" pattern="[0-9]{4,13}" name="phone_no" ng-model="$parent.phone_no" value="{{!phone_no}}" autocomplete="phone_no" class="form-control" placeholder="Phone Number*" required>
+										<div class="form-group has-error">
+											<input type="text" ng-show="currency_symbol !== '₹'" id="intel_phone_no" oninput="this.value = this.value.replace(/[^0-9\.]/g, '');" name="phone_no" ng-model="$parent.phone_no" ng-value="{{!phone_no}}" autocomplete="phone_no" class="form-control" ng-class="!intl_tel_input.isValidNumber() ? error : ''" placeholder="Phone Number*" ng-keyup="phoneValidate()">
+											<input type="text" ng-show="currency_symbol === '₹'" id="indian_phone_no" pattern="[0-9]{10,10}"  oninput="this.value = this.value.replace(/[^0-9\.]/g, '');" name="phone_no" ng-model="$parent.phone_no" value="{{!phone_no}}" autocomplete="phone_no" class="form-control" placeholder="Phone Number*">
+											<span id="error-msg" style="color: red; float: right;" ng-bind="invalid_phone_msg"></span>
 											<span class="help-block text-right text-danger remove_margin_top" ng-show="sign_up_user1.phone_no.$touched && sign_up_user1.phone_no.$error.pattern" ng-bind="vernacularStaticTextContent['validation_text'][2]"></span>
 										</div>
 										<div class="form-group has-error">

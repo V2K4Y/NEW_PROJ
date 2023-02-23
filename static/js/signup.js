@@ -6,7 +6,6 @@
 		$scope.timer = 60;
 		$scope.otp_data = {};
 		$scope.verified_data = {};
-		let phone_no = "";
 		$scope.wrong_otp = $scope.resend_msg = "";
 		$scope.showCities = $scope.allStates = $scope.allCities = $scope.all_districts = [];
 		$scope.hostName = $location.host();
@@ -57,7 +56,18 @@
 			"enabled_testseries_ambitiousedu": $scope.hostName === "testseries.ambitiousedu.in",
 			"enabled_courses_bankwhizz": $scope.hostName === "courses.bankwhizz.com"			
 		}	
-		
+		$('body').on('client_features_status_created', function() {
+            $scope.getCurencySymbol();
+        });
+
+		$scope.getCurencySymbol = function() {
+            let features_cookie = $.cookie('client_features_status');
+            if(features_cookie != null) {
+                let features_cookie_data = JSON.parse(decodeURIComponent(features_cookie));
+                $scope.currency_symbol = 'currency_symbol' in features_cookie_data ? features_cookie_data['currency_symbol'] : '₹';
+            }
+        }
+				
         $scope.hide_text = ["app.onlinepcmb.com", "testseries.iitianschoice.com", "testseries.gameacademy.in"].includes($scope.hostName);
         $scope.custom_vernacular_text = "testseries.ugcnetcoaching.in" === $scope.hostName;
 		$scope.login_signup_image_style = {}
@@ -67,10 +77,47 @@
 			function delete_cookie(name) {
                 document.cookie = name +'=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
             }
+			$scope.getCurencySymbol();
 			getVernacularTextContent(getLanguageCode());
 			$scope.get_states_cities_districts('states');
 			delete_cookie('gram_hatt_special_user');
 			setTaglineHeadingTextOnBackgroundImage();
+		}
+
+		if ($scope.currency_symbol !== '₹') {
+			$scope.phone_no_input = $("#intel_phone_no")[0];
+			// Initialise plugin
+			$scope.intl_tel_input = $window.intlTelInput($scope.phone_no_input, {
+				initialCountry: "auto",
+				geoIpLookup: function (callback) {
+					$.get('https://ipinfo.io', function () { }, "jsonp").always(function (resp) {
+						let countryCode = (resp && resp.country) ? resp.country : "IN";
+						callback(countryCode);
+					});
+				},
+				utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.18/js/utils.min.js"
+			});
+
+			$scope.phone_no_input.addEventListener("countrychange", function () {
+				$scope.phoneValidate();
+			});
+
+			// Phone number validate
+			$scope.phoneValidate = function () {
+				$scope.invalid_phone_msg = '';
+				$scope.phone_no_input.value = $scope.phone_no_input.value.trim();
+				if ($scope.phone_no_input.value) {
+					if (!$scope.intl_tel_input.isValidNumber()) {
+						$scope.invalid_phone_msg = $scope.vernacularStaticTextContent['validation_text'][2];
+					}
+				}
+				// We hide '+' symbol from international phone input.
+				$scope.phone_no = $scope.intl_tel_input.getNumber().toString().substring(1);
+				if ($scope.phone_no.toString().substring(0, 2) === '91') {
+					// If selected country is India then we only save mobile number without country code.
+					$scope.phone_no = $scope.phone_no.toString().substring(2);
+				}
+			}
 		}
 
 		$scope.get_states_cities_districts = function (arg) {
@@ -103,7 +150,6 @@
 		}
 		$scope.signupWithoutVerification = function () {
 			$scope.otp_data.error = "";
-			phone_no = $scope.phone_no;
 			let signup_data = userAllSignUpDetails();
 			if ($scope.password == $scope.confirm_password) {
 				var req = {method: 'POST',url: "/api/v2/auth/signup/st1",data:signup_data,headers:{'Content-Type':'application/x-www-form-urlencoded'}};
@@ -116,7 +162,7 @@
 									ga.getAll()[0].send('event', 'Sign up Form', 'Signup', 'Lead'); // Calling ga event tracking as signup is successful
 								}
 							}
-							var req = {method:'POST',url:"/api/v1/auth/login", data:{"username": phone_no,"password": $scope.password}, headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
+							let req = {method:'POST',url:"/api/v1/auth/login", data:{"username": $scope.phone_no,"password": $scope.password}, headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
 							$http(req).then(function(response) {
 								let auth_type = "signup";
 								if (response.data.status) {
@@ -575,7 +621,7 @@
 
 		$scope.verify_otp = function() {
 			$scope.otp_ = 1;
-			var req = {method: 'POST',url: "/api/v1/auth/signup/st2",data: {"otp": $scope.otp,"phone": phone_no},headers: {'Content-Type': 'application/x-www-form-urlencoded'}};
+			let req = {method: 'POST',url: "/api/v1/auth/signup/st2",data: {"otp": $scope.otp,"phone": $scope.phone_no},headers: {'Content-Type': 'application/x-www-form-urlencoded'}};
 			$http(req).then(function(response){
 				$scope.otp_ = 0;
 				if (response.data.status) {
@@ -583,7 +629,7 @@
 						fbq('track', 'CompleteRegistration');
 					}
 					// $scope.signup_process = 2;
-					var req = {method:'POST',url:"/api/v1/auth/login", data:{"username": phone_no,"password": $scope.password}, headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
+					let req = {method:'POST',url:"/api/v1/auth/login", data:{"username": $scope.phone_no,"password": $scope.password}, headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
 					$http(req).then(function(response) {
 						if (response.data.status) {
 							$window.location.href = getUrlArgument("next");
@@ -605,7 +651,7 @@
 		$scope.resend_otp = function () {
 			$scope.rr = $scope.r_diss = 1;
 			$scope.resend_msg = "";
-			var req = {method:'POST',url:"/api/v1/auth/signup/resendotp",data:{"phone":phone_no},headers:{'Content-Type':'application/x-www-form-urlencoded'}};
+			let req = {method:'POST',url:"/api/v1/auth/signup/resendotp",data:{"phone":$scope.phone_no},headers:{'Content-Type':'application/x-www-form-urlencoded'}};
 			$http(req).then(function(response){
 				$scope.rr = 0;
 				if (response.data.status) {
@@ -678,6 +724,16 @@
 					return false;
 				}
 			});
+			if ($scope.currency_symbol === '₹') {
+				if (!$('#indian_phone_no').val() || $('#indian_phone_no').val().length !== 10) {
+					enable_signup = false;
+				}
+			}
+			else {
+				if (!$scope.intl_tel_input.isValidNumber()) {
+					enable_signup = false;
+				}
+			}
 			if ($scope.signup_ === 1){
 				enable_signup = false
 			}
