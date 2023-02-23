@@ -74,7 +74,9 @@
             phone_no_input.addEventListener('keyup', () => { $scope.checkIntCharInput(phone_no_input.value) });
             
             phone_no_input.addEventListener("countrychange", function() {
-                $scope.checkIntCharInput(phone_no_input.value);
+                if ($scope.currency_symbol !== '₹') {
+                    $scope.checkIntCharInput(phone_no_input.value);
+                }
             });
 
             $scope.checkIntCharInput = function (username) {
