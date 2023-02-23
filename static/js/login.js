@@ -10,9 +10,19 @@
         $scope.forgot_pwd_error_msg = "";
         $scope.msg = '';
         $scope.vernacularStaticTextContent = null;
+        $('body').on('client_features_status_created', function() {
+            $scope.getCurencySymbol();
+        });
         $scope.load = function () {
             getBackgroundImage();
             $scope.loadder();
+        }
+        $scope.getCurencySymbol = function() {
+            let features_cookie = $.cookie('client_features_status');
+            if(features_cookie != null) {
+                let features_cookie_data = JSON.parse(decodeURIComponent(features_cookie));
+                $scope.currency_symbol = 'currency_symbol' in features_cookie_data ? features_cookie_data['currency_symbol'] : '₹';
+            }
         }
         $scope.login_signup_image_style = {}
         $scope.host_name = window.location.host;
@@ -22,6 +32,7 @@
             function delete_cookie(name) {
                 document.cookie = name +'=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
             }
+            $scope.getCurencySymbol();
             getVernacularTextContent(getLanguageCode())
             $scope.logedin = $scope.fp = $scope.rot = $scope.rot_r = $scope.rot_v = $scope.sl = $scope.ph = 0;
             $scope.timer = '(60)';
@@ -35,6 +46,68 @@
             delete_cookie('gram_hatt_special_user');
             setTaglineTextOnBackgroundImage();
         }
+
+        $scope.enableLoginButton = function () {
+            let enable_login = true;
+            if ($scope.currency_symbol === '₹') {
+                if (!$('#user_name').val()) {
+                    enable_login = false;
+                    return false;
+                }
+            } else {
+                if (!$('#phone_no').val()) {
+                    enable_login = false;
+                    return false;
+                }
+            }
+            return enable_login;
+        }
+
+        if ($scope.currency_symbol !== '₹') {
+            const phone_no_input = $("#phone_no")[0];
+
+            // Initialise plugin
+            $scope.intl_tel_input = $window.intlTelInput(phone_no_input, {
+                initialCountry: "auto",
+                geoIpLookup: function (callback) {
+                    $.get('https://ipinfo.io', function () { }, "jsonp").always(function (resp) {
+                        let countryCode = (resp && resp.country) ? resp.country : "IN";
+                        callback(countryCode);
+                    });
+                },
+                utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.18/js/utils.min.js"
+            });
+
+            phone_no_input.addEventListener('keyup', () => { $scope.checkIntCharInput(phone_no_input.value) });
+            
+            phone_no_input.addEventListener("countrychange", function() {
+                $scope.checkIntCharInput(phone_no_input.value);
+            });
+
+            $scope.checkIntCharInput = function (username) {
+                const username_is_numeric = !isNaN(username);
+                if (username_is_numeric) {
+                    $("#phone_no").show().val(username).prop('required', true);
+                    $(".iti").show();
+                    $("#email_id").hide().prop('required', false);
+                    // Here we hide the '+' symbol because we want save phone no. without '+' symbol.
+                    username = $scope.intl_tel_input.getNumber().toString().substring(1);
+                    if (username.toString().substring(0, 2) === '91') {
+                        // If selected country is India then we only save mobile number without country code.
+                        $scope.username = username.toString().substring(2);
+                    } else {
+                        // If selected country is not India then we save mobile number with country code.
+                        $scope.username = username;
+                    }
+                } else {
+                    $scope.username = username;
+                    $("#email_id").show().val(username);
+                    $("#phone_no").hide().prop('required', false);
+                    $(".iti").hide();
+                }
+            }
+        }
+
         // function to decode and get query argument in url based on key, if present
         function getUrlArgument(arg) {
             let vars = {};

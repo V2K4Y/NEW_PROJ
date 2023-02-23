@@ -5,6 +5,8 @@
 	{% if r_data.get('social_login_google_cl_id') %}
 	<script src="https://apis.google.com/js/platform.js" async defer></script>
 	{% end %}
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/css/intlTelInput.css" integrity="sha512-gxWow8Mo6q6pLa1XH/CcH8JyiSDEtiwJV78E+D+QP0EVasFs8wKXq16G8CLD4CJ2SnonHr4Lm/yY2fSI2+cbmw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/js/intlTelInput.min.js" integrity="sha512-+gShyB8GWoOiXNwOlBaYXdLTiZt10Iy6xjACGadpqMs20aJOoh+PJt3bwUVA6Cefe7yF7vblX6QwyXZiVwTWGg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 	<link href='https://fonts.googleapis.com/css?family=Roboto' rel='stylesheet'>
 	<link rel="stylesheet" href="{{ static_url('css/login.css') }}">
 	<script type="text/javascript" src="{{ static_url('js/login.js') }}" defer></script>
@@ -38,14 +40,17 @@
 										<p class="text-danger" ng-show="logedin==2">(Or try to login using "Login with {{r_data['name_brand']}}" if you have registered via {{r_data['name_brand']}})</p>
 										{% end %}
 										<div class="form-group">
-											<input type="text" class="form-control" name="username" pattern=".{1,80}" ng-model="username" placeholder="Email address / Phone No*" autocomplete="username" required>
+											<input id="email_id" ng-show="currency_symbol !== '₹'" type="text" ng-keyup="checkIntCharInput(username)" class="form-control" name="username" ng-model="username" placeholder="Email address*" autocomplete="username" style="display: none">
+											<!-- Phone input field write in a different way from email input field because we bind it in js file if we use like email field then not working as our expectation -->
+											<input id="phone_no" ng-show="currency_symbol !== '₹'" type="text" class="form-control" name="username" ng-model="username" placeholder="Phone No*" autocomplete="username">
+											<input type="text" ng-show="currency_symbol === '₹'" id="user_name" class="form-control" name="username" pattern=".{1,80}" ng-model="username" placeholder="Email address / Phone No*" autocomplete="username">
 										</div>
 										<div class="form-group ts_lg_seePass">
 											<input type="{{! togglePass?'text':'password' }}" pattern=".{6,}" name="password" ng-model="password" class="form-control" placeholder="Password*" required>
 											<span ng-click="togglePassword()"><i ng-class="togglePass?'fa fa-eye':'fa fa-eye-slash'"></i></span>
 										</div>
 										<a ng-click="fp=1" class="log_Forget_pass fp_cl" ng-bind="vernacularStaticTextContent['forgot_pass']"></a>
-										<button type="submit" class="btn ts_log_btn"><span ng-bind="vernacularStaticTextContent['log_btn']"></span> <span class="rotate_icon" ng-show="sl==1"><i class="fa fa-spinner" aria-hidden="true"></i></span></button>
+										<button type="submit" ng-disabled="!enableLoginButton()" class="btn ts_log_btn"><span ng-bind="vernacularStaticTextContent['log_btn']"></span> <span class="rotate_icon" ng-show="sl==1"><i class="fa fa-spinner" aria-hidden="true"></i></span></button>
 									</form>
 									<span class="ts_lg_text ts_lgAccText" id="login_page_signup_button"><span ng-bind="vernacularStaticTextContent['lg_acc']"></span> <a target="_self" ng-href="{{! createSignup() }}"> <span ng-bind="vernacularStaticTextContent['sign_up']"></span></a></span>
 								</div>
