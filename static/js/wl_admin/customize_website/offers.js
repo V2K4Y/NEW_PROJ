@@ -4,7 +4,7 @@ var PACKAGE_INFO = {};                      // Stores the package data with "pac
 var AUTO_GENERATED_IMG_DATA = {};           // Stores the auto-generate package image data URL that is extracted from canvas. When no manual image is added, we use data saved here
 let currency_symbol = '₹';
 
-$('body').on('client_features_status_created', function() {
+$('body').on('website_feature_loaded', function() {
     getCurencySymbol();
 });
 
@@ -22,7 +22,7 @@ function init() {
 }
 
 function getCurencySymbol() {
-    let features_cookie = getCookie('client_features_status');
+    let features_cookie = getCookie('website_features_status');
     if(features_cookie != null) {
         let features_cookie_data = JSON.parse(decodeURIComponent(features_cookie));
         currency_symbol = 'currency_symbol' in features_cookie_data ? features_cookie_data['currency_symbol'] : '₹';
