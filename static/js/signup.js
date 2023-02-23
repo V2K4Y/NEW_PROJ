@@ -99,7 +99,9 @@
 			});
 
 			$scope.phone_no_input.addEventListener("countrychange", function () {
-				$scope.phoneValidate();
+				if ($scope.currency_symbol !== '₹') {
+					$scope.phoneValidate();
+				}
 			});
 
 			// Phone number validate
