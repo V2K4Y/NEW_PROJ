@@ -427,15 +427,18 @@
                                 $scope.analyticsData['products'] = true;
                                 if ('total_video_courses' in data.products) {
                                     let video_courses_count = convertToNumberSystem(data.products.total_video_courses, ft_allow_international_currency);
-                                    $scope.product_data.push([video_courses_count, $scope.vernacularStaticTextContent['analytics_data_text'][5]])
+                                    let title = !$scope.vernacularStaticTextContent || !$scope.vernacularStaticTextContent['analytics_data_text'][5] ? 'Video Courses' : $scope.vernacularStaticTextContent['analytics_data_text'][5];
+                                    $scope.product_data.push([video_courses_count, title])
                                 }
                                 if ('total_live_classes_courses' in data.products) {
                                     let total_live_classes_courses = convertToNumberSystem(data.products.total_live_classes_courses, ft_allow_international_currency);
-                                    $scope.product_data.push([total_live_classes_courses, $scope.vernacularStaticTextContent['analytics_data_text'][6]])
+                                    let title = !$scope.vernacularStaticTextContent || !$scope.vernacularStaticTextContent['analytics_data_text'][6] ? 'Live Class Courses' : $scope.vernacularStaticTextContent['analytics_data_text'][6];
+                                    $scope.product_data.push([total_live_classes_courses, title])
                                 }
                                 if ('total_e_book_courses' in data.products) {
                                     let total_e_book_courses = convertToNumberSystem(data.products.total_e_book_courses, ft_allow_international_currency);
-                                    $scope.product_data.push([total_e_book_courses, $scope.vernacularStaticTextContent['analytics_data_text'][7]])
+                                    let title = !$scope.vernacularStaticTextContent || !$scope.vernacularStaticTextContent['analytics_data_text'][7] ? 'E-Books' : $scope.vernacularStaticTextContent['analytics_data_text'][7];
+                                    $scope.product_data.push([total_e_book_courses, title])
                                 }
                                 $scope.current_product = $scope.product_data[$scope.product_index];
                                 if (Object.keys(data.products).length > 1) {
