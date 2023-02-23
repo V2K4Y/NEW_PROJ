@@ -20,7 +20,7 @@
     }]);
 
     // Homepage controller
-    TestSeries.controller('NewHomePageController', ['$scope', '$rootScope', '$http', '$timeout', '$q', function ($scope, $rootScope, $http, $timeout, $q){
+    TestSeries.controller('NewHomePageController', ['$scope', '$rootScope', '$http', '$timeout', '$q', '$interval', function ($scope, $rootScope, $http, $timeout, $q,  $interval) {
 
         // Initialized variables inside '$scope'
         $scope.offerData = {};
@@ -42,6 +42,7 @@
         $scope.ft_show_news_and_current_affairs = false;
         $scope.ft_homepage_exam_vertical_data = false;
         $scope.currency_symbol = '₹';
+        $scope.product_data = [];
         // Package id from banner click
         $scope.banner_click_ts_pack_id = null;
         $scope.banner_click_book_pack_id = null;
@@ -441,6 +442,33 @@
                                 'tests': convertToNumberSystem(data.tests_available, ft_allow_international_currency),
                                 'users': convertToNumberSystem(data.users_month, ft_allow_international_currency)
                             };
+                            if ('products' in data) {
+                                $scope.product_index = 0;
+                                $scope.current_product = [];
+                                
+                                $scope.analyticsData['products'] = true;
+                                if ('total_video_courses' in data.products) {
+                                    let video_courses_count = convertToNumberSystem(data.products.total_video_courses, ft_allow_international_currency);
+                                    $scope.product_data.push(["nobs_icon-5",video_courses_count,$scope.vernacularStaticTextContent['analytics_data_text'][5]])     
+                                }
+                                if ('total_live_classes_courses' in data.products) {
+                                    let total_live_classes_courses = convertToNumberSystem(data.products.total_live_classes_courses, ft_allow_international_currency);
+                                    $scope.product_data.push(["nobs_icon-6", total_live_classes_courses, $scope.vernacularStaticTextContent['analytics_data_text'][6]])     
+                                }
+                                if ('total_e_book_courses' in data.products) {
+                                    let total_e_book_courses = convertToNumberSystem(data.products.total_e_book_courses, ft_allow_international_currency);
+                                    $scope.product_data.push(["nobs_icon-7", total_e_book_courses, $scope.vernacularStaticTextContent['analytics_data_text'][7]])
+                                }
+                                $scope.current_product = $scope.product_data[$scope.product_index];
+                                if (Object.keys(data.products).length > 1) {
+                                    setTimeout(() => {
+                                        $('#products').fadeOut(2000)
+                                    }, 1000)    
+                                    $interval(displayProducts, 3000);
+                                } else {
+                                    $scope.current_product =  $scope.product_data[$scope.product_index];
+                                }
+                            }
                             $scope.allExamsData = data.L0;
                             $scope.fetchSingleL0ExamData(0);
                             $scope.fetchL1L2ExamDataWithSelectedL0(0);
@@ -452,6 +480,19 @@
                     }
                 );
             });
+        }
+        
+        function displayProducts() {
+            if ($scope.product_index < $scope.product_data.length-1 ) {
+                $scope.product_index += 1;
+            } else {
+                $scope.product_index = 0;
+            }
+            $scope.current_product =  $scope.product_data[$scope.product_index];
+            $('#products').fadeIn();
+             setTimeout(() => {
+                $('#products').fadeOut(1000);
+             }, 2000)
         }
 
         function convertToNumberSystem(number, ft_allow_international_currency) {
@@ -556,6 +597,5 @@
                 'package_name': null,
             }
         }
-
     }]);
 })(angular);

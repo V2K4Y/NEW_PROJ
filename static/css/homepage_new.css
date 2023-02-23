@@ -106,10 +106,19 @@ html {
   background-position: -42px 0px;
 }
 .countIcon.nobs_icon-3 {
-  background-position: -81px 0px;
+  background-position: -85px 0px;
 }
 .countIcon.nobs_icon-4 {
-  background-position: -124px 0px;
+  background-position: -130px 0px;
+}
+.countIcon.nobs_icon-5 {
+  background-position: -180px 0px;
+}
+.countIcon.nobs_icon-6 {
+  background-position: -275px 0px;
+}
+.countIcon.nobs_icon-7 {
+  background-position: -230px 0px;
 }
 .Nhm_heading-1 {
     color: #000000;
