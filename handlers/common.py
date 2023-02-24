@@ -853,9 +853,7 @@ class AboutUs(BaseHandler):
         # Therefore please make sure that any change in 1 place is reflected in both the locations.
         template_path = "%s/about_us.html" % getWhitelabelClientMediaLocation('custom_html_pages', self.eg_hosttable_prefix)
         if os.path.exists(template_path):
-            with open (template_path, 'r', encoding='utf-8') as f:
-                html = f.read()
-            return self.write(html)
+            return self.render('mobile/custom_html_page.html' if self.isMobile() else 'custom_html_page.html', r_data = self.eg_hosttable_meta, file_path = template_path, title = "About Us")
         else:
             return self.settings['default_handler_class'].get(self)
 
@@ -866,9 +864,7 @@ class ContactUs(BaseHandler):
         # Therefore please make sure that any change in 1 place is reflected in both the locations.
         template_path = "%s/contact_us.html" % getWhitelabelClientMediaLocation('custom_html_pages', self.eg_hosttable_prefix)
         if os.path.exists(template_path):
-            with open (template_path, 'r', encoding='utf-8') as f:
-                html = f.read()
-            return self.write(html)
+            return self.render('mobile/custom_html_page.html' if self.isMobile() else 'custom_html_page.html', r_data = self.eg_hosttable_meta, file_path = template_path, title = "Contact Us")
         else:
             return self.settings['default_handler_class'].get(self)
 
@@ -879,9 +875,7 @@ class PrivacyPolicyPage(BaseHandler):
         # Therefore please make sure that any change in 1 place is reflected in both the locations.
         template_path = "%s/privacy_policy.html" % getWhitelabelClientMediaLocation('custom_html_pages', self.eg_hosttable_prefix)
         if os.path.exists(template_path):
-            with open (template_path, 'r', encoding='utf-8') as f:
-                html = f.read()
-            return self.write(html)
+            return self.render('mobile/custom_html_page.html' if self.isMobile() else 'custom_html_page.html', r_data = self.eg_hosttable_meta, file_path = template_path, title = "Privacy Policy")
         else:
             return self.settings['default_handler_class'].get(self)
 
@@ -892,9 +886,7 @@ class TermsAndConditionsPage(BaseHandler):
         # Therefore please make sure that any change in 1 place is reflected in both the locations.
         template_path = "%s/terms_and_conditions.html" % getWhitelabelClientMediaLocation('custom_html_pages', self.eg_hosttable_prefix)
         if os.path.exists(template_path):
-            with open (template_path, 'r', encoding='utf-8') as f:
-                html = f.read()
-            return self.write(html)
+            return self.render('mobile/custom_html_page.html' if self.isMobile() else 'custom_html_page.html', r_data = self.eg_hosttable_meta, file_path = template_path, title = "Terms And Conditions")
         else:
             return self.settings['default_handler_class'].get(self)
 
@@ -905,9 +897,7 @@ class DisclaimerPage(BaseHandler):
         # Therefore please make sure that any change in 1 place is reflected in both the locations.
         template_path = "%s/disclaimer.html" % getWhitelabelClientMediaLocation('custom_html_pages', self.eg_hosttable_prefix)
         if os.path.exists(template_path):
-            with open (template_path, 'r', encoding='utf-8') as f:
-                html = f.read()
-            return self.write(html)
+            return self.render('mobile/custom_html_page.html' if self.isMobile() else 'custom_html_page.html', r_data = self.eg_hosttable_meta, file_path = template_path, title = "Disclaimer")
         else:
             return self.settings['default_handler_class'].get(self)
 
