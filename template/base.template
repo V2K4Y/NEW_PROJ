@@ -853,7 +853,7 @@
                         'border-radius': '0px'
                     });
                     let logo_src_extension = $('#header_logo_img').attr('src').split('.').slice(-1)[0];
-                    if(logo_src_extension === 'png') {
+                    if(logo_src_extension === 'png' && window.location.host !== "testseries.pratiyogitaguru.in") {
                         $('#header_logo_img').css("filter","invert(50%)");
                     }
                 }

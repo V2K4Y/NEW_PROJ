@@ -919,7 +919,7 @@
         function updateClientMetaVisibilility(api_response_data) {
             if (api_response_data != null) {
                 if (api_response_data['custom_header_color_code']) {
-                    $("#Tst_Fixed_navbar").css('background-color', `${api_response_data['custom_header_color_code']} !important`);
+                    $("#Tst_Fixed_navbar").css('background-color', `${api_response_data['custom_header_color_code']}`);
                 }
                 if (window.location.host === 'testseries.javatpoint.com') {
                     $("#masthead_background_color").css('background',`url('/static/images/javaTpoint_mobile.jpg') center center / 100% 100%`);
