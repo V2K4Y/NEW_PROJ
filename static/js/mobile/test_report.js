@@ -1190,7 +1190,7 @@
                         qid: qid,
                         test_id: $scope.report_data.test_details.tid,
                         report_key: reportType,
-                        comment: commentBox,
+                        comment: modifiedComment,
                         sec_id: $scope.sec_id,
                         sec_name: $scope.sec_name,
                         q_no: q_index + 1
