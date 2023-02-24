@@ -1237,6 +1237,13 @@
 			}
 			return languageCode
 		}
+
+		if(window.location.host === 'testportal.geoias.com') {
+			$scope.signup_button_style = {
+				"background": "#00AFEF",
+				"border": "1px solid #00AFEF !important;"
+			}
+		}
 	}]);
 })(angular);
 var vizLayer;

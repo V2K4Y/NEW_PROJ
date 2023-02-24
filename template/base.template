@@ -1053,6 +1053,13 @@
         }
     } else if(window.location.host === 'sharpglobalschool.in') {
         $('#footer_article_heading_blog').html("CBSE Disclosure");
+    } else if(window.location.host === 'testportal.geoias.com') {
+        $('.TsH_signUp').attr("style", "background: #00AFEF; border: 1px solid #00AFEF !important;");
+        $(".TsH_signUp").mouseover(function() {
+            $(this).attr("style", "color: #00AFEF !important; background: transparent; border: 1px solid #00AFEF !important;");
+        }).mouseout(function() {
+            $(this).attr("style", "background: #00AFEF; color: #ffff; border: 1px solid #00AFEF !important;");
+        });
     }
     </script>
 </body>

@@ -577,5 +577,14 @@
                 'package_name': null,
             }
         } 
+
+        if (window.location.host === "testportal.geoias.com") {
+            $scope.exam_tab_style = {
+                'cursor' : 'pointer',
+                'border': 'none',
+                'color': '#fff',
+                'background':'#00AFEF'
+            }
+        }
     }]);
 })(angular);

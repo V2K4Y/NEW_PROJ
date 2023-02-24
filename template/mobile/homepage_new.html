@@ -375,7 +375,7 @@
 					<div class="col-xs-12 col-sm-12">
 						<ul class="nav nav-tabs NwH_ExmTabs">
 	    					<li ng-repeat="examData in allExamsData" ng-click="fetchSingleL0ExamData($index);" ng-class="currentL0Index == $index?'active':''">
-	    						<a>
+	    						<a  ng-style="currentL0Index == $index ? exam_tab_style :''" >
 	    							<span><img class="img-responsive lozad" data-src="{{!examData.image_url}}" alt="{{!examData.name}} Exam Icon"></span> {{!examData.name}}
 	    						</a>
 	    					</li>
