@@ -199,9 +199,9 @@
                             <div class="eg_user_info_wrapper" style="margin-top: 8%;"> 
                                 <span class="tsN_username" ng-bind="root_user_data.name != ''?root_user_data.name:'Welcome!'"></span> 
                                 <div class="tsN_user_links" ng-show="!root_user_data.name">
-                                    <a target="_self" ng-href="{{! createLogin() }}"><span  class="lang" key="login" style="margin-right: 5px;">Login</a> 
+                                    <a target="_self" ng-href="{{! createLogin() }}"><span  class="lang" key="login" style="margin-right: 5px;">Log In</a> 
                                     <span id="signup_button">
-                                        |<a target="_self" style="margin-left: 5px;" onclick="sendGoogleAnalyticsEvent();" ng-href="{{! createSignup() }}"><span  class="lang" key="signup">Signup</span></a>
+                                        |<a target="_self" style="margin-left: 5px;" onclick="sendGoogleAnalyticsEvent();" ng-href="{{! createSignup() }}"><span  class="lang" key="signup">Sign Up</span></a>
                                     </span>
                                     {% if r_data.get('social_login_google_cl_id') %}
                                         <div id="g_id_onload"
