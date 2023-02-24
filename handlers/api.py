@@ -589,17 +589,17 @@ class EC_L0(BaseHandler):
             optional_video_count, video_count_query = "", ""
             if 'ft_allow_video_course' in enabled_features:
                 optional_video_count = ", x4.total_video_courses"
-                video_count_query = ", (SELECT COUNT(1) AS total_video_courses FROM eg_video_courses WHERE origin_wl_id= %s) AS x4" % self.eg_hosttable_prefix
+                video_count_query = ", (SELECT COUNT(1) AS total_video_courses FROM eg_video_courses WHERE origin_wl_id= %s AND active = true) AS x4" % self.eg_hosttable_prefix
             
             optional_live_class, live_class_count_query = "", ""
             if 'ft_allow_live_classes' in enabled_features:
                 optional_live_class = ", x5.total_live_classes"
-                live_class_count_query = ", (SELECT COUNT(1) AS total_live_classes FROM eg_live_class_courses WHERE origin_wl_id= %s) AS x5" % self.eg_hosttable_prefix
+                live_class_count_query = ", (SELECT COUNT(1) AS total_live_classes FROM eg_live_class_courses WHERE origin_wl_id= %s AND active = true AND course_end_date >= now()) AS x5" % self.eg_hosttable_prefix
             
             optional_e_book_count, e_book_count_query = "", ""
             if 'ft_allow_e_library' in enabled_features:
                 optional_e_book_count = ", x6.total_e_book_courses"
-                e_book_count_query = ", (SELECT COUNT(1) AS total_e_book_courses FROM eg_ebook_courses WHERE origin_wl_id= %s) AS x6" % self.eg_hosttable_prefix
+                e_book_count_query = ", (SELECT COUNT(1) AS total_e_book_courses FROM eg_ebook_courses WHERE origin_wl_id= %s AND active = true) AS x6" % self.eg_hosttable_prefix
             
             q = '''
                 SELECT x1.total_exams, x2.total_tests, x3.total_users %s %s %s FROM
@@ -621,13 +621,13 @@ class EC_L0(BaseHandler):
         if enabled_features:
             products = dict()
         
-            if 'ft_allow_video_course' in enabled_features:
+            if 'ft_allow_video_course' in enabled_features and stats['total_video_courses'] > 0:
                 products[ 'total_video_courses'] = stats['total_video_courses']
                 
-            if 'ft_allow_live_classes' in enabled_features:
+            if 'ft_allow_live_classes' in enabled_features and stats['total_live_classes'] > 0:
                 products['total_live_classes_courses'] = stats['total_live_classes']
             
-            if 'ft_allow_e_library' in enabled_features:
+            if 'ft_allow_e_library' in enabled_features and stats['total_e_book_courses'] > 0:
                products[ 'total_e_book_courses'] = stats['total_e_book_courses']
 
             data['products'] = products
