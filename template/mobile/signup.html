@@ -482,7 +482,7 @@
 										<div class="form-group has-error" ng-if="client_configurations.enabled_gyanubhav">
 											<input type="text" class="form-control" name="certificate_no" ng-model="$parent.certificate_no" placeholder="Income Certificate No./BPL Card No. (Optional)" />
 										</div>
-										<button type="submit" class="btn ts_log_btn" ng-disabled="!enableSignupButton()" ng-bind="vernacularStaticTextContent['sign_up']"><span class="rotate_icon" ng-hide="signup_ == 0"><i class="fa fa-spinner" aria-hidden="true"></i></span></button>
+										<button type="submit" class="btn ts_log_btn" ng-style="signup_button_style" ng-disabled="!enableSignupButton()" ng-bind="vernacularStaticTextContent['sign_up']"><span class="rotate_icon" ng-hide="signup_ == 0"><i class="fa fa-spinner" aria-hidden="true"></i></span></button>
 									</form>
 									<form class="ts_lgForm" name="sign_up_user" ng-show="signup_process < 2 && hostName == 'recruitment.edugorilla.com'" ng-submit="signup()">
 										<div class="form-group">
@@ -529,7 +529,7 @@
 												</div>
 											</div>
 										</div>
-										<button type="submit" class="btn ts_log_btn" ng-disabled="!enableSignupButton()"><span ng-bind="vernacularStaticTextContent['sign_up']"> <span class="rotate_icon" ng-hide="signup_ == 0"><i class="fa fa-spinner" aria-hidden="true"></i></span></button>
+										<button type="submit" class="btn ts_log_btn"  ng-disabled="!enableSignupButton()"><span ng-bind="vernacularStaticTextContent['sign_up']"> <span class="rotate_icon" ng-hide="signup_ == 0"><i class="fa fa-spinner" aria-hidden="true"></i></span></button>
 									</form>
 									<span ng-if="!cookie_for_iPhone" class="ts_lg_text ts_lgAccText"><span ng-bind="vernacularStaticTextContent['have_acc']"></span><a target="_self" ng-href="{{! createLogin() }}" ng-bind="vernacularStaticTextContent['login']"></a></span>
 									<span ng-if="cookie_for_iPhone" class="ts_lg_text ts_lgAccText"><span ng-bind="vernacularStaticTextContent['have_acc']"></span><a target="_self" ng-click="loginIphone()" ng-bind="vernacularStaticTextContent['login']"></a></span>

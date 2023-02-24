@@ -116,7 +116,6 @@
 		}
 	</style>
 	{% end %}
-
 {% end %}
 
 {% block body %}
@@ -382,8 +381,8 @@
 						    </div>
 							<div class="Nhm_Tabscenter">
 								<ul class="nav nav-tabs NwH_ExmTabs" id="Nhm_content">
-									<li ng-repeat="examData in allExamsData" ng-class="currentL0Index == $index?'active':''" ng-click="fetchSingleL0ExamData($index);">
-										<a data-toggle="tab" href="#menu1">
+									<li ng-repeat="examData in allExamsData" ng-mouseover="hover=true" ng-mouseleave="hover=false" ng-class="currentL0Index == $index?'active':''" ng-click="fetchSingleL0ExamData($index);">
+										<a data-toggle="tab" href="#menu1"  ng-style="currentL0Index  == $index  || hover == true ? exam_tab_style :''">
 											<span><img class="img-responsive lozad" data-src="{{!examData.image_url}}" alt="{{!examData.name}} exam icon"></span> {{!examData.name}}
 										</a>
 									</li>
