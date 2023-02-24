@@ -417,7 +417,6 @@
                             $scope.analyticsData = {
                                 'exams': convertToNumberSystem(data.exams_covered, ft_allow_international_currency),
                                 'questions_attempted': convertToNumberSystem(data.questions_attempted, ft_allow_international_currency),
-                                'tests': convertToNumberSystem(data.tests_available, ft_allow_international_currency),
                                 'users': convertToNumberSystem(data.users_month, ft_allow_international_currency)
                             };
                             if ('products' in data) {
@@ -425,6 +424,11 @@
                                 $scope.current_product = [];
                                 
                                 $scope.analyticsData['products'] = true;
+                                if ( 'tests_available' in data.products) {
+                                    let tests_count = convertToNumberSystem(data.products.tests_available, ft_allow_international_currency);
+                                    let title = !$scope.vernacularStaticTextContent || !$scope.vernacularStaticTextContent["analytics_data_text"][3] ? 'Tests' : $scope.vernacularStaticTextContent["analytics_data_text"][3];
+                                    $scope.product_data.push([tests_count, title])
+                                }
                                 if ('total_video_courses' in data.products) {
                                     let video_courses_count = convertToNumberSystem(data.products.total_video_courses, ft_allow_international_currency);
                                     let title = !$scope.vernacularStaticTextContent || !$scope.vernacularStaticTextContent['analytics_data_text'][5] ? 'Video Courses' : $scope.vernacularStaticTextContent['analytics_data_text'][5];
