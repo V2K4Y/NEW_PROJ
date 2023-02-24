@@ -147,7 +147,7 @@ function generateTableHTML(filter_data, page_id = null) {
                         <th>#</th>
                         <th>L0 Name</th>
                         <th>L1 Name</th>
-                        <th>L2 Name</th>
+                        <th>Exam Name</th>
                         <th>Page HTML Title</th>
                         <th>Page Exam Name</th>
                         <th>Serach Tags</th>
