@@ -31,7 +31,9 @@ var BAR_CHART_INSTANCE = null;                                  // Holds the cha
 var UNKNOWN_DEVICE = 'unknown_device';
 var UNKNOWN_ANDROID = 'unknown_android';
 
-window.onload = init();
+$('body').on('website_feature_loaded', function() {
+    init();
+});
 
 function init() {
     var default_days = 7;
@@ -49,7 +51,7 @@ function updateHomepageElements(days) {
     $.get(url, function (resp) {
         // Update card stats 
         var resp_data = resp.result.data;
-    
+        let features_cookie_value = JSON.parse(getCookie("website_features_status"));
         // Prepare dataset for bar-chart, line-chart & pie-charts
         QC_BAR_CHART_DATASET = resp_data['user_passed_qc'];
         updateGlobalBarChartDataset(resp_data);
@@ -70,6 +72,33 @@ function updateHomepageElements(days) {
         $('#user_count').parents('.card').fadeTo(400, 1);                                 // Show user_count card
         $('#exam_count').parents('.card').fadeTo(400, 1);                                 // Show Exam count card
         $('#total_earnings').parents('.card').fadeTo(400, 1);                             // Show total_earnings card
+        if (features_cookie_value['ft_allow_video_course']) {
+            $('#video_courses').find('.text-value').html(resp_data.video_courses_count.toLocaleString("en-IN"));                 // Single-card
+            $('#video_courses').fadeTo(400,1);                                                                                   // Show video_courses card
+        } else {
+            $('#video_courses').remove();
+        }
+        if (features_cookie_value['ft_allow_live_classes']) {
+            $('#live_class_courses').find('.text-value').html(resp_data.live_class_courses_count.toLocaleString("en-IN"));       // Single-card
+            $('#live_class_courses').fadeTo(400,1);                                                                              // Show live_class_courses card
+        } else {
+            $('#live_class_courses').remove();
+        }
+        if (features_cookie_value['ft_allow_e_library']) {
+            $('#e_library').find('.text-value').html(resp_data.ebook_courses_count.toLocaleString("en-IN"));                     // Single-card
+            $('#e_library').fadeTo(400,1);                                                                                       // Show e_library card
+        } else {
+            $('#e_library').remove();
+        }
+        if (WHITELABEL_PRIVILEDGE_CLIENT) {
+            $('#total_books').find('.text-value').html(resp_data.total_books_count.toLocaleString("en-IN"));                     // Single-card
+            $('#total_pi').find('.text-value').html(resp_data.total_pi_count.toLocaleString("en-IN"));                           // Single-card
+            $('#total_books').fadeTo(400,1);                                                                                     // Show total_books card
+            $('#total_pi').fadeTo(400,1);                                                                                        // Show total_pi card
+        } else {
+            $('#total_books').remove();                                                                                          // Remove total_books card
+            $('#total_pi').remove();                                                                                             // Remove total_pi card
+        }
     });
 }
 
