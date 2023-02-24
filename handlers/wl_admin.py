@@ -6407,6 +6407,11 @@ class HomePage(BaseHandler):
             'user_count': 0,
             'exam_count': 0,
             'total_earnings': 0,
+            'video_courses_count': 0,
+            'live_class_courses_count': 0,
+            'ebook_courses_count': 0,
+            'total_books_count' : 0,
+            'total_pi_count' : 0,
             'exam_distribution': None,
             'user_test_attempted': None,
             'signup_distribution': None,
@@ -6485,6 +6490,25 @@ class HomePage(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 q = "SELECT COALESCE(SUM(amount), 0)::FLOAT FROM eg_%s_payment_transactions;" % self.eg_hosttable_prefix
                 total_earnings = await connection.fetchval(q)
+
+                if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                    q = "SELECT reltuples::bigint FROM pg_class where relname='eg_book_details';"
+                    total_books_count = await connection.fetchval(q)
+                    q = "SELECT reltuples::bigint FROM pg_class where relname='eg_personal_interview_packages';"
+                    total_pi_count = await connection.fetchval(q)
+                
+                q = '''
+                    SELECT COUNT(DISTINCT(EBC.ID)) AS total_ebook_courses, COUNT(DISTINCT(LCC.ID)) AS total_live_class_courses, COUNT(DISTINCT(VC.ID)) AS total_video_courses
+                    FROM eg_exams AS L2
+                    INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
+                    LEFT JOIN eg_ebook_courses AS EBC ON EBC.l2_id = L2.ID AND EBC.origin_wl_id = $1
+                    LEFT JOIN eg_video_courses AS VC ON VC.l2_id = L2.ID AND VC.origin_wl_id = $1
+                    LEFT JOIN eg_live_class_courses AS LCC ON LCC.l2_id = L2.ID AND LCC.origin_wl_id = $1;
+                    ''' % (self.eg_hosttable_prefix)
+                resp = await connection.fetchrow(q, self.eg_hosttable_prefix)
+                ebook_courses_count = resp['total_ebook_courses']
+                live_class_courses_count = resp['total_live_class_courses']
+                video_courses_count = resp['total_video_courses']
                 # extract data for payment_distribution
                 if payment_graph_type == 'transaction' or action in ['all', 'payment_vs_signup_graph']:
                     q = '''
@@ -6514,6 +6538,12 @@ class HomePage(BaseHandler):
                     resp = await connection.fetch(q, datetime_start, datetime_end)  
                     response_ds['payment_distribution'] = [(_['device_name'], _['package_name'], _['l2_name'], _['amount'], _['user_count']) for _ in resp]
             response_ds['total_earnings'] = total_earnings
+            response_ds['ebook_courses_count'] = ebook_courses_count
+            response_ds['live_class_courses_count'] = live_class_courses_count
+            response_ds['video_courses_count'] = video_courses_count
+            if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']: 
+                response_ds['total_books_count'] = total_books_count
+                response_ds['total_pi_count'] = total_pi_count
 
         if action in ['free_tests_attempted_distribution', 'all']:
             async with self.settings['pool'].acquire() as connection:
