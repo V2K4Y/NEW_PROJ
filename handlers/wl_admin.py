@@ -16,7 +16,7 @@ from settings import (broadcastUpdate, getDropboxAppsBasePaths, initializeWhiteL
                       seo_transform, updateNewL3packageMap, getDeviceIdsUsingXDAHeaders,
                       updatePackInfo, sendMailNotification, lazyUpdateClientJSONFiles, getDateUnitUsingDaysgap, 
                       externalServices, sanitizePhoneNo, requestHandlerErrorLogging, getWhitelabelClientMediaLocation, getTopicTagIdsWhichMustHasPassage, getSmsTemplates, sendSMS,
-                      getSupportedCustomFieldsInUserSignUp, createMenuJson)
+                      getSupportedCustomFieldsInUserSignUp, createMenuJson, getCurrencyDetailsByCurrencyId)
 
 from .api import (L2Details, awaitPaymentSuccess, razorPayPrePayment, getStudentPackagePurchaseDetails,
                   genPaySuccessAttrs, verifyrazorPayPostPayment, zeroAmountPrePayment, getTestsReportDetailsWithCollegeAssoc, getTestIdsBetweenDateWithCollegeAssoc,
@@ -13246,13 +13246,24 @@ class ERP(BaseHandler):
             curr_price = float(self.get_body_argument('curr_price'))
 
             ft_allow_erp = escape.json_decode(db_result_ft_allow_erp)
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT meta_value FROM eg_whitelabel_client_features 
+                    WHERE meta_key = $1 AND client_id = $2;
+                    '''
+                currency_code = 'INR'
+                currency_id = await connection.fetchval(q, 'ft_allow_international_currency', self.eg_hosttable_prefix )
+                if currency_id is not None:
+                    currency_code_obj = await getCurrencyDetailsByCurrencyId(connection, currency_id)
+                    currency_code = currency_code_obj['code']
 
             async with aiohttp.ClientSession() as session:
                 req_headers = { "Authorization": "Bearer %s" % ft_allow_erp['api_auth_token'] }
                 req_body = {
                     'fee_name': fee_name,
                     'curr_price': curr_price,
-                    '_related_class[]': class_id
+                    '_related_class[]': class_id,
+                    'currency_code': currency_code
                 }
                 url = "%s/wp-json/eg_shaman/v1/create_class_product" % ft_allow_erp['base_url']
                 async with session.post(url, data=req_body, headers=req_headers) as resp:
