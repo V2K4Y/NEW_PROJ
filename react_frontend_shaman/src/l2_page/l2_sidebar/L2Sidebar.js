@@ -258,9 +258,11 @@ export default class L2Sidebar extends Component {
                     document.cookie = `${cookie_name}= ; path=${path}; domain=${domain}; expires=Thu, 01 Jan 1970 00:00:00 UTC;`;
                 }
             };
-            this.props.toggleLoginModal();
-            this.props.toggleL2Modal(null, null, false);
+           
         }
+
+        this.props.toggleLoginModal();
+        this.props.toggleL2Modal(null, null, false);
     }
 
     render() {
