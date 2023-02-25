@@ -10,7 +10,7 @@ import CurrentAffairs from './current_affairs/CurrentAffairs';
 import Articles from './articles/Articles';
 import BottomNavigation from './bottom_navigation/BottomNavigation';
 import AddMoreExamsScreen1 from '../add_more_exams1/AddMoreExamsScreen1'
-import { egAPICall, BASE_URL, randString, getIframeEventHandler } from '../Constant';
+import { egAPICall, BASE_URL, randString, getIframeEventHandler, getInternalBroadcastChannel } from '../Constant';
 import $ from 'jquery';
 import { Loader } from '../general_components/loader/Loader';
 import { MdArrowBackIosNew } from 'react-icons/md';
@@ -124,7 +124,7 @@ export default class L2Page extends Component {
         this.ref_login_iframe.current.contentWindow.postMessage(msg_child, '*');
     }
 
-    toggleLoginModal() {
+    toggleLoginModal(called_due_to_autologout_with_event_data = false) {
         this.setState({
             show_modal_login: !this.state.show_modal_login,
         }, () => {
@@ -140,7 +140,17 @@ export default class L2Page extends Component {
                         this.setState({ show_loader_login: true });
                     } else if (e.data.if_action === 'login_success') {
                         this.setState({ show_modal_login: false });
-                        this.verifyLoginAndOpenNext();
+                        // When "toggleLoginModal" is called for cases when "called_due_to_autologout_with_event_data" is not false, it implies that the user was not on L2 page modal.
+                        // But we needed the functionality of handling login defined in this L2Page component, and therefore such cases need to be handled differently when called from other components.
+                        if (called_due_to_autologout_with_event_data !== false) {
+                            const bd_comm_channel = getInternalBroadcastChannel();
+                            bd_comm_channel.postMessage({
+                                'if_action': 'l2_page_handle_user_logged_in_after_autologout',
+                                'if_data': called_due_to_autologout_with_event_data
+                            });
+                        } else {
+                            this.verifyLoginAndOpenNext();
+                        }
                     } else if (e.data.if_action === 'ios_google_login_clicked') {
                         // Send message to iOS that google login has been clicked
                         let msg_wv = {
@@ -173,7 +183,7 @@ export default class L2Page extends Component {
                         }
                         window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
                     }
-                });
+                }, false);
             }
         });
     }
@@ -439,7 +449,7 @@ export default class L2Page extends Component {
                                     this.ref_cart_page.current.cartPageToggleModal();
                                 });
                             }
-                        });
+                        }, false);
                     }
                 });
             }
@@ -461,6 +471,14 @@ export default class L2Page extends Component {
     componentWillMount() {
         if (!this.props.preventautoload) {
             this.verifyLoginAndOpenNext();
+        }
+        // Instead of adding broadcast channel in "constructor" we have choosen to add it here, because if its added in constructor then it was getting called 2 times.
+        // Currently this channel, is being used exclusively to communicate logout cases.
+        const bd_case_channel = getInternalBroadcastChannel();
+        bd_case_channel.onmessage = e => {
+            if (e.data.if_action === 'l2_page_handle_user_logged_out') {
+                this.toggleLoginModal(e.data.if_data);
+            }
         }
     }
 
