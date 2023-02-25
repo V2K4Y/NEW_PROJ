@@ -13314,6 +13314,81 @@ class ERP(BaseHandler):
                             return self.write_api_response("", False, data["msg"])
                     except:
                         return self.write_api_response("", False, "Invalid response from ERP server")
+                    
+        elif action == 'update_fee_structure':
+            product_id = int(self.get_body_argument('product_id'))
+            fee_name = await self.sanitize_input(self.get_body_argument('fee_name'))
+            curr_price = float(self.get_body_argument('curr_price'))
+
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT ID FROM eg_school_fees WHERE wp_product_id = $1 AND origin_wl_id = $2;"
+                fee_id = await connection.fetchval(q, product_id, self.eg_hosttable_prefix)
+
+            if fee_id is None:
+                return self.write_api_response("", False, "Invalid Fee Structure")
+            else:
+                ft_allow_erp = escape.json_decode(db_result_ft_allow_erp)
+                req_headers = { "Authorization": "Bearer %s" % ft_allow_erp['api_auth_token'] }
+                req_body = {
+                    'product_id': product_id,
+                    'fee_name': fee_name,
+                    'curr_price': curr_price
+                }
+                
+                async with aiohttp.ClientSession() as session:
+                    url = "%s/wp-json/eg_shaman/v1/update_fee_structure" % ft_allow_erp['base_url']
+                    async with session.post(url, data=req_body, headers=req_headers) as resp:
+                        try:
+                            data = await resp.json()
+                            if data['status']:
+                                async with self.settings['pool'].acquire() as connection:
+                                    async with connection.transaction():
+                                        q = '''
+                                        UPDATE eg_school_fees
+                                        SET fees_name = $1, orig_price = $2, curr_price = $3
+                                        WHERE wp_product_id = $4 AND origin_wl_id = $5;
+                                        '''
+                                        await connection.execute(q, fee_name, curr_price, curr_price, product_id, self.eg_hosttable_prefix)
+                                return self.write_api_response(1)
+                            else:
+                                return self.write_api_response("", False, data["msg"])
+                        except:
+                            return self.write_api_response("", False, "Invalid response from ERP server")
+                    
+        elif action == 'del_fee_structure':
+            product_id = int(self.get_argument('product_id'))
+
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT ID FROM eg_school_fees WHERE wp_product_id = $1 AND origin_wl_id = $2;"
+                fee_id = await connection.fetchval(q, product_id, self.eg_hosttable_prefix)
+                if fee_id is None:
+                    return self.write_api_response("", False, "Invalid Fee Structure")
+                q = "SELECT COUNT(1) FROM eg_%s_payment_transactions WHERE erpsf_id = $1;" % self.eg_hosttable_prefix
+                total_fee_transaction = await connection.fetchval(q, fee_id)
+ 
+            if total_fee_transaction > 0:
+                return self.write_api_response("", False, "Cannot delete, students already pay this fee")
+            else:
+                req_body = {
+                    'product_id': product_id
+                }
+                ft_allow_erp = escape.json_decode(db_result_ft_allow_erp)
+                req_headers = {"Authorization": "Bearer %s" % ft_allow_erp['api_auth_token']}
+                async with aiohttp.ClientSession() as session:
+                    url = "%s/wp-json/eg_shaman/v1/delete_fee_data" % ft_allow_erp['base_url']
+                    async with session.post(url, data=req_body, headers=req_headers) as resp:
+                        try:
+                            data = await resp.json()
+                            if data['status']:
+                                async with self.settings['pool'].acquire() as connection:
+                                    async with connection.transaction():
+                                        q = "DELETE FROM eg_school_fees WHERE wp_product_id = $1 AND origin_wl_id = $2;"
+                                        await connection.execute(q, product_id, self.eg_hosttable_prefix)
+                                return self.write_api_response(data['msg'])
+                            else:
+                                return self.write_api_response("", False, data["msg"])
+                        except:
+                            return self.write_api_response("", False, "Invalid response from ERP server")
 
 
 class ELibraryPackages(BaseHandler):
