@@ -806,8 +806,8 @@
                     $('body').trigger('client_features_status_created');
                 });
                 if (api_response_data['ft_disable_signup']) {
-                    $("#signup_button").hide();
-                    $("#login_page_signup_button").hide();
+                    $("#signup_button").remove();
+                    $("#login_page_signup_button").remove();
                 }
                 if (!api_response_data['ft_exam_calendar']) {
                     $("#exam_calendar_footer_link").remove();

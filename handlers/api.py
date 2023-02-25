@@ -8650,7 +8650,7 @@ class GenericHandler(BaseHandler):
                     SELECT meta_key, meta_value FROM eg_whitelabel_client_features
                     WHERE meta_key = ANY($1::TEXT[]) AND client_id = $2;
                     '''
-                db_result_ft_allowed = await connection.fetch(q, ['ft_show_news_and_current_affairs', 'ft_homepage_exam_vertical_data'], self.eg_hosttable_prefix)
+                db_result_ft_allowed = await connection.fetch(q, ['ft_show_news_and_current_affairs', 'ft_homepage_exam_vertical_data', 'ft_disable_signup'], self.eg_hosttable_prefix)
                 q = '''
                     SELECT meta_key, meta_value 
                     FROM eg_whitelabel_client_meta

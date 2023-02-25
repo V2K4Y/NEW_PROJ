@@ -11635,7 +11635,7 @@ class CustomizeWebPages(BaseHandler):
                 async with self.settings['pool'].acquire() as connection:
                     q = "SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_disable_signup';"
                     disable_signup_status = await connection.fetchval(q, self.eg_hosttable_prefix)
-                    return self.write_api_response(disable_signup_status)
+                    return self.write_api_response(disable_signup_status > 0)
 
     @userLevel8
     async def post(self):
@@ -12025,12 +12025,12 @@ class CustomizeWebPages(BaseHandler):
                     self.clear_cookie(name="client_meta", domain=self.eg_hosttable_meta['cookie_domain'], path="/")
                     return self.write_api_response("", False, "Something went wrong, Try again later!")
 
-            elif sub_action == 'enable_disable_signup':
-                enable_disable_signup = self.get_body_argument('enable_disable_signup')
+            elif sub_action == 'disable_signup':
+                disable_signup = self.get_body_argument('disable_signup')
                 arguements_list = [self.eg_hosttable_prefix, 'ft_disable_signup']
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
-                        if enable_disable_signup == 'true':
+                        if disable_signup == 'true':
                             q = 'INSERT INTO eg_whitelabel_client_features (client_id, meta_key, meta_value) VALUES ($1, $2, $3);'
                             arguements_list.append('1')     # Added to insert meta value
                         else:
