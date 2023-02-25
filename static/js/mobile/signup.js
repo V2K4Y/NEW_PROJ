@@ -834,7 +834,8 @@
 				}
 				if ($scope.cookie_for_iPhone !== null) {
 					let msg_parent = {
-						'if_action': 'signup_page_loaded'
+						'if_action': 'signup_page_loaded',
+						'if_data': getUrlArgument("next")
 					}
 					// Calling with timeout as there was slight jerking effect coming
 					setTimeout(() => { parent.postMessage(msg_parent, "*"); }, 700);

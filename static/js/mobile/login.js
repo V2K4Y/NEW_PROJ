@@ -336,7 +336,8 @@
                 }
                 if ($scope.cookie_for_iPhone !== null) {
                     let msg_parent = {
-                        'if_action': 'login_page_loaded'
+                        'if_action': 'login_page_loaded',
+                        'if_data': getUrlArgument("next")
                     }
                     parent.postMessage(msg_parent, "*");
                 }
