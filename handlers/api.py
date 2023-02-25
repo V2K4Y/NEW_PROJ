@@ -8480,7 +8480,7 @@ class GenericHandler(BaseHandler):
             if not show_exam_menu:
                 return self.write_api_response('', False, 'Exam menu is not available!')
             
-            exam_menu_url = '%s/main_menu.css' % getWhitelabelClientMediaLocation('emam_menu', self.eg_hosttable_prefix)
+            exam_menu_url = '%s/main_menu.json' % getWhitelabelClientMediaLocation('emam_menu', self.eg_hosttable_prefix)
             response_ds = {
                 'exam_menu_url': exam_menu_url
             }
