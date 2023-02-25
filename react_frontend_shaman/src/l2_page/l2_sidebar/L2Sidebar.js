@@ -6,7 +6,7 @@ import { BsFillPersonFill, BsCardList } from 'react-icons/bs';
 import { RiLogoutBoxRLine, RiFileEditLine } from 'react-icons/ri';
 import { BsInfoLg } from 'react-icons/bs';
 import { MdArrowBackIosNew } from "react-icons/md";
-import { egAPICall, BASE_URL, randString } from '../../Constant';
+import { egAPICall, BASE_URL, randString, getIframeEventHandler } from '../../Constant';
 import { Modal, ListGroup } from 'react-bootstrap';
 import { Loader } from '../../general_components/loader/Loader';
 import package_json from '../../../package.json';
@@ -110,20 +110,8 @@ export default class L2Sidebar extends Component {
                 // Show loader as the modal is opened
                 this.setState({ show_loader_result_modal: true });
                 // Add the event listener to iframe
-                let event_method = this.ref_result_iframe.current.addEventListener ? "addEventListener" : "attachEvent";
-                let eventer = this.ref_result_iframe.current[event_method];
-                let message_event = event_method === "attachEvent" ? "onmessage" : "message";
                 const ev_sign = randString(); this.ref_result_iframe.current.setAttribute('ev_sign', ev_sign);
-                eventer(message_event, (e) => {
-                    // Listen to events only when its the top modal to prevent any side-effects
-                    if (!this.ref_result_modal.current.isTopModal()) {
-                        return;
-                    }
-                    // Reject if the event listener's signature doesn't match the current iframe. It's important because even though iframe is getting removed from DOM when the modal is closed
-                    // its event listener isn't. Hence multiple listeners become active after consecutive modal open/close, and we need to ignore the ones not associated with the current modal.
-                    if (ev_sign !== this.ref_result_iframe.current.getAttribute('ev_sign')) {
-                        return;
-                    }
+                getIframeEventHandler(this.ref_result_modal, this.ref_result_iframe, ev_sign, (e) => {
                     // Event based actions
                     if (['test_report_page_loaded', 'quiz_report_page_loaded'].includes(e.data.if_action)) {
                         this.setState({
@@ -153,20 +141,8 @@ export default class L2Sidebar extends Component {
                     hide_profile_header_info: true
                 });
                 // Add the event listener to iframe
-                let event_method = this.ref_sidebar_iframe.current.addEventListener ? "addEventListener" : "attachEvent";
-                let eventer = this.ref_sidebar_iframe.current[event_method];
-                let message_event = event_method === "attachEvent" ? "onmessage" : "message";
                 const ev_sign = randString(); this.ref_sidebar_iframe.current.setAttribute('ev_sign', ev_sign);
-                eventer(message_event, (e) => {
-                    // Listen to events only when its the top modal to prevent any side-effects
-                    if (!this.ref_sidebar_modal.current.isTopModal()) {
-                        return;
-                    }
-                    // Reject if the event listener's signature doesn't match the current iframe. It's important because even though iframe is getting removed from DOM when the modal is closed
-                    // its event listener isn't. Hence multiple listeners become active after consecutive modal open/close, and we need to ignore the ones not associated with the current modal.
-                    if (ev_sign !== this.ref_sidebar_iframe.current.getAttribute('ev_sign')) {
-                        return;
-                    }
+                getIframeEventHandler(this.ref_sidebar_modal, this.ref_sidebar_iframe, ev_sign, (e) => {
                     // Event based actions
                     if (['page_loaded_my_account', 'page_loaded_order_history', 'page_loaded_attempted_tests'].includes(e.data.if_action)) {
                         this.setState({ show_loader_sidebar_modal: false });
