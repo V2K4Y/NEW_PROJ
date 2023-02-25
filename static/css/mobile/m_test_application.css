@@ -672,6 +672,12 @@ ul.mobQS_quest_ans_click {
 	vertical-align: top;
 	width: 100%;
   }
+  .mobQS_quest_ans_click li label p {
+	margin: 0px;
+  }
+  .mobQS_quest_ans_click li div input {
+	margin: 0px;
+  }
 
 /*popup css start*/
 .mBques_reviewModal {
