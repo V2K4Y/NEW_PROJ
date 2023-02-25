@@ -28,3 +28,21 @@ export function egAPICall(rel_url, callback, eg_this = null, opt_req_parameters 
 export function randString() {
     return Math.random().toString(36).slice(2, 8);
 }
+
+export function getIframeEventHandler(ref_modal, ref_iframe, ev_sign, handler) {
+    let event_method = ref_iframe.current.addEventListener ? "addEventListener" : "attachEvent";
+    let eventer = ref_iframe.current[event_method];
+    let message_event = event_method === "attachEvent" ? "onmessage" : "message";
+    return eventer(message_event, (e) => {
+        // Listen to events only when its the top modal to prevent any side-effects
+        if (!ref_modal.current.isTopModal()) {
+            return;
+        }
+        // Reject if the event listener's signature doesn't match the current iframe. It's important because even though iframe is getting removed from DOM when the modal is closed
+        // its event listener isn't. Hence multiple listeners become active after consecutive modal open/close, and we need to ignore the ones not associated with the current modal.
+        if (ev_sign !== ref_iframe.current.getAttribute('ev_sign')) {
+            return;
+        }
+        handler(e);
+    })
+}

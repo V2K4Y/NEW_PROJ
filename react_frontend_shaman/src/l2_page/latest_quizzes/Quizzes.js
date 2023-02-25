@@ -4,7 +4,7 @@ import { Modal } from 'react-bootstrap';
 import { MdArrowBackIosNew } from "react-icons/md";
 import { BASE_URL } from '../../Constant';
 import { Loader } from '../../general_components/loader/Loader';
-import { randString } from '../../Constant';
+import { randString, getIframeEventHandler } from '../../Constant';
 
 export default class Quizzes extends Component {
     constructor(props) {
@@ -47,20 +47,8 @@ export default class Quizzes extends Component {
                 this.setState({ show_quiz_app_loader: true });
 
                 // Add the event listener to iframe when modal is being opened so that when user navigates to report page, header can be made visible
-                let event_method = this.ref_quiz_app_iframe.current.addEventListener ? "addEventListener" : "attachEvent";
-                let eventer = this.ref_quiz_app_iframe.current[event_method];
-                let message_event = event_method === "attachEvent" ? "onmessage" : "message";
                 const ev_sign = randString(); this.ref_quiz_app_iframe.current.setAttribute('ev_sign', ev_sign);
-                eventer(message_event, (e) => {
-                    // Listen to events only when its the top modal to prevent any side-effects
-                    if (!this.ref_quiz_app_modal.current.isTopModal()) {
-                        return;
-                    }
-                    // Reject if the event listener's signature doesn't match the current iframe. It's important because even though iframe is getting removed from DOM when the modal is closed
-                    // its event listener isn't. Hence multiple listeners become active after consecutive modal open/close, and we need to ignore the ones not associated with the current modal.
-                    if (ev_sign !== this.ref_quiz_app_iframe.current.getAttribute('ev_sign')) {
-                        return;
-                    }
+                getIframeEventHandler(this.ref_quiz_app_modal, this.ref_quiz_app_iframe, ev_sign, (e) => {
                     if (e.data.if_action === 'quiz_application_loaded') {
                         this.setState({ show_quiz_app_loader: false });
                     } else if (e.data.if_action === 'open_quiz_report') {
