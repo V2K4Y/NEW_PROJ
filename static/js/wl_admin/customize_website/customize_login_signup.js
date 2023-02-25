@@ -91,13 +91,8 @@ function resetCheckboxForEnableDisableSignup() {
     let url = "/wl_admin/customize_website/customize_web_pages?action=customize_login_signup&sub_action=get_disable_signup_status";
     if ($('#previous_enable_disable_status').val() === '') {
         $.get(url, function (response) {
-            if (response.status){
+            if (response.status) {
                 let signup_btn_status = response.result.data;
-                if(signup_btn_status){
-                    $('#enable_disable_signup_label').text('Enable Signup');
-                } else {
-                    $('#enable_disable_signup_label').text('Disable Signup');
-                }
                 $('#enable_disable_signup').prop("checked", signup_btn_status);
                 $('#previous_enable_disable_status').val(`${signup_btn_status ? 'on' : 'off'}`);
             }
@@ -111,24 +106,17 @@ function resetCheckboxForEnableDisableSignup() {
 }
 
 function enableDisableSignupButton() {
-    let previous_checkbox_status = $('#previous_enable_disable_status').val() === 'on';
-    if(previous_checkbox_status === $('#enable_disable_signup').prop('checked')) {
-        generateAlert(false, "Please change the checkbox to update!");
-        return false;
-    }
     $('#enable_disable_signup_submit_btn').prop('disabled', true);
-    let url = "/wl_admin/customize_website/customize_web_pages?action=customize_login_signup&sub_action=enable_disable_signup";
+    let url = "/wl_admin/customize_website/customize_web_pages?action=customize_login_signup&sub_action=disable_signup";
     let data = {
-        'enable_disable_signup': $('#enable_disable_signup').prop('checked')
+        'disable_signup': $('#enable_disable_signup').prop('checked')
     }
     $.post(url, data, function(response) {
         if(response.status) {
             generateAlert(response.status, response.msg);
             if ($('#enable_disable_signup').prop('checked')) {
-                $('#enable_disable_signup_label').text('Enable Signup');
                 $('#previous_enable_disable_status').val('on');
             } else {
-                $('#enable_disable_signup_label').text('Disable Signup');
                 $('#previous_enable_disable_status').val('off');
             }
             $('#enable_disable_signup_submit_btn').prop('disabled', false);
