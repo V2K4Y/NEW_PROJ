@@ -61,7 +61,7 @@ th, td {
 /* Modal scrollbar */
 #modal_student_details .modal-body {
     overflow-y: auto;
-    max-height: 760px;
+    max-height: 80vh;
 }
 
 .upload_btn_wrapper {
