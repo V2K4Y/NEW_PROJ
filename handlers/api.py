@@ -614,17 +614,15 @@ class EC_L0(BaseHandler):
         data = {
             'users_month': '',
             'exams_covered': stats['total_exams'],
+            'tests_available': stats['total_tests'],
             'questions_attempted': '',
             'L0': []
         }
         if enabled_features:
             products = dict()
-
-            if stats['total_tests'] > 0:
-                products['tests_available'] = stats['total_tests']
-
+        
             if 'ft_allow_video_course' in enabled_features and stats['total_video_courses'] > 0:
-                products['total_video_courses'] = stats['total_video_courses']
+                products[ 'total_video_courses'] = stats['total_video_courses']
                 
             if 'ft_allow_live_classes' in enabled_features and stats['total_live_classes'] > 0:
                 products['total_live_classes_courses'] = stats['total_live_classes']
