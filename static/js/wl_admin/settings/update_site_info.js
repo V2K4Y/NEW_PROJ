@@ -468,12 +468,12 @@ function resetSmsServiceProviderAndTemplateInfo() {
             let caption_html = `<span class="small text-muted">Verify Your SMS Template <a target="_blank" href="https://smartping.live/entity/">here</a> and Paste Template ID</span>`
             TEMPLATE_BRAND_NAME = $('#name_brand').val();
             $.each(resp, function(key, val) {
-                html +=`<div class="form-group row mt-4 ml-1 msg_template">
+                html +=`<div class="form-group row msg_template">
                             <div class="col-md-7">  
                                 <input class="temp_msg_id" name="temp_msg_id" style="display: none;" value="${key}">
-                                <textarea class="temp_msg" rows="3" cols="50" style="text-align: justify; " disabled>${val.replace('name_brand_for_otp_template', TEMPLATE_BRAND_NAME)}</textarea>
+                                <textarea class="temp_msg form-control" rows="3" cols="50" style="text-align: justify; " disabled>${val.replace('name_brand_for_otp_template', TEMPLATE_BRAND_NAME)}</textarea>
                             </div>
-                            <div class="col-md-5">
+                            <div class="col-md-5 mt-1">
                                 <input class="form-control ${key}" type="text" name="verified_temp_id" placeholder="Paste template id here">
                                 ${caption_html}
                             </div>
