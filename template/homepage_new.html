@@ -220,7 +220,14 @@
 							<p ng-if="clientWithCourse" ng-bind='vernacularStaticTextContent["analytics_data_text"][4]'></p>
 						</div>
 					</div>
-					<div class="col-xs-3 col-sm-3" id="products" ng-if="analyticsData.products">
+					<div class="col-xs-3 col-sm-3" id="test-count" ng-class="analyticsData.products ? 'col-md-2' : col-md-3 ">
+						<div class="Nhm_countNob"  ng-class ="analyticsData.products ? 'Nhm_rightLine' : ''">
+							<span class="countIcon nobs_icon-4"></span>
+							<h3 ng-bind="analyticsData.tests"></h3>
+							<p ng-bind='vernacularStaticTextContent["analytics_data_text"][3]'></p>
+						</div>
+					</div>
+					<div class="col-xs-2 col-sm-2" id="products" ng-if="analyticsData.products">
 						<div class="Nhm_countNob">
 							<span class="countIcon" ng-class="current_product[0]"></span>
 							<h3 ng-bind="current_product[1]"></h3>
