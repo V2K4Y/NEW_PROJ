@@ -64,7 +64,7 @@ Following are the Setting meta keys which are getting used in various services:
 SETTINGS_META_KEYS = {
     'site_info': {
         'card_1': ('name_brand', 'name_registered', 'contact_no', 'contact_email', 'logo_header', 'logo_footer', 'logo_favicon', 'header_logo_redirect_url', 'show_whatsapp_contact'),
-        'card_2': ('url_about_us', 'url_contact_us', 'url_disclaimer', 'url_terms_and_conditions', 'url_privacy_policy', 'url_refund_policy', 'url_blog', 'url_advertise_with_us', 'android_main_app_url', 'url_sitemap', 'url_facebook', 'url_twitter', 'url_youtube', 'url_linkedin', 'url_instagram', 'ios_main_app_url'),
+        'card_2': ('url_about_us', 'url_contact_us', 'url_disclaimer', 'url_terms_and_conditions', 'url_privacy_policy', 'url_refund_policy', 'url_blog', 'url_advertise_with_us', 'android_main_app_url', 'url_sitemap', 'url_facebook', 'url_twitter', 'url_youtube', 'url_linkedin', 'url_instagram'),
         'card_3': ('bank_ac_holder_name', 'bank_ac_no', 'bank_ifsc', 'bank_name'),
         'card_4': ('seo_google_analytics_id', 'seo_facebook_pixel_id', 'seo_gtm_code'),
         'card_6': ('notif_email', 'notif_delivery_agent'),
@@ -6280,19 +6280,6 @@ class ajaxUpdateSiteInfo(BaseHandler):
                 res = await connection.fetch(q, self.eg_hosttable_prefix, allowed_non_file_keys)
         # Aggregate data and send response
         data = {x['meta_key']:x['meta_value'] for x in res}
-        
-        ios_main_app_url = ''
-        if 'ios_main_app_url' in allowed_non_file_keys:
-                async with self.settings['pool'].acquire() as connection:
-                    async with connection.transaction():
-                        q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2"
-                        res = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_ios_app_created')
-                        if res:
-                            res = escape.json_decode(res)
-                            ios_main_app_url = res.get('ios_main_app_url')
-
-        if ios_main_app_url:
-            data['ios_main_app_url'] = ios_main_app_url
         return self.write(data)
 
     @userLevel5
@@ -6314,8 +6301,7 @@ class ajaxUpdateSiteInfo(BaseHandler):
                 if key not in allowed_non_file_keys:
                     continue
                 value = await self.sanitize_input(self.get_body_argument(key))
-                if not key == 'ios_main_app_url':
-                    data.append([value, key, self.eg_hosttable_prefix])
+                data.append([value, key, self.eg_hosttable_prefix])
                 feature_keys = ['sms_cred_and_templates']
                 target_table = 'eg_whitelabel_client_features' if key in feature_keys else 'eg_whitelabel_client_meta'
 
@@ -6356,27 +6342,6 @@ class ajaxUpdateSiteInfo(BaseHandler):
                                     async with connection.transaction():
                                         q = "INSERT INTO eg_%s_offers(offer_name, offer_info, offer_type, package_id, popularity, android_only, book_package_id, mi_package_id) VALUES($1, $2, $3, $4, $5, $6, $7, $8);" % self.eg_hosttable_prefix
                                         await connection.execute(q, "Default Android Offer", escape.json_encode(offer_info_ds), 1, None, 0, True, None, None)
-                
-                elif key == 'ios_main_app_url' and len(value) > 0:
-                     async with self.settings['pool'].acquire() as connection:
-                        q = '''
-                            SELECT meta_value
-                            FROM eg_whitelabel_client_features
-                            WHERE client_id = $1 AND meta_key = $2
-                            '''
-                        ft_ios_app_created_data = await connection.fetchval(q, self.eg_hosttable_prefix, "ft_ios_app_created")
-                        
-                        if ft_ios_app_created_data:
-                            ft_ios_app_created_json = escape.json_decode(ft_ios_app_created_data)
-                        else:
-                            ft_ios_app_created_json = dict()
-                        ft_ios_app_created_json["ios_main_app_url"] = value
-                        q = '''
-                        INSERT INTO eg_whitelabel_client_features(client_id, meta_key, meta_value)
-                        VALUES($1, $2, $3)
-                        ON CONFLICT(client_id, meta_key) DO UPDATE SET meta_value = $3;
-                        '''
-                        await connection.execute(q, self.eg_hosttable_prefix, 'ft_ios_app_created', escape.json_encode(ft_ios_app_created_json))
 
             # Pick file keys if present
             for fmt in SETTINGS_META_KEYS['site_info']['file_meta_keys']:
