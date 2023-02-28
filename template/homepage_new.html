@@ -178,7 +178,24 @@
 						<p>Video Courses</p>
 					</div>
 				</div>
-				<div ng-if="!hideTstExploreText && !kavala_app" class="tst_explore_text">
+				<div ng-if="oxfordonlineacademy" class="tst_explore_text">
+					<div class="tst_banner_text_seprator">
+						<p>Test Series</p>
+					</div>
+					<div class="vertical_line"></div>
+					<div class="tst_banner_text_seprator">
+						<p>Books</p>
+					</div>
+					<div class="vertical_line"></div>
+					<div class="tst_banner_text_seprator">
+						<p>Mock Interviews</p>
+					</div>
+					<div class="vertical_line"></div>
+					<div class="tst_banner_text_seprator">
+						<p>Video Courses</p>
+					</div>
+				</div>
+				<div ng-if="!hideTstExploreText && !kavala_app && !oxfordonlineacademy" class="tst_explore_text">
 					<div class="tst_banner_text_seprator">
 						<p ng-bind='vernacularStaticTextContent["tst_explore_text"][0]'></p>
 					</div>
