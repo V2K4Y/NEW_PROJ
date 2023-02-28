@@ -96,22 +96,19 @@
 							href="https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&hl=en_IN&gl=US"><img
 								src="{{ static_url('images/my_test_page/google_play.png') }}" class="img-responsive"
 								alt="playstore"></a>
-						<a target="_blank" itemprop="url" style="display: none;" id="ios_app_download" href="#"><img data-src="{{ static_url('images/ios_icon_image.png') }}"  class="lozad" alt="App Store" data-was-processed="true"></a>
 					</div>
 					{% else %}
-					
+					{% if r_data.get('android_main_app_url') %}
 					<div class="usrTS_tab MTSt_downloadApp">
 						<h3 class="ts_MT_textH" ng-bind="vernacularStaticTextContent['MTSt_downloadApp'][0]"></h3>
 						<p class="ts_MT_Ptext">{{!vernacularStaticTextContent['MTSt_downloadApp'][1]}} <span><span
 									ng-bind="vernacularStaticTextContent['MTSt_downloadApp'][2]"></span> </span>
 							{{!vernacularStaticTextContent['MTSt_downloadApp'][3]}}</p>
-						{% if r_data.get('android_main_app_url') %}
 						<a href="{{ r_data['android_main_app_url'] }}"><img
 								src="{{ static_url('images/my_test_page/google_play.png') }}" class="img-responsive"
 								alt="playstore"></a>
-						{% end %}
-						<a target="_blank" itemprop="url" id="ios_app_download" style="display: none;"  href="#"><img data-src="{{ static_url('images/ios_icon_image.png') }}"  class="lozad" alt="App Store" data-was-processed="true"></a>
 					</div>
+					{% end %}
 					{% end %}
 				</div>
 			</div>
