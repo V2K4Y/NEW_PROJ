@@ -103,15 +103,15 @@
         $scope.show_refer_and_earn = false;
         $scope.currency_symbol = '₹';
         $scope.show_change_email_option = $scope.hostName === 'g9learning.com';
-
+        $scope.features_cookie = $.cookie('client_features_status');
+        
         $('body').on('client_features_status_created', function() {
             $scope.getCurencySymbol();
         });
 
         $scope.getCurencySymbol = function() {
-            let features_cookie = $.cookie('client_features_status');
-            if(features_cookie != null) {
-                let features_cookie_data = JSON.parse(decodeURIComponent(features_cookie));
+            if($scope.features_cookie != null) {
+                let features_cookie_data = JSON.parse(decodeURIComponent($scope.features_cookie));
                 $scope.currency_symbol = 'currency_symbol' in features_cookie_data ? features_cookie_data['currency_symbol'] : '₹';
             }
         }
@@ -129,6 +129,14 @@
             getVernacularTextContent(getLanguageCode())
             $scope.getAttemptedExams(0);
             $scope.getLiveData();
+
+            if($scope.features_cookie != null) {
+                let features_cookie_data = JSON.parse(decodeURIComponent($scope.features_cookie));
+                if ('ft_ios_app_created' in  features_cookie_data){
+                    $('#ios_app_download').attr('href', features_cookie_data["ft_ios_app_created"]);
+                    $('#ios_app_download').show();
+                }
+            }
         }
         $scope.loader = function(){
             $scope.rot_v = $scope.rot_s = 0;
