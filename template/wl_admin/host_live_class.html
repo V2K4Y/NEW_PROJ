@@ -9,6 +9,12 @@
         {% end %}
         <link rel="stylesheet" type="text/css" href="{{ static_url('css/wl_admin/host_live_class.css') }}" />
         <title></title>
+        <style>
+            /* Below style is added to disable the default pull-to-refresh behaviour of browsers in the mobile web. */
+            html, body {
+                overscroll-behavior: contain;
+            }
+        </style>
     </head>
     <body>
         <!-- Zoom iFrame -->
