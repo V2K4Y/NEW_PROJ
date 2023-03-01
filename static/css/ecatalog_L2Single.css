@@ -72,7 +72,6 @@ body {
   width: 100%;
   display: block;
   max-height: 800px;
-  white-space: nowrap;
   overflow-x: auto;
   overflow-y: auto;
   border: 1px solid #e4e4e4;
