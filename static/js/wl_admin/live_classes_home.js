@@ -168,6 +168,10 @@ function directGoLive() {
 function openLiveClass(opening_prescheduled = false, live_class_schedule_id = null, course_id =null, lecture_name = null, recording_enabled = null, recording_type = null) {
     // If we are opening pre-scheduled classes, i.e. "opening_prescheduled" is "true", the only key that matters is "live_class_schedule_id"
     // Hence everything else apart from that case is written in "else" block of first "if"
+    if (isMobile() && recording_type === 1) {
+        alert("You can't start a class with screen recording enabled from a mobile device.\nPlease use a computer or laptop to start this class instead.");
+        return;
+    }
     let request_ds = {
         action: 'get_live_class_url',
         course_id: course_id
@@ -1311,6 +1315,7 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, subjects_d
                 8: user_name
                 9: subject_id
                 10: is_free
+                11: recording_type
             `
             let html_btn_recording_and_delete = "", html_btn_schedule_action = "", html_btn_share_url = "";
             if (row[6]) {
@@ -1330,7 +1335,7 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, subjects_d
             if (row[7]) {
                 // Control here implies that class isn't over
                 html_btn_schedule_action = `
-                    <button class="btn btn-sm btn-primary" type="button" onclick="openLiveClass(${true}, ${row[0]}, ${course_id})">
+                    <button class="btn btn-sm btn-primary" type="button" onclick="openLiveClass(${true}, ${row[0]}, ${course_id}, '${row[1]}', ${row[6]}, ${row[11]})">
                         <i class="fa fa-dot-circle-o"></i> <span>Start Now</span>
                     </button>`;
                 // If share URL is allowed for the client, then we show it. Also this button should be visible only as long as class isn't over.
