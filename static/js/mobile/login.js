@@ -319,7 +319,7 @@
             $.get(url, function(response) {
 				if (response.status) {
                     response_data = response.result.data.tag_line ? JSON.parse(response.result.data.tag_line) : {};
-                    $scope.enabled_mobile_otp = response.result.data['enabled_sms_provider'];
+                    $scope.enabled_mobile_otp = $scope.currency_symbol === '₹'  && response.result.data['enabled_sms_provider'] ? true : false;
                     if ('heading_1' in response_data){
                         $('#heading_1').html(response_data['heading_1']);
                     } else {
