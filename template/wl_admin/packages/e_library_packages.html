@@ -2,6 +2,11 @@
 
 {% block resources_header %}
 <link rel="stylesheet" type="text/css" href="{{ static_url('css/wl_admin/packages/video_course_packages.css') }}" />
+<style>
+    .custom-form-file {
+        display: block;
+    }
+</style>
 {% end %}
 
 {% block main %}
@@ -39,7 +44,7 @@
                                 <!-- In case you relocate the position of "preview_image_container" please update the logic of function "getInputPreviewContainerByName()" defined in JS -->
                                 <div class="preview_image_container" style="display: none;"></div>
                                 <div class="input_image_container">
-                                    <input class="form-control-file" type="file" name="course_image_mobile" onchange="showImagePreview(this)" required>
+                                    <input class="custom-form-file" type="file" name="course_image_mobile" onchange="showImagePreview(this)" required>
                                     <span class="small text-muted">Mobile screen image (Recommended size: 600 x 300)</span>
                                 </div>
                             </div>
