@@ -469,11 +469,11 @@ function resetSmsServiceProviderAndTemplateInfo() {
             TEMPLATE_BRAND_NAME = $('#name_brand').val();
             $.each(resp, function(key, val) {
                 html +=`<div class="form-group row msg_template">
-                            <div class="col-md-7">  
+                            <div class="col-md-7 mb-1">  
                                 <input class="temp_msg_id" name="temp_msg_id" style="display: none;" value="${key}">
                                 <textarea class="temp_msg form-control" rows="3" cols="50" style="text-align: justify; " disabled>${val.replace('name_brand_for_otp_template', TEMPLATE_BRAND_NAME)}</textarea>
                             </div>
-                            <div class="col-md-5 mt-1">
+                            <div class="col-md-5">
                                 <input class="form-control ${key}" type="text" name="verified_temp_id" placeholder="Paste template id here">
                                 ${caption_html}
                             </div>
