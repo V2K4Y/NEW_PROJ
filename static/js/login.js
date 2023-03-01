@@ -146,7 +146,7 @@
             $.get(url, function(response) {
 				if (response.status) {
                     response_data = response.result.data.tag_line ? JSON.parse(response.result.data.tag_line) : {};
-                    $scope.enabled_mobile_otp = response.result.data['enabled_sms_provider'];
+                    $scope.enabled_mobile_otp = $scope.currency_symbol === '₹'  && response.result.data['enabled_sms_provider'] ? true : false;
                     if ('tag_line' in response_data){
                         $('#tag_line').html(response_data['tag_line']);
                     } else {
