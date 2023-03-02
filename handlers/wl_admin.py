@@ -6825,6 +6825,7 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
 
     # Update the JSON and Package info in the background as it can take a long time
     await lazyUpdateClientJSONFiles(pool, eg_hosttable_prefix)
+    await createMenuJson(pool, eg_hosttable_prefix)
 
 
 class ImportFromEduGorilla(BaseHandler):
