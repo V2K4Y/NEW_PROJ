@@ -4313,6 +4313,9 @@ ul.mobEx_breadcrumb_div li+li::before {
 .tsN_leftIC-8 {
 	background-position: -2px -463px;
 }
+.tsN_leftIC-9 {
+	background-position: -2px -532px;
+}
 #menu_overlay {
 	display:none;
 	position:fixed;
