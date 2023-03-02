@@ -7193,6 +7193,13 @@ class ContentAllTest(BaseHandler):
         await connection.execute(q, L5_test_id)
         q = "DELETE FROM eg_tests WHERE ID = $1;"
         await connection.execute(q, L5_test_id)
+        event_code = 1      # Here event code = 1 is for deleting tests.
+        q = '''
+            INSERT INTO eg_generic_event_tracking
+            (origin_wl_id, user_id, event_code, event_id)
+            VALUES ($1, $2, $3, $4);
+            '''
+        await connection.execute(q, self.eg_hosttable_prefix, self.current_user, event_code, L5_test_id)
         return True
 
     @userLevel8
