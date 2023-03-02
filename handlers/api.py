@@ -6273,8 +6273,12 @@ async def appleInAppPrePayment(self, txnid, final_price):
         async with self.settings['pool'].acquire() as connection:
             q = "SELECT meta_value FROM eg_general_configurations_data WHERE meta_key='apple_appstore_admin_account_config';"
             apple_appstore_admin_account_config = await connection.fetchval(q)
-            q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key='ft_ios_app_created';"
-            ios_app_id = await connection.fetchval(q, self.eg_hosttable_prefix)
+            q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
+            ft_ios_app_created = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_ios_app_created')
+            ios_app_id = None
+            if ft_ios_app_created:
+                ios_app_json_data = escape.json_decode(ft_ios_app_created)
+                ios_app_id = ios_app_json_data.get('app_id')
         if apple_appstore_admin_account_config is None or ios_app_id is None:
             # Returning "None" would stop the payment from proceeding.
             return None, 'Invalid account config.'
@@ -8537,7 +8541,7 @@ class GenericHandler(BaseHandler):
                 'ft_allow_erp': False
             }
 
-            meta_keys = ['ft_test_security_mechanisms', 'ft_allow_live_classes', 'ft_allow_live_class_recording', 'ft_allow_video_course', 'ft_disable_signup', 'ft_allow_e_library', 'ft_exam_calendar', 'ft_show_news_and_current_affairs', 'ft_allow_international_currency', 'ft_allow_erp']
+            meta_keys = ['ft_test_security_mechanisms', 'ft_allow_live_classes', 'ft_allow_live_class_recording', 'ft_allow_video_course', 'ft_disable_signup', 'ft_allow_e_library', 'ft_exam_calendar', 'ft_show_news_and_current_affairs', 'ft_allow_international_currency', 'ft_allow_erp', 'ft_ios_app_created']
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
@@ -8561,6 +8565,10 @@ class GenericHandler(BaseHandler):
                         response_ds['currency_symbol'] = supported_currency['symbol']
                     elif row['meta_key'] == 'ft_allow_erp':
                         response_ds[row['meta_key']] = escape.json_decode(row['meta_value'])['base_url']
+                    elif row['meta_key'] == 'ft_ios_app_created':
+                        ft_ios_app_json_data = escape.json_decode(row['meta_value'])
+                        if 'ios_main_app_url' in ft_ios_app_json_data:
+                            response_ds[row['meta_key']] = ft_ios_app_json_data.get('ios_main_app_url')
                     else:
                         response_ds[row['meta_key']] = True
                         
@@ -8570,7 +8578,9 @@ class GenericHandler(BaseHandler):
             response_ds = {
                 'custom_header_color_code': None,
                 'custom_footer_color_code': None,
-                'homepage_masthead': None
+                'homepage_masthead': None,
+                'android_main_app_url' : None,
+                'url_advertise_with_us' : None,
             }
 
             async with self.settings['pool'].acquire() as connection:

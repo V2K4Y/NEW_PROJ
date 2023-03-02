@@ -2543,7 +2543,12 @@ Currently below are the defined feature keys:
 
     • ft_ios_app_created
         Presence of this key will imply that client has an iOS app created.
-        Its value will be having the app id, which is also used internally.
+        The idea of this key is to show that IOS app is integrated for the client.
+        Values:
+            {
+                'app_id': 'XXXXXXXXXXX',
+                'ios_main_app_url': 'XXXXXXXXXXX',
+            }
 
     • ft_custom_paypal_json
         Idea:
