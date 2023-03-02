@@ -4644,6 +4644,30 @@ CREATE TABLE eg_whitelabel_client_user_global_ranking (
 
 CREATE INDEX ON eg_whitelabel_client_user_global_ranking(test_id);
 '''
+
+'''
+This table is for storing the data of tests that are deleted for tracking the user activity.
+Columns:
+    • origin_wl_id : Represents whitelabel client id
+    • user_id : Represents ID of user who perform any activity
+    • event_code : Represent code of activity
+        >> 1: For deleting tests.
+    • event_id : Represents ID of perticular test or exam
+    • event_meta : It is a dictionary that will store additional information related to the event.
+    • date_created : The time at which the user perform any activity at the test
+'''
+eg_generic_event_tracking = '''
+CREATE TABLE eg_generic_event_tracking (
+    ID SERIAL NOT NULL,
+    origin_wl_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    event_code INTEGER NOT NULL,
+    event_id INTEGER NOT NULL,
+    event_meta TEXT,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (NOW() AT TIME ZONE 'UTC') NOT NULL,
+    FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID)
+);
+'''
 ################################################################################################################
 
 
@@ -4791,6 +4815,7 @@ async def addMainTables(pool):
             await connection.execute(eg_dropbox_video_play_analytics)
             await connection.execute(eg_whitelabel_client_user_global_ranking)
             await connection.execute(eg_apple_inapp_purchase_products)
+            await connection.execute(eg_generic_event_tracking)
 
             # Insert all possible xda device name to eg_xda_devices
             q = "INSERT INTO eg_xda_devices(device_name) VALUES($1);"
