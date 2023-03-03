@@ -418,37 +418,41 @@
                             $scope.analyticsData = {
                                 'exams': convertToNumberSystem(data.exams_covered, ft_allow_international_currency),
                                 'questions_attempted': convertToNumberSystem(data.questions_attempted, ft_allow_international_currency),
-                                'tests': convertToNumberSystem(data.tests_available, ft_allow_international_currency),
                                 'users': convertToNumberSystem(data.users_month, ft_allow_international_currency)
                             };
+                            $scope.current_product = [];
+                            $scope.product_index = 0;
+                            if (data.tests_available > 0) {
+                                let tests_count = convertToNumberSystem(data.tests_available, ft_allow_international_currency);
+                                let title = !$scope.vernacularStaticTextContent || !$scope.vernacularStaticTextContent["analytics_data_text"][3] ? 'Tests' : $scope.vernacularStaticTextContent["analytics_data_text"][3];
+                                $scope.product_data.push([tests_count, title]);
+                                $scope.current_product  = $scope.product_data[$scope.product_index];
+                            } 
+
                             if ('products' in data) {
-                                $scope.product_index = 0;
-                                $scope.current_product = [];
-                                
-                                $scope.analyticsData['products'] = true;
                                 if ('total_video_courses' in data.products) {
                                     let video_courses_count = convertToNumberSystem(data.products.total_video_courses, ft_allow_international_currency);
                                     let title = !$scope.vernacularStaticTextContent || !$scope.vernacularStaticTextContent['analytics_data_text'][5] ? 'Video Courses' : $scope.vernacularStaticTextContent['analytics_data_text'][5];
-                                    $scope.product_data.push([video_courses_count, title])
+                                    $scope.product_data.push([video_courses_count, title]);
                                 }
                                 if ('total_live_classes_courses' in data.products) {
                                     let total_live_classes_courses = convertToNumberSystem(data.products.total_live_classes_courses, ft_allow_international_currency);
                                     let title = !$scope.vernacularStaticTextContent || !$scope.vernacularStaticTextContent['analytics_data_text'][6] ? 'Live Class Courses' : $scope.vernacularStaticTextContent['analytics_data_text'][6];
-                                    $scope.product_data.push([total_live_classes_courses, title])
+                                    $scope.product_data.push([total_live_classes_courses, title]);
                                 }
                                 if ('total_e_book_courses' in data.products) {
                                     let total_e_book_courses = convertToNumberSystem(data.products.total_e_book_courses, ft_allow_international_currency);
                                     let title = !$scope.vernacularStaticTextContent || !$scope.vernacularStaticTextContent['analytics_data_text'][7] ? 'E-Books' : $scope.vernacularStaticTextContent['analytics_data_text'][7];
-                                    $scope.product_data.push([total_e_book_courses, title])
+                                    $scope.product_data.push([total_e_book_courses, title]);
                                 }
                                 $scope.current_product = $scope.product_data[$scope.product_index];
-                                if (Object.keys(data.products).length > 1) {
+                                if ($scope.product_data.length > 1) {
                                     setTimeout(() => {
-                                        $('#products').fadeOut(2000)
+                                        $('#products').fadeOut(2000);
                                     }, 1000)
                                     $interval(displayProducts,3000);
                                 } else {
-                                    $scope.current_product =  $scope.product_data[$scope.product_index];
+                                    $scope.current_product  = $scope.product_data[$scope.product_index];
                                 }
                             }
                             $scope.allExamsData = data.L0;
