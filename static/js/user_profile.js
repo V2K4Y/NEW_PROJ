@@ -37,7 +37,7 @@
         };
       });
 
-    TestSeries.controller('UserProfileCtrl', ['$scope', '$sce', '$http', '$window', '$location', '$rootScope', '$interval', function ($scope, $sce, $http, $window, $location, $rootScope, $interval) {
+    TestSeries.controller('UserProfileCtrl', ['$scope', '$sce', '$http', '$window', '$location', '$rootScope', '$interval', '$timeout', function ($scope, $sce, $http, $window, $location, $rootScope, $interval, $timeout) {
         $scope.user_data = {};
         $scope.updated_image = "";
         $scope.boughtPackages = [];
@@ -946,13 +946,13 @@
             payload.append('coi',  coi_ids);
             $http({method:'POST',url:'/api/v1/profile/profileupdate',data:payload,headers:{ 'Content-Type': undefined }}).then(function (response) {
 				data = response.data;
-				if (data.status) {
+                if (data.status) {
                     // Remove cookie of profile image
                     $.removeCookie('profile_img_url', { path: '/' });
 					if (data.result.data == 1) {
 						$scope.ajaxLoading = false;
-						$scope.profileUPdateResult = "Success!";
-						if ($scope.cookie_for_iPhone !== null) {
+                        $scope.profileUPdateResult = "Success!";
+                        if ($scope.cookie_for_iPhone !== null) {
 							let msg_parent = {
 								'if_action': 'profile_updated',
 							}
@@ -961,7 +961,9 @@
 					}
 					else {
 						$scope.profileUPdateResult = "Failed!";
-					}
+                    }
+                    // Function to hide the update profile status
+                    $timeout(() => $scope.profileUPdateResult = "", 1500);
 				}
 				else {
 					$scope.profileUPdateResult = data.msg;
