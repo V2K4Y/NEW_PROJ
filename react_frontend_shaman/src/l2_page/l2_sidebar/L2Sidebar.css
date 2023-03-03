@@ -87,10 +87,7 @@
 }
 
 .sidebar_profile_img {
-    width: 30%;
     border: solid 1px transparent;
-    margin-right: 5% !important;
-    border-radius: 50% !important ;
 }
 
 .sidebar_top_text {
@@ -98,6 +95,7 @@
     color: #ffff;
     margin-top: auto;
     margin-bottom: auto;
+    margin-left: 5%;
     font-weight: normal !important;
 }
 
