@@ -234,7 +234,6 @@ export default class L2Sidebar extends Component {
                     document.cookie = `${cookie_name}= ; path=${path}; domain=${domain}; expires=Thu, 01 Jan 1970 00:00:00 UTC;`;
                 }
             };
-           
         }
 
         this.props.toggleLoginModal();
@@ -245,8 +244,10 @@ export default class L2Sidebar extends Component {
         return (
             <div className="row">
                 <Menu customBurgerIcon={<GiHamburgerMenu></GiHamburgerMenu>} className="col-12">
-                    <div className="sidebar_pannel_container sidebar_top_container">
-                        <img src={`${BASE_URL}/${this.state.myprofile_data.profile_image}`} className="sidebar_profile_img" alt="profile_img"></img>
+                    <div className="sidebar_pannel_container sidebar_top_container ">
+                        <div className="ratio-1x1 ratio" style={{width: "25%"}}>
+                            <img src={`${BASE_URL}/${this.state.myprofile_data.profile_image}`} className="sidebar_profile_img rounded-circle" alt="profile_img"></img>
+                        </div>
                         <div className="sidebar_top_text">{this.state.myprofile_data.name}</div>
                     </div>
                     <div className="sidebar_hr_line">.</div>
