@@ -389,6 +389,14 @@ export default class L2Page extends Component {
                         this.testAppToggleModal();
                     }
                 });
+            } else {
+                /*
+                Its important to set the associated state values of the modal back to original when modal is closed. Otherwise next time when modal will open, old state values can create issues.
+                Currently if you remove below line, immediate side-effect will come for cases when test is getting re-attempted, then header of report page will start to show inside test application.
+                */
+                this.setState({
+                    hide_test_report_page_header: true
+                });
             }
         });
     }
