@@ -30,6 +30,13 @@ export default class Articles extends Component {
                     if (e.data.if_action === 'page_loaded') {
                         this.setState({ show_loader: false });
                     }
+                    else if (e.data.if_action === 'article_link_clicked') {
+                        let msg_wv = {
+                            'wv_action': 'open_branding_offer_url',
+                            'wv_data': e.data.if_data
+                        }
+                        window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+                    }
                 });
             }
         });
