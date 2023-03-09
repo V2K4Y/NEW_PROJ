@@ -1671,7 +1671,7 @@ async def createMenuJson(pool, eg_hosttable_prefix):
     restructured_exams_list = list(restructured_exams.items())
     menu_dir = getWhitelabelClientMediaLocation('emam_menu', eg_hosttable_prefix)
     if not exists(menu_dir):
-        mkdir(menu_dir)
+        makedirs(menu_dir)
     with open('%s/main_menu.json' % menu_dir, 'w', encoding='utf-8') as f:
         f.write(json.dumps(restructured_exams_list))
 
