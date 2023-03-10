@@ -358,6 +358,8 @@ function generateTableHTML(filter_data, page_id = 1) {
         additional_html = `<th>Partner Code</th><th>Promoter Code</th>`;
     } else if (special_client == '1364') {
         additional_html = `<th>City</th><th>Qualification</th><th>Aadhar/PAN</th>`;
+    } else if (special_client == '1398') {
+        additional_html = `<th>Coaching Code</th>`;
     } else if (special_client == '1521') {
         additional_html = `<th>State</th><th>District</th><th>Pincode</th>`;
     } else if (special_client == '1894') {
@@ -373,7 +375,7 @@ function generateTableHTML(filter_data, page_id = 1) {
     $.each(filter_data, function (index, data) {
         let custom_meta = {};
         let client_td_html = '';
-        let special_client_list = ['189', '256', '412', '479', '558', '550', '616', '707', '710', '812','840', '851', '882', '886','953','967','978','1030', '1091', '1095', '1196', '1268', '1364', '1521', '1622', '1894', '1915'];
+        let special_client_list = ['189', '256', '412', '479', '558', '550', '616', '707', '710', '812','840', '851', '882', '886','953','967','978','1030', '1091', '1095', '1196', '1268', '1364', '1398', '1521', '1622', '1894', '1915'];
         if (special_client_list.includes(special_client)) {
             let meta_ds = JSON.parse(data[9]);
             if (meta_ds) {
@@ -487,7 +489,11 @@ function generateTableHTML(filter_data, page_id = 1) {
                 <td>${custom_meta.qualification || ''}</td>
                 <td>${custom_meta.adhaar_or_pan || ''}</td>
                 `;
-            }  else if (special_client == '1521') {
+            } else if (special_client == '1398') {
+                client_td_html = `
+                <td>${custom_meta.coaching_code || ''}</td>
+                `;
+            } else if (special_client == '1521') {
                 client_td_html = `
                 <td>${custom_meta.state || ''}</td>
                 <td>${custom_meta.district || ''}</td>
@@ -751,6 +757,8 @@ function getSignupReport() {
                 csvColumnTitle = csvColumnTitle + ",Partner Code,Promoter Code";
             } else if (special_client == '1364') {
                 csvColumnTitle = csvColumnTitle + ",Qualification,City,Adhaar/PAN";
+            } else if (special_client == '1398') {
+                csvColumnTitle = csvColumnTitle + ",Coaching Code";
             } else if (special_client == '1521') {
                 csvColumnTitle = csvColumnTitle + ",State,District,Pincode";
             }else if (special_client == '1622') {
@@ -764,7 +772,7 @@ function getSignupReport() {
             }
             let csvData = csvColumnTitle + '\n';
             data.forEach(function(row) {
-                let special_client_list = ['189','256', '412', '479', '558', '550', '616', '707','710','812', '840', '851', '882','886', '953','967','978','1091', '1095', '1268', '1364', '1521','1622', '1894', '1915'];
+                let special_client_list = ['189','256', '412', '479', '558', '550', '616', '707','710','812', '840', '851', '882','886', '953','967','978','1091', '1095', '1268', '1364', '1398', '1521','1622', '1894', '1915'];
                 csvData += `"${row[0]}",${row[1]},${row[2]},"${localDatetimeString(row[3])}"`;
                 if (special_client_list.includes(special_client)) {
                     let meta = {};
@@ -814,6 +822,8 @@ function getSignupReport() {
                         csvData += `, ${meta.partner_code ? meta.partner_code: ''}, ${meta.promoter_code ? meta.promoter_code: ''}\n`;
                     } else if (special_client == '1364') {
                         csvData += `, ${meta.qualification ? meta.qualification: ''}, ${meta.city ? meta.city: ''}, ${meta.adhaar_or_pan ? meta.adhaar_or_pan: ''}\n`;
+                    } else if (special_client == '1398') {
+                        csvData += `, ${meta.coaching_code ? meta.coaching_code: ''}\n`;
                     } else if (special_client == '1521') {
                         csvData += `, ${meta.state ? meta.state: ''}, ${meta.district ? meta.district: ''}, ${meta.pincode ? meta.pincode: ''}\n`;
                     } else if (special_client == '1622') {
