@@ -169,7 +169,6 @@
 }
 .tsMt_examLeft_p h3 {
   font-size: 22px;
-  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   max-width: 98%;
