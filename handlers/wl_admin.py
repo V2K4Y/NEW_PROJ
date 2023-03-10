@@ -10814,17 +10814,29 @@ class LiveClasses(BaseHandler):
 
         elif action == "update_host_last_ping":
             live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))
+            updated_connection_speed_in_megabits = self.get_body_argument('updated_connection_speed_in_megabits', None)
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
-                    # The query is written with much extra "WHERE" arguments than just "ID" because it serves as
+                    # These queries are written with much extra "WHERE" arguments than just "ID" because it serves as
                     # an extra security measure from exploits happening from API
-                    q = '''
-                        UPDATE eg_zoom_scheduled_live_classes
-                        SET last_ping_from_host = NOW() AT TIME ZONE 'UTC'
-                        WHERE ID = $1
-                        RETURNING zoom_meeting_id;
-                        '''
-                    current_zoom_meeting_id = await connection.fetchval(q, live_class_schedule_id)
+                    if updated_connection_speed_in_megabits is not None:
+                        q = '''
+                            UPDATE eg_zoom_scheduled_live_classes AS SLC
+                            SET last_ping_from_host = NOW() AT TIME ZONE 'UTC', updated_connection_speed_in_megabits = $1
+                            FROM eg_live_class_courses AS LCC
+                            WHERE LCC.ID = SLC.course_id AND SLC.ID = $2 AND LCC.origin_wl_id = $3
+                            RETURNING SLC.zoom_meeting_id;
+                            '''
+                        current_zoom_meeting_id = await connection.fetchval(q, updated_connection_speed_in_megabits, live_class_schedule_id, self.eg_hosttable_prefix)
+                    else:
+                        q = '''
+                            UPDATE eg_zoom_scheduled_live_classes AS SLC
+                            SET last_ping_from_host = NOW() AT TIME ZONE 'UTC'
+                            FROM eg_live_class_courses AS LCC
+                            WHERE LCC.ID = SLC.course_id AND SLC.ID = $1 AND LCC.origin_wl_id = $2
+                            RETURNING SLC.zoom_meeting_id;
+                            '''
+                        current_zoom_meeting_id = await connection.fetchval(q, live_class_schedule_id, self.eg_hosttable_prefix)
             return self.write_api_response(current_zoom_meeting_id)
 
         elif action == "update_host_join_time":
