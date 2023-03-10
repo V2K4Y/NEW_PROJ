@@ -23,10 +23,14 @@ async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
     sentences_to_check = {
         '1': [
-            'Hence, the correct option is (%s).'
+            'Hence, the correct option is (%s).',
+            'Hence, correct option is (%s).',
+            'Hence, is the correct option is (%s).'
         ],
         '2': [
-            'अतः विकल्प (%s) सही है।'
+            'अतः विकल्प (%s) सही है।',
+            'अत: विकल्प (%s) सही हैI',
+            'अत: विकल्प (%s) सही है।'
         ]
     }
 
