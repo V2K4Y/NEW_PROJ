@@ -1,5 +1,8 @@
 window.onload = init;
 const ZOOM_URL_DS = JSON.parse(atob(new URLSearchParams(window.location.search).get('digest')));
+let PREVIOUS_NETWORK_SPEED_IN_MEGABITS = null;
+// Currently we are saving the connection speed when there is a fluctuation of more than 5%.
+const NETWORK_FLUCTUATION_THRESHOLD = 5;
 
 function init() {
     zoomInitialize();
@@ -80,6 +83,24 @@ function egHostPingService(action) {
     let request_ds = {
         action: action,
         live_class_schedule_id: ZOOM_URL_DS.live_class_schedule_id
+    }
+    if (action === 'update_host_last_ping') {
+        if (navigator.connection && navigator.connection.downlink) {
+            // Control here implies that Network Information API is supported.
+            let current_network_speed_in_megabits = navigator.connection.downlink;
+            if (PREVIOUS_NETWORK_SPEED_IN_MEGABITS === null) {
+                // Explicitly saving the connection speed when the live class is started.
+                request_ds.updated_connection_speed_in_megabits = current_network_speed_in_megabits;
+                PREVIOUS_NETWORK_SPEED_IN_MEGABITS = current_network_speed_in_megabits;
+            } else {
+                let percentage_fluctuation_in_network_speed = (Math.abs(current_network_speed_in_megabits - PREVIOUS_NETWORK_SPEED_IN_MEGABITS) / PREVIOUS_NETWORK_SPEED_IN_MEGABITS) * 100;
+                // Saving the connection speed when the fluctuation crosses the predefined threshold.
+                if (percentage_fluctuation_in_network_speed > NETWORK_FLUCTUATION_THRESHOLD) {
+                    request_ds.updated_connection_speed_in_megabits = current_network_speed_in_megabits;
+                    PREVIOUS_NETWORK_SPEED_IN_MEGABITS = current_network_speed_in_megabits;
+                }
+            }
+        }
     }
     $.post(url, request_ds, function (resp) {
         if (resp.status) {

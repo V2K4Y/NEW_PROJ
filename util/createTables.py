@@ -862,6 +862,9 @@ Columns details:
     • is_free
         This holds the status of class. whether it is free of not. Currently only 2 classes are allowed to mark free in per course.
 
+    • updated_connection_speed_in_megabits
+        This column holds the network connection speed of the client during live class. It is updated when there is a significant change in the client's connection speed when the live class is in progress. 
+
 Note: If the meeting is not scheduled and user selecetd to just go live then columns "user_group_id" and "duration_minutes" is NULL.
 '''
 eg_zoom_scheduled_live_classes = '''
@@ -891,6 +894,7 @@ CREATE TABLE eg_zoom_scheduled_live_classes (
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     host_explicitly_ended_meeting BOOLEAN,
     is_free BOOLEAN,
+    updated_connection_speed_in_megabits NUMERIC(5, 2),
     PRIMARY KEY(ID),
     FOREIGN KEY(zoom_account_id) REFERENCES eg_zoom_accounts_pool(ID),
     FOREIGN KEY(course_id) REFERENCES eg_live_class_courses(ID)
