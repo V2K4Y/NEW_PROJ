@@ -29,9 +29,14 @@ class SliderLayoutMaster extends Component {
     render() {
         return (
             <Carousel className="slider_indicators" indicators={true} interval={null} controls={true} wrap={false}>
-                <Carousel.Item>
-                    <Lottie animationData={Slide1} />
-                </Carousel.Item>
+                {
+                    // As 1st slide has EduGorilla branding we are hiding it for whitelabel client cases
+                    window.location.hostname === 'testseries.edugorilla.com'
+                        ? <Carousel.Item>
+                            <Lottie animationData={Slide1} />
+                          </Carousel.Item>
+                        : ""
+                }
                 <Carousel.Item>
                     <Lottie animationData={Slide2} />
                 </Carousel.Item>
