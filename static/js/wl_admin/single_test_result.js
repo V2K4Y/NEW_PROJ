@@ -32,6 +32,12 @@ function initializeRankingPreference() {
     });
 }
 
+// This function is for making safe data for csv.
+function dataForCSV(data) {
+    data = data.toString().replaceAll(/"/g,'""');
+    return `"${data}"`;
+}
+
 function createTestReport() {
     let form_handle = $('#support_form') 
     if (!form_handle[0].checkValidity()) {
@@ -117,9 +123,9 @@ function createTestReport() {
                     } 
                 } 
                 for (let key of meta_keys) {
-                    meta_value_string += meta_values[key] + ",";
+                    meta_value_string += dataForCSV(meta_values[key]) + ",";
                 }
-                csvData += `"${values[0]}","${values[1]}", ${values[2]}, ${meta_value_string} ${section_data} ${marks_scored},"${values[4]}", ${count}, ${link.href}\n`;
+                csvData += `${dataForCSV(values[0])},${dataForCSV(values[1])}, ${values[2]}, ${meta_value_string} ${section_data} ${marks_scored},${dataForCSV(values[4])}, ${count}, ${dataForCSV(link.href)}\n`;
             } else {
                 /*Creating a structured DS to filter the students attempted the multiple exams
                 Sample DS:
@@ -169,9 +175,9 @@ function createTestReport() {
                 //  Creating rows for csv data
                 all_attempted_test_ids.forEach(function(test_id, idx) {
                     if (idx === 0){
-                        temp_list = [students_with_attemped_test_ds[student_email][idx][0], student_email, students_with_attemped_test_ds[student_email][idx][1]];
+                        temp_list = [dataForCSV(students_with_attemped_test_ds[student_email][idx][0]), dataForCSV(student_email), students_with_attemped_test_ds[student_email][idx][1]];
                         if (students_with_attemped_test_ds[student_email][0][4]) {
-                            Object.values(meta_values).forEach(val => temp_list.push(val));
+                            Object.values(meta_values).forEach(val => temp_list.push(dataForCSV(val)));
                         }
                     }
                     let test_attempted_by_user = false;
