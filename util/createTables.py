@@ -1320,6 +1320,9 @@ Coupon Types:
     ## Type 7
         • It should be used for allotting free live class courses.
 
+    ## Type 8
+        • It should be used for allotting free video courses.
+
 Column details:
     • expiry_date: UTC datetime after which coupon is not valid.
     • coupon_price: The price paid by user to purchase coupon
