@@ -465,6 +465,9 @@
 										<div class="form-group has-error" ng-if="client_configurations.enabled_gbrl_co_in">
 											<input type="text" class="form-control" name="fee_receipt_number" ng-model="$parent.fee_receipt_number" placeholder="Fee Receipt Number*" required />
 										</div>
+										<div class="form-group has-error" ng-if="client_configurations.enabled_testupacademy">
+											<input type="text" name="coaching_code" ng-model="$parent.coaching_code" class="form-control" placeholder="Enter Coaching Code" required/>
+										</div>
 										<div class="form-group has-error" ng-if="show_refer_and_earn">
 											<div class="referral_code_btn">
 												<input type="text" class="form-control" ng-model="$parent.referrer_code" name="referrer_code" ng-model="$parent.referrer_code" placeholder="Referral Code (Optional)"/>

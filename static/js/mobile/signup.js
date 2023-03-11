@@ -53,7 +53,8 @@
 			"enabled_knowup": $scope.hostName === "knowup.in",
 			"enabled_xtremstudy": $scope.hostName === "xtremstudy.com",
 			"enabled_testseries_ambitiousedu": $scope.hostName === "testseries.ambitiousedu.in",
-			"enabled_courses_bankwhizz": $scope.hostName === "courses.bankwhizz.com"
+			"enabled_courses_bankwhizz": $scope.hostName === "courses.bankwhizz.com",
+			"enabled_testupacademy": $scope.hostName === "testupacademy.com"
 		}	
 		$('body').on('client_features_status_created', function () {
 			$scope.getCurencySymbol();
@@ -411,6 +412,12 @@
 			if ($scope.client_configurations.enabled_testseries_ambitiousedu) {
 				custom_fields_data = {
 					course_enrolled_for: $scope.course_enrolled_for
+				};
+				signup_data.custom_fields = custom_fields_data;
+			}
+			if ($scope.client_configurations.enabled_testupacademy) {
+				custom_fields_data = {
+					coaching_code: $scope.coaching_code
 				};
 				signup_data.custom_fields = custom_fields_data;
 			}
