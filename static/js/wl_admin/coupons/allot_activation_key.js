@@ -4,6 +4,7 @@ let PURCHASABLE_COUPON_GROUP_DETAILS = {};                  // Details include '
 let PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA = {};        // This varibale is used to update to hold the coupon group data, obtained by API call at page load
 let XHR = null;
 let COUPON_FOR_LIVE_CLASSS_COURSE = false;
+let COUPON_FOR_VIDEO_COURSE = false;
 
 window.onload = init();
 
@@ -55,6 +56,16 @@ function fillCouponDropdownAndShowCard() {
                     // Update global variable to give live status update to user on coupon change
                     PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA[dt[0]] = dt[3];
                 });
+            }
+            if (data.video_course_coupons_count) {
+                let features_cookie_value = getCookie('website_features_status');
+                if (features_cookie_value != null) {
+                    let website_features_status = JSON.parse(features_cookie_value);
+                    if (website_features_status.ft_allow_video_course){
+                        html += `<option value="video_course">Video Course</option>`;
+                    }
+                }
+                PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA['video_course_coupon_count'] = data.video_course_coupons_count;
             }
             if (data.live_class_course_coupons_count) {
                 let features_cookie_value = getCookie('website_features_status');
@@ -143,9 +154,10 @@ function couponGroupSelect(coupongroup_id) {
         }
         $('#select_package').fadeIn();
     }
-
-    function showAllLiveClassCourses() {
-        let url = "/api/v1/wl_admin/ajax_allot_activation_key?action=get_available_live_class_courses";
+    function showAllCourses(coupongroup_id) {
+        // This function is for showing available courses according to the "coupongroup_id".
+        // Currently this function is only support two values of "coupongroup_id" i.e. 'live_class_course' and 'video_course'
+        let url = `/api/v1/wl_admin/ajax_allot_activation_key?action=get_available_${coupongroup_id}s`;
         $.get(url, function(response) {
             if (response.status) {
                 let course_data = response.result.data;
@@ -153,8 +165,15 @@ function couponGroupSelect(coupongroup_id) {
                 $.each(course_data, function(_, data) {
                     html += `<option value="${data[0]}">${data[1]}</option>`;
                 });
-                $('#select_live_class_course select').html(html);
-                $('#select_live_class_course').fadeIn();
+                if (coupongroup_id === 'live_class_course') {
+                    $('#select_live_class_course_id select').html(html);
+                    $('#select_live_class_course_id').fadeIn();
+                    $('#video_course_coupon_status, #select_video_course_id').fadeOut();
+                } else if (coupongroup_id === 'video_course') {
+                    $('#select_video_course_id select').html(html);
+                    $('#select_video_course_id').fadeIn();
+                    $('#live_class_course_coupon_status, #select_live_class_course_id').fadeOut();
+                }
             } else {
                 generateAlert(false, response.msg);
             }
@@ -162,20 +181,32 @@ function couponGroupSelect(coupongroup_id) {
     }
 
     // Directly call the update function, if global variable is initialized, otherwise wait for 1 sec, and try again.
-    if (coupongroup_id == 'live_class_course') {
+    if (coupongroup_id === 'live_class_course') {
         COUPON_FOR_LIVE_CLASSS_COURSE = true;
+        COUPON_FOR_VIDEO_COURSE = false;
         let coupon_count_html = `<strong>Available Coupons:</strong> ${PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA['live_class_coupon_count']}`;
-        showAllLiveClassCourses();
-        $('#coupongroup_status #live_class_coupon_status').html(coupon_count_html);
-        $('#coupongroup_status, #testseries_coupon_status, #select_package').fadeOut();
-        $('#coupongroup_status, #live_class_coupon_status').fadeIn();
-        $('#select_live_class_course select').prop('required', true);
-        $('#select_package select').prop('required', false);
+        showAllCourses(coupongroup_id);
+        $('#coupongroup_status #live_class_course_coupon_status').html(coupon_count_html);
+        $('#coupongroup_status, #testseries_coupon_status, #select_package, #coupongroup_status, #video_course_coupon_status #select_video_course_id').fadeOut();
+        $('#coupongroup_status, #live_class_course_coupon_status').fadeIn();
+        $('#select_live_class_course_id select').prop('required', true);
+        $('#select_package select, #select_video_course_id select').prop('required', false);
+    } else if (coupongroup_id === 'video_course') {
+        COUPON_FOR_VIDEO_COURSE = true;
+        COUPON_FOR_LIVE_CLASSS_COURSE = false;
+        let coupon_count_html = `<strong>Available Coupons:</strong> ${PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA['video_course_coupon_count']}`;
+        showAllCourses(coupongroup_id);
+        $('#coupongroup_status #video_course_coupon_status').html(coupon_count_html);
+        $('#coupongroup_status, #testseries_coupon_status, #select_package, #coupongroup_status, #live_class_course_coupon_status #select_live_class_course_id').fadeOut();
+        $('#coupongroup_status, #video_course_coupon_status').fadeIn();
+        $('#select_video_course_id select').prop('required', true);
+        $('#select_package select, #select_live_class_course_id select').prop('required', false);
     } else {
         COUPON_FOR_LIVE_CLASSS_COURSE = false;
+        COUPON_FOR_VIDEO_COURSE = false;
         $('#select_package select').prop('required', true);
-        $('#select_live_class_course select').prop('required', false);
-        $('#live_class_coupon_status, #select_live_class_course').fadeOut();
+        $('#select_live_class_course_id select, #select_video_course_id select').prop('required', false);
+        $('#live_class_course_coupon_status, #select_live_class_course_id, #video_course_coupon_status, #select_video_course_id').fadeOut();
         if(Object.keys(PURCHASABLE_COUPON_GROUP_DETAILS).length) {
             updatePackagesInCouponGroupDropdown();
         } else {
@@ -238,12 +269,15 @@ function allotCoupon() {
 
     let url = `/api/v1/wl_admin/ajax_allot_activation_key?action=allot_coupon`;
     let data = {
-        coupon_for_live_class: COUPON_FOR_LIVE_CLASSS_COURSE,
         user_id: $("input[name='student_id']:checked").val()
     };
 
     if (COUPON_FOR_LIVE_CLASSS_COURSE) {
-        data['live_class_course_id'] = $('#select_live_class_course select').val();
+        data['coupon_for_live_class'] = COUPON_FOR_LIVE_CLASSS_COURSE;
+        data['live_class_course_id'] = $('#select_live_class_course_id select').val();
+    } else if (COUPON_FOR_VIDEO_COURSE) {
+        data['coupon_for_video_courses'] = COUPON_FOR_VIDEO_COURSE;
+        data['video_course_id'] = $('#select_video_course_id select').val();
     } else {
         data['coupongroup_id']= $('#coupongroup_type select').val();
         data['pack_id']= $('#select_package select').val();
@@ -253,6 +287,11 @@ function allotCoupon() {
         if (resp.status) {
             if (COUPON_FOR_LIVE_CLASSS_COURSE) {
                 generateAlert(true, 'Successfully alloted live class course to user.');
+                setTimeout(function(){
+                    window.location.reload(1);
+                }, 2000);
+            } else if (COUPON_FOR_VIDEO_COURSE) {
+                generateAlert(true, 'Successfully alloted video course to user.');
                 setTimeout(function(){
                     window.location.reload(1);
                 }, 2000);

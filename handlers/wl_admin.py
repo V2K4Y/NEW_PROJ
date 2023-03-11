@@ -8136,11 +8136,13 @@ class CouponsStatus(BaseHandler):
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 insight = await connection.fetch(q)
                 q = '''
-                    SELECT COUNT(coupongroup_id) AS active_count
+                    SELECT coupon_type, COUNT(coupongroup_id) AS active_count
                     FROM eg_%s_coupons
-                    WHERE activation_count < total_issueable AND expiry_date > now() AT TIME ZONE 'UTC' AND coupon_type = 7
+                    WHERE activation_count < total_issueable AND expiry_date > now() AT TIME ZONE 'UTC' AND coupon_type = ANY($1::INT[])
+                    GROUP BY coupon_type;
                     ''' % self.eg_hosttable_prefix
-                live_class_course_coupons_count = await connection.fetchval(q)
+                db_result_coupon_count = await connection.fetch(q, [7, 8])
+                coupon_type_and_active_count_mapping = {_['coupon_type']: _['active_count'] for _ in db_result_coupon_count}
                 self.settings['log'].info(" ## DB_CALL: Gathering coupon insights")
             response_ds = {
                 'testseries_coupon': [
@@ -8148,8 +8150,10 @@ class CouponsStatus(BaseHandler):
                     for ins in insight
                 ]
             }
-            if live_class_course_coupons_count:
-                response_ds['live_class_course_coupons_count'] = live_class_course_coupons_count
+            if coupon_type_and_active_count_mapping.get(7) is not None:
+                response_ds['live_class_course_coupons_count'] = coupon_type_and_active_count_mapping[7]
+            if coupon_type_and_active_count_mapping.get(8) is not None:
+                response_ds['video_course_coupons_count'] = coupon_type_and_active_count_mapping[8]
             self.write_api_response(response_ds)
 
         elif action == "get_alloted_coupon_data":
@@ -8403,6 +8407,19 @@ class ajaxAllotActivationKey(BaseHandler):
                 return self.write_api_response(response_data)
             return self.write_api_response("", False, "No active course is available")
 
+        elif action == "get_available_video_courses":
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT ID, course_name FROM eg_video_courses
+                    WHERE active AND origin_wl_id = $1
+                    ORDER BY course_name;
+                    '''
+                db_result_video_courses = await connection.fetch(q, self.eg_hosttable_prefix)
+            if db_result_video_courses is not None:
+                response_data = [[_['id'], _['course_name']] for _ in db_result_video_courses]
+                return self.write_api_response(response_data)
+            return self.write_api_response("", False, "No active course is available")
+
     @userLevel5
     async def post(self):
         # This will initiate coupon code activation on the selected student
@@ -8411,10 +8428,14 @@ class ajaxAllotActivationKey(BaseHandler):
 
         if action == 'allot_coupon':
             user_id = int(self.get_body_argument("user_id"))
-            coupon_for_live_class = self.get_body_argument('coupon_for_live_class') == 'true'
+            coupon_for_live_class = self.get_body_argument('coupon_for_live_class', None)
+            coupon_for_video_courses = self.get_body_argument('coupon_for_video_courses', None)
             if coupon_for_live_class:
                 live_class_course_id = int(self.get_body_argument("live_class_course_id"))
                 status = await allotActivationKeyFunc(self, user_id, live_class_course_id=live_class_course_id)
+            elif coupon_for_video_courses:
+                video_course_id = int(self.get_body_argument("video_course_id"))
+                status = await allotActivationKeyFunc(self, user_id, video_course_id=video_course_id)
             else:
                 pack_id = int(self.get_body_argument("pack_id"))
                 coupongroup_id = int(self.get_body_argument("coupongroup_id"))
