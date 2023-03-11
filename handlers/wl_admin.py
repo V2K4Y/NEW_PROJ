@@ -8622,6 +8622,15 @@ class PaymentAnalytics(BaseHandler):
             elif purchased_product == 'personal_interview':
                 q = '(PT.pi_package_id IS NOT NULL)'
                 optional_q.append(q)
+            elif purchased_product == 'video_course':
+                q = '(PT.video_course_id IS NOT NULL)'
+                optional_q.append(q)
+            elif purchased_product == 'live_class_course':
+                q = '(PT.live_class_course_id IS NOT NULL)'
+                optional_q.append(q)
+            elif purchased_product == 'ebook_course':
+                q = '(PT.ebook_course_id IS NOT NULL)'
+                optional_q.append(q)
 
         # Merge the cases
         optional_q = ' AND '.join(optional_q)
