@@ -23,32 +23,36 @@ def convertJsonToCsv():
         if not os.path.exists(CSV_FOLDER_PATH):
             os.makedirs(CSV_FOLDER_PATH)
         csv_file = file_path.replace("\\", "/").replace(JSON_FOLDER_PATH, CSV_FOLDER_PATH).replace(".json", ".csv")
-        with open(csv_file, 'w', newline='', encoding="UTF-8") as data_file:
+        csv_rows = []
+        # Writing headers of CSV file 
+        header_text = ["key"]
+        header_text.extend(available_langs_name)
+        csv_rows.append(header_text)
+        for key in content:
+            # Following condition is used to check wether 'mock_interview_content' present in 'campaign_page.csv' file , this check is due to constraint of time
+            if key == 'mock_interview_content' and os.path.basename(csv_file) == 'campaign_page.csv': 
+                continue
+            # If text content is not in list form then simply add this
+            if not isinstance(content[key]["1"], list):
+                text_content = [key]
+                for lang_key in data["available_langs"]:
+                    text_content.append(content[key][lang_key])
+                csv_rows.append(text_content)
+                continue
+            # Interate the list text by the length of the list
+            for idx in range(len(content[key][data["available_langs"][0]])):
+                lang_text = [""]
+                if idx == 0:
+                    lang_text = [key]
+                for lang_key in data["available_langs"]:
+                    lang_text.append(content[key][lang_key][idx])
+                # Writing data of CSV file 
+                csv_rows.append(lang_text)
+        with open(csv_file, 'w', encoding="utf-8-sig") as data_file:
             # create the csv writer object 
-            csv_writer = csv.writer(data_file, delimiter="\t")
-            # Writing headers of CSV file 
-            header_text = ["key"]
-            header_text.extend(available_langs_name)
-            csv_writer.writerow(header_text)
-            for key in content:
-                csv_writer.writerow("")
-                # If text content is not in list form then simply add this
-                if not isinstance(content[key]["1"], list):
-                    text_content = [key]
-                    for lang_key in data["available_langs"]:
-                        text_content.append(content[key][lang_key])
-                    csv_writer.writerow(text_content)
-                    continue
-                # Interate the list text by the length of the list
-                for idx in range(len(content[key][data["available_langs"][0]])):
-                    lang_text = [""]
-                    if idx == 0:
-                        lang_text = [key]
-                    for lang_key in data["available_langs"]:
-                        lang_text.append(content[key][lang_key][idx])
-                    # Writing data of CSV file 
-                    csv_writer.writerow(lang_text)
-            print("CSV file has been generated at==============:", csv_file)
+            csv_writer = csv.writer(data_file, lineterminator='\n')
+            csv_writer.writerows(csv_rows)
+        print("CSV file has been generated at==============:", csv_file)
 
 
 def convertCsvToRawJson():
@@ -59,8 +63,8 @@ def convertCsvToRawJson():
     lang_code_with_name = dict(map(lambda lang_code: (LANGUAGES_MAP[lang_code]["fullname"], lang_code), LANGUAGES_MAP.keys()))
     text_key = ""
     for file_path in glob.glob("%s*.csv" % CSV_FOLDER_PATH):
-        with open(file_path, "r", encoding="utf-8", newline='') as csv_file:
-            csv_data = list(csv.reader(csv_file, delimiter="\t"))
+        with open(file_path, "r", encoding="utf-8") as csv_file:
+            csv_data = list(csv.reader(csv_file))
         # Map language names with language code frome csv file
         available_langs = list(map(lambda lang_name: lang_code_with_name[lang_name], csv_data[0][1:]))
         content = {}
@@ -112,5 +116,5 @@ def restructureJsonData():
 
 if __name__ == "__main__":
     if True:
-        # convertCsvToRawJson()
+        convertCsvToRawJson()
         restructureJsonData()
