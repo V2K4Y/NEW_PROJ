@@ -13229,6 +13229,23 @@ class VideoCoursePackages(BaseHandler):
                 analytics_data = [[_['user_name'], _['user_email'], _['play_count']] for _ in db_result_video_play_analytics]
             return self.write_api_response(analytics_data)
 
+        elif action == 'update_folder_details':
+            parent_id = int(self.get_body_argument('folder_id')) if self.get_body_argument('folder_id', None) is not None else None
+            parent_name = self.get_body_argument('folder_name', None)
+
+            if parent_id == None or parent_name == None:
+                return self.write_api_response("", False, "Invalid Folder ID and Folder Name Combination")
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        UPDATE eg_course_videos_classification 
+                        SET parent_name = $1 
+                        WHERE id = $2;
+                        '''
+                    await connection.execute(q, parent_name, parent_id)
+            return self.write_api_response(1)
+            
         else:
             return self.write_api_response("", False, "Invalid action")
 

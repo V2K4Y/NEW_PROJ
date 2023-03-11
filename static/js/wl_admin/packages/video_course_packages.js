@@ -134,17 +134,17 @@ function nextStepAddVideos() {
 function addNewVideosFolder() {
     // Before proceeding check if previous edit box was completed
     if ($(`#create_video_course_step_1_5 .row .eg_video_parent_folder input:not(:disabled)`).length !== 0) {
-        alert("Please complete the previous folder before adding new");
+        generateAlert(false, "Please complete the previous folder before adding a new one");
         return;
     }
     let folder_index = $(`#create_video_course_step_1_5 .row .eg_video_parent_folder`).length;
     let html = `
-        <div class="col-3 text-center folder_object eg_video_parent_folder">
+        <div class="my-2 col-md-3 col-6 text-center folder_object eg_video_parent_folder">
             <div onclick="addVideosInFolder(${folder_index}, this)">
                 <i class="fa fa-folder-open" style="font-size: 6vw;"></i>
             </div>
             <div>
-                <input value="Folder ${folder_index+1}" style="text-align: center; width: 10vw;" required>
+                <input class="text-center w-75 ellipsis-text" value="Folder ${folder_index+1}" required>
             </div>
         </div>`;
     if (folder_index === 0) {
@@ -177,8 +177,8 @@ function removeVideosFolder() {
 }
 
 function addVideosInFolder(folder_index, folder_icon) {
-    if ($(folder_icon).parent().find(`input`).val().length === 0) {
-        generateAlert(false, "Folder Name Can Not be Empty");
+    if ($(folder_icon).parent().find(`input`).val().trim() === '') {
+        generateAlert(false, "Folder Name Can't be Empty");
         return;
     }
     if (ATTACHED_VIDEO_DS[folder_index]) {
@@ -190,7 +190,7 @@ function addVideosInFolder(folder_index, folder_icon) {
                         <div class="row form-group justify-content-center mt-3">
                             <label class="col-md-3 col-form-label">Video Title :</label>
                             <div class="col-md-6">
-                                <input class="form-control" type="text" name="video_title" minlength="6" id="new_video_title" value="${video_ds[3]}" required>
+                                <input class="form-control" type="text" name="video_title" minlength="6" id="new_video_title" value="${video_ds[3]}" required disabled>
                             </div>
                         </div>
                         <input type="submit" style="display: none;">
@@ -206,7 +206,7 @@ function addVideosInFolder(folder_index, folder_icon) {
                         <div class="row form-group justify-content-center">
                             <label class="col-md-3 col-form-label">Free to watch:</label>
                             <div class="col-md-6">
-                                <input type="checkbox" name="is_free">
+                                <input type="checkbox" name="is_free" disabled>
                                 <div class="small text-muted">If the video is not marked free, then user needs to buy the course to watch it.</div>
                             </div>
                         </div>
@@ -995,6 +995,15 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
     return html;
 }
 
+function editSelectedFolderName(edit_folder_name_icon) {
+    // Enable the folder name input box
+    $(edit_folder_name_icon).siblings(`input`).attr("disabled", false);
+    // Hide edit folder name icon
+    $(edit_folder_name_icon).hide();
+    // Show save folder name icon
+    $(edit_folder_name_icon).siblings(`.save_folder_name`).show();
+}
+
 function editSelectedCourseDetails(course_id) {
     let tr_handle = $(`#tr_existing_course_id_${course_id}`);
     // Enable the disabled input fields
@@ -1104,6 +1113,35 @@ function deleteSelectedCourseOrVideo(btn_node, course_id, video_id, total_videos
     }).fail(function () {
         alert("Server side error");
         btnAfterSubmitAction();
+    });
+}
+
+function saveEditedFolderName(folder_id, save_folder_name_icon) {
+    if ($(save_folder_name_icon).siblings(`input`).val().trim() === '') {
+        // Return if the folder name is empty
+        return alert("Folder Name Can't be Empty");
+    }
+    // Disable folder name input box
+    $(save_folder_name_icon).siblings(`input`).attr("disabled", true);
+    
+    let url = "/wl_admin/packages/video_course_packages";
+    let post_ds = {
+        "action": "update_folder_details",
+        "folder_id": folder_id,
+        "folder_name": $(save_folder_name_icon).siblings(`input`).val()
+    };
+    $.post(url, post_ds, function (resp) {
+        if (resp.status) {
+            alert('Folder Name Updated');
+            // Hide save icon
+            $(save_folder_name_icon).hide();
+            // Show edit icon
+            $(save_folder_name_icon).siblings(`.edit_folder_name`).show();
+        } else {
+            alert(resp.msg);
+        }
+    }).fail(function () {
+        alert("Server side error");
     });
 }
 
@@ -1352,14 +1390,20 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
         
         $.each(folders['folder_details'], (folder_index, folder_details) => {
             html += `
-            <div class="col-3 text-center folder_object eg_video_parent_folder">
-                <div onclick="showVideosInFolder(${folder_details['folder_id']})">
-                    <i class="fa fa-folder-open" style="font-size: 6vw;"></i>
-                </div>
-                <div>
-                    <input value="${folder_details['folder_name']}" style="text-align: center; width: 10vw;" disabled>
-                </div>
-            </div>`;
+                <div class="my-2 col-md-3 col-6 text-center folder_object eg_video_parent_folder">
+                    <div onclick="showVideosInFolder(${folder_details['folder_id']})">
+                        <i class="fa fa-folder-open" style="font-size: 6vw;"></i>
+                    </div>
+                    <div class="row justify-content-center">
+                        <input class="text-center w-75 ellipsis-text" value="${folder_details['folder_name']}" required disabled>
+                        <button class="btn mx-1 btn-sm btn-warning edit_folder_name" type="button" onclick="editSelectedFolderName(this)" data-toggle="tooltip" data-placement="top" data-original-title="Edit Folder Name">
+                            <i class="fa fa-pencil"></i>
+                        </button>
+                        <button class="btn mx-1 btn-sm btn-success save_folder_name" type="button" onclick="saveEditedFolderName(${folder_details['folder_id']}, this)" data-toggle="tooltip" data-placement="top" data-original-title="Save Edited Folder Name" style="display: none;">
+                            <i class="fa fa-save"></i>
+                        </button>
+                    </div>
+                </div>`;
         });
         FOLDERS = folders;
         return `<div class="row">${html}</div>`;
