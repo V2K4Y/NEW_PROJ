@@ -12532,11 +12532,40 @@ class VideoCoursePackages(BaseHandler):
                         RETURNING ID;
                         '''
                     video_course_id = await connection.fetchval(q, self.eg_hosttable_prefix, self.current_user, l2_id, course_name, file_path_course_image_desktop, file_path_course_image_mobile, original_price, current_price)
-                    q = '''
-                        INSERT INTO eg_video_course_and_video_mapping (course_id, video_id, is_free)
-                        VALUES ($1, $2, $3);
+                    if len(attached_video_data[0]) == 2:
+                        # If only 'video_id' and 'is_free' is sent from front-end
+                        q = '''
+                            INSERT INTO eg_video_course_and_video_mapping (course_id, video_id, is_free)
+                            VALUES ($1, $2, $3);
+                            '''
+                        await connection.executemany(q, [[video_course_id, row[0], row[1]] for row in attached_video_data])
+                    elif len(attached_video_data[0]) == 3:
                         '''
-                    await connection.executemany(q, [[video_course_id, row[0], row[1]] for row in attached_video_data])
+                        If 'video_id', 'is_free' and 'folder_name' is sent from front-end then:
+                        Create entries in 'eg_course_videos_classification' and replace folder names with 'parent_id' in attached_video_data to enable writing 'parent_id' in 'eg_video_course_and_video_mapping'
+                        '''
+                        for video_data in attached_video_data:
+                            db_result_parent_id_in_current_course = None
+                            q = '''
+                                SELECT ID
+                                FROM eg_course_videos_classification
+                                WHERE video_course_id = $1 AND parent_name = $2;
+                                '''
+                            db_result_parent_id_in_current_course = await connection.fetchval(q, video_course_id, video_data[2])
+
+                            if db_result_parent_id_in_current_course is None:
+                                q = '''
+                                    INSERT INTO eg_course_videos_classification (video_course_id, parent_name)
+                                    VALUES ($1, $2)
+                                    RETURNING ID;
+                                    '''
+                                db_result_parent_id_in_current_course = await connection.fetchval(q, video_course_id, video_data[2])
+
+                            q = '''
+                                INSERT INTO eg_video_course_and_video_mapping (course_id, video_id, is_free, parent_id)
+                                VALUES ($1, $2, $3, $4);
+                                '''
+                            await connection.execute(q, video_course_id, video_data[0], video_data[1], db_result_parent_id_in_current_course)
             return self.write_api_response(1)
 
         elif action == 'save_edited_video_course_details':
