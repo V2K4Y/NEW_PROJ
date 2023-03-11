@@ -3481,18 +3481,18 @@ class GetUpdateCOI(BaseHandler):
         if action == 'get_all_l0_l1':
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT L0.id AS l0_id, COALESCE(LL0.exam_name, L0.exam_name) AS l0_name, ARRAY_AGG(COALESCE(LL1.exam_name, L1.exam_name)) as l1_name
+                    SELECT L0.id AS l0_id, COALESCE(LL0.exam_name, L0.exam_name) AS l0_name, LL0.image_url AS image_url, ARRAY_AGG(COALESCE(LL1.exam_name, L1.exam_name)) as l1_name
                     FROM eg_exams AS L0
                     INNER JOIN eg_%s_exam_subscription AS LL0 ON LL0.ID = L0.ID
                     INNER JOIN eg_exams AS L1 ON L1.parent_id = L0.ID
                     INNER JOIN eg_%s_exam_subscription AS LL1 ON LL1.ID = L1.ID
                     WHERE L0.level=0
-                    GROUP BY L0.id, LL0.exam_name
+                    GROUP BY L0.id, LL0.exam_name, LL0.image_url
                     ORDER BY L0.exam_name;
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix)
                 res = await connection.fetch(q)
             self.settings['log'].info(" ## DB_CALL: Getting L0, L1 data for Mytest.")
-            response_ds = [[_['l0_id'], _['l0_name'], _['l1_name']] for _ in res]
+            response_ds = [[_['l0_id'], _['l0_name'], _['l1_name'], _['image_url']] for _ in res]
             self.write_api_response(response_ds)
 
         elif action == 'get_l1_l2_for_l0_id':
