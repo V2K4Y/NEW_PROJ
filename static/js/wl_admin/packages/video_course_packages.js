@@ -11,6 +11,7 @@ let NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE = false;
 let VDCO_BASE_PRICE = 0;
 let INTERNATIONAL_CURRENCY = false;
 let ATTACHED_VIDEO_DS = {};
+let FOLDERS = [];
 
 $('body').on('website_feature_loaded', function() {
     init();
@@ -133,7 +134,7 @@ function nextStepAddVideos() {
 function addNewVideosFolder() {
     // Before proceeding check if previous edit box was completed
     if ($(`#create_video_course_step_1_5 .row .eg_video_parent_folder input:not(:disabled)`).length !== 0) {
-        alert("Please complete the previous folder before adding a new one");
+        alert("Please complete the previous folder before adding new");
         return;
     }
     let folder_index = $(`#create_video_course_step_1_5 .row .eg_video_parent_folder`).length;
@@ -177,7 +178,7 @@ function removeVideosFolder() {
 
 function addVideosInFolder(folder_index, folder_icon) {
     if ($(folder_icon).parent().find(`input`).val().length === 0) {
-        generateAlert(false, "Folder Name Can't be Empty");
+        generateAlert(false, "Folder Name Can Not be Empty");
         return;
     }
     if (ATTACHED_VIDEO_DS[folder_index]) {
@@ -214,17 +215,18 @@ function addVideosInFolder(folder_index, folder_icon) {
             slide_index += 1;
         }
         $("#create_video_course_step_2").html(html);
-        $("#create_video_course_step_1_5").fadeOut(500, () => {
+        $("#create_video_course_step_1_5").fadeOut(400, () => {
             $(".create_video_course_step_2_items").fadeIn();
         });
     } else {
-        $("#create_video_course_step_1_5").fadeOut(500, () => {
+        $("#create_video_course_step_1_5").fadeOut(400, () => {
             $("#create_video_course_step_2").html("");
             // If no slides were there in step 2 then add a slide, otherwise it looks empty
             if ($("#create_video_course_step_2 .callout").length === 0) {
                 appendVideoUploadHTML(false, folder_index, folder_icon);
             }
             $(".create_video_course_step_2_items").fadeIn();
+            $(`button[onclick="sendNewVideoCourseDetailsToServer(this)"]`).fadeOut();
         });
     }
     $(`#create_video_course_step_1_5 .row .eg_video_parent_folder input:not(:disabled)`).attr("disabled", true);
@@ -258,10 +260,11 @@ function previousStepEditCourseDetails() {
             });
             ATTACHED_VIDEO_DS[folder_index] = attached_video_data;
         }
-        $("#create_video_course_step_2").fadeOut(500, () => {
+        $("#create_video_course_step_2").fadeOut(400, () => {
             $("#create_video_course_step_1_5").fadeIn();
         });
         $(`button[onclick="previousStepEditCourseDetails()"]`).fadeOut();
+        $(`button[onclick="sendNewVideoCourseDetailsToServer(this)"]`).fadeIn();
         $("html, body").animate({ scrollTop: 0 }, "slow");      // Scroll to top as the page remains little lower in step 1 and user expects it to goto top.
     }
 }
@@ -269,7 +272,7 @@ function previousStepEditCourseDetails() {
 function sendNewVideoCourseDetailsToServer(btn_node) {
     // Make sure that there is at-lesst 1 video added to the course.
     let slides_count = $("#create_video_course_step_2 .finalized_video_selection").length;
-    if (slides_count === 0) {
+    if ($(`#checkbox_filter`)[0].checked === true && Object.keys(ATTACHED_VIDEO_DS).length === 0 || $(`#checkbox_filter`)[0].checked === false && slides_count === 0) {
         generateAlert(false, "Please add at-least 1 video to create the course.")
         return;
     }
@@ -671,7 +674,7 @@ function updateLiveClassRecodedDataInModal(page_id) {
     });
 }
 
-function addVideoToExistingCourseAndAppendUploadHTML(html_btn_node, course_id, total_videos_in_course, encoded_course_name) {
+function addVideoToExistingCourseAndAppendUploadHTML(html_btn_node, course_id, total_videos_in_course, encoded_course_name, folder_id=null) {
     // Disable the button
     $(html_btn_node).attr("disabled", true);
 
@@ -684,6 +687,9 @@ function addVideoToExistingCourseAndAppendUploadHTML(html_btn_node, course_id, t
         // Because more than 1 is allowed, then only 1 will get picked up based on below logic.
         'video_id': parseInt($(".new_course_video_callout img").attr("thumbnail_video_id")),
         'is_free': $(".new_course_video_callout input[name='is_free']").is(":checked") ? 1 : 0
+    }
+    if (folder_id !== null) {
+        request_ds['folder_id'] = folder_id
     }
     $.post(url, request_ds, function (resp) {
         if (resp.status) {
@@ -1174,7 +1180,191 @@ function saveEditedCourseDetails(btn_node, course_id) {
     });
 }
 
+function showVideosInFolder(folder_id) {
+    $.each(FOLDERS['folder_details'], (folder_index, folder_details) => {
+        if (folder_details['folder_id'] === folder_id) {
+            $("#modal_existing_video_in_selected_course .modal-body").html(getVideosListHTML(folder_details['video_details']));
+            return;
+        }
+    });
+    function getVideosListHTML(dataset) {
+        let html = "";
+        if (dataset.length > 0) {
+            $.each(dataset, function (idx, row) {
+                `
+                "row" DS is an array having below indexes:
+                    0: id
+                    1: video_name
+                    2: video_thumbnail_url
+                    3: duration
+                    4: date_created
+                    5: is_free
+                    6: study_material
+                    7: active
+                `
+                let show_study_material_file_html = "";
+                let dropbox_file_id = null;
+                let html_img = row[2] ? `<img src="${row[2]}" name="video_thumbnail_${row[0]}" style="max-width: 9em; cursor: pointer;" onclick="playRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')" thumbnail_video_id="${row[0]}"/>` : "";
+                if (row[6]) {
+                    dropbox_file_id = JSON.parse(row[6])[0][0];    // This need to be changed when multiple files are allowed to add
+                    show_study_material_file_html = `
+                        <span id="study_material_delete_${row[0]}"></span>
+                        <div id="show_study_material_${row[0]}">
+                            <i class="fa fa-file-pdf-o" style="font-size:2.5em; color:red; cursor:pointer;" onclick="getAttachedStudyMaterial(this, ${row[0]}, '${dropbox_file_id}')"></i>
+                        </div>`;
+                } else {
+                    show_study_material_file_html = `
+                        <span id="study_material_delete_${row[0]}"></span>
+                        <div id="show_study_material_${row[0]}"></div>`;
+                }
+                html += `
+                    <tr class="existing_video_row_in_video_modal">
+                        <td>${idx + 1}</td>
+                        <td>
+                            <input class="form-control" type="text" name="video_title" value="${row[1]}" title="${row[1]}" required disabled>
+                            <input name="course_video_hidden_id" type="text" value="${row[0]}" hidden>
+                        </td>
+                        <td>${new Date(row[3] * 1000).toISOString().substr(11, 8)}</td>
+                        <td><input type="checkbox" value="1" ${row[5] ? "checked" : ""} onclick="changeVideoStatusToPaidOrFree(this, ${FOLDERS.course_id}, ${row[0]})"></td>
+                        <td>${showFormattedDate(row[4], true)}</td>
+                        <td>
+                            <div class="img_loading_background">
+                                ${html_img}
+                            </div>
+                            <input type="file" onchange="loadUploadedImageFile(event, ${row[0]}, 'new_thumbnail_img')" accept="image/*" style="display:none;">
+                            <img class="pt-3" name="new_thumbnail_img_${row[0]}" style="max-height: 120px; max-width: 120px; display:none;" />
+                        </td>
+                        <td>
+                            <div class="mb-3" id="add_input_fields_${row[0]}" style="display:none;"></div>
+                            <div class="d-flex justify-content-center" id="study_material_btn_div_${row[0]}" style="display:${row[6] ? 'none !important': 'block'}">
+                                <button class="btn btn-sm btn-success btn_add_file" name="btn_add_input_field_${row[0]}" onclick="addInputFeild(this, ${row[0]})" style="border-radius:50%"><i class="fa fa-plus"></i></button>
+                                <button class="btn btn-sm btn-success mr-3" name="btn_submit_study_material_${row[0]}" onclick="submitStudyMaterial(this, ${row[0]})" title="Click to save the added file." style="border-radius:50%; display:none;" disabled><i class="fa fa-check"></i></button>
+                                <button class="btn btn-sm btn-danger" name="btn_remove_input_field_${row[0]}" onclick="removeInputFeild(this, ${row[0]})" style="border-radius:50%; display:none;"><i class="fa fa-minus"></i></button>
+                            </div>
+                            ${show_study_material_file_html}
+                        </td>
+                        <td><input type="checkbox" value="1" ${row[7] ? "checked" : ""} name="video_visibility_status" onclick="changeVideoVisibilityStatus(this, ${FOLDERS.course_id}, ${row[0]})"></td>
+                        <td>
+                            <!-- We have given mb-1 to each button because when screen is small and alignemnet becomes vertical, then their boundaries overlap -->
+                            <button class="btn btn-sm btn-primary mb-1" name="video_analytics" type="button" onclick="showVideoAnalytics(this, ${row[0]}, '${row[1]}')" data-toggle="tooltip" data-placement="top" data-original-title="Video Analytics">
+                                <i class="fa fa-bar-chart"></i>
+                            </button>
+                            <button class="btn btn-sm btn-warning mb-1" name="edit_video_details_${row[0]}" type="button" onclick="editSelectedVideoDetails(this, ${row[0]}, ${dropbox_file_id ? '\'' + dropbox_file_id + '\'' : null})" data-toggle="tooltip" data-placement="top" data-original-title="Edit video details">
+                                <i class="fa fa-pencil"></i>
+                            </button>
+                            <button class="btn btn-sm btn-success mb-1" name="save_video_details_${row[0]}" type="button" onclick="saveSelectedVideoNewDetails(this, ${row[0]}, '${row[1]}')" data-toggle="tooltip" data-placement="top" data-original-title="Save video details" style="display:none;">
+                                <i class="fa fa-save"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger mb-1" type="button" onclick="deleteSelectedCourseOrVideo(this, ${FOLDERS.course_id}, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete video">
+                                <i class="fa fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>`
+            });
+            html = `
+                <table class="table table-responsive-sm table-bordered animated fadeIn" style="text-align: center;">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>#</th>
+                            <th style="width: 25%;">Name</th>
+                            <th>Duration</th>
+                            <th>Free</th>
+                            <th>Date Created</th>
+                            <th>Click Image to Play Video</th>
+                            <th>Study Material</th>
+                            <th style="width: 5%;">Visibility Status</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>${html}</tbody>
+                </table>`;
+        } else {
+            html = `
+                <div class="text-center mb-4">
+                    <div class="text-muted">
+                        No videos added
+                    </div>
+                    <div>
+                        <i class="fa fa-smile-o fa-lg" style="color: #63c2de"></i>
+                    </div>
+                </div>`;
+        }
+        html += `
+            <div id="add_video_in_existing_course_videos_modal">
+            </div>
+            <div class="text-center">
+                <button class="btn btn-sm btn-warning" id="btn_add_video_in_existing_course_videos_modal_add_new" type="button" onclick="appendVideoUploadHTML(true)">
+                    <i class="fa fa-plus-circle"></i>&nbsp; Add Video
+                </button>
+                <button class="btn btn-sm btn-success" id="btn_add_video_in_existing_course_videos_modal_save_and_add_new" type="button" onclick="addVideoToExistingCourseAndAppendUploadHTML(this, ${FOLDERS.course_id}, ${FOLDERS.folder_details.length}, '${FOLDERS.encoded_course_name}', ${folder_id})" style="display: none;">
+                    <i class="fa fa-plus-circle"></i>&nbsp; Save & Add Another Video
+                </button>
+                <button type="button" class="btn btn-sm btn-primary ml-2" id="btn_reorder_videos" onclick="allowVideoReordering()">
+                    <i class="fa fa-refresh"></i>&nbsp; Reorder Videos
+                </button>
+                <button class="btn btn-sm btn-success" id="btn_save_videos_order" type="button" onclick="saveReorderedVideos(this, ${FOLDERS.course_id})" style="display: none;">
+                    <i class="fa fa-save"></i>&nbsp; Save Videos Order
+                </button>
+            </div>`;
+        return html;
+    }
+}
+
 function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_course, encoded_course_name) {
+    function showFoldersInSelectedCourse(dataset) {
+        `
+        "row" DS is an array having below indexes:
+            0: id
+            1: video_name
+            2: video_thumbnail_url
+            3: duration
+            4: date_created
+            5: is_free
+            6: study_material
+            7: active
+            8: Folder ID (If folders exist)
+            9: Folder Name (If folders exist)    
+        `
+        let [counted_folders, html] = [[], ``];
+        let  folders = {
+            'course_id': course_id,
+            'encoded_course_name': encoded_course_name,
+            'folder_details':[]
+        };
+        $.each(dataset, (video_dataset_index, video_dataset_details) => {
+            if (!(counted_folders.includes(video_dataset_details[9]))) {
+                folders['folder_details'].push({
+                    'folder_id': video_dataset_details[8],
+                    'folder_name': video_dataset_details[9],
+                    'video_details': []
+                });
+                counted_folders.push(video_dataset_details[9]);
+            }
+        });
+
+        $.each(dataset, (video_dataset_index, video_dataset_details) => {
+            $.each(folders['folder_details'], (folder_index, folder_details) => {
+                if (video_dataset_details[8] === folder_details['folder_id']) {
+                    folder_details['video_details'].push(video_dataset_details);
+                }
+            });
+        });
+        
+        $.each(folders['folder_details'], (folder_index, folder_details) => {
+            html += `
+            <div class="col-3 text-center folder_object eg_video_parent_folder">
+                <div onclick="showVideosInFolder(${folder_details['folder_id']})">
+                    <i class="fa fa-folder-open" style="font-size: 6vw;"></i>
+                </div>
+                <div>
+                    <input value="${folder_details['folder_name']}" style="text-align: center; width: 10vw;" disabled>
+                </div>
+            </div>`;
+        });
+        FOLDERS = folders;
+        return `<div class="row">${html}</div>`;
+    }
+    
     function getVideosListHTML(dataset) {
         let html = "";
         if (dataset.length > 0) {
@@ -1315,7 +1505,11 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
     $.post(url, request_ds, function (resp) {
         if (resp.status) {
             $("#modal_existing_video_in_selected_course .modal-title").html(decodeStringToObject(encoded_course_name));
-            $("#modal_existing_video_in_selected_course .modal-body").html(getVideosListHTML(resp.result.data));
+            if (resp.result.data[0][8]) {
+                $("#modal_existing_video_in_selected_course .modal-body").html(showFoldersInSelectedCourse(resp.result.data));
+            } else {
+                $("#modal_existing_video_in_selected_course .modal-body").html(getVideosListHTML(resp.result.data));
+            }
             $('[data-toggle="tooltip"]').tooltip();                         // Enable the tooltip present in the HTML
             $("#modal_existing_video_in_selected_course").modal("show");    // Show the modal
         } else {
@@ -1325,7 +1519,7 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
         alert("Server side error");
     }).always(function () {
         toggleLoadAnimation(html_btn_node, "off");
-    })
+    });
 }
 
 function allowVideoReordering(){
