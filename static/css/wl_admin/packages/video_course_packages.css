@@ -15,7 +15,13 @@ th, td {
     opacity: 1;
 }
 
-  
+/* Text with ellipsis if it flows out from box size */
+.ellipsis-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /**************************** Load animation related CSS ***********************/
 
 .load-amination-modal {
