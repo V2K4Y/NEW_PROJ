@@ -545,7 +545,7 @@
                 </div>
                 {% end %}
                 <div class="eg_footer_meu_wrap" id="help_section_footer">
-                    <p class="eg_footer_menu_heading footer_heading"><span id="footer_article_heading_help"><b class="lang" key="help"></b><i class="fa fa-angle-down"></i></p>
+                    <p class="eg_footer_menu_heading footer_heading"><span id="footer_article_heading_help"><b class="lang" key="help"></b></span><i class="fa fa-angle-down"></i></p>
                     <ul class="sub_menu">
                         {% if r_data.get('url_contact_us') %}
                             <li><a itemprop="url" href="{{ r_data['url_contact_us'] }}" target="_blank" class="lang" key="contactus"></a></li>
