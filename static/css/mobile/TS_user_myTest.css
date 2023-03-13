@@ -1572,8 +1572,8 @@ margin: 0 0 10px 0;
   margin-bottom: 10px;
  }
  .ts_trendsExamScroll {
+  height: auto;
   max-height: 364px;
-  min-height: 366px;
   overflow-y: auto;
   overflow-x: hidden;
  }
