@@ -282,7 +282,7 @@ function sendNewVideoCourseDetailsToServer(btn_node) {
     if ($(`#checkbox_filter`)[0].checked === true) {
         $.each(ATTACHED_VIDEO_DS, (folder_index, folder_details) => {
             $.each(folder_details, (video_index, video_details) => {
-                attached_video_data.push([video_details[0], video_details[1], video_details[4]]);
+                attached_video_data.push([video_details[0], video_details[1], video_details[4], folder_index]);
             });
         });
     } else {
@@ -1349,7 +1349,7 @@ function showVideosInFolder(folder_id) {
 }
 
 function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_course, encoded_course_name) {
-    function showFoldersInSelectedCourse(dataset) {
+    function showFoldersInSelectedCourse(video_course_details, folder_id_to_name_mapping) {
         `
         "row" DS is an array having below indexes:
             0: id
@@ -1360,8 +1360,7 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
             5: is_free
             6: study_material
             7: active
-            8: Folder ID (If folders exist)
-            9: Folder Name (If folders exist)    
+            8: Folder ID (If folders exist) 
         `
         let [counted_folders, html] = [[], ``];
         let  folders = {
@@ -1369,18 +1368,18 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
             'encoded_course_name': encoded_course_name,
             'folder_details':[]
         };
-        $.each(dataset, (video_dataset_index, video_dataset_details) => {
-            if (!(counted_folders.includes(video_dataset_details[9]))) {
+        $.each(video_course_details, (video_dataset_index, video_dataset_details) => {
+            if (!(counted_folders.includes(video_dataset_details[8]))) {
                 folders['folder_details'].push({
                     'folder_id': video_dataset_details[8],
-                    'folder_name': video_dataset_details[9],
+                    'folder_name': folder_id_to_name_mapping[video_dataset_details[8]],
                     'video_details': []
                 });
-                counted_folders.push(video_dataset_details[9]);
+                counted_folders.push(video_dataset_details[8]);
             }
         });
 
-        $.each(dataset, (video_dataset_index, video_dataset_details) => {
+        $.each(video_course_details, (video_dataset_index, video_dataset_details) => {
             $.each(folders['folder_details'], (folder_index, folder_details) => {
                 if (video_dataset_details[8] === folder_details['folder_id']) {
                     folder_details['video_details'].push(video_dataset_details);
@@ -1549,10 +1548,10 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
     $.post(url, request_ds, function (resp) {
         if (resp.status) {
             $("#modal_existing_video_in_selected_course .modal-title").html(decodeStringToObject(encoded_course_name));
-            if (resp.result.data[0][8]) {
-                $("#modal_existing_video_in_selected_course .modal-body").html(showFoldersInSelectedCourse(resp.result.data));
+            if (resp.result.data.folder_details) {
+                $("#modal_existing_video_in_selected_course .modal-body").html(showFoldersInSelectedCourse(resp.result.data.video_course_details, resp.result.data.folder_details));
             } else {
-                $("#modal_existing_video_in_selected_course .modal-body").html(getVideosListHTML(resp.result.data));
+                $("#modal_existing_video_in_selected_course .modal-body").html(getVideosListHTML(resp.result.data.video_course_details));
             }
             $('[data-toggle="tooltip"]').tooltip();                         // Enable the tooltip present in the HTML
             $("#modal_existing_video_in_selected_course").modal("show");    // Show the modal
