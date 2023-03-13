@@ -12243,41 +12243,29 @@ class VideoCoursePackages(BaseHandler):
         elif action == "get_video_details_in_course":
             course_id = int(self.get_body_argument("course_id"))
             async with self.settings['pool'].acquire() as connection:
-                 # Judge if there is further classification within the Video Course. If classification exists then it shall be applied to all videos, i.e., no video remains unclassified.
                 q = '''
-                    SELECT COUNT(1)
-                    FROM eg_course_videos_classification
-                    WHERE video_course_id = $1;
-                    '''
-                db_result_parent_id_against_vdco_id = await connection.fetchval(q, course_id)
-
-                if db_result_parent_id_against_vdco_id:
-                    q = '''
-                        SELECT CDV.ID, CVM.parent_id, CVC.parent_name, CDV.video_name, CDV.dropbox_video_thumbnail_preview_url, CDV.duration::FLOAT, CDV.date_created::TEXT, CVM.is_free IS TRUE AS is_free, CDV.study_material, CDV.active
-                        FROM eg_video_courses AS VC
-                        INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
-                        INNER JOIN eg_course_videos_classification AS CVC ON CVC.id = CVM.parent_id
-                        INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
-                        WHERE VC.origin_wl_id = $1 AND VC.ID = $2
-                        ORDER BY CVM.popularity = 0, CVM.popularity;
-                        '''    
-                else: 
-                    q = '''
-                        SELECT CDV.ID, CDV.video_name, CDV.dropbox_video_thumbnail_preview_url, CDV.duration::FLOAT, CDV.date_created::TEXT, CVM.is_free IS TRUE AS is_free, CDV.study_material, CDV.active
-                        FROM eg_video_courses AS VC
-                        INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
-                        INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
-                        WHERE VC.origin_wl_id = $1 AND VC.ID = $2
-                        ORDER BY CVM.popularity = 0, CVM.popularity;
-                        '''
+                    SELECT CDV.ID, CVM.parent_id, CVC.parent_name, CDV.video_name, CDV.dropbox_video_thumbnail_preview_url, CDV.duration::FLOAT, CDV.date_created::TEXT, CVM.is_free IS TRUE AS is_free, CDV.study_material, CDV.active
+                    FROM eg_video_courses AS VC
+                    INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
+                    INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
+                    LEFT JOIN eg_course_videos_classification AS CVC ON CVC.id = CVM.parent_id
+                    WHERE VC.origin_wl_id = $1 AND VC.ID = $2
+                    ORDER BY CVM.popularity = 0, CVM.popularity;
+                    '''    
                 db_result_videos = await connection.fetch(q, self.eg_hosttable_prefix, course_id)
             if len(db_result_videos) == 0:
                 return self.write_api_response("", False, "Invalid Course ID")
             else:
-                if db_result_parent_id_against_vdco_id:
-                    response_ds = [[row['id'], row['video_name'], row['dropbox_video_thumbnail_preview_url'], row['duration'], row['date_created'], row['is_free'], row['study_material'], row['active'], row['parent_id'], row['parent_name']] for row in db_result_videos]
-                else:
-                    response_ds = [[row['id'], row['video_name'], row['dropbox_video_thumbnail_preview_url'], row['duration'], row['date_created'], row['is_free'], row['study_material'], row['active']] for row in db_result_videos]
+                response_ds, folder_details = dict(), dict()
+                # Create video course details with optional 'parent_id'
+                response_ds['video_course_details'] = [[row['id'], row['video_name'], row['dropbox_video_thumbnail_preview_url'], row['duration'], row['date_created'], row['is_free'], row['study_material'], row['active'], row['parent_id']] for row in db_result_videos]
+                # Create folder_details
+                if db_result_videos[0]['parent_id'] is not None:
+                    # If the first 'parent_id' is present then make and append 'folder_details' to 'response_ds'
+                    for row in db_result_videos:
+                        folder_details[row['parent_id']] = row['parent_name']
+                    # Add key 'folder_details' if folders are present
+                    response_ds['folder_details'] = folder_details
                 return self.write_api_response(response_ds)
 
         elif action == "get_play_video_data_by_id":
@@ -12561,28 +12549,21 @@ class VideoCoursePackages(BaseHandler):
                             VALUES ($1, $2, $3);
                             '''
                         await connection.executemany(q, [[video_course_id, row[0], row[1]] for row in attached_video_data])
-                    elif len(attached_video_data[0]) == 3:
+                    elif len(attached_video_data[0]) == 4:
                         '''
-                        If 'video_id', 'is_free' and 'folder_name' is sent from front-end then:
+                        If 'video_id', 'is_free', 'folder_name' and 'folder_index' is sent from front-end then:
                         Create entries in 'eg_course_videos_classification' and replace folder names with 'parent_id' in attached_video_data to enable writing 'parent_id' in 'eg_video_course_and_video_mapping'
                         '''
+                        visited_folder_indexes, db_result_parent_id_in_current_course = [], None
                         for video_data in attached_video_data:
-                            db_result_parent_id_in_current_course = None
-                            q = '''
-                                SELECT ID
-                                FROM eg_course_videos_classification
-                                WHERE video_course_id = $1 AND parent_name = $2;
-                                '''
-                            db_result_parent_id_in_current_course = await connection.fetchval(q, video_course_id, video_data[2])
-
-                            if db_result_parent_id_in_current_course is None:
+                            if video_data[3] not in visited_folder_indexes:
                                 q = '''
                                     INSERT INTO eg_course_videos_classification (video_course_id, parent_name)
                                     VALUES ($1, $2)
                                     RETURNING ID;
                                     '''
                                 db_result_parent_id_in_current_course = await connection.fetchval(q, video_course_id, video_data[2])
-
+                                visited_folder_indexes.append(video_data[3])
                             q = '''
                                 INSERT INTO eg_video_course_and_video_mapping (course_id, video_id, is_free, parent_id)
                                 VALUES ($1, $2, $3, $4);
@@ -13239,13 +13220,14 @@ class VideoCoursePackages(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 async with connection.transaction():
                     q = '''
-                        UPDATE eg_course_videos_classification 
+                        UPDATE eg_course_videos_classification AS CVC 
                         SET parent_name = $1 
-                        WHERE id = $2;
+                        FROM eg_video_courses AS VC 
+                        WHERE VC.ID = CVC.video_course_id AND CVC.ID = $2 AND VC.origin_wl_id = $3;
                         '''
-                    await connection.execute(q, parent_name, parent_id)
+                    await connection.execute(q, parent_name, parent_id, self.eg_hosttable_prefix)
             return self.write_api_response(1)
-            
+
         else:
             return self.write_api_response("", False, "Invalid action")
 
