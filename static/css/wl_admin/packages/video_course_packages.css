@@ -15,7 +15,13 @@ th, td {
     opacity: 1;
 }
 
-  
+/* Text with ellipsis if it flows out from box size */
+.ellipsis-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /**************************** Load animation related CSS ***********************/
 
 .load-amination-modal {
@@ -164,4 +170,7 @@ th, td {
     max-width: 80%;
 }
 
+.fa-folder-open:hover {
+    cursor: pointer;
+}
 /******************************************/

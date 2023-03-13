@@ -12330,18 +12330,28 @@ class VideoCoursePackages(BaseHandler):
             course_id = int(self.get_body_argument("course_id"))
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT CDV.ID, CDV.video_name, CDV.dropbox_video_thumbnail_preview_url, CDV.duration::FLOAT, CDV.date_created::TEXT, CVM.is_free IS TRUE AS is_free, CDV.study_material, CDV.active
+                    SELECT CDV.ID, CVM.parent_id, CVC.parent_name, CDV.video_name, CDV.dropbox_video_thumbnail_preview_url, CDV.duration::FLOAT, CDV.date_created::TEXT, CVM.is_free IS TRUE AS is_free, CDV.study_material, CDV.active
                     FROM eg_video_courses AS VC
                     INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
                     INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
+                    LEFT JOIN eg_course_videos_classification AS CVC ON CVC.id = CVM.parent_id
                     WHERE VC.origin_wl_id = $1 AND VC.ID = $2
                     ORDER BY CVM.popularity = 0, CVM.popularity;
-                    '''
+                    '''    
                 db_result_videos = await connection.fetch(q, self.eg_hosttable_prefix, course_id)
             if len(db_result_videos) == 0:
-                return self.write_api_response("", False, "Invalid course id")
+                return self.write_api_response("", False, "Invalid Course ID")
             else:
-                response_ds = [[row['id'], row['video_name'], row['dropbox_video_thumbnail_preview_url'], row['duration'], row['date_created'], row['is_free'], row['study_material'], row['active']] for row in db_result_videos]
+                response_ds, folder_details = dict(), dict()
+                # Create video course details with optional 'parent_id'
+                response_ds['video_course_details'] = [[row['id'], row['video_name'], row['dropbox_video_thumbnail_preview_url'], row['duration'], row['date_created'], row['is_free'], row['study_material'], row['active'], row['parent_id']] for row in db_result_videos]
+                # Create folder_details
+                if db_result_videos[0]['parent_id'] is not None:
+                    # If the first 'parent_id' is present then make and append 'folder_details' to 'response_ds'
+                    for row in db_result_videos:
+                        folder_details[row['parent_id']] = row['parent_name']
+                    # Add key 'folder_details' if folders are present
+                    response_ds['folder_details'] = folder_details
                 return self.write_api_response(response_ds)
 
         elif action == "get_play_video_data_by_id":
@@ -12618,11 +12628,33 @@ class VideoCoursePackages(BaseHandler):
                         RETURNING ID;
                         '''
                     video_course_id = await connection.fetchval(q, self.eg_hosttable_prefix, self.current_user, l2_id, course_name, file_path_course_image_desktop, file_path_course_image_mobile, original_price, current_price)
-                    q = '''
-                        INSERT INTO eg_video_course_and_video_mapping (course_id, video_id, is_free)
-                        VALUES ($1, $2, $3);
+                    if len(attached_video_data[0]) == 2:
+                        # If only 'video_id' and 'is_free' is sent from front-end
+                        q = '''
+                            INSERT INTO eg_video_course_and_video_mapping (course_id, video_id, is_free)
+                            VALUES ($1, $2, $3);
+                            '''
+                        await connection.executemany(q, [[video_course_id, row[0], row[1]] for row in attached_video_data])
+                    elif len(attached_video_data[0]) == 4:
                         '''
-                    await connection.executemany(q, [[video_course_id, row[0], row[1]] for row in attached_video_data])
+                        If 'video_id', 'is_free', 'folder_name' and 'folder_index' is sent from front-end then:
+                        Create entries in 'eg_course_videos_classification' and replace folder names with 'parent_id' in attached_video_data to enable writing 'parent_id' in 'eg_video_course_and_video_mapping'
+                        '''
+                        visited_folder_indexes, db_result_parent_id_in_current_course = [], None
+                        for video_data in attached_video_data:
+                            if video_data[3] not in visited_folder_indexes:
+                                q = '''
+                                    INSERT INTO eg_course_videos_classification (video_course_id, parent_name)
+                                    VALUES ($1, $2)
+                                    RETURNING ID;
+                                    '''
+                                db_result_parent_id_in_current_course = await connection.fetchval(q, video_course_id, video_data[2])
+                                visited_folder_indexes.append(video_data[3])
+                            q = '''
+                                INSERT INTO eg_video_course_and_video_mapping (course_id, video_id, is_free, parent_id)
+                                VALUES ($1, $2, $3, $4);
+                                '''
+                            await connection.execute(q, video_course_id, video_data[0], video_data[1], db_result_parent_id_in_current_course)
             return self.write_api_response(1)
 
         elif action == 'save_edited_video_course_details':
@@ -12755,6 +12787,7 @@ class VideoCoursePackages(BaseHandler):
                 Deletion is performed in 3 steps:
                     1. Delete entries from DB in below tables:
                         > eg_video_course_and_video_mapping : Relevant for both course deletion and "video only" deletion
+                        > eg_course_videos_classification   : Relevant for only course deletion
                         > eg_video_courses_dropbox_videos   : Relevant for both course deletion and "video only" deletion
                         > eg_payment_temp_session           : Relevant for only course deletion
                         > eg_video_courses                  : Relevant for only course deletion
@@ -12812,24 +12845,39 @@ class VideoCoursePackages(BaseHandler):
                                 • "video_id" is needed in "WHERE" to delete the mapping from other courses where the videos present in "delete_video_ids_from_dropbox" are being used.
                                   Not to worry for cases when it shouldn't be done, because when the user marked it not to be done in "skip_deleting_video_if_used_in_other_course", then those video ids will not be present in "delete_video_ids_from_dropbox"
                             '''
-                            q = "DELETE FROM eg_video_course_and_video_mapping WHERE video_id = ANY($1::INT[]) OR course_id = $2;"
+                            q = '''
+                                DELETE FROM eg_video_course_and_video_mapping 
+                                WHERE video_id = ANY($1::INT[]) OR course_id = $2;
+                                '''
                             await connection.execute(q, delete_video_ids_from_dropbox, delete_course_id)
 
                             # Deleting videos from analytics table
-                            q = "DELETE FROM eg_dropbox_video_play_analytics WHERE video_id = ANY($1::INT[]) AND origin_wl_id = $2;"
+                            q = '''
+                                DELETE FROM eg_dropbox_video_play_analytics 
+                                WHERE video_id = ANY($1::INT[]) AND origin_wl_id = $2;
+                                '''
                             await connection.execute(q, delete_video_ids_from_dropbox, self.eg_hosttable_prefix)
                         else:
                             # Here if the use selected to skip deleting from other course, we should limit the query to only current course.
                             # In the other case we can delete directly using "video_id". Also its ok that its not covered in the course delettion query covered in above "if".
                             if skip_deleting_video_if_used_in_other_course:
-                                q = "DELETE FROM eg_video_course_and_video_mapping WHERE video_id = $1 AND course_id = $2;"
+                                q = '''
+                                    DELETE FROM eg_video_course_and_video_mapping 
+                                    WHERE video_id = $1 AND course_id = $2;
+                                    '''
                                 await connection.execute(q, no_course_deletion_only_selected_video_id_to_delete, delete_course_id)
                             else:
-                                q = "DELETE FROM eg_video_course_and_video_mapping WHERE video_id = $1;"
+                                q = '''
+                                    DELETE FROM eg_video_course_and_video_mapping 
+                                    WHERE video_id = $1;
+                                    '''
                                 await connection.execute(q, no_course_deletion_only_selected_video_id_to_delete)
 
                             # Deleting video from analytics table
-                            q = "DELETE FROM eg_dropbox_video_play_analytics WHERE video_id = $1 AND origin_wl_id = $2;"
+                            q = '''
+                                DELETE FROM eg_dropbox_video_play_analytics 
+                                WHERE video_id = $1 AND origin_wl_id = $2;
+                                '''
                             await connection.execute(q, no_course_deletion_only_selected_video_id_to_delete, self.eg_hosttable_prefix)
 
                         # In the below query we can directly reference using "delete_video_ids_from_dropbox"
@@ -12844,10 +12892,22 @@ class VideoCoursePackages(BaseHandler):
                         # Hence for case when its not None, we shouldn't delete anything from the course table.
                         if no_course_deletion_only_selected_video_id_to_delete is None:
                             # Delete the course from "eg_video_courses" and allowed dependencies
-                            q = "DELETE FROM eg_%s_payment_temp_session WHERE video_course_id = $1;" % self.eg_hosttable_prefix
+                            q = '''
+                                DELETE FROM eg_%s_payment_temp_session 
+                                WHERE video_course_id = $1;
+                                ''' % self.eg_hosttable_prefix
+                            await connection.execute(q, delete_course_id)
+                            # Remove parent from 'eg_course_videos_classification' for a given course
+                            q = '''
+                                DELETE FROM eg_course_videos_classification
+                                WHERE video_course_id = $1;
+                                '''
                             await connection.execute(q, delete_course_id)
                             # Finally delete the course entry from main table
-                            q = "DELETE FROM eg_video_courses WHERE ID = $1;"
+                            q = '''
+                                DELETE FROM eg_video_courses 
+                                WHERE ID = $1;
+                                '''
                             await connection.execute(q, delete_course_id)
 
                 '''
@@ -12901,6 +12961,7 @@ class VideoCoursePackages(BaseHandler):
             course_id = int(self.get_body_argument("course_id"))
             video_id  = int(self.get_body_argument("video_id"))
             is_free   = int(self.get_body_argument("is_free")) == 1
+            parent_id = int(self.get_body_argument('folder_id')) if self.get_body_argument('folder_id', None) is not None else None
 
             async with self.settings['pool'].acquire() as connection:
                 # Check if the course id is owned by the user. This is important from the API security point of view.
@@ -12919,10 +12980,10 @@ class VideoCoursePackages(BaseHandler):
                     return self.write_api_response("", False, "You don't have permissions to access this video.")
                 # Add video to the course
                 q = '''
-                    INSERT INTO eg_video_course_and_video_mapping (course_id, video_id, is_free)
-                    VALUES ($1, $2, $3);
+                    INSERT INTO eg_video_course_and_video_mapping (course_id, video_id, is_free, parent_id)
+                    VALUES ($1, $2, $3, $4);
                     '''
-                await connection.execute(q, course_id, video_id, is_free)
+                await connection.execute(q, course_id, video_id, is_free, parent_id)
 
             return self.write_api_response(1)
 
@@ -13234,6 +13295,24 @@ class VideoCoursePackages(BaseHandler):
             if db_result_video_play_analytics is not None:
                 analytics_data = [[_['user_name'], _['user_email'], _['play_count']] for _ in db_result_video_play_analytics]
             return self.write_api_response(analytics_data)
+
+        elif action == 'update_folder_details':
+            parent_id = int(self.get_body_argument('folder_id')) if self.get_body_argument('folder_id', None) is not None else None
+            parent_name = self.get_body_argument('folder_name', None)
+
+            if parent_id == None or parent_name == None:
+                return self.write_api_response("", False, "Invalid Folder ID and Folder Name Combination")
+
+            async with self.settings['pool'].acquire() as connection:
+                async with connection.transaction():
+                    q = '''
+                        UPDATE eg_course_videos_classification AS CVC 
+                        SET parent_name = $1 
+                        FROM eg_video_courses AS VC 
+                        WHERE VC.ID = CVC.video_course_id AND CVC.ID = $2 AND VC.origin_wl_id = $3;
+                        '''
+                    await connection.execute(q, parent_name, parent_id, self.eg_hosttable_prefix)
+            return self.write_api_response(1)
 
         else:
             return self.write_api_response("", False, "Invalid action")

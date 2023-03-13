@@ -1428,6 +1428,11 @@ Important columns:
       When its value is not marked "TRUE", then by defual we assume that the video needs subscription to play.
     • popularity
       It decides the position of video in the Video Course. Client can change the position of video accoriding to the course.
+    • parent_id
+      Used to reference 'eg_course_videos_classification' in order to get details of the parents of the course videos.
+      Absence of a value indicates no parent is present.
+      Parent here refers to the further classification of the videos beyond just belonging to a particular video course.
+      E.g., a Video Course named Science could have a classification as Physics, Chemistry, and Bio for a L2 ID named Class 10.
 '''
 eg_video_course_and_video_mapping = '''
 CREATE TABLE eg_video_course_and_video_mapping (
@@ -1436,10 +1441,31 @@ CREATE TABLE eg_video_course_and_video_mapping (
     video_id INTEGER NOT NULL,
     is_free BOOLEAN,
     popularity INTEGER NOT NULL DEFAULT 0,
+    parent_id INTEGER,
     PRIMARY KEY (ID),
     UNIQUE(course_id, video_id),
     FOREIGN KEY (course_id) REFERENCES eg_video_courses(ID),
-    FOREIGN KEY (video_id) REFERENCES eg_video_courses_dropbox_videos(ID)
+    FOREIGN KEY (video_id) REFERENCES eg_video_courses_dropbox_videos(ID),
+    FOREIGN KEY (parent_id) REFERENCES eg_course_videos_classification(ID)
+);
+'''
+
+'''
+This table ('eg_course_videos_classification') stores the parent details of the added hierarchy level in video courses:
+    • parent_name
+      Used to store the parent name of the video course video which references its primary key (ID)
+    • video_course_id
+      Used to reference the eg_video_courses (ID)
+
+    Adding the 'UNIQUE(parent_name, video_course_id)' constraint to a TEXT column will be taxing for the DB and thus, has been avoided.
+'''
+eg_course_videos_classification = '''
+CREATE TABLE eg_course_videos_classification (
+    ID SERIAL NOT NULL,
+    parent_name TEXT NOT NULL,
+    video_course_id INTEGER NOT NULL,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (video_course_id) REFERENCES eg_video_courses(ID)
 );
 '''
 
