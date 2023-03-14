@@ -259,6 +259,7 @@ async def main_type_4(db_commit):
     # Insert into 'eg_coupons'
     await insert_into_eg_coupons(CODES, WL_CLIENT_ID, date_created, coupon_type, coupon_price, min_cart_value, total_issueable, per_user_count, percent_discount, name_prefix, db_commit)
 
+
 async def main_type_7(db_commit):
     GEN_CONFIG = {
         '1008': 10
@@ -291,6 +292,7 @@ async def main_type_7(db_commit):
     name_prefix = 'September'
     # Insert into 'eg_coupons'
     await insert_into_eg_coupons(CODES, WL_CLIENT_ID, date_created, coupon_type, coupon_price, min_cart_value, total_issueable, per_user_count, percent_discount, name_prefix, db_commit)
+
 
 async def main_type_8(db_commit):
     GEN_CONFIG = {
