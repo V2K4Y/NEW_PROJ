@@ -508,6 +508,7 @@
                                     <select name="langSwitcher" id="langSwitcher" onchange="changeLang()" class="form-control" style="display:none; height: 40px;">
                                         <option value="1" selected>English</option>
                                         <option value="2">हिंदी</option>
+                                        <option value="14">Español</option>
                                     </select>
                                 </li>
                             </ul>

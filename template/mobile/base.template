@@ -654,6 +654,7 @@
                     <select name="langSwitcher" id="langSwitcher" onchange="changeLang()" style="padding: 3px 12px;border-radius: 5px;display:none;">
                              <option  ng-click='uiLanguageMoengageEvent($event);' value="1" selected>English</option>
                              <option  ng-click='uiLanguageMoengageEvent($event);' value="2">हिंदी</option>
+                             <option  ng-click='uiLanguageMoengageEvent($event);' value="14" selected>Español</option>
                     </select>
                 </div>
                 {% end %}
