@@ -103,7 +103,7 @@ class GibbonBookDemo extends Component {
             <div className="row mobile_book_demo_banner" id="on_top">
                 <div className="col-12">
                     <div className="book_demo_heading_container">
-                        <div className="book_demo_heading_static">Get Online Ready <br />
+                        <div className="book_demo_heading_static">Get Online-Ready <br />
                         <span className="book_demo_underline">Educational Platform</span> <span> for </span><br/>
                             <span className="txt-rotate book_demo_heading_dynamic" data_period="2000" data_rotate_array='[ "CREATORS", "EDUCATORS", "INSTITUTES", "SCHOOLS" ]'></span>
                         </div>

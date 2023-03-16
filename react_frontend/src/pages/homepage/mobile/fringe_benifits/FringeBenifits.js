@@ -149,7 +149,7 @@ class FringeBenifits extends Component {
                     </div>
                     <div className='row'>
                         <div className="get_started_v2_container">
-                            <div className="get_started_v2_heading">Want to see how Gibbon can  <br />help you start your Educational Platform?</div>
+                            <div className="get_started_v2_heading">Want to see how Gibbon can  <br />help you Start your Educational Platform?</div>
                             <a href="#get_started" className="get_started_v2_button_conatiner">
                                 <span className="get_started_v2_text col-8">Get Started</span>
                                 <span className="col-4"><BsFillArrowRightCircleFill className="get_started_v2_arrow_icon"/></span>
