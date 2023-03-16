@@ -13,7 +13,7 @@ const DesktopSolutionV2 = () => {
     const desktop_solution_cards_content_v2 = [
         {
             image: images['scroller_v2_1.png'].default,
-            heading: <>{"Tech + Content +"}<br />{"Support 24x7"}</>,
+            heading: <>{"Tech + Content +"}<br />{"Support, 24x7"}</>,
             content: "Get Ready-made content from Kindergarten to higher education & beyond with robust technology & dedicated support.",
         },
         {
@@ -24,12 +24,12 @@ const DesktopSolutionV2 = () => {
         {
             image: images['scroller_v2_3.png'].default,
             heading: "LIVE Proctoring Examination ",
-            content: "Conduct tests like Scholarships, All-India Tests, and others through our LIVE Proctoring feature which ensures transparency.",
+            content: "Conduct tests like Scholarships, All-India Tests, and others using our LIVE Proctoring feature.",
         },
         {
             image: images['scroller_v2_4.png'].default,
             heading: <>{"Record LIVE"}<br />{"Classes"}</>,
-            content: "Give your students a ‘watch - later’ feature & record LIVE Classes for multiple viewings."
+            content: "Give your students a ‘watch-later’ feature & record LIVE Classes for multiple viewings."
         },
         {
             image: images['scroller_v2_5.png'].default,
@@ -38,7 +38,7 @@ const DesktopSolutionV2 = () => {
         },
         {
             image: images["scroller_v2_6.png"].default,
-            heading: <>{"Create / Upload"}<br />{"Own Content"}</>,
+            heading: <>{"Create/Upload"}<br />{"Own Content"}</>,
             content: "Gibbon enables you to create or upload your own Tests, Courses, E-library.",
         },
         {
