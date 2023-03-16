@@ -137,11 +137,11 @@ const DesktopExplainedCardShow = (props) => {
 
 DesktopExplainedCardShow.defaultProps = {
     content_1: "Increase your Revenue by 25X from your Educational Platform using Digital Classrooms & Online Tests and much more.",
-    heading3_2: "Online Academy",
+    heading3_2: "Online Brand",
     heading4_1: "India’s Largest",
     heading4_2: "Question Bank",
     content_2: "The AI & ML system helps you to create tests on the go & automatic report cards for a quick evaluation of student performance.",
-    content_3: "Get a customizable App & Website for your brand with Gibbon by EduGorilla, one of India’s most trusted education brands.",
+    content_3: "Get a customizable App (Android & iOS) & Website for your brand with Gibbon by EduGorilla, one of India’s most trusted education brands.",
     content_4: "You can easily access high-quality content for the exams prepared by IIT/IIM faculty with an overall experience of 150+ years.",
     content_6: "Our R&D team excels in steadfast research, to create Content for Curriculum as well as for additional Upskilling Courses.",
     image_4: "card_show_v2_4.png"
