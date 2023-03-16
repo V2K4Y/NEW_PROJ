@@ -88,14 +88,17 @@ async def main():
                         if lang_code not in sentences_to_check:
                             continue
 
-                        for sentence in sentences_to_check[lang_code]:
-                            sentence = sentence % correct_answer_string
-                            if sentence in solution_string:
-                                solution_string = solution_string.replace('<p>%s</p>' % sentence, '')
-                                solution_string = solution_string.replace('<p>%s<br/></p>' % sentence, '')
-                                solution_string = solution_string.replace(sentence, '')
-                                answer_data[1] = solution_string
-                                solution_updated = True
+                        for lang_code in sentences_to_check:
+                            for sentence in sentences_to_check[lang_code]:
+                                sentence = sentence % correct_answer_string
+                                if sentence in solution_string:
+                                    solution_string = solution_string.replace('<p>%s</p>' % sentence, '')
+                                    solution_string = solution_string.replace('<p>%s<br/></p>' % sentence, '')
+                                    solution_string = solution_string.replace('<p><span><br>%s</span></p>' % sentence, '')
+                                    solution_string = solution_string.replace('<p><span></span><br>%s</p>' % sentence, '')
+                                    solution_string = solution_string.replace(sentence, '')
+                                    answer_data[1] = solution_string
+                                    solution_updated = True
 
             if solution_updated:
                 data_to_update_in_db.append([escape.json_encode(answer), l5_id])
