@@ -68,7 +68,7 @@ const ExplainedCardShowV2 = (props) => {
         {
             card_show_image: images['card_show_v2_7.png'].default,
             card_show_heading1: "LMS for",
-            card_show_heading2: "Video Classes",
+            card_show_heading2: "Strategic Planning",
             card_show_content: "Deeper visibility into the academic processes to observe & control the overall education delivery.",
             card_show_heading1_color: "#F0512C",
             card_show_heading2_color: "#000000",
@@ -109,7 +109,7 @@ const ExplainedCardShowV2 = (props) => {
 
 ExplainedCardShowV2.defaultProps = {
     content_1: "Increase your Revenue by 25X from your Educational Platform using Digital Classrooms & Online Tests and much more.",
-    heading3_2: "Online Academy",
+    heading3_2: "Online Brand",
     heading4_1: "India’s Largest",
     heading4_2: "Question Bank",
     content_2: "The AI & ML system helps you to create tests on the go & automatic report cards for a quick evaluation of student performance.",

@@ -137,7 +137,7 @@ const DesktopExplainedCardShow = (props) => {
 
 DesktopExplainedCardShow.defaultProps = {
     content_1: "Increase your Revenue by 25X from your Educational Platform using Digital Classrooms & Online Tests and much more.",
-    heading3_2: "Online Academy",
+    heading3_2: "Online Brand",
     heading4_1: "India’s Largest",
     heading4_2: "Question Bank",
     content_2: "The AI & ML system helps you to create tests on the go & automatic report cards for a quick evaluation of student performance.",

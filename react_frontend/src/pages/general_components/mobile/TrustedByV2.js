@@ -33,7 +33,7 @@ const TrustedByV2 = (props) => {
     return (
         <div className="row">
             <div className="col-12">
-                <div className="trusted_by_v2_heading">Trusted by</div>
+                <div className="trusted_by_v2_heading">Trusted By</div>
                 <div className='row trusted_by_v2_content_container'>
                     {/* below design can not have more than four columns in a row */}
                     {TRUSTED_BY_V2_IMAGES.map((trusted_by_v2, i) => {
