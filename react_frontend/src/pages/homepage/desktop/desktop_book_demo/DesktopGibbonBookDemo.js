@@ -119,7 +119,7 @@ class DesktopGibbonBookDemo extends Component {
                         <div className="desktop_book_demo_heading_static">in 30 Minutes</div>
                         <div className="desktop_book_demo_top_content">Create Video Courses, Conduct LIVE Classes & much more.</div>
                     </div>
-                    <div className="row desktop_semi_circle_background text-center">        
+                    <div className="row desktop_semi_circle_background text-center img_container">
                         <div className="col-2 img_fade">
                             <img src={IMAGE_CHANGE_GROUP[(this.state.image_counter_idx + 5) % IMAGE_CHANGE_GROUP.length][0]} className={`image_change_1 size_check ${this.state.add_fade_in_out_classes}`} loading="lazy" alt="img_1" ></img>
                         </div>

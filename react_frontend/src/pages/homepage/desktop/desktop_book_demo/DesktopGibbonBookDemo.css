@@ -4,9 +4,12 @@
 }
 
 .book_demo_container {
-    padding-right: 11%;
-    padding-left: 11%;
-    padding-bottom: 2% !important;
+    padding-bottom: 3% !important;
+}
+
+.img_container {
+    padding-right: 12.5%;
+    padding-left: 12.5%;
 }
 
 .desktop_book_demo_heading_container {
