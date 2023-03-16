@@ -11,6 +11,7 @@ import DesktopHighestEarners from './desktop_highest_earners/DesktopHighestEarne
 import DesktopTestimonialV2 from './desktop_testimonial_v2/DesktopTestimonialV2'
 import DesktopGibbonFormContainer from './desktop_gibbon_form_container/DesktopGibbonFormContainer'
 import DesktopFooter from '../../general_components/desktop/DesktopFooter'
+import GibbonFAQ from '../mobile/faq/GibbonFAQ'
 
 function DesktopGibbonLandingPageHome() {
     return (
@@ -43,6 +44,7 @@ function DesktopGibbonLandingPageHome() {
                 <DesktopExplainedCardShowV2 />
                 <DesktopHighestEarners />
                 <DesktopTestimonialV2 />
+                <GibbonFAQ />
                 <DesktopGibbonFormContainer />
                 <DesktopFooter />
             </div>
