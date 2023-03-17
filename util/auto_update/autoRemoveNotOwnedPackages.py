@@ -1486,6 +1486,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'package_owned_ranges': [
                 *premium_packages
             ]
+        },
+        #inspiringland.com
+        2249: {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages
+            ]
         }
     }
     priviledge_client_id = 1
