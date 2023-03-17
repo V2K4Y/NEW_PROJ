@@ -671,6 +671,7 @@ ul.mobQS_quest_ans_click {
 	margin-bottom: 0px;
 	vertical-align: top;
 	width: 100%;
+	padding-top: 2px;
   }
   .mobQS_quest_ans_click li label p {
 	margin: 0px;
