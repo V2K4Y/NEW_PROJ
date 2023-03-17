@@ -1,33 +1,14 @@
-.faq_container {
+.faq_container_mobile {
     padding-bottom: 7% !important;
     margin-top: 5% !important;
 }
 
-.faq_main_heading {
+.faq_main_heading_mobile {
     font-size: 6vw !important;
     font-weight: 600 !important;
     text-align: center;
     padding-bottom: 5%;
     padding-left: 5%;
-}
-
-.faq_ques_heading {
-    border-bottom: none !important;
-    box-shadow: none !important;
-    background: #FFF4F4 !important;
-    color: #211E1E !important;
-    font-size: 3.4vw !important;
-    font-weight: 600;
-    padding-left: 4% !important;
-}
-
-.faq_ans_heading {
-    background: #FFF4F4;
-    color: #606060;
-    font-size: 3.4vw;
-    font-weight: 600;
-    padding-left: 4% !important;
-    padding-right: 13% !important;
 }
 
 .accordion-body {
@@ -36,4 +17,75 @@
 
 .accordion-button:after {
     background-image: url("./asests/Vector.png") !important;
+}
+
+.faq_ques_heading_mobile button {
+    border-bottom: none !important;
+    box-shadow: none !important;
+    font-weight: 600;
+    background: #FFF4F4 !important;
+    color: #211E1E !important;
+    font-size: 3.4vw !important;
+    padding-bottom: 15px !important;
+    padding: 1rem 0rem;
+}
+
+.accordion_items_mobile {
+    padding-left: 6% !important;
+    padding-right: 7% !important;
+    background: #FFF4F4 !important;
+    border-radius: 10px !important;
+}
+
+.faq_ans_heading_mobile {
+    background: #FFF4F4;
+    color: #606060;
+    font-size: 3.46vw;
+    font-weight: 600;
+}
+
+.faq_container_desktop {
+    padding-left: 10%;
+    padding-right: 10%;
+    padding-bottom: 3% !important;
+}
+
+.faq_main_heading_desktop {
+    font-size: 2.5vw !important;
+    font-weight: 600 !important;
+    text-align: center;
+    padding-bottom: 3%;
+    padding-left: 5%;
+}
+
+.faq_ans_heading_desktop {
+    background: #FFF4F4;
+    color: #606060;
+    font-size: 1.6vw;
+    font-weight: 600;
+}
+
+.faq_ques_heading_desktop button {
+    box-shadow: none !important;
+    font-weight: 600;
+    background: #FFF4F4 !important;
+    color: #211E1E !important;
+    font-size: 1.6vw !important;
+    padding: 1rem 0rem;
+}
+
+.accordion-item {
+    border: none !important;
+}
+
+.accordion_items_desktop {
+    padding: .8rem 5rem;
+    background: #FFF4F4 !important;
+    border-radius: 15px !important;
+}
+
+.toggle_icon_desktop .accordion-button::after {
+    width: 1.7rem !important;
+    height: 1.7rem !important;
+    background-size: 1.7rem !important;
 }
