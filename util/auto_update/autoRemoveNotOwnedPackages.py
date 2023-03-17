@@ -1503,6 +1503,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *premium_packages
             ]
         },
+        # lawexammentor.com
+        2142  : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
         #inspiringland.com
         2249: {
             'allow_only_owned_packs': False,
