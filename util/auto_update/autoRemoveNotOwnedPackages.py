@@ -850,9 +850,12 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
         # testseries.gameacademy.in
         680 : {
             'allow_only_owned_packs': True,
-            'exclude_packages': [],
+            'exclude_packages': [10552, 10553, 10554, 10555, 10556],
             'package_owned_ranges': [
-                *all_l2_packages_with_180_days_vlidity
+                *all_l2_packages_with_180_days_vlidity,
+                [3304, 3306],
+                [3491, 3491],
+                [3520, 3520]
             ]
         },
         # no1academy.in
