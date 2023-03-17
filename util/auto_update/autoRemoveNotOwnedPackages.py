@@ -1390,6 +1390,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *all_l2_packages
             ]
         },
+        # testportal.geoias.com
+        1822 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                 *premium_packages
+            ]
+        },
         # preparetest.com
         1842 : {
             'allow_only_owned_packs': False,
