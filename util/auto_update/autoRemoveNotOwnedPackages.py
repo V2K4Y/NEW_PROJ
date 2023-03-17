@@ -1504,7 +1504,7 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             ]
         },
         # lawexammentor.com
-        2142  : {
+        2142 : {
             'allow_only_owned_packs': False,
             'exclude_packages': [],
             'package_owned_ranges': [
@@ -1512,11 +1512,19 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             ]
         },
         #inspiringland.com
-        2249: {
+        2249 : {
             'allow_only_owned_packs': False,
             'exclude_packages': [],
             'package_owned_ranges': [
                 *premium_packages
+            ]
+        },
+        # paperkeeda.com
+        2262 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
             ]
         }
     }
