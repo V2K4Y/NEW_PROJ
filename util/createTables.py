@@ -1496,6 +1496,15 @@ Column details:
                                         ],
                                     ]
     • active                  : Stores the boolean value to show or hide the video from course. By default it is active.
+    • multi_quality_data      : Stores the data of multiple qualies of the original uploaded video. It stores the data in array of arrays.
+                                Sample DS:-
+                                    [
+                                        [
+                                            video_quality,
+                                            "dropbox_file_id",
+                                            "dropbox_path"
+                                        ],
+                                    ]
 '''
 eg_video_courses_dropbox_videos = '''
 CREATE TABLE eg_video_courses_dropbox_videos (
@@ -1518,6 +1527,7 @@ CREATE TABLE eg_video_courses_dropbox_videos (
     active BOOLEAN DEFAULT TRUE,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC') NOT NULL,
     study_material TEXT,
+    multi_quality_data TEXT,
     PRIMARY KEY (ID),
     FOREIGN KEY (origin_wl_id) REFERENCES eg_whitelabel_clients(ID),
     FOREIGN KEY (l2_id) REFERENCES eg_exams(ID),
