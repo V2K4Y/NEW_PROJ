@@ -19,9 +19,7 @@ function init() {
     updateFieldsByUrlArguments();
     drawPaymentGraph();
     updatePaymentTable();
-    if (WHITELABEL_PRIVILEDGE_CLIENT) {
-        $("select[name=purchased_product]").parent().show();
-    }
+    showProductFilter();
     let features_cookie = getCookie('website_features_status');
     if(features_cookie != null) {
         let features_cookie_data = JSON.parse(decodeURIComponent(features_cookie));
@@ -33,6 +31,18 @@ function init() {
 }
 
 // ######################################### Transactions Table #########################################
+
+function showProductFilter() {
+    let features_cookie_value = JSON.parse(getCookie("website_features_status"));
+    let html = `<option value="all" selected >All</option>
+                <option value="testseries">Test Series</option>
+                ${WHITELABEL_PRIVILEDGE_CLIENT ? '<option value="books">Books</option><option value="personal_interview">Personal Interview</option>' : ''}
+                ${features_cookie_value['ft_allow_video_course'] ? '<option value="video_course">Video Course</option>' : ''}
+                ${features_cookie_value['ft_allow_live_classes'] ? '<option value="live_class_course">Live Class Course</option>' : ''}
+                ${features_cookie_value['ft_allow_e_library'] ? '<option value="ebook_course">E-Library</option>' : ''}`;
+    $("select[name=purchased_product]").html(html);
+    $("select[name=purchased_product]").parent().show();
+}
 
 function updatePaymentTable(page_id=1) {
     var url = "/wl_admin/analytics/payment?action=get_table_data";
