@@ -1337,7 +1337,7 @@ Coupon Types:
         • It should be used for allotting free live class courses.
 
     ## Type 8
-        • It should be used for allotting free video courses.
+        • It should be used for allotting video courses.
 
 Column details:
     • expiry_date: UTC datetime after which coupon is not valid.

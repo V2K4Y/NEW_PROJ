@@ -8397,7 +8397,8 @@ class ajaxAllotActivationKey(BaseHandler):
         elif action == "get_available_live_class_courses":
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT ID, course_name FROM eg_live_class_courses
+                    SELECT ID, course_name
+                    FROM eg_live_class_courses
                     WHERE active AND origin_wl_id = $1
                     ORDER BY course_name;
                     '''
@@ -8410,7 +8411,8 @@ class ajaxAllotActivationKey(BaseHandler):
         elif action == "get_available_video_courses":
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT ID, course_name FROM eg_video_courses
+                    SELECT ID, course_name
+                    FROM eg_video_courses
                     WHERE active AND origin_wl_id = $1
                     ORDER BY course_name;
                     '''
