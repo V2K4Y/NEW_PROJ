@@ -9,6 +9,7 @@
         $scope.fb_go_otp_verified = false;
         $scope.forgot_pwd_error_msg = "";
         $scope.msg = '';
+        $scope.international_no = false;
         $scope.vernacularStaticTextContent = null;
         $('body').on('client_features_status_created', function() {
             $scope.getCurencySymbol();
@@ -63,21 +64,14 @@
             return enable_login;
         }
 
+        $scope.showCountryCodeDropdownForgotPassword = function() {
+            $scope.fp = 1
+            const node_forgot_phone_no = $("#forgot_phone_no")[0];
+            initialiseCountryCodeDropdown(node_forgot_phone_no);
+        }
         if ($scope.currency_symbol !== '₹') {
             const phone_no_input = $("#phone_no")[0];
-
-            // Initialise plugin
-            $scope.intl_tel_input = $window.intlTelInput(phone_no_input, {
-                initialCountry: "auto",
-                geoIpLookup: function (callback) {
-                    $.get('https://ipinfo.io', function () { }, "jsonp").always(function (resp) {
-                        let countryCode = (resp && resp.country) ? resp.country : "IN";
-                        callback(countryCode);
-                    });
-                },
-                utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.18/js/utils.min.js"
-            });
-
+            initialiseCountryCodeDropdown(phone_no_input);
             phone_no_input.addEventListener('keyup', () => { $scope.checkIntCharInput(phone_no_input.value) });
             
             phone_no_input.addEventListener("countrychange", function() {
@@ -92,15 +86,7 @@
                     $("#phone_no").show().val(username).prop('required', true);
                     $(".iti").show();
                     $("#email_id").hide().prop('required', false);
-                    // Here we hide the '+' symbol because we want save phone no. without '+' symbol.
-                    username = $scope.intl_tel_input.getNumber().toString().substring(1);
-                    if (username.toString().substring(0, 2) === '91') {
-                        // If selected country is India then we only save mobile number without country code.
-                        $scope.username = username.toString().substring(2);
-                    } else {
-                        // If selected country is not India then we save mobile number with country code.
-                        $scope.username = username;
-                    }
+                    checkUsernameForNumericCases(username);
                 } else {
                     $scope.username = username;
                     $("#email_id").show().val(username);
@@ -108,6 +94,34 @@
                     $(".iti").hide();
                 }
             }
+        }
+
+        function checkUsernameForNumericCases(username) {
+            // Here we hide the '+' symbol because we want save phone no. without '+' symbol.
+            username = $scope.intl_tel_input.getNumber().toString().substring(1);
+            if (username.toString().substring(0, 2) === '91') { 
+                // If selected country is India then we only save mobile number without country code.
+                $scope.username = username.toString().substring(2);
+                $scope.international_no = false;
+            } else {
+                // If selected country is not India then we save mobile number with country code.
+                $scope.username = username;
+                $scope.international_no = true;
+            }
+        }
+
+        function initialiseCountryCodeDropdown(phone_no_input) {
+            // Initialise plugin
+            $scope.intl_tel_input = $window.intlTelInput(phone_no_input, {
+                initialCountry: "auto",
+                geoIpLookup: function (callback) {
+                    $.get('https://ipinfo.io', function () { }, "jsonp").always(function (resp) {
+                        let countryCode = (resp && resp.country) ? resp.country : "IN";
+                        callback(countryCode);
+                    });
+                },
+                utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.18/js/utils.min.js"
+            });
         }
 
         // function to decode and get query argument in url based on key, if present
@@ -146,7 +160,7 @@
             $.get(url, function(response) {
 				if (response.status) {
                     response_data = response.result.data.tag_line ? JSON.parse(response.result.data.tag_line) : {};
-                    $scope.enabled_mobile_otp = $scope.currency_symbol === '₹'  && response.result.data['enabled_sms_provider'] ? true : false;
+                    $scope.enabled_mobile_otp = response.result.data['enabled_sms_provider'];
                     if ('tag_line' in response_data){
                         $('#tag_line').html(response_data['tag_line']);
                     } else {
@@ -214,7 +228,9 @@
             if ($('#email_non_priviledge_client').length !== 0) {
                 data['email'] = $scope.verification_data;
             } else {
-                data['phone'] = $scope.verification_data;
+                checkUsernameForNumericCases($scope.intl_tel_input);
+                data['phone'] = $scope.username;
+                data['international_no'] = $scope.international_no;
             }
             let req = {method:'POST',url:'/api/v1/auth/forgotpasswordst1',data: data,headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
             $http(req).then(function (response) {
@@ -277,7 +293,9 @@
             if ($('#email_non_priviledge_client').length !== 0) {
                 data['email'] = $scope.verification_data;
             } else {
-                data['phone'] = $scope.verification_data;
+                checkUsernameForNumericCases($scope.intl_tel_input);
+                data['phone'] = $scope.username;
+                data['international_no'] = $scope.international_no;
             }
             let req = {method:'POST',url:'/api/v1/auth/forgotpasswordst1',data: data,headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
             $http(req).then(function (response) {

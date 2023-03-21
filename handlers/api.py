@@ -3713,12 +3713,22 @@ class ForgotPassword_ST1(BaseHandler):
     async def post(self):
         # Gather input
         data = escape.json_decode(self.request.body)
-
         # Set default values so that both the "verification_type" work properly
         email = ""
         mobile_no = verification_type_value = await self.sanitize_input(data["phone"])
         verification_type = "user_phone"
-
+        
+        international_no = data.get('international_no')
+        if international_no is not None:
+            if international_no:
+                async with self.settings['pool'].acquire() as connection:
+                    q = "SELECT user_email FROM eg_%s_users WHERE user_phone = $1" % self.eg_hosttable_prefix
+                    db_result_user_email = await connection.fetchval(q, mobile_no) 
+                if db_result_user_email:
+                    data['email'] = db_result_user_email
+                else:
+                    return self.write_api_response("", False, "Invalid phone number")
+        
         # The logic used to differentiate between "verification_type" is the same as used in "ForgotPassword_ST2"
         if 'email' in data.keys():
             email = verification_type_value = data["email"].lower().strip()
@@ -3751,7 +3761,6 @@ class ForgotPassword_ST1(BaseHandler):
         else:
             msg = 'Invalid phone number.'
             return self.write_api_response("", False, msg)
-
         if verification_type == "user_email":
             await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, "FORGOT_PASSWORD_SEND_OTP", "USER", db_result_user_id)
         elif verification_type == "user_phone":
