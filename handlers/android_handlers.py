@@ -723,13 +723,13 @@ class GenericHandler(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.dropbox_recorded_video_path
+                    SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.dropbox_recorded_video_path, x2.multi_quality_data
                     FROM (
                         SELECT meta_value
                         FROM eg_general_configurations_data
                         WHERE meta_key = 'dropbox_live_class_video_upload_access_token'
                     ) AS x1, (
-                        SELECT SLC.dropbox_recorded_video_path
+                        SELECT SLC.dropbox_recorded_video_path, SLC.multi_quality_data
                         FROM eg_zoom_scheduled_live_classes AS SLC
                         INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                         WHERE SLC.ID = $1 AND LCC.origin_wl_id = $2
@@ -745,23 +745,42 @@ class GenericHandler(BaseHandler):
                 file_name_properties = re.search("- ([0-9.]+)\.([a-zA-Z0-9]+)", db_row_dropbox_data['dropbox_recorded_video_path'])
                 video_duration_seconds = float(file_name_properties.group(1))
                 video_container_format = file_name_properties.group(2)
-                # Get temporary share link for the video
-                async with aiohttp.ClientSession() as session:
-                    url = "https://api.dropboxapi.com/2/files/get_temporary_link"
-                    req_headers = {
-                        'Authorization': 'Bearer %s' % db_row_dropbox_data['dropbox_live_class_video_upload_access_token']
-                    }
-                    data = {
-                        "path": db_row_dropbox_data['dropbox_recorded_video_path']
-                    }
-                    async with session.post(url, json=data, headers=req_headers) as resp:
-                        resp_json = await resp.json()
+                dropbox_videos_ds = dict()
+                if db_row_dropbox_data['multi_quality_data'] is not None:
+                    # Get multi quality links for the video
+                    dropbox_videos_ds['multi_temp_links_ds'] = []
+                    multi_quality_data = escape.json_decode(db_row_dropbox_data["multi_quality_data"])
+                    async with aiohttp.ClientSession() as session:
+                        for video_data in multi_quality_data:
+                            url = "https://api.dropboxapi.com/2/files/get_temporary_link"
+                            req_headers = {
+                                'Authorization': 'Bearer %s' % db_row_dropbox_data['dropbox_live_class_video_upload_access_token']
+                            }
+                            data = {
+                                "path": video_data[2]
+                            }
+                            async with session.post(url, json=data, headers=req_headers) as resp:
+                                resp_json = await resp.json() 
+                                dropbox_videos_ds['multi_temp_links_ds'].append([video_data[0], resp_json['link']])               
+                else:
+                    # Get temporary share link for the video
+                    async with aiohttp.ClientSession() as session:
+                        url = "https://api.dropboxapi.com/2/files/get_temporary_link"
+                        req_headers = {
+                            'Authorization': 'Bearer %s' % db_row_dropbox_data['dropbox_live_class_video_upload_access_token']
+                        }
+                        data = {
+                            "path": db_row_dropbox_data['dropbox_recorded_video_path']
+                        }
+                        async with session.post(url, json=data, headers=req_headers) as resp:
+                            resp_json = await resp.json()
+                            dropbox_videos_ds['temp_link'] = resp_json['link']
                 url_info = {
                     'duration_seconds': video_duration_seconds,
                     'container_format': video_container_format,
-                    'temp_link': resp_json['link'],
                     'start_time': start_time,
-                    'logo_url': self.eg_hosttable_meta['logo_header'] 
+                    'logo_url': self.eg_hosttable_meta['logo_header'],
+                    **dropbox_videos_ds
                 }
                 encoded_info = base64.b64encode(escape.json_encode(url_info).encode("utf-8")).decode("utf-8")
                 url = "%s/static/media/dropbox_live_class_recording_player_android_webview.html?digest=%s" % (self.eg_hosttable_meta['fqdn'], encoded_info)

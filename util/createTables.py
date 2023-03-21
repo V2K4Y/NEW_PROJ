@@ -862,6 +862,17 @@ Columns details:
     • is_free
         This holds the status of class. whether it is free of not. Currently only 2 classes are allowed to mark free in per course.
 
+    • multi_quality_data
+        Stores the data of multiple qualies of the original uploaded video. It stores the data in array of arrays.
+        Sample DS:-
+            [
+                [
+                    video_quality,
+                    "dropbox_file_id",
+                    "dropbox_path"
+                ],
+            ]
+
 Note: If the meeting is not scheduled and user selecetd to just go live then columns "user_group_id" and "duration_minutes" is NULL.
 '''
 eg_zoom_scheduled_live_classes = '''
@@ -891,6 +902,7 @@ CREATE TABLE eg_zoom_scheduled_live_classes (
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
     host_explicitly_ended_meeting BOOLEAN,
     is_free BOOLEAN,
+    multi_quality_data TEXT,
     PRIMARY KEY(ID),
     FOREIGN KEY(zoom_account_id) REFERENCES eg_zoom_accounts_pool(ID),
     FOREIGN KEY(course_id) REFERENCES eg_live_class_courses(ID)
