@@ -183,7 +183,7 @@ button.sign_in_btn[disabled] {
 }
 /* We set the z-index for the iti container because its top part is hided by header z-index  */
 .iti-mobile .iti--container {
-    z-index: 11000 !important; 
+    z-index: 100000 !important; 
 }
 .new_member {
     padding-bottom: 14px;
