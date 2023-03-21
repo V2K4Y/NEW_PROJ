@@ -22,6 +22,21 @@ function init() {
     }
 }
 
+function fileValidation (element, event) {
+    let file = element.files;
+    // Check if any file is selected
+    if (file.length > 0) {
+        let file_extension = file.item(0).name.split('.').pop();
+        let accepted_extensions = $('input[name="course_image_mobile"]').attr('accept').replaceAll('image/','').split(', ');
+        if(!accepted_extensions.includes(file_extension)) {
+            alert("Invalid File. Please select a JPG or PNG File!");
+            $(element).val('');
+            return false;
+        }
+    }
+    return true;
+}
+
 function showCreateNewCourseCard() {
     $(".create_ebook_course_step_1_items").show();
     $(".create_ebook_course_step_2_items").hide();
@@ -106,32 +121,35 @@ function nextStepAddEbook() {
     });
 }
 
-function showImagePreview(input_object) {
-    // This function update the "preview_container" to show the uploaded image
-    function getPreviewImageHTML(img_src) {
-        let html = `
-            <div class="row">
-                <div class="col-md-12">
-                    <img class="img-responsive" src="${img_src}" style="max-width: 100%;"/>
-                    <button class="btn btn-sm btn-warning" type="button" onclick="resetUploadedImage('${input_object.name}')">Change Image</button>
-                </div>
-            </div>`;
-        return html;
-    }
+function showImagePreview(input_object, event) {
+    let file_validation = fileValidation(input_object, event);
+    if (file_validation) {
+        // This function update the "preview_container" to show the uploaded image
+        function getPreviewImageHTML(img_src) {
+            let html = `
+                <div class="row">
+                    <div class="col-md-12">
+                        <img class="img-responsive" src="${img_src}" style="max-width: 100%;"/>
+                        <button class="btn btn-sm btn-warning" type="button" onclick="resetUploadedImage('${input_object.name}')">Change Image</button>
+                    </div>
+                </div>`;
+            return html;
+        }
 
-    let file = null;
-    if (file = input_object.files[0]) {
-        let reader = new FileReader();
-        reader.onload = function(e) {
-            let html = getPreviewImageHTML(e.target.result);
-            let preview_container = getInputPreviewContainerByName(input_object.name);
-            preview_container.html(html); // Update preview container HTML
-            $(input_object).parent().fadeOut(400, function() { // Fade out upolad input container
-                preview_container.fadeIn(); // Fade in preview container
-            });
-        };
-        reader.readAsDataURL(file);
-    }
+        let file = null;
+        if (file = input_object.files[0]) {
+            let reader = new FileReader();
+            reader.onload = function(e) {
+                let html = getPreviewImageHTML(e.target.result);
+                let preview_container = getInputPreviewContainerByName(input_object.name);
+                preview_container.html(html); // Update preview container HTML
+                $(input_object).parent().fadeOut(400, function() { // Fade out upolad input container
+                    preview_container.fadeIn(); // Fade in preview container
+                });
+            };
+            reader.readAsDataURL(file);
+        }
+    }   
 }
 
 function previousStepEditCourseDetails() {
