@@ -6271,7 +6271,7 @@ async def appleInAppPrePayment(self, txnid, final_price):
         # Due to "JWT" library version change, we ensure byte check for safety
         if isinstance(jwt_token, bytes):
             jwt_token = jwt_token.decode('utf-8')
-        return jwt_token, '' # Blank message is returned to follow the convention which is followed in other payment functions for returnig error message with "None" if there is any error.
+        return jwt_token
 
     # Check if an apple product exist for the given price point
     async with self.settings['pool'].acquire() as connection:
