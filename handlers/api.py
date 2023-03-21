@@ -8930,6 +8930,39 @@ class GenericHandler(BaseHandler):
             else:
                 return self.write_api_response("", False, "Playstore app URL not set")
 
+        elif action == 'multiple_video_quality_service':
+            sub_action = self.get_argument('sub_action')
+            access_key = self.get_argument("access_key")
+            async with self.settings['pool'].acquire() as connection:
+                q = '''
+                    SELECT meta_value
+                    FROM eg_general_configurations_data
+                    WHERE meta_key = 'multi_video_quality_helper_service_config'
+                    '''
+                multi_video_config = escape.json_decode(await connection.fetchval(q))
+            if access_key != multi_video_config['access_key']:
+                return self.write_api_response("", False, "Invalid key")
+
+            if sub_action == 'update_uploaded_video_data':
+                video_id = int(self.get_argument('video_id'))
+                video_qualities_ds = self.get_argument("video_qualities_ds")
+                async with self.settings['pool'].acquire() as connection:
+                    async with connection.transaction():
+                        q = '''
+                            UPDATE eg_video_courses_dropbox_videos
+                            SET multi_quality_data = $1
+                            WHERE ID = $2;
+                            '''
+                        await connection.execute(q, video_qualities_ds, video_id)
+                return self.write_api_response(1)
+
+            elif sub_action == 'log_error':
+                error_msg = self.get_argument("error_msg")
+                utc_timestamp   = datetime.utcnow()
+                error_msg = "%s\n%s\n\n" % (error_msg, utc_timestamp)
+                with open('multiple_video_quality_service_error.log', 'a', encoding="utf-8") as f:
+                    f.write(error_msg)
+
         else:
             return self.write_api_response('', False, 'Invalid Request')
 

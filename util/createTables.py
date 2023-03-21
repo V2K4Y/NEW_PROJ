@@ -1068,6 +1068,14 @@ Currently listed configurations:
             'app_store_connect_api_key_data': <string>,     # Stores the base64 encoded value of the private key's bytestring.
             'issuer_id'  : <string>,                        # Identifies the issuer who created the authentication token.
         }
+
+    • multi_video_quality_helper_service_config
+        Stores JSON string having relevant configuration multi video quality helper service.
+        Its structure is as follows:
+        {
+            'access_key': <string>,
+            'url': <string>
+        }
 '''
 eg_general_configurations_data = '''
 CREATE TABLE eg_general_configurations_data (

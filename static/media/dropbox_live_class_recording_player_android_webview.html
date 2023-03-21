@@ -29,9 +29,17 @@
 
     function createLiveClassPlayer() {
         const digest = JSON.parse(atob(new URLSearchParams(window.location.search).get('digest')));
+        let src_html = '';
+        if ('multi_temp_links_ds' in digest) {
+            digest.multi_temp_links_ds.forEach(function (link_ds) {
+                src_html += `<source src="${link_ds[1]}" type="video/${digest.container_format}" size="${link_ds[0]}"/>`;
+            });
+        } else {
+            src_html = `<source src="${digest.temp_link}" type="video/${digest.container_format}" />`;
+        }
         let html = `
             <video>
-                <source src="${digest.temp_link}" type="video/${digest.container_format}" />
+                ${src_html}
             </video>`;
         setTimeout(function () {
             //using higher index z-index:10 to place the img on the top of plyr and video.
@@ -78,7 +86,8 @@
                 • "pip" is also removed because it wouldn't make sense when opened in android web-view.
             */
             'fullscreen': false,    // When implementing double tap to seek backward/forward, this property is added to prevent the default behavior of Plyr library which enters and exits full screen mode on double click.
-            'controls': ['play-large', 'play', 'progress', 'current-time', 'mute', 'volume', 'captions', 'settings', 'airplay']
+            'controls': ['play-large', 'play', 'progress', 'current-time', 'mute', 'volume', 'captions', 'settings', 'airplay'],
+            'quality': {default: 240}
         });
         player.on('ready', event => {
             // Explicitly set the height of the container to full screen to improve WebView opening experience in Android.
