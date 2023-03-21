@@ -1152,6 +1152,23 @@
 		<a href="#" id="back-to-top" title="Back to top"><i class="fa fa-angle-up"></i></a>
 	</div>
 </div>
+{% if other_user_name %}
+<!-- The Modal -->
+<div class="modal show" id="login_modal" style="background:rgba(51, 50, 50, 0.5); padding-top: 200px;">
+	<div class="modal-dialog">
+		<div class="modal-content">
+			<div class="modal-body text-center">
+				<div class="img-responsive"><img src="{{static_url('images/gif/login_warning.gif')}}" alt="warning"></div>
+				<div class="h2">Hi, {{other_user_name}}!</div>
+				<div class="text-danger" style="font-weight:900; font-size:20px;">You are currently logged in with a different account.</div>
+				<p class="text-muted">Please proceed with your account and start practicing.</p>
+				<button class="btn btn-light" style="color: rgb(255, 255, 255); background-color: #212121;"><a href="/my_profile" target="_self" style="text-decoration: none; color: rgb(255, 255, 255);">Stay in this account</a></button>
+				<button class="btn btn-success"><a href="/logout?action=redirect_to_login" target="_self" style="text-decoration: none; color: rgb(255, 255, 255);">Continue with my account</a></button>
+			</div>
+		</div>
+	</div>
+</div>
+{% end %}
 <script type="text/javascript">
 	function openActivity(evt, cityName) {
 		var i, tabcontent, tablinks;

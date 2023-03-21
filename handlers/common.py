@@ -123,6 +123,7 @@ class Signup(BaseHandler):
 class Logout(BaseHandler):
     @authenticated
     async def get(self):
+        action = self.get_argument('action', None)
         ############################################################
         await self.logout_current_user()
         # If sso was enabled delete the cross domain cookie as well. Otherwise even though "test-series" cookie is expired,
@@ -136,8 +137,12 @@ class Logout(BaseHandler):
         if self.x_device_auth_mech == 'header_based':
             self.write_api_response(1)
         else:
-            # redirects are significant for only browser based devices
-            self.redirect("/")
+            if action == 'redirect_to_login':
+                # When other user tries to login from link in mail after purchasing test-series.
+                self.redirect("/login?next=/my_profile")
+            else:
+                # redirects are significant for only browser based devices
+                self.redirect("/")
 
 
 ##############################################
@@ -610,17 +615,25 @@ class QuizReport(BaseHandler):
 
 class MyProfile(BaseHandler):
     @authenticated
-    def get(self):
+    async def get(self):
+        user_email = self.get_argument('email', None)
+        other_user_name = None
+        async with self.settings['pool'].acquire() as connection:
+            q = "SELECT user_email FROM eg_%s_users WHERE ID = $1;" % self.eg_hosttable_prefix
+            current_user_email = await connection.fetchval(q, self.current_user)
+            if user_email and user_email != current_user_email:
+                q = "SELECT user_name FROM eg_%s_users WHERE user_email = $1;" % self.eg_hosttable_prefix
+                other_user_name = await connection.fetchval(q, user_email)
         if self.isMobile():
             if self.eg_hosttable_prefix == 369:
                 self.render("cdi_iprep/mobile/user_profile.html", r_data=self.eg_hosttable_meta)
             else:
-                self.render("mobile/user_profile.html", r_data=self.eg_hosttable_meta)
+                self.render("mobile/user_profile.html", r_data=self.eg_hosttable_meta, other_user_name=other_user_name)
         else:
             if self.eg_hosttable_prefix == 369:
                 self.render("cdi_iprep/user_profile.html", r_data=self.eg_hosttable_meta)
             else:
-                self.render("user_profile.html", r_data=self.eg_hosttable_meta)
+                self.render("user_profile.html", r_data=self.eg_hosttable_meta, other_user_name=other_user_name)
 
 class EditProfile(BaseHandler):
     @authenticated
