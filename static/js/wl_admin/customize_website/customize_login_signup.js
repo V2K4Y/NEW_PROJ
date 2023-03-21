@@ -12,6 +12,20 @@ function init() {
     $('#customize_login_signup').addClass('active');
 }
 
+function fileValidation (element, event) {
+    let file = element.files;
+    // Check if any file is selected
+    if (file.length > 0) {
+        let file_extension = file.item(0).name.split('.').pop();
+        let accepted_extensions = $('#login_signup_img').attr('accept').replaceAll('image/','').split(', ');
+        if(!accepted_extensions.includes(file_extension)) {
+            generateAlert(false, "Invalid File. Please select a JPG or PNG File!");
+            $(element).val('');
+            return false;
+        }
+    }
+    return true;
+}
 
 function resetLoginSignupImage() {
     let url = "/wl_admin/customize_website/customize_web_pages?action=customize_login_signup&sub_action=get_login_signup_image";
@@ -74,16 +88,19 @@ function changeSelectedImage(input_obj) {
     $(input_obj).parent().find('button').fadeIn(1500);
 }
 
-function showAddedImage(input) {
+function showAddedImage(input, event) {
     let file;
-    if (file = input.files[0]) {
-        let reader = new FileReader();
-        reader.onload = function(e) {
-            let img_handle = $(input).parent().find('img');
-            img_handle.attr('src', e.target.result);
-            changeSelectedImage(input);
+    let file_validation = fileValidation(input, event);
+    if (file_validation) {
+        if (file = input.files[0]) {
+            let reader = new FileReader();
+            reader.onload = function(e) {
+                let img_handle = $(input).parent().find('img');
+                img_handle.attr('src', e.target.result);
+                changeSelectedImage(input);
+            }
+            reader.readAsDataURL(file);
         }
-        reader.readAsDataURL(file);
     }
 }
 

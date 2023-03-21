@@ -44,7 +44,7 @@
                                 <!-- In case you relocate the position of "preview_image_container" please update the logic of function "getInputPreviewContainerByName()" defined in JS -->
                                 <div class="preview_image_container" style="display: none;"></div>
                                 <div class="input_image_container">
-                                    <input class="custom-form-file" type="file" name="course_image_mobile" onchange="showImagePreview(this)" required>
+                                    <input class="custom-form-file" type="file" name="course_image_mobile" accept="image/jpg, image/jpeg, image/png" onchange="showImagePreview(this, event)" required>
                                     <span class="small text-muted">Mobile screen image (Recommended size: 600 x 300)</span>
                                 </div>
                             </div>
