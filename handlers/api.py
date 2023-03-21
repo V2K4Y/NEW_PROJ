@@ -4832,10 +4832,11 @@ class PackageDetailsAjax(BaseHandler):
                 if vdco_id:
                     # Get video course details
                     q = '''
-                        SELECT VC.ID, VC.course_name, VC.course_logo_desktop, VC.course_logo_mobile, VC.orig_price::FLOAT, VC.curr_price::FLOAT, ARRAY_AGG(CDV.ID ORDER BY CVM.popularity) AS video_ids, ARRAY_AGG(CDV.video_name ORDER BY CVM.popularity) AS video_names, ARRAY_AGG(CDV.duration::FLOAT ORDER BY CVM.popularity) AS video_durations, ARRAY_AGG(CDV.dropbox_video_thumbnail_preview_url ORDER BY CVM.popularity) AS video_thumbnails, ARRAY_AGG(CVM.is_free IS TRUE ORDER BY CVM.popularity) AS video_free_status, ARRAY_AGG(CDV.study_material ORDER BY CVM.popularity) AS study_material
+                        SELECT VC.ID, VC.course_name, VC.course_logo_desktop, VC.course_logo_mobile, VC.orig_price::FLOAT, VC.curr_price::FLOAT, ARRAY_AGG(CDV.ID ORDER BY CVM.popularity) AS video_ids, ARRAY_AGG(CDV.video_name ORDER BY CVM.popularity) AS video_names, ARRAY_AGG(CDV.duration::FLOAT ORDER BY CVM.popularity) AS video_durations, ARRAY_AGG(CDV.dropbox_video_thumbnail_preview_url ORDER BY CVM.popularity) AS video_thumbnails, ARRAY_AGG(CVM.is_free IS TRUE ORDER BY CVM.popularity) AS video_free_status, ARRAY_AGG(CDV.study_material ORDER BY CVM.popularity) AS study_material, ARRAY_AGG(CVC.ID ORDER BY CVM.popularity) AS folder_ids, ARRAY_AGG(CVC.parent_name ORDER BY CVM.popularity) AS folder_names
                         FROM eg_video_courses AS VC
                         INNER JOIN eg_video_course_and_video_mapping AS CVM ON CVM.course_id = VC.ID
                         INNER JOIN eg_video_courses_dropbox_videos AS CDV ON CDV.ID = CVM.video_id
+                        LEFT JOIN eg_course_videos_classification AS CVC ON CVC.ID = CVM.parent_id
                         WHERE VC.ID = $1 AND VC.origin_wl_id = $2 AND CDV.active
                         GROUP BY VC.ID;
                         '''
@@ -5012,12 +5013,20 @@ class PackageDetailsAjax(BaseHandler):
                             db_result_video_course_details["video_durations"][idx_row],
                             db_result_video_course_details["video_thumbnails"][idx_row],
                             db_result_video_course_details["video_free_status"][idx_row],
-                            [[data[0], data[1]] for data in escape.json_decode(db_result_video_course_details["study_material"][idx_row])] if db_result_video_course_details["study_material"][idx_row] is not None else None
+                            [[data[0], data[1]] for data in escape.json_decode(db_result_video_course_details["study_material"][idx_row])] if db_result_video_course_details["study_material"][idx_row] is not None else None,
+                            db_result_video_course_details["folder_ids"][idx_row]
                         ]
                         for idx_row in range(len(db_result_video_course_details["video_ids"]))
                     ],
                     video_course_purchased
                 ]
+
+                if db_result_video_course_details["folder_ids"][0] is not None:
+                    # Add key 'folder_details' if folders is present
+                    response_ds['folder_details'] = dict()
+                    for idx_row in range(len(db_result_video_course_details["video_ids"])):
+                        response_ds['folder_details'][db_result_video_course_details["folder_ids"][idx_row]] = db_result_video_course_details["folder_names"][idx_row]
+                    
             if ebco_id:
                 response_ds['ebook_course_details'] = [
                     db_result_ebook_course_details["id"],
