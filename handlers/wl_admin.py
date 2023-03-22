@@ -12504,7 +12504,7 @@ class VideoCoursePackages(BaseHandler):
                         'video_id': uploaded_video_id,
                         'access_key': multi_video_config['access_key'],
                         'dropbox_live_class_video_upload_access_token': dropbox_data_dict['dropbox_live_class_video_upload_access_token'],
-                        'dropbox_move_data_from_temp_to_live_video_folder_access_token': dropbox_move_data_from_temp_to_live_video_folder_access_token,
+                        'dropbox_video_file_id': dropbox_video_file_id,
                         'dropbox_video_path': dropbox_video_file_path
                     }
                     await session.post(url, data=payload)
