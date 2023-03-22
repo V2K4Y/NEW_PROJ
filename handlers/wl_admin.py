@@ -6438,6 +6438,7 @@ class HomePage(BaseHandler):
             return self.render("wl_admin/homepage.html", rdata=self.eg_hosttable_meta)
 
         days = int(self.get_argument('days'))
+        allowed_courses = escape.json_decode(self.get_argument('allowed_courses'))
         response_ds = {
             'user_count': 0,
             'exam_count': 0,
@@ -6527,23 +6528,35 @@ class HomePage(BaseHandler):
                 total_earnings = await connection.fetchval(q)
 
                 if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
-                    q = "SELECT reltuples::bigint FROM pg_class where relname='eg_book_details';"
-                    total_books_count = await connection.fetchval(q)
-                    q = "SELECT reltuples::bigint FROM pg_class where relname='eg_personal_interview_packages';"
-                    total_pi_count = await connection.fetchval(q)
-                
+                    q = '''
+                        SELECT total_books.total_books_count, total_pi.total_pi_count
+                        FROM (SELECT COUNT(1) AS total_books_count FROM eg_book_details WHERE flipkart_pod_status = TRUE) AS total_books,
+                             (SELECT COUNT(1) AS total_pi_count FROM eg_personal_interview_packages WHERE active = TRUE) AS total_pi;
+                        '''
+                    db_result_pi_and_books_count = await connection.fetchrow(q)
+                    response_ds['total_books_count'] = db_result_pi_and_books_count['total_books_count']
+                    response_ds['total_pi_count'] = db_result_pi_and_books_count['total_pi_count']
+
+                optional_q, optional_course_count_key = "", []
+                if allowed_courses['ft_allow_e_library']:
+                    optional_course_count_key.append("COUNT(DISTINCT(EBC.ID)) AS total_ebook_courses")
+                    optional_q += "\nLEFT JOIN eg_ebook_courses AS EBC ON EBC.l2_id = L2.ID AND EBC.origin_wl_id = $1 AND EBC.active = TRUE"
+                if allowed_courses['ft_allow_video_course']:
+                    optional_course_count_key.append("COUNT(DISTINCT(VC.ID)) AS total_video_courses")
+                    optional_q += "\nLEFT JOIN eg_video_courses AS VC ON VC.l2_id = L2.ID AND VC.origin_wl_id = $1 AND VC.active = TRUE"
+                if allowed_courses['ft_allow_live_classes']:
+                    optional_course_count_key.append("COUNT(DISTINCT(LCC.ID)) AS total_live_class_courses")
+                    optional_q += "\nLEFT JOIN eg_live_class_courses AS LCC ON LCC.l2_id = L2.ID AND LCC.origin_wl_id = $1 AND LCC.active = TRUE"
+                optional_course_count_key = ", ".join(optional_course_count_key)
                 q = '''
-                    SELECT COUNT(DISTINCT(EBC.ID)) AS total_ebook_courses, COUNT(DISTINCT(LCC.ID)) AS total_live_class_courses, COUNT(DISTINCT(VC.ID)) AS total_video_courses
+                    SELECT %s
                     FROM eg_exams AS L2
-                    INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
-                    LEFT JOIN eg_ebook_courses AS EBC ON EBC.l2_id = L2.ID AND EBC.origin_wl_id = $1
-                    LEFT JOIN eg_video_courses AS VC ON VC.l2_id = L2.ID AND VC.origin_wl_id = $1
-                    LEFT JOIN eg_live_class_courses AS LCC ON LCC.l2_id = L2.ID AND LCC.origin_wl_id = $1;
-                    ''' % (self.eg_hosttable_prefix)
-                resp = await connection.fetchrow(q, self.eg_hosttable_prefix)
-                ebook_courses_count = resp['total_ebook_courses']
-                live_class_courses_count = resp['total_live_class_courses']
-                video_courses_count = resp['total_video_courses']
+                    INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID %s;
+                    ''' % (optional_course_count_key, self.eg_hosttable_prefix, optional_q)
+                db_result_courses_count = await connection.fetchrow(q, self.eg_hosttable_prefix)
+                response_ds['ebook_courses_count'] = db_result_courses_count['total_ebook_courses'] if allowed_courses['ft_allow_e_library'] else None
+                response_ds['live_class_courses_count'] = db_result_courses_count['total_live_class_courses'] if allowed_courses['ft_allow_live_classes'] else None
+                response_ds['video_courses_count'] = db_result_courses_count['total_video_courses'] if allowed_courses['ft_allow_video_course'] else None
                 # extract data for payment_distribution
                 if payment_graph_type == 'transaction' or action in ['all', 'payment_vs_signup_graph']:
                     q = '''
@@ -6573,12 +6586,6 @@ class HomePage(BaseHandler):
                     resp = await connection.fetch(q, datetime_start, datetime_end)  
                     response_ds['payment_distribution'] = [(_['device_name'], _['package_name'], _['l2_name'], _['amount'], _['user_count']) for _ in resp]
             response_ds['total_earnings'] = total_earnings
-            response_ds['ebook_courses_count'] = ebook_courses_count
-            response_ds['live_class_courses_count'] = live_class_courses_count
-            response_ds['video_courses_count'] = video_courses_count
-            if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']: 
-                response_ds['total_books_count'] = total_books_count
-                response_ds['total_pi_count'] = total_pi_count
 
         if action in ['free_tests_attempted_distribution', 'all']:
             async with self.settings['pool'].acquire() as connection:

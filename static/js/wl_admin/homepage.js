@@ -45,13 +45,14 @@ function init() {
 }
 
 function updateHomepageElements(days) {
-    var payment_graph_type = $('select[name="payment_graph_type"]').val();
+    let payment_graph_type = $('select[name="payment_graph_type"]').val();
     // Update all the homepage elemts at ones
-    var url = `/wl_admin?action=all&days=${days}&payment_graph_type=${payment_graph_type}`;
+    let features_cookie_value = JSON.parse(getCookie("website_features_status"));
+    let courses_cookie_value = (({ft_allow_e_library, ft_allow_live_classes, ft_allow_video_course}) => ({ft_allow_e_library, ft_allow_live_classes, ft_allow_video_course}))(features_cookie_value );
+    let url = `/wl_admin?action=all&days=${days}&payment_graph_type=${payment_graph_type}&allowed_courses=${JSON.stringify(courses_cookie_value)}`;
     $.get(url, function (resp) {
         // Update card stats 
-        var resp_data = resp.result.data;
-        let features_cookie_value = JSON.parse(getCookie("website_features_status"));
+        let resp_data = resp.result.data;
         // Prepare dataset for bar-chart, line-chart & pie-charts
         QC_BAR_CHART_DATASET = resp_data['user_passed_qc'];
         updateGlobalBarChartDataset(resp_data);
