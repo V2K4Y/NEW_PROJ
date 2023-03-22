@@ -6874,22 +6874,46 @@ class ImportFromEduGorilla(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 if self.get_argument('L0_id', None) is not None:
                     L0_id = self.get_argument('L0_id')
-                    q = "SELECT ID, exam_name AS name FROM eg_exams WHERE parent_id=$1 AND level=1 ORDER BY popularity, exam_name;"
+                    q = '''
+                        SELECT L1.ID, COALESCE(LL1.exam_name, L1.exam_name) AS name
+                        FROM eg_exams AS L1
+                        INNER JOIN eg_%s_exam_subscription AS LL1 ON LL1.ID = L1.ID
+                        WHERE parent_id=$1 AND L1.level=1
+                        ORDER BY L1.popularity, L1.exam_name;
+                        ''' % self.eg_hosttable_prefix
                     db_result = await connection.fetch(q, int(L0_id))
                     self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L1 ajax.")
                 elif self.get_argument('L1_id', None) is not None:
                     L1_id = self.get_argument('L1_id')
-                    q = "SELECT ID, exam_name AS name FROM eg_exams WHERE parent_id=$1 AND level=2 ORDER BY popularity, exam_name;"
+                    q = '''
+                        SELECT L2.ID, COALESCE(LL2.exam_name, L2.exam_name) AS name
+                        FROM eg_exams AS L2
+                        INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
+                        WHERE parent_id=$1 AND L2.level=2
+                        ORDER BY L2.popularity, L2.exam_name;
+                        ''' % self.eg_hosttable_prefix
                     db_result = await connection.fetch(q, int(L1_id))
                     self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L2 ajax.")
                 elif self.get_argument('L2_id', None) is not None:
                     L2_id = self.get_argument('L2_id')
-                    q = "SELECT ID, section_name AS name FROM eg_sections WHERE exam_id=$1 AND origin_wl_id = ANY($2::int[]) AND level=3 ORDER BY popularity, section_name;"
+                    q = '''
+                        SELECT L3.ID, COALESCE(LL3.section_name, L3.section_name) AS name
+                        FROM eg_sections AS L3
+                        INNER JOIN eg_%s_section_subscription AS LL3 ON LL3.ID = L3.ID
+                        WHERE L3.exam_id = $1 AND origin_wl_id = ANY($2::int[])  AND L3.level=3
+                        ORDER BY L3.popularity, L3.section_name;
+                        ''' % self.eg_hosttable_prefix
                     db_result = await connection.fetch(q, int(L2_id), [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])
                     self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L3 ajax.")
                 elif self.get_argument('L3_id', None) is not None:
                     L3_id = self.get_argument('L3_id')
-                    q = "SELECT ID, section_name AS name FROM eg_sections WHERE parent_id=$1 AND origin_wl_id = ANY($2::int[]) AND level=4 ORDER BY popularity, section_name;"
+                    q = '''
+                        SELECT L4.ID, COALESCE(LL4.section_name, L4.section_name) AS name
+                        FROM eg_sections AS L4
+                        INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
+                        WHERE L4.exam_id = $1 AND origin_wl_id = ANY($2::int[])  AND L4.level=4
+                        ORDER BY L4.popularity, L4.section_name;
+                        ''' % self.eg_hosttable_prefix
                     db_result = await connection.fetch(q, int(L3_id), [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])
                     self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L4 ajax.")
                 else:
@@ -6900,9 +6924,15 @@ class ImportFromEduGorilla(BaseHandler):
                     excluded_l0_id = 574    # L0 id for online exam
                     # Online exam is only shown when it is allowed from toggle feature
                     if not allow_online_tests:
-                        optional_q = 'ID != $%s AND' % str(len(optional_q_args) + 1)
+                        optional_q = 'L0.ID != $%s AND' % str(len(optional_q_args) + 1)
                         optional_q_args.append(excluded_l0_id)
-                    q = "SELECT ID, exam_name AS name FROM eg_exams WHERE %s level=0 ORDER BY popularity;" % optional_q
+                    q = '''
+                        SELECT L0.ID, COALESCE(LL0.exam_name, L0.exam_name) AS name
+                        FROM eg_exams AS L0
+                        INNER JOIN eg_%s_exam_subscription AS LL0 ON LL0.ID = L0.ID
+                        WHERE %s L0.level=0
+                        ORDER BY L0.popularity;
+                        ''' % (self.eg_hosttable_prefix, optional_q)
                     db_result = await connection.fetch(q, *optional_q_args)
                     self.settings['log'].info(" ## DB_CALL: WL Admin Page get content L0 ajax.")
             data = [(_['id'], _['name']) for _ in db_result]
