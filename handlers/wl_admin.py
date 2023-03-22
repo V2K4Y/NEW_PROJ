@@ -6930,7 +6930,7 @@ class ImportFromEduGorilla(BaseHandler):
                         SELECT L0.ID, COALESCE(LL0.exam_name, L0.exam_name) AS name
                         FROM eg_exams AS L0
                         INNER JOIN eg_%s_exam_subscription AS LL0 ON LL0.ID = L0.ID
-                         %s AND L0.level=0
+                        WHERE %s L0.level=0
                         ORDER BY L0.popularity;
                         ''' % (self.eg_hosttable_prefix, optional_q)
                     db_result = await connection.fetch(q, *optional_q_args)
