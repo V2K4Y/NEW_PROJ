@@ -10284,6 +10284,8 @@ class LiveClasses(BaseHandler):
         # If the request came from the WebView then the Webpage needs to be rendered differently.
         # Currently for such cases we are hiding the header, footer and sidebar.
         sso_webview_device = self.request.headers.get('X-Device-WebView-Identifier', None)
+        if sso_webview_device is None:
+            sso_webview_device = self.get_argument('x_device_webview_identifier', None)
         if sso_webview_device is not None:
             r_data = {**self.eg_hosttable_meta, **{'hide_header_footer_sidebar': True, 'android_webview': True}}
         else:

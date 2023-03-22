@@ -8269,22 +8269,27 @@ class CryptCBCLogin(BaseHandler):
             return escape.json_decode(msg_string.decode())
 
         # Extract required arguments
+        logged_in_user_token = self.get_argument('user_token', None)
         wlc_iv = self.get_argument('iv', None)
         wlc_ct = self.get_argument('ct', None)
         redirect_url = self.get_argument('r_url', None)
         if wlc_iv is None or wlc_ct is None:
             return self.write_api_response("", False, "Missing required query arguments")
 
-        # Read private key data, if available
-        private_key_name = "private_key"
-        private_key_path = "%s/%s" % (getWhitelabelClientMediaLocation('crypt_cbc_private_key', self.eg_hosttable_prefix), private_key_name)
-        if not os.path.exists(private_key_path):
-            return self.write_api_response("", False, "The private key is not setup. Contact EduGorilla technical support")
+        if logged_in_user_token is None:
+            # Read private key data, if available
+            private_key_name = "private_key"
+            private_key_path = "%s/%s" % (getWhitelabelClientMediaLocation('crypt_cbc_private_key', self.eg_hosttable_prefix), private_key_name)
+            if not os.path.exists(private_key_path):
+                return self.write_api_response("", False, "The private key is not setup. Contact EduGorilla technical support")
 
         # Decrypt data and try to auto-login/signup
         try:
-            with open(private_key_path, "rb") as f:
-                data_private_key = f.read()
+            if logged_in_user_token:
+                data_private_key = logged_in_user_token.encode('utf-8')
+            else:
+                with open(private_key_path, "rb") as f:
+                    data_private_key = f.read()
             data_formatted_req = {
                 # The client didn't URL encode the Base64 string, and until they fix the code at their end, we are fixing the 3 problematic characters of base64 string (+, /, and =)
                 # The impact of '/' and '=' hasn't created any issue yet for tornado URL routing or query argument processing. There was only the case of '+' which was creating an extra space.
@@ -8297,6 +8302,17 @@ class CryptCBCLogin(BaseHandler):
             user_name = await self.sanitize_input(decrypted_json['name'])
             user_email = await self.sanitize_input(decrypted_json['email'])
             user_phone = await sanitizePhoneNo(decrypted_json['mobile'])
+            if logged_in_user_token:
+                async with self.settings['pool'].acquire() as connection:
+                    q = "SELECT access_level FROM eg_%s_users WHERE user_email = $1;" % self.eg_hosttable_prefix
+                    access_level = await connection.fetchval(q, user_email)
+                    # This condition is for checking if the client is privilege client, then give access to only Live Class Instructor. Else we can give to anyone with access level != 9.
+                    if (self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id'] and access_level != 10) or (access_level == 9 and self.eg_hosttable_prefix != self.settings['whitelabel_priviledge_client_id']):
+                        return self.write_api_response("", False, "Unauthorized Access", 400)
+                    q = "SELECT COUNT(1) FROM eg_%s_login_session WHERE token = $1;" % self.eg_hosttable_prefix
+                    user_with_token_count = await connection.fetchval(q, logged_in_user_token)
+                    if user_with_token_count != 1:
+                        return self.write_api_response("", False, "Login Session Expired", 400)
             # VLE id & VLE session is only available in eDwaar
             vle_id = decrypted_json.get('vle_id')
             vle_session = decrypted_json.get('vle_session')
@@ -8339,7 +8355,6 @@ class CryptCBCLogin(BaseHandler):
         # The idea of "logged_in_user_token" is to allow simultaneous login of same user on another system, without logging-out from the current system. You can find more about it by looking into its usage in "base.py" function "set_current_user".
         # When "logged_in_user_token" is avaiable in the ciphertext, the only difference its creating is to prevent logging out existing user, and everything else remains the same.
         # Currently as its an experimental feature, its usage inside the ciphertext "ct" is not published in any of the SSO documentation. Its only being used by EduGorilla's android apps.
-        logged_in_user_token = decrypted_json.get('user_token')
         # Check the user is already not logged in then call the sso function
         if not self.current_user:
             # Auto login or signup the user
