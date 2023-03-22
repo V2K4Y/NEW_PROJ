@@ -649,7 +649,6 @@
                     {% end %}
                     {% end %}
                 </ul>
-                {% if r_data.get('whitelabel_priviledge_client') %}
                 <div style="text-align: center;">
                     <select name="langSwitcher" id="langSwitcher" onchange="changeLang()" style="padding: 3px 12px;border-radius: 5px;display:none;">
                              <option  ng-click='uiLanguageMoengageEvent($event);' value="1" selected>English</option>
@@ -657,7 +656,6 @@
                              <option  ng-click='uiLanguageMoengageEvent($event);' value="14" selected>Español</option>
                     </select>
                 </div>
-                {% end %}
                 <hr>
                 <div class="eg_copyright_text">
                     {% if r_data.get('whitelabel_priviledge_client') %}
@@ -751,7 +749,6 @@
             });
     
     </script>
-    {% if r_data.get('whitelabel_priviledge_client') %}
     <script>
         function changeLang(){
             $.cookie("lang",$("#langSwitcher").val(),{path:"/"});
@@ -770,7 +767,6 @@
         });
 
     </script>
-    {% end %}
     <script>
         getClientFeatureDataForCookie();
         getClientMetaCookie();

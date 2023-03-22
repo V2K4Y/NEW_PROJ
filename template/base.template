@@ -501,18 +501,6 @@
                                 <li><a target="_blank" itemprop="url"  href="#"><img data-src="{{ static_url('images/ios_icon_image.png') }}"  class="lozad" alt="App Store" data-was-processed="true"></a></li>
                             </ul>
                         </div>
-                        <div class="col-xs-12 col-sm-2 col-md-2 pr-2">          
-                            <p class="footer_heading" style="padding-top: 10px; margin-bottom: 17px;"><b class="lang" key="changelanguage">Change Language</b></p>
-                            <ul class="sub_menu">
-                                <li>
-                                    <select name="langSwitcher" id="langSwitcher" onchange="changeLang()" class="form-control" style="display:none; height: 40px;">
-                                        <option value="1" selected>English</option>
-                                        <option value="2">हिंदी</option>
-                                        <option value="14">Español</option>
-                                    </select>
-                                </li>
-                            </ul>
-                        </div>
                         {% else %}
                         {% if r_data.get('url_about_us') %}
                         <div class="col-xs-12 col-sm-3 col-md-2">          
@@ -554,6 +542,18 @@
                             </ul>
                         </div>
                         {% end %}
+                        <div class="col-xs-12 col-sm-2 col-md-2 pr-2">
+                            <p class="footer_heading" style="padding-top: 10px; margin-bottom: 17px;"><b class="lang" key="changelanguage">Change Language</b></p>
+                            <ul class="sub_menu">
+                                <li>
+                                    <select name="langSwitcher" id="langSwitcher" onchange="changeLang()" class="form-control" style="display:none; height: 40px;">
+                                        <option value="1" selected>English</option>
+                                        <option value="2">हिंदी</option>
+                                        <option value="14">Español</option>
+                                    </select>
+                                </li>
+                            </ul>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -665,7 +665,6 @@
             }
         }
     </script>
-    {% if r_data.get('whitelabel_priviledge_client') %}
     <script>
         function changeLang(){
             $.cookie("lang",$("#langSwitcher").val(),{path:"/"});
@@ -684,7 +683,6 @@
             $("#langSwitcher").show();
         });
     </script>
-    {% end %}
     <script>
         getClientFeatureDataForCookie();
         getClientMetaCookie();
