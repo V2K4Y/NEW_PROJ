@@ -835,7 +835,7 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                 </tr>`;
         });
         html = `
-            <form>
+            <form style="width: 100%; overflow-x: auto;">
                 <table class="table table-responsive-sm table-bordered animated fadeIn" style="text-align: center;">
                     <thead class="thead-light">
                         <tr>
