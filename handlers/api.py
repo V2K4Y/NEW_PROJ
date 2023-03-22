@@ -8973,6 +8973,23 @@ class GenericHandler(BaseHandler):
                             '''
                         await connection.execute(q, video_qualities_ds, video_id)
                 return self.write_api_response(1)
+ 
+            elif sub_action == 'get_access_token_for_upload':
+                video_id = int(self.get_argument('video_id'))
+                dropbox_video_file_id = self.get_argument("dropbox_video_file_id")
+                async with self.settings['pool'].acquire() as connection:
+                    q = "SELECT dropbox_video_file_id FROM eg_video_courses_dropbox_videos WHERE ID = $1;"
+                    db_val_file_id = await connection.fetchval(q, video_id)
+                if db_val_file_id != dropbox_video_file_id:
+                     return self.write_api_response("", False, "Invalid video file ID")
+                async with self.settings['pool'].acquire() as connection:
+                    q = '''
+                        SELECT meta_value
+                        FROM eg_general_configurations_data
+                        WHERE meta_key = 'dropbox_move_data_from_temp_to_live_video_folder_access_token';
+                        '''
+                    dropbox_move_data_from_temp_to_live_video_folder_access_token = await connection.fetchval(q)
+                return self.write_api_response(dropbox_move_data_from_temp_to_live_video_folder_access_token)
 
             elif sub_action == 'log_error':
                 error_msg = self.get_argument("error_msg")
