@@ -690,10 +690,18 @@ function simplyEdit() {
 }
 
 function validateQCvalidatePassage() {
+    let reg_ex_for_numeric_and_decimal = new RegExp(/^[1-9 \+ \-]\d*(\.\d+)?$/)
+    
     if(TOPIC_TAG_IDS_WHICH_MUST_HAS_PASSAGE.includes(parseInt($('#qa_topic_id').val())) && !$('#editable-passage').val()) {                    // check for passage 
         generateAlert(false, 'This Topic Tag must has passage, Insert Passage or change the Topic Tag!');
         return false;
     }
+    
+    if(!reg_ex_for_numeric_and_decimal.test($('#min_ans').val()) || !reg_ex_for_numeric_and_decimal.test($('#max_ans').val())) {
+        generateAlert(false, 'Please use only digits in Answer');
+        return false;
+    }
+    
     if($('#qc_id').val() == "") {
         return true;
     } else {

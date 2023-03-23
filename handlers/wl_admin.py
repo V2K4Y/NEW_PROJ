@@ -921,11 +921,17 @@ class AddQuestion(BaseHandler):
             try:
                 min_ans = int(self.get_body_argument('min_ans'))
             except ValueError:
-                min_ans = float(self.get_body_argument('min_ans'))
+                try:
+                    min_ans = float(self.get_body_argument('min_ans'))
+                except ValueError:
+                    return self.write("<h1>Incorrect Answer submission</h1>")
             try:
                 max_ans = int(self.get_body_argument('max_ans'))
             except ValueError:
-                max_ans = float(self.get_body_argument('max_ans'))
+                try:
+                    max_ans = float(self.get_body_argument('max_ans'))
+                except ValueError:
+                    return self.write("<h1>Incorrect Answer submission</h1>")
             q_answer_array.append(min_ans)
             q_answer_array.append(max_ans)
         elif qa_template == 5:
