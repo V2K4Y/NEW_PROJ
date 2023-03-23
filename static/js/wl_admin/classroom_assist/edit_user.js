@@ -2,6 +2,7 @@
 
 let XHR = null;
 let SEARCH_TEXT = null;
+let CURRENT_USER_ACCESS_LEVEL = null;
 
 function studentSearch(text) {
     if(text.length >= 3) {
@@ -19,14 +20,23 @@ function fillSearchTable(text) {
     let url = `/wl_admin/classroom_assist/edit_user?action=student_ajax_search&search_text=${text}`;
     XHR = $.getJSON(url, function(resp) {
         let html = "";
+        // Object to map access levels of users to respective Roles 
+        let roles = {
+            10: 'Live Class Instructor',
+            9: 'Subscriber',
+            7: 'Teacher',
+            6: 'Admin',
+        };
         if(resp.result.data.length > 0) {
+            CURRENT_USER_ACCESS_LEVEL = resp.result.user.level;
             $.each(resp.result.data, function(idx, student) {
                 html += `
                     <tr>
                         <td >${(student[1])}</td>
                         <td>${(student[2])}</td>
                         <td >${(student[3]==null ? 'N/A':student[3])}</td>
-                        <td ><button class="btn btn-sm btn-primary" onclick="fillDetails('${(student[0])}','${(student[1])}','${(student[2])}', '${(student[3])}');"><i class="fa fa-edit"></i>&nbsp;Edit User Details</button></td>
+                        <td>${roles[(student[4])]}</td>
+                        <td ><button class="btn btn-sm btn-primary" onclick="fillDetails('${(student[0])}','${(student[1])}','${(student[2])}', '${(student[3])}', '${(student[4])}');"><i class="fa fa-edit"></i>&nbsp;Edit User Details</button></td>
                     </tr>`;
             });
             html = `
@@ -35,6 +45,7 @@ function fillSearchTable(text) {
                         <th>Name</th>
                         <th>Email-id</th>
                         <th>Phone No.</th>
+                        <th>Role</th>
                         <th>Action</th>
                     </thead>
                     <tbody >${html}</tbody>
@@ -48,7 +59,11 @@ function fillSearchTable(text) {
 
 }
 
-function fillDetails(user_id, user_name, user_email, user_phone){
+function fillDetails(user_id, user_name, user_email, user_phone, access_level){
+    if (CURRENT_USER_ACCESS_LEVEL >= access_level) {
+        generateAlert(false, 'You are not authorized to edit the details of this user!');
+        return;
+    }
     user_phone = user_phone == null ? '' : user_phone;
     let html = `
         <form class="col-md-12">
@@ -66,6 +81,17 @@ function fillDetails(user_id, user_name, user_email, user_phone){
                     <td><input class="form-control"  type="text" id="user_phone" value="${user_phone}" required></td>
                 </tr>
                 <tr>
+                    <td class="align-middle" style="text-align: center;"><b>Role</b></td>
+                    <td>
+                        <select class="form-control"  type="text" id="access_level" value="${access_level}">
+                            <option value="6">Admin</option>
+                            <option value="7">Teacher</option>
+                            <option value="9">Subscriber</option>
+                            <option value="10">Live Class Instructor</option>                    
+                        </select>
+                    </td>
+                </tr>
+                <tr>
                     <td class="align-middle" style="text-align: center;"><b>Password</b></td>
                     <td class="align-middle"><button type="button" class="btn btn-sm btn-danger" id="resetPwdBtn" onclick="resetPassword('${user_id}')"><i class="fa fa-refresh" aria-hidden="true"></i>&nbsp;Reset</button></td>
                 </tr>
@@ -80,6 +106,7 @@ function fillDetails(user_id, user_name, user_email, user_phone){
     $('#search_table, #student_suggestions').hide();
     $('#user_details').show();
     $('#details').html(html).fadeIn();
+    $(`#access_level option[value=${access_level}]`).prop('selected', true);
 }
 
 function submitAction(user_id) {
@@ -91,12 +118,18 @@ function submitAction(user_id) {
     let url = '/wl_admin/classroom_assist/edit_user?action=update_email_phone';
     let user_email = $("#user_email").val();
     let user_phone = $("#user_phone").val();
+    let access_level = $("#access_level").val();
     $("#updateEmailPhone").prop('disabled', true);
     let data = {
         'user_id': user_id,
         'user_email': user_email,
-        'user_phone': user_phone
+        'user_phone': user_phone,
+        'access_level': access_level
     };
+    if (CURRENT_USER_ACCESS_LEVEL >= access_level) {
+        generateAlert(false, "You can't change the Roles of users having level above or equal to you!");
+        return;
+    }
     $.post(url, data, function(response) {
         if (response.status) {
             generateAlert(response.status, "Success!");
