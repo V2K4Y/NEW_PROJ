@@ -762,19 +762,18 @@ class GenericHandler(BaseHandler):
                             async with session.post(url, json=data, headers=req_headers) as resp:
                                 resp_json = await resp.json() 
                                 dropbox_videos_ds['multi_temp_links_ds'].append([video_data[0], resp_json['link']])               
-                else:
-                    # Get temporary share link for the video
-                    async with aiohttp.ClientSession() as session:
-                        url = "https://api.dropboxapi.com/2/files/get_temporary_link"
-                        req_headers = {
-                            'Authorization': 'Bearer %s' % db_row_dropbox_data['dropbox_live_class_video_upload_access_token']
-                        }
-                        data = {
-                            "path": db_row_dropbox_data['dropbox_recorded_video_path']
-                        }
-                        async with session.post(url, json=data, headers=req_headers) as resp:
-                            resp_json = await resp.json()
-                            dropbox_videos_ds['temp_link'] = resp_json['link']
+                # Get temporary share link for the video
+                async with aiohttp.ClientSession() as session:
+                    url = "https://api.dropboxapi.com/2/files/get_temporary_link"
+                    req_headers = {
+                        'Authorization': 'Bearer %s' % db_row_dropbox_data['dropbox_live_class_video_upload_access_token']
+                    }
+                    data = {
+                        "path": db_row_dropbox_data['dropbox_recorded_video_path']
+                    }
+                    async with session.post(url, json=data, headers=req_headers) as resp:
+                        resp_json = await resp.json()
+                        dropbox_videos_ds['temp_link'] = resp_json['link']
                 url_info = {
                     'duration_seconds': video_duration_seconds,
                     'container_format': video_container_format,
