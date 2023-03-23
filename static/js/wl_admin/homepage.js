@@ -68,36 +68,41 @@ function updateHomepageElements(days) {
         directDrawPieChart('payment_distribution');                                       // Pie-Chart
         directDrawPieChart('free_tests_attempted_distribution');                          // Pie-Chart
         $('#user_count').html(resp_data.user_count.toLocaleString("en-IN"));              // Single-card
-        $('#exam_count').html(resp_data.exam_count.toLocaleString("en-IN"));              // Single-card
+        if (resp_data.exam_count > 0) {
+            $('#exam_count').html(resp_data.exam_count.toLocaleString("en-IN"));          // Single-card
+            $('#exam_count').parents('.card').fadeTo(400, 1);                             // Show Exam count card
+        }
         $('#total_earnings').html(resp_data.total_earnings.toLocaleString("en-IN"));      // Single-card
         $('#user_count').parents('.card').fadeTo(400, 1);                                 // Show user_count card
-        $('#exam_count').parents('.card').fadeTo(400, 1);                                 // Show Exam count card
         $('#total_earnings').parents('.card').fadeTo(400, 1);                             // Show total_earnings card
-        if (features_cookie_value['ft_allow_video_course']) {
+        if (features_cookie_value['ft_allow_video_course'] && resp_data.video_courses_count > 0) {
             $('#video_courses').find('.text-value').html(resp_data.video_courses_count.toLocaleString("en-IN"));                 // Single-card
             $('#video_courses').fadeTo(400,1);                                                                                   // Show video_courses card
         } else {
             $('#video_courses').remove();
         }
-        if (features_cookie_value['ft_allow_live_classes']) {
+        if (features_cookie_value['ft_allow_live_classes'] && resp_data.live_class_courses_count > 0) {
             $('#live_class_courses').find('.text-value').html(resp_data.live_class_courses_count.toLocaleString("en-IN"));       // Single-card
             $('#live_class_courses').fadeTo(400,1);                                                                              // Show live_class_courses card
         } else {
             $('#live_class_courses').remove();
         }
-        if (features_cookie_value['ft_allow_e_library']) {
+        if (features_cookie_value['ft_allow_e_library'] && resp_data.ebook_courses_count > 0) {
             $('#e_library').find('.text-value').html(resp_data.ebook_courses_count.toLocaleString("en-IN"));                     // Single-card
             $('#e_library').fadeTo(400,1);                                                                                       // Show e_library card
         } else {
             $('#e_library').remove();
         }
-        if (WHITELABEL_PRIVILEDGE_CLIENT) {
+        if (WHITELABEL_PRIVILEDGE_CLIENT && resp_data.total_books_count > 0) {
             $('#total_books').find('.text-value').html(resp_data.total_books_count.toLocaleString("en-IN"));                     // Single-card
-            $('#total_pi').find('.text-value').html(resp_data.total_pi_count.toLocaleString("en-IN"));                           // Single-card
             $('#total_books').fadeTo(400,1);                                                                                     // Show total_books card
-            $('#total_pi').fadeTo(400,1);                                                                                        // Show total_pi card
         } else {
             $('#total_books').remove();                                                                                          // Remove total_books card
+        }
+        if (WHITELABEL_PRIVILEDGE_CLIENT && resp_data.total_pi_count > 0) {
+            $('#total_pi').find('.text-value').html(resp_data.total_pi_count.toLocaleString("en-IN"));                           // Single-card
+            $('#total_pi').fadeTo(400,1);                                                                                        // Show total_pi card
+        } else {
             $('#total_pi').remove();                                                                                             // Remove total_pi card
         }
     });
