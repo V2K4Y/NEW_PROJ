@@ -1433,6 +1433,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *premium_packages
             ]
         },
+        # examsce.lastexperts.com
+        1897 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages
+            ]
+        },
         # geniuslearning.co.in  
         1908 : {
             'allow_only_owned_packs': False,
