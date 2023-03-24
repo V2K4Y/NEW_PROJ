@@ -3628,7 +3628,6 @@ Columns description:
             2. Phone no.                    : 2
             3. Reset Password               : 3
             4. Both Email_id and Phone no.  : 4
-            5. Access Level                 : 5
     • date_created                      
         UTC time at which the user has updated the data
     • origin_wl_id
