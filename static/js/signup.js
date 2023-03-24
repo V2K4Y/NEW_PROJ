@@ -55,7 +55,8 @@
 			"enabled_xtremstudy": $scope.hostName === "xtremstudy.com",
 			"enabled_testseries_ambitiousedu": $scope.hostName === "testseries.ambitiousedu.in",
 			"enabled_courses_bankwhizz": $scope.hostName === "courses.bankwhizz.com",
-			"enabled_testupacademy": $scope.hostName === "testupacademy.com"
+			"enabled_testupacademy": $scope.hostName === "testupacademy.com",
+			"enabled_jeeneetcareerkick": $scope.hostName === "jeeneetcareerkick.in"
 		}	
 		$('body').on('client_features_status_created', function() {
             $scope.getCurencySymbol();
@@ -500,6 +501,12 @@
 				custom_fields_data = {
 					coaching_code: $scope.coaching_code
 				};
+				signup_data.custom_fields = custom_fields_data;
+			}
+			if ($scope.client_configurations.enabled_jeeneetcareerkick) {
+				custom_fields_data = {
+					class_name: ($scope.class_name === 'Other') ? $scope.custom_class_name : $scope.class_name
+				}
 				signup_data.custom_fields = custom_fields_data;
 			}
 			return signup_data
