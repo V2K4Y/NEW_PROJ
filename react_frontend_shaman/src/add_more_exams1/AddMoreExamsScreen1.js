@@ -92,11 +92,11 @@ export class AddMoreExamsScreen1 extends Component {
         // Update current card
         $(`#card_${card_idx}`).css('transform', 'scale(1.05)');
         $(`#card_tick_${card_idx}`).css('opacity', '1');
-        $('#select_exam').text($(`#choose_popular_cards_exam_name${card_idx}`).text()).css({ "background-color": "rgb(228, 29, 29)", "color": "white", "border": "none" })
+        $('#select_exam').text($(`#choose_popular_cards_exam_name${card_idx}`).text()).prepend("Start preparing ").css({ "background-color": "rgb(228, 29, 29)", "color": "white", "border": "none" })
         // Update variable state
         this.last_selected_popular_card_index = card_idx;
     };
-
+   
     openL2PageCommonScreen1Screen2(l2_id, l2_name) {
         // Update user's COI by sending the selection data to server
         let opt_req_parameters = {

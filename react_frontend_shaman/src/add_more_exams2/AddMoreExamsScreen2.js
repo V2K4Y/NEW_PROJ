@@ -10,6 +10,8 @@ export class AddMoreExamsScreen2 extends Component {
         super(props)
 
         this.state = {
+            selected_l2_id: null,
+            selected_l2_name: null,
             l0_name: null,
             l1_ds_array: [],
             all_exams_data: [],
@@ -33,16 +35,25 @@ export class AddMoreExamsScreen2 extends Component {
                     });
                 }
                 egAPICall(l1_data_get_url, callback, this);
+            } else {
+                this.setState({ selected_l2_id: null });
             }
         });
     }
 
-    async openl2page(l2_id, l2_name) {
+    toggleL2Exams = (l2_id, l2_name) => {
+        this.setState({
+            selected_l2_id: l2_id, 
+            selected_l2_name: l2_name,
+        });
+    }
+    
+    async openl2page() {
         // Open the L2 page using the common function
-        this.props.openL2PageCommonScreen1Screen2(l2_id, l2_name);
+        this.props.openL2PageCommonScreen1Screen2(this.state.selected_l2_id, this.state.selected_l2_name);
         // Close the current modal
         this.toggleModal();
-    }
+    };
 
     getL2DetailsFromL1Id(l1_index) {
         if (this.state.l1_ds_array[l1_index].L2.length === 0) {
@@ -76,14 +87,14 @@ export class AddMoreExamsScreen2 extends Component {
                                             <Accordion.Body className="pannel_body">
                                                 {this.state.l1_ds_array[idx_l1].L2.map((data_l2, idx_l2) => {
                                                     return (
-                                                        <Card className="l2_data_cards" onClick={() => this.openl2page(parseInt(data_l2[1].split('/')[2]), data_l2[0])} key={`l2_exams${idx_l2}`}>
+                                                        <Card className="l2_data_cards"  onClick={() => this.toggleL2Exams(parseInt(data_l2[1].split('/')[2]), data_l2[0] )} key={`l2_exams${idx_l2}`}>
                                                             <Card.Body className="l1_card_body">
                                                                 <div className="row">
-                                                                    <div className="col-2 l2_data_cards_img_container">
+                                                                    <div className="col-2 l2_data_cards_img_container"  style = {{border : this.state.selected_l2_id === parseInt(data_l2[1].split('/')[2]) ? '1px solid red' : '1px solid #897c7c'}}>
                                                                         <img className="text-center l2_data_cards_img" loading='lazy' src={`${BASE_URL}${data_l2[3]}`} alt='img'></img>
                                                                     </div>
                                                                     <div className="col-10 d-flex align-items-center">
-                                                                        <div className="l2_data_cards_examname">{data_l2[0]}</div>
+                                                                        <div className="l2_data_cards_examname" style = {{fontWeight : this.state.selected_l2_id === parseInt(data_l2[1].split('/')[2]) ? 'bold' : ''}}>{data_l2[0]}</div>
                                                                     </div>
                                                                 </div>
                                                             </Card.Body>
@@ -97,7 +108,7 @@ export class AddMoreExamsScreen2 extends Component {
                             </Accordion>
                         </Modal.Body>
                         <div className="add_more_exams_button_bottom_nav">
-                            <button className="add_more_examsl0_button">Select an Exam category</button>
+                            <button className="add_more_examsl0_button" style = {this.state.selected_l2_id ? {backgroundColor: "rgb(228, 29, 29)", color: "white", border: "none"} : {}} onClick={() => this.openl2page()}>{this.state.selected_l2_id ? "Start preparing " + this.state.selected_l2_name : 'Select an exam category'}</button>
                         </div>
                     </Modal>
                 </div>
