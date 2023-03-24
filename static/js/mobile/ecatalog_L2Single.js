@@ -69,7 +69,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$('body').on('client_features_status_created', function() {
 		$scope.getCurencySymbol();
 	});
-
+	$scope.clientWithCourse = ['ekagratapathshala.co.in', 'finefityoga.com', 'portal.araqsa.com'].includes(location.host);
 	$scope.goToUnlock = function (arg) {
 		if($scope.allow_clients_to_see_package === false && arg === 'unlockTest'){
 			return;
@@ -454,6 +454,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					if ($scope.bundlePackage.ebook_course.length) bundle_package_names.push('eBook');
 					if ($scope.bundlePackage.video_course.length) bundle_package_names.push('Video Course');
 					if ($scope.bundlePackage.live_class_course.length) bundle_package_names.push('Live Class Course');
+					if ($scope.clientWithCourse) bundle_package_names.push('Courses');
 
 					$scope.all_packages_combined_name = bundle_package_names.join(" + ");
 
@@ -623,6 +624,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 						}
 						if ($scope.selectedLiveCoursePack.id != 0) {
 							active_packages_arr.push('Live Class Course');
+						}
+						if ($scope.clientWithCourse) {
+							active_packages_arr.push('Courses');
 						}
 						$scope.active_packages = active_packages_arr.join(" + ");
 					}
