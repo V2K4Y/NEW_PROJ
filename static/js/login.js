@@ -9,6 +9,7 @@
         $scope.fb_go_otp_verified = false;
         $scope.forgot_pwd_error_msg = "";
         $scope.msg = '';
+        $scope.padding_bottom = '';
         $scope.international_no = false;
         $scope.vernacularStaticTextContent = null;
         $('body').on('client_features_status_created', function() {
@@ -25,6 +26,7 @@
                 $scope.currency_symbol = 'currency_symbol' in features_cookie_data ? features_cookie_data['currency_symbol'] : '₹';
             }
         }
+        $scope.remove_login_portion_for_client = ['assess.c2hire.com'].includes(window.location.host);
         $scope.login_signup_image_style = {}
         $scope.host_name = window.location.host;
         $scope.hide_text = ["app.onlinepcmb.com", "testseries.iitianschoice.com", "testseries.gameacademy.in"].includes($scope.host_name);
@@ -46,6 +48,15 @@
             }
             delete_cookie('gram_hatt_special_user');
             setTaglineTextOnBackgroundImage();
+        }
+        
+        if ($scope.remove_login_portion_for_client) {
+            $scope.padding_bottom = {
+                'padding-bottom' : '15%'
+            }
+            $scope.set_margin = {
+                'margin-top' : '20%'
+            }
         }
 
         $scope.enableLoginButton = function () {
