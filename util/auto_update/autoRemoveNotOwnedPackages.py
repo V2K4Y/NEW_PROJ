@@ -1457,6 +1457,12 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *premium_packages
             ]
         },
+        # portal.araqsa.com
+        1958 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': getRange(mega_packages),
+            'package_owned_ranges': []
+        },
         # examinstitute.in
         1984 : {
             'allow_only_owned_packs': True,
