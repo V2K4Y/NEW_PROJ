@@ -319,6 +319,17 @@
 												<option value="Other">Other</option>
 											</select>
 										</div>
+										<div class="form-group has-error">
+											<select class="form-control" ng-if="client_configurations.enabled_jeeneetcareerkick" ng-model="$parent.class_name">
+												<option value="" disabled selected > Interested Course </option>
+												<option value="JEE">JEE</option>
+												<option value="NEET">NEET</option>
+												<option value="Other">Oher</option>
+											</select>
+										</div>
+										<div class="form-group has-error" ng-if="client_configurations.enabled_jeeneetcareerkick && class_name === 'Other'">
+											<input type="text" class="form-control" name="custom_class_name" ng-model="$parent.$parent.custom_class_name" placeholder="Enter Course Name"/>
+										</div>
 										<div class="form-group has-error" ng-if="client_configurations.enable_dishaayodhyaonline">
 											<select class="form-control" ng-model="$parent.class_name" required>
 												<option value="" disabled selected>Select Batch</option>
