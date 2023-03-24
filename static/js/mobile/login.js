@@ -1,6 +1,7 @@
 (function() {
     TestSeries.controller('loginCtrl', ['$scope', '$http', '$window', '$interval', '$timeout', function($scope, $http, $window, $interval, $timeout){
         $scope.vernacularStaticTextContent = null;
+        $scope.remove_login_portion_for_client = ['assess.c2hire.com'].includes(window.location.host);
         $('body').on('client_features_status_created', function() {
             $scope.getCurencySymbol();
         });
