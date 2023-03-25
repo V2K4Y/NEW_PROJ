@@ -696,8 +696,8 @@ function validateQCvalidatePassage() {
         generateAlert(false, 'This Topic Tag must has passage, Insert Passage or change the Topic Tag!');
         return false;
     }
-    
-    if(!reg_ex_for_numeric_and_decimal.test($('#min_ans').val()) || !reg_ex_for_numeric_and_decimal.test($('#max_ans').val())) {
+
+    if($('#qa_template').val() === '4'  &&  (!reg_ex_for_numeric_and_decimal.test($('#min_ans').val()) || !reg_ex_for_numeric_and_decimal.test($('#max_ans').val()))) {
         generateAlert(false, 'Please use only digits in Answer');
         return false;
     }
