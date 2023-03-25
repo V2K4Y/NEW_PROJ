@@ -200,7 +200,7 @@ ul.ques_paper_breadcrumb li+li::before{
   padding:5px 10px;
   margin:0 3px 0 0;
   border-radius:4px;
-  font-size:14px;
+  font-size:15px;
   font-family: roboto;
 }
 .NwQs_marking .NwQs_posMark{
@@ -464,6 +464,7 @@ ul.quest_ans_click li:hover{
   color: #fff;
   text-transform: uppercase;
   font-family: 'Roboto';
+  font-size: 16px !important;
 }
 .NwIns_genIns {
   border: none;
