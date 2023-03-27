@@ -1536,6 +1536,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *all_l2_packages
             ]
         },
+        # exambooster.in
+        2235 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
         #inspiringland.com
         2249 : {
             'allow_only_owned_packs': False,
