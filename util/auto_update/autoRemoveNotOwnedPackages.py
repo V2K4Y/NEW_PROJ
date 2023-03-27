@@ -1544,6 +1544,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *premium_packages
             ]
         },
+        # winnerseries.quizway.in
+        2257 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
         # paperkeeda.com
         2262 : {
             'allow_only_owned_packs': False,
