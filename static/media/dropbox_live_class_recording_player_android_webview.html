@@ -26,9 +26,20 @@
     window.onload = createLiveClassPlayer;
     let player = null;
     const seek_time = 10;
+    const cookie_for_iPhone = getCookie("pextn");
 
-    function checkAndroidBackArrowFunctionDefined() {
-        return typeof Android !== "undefined" && typeof Android.closeVideoWebview === "function"
+    function getCookie(key) {
+        let keyValue = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
+        return keyValue ? keyValue[2].replace(/"/g, '') : null;
+    }
+
+    function checkAndroidiOSBackArrowFunctionDefined() {
+        if (typeof Android !== "undefined") {
+            return typeof Android.closeVideoWebview === "function";
+        } else {
+            return cookie_for_iPhone !== null;
+        }
+        return false;
     }
 
     function createLiveClassPlayer() {
@@ -59,7 +70,7 @@
                     </div>;`
             }
             // Android team gave back arrow support only in video courses, and not in live classes. Until they fix it at their end, we are rolling out a solution ourselves so that its immediately available to all students.
-            const optional_back_arrow_display = checkAndroidBackArrowFunctionDefined() ? '' : 'display: none;';
+            const optional_back_arrow_display = checkAndroidiOSBackArrowFunctionDefined() ? '' : 'display: none;';
             html_div.innerHTML = `
                 <div class="row">
                     <button onclick="closePlayer()" style="${optional_back_arrow_display} margin: 5px; background-color: transparent; border:transparent;"><svg fill="#ffffff" height="20px" width="20px" version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 492 492" xml:space="preserve" stroke="#ffffff"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <g> <g> <path d="M464.344,207.418l0.768,0.168H135.888l103.496-103.724c5.068-5.064,7.848-11.924,7.848-19.124 c0-7.2-2.78-14.012-7.848-19.088L223.28,49.538c-5.064-5.064-11.812-7.864-19.008-7.864c-7.2,0-13.952,2.78-19.016,7.844 L7.844,226.914C2.76,231.998-0.02,238.77,0,245.974c-0.02,7.244,2.76,14.02,7.844,19.096l177.412,177.412 c5.064,5.06,11.812,7.844,19.016,7.844c7.196,0,13.944-2.788,19.008-7.844l16.104-16.112c5.068-5.056,7.848-11.808,7.848-19.008 c0-7.196-2.78-13.592-7.848-18.652L134.72,284.406h329.992c14.828,0,27.288-12.78,27.288-27.6v-22.788 C492,219.198,479.172,207.418,464.344,207.418z"></path> </g> </g> </g></svg></button>
@@ -96,6 +107,13 @@
             'quality': {default: 240}
         });
         player.on('ready', event => {
+            // If the video player is ready then msg sent to disable the loader
+            if (cookie_for_iPhone !== null) {
+                let msg_parent = {
+                    'if_action': 'video_player_ready',
+                }
+                parent.postMessage(msg_parent, "*");
+            }
             // Explicitly set the height of the container to full screen to improve WebView opening experience in Android.
             // The default library behaviour set the height larger than the size of the screen.
             document.getElementsByClassName("plyr__video-wrapper")[0].style.height = `${window.innerHeight}px`;
@@ -129,8 +147,16 @@
     function closePlayer() {
         // Destroy player instance when the close button is clicked.
         player.destroy();
-        // Calling Android function to close the video webview from here.
-        Android.closeVideoWebview();
+        // This function is called only for Android and iPhone. Hence when its not iPhone we assume that it will be for Android only.
+        if (cookie_for_iPhone !== null) {
+            let msg_parent = {
+                'if_action': 'close_video_player',
+            }
+            parent.postMessage(msg_parent, "*");
+        } else {
+            // Calling Android function to close the video webview from here.    
+            Android.closeVideoWebview();
+        }
     }
 
     function round2DecimalPlaces(value) {

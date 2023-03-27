@@ -1,0 +1,54 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap');
+
+.video_list_banner {
+    width: 100%;
+    margin-bottom: 2%;
+    height: 27vh;
+}
+
+.video_module_info {
+    font-family: poppins;
+    box-shadow: 0 3px 3px 0px rgba(0, 0, 0, 0.1);
+    display: flex;
+    justify-content: space-between;
+    padding: 0px 16px;
+}
+
+.video_list_card {
+    margin-bottom: 3%;
+    padding: 0% 3%;
+    box-shadow: 0 3px 3px 0px rgba(0, 0, 0, 0.1);
+    border-radius: 5px !important;
+    border: 2px solid #dbd8d8 !important;
+}
+
+.video_list_card_img_container {
+    position: relative;
+    padding: 0% 0% !important;
+    border-radius: 5px;
+    height: 17vw;
+}
+
+.video_play_pause_img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.video_list_card_img {
+    width: 100%;
+    height: 100%;
+    border-top-left-radius: 5px;
+    border-bottom-left-radius: 5px;
+    opacity: 0.9;
+  
+}
+
+.video_list_card_section {
+    font-family: poppins;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
