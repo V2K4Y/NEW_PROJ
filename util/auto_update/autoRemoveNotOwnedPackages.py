@@ -1480,6 +1480,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *premium_packages
             ]
         },
+        # tayyariadda.com
+        2003 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages
+            ]
+        },
         # kavala.app
         2017: {
             'allow_only_owned_packs': True,
