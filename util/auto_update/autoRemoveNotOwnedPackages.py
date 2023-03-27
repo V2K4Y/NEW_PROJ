@@ -1552,6 +1552,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *all_l2_packages
             ]
         },
+        # bombayinstitutetestseries.com
+        2298 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *premium_packages
+            ]
+        },
         # abeducation.co.in
         2308 : {
             'allow_only_owned_packs': False,
