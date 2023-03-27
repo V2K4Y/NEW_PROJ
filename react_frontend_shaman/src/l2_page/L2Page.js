@@ -15,6 +15,8 @@ import $ from 'jquery';
 import { Loader } from '../general_components/loader/Loader';
 import { MdArrowBackIosNew } from 'react-icons/md';
 import CartPage from './cart_page/cart_page';
+import VideoCourseScreen from './video_course_feature/video_course_section/VideoCourseScreen';
+import VideosListScreenBase from './video_course_feature/video_list_section/VideoListScreenBase';
 
 export default class L2Page extends Component {
     constructor(props) {
@@ -47,7 +49,7 @@ export default class L2Page extends Component {
             // Loader visibility state of each modal
             show_loader_l2_page_modal: false,
             show_loader_test_app_modal: false,
-            show_loader_login: false,
+            show_loader_login: false
         }
         this.last_active_tab = 0;
         this.eg_coi_cookie_name = "eg_coi";
@@ -56,12 +58,15 @@ export default class L2Page extends Component {
         // Ref to bottom navigation HTML DOMs
         this.ref_bottom_navigation_tabs = [
             createRef(),
+            createRef(),
             createRef()
         ];
         // Refs of the other imported components whose internal functions we need to call in this component
         this.ref_bottom_navigation = createRef();
         this.ref_add_more_exam_page1 = createRef();
         this.ref_cart_page = createRef();
+        this.ref_video_courses_screen = createRef();
+        this.ref_videos_list_screen = createRef();
         // Refs of iframes in modals in order to update their URLs and attach event listeners
         this.ref_test_page_iframe = createRef();
         this.ref_test_app_iframe = createRef();
@@ -105,6 +110,11 @@ export default class L2Page extends Component {
         this.last_active_tab = idx_tab;
         if (idx_tab === 1) {
             this.updateTestTabIframeUrl(l3_id);
+        } else if (idx_tab === 2) {
+            if (this.state.app_features_data.video_course_ids.length === 1)
+                this.ref_videos_list_screen.current.load(this.state.app_features_data.video_course_ids[0]);
+            else
+                this.ref_video_courses_screen.current.load(this.state.l2_id, this.state.app_features_data.video_course_ids);
         }
     }
 
@@ -511,8 +521,19 @@ export default class L2Page extends Component {
                                 <div ref={this.ref_bottom_navigation_tabs[1]} style={{ display: 'none', height: '100%' }}>
                                     <iframe ref={this.ref_test_page_iframe} src={this.state.iframe_url_test_tab} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} ></iframe>
                                 </div>
+                                <div ref={this.ref_bottom_navigation_tabs[2]} style={{ display: 'none' }}>
+                                    {
+                                        this.state.app_features_data.video_course_ids && this.state.app_features_data.video_course_ids.length > 0
+                                        ? (
+                                            this.state.app_features_data.video_course_ids.length > 1
+                                            ? <VideoCourseScreen ref={this.ref_video_courses_screen}/>
+                                            : <VideosListScreenBase ref={this.ref_videos_list_screen}/>
+                                        )
+                                        : null
+                                    }
+                                </div>
                             </Modal.Body>
-                            <BottomNavigation tabSwitchL2Page={(idx_tab) => { this.tabSwitch(idx_tab) }} ref={this.ref_bottom_navigation} />
+                            <BottomNavigation tabSwitchL2Page={(idx_tab) => { this.tabSwitch(idx_tab) }} ref={this.ref_bottom_navigation} is_videos_available={this.state.app_features_data.video_course_ids && this.state.app_features_data.video_course_ids.length > 0 }/>
                         </Modal>
                         <Modal ref={this.ref_test_app_modal} show={this.state.show_modal_test_app} fullscreen={true}>
                             {this.state.show_loader_test_app_modal ? <Loader /> : null}
