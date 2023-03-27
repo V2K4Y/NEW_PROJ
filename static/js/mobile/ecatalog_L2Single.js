@@ -825,33 +825,31 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					generateStructureData();
 				}
 				$scope.ajaxLoadingPk = false;
-				// Hiding iPhone loader after the page is loaded using post message
-                if($scope.cookie_for_iPhone !== null){
-                    let msg_parent = {
-                        'if_action': 'page_loaded'
-                    }
-                    parent.postMessage(msg_parent, "*");
-                }
-					$timeout(function() {
-						var all_package = $(".tsUn_ExamScroll");
-						var down_keys = $(".un_pkg_down");
-						if(all_package.length > 0) {
-							var client_height = all_package[0].client_height;
-							var scroll_height = all_package[0].scroll_height;
-						}
-						if(client_height < scroll_height) {
-							down_keys[0].style.display = 'flex';
-						}
-						$(".mob_bundleListClose > span").click(function(){$(this).children().eq(1).toggleClass('fa-plus');$(this).children().eq(1).toggleClass('fa-minus');$(this).next().toggle('slow');});
-					}, 1000);
+				$timeout(function() {
+					var all_package = $(".tsUn_ExamScroll");
+					var down_keys = $(".un_pkg_down");
+					if(all_package.length > 0) {
+						var client_height = all_package[0].client_height;
+						var scroll_height = all_package[0].scroll_height;
+					}
+					if(client_height < scroll_height) {
+						down_keys[0].style.display = 'flex';
+					}
+					$(".mob_bundleListClose > span").click(function(){$(this).children().eq(1).toggleClass('fa-plus');$(this).children().eq(1).toggleClass('fa-minus');$(this).next().toggle('slow');});
+				}, 1000);
+			} else {
+				$scope.noPackMsg = data.msg;
+			}
+			// Hiding iPhone loader after the page is loaded using post message
+			if ($scope.cookie_for_iPhone !== null) {
+				let msg_parent = {
+					'if_action': 'page_loaded'
 				}
-				
-				else {
-					$scope.noPackMsg = data.msg;
-				}
-				$timeout(function(){
-					observer.observe();
-				}, 300);
+				parent.postMessage(msg_parent, "*");
+			}
+			$timeout(function(){
+				observer.observe();
+			}, 300);
 		},
 		function(error) {
 			console.log("Something went wrong! Please try again later!");
