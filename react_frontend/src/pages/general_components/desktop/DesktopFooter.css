@@ -1,17 +1,18 @@
 .footer_col_1 {
     background-color: #000000;
     color: #ffffff;
-    font-size: 0.7vw;
-    padding-bottom: 1%;
-    padding-top: 1%;
+    font-size: 0.75vw;
+    font-weight: 400;
+    padding-bottom: 10px;
+    padding-top: 10px;
+    
 }
 
 .footer_col_2 {
     background-color: #000000;
     color: #ffffff;
-    font-size: 0.7vw;
-    padding-bottom: 1%;
-    padding-top: 1%;
+    font-size: 0.75vw;
+    font-weight: 400;
     text-decoration: none !important;
 }
 
