@@ -6291,6 +6291,36 @@ async def appleInAppPrePayment(self, txnid, final_price):
             jwt_token = jwt_token.decode('utf-8')
         return jwt_token
 
+    async def getPricePointIdUsingPrice(jwt_token, inapp_product_id, inapp_product_price):
+        price_point_id = None
+        req_headers = {
+            'Authorization': 'Bearer %s' % jwt_token
+        }
+        url = "https://api.appstoreconnect.apple.com/v2/inAppPurchases/%s/pricePoints?filter[territory]=IND&limit=200" % inapp_product_id
+        async with aiohttp.ClientSession() as session:
+            # There are many price points available for the created product and there wasn't any filter available in apple API based on price.
+            # Hence we need to keep iterating on all pages until we find the correct price point.
+            # Also to prevent from any corner case of infinite loop, we are defining an upper limit for the max iterations as well.
+            max_iteration_count = 50
+            for _ in range(max_iteration_count):
+                async with session.get(url, headers=req_headers) as resp:
+                    price_points_resp_json = await resp.json()
+                    for price_point_ds in price_points_resp_json['data']:
+                        if float(price_point_ds['attributes']['customerPrice']) == inapp_product_price:
+                            price_point_id = price_point_ds['id']
+                            break
+                    if price_point_id is not None:
+                        break
+                    else:
+                        # If price point couldn't be retrieved in this page, then we check if next page is available in response.
+                        # If its available then we get the request data of next page, otherwise we conclude that the current page is the last page and break out of the loop.
+                        next_url = price_points_resp_json['links'].get('next')
+                        if next_url is not None:
+                            url = next_url
+                        else:
+                            break
+        return price_point_id
+
     # Check if an apple product exist for the given price point
     async with self.settings['pool'].acquire() as connection:
         q = "SELECT product_iap_reporting_id FROM eg_apple_inapp_purchase_products WHERE origin_wl_id = $1 AND price = $2;"
@@ -6343,11 +6373,10 @@ async def appleInAppPrePayment(self, txnid, final_price):
                 }
                 async with session.post(url, headers=req_headers, json=payload) as _:
                     resp_inapp_data = (await _.json())['data']
-                # Get the price point's ID from tier code
-                price_tier_code = getAppleTierClosestValue(final_price, True)
-                url = "https://api.appstoreconnect.apple.com/v2/inAppPurchases/%s/pricePoints?filter[territory]=IND&filter[priceTier]=%s" % (resp_inapp_data['id'], price_tier_code)
-                async with session.get(url, headers=req_headers) as _:
-                    price_point_id = (await _.json())['data'][0]['id']
+                # Get the price point id using the price
+                price_point_id = await getPricePointIdUsingPrice(jwt_token, resp_inapp_data['id'], final_price)
+                if price_point_id is None:
+                    return None, 'No price point id could be retrieved.'
                 # Update the price of the created product using the "price_point_id"
                 url = "https://api.appstoreconnect.apple.com/v1/inAppPurchasePriceSchedules"
                 payload = {
