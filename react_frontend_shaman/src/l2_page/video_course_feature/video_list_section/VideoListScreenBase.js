@@ -16,16 +16,16 @@ export default class VideosListScreenBase extends Component {
             api_call_data_loading: false,
             video_player_url: null,
             iframe_url_cart_page: null
-        }
+        };
         this.video_course_id = null;
         this.ref_iframe_video_player = createRef();
         this.ref_modal_video_player = createRef();
         this.ref_cart_page = createRef();
     }
 
-    async load(video_course_id) {
+    async load(video_course_id, refresh_video_list_screen = false) {
         // If data is already available for the course, then API call can be avoided
-        if (this.video_course_id === video_course_id && this.state.video_course_details.length > 0) { return; }
+        if (!refresh_video_list_screen && this.video_course_id === video_course_id && this.state.video_course_details.length > 0) { return; }
         // Show loader
         this.video_course_id = video_course_id;
         this.setState({ api_call_data_loading: true });
@@ -41,9 +41,9 @@ export default class VideosListScreenBase extends Component {
     async handleVideoClick(video_id, is_video_free) {
         // show video if it is free to play or user purchase the video course package
         if (is_video_free || this.state.video_course_details[7]) {
-            this.setState({ 
-                api_call_data_loading: true 
-            })
+            this.setState({
+                api_call_data_loading: true
+            });
             let opt_req_parameters = {
                 data: {
                     'action': 'get_video_course_selected_video_play_url',
@@ -51,7 +51,7 @@ export default class VideosListScreenBase extends Component {
                     'video_id': video_id
                 },
                 method: 'POST',
-            }
+            };
             // Get url of video player
             let url = '/api/v1/android/generic_handler';
             let resp = await egAPICall(url, null, null, opt_req_parameters);
@@ -69,7 +69,7 @@ export default class VideosListScreenBase extends Component {
                     } else if (e.data.if_action === 'video_player_ready') {
                         this.setState({
                             api_call_data_loading: false
-                        })
+                        });
                     }
                 });
             });
@@ -84,52 +84,50 @@ export default class VideosListScreenBase extends Component {
     render() {
         return (
             <div className="row">
-                    {this.state.api_call_data_loading
-                        ? <Loader />
-                        : null
-                    }
-                    {this.state.video_course_details.length > 0
-                        ? <div className="col-12">
-                            <img src={`${BASE_URL}${this.state.video_course_details[3]}`} className={styles.video_list_banner} alt="course banner" />
-                            <div className={styles.video_module_info}>
-                                <h6 style={{ fontWeight: '520', fontSize: '3.5vw' }}>Module Completed</h6>
-                                <span style={{ color: '#995229', fontWeight: '520', fontSize: '3.5vw' }}>0/{this.state.video_course_details[6].length}</span>
-                            </div>
-                            <div style={{ margin: '3.5% 3%' }}>
-                                {this.state.video_course_details[6].length !== 0 && this.state.video_course_details[6].map((data) => {
-                                    return (
-                                        <Card className={styles.video_list_card} key={data[0]} onClick={() => this.handleVideoClick(data[0], data[4])}>
-                                            <Card.Body style={{ padding: '0rem' }}>
-                                                <div className="row" >
-                                                    <div className={`col-3  ${styles.video_list_card_img_container}`}>
-                                                        <img className={`text-center ${styles.video_list_card_img}`} loading='lazy' src={data[3]} alt='thumbnail-img'></img>
-                                                        <img className={`text-center ${styles.video_play_pause_img}`} loading='lazy' src={(this.state.video_course_details[7]) || data[4] ? play : lock} alt='play-pause-img'></img>
+                {this.state.api_call_data_loading
+                    ? <Loader />
+                    : null
+                }
+                {this.state.video_course_details.length > 0
+                    ? <div className="col-12">
+                        <img src={`${BASE_URL}${this.state.video_course_details[3]}`} className={styles.video_list_banner} alt="course banner" />
+                        <div className={styles.video_module_info}>
+                            <h6 style={{ fontWeight: '520', fontSize: '3.5vw' }}>Module Completed</h6>
+                            <span style={{ color: '#995229', fontWeight: '520', fontSize: '3.5vw' }}>0/{this.state.video_course_details[6].length}</span>
+                        </div>
+                        <div style={{ margin: '3.5% 3%' }}>
+                            {this.state.video_course_details[6].length !== 0 && this.state.video_course_details[6].map((data) => {
+                                return (
+                                    <Card className={styles.video_list_card} key={data[0]} onClick={() => this.handleVideoClick(data[0], data[4])}>
+                                        <Card.Body style={{ padding: '0rem' }}>
+                                            <div className="row" >
+                                                <div className={`col-3  ${styles.video_list_card_img_container}`}>
+                                                    <img className={`text-center ${styles.video_list_card_img}`} loading='lazy' src={data[3]} alt='thumbnail-img'></img>
+                                                    <img className={`text-center ${styles.video_play_pause_img}`} loading='lazy' src={(this.state.video_course_details[7]) || data[4] ? play : lock} alt='play-pause-img'></img>
+                                                </div>
+                                                <div className="col-7" style={{ margin: 'auto 0' }}>
+                                                    <div className="row">
+                                                        <span className={`col-12 ${styles.video_list_card_section}`} style={{ fontWeight: '500', fontSize: '3.8vw' }}>{data[1]}</span>
                                                     </div>
-                                                    <div className="col-7 d-flex align-items-center">
-                                                        <div className="row">
-                                                            <div className="row">
-                                                                <span className={`col-12 ${styles.video_list_card_section}`} style={{ fontWeight: '500', fontSize: '3.8vw' }}>{data[1]}</span>
-                                                            </div>
-                                                            <div className="row">
-                                                                <span className={`col-12 ${styles.video_list_card_section}`} style={{ fontSize: '3.5vw', color: '#995229' }}>{(Math.ceil(data[2] / 60)) > 1 ? `${Math.ceil(data[2] / 60)} mins` : `${Math.ceil(data[2] / 60)} min`}</span>
-                                                            </div>
-                                                        </div>
+                                                    <div className="row">
+                                                        <span className={`col-12 ${styles.video_list_card_section}`} style={{ fontSize: '3.5vw', color: '#995229' }}>{(Math.ceil(data[2] / 60)) > 1 ? `${Math.ceil(data[2] / 60)} mins` : `${Math.ceil(data[2] / 60)} min`}</span>
                                                     </div>
                                                 </div>
-                                            </Card.Body>
-                                        </Card>
-                                    )
-                                })}
-                            </div>
+                                            </div>
+                                        </Card.Body>
+                                    </Card>
+                                )
+                            })}
                         </div>
-                        : null
-                    }
-                <Modal ref={this.ref_modal_video_player} show={this.state.video_player_url !== null} fullscreen={true} >
+                    </div>
+                    : null
+                }
+                <Modal ref={this.ref_modal_video_player} show={this.state.video_player_url !== null} fullscreen={true}>
                     <Modal.Body style={{ padding: "0" }}>
                         <iframe src={this.state.video_player_url} ref={this.ref_iframe_video_player} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} />
                     </Modal.Body>
                 </Modal>
-                {this.state.iframe_url_cart_page ? <CartPage ref={this.ref_cart_page} iframe_url_cart_page={this.state.iframe_url_cart_page} /> : null}
+                {this.state.iframe_url_cart_page ? <CartPage ref={this.ref_cart_page} iframe_url_cart_page={this.state.iframe_url_cart_page} paymentSuccessCallback={() => { this.load(this.video_course_id, true) }} /> : null}
             </div>
         )
     }
