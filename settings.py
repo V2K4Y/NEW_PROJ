@@ -1338,20 +1338,16 @@ async def trackL0L1L2AddUpdateOperation(connection, exam_id, user_id, activity_t
     await connection.execute(q, exam_id, user_id, activity_type, curr_name, updated_name)
 
 
-def getAppleTierClosestValue(curr_value, get_tier_code=False):
+def getAppleTierClosestValue(curr_value):
     if curr_value == 0:
         # This check is important because if a product price is zero, then it will change its nearest value to be non-zero, which is not correct
         return 0
     # Get closest value in "log(n)" time complexity for the various apple pricing slabs
     apple_price_tiers = [9, 29, 89, 89, 179, 179, 269, 269, 349, 349, 449, 449, 549, 599, 699, 799, 899, 999, 1099, 1199, 1249, 1299, 1399, 1499, 1599, 1699, 1799, 1899, 1949, 1999, 2099, 2199, 2299, 2399, 2499, 2599, 2699, 2749, 2799, 2899, 2999, 3099, 3199, 3249, 3299, 3399, 3499, 3599, 3699, 3799, 3899, 3999, 4099, 4199, 4299, 4399, 4499, 4999, 5200, 5500, 5900, 6500, 6900, 7500, 7900, 8500, 8900, 9900, 10500, 10900, 11900, 12500, 12900, 13900, 14900, 15500, 15900, 16900, 17900, 18900, 19900, 20900, 21500, 21900, 27900, 29900, 34900, 39900, 44900, 54900, 59900, 69900, 79900, 89900]
-    apple_price_tier_codes = ['510', '530', '1', '550', '2', '560', '3', '570', '4', '580', '5', '590', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28', '29', '30', '31', '32', '33', '34', '35', '36', '37', '38', '39', '40', '41', '42', '43', '44', '45', '46', '47', '48', '49', '50', '51', '52', '53', '54', '55', '56', '57', '58', '59', '60', '61', '62', '63', '64', '65', '66', '67', '68', '69', '70', '71', '72', '73', '74', '75', '76', '77', '78', '79', '80', '81', '82', '83', '84', '85', '86', '87']
     pos = bisect_left(apple_price_tiers, curr_value)
     if pos == len(apple_price_tiers):
         pos = -1
-    if get_tier_code:
-        return apple_price_tier_codes[pos]
-    else:
-        return apple_price_tiers[pos]
+    return apple_price_tiers[pos]
 
 
 ################################################################################################################################
