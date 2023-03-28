@@ -48,8 +48,6 @@ function init() {
 function showScheduleNewClassCard() {
     // Update the user batch dropdown
     updateNextTaxonomyDropdownLevels("new_course_target", -1, null);
-    // For Android WebView we don't support recording
-    if (!IS_ANDROID_WEBVIEW) {
         // Check if recording switch has to be shown in UI, then show the card accordingly
         let url = "/wl_admin/live_classes";
         let request_ds = {
@@ -69,9 +67,6 @@ function showScheduleNewClassCard() {
         }).fail(function () {
             alert("Server side error");
         });
-    } else {
-        $("#card_live_classes").fadeIn();
-    }
 }
 
 function getAttendeeStudentData(live_class_schedule_id, lecture_name){
@@ -191,14 +186,6 @@ function openLiveClass(opening_prescheduled = false, live_class_schedule_id = nu
             request_ds['recording_type'] = recording_type;
         }
     }
-    // If the window was opened inside the WebView, then it should be passed in the request, so that correct response data-structure can be obtained as per the requirement.
-    if (IS_ANDROID_WEBVIEW) {
-        // Also checking if the necessary interface exists to start the Zoom meeting from WebView. Otherwise if the developer has not implemented it, there is no point to do an API call as well.
-        if (typeof Android === "undefined" || typeof Android.webViewInterfaceCallback !== "function") {
-            return alert("Required function interface to start the meeting not found.");
-        }
-        request_ds['is_android_webview'] = true;
-    }
 
     // Start load animation
     let toggle_animation_card_id = opening_prescheduled ? 'card_scheduled_classes' : 'card_live_classes';
@@ -211,19 +198,7 @@ function openLiveClass(opening_prescheduled = false, live_class_schedule_id = nu
                 // When we were not opening a pre-scheduled class, this implies that we were directly going live, and hence we should update the scheduled classes card as well.
                 showUpdateScheduledClassesCard();
             }
-            if (IS_ANDROID_WEBVIEW) {
-                let data = resp.result.data;
-                let web_view_interface_data = {
-                    'live_class_schedule_id': data['live_class_schedule_id'],
-                    'zoom_meeting_id': data['zoom_meeting_id'],
-                    'zoom_account_email': data['zoom_account_email'],
-                    'zoom_account_password': data['zoom_account_password'],
-                    'host_ping_duration_second': data['host_ping_duration_second']
-                }
-                Android.webViewInterfaceCallback(JSON.stringify(web_view_interface_data));
-            } else {
-                window.open(resp.result.data, '_blank');
-            }
+        window.open(resp.result.data, '_blank');
         } else {
             alert(resp.msg);
         }
