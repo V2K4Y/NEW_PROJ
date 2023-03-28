@@ -2,7 +2,7 @@ import React from 'react'
 import { Carousel } from 'react-bootstrap';
 import { BASE_URL } from '../../../Constant';
 
-export default function VideoBanner(props) {
+export default function VideoCourseBanner(props) {
     return (
         <div className="row">
             <div className="col-12">

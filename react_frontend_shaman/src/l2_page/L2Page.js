@@ -511,7 +511,7 @@ export default class L2Page extends Component {
                             <Header l2_name={this.state.l2_name} l2_id={this.state.l2_id} toggleL2Modal={(l2_id, l2_name, preserve_state = true) => { this.toggleModal(l2_id, l2_name, preserve_state) }} toggleLoginModal={() => { this.toggleLoginModal() }} />
                             <Modal.Body className={styles.modal_body_padding}>
                                 <div ref={this.ref_bottom_navigation_tabs[0]} className={styles.l2_padding}>
-                                    <OfferBanner offer_banner_data={this.state.offer_banner_data} refreshL2PageModal={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} />
+                                    <OfferBanner offer_banner_data={this.state.offer_banner_data} paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} />
                                     {this.state.app_features_data.ft_show_news_and_current_affairs === true ? <DailyNewsAndCurrentAffairs dn_data={this.state.dn_data} concatDailyNewsPageData={(page_no) => { this.concatDailyNewsPageData(page_no) }} ca_list_data={this.state.ca_list_data} concatNewCurrentAffairPageData={(page_no) => { this.concatNewCurrentAffairPageData(page_no) }} /> : null}
                                     <ProgressList l3_insight={this.state.l3_insight} tabSwitch={(idx_tab, l3_id) => { this.tabSwitch(idx_tab, l3_id) }} />
                                     <Quizzes refreshQuizzesData={() => { this.apiCallForQuizAndTests(this.state.l2_id) }} quiz_insight={this.state.quiz_insight} lang_data={this.state.lang_data} />
@@ -542,7 +542,7 @@ export default class L2Page extends Component {
                                 <iframe ref={this.ref_test_app_iframe} src={this.state.iframe_url_test_app} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} ></iframe>
                             </Modal.Body>
                         </Modal>
-                        {this.state.iframe_url_cart_page ? <CartPage ref={this.ref_cart_page} iframe_url_cart_page={this.state.iframe_url_cart_page} refreshL2PageModal={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} /> : null}
+                        {this.state.iframe_url_cart_page ? <CartPage ref={this.ref_cart_page} iframe_url_cart_page={this.state.iframe_url_cart_page} paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} /> : null}
                     </div>
                 }
                 <Modal ref={this.ref_login_modal} show={this.state.show_modal_login} fullscreen={true}>
