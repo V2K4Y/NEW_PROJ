@@ -363,13 +363,6 @@
 													</div>
 													<a class="thumbnail">
 														<img src="{{ static_url('images/L2BundlePackage/test_series_pack.png') }}" alt="test_series_pack">
-														<div data-toggle="tooltip" title="Test Series Details">
-															<div style="cursor: pointer; font-size: small;" data-toggle="modal" data-target="#test_series_modal_product_desc">
-																<span class="info-icon">
-																	<i class="fa fa-info-circle icon-button" aria-hidden="true"></i>
-																</span>
-															</div>
-														</div>
 													</a>
 													<div class="details-container">
 														<h5 class="bundle-package-heading" style="margin: 0;" ng-class="selectedTsPack.id === 0 ? 'unselected-text' : ''">TEST SERIES</h5>
@@ -468,13 +461,6 @@
 													</div>
 													<a class="thumbnail">
 														<img ng-src="{{!book_project_url}}{{!selectedBookPack.imageUrlsJson[bookImagesOrder[0]]}}" alt="books_pack">
-														<div data-toggle="tooltip" title="Test Series Details">
-															<div style="cursor: pointer; font-size: small;" data-toggle="modal" data-target="#modal_book_desc">
-																<span class="info-icon" ng-click="loadBookImages()">
-																	<i class="fa fa-info-circle icon-button" aria-hidden="true"></i>
-																</span>
-															</div>
-														</div>
 													</a>
 													<div class="details-container">
 														<h5 class="bundle-package-heading" style="margin: 0;" ng-class="selectedBookPack.id === 0 ? 'unselected-text' : ''">
