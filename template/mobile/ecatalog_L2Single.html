@@ -343,13 +343,6 @@
 																	<a class="thumbnail mob-thumbnail">
 																		<img src="{{ static_url('images/L2BundlePackage/test_series_pack.png') }}" alt="test_series_pack"  data-toggle="modal" data-target="#test_series_modal_product_desc">
 																	</a>
-																	<div data-toggle="tooltip" title="Test Series Details">
-																		<div style="cursor: pointer; font-size: small; top: 70%; position: absolute; left: 40%;" data-toggle="modal" data-target="#test_series_modal_product_desc">
-																			<span class="more-info-validity">
-																				<i class="fa fa-info-circle icon-button" aria-hidden="true"></i>
-																			</span>
-																		</div>
-																	</div>
 																</div>
 																<div class="right-category-container">
 																	<h5 class="bundle-package-heading" ng-class="selectedTsPack.id === 0 ? 'unselected-texts' : ''" style="margin: 0;">Test Series</h5>
@@ -398,13 +391,6 @@
 																	<a class="thumbnail mob-thumbnail">
 																		<img ng-src="{{!book_project_url}}{{!selectedBookPack.imageUrlsJson[bookImagesOrder[0]]}}" alt="books_pack" data-toggle="modal" data-target="#modal_book_desc">
 																	</a>
-																	<div data-toggle="tooltip" title="Books Details">
-																		<div style="cursor: pointer; font-size: small; top: 70%; position: absolute; left: 40%;" data-toggle="modal" data-target="#modal_book_desc">
-																			<span class="more-info-validity" ng-click="loadBookImages()">
-																				<i class="fa fa-info-circle icon-button" aria-hidden="true"></i>
-																			</span>
-																		</div>
-																	</div>
 																</div>
 																<div class="right-category-container">
 																	<h5 class="bundle-package-heading" style="margin: 0;" ng-class="selectedBookPack.id === 0 ? 'unselected-texts' : ''">Books <span style="font-size: 10px;">(Hardcopy)</span></h5>
