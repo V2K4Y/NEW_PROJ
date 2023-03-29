@@ -51,7 +51,9 @@ function importAll(r) {
     return images
 }
 
-const images = importAll(require.context('../../../assets', false, /\.(png|jpe?g|svg)$/));
+const images = importAll(require.context('../../../assets', false, /\.(png|jpe?g|gif|svg)$/));
+const images2 = importAll(require.context('../desktop/desktop_book_demo/assets', false, /\.(png|jpe?g|gif|svg)$/));
+
 const IMAGE_CHANGE_GROUP = [
     images['mobile_book_demo_1.png'].default,
     images['mobile_book_demo_2.png'].default,
@@ -112,7 +114,7 @@ class GibbonBookDemo extends Component {
                     <div className="book_demo_top_content">Create Video Courses, Conduct LIVE <br /> Classes  & much more.</div>
                     <div className="row  mobile_book_demo_img_div">
                         <div className="col-12" >
-                            <img src={IMAGE_CHANGE_GROUP[(this.state.image_counter_idx) % IMAGE_CHANGE_GROUP.length]} alt='brand' loading="lazy"></img>
+                            <img className='w-100' src={IMAGE_CHANGE_GROUP[(this.state.image_counter_idx) % IMAGE_CHANGE_GROUP.length]} alt='brand' loading="lazy"></img>
                         </div>
                     </div>
                     <div className="book_demo_mob_container">
@@ -121,9 +123,9 @@ class GibbonBookDemo extends Component {
                     {/* Clicking an anchor with href="#" will move the scroll position to the top. */}
                     <a href="#on_top" className="fixed_top_arrow">Top<br /><BsArrowUp className="fixed_top_arrow_icon" /></a>
                     <div className="review_container">
-                        <img src={images['partners_img.png'].default} alt='partners_img' loading='lazy' style={{ width: '80%' }} />
+                        <img src={images2['partners_img.png'].default} alt='partners_img' loading='lazy' style={{ width: '80%' }} />
                         <div className='homepage_review'>
-                            <img className='shimmer_animation' src={images['review_img.png'].default} alt='review_img' loading='lazy' style={{ width: '43%'}} />
+                            <img src={images2['star-animation.gif'].default} alt='star_animation' loading='lazy' style={{ width: '43%'}} />
                             <span className='review_txt' style={{ fontWeight: '700', fontSize: '3.5vw', textAlign:'center', marginLeft: '2px'}}>4.8 from 2000+ Reviews</span>
                         </div>
                     </div>                   

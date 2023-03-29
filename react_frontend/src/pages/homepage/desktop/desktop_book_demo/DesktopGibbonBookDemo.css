@@ -37,6 +37,7 @@
 }
 
 .desktop_book_demo_heading_dynamic {
+    padding-top: .5%;
     color: #F0502E;
     font-size: 2.2vw;
     font-weight: 500 !important;
@@ -109,7 +110,7 @@
 
 .book_demo_desktop_container {
     align-items: center;
-    margin-bottom: 5%;
+    margin-bottom: 12%;
     margin-top: 5%;
 }
 
@@ -167,18 +168,5 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    padding-top: 3%;
 }
-
-.shimmer_animation {
-    color: red;
-    display:inline-block;
-    -webkit-mask:linear-gradient(-60deg,#000 30%,#0005,#000 70%) right/300% 100%;
-    background-repeat: no-repeat;
-    animation: shimmer 2s infinite;
-    font-size: 8px;
-    max-width:250px;
-  }
-  
-  @keyframes shimmer_animation {
-    100% {-webkit-mask-position:left}
-  }

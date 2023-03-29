@@ -51,7 +51,7 @@ function importAll(r) {
     return images
 }
 
-const images = importAll(require.context('./assets', false, /\.(png|jpe?g|svg)$/));
+const images = importAll(require.context('./assets', false, /\.(png|jpe?g|gif|svg)$/));
 
 const IMAGE_CHANGE_GROUP = [
     [images['top_banner_img1.png'].default, images['book_demo_1.png'].default],
@@ -134,7 +134,7 @@ class DesktopGibbonBookDemo extends Component {
                             <div className="desktop_review_container">
                                 <img src={images['partners_img.png'].default} alt='partners_img' loading='lazy' style={{width:'100%'}} />
                                 <div className='desktop_book_demo_review'>
-                                    <img className='shimmer_animation' src={images['review_img.png'].default} alt='review_img' loading='lazy' style={{ width: '45%' }} />
+                                    <img src={images['star-animation.gif'].default} alt='start_animation' loading='lazy' style={{ width: '45%' }} />
                                     <span style={{ fontWeight: '700', fontSize: '.9vw', marginLeft: '2px' }}>4.8 from 2000+ Reviews</span>
                                 </div>
                             </div>
