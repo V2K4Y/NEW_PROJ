@@ -225,7 +225,7 @@
 									</span>
 								</div>
 								<div class="test_exam_load_more" ng-if="(sub_data.L4.length > 10)" ng-click="show_all_data();updateCord();" ng-show="moreValue == false">
-									<a href="" id="loadMore_test">{{!vernacularStaticTextContent["more_text_block"][1]}}<span ng-bind="sub_data.L4.length - 10"></span> <span ng-bind='vernacularStaticTextContent["more_text_block"][2]'></span><span ng-if="sub_data.L4.length > 11">s</span> +</a>
+									<a href="" id="loadMore_test">{{!vernacularStaticTextContent["more_text_block"][1]}}<span style="margin-left: 0.5rem" ng-bind="sub_data.L4.length - 10"></span> <span style="margin-left: 0.5rem" ng-bind='vernacularStaticTextContent["more_text_block"][2]'></span><span ng-if="sub_data.L4.length > 11">s</span> +</a>
 								</div>
 							</div>
 						</div>
@@ -308,7 +308,7 @@
 		<div class="container">
 			<div class="row">
 				<div class="col-sm-12 col-md-12 testSunlock_quesPaper">
-					<h3 id="unlockTest" class="testSunlock_heading"><span ng-bind="clientWithCourse ? vernacularStaticTextContent['heading_text_1_courses'] : vernacularStaticTextContent['heading_text_1']"></span><span ng-bind="'on ' + max_discount() +'% Discount'" ng-if="max_discount() > 0 && host_name != 'testseries.gameacademy.in'"></span></h3>
+					<h3 id="unlockTest" class="testSunlock_heading"><span ng-bind="clientWithCourse ? vernacularStaticTextContent['heading_text_1_courses'] : vernacularStaticTextContent['heading_text_1']"></span><span style="margin-left: 0.5rem" ng-bind="'on ' + max_discount() +'% Discount'" ng-if="max_discount() > 0 && host_name != 'testseries.gameacademy.in'"></span></h3>
 					<p class="testSunlock_text" ng-bind='clientWithCourse ? vernacularStaticTextContent["heading_1_para_courses"] : vernacularStaticTextContent["heading_1_para"]'></p>
 				</div>
 			</div>
@@ -342,8 +342,8 @@
 										<h3 class="testSunlock_heading tsUn_pkgKey" ng-if="freshSinglePackageData.name == 'Mega Package'" ng-bind='vernacularStaticTextContent["block_3_headings"][0]'></h3>
 										<h3 class="testSunlock_heading tsUn_pkgKey" ng-if="freshSinglePackageData.name == 'Premium Package'" ng-bind='vernacularStaticTextContent["block_3_headings"][1]'></h3>
 										<div ng-if="freshSinglePackageData.bundle_id != bundlePackage.ts_package_bundle_id"><h3 class="testSunlock_heading tsUn_pkgKey" ng-if="freshSinglePackageData.name != 'Mega Package' && freshSinglePackageData.name != 'Premium Package'" ng-bind='vernacularStaticTextContent["block_3_headings"][2]'></h3></div>
-										<div ng-if="freshSinglePackageData.bundle_id != bundlePackage.ts_package_bundle_id"><p class="testSunlock_text"><span class="tsUn_pkgFont" ng-bind="totalTestCount+'+'"></span><span ng-bind='vernacularStaticTextContent["block_3_para_text"][0]'></span></p></div>
-										<h4 ng-if="ft_allow_package_l5_test_limit" ng-bind='vernacularStaticTextContent["block_3_para_text"][1]'><span ng-bind="totalTestCount < 10000 ? totalTestCount : 'all'"></span> <span ng-bind='vernacularStaticTextContent["block_3_para_text"][2]'></span></h4>
+										<div ng-if="freshSinglePackageData.bundle_id != bundlePackage.ts_package_bundle_id"><p class="testSunlock_text"><span class="tsUn_pkgFont" ng-bind="totalTestCount+'+'"></span><span style="margin-left: 0.5rem" ng-bind='vernacularStaticTextContent["block_3_para_text"][0]'></span></p></div>
+										<h4 ng-if="ft_allow_package_l5_test_limit" ng-bind='vernacularStaticTextContent["block_3_para_text"][1]' style="margin-right: 0.5rem"><span ng-bind="totalTestCount < 10000 ? totalTestCount : 'all'"></span> <span style="margin-left: 0.5rem" ng-bind='vernacularStaticTextContent["block_3_para_text"][2]'></span></h4>
 										<div ng-if="freshSinglePackageData.bundle_id != bundlePackage.ts_package_bundle_id" class="tsUn_ExamScroll" ng-bind-html="toTrustedHTML(freshSinglePackageData.desc)"></div>
 										<div ng-if="freshSinglePackageData.bundle_id === bundlePackage.ts_package_bundle_id">
 											<div ng-if="is_priveledged_client" class="row">
@@ -680,7 +680,7 @@
 												<input type="radio" id="normal_{{!($index+1)}}" name="radio-group-normal" ng-model="packPrice" ng-value="data[3]" ng-change="setTestNo(packPrice)">
 												<label for="normal_{{!($index+1)}}">
 													{% if r_data['id'] != 72 %}
-													<p class="tsUn_pkgHeading tsUn_pkgDays"><span class="tsUn_pkgFont" ng-bind="data[2]"></span><span ng-bind='vernacularStaticTextContent["block_3_para_text"][3]'></span></p>
+													<p class="tsUn_pkgHeading tsUn_pkgDays"><span class="tsUn_pkgFont" ng-bind="data[2]"></span><span style="margin-left: 0.5rem" ng-bind='vernacularStaticTextContent["block_3_para_text"][3]'></span></p>
 													{% end %}
 													{% if r_data.get('whitelabel_priviledge_client') %}
 													<p class="tsP_paper_price"><span class="tsP_priceless" style="width: fit-content" ng-bind="currency_symbol"></span><span class="tsP_priceless" ng-bind="data[0] | packagePrice: data[2]"></span></p>

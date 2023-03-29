@@ -542,7 +542,7 @@
 										</div>
 										<button type="submit" class="btn ts_log_btn" ng-disabled="!enableSignupButton()"><span ng-bind="vernacularStaticTextContent['sign_up']"></span><span class="rotate_icon" ng-hide="signup_ == 0"><i class="fa fa-spinner" aria-hidden="true"></i></span></button>
 									</form>
-									<span class="ts_lg_text ts_lgAccText"><span ng-bind="vernacularStaticTextContent['have_acc']"></span><a target="_self" ng-href="{{! createLogin() }}" ng-bind="vernacularStaticTextContent['login']"></a></span>
+									<span class="ts_lg_text ts_lgAccText"><span ng-bind="vernacularStaticTextContent['have_acc']" style="margin-right: 0.5rem"></span><a target="_self" ng-href="{{! createLogin() }}" ng-bind="vernacularStaticTextContent['login']"></a></span>
 								</div>
 								{% if r_data.get('ft_allow_sso') %}
 								<div class="ts_lgSepratorText logPage_seprator">
@@ -552,7 +552,7 @@
 									<div class="eduSignBtn" onclick="SSOPopup()" {% if not r_data.get('social_login_google_cl_id') and not r_data.get('social_login_fb_app_id') %} style="width:unset; text-align: center;" {% end %}>
 										<span>
 											<span class="ts_lg_eduLogo"><img src="{{ r_data['logo_favicon'] }}" class="img-responsive" alt="EduIcon"></span>
-											<span class="ts_lg_eduText"><span ng-bind="vernacularStaticTextContent['login_with']"></span>{{ r_data['name_brand'] }}</span>
+											<span class="ts_lg_eduText"><span ng-bind="vernacularStaticTextContent['login_with']" style="margin-right: 0.5rem"></span>{{ r_data['name_brand'] }}</span>
 										</span>
 									</div>
 								</div>
