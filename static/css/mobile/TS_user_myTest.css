@@ -612,6 +612,13 @@
   background-color: rgba(0, 0, 0, 0.4); 
   padding-top: 60px; 
 }   
+#exam_preP_Modal .usrMT_modal-content {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin-top: 0px;
+  transform: translate(-50%, -50%);
+}
 .usrMT_modal-content {
 background-color: #fefefe;
 margin: 110px auto 0px;
