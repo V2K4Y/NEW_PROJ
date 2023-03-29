@@ -770,7 +770,6 @@
     <script>
         getClientFeatureDataForCookie();
         getClientMetaCookie();
-        removeEmptyFooterSection();
         
         function parseJwt (token) {
             let base64Url = token.split('.')[1];
@@ -863,14 +862,14 @@
             let features_cookie_value = getCookieValueByName('client_features_status');
             if(features_cookie_value != null) {
                 let api_response_data = JSON.parse(features_cookie_value);
-                updateFeatureVisibilility(api_response_data)
+                updateFeatureVisibilility(api_response_data);
             } else {
                 let url = "/api/v1/generic_handler?action=get_website_features_status";
                 $.get(url, function(resp) {
                     if(resp.status) {
                         let api_response_data = resp.result.data;
                         setCookie('client_features_status', JSON.stringify(api_response_data), 600);
-                        updateFeatureVisibilility(api_response_data)
+                        updateFeatureVisibilility(api_response_data);
                     } else {
                         console.log(resp.msg);
                     }
@@ -899,6 +898,7 @@
                     $('#app_header, #ios_app_download').show();
                     $('#ios_app_download a').attr('href', api_response_data["ft_ios_app_created"]);
                 }
+                removeEmptyFooterSection();
             }
         }
 
