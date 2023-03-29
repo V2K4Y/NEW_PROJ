@@ -1800,8 +1800,7 @@ padding: 0 0 0 27px;
  .catg_open .m_catgName {
   width: 89%;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-x: scroll;
  }
  .catg_open .m_catgArrow {
   width: 7%;
