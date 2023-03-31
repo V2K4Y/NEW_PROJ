@@ -54,7 +54,7 @@ function DesktopCoachingEducators() {
                                             <p className="desktop_coaching_educators_card_heading2">{design_element.sub_heading}</p>
                                         </div>
                                         <div className="col-6 carousel_img_container">
-                                            <img className="d-block w-85 carousel_img" src={design_element.image} loading="lazy" alt="design_for_all_images"/>
+                                            <img className="d-block w-100 carousel_img" src={design_element.image} loading="lazy" alt="design_for_all_images"/>
                                         </div>
                                     </div>
                                 </Carousel.Item>
