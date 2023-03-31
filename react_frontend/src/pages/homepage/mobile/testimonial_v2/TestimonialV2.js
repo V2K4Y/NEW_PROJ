@@ -107,7 +107,7 @@ class TestimonialV2 extends Component {
 
     render() {
         return (
-            <div id="customers" className="row">
+            <div className="row">
                 <div className="col-12">
                     <div className="row">
                         <p className="col-12 testimonial_v2_heading">
@@ -136,8 +136,12 @@ class TestimonialV2 extends Component {
                                 {this.SCROLLER_TESTIMONIAL_V2.map((scroller_testimonial_v2, index) => {
                                     return (
                                         <Carousel.Item key={index}>
-                                            <img className="w-100 scroller_testimonial_v2_img" src={scroller_testimonial_v2.image} alt="testimonial_img" />
-                                            <p className='scroller_testimonial_v2_text'>{scroller_testimonial_v2.content}</p>
+                                            <div className='row'>
+                                                <div className='col-12 d-block ml-auto mr-auto'>
+                                                    <img className="scroller_testimonial_v2_img" src={scroller_testimonial_v2.image} alt="testimonial_img" />
+                                                    <p className='scroller_testimonial_v2_text'>{scroller_testimonial_v2.content}</p>
+                                                </div>
+                                            </div>
                                         </Carousel.Item>
                                     );
                                 })}
@@ -160,17 +164,17 @@ TestimonialV2.defaultProps = {
     image_4: "testimonials_v2_4.png",
     content_4: "I heard about Gibbon from my family relative, he was scaling his brand globally & onboarding with Gibbon was one of the best suggestions. It's so easy to use and I don't have to worry about anything else. The content is always high quality and the customer service is impeccable.",
     image_5: "testimonials_v2_5.png",
-    content_5: "Gibbon’s PLUG & PLAY solution with its multiple features like white label books, live classes, and live proctoring exams helps our business be promoted well in the online space. Our business’ profit increased by 4X.",
+    content_5: "The content they generate is always top notch, their technology is the best in the market, and their 24/7 support never leaves me hanging. I am so glad that I found Gibbon because it has made my life so much easier.",
     image_6: "testimonials_v2_6.png",
-    content_6: "It offers us all the features that are required for setting up any online educational platform, and with more than 4 million high-quality questions. Regular current affairs updates, interactive live class feature and E-library is a plus point of this.",
+    content_6: "Gibbon’s PLUG & PLAY solution with its multiple features like white label books, live classes, and live proctoring exams helps our business be promoted well in the online space. Our business’ profit increased by 4X.",
     image_7: "testimonials_v2_7.png",
-    content_7: "Gibbon’s Plug & Play solution is best in the market in terms of content, technology, and of course 24/7 support. EduGorilla is helping our business to grow online at a faster rate via their state of art features like AI & ML.",
+    content_7: "I am a business owner and Gibbon has helped me grow my business tremendously. I love how easy it is to use and the features that it offers. The white label books, live classes, and live proctoring exams are just some of the features that have helped my business to grow.",
     image_8: "testimonials_v2_8.png",
-    content_8: "It offers us all the features that are required for setting up any online educational platform, and with more than 4 million high-quality questions. Regular current affairs updates, interactive live class feature and E-library is a plus point of this.",
+    content_8: "Gibbon has been a lifesaver for my career. With the multiple features like study notes, live classes, and live proctoring exams Gibbon has helped me promote my teaching skills. I am so glad I found Gibbon offering full security & robust technology. It has increased my earnings tremendously.",
     image_9: "testimonials_v2_9.png",
-    content_9: "The content they generate is always top notch, their technology is the best in the market, and their 24/7 support never leaves me hanging. I am so glad that I found Gibbon because it has made my life so much easier.",
+    content_9: "Gibbon’s Plug & Play solution is best in the market in terms of content, technology, and of course 24/7 support. EduGorilla is helping our business to grow online at a faster rate via their state of art features like AI & ML.",
     image_10: "testimonials_v2_10.png",
-    content_10: "Gibbon has been a lifesaver for my career. With the multiple features like study notes, live classes, and live proctoring exams Gibbon has helped me promote my teaching skills. I am so glad I found Gibbon offering full security & robust technology. It has increased my earnings tremendously.",
+    content_10: "It offers us all the features that are required for setting up any online educational platform, and with more than 4 million high-quality questions. Regular current affairs updates, interactive live class feature and E-library is a plus point of this.",
     image_11: "testimonials_v2_11.png",
     content_11: "I love Gibbon. The way it seamlessly integrates with my school's attendance system is just brilliant. It also has a great, modern interface and the cost-effectiveness is just unbeatable. I have been using it for about a year now and I can't imagine ever going back to paper attendance sheets again!",
     image_12: "testimonials_v2_12.png",
