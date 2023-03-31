@@ -28,6 +28,7 @@ class FringeBenifits extends Component {
                     "Attendance Management"
                 ],
                 heading_bg_color: "#D5D7FF",
+                heading_color:"#030546",
                 img: images['fringe_1.png'].default
             },
             {
@@ -39,7 +40,8 @@ class FringeBenifits extends Component {
                     "Most Secure Video Hosting",
                     "Secure & Safe Live Streaming"
                 ],
-                heading_bg_color: "#00CB51",
+                heading_bg_color: "#D5FFE9",
+                heading_color:"#0A6537",
                 img: images['fringe_2.png'].default
             },
             {
@@ -52,6 +54,7 @@ class FringeBenifits extends Component {
                     "Upload Unlimited Content"
                 ],
                 heading_bg_color: "#FFD5D5",
+                heading_color:"#650A0A",
                 img: images['fringe_3.png'].default
             },
             {
@@ -64,6 +67,7 @@ class FringeBenifits extends Component {
                     "Promotional Discount Coupons"
                 ],
                 heading_bg_color: "#FFF8D5",
+                heading_color:"#BB570F",
                 img: images['fringe_4.png'].default
             },
             {
@@ -76,6 +80,7 @@ class FringeBenifits extends Component {
                     "Referral Programs"
                 ],
                 heading_bg_color: "#EDD5FF",
+                heading_color:"#4D0A65",
                 img: images['fringe_5.png'].default
             },
             {
@@ -87,7 +92,8 @@ class FringeBenifits extends Component {
                     "Multiple Customization",
                     "SEO Friendly Website & App"
                 ],
-                heading_bg_color: "#00B3CB",
+                heading_bg_color: "#D5F5FF",
+                heading_color:"#065263",
                 img: images['fringe_6.png'].default
             }
         ]
@@ -114,7 +120,7 @@ class FringeBenifits extends Component {
                                             <div className='row' style={{ marginLeft: 'auto', marginRight: 'auto' }}>
                                                 <div className='col-12'>
                                                     <div className='row main_heading_items'>
-                                                        <div className='col-12' style={{ backgroundColor: fringe_items.heading_bg_color, color: '#030546', borderRadius: '33px', paddingLeft: '6%', paddingTop: '2%', paddingBottom: '2%' }}>
+                                                        <div className='col-12' style={{ backgroundColor: fringe_items.heading_bg_color, color: fringe_items.heading_color, borderRadius: '33px', paddingLeft: '6%', paddingTop: '2%', paddingBottom: '2%' }}>
                                                             {fringe_items.heading}
                                                         </div>
                                                     </div>
@@ -135,7 +141,7 @@ class FringeBenifits extends Component {
                                                     }
                                                     <div className='row'>
                                                         <div className='col-12 carousel_img'>
-                                                            <img loading="lazy" src={fringe_items.img} alt="fringe_ben"/>
+                                                            <img className='w-100' loading="lazy" src={fringe_items.img} alt="fringe_ben"/>
                                                         </div>
                                                     </div>
                                                 </div>
