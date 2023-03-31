@@ -75,6 +75,13 @@ body {
     margin: 3% 13% 5% 13% !important;
 }
 
+.heading-main {
+    font-weight: 550;
+    font-size: 1.6vw;
+    color: #000000;
+    margin-top: -0.1%;
+}
+
 .heading {
     font-weight: 500;
     font-size: 1.4vw;
