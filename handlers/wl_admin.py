@@ -548,13 +548,13 @@ class ClassroomAssistEditUser(BaseHandler):
             keyword = self.get_argument('search_text')
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT ID, user_name, user_email, user_phone, access_level::INT
+                    SELECT ID, user_name, user_email, user_phone
                     FROM eg_%s_users
                     WHERE user_email = $1 OR user_phone = $1
                     ORDER BY ID;
                     ''' % self.eg_hosttable_prefix
                 db_result_user_list = await connection.fetch(q, keyword)
-            user_details = [[_['id'], _['user_name'], _['user_email'], _['user_phone'], _['access_level']] for _ in db_result_user_list ]
+            user_details = [ [_['id'], _['user_name'], _['user_email'], _['user_phone']] for _ in db_result_user_list ]
             return self.write_api_response(user_details)
 
     @userLevel5
@@ -565,14 +565,13 @@ class ClassroomAssistEditUser(BaseHandler):
             user_id = int(self.get_body_argument('user_id'))
             user_email = self.get_body_argument('user_email')
             user_phone = self.get_body_argument('user_phone')
-            access_level = self.get_body_argument('access_level', None)
-            update_type = 4  # Default email_id, phone_no and access level is updated
+            update_type = 4  # Default both email_id and phone_no is updated
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT ID, user_email, user_phone, access_level
+                    SELECT ID, user_email, user_phone
                     FROM eg_%s_users
-                    WHERE (user_email = $1 OR user_phone = $2);
+                    WHERE user_email = $1 OR user_phone = $2;
                     ''' % self.eg_hosttable_prefix
                 db_result_user_details = await connection.fetch(q, user_email, user_phone)
                 for details in db_result_user_details:
@@ -581,30 +580,17 @@ class ClassroomAssistEditUser(BaseHandler):
                             return self.write_api_response("", False, "Email is already used for another user!")
                         elif details['user_phone'] == user_phone:
                             return self.write_api_response("", False, "Phone no is already used for another user!")
-
                     else:
-                        if access_level and self.access_level >= int(access_level):
-                            return self.write_api_response("", False, "You can't change the Roles of users having level above or equal to you!")
-                        if access_level and self.access_level >= details['access_level']:
-                            return self.write_api_response("", False, "You are not authorized to edit the details of this user!")
-                        if not access_level:
-                            access_level = details['access_level']
-                        # Default: email_id, phone_no and access level all are updated
-                        if((details['user_email'] != user_email) and (details['user_phone'] != user_phone) and (details['access_level'] != access_level)):
-                            update_type = 4
-                        # Only email_id is updated
-                        elif(details['user_email'] != user_email):
-                            update_type = 1
                         # Only  Phone number is updated
-                        elif(details['user_phone'] != user_phone):
+                        if(details['user_phone'] != user_phone):
                             update_type = 2
-                        # Only  Access Level is updated
-                        elif(details['access_level'] != access_level):
-                            update_type = 5
+                        # Only email_id is updated
+                        else:
+                            update_type = 1
 
                 async with connection.transaction():
-                    q = 'UPDATE eg_%s_users SET user_email = $1, user_phone = $2, access_level = $3 WHERE ID = $4;' % self.eg_hosttable_prefix
-                    await connection.execute(q, user_email, user_phone, access_level, user_id)
+                    q = 'UPDATE eg_%s_users SET user_email = $1, user_phone = $2 WHERE ID = $3;' % self.eg_hosttable_prefix
+                    await connection.execute(q, user_email, user_phone, user_id)
                     if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
                         q = 'INSERT INTO eg_tracking_edit_user_details(user_id_updated, user_id, update_type, origin_wl_id) VALUES($1, $2, $3, $4);'
                         await connection.execute(q, user_id, self.current_user, update_type, self.eg_hosttable_prefix)
