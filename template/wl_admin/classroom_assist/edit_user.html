@@ -17,29 +17,14 @@
     <div class="col-sm-12 col-md-10">
         <div class="card">
             <div class="card-header">
-                <div class="row">
-                    <div class="col-sm-6 col-md-6">
-                        <i class="fa fa-align-justify"></i><strong class="ml-1">Edit User</strong>
-                    </div>
-                    <div class="col-sm-6 col-md-6 pl-3 d-flex d-inline justify-content-end">
-                        <p class="text-muted font-weight-bold small mr-2 mt-1"> Full documentation of access level </p>
-                        <a href="https://docs.google.com/document/u/1/d/17C9rHoGF5jUUBl0DRM-U-EFMkXnTU5BdR82lExCRl0Y" id="documentation_link">
-                            <i class="fa fa-info-circle fa-lg"></i>
-                        </a>
-                    </div>
-                </div>
+                <i class="fa fa-align-justify"></i><strong>Edit User</strong>
             </div>
-            <div class="card-body mt-2" id="search_table">
+            <div class="card-body" id="search_table">
                 <div class="form-group row justify-content-center">
                     <div class="col-md-6">
                         <div class="callout callout-info">
                             <small class="text-muted">Search By Email or Phone Number</small>
-                            <div class="input-group">
-                                <input type="text" class="form-control" name="search_txt" id="search_txt">
-                                <div class="input-group-append">
-                                    <button class="btn btn-primary" type="button" name="apply_btn" style="margin-left:-1px;" onclick="fillSearchTable();"><i class="fa fa-search"></i></button>
-                                </div>
-                            </div>
+                            <input type="text" class="form-control" name="search_txt" id="search_txt" onkeyup="studentSearch(this.value);">
                         </div>
                     </div>
                 </div>
