@@ -29,14 +29,14 @@
 }
 
 .scroller_testimonial_v2_img {
-    height: 22em !important;
+    width: 83%;
+    height: 19em !important;
     display: block !important;
     margin-left: auto;
     margin-right: auto;
     padding-left: 3%;
     padding-right: 3%;
-    padding-bottom: '0px';
-    padding-top: 13%;
+    padding-top: 12%;
 }
 
 .scroller_testimonial_v2_text {
@@ -46,7 +46,7 @@
     font-weight: 500;
     padding-left: 5%;
     padding-right: 5%;
-    padding-bottom: 13%;
+    padding-bottom: 20px;
 }
 
 .testimonial_v2_heading {
