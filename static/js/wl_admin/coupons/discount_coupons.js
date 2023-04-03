@@ -6,15 +6,20 @@ const CONST_MIN = CONST_SEC*60;
 const CONST_HOUR = CONST_MIN*60;
 const CONST_DAY = CONST_HOUR*24;
 const CONST_MONTH = CONST_DAY*30;
+let CURRENCY_SYMBOL = '₹';
 
 var MIN_PRICE_CONSTANT = null;
 
-window.onload = init();
+$('body').on('website_feature_loaded', function() {
+    init();
+});
 
 
 function init() {
     updateExistingDiscountCouponCard();
     updateNewDiscountCouponCard();
+    CURRENCY_SYMBOL = getCurrencySymbol();
+    $('#currency_box').text(CURRENCY_SYMBOL);
 }
 
 
