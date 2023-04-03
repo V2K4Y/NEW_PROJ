@@ -239,9 +239,14 @@
             if ($('#email_non_priviledge_client').length !== 0) {
                 data['email'] = $scope.verification_data;
             } else {
-                checkUsernameForNumericCases($scope.intl_tel_input);
-                data['phone'] = $scope.username;
-                data['international_no'] = $scope.international_no;
+                if ($scope.currency_symbol !== '₹') {
+                    checkUsernameForNumericCases($scope.intl_tel_input);
+                    data['phone'] = $scope.username;
+                    data['international_no'] = $scope.international_no;
+                } else {
+                    data['phone'] = $scope.verification_data;
+                    data['international_no'] = false;
+                }
             }
             let req = {method:'POST',url:'/api/v1/auth/forgotpasswordst1',data: data,headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
             $http(req).then(function (response) {
