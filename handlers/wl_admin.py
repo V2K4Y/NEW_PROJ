@@ -6890,7 +6890,7 @@ class ImportFromEduGorilla(BaseHandler):
                     q = '''
                         SELECT L1.ID, COALESCE(LL1.exam_name, L1.exam_name) AS name
                         FROM eg_exams AS L1
-                        INNER JOIN eg_%s_exam_subscription AS LL1 ON LL1.ID = L1.ID
+                        LEFT JOIN eg_%s_exam_subscription AS LL1 ON LL1.ID = L1.ID
                         WHERE parent_id=$1 AND L1.level=1
                         ORDER BY L1.popularity, L1.exam_name;
                         ''' % self.eg_hosttable_prefix
@@ -6901,7 +6901,7 @@ class ImportFromEduGorilla(BaseHandler):
                     q = '''
                         SELECT L2.ID, COALESCE(LL2.exam_name, L2.exam_name) AS name
                         FROM eg_exams AS L2
-                        INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
+                        LEFT JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                         WHERE parent_id=$1 AND L2.level=2
                         ORDER BY L2.popularity, L2.exam_name;
                         ''' % self.eg_hosttable_prefix
@@ -6912,7 +6912,7 @@ class ImportFromEduGorilla(BaseHandler):
                     q = '''
                         SELECT L3.ID, COALESCE(LL3.section_name, L3.section_name) AS name
                         FROM eg_sections AS L3
-                        INNER JOIN eg_%s_section_subscription AS LL3 ON LL3.ID = L3.ID
+                        LEFT JOIN eg_%s_section_subscription AS LL3 ON LL3.ID = L3.ID
                         WHERE L3.exam_id = $1 AND origin_wl_id = ANY($2::int[])  AND L3.level=3
                         ORDER BY L3.popularity, L3.section_name;
                         ''' % self.eg_hosttable_prefix
@@ -6923,7 +6923,7 @@ class ImportFromEduGorilla(BaseHandler):
                     q = '''
                         SELECT L4.ID, COALESCE(LL4.section_name, L4.section_name) AS name
                         FROM eg_sections AS L4
-                        INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
+                        LEFT JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
                         WHERE L4.exam_id = $1 AND origin_wl_id = ANY($2::int[])  AND L4.level=4
                         ORDER BY L4.popularity, L4.section_name;
                         ''' % self.eg_hosttable_prefix
@@ -6942,7 +6942,7 @@ class ImportFromEduGorilla(BaseHandler):
                     q = '''
                         SELECT L0.ID, COALESCE(LL0.exam_name, L0.exam_name) AS name
                         FROM eg_exams AS L0
-                        INNER JOIN eg_%s_exam_subscription AS LL0 ON LL0.ID = L0.ID
+                        LEFT JOIN eg_%s_exam_subscription AS LL0 ON LL0.ID = L0.ID
                         WHERE %s L0.level=0
                         ORDER BY L0.popularity;
                         ''' % (self.eg_hosttable_prefix, optional_q)
