@@ -705,7 +705,7 @@ def contentTeam(method):
 def userAccessByRole(method):
     @functools.wraps(method)
     def wrapper(self, *args, **kwargs):
-        allowed_access_levels_for_live_class = [0, 1, 2, 3, 4, 5, 6, 10]
+        allowed_access_levels_for_live_class = [0, 1, 2, 3, 4, 5, 6, 7, 10]
         # Check user login
         if not self.current_user:
             # If user is not logged in, redirect to login page
