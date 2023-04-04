@@ -12,6 +12,7 @@ import aiohttp
 import asyncio
 from tornado.ioloop import IOLoop
 from tornado.web import HTTPError, escape
+import subprocess
 
 from settings import (broadcastUpdate, externalServices,
                       privilegeClientL1L2L3L4Creation, replaceImage,
@@ -4628,7 +4629,8 @@ class TechTeam(BaseHandler):
 
         elif action == 'assign_gitlab_pr':
             return self.render("admin/tech_team/assign_pr_gitlab.html")
-
+        elif action == 'get_error_logs':
+            return self.render("admin/get_error_logs.html")
         else:
             return self.write_api_response("", False, "Invalid action")
 
@@ -4668,6 +4670,20 @@ class TechTeam(BaseHandler):
                     return self.write_api_response("", False, "Selected user doesn't belong to the project")
             # Revert back with positive response
             return self.write_api_response(1)
+        
+        elif action == 'get_error_logs':
+            lines_of_log = self.get_argument("lines_of_log", None)
 
+            def get_logs():
+                cmd = ['tail', '-%s' % lines_of_log, 'tornado_error.log']
+                out, err = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE).communicate()
+                return out, err
+            out, err = await IOLoop.current().run_in_executor(None, get_logs)
+            if err:
+                return self.write_api_response("", False, "Sorry. An internal error occured during log fetching process.")
+            if out and lines_of_log:
+                return self.write_api_response(out.decode('utf-8').strip())
+            else:
+                return self.write_api_response("", False, "Sorry. An internal error occured during log fetching process.")
         else:
             return self.write_api_response("", False, "Invalid action")
