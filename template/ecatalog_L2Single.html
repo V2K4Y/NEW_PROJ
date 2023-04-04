@@ -468,7 +468,7 @@
 																BOOK <span style="font-size: 10px;">(Hardcopy)</span>
 															</strong>
 														</h5>
-														<div style="font-size: 12px;">
+														<div style="font-size: 12px;" class="ellipsis-text">
 															{{!selectedBookPack.pack[1]}}
 														</div>												
 														<div data-toggle="tooltip" title="Test Series Details">
@@ -479,7 +479,7 @@
 															</div>
 														</div>
 														<label for="test_package" class="menu-label">
-															<select name="book_package" class="form-control form-select form-select-lg mb-3" ng-change="onChangeBookPack()" ng-model="selectedBookPack.id">
+															<select name="book_package" class="form-control form-select form-select-lg mb-3 ellipsis-text" ng-change="onChangeBookPack()" ng-model="selectedBookPack.id">
 																<option ng-value={{!bookPackage[0]}} ng-repeat="bookPackage in bundlePackage.books">{{!bookPackage[1]}}</option>
 															</select>
 														</label>

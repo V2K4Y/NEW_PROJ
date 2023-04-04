@@ -4744,9 +4744,6 @@ class EC_UnlockAjax(BaseHandler):
                     'ebook_course': [[_['id'], _['course_name'], _['course_logo_desktop'], _['course_logo_mobile'], _['orig_price'], _['curr_price'], _['dropbox_ebook_file_ids'], _['ebook_names'], _['ebook_free_status']] for _ in db_result_ebook_courses],
                     'live_class_course': [[_['id'], _['course_name'], _['description'], _['course_logo_desktop'], _['course_logo_mobile'], _['orig_price'], _['curr_price'], _['course_start_date'], _['course_end_date'], _['live_class_names'], _['meeting_scheduled_dates'], _['subject_ids'], _['duration_minutes']] for _ in db_result_live_class_courses]
                 }
-                for book in DS['new_multi_type_bundle']['books']:
-                    if len(book[1]) > 20:
-                        book[1] = book[1][:20] + "..."
             return self.write_api_response(DS)
         else:
             # This should never happen, that a package is non-existent.

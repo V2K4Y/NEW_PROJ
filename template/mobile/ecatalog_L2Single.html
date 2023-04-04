@@ -395,7 +395,7 @@
 																<div class="right-category-container">
 																	<h5 class="bundle-package-heading" style="margin: 0;" ng-class="selectedBookPack.id === 0 ? 'unselected-texts' : ''">Books <span style="font-size: 10px;">(Hardcopy)</span></h5>
 																	<div class="text-information">
-																		<div style="font-size: 14px;">
+																		<div style="font-size: 14px;" class="ellipsis-text">
 																			{{!selectedBookPack.pack[1]}}
 																		</div>
 																		<div data-toggle="tooltip" title="Books Details" style="font-size: 10px;">
@@ -408,7 +408,7 @@
 																		</div>
 																	</div>
 																	<label for="test_package" class="menu-label">
-																		<select name="test_package" class="form-control form-select form-select-lg mb-3" ng-change="onChangeBookPack()" ng-model="selectedBookPack.id" style="padding: 0; padding-left: 3px; color: #333333; margin-top: 5%;">
+																		<select name="test_package" class="form-control form-select form-select-lg mb-3 ellipsis-text" ng-change="onChangeBookPack()" ng-model="selectedBookPack.id" style="padding: 0; padding-left: 3px; color: #333333; margin-top: 5%;">
 																			<option ng-value={{!bookPackage[0]}} ng-repeat="bookPackage in bundlePackage.books"><strong>{{!bookPackage[1]}}</strong></option>
 																		</select>
 																	</label>

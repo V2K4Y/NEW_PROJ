@@ -2442,6 +2442,13 @@ footer {
   display: flex;
   justify-content: center;
 }
+
+.ellipsis-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 @media (min-width: 768px) and (max-width: 1500px) {
   .bundle-package-header {
     font-size:15px;
