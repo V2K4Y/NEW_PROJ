@@ -77,6 +77,20 @@ USER_ROLES = {
                 'ajaxClassroomGroups': {'get', 'post'},
                 'ClassroomAssistGroups': {'get', 'post'},
                 'ClassroomAssistUsers': {'get', 'post'}
+            },
+            'handlers.admin': {
+                'UpdateAjaxL0': {'get'},
+                'UpdateAjaxL1': {'get'},
+                'UpdateAjaxL2': {'get'}
+            }
+        }
+    },
+    8: {
+        'allowed_modules': {
+            'handlers.admin': {
+                'UpdateAjaxL0': {'get'},
+                'UpdateAjaxL1': {'get'},
+                'UpdateAjaxL2': {'get'}
             }
         }
     }
@@ -719,8 +733,6 @@ def userAccessByRole(method):
                     next_url = self.request.uri
                 url += "?" + urlencode(dict(next=next_url))
             self.redirect(url)
-        elif int(self.access_level) not in allowed_access_levels_for_live_class:
-            raise HTTPError(403, "Not admin authenticated") 
 
         # Allow only if access is granted. allowed access levels [0, 1, 2, 3, 4, 5, 6, 10] and Three paramerers are used to check the access metioned in ds USER_ROLES: "self.__module__", "self.__class__.__name__", "method.__name__"
         elif int(self.access_level) in allowed_access_levels_for_live_class or method.__name__ in USER_ROLES[self.access_level]['allowed_modules'].\

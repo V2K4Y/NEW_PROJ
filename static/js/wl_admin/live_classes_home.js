@@ -673,7 +673,7 @@ function updateExistingCoursesCard(page_id) {
             $("input[name='current_price']").attr("min", LCCO_BASE_PRICE);
             $("input[name='original_price']").attr("min", LCCO_BASE_PRICE);
             if (json_data['count'] > 0) {
-                html_existing_courses = getExistingCoursesHTML(json_data['courses_data'], json_data['max_row_per_page'], page_id);
+                html_existing_courses = getExistingCoursesHTML(json_data['courses_data'], json_data['max_row_per_page'], page_id, resp.result.user.level);
                 html_pagiation = getPaginationHTML(json_data['count'], json_data['max_row_per_page'], page_id, "updateExistingCoursesCard");
             } else {
                 html_existing_courses = `
@@ -693,6 +693,11 @@ function updateExistingCoursesCard(page_id) {
             $("#table_existing_classes").html(html);        // Add HTML to DOM
             $('[data-toggle="tooltip"]').tooltip();         // Enable the tooltip present in the HTML
             $("#card_existing_courses").fadeIn();           // Fade in the card
+            if (resp.result.user.level === 10) {
+                $("#card_create_new_live_class_course").remove();
+            } else {
+                $("#card_create_new_live_class_course").fadeIn();
+            }
         } else {
             alert(resp.msg);
         }
@@ -722,7 +727,7 @@ function resetExistingCoursesFilters() {
     updateExistingCoursesCard(1);
 }
 
-function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_page) {
+function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_page, user_access_level) {
     let html = "";
     if (dataset.length > 0) {
         $.each(dataset, function (idx, row) {
@@ -745,6 +750,10 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
             if (row[9]) {
                 html_img = `<img src="${row[9]}" name="video_thumbnail_${row[0]}" style="max-width: 9em; cursor: pointer;" onclick="playRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')" title="Click to play video" thumbnail_video_id="${row[0]}"/>`;
             }
+            let delete_live_class_button_html = user_access_level !== 10 ? `
+                <button class="btn btn-sm btn-danger mt-1" type="button" onclick="deleteSelectedLiveClassCourse(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete course">
+                            <i class="fa fa-trash"></i>
+                </button>` : '';
             html += `
 
             <tr id="tr_existing_course_id_${row[0]}">
@@ -803,9 +812,7 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                         <button class="btn btn-sm btn-success save_course_details mt-1" type="button" onclick="saveEditedCourseDetails(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Save edited course details" style="display: none;">
                             <i class="fa fa-save"></i>
                         </button>
-                        <button class="btn btn-sm btn-danger mt-1" type="button" onclick="deleteSelectedLiveClassCourse(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete course">
-                            <i class="fa fa-trash"></i>
-                        </button>
+                        ${delete_live_class_button_html}
                     </td>
                 </tr>`;
         });
@@ -1219,7 +1226,7 @@ function showAndScheduleLiveClasses(element, course_id, encoded_course_name, pag
                 subject_node.html('').prop('required', false);;
             }
             if (json_data['count'] > 0) {
-                schedule_class_html = getScheduledLiveClassesDataHTML(json_data['scheduled_live_classes_data'], page_id, course_id, subjects_data);
+                schedule_class_html = getScheduledLiveClassesDataHTML(json_data['scheduled_live_classes_data'], page_id, course_id, response.result.user.level, subjects_data);
                 let no_of_pages = Math.ceil(json_data['count'] / json_data['max_row_per_page']);
                 if (no_of_pages > 1) {                                                               // Show pagination only if number of pages is greater than 1
                     let pages_with_pagination = getPaginationArrayWithDots(page_id, no_of_pages);
@@ -1273,7 +1280,7 @@ function showAndScheduleLiveClasses(element, course_id, encoded_course_name, pag
     });
 }
 
-function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, subjects_data=null) {
+function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_access_level, subjects_data=null) {
     let html = "";
     if (dataset.length > 0) {
         $.each(dataset, function (idx, row) {
@@ -1297,9 +1304,10 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, subjects_d
                 // Control here implies that this schedule had recording option enabled
                 if (row[5]) {
                     // Control here implies that there is already a recording available for this class
+                    let delete_button_html = user_access_level !== 10 ? `&nbsp;&nbsp;<i class="fa fa-lg fa-trash-o" style="cursor: pointer; font-weight: bold; color: #ff0000" data-toggle="tooltip" data-original-title="Delete recorded video" onclick="deleteRecordedVideo($(this), ${row[0]})"></i>` : '';
                     html_btn_recording_and_delete = `
                         &nbsp;&nbsp;<i class="fa fa-lg fa-play-circle" style="cursor: pointer; font-weight: bold; color: #2196f3" data-toggle="tooltip" data-original-title="Play recorded video" onclick="playLiveClassRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')"></i>
-                        &nbsp;&nbsp;<i class="fa fa-lg fa-trash-o" style="cursor: pointer; font-weight: bold; color: #ff0000" data-toggle="tooltip" data-original-title="Delete recorded video" onclick="deleteRecordedVideo($(this), ${row[0]})"></i>`;
+                        ${delete_button_html}`;
                 } else {
                     // We will only show red dot in HTML, for classes which have not expired. Otherwise it can confuse users that a live class is going on.
                     if (row[7]) {
@@ -1326,6 +1334,10 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, subjects_d
                         <i class="fa fa-users"></i> <span>Attendees Details</span>
                     </button>`;
             }
+            let delete_scheduled_class_html = user_access_level !== 10 ? `
+                <button class="btn btn-sm btn-danger mb-1" type="button" onclick="deleteScheduledLiveClass(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete Class">
+                    <i class="fa fa-trash"></i>
+                </button>` : '';
             html += `
                 <tr>
                     <td>${idx + 1 + (page_id - 1) * 20}</td>
@@ -1344,9 +1356,7 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, subjects_d
                     <td>
                         ${html_btn_schedule_action}
                         ${html_btn_share_url}
-                        <button class="btn btn-sm btn-danger mb-1" type="button" onclick="deleteScheduledLiveClass(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete Class">
-                            <i class="fa fa-trash"></i>
-                        </button>
+                        ${delete_scheduled_class_html}
                     </td>
                 </tr>`
         });

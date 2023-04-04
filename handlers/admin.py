@@ -20,7 +20,7 @@ from settings import (broadcastUpdate, externalServices,
 
 from . import services
 from .base import (BaseHandler, adminauthenticated, privdomainauthenticated,
-                   userLevel5, userLevel6, userLevel8, userLevel7, techTeam, salesTeam, customerSupport, contentTeam, techManager)
+                   userLevel5, userLevel6, userLevel8, userLevel7, techTeam, salesTeam, customerSupport, contentTeam, techManager, userAccessByRole)
 
 
 # Function to send Password to registered Mobile Number
@@ -1717,7 +1717,7 @@ class GenericHandler(BaseHandler):
 
 
 class UpdateAjaxL0(BaseHandler):
-    @userLevel8
+    @userAccessByRole
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
@@ -1735,7 +1735,7 @@ class UpdateAjaxL0(BaseHandler):
 
 
 class UpdateAjaxL1(BaseHandler):
-    @userLevel8
+    @userAccessByRole
     async def get(self):
         L0_id = self.get_argument('L0_id')
         async with self.settings['pool'].acquire() as connection:
@@ -1754,7 +1754,7 @@ class UpdateAjaxL1(BaseHandler):
 
 
 class UpdateAjaxL2(BaseHandler):
-    @userLevel8
+    @userAccessByRole
     async def get(self):
         L1_id = self.get_argument('L1_id')
         async with self.settings['pool'].acquire() as connection:
