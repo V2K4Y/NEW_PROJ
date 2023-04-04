@@ -11,6 +11,7 @@ let TEMP_DROPBOX_UPLOAD_CONFIG = null;
 let LANGUAGE_JSON = null;
 let LCCO_BASE_PRICE = 0;
 let INTERNATIONAL_CURRENCY = false;
+let CURRENCY_SYMBOL = '₹';
 
 // Currently we have only allowed this domain selective sharing of URLs because it needs additional configuration at Web server level, which isn't automated till now.
 // Ideally this should be automated as well. With this feature we can directly open the course in Android app using the URLs.
@@ -36,13 +37,9 @@ function init() {
         // We explicitly need to make the modal width 80% for WebView
         $("#modal_existing_classes_in_selected_course .modal-lg").css("max-width", "80%");
     }
-    let features_cookie = getCookie('website_features_status');
-    if(features_cookie != null) {
-        let features_cookie_data = JSON.parse(decodeURIComponent(features_cookie));
-        if ('currency_symbol' in features_cookie_data) {
-            INTERNATIONAL_CURRENCY  = true;
-        }
-    }
+    CURRENCY_SYMBOL = getCurrencySymbol();
+    INTERNATIONAL_CURRENCY = CURRENCY_SYMBOL === '₹'? false : true;
+    $('.currency_box').text(CURRENCY_SYMBOL);
 }
 
 function showScheduleNewClassCard() {
@@ -817,8 +814,8 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                             <th>#</th>
                             <th>Name</th>
                             <th>Language</th>
-                            <th style="width: 8%;">Original Price</th>
-                            <th style="width: 8%;">Current Price</th>
+                            <th style="width: 8%;">Original Price (${CURRENCY_SYMBOL})</th>
+                            <th style="width: 8%;">Current Price (${CURRENCY_SYMBOL})</th>
                             <th>Active</th>
                             <th>Course Banner</th>
                             <th>Demo Video</th>
