@@ -10656,6 +10656,10 @@ class LiveClasses(BaseHandler):
 
         action = self.get_body_argument('action', None)
 
+        restricted_action_for_access_level_10 = ['delete_recorded_class', 'delete_scheduled_live_class', 'add_new_live_class_course', 'save_edited_live_class_course_details', 'delete_live_class_course', 'change_live_class_schedule_free_status']    # These actions are resrticted if access level is 10
+        if self.access_level == 10 and action in restricted_action_for_access_level_10:
+            raise HTTPError(403, "Not admin authenticated")
+
         if action == "get_live_class_url":
             '''
             This action can accept maximum 3 body arguments: live_class_schedule_id, course_id, lecture_name
