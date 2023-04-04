@@ -12552,6 +12552,8 @@ class VideoCoursePackages(BaseHandler):
                         'dropbox_video_file_id': dropbox_video_file_id,
                         'dropbox_video_path': dropbox_video_file_path
                     }
+                    if self.eg_hosttable_meta['fqdn'] == 'https://stgtestseries.edugorilla.com':
+                        payload['is_stg'] = True
                     await session.post(url, data=payload)
             return self.write_api_response(response_ds)
 
