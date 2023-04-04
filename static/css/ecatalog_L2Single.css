@@ -1929,3 +1929,9 @@ border-radius: 0;
 footer {
   display: none;
 }
+
+.ellipsis-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
