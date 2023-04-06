@@ -95,6 +95,7 @@ function updateCard2() {
 
 function addL5Tests(obj) {
     // this add exams button in selected exams cart
+    $(obj).prop("disabled",true);
     let html = `
         <button class="btn btn-outline-primary btn-md animated fadeIn mt-1" type="button" value="${obj.value}" ">
             <span style="vertical-align: middle;">${obj.name}</span>
@@ -365,6 +366,7 @@ function removeL5Tests(obj) {
     // Removes exams on clicking on cross button
     $(`input#btn_ids[value="${$(obj).parent().val()}"]`).remove();
     $(`.bucket-body input[value="${$(obj).parent().val()}"]`).parent().fadeIn(500);
+    $(`.bucket-body input[value="${$(obj).parent().val()}"]`).prop('disabled',false);
     $(obj).parent().remove();
     // Disable "Add Schedule" button when user removes all L5 Tests.
     if ($("input[name = btn_ids]").length == 0) {
