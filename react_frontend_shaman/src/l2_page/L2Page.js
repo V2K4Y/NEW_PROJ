@@ -10,13 +10,14 @@ import CurrentAffairs from './current_affairs/CurrentAffairs';
 import Articles from './articles/Articles';
 import BottomNavigation from './bottom_navigation/BottomNavigation';
 import AddMoreExamsScreen1 from '../add_more_exams1/AddMoreExamsScreen1'
-import { egAPICall, BASE_URL, randString, getIframeEventHandler, getInternalBroadcastChannel } from '../Constant';
+import { egAPICall, BASE_URL, randString, getIframeEventHandler, getInternalBroadcastChannel, custom_modal_styles } from '../Constant';
 import $ from 'jquery';
 import { Loader } from '../general_components/loader/Loader';
 import { MdArrowBackIosNew } from 'react-icons/md';
 import CartPage from './cart_page/cart_page';
-import VideoCourseScreen from './video_course_feature/video_course_section/VideoCourseScreen';
+import VideoCoursesScreen from './video_course_feature/video_course_section/VideoCoursesScreen';
 import VideosListScreenBase from './video_course_feature/video_list_section/VideoListScreenBase';
+import VideoParentScreenBase from './video_course_feature/video_parent_folder/VideoParentScreenBase';
 
 export default class L2Page extends Component {
     constructor(props) {
@@ -38,6 +39,7 @@ export default class L2Page extends Component {
             dn_data: [],
             app_features_data: {},
             lang_data: {},
+            video_course_api_response: {},
             // Iframe URLs
             iframe_url_test_tab: null,
             iframe_url_test_app: null,
@@ -66,7 +68,6 @@ export default class L2Page extends Component {
         this.ref_add_more_exam_page1 = createRef();
         this.ref_cart_page = createRef();
         this.ref_video_courses_screen = createRef();
-        this.ref_videos_list_screen = createRef();
         // Refs of iframes in modals in order to update their URLs and attach event listeners
         this.ref_test_page_iframe = createRef();
         this.ref_test_app_iframe = createRef();
@@ -99,7 +100,16 @@ export default class L2Page extends Component {
         });
     }
 
-    tabSwitch(idx_tab, l3_id = null) {
+    getVideoCourseData = async () => {
+        // Get data of video courses
+        let url = `/api/v2/cart/exam_package/0?vdco_id=${this.state.app_features_data.video_course_ids[0]}`;
+        let resp = await egAPICall(url, null, null);
+        this.setState({
+            video_course_api_response: resp.result.data
+        });
+    }
+
+    async tabSwitch(idx_tab, l3_id = null) {
         // Deactivcate last active tab in L2 Page
         this.ref_bottom_navigation_tabs[this.last_active_tab].current.style.display = "none";
         // Activate passed tab index in L2 Page
@@ -111,10 +121,15 @@ export default class L2Page extends Component {
         if (idx_tab === 1) {
             this.updateTestTabIframeUrl(l3_id);
         } else if (idx_tab === 2) {
-            if (this.state.app_features_data.video_course_ids.length === 1)
-                this.ref_videos_list_screen.current.load(this.state.app_features_data.video_course_ids[0]);
-            else
+            if (this.state.app_features_data.video_course_ids.length === 1) {
+                // Show loader
+                this.setState({ show_loader_l2_page_modal: true });
+                await this.getVideoCourseData();
+                this.setState({ show_loader_l2_page_modal: false });
+            } else {
+                // Open course screen if video course ids are more than 1
                 this.ref_video_courses_screen.current.load(this.state.l2_id, this.state.app_features_data.video_course_ids);
+            }
         }
     }
 
@@ -509,7 +524,7 @@ export default class L2Page extends Component {
                         <Modal ref={this.ref_l2_modal} show={this.state.show_modal_l2_page} fullscreen={true}>
                             {this.state.show_loader_l2_page_modal ? <Loader /> : null}
                             <Header l2_name={this.state.l2_name} l2_id={this.state.l2_id} toggleL2Modal={(l2_id, l2_name, preserve_state = true) => { this.toggleModal(l2_id, l2_name, preserve_state) }} toggleLoginModal={() => { this.toggleLoginModal() }} />
-                            <Modal.Body className={styles.modal_body_padding}>
+                            <Modal.Body style={custom_modal_styles.modal_body}>
                                 <div ref={this.ref_bottom_navigation_tabs[0]} className={styles.l2_padding}>
                                     <OfferBanner offer_banner_data={this.state.offer_banner_data} paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} />
                                     {this.state.app_features_data.ft_show_news_and_current_affairs === true ? <DailyNewsAndCurrentAffairs dn_data={this.state.dn_data} concatDailyNewsPageData={(page_no) => { this.concatDailyNewsPageData(page_no) }} ca_list_data={this.state.ca_list_data} concatNewCurrentAffairPageData={(page_no) => { this.concatNewCurrentAffairPageData(page_no) }} /> : null}
@@ -523,13 +538,15 @@ export default class L2Page extends Component {
                                 </div>
                                 <div ref={this.ref_bottom_navigation_tabs[2]} style={{ display: 'none' }}>
                                     {
-                                        this.state.app_features_data.video_course_ids && this.state.app_features_data.video_course_ids.length > 0
-                                        ? (
-                                            this.state.app_features_data.video_course_ids.length > 1
-                                            ? <VideoCourseScreen ref={this.ref_video_courses_screen}/>
-                                            : <VideosListScreenBase ref={this.ref_videos_list_screen}/>
+                                        this.state.app_features_data.video_course_ids && this.state.app_features_data.video_course_ids.length > 1
+                                        ? <VideoCoursesScreen ref={this.ref_video_courses_screen} />
+                                        : ( this.state.video_course_api_response.video_course_details !== undefined
+                                            ? ( this.state.video_course_api_response.folder_details !== undefined
+                                                ? <VideoParentScreenBase refreshParentResponseState={this.getVideoCourseData} video_course_api_response={this.state.video_course_api_response} />
+                                                : <VideosListScreenBase refreshParentResponseState={this.getVideoCourseData} video_course_api_response={this.state.video_course_api_response} folder_id={null} />
+                                            )
+                                            : null
                                         )
-                                        : null
                                     }
                                 </div>
                             </Modal.Body>
