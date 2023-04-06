@@ -78,3 +78,12 @@ export function getIframeEventHandler(ref_modal, ref_iframe, ev_sign, handler, h
         handler(e);
     });
 }
+
+export const custom_modal_styles = {
+    // This is a common css used at many places for the body of modal
+    modal_body : {
+        padding: '0px',
+        overflowX: 'hidden',
+        maxWidth: '100%'
+    }
+}
