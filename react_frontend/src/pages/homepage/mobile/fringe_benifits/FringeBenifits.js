@@ -2,7 +2,7 @@ import { Component } from 'react';
 import './FringeBenifits.css'
 import { BsFillArrowRightCircleFill } from "react-icons/bs";
 import Carousel from 'react-bootstrap/Carousel';
-import { AiFillCaretRight } from "react-icons/ai";
+import { BsFillCaretRightFill } from "react-icons/bs";
 import GibbonLine from '../GibbonLine';
 
 //https://codepen.io/hi-im-si/pen/ALgzqo:-refer here to know more about below code.
@@ -133,8 +133,8 @@ class FringeBenifits extends Component {
                                                         fringe_items.content.map((content_txt, index2) =>
                                                             <div className='row' key={index2}>
                                                                 <div className='col-12 fringe_benifits_points'>
-                                                                    <span className='fringe_benifits_icon' style={{ color: fringe_items.icon_color }}><AiFillCaretRight /></span>
-                                                                    {content_txt}
+                                                                    <span className='finge_icon' style={{ color: fringe_items.icon_color }}><BsFillCaretRightFill /></span>
+                                                                    <span className='fringe_benifits_text'> {content_txt}</span>
                                                                 </div>
                                                             </div>
                                                         )

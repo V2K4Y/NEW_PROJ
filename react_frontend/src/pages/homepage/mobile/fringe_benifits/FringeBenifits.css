@@ -36,17 +36,15 @@
 }
 
 .fringe_benifits_points {
-    font: Poppins;
-    font-size: 4.2vw;
     padding-bottom: 1.5vw;
     color: #000000;
-    font-weight: 400;
-    text-align: left;
+    margin-left: 5vw;
+    display: flex;
+    align-items: center;
 }
 
-.fringe_benifits_icon {
-    font-size: 5.5vw;
-    padding-left: 5%;
+.fringe_benifits_text {
+    font-size: 4.5vw;
     padding-right: 1px !important;
 }
 
@@ -90,4 +88,8 @@
     color: #F0512C;
     font-size: 14vw;
     font-weight: 500;
+}
+
+.finge_icon {
+    font-size: 5vw !important;
 }
