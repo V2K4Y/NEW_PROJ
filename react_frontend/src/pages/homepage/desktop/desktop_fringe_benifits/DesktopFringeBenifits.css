@@ -87,7 +87,7 @@
 }
 
 .desktop_fringe_sub_heading_items {
-    font-size: 1.7vw;
+    font-size: 1.5vw;
     font-weight: 500;
     margin-top: 7%;
     margin-bottom: 7%;
@@ -95,13 +95,18 @@
 }
 
 .desktop_fringe_benifits_points {
-    font-size: 1.3vw;
     color: #000000;
-    font-weight: 400;
-    text-align: left;
+    display: flex;
+    align-items: center;
 }
 
-.desktop_fringe_benifits_icon {
-    font-size: 1.8vw;
+.desktop_fringe_benifits_text {
+    font-size: 1.45vw;
     padding-right: 1px !important;
+    font-weight: 400;
+}
+
+.fringe_icon_desktop {
+    font-size: 1.7vw !important;
+    padding-right: 1vw !important;
 }
