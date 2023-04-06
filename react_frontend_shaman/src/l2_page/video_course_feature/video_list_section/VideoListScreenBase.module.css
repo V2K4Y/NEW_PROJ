@@ -30,7 +30,7 @@
     height: 17vw;
 }
 
-.video_play_pause_img, .video_thumbnail_loader {
+.video_play_pause_img, .video_thumbnail_loader, .reload_video_img {
     position: absolute;
     top: 50%;
     left: 50%;
