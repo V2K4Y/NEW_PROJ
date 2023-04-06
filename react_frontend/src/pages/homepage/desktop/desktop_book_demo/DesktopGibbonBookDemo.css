@@ -53,6 +53,7 @@
     position: relative;
     margin-left: 10px;
     margin-bottom: 10% !important;
+    z-index: 3;
 }
 
 .desktop_book_demo_underline:before {
@@ -62,7 +63,8 @@
     top: 70%;
     width: 100.9%;
     right: 0;
-    opacity: .7;
+    opacity: .8;
+    z-index: -10;
     border-top: 0.4vw solid #FF8E74;
     border-radius: 30px;
     -webkit-transform: rotate(-1.2deg);
