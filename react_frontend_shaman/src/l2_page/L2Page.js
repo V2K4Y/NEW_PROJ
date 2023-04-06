@@ -10,7 +10,7 @@ import CurrentAffairs from './current_affairs/CurrentAffairs';
 import Articles from './articles/Articles';
 import BottomNavigation from './bottom_navigation/BottomNavigation';
 import AddMoreExamsScreen1 from '../add_more_exams1/AddMoreExamsScreen1'
-import { egAPICall, BASE_URL, randString, getIframeEventHandler, getInternalBroadcastChannel, custom_modal_styles } from '../Constant';
+import { egAPICall, BASE_URL, randString, getIframeEventHandler, getInternalBroadcastChannel, custom_modal_styles, setCookie, getCookie } from '../Constant';
 import $ from 'jquery';
 import { Loader } from '../general_components/loader/Loader';
 import { MdArrowBackIosNew } from 'react-icons/md';
@@ -434,8 +434,7 @@ export default class L2Page extends Component {
         }, () => {
             if (this.state.show_modal_l2_page) {
                 // Set the cookie with the passed data so that in subsequent opening state can be maintained and encoding l2_id and l2_name.
-                // Also we are setting an expiry date of cookie to be 1 year, because without expiry, the cookie becomes a session cookie.
-                document.cookie = `${this.eg_coi_cookie_name}=${btoa(JSON.stringify([l2_id, l2_name]))}; expires=${new Date(new Date().getTime() + 1000 * 60 * 60 * 24 * 365).toGMTString()}`;
+                setCookie(this.eg_coi_cookie_name, btoa(JSON.stringify([l2_id, l2_name])));
                 this.setState({ is_eg_coi_set: true }, () => {
                     // Enabling loader
                     this.setState({ show_loader_l2_page_modal: true });
@@ -490,10 +489,6 @@ export default class L2Page extends Component {
     }
 
     getCOISavedInCookie() {
-        function getCookie(key) {
-            let key_value = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
-            return key_value ? key_value[2].replace(/"/g, '') : null;
-        }
         let eg_coi_selection_data = getCookie(this.eg_coi_cookie_name);
         if (eg_coi_selection_data !== null) {
             eg_coi_selection_data = JSON.parse(atob(eg_coi_selection_data));

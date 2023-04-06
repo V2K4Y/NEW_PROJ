@@ -145,12 +145,14 @@
     }
 
     function closePlayer() {
+        const player_time = getVideoPlayTimeForLaterResume();
         // Destroy player instance when the close button is clicked.
         player.destroy();
         // This function is called only for Android and iPhone. Hence when its not iPhone we assume that it will be for Android only.
         if (cookie_for_iPhone !== null) {
             let msg_parent = {
                 'if_action': 'close_video_player',
+                'if_data': player_time
             }
             parent.postMessage(msg_parent, "*");
         } else {
