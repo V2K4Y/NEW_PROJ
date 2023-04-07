@@ -1332,7 +1332,7 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_acces
                     </button>`;
             }
             let delete_scheduled_class_html = user_access_level !== 10 ? `
-                <button class="btn btn-sm btn-danger mb-1" type="button" onclick="deleteScheduledLiveClass(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete Class">
+                <button class="btn btn-sm btn-danger m-1" type="button" onclick="deleteScheduledLiveClass(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete Class">
                     <i class="fa fa-trash"></i>
                 </button>` : '';
             html += `
