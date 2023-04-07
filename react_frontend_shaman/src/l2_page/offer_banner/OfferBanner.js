@@ -56,10 +56,10 @@ export class OfferBanner extends Component {
                         {this.props.offer_banner_data.map((data, idx_banner) => {
                             return (
                                 <Carousel.Item className={styles.offer_banner_img_container} key={`offer_img${idx_banner}`}>
-                                    <div style={{ display: data[1] === 1 ? 'block' : 'none' }} onClick={() => { this.openBrandingOfferUrl(`${JSON.parse(data[0]).target_url}`) }}>
+                                    <div style={{ display: data[1] === 1 ? 'block' : 'none', textAlign: 'center' }} onClick={() => { this.openBrandingOfferUrl(`${JSON.parse(data[0]).target_url}`) }}>
                                         <img src={`${BASE_URL}${JSON.parse(data[0]).image_urls[1]}`} className={styles.offer_banner_img} alt="offer img" />
                                     </div>
-                                    <div style={{ display: data[1] === 2 ? 'block' : 'none' }} onClick={() => { this.generateOfferUrlAndOpenModal(data[2], data[3], data[4], JSON.parse(data[0]).coupon_code) }}>
+                                    <div style={{ display: data[1] === 2 ? 'block' : 'none', textAlign: 'center' }} onClick={() => { this.generateOfferUrlAndOpenModal(data[2], data[3], data[4], JSON.parse(data[0]).coupon_code) }}>
                                         <img src={`${BASE_URL}${JSON.parse(data[0]).image_urls[1]}`} className={styles.offer_banner_img} alt="offer img" />
                                     </div>
                                 </Carousel.Item>

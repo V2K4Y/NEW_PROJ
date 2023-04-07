@@ -100,7 +100,7 @@ export default class L2Page extends Component {
         });
     }
 
-    getVideoCourseData = async () => {
+    updateVideoCourseDataInState = async () => {
         // Get data of video courses
         let url = `/api/v2/cart/exam_package/0?vdco_id=${this.state.app_features_data.video_course_ids[0]}`;
         let resp = await egAPICall(url, null, null);
@@ -124,7 +124,7 @@ export default class L2Page extends Component {
             if (this.state.app_features_data.video_course_ids.length === 1) {
                 // Show loader
                 this.setState({ show_loader_l2_page_modal: true });
-                await this.getVideoCourseData();
+                await this.updateVideoCourseDataInState();
                 this.setState({ show_loader_l2_page_modal: false });
             } else {
                 // Open course screen if video course ids are more than 1
@@ -537,8 +537,8 @@ export default class L2Page extends Component {
                                         ? <VideoCoursesScreen ref={this.ref_video_courses_screen} />
                                         : ( this.state.video_course_api_response.video_course_details !== undefined
                                             ? ( this.state.video_course_api_response.folder_details !== undefined
-                                                ? <VideoParentScreenBase refreshParentResponseState={this.getVideoCourseData} video_course_api_response={this.state.video_course_api_response} />
-                                                : <VideosListScreenBase refreshParentResponseState={this.getVideoCourseData} video_course_api_response={this.state.video_course_api_response} folder_id={null} />
+                                                ? <VideoParentScreenBase refreshParentResponseState={this.updateVideoCourseDataInState} video_course_api_response={this.state.video_course_api_response} />
+                                                : <VideosListScreenBase refreshParentResponseState={this.updateVideoCourseDataInState} video_course_api_response={this.state.video_course_api_response} folder_id={null} />
                                             )
                                             : null
                                         )

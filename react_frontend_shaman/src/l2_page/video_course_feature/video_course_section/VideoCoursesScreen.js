@@ -45,7 +45,7 @@ export default class VideoCoursesScreen extends Component {
         });
     }
 
-    getVideoCourseData = async () => {
+    updateVideoCourseDataInState = async () => {
         // Get data of video courses
         let url = `/api/v2/cart/exam_package/0?vdco_id=${this.video_course_id}`;
         let resp = await egAPICall(url, null, null);
@@ -71,7 +71,7 @@ export default class VideoCoursesScreen extends Component {
         }
         this.video_course_id = video_course_id;
         this.setState({ api_call_data_loading: true });
-        await this.getVideoCourseData();
+        await this.updateVideoCourseDataInState();
         this.setState({
             show_next_modal: true
         });
@@ -124,8 +124,8 @@ export default class VideoCoursesScreen extends Component {
                         </Modal.Header>
                         <Modal.Body style={custom_modal_styles.modal_body}>
                             {(this.state.video_course_api_response.folder_details !== undefined)
-                                ? <VideoParentScreenBase refreshParentResponseState={this.getVideoCourseData} video_course_api_response={this.state.video_course_api_response} />
-                                : <VideosListScreenBase refreshParentResponseState={this.getVideoCourseData} video_course_api_response={this.state.video_course_api_response} folder_id={null} />
+                                ? <VideoParentScreenBase refreshParentResponseState={this.updateVideoCourseDataInState} video_course_api_response={this.state.video_course_api_response} />
+                                : <VideosListScreenBase refreshParentResponseState={this.updateVideoCourseDataInState} video_course_api_response={this.state.video_course_api_response} folder_id={null} />
                             }
                         </Modal.Body>
                     </Modal>
