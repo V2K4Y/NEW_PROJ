@@ -10,8 +10,8 @@ export default function VideoCourseBanner(props) {
                     {props.video_banner_data.map((data, idx_banner) => {
                         return (
                             <Carousel.Item key={`offer_img${idx_banner}`} onClick={() => props.videoBannerClickHandler(data[0])}>
-                                <div style={{ display: data[2] ? 'block' : 'none' }} >
-                                    <img src={`${BASE_URL}${data[2]}`} style={{ width: '100%', marginBottom: '4%', height: '27vh' }} alt="video banner img" />
+                                <div style={{ display: data[2] ? 'block' : 'none', textAlign: 'center' }} >
+                                    <img src={`${BASE_URL}${data[2]}`} style={{ marginBottom: '4%', height: '27vh' }} alt="video banner img" />
                                 </div>
                             </Carousel.Item>
                         );
