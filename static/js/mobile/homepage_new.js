@@ -120,7 +120,19 @@
                         controls: true,
                         auto:true,
                         speed:1000,
-                        pauseOnHover:true
+                        pauseOnHover:true,
+                        onSliderLoad: function (el) {
+                            let testimonial_max_height = 0;
+                            let item_div = document.getElementsByClassName('li_item_mobile');
+                            angular.forEach(item_div, function (node) {
+                                if (node.offsetHeight > testimonial_max_height) {
+                                    testimonial_max_height = node.offsetHeight;
+                                }
+                            });
+                            angular.forEach(item_div, function (node) {
+                                $('.li_item_mobile').css('height', testimonial_max_height + 'px');
+                            });
+                        }
                     });
         
                     // EduG TS features slider
