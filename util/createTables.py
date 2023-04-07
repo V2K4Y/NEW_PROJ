@@ -863,7 +863,7 @@ Columns details:
         This holds the status of class. whether it is free of not. Currently only 2 classes are allowed to mark free in per course.
 
     • multi_quality_data
-        Stores the data of multiple qualies of the original uploaded video. It stores the data in array of arrays.
+        This column is used to store video data in multiple qualities for an original uploaded video. It stores this data into an array of arrays.
         Sample DS:-
             [
                 [
@@ -1532,7 +1532,7 @@ Column details:
                                         ],
                                     ]
     • active                  : Stores the boolean value to show or hide the video from course. By default it is active.
-    • multi_quality_data      : Stores the data of multiple qualies of the original uploaded video. It stores the data in array of arrays.
+    • multi_quality_data      : This column is used to store video data in multiple qualities for an original uploaded video. It stores this data into an array of arrays.
                                 Sample DS:-
                                     [
                                         [
