@@ -432,11 +432,12 @@
                                 </p>
                                 <div class="info col-xs-12 col-sm-2 col-md-2" style="display: flex; justify-content: start; padding-left: 0px;">
                                     <div class="mr-1" style="margin-right: 10px;">
-                                        <ul class="sub_menu">
-                                            <li><a target="_blank" itemprop="url"
-                                                    href="https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&amp;hl=en"><img
-                                                        data-src="{{ static_url('images/google_play.png') }}" style="width: 120px;"
-                                                        alt="EduGorilla TestSeries" class="GoogleApp_link lozad" data-was-processed="true"></a></li>
+                                        <ul class="sub_menu" id="android_app_download" style="display:none;">
+                                            <li>
+                                                <a target="_blank" itemprop="url" href="#">
+                                                    <img data-src="{{ static_url('images/google_play.png') }}" style="width: 120px;" alt="EduGorilla TestSeries" class="GoogleApp_link lozad" data-was-processed="true" />
+                                                </a>
+                                            </li>
                                         </ul>
                                     </div>
                                     <div class="ml-1" style="margin-right: 10px;">
