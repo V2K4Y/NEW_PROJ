@@ -417,7 +417,7 @@
     <footer>
         {% block footer %}
         <div class="school_footer" style="font-family: 'Poppins';">
-            <div id="footer_div" style="background-color: #282828;">
+            <div id="footer_div" style="background-color: #111111;">
                 <div class="container">
                     <div class="row menu_row">
                         <div class="col-xs-12 col-sm-12 col-md-3">
@@ -429,24 +429,40 @@
                                     {% else %}
                                     <a target="_self" href="mailto:{{ r_data['contact_email'] }}">{{ r_data['contact_email'] }}</a>
                                     {% end %}
-                                     <br><br><br><br><b class="lang" id="footer_follow_us_tag" key="follow">Follow Us On</b><br> 
                                 </p>
+                                <div class="info col-xs-12 col-sm-2 col-md-2" style="display: flex; justify-content: start; padding-left: 0px;">
+                                    <div class="mr-1" style="margin-right: 10px;">
+                                        <ul class="sub_menu">
+                                            <li><a target="_blank" itemprop="url"
+                                                    href="https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&amp;hl=en"><img
+                                                        data-src="{{ static_url('images/google_play.png') }}" style="width: 120px;"
+                                                        alt="EduGorilla TestSeries" class="GoogleApp_link lozad" data-was-processed="true"></a></li>
+                                        </ul>
+                                    </div>
+                                    <div class="ml-1" style="margin-right: 10px;">
+                                        <ul class="sub_menu" id="ios_app_download" style="display:none;">
+                                            <li><a target="_blank" itemprop="url" href="#"><img data-src="{{ static_url('images/ios_icon_image.png') }}"
+                                                        style="width: 120px;" class="lozad" alt="App Store" data-was-processed="true"></a></li>
+                                        </ul>
+                                    </div>
+                                </div>
                                 <div class="eg-footer-social" id="footer_follow_us_section">
-                                    <ul class="social_link" style="height:38px; width:38px; display: flex;">
+                                    <b class="lang" id="footer_follow_us_tag" key="follow">Follow Us On</b><br> 
+                                    <ul class="social_link" style="display: flex;">
                                         {% if r_data['url_facebook'] %}
-                                        &ensp;<li><a itemprop="sameAs" class="facebook_hover" href="{{ r_data['url_facebook'] }}" target="_blank"><img src="{{ static_url('images/Social_media_icons/FB.png') }}" alt="facebook"></a></li>
+                                        <li><a itemprop="sameAs" href="{{ r_data['url_facebook'] }}" target="_blank"><img class="social_img" src="{{ static_url('images/Social_media_icons/FB.png') }}" alt="facebook"></a></li>
                                         {% end %}
                                         {% if r_data['url_twitter'] %}
-                                        <li><a itemprop="sameAs" class="twitter_hover" href="{{ r_data['url_twitter'] }}" target="_blank"><img src="{{ static_url('images/Social_media_icons/twitter.png') }}" alt="twitter"></a></li>
+                                        <li><a itemprop="sameAs" href="{{ r_data['url_twitter'] }}" target="_blank"><img class="social_img" src="{{ static_url('images/Social_media_icons/twitter.png') }}" alt="twitter"></a></li>
                                         {% end %}
                                         {% if r_data['url_youtube'] %}
-                                        <li><a itemprop="sameAs" class="youtube_hover" href="{{ r_data['url_youtube'] }}" target="_blank"><img src="{{ static_url('images/Social_media_icons/youtube.png') }}" alt="youtube"></a></li>
+                                        <li><a itemprop="sameAs" href="{{ r_data['url_youtube'] }}" target="_blank"><img class="social_img" src="{{ static_url('images/Social_media_icons/youtube.png') }}" alt="youtube"></a></li>
                                         {% end %}
                                         {% if r_data['url_linkedin'] %}
-                                        <li><a itemprop="sameAs" class="linkedin_hover" href="{{ r_data['url_linkedin'] }}" target="_blank"><img src="{{ static_url('images/Social_media_icons/linkdin.png') }}" alt="linkdin"></a></li>
+                                        <li><a itemprop="sameAs" href="{{ r_data['url_linkedin'] }}" target="_blank"><img class="social_img" src="{{ static_url('images/Social_media_icons/linkdin.png') }}" alt="linkdin"></a></li>
                                         {% end %}
                                         {% if r_data['url_instagram'] %}
-                                        <li><a itemprop="sameAs" class="instagram_hover" href="{{ r_data['url_instagram'] }}" target="_blank"><img src="{{ static_url('images/Social_media_icons/instagram.png') }}" alt="instagram"></a></li>
+                                        <li><a itemprop="sameAs" href="{{ r_data['url_instagram'] }}" target="_blank"><img class="social_img" src="{{ static_url('images/Social_media_icons/instagram.png') }}" alt="instagram"></a></li>
                                         {% end %}
                                     </ul>
                                 </div>
@@ -491,14 +507,15 @@
                                 <li><a target="_blank" itemprop="url" href="https://gibbon.edugorilla.com/?src=testseries" class="lang" key="onlineseries">Start Your Online Educational Academy</a></li>
                                 <li><a target="_blank" itemprop="url" href="https://publication.edugorilla.com/?src=testseries" class="lang" key="edugorilla_publication">EduGorilla Publication</a></li>
                             </ul>
-                        </div>
-                        <div class="col-xs-12 col-sm-2 col-md-2 pr-2">          
-                            <p class="footer_heading" style="padding-top: 10px; margin-bottom: 17px;"><b class="lang" key="download">DOWNLOAD OUR APP</b></p>
+                            <p class="footer_heading_language lang" key="changelanguage" style="padding-top: 10px; margin-bottom: 17px;">Change Language</p>
                             <ul class="sub_menu">
-                                <li><a target="_blank" itemprop="url" href="https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&amp;hl=en"><img data-src="{{ static_url('images/google_play.png') }}" alt="EduGorilla TestSeries" class="GoogleApp_link lozad" data-was-processed="true"></a></li>
-                            </ul>
-                            <ul class="sub_menu" id="ios_app_download" style="display:none;">
-                                <li><a target="_blank" itemprop="url"  href="#"><img data-src="{{ static_url('images/ios_icon_image.png') }}"  class="lozad" alt="App Store" data-was-processed="true"></a></li>
+                                <li style="width: 159px; background: #FFFF; border-radius: 4px;">
+                                    <select name="langSwitcher" id="langSwitcher" onchange="changeLang()">
+                                        <option value="1" selected>English</option>
+                                        <option value="2">हिंदी</option>
+                                        <option value="14">Español</option>
+                                    </select>
+                                </li>
                             </ul>
                         </div>
                         {% else %}
@@ -533,20 +550,10 @@
                             <ul class="sub_menu" id="advertise" style="display:none;">
                                 <li><a target="_blank" itemprop="url" href="#" id="footer_article_heading_advertise">Advertise with us</a></li>
                             </ul>
-                            <p class="footer_heading" id="app_header" style="padding-top: 10px; margin-bottom: 17px; display:none;"><b class="lang" key="download">DOWNLOAD OUR APP</b></p>
-                            <ul class="sub_menu download_app" id="android_app_download" style="display:none;">
-                                <li><br><a target="_blank" itemprop="url" href="#"><img data-src="{{ static_url('images/google_play.png') }}"  class="GoogleApp_link lozad" alt="Google Play" data-was-processed="true"></a></li>
-                            </ul>
-                            <ul class="sub_menu download_app" id="ios_app_download" style="display:none;">
-                                <li><a target="_blank" itemprop="url"  href="#"><img data-src="{{ static_url('images/ios_icon_image.png') }}"  class="lozad" alt="App Store" data-was-processed="true"></a></li>
-                            </ul>
-                        </div>
-                        {% end %}
-                        <div class="col-xs-12 col-sm-2 col-md-2 pr-2">
-                            <p class="footer_heading" style="padding-top: 10px; margin-bottom: 17px;"><b class="lang" key="changelanguage">Change Language</b></p>
+                            <p class="footer_heading_language lang" key="changelanguage" style="padding-top: 10px; margin-bottom: 17px; ">Change Language</p>
                             <ul class="sub_menu">
-                                <li>
-                                    <select name="langSwitcher" id="langSwitcher" onchange="changeLang()" class="form-control" style="display:none; height: 40px;">
+                                <li style="width: 159px; background: #FFFF; border-radius: 4px;">
+                                    <select name="langSwitcher" id="langSwitcher" onchange="changeLang()" class="form-control" style="display:none;">
                                         <option value="1" selected>English</option>
                                         <option value="2">हिंदी</option>
                                         <option value="14">Español</option>
@@ -554,17 +561,17 @@
                                 </li>
                             </ul>
                         </div>
+                        {% end %}
                     </div>
                 </div>
             </div>
-          
             <div class="container">
                 <div class="row copyright_row">
-                    <div class="col-xs-12 col-sm-6 col-md-4 col-lg-4 eg_copyright_text" style="margin-top:25px;">
+                    <div class="col-xs-12 col-sm-6 col-md-4 col-lg-4 eg_copyright_text" style="margin-top:25px; font-family: Roboto !important;">
                         {% if r_data.get('whitelabel_priviledge_client') %}
-                        <p style="color:#ffff;">Copyright © <span class="p_year"></span> EduGorilla Community Pvt. Ltd.</p>
+                        <p style="color:#ffff;font-size: 1rem;">Copyright © <span class="p_year"></span> EduGorilla Community Pvt. Ltd.</p>
                         {% else %}
-                        <p style="color:#ffff;">Copyright © <span class="p_year"></span> {{ r_data['name_registered'] }}</p>
+                        <p style="color:#ffff;font-size: 1rem;">Copyright © <span class="p_year"></span> {{ r_data['name_registered'] }}</p>
                         {% end %}
                     </div>
                     <div class="col-xs-12 col-sm-6 col-md-8 col-lg-8 eg_copyright_link" style="margin-top:25px;">
@@ -598,7 +605,8 @@
                     </div>
                     {% if r_data['show_poweredby'] %}
                     <div class="col-xs-12 col-sm-12 col-md-12">
-                        <a href="#" style="float:right"><img class="tst_powered lozad" data-src="{{ static_url('images/pbe.png') }}" alt="Edugorilla" /></a>
+                        <a href="#" style="float:right"><img class="tst_powered lozad" data-src="{{ static_url('images/pbe.png') }}"
+                                alt="Edugorilla" /></a>
                     </div>
                     {% end %}
                 </div>
