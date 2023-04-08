@@ -124,9 +124,11 @@ class ImportFromDoc(BaseHandler):
                     temp_dict['test_url'] = "/testapp/%s?render=test_mode" %(record['l5_id'])
                 all_imports.append(temp_dict)
 
+            que_length = len(os.listdir('./static/task_queue/pluggable_import/queue'))
             response = {
                 "all_imports": all_imports,
-                "upload_max_file_size": float(os.getenv("UPLOAD_MAX_FILE_SIZE"))
+                "upload_max_file_size": float(os.getenv("UPLOAD_MAX_FILE_SIZE")),
+                "que_length" : que_length
             }
             return self.write_api_response(response)
 
