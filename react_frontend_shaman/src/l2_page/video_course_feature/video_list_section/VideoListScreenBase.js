@@ -142,7 +142,7 @@ export default class VideosListScreenBase extends Component {
                 }
                 <div>
                     <div className='row'>
-                        <div className='col-12' style={{ textAlign: 'center' }}>
+                        <div className='col-12'>
                             <img src={`${BASE_URL}${this.props.video_course_api_response.video_course_details[3]}`} className={styles.video_list_banner} alt="course banner" />
                             <div className={styles.video_module_info}>
                                 <h6 style={{ fontWeight: '520', fontSize: '0.85em' }}>Module Completed</h6>
