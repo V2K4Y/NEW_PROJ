@@ -12948,7 +12948,7 @@ class VideoCoursePackages(BaseHandler):
                         q = '''
                             DELETE FROM eg_video_courses_dropbox_videos
                             WHERE ID = ANY($1::INT[])
-                            RETURNING dropbox_video_path, dropbox_video_thumbnail_path, linked_live_class_schedule_id;
+                            RETURNING dropbox_video_path, dropbox_video_thumbnail_path, linked_live_class_schedule_id, multi_quality_data;
                             '''
                         db_result_array_dropbox_video_id_files_info = await connection.fetch(q, delete_video_ids_from_dropbox)
 
@@ -12986,6 +12986,11 @@ class VideoCoursePackages(BaseHandler):
                     for db_row in db_result_array_dropbox_video_id_files_info:
                         dropbox_files_to_delete.add(dropbox_path_config["dropbox_base_path_live_folder"] + db_row['dropbox_video_path'])
                         dropbox_files_to_delete.add(dropbox_path_config["dropbox_base_path_live_folder"] + db_row['dropbox_video_thumbnail_path'])
+                        if db_row['multi_quality_data'] is not None:
+                            # Delete multiple quality videos from dropbox as well if available
+                            multi_quality_data = escape.json_decode(db_row["multi_quality_data"])
+                            for video_data in multi_quality_data:
+                                dropbox_files_to_delete.add(dropbox_path_config["dropbox_base_path_live_folder"] + video_data[2])
 
                     # Delete video files and thumbnails from dropbox
                     async with aiohttp.ClientSession() as session:
@@ -13004,7 +13009,7 @@ class VideoCoursePackages(BaseHandler):
                         resp = await session.post(url, json=data, headers=req_headers)
                         resp_json = await resp.json()
                         if "error" in resp_json:
-                            raise Exception("Unknown delete error error")
+                            raise Exception("Unknown delete error")
 
                 # Again course image should only be deleted when its the case of course deletion that gets decided by "no_course_deletion_only_selected_video_id_to_delete"
                 if no_course_deletion_only_selected_video_id_to_delete is None:
