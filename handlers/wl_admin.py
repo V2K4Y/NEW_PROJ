@@ -6545,7 +6545,7 @@ class HomePage(BaseHandler):
                     response_ds['total_books_count'] = db_result_pi_and_books_count['total_books_count']
                     response_ds['total_pi_count'] = db_result_pi_and_books_count['total_pi_count']
 
-                optional_q, optional_course_count_key = "", []
+                optional_q, optional_course_count_key, courses_count= "", [], dict()
                 if allowed_courses['ft_allow_e_library']:
                     optional_course_count_key.append("COUNT(DISTINCT(EBC.ID)) AS total_ebook_courses")
                     optional_q += "\nLEFT JOIN eg_ebook_courses AS EBC ON EBC.l2_id = L2.ID AND EBC.origin_wl_id = $1 AND EBC.active = TRUE"
@@ -6556,15 +6556,17 @@ class HomePage(BaseHandler):
                     optional_course_count_key.append("COUNT(DISTINCT(LCC.ID)) AS total_live_class_courses")
                     optional_q += "\nLEFT JOIN eg_live_class_courses AS LCC ON LCC.l2_id = L2.ID AND LCC.origin_wl_id = $1 AND LCC.active = TRUE"
                 optional_course_count_key = ", ".join(optional_course_count_key)
-                q = '''
-                    SELECT %s
-                    FROM eg_exams AS L2
-                    INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID %s;
-                    ''' % (optional_course_count_key, self.eg_hosttable_prefix, optional_q)
-                db_result_courses_count = await connection.fetchrow(q, self.eg_hosttable_prefix)
-                response_ds['ebook_courses_count'] = db_result_courses_count['total_ebook_courses'] if allowed_courses['ft_allow_e_library'] else None
-                response_ds['live_class_courses_count'] = db_result_courses_count['total_live_class_courses'] if allowed_courses['ft_allow_live_classes'] else None
-                response_ds['video_courses_count'] = db_result_courses_count['total_video_courses'] if allowed_courses['ft_allow_video_course'] else None
+                if optional_course_count_key:
+                    q = '''
+                        SELECT %s
+                        FROM eg_exams AS L2
+                        INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID %s;
+                        ''' % (optional_course_count_key, self.eg_hosttable_prefix, optional_q)
+                    db_result_courses_count = await connection.fetchrow(q, self.eg_hosttable_prefix)
+                    courses_count = dict(db_result_courses_count)
+                response_ds['ebook_courses_count'] = courses_count.get('total_ebook_courses')
+                response_ds['live_class_courses_count'] = courses_count.get('total_live_class_courses')
+                response_ds['video_courses_count'] = courses_count.get('total_video_courses')
                 # extract data for payment_distribution
                 if payment_graph_type == 'transaction' or action in ['all', 'payment_vs_signup_graph']:
                     q = '''
