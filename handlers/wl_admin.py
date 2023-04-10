@@ -123,8 +123,7 @@ class ImportFromDoc(BaseHandler):
                 if record['l5_id'] is not None:
                     temp_dict['test_url'] = "/testapp/%s?render=test_mode" %(record['l5_id'])
                 all_imports.append(temp_dict)
-
-            que_length = len(os.listdir('./static/task_queue/pluggable_import/queue'))
+ 
             response = {
                 "all_imports": all_imports,
                 "upload_max_file_size": float(os.getenv("UPLOAD_MAX_FILE_SIZE")),
@@ -163,6 +162,13 @@ class ImportFromDoc(BaseHandler):
                     await connection.execute(q, L5_id, import_id)
             self.write_api_response(1)
         elif action == "submit_docx_or_csv_to_import":
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT COUNT(1) FROM eg_all_imports WHERE import_status = ANY($1::INT[]);"
+                que_length = await connection.fetchval(q , [0,1])
+
+            if que_length >= 100:
+                return self.write_api_response("", False, "Server's task queue is full please try again later.")
+
             L0_id               = self.get_body_argument('L0')
             L1_id               = self.get_body_argument('L1')
             L2_id               = self.get_body_argument('L2')

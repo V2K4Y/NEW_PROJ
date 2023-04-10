@@ -2,7 +2,6 @@ window.onload = init();
 
 let SECTION_COUNT = 0;
 let MAX_FILE_SIZE = 0;
-let QUE_LENGTH = 0;
 
 function init() {
     initializeSelect2($(`select[name=positive_marks_1], select[name=negative_marks_1]`));
@@ -35,7 +34,6 @@ function getImportStatus(){
     })
     .done(function(response) {
         MAX_FILE_SIZE = response.result.data['upload_max_file_size'];
-        QUE_LENGTH = response.result.data['que_length'];
         all_import_response = response.result.data['all_imports'];
         htmlRendor = '';
         if (all_import_response.length > 0) {
@@ -113,10 +111,6 @@ jQuery(document).ready(function($) {
     $("#import_from_doc_form").on('submit', function(event) {
         // Send a ajax request to upload a doc file to import
         event.preventDefault();
-        if(QUE_LENGTH === 100) {
-            generateAlert(false, "Server's task queue is full please try again later.");
-            return;
-        }
         $("#base_api_url").val(`${location.origin}/`);
         let formData = new FormData($(this)[0]);
         let duration = formData.get('duration');
