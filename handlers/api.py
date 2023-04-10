@@ -7798,22 +7798,15 @@ class SocialSigninCredentials(BaseHandler):
             # If the device is recognized get the social login credentials registered with it
             if android_package_version_id is not None:
                 q = '''
-                    SELECT social_signin_credentials
-                    FROM eg_android_app_packages AS EAAP
-                    INNER JOIN eg_android_app_package_versions AS EAAPV ON EAAPV.app_package_id = EAAP.ID
-                    WHERE EAAPV.ID=$1
+                    SELECT meta_key, meta_value 
+                    FROM eg_whitelabel_client_meta
+                    WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
                     '''
-                social_signin_credentials = await connection.fetchval(q, android_package_version_id)
-                if social_signin_credentials:
-                    social_signin_credentials = escape.json_decode(social_signin_credentials)
-
-                    # The idea of "response_ds" is very critical with following idea and should be ensured.
-                    # If the value of the key is "None" / empty, then the key shouldn't be sent to the app
-                    if social_signin_credentials and social_signin_credentials.get('google_client_id'):
-                        response_ds['google_client_id'] = social_signin_credentials['google_client_id']
-                    if social_signin_credentials and social_signin_credentials.get('fb_app_id'):
-                        response_ds['fb_app_id'] = social_signin_credentials['fb_app_id']
-
+                db_result_social_signin_credentials = await connection.fetch(q, self.eg_hosttable_prefix, ['social_login_google_cl_id', 'social_login_fb_app_id'])
+                if db_result_social_signin_credentials:
+                     # The idea of "response_ds" is very critical with following idea and should be ensured.
+                     # If the value of the key is "None" / empty, then the key shouldn't be sent to the app
+                    response_ds = {row['meta_key'][13:]:row['meta_value'] for row in db_result_social_signin_credentials}
         return self.write_api_response(response_ds)
 
 class GenLeadsquaredLead(BaseHandler):
