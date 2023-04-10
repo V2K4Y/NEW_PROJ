@@ -12,12 +12,14 @@
         $scope.padding_bottom = '';
         $scope.international_no = false;
         $scope.vernacularStaticTextContent = null;
+        $scope.autofill = null;
         $('body').on('client_features_status_created', function() {
             $scope.getCurencySymbol();
         });
         $scope.load = function () {
             getBackgroundImage();
             $scope.loadder();
+            $scope.autofill = $.cookie('other_user_email');
         }
         $scope.getCurencySymbol = function() {
             let features_cookie = $.cookie('client_features_status');
@@ -93,11 +95,18 @@
 
             $scope.checkIntCharInput = function (username) {
                 const username_is_numeric = !isNaN(username);
-                if (username_is_numeric) {
+                if (username_is_numeric && !$scope.autofill) {
                     $("#phone_no").show().val(username).prop('required', true);
                     $(".iti").show();
                     $("#email_id").hide().prop('required', false);
                     checkUsernameForNumericCases(username);
+                } else if ($scope.autofill) {
+                    $scope.username = $scope.autofill;
+                    $scope.password = '';
+                    $("#email_id").show().val($scope.autofill);
+                    $("input[name='password']").val('');
+                    $("#phone_no").hide().prop('required', false);
+                    $(".iti").hide();
                 } else {
                     $scope.username = username;
                     $("#email_id").show().val(username);
