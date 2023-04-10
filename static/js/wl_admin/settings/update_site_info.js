@@ -165,7 +165,7 @@ function resetUrlDetails() {
     let url = "/api/v1/wl_admin/ajax_update_siteinfo?url_details";
     $.getJSON(url, function (json_data) {
         $.each(json_data, function(key, value) {
-            if(value.trim()) {
+            if(value && value !== null && value.trim()) {
                 $(`#${key}`).val(value);
             }
         })
