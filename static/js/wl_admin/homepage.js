@@ -45,9 +45,13 @@ function init() {
 }
 
 function updateHomepageElements(days) {
+    let currency_symbol = '₹';
     let payment_graph_type = $('select[name="payment_graph_type"]').val();
     // Update all the homepage elemts at ones
     let features_cookie_value = JSON.parse(getCookie("website_features_status"));
+    if (features_cookie_value && 'currency_symbol' in features_cookie_value) {
+        currency_symbol  = features_cookie_value['currency_symbol'];
+    }
     let courses_cookie_value = (({ft_allow_e_library, ft_allow_live_classes, ft_allow_video_course}) => ({ft_allow_e_library, ft_allow_live_classes, ft_allow_video_course}))(features_cookie_value );
     let url = `/wl_admin?action=all&days=${days}&payment_graph_type=${payment_graph_type}&allowed_courses=${JSON.stringify(courses_cookie_value)}`;
     $.get(url, function (resp) {
@@ -68,13 +72,13 @@ function updateHomepageElements(days) {
         directDrawPieChart('payment_distribution');                                       // Pie-Chart
         directDrawPieChart('free_tests_attempted_distribution');                          // Pie-Chart
         $('#user_count').html(resp_data.user_count.toLocaleString("en-IN"));              // Single-card
+        $('#user_count').parents('.card').fadeTo(400, 1);                                 // Show user_count card
+        $('#total_earnings').html(`${currency_symbol} ${resp_data.total_earnings.toLocaleString("en-IN")}`);      // Single-card
+        $('#total_earnings').parents('.card').fadeTo(400, 1);                                                     // Show total_earnings card
         if (resp_data.exam_count > 0) {
             $('#exam_count').html(resp_data.exam_count.toLocaleString("en-IN"));          // Single-card
             $('#exam_count').parents('.card').fadeTo(400, 1);                             // Show Exam count card
         }
-        $('#total_earnings').html(resp_data.total_earnings.toLocaleString("en-IN"));      // Single-card
-        $('#user_count').parents('.card').fadeTo(400, 1);                                 // Show user_count card
-        $('#total_earnings').parents('.card').fadeTo(400, 1);                             // Show total_earnings card
         if (features_cookie_value['ft_allow_video_course'] && resp_data.video_courses_count > 0) {
             $('#video_courses').find('.text-value').html(resp_data.video_courses_count.toLocaleString("en-IN"));                 // Single-card
             $('#video_courses').fadeTo(400,1);                                                                                   // Show video_courses card
