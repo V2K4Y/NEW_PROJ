@@ -17,7 +17,9 @@ export default class VideosListScreenBase extends Component {
         super(props);
 
         this.state = {
-            api_call_data_loading: false,
+            show_loader_video_list_screen_modal: false,
+            show_loader_video_player: false,
+            show_modal_video_player: false,
             video_player_url: null,
             iframe_url_cart_page: null,
             video_thumbnail_loader: {},
@@ -32,7 +34,8 @@ export default class VideosListScreenBase extends Component {
         // show video if it is free to play or user purchase the video course package
         if (is_video_free || this.props.video_course_api_response.video_course_details[7]) {
             this.setState({
-                api_call_data_loading: true
+                show_loader_video_player: true,
+                show_modal_video_player: true
             });
             let current_video_cookie_key_name = this.getCookieJSONVideoKeyName(this.props.video_course_api_response.video_course_details[0], video_id);
             let start_time = this.getLatestVideoPlayDataFromCookies()[current_video_cookie_key_name];
@@ -72,11 +75,12 @@ export default class VideosListScreenBase extends Component {
                         setCookie('eg_vc_play_resume', btoa(JSON.stringify(play_resume_cookie_value)));
                         this.setState({
                             video_player_url: null,
+                            show_modal_video_player: false,
                             vc_play_resume_cookie_data: this.getLatestVideoPlayDataFromCookies()
                         });
                     } else if (e.data.if_action === 'video_player_ready') {
                         this.setState({
-                            api_call_data_loading: false
+                            show_loader_video_player: false
                         });
                     }
                 });
@@ -90,9 +94,9 @@ export default class VideosListScreenBase extends Component {
     }
 
     refreshVideoListScreen = async () => {
-        this.setState({ api_call_data_loading: true });
+        this.setState({ show_loader_video_list_screen_modal: true });
         await this.props.refreshParentResponseState();
-        this.setState({ api_call_data_loading: false });
+        this.setState({ show_loader_video_list_screen_modal: false });
     }
 
     videoThumbnailLoad(video_id) {
@@ -136,7 +140,7 @@ export default class VideosListScreenBase extends Component {
     render() {
         return (
             <div>
-                {this.state.api_call_data_loading
+                {this.state.show_loader_video_list_screen_modal
                     ? <Loader />
                     : null
                 }
@@ -204,8 +208,12 @@ export default class VideosListScreenBase extends Component {
                         })}
                     </div>
                 </div>
-                <Modal ref={this.ref_modal_video_player} show={this.state.video_player_url !== null} fullscreen={true}>
+                <Modal ref={this.ref_modal_video_player} show={this.state.show_modal_video_player} fullscreen={true}>
                     <Modal.Body style={{ padding: "0" }}>
+                        {this.state.show_loader_video_player
+                            ? <Loader />
+                            : null
+                        }
                         <iframe src={this.state.video_player_url} ref={this.ref_iframe_video_player} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} />
                     </Modal.Body>
                 </Modal>
