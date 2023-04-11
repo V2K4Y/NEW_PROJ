@@ -1,14 +1,12 @@
 (function() {
     TestSeries.controller('loginCtrl', ['$scope', '$http', '$window', '$interval', '$timeout', function($scope, $http, $window, $interval, $timeout){
         $scope.vernacularStaticTextContent = null;
-        $scope.autofill = null;
         $scope.remove_login_portion_for_client = ['assess.c2hire.com'].includes(window.location.host);
         $('body').on('client_features_status_created', function() {
             $scope.getCurencySymbol();
         });
         $scope.load = function () {
             $scope.loadder();
-            $scope.autofill = $.cookie('other_user_email');
         }
         $scope.getCurencySymbol = function() {
             let features_cookie = $.cookie('client_features_status');
@@ -80,17 +78,11 @@
 
             $scope.checkIntCharInput = function (username) {
                 const username_is_numeric = !isNaN(username);
-                if (username_is_numeric && !$scope.autofill) {
+                if (username_is_numeric) {
                     $("#phone_no").show().val(username).prop('required', true);
                     $(".iti").show();
                     $("#email_id").hide().prop('required', false);
                     checkUsernameForNumericCases(username);
-                } else if ($scope.autofill) {
-                    $scope.username = $scope.autofill;
-                    $("#email_id").show().val($scope.autofill);
-                    $("input[name='password']").val('');
-                    $("#phone_no").hide().prop('required', false);
-                    $(".iti").hide();
                 } else {
                     $scope.username = username;
                     $("#email_id").show().val(username);
