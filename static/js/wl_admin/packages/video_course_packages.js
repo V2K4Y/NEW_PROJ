@@ -12,6 +12,7 @@ let VDCO_BASE_PRICE = 0;
 let INTERNATIONAL_CURRENCY = false;
 let ATTACHED_VIDEO_DS = {};
 let FOLDERS = [];
+let CURRENCY_SYMBOL = '₹';
 
 $('body').on('website_feature_loaded', function() {
     init();
@@ -27,13 +28,9 @@ function init() {
         $("#modal_add_video_from_gallery .modal-dialog").css("max-width", "60%");
         $("#modal_new_video_upload .modal-dialog").css("max-width", "60%");
     }
-    let features_cookie = getCookie('website_features_status');
-    if(features_cookie != null) {
-        let features_cookie_data = JSON.parse(decodeURIComponent(features_cookie));
-        if ('currency_symbol' in features_cookie_data) {
-            INTERNATIONAL_CURRENCY  = true;
-        }
-    }
+    CURRENCY_SYMBOL = getCurrencySymbol();
+    INTERNATIONAL_CURRENCY = CURRENCY_SYMBOL === '₹'? false : true;
+    $('.currency_box').text(CURRENCY_SYMBOL);
 }
 
 function showCreateNewCourseCard() {
@@ -71,8 +68,8 @@ function updateExistingCoursesCard(page_id) {
             let json_data = resp.result.data;
             VDCO_BASE_PRICE = json_data.vdco_base_price
             let min_base_price = INTERNATIONAL_CURRENCY ? 1 : VDCO_BASE_PRICE;            
-            $("input[name='current_price']").attr("min", min_base_price)
-            $("input[name='original_price']").attr("min", min_base_price)
+            $("input[name='current_price']").attr("min", min_base_price);
+            $("input[name='original_price']").attr("min", min_base_price);
             if (json_data['count'] > 0) {
                 html_existing_courses = getExistingCoursesHTML(json_data['courses_data'], json_data['max_row_per_page'], page_id);
                 html_pagiation = getPaginationHTML(json_data['count'], json_data['max_row_per_page'], page_id, "updateExistingCoursesCard");
@@ -978,8 +975,8 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                         <tr>
                             <th>#</th>
                             <th>Name</th>
-                            <th>Original Price</th>
-                            <th>Current Price</th>
+                            <th>Original Price (${CURRENCY_SYMBOL})</th>
+                            <th>Current Price (${CURRENCY_SYMBOL})</th>
                             <th>Active</th>
                             <th>Course Banner</th>
                             <th>Target Exam</th>
