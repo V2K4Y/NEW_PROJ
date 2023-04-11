@@ -11357,6 +11357,14 @@ class LiveClasses(BaseHandler):
                         '''
                     await connection.fetch(q, course_id)
                     
+                    # Deleting reference of scheduled classes if exist in network data table.
+                    q = '''
+                        DELETE FROM eg_scheduled_live_class_network_data AS SCAD
+                        USING eg_zoom_scheduled_live_classes AS SLC
+                        WHERE SLC.ID = SCAD.zoom_schedule_id AND course_id = $1;
+                        '''
+                    await connection.fetch(q, course_id)
+
                     # Remove classes scheduled in a course.
                     q = "DELETE FROM eg_zoom_scheduled_live_classes WHERE course_id = $1;"
                     await connection.fetch(q, course_id)
