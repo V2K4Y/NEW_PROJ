@@ -401,7 +401,7 @@ function generateAlert(status, msg) {
 
 function showFormattedDate(date) {
     let options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
-    return (new Date(date + " UTC")).toLocaleDateString("en-US", options);
+    return (new Date(getStandardDate(date))).toLocaleDateString("en-US", options);
 }
 
 function sortAccMarkScored(obj) {
@@ -443,5 +443,5 @@ function convertSec2time(obj) {
 
 function showFormattedDate(date) {
     let options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
-    return (new Date(date + " UTC")).toLocaleDateString("en-US", options);
+    return (new Date(getStandardDate(date))).toLocaleDateString("en-US", options);
 }

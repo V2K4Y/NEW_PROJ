@@ -99,6 +99,14 @@ function getCurrencySymbol() {
     return currency_symbol;
 }
 
+function getStandardDate(date) {
+    // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
+    // browser, on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
+    // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
+    // be omitted.
+    date = date.split(!date.includes('.') ? '+' : '.')[0].replace(/\-/g, '/') + " UTC";
+    return date;
+}
 /* ---------------------------------------------------------------------------------------------- */
 // We are calling the function directly, instead of mentioning it in on-load  because,
 // if the child pages (in which this "common.js" will be included) also define their onload, it will over-ride this JS file's onload.
