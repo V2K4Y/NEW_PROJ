@@ -117,21 +117,19 @@
                 player.forward(digest.start_time);
             }
         });
-        player.on('playing', event => {
-            // If the video player is ready then msg sent to disable the loader
-            if (cookie_for_iPhone !== null) {
-                let msg_parent = {
-                    'if_action': 'video_player_ready'
-                }
-                parent.postMessage(msg_parent, "*");
-            }
-        });
         player.on('seeked', event => {
             // Hide buttons again after seeking is done.
             document.getElementById('backward_button').style.display = "none";
             document.getElementById('forward_button').style.display = "none";
         });
         if (cookie_for_iPhone !== null) {
+            player.on('playing', event => {
+                // If the video player is ready then msg sent to disable the loader
+                let msg_parent = {
+                    'if_action': 'video_playing'
+                }
+                parent.postMessage(msg_parent, "*");
+            });
             // As we don't show JS player in iphone, so we are using this event to call the closePlayer().
             // This event will trigger when user exits from video which is opened in fullscreen in iphone.
             document.getElementsByTagName("video")[0].addEventListener("webkitendfullscreen", function () {

@@ -31,12 +31,20 @@ export default class VideosListScreenBase extends Component {
     }
 
     async handleVideoClick(video_id, is_video_free) {
-        // show video if it is free to play or user purchase the video course package
+        // Show video if it is free to play or user purchase the video course package
         if (is_video_free || this.props.video_course_api_response.video_course_details[7]) {
+            // Change the screen orientation to landscape when clicked on video
+            let msg_wv = {
+                'wv_action': 'change_screen_orientation',
+                'wv_data': 'landscape'
+            }
+            window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
+            // To show the video player loader and modal
             this.setState({
                 show_loader_video_player: true,
                 show_modal_video_player: true
             });
+            // Getting cookie key to fetch the 'start_time' if available
             let current_video_cookie_key_name = this.getCookieJSONVideoKeyName(this.props.video_course_api_response.video_course_details[0], video_id);
             let start_time = this.getLatestVideoPlayDataFromCookies()[current_video_cookie_key_name];
             let opt_req_parameters = {
@@ -62,6 +70,12 @@ export default class VideosListScreenBase extends Component {
                 const ev_sign = randString(); this.ref_iframe_video_player.current.setAttribute('ev_sign', ev_sign);
                 getIframeEventHandler(this.ref_modal_video_player, this.ref_iframe_video_player, ev_sign, (e) => {
                     if (e.data.if_action === 'close_video_player') {
+                        // Change the screen orientation back to portrait when video closed
+                        let msg_wv = {
+                            'wv_action': 'change_screen_orientation',
+                            'wv_data': 'portrait'
+                        }
+                        window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
                         // Get the data from the cookie if present and append new data
                         let play_resume_cookie_value = getCookie('eg_vc_play_resume');
                         if (play_resume_cookie_value !== null) {
@@ -78,7 +92,7 @@ export default class VideosListScreenBase extends Component {
                             show_modal_video_player: false,
                             vc_play_resume_cookie_data: this.getLatestVideoPlayDataFromCookies()
                         });
-                    } else if (e.data.if_action === 'video_player_ready') {
+                    } else if (e.data.if_action === 'video_playing') {
                         this.setState({
                             show_loader_video_player: false
                         });
