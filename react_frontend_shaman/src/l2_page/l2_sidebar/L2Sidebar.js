@@ -212,7 +212,8 @@ export default class L2Sidebar extends Component {
 
     logoutFunctionality() {
         function getPossibleDomains() {
-            let hostname_splits = window.location.host.split("."), domains = [];
+            // window.location.hostname is used to get the ip only and not the port number
+            let hostname_splits = window.location.hostname.split("."), domains = [];
             for (let idx = 0; idx < hostname_splits.length - 1; ++idx) {
                 // We are choosing cookie versions with and without dot as well, because we don't know the site's config
                 domains.push(hostname_splits.slice(idx, hostname_splits.length).join('.'));
