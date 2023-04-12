@@ -49,6 +49,10 @@ export class AddMoreExamsScreen2 extends Component {
     }
     
     async openl2page() {
+        if (this.state.selected_l2_id === null || this.state.selected_l2_name === null) {
+            // Will return if user clicks without selecting any exam
+            return;
+        } 
         // Open the L2 page using the common function
         this.props.openL2PageCommonScreen1Screen2(this.state.selected_l2_id, this.state.selected_l2_name);
         // Close the current modal
