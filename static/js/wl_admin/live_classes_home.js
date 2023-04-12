@@ -376,7 +376,11 @@ function getStandardDate(date) {
     // browser, on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
     // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
     // be omitted.
-    date = (date.split('.')[0].replace(/\-/g, '/') + " UTC");
+    if (!date.includes('.')) {
+        date = (date.split('+')[0].replace(/\-/g, '/') + " UTC");
+    } else {
+        date = (date.split('.')[0].replace(/\-/g, '/') + " UTC");
+    }
     return date;
 }
 
