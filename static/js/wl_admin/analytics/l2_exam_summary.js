@@ -861,6 +861,10 @@ function localDatetimeString(date) {
     date = getStandardDate(date);
     return (new Date(date)).toLocaleDateString("en-US", options);
 }
+function getStandardDate(date) {
+    date = (date.split('.')[0].replace(/\-/g, '/') + " UTC");
+    return date;
+}
 // ##################################### Fresh Desk Ticket Details ########################################
 $('#card_freshdesk').click(function(){
     freshDeskOpenTicketDetails();
