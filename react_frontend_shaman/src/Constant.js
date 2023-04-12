@@ -92,7 +92,13 @@ export function setCookie(cookie_name, cookie_data) {
     // Function to set the cookie and also we are setting an expiry date of cookie to be 1 year, because without expiry, the cookie becomes a session cookie.
     let date = new Date();
     date.setTime(date.getTime() + (1000 * 60 * 60 * 24 * 365));
-    document.cookie = `${cookie_name}=${cookie_data}; expires=${date.toGMTString()}; path=/; domain=${window.location.hostname}; secure`;
+    let cookie = `${cookie_name}=${cookie_data}; expires=${date.toGMTString()}; path=/; domain=${window.location.hostname}`;
+    if (window.location.protocol === 'https:') {
+        // Use 'secure' keyword only when server is 'HTTPS'
+        document.cookie = `${cookie}; secure`;
+    } else {
+        document.cookie = cookie;
+    }
 }
 
 export function getCookie(key) {
