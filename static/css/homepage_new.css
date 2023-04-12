@@ -566,14 +566,17 @@ html {
 }
 
 .NwH_studentComnt {
+  height: auto;
+  min-height: 280px;
   padding: 15px 15px;
   box-shadow: 0px 1px 6px 0px rgba(100, 100, 100, 0.12);
-  min-height: 250px;
   text-align: center;
   margin: 27px 22px 0 22px;
   background: #fff;
   position: relative;
+  padding-bottom: 10px;
 }
+
 .NwH_studentComnt img {
   z-index: 99;
   border-radius: 50%;

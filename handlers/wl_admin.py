@@ -123,10 +123,11 @@ class ImportFromDoc(BaseHandler):
                 if record['l5_id'] is not None:
                     temp_dict['test_url'] = "/testapp/%s?render=test_mode" %(record['l5_id'])
                 all_imports.append(temp_dict)
-
+ 
             response = {
                 "all_imports": all_imports,
-                "upload_max_file_size": float(os.getenv("UPLOAD_MAX_FILE_SIZE"))
+                "upload_max_file_size": float(os.getenv("UPLOAD_MAX_FILE_SIZE")),
+                "que_length" : que_length
             }
             return self.write_api_response(response)
 
@@ -161,6 +162,13 @@ class ImportFromDoc(BaseHandler):
                     await connection.execute(q, L5_id, import_id)
             self.write_api_response(1)
         elif action == "submit_docx_or_csv_to_import":
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT COUNT(1) FROM eg_all_imports WHERE import_status = ANY($1::INT[]);"
+                que_length = await connection.fetchval(q , [0,1])
+
+            if que_length >= 100:
+                return self.write_api_response("", False, "Server's task queue is full please try again later.")
+
             L0_id               = self.get_body_argument('L0')
             L1_id               = self.get_body_argument('L1')
             L2_id               = self.get_body_argument('L2')
@@ -6543,7 +6551,7 @@ class HomePage(BaseHandler):
                     response_ds['total_books_count'] = db_result_pi_and_books_count['total_books_count']
                     response_ds['total_pi_count'] = db_result_pi_and_books_count['total_pi_count']
 
-                optional_q, optional_course_count_key = "", []
+                optional_q, optional_course_count_key, courses_count= "", [], dict()
                 if allowed_courses['ft_allow_e_library']:
                     optional_course_count_key.append("COUNT(DISTINCT(EBC.ID)) AS total_ebook_courses")
                     optional_q += "\nLEFT JOIN eg_ebook_courses AS EBC ON EBC.l2_id = L2.ID AND EBC.origin_wl_id = $1 AND EBC.active = TRUE"
@@ -6554,15 +6562,17 @@ class HomePage(BaseHandler):
                     optional_course_count_key.append("COUNT(DISTINCT(LCC.ID)) AS total_live_class_courses")
                     optional_q += "\nLEFT JOIN eg_live_class_courses AS LCC ON LCC.l2_id = L2.ID AND LCC.origin_wl_id = $1 AND LCC.active = TRUE"
                 optional_course_count_key = ", ".join(optional_course_count_key)
-                q = '''
-                    SELECT %s
-                    FROM eg_exams AS L2
-                    INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID %s;
-                    ''' % (optional_course_count_key, self.eg_hosttable_prefix, optional_q)
-                db_result_courses_count = await connection.fetchrow(q, self.eg_hosttable_prefix)
-                response_ds['ebook_courses_count'] = db_result_courses_count['total_ebook_courses'] if allowed_courses['ft_allow_e_library'] else None
-                response_ds['live_class_courses_count'] = db_result_courses_count['total_live_class_courses'] if allowed_courses['ft_allow_live_classes'] else None
-                response_ds['video_courses_count'] = db_result_courses_count['total_video_courses'] if allowed_courses['ft_allow_video_course'] else None
+                if optional_course_count_key:
+                    q = '''
+                        SELECT %s
+                        FROM eg_exams AS L2
+                        INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID %s;
+                        ''' % (optional_course_count_key, self.eg_hosttable_prefix, optional_q)
+                    db_result_courses_count = await connection.fetchrow(q, self.eg_hosttable_prefix)
+                    courses_count = dict(db_result_courses_count)
+                response_ds['ebook_courses_count'] = courses_count.get('total_ebook_courses')
+                response_ds['live_class_courses_count'] = courses_count.get('total_live_class_courses')
+                response_ds['video_courses_count'] = courses_count.get('total_video_courses')
                 # extract data for payment_distribution
                 if payment_graph_type == 'transaction' or action in ['all', 'payment_vs_signup_graph']:
                     q = '''
@@ -6890,7 +6900,7 @@ class ImportFromEduGorilla(BaseHandler):
                     q = '''
                         SELECT L1.ID, COALESCE(LL1.exam_name, L1.exam_name) AS name
                         FROM eg_exams AS L1
-                        INNER JOIN eg_%s_exam_subscription AS LL1 ON LL1.ID = L1.ID
+                        LEFT JOIN eg_%s_exam_subscription AS LL1 ON LL1.ID = L1.ID
                         WHERE parent_id=$1 AND L1.level=1
                         ORDER BY L1.popularity, L1.exam_name;
                         ''' % self.eg_hosttable_prefix
@@ -6901,7 +6911,7 @@ class ImportFromEduGorilla(BaseHandler):
                     q = '''
                         SELECT L2.ID, COALESCE(LL2.exam_name, L2.exam_name) AS name
                         FROM eg_exams AS L2
-                        INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
+                        LEFT JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID
                         WHERE parent_id=$1 AND L2.level=2
                         ORDER BY L2.popularity, L2.exam_name;
                         ''' % self.eg_hosttable_prefix
@@ -6912,7 +6922,7 @@ class ImportFromEduGorilla(BaseHandler):
                     q = '''
                         SELECT L3.ID, COALESCE(LL3.section_name, L3.section_name) AS name
                         FROM eg_sections AS L3
-                        INNER JOIN eg_%s_section_subscription AS LL3 ON LL3.ID = L3.ID
+                        LEFT JOIN eg_%s_section_subscription AS LL3 ON LL3.ID = L3.ID
                         WHERE L3.exam_id = $1 AND origin_wl_id = ANY($2::int[])  AND L3.level=3
                         ORDER BY L3.popularity, L3.section_name;
                         ''' % self.eg_hosttable_prefix
@@ -6923,7 +6933,7 @@ class ImportFromEduGorilla(BaseHandler):
                     q = '''
                         SELECT L4.ID, COALESCE(LL4.section_name, L4.section_name) AS name
                         FROM eg_sections AS L4
-                        INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
+                        LEFT JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
                         WHERE L4.exam_id = $1 AND origin_wl_id = ANY($2::int[])  AND L4.level=4
                         ORDER BY L4.popularity, L4.section_name;
                         ''' % self.eg_hosttable_prefix
@@ -6942,7 +6952,7 @@ class ImportFromEduGorilla(BaseHandler):
                     q = '''
                         SELECT L0.ID, COALESCE(LL0.exam_name, L0.exam_name) AS name
                         FROM eg_exams AS L0
-                        INNER JOIN eg_%s_exam_subscription AS LL0 ON LL0.ID = L0.ID
+                        LEFT JOIN eg_%s_exam_subscription AS LL0 ON LL0.ID = L0.ID
                         WHERE %s L0.level=0
                         ORDER BY L0.popularity;
                         ''' % (self.eg_hosttable_prefix, optional_q)
@@ -10656,6 +10666,10 @@ class LiveClasses(BaseHandler):
 
         action = self.get_body_argument('action', None)
 
+        restricted_action_for_access_level_10 = ['delete_recorded_class', 'delete_scheduled_live_class', 'add_new_live_class_course', 'save_edited_live_class_course_details', 'delete_live_class_course', 'change_live_class_schedule_free_status']    # These actions are resrticted if access level is 10
+        if self.access_level == 10 and action in restricted_action_for_access_level_10:
+            raise HTTPError(403, "Not admin authenticated")
+
         if action == "get_live_class_url":
             '''
             This action can accept maximum 3 body arguments: live_class_schedule_id, course_id, lecture_name
@@ -11353,6 +11367,14 @@ class LiveClasses(BaseHandler):
                         '''
                     await connection.fetch(q, course_id)
                     
+                    # Deleting reference of scheduled classes if exist in network data table.
+                    q = '''
+                        DELETE FROM eg_scheduled_live_class_network_data AS SCAD
+                        USING eg_zoom_scheduled_live_classes AS SLC
+                        WHERE SLC.ID = SCAD.zoom_schedule_id AND course_id = $1;
+                        '''
+                    await connection.fetch(q, course_id)
+
                     # Remove classes scheduled in a course.
                     q = "DELETE FROM eg_zoom_scheduled_live_classes WHERE course_id = $1;"
                     await connection.fetch(q, course_id)
@@ -12552,6 +12574,8 @@ class VideoCoursePackages(BaseHandler):
                         'dropbox_video_file_id': dropbox_video_file_id,
                         'dropbox_video_path': dropbox_video_file_path
                     }
+                    if self.eg_hosttable_meta['fqdn'] == 'https://stgtestseries.edugorilla.com':
+                        payload['is_stg'] = True
                     await session.post(url, data=payload)
             return self.write_api_response(response_ds)
 
@@ -12942,7 +12966,7 @@ class VideoCoursePackages(BaseHandler):
                         q = '''
                             DELETE FROM eg_video_courses_dropbox_videos
                             WHERE ID = ANY($1::INT[])
-                            RETURNING dropbox_video_path, dropbox_video_thumbnail_path, linked_live_class_schedule_id;
+                            RETURNING dropbox_video_path, dropbox_video_thumbnail_path, linked_live_class_schedule_id, multi_quality_data;
                             '''
                         db_result_array_dropbox_video_id_files_info = await connection.fetch(q, delete_video_ids_from_dropbox)
 
@@ -12980,6 +13004,11 @@ class VideoCoursePackages(BaseHandler):
                     for db_row in db_result_array_dropbox_video_id_files_info:
                         dropbox_files_to_delete.add(dropbox_path_config["dropbox_base_path_live_folder"] + db_row['dropbox_video_path'])
                         dropbox_files_to_delete.add(dropbox_path_config["dropbox_base_path_live_folder"] + db_row['dropbox_video_thumbnail_path'])
+                        if db_row['multi_quality_data'] is not None:
+                            # Delete multiple quality videos from dropbox as well if available
+                            multi_quality_data = escape.json_decode(db_row["multi_quality_data"])
+                            for video_data in multi_quality_data:
+                                dropbox_files_to_delete.add(dropbox_path_config["dropbox_base_path_live_folder"] + video_data[2])
 
                     # Delete video files and thumbnails from dropbox
                     async with aiohttp.ClientSession() as session:
@@ -12998,7 +13027,7 @@ class VideoCoursePackages(BaseHandler):
                         resp = await session.post(url, json=data, headers=req_headers)
                         resp_json = await resp.json()
                         if "error" in resp_json:
-                            raise Exception("Unknown delete error error")
+                            raise Exception("Unknown delete error")
 
                 # Again course image should only be deleted when its the case of course deletion that gets decided by "no_course_deletion_only_selected_video_id_to_delete"
                 if no_course_deletion_only_selected_video_id_to_delete is None:

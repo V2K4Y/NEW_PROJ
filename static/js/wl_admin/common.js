@@ -87,6 +87,18 @@ function getCookie(cookie_name) {
     return null;
 }
 
+function getCurrencySymbol() {
+    let currency_symbol = '₹';
+    let features_cookie_value = getCookie('website_features_status');
+    if(features_cookie_value != null) {
+        let website_features_status = JSON.parse(features_cookie_value);
+        if ('currency_symbol' in website_features_status) {
+            currency_symbol = website_features_status['currency_symbol'];
+        }
+    }
+    return currency_symbol;
+}
+
 /* ---------------------------------------------------------------------------------------------- */
 // We are calling the function directly, instead of mentioning it in on-load  because,
 // if the child pages (in which this "common.js" will be included) also define their onload, it will over-ride this JS file's onload.

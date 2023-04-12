@@ -7,8 +7,11 @@ const CONST_DAY = CONST_HOUR * 24;
 
 let TEMP_DROPBOX_UPLOAD_CONFIG = null;
 let NEW_EBOOK_GETTING_ADDED_TO_EXISTING_COURSE = false;
+let CURRENCY_SYMBOL = '₹';
 
-window.onload = init;
+$('body').on('website_feature_loaded', function() {
+    init();
+});
 
 function init() {
     showCreateNewCourseCard();
@@ -20,6 +23,8 @@ function init() {
         $("#modal_add_ebook_from_gallery .modal-dialog").css("max-width", "60%");
         $("#modal_new_ebook_upload .modal-dialog").css("max-width", "60%");
     }
+    CURRENCY_SYMBOL = getCurrencySymbol();
+    $('.currency_box').text(CURRENCY_SYMBOL);
 }
 
 function fileValidation (element, event) {
@@ -631,14 +636,14 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                 </tr>`;
         });
         html = `
-            <form>
+            <form style="width: 100%; overflow-x: scroll;">
                 <table class="table table-responsive-sm table-bordered animated fadeIn" style="text-align: center;">
                     <thead class="thead-light">
                         <tr>
                             <th>#</th>
                             <th>Name</th>
-                            <th>Original Price</th>
-                            <th>Current Price</th>
+                            <th>Original Price (${CURRENCY_SYMBOL})</th>
+                            <th>Current Price (${CURRENCY_SYMBOL})</th>
                             <th>Active</th>
                             <th>Course Banner</th>
                             <th>Target Exam</th>

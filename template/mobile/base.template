@@ -498,7 +498,7 @@
     {% if not r_data.get('hide_footer') %}
     <footer>
         {% block footer %}
-        <div class="school_footer" style="background-color:#282828;">
+        <div class="school_footer" style="background-color:#111111;">
             <h3 style="display: none;" itemprop="name">Footer</h3>
             <div class="eg_menu_row">
                 {% if r_data.get('whitelabel_priviledge_client') %}
@@ -571,55 +571,81 @@
                 {% end %}
                 {% end %}
                 <div class="eg_address_wrap">
-                     <a class="eg_footer_logo" href="" rel="home"><img data-src="{{ r_data['logo_footer'] }}" alt="{{ r_data['name_brand'] }}" class="logo1 lozad"></a>
-                    <div class="info"><b class="lang" key="mail">Mail:</b>  
+                    <a class="eg_footer_logo" href="" rel="home"><img data-src="{{ r_data['logo_footer'] }}"
+                            alt="{{ r_data['name_brand'] }}" class="logo1 lozad"></a>
+                    <div class="info"><b class="lang" key="mail">Mail:</b>
                         {% if r_data.get('whitelabel_priviledge_client') %}
-                        <a href="mailto:{{ r_data['contact_email'] }}" onclick="ga.getAll()[0].send('event', 'Hyperlink - Email', 'Click', 'Not a Lead');">{{ r_data['contact_email'] }}</a>
+                        <a href="mailto:{{ r_data['contact_email'] }}"
+                            onclick="ga.getAll()[0].send('event', 'Hyperlink - Email', 'Click', 'Not a Lead');">{{
+                            r_data['contact_email'] }}</a>
                         {% else %}
                         <a href="mailto:{{ r_data['contact_email'] }}">{{ r_data['contact_email'] }}</a>
                         {% end %}
-                    </div><br>
-                    <div class="info" id="footer_follow_us_section">
-                    <b style="font-size:1.5rem" class="lang" key="follow">Follow Us On</b><br><br>
-
-                        <ul class="eg-footer-social">
-                             {% if r_data['url_facebook'] %}
-                            <li><a itemprop="sameAs" class="facebook_hover" href="{{ r_data['url_facebook'] }}" target="_blank"><img src="{{ static_url('images/Social_media_icons/FB.png') }}" alt="facebook"></i></a></li>
-                            {% end %}
-                            {% if r_data['url_twitter'] %}
-                            <li><a itemprop="sameAs" class="twitter_hover" href="{{ r_data['url_twitter'] }}" target="_blank"><img src="{{ static_url('images/Social_media_icons/twitter.png') }}" alt="twitter"></a></li>
-                            {% end %}
-                            {% if r_data['url_youtube'] %}
-                            <li><a itemprop="sameAs" class="youtube_hover" href="{{ r_data['url_youtube'] }}" target="_blank"><img src="{{ static_url('images/Social_media_icons/youtube.png') }}" alt="youtube"></a></li>
-                            {% end %}
-                            {% if r_data['url_linkedin'] %}
-                            <li><a itemprop="sameAs" class="linkedin_hover" href="{{ r_data['url_linkedin'] }}" target="_blank"><img src="{{ static_url('images/Social_media_icons/linkdin.png') }}" alt="linkdin"></a></li>
-                            {% end %}
-                            {% if r_data['url_instagram'] %}
-                            <li><a itemprop="sameAs" class="instagram_hover" href="{{ r_data['url_instagram'] }}" target="_blank"><img src="{{ static_url('images/Social_media_icons/instagram.png') }}" alt="instagram"></a></li>
-                            {% end %}
-
-                        </ul>
                     </div>
                     {% if r_data.get('whitelabel_priviledge_client') %}
-                    <div class="info download_app" style="margin-top:30px;">
-                        <p style="color:#ffff; font-size:1.5rem;margin-right:10px;"class="lang" key="download">Download Our App</p>
-                        <a target="_blank" itemprop="url" href="https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&amp;hl=en"><img  data-src="{{ static_url('images/google_play.png') }}" class="GoogleApp_Mob_link lozad" alt="Google Play" data-was-processed="true"></a>
-                        <div id="ios_app_download" style="display:none;">
-                            <br><a target="_blank" itemprop="url"  href="#"><img data-src="{{ static_url('images/ios_icon_image.png') }}"  class="lozad" alt="App Store" data-was-processed="true"></a>
+                    <div class="info download_app" style="display: flex; justify-content: center">
+                        <div id="android_app_download" style="display:none;">
+                            <a target="_blank" itemprop="url"
+                                href="https://play.google.com/store/apps/details?id=com.app.testseries.edugorilla&amp;hl=en"><img
+                                    data-src="{{ static_url('images/google_play.png') }}" class="GoogleApp_Mob_link lozad"
+                                    style="width: 95%" alt="Google Play" data-was-processed="true"></a>
                         </div>
-                    </p>
+                        <div id="ios_app_download" style="display:none;">
+                            <a target="_blank" itemprop="url" href="#"><img data-src="{{ static_url('images/ios_icon_image.png') }}"
+                                    class="lozad" alt="App Store" style="width: 95%" data-was-processed="true"></a>
+                        </div>
                     </div>
                     {% else %}
-                        <b style="color:#ffff; font-size:1.5rem; margin-right:10px; display: none;"class="lang" key="download" id="app_header">Download Our App</b>
-                        <div class="info download_app" id="android_app_download" style="margin-top:30px; display:none;">
-                            <a target="_blank" itemprop="url" href="#"><img  data-src="{{ static_url('images/google_play.png') }}" class="GoogleApp_Mob_link lozad" alt="Google Play" data-was-processed="true"></a>
+                    <div class="info download_app" style="display: flex; justify-content: center">
+                        <div id="android_app_download" style="display:none;">
+                            <a target="_blank" itemprop="url" href="#"><img data-src="{{ static_url('images/google_play.png') }}"
+                                    class="GoogleApp_Mob_link lozad" style="width: 95%" alt="Google Play" data-was-processed="true"></a>
                         </div>
                         <div class="download_app" id="ios_app_download" style="display:none;">
-                            <a target="_blank" itemprop="url"  href="#"><img data-src="{{ static_url('images/ios_icon_image.png') }}"  class="lozad" alt="App Store" data-was-processed="true"></a>
+                            <a target="_blank" itemprop="url" href="#"><img data-src="{{ static_url('images/ios_icon_image.png') }}"
+                                    class="lozad" style="width: 95%" alt="App Store" data-was-processed="true"></a>
                         </div>
+                    </div>
                     {% end %}
+                    <div class="info" id="footer_follow_us_section">
+                        <b style="font-size:1.5rem" class="lang" key="follow">Follow Us On</b><br><br>
+                        <ul class="eg-footer-social">
+                            {% if r_data['url_facebook'] %}
+                            <li><a itemprop="sameAs" class="facebook_hover" href="{{ r_data['url_facebook'] }}" target="_blank"><img
+                                        src="{{ static_url('images/Social_media_icons/FB.png') }}" alt="facebook"></i></a></li>
+                            {% end %}
+                            {% if r_data['url_twitter'] %}
+                            <li><a itemprop="sameAs" class="twitter_hover" href="{{ r_data['url_twitter'] }}" target="_blank"><img
+                                        src="{{ static_url('images/Social_media_icons/twitter.png') }}" alt="twitter"></a></li>
+                            {% end %}
+                            {% if r_data['url_youtube'] %}
+                            <li><a itemprop="sameAs" class="youtube_hover" href="{{ r_data['url_youtube'] }}" target="_blank"><img
+                                        src="{{ static_url('images/Social_media_icons/youtube.png') }}" alt="youtube"></a></li>
+                            {% end %}
+                            {% if r_data['url_linkedin'] %}
+                            <li><a itemprop="sameAs" class="linkedin_hover" href="{{ r_data['url_linkedin'] }}" target="_blank"><img
+                                        src="{{ static_url('images/Social_media_icons/linkdin.png') }}" alt="linkdin"></a></li>
+                            {% end %}
+                            {% if r_data['url_instagram'] %}
+                            <li><a itemprop="sameAs" class="instagram_hover" href="{{ r_data['url_instagram'] }}" target="_blank"><img
+                                        src="{{ static_url('images/Social_media_icons/instagram.png') }}" alt="instagram"></a></li>
+                            {% end %}
+                        </ul>
+                    </div>
                 </div>
+                <div style="text-align: center; margin-top: 40px">
+                    <div class="info">
+                        <p>Change Language</p>
+                    </div>
+                    <div class="language_change_parent">
+                        <select name="langSwitcher" id="langSwitcher" onchange="changeLang()" style="display:none;">
+                            <option ng-click='uiLanguageMoengageEvent($event);' value="1" selected>English</option>
+                            <option ng-click='uiLanguageMoengageEvent($event);' value="2">हिंदी</option>
+                            <option ng-click='uiLanguageMoengageEvent($event);' value="14" selected>Español</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="line_footer"></div>
             </div>
             <div class="eg_copyright_section">
                 <ul class="eg_copyright_menu">
@@ -649,14 +675,6 @@
                     {% end %}
                     {% end %}
                 </ul>
-                <div style="text-align: center;">
-                    <select name="langSwitcher" id="langSwitcher" onchange="changeLang()" style="padding: 3px 12px;border-radius: 5px;display:none;">
-                             <option  ng-click='uiLanguageMoengageEvent($event);' value="1" selected>English</option>
-                             <option  ng-click='uiLanguageMoengageEvent($event);' value="2">हिंदी</option>
-                             <option  ng-click='uiLanguageMoengageEvent($event);' value="14" selected>Español</option>
-                    </select>
-                </div>
-                <hr>
                 <div class="eg_copyright_text">
                     {% if r_data.get('whitelabel_priviledge_client') %}
                     <p>Copyright © <span class="p_year"></span> EduGorilla Community Pvt. Ltd.</p>
@@ -770,7 +788,6 @@
     <script>
         getClientFeatureDataForCookie();
         getClientMetaCookie();
-        removeEmptyFooterSection();
         
         function parseJwt (token) {
             let base64Url = token.split('.')[1];
@@ -863,14 +880,14 @@
             let features_cookie_value = getCookieValueByName('client_features_status');
             if(features_cookie_value != null) {
                 let api_response_data = JSON.parse(features_cookie_value);
-                updateFeatureVisibilility(api_response_data)
+                updateFeatureVisibilility(api_response_data);
             } else {
                 let url = "/api/v1/generic_handler?action=get_website_features_status";
                 $.get(url, function(resp) {
                     if(resp.status) {
                         let api_response_data = resp.result.data;
                         setCookie('client_features_status', JSON.stringify(api_response_data), 600);
-                        updateFeatureVisibilility(api_response_data)
+                        updateFeatureVisibilility(api_response_data);
                     } else {
                         console.log(resp.msg);
                     }
@@ -899,6 +916,7 @@
                     $('#app_header, #ios_app_download').show();
                     $('#ios_app_download a').attr('href', api_response_data["ft_ios_app_created"]);
                 }
+                removeEmptyFooterSection();
             }
         }
 

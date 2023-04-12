@@ -63,12 +63,12 @@
             //using higher index z-index:10 to place the img on the top of plyr and video.
             let html_div = document.createElement("div");
             let logo_html = '';
-            html_div.className = "container";
-            html_div.style = "position: absolute;top: 0.2%;left: 0.2%;z-index:10;"
+            html_div.className = "container-fluid fixed-top";
+            html_div.style = ''
             // Logo removed for the client delhicareergroup.com due to client requirement.
             if (location.hostname !== 'online.delhicareergroup.com') {
                 logo_html = `
-                    <div class="col-4 col-sm-4 col-md-3 col-lg-2 col-xl-2" style=" margin-left: auto">
+                    <div class="col-4 col-md-3 col-lg-2 text-end ms-auto">
                         <img src="${digest.logo_url}" id="header_logo_img" class="img-fluid" alt="logo_img"/>
                     </div>;`
             }

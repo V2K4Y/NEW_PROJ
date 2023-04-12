@@ -12,6 +12,7 @@ import aiohttp
 import asyncio
 from tornado.ioloop import IOLoop
 from tornado.web import HTTPError, escape
+import subprocess
 
 from settings import (broadcastUpdate, externalServices,
                       privilegeClientL1L2L3L4Creation, replaceImage,
@@ -20,7 +21,7 @@ from settings import (broadcastUpdate, externalServices,
 
 from . import services
 from .base import (BaseHandler, adminauthenticated, privdomainauthenticated,
-                   userLevel5, userLevel6, userLevel8, userLevel7, techTeam, salesTeam, customerSupport, contentTeam, techManager)
+                   userLevel5, userLevel6, userLevel8, userLevel7, techTeam, salesTeam, customerSupport, contentTeam, techManager, userAccessByRole)
 
 
 # Function to send Password to registered Mobile Number
@@ -1717,7 +1718,7 @@ class GenericHandler(BaseHandler):
 
 
 class UpdateAjaxL0(BaseHandler):
-    @userLevel8
+    @userAccessByRole
     async def get(self):
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
@@ -1735,7 +1736,7 @@ class UpdateAjaxL0(BaseHandler):
 
 
 class UpdateAjaxL1(BaseHandler):
-    @userLevel8
+    @userAccessByRole
     async def get(self):
         L0_id = self.get_argument('L0_id')
         async with self.settings['pool'].acquire() as connection:
@@ -1754,7 +1755,7 @@ class UpdateAjaxL1(BaseHandler):
 
 
 class UpdateAjaxL2(BaseHandler):
-    @userLevel8
+    @userAccessByRole
     async def get(self):
         L1_id = self.get_argument('L1_id')
         async with self.settings['pool'].acquire() as connection:
@@ -2317,7 +2318,7 @@ class ajaxToggleFeature(BaseHandler):
             feature_name = self.get_body_argument("feature")
 
             # Verify "feature_name" before updating database
-            allowed_feature_keys = {'payu_exclusive', 'show_poweredby', 'ft_allow_clap', 'ft_allow_offers', 'ft_allow_offline_pay', 'ft_allow_sso', 'ft_allow_l2_single', 'ft_allow_package_l5_test_limit', 'ft_disable_portal'}
+            allowed_feature_keys = {'payu_exclusive', 'show_poweredby', 'ft_allow_clap', 'ft_allow_offers', 'ft_allow_offline_pay', 'ft_allow_sso', 'ft_allow_l2_single', 'ft_allow_package_l5_test_limit', 'ft_disable_portal', 'ft_allow_international_currency'}
             if feature_name not in allowed_feature_keys:
                 return self.write_api_response("", False, "Invalid keys provided")
 
@@ -2344,12 +2345,12 @@ class ajaxToggleFeature(BaseHandler):
             feature_name = self.get_body_argument("feature")
             feature_current_status = int(self.get_body_argument('feature_current_status'))
             # Verify "feature_name" before updating database
-            allowed_feature_keys = {'pg_no_razorpay', 'pg_no_paytm', 'ft_disallow_test_reattempt', 'ft_allow_coupon_menu', 'ft_hide_popular_exams', 'show_exam_menu', 'ft_allow_customize_extra_pages', 'ft_allow_test_report_pdf', 'ft_allow_online_tests', 'ft_show_in_review_tests','ft_hide_packages', 'ft_show_quizes', 'ft_dynamic_test_creation', 'ft_show_news_and_current_affairs', 'ft_homepage_exam_vertical_data', 'ft_test_security_mechanisms', 'ft_allow_live_class_recording', 'ft_allow_live_classes', 'ft_allow_no_min_value_discount', 'ft_refer_and_earn', 'ft_allow_e_library', 'ft_exam_calendar', 'ft_allow_video_course', 'ft_allow_sms_provider', 'ft_disable_portal'}
+            allowed_feature_keys = {'pg_no_razorpay', 'pg_no_paytm', 'ft_disallow_test_reattempt', 'ft_allow_coupon_menu', 'ft_hide_popular_exams', 'show_exam_menu', 'ft_allow_customize_extra_pages', 'ft_allow_test_report_pdf', 'ft_allow_online_tests', 'ft_show_in_review_tests','ft_hide_packages', 'ft_show_quizes', 'ft_dynamic_test_creation', 'ft_show_news_and_current_affairs', 'ft_homepage_exam_vertical_data', 'ft_test_security_mechanisms', 'ft_allow_live_class_recording', 'ft_allow_live_classes', 'ft_allow_no_min_value_discount', 'ft_refer_and_earn', 'ft_allow_e_library', 'ft_exam_calendar', 'ft_allow_video_course', 'ft_allow_sms_provider'}
             if feature_name not in allowed_feature_keys:
                 return self.write_api_response("", False, "Invalid keys provided")
 
             feature_value = '1'    # To enable toggle feature '1' is added as value but only in case of 'ft_allow_live_classes' value must be parllel classes count.
-            if feature_name == 'ft_allow_live_classes' or feature_name == 'ft_allow_video_course':
+            if feature_name == 'ft_allow_live_classes' or feature_name == 'ft_allow_video_course' or feature_name == 'ft_allow_international_currency':
                 feature_value = self.get_body_argument("feature_value")
             
             if feature_name == 'ft_disable_portal' and wc_id == self.settings['whitelabel_priviledge_client_id']:
@@ -2365,6 +2366,19 @@ class ajaxToggleFeature(BaseHandler):
                         # Checking for demo portal to prevent it from using paid pool accounts.
                         if feature_name == 'ft_allow_live_classes' and wc_id not in demo_portal_wl_ids:
                             add_client_feature_values.append([wc_id, 'ft_paid_zoom_account_live_class', os.getenv('MAX_ALLOWED_MEMBERS_POOL_ACCOUNT')])
+                        elif feature_name == 'ft_allow_international_currency':
+                            client_features, q = [], '''
+                                SELECT meta_key
+                                FROM eg_whitelabel_client_features
+                                WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
+                            '''
+                            db_result_client_feature = await connection.fetch(q, wc_id, ["ft_allow_runtime_revenue_sharing", "pg_no_paytm"])
+                            for row in db_result_client_feature:
+                                client_features.append(row['meta_key'])
+                                if row['meta_key'] == 'ft_allow_runtime_revenue_sharing':
+                                    return self.write_api_response("", False, "International currency can't be enabled.\nPlease disable T+2 for the client and try again.")
+                            if 'pg_no_paytm' not in client_features:
+                                return self.write_api_response('', False, "International currency can't be enabled.\nPaytm payment is enabled for the client.")
                         q = 'INSERT INTO eg_whitelabel_client_features (client_id, meta_key, meta_value) VALUES ($1, $2, $3);'
                         await connection.executemany(q, add_client_feature_values)
                     else:
@@ -4615,7 +4629,8 @@ class TechTeam(BaseHandler):
 
         elif action == 'assign_gitlab_pr':
             return self.render("admin/tech_team/assign_pr_gitlab.html")
-
+        elif action == 'get_error_logs':
+            return self.render("admin/get_error_logs.html")
         else:
             return self.write_api_response("", False, "Invalid action")
 
@@ -4655,6 +4670,20 @@ class TechTeam(BaseHandler):
                     return self.write_api_response("", False, "Selected user doesn't belong to the project")
             # Revert back with positive response
             return self.write_api_response(1)
+        
+        elif action == 'get_error_logs':
+            lines_of_log = self.get_argument("lines_of_log", None)
 
+            def get_logs():
+                cmd = ['tail', '-%s' % lines_of_log, 'tornado_error.log']
+                out, err = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE).communicate()
+                return out, err
+            out, err = await IOLoop.current().run_in_executor(None, get_logs)
+            if err:
+                return self.write_api_response("", False, "Sorry. An internal error occured during log fetching process.")
+            if out and lines_of_log:
+                return self.write_api_response(out.decode('utf-8').strip())
+            else:
+                return self.write_api_response("", False, "Sorry. An internal error occured during log fetching process.")
         else:
             return self.write_api_response("", False, "Invalid action")

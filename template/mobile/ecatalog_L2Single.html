@@ -263,7 +263,7 @@
 										</div>
 									</div>
 									<div class="getTs_moreChapter" ng-if="(sub_data.L4.length > 10)" ng-click="show_all_data();updateCord();" ng-show="moreValue == false">
-										<a href="" id="loadMore_test">{{!vernacularStaticTextContent["more_text_block"][1]}}<span ng-bind="sub_data.L4.length - 10"></span> <span ng-bind='vernacularStaticTextContent["more_text_block"][2]'></span><span ng-if="sub_data.L4.length > 11">s</span> +</a>
+										<a href="" id="loadMore_test">{{!vernacularStaticTextContent["more_text_block"][1]}}<span style="margin-left: 0.5rem" ng-bind="sub_data.L4.length - 10"></span> <span style="margin-left: 0.5rem" ng-bind='vernacularStaticTextContent["more_text_block"][2]'></span><span ng-if="sub_data.L4.length > 11">s</span> +</a>
 									</div>
 								</div>
 							</div>
@@ -317,8 +317,8 @@
 												<h3 class="testSunlock_heading tsUn_pkgKey" ng-if="freshSinglePackageData.name == 'Mega Package'" ng-bind='vernacularStaticTextContent["block_3_headings"][0]'></h3>
 												<h3 class="testSunlock_heading tsUn_pkgKey" ng-if="freshSinglePackageData.name == 'Premium Package'" ng-bind='vernacularStaticTextContent["block_3_headings"][1]'></h3>
 												<div ng-if="freshSinglePackageData.bundle_id != bundlePackage.ts_package_bundle_id"><h3 class="testSunlock_heading tsUn_pkgKey" ng-if="freshSinglePackageData.name != 'Mega Package' && freshSinglePackageData.name != 'Premium Package'" ng-bind='vernacularStaticTextContent["block_3_headings"][2]'></h3></div>
-												<div ng-if="freshSinglePackageData.bundle_id != bundlePackage.ts_package_bundle_id"><p class="testSunlock_text"><span class="tsUn_pkgFont" ng-bind="totalTestCount+'+'"></span> <span ng-bind='vernacularStaticTextContent["block_3_para_text"][0]'></span></p></div>
-												<p ng-if="ft_allow_package_l5_test_limit" ng-bind='vernacularStaticTextContent["block_3_para_text"][1]'><span ng-bind="totalTestCount < 10000 ? totalTestCount: 'all'"></span> <span ng-bind='vernacularStaticTextContent["block_3_para_text"][2]'></span></p>
+												<div ng-if="freshSinglePackageData.bundle_id != bundlePackage.ts_package_bundle_id"><p class="testSunlock_text"><span class="tsUn_pkgFont" ng-bind="totalTestCount+'+'"></span> <span style="margin-left: 0.5rem" ng-bind='vernacularStaticTextContent["block_3_para_text"][0]'></span></p></div>
+												<p style="margin-right: 0.5rem" ng-if="ft_allow_package_l5_test_limit" ng-bind='vernacularStaticTextContent["block_3_para_text"][1]'><span ng-bind="totalTestCount < 10000 ? totalTestCount: 'all'"></span> <span style="margin-left: 0.5rem" ng-bind='vernacularStaticTextContent["block_3_para_text"][2]'></span></p>
 												<div class="un_pkg_up center-elements" style="display: none;"><i class="fa fa-chevron-up"></i></div>
 												<div ng-if="freshSinglePackageData.bundle_id !== bundlePackage.ts_package_bundle_id" class="tsUn_ExamScroll normal_1_package" ng-bind-html="toTrustedHTML(freshSinglePackageData.desc)"></div>
 												<div class="un_pkg_down center-elements" style="display: none;"><i class="fa fa-chevron-down"></i></div>
@@ -343,13 +343,6 @@
 																	<a class="thumbnail mob-thumbnail">
 																		<img src="{{ static_url('images/L2BundlePackage/test_series_pack.png') }}" alt="test_series_pack"  data-toggle="modal" data-target="#test_series_modal_product_desc">
 																	</a>
-																	<div data-toggle="tooltip" title="Test Series Details">
-																		<div style="cursor: pointer; font-size: small; top: 70%; position: absolute; left: 40%;" data-toggle="modal" data-target="#test_series_modal_product_desc">
-																			<span class="more-info-validity">
-																				<i class="fa fa-info-circle icon-button" aria-hidden="true"></i>
-																			</span>
-																		</div>
-																	</div>
 																</div>
 																<div class="right-category-container">
 																	<h5 class="bundle-package-heading" ng-class="selectedTsPack.id === 0 ? 'unselected-texts' : ''" style="margin: 0;">Test Series</h5>
@@ -398,18 +391,11 @@
 																	<a class="thumbnail mob-thumbnail">
 																		<img ng-src="{{!book_project_url}}{{!selectedBookPack.imageUrlsJson[bookImagesOrder[0]]}}" alt="books_pack" data-toggle="modal" data-target="#modal_book_desc">
 																	</a>
-																	<div data-toggle="tooltip" title="Books Details">
-																		<div style="cursor: pointer; font-size: small; top: 70%; position: absolute; left: 40%;" data-toggle="modal" data-target="#modal_book_desc">
-																			<span class="more-info-validity" ng-click="loadBookImages()">
-																				<i class="fa fa-info-circle icon-button" aria-hidden="true"></i>
-																			</span>
-																		</div>
-																	</div>
 																</div>
 																<div class="right-category-container">
 																	<h5 class="bundle-package-heading" style="margin: 0;" ng-class="selectedBookPack.id === 0 ? 'unselected-texts' : ''">Books <span style="font-size: 10px;">(Hardcopy)</span></h5>
 																	<div class="text-information">
-																		<div style="font-size: 14px;">
+																		<div style="font-size: 14px;" class="ellipsis-text">
 																			{{!selectedBookPack.pack[1]}}
 																		</div>
 																		<div data-toggle="tooltip" title="Books Details" style="font-size: 10px;">
@@ -422,7 +408,7 @@
 																		</div>
 																	</div>
 																	<label for="test_package" class="menu-label">
-																		<select name="test_package" class="form-control form-select form-select-lg mb-3" ng-change="onChangeBookPack()" ng-model="selectedBookPack.id" style="padding: 0; padding-left: 3px; color: #333333; margin-top: 5%;">
+																		<select name="test_package" class="form-control form-select form-select-lg mb-3 ellipsis-text" ng-change="onChangeBookPack()" ng-model="selectedBookPack.id" style="padding: 0; padding-left: 3px; color: #333333; margin-top: 5%;">
 																			<option ng-value={{!bookPackage[0]}} ng-repeat="bookPackage in bundlePackage.books"><strong>{{!bookPackage[1]}}</strong></option>
 																		</select>
 																	</label>
@@ -687,7 +673,7 @@
 															<input type="radio" id="normal_{{!($index+1)}}" name="radio-group-normal" ng-model="packPrice" ng-value="data[3]" ng-change="setTestNo(packPrice)">
 															<label for="normal_{{!($index+1)}}">
 																{% if r_data['id'] != 72 %}
-																<p class="tsUn_pkgHeading tsUn_pkgDays"><span class="tsUn_pkgFont" ng-bind="data[2]"></span> <span ng-bind='vernacularStaticTextContent["block_3_para_text"][3]'></span></p>
+																<p class="tsUn_pkgHeading tsUn_pkgDays"><span class="tsUn_pkgFont" ng-bind="data[2]"></span> <span style="margin-left: 0.5rem" ng-bind='vernacularStaticTextContent["block_3_para_text"][3]'></span></p>
 																{% end %}
 																{% if r_data.get('whitelabel_priviledge_client') %}
 																<p class="tsP_paper_price">

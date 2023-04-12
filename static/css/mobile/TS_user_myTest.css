@@ -612,6 +612,13 @@
   background-color: rgba(0, 0, 0, 0.4); 
   padding-top: 60px; 
 }   
+#exam_preP_Modal .usrMT_modal-content {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin-top: 0px;
+  transform: translate(-50%, -50%);
+}
 .usrMT_modal-content {
 background-color: #fefefe;
 margin: 110px auto 0px;
@@ -1326,7 +1333,8 @@ margin: 0 0 10px 0;
       width: 30%;
     }
     .usrMT_centerDiv {
-      width: 70%;
+      width: 100%;
+      margin-top: 20px;
     }
     .usrMT_RightSide_Bar {
       width: 100%;
@@ -1347,9 +1355,6 @@ margin: 0 0 10px 0;
     }
     .usrTS_Tab_links > .tabLink_icon {
       margin: 0 8px 0 0;
-    }
-    .usrM_rightPart {
-      margin: 0 -10px 0 -15px;
     }
     .tsMt_examLeft_p h3,.MT-PkgDetails .ts_MT_Ptext {
       font-size: 20px;

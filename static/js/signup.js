@@ -260,7 +260,7 @@
                     if ('tag_line' in response_data){
                         $('#tag_line').html(response_data['tag_line']);
                     } else {
-                        $('#tag_line').html($scope.vernacularStaticTextContent['para_text_1'][0] + response_data['total_exams'] + $scope.vernacularStaticTextContent['para_text_1'][1]);
+                        $('#tag_line').html(`${$scope.vernacularStaticTextContent['para_text_1'][0]} ${response_data['total_exams']} ${$scope.vernacularStaticTextContent['para_text_1'][1]}`);
                     }
                     if ('heading_1' in response_data){
                         $('#heading_1').html(response_data['heading_1']);
@@ -273,7 +273,7 @@
                         $('#heading_2').html($scope.vernacularStaticTextContent['fill_details']);
                     }
 				} else {
-                    $('#tag_line').html($scope.vernacularStaticTextContent['para_text_1'][0] + total_exams_count + $scope.vernacularStaticTextContent['para_text_1'][1]);
+					$('#tag_line').html(`${$scope.vernacularStaticTextContent['para_text_1'][0]} ${total_exams_count} ${$scope.vernacularStaticTextContent['para_text_1'][1]}`);
 					$('#heading_1').html($scope.vernacularStaticTextContent['hello']);
 					$('#heading_2').html($scope.vernacularStaticTextContent['fill_details']);
 				}

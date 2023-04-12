@@ -59,6 +59,7 @@
         $scope.demoSite = location.host === 'demo-site-2e8ab2.edugorilla.com';
         $scope.kavala_app = location.host === 'kavala.app';
         $scope.oxfordonlineacademy = location.host === 'oxfordonlineacademy.com';
+        $scope.learnexamchiragcom = location.host === 'learn.examchirag.com';
         $scope.clientWithCourse = ['ekagratapathshala.co.in', 'finefityoga.com', 'portal.araqsa.com'].includes(location.host);
         $scope.client_without_statistics = ['testseries.physicsbyasingh.com', 'testseries.gameacademy.in', 'abbalearning.com', 'finefityoga.com', 'purpleframes.net'].includes(location.host);
         // Get url parameters
@@ -119,7 +120,19 @@
                         controls: true,
                         auto:true,
                         speed:1000,
-                        pauseOnHover:true
+                        pauseOnHover:true,
+                        onSliderLoad: function (el) {
+                            let testimonial_max_height = 0;
+                            let item_div = document.getElementsByClassName('li_item_mobile');
+                            angular.forEach(item_div, function (node) {
+                                if (node.offsetHeight > testimonial_max_height) {
+                                    testimonial_max_height = node.offsetHeight;
+                                }
+                            });
+                            angular.forEach(item_div, function (node) {
+                                $('.li_item_mobile').css('height', testimonial_max_height + 'px');
+                            });
+                        }
                     });
         
                     // EduG TS features slider

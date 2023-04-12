@@ -77,6 +77,20 @@ USER_ROLES = {
                 'ajaxClassroomGroups': {'get', 'post'},
                 'ClassroomAssistGroups': {'get', 'post'},
                 'ClassroomAssistUsers': {'get', 'post'}
+            },
+            'handlers.admin': {
+                'UpdateAjaxL0': {'get'},
+                'UpdateAjaxL1': {'get'},
+                'UpdateAjaxL2': {'get'}
+            }
+        }
+    },
+    8: {
+        'allowed_modules': {
+            'handlers.admin': {
+                'UpdateAjaxL0': {'get'},
+                'UpdateAjaxL1': {'get'},
+                'UpdateAjaxL2': {'get'}
             }
         }
     }
@@ -627,16 +641,16 @@ def salesTeam(method):
             # 901       - Kshitij
             # 1955      - Vipul Mishra
             # 41385     - Anusar Srivastava
-            # 709975    - Mudassir Usman
             # 3067158   - Shweta Dwivedi
             # 3812513   - Anam Iqtidar
             # 4055536   - Sahil Awasthi
             # 4239327   - Ritik Diwedi
+            # 4246905   - Rajesh Kewat
             # 4382851   - Varsha Singh
             # 4466826   - Ananya Shukla
             # 4647279   - Jayesh Srivastava
             # 4853998   - Bhanu Pratap Singh
-            if self.current_user in [1, 120, 901, 1955, 41385, 709975, 3067158, 3812513, 4055536, 4239327, 4382851, 4466826, 4647279, 4853998]:
+            if self.current_user in [1, 120, 901, 1955, 41385, 3067158, 3812513, 4055536, 4239327, 4382851, 4466826, 4647279, 4853998, 4246905]:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper
@@ -665,8 +679,7 @@ def customerSupport(method):
             # 1         - Shashwat
             # 901       - Kshitij
             # 1955      - Vipul Mishra
-            # 709975    - Mudassir Usman
-            if self.current_user in [1, 901, 1955, 709975]:
+            if self.current_user in [1, 901, 1955]:
                 return method(self, *args, **kwargs)
             raise HTTPError(403, "Not admin authenticated")
     return wrapper
@@ -704,7 +717,7 @@ def contentTeam(method):
 def userAccessByRole(method):
     @functools.wraps(method)
     def wrapper(self, *args, **kwargs):
-        allowed_access_levels_for_live_class = [0, 1, 2, 3, 4, 5, 6, 10]
+        allowed_access_levels_for_live_class = [0, 1, 2, 3, 4, 5, 6, 7, 10]
         # Check user login
         if not self.current_user:
             # If user is not logged in, redirect to login page
@@ -718,8 +731,6 @@ def userAccessByRole(method):
                     next_url = self.request.uri
                 url += "?" + urlencode(dict(next=next_url))
             self.redirect(url)
-        elif int(self.access_level) not in allowed_access_levels_for_live_class:
-            raise HTTPError(403, "Not admin authenticated") 
 
         # Allow only if access is granted. allowed access levels [0, 1, 2, 3, 4, 5, 6, 10] and Three paramerers are used to check the access metioned in ds USER_ROLES: "self.__module__", "self.__class__.__name__", "method.__name__"
         elif int(self.access_level) in allowed_access_levels_for_live_class or method.__name__ in USER_ROLES[self.access_level]['allowed_modules'].\

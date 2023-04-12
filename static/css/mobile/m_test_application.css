@@ -31,6 +31,11 @@ body{
 	font-size: 21px;
 	margin: 0;
 }
+#mobQS_ReportQuesModal .modal-dialog {
+	position: relative;
+	transform: translateY(-50%);
+	top: 50%;
+}
 .MobQs_ins {
 	position: relative;
 	top: 66px;
@@ -842,6 +847,10 @@ ul.mobQS_quest_ans_click {
   max-width: 100%;
   min-width: 97%;
 }
+.mobQS_select_reprt select:required {
+  margin-left: 42% !important;
+  margin-top: 35px !important;
+}
 .mobQS_select_reprt .select2-selection.select2-selection--single {
   height: 39px;
   border-radius: 0px;
@@ -890,10 +899,12 @@ ul.mobQS_quest_ans_click {
   font-family: 'Raleway-Medium';
 }
 .mobQS_report_submit {
-  text-align: right;
-  padding: 0 16px 0 13px;
+  margin-right: 3%;
 }
 .mobQS_report_submit button {
+  display: block;
+  margin-right: auto !important;
+  margin-left: auto !important;
   background: #bc1f18;
   border: 1px solid #bc1f18;
   border-radius: 5px;

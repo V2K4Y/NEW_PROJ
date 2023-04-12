@@ -81,6 +81,12 @@ body {
     color: #000000;
 }
 
+.heading_main {
+    font-weight: 530;
+    font-size: 4.8vw;
+    color: #000000;
+}
+
 .content {
     font-weight: 400;
     font-size: 3.8vw;

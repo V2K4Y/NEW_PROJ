@@ -11,6 +11,7 @@ let TEMP_DROPBOX_UPLOAD_CONFIG = null;
 let LANGUAGE_JSON = null;
 let LCCO_BASE_PRICE = 0;
 let INTERNATIONAL_CURRENCY = false;
+let CURRENCY_SYMBOL = '₹';
 
 // Currently we have only allowed this domain selective sharing of URLs because it needs additional configuration at Web server level, which isn't automated till now.
 // Ideally this should be automated as well. With this feature we can directly open the course in Android app using the URLs.
@@ -36,20 +37,14 @@ function init() {
         // We explicitly need to make the modal width 80% for WebView
         $("#modal_existing_classes_in_selected_course .modal-lg").css("max-width", "80%");
     }
-    let features_cookie = getCookie('website_features_status');
-    if(features_cookie != null) {
-        let features_cookie_data = JSON.parse(decodeURIComponent(features_cookie));
-        if ('currency_symbol' in features_cookie_data) {
-            INTERNATIONAL_CURRENCY  = true;
-        }
-    }
+    CURRENCY_SYMBOL = getCurrencySymbol();
+    INTERNATIONAL_CURRENCY = CURRENCY_SYMBOL === '₹'? false : true;
+    $('.currency_box').text(CURRENCY_SYMBOL);
 }
 
 function showScheduleNewClassCard() {
     // Update the user batch dropdown
     updateNextTaxonomyDropdownLevels("new_course_target", -1, null);
-    // For Android WebView we don't support recording
-    if (!IS_ANDROID_WEBVIEW) {
         // Check if recording switch has to be shown in UI, then show the card accordingly
         let url = "/wl_admin/live_classes";
         let request_ds = {
@@ -69,9 +64,6 @@ function showScheduleNewClassCard() {
         }).fail(function () {
             alert("Server side error");
         });
-    } else {
-        $("#card_live_classes").fadeIn();
-    }
 }
 
 function getAttendeeStudentData(live_class_schedule_id, lecture_name){
@@ -191,14 +183,6 @@ function openLiveClass(opening_prescheduled = false, live_class_schedule_id = nu
             request_ds['recording_type'] = recording_type;
         }
     }
-    // If the window was opened inside the WebView, then it should be passed in the request, so that correct response data-structure can be obtained as per the requirement.
-    if (IS_ANDROID_WEBVIEW) {
-        // Also checking if the necessary interface exists to start the Zoom meeting from WebView. Otherwise if the developer has not implemented it, there is no point to do an API call as well.
-        if (typeof Android === "undefined" || typeof Android.webViewInterfaceCallback !== "function") {
-            return alert("Required function interface to start the meeting not found.");
-        }
-        request_ds['is_android_webview'] = true;
-    }
 
     // Start load animation
     let toggle_animation_card_id = opening_prescheduled ? 'card_scheduled_classes' : 'card_live_classes';
@@ -211,19 +195,7 @@ function openLiveClass(opening_prescheduled = false, live_class_schedule_id = nu
                 // When we were not opening a pre-scheduled class, this implies that we were directly going live, and hence we should update the scheduled classes card as well.
                 showUpdateScheduledClassesCard();
             }
-            if (IS_ANDROID_WEBVIEW) {
-                let data = resp.result.data;
-                let web_view_interface_data = {
-                    'live_class_schedule_id': data['live_class_schedule_id'],
-                    'zoom_meeting_id': data['zoom_meeting_id'],
-                    'zoom_account_email': data['zoom_account_email'],
-                    'zoom_account_password': data['zoom_account_password'],
-                    'host_ping_duration_second': data['host_ping_duration_second']
-                }
-                Android.webViewInterfaceCallback(JSON.stringify(web_view_interface_data));
-            } else {
-                window.open(resp.result.data, '_blank');
-            }
+        window.open(resp.result.data, '_blank');
         } else {
             alert(resp.msg);
         }
@@ -404,7 +376,11 @@ function getStandardDate(date) {
     // browser, on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
     // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
     // be omitted.
-    date = (date.split('.')[0].replace(/\-/g, '/') + " UTC");
+    if (!date.includes('.')) {
+        date = (date.split('+')[0].replace(/\-/g, '/') + " UTC");
+    } else {
+        date = (date.split('.')[0].replace(/\-/g, '/') + " UTC");
+    }
     return date;
 }
 
@@ -698,7 +674,7 @@ function updateExistingCoursesCard(page_id) {
             $("input[name='current_price']").attr("min", LCCO_BASE_PRICE);
             $("input[name='original_price']").attr("min", LCCO_BASE_PRICE);
             if (json_data['count'] > 0) {
-                html_existing_courses = getExistingCoursesHTML(json_data['courses_data'], json_data['max_row_per_page'], page_id);
+                html_existing_courses = getExistingCoursesHTML(json_data['courses_data'], json_data['max_row_per_page'], page_id, resp.result.user.level);
                 html_pagiation = getPaginationHTML(json_data['count'], json_data['max_row_per_page'], page_id, "updateExistingCoursesCard");
             } else {
                 html_existing_courses = `
@@ -718,6 +694,11 @@ function updateExistingCoursesCard(page_id) {
             $("#table_existing_classes").html(html);        // Add HTML to DOM
             $('[data-toggle="tooltip"]').tooltip();         // Enable the tooltip present in the HTML
             $("#card_existing_courses").fadeIn();           // Fade in the card
+            if (resp.result.user.level === 10) {
+                $("#card_create_new_live_class_course").remove();
+            } else {
+                $("#card_create_new_live_class_course").fadeIn();
+            }
         } else {
             alert(resp.msg);
         }
@@ -747,7 +728,7 @@ function resetExistingCoursesFilters() {
     updateExistingCoursesCard(1);
 }
 
-function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_page) {
+function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_page, user_access_level) {
     let html = "";
     if (dataset.length > 0) {
         $.each(dataset, function (idx, row) {
@@ -768,8 +749,13 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
             let lang_code = row[10].toString();
             let html_img = '';
             if (row[9]) {
-                html_img = `<img src="${row[9]}" name="video_thumbnail_${row[0]}" style="max-width: 9em; cursor: pointer;" onclick="playRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')" title="Click to play video" thumbnail_video_id="${row[0]}"/>`;
+                // Since www.dropbox.com doesn't allow CORS, we are using dl.dropbox.com here so that the demo video thumbnail is also visible in iOS devices. 
+                html_img = `<img src="${row[9].replace("www.dropbox.com", "dl.dropbox.com")}" name="video_thumbnail_${row[0]}" style="max-width: 9em; cursor: pointer;" onclick="playRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')" title="Click to play video" thumbnail_video_id="${row[0]}"/>`;
             }
+            let delete_live_class_button_html = user_access_level !== 10 ? `
+                <button class="btn btn-sm btn-danger mt-1" type="button" onclick="deleteSelectedLiveClassCourse(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete course">
+                            <i class="fa fa-trash"></i>
+                </button>` : '';
             html += `
 
             <tr id="tr_existing_course_id_${row[0]}">
@@ -828,9 +814,7 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                         <button class="btn btn-sm btn-success save_course_details mt-1" type="button" onclick="saveEditedCourseDetails(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Save edited course details" style="display: none;">
                             <i class="fa fa-save"></i>
                         </button>
-                        <button class="btn btn-sm btn-danger mt-1" type="button" onclick="deleteSelectedLiveClassCourse(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete course">
-                            <i class="fa fa-trash"></i>
-                        </button>
+                        ${delete_live_class_button_html}
                     </td>
                 </tr>`;
         });
@@ -842,8 +826,8 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                             <th>#</th>
                             <th>Name</th>
                             <th>Language</th>
-                            <th style="width: 8%;">Original Price</th>
-                            <th style="width: 8%;">Current Price</th>
+                            <th style="width: 8%;">Original Price (${CURRENCY_SYMBOL})</th>
+                            <th style="width: 8%;">Current Price (${CURRENCY_SYMBOL})</th>
                             <th>Active</th>
                             <th>Course Banner</th>
                             <th>Demo Video</th>
@@ -1244,7 +1228,7 @@ function showAndScheduleLiveClasses(element, course_id, encoded_course_name, pag
                 subject_node.html('').prop('required', false);;
             }
             if (json_data['count'] > 0) {
-                schedule_class_html = getScheduledLiveClassesDataHTML(json_data['scheduled_live_classes_data'], page_id, course_id, subjects_data);
+                schedule_class_html = getScheduledLiveClassesDataHTML(json_data['scheduled_live_classes_data'], page_id, course_id, response.result.user.level, subjects_data);
                 let no_of_pages = Math.ceil(json_data['count'] / json_data['max_row_per_page']);
                 if (no_of_pages > 1) {                                                               // Show pagination only if number of pages is greater than 1
                     let pages_with_pagination = getPaginationArrayWithDots(page_id, no_of_pages);
@@ -1298,7 +1282,7 @@ function showAndScheduleLiveClasses(element, course_id, encoded_course_name, pag
     });
 }
 
-function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, subjects_data=null) {
+function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_access_level, subjects_data=null) {
     let html = "";
     if (dataset.length > 0) {
         $.each(dataset, function (idx, row) {
@@ -1322,9 +1306,10 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, subjects_d
                 // Control here implies that this schedule had recording option enabled
                 if (row[5]) {
                     // Control here implies that there is already a recording available for this class
+                    let delete_button_html = user_access_level !== 10 ? `&nbsp;&nbsp;<i class="fa fa-lg fa-trash-o" style="cursor: pointer; font-weight: bold; color: #ff0000" data-toggle="tooltip" data-original-title="Delete recorded video" onclick="deleteRecordedVideo($(this), ${row[0]})"></i>` : '';
                     html_btn_recording_and_delete = `
                         &nbsp;&nbsp;<i class="fa fa-lg fa-play-circle" style="cursor: pointer; font-weight: bold; color: #2196f3" data-toggle="tooltip" data-original-title="Play recorded video" onclick="playLiveClassRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')"></i>
-                        &nbsp;&nbsp;<i class="fa fa-lg fa-trash-o" style="cursor: pointer; font-weight: bold; color: #ff0000" data-toggle="tooltip" data-original-title="Delete recorded video" onclick="deleteRecordedVideo($(this), ${row[0]})"></i>`;
+                        ${delete_button_html}`;
                 } else {
                     // We will only show red dot in HTML, for classes which have not expired. Otherwise it can confuse users that a live class is going on.
                     if (row[7]) {
@@ -1351,6 +1336,10 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, subjects_d
                         <i class="fa fa-users"></i> <span>Attendees Details</span>
                     </button>`;
             }
+            let delete_scheduled_class_html = user_access_level !== 10 ? `
+                <button class="btn btn-sm btn-danger m-1" type="button" onclick="deleteScheduledLiveClass(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete Class">
+                    <i class="fa fa-trash"></i>
+                </button>` : '';
             html += `
                 <tr>
                     <td>${idx + 1 + (page_id - 1) * 20}</td>
@@ -1369,9 +1358,7 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, subjects_d
                     <td>
                         ${html_btn_schedule_action}
                         ${html_btn_share_url}
-                        <button class="btn btn-sm btn-danger mb-1" type="button" onclick="deleteScheduledLiveClass(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete Class">
-                            <i class="fa fa-trash"></i>
-                        </button>
+                        ${delete_scheduled_class_html}
                     </td>
                 </tr>`
         });

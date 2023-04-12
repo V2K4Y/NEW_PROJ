@@ -175,7 +175,7 @@
                     if ('tag_line' in response_data){
                         $('#tag_line').html(response_data['tag_line']);
                     } else {
-                        $('#tag_line').html($scope.vernacularStaticTextContent['para_text_1'][0] + response_data['total_exams'] + $scope.vernacularStaticTextContent['para_text_1'][1]);
+                        $('#tag_line').html(`${$scope.vernacularStaticTextContent['para_text_1'][0]} ${response_data['total_exams']} ${$scope.vernacularStaticTextContent['para_text_1'][1]}`);
                     }
                     if ('heading_1' in response_data){
                         $('#heading_1').html(response_data['heading_1']);
@@ -188,7 +188,7 @@
                         $('#heading_2').html($scope.vernacularStaticTextContent['lg_text']);
                     }
 				} else {
-                    $('#tag_line').html($scope.vernacularStaticTextContent['para_text_1'][0] + total_exams_count + $scope.vernacularStaticTextContent['para_text_1'][1]);
+                    $('#tag_line').html(`${$scope.vernacularStaticTextContent['para_text_1'][0]} ${total_exams_count} ${$scope.vernacularStaticTextContent['para_text_1'][1]}`);
                     $('#heading_1').html($scope.vernacularStaticTextContent['lg_heading']);
                     $('#heading_2').html($scope.vernacularStaticTextContent['lg_text']);
 				}
@@ -239,9 +239,14 @@
             if ($('#email_non_priviledge_client').length !== 0) {
                 data['email'] = $scope.verification_data;
             } else {
-                checkUsernameForNumericCases($scope.intl_tel_input);
-                data['phone'] = $scope.username;
-                data['international_no'] = $scope.international_no;
+                if ($scope.currency_symbol !== '₹') {
+                    checkUsernameForNumericCases($scope.intl_tel_input);
+                    data['phone'] = $scope.username;
+                    data['international_no'] = $scope.international_no;
+                } else {
+                    data['phone'] = $scope.verification_data;
+                    data['international_no'] = false;
+                }
             }
             let req = {method:'POST',url:'/api/v1/auth/forgotpasswordst1',data: data,headers:{'Content-Type': 'application/x-www-form-urlencoded'}};
             $http(req).then(function (response) {
