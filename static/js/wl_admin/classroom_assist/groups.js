@@ -177,12 +177,11 @@ function modalInfo(obj) {
 
 function showFormattedDate(date) {
     var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };
-    return (new Date(getStandardDate(date))).toLocaleDateString("en-US", options);
+    return (new Date(date + " UTC")).toLocaleDateString("en-US", options);
 }
 
 function getTimeDifference(date) {
-    
-    let difference_ms = (new Date()).getTime() - (new Date(getStandardDate(date))).getTime();
+    var difference_ms = (new Date()).getTime() - (new Date(date + " UTC")).getTime();
     var unit_val = 0;
     if(difference_ms < CONST_MIN) {
         unit_val = Math.round(difference_ms / CONST_SEC);
