@@ -2,16 +2,11 @@ import { Component, createRef } from 'react';
 import { egAPICall, BASE_URL, randString, getIframeEventHandler, setCookie, getCookie } from '../../../Constant';
 import { Loader } from '../../../general_components/loader/Loader';
 import { Card, Modal } from 'react-bootstrap';
+import video_completed from './assets/video-completed-check.svg'
 import CartPage from '../../cart_page/cart_page';
 import styles from './VideoListScreenBase.module.css';
+import VideoListImages from './VideoListImages';
 
-function importAll(r) {
-    let images = {};
-    r.keys().forEach((item) => { images[item.replace('./', '')] = r(item); });
-    return images
-}
-
-const images = importAll(require.context('./assets', false, /\.(gif|jpe?g|svg)$/));
 export default class VideosListScreenBase extends Component {
     constructor(props) {
         super(props);
@@ -93,9 +88,13 @@ export default class VideosListScreenBase extends Component {
                             vc_play_resume_cookie_data: this.getLatestVideoPlayDataFromCookies()
                         });
                     } else if (e.data.if_action === 'video_playing') {
-                        this.setState({
-                            show_loader_video_player: false
-                        });
+                        // In some cases video player gets loaded but took some milliseconds in start playing and in that interval, 'JS player' gets visible
+                        // So delay of 2 seconds will hide the 'JS Player' behind loader
+                        setTimeout(() => {
+                            this.setState({
+                                show_loader_video_player: false
+                            });
+                        }, 2000)
                     }
                 });
             });
@@ -175,12 +174,7 @@ export default class VideosListScreenBase extends Component {
                                     <Card.Body style={{ padding: '0rem' }}>
                                         <div className="row">
                                             <div className={`col-3  ${styles.video_list_card_img_container}`}>
-                                                <img className={styles.video_thumbnail_loader} loading='lazy' src={images['thumbnail_loader.gif']} alt='img-loader' style={{ display: this.state.video_thumbnail_loader[data[0]] === undefined ? 'block' : 'none' }}></img>
-                                                <img className={styles.video_list_card_img} loading='lazy' src={data[3].replace("www.dropbox.com", "dl.dropbox.com")} alt='thumbnail-img' onLoad={() => { this.videoThumbnailLoad(data[0]) }}></img>
-                                                {(this.state.vc_play_resume_cookie_data[`${this.props.video_course_api_response.video_course_details[0]}_${data[0]}`] !== undefined) && (this.state.vc_play_resume_cookie_data[`${this.props.video_course_api_response.video_course_details[0]}_${data[0]}`][1] === 100)
-                                                    ? <img className={styles.reload_video_img} loading='lazy' src={images['reload.svg']} alt='reload-video' style={{ display: this.state.video_thumbnail_loader[data[0]] === undefined ? 'none' : 'block' }}></img>
-                                                    : <img className={styles.video_play_pause_img} loading='lazy' src={(this.props.video_course_api_response.video_course_details[7]) || data[4] ? images['play.svg'] : images['lock.svg']} alt='play-pause-img' style={{ display: this.state.video_thumbnail_loader[data[0]] === undefined ? 'none' : 'block' }}></img>
-                                                }
+                                                <VideoListImages video_thumbnail={data[3]} vc_cookie_value={this.state.vc_play_resume_cookie_data[this.getCookieJSONVideoKeyName(this.props.video_course_api_response.video_course_details[0], data[0])]} show_play_button={this.props.video_course_api_response.video_course_details[7] || data[4]} />
                                             </div>
                                             <div className="col-7" style={{ margin: 'auto 0' }}>
                                                 <div className="row">
@@ -201,7 +195,7 @@ export default class VideosListScreenBase extends Component {
                                                         <div className="row">
                                                             {(this.state.vc_play_resume_cookie_data[`${this.props.video_course_api_response.video_course_details[0]}_${data[0]}`] !== undefined) && (this.state.vc_play_resume_cookie_data[`${this.props.video_course_api_response.video_course_details[0]}_${data[0]}`][1] === 100)
                                                                 ? <span className={`col-12 ${styles.video_list_card_section}`} style={{ fontSize: '0.8em', color: '#4a4440', display: 'flex' }}>
-                                                                    <img src={images['video-completed-check.svg']} alt='video-completed'></img>
+                                                                    <img src={video_completed} alt='video-completed'></img>
                                                                     <span style={{ marginLeft: '4px' }}>Completed</span>
                                                                 </span>
                                                                 : <span className={`col-12 ${styles.video_list_card_section}`} style={{ fontSize: '0.8em', color: '#4a4440' }}>
