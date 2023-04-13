@@ -11,7 +11,7 @@ Architecture for broadcasting changes from 1 app server to all app servers
 REFRESH_ROUTE_URL = 'http://localhost:%s/wl_admin/memrefresh/wlclient'
 LISTENING_AGENTS_PORTS = ['8001']
 PYTHON_PATH = 'python'
-MAX_PLUGGABLE_IMPORT_PROCESSES = 100
+MAX_PLUGGABLE_IMPORT_PROCESSES = 100 # If this value will be upadated then 'que_length' check will also be upadted in wl_admin.py file
 
 import subprocess
 import logging, os, asyncio
