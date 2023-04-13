@@ -199,18 +199,24 @@ function submitAllowedLiveClassesCount(obj){
 }
 
 function submitAllowInternationalCurrency(checkbox_object) {
-    alert("Enable International Currency Can't be Disabled");
     if (checkbox_object.checked) {
-        let currency_code = prompt('Please Select Currency to enable for this client?\n\nEnter:\n\n2 for USD, or\n3 for EUR');
-        if (currency_code === null || !['2', '3'].includes(currency_code)) {
-            // Check for valid country code
-            alert('Please Enter a Valid Currency Code');
+        let currency_code = prompt('Please Select Currency to enable for this client?\n2 : USD\n3 : EUR\n4 : AED\n5 : KWD');
+        if (currency_code === null) {
             checkbox_object.checked = false;
             return;
         }
-        checkbox_object.value = currency_code;
+        if (!['2', '3', '4', '5'].includes(currency_code)) {
+            // Check for valid country code
+            alert('Please Enter a Valid Currency Code');
+            submitAllowInternationalCurrency(checkbox_object);
+        } else {
+            checkbox_object.value = currency_code;
+            checkbox_object.checked = true;
+            submitForm(checkbox_object, true, true);
+        }
+    } else {
+        alert("Enable International Currency Can't be Disabled");
         checkbox_object.checked = true;
-        submitForm(checkbox_object, true, true);
     }
 }
 
