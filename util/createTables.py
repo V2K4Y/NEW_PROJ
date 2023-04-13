@@ -2994,6 +2994,7 @@ CREATE TABLE eg_android_force_update_version_detail (
     version_name VARCHAR(15) NOT NULL,
     version_feature TEXT NOT NULL,
     is_single_app BOOLEAN DEFAULT FALSE NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (NOW() AT TIME ZONE 'UTC'),
     PRIMARY KEY(ID)
 );
 '''
