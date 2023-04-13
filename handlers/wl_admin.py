@@ -126,8 +126,7 @@ class ImportFromDoc(BaseHandler):
  
             response = {
                 "all_imports": all_imports,
-                "upload_max_file_size": float(os.getenv("UPLOAD_MAX_FILE_SIZE")),
-                "que_length" : que_length
+                "upload_max_file_size": float(os.getenv("UPLOAD_MAX_FILE_SIZE"))
             }
             return self.write_api_response(response)
 
@@ -166,8 +165,8 @@ class ImportFromDoc(BaseHandler):
                 q = "SELECT COUNT(1) FROM eg_all_imports WHERE import_status = ANY($1::INT[]);"
                 que_length = await connection.fetchval(q , [0,1])
 
-            if que_length >= 100:
-                return self.write_api_response("", False, "Server's task queue is full please try again later.")
+            if que_length >= 100: # If check will be upadated the value of 'MAX_PLUGGABLE_IMPORT_PROCESSES' in upstream_broadcater.py file will also be updated. 
+                return self.write_api_response("", False, "Server's task queue is full.Please try again later.")
 
             L0_id               = self.get_body_argument('L0')
             L1_id               = self.get_body_argument('L1')
