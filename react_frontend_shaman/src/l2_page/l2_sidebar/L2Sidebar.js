@@ -210,7 +210,7 @@ export default class L2Sidebar extends Component {
         );
     }
 
-    logoutFunctionality() {
+    async logoutFunctionality() {
         function getPossibleDomains() {
             // window.location.hostname is used to get the ip only and not the port number
             let hostname_splits = window.location.hostname.split("."), domains = [];
@@ -236,6 +236,9 @@ export default class L2Sidebar extends Component {
                 }
             };
         }
+
+        // For the robustness of logout
+        await egAPICall(`/logout`, null, null);
 
         this.props.toggleLoginModal();
         this.props.toggleL2Modal(null, null, false);
