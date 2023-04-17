@@ -1,5 +1,5 @@
 import { Component, createRef } from 'react';
-import { egAPICall, BASE_URL, randString, getIframeEventHandler, setCookie, getCookie } from '../../../Constant';
+import { egAPICall, BASE_URL, randString, getIframeEventHandler, setCookie, getCookie, banner_styles } from '../../../Constant';
 import { Loader } from '../../../general_components/loader/Loader';
 import { Card, Modal } from 'react-bootstrap';
 import video_completed from './assets/video-completed-check.svg'
@@ -160,7 +160,7 @@ export default class VideosListScreenBase extends Component {
                 <div>
                     <div className='row'>
                         <div className='col-12'>
-                            <img src={`${BASE_URL}${this.props.video_course_api_response.video_course_details[3]}`} className={styles.video_list_banner} alt="course banner" />
+                            <img src={`${BASE_URL}${this.props.video_course_api_response.video_course_details[3]}`} style={banner_styles} alt="course banner" />
                             <div className={styles.video_module_info}>
                                 <h6 style={{ fontWeight: '520', fontSize: '0.85em' }}>Module Completed</h6>
                                 <span style={{ color: '#995229', fontWeight: '520', fontSize: '0.85em' }}>{Object.values(this.state.vc_play_resume_cookie_data).filter(node => node[1] === 100).length}/{this.props.video_course_api_response.video_course_details[6].filter(video_ds => video_ds[6] === this.props.folder_id).length}</span>

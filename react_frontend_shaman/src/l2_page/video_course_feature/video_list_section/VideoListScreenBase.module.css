@@ -1,12 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Poppins&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap');
 
-.video_list_banner {
-    display: block;
-    margin: 0% auto 2%;
-    height: 25vh;
-}
-
 .video_module_info {
     font-family: poppins;
     box-shadow: 0 3px 3px 0px rgba(0, 0, 0, 0.1);
