@@ -88,6 +88,14 @@ export const custom_modal_styles = {
     }
 }
 
+export const banner_styles = {
+    // CSS for banners
+    display: 'block',
+    margin: '0% auto 4%',
+    height: '25vh',
+    maxWidth: '100%'
+}
+
 export function setCookie(cookie_name, cookie_data) {
     // Function to set the cookie and also we are setting an expiry date of cookie to be 1 year, because without expiry, the cookie becomes a session cookie.
     let date = new Date();

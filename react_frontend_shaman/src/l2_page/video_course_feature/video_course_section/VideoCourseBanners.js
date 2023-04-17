@@ -1,6 +1,6 @@
 import React from 'react'
 import { Carousel } from 'react-bootstrap';
-import { BASE_URL } from '../../../Constant';
+import { BASE_URL, banner_styles } from '../../../Constant';
 
 export default function VideoCourseBanner(props) {
     return (
@@ -11,7 +11,7 @@ export default function VideoCourseBanner(props) {
                         return (
                             <Carousel.Item key={`offer_img${idx_banner}`} onClick={() => props.videoBannerClickHandler(data[0])}>
                                 <div style={{ display: data[2] ? 'block' : 'none' }} >
-                                    <img src={`${BASE_URL}${data[2]}`} style={{ display: 'block', margin: '0% auto 4%', height: '25vh' }} alt="video banner img" />
+                                    <img src={`${BASE_URL}${data[2]}`} style={banner_styles} alt="video banner img" />
                                 </div>
                             </Carousel.Item>
                         );

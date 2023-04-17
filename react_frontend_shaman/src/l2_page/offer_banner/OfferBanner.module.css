@@ -1,12 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Poppins&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap');
 
-.offer_banner_img {
-    display: block;
-    margin: 0% auto 4%;
-    height: 25vh;
-}
-
 .modal_header {
     font-family: poppins;
     font-weight: 600 !important;
