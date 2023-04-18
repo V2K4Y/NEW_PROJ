@@ -4978,7 +4978,7 @@ class PackageDetailsAjax(BaseHandler):
                 'apple': True
             }
         else:
-            payment_gateway_status = dict()
+            payment_gateway_status = {'stripe' : False}
             payment_gateway_data = payment_gateway_data if payment_gateway_data else []
             for (key,value) in payment_gateway_metas.items():
                 if value == 'paypal':
