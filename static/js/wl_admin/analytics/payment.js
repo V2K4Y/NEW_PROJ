@@ -196,7 +196,7 @@ function generateTableHTML(filter_data, page_id = null, priviledge_client) {
             if (da[16]) {
                 client_earning = da[16];
                 let gateway_routing_charge = parseFloat((client_earning * (0.295 / 100)).toFixed(2));
-                amount_transferred = client_earning - gateway_routing_charge;
+                amount_transferred = da[5] === 'stripe' ? client_earning : client_earning - gateway_routing_charge;
             }
             client_earning_html = `
                 <td>${CURRENCY_SYMBOL} ${amount_transferred.toFixed(2)}</td>`

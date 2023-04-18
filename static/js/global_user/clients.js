@@ -224,9 +224,11 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
         }
 
         let json_data = resp.result.data;
+        let payment_method_label = json_data.payment_method['stripe'] ? 'Stripe Account ID' : 'Razorpay Client ID';
+
         // show enable _t+2_button only when bank details are field 
         if(json_data['bank_ac_holder_name'] && json_data['bank_ac_no'] && json_data['bank_ifsc'] && json_data['bank_name'] && !ft_allow_runtime_revenue_sharing) {
-            let html_lable = `<span style="align : center;">${client_name}</span><button class="btn btn-sm btn-primary" data-dismiss="modal" aria-label="Close" onclick="enableTPlus2('${client_name}', '${client_id}');" style="margin-left: 20px;">Enable T+2</button>`;
+            let html_lable = `<span style="align : center;">${client_name}</span><button class="btn btn-sm btn-primary" data-dismiss="modal" aria-label="Close" onclick="enableTPlus2('${client_name}', '${client_id}','${payment_method_label}');" style="margin-left: 20px;">Enable T+2</button>`;
             $('#clients_detail_modal_label').html(html_lable);
         }
         if(ft_allow_runtime_revenue_sharing) {
@@ -277,7 +279,7 @@ function tabDetailsAction(client_id, client_name, ft_allow_runtime_revenue_shari
 }
 
 // enable t+2 modal 
-function enableTPlus2(client_name, client_id) {                  
+function enableTPlus2(client_name, client_id, payment_method_label) {
     let html = `
             <div class="modal-header">
                 <h5 class="modal-title text-center">Enable T+2 Form for ${client_name}</h5>
@@ -317,10 +319,10 @@ function enableTPlus2(client_name, client_id) {
                     </div>
                     <div class="row mb-2">
                         <div class="col-md-5" style="margin: auto 0;">
-                            <strong>Razorpay Client ID</strong>
+                            <strong>${payment_method_label}</strong>
                         </div>
                         <div class="col-md-7">
-                            <input class="form-control" id="razor_pay_account_id" maxlength="18">
+                            <input class="form-control" id="account_id" maxlength="${payment_method_label === 'Stripe Account ID'? 21 : 18}">
                         </div>
                     </div>
                     <div class="row mb-2">
@@ -357,7 +359,7 @@ function enableTPlus2(client_name, client_id) {
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-primary" onclick="enableClientTplus2(${client_id});">Submit</button>
+                <button type="button" class="btn btn-primary" onclick="enableClientTplus2(${client_id},'${payment_method_label}');">Submit</button>
                 <button type="button" id="close_tplus2_modal" class="btn btn-secondary" data-dismiss="modal" aria-label="Close">Close</button>
             </div>`;
     $('#enableTPlus2 .modal-content').html(html);
@@ -1718,13 +1720,13 @@ function generateAlert(status, msg) {
     $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
 } 
 
-function enableClientTplus2(id) {
-    if (!confirm("Paytm pay feature will be disabled on T+2 activation")) {
+function enableClientTplus2(id, pay_label) {
+    if (!confirm(`All other payment methods except ${pay_label.split(' ')[0].toLowerCase()} will be disabled on T+2 activation.`)) {
         return;
     }
 
     let data = {};
-    let acc_id = $('#razor_pay_account_id').val();
+    let acc_id = $('#account_id').val();
     let ask_percentage = parseInt($('#ask_percentage_value').val());
     let select_revenue_model = $('#select_revenue_model').val();
     let allow_cap_limit = $('#allow_cap_limit').prop("checked");
@@ -1752,8 +1754,8 @@ function enableClientTplus2(id) {
         return;
     }
 
-    if (acc_id.substring(0,4) !== 'acc_' || acc_id.length !== 18) {
-        generateAlert(false, 'Please enter a valid Razor pay Id');
+    if ((pay_label === 'Razorpay Client ID' && (acc_id.substring(0,4) !== 'acc_' || acc_id.length !== 18)) || (pay_label === 'Stripe Account ID' && (acc_id.substring(0,5) !== 'acct_' || acc_id.length !== 21))) {
+        generateAlert(false, 'Please enter a valid account Id');
         return; 
     }
 
@@ -1761,7 +1763,7 @@ function enableClientTplus2(id) {
         'client_id' : parseInt(id) ,
         'revenue_model' : select_revenue_model,
         'ask_percentage_value' : ask_percentage,
-        'razor_pay_account_id' : acc_id,
+        'account_id' : acc_id,
         'allow_cap_limit' : allow_cap_limit,
         'ask_cap_limit' : ask_cap_limit,
         'ask_percentage_for_base_price' : ask_percentage_for_base_price,
