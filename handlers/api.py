@@ -4974,6 +4974,7 @@ class PackageDetailsAjax(BaseHandler):
                 'paytm': False,
                 'paypal': False,
                 'payu': False,
+                'stripe': False,
                 'apple': True
             }
         else:
