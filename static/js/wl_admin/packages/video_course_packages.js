@@ -1239,7 +1239,7 @@ function showVideosInFolder(folder_id) {
                 `
                 let show_study_material_file_html = "";
                 let dropbox_file_id = null;
-                let html_img = row[2] ? `<img src="${row[2]}" name="video_thumbnail_${row[0]}" style="max-width: 9em; cursor: pointer;" onclick="playRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')" thumbnail_video_id="${row[0]}"/>` : "";
+                let html_img = row[2] ? `<img src="${getDropboxDownloadURL(row[2])}" name="video_thumbnail_${row[0]}" style="max-width: 9em; cursor: pointer;" onclick="playRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')" thumbnail_video_id="${row[0]}"/>` : "";
                 if (row[6]) {
                     dropbox_file_id = JSON.parse(row[6])[0][0];    // This need to be changed when multiple files are allowed to add
                     show_study_material_file_html = `
@@ -1422,7 +1422,7 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                 `
                 let show_study_material_file_html = "";
                 let dropbox_file_id = null;
-                let html_img = row[2] ? `<img src="${row[2]}" name="video_thumbnail_${row[0]}" style="max-width: 9em; cursor: pointer;" onclick="playRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')" thumbnail_video_id="${row[0]}"/>` : "";
+                let html_img = row[2] ? `<img src="${getDropboxDownloadURL(row[2])}" name="video_thumbnail_${row[0]}" style="max-width: 9em; cursor: pointer;" onclick="playRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')" thumbnail_video_id="${row[0]}"/>` : "";
                 if (row[6]) {
                     dropbox_file_id = JSON.parse(row[6])[0][0];    // This need to be changed when multiple files are allowed to add
                     show_study_material_file_html = `
