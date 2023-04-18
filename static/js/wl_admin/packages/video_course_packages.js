@@ -100,6 +100,7 @@ function updateExistingCoursesCard(page_id) {
 }
 
 function nextStepAddVideos() {
+    FOLDERS = [];  // Since a new course is being created so there are no videos in the current course
     // Check form validity
     let form_node = $("#form_create_video_course_step_1");
     let orig_price = parseFloat(form_node.find("input[name='original_price']").val());
@@ -1960,6 +1961,27 @@ function videoSelectionFromExamTaggedVideoModal(encoded_data) {
             return false;
         }
     });
+    
+    if (Object.keys(ATTACHED_VIDEO_DS).length) {
+        $.each(ATTACHED_VIDEO_DS, (folder_index, folder_details) => {
+            $.each(folder_details, (video_index, video_data) => {
+                if (video_data[0] === row[0]) {
+                    video_id_already_added = true;
+                    return false;
+                }
+            });
+        });
+    } else if (Object.keys(FOLDERS).length) {
+        $.each(FOLDERS['folder_details'], (folder_index, folder_details) => {
+            $.each(folder_details['video_details'], (video_index, video_details) => {
+                if (video_details[0] === row[0]) {
+                    video_id_already_added = true;
+                    return false;
+                }
+            });
+        });
+    }
+
     if (video_id_already_added) {
         alert("Cannot add this video, because its already added in the course.");
     } else {
