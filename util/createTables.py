@@ -1104,6 +1104,14 @@ Currently listed configurations:
             'access_key': <string>,
             'url': <string>
         }
+
+    • edugorilla_stripe_ceredentials
+    The idea of this key is to store Edugorilla's default stripe ceredentials. These ceredentials will be used as default stripe keys when custom stripe ceredentials are not available for the client.
+    Values:
+        {
+            'stripe_secret_key': <string>,
+            'stripe_publishable_key': <string>
+        }
 '''
 eg_general_configurations_data = '''
 CREATE TABLE eg_general_configurations_data (
@@ -2639,6 +2647,17 @@ Currently below are the defined feature keys:
                 'client_secret': 'XXXXXXXXXXX',
                 'webhook_id': 'XXXXXXXXXX'
             }
+
+    • ft_custom_stripe_json
+        Presence of this key in table would enable custom stripe payment gateway. meta_value of this key contains json string with 2 keys.
+        Values:
+            {
+                'stripe_secret_key': <string>,
+                'stripe_publishable_key': <string>
+            }
+
+    • ft_stripe_enabled
+        Presence of this key represents that stripe payment gateway is enabled for the client.
 '''
 eg_whitelabel_client_features = '''
 CREATE TABLE eg_whitelabel_client_features (
@@ -4671,8 +4690,8 @@ Currently we support 2 types of settlements:
           gets tranferred to the client
 
 Column details:
-    • razor_pay_account_id
-        The razor pay account id string obtained from razorpay dashboard after registering the client
+    • account_id
+        This column will store the account id of client either for razor pay or stripe obtained from dashboard after registering the client
 
     • revenue_relationship_model_code
         Revenue relationship model codes. Currently it can have 2 values: 1 and 2.
@@ -4689,7 +4708,7 @@ eg_affiliate_client_revenue_relationship = '''
 CREATE TABLE eg_affiliate_client_revenue_relationship (
     ID SERIAL NOT NULL,
     origin_wl_id INTEGER NOT NULL,
-    razor_pay_account_id TEXT NOT NULL,
+    account_id TEXT NOT NULL,
     revenue_relationship_model_code INTEGER NOT NULL,
     revenue_relationship_breakdown TEXT NOT NULL,
     currently_active BOOLEAN DEFAULT FALSE,

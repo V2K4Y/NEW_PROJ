@@ -4791,7 +4791,8 @@ class PackageDetailsAjax(BaseHandler):
         payment_gateway_metas = {
             'pg_no_razorpay': 'razorpay',
             'pg_no_paytm': 'paytm',
-            'ft_custom_paypal_json': 'paypal'
+            'ft_custom_paypal_json': 'paypal',
+            'ft_stripe_enabled': 'stripe'
         }
         payment_gateway_data = dict()
         async with self.settings['pool'].acquire() as connection:
@@ -4981,7 +4982,7 @@ class PackageDetailsAjax(BaseHandler):
             payment_gateway_status = {'stripe' : False}
             payment_gateway_data = payment_gateway_data if payment_gateway_data else []
             for (key,value) in payment_gateway_metas.items():
-                if value == 'paypal':
+                if value in ['paypal', 'stripe']:
                     payment_gateway_status[value] = key in payment_gateway_data
                 else:
                     payment_gateway_status[value] = key not in payment_gateway_data
@@ -5524,6 +5525,7 @@ class PaymentHandler(BaseHandler):
         lcco_id = payment_req.get('lcco_id')                                # Live Class course id
         erpsf_id = payment_req.get('erpsf_id')                              # ERP School fees id
         shipping_details = payment_req.get('shipping_details')
+        billing_detatils = payment_req.get('billing_details')
         ##############################################################
 
         # 'extra_order_data' will be None, if only Testseries package is purchased. In other cases it will become 'dict'
@@ -5540,7 +5542,7 @@ class PaymentHandler(BaseHandler):
         # Verify gateway_type: ['payu', 'razor', 'paytm', 'mobik', 'paypl', 'googl', 'apple', 'edwar']
         # There is one more possible value of this 'COD'
         # That has a separate pre payment class "OfflineModePrePayment" (as its flow didn't fit directly) instead of functions like "payUmoneyPrePayment" as called here.
-        if gateway_type not in ['payu', 'razor', 'paytm', 'mobik', 'paypl', 'googl', 'apple', 'edwar']:
+        if gateway_type not in ['payu', 'razor', 'paytm', 'mobik', 'paypl', 'googl', 'apple', 'edwar', 'stripe']:
             return self.write_api_response("", False, "Invalid payment gateway")
 
         if allot_package_user_id:
@@ -5692,11 +5694,12 @@ class PaymentHandler(BaseHandler):
 
             # Revenue relationship details (As mentioned its only calculated when we have Testseries and Video course)
             if vdco_id is not None or ts_package_id is not None or ebco_id is not None or lcco_id is not None or erpsf_id is not None:
-                q = "SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key='ft_allow_runtime_revenue_sharing';"
-                allow_runtime_revenue_sharing = await connection.fetchval(q, self.eg_hosttable_prefix)
-                if allow_runtime_revenue_sharing:
+                q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]) ;"
+                db_result_allow_runtime_revenue_sharing = await connection.fetch(q, self.eg_hosttable_prefix, ['ft_allow_runtime_revenue_sharing', 'ft_allow_international_currency'])
+                revenue_sharing_data = {row['meta_key'] : row['meta_value'] for row in db_result_allow_runtime_revenue_sharing}
+                if 'ft_allow_runtime_revenue_sharing' in revenue_sharing_data:
                     q = '''
-                        SELECT ID, revenue_relationship_model_code, revenue_relationship_breakdown, razor_pay_account_id
+                        SELECT ID, revenue_relationship_model_code, revenue_relationship_breakdown, account_id
                         FROM eg_affiliate_client_revenue_relationship
                         WHERE origin_wl_id=$1 AND currently_active=true;
                         '''
@@ -5752,21 +5755,26 @@ class PaymentHandler(BaseHandler):
         The variable "affiliate_client_revenue_relationship" is only updated when the "allow_runtime_revenue_sharing" feature is enabled.
         This kind of design makes sure that even when features is enabled by mistake, but the settlement relationship is not set, this process won't get started.
 
-        "razor_pay_route_ds" consists of 2 keys:
-            • razor_pay_account_id
-                Razorpay reference ID of the client's registered bank account
+        "account_route_ds" consists of 2 keys:
+            • account_id
+                Razorpay/Stripe reference ID of the client's registered bank account
             • client_revenue
                 The revenue share of the client
         '''
-        razor_pay_route_ds = None
-        if gateway_type == 'razor' and affiliate_client_revenue_relationship is not None:
+        account_route_ds = None
+        if (gateway_type == 'razor' or gateway_type == 'stripe') and affiliate_client_revenue_relationship is not None:
             # Currently runtime payment settlement should only be calculated when Testseries package or video courses are getting purchased, as the revenue relationship discussed with WL Clients is limited to that.
             # Therefore we are doing an extra check that the "final_amount" does not include any other package amount than Testseries
             if pi_package_id is not None or book_id is not None:
                 return self.write_api_response("", False, "Runtime settlement not allowed when packages include PI, Books and Video Courses")
 
             client_revenue, revenue_relationship_breakdown = 0, escape.json_decode(affiliate_client_revenue_relationship['revenue_relationship_breakdown'])
-            payment_gateway_charge = 0.02 * final_amount            # 2% payment gateway charge
+            if gateway_type == 'razor':
+                payment_gateway_charge = 0.02 * final_amount            # 2% payment gateway charge
+            if gateway_type == 'stripe':
+                # if INR : gateway_charge = amount * 0.03 + amount * 0.03 * 0.18 = amount * 0.03 (1 + 0.18) = amount * 0.03 * 1.18 = amount * 0.0354
+                # if Non-INR : gateway_charge = amount * 0.043 + amount * 0.043 * 0.18 = amount * 0.043 (1 + 0.18) = amount * 0.043 * 1.18 = amount * 0.05074
+                payment_gateway_charge = 0.05074 * final_amount if 'ft_allow_international_currency' in revenue_sharing_data else 0.0354 * final_amount
 
             if affiliate_client_revenue_relationship['revenue_relationship_model_code'] == 1:
                 overall_transaction_base_price = 0
@@ -5798,8 +5806,8 @@ class PaymentHandler(BaseHandler):
                 client_revenue = (final_amount - payment_gateway_charge) * revenue_relationship_breakdown * 0.01
 
             if client_revenue:
-                razor_pay_route_ds = {
-                    'razor_pay_account_id': affiliate_client_revenue_relationship['razor_pay_account_id'],
+                account_route_ds = {
+                    'account_id': affiliate_client_revenue_relationship['account_id'],
                     'client_revenue': client_revenue
                 }
         ###########################################################################################################
@@ -5812,8 +5820,10 @@ class PaymentHandler(BaseHandler):
             # Use payment gateway for non-zero amounts
             if gateway_type == 'payu':
                 gateway_txnid, msg = await payUmoneyPrePayment(self, txnid, final_package_name, final_amount, user)
+            elif gateway_type == 'stripe':
+                gateway_txnid, msg = await stripePrePayment(self, txnid, final_package_name, final_amount, user, billing_detatils, account_route_ds)
             elif gateway_type == 'razor':
-                gateway_txnid, msg = await razorPayPrePayment(self, txnid, final_package_name, final_amount, user, razor_pay_route_ds)
+                gateway_txnid, msg = await razorPayPrePayment(self, txnid, final_package_name, final_amount, user, account_route_ds)
             elif gateway_type == 'paytm':
                 gateway_txnid, msg = await payTmPrePayment(self, txnid, final_package_name, final_amount, user, paytm_version)
             elif gateway_type == 'mobik':
@@ -5857,8 +5867,8 @@ class PaymentHandler(BaseHandler):
 
                 # Get earning values if applicable
                 client_earning, client_earning_relationship_id = None, None
-                if razor_pay_route_ds is not None:
-                    client_earning = razor_pay_route_ds['client_revenue']
+                if account_route_ds is not None:
+                    client_earning = account_route_ds['client_revenue']
                     client_earning_relationship_id = affiliate_client_revenue_relationship['id']
 
                 # Update details in "eg_payment_temp_session"
@@ -5933,6 +5943,77 @@ async def payUmoneyPrePayment(self, txnid, final_package_name, final_amount, use
     return txnid, '' # Blank message is returned to follow the convention which is followed in other payment functions for returnig error message with "None" if there is any error.
 
 
+
+async def stripePrePayment(self, txnid, final_package_name, final_amount, user, billing_detatils, stripe_route_ds):
+    transfer_data = dict()
+    stripe_keys = ['ft_custom_stripe_json', 'ft_allow_international_currency']
+    # Get payment gateway info
+    async with self.settings['pool'].acquire() as connection:
+        q = '''
+            SELECT meta_key, meta_value
+            FROM eg_whitelabel_client_features
+            WHERE meta_key = ANY($1::TEXT[]) AND client_id = $2;
+            '''
+        db_result_payment_credentials = await connection.fetch(q, stripe_keys, self.eg_hosttable_prefix)
+        stripe_credentials = {row['meta_key'] : row['meta_value'] for row in db_result_payment_credentials}
+        if 'ft_custom_stripe_json' in stripe_credentials:
+            stripe_keys_json = escape.json_decode(stripe_credentials['ft_custom_stripe_json'])
+            api_key, publishable_key = stripe_keys_json['stripe_secret_key'], stripe_keys_json['stripe_publishable_key']
+        else:
+            q = '''
+                SELECT meta_value
+                FROM eg_general_configurations_data
+                WHERE meta_key = $1;
+                '''
+            default_ceredentials = await connection.fetchval(q, 'edugorilla_stripe_ceredentials')
+            if default_ceredentials is not None:
+                default_ceredentials_json = escape.json_decode(default_ceredentials)
+                api_key, publishable_key = default_ceredentials_json['stripe_secret_key'], default_ceredentials_json['stripe_publishable_key']
+        if 'ft_allow_international_currency' in stripe_credentials:
+            currency_supported = await getCurrencyDetailsByCurrencyId(connection, stripe_credentials['ft_allow_international_currency'])
+            currency_code = currency_supported['code']
+        else:
+            currency_code = 'INR'
+
+    if stripe_route_ds:
+        transfer_data = {
+            'transfer_data[destination]' : stripe_route_ds['account_id'],
+            'transfer_data[amount]' : int(round(stripe_route_ds['client_revenue'], 2) * 100),
+        }
+
+    headers = {
+        'Authorization': 'Basic %s' % b64encode(bytes(api_key, 'utf-8')).decode(),
+        'Content-Type': 'application/x-www-form-urlencoded'
+    }
+    payload = {
+        'amount' : int(final_amount) * 100,
+        'currency' : currency_code,
+        'automatic_payment_methods[enabled]' : True,
+        "shipping[name]":billing_detatils.get('name'),
+        "shipping[address][line1]":billing_detatils.get('address'),
+        "shipping[address][city]":billing_detatils.get('city'),
+        "shipping[address][state]":billing_detatils.get('state'),
+        "shipping[address][postal_code]":billing_detatils.get('pincode'),
+        "shipping[address][country]":billing_detatils.get('country'),
+        'description': final_package_name,
+        **transfer_data
+    }
+    async with aiohttp.ClientSession() as session:
+        res = await session.post(os.getenv('STRIPE_PAYMENT_INTENT_URL'), data=payload, headers=headers)
+        if res:
+            payintent = await res.json()
+            if 'error' in payintent:
+                return None, payintent['error']['message']
+            else:
+                response_ds = {
+                    'payment_intent_id': payintent['id'],
+                    'client_secret': payintent['client_secret'],
+                    'publishable_key': publishable_key
+                }
+                self.write_api_response(response_ds)
+                return payintent['id'], ''
+
+
 async def razorPayPrePayment(self, txnid, final_package_name, final_amount, user, razor_pay_route_ds):
     '''
     Compliances for payment gateway handler:
@@ -5944,7 +6025,7 @@ async def razorPayPrePayment(self, txnid, final_package_name, final_amount, user
 
     "razor_pay_route_ds" holds the revenue sharing data for the client. When its applicable for a client it's value is "None".
     Otherwise its DS consists of 2 keys:
-        • razor_pay_account_id
+        • account_id
             Razorpay reference ID of the client's registered bank account
         • client_revenue
             The revenue share of the client
@@ -5972,7 +6053,7 @@ async def razorPayPrePayment(self, txnid, final_package_name, final_amount, user
     
     if razor_pay_route_ds is not None:
         params["transfers"] = [{
-            "account": razor_pay_route_ds["razor_pay_account_id"],
+            "account": razor_pay_route_ds["account_id"],
             "currency": params["currency"],
             "amount": int(razor_pay_route_ds["client_revenue"]*100)
         }]
@@ -6694,6 +6775,53 @@ class MobiKwikPostPayment(BaseHandler):
             return self.write_api_response("", False, "Payment failed")
 
 
+class StripePostPayment(BaseHandler):
+    async def post(self):
+        data = escape.json_decode(self.request.body)
+        payment_intent_id = data['payment_intent_id']
+        # Get payment gateway info
+        async with self.settings['pool'].acquire() as connection:
+            q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2;"
+            stripe_credentials = await connection.fetchval(q, 'ft_custom_stripe_json', self.eg_hosttable_prefix)
+            if stripe_credentials is not None:
+                api_key = escape.json_decode(stripe_credentials)['stripe_secret_key']
+            else:
+                q = '''
+                    SELECT meta_value
+                    FROM eg_general_configurations_data
+                    WHERE meta_key = $1;
+                    '''
+                default_ceredentials = await connection.fetchval(q, 'edugorilla_stripe_ceredentials')
+                if default_ceredentials:
+                    default_ceredentials_json = escape.json_decode(default_ceredentials)
+                    api_key = default_ceredentials_json['stripe_secret_key']
+
+        headers = {
+            'Authorization': 'Basic %s' % b64encode(bytes(api_key, 'utf-8')).decode(),
+            'Content-Type': 'application/x-www-form-urlencoded'
+        }
+        url = '%s/%s' % (os.getenv('STRIPE_PAYMENT_INTENT_URL'), payment_intent_id)
+        async with aiohttp.ClientSession() as session:
+            res = await session.post(url, headers=headers)
+            if res:
+                res_data = await res.json()
+                charge_url = "%s/%s" % (os.getenv('STRIPE_CHARGE_URL'),res_data['latest_charge'])
+                charge_data = await session.get(charge_url, headers=headers)
+                amount_received_in_inr = None
+                if charge_data:
+                    charge_data_json = await charge_data.json()
+                    traxn_url = "%s/%s" % (os.getenv('STRIPE_TRANSACTION_URL'),charge_data_json['balance_transaction'])
+                    traxn_data = await session.get(traxn_url, headers=headers)
+                    if traxn_data:
+                        traxn_data_json = await traxn_data.json()
+                        amount_received_in_inr = int(traxn_data_json['amount'])/100 if traxn_data_json.get('amount') else None
+                if res_data['status'] == "succeeded":
+                    return await awaitPaymentSuccess(**genPaySuccessAttrs(self, payment_intent_id, int(res_data['amount'])/100, amount_received_in_inr=amount_received_in_inr))
+                else:
+                    self.write_api_response(0)
+            else:
+                return self.write_api_response("", False, "Payment failed")
+
 class PaypalPostPayment(BaseHandler):
     async def post(self):
         data = escape.json_decode(self.request.body)
@@ -7342,7 +7470,7 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
                 handler_api_response(1)
             else:
                 handler_redirect("/payment/success?q=%s" % success_uri_data)
-        elif gateway_type in ['razor', 'paypl', 'googl', 'apple', 'edwar']:
+        elif gateway_type in ['razor', 'paypl', 'googl', 'apple', 'edwar', 'stripe']:
             if x_device_auth_mech == 'header_based':
                 handler_api_response(1)
             else:

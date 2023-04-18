@@ -126,6 +126,7 @@ class Application(tornado.web.Application):
             (r"/payment/gateways/paytm", handlers.api.PayTMPostPayment),
             (r"/payment/gateways/mobikwik", handlers.api.MobiKwikPostPayment),
             (r"/payment/gateways/paypal", handlers.api.PaypalPostPayment),
+            (r"/payment/gateways/stripe", handlers.api.StripePostPayment),
             (r"/payment/gateways/edwaar", handlers.api.EdwaarPostPayment),
             (r"/payment/success", handlers.common.PaymentSuccess),
             (r"/payment/failure", handlers.common.PaymentFailure),

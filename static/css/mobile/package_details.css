@@ -22,6 +22,11 @@
 body{
  font-family: 'Raleway-Regular';
 }
+.stripe_modals {
+  margin-top: 55px;
+  display: flex;
+  align-items: center;
+}
 .mobTS_payment_Page{
   background: #f3f8fe;
   margin-top: 55px;

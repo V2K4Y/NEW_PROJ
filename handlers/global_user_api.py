@@ -211,7 +211,23 @@ class Clients(GlobalUser_BaseHandler):
                     '''
                 db_result_meta_details = await connection.fetch(q, keys, client_id)
                 self.settings['log'].info(" ## DB_CALL: Gathering Clients Meta Info")
-
+                # Get payment gateway info
+                payment_gateways = ['ft_stripe_enabled', 'pg_no_razorpay']
+                q = '''
+                    SELECT meta_key, meta_value
+                    FROM eg_whitelabel_client_features
+                    WHERE meta_key = ANY($1::TEXT[]) AND client_id = $2;
+                    '''
+                db_result_payment_credentials = await connection.fetch(q, payment_gateways, client_id)
+                payment_method = {
+                    'razorpay': True, 
+                    'stripe': False
+                }
+                for row in db_result_payment_credentials:
+                    if row['meta_key'] == 'ft_stripe_enabled':
+                        payment_method['stripe'] = True
+                    if row['meta_key'] == 'pg_no_razorpay':
+                        payment_method['razorpay'] = False
                 # Get assigned sales representative details
                 q = '''
                     SELECT GU.ID
@@ -232,6 +248,7 @@ class Clients(GlobalUser_BaseHandler):
 
             response_ds = {x['meta_key']: x['meta_value'] for x in db_result_meta_details}
             response_ds['fqdn'] = fqdn
+            response_ds['payment_method'] = payment_method
             if assigned_sales_representative:
                 response_ds['assigned_sales_representative'] = assigned_sales_representative
             if assigned_customer_success_representative:
@@ -328,7 +345,7 @@ class Clients(GlobalUser_BaseHandler):
                     if cap_value['cap_limit_type'] == "cap_limit_date":
                         consumed_cap_limit = cap_value['cap_limit']
                     else:
-                        q_select_column = "SUM(amount)" if cap_value['cap_limit_type'] == 'transaction_amount' else "COUNT(1) OVER()"
+                        q_select_column = "SUM(amount)::FLOAT" if cap_value['cap_limit_type'] == 'transaction_amount' else "COUNT(1) OVER()"
                         # get total transaction of the client 
                         q = 'SELECT %s FROM eg_%s_payment_transactions;' % (q_select_column, client_id)
                         total_transactions = await connection.fetchval(q)
@@ -683,7 +700,7 @@ class Clients(GlobalUser_BaseHandler):
             origin_wl_id = json_data['client_id']
             revenue_model = json_data['revenue_model']
             asked_percentage_sharing = json_data['ask_percentage_value']
-            razor_pay_account_id = json_data['razor_pay_account_id']
+            account_id = json_data['account_id']
             allow_cap_limit = json_data['allow_cap_limit']
             ask_cap_limit = json_data['ask_cap_limit']
             cap_limit_type = json_data['cap_limit_type']
@@ -792,7 +809,7 @@ class Clients(GlobalUser_BaseHandler):
             3. Insert the relationship details in table
             '''
 
-            ft_key_name = "ft_allow_runtime_revenue_sharing"
+            ft_key_names = ["ft_allow_runtime_revenue_sharing", "ft_stripe_enabled"]
 
             async with self.settings['pool'].acquire() as connection:
                 # Check if there is any package that is not covered but is present in exam packages
@@ -813,26 +830,30 @@ class Clients(GlobalUser_BaseHandler):
                                 return self.write_api_response("", False, "There are some package issue with client! Uncovered package type %s" % uncovered_pack_type['pack_type'])
                             revenue_model_ds['model_breakdown'][uncovered_pack_type['pack_type']] = uncovered_packs_ordered_dict
 
-                q = "SELECT meta_key FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);"
-                db_result_client_feature = await connection.fetch(q, origin_wl_id, [ft_key_name, "ft_allow_international_currency"])
-                ft_key_exists = None
-                for row in db_result_client_feature:
-                    if row['meta_key'] == 'ft_allow_international_currency':
-                        return self.write_api_response("", False, "T+2 can't be enabled.\nInternational currency is enabled for the client")
-                    if row['meta_key'] == ft_key_name:
-                        ft_key_exists = 1
-                if not ft_key_exists:
+                q = '''
+                    SELECT meta_key, meta_value
+                    FROM eg_whitelabel_client_features 
+                    WHERE client_id = $1 AND meta_key = ANY($2::text[]);
+                    '''
+                db_result_ft_key_exists = await connection.fetch(q, origin_wl_id, ft_key_names)
+                ft_key_exists = {row['meta_key'] : row['meta_value'] for row in db_result_ft_key_exists}
+                if "ft_allow_runtime_revenue_sharing" not in ft_key_exists:
                     # Update relationship in database
                     async with connection.transaction():
                         q = "INSERT INTO eg_whitelabel_client_features(client_id, meta_key, meta_value) VALUES($1, $2, $3);"
-                        await connection.execute(q, origin_wl_id, ft_key_name, "1")
-                        # Disable "pay_tm"
+                        await connection.execute(q, origin_wl_id, "ft_allow_runtime_revenue_sharing", "1")
+                        # Disable other payment gateways
+                        payment_gateways_data = [[origin_wl_id, "pg_no_paytm", "1"]]
+                        if 'ft_stripe_enabled' in ft_key_exists:
+                            payment_gateways_data.append([origin_wl_id, "pg_no_razorpay", "1"])
                         q = '''
                             INSERT INTO eg_whitelabel_client_features (client_id, meta_key, meta_value)
                             VALUES($1, $2, $3)
                             ON CONFLICT(client_id, meta_key) DO UPDATE SET meta_value = $3;
                             '''
-                        await connection.execute(q, origin_wl_id, "pg_no_paytm", "1")
+                        await connection.executemany(q, payment_gateways_data)
+                        q = "DELETE FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
+                        await connection.execute(q, origin_wl_id, 'ft_custom_paypal_json')
                         if allow_cap_limit :
                             cap_value = {
                                 'cap_limit' : ask_cap_limit,
@@ -849,10 +870,10 @@ class Clients(GlobalUser_BaseHandler):
                 plan_already_active = await connection.fetchval(q, origin_wl_id)
                 if not plan_already_active :
                     q = '''
-                        INSERT INTO eg_affiliate_client_revenue_relationship(origin_wl_id, razor_pay_account_id, revenue_relationship_model_code, revenue_relationship_breakdown, currently_active)
+                        INSERT INTO eg_affiliate_client_revenue_relationship(origin_wl_id, account_id, revenue_relationship_model_code, revenue_relationship_breakdown, currently_active)
                         VALUES($1, $2, $3, $4, $5);
                         '''
-                    await connection.execute(q, origin_wl_id, razor_pay_account_id, revenue_model_ds['model_code'] if not allow_cap_limit else RS_2['model_code'], escape.json_encode(revenue_model_ds['model_breakdown'] if not allow_cap_limit else 100), True)
+                    await connection.execute(q, origin_wl_id, account_id, revenue_model_ds['model_code'] if not allow_cap_limit else RS_2['model_code'], escape.json_encode(revenue_model_ds['model_breakdown'] if not allow_cap_limit else 100), True)
                     return self.write_api_response(1)
                 else:
                     return self.write_api_response("", False, "Relationship already exists. Manage the old one, before you can add new!")
