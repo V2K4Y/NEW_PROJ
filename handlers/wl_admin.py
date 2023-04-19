@@ -8063,7 +8063,7 @@ class ajaxPackages(BaseHandler):
                         _['pack_orig_price'],
                         _['pack_curr_price'],
                         # For some client's having special agreements, we are allowing minimum price to be 10
-                        10 if self.eg_hosttable_prefix in [405, 438, 454, 490, 504, 505, 556, 586, 627, 637, 638, 672, 709, 725, 812, 851, 974, 1027, 1110, 1146, 1316, 1622, 1873, 1926, 2145] else _['min_curr_price'],
+                        10 if self.eg_hosttable_prefix in [405, 438, 454, 490, 504, 505, 556, 586, 627, 637, 638, 672, 709, 725, 812, 851, 974, 1027, 1110, 1146, 1316, 1622, 1873, 1926, 1951, 2145] else _['min_curr_price'],
                         _['l5_nonfree_tests_allowed'
                     ]
                 ] for _ in res]
