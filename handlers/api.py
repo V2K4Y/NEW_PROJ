@@ -9125,6 +9125,7 @@ class GenericHandler(BaseHandler):
         elif action == 'multiple_video_quality_service':
             sub_action = self.get_argument('sub_action')
             access_key = self.get_argument("access_key")
+            from_live_class = self.get_argument('from_live_class', False) == 'True'
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT meta_value
@@ -9140,20 +9141,40 @@ class GenericHandler(BaseHandler):
                 video_qualities_ds = self.get_argument("video_qualities_ds")
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
-                        q = '''
-                            UPDATE eg_video_courses_dropbox_videos
-                            SET multi_quality_data = $1
-                            WHERE ID = $2;
-                            '''
-                        await connection.execute(q, video_qualities_ds, video_id)
+                        if from_live_class is True:
+                            q = '''
+                                UPDATE eg_zoom_scheduled_live_classes
+                                SET multi_quality_data = $1
+                                WHERE ID = $2;
+                                '''
+                            await connection.execute(q, video_qualities_ds, video_id)
+                        else: 
+                            q = '''
+                                UPDATE eg_video_courses_dropbox_videos
+                                SET multi_quality_data = $1
+                                WHERE ID = $2;
+                                '''
+                            await connection.execute(q, video_qualities_ds, video_id)
                 return self.write_api_response(1)
  
             elif sub_action == 'get_access_token_for_upload':
                 video_id = int(self.get_argument('video_id'))
                 dropbox_video_file_id = self.get_argument("dropbox_video_file_id")
                 async with self.settings['pool'].acquire() as connection:
-                    q = "SELECT dropbox_video_file_id FROM eg_video_courses_dropbox_videos WHERE ID = $1;"
-                    db_val_file_id = await connection.fetchval(q, video_id)
+                    if from_live_class is True:
+                        q = '''
+                            SELECT dropbox_recorded_video_id 
+                            FROM eg_zoom_scheduled_live_classes 
+                            WHERE ID = $1;
+                            '''
+                        db_val_file_id = await connection.fetchval(q, video_id)
+                    else:
+                        q = '''
+                            SELECT dropbox_video_file_id 
+                            FROM eg_video_courses_dropbox_videos 
+                            WHERE ID = $1;
+                            '''
+                        db_val_file_id = await connection.fetchval(q, video_id)
                 if db_val_file_id != dropbox_video_file_id:
                      return self.write_api_response("", False, "Invalid video file ID")
                 async with self.settings['pool'].acquire() as connection:
