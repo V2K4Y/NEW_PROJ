@@ -10947,11 +10947,13 @@ class LiveClasses(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT meta_value
+                    SELECT meta_key, meta_value
                     FROM eg_general_configurations_data
-                    WHERE meta_key = 'dropbox_move_data_from_temp_to_live_video_folder_access_token';
+                    WHERE meta_key = ANY($1::TEXT[]);
                     '''
-                dropbox_move_data_from_temp_to_live_video_folder_access_token = await connection.fetchval(q)
+                db_row_dropbox_data = await connection.fetch(q, ['dropbox_live_class_video_upload_access_token', 'dropbox_move_data_from_temp_to_live_video_folder_access_token', 'multi_video_quality_helper_service_config'])
+            dropbox_data_dict = {_['meta_key']:_['meta_value'] for _ in db_row_dropbox_data}
+            dropbox_move_data_from_temp_to_live_video_folder_access_token = dropbox_data_dict.get('dropbox_move_data_from_temp_to_live_video_folder_access_token')
             if dropbox_move_data_from_temp_to_live_video_folder_access_token is None:
                 return self.write_api_response("", False, "Upload video configuration not set")
 
@@ -10990,6 +10992,23 @@ class LiveClasses(BaseHandler):
                         WHERE ID = $1;
                         '''
                     await connection.execute(q, live_class_schedule_id, dropbox_recorded_video_path, dropbox_recorded_video_id)
+
+            if dropbox_data_dict.get('multi_video_quality_helper_service_config') is not None:
+                multi_video_config = escape.json_decode(dropbox_data_dict['multi_video_quality_helper_service_config'])
+                async with aiohttp.ClientSession() as session:
+                    url = "%s/api/v1/multi_video_split_and_upload" % multi_video_config['url']
+                    payload = {
+                        'dropbox_base_path_live_folder': getDropboxAppsBasePaths()['dropbox_base_path_live_folder'],
+                        'video_id': live_class_schedule_id,
+                        'access_key': multi_video_config['access_key'],
+                        'dropbox_live_class_video_upload_access_token': dropbox_data_dict['dropbox_live_class_video_upload_access_token'],
+                        'dropbox_video_file_id': dropbox_recorded_video_id,
+                        'dropbox_video_path': dropbox_recorded_video_path,
+                        'from_live_class': True
+                    }
+                    if self.eg_hosttable_meta['fqdn'] == 'https://stgtestseries.edugorilla.com':
+                        payload['is_stg'] = True
+                    await session.post(url, data=payload)
             return self.write_api_response(1)
 
         elif action == "get_dropbox_recorded_video_data":
