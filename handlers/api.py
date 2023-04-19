@@ -586,27 +586,36 @@ class EC_L0(BaseHandler):
             enabled_features_data = await connection.fetch(q, self.eg_hosttable_prefix, ['ft_allow_video_course', 'ft_allow_e_library', 'ft_allow_live_classes'])
             enabled_features = [ feature['meta_key'] for feature in enabled_features_data ]
 
-            optional_video_count, video_count_query = "", ""
+            optional_q, optional_course_count_key, products = "", [], dict()
             if 'ft_allow_video_course' in enabled_features:
-                optional_video_count = ", x4.total_video_courses"
-                video_count_query = ", (SELECT COUNT(1) AS total_video_courses FROM eg_video_courses WHERE origin_wl_id= %s AND active = true) AS x4" % self.eg_hosttable_prefix
-            
-            optional_live_class, live_class_count_query = "", ""
+                optional_course_count_key.append("COUNT(DISTINCT(VC.ID)) AS total_video_courses")
+                optional_q += "\nLEFT JOIN eg_video_courses AS VC ON VC.l2_id = L2.ID AND VC.origin_wl_id = $1 AND VC.active = TRUE"
             if 'ft_allow_live_classes' in enabled_features:
-                optional_live_class = ", x5.total_live_classes"
-                live_class_count_query = ", (SELECT COUNT(1) AS total_live_classes FROM eg_live_class_courses WHERE origin_wl_id= %s AND active = true AND course_end_date >= now()) AS x5" % self.eg_hosttable_prefix
-            
-            optional_e_book_count, e_book_count_query = "", ""
+                optional_course_count_key.append("COUNT(DISTINCT(LCC.ID)) AS total_live_class_courses")
+                optional_q += "\nLEFT JOIN eg_live_class_courses AS LCC ON LCC.l2_id = L2.ID AND LCC.origin_wl_id = $1 AND LCC.active = TRUE"
             if 'ft_allow_e_library' in enabled_features:
-                optional_e_book_count = ", x6.total_e_book_courses"
-                e_book_count_query = ", (SELECT COUNT(1) AS total_e_book_courses FROM eg_ebook_courses WHERE origin_wl_id= %s AND active = true) AS x6" % self.eg_hosttable_prefix
-            
+                optional_course_count_key.append("COUNT(DISTINCT(EBC.ID)) AS total_ebook_courses")
+                optional_q += "\nLEFT JOIN eg_ebook_courses AS EBC ON EBC.l2_id = L2.ID AND EBC.origin_wl_id = $1 AND EBC.active = TRUE"
+            optional_course_count_key = ", ".join(optional_course_count_key)
+            if optional_course_count_key:
+                q = '''
+                    SELECT %s
+                    FROM eg_exams AS L2
+                    INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID %s;
+                    ''' % (optional_course_count_key, self.eg_hosttable_prefix, optional_q)
+                db_result_courses_count = await connection.fetchrow(q, self.eg_hosttable_prefix)
+                if 'ft_allow_video_course' in enabled_features and db_result_courses_count['total_video_courses'] > 0:
+                    products[ 'total_video_courses'] = db_result_courses_count['total_video_courses']
+                if 'ft_allow_live_classes' in enabled_features and db_result_courses_count['total_live_class_courses'] > 0:
+                    products['total_live_classes_courses'] = db_result_courses_count['total_live_class_courses']
+                if 'ft_allow_e_library' in enabled_features and db_result_courses_count['total_ebook_courses'] > 0:
+                    products[ 'total_e_book_courses'] = db_result_courses_count['total_ebook_courses']
             q = '''
-                SELECT x1.total_exams, x2.total_tests, x3.total_users %s %s %s FROM
+                SELECT x1.total_exams, x2.total_tests, x3.total_users FROM
                     (SELECT COUNT(1) AS total_exams FROM eg_%s_exam_subscription WHERE level=2 %s) AS x1,
                     (SELECT COUNT(1) AS total_tests FROM eg_tests AS ET INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID=ET.section_id) AS x2,
-                    (SELECT reltuples::bigint AS total_users FROM pg_class where relname='eg_%s_users') AS x3 %s %s %s;
-                ''' % (optional_video_count, optional_live_class,  optional_e_book_count, self.eg_hosttable_prefix, q_args, self.eg_hosttable_prefix, self.eg_hosttable_prefix, video_count_query, live_class_count_query, e_book_count_query)
+                    (SELECT reltuples::bigint AS total_users FROM pg_class where relname='eg_%s_users') AS x3;
+                ''' % (self.eg_hosttable_prefix, q_args, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
 
             stats = await connection.fetchrow(q)
 
@@ -616,21 +625,10 @@ class EC_L0(BaseHandler):
             'exams_covered': stats['total_exams'],
             'tests_available': stats['total_tests'],
             'questions_attempted': '',
-            'L0': []
+            'L0': [],
+            'products': products
         }
-        if enabled_features:
-            products = dict()
-        
-            if 'ft_allow_video_course' in enabled_features and stats['total_video_courses'] > 0:
-                products[ 'total_video_courses'] = stats['total_video_courses']
-                
-            if 'ft_allow_live_classes' in enabled_features and stats['total_live_classes'] > 0:
-                products['total_live_classes_courses'] = stats['total_live_classes']
-            
-            if 'ft_allow_e_library' in enabled_features and stats['total_e_book_courses'] > 0:
-               products[ 'total_e_book_courses'] = stats['total_e_book_courses']
 
-            data['products'] = products
         ##############################################################
         # Calculate total users based on wl_admin choice
         if self.eg_hosttable_meta['homepage_masthead']['usm_so'] == '1':
