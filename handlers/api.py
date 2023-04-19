@@ -735,6 +735,12 @@ class EC_L3(BaseHandler):
             l2_details = await connection.fetchrow(q, L2_id)
 
             # Get a general list
+            '''
+            The "ORDER BY" clause of this query should exactly match the "ORDER BY" clause of query in "android_handler.py > MyTestsList > get_l2_data".
+            There is an assumption in Android code for the same ordering and hence we need to honor that until its made more robust.
+
+            Apart from just "popularity" we are also using "ID" because for cases when all values of "popularity" are same then same ordeing cannot be guaranteed.
+            '''
             q = '''
                 SELECT L3.ID AS l3_id, COALESCE(LL3.section_name, L3.section_name) AS l3_name, L3.more_tests_coming, PB.l3_id IS NOT NULL AS pack_bought, LL3.popularity, SUM(ETM.test_submitted_count) AS test_submitted_count, COUNT(L5.ID) AS tests_available
                 FROM eg_exams AS L2
@@ -753,7 +759,7 @@ class EC_L3(BaseHandler):
                 WHERE L2.ID = $2 AND L3.level = 3 AND ETM.visibility = ANY($3::INT[]) AND ETM.origin_wl_id = ANY($4::INT[])
                 GROUP BY L3.ID, LL3.section_name, PB.l3_id, LL3.popularity
                 HAVING COUNT(L5.ID) != 0
-                ORDER BY LL3.popularity;
+                ORDER BY LL3.popularity, L3.ID;
                 ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
             db_result_l3s_array = await connection.fetch(q, self.current_user, L2_id, allowed_visiblity, allowed_origin_wl_ids)
 
