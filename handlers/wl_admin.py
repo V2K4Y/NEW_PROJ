@@ -10552,7 +10552,6 @@ class LiveClasses(BaseHandler):
                             SELECT ID AS zoom_account_id, account_email AS zoom_account_email, account_password AS zoom_account_password, zoom_jwt_api_key, zoom_jwt_api_secret
                             FROM eg_zoom_accounts_pool
                             WHERE is_meeting_active IS NOT TRUE AND is_account_paid IS NOT TRUE
-                            ORDER BY available_zoom_cloud_space_in_mb DESC
                             LIMIT 1;
                             '''
                         db_result_zoom_account = await connection.fetchrow(q)
@@ -10562,7 +10561,6 @@ class LiveClasses(BaseHandler):
                             SELECT ID AS zoom_account_id, account_email AS zoom_account_email, account_password AS zoom_account_password, zoom_jwt_api_key, zoom_jwt_api_secret
                             FROM eg_zoom_accounts_pool
                             WHERE is_meeting_active IS NOT TRUE AND is_account_paid IS TRUE AND max_participants = $1
-                            ORDER BY available_zoom_cloud_space_in_mb DESC
                             LIMIT 1;
                             '''
                         db_result_zoom_account = await connection.fetchrow(q, paid_zoom_account_participants)
