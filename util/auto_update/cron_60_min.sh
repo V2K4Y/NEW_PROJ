@@ -4,4 +4,3 @@ cd "$PROJECT_LOCATION"
 ~/Python/Python35/bin/python refreshDropboxAccessToken.py
 ~/Python/Python35/bin/python autoUpdateColumnQueSignature.py
 ~/Python/Python35/bin/python autoUpdateDailyCurrentAffairs.py
-~/Python/Python35/bin/python updateZoomCloudStorageUsageInZoomAccountsTable.py
