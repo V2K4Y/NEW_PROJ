@@ -227,7 +227,7 @@ function scheduleForLaterSubmitBtnHandler(btn_node, course_id, encoded_course_na
     let request_ds = {
         action: 'schedule_new_meeting',
         lecture_name: form_node.find("input[name='lecture_name']").val().trim(),
-        schedule_date: form_node.find("input[name='schedule_date']").val() + "+0530",
+        schedule_date: getFormattedDateWithTimezoneOffset(form_node.find("input[name='schedule_date']").val()),
         duration_minutes: form_node.find("input[name='duration_minutes']").val(),
         course_id: course_id
     }
