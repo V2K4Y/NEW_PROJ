@@ -756,6 +756,14 @@ new live class comes we pick out an account from this pool which is not currentl
     • max_participants
         This holds the maximum participants allowed by the account. Normally free accounts support only 100 members, while some business accounts support 300.
 
+    • available_zoom_cloud_space_in_mb
+        This column holds the current cloud space available in the specified zoom account. It is added to select account for cloud recording when starting a live class that has maximum cloud space available.
+        We are initializing it as null by default because currently we only need to compare the cloud space available in paid zoom accounts.
+    
+    • total_zoom_cloud_space_in_mb
+        This column holds the total cloud space available in the specified zoom account.
+        We are initializing it as null by default because currently we only need to compare the cloud space available in paid zoom accounts.
+
 Note: You will also notice some columns like "account_name" and "date_of_birth" which are currently not being used,
       but have still been included as part of the schema to come handy in situations when actual zoom account gets suspended
       and we might need any information for recovery.
@@ -776,6 +784,8 @@ CREATE TABLE eg_zoom_accounts_pool (
     is_meeting_active BOOLEAN,
     zoom_meeting_id_before_autorenew TEXT,
     zoom_meeting_id_autorenewed_date TIMESTAMP WITH TIME ZONE,
+    available_zoom_cloud_space_in_mb NUMERIC(7, 2),
+    total_zoom_cloud_space_in_mb NUMERIC(7, 2),
     PRIMARY KEY (ID)
 );
 '''
