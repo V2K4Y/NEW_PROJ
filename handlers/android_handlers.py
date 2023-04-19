@@ -1291,6 +1291,12 @@ class MyTestsList(BaseHandler):
         }
         async with self.settings['pool'].acquire() as connection:
             # Get a general list
+            '''
+            The "ORDER BY" clause of this query should exactly match the "ORDER BY" clause of query in "api.py > EC_L3".
+            There is an assumption in Android code for the same ordering and hence we need to honor that until its made more robust.
+
+            Apart from just "popularity" we are also using "ID" because for cases when all values of "popularity" are same then same ordeing cannot be guaranteed.
+            '''
             q = '''
                 SELECT L1.parent_id AS l0_id, COALESCE(LL2.exam_name, L2.exam_name) AS l2_name, L2.image_url AS l2_image, L3.ID AS l3_id, COALESCE(SS.section_name, L3.section_name) AS l3_name, L3.more_tests_coming, PB.l3_id IS NOT NULL AS pack_bought
                 FROM eg_exams AS L1
@@ -1305,7 +1311,7 @@ class MyTestsList(BaseHandler):
                     WHERE UIPM.user_id=$1
                 ) AS PB ON PB.l3_id=L3.ID
                 WHERE L2.ID=$2 AND L3.level=3
-                ORDER BY SS.popularity;
+                ORDER BY SS.popularity, SS.ID;
                 ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
             L3s = await connection.fetch(q, self.current_user, L2_id)
             # Getting stats data for tests_available & tests_taken
