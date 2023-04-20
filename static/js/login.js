@@ -47,7 +47,6 @@
                 $interval.cancel($scope.interval_count);
             }
             delete_cookie('gram_hatt_special_user');
-            setTaglineTextOnBackgroundImage();
         }
         
         if ($scope.remove_login_portion_for_client) {
@@ -374,6 +373,7 @@
             let json_file_path= 'static/json/final_static_text_json/login_'+lang_code+'.json'
             $http.get(json_file_path).then(function Success(response) {
                 $scope.vernacularStaticTextContent = response.data;
+                setTaglineTextOnBackgroundImage();
             },
             function Error(response) {
                 if (response.status == 404) {
