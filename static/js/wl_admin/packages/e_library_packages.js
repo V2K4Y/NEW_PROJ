@@ -957,8 +957,10 @@ function showEbooksInSelectedCourse(html_btn_node, course_id, total_ebooks_in_co
 function allowEbookReordering(){
     $("#modal_existing_ebook_in_selected_course table td").children().prop('disabled', true);    // Added to disabled the input elements inside the table.
     // Allow reordering of rows in table by drag and drop mechanism
-    $("#modal_existing_ebook_in_selected_course .table").tableDnD({
-        onDragClass: "row_hover",
+    $("#modal_existing_ebook_in_selected_course .table tbody").sortable({
+        items: "tr",
+        appendTo: "parent",
+        helper: "clone"
     });
     $("#btn_add_ebook_in_existing_course_ebooks_modal_add_new, #btn_reorder_ebooks").hide();
     $("#btn_save_ebooks_order").show();
