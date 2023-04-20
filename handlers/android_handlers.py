@@ -380,7 +380,7 @@ class AppFeatureAndFeatureStatus(BaseHandler):
                 FROM eg_whitelabel_client_features
                 WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
                 '''
-            meta_keys = ['ft_hide_popular_exams', 'ft_show_news_and_current_affairs', 'ft_show_quizes', 'ft_hide_android_paid_tests', 'ft_allow_live_classes', 'ft_allow_video_course', 'ft_allow_e_library', 'ft_allow_international_currency']
+            meta_keys = ['ft_hide_popular_exams', 'ft_show_news_and_current_affairs', 'ft_show_quizes', 'ft_hide_android_paid_tests', 'ft_allow_live_classes', 'ft_allow_video_course', 'ft_allow_e_library', 'ft_allow_international_currency', 'show_client_owned_content_quiz']
             db_result_rows_client_features = await connection.fetch(q, self.eg_hosttable_prefix, meta_keys)
             for row in db_result_rows_client_features:
                 # We are directly making the value "True" because the design assumption of table "eg_whitelabel_client_features" is such that
@@ -413,9 +413,13 @@ class AppFeatureAndFeatureStatus(BaseHandler):
                     SELECT COUNT(1)
                     FROM eg_quizes AS EQ
                     INNER JOIN eg_quiz_meta AS EQM ON EQM.ID = EQ.ID
-                    WHERE EQM.visibility = 9 AND EQ.l2_id = $1;
+                    WHERE EQM.visibility = 9 AND EQ.l2_id = $1 AND EQM.origin_wl_id = $2;
                     '''
-                response_ds['ft_show_quizes'] = await connection.fetchval(q, app_active_l2_id) > 0
+                if response_ds.get('show_client_owned_content_quiz') is not None:
+                    response_ds['ft_show_quizes'] = await connection.fetchval(q, app_active_l2_id, self.eg_hosttable_prefix) > 0
+                else:
+                    response_ds['ft_show_quizes'] = await connection.fetchval(q, app_active_l2_id, self.settings['whitelabel_priviledge_client_id']) > 0
+
                 
             if response_ds['ft_allow_video_course'] and app_active_l2_id:
                 # In this case we have intentionally connected video courses with the live classes feature as it's not sure

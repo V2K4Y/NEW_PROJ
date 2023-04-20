@@ -2604,6 +2604,10 @@ Currently below are the defined feature keys:
         1 : Show client's content
         2 : Show both
     
+    • show_client_owned_content_quiz
+        Presence of this key will show quizes generated from client's own content in client portal.
+        If the key is not present, quizes generated from privileged client's content will be shown in the client's portal.
+        
     • ft_allow_global_ranking
         Idea:
             Presence of this key in this table would allow client to show global ranking of their users.
