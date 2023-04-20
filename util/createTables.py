@@ -1115,13 +1115,13 @@ Currently listed configurations:
             'url': <string>
         }
 
-    • edugorilla_stripe_ceredentials
-    The idea of this key is to store Edugorilla's default stripe ceredentials. These ceredentials will be used as default stripe keys when custom stripe ceredentials are not available for the client.
-    Values:
-        {
-            'stripe_secret_key': <string>,
-            'stripe_publishable_key': <string>
-        }
+    • edugorilla_stripe_credentials
+        The idea of this key is to store Edugorilla's default stripe credentials. These credentials will be used as default stripe keys when custom stripe credentials are not available for the client.
+        Values:
+            {
+                'stripe_secret_key': <string>,
+                'stripe_publishable_key': <string>
+            }
 '''
 eg_general_configurations_data = '''
 CREATE TABLE eg_general_configurations_data (
