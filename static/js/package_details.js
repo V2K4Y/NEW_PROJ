@@ -283,8 +283,12 @@
 						}
 					}
 					if ($scope.is_stripe) {
-						$.get('https://trial.mobiscroll.com/content/countries.json').always(function (resp) {
-							$scope.all_countries = resp;
+						$.get('/static/json/countries.json').then(function(resp) {
+							if(resp) {
+								$scope.all_countries = resp;
+							} else {
+								console.log("Something went wrong! Please try again later!!");
+							}
 						});
 					}
 					if ($('#wl_client_id').val() == 1) $scope.get_product_category_details();
