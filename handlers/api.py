@@ -5969,10 +5969,10 @@ async def stripePrePayment(self, txnid, final_package_name, final_amount, user, 
                 FROM eg_general_configurations_data
                 WHERE meta_key = $1;
                 '''
-            default_ceredentials = await connection.fetchval(q, 'edugorilla_stripe_ceredentials')
-            if default_ceredentials is not None:
-                default_ceredentials_json = escape.json_decode(default_ceredentials)
-                api_key, publishable_key = default_ceredentials_json['stripe_secret_key'], default_ceredentials_json['stripe_publishable_key']
+            default_credentials = await connection.fetchval(q, 'edugorilla_stripe_credentials')
+            if default_credentials is not None:
+                default_credentials_json = escape.json_decode(default_credentials)
+                api_key, publishable_key = default_credentials_json['stripe_secret_key'], default_credentials_json['stripe_publishable_key']
         if 'ft_allow_international_currency' in stripe_credentials:
             currency_supported = await getCurrencyDetailsByCurrencyId(connection, stripe_credentials['ft_allow_international_currency'])
             currency_code = currency_supported['code']
@@ -6795,10 +6795,10 @@ class StripePostPayment(BaseHandler):
                     FROM eg_general_configurations_data
                     WHERE meta_key = $1;
                     '''
-                default_ceredentials = await connection.fetchval(q, 'edugorilla_stripe_ceredentials')
-                if default_ceredentials:
-                    default_ceredentials_json = escape.json_decode(default_ceredentials)
-                    api_key = default_ceredentials_json['stripe_secret_key']
+                default_credentials = await connection.fetchval(q, 'edugorilla_stripe_credentials')
+                if default_credentials:
+                    default_credentials_json = escape.json_decode(default_credentials)
+                    api_key = default_credentials_json['stripe_secret_key']
 
         headers = {
             'Authorization': 'Basic %s' % b64encode(bytes(api_key, 'utf-8')).decode(),
