@@ -205,11 +205,17 @@
                     let auth_type = "login";
                     data = response.data;
 			        if (data.status) {
-                        if (data.result.data == 1) {
+                        if (data.result.data === 1) {
                             notify_mo_engage_user_login_signup(auth_type, "edugorilla", true);
                             $scope.logedin = 1;
                         }
+                        else if (data.result.data === 2) {
+                            $scope.error_msg = $scope.vernacularStaticTextContent['not_registered_msg'];
+                            notify_mo_engage_user_login_signup(auth_type, "edugorilla", false, data.msg);
+                            $scope.logedin = 2;
+                        }
                         else {
+                            $scope.error_msg = $scope.vernacularStaticTextContent['text_danger'];
                             notify_mo_engage_user_login_signup(auth_type, "edugorilla", false, data.msg);
                             $scope.logedin = 2;
                         }
