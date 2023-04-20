@@ -3558,24 +3558,22 @@ class LoginHandler(BaseHandler):
         username = await self.sanitize_input(data['username'])
         hpassword = self.hash_password(data['password'])
         async with self.settings['pool'].acquire() as connection:
-            if username.isdigit():
-                # Login using mobile number
-                q = "SELECT ID, user_name, access_level FROM eg_%s_users WHERE user_phone=$1 AND user_pass=$2;" % self.eg_hosttable_prefix
-                res = await connection.fetchrow(q, username, hpassword)
-                self.settings['log'].info(" ## DB_CALL: Verifying user with phone.")
-            else:
-                # Login using email
-                q = "SELECT ID, user_name, access_level FROM eg_%s_users WHERE user_email=$1 AND user_pass=$2;" % self.eg_hosttable_prefix
-                res = await connection.fetchrow(q, username.lower(), hpassword)
-                self.settings['log'].info(" ## DB_CALL: Verifying user with mail.")
-        if res:
+            q = '''
+                SELECT ID, user_name, access_level, user_pass
+                FROM eg_%s_users
+                WHERE user_phone = $1 OR user_email = $1;
+                ''' % self.eg_hosttable_prefix
+            res = await connection.fetchrow(q, username.lower())
+            if not res:
+                return self.write_api_response(2, True, "User doesn't exist")
+        if hpassword == res['user_pass']:
             await self.set_current_user(res['id'], res['user_name'], res['access_level'])
             # We are passing the user id in header as it is being used by other devices (currently Android only). Also its passed in header instead of body
             # for compatibility reasons as other devices are using the assumption of "1" currently being passed for success.
             self.set_header("eg_ux_id", res['id'])
             return self.write_api_response(1)
         else:
-            return self.write_api_response(0)
+            return self.write_api_response(0, True, "Wrong Ceredentials")
 
 ###########################################################################################
 # SIGNUP HANDLERS
