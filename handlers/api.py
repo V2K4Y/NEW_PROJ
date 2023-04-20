@@ -762,22 +762,29 @@ class EC_L3(BaseHandler):
             db_result_l3s_array = await connection.fetch(q, self.current_user, L2_id, allowed_visiblity, allowed_origin_wl_ids)
 
             # To check quizes are allowed to current client
-            q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2 "
-            ft_show_quizes = await connection.fetchval(q, 'ft_show_quizes', self.eg_hosttable_prefix)
-
+            q = '''
+                SELECT ARRAY_AGG(meta_key)
+                FROM eg_whitelabel_client_features
+                WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
+                '''
+            meta_keys_for_quiz = await connection.fetchval(q, self.eg_hosttable_prefix, ['ft_show_quizes','show_client_owned_content_quiz'])
             if db_result_l3s_array:
-                if ft_show_quizes:
+                if meta_keys_for_quiz and 'ft_show_quizes' in meta_keys_for_quiz:
                     # Get quiz data
                     if self.current_user is None:
                         q = '''
                             SELECT EQ.ID AS quiz_id, EQ.quiz_name AS quiz_name, EQ.sect_data AS sect_data, EQ.duration::INTEGER AS duration, EQM.lang_supported AS lang_supported
                             FROM eg_quizes AS EQ
                             INNER JOIN eg_quiz_meta AS EQM ON EQM.ID = EQ.ID
-                            WHERE EQM.visibility = 9 AND EQ.l2_id = $1
+                            WHERE EQM.visibility = 9 AND EQ.l2_id = $1 AND EQM.origin_wl_id = $2
                             ORDER BY EQM.popularity, EQM.date_created DESC
                             LIMIT 25;
                             '''
-                        quizes = await connection.fetch(q, L2_id)
+                        if 'show_client_owned_content_quiz' in meta_keys_for_quiz:
+                            quizes = await connection.fetch(q, L2_id, self.eg_hosttable_prefix)
+                        else:
+                            quizes = await connection.fetch(q, L2_id, self.settings['whitelabel_priviledge_client_id'])
+
                     else:
                         q = '''
                             SELECT EQ.ID AS quiz_id, EQ.quiz_name AS quiz_name, EQ.sect_data AS sect_data, EQ.duration::INTEGER AS duration, EQM.lang_supported AS lang_supported, UQR.report_id AS report_id
@@ -788,11 +795,14 @@ class EC_L3(BaseHandler):
                                 FROM eg_%s_quiz_report
                                 WHERE user_id = $1
                             ) AS UQR ON UQR.quiz_id = EQ.ID
-                            WHERE EQM.visibility = 9 AND EQ.l2_id = $2
+                            WHERE EQM.visibility = 9 AND EQ.l2_id = $2 AND EQM.origin_wl_id = $3
                             ORDER BY EQM.popularity, EQM.date_created DESC
                             LIMIT 25;
                             ''' % self.eg_hosttable_prefix
-                        quizes = await connection.fetch(q, self.current_user, L2_id)
+                        if 'show_client_owned_content_quiz' in meta_keys_for_quiz:
+                            quizes = await connection.fetch(q, self.current_user, L2_id, self.eg_hosttable_prefix)
+                        else:    
+                            quizes = await connection.fetch(q, self.current_user, L2_id, self.settings['whitelabel_priviledge_client_id'])
 
                 # Re-attempt setting of the wl_client
                 q = 'SELECT ID IS NOT NULL FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key=$2;'
@@ -837,7 +847,7 @@ class EC_L3(BaseHandler):
             data['disallow_reattempt'] = disallow_reattempt
             
             ###############################################################
-            if ft_show_quizes:
+            if meta_keys_for_quiz and 'ft_show_quizes' in meta_keys_for_quiz:
                 for quiz in quizes:
                     sect_data = escape.json_decode(quiz['sect_data'])
                     sect_data_values = list(sect_data.values())[0]
@@ -2321,9 +2331,9 @@ class QuizLoad(BaseHandler):
                     SELECT EQ.quiz_name, EQ.duration, EQ.qdata, EQ.sect_data, EQM.lang_supported
                     FROM eg_quizes AS EQ
                     INNER JOIN eg_quiz_meta AS EQM ON EQM.ID = EQ.ID
-                    WHERE EQ.ID=$1;
+                    WHERE EQ.ID=$1 AND EQM.origin_wl_id = ANY($2::INT[]);
                     '''
-                result = await connection.fetchrow(q, quiz_id)
+                result = await connection.fetchrow(q, quiz_id, [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])
 
         response_ds = {
             'quiz_id': quiz_id,

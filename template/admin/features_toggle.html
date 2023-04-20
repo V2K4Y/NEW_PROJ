@@ -68,6 +68,7 @@ function getWCtable(page_id=1, text=null) {
                 <th>Show In Review Tests</th>
                 <th>Restrict Escape From Test</th>
                 <th>Show Quizes</th>
+                <th>Show Client Owned Content Quiz</th>
                 <th>Allow Dynamic Test Creation</th>
                 <th>Show News and Current Affairs</th>
                 <th>Allow Live Classes</th>
@@ -113,6 +114,7 @@ function getWCtable(page_id=1, text=null) {
                         <td><input type="checkbox" name="ft_show_in_review_tests" onclick="submitForm(this, true, true)" ${'ft_show_in_review_tests' in dt[10] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_test_security_mechanisms" onclick="submitForm(this, true, true)" ${'ft_test_security_mechanisms' in dt[10] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_show_quizes" onclick="submitForm(this, true, true)" ${'ft_show_quizes' in dt[10] ? 'checked':''}></td>
+                        <td><input type="checkbox" name="show_client_owned_content_quiz" onclick="submitForm(this, true, true)" ${'show_client_owned_content_quiz' in dt[10] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_dynamic_test_creation" onclick="submitForm(this, true, true)" ${'ft_dynamic_test_creation' in dt[10] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_show_news_and_current_affairs" onclick="submitForm(this, true, true)" ${'ft_show_news_and_current_affairs' in dt[10] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_allow_live_classes" onclick="submitAllowedLiveClassesCount(this)" ${'ft_allow_live_classes' in dt[10] ? 'checked':''}></td>
