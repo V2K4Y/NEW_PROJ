@@ -6376,27 +6376,20 @@ class ajaxUpdateSiteInfo(BaseHandler):
                         ft_ios_app_created_data = await connection.fetchval(q, self.eg_hosttable_prefix, "ft_ios_app_created")
                     
                     ft_ios_app_created_json = escape.json_decode(ft_ios_app_created_data) if ft_ios_app_created_data else dict()
-                    
+                 
                     if not value and 'ios_main_app_url' in ft_ios_app_created_json:
                         ft_ios_app_created_json.pop('ios_main_app_url')
                     else:
                         ft_ios_app_created_json["ios_main_app_url"] = value
                     async with self.settings['pool'].acquire() as connection:
                         async with connection.transaction():
-                            if 'ios_main_app_url' not in ft_ios_app_created_json and not ft_ios_app_created_json:
-                                q = '''
-                                    DELETE FROM eg_whitelabel_client_features
-                                    WHERE meta_key = $1 AND client_id = $2;
-                                    '''
-                                await connection.execute(q, 'ft_ios_app_created', self.eg_hosttable_prefix)
-                            else:
-                                q = '''
-                                    INSERT INTO eg_whitelabel_client_features(client_id, meta_key, meta_value)
-                                    VALUES($1, $2, $3)
-                                    ON CONFLICT(client_id, meta_key) 
-                                    DO UPDATE SET meta_value = $3;
-                                    '''
-                                await connection.execute(q, self.eg_hosttable_prefix, 'ft_ios_app_created', escape.json_encode(ft_ios_app_created_json))
+                            q = '''
+                                INSERT INTO eg_whitelabel_client_features(client_id, meta_key, meta_value)
+                                VALUES($1, $2, $3)
+                                ON CONFLICT(client_id, meta_key) 
+                                DO UPDATE SET meta_value = $3;
+                                '''
+                            await connection.execute(q, self.eg_hosttable_prefix, 'ft_ios_app_created', escape.json_encode(ft_ios_app_created_json))
 
             # Pick file keys if present
             for fmt in SETTINGS_META_KEYS['site_info']['file_meta_keys']:
