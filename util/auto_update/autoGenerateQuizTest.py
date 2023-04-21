@@ -60,7 +60,7 @@ async def generateQuizzesForWlClients(pool, origin_wl_id):
     async with pool.acquire() as connection:
         # Get all L2_ids and L2_names
         q = '''
-            SELECT EE.ID, EE.exam_name
+            SELECT EE.ID, COALESCE(EES.exam_name, EE.exam_name) AS exam_name
             FROM eg_exams AS EE
             INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID=EE.ID
             WHERE EE.level=2;
