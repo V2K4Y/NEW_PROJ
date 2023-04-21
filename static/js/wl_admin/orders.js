@@ -355,15 +355,6 @@ function updateDatedaterangepickerValue(days=null) {
     $("#date_filter").data('daterangepicker').setEndDate(end_date);
 }
 
-function getStandardDate(date) {
-    // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
-    // browser, on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
-    // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
-    // be omitted.
-    date = (date.split('.')[0].replace(/\-/g, '/') + " UTC");
-    return date;
-}
-
 function localDatetimeString(date) {
     // Generate a user friendly, readable & local time from a string version of standard timestamp
     let options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true };

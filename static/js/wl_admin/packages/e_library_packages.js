@@ -1156,15 +1156,6 @@ function getPaginationHTML(total_entries, max_entries_per_page, current_selected
     return html_pagiation;
 }
 
-function getStandardDate(date) {
-    // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
-    // browser, on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
-    // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
-    // be omitted.
-    date = (date.split('.')[0].replace(/\-/g, '/') + " UTC");
-    return date;
-}
-
 function showFormattedDate(date, include_time = false) {
     // Generate a user friendly, readable & local time from a string version of standard timestamp
     date = getStandardDate(date);
