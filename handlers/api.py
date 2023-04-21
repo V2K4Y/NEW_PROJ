@@ -767,7 +767,7 @@ class EC_L3(BaseHandler):
                 FROM eg_whitelabel_client_features
                 WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
                 '''
-            meta_keys_for_quiz = await connection.fetchval(q, self.eg_hosttable_prefix, ['ft_show_quizes','show_client_owned_content_quiz'])
+            meta_keys_for_quiz = await connection.fetchval(q, self.eg_hosttable_prefix, ['ft_show_quizes', 'show_client_owned_content_quiz'])
             if db_result_l3s_array:
                 if meta_keys_for_quiz and 'ft_show_quizes' in meta_keys_for_quiz:
                     # Get quiz data
@@ -2304,7 +2304,10 @@ class QuizLoad(BaseHandler):
     @authenticated
     async def get(self, quiz_id):
         quiz_id = int(quiz_id)
-
+        allowed_origin_wl_ids = [self.eg_hosttable_prefix]
+        if self.settings['whitelabel_priviledge_client_id'] != self.eg_hosttable_prefix:
+            allowed_origin_wl_ids.append(self.settings['whitelabel_priviledge_client_id'])
+        
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 # Check if the quiz already attempted or not
@@ -2333,7 +2336,7 @@ class QuizLoad(BaseHandler):
                     INNER JOIN eg_quiz_meta AS EQM ON EQM.ID = EQ.ID
                     WHERE EQ.ID=$1 AND EQM.origin_wl_id = ANY($2::INT[]);
                     '''
-                result = await connection.fetchrow(q, quiz_id, [self.settings['whitelabel_priviledge_client_id'], self.eg_hosttable_prefix])
+                result = await connection.fetchrow(q, quiz_id, allowed_origin_wl_ids)
 
         response_ds = {
             'quiz_id': quiz_id,
