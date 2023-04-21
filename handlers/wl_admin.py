@@ -11142,6 +11142,10 @@ class LiveClasses(BaseHandler):
                     q = "DELETE FROM eg_zoom_scheduled_class_attendee_data WHERE zoom_schedule_id = $1;"
                     await connection.fetch(q, live_class_schedule_id)
 
+                    # Deleting reference of scheduled live class if exist in network data table.
+                    q = "DELETE FROM eg_scheduled_live_class_network_data WHERE zoom_schedule_id = $1;"
+                    await connection.fetch(q, live_class_schedule_id)
+
                     q = "DELETE FROM eg_zoom_scheduled_live_classes WHERE ID = $1;"
                     await connection.execute(q, live_class_schedule_id)
             return self.write_api_response('', True, "Class Successfully Deleted!")
