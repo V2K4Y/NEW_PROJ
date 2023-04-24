@@ -1103,7 +1103,8 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'allow_only_owned_packs': True,
             'exclude_packages': [],
             'package_owned_ranges': [
-                *all_l2_packages
+                *all_l2_packages,
+                *premium_packages
             ]
         },
         # manubrain.in
