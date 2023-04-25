@@ -786,12 +786,21 @@ class GenericHandler(BaseHandler):
                     # Get multi quality links for the video
                     dropbox_videos_ds['multi_temp_links_ds'] = []
                     multi_quality_data = escape.json_decode(db_row_dropbox_data["multi_quality_data"])
+                    is_preparation_phase_msg = None
                     for video_data in multi_quality_data:
                         if video_data[0] in [240, 360]:
                             resp_json = await self.getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], video_data[2])
                             if not resp_json['status']:
-                                return self.write_api_response("", False, resp_json['msg'])
-                            dropbox_videos_ds['multi_temp_links_ds'].append([video_data[0], resp_json['result']['data']])
+                                if resp_json['code'] == 401 or is_preparation_phase_msg is not None:
+                                    # In this case we need to complete the chain of API calls so that all qualities of the video file get ready for the next API call which will be done by the user.
+                                    # The architecture is such that video gets ready in the next API call, and not in the current API call.
+                                    is_preparation_phase_msg = resp_json['msg']
+                                else:
+                                    return self.write_api_response("", False, resp_json['msg'])
+                            else:
+                                dropbox_videos_ds['multi_temp_links_ds'].append([video_data[0], resp_json['result']['data']])
+                    if is_preparation_phase_msg is not None:
+                        return self.write_api_response("", False, is_preparation_phase_msg)
 
                 # Get temporary share link for the video
                 resp_json = await self.getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], db_row_dropbox_data['dropbox_recorded_video_path'], db_row_dropbox_data['multi_quality_data'] is None)
@@ -851,12 +860,21 @@ class GenericHandler(BaseHandler):
                 # Get multi quality links for the video
                 dropbox_videos_ds['multi_temp_links_ds'] = []
                 multi_quality_data = escape.json_decode(db_row_dropbox_data["multi_quality_data"])
+                is_preparation_phase_msg = None
                 for video_data in multi_quality_data:
                     if video_data[0] in [240, 360]:
                         resp_json = await self.getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], video_data[2])
                         if not resp_json['status']:
-                            return self.write_api_response("", False, resp_json['msg'])
-                        dropbox_videos_ds['multi_temp_links_ds'].append([video_data[0], resp_json['result']['data']])         
+                            if resp_json['code'] == 401 or is_preparation_phase_msg is not None:
+                                # In this case we need to complete the chain of API calls so that all qualities of the video file get ready for the next API call which will be done by the user.
+                                # The architecture is such that video gets ready in the next API call, and not in the current API call.
+                                is_preparation_phase_msg = resp_json['msg']
+                            else:
+                                return self.write_api_response("", False, resp_json['msg'])
+                        else:
+                            dropbox_videos_ds['multi_temp_links_ds'].append([video_data[0], resp_json['result']['data']])         
+                if is_preparation_phase_msg is not None:
+                    return self.write_api_response("", False, is_preparation_phase_msg)
             # Get temporary share link for the video
             resp_json = await self.getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], db_row_dropbox_data['dropbox_video_path'], db_row_dropbox_data['multi_quality_data'] is None)
             if not resp_json['status']:
