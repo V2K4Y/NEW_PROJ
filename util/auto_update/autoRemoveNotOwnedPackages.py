@@ -1632,6 +1632,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'package_owned_ranges': [
                 *all_l2_packages
             ]
+        },
+        # jrstudycentre.com
+        2427 : {
+            'allow_only_owned_packs': True,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
         }
 
     }
