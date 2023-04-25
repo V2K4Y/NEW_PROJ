@@ -790,13 +790,13 @@ class GenericHandler(BaseHandler):
                         if video_data[0] in [240, 360]:
                             resp_json = await self.getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], video_data[2])
                             if not resp_json['status']:
-                                return self.write_api_response(False, "", resp['msg'])
+                                return self.write_api_response(False, "", resp_json['msg'])
                             dropbox_videos_ds['multi_temp_links_ds'].append([video_data[0], resp_json['result']['data']])
 
                 # Get temporary share link for the video
                 resp_json = await self.getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], db_row_dropbox_data['dropbox_recorded_video_path'], db_row_dropbox_data['multi_quality_data'] is None)
                 if not resp_json['status']:
-                    return self.write_api_response(False, "", resp['msg'])
+                    return self.write_api_response(False, "", resp_json['msg'])
                 dropbox_videos_ds['temp_link'] = resp_json['result']['data']
                 url_info = {
                     'duration_seconds': video_duration_seconds,
@@ -855,12 +855,12 @@ class GenericHandler(BaseHandler):
                     if video_data[0] in [240, 360]:
                         resp_json = await self.getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], video_data[2])
                         if not resp_json['status']:
-                            return self.write_api_response(False, "", resp['msg'])
+                            return self.write_api_response(False, "", resp_json['msg'])
                         dropbox_videos_ds['multi_temp_links_ds'].append([video_data[0], resp_json['result']['data']])         
             # Get temporary share link for the video
             resp_json = await self.getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], db_row_dropbox_data['dropbox_video_path'], db_row_dropbox_data['multi_quality_data'] is None)
             if not resp_json['status']:
-                return self.write_api_response(False, "", resp['msg'])
+                return self.write_api_response(False, "", resp_json['msg'])
             dropbox_videos_ds['temp_link'] = resp_json['result']['data']
             # Update database with video play count if the share URL was successfully generated, because in case of api errors it will prevent wrongful increment.
             # We an consider getting URL as a temporary good measure of the play count because all the client devices are created such that they ask for video play URL only when its getting played.
