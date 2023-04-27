@@ -7386,7 +7386,7 @@ class ContentAllTest(BaseHandler):
                 optional_q.append(q); optional_q_args.append(test_visibility)
             # CASE: exam_name
             if exam_name:
-                q = "(L0.exam_name ILIKE ${0} OR L1.exam_name ILIKE ${0} OR L2.exam_name ILIKE ${0} OR L3.section_name ILIKE ${0} OR L4.section_name ILIKE ${0} OR L5.test_name ILIKE ${0})".format(len(optional_q_args) + start_idx_optional_arguments)
+                q = "(L0.exam_name ILIKE ${0} OR LL0.exam_name ILIKE ${0} OR L1.exam_name ILIKE ${0} OR LL1.exam_name ILIKE ${0} OR L2.exam_name ILIKE ${0} OR LL2.exam_name ILIKE ${0} OR L3.section_name ILIKE ${0} OR LL3.section_name ILIKE ${0} OR L4.section_name ILIKE ${0} OR LL4.section_name ILIKE ${0} OR L5.test_name ILIKE ${0})".format(len(optional_q_args) + start_idx_optional_arguments)
                 exam_name = '%'+exam_name+'%'
                 optional_q.append(q); optional_q_args.append(exam_name)
             # CASE: checkbox_que_pass_percent
@@ -7592,7 +7592,7 @@ class ContentAllTest(BaseHandler):
                     %s
                     WHERE ETM.origin_wl_id=$1 %s
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, extra_question_activity_filter_query_inner_join, mod_optional_q)
-
+                
                 q_count = '''
                     SELECT COUNT(1)
                     FROM eg_tests AS L5
