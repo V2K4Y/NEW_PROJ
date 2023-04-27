@@ -761,7 +761,7 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
             <tr id="tr_existing_course_id_${row[0]}">
                     <td>${idx + 1 + (current_selected_page - 1) * max_entries_per_page}</td>
                     <td>
-                        <input class="form-control" type="text" name="course_name" value="${row[1]}" title="${row[1]}" required disabled>
+                        <input class="form-control live_class_name" type="text" name="course_name" value="${row[1]}" title="${row[1]}" required disabled>
                     </td>
                     <td>
                     <span class="lang_style" title="${LANGUAGE_JSON[lang_code]['fullname']}">${LANGUAGE_JSON[lang_code]['symbol']}</span>
