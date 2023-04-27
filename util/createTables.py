@@ -2662,14 +2662,6 @@ Currently below are the defined feature keys:
                 'webhook_id': 'XXXXXXXXXX'
             }
 
-    • ft_custom_stripe_json
-        Presence of this key in table would enable custom stripe payment gateway. meta_value of this key contains json string with 2 keys.
-        Values:
-            {
-                'stripe_secret_key': <string>,
-                'stripe_publishable_key': <string>
-            }
-
     • ft_stripe_enabled
         Presence of this key represents that stripe payment gateway is enabled for the client.
 '''
