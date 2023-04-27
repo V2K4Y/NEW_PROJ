@@ -87,12 +87,14 @@
                     $(".iti").show();
                     $("#email_id").hide().prop('required', false);
                     checkUsernameForNumericCases(username);
+                    $("#phone_no").focus();
                 } else {
                     $scope.username = $scope.autofill ? $scope.autofill : username;
                     $("#email_id").show().val($scope.username);
                     $("input[name='password']").val('');
                     $("#phone_no").hide().prop('required', false);
                     $(".iti").hide();
+                    $("#email_id").focus();
                 }
             }
         }
