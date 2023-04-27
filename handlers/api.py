@@ -5961,34 +5961,30 @@ async def payUmoneyPrePayment(self, txnid, final_package_name, final_amount, use
 
 async def stripePrePayment(self, txnid, final_package_name, final_amount, user, billing_detatils, stripe_route_ds):
     transfer_data = dict()
-    stripe_keys = ['ft_custom_stripe_json', 'ft_allow_international_currency']
     # Get payment gateway info
     async with self.settings['pool'].acquire() as connection:
         q = '''
-            SELECT meta_key, meta_value
+            SELECT meta_value
             FROM eg_whitelabel_client_features
-            WHERE meta_key = ANY($1::TEXT[]) AND client_id = $2;
+            WHERE meta_key = $1 AND client_id = $2;
             '''
-        db_result_payment_credentials = await connection.fetch(q, stripe_keys, self.eg_hosttable_prefix)
-        stripe_credentials = {row['meta_key'] : row['meta_value'] for row in db_result_payment_credentials}
-        if 'ft_custom_stripe_json' in stripe_credentials:
-            stripe_keys_json = escape.json_decode(stripe_credentials['ft_custom_stripe_json'])
-            api_key, publishable_key = stripe_keys_json['stripe_secret_key'], stripe_keys_json['stripe_publishable_key']
-        else:
-            q = '''
-                SELECT meta_value
-                FROM eg_general_configurations_data
-                WHERE meta_key = $1;
-                '''
-            default_credentials = await connection.fetchval(q, 'edugorilla_stripe_credentials')
-            if default_credentials is not None:
-                default_credentials_json = escape.json_decode(default_credentials)
-                api_key, publishable_key = default_credentials_json['stripe_secret_key'], default_credentials_json['stripe_publishable_key']
-        if 'ft_allow_international_currency' in stripe_credentials:
-            currency_supported = await getCurrencyDetailsByCurrencyId(connection, stripe_credentials['ft_allow_international_currency'])
+        currency_id = await connection.fetchval(q, 'ft_allow_international_currency', self.eg_hosttable_prefix)
+        if currency_id:
+            currency_supported = await getCurrencyDetailsByCurrencyId(connection, currency_id)
             currency_code = currency_supported['code']
         else:
             currency_code = 'INR'
+        q = '''
+            SELECT meta_value
+            FROM eg_general_configurations_data
+            WHERE meta_key = $1;
+            '''
+        default_credentials = await connection.fetchval(q, 'edugorilla_stripe_credentials')
+        if default_credentials is not None:
+            default_credentials_json = escape.json_decode(default_credentials)
+            api_key, publishable_key = default_credentials_json['stripe_secret_key'], default_credentials_json['stripe_publishable_key']
+        else:
+            return None, "Credentials not found!!!"
 
     if stripe_route_ds:
         transfer_data = {
@@ -6796,20 +6792,17 @@ class StripePostPayment(BaseHandler):
         payment_intent_id = data['payment_intent_id']
         # Get payment gateway info
         async with self.settings['pool'].acquire() as connection:
-            q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2;"
-            stripe_credentials = await connection.fetchval(q, 'ft_custom_stripe_json', self.eg_hosttable_prefix)
-            if stripe_credentials is not None:
-                api_key = escape.json_decode(stripe_credentials)['stripe_secret_key']
+            q = '''
+                SELECT meta_value
+                FROM eg_general_configurations_data
+                WHERE meta_key = $1;
+                '''
+            default_credentials = await connection.fetchval(q, 'edugorilla_stripe_credentials')
+            if default_credentials:
+                default_credentials_json = escape.json_decode(default_credentials)
+                api_key = default_credentials_json['stripe_secret_key']
             else:
-                q = '''
-                    SELECT meta_value
-                    FROM eg_general_configurations_data
-                    WHERE meta_key = $1;
-                    '''
-                default_credentials = await connection.fetchval(q, 'edugorilla_stripe_credentials')
-                if default_credentials:
-                    default_credentials_json = escape.json_decode(default_credentials)
-                    api_key = default_credentials_json['stripe_secret_key']
+                return self.write_api_response("", False, "Credentials not found!!!")
 
         headers = {
             'Authorization': 'Basic %s' % b64encode(bytes(api_key, 'utf-8')).decode(),
