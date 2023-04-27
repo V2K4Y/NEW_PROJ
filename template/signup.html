@@ -559,7 +559,8 @@
 								{% end %}
 								{% if r_data.get('social_login_google_cl_id') %}
 								<div class="ts_lg_eduSign">
-									<div class="eduSignBtn g-signin2" data-width="240" data-height="40" data-longtitle="true" data-theme="dark" data-onsuccess="onSignIn" data-onfailure="onFailure" data-scope="profile"></div>
+									<div id="g_id_onload" data-client_id="{{r_data.get('social_login_google_cl_id')}}" data-callback="onSignIn"></div>
+									<div class="eduSignBtn g_id_signin" data-type="standard" data-width="240" data-height="40" data-longtitle="true" data-theme="dark" data-onsuccess="onSignIn" data-onfailure="onFailure" data-scope="profile"></div>
 								</div>
 								{% end %}
 								{% if r_data.get('social_login_fb_app_id') %}
