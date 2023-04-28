@@ -44,6 +44,7 @@
 
     function createLiveClassPlayer() {
         const digest = JSON.parse(atob(new URLSearchParams(window.location.search).get('digest')));
+        let default_video_quality = 240;
         let src_html = '';
         if ('multi_temp_links_ds' in digest) {
             digest.multi_temp_links_ds.forEach(function (link_ds) {
@@ -54,6 +55,25 @@
         }
         let html;
         if (cookie_for_iPhone !== null) {
+            if ('multi_temp_links_ds' in digest) {
+                // If multi-quality is available for videos then 2nd highest quality will be used
+                if (digest.multi_temp_links_ds.length > 1) {
+                    default_video_quality = digest.multi_temp_links_ds[digest.multi_temp_links_ds.length - 2][0];
+                } else {
+                    default_video_quality = digest.multi_temp_links_ds[0][0];
+                }
+            } else if (digest.container_format === 'webm') {
+                // Send the event to react if video format is 'webm' as iOS doesn't support 'webm' video format
+                let msg_parent_1 = {
+                    'if_action': 'webm_video_format'
+                }
+                parent.postMessage(msg_parent_1, "*");
+                let msg_parent_2 = {
+                    'if_action': 'close_video_player'
+                }
+                parent.postMessage(msg_parent_2, "*");
+                return;
+            }
             // We are opening the video directly in iphone native video player (and not showing the JS player), so it will autoplay the video.
             html = `<video autoplay>${src_html}</video>`;
         } else {
@@ -107,7 +127,7 @@
             */
             'fullscreen': false,    // When implementing double tap to seek backward/forward, this property is added to prevent the default behavior of Plyr library which enters and exits full screen mode on double click.
             'controls': ['play-large', 'play', 'progress', 'current-time', 'mute', 'volume', 'captions', 'settings', 'airplay'],
-            'quality': {default: 240}
+            'quality': {default: default_video_quality}
         });
         player.on('ready', event => {
             // Explicitly set the height of the container to full screen to improve WebView opening experience in Android.
