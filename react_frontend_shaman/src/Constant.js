@@ -78,3 +78,39 @@ export function getIframeEventHandler(ref_modal, ref_iframe, ev_sign, handler, h
         handler(e);
     });
 }
+
+export const custom_modal_styles = {
+    // This CSS will be used in 'Modal.Body' to prevent the unnecessary horizontal movement of screen due to the default padding present in 'Modal.Body' of react-bootstrap
+    modal_body: {
+        padding: '0px',
+        overflowX: 'hidden',
+        maxWidth: '100%'
+    }
+}
+
+export const banner_styles = {
+    // CSS for banners
+    display: 'block',
+    margin: '0% auto 4%',
+    height: '25vh',
+    maxWidth: '100%'
+}
+
+export function setCookie(cookie_name, cookie_data) {
+    // Function to set the cookie and also we are setting an expiry date of cookie to be 1 year, because without expiry, the cookie becomes a session cookie.
+    let date = new Date();
+    date.setTime(date.getTime() + (1000 * 60 * 60 * 24 * 365));
+    let cookie = `${cookie_name}=${cookie_data}; expires=${date.toGMTString()}; path=/; domain=${window.location.hostname}`;
+    if (window.location.protocol === 'https:') {
+        // Use 'secure' keyword only when server is 'HTTPS'
+        document.cookie = `${cookie}; secure`;
+    } else {
+        document.cookie = cookie;
+    }
+}
+
+export function getCookie(key) {
+    // Function to get the cookie value
+    let key_value = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
+    return key_value ? key_value[2].replace(/"/g, '') : null;
+}
