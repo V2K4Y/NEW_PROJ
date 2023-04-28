@@ -410,10 +410,10 @@ function useVideoFromLiveClass(slide_index) {
     $("#modal_add_video_from_live_class_recordings").modal("show");
 }
 
-function resetSearchGalleryVideoFilters() {
+function resetSearchGalleryVideoFilters(called_by_button_click=false) {
     updateNextTaxonomyDropdownLevels("search_video", -1, null);
     $("#modal_add_video_from_gallery input[name='video_name']").val("");
-    applySearchVideoFromGalleryFilters(1);
+    applySearchVideoFromGalleryFilters(1, called_by_button_click);
 }
 
 function resetExistingCoursesFilters() {
@@ -480,7 +480,7 @@ function getThumbnailFromVideoAndDoCallback(video_file_object_or_url, callback) 
     temp_video_element.play();
 }
 
-function applySearchVideoFromGalleryFilters(page_id) {
+function applySearchVideoFromGalleryFilters(page_id, called_by_button_click=false) {
     function getExamTaggedVideoDataHTML(dataset, max_entries_per_page, current_selected_page) {
         let html = "";
         if (dataset.length > 0) {
@@ -534,8 +534,11 @@ function applySearchVideoFromGalleryFilters(page_id) {
     let selcted_l0_id = $(`#search_video_L0 option:selected`).val();
     let selcted_l1_id = $(`#search_video_L1 option:selected`).val();
     let selcted_l2_id = $(`#search_video_L2 option:selected`).val();
-    let exam_filter_level = selcted_l2_id ? 2 : (selcted_l1_id ? 1 : (selcted_l0_id ? 0 : null));
-    let exam_filter_level_id = selcted_l2_id ? selcted_l2_id : (selcted_l1_id ? selcted_l1_id : selcted_l0_id);
+    let [exam_filter_level, exam_filter_level_id] = [null, null];
+    if (!called_by_button_click) {
+        exam_filter_level = selcted_l2_id ? 2 : (selcted_l1_id ? 1 : (selcted_l0_id ? 0 : null));
+        exam_filter_level_id = selcted_l2_id ? selcted_l2_id : (selcted_l1_id ? selcted_l1_id : selcted_l0_id);
+    }
     let video_name = $("#modal_add_video_from_gallery input[name='video_name']").val().trim();
     let request_ds = {
         'action': 'get_uploaded_videos',
