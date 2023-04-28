@@ -12,6 +12,7 @@
 	<link rel="stylesheet" type="text/css" href="{{ static_url('css/select2.min.css') }}">
 	<script src="https://apis.google.com/js/platform.js" async defer></script>
 	<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+	<script src="https://js.stripe.com/v3/"></script>
 {% end %}
 
 {% block body %}
@@ -90,12 +91,10 @@
 									<p class="TS_pkgDesText" ng-bind="vernacularStaticTextContent['TS_payOrder_Details'][2]"></p>
 								</span>
 								{% if r_data.get('whitelabel_priviledge_client') %}
-								<span class="TS_pkgPrice" style="width: fit-content;" ng-bind="currency_symbol"></span>
-								<span class="TS_pkgPrice" ng-bind="package.ts_package[2] | packagePrice: package.ts_package[4]"></span><br>
+								<span class="TS_pkgPrice" ng-bind="(currency_symbol) + (package.ts_package[2] | packagePrice: package.ts_package[4])"></span><br>
 								<span ng-if="is_v2_url">Total: {{!currency_symbol}}{{!package.ts_package[2]}}</span>
 								{% else %}
-								<span class="TS_pkgPrice" style="width: fit-content;" ng-bind="currency_symbol"></span>
-								<span class="TS_pkgPrice" ng-bind="package.ts_package[2]"></span>
+								<span class="TS_pkgPrice" ng-bind="currency_symbol + package.ts_package[2]"></span>
 								{% end %}
 							</div>
 							<div class="pay_borderBottom"></div>
@@ -114,8 +113,7 @@
 									<p class="pay_orderHeading TS_pkgDesHeading" title="{{!package.book_package[1]}}" ng-bind="package.book_package[1]"></p>
 									<p class="TS_pkgDesText">Book</p>
 								</span>
-								<span class="TS_pkgPrice" style="width: fit-content;" ng-bind="currency_symbol"></span>
-								<span class="TS_pkgPrice" ng-bind="package.book_package[2]"></span>
+								<span class="TS_pkgPrice" ng-bind="currency_symbol + package.book_package[2]"></span>
 							</div>
 							<div class="pay_borderBottom"></div>
 						</div>
@@ -127,8 +125,7 @@
 									<p class="TS_pkgDesText" ng-bind="package.pi_package[1] + ' Sessions'"></p>
 									
 								</span>
-								<span class="TS_pkgPrice" style="width: fit-content;" ng-bind="currency_symbol"></span>
-								<span class="TS_pkgPrice" ng-bind="package.pi_package[2]"></span>
+								<span class="TS_pkgPrice" ng-bind="currency_symbol + package.pi_package[2]"></span>
 							</div>
 							<div class="pay_borderBottom"></div>
 						</div>
@@ -139,7 +136,7 @@
 									<p class="pay_orderHeading TS_pkgDesHeading" ng-bind="package.erpsf_package[1]"></p>
 									<p class="TS_pkgDesText">School Fees</p>
 								</span>
-								<span class="TS_pkgPrice" ng-bind="'₹' + package.erpsf_package[2]"></span>
+								<span class="TS_pkgPrice" ng-bind="currency_symbol + package.erpsf_package[2]"></span>
 							</div>
 							<div class="pay_borderBottom"></div>
 						</div>
@@ -150,7 +147,7 @@
 									<p class="pay_orderHeading TS_pkgDesHeading" title="{{!package.ebco_package[1]}}" ng-bind="package.ebco_package[1]"></p>
 									<p class="TS_pkgDesText">eBook</p>
 								</span>
-								<span class="TS_pkgPrice" ng-bind="'₹' + package.ebco_package[4]"></span>
+								<span class="TS_pkgPrice" ng-bind="currency_symbol + package.ebco_package[4]"></span>
 							</div>
 							<div class="pay_borderBottom"></div>
 						</div>
@@ -161,8 +158,7 @@
 									<p class="pay_orderHeading TS_pkgDesHeading" title="{{!package.vdco_package[1]}}" ng-bind="package.vdco_package[1]"></p>
 									<p class="TS_pkgDesText">Video Course</p>
 								</span>
-								<span class="TS_pkgPrice" style="width: fit-content;" ng-bind="currency_symbol"></span>
-								<span class="TS_pkgPrice" ng-bind="package.vdco_package[4]"></span>
+								<span class="TS_pkgPrice" ng-bind="currency_symbol + package.vdco_package[4]"></span>
 							</div>
 							<div class="pay_borderBottom"></div>
 						</div>
@@ -173,8 +169,7 @@
 									<p class="pay_orderHeading TS_pkgDesHeading" title="{{!package.lcco_package[1]}}" ng-bind="package.lcco_package[1]"></p>
 									<p class="TS_pkgDesText">Live Class Course</p>
 								</span>
-								<span class="TS_pkgPrice" style="width: fit-content;" ng-bind="currency_symbol"></span>
-								<span class="TS_pkgPrice" ng-bind="package.lcco_package[5]"></span>
+								<span class="TS_pkgPrice" ng-bind="currency_symbol + package.lcco_package[5]"></span>
 							</div>
 							<div class="pay_borderBottom"></div>
 						</div>
@@ -449,6 +444,12 @@
 													<span ng-bind="vernacularStaticTextContent['TS_Payment_Method'][15]"></span>
 												</a>
 											</li>
+											<li class="Stripe" ng-if="package.ts_package[6].stripe || payment_gateway_data.stripe">
+												<a data-toggle="modal" href='#stripe' aria-expanded="false" data-target="#stripe_address_modal">
+													<span class="payMethodTabs"></span>
+													<span ng-bind="vernacularStaticTextContent['TS_Payment_Method'][16]"></span>
+												</a>
+											</li>
 											{% if r_data.get('whitelabel_priviledge_client') %}
 											<!-- <li class="Pay_CoD">
 												<a data-toggle="tab" href="#mobikwik" aria-expanded="false" ng-click="send_payment('mobik')">
@@ -480,6 +481,71 @@
 														<div class="modal-body">
 															<div style="width:100%; background: unset; box-shadow: unset;" id="paypl_container">
 																<div style="width: 60%; display: block; margin-left: auto; margin-right: auto;position: relative;top: 20px;" id="paypal-button-container"></div>
+															</div>
+														</div>
+													</div>
+												</div>
+											</div>
+											<div class="modal fade stripe_modals" id="stripe_address_modal" role="dialog">
+												<div class="modal-dialog">
+													<div class="modal-content">
+														<div class="modal-header">
+															<h4 class="modal-title" style="color: #000000;"><strong>Billing Details:</strong></h4>
+															<button type="button" class="close" data-dismiss="modal" aria-label="Close" style="position: relative;bottom: 23px;opacity: .7; color: #FF0000;"><span aria-hidden="true">&times;</span>
+															</button>
+														</div>
+														<div class="modal-body" style="color: #000000; font-weight:0;">
+															<form ng-submit="send_stripe()">
+																<div class="form-group">
+																	<span for="name">Name:</span>
+																	<input type="name" class="form-control" ng-model="billingDetails.name" required>
+																</div>
+																<div class="form-group">
+																	<span for="address">Address</span>
+																	<input type="text" class="form-control" ng-model="billingDetails.address" required>
+																</div>
+																<div class="form-group">
+																	<span for="city">City:</span>
+																	<input type="text" class="form-control" ng-model="billingDetails.city" required>
+																</div>
+																<div class="form-group">
+																	<span for="state">State:</span>
+																	<input type="text" class="form-control" ng-model="billingDetails.state" required>
+																</div>
+																<div class="form-group">
+																	<span>Postal Code:</span>
+																	<input oninput="this.value = this.value.replace(/[^0-9\.]/g, '');" maxlength="10" class="form-control" ng-model="billingDetails.pincode">
+																</div>
+																<div class="form-group">
+																	<span for="country">Country:</span>
+																	<select id="country" class="form-control" ng-model="billingDetails.country" ng-options="country.value as country.text for country in all_countries track by country.value" required>
+																		<option value="" disabled selected>Country Name*</option>
+																	</select>
+																</div>
+																<div class="text-center" style="margin-top:10px">
+																	<button class="btn btn-primary btn-block">Make Payment</button>
+																</div>
+															</form>
+														</div>
+													</div>
+												</div>
+											</div>
+											<div class="modal fade stripe_modals" id="stripe_modal" role="dialog">
+												<div class="modal-dialog">
+													<div class="modal-content">
+														<div class="modal-header">
+															<h4 class="modal-title" style="color: #000000;"><strong>Pay with Stripe</strong></h4>
+															<button type="button" class="close" data-dismiss="modal" aria-label="Close" style="position: relative;bottom: 23px;opacity: .7;    color: #FF0000;"><span aria-hidden="true">&times;</span>
+															</button>
+														</div>
+														<div class="modal-body">
+															<div class="bg-danger text-center" style="display: none; margin: 5px 0px 5px 0px; border-radius: 3px; padding: 3px 0px;" id="error_alert">
+																<small></small>
+															</div>
+															<div id="payment-element"></div>
+															<div id="card-element"></div>
+															<div class="text-center" style="margin-top:10px">
+																<button class="btn btn-primary btn-block" id="stripe_pay_button">Pay Now</button>
 															</div>
 														</div>
 													</div>
@@ -590,7 +656,7 @@
 	<script type="text/javascript">
 	    $(".tsPay_profSetOpenNext").hide();
 		$(document).ready(function() {
-
+			$('.stripe_modals').hide();
 			$('.Coach_select').select2();
 			$(".tsPay_profSetOpen").hide();
 			$(".tsPay_profSetClose").show();

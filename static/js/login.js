@@ -12,12 +12,16 @@
         $scope.padding_bottom = '';
         $scope.international_no = false;
         $scope.vernacularStaticTextContent = null;
+        $scope.autofill = null;
         $('body').on('client_features_status_created', function() {
             $scope.getCurencySymbol();
         });
         $scope.load = function () {
             getBackgroundImage();
             $scope.loadder();
+            if (window.location.href.includes('email')) {
+                $scope.autofill = window.location.href.split('&')[1].replace('email=', '');
+            }
         }
         $scope.getCurencySymbol = function() {
             let features_cookie = $.cookie('client_features_status');
@@ -47,7 +51,6 @@
                 $interval.cancel($scope.interval_count);
             }
             delete_cookie('gram_hatt_special_user');
-            setTaglineTextOnBackgroundImage();
         }
         
         if ($scope.remove_login_portion_for_client) {
@@ -93,14 +96,15 @@
 
             $scope.checkIntCharInput = function (username) {
                 const username_is_numeric = !isNaN(username);
-                if (username_is_numeric) {
+                if (username_is_numeric && !$scope.autofill) {
                     $("#phone_no").show().val(username).prop('required', true);
                     $(".iti").show();
                     $("#email_id").hide().prop('required', false);
                     checkUsernameForNumericCases(username);
                 } else {
-                    $scope.username = username;
-                    $("#email_id").show().val(username);
+                    $scope.username = $scope.autofill ? $scope.autofill : username;
+                    $("#email_id").show().val($scope.username);
+                    $("input[name='password']").val('');
                     $("#phone_no").hide().prop('required', false);
                     $(".iti").hide();
                 }
@@ -206,11 +210,17 @@
                     let auth_type = "login";
                     data = response.data;
 			        if (data.status) {
-                        if (data.result.data == 1) {
+                        if (data.result.data === 1) {
                             notify_mo_engage_user_login_signup(auth_type, "edugorilla", true);
                             $scope.logedin = 1;
                         }
+                        else if (data.result.data === 2) {
+                            $scope.error_msg = $scope.vernacularStaticTextContent['not_registered_msg'];
+                            notify_mo_engage_user_login_signup(auth_type, "edugorilla", false, data.msg);
+                            $scope.logedin = 2;
+                        }
                         else {
+                            $scope.error_msg = $scope.vernacularStaticTextContent['text_danger'];
                             notify_mo_engage_user_login_signup(auth_type, "edugorilla", false, data.msg);
                             $scope.logedin = 2;
                         }
@@ -374,6 +384,7 @@
             let json_file_path= 'static/json/final_static_text_json/login_'+lang_code+'.json'
             $http.get(json_file_path).then(function Success(response) {
                 $scope.vernacularStaticTextContent = response.data;
+                setTaglineTextOnBackgroundImage();
             },
             function Error(response) {
                 if (response.status == 404) {

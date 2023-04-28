@@ -100,6 +100,7 @@ function updateExistingCoursesCard(page_id) {
 }
 
 function nextStepAddVideos() {
+    FOLDERS = [];  // Since a new course is being created so there are no videos in the current course
     // Check form validity
     let form_node = $("#form_create_video_course_step_1");
     let orig_price = parseFloat(form_node.find("input[name='original_price']").val());
@@ -1239,7 +1240,7 @@ function showVideosInFolder(folder_id) {
                 `
                 let show_study_material_file_html = "";
                 let dropbox_file_id = null;
-                let html_img = row[2] ? `<img src="${row[2]}" name="video_thumbnail_${row[0]}" style="max-width: 9em; cursor: pointer;" onclick="playRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')" thumbnail_video_id="${row[0]}"/>` : "";
+                let html_img = row[2] ? `<img src="${getDropboxDownloadURL(row[2])}" name="video_thumbnail_${row[0]}" style="max-width: 9em; cursor: pointer;" onclick="playRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')" thumbnail_video_id="${row[0]}"/>` : "";
                 if (row[6]) {
                     dropbox_file_id = JSON.parse(row[6])[0][0];    // This need to be changed when multiple files are allowed to add
                     show_study_material_file_html = `
@@ -1422,7 +1423,7 @@ function showVideosInSelectedCourse(html_btn_node, course_id, total_videos_in_co
                 `
                 let show_study_material_file_html = "";
                 let dropbox_file_id = null;
-                let html_img = row[2] ? `<img src="${row[2]}" name="video_thumbnail_${row[0]}" style="max-width: 9em; cursor: pointer;" onclick="playRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')" thumbnail_video_id="${row[0]}"/>` : "";
+                let html_img = row[2] ? `<img src="${getDropboxDownloadURL(row[2])}" name="video_thumbnail_${row[0]}" style="max-width: 9em; cursor: pointer;" onclick="playRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')" thumbnail_video_id="${row[0]}"/>` : "";
                 if (row[6]) {
                     dropbox_file_id = JSON.parse(row[6])[0][0];    // This need to be changed when multiple files are allowed to add
                     show_study_material_file_html = `
@@ -1960,6 +1961,27 @@ function videoSelectionFromExamTaggedVideoModal(encoded_data) {
             return false;
         }
     });
+    
+    if (Object.keys(ATTACHED_VIDEO_DS).length) {
+        $.each(ATTACHED_VIDEO_DS, (folder_index, folder_details) => {
+            $.each(folder_details, (video_index, video_data) => {
+                if (video_data[0] === row[0]) {
+                    video_id_already_added = true;
+                    return false;
+                }
+            });
+        });
+    } else if (Object.keys(FOLDERS).length) {
+        $.each(FOLDERS['folder_details'], (folder_index, folder_details) => {
+            $.each(folder_details['video_details'], (video_index, video_details) => {
+                if (video_details[0] === row[0]) {
+                    video_id_already_added = true;
+                    return false;
+                }
+            });
+        });
+    }
+
     if (video_id_already_added) {
         alert("Cannot add this video, because its already added in the course.");
     } else {
@@ -2111,15 +2133,6 @@ function getPaginationHTML(total_entries, max_entries_per_page, current_selected
         </div>`;
     }
     return html_pagiation;
-}
-
-function getStandardDate(date) {
-    // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
-    // browser, on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
-    // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
-    // be omitted.
-    date = (date.split('.')[0].replace(/\-/g, '/') + " UTC");
-    return date;
 }
 
 function showFormattedDate(date, include_time = false) {

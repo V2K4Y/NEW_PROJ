@@ -2,6 +2,11 @@ th, td {
   vertical-align: middle !important;
 }
 
+.live_class_name { /* Used to show a minimun idenfiable name in mweb */
+  width: min(35vw, 20vh);
+  text-overflow: ellipsis;
+}
+
 /**************************** Load animation related CSS ***********************/
 
 .load-amination-modal {

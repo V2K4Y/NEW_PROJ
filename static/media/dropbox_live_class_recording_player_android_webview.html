@@ -48,7 +48,8 @@
         let src_html = '';
         if ('multi_temp_links_ds' in digest) {
             digest.multi_temp_links_ds.forEach(function (link_ds) {
-                src_html += `<source src="${link_ds[1]}" type="video/${digest.container_format}" size="${link_ds[0]}"/>`;
+                // The type video/mp4 is hardcoded here since as per our architecture, we will always have the multi-quality videos in mp4 format.
+                src_html += `<source src="${link_ds[1]}" type="video/mp4" size="${link_ds[0]}"/>`;
             });
         } else {
             src_html = `<source src="${digest.temp_link}" type="video/${digest.container_format}" />`;
@@ -89,7 +90,7 @@
             if (location.hostname !== 'online.delhicareergroup.com') {
                 logo_html = `
                     <div class="col-4 col-md-3 col-lg-2 text-end ms-auto">
-                        <img src="${digest.logo_url}" id="header_logo_img" class="img-fluid" alt="logo_img"/>
+                        <img src="${digest.logo_url}" id="header_logo_img" class="img-fluid col-6 min-vh-10" alt="logo_img"/>
                     </div>;`
             }
             // Android team gave back arrow support only in video courses, and not in live classes. Until they fix it at their end, we are rolling out a solution ourselves so that its immediately available to all students.
@@ -175,11 +176,11 @@
     }
 
     function closePlayer() {
-        const player_time = getVideoPlayTimeForLaterResume();
-        // Destroy player instance when the close button is clicked.
-        player.destroy();
         // This function is called only for Android and iPhone. Hence when its not iPhone we assume that it will be for Android only.
         if (cookie_for_iPhone !== null) {
+            const player_time = getVideoPlayTimeForLaterResume();
+            // Destroy player instance when the close button is clicked.
+            player.destroy();
             let msg_parent = {
                 'if_action': 'close_video_player',
                 'if_data': player_time

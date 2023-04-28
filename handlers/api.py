@@ -586,27 +586,36 @@ class EC_L0(BaseHandler):
             enabled_features_data = await connection.fetch(q, self.eg_hosttable_prefix, ['ft_allow_video_course', 'ft_allow_e_library', 'ft_allow_live_classes'])
             enabled_features = [ feature['meta_key'] for feature in enabled_features_data ]
 
-            optional_video_count, video_count_query = "", ""
+            optional_q, optional_course_count_key, products = "", [], dict()
             if 'ft_allow_video_course' in enabled_features:
-                optional_video_count = ", x4.total_video_courses"
-                video_count_query = ", (SELECT COUNT(1) AS total_video_courses FROM eg_video_courses WHERE origin_wl_id= %s AND active = true) AS x4" % self.eg_hosttable_prefix
-            
-            optional_live_class, live_class_count_query = "", ""
+                optional_course_count_key.append("COUNT(DISTINCT(VC.ID)) AS total_video_courses")
+                optional_q += "\nLEFT JOIN eg_video_courses AS VC ON VC.l2_id = L2.ID AND VC.origin_wl_id = $1 AND VC.active = TRUE"
             if 'ft_allow_live_classes' in enabled_features:
-                optional_live_class = ", x5.total_live_classes"
-                live_class_count_query = ", (SELECT COUNT(1) AS total_live_classes FROM eg_live_class_courses WHERE origin_wl_id= %s AND active = true AND course_end_date >= now()) AS x5" % self.eg_hosttable_prefix
-            
-            optional_e_book_count, e_book_count_query = "", ""
+                optional_course_count_key.append("COUNT(DISTINCT(LCC.ID)) AS total_live_class_courses")
+                optional_q += "\nLEFT JOIN eg_live_class_courses AS LCC ON LCC.l2_id = L2.ID AND LCC.origin_wl_id = $1 AND LCC.active = TRUE"
             if 'ft_allow_e_library' in enabled_features:
-                optional_e_book_count = ", x6.total_e_book_courses"
-                e_book_count_query = ", (SELECT COUNT(1) AS total_e_book_courses FROM eg_ebook_courses WHERE origin_wl_id= %s AND active = true) AS x6" % self.eg_hosttable_prefix
-            
+                optional_course_count_key.append("COUNT(DISTINCT(EBC.ID)) AS total_ebook_courses")
+                optional_q += "\nLEFT JOIN eg_ebook_courses AS EBC ON EBC.l2_id = L2.ID AND EBC.origin_wl_id = $1 AND EBC.active = TRUE"
+            optional_course_count_key = ", ".join(optional_course_count_key)
+            if optional_course_count_key:
+                q = '''
+                    SELECT %s
+                    FROM eg_exams AS L2
+                    INNER JOIN eg_%s_exam_subscription AS LL2 ON LL2.ID = L2.ID %s;
+                    ''' % (optional_course_count_key, self.eg_hosttable_prefix, optional_q)
+                db_result_courses_count = await connection.fetchrow(q, self.eg_hosttable_prefix)
+                if 'ft_allow_video_course' in enabled_features and db_result_courses_count['total_video_courses'] > 0:
+                    products[ 'total_video_courses'] = db_result_courses_count['total_video_courses']
+                if 'ft_allow_live_classes' in enabled_features and db_result_courses_count['total_live_class_courses'] > 0:
+                    products['total_live_classes_courses'] = db_result_courses_count['total_live_class_courses']
+                if 'ft_allow_e_library' in enabled_features and db_result_courses_count['total_ebook_courses'] > 0:
+                    products[ 'total_e_book_courses'] = db_result_courses_count['total_ebook_courses']
             q = '''
-                SELECT x1.total_exams, x2.total_tests, x3.total_users %s %s %s FROM
+                SELECT x1.total_exams, x2.total_tests, x3.total_users FROM
                     (SELECT COUNT(1) AS total_exams FROM eg_%s_exam_subscription WHERE level=2 %s) AS x1,
                     (SELECT COUNT(1) AS total_tests FROM eg_tests AS ET INNER JOIN eg_%s_section_subscription AS ESS ON ESS.ID=ET.section_id) AS x2,
-                    (SELECT reltuples::bigint AS total_users FROM pg_class where relname='eg_%s_users') AS x3 %s %s %s;
-                ''' % (optional_video_count, optional_live_class,  optional_e_book_count, self.eg_hosttable_prefix, q_args, self.eg_hosttable_prefix, self.eg_hosttable_prefix, video_count_query, live_class_count_query, e_book_count_query)
+                    (SELECT reltuples::bigint AS total_users FROM pg_class where relname='eg_%s_users') AS x3;
+                ''' % (self.eg_hosttable_prefix, q_args, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
 
             stats = await connection.fetchrow(q)
 
@@ -616,21 +625,10 @@ class EC_L0(BaseHandler):
             'exams_covered': stats['total_exams'],
             'tests_available': stats['total_tests'],
             'questions_attempted': '',
-            'L0': []
+            'L0': [],
+            'products': products
         }
-        if enabled_features:
-            products = dict()
-        
-            if 'ft_allow_video_course' in enabled_features and stats['total_video_courses'] > 0:
-                products[ 'total_video_courses'] = stats['total_video_courses']
-                
-            if 'ft_allow_live_classes' in enabled_features and stats['total_live_classes'] > 0:
-                products['total_live_classes_courses'] = stats['total_live_classes']
-            
-            if 'ft_allow_e_library' in enabled_features and stats['total_e_book_courses'] > 0:
-               products[ 'total_e_book_courses'] = stats['total_e_book_courses']
 
-            data['products'] = products
         ##############################################################
         # Calculate total users based on wl_admin choice
         if self.eg_hosttable_meta['homepage_masthead']['usm_so'] == '1':
@@ -735,6 +733,12 @@ class EC_L3(BaseHandler):
             l2_details = await connection.fetchrow(q, L2_id)
 
             # Get a general list
+            '''
+            The "ORDER BY" clause of this query should exactly match the "ORDER BY" clause of query in "android_handler.py > MyTestsList > get_l2_data".
+            There is an assumption in Android code for the same ordering and hence we need to honor that until its made more robust.
+
+            Apart from just "popularity" we are also using "ID" because for cases when all values of "popularity" are same then same ordeing cannot be guaranteed.
+            '''
             q = '''
                 SELECT L3.ID AS l3_id, COALESCE(LL3.section_name, L3.section_name) AS l3_name, L3.more_tests_coming, PB.l3_id IS NOT NULL AS pack_bought, LL3.popularity, SUM(ETM.test_submitted_count) AS test_submitted_count, COUNT(L5.ID) AS tests_available
                 FROM eg_exams AS L2
@@ -753,27 +757,34 @@ class EC_L3(BaseHandler):
                 WHERE L2.ID = $2 AND L3.level = 3 AND ETM.visibility = ANY($3::INT[]) AND ETM.origin_wl_id = ANY($4::INT[])
                 GROUP BY L3.ID, LL3.section_name, PB.l3_id, LL3.popularity
                 HAVING COUNT(L5.ID) != 0
-                ORDER BY LL3.popularity;
+                ORDER BY LL3.popularity, L3.ID;
                 ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix)
             db_result_l3s_array = await connection.fetch(q, self.current_user, L2_id, allowed_visiblity, allowed_origin_wl_ids)
 
             # To check quizes are allowed to current client
-            q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2 "
-            ft_show_quizes = await connection.fetchval(q, 'ft_show_quizes', self.eg_hosttable_prefix)
-
+            q = '''
+                SELECT ARRAY_AGG(meta_key)
+                FROM eg_whitelabel_client_features
+                WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
+                '''
+            meta_keys_for_quiz = await connection.fetchval(q, self.eg_hosttable_prefix, ['ft_show_quizes', 'show_client_owned_content_quiz'])
             if db_result_l3s_array:
-                if ft_show_quizes:
+                if meta_keys_for_quiz and 'ft_show_quizes' in meta_keys_for_quiz:
                     # Get quiz data
                     if self.current_user is None:
                         q = '''
                             SELECT EQ.ID AS quiz_id, EQ.quiz_name AS quiz_name, EQ.sect_data AS sect_data, EQ.duration::INTEGER AS duration, EQM.lang_supported AS lang_supported
                             FROM eg_quizes AS EQ
                             INNER JOIN eg_quiz_meta AS EQM ON EQM.ID = EQ.ID
-                            WHERE EQM.visibility = 9 AND EQ.l2_id = $1
+                            WHERE EQM.visibility = 9 AND EQ.l2_id = $1 AND EQM.origin_wl_id = $2
                             ORDER BY EQM.popularity, EQM.date_created DESC
                             LIMIT 25;
                             '''
-                        quizes = await connection.fetch(q, L2_id)
+                        if 'show_client_owned_content_quiz' in meta_keys_for_quiz:
+                            quizes = await connection.fetch(q, L2_id, self.eg_hosttable_prefix)
+                        else:
+                            quizes = await connection.fetch(q, L2_id, self.settings['whitelabel_priviledge_client_id'])
+
                     else:
                         q = '''
                             SELECT EQ.ID AS quiz_id, EQ.quiz_name AS quiz_name, EQ.sect_data AS sect_data, EQ.duration::INTEGER AS duration, EQM.lang_supported AS lang_supported, UQR.report_id AS report_id
@@ -784,11 +795,14 @@ class EC_L3(BaseHandler):
                                 FROM eg_%s_quiz_report
                                 WHERE user_id = $1
                             ) AS UQR ON UQR.quiz_id = EQ.ID
-                            WHERE EQM.visibility = 9 AND EQ.l2_id = $2
+                            WHERE EQM.visibility = 9 AND EQ.l2_id = $2 AND EQM.origin_wl_id = $3
                             ORDER BY EQM.popularity, EQM.date_created DESC
                             LIMIT 25;
                             ''' % self.eg_hosttable_prefix
-                        quizes = await connection.fetch(q, self.current_user, L2_id)
+                        if 'show_client_owned_content_quiz' in meta_keys_for_quiz:
+                            quizes = await connection.fetch(q, self.current_user, L2_id, self.eg_hosttable_prefix)
+                        else:    
+                            quizes = await connection.fetch(q, self.current_user, L2_id, self.settings['whitelabel_priviledge_client_id'])
 
                 # Re-attempt setting of the wl_client
                 q = 'SELECT ID IS NOT NULL FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key=$2;'
@@ -833,7 +847,7 @@ class EC_L3(BaseHandler):
             data['disallow_reattempt'] = disallow_reattempt
             
             ###############################################################
-            if ft_show_quizes:
+            if meta_keys_for_quiz and 'ft_show_quizes' in meta_keys_for_quiz:
                 for quiz in quizes:
                     sect_data = escape.json_decode(quiz['sect_data'])
                     sect_data_values = list(sect_data.values())[0]
@@ -2290,7 +2304,10 @@ class QuizLoad(BaseHandler):
     @authenticated
     async def get(self, quiz_id):
         quiz_id = int(quiz_id)
-
+        allowed_origin_wl_ids = [self.eg_hosttable_prefix]
+        if self.settings['whitelabel_priviledge_client_id'] != self.eg_hosttable_prefix:
+            allowed_origin_wl_ids.append(self.settings['whitelabel_priviledge_client_id'])
+        
         async with self.settings['pool'].acquire() as connection:
             async with connection.transaction():
                 # Check if the quiz already attempted or not
@@ -2317,9 +2334,9 @@ class QuizLoad(BaseHandler):
                     SELECT EQ.quiz_name, EQ.duration, EQ.qdata, EQ.sect_data, EQM.lang_supported
                     FROM eg_quizes AS EQ
                     INNER JOIN eg_quiz_meta AS EQM ON EQM.ID = EQ.ID
-                    WHERE EQ.ID=$1;
+                    WHERE EQ.ID=$1 AND EQM.origin_wl_id = ANY($2::INT[]);
                     '''
-                result = await connection.fetchrow(q, quiz_id)
+                result = await connection.fetchrow(q, quiz_id, allowed_origin_wl_ids)
 
         response_ds = {
             'quiz_id': quiz_id,
@@ -3558,24 +3575,22 @@ class LoginHandler(BaseHandler):
         username = await self.sanitize_input(data['username'])
         hpassword = self.hash_password(data['password'])
         async with self.settings['pool'].acquire() as connection:
-            if username.isdigit():
-                # Login using mobile number
-                q = "SELECT ID, user_name, access_level FROM eg_%s_users WHERE user_phone=$1 AND user_pass=$2;" % self.eg_hosttable_prefix
-                res = await connection.fetchrow(q, username, hpassword)
-                self.settings['log'].info(" ## DB_CALL: Verifying user with phone.")
-            else:
-                # Login using email
-                q = "SELECT ID, user_name, access_level FROM eg_%s_users WHERE user_email=$1 AND user_pass=$2;" % self.eg_hosttable_prefix
-                res = await connection.fetchrow(q, username.lower(), hpassword)
-                self.settings['log'].info(" ## DB_CALL: Verifying user with mail.")
-        if res:
+            q = '''
+                SELECT ID, user_name, access_level, user_pass
+                FROM eg_%s_users
+                WHERE user_phone = $1 OR user_email = $1;
+                ''' % self.eg_hosttable_prefix
+            res = await connection.fetchrow(q, username.lower())
+            if not res:
+                return self.write_api_response(2, True, "User doesn't exist")
+        if hpassword == res['user_pass']:
             await self.set_current_user(res['id'], res['user_name'], res['access_level'])
             # We are passing the user id in header as it is being used by other devices (currently Android only). Also its passed in header instead of body
             # for compatibility reasons as other devices are using the assumption of "1" currently being passed for success.
             self.set_header("eg_ux_id", res['id'])
             return self.write_api_response(1)
         else:
-            return self.write_api_response(0)
+            return self.write_api_response(0, True, "Wrong Credentials")
 
 ###########################################################################################
 # SIGNUP HANDLERS
@@ -4791,7 +4806,8 @@ class PackageDetailsAjax(BaseHandler):
         payment_gateway_metas = {
             'pg_no_razorpay': 'razorpay',
             'pg_no_paytm': 'paytm',
-            'ft_custom_paypal_json': 'paypal'
+            'ft_custom_paypal_json': 'paypal',
+            'ft_stripe_enabled': 'stripe'
         }
         payment_gateway_data = dict()
         async with self.settings['pool'].acquire() as connection:
@@ -4974,13 +4990,14 @@ class PackageDetailsAjax(BaseHandler):
                 'paytm': False,
                 'paypal': False,
                 'payu': False,
+                'stripe': False,
                 'apple': True
             }
         else:
-            payment_gateway_status = dict()
+            payment_gateway_status = {'stripe' : False}
             payment_gateway_data = payment_gateway_data if payment_gateway_data else []
             for (key,value) in payment_gateway_metas.items():
-                if value == 'paypal':
+                if value in ['paypal', 'stripe']:
                     payment_gateway_status[value] = key in payment_gateway_data
                 else:
                     payment_gateway_status[value] = key not in payment_gateway_data
@@ -5523,6 +5540,7 @@ class PaymentHandler(BaseHandler):
         lcco_id = payment_req.get('lcco_id')                                # Live Class course id
         erpsf_id = payment_req.get('erpsf_id')                              # ERP School fees id
         shipping_details = payment_req.get('shipping_details')
+        billing_detatils = payment_req.get('billing_details')
         ##############################################################
 
         # 'extra_order_data' will be None, if only Testseries package is purchased. In other cases it will become 'dict'
@@ -5539,7 +5557,7 @@ class PaymentHandler(BaseHandler):
         # Verify gateway_type: ['payu', 'razor', 'paytm', 'mobik', 'paypl', 'googl', 'apple', 'edwar']
         # There is one more possible value of this 'COD'
         # That has a separate pre payment class "OfflineModePrePayment" (as its flow didn't fit directly) instead of functions like "payUmoneyPrePayment" as called here.
-        if gateway_type not in ['payu', 'razor', 'paytm', 'mobik', 'paypl', 'googl', 'apple', 'edwar']:
+        if gateway_type not in ['payu', 'razor', 'paytm', 'mobik', 'paypl', 'googl', 'apple', 'edwar', 'stripe']:
             return self.write_api_response("", False, "Invalid payment gateway")
 
         if allot_package_user_id:
@@ -5691,11 +5709,12 @@ class PaymentHandler(BaseHandler):
 
             # Revenue relationship details (As mentioned its only calculated when we have Testseries and Video course)
             if vdco_id is not None or ts_package_id is not None or ebco_id is not None or lcco_id is not None or erpsf_id is not None:
-                q = "SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id=$1 AND meta_key='ft_allow_runtime_revenue_sharing';"
-                allow_runtime_revenue_sharing = await connection.fetchval(q, self.eg_hosttable_prefix)
-                if allow_runtime_revenue_sharing:
+                q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]) ;"
+                db_result_allow_runtime_revenue_sharing = await connection.fetch(q, self.eg_hosttable_prefix, ['ft_allow_runtime_revenue_sharing', 'ft_allow_international_currency'])
+                revenue_sharing_data = {row['meta_key'] : row['meta_value'] for row in db_result_allow_runtime_revenue_sharing}
+                if 'ft_allow_runtime_revenue_sharing' in revenue_sharing_data:
                     q = '''
-                        SELECT ID, revenue_relationship_model_code, revenue_relationship_breakdown, razor_pay_account_id
+                        SELECT ID, revenue_relationship_model_code, revenue_relationship_breakdown, account_id
                         FROM eg_affiliate_client_revenue_relationship
                         WHERE origin_wl_id=$1 AND currently_active=true;
                         '''
@@ -5751,21 +5770,26 @@ class PaymentHandler(BaseHandler):
         The variable "affiliate_client_revenue_relationship" is only updated when the "allow_runtime_revenue_sharing" feature is enabled.
         This kind of design makes sure that even when features is enabled by mistake, but the settlement relationship is not set, this process won't get started.
 
-        "razor_pay_route_ds" consists of 2 keys:
-            • razor_pay_account_id
-                Razorpay reference ID of the client's registered bank account
+        "account_route_ds" consists of 2 keys:
+            • account_id
+                Razorpay/Stripe reference ID of the client's registered bank account
             • client_revenue
                 The revenue share of the client
         '''
-        razor_pay_route_ds = None
-        if gateway_type == 'razor' and affiliate_client_revenue_relationship is not None:
+        account_route_ds = None
+        if (gateway_type == 'razor' or gateway_type == 'stripe') and affiliate_client_revenue_relationship is not None:
             # Currently runtime payment settlement should only be calculated when Testseries package or video courses are getting purchased, as the revenue relationship discussed with WL Clients is limited to that.
             # Therefore we are doing an extra check that the "final_amount" does not include any other package amount than Testseries
             if pi_package_id is not None or book_id is not None:
                 return self.write_api_response("", False, "Runtime settlement not allowed when packages include PI, Books and Video Courses")
 
             client_revenue, revenue_relationship_breakdown = 0, escape.json_decode(affiliate_client_revenue_relationship['revenue_relationship_breakdown'])
-            payment_gateway_charge = 0.02 * final_amount            # 2% payment gateway charge
+            if gateway_type == 'razor':
+                payment_gateway_charge = 0.02 * final_amount            # 2% payment gateway charge
+            if gateway_type == 'stripe':
+                # if INR : gateway_charge = amount * 0.03 + amount * 0.03 * 0.18 = amount * 0.03 (1 + 0.18) = amount * 0.03 * 1.18 = amount * 0.0354
+                # if Non-INR : gateway_charge = amount * 0.043 + amount * 0.043 * 0.18 = amount * 0.043 (1 + 0.18) = amount * 0.043 * 1.18 = amount * 0.05074
+                payment_gateway_charge = 0.05074 * final_amount if 'ft_allow_international_currency' in revenue_sharing_data else 0.0354 * final_amount
 
             if affiliate_client_revenue_relationship['revenue_relationship_model_code'] == 1:
                 overall_transaction_base_price = 0
@@ -5797,8 +5821,8 @@ class PaymentHandler(BaseHandler):
                 client_revenue = (final_amount - payment_gateway_charge) * revenue_relationship_breakdown * 0.01
 
             if client_revenue:
-                razor_pay_route_ds = {
-                    'razor_pay_account_id': affiliate_client_revenue_relationship['razor_pay_account_id'],
+                account_route_ds = {
+                    'account_id': affiliate_client_revenue_relationship['account_id'],
                     'client_revenue': client_revenue
                 }
         ###########################################################################################################
@@ -5811,8 +5835,10 @@ class PaymentHandler(BaseHandler):
             # Use payment gateway for non-zero amounts
             if gateway_type == 'payu':
                 gateway_txnid, msg = await payUmoneyPrePayment(self, txnid, final_package_name, final_amount, user)
+            elif gateway_type == 'stripe':
+                gateway_txnid, msg = await stripePrePayment(self, txnid, final_package_name, final_amount, user, billing_detatils, account_route_ds)
             elif gateway_type == 'razor':
-                gateway_txnid, msg = await razorPayPrePayment(self, txnid, final_package_name, final_amount, user, razor_pay_route_ds)
+                gateway_txnid, msg = await razorPayPrePayment(self, txnid, final_package_name, final_amount, user, account_route_ds)
             elif gateway_type == 'paytm':
                 gateway_txnid, msg = await payTmPrePayment(self, txnid, final_package_name, final_amount, user, paytm_version)
             elif gateway_type == 'mobik':
@@ -5856,8 +5882,8 @@ class PaymentHandler(BaseHandler):
 
                 # Get earning values if applicable
                 client_earning, client_earning_relationship_id = None, None
-                if razor_pay_route_ds is not None:
-                    client_earning = razor_pay_route_ds['client_revenue']
+                if account_route_ds is not None:
+                    client_earning = account_route_ds['client_revenue']
                     client_earning_relationship_id = affiliate_client_revenue_relationship['id']
 
                 # Update details in "eg_payment_temp_session"
@@ -5932,6 +5958,73 @@ async def payUmoneyPrePayment(self, txnid, final_package_name, final_amount, use
     return txnid, '' # Blank message is returned to follow the convention which is followed in other payment functions for returnig error message with "None" if there is any error.
 
 
+
+async def stripePrePayment(self, txnid, final_package_name, final_amount, user, billing_detatils, stripe_route_ds):
+    transfer_data = dict()
+    # Get payment gateway info
+    async with self.settings['pool'].acquire() as connection:
+        q = '''
+            SELECT meta_value
+            FROM eg_whitelabel_client_features
+            WHERE meta_key = $1 AND client_id = $2;
+            '''
+        currency_id = await connection.fetchval(q, 'ft_allow_international_currency', self.eg_hosttable_prefix)
+        if currency_id:
+            currency_supported = await getCurrencyDetailsByCurrencyId(connection, currency_id)
+            currency_code = currency_supported['code']
+        else:
+            currency_code = 'INR'
+        q = '''
+            SELECT meta_value
+            FROM eg_general_configurations_data
+            WHERE meta_key = $1;
+            '''
+        default_credentials = await connection.fetchval(q, 'edugorilla_stripe_credentials')
+        if default_credentials is not None:
+            default_credentials_json = escape.json_decode(default_credentials)
+            api_key, publishable_key = default_credentials_json['stripe_secret_key'], default_credentials_json['stripe_publishable_key']
+        else:
+            return None, "Credentials not found!!!"
+
+    if stripe_route_ds:
+        transfer_data = {
+            'transfer_data[destination]' : stripe_route_ds['account_id'],
+            'transfer_data[amount]' : int(round(stripe_route_ds['client_revenue'], 2) * 100),
+        }
+
+    headers = {
+        'Authorization': 'Basic %s' % b64encode(bytes(api_key, 'utf-8')).decode(),
+        'Content-Type': 'application/x-www-form-urlencoded'
+    }
+    payload = {
+        'amount' : int(final_amount) * 100,
+        'currency' : currency_code,
+        'automatic_payment_methods[enabled]' : True,
+        "shipping[name]":billing_detatils.get('name'),
+        "shipping[address][line1]":billing_detatils.get('address'),
+        "shipping[address][city]":billing_detatils.get('city'),
+        "shipping[address][state]":billing_detatils.get('state'),
+        "shipping[address][postal_code]":billing_detatils.get('pincode'),
+        "shipping[address][country]":billing_detatils.get('country'),
+        'description': final_package_name,
+        **transfer_data
+    }
+    async with aiohttp.ClientSession() as session:
+        res = await session.post(os.getenv('STRIPE_PAYMENT_INTENT_URL'), data=payload, headers=headers)
+        if res:
+            payintent = await res.json()
+            if 'error' in payintent:
+                return None, payintent['error']['message']
+            else:
+                response_ds = {
+                    'payment_intent_id': payintent['id'],
+                    'client_secret': payintent['client_secret'],
+                    'publishable_key': publishable_key
+                }
+                self.write_api_response(response_ds)
+                return payintent['id'], ''
+
+
 async def razorPayPrePayment(self, txnid, final_package_name, final_amount, user, razor_pay_route_ds):
     '''
     Compliances for payment gateway handler:
@@ -5943,7 +6036,7 @@ async def razorPayPrePayment(self, txnid, final_package_name, final_amount, user
 
     "razor_pay_route_ds" holds the revenue sharing data for the client. When its applicable for a client it's value is "None".
     Otherwise its DS consists of 2 keys:
-        • razor_pay_account_id
+        • account_id
             Razorpay reference ID of the client's registered bank account
         • client_revenue
             The revenue share of the client
@@ -5971,7 +6064,7 @@ async def razorPayPrePayment(self, txnid, final_package_name, final_amount, user
     
     if razor_pay_route_ds is not None:
         params["transfers"] = [{
-            "account": razor_pay_route_ds["razor_pay_account_id"],
+            "account": razor_pay_route_ds["account_id"],
             "currency": params["currency"],
             "amount": int(razor_pay_route_ds["client_revenue"]*100)
         }]
@@ -6693,6 +6786,50 @@ class MobiKwikPostPayment(BaseHandler):
             return self.write_api_response("", False, "Payment failed")
 
 
+class StripePostPayment(BaseHandler):
+    async def post(self):
+        data = escape.json_decode(self.request.body)
+        payment_intent_id = data['payment_intent_id']
+        # Get payment gateway info
+        async with self.settings['pool'].acquire() as connection:
+            q = '''
+                SELECT meta_value
+                FROM eg_general_configurations_data
+                WHERE meta_key = $1;
+                '''
+            default_credentials = await connection.fetchval(q, 'edugorilla_stripe_credentials')
+            if default_credentials:
+                default_credentials_json = escape.json_decode(default_credentials)
+                api_key = default_credentials_json['stripe_secret_key']
+            else:
+                return self.write_api_response("", False, "Credentials not found!!!")
+
+        headers = {
+            'Authorization': 'Basic %s' % b64encode(bytes(api_key, 'utf-8')).decode(),
+            'Content-Type': 'application/x-www-form-urlencoded'
+        }
+        url = '%s/%s' % (os.getenv('STRIPE_PAYMENT_INTENT_URL'), payment_intent_id)
+        async with aiohttp.ClientSession() as session:
+            res = await session.post(url, headers=headers)
+            if res:
+                res_data = await res.json()
+                charge_url = "%s/%s" % (os.getenv('STRIPE_CHARGE_URL'),res_data['latest_charge'])
+                charge_data = await session.get(charge_url, headers=headers)
+                amount_received_in_inr = None
+                if charge_data:
+                    charge_data_json = await charge_data.json()
+                    traxn_url = "%s/%s" % (os.getenv('STRIPE_TRANSACTION_URL'),charge_data_json['balance_transaction'])
+                    traxn_data = await session.get(traxn_url, headers=headers)
+                    if traxn_data:
+                        traxn_data_json = await traxn_data.json()
+                        amount_received_in_inr = int(traxn_data_json['amount'])/100 if traxn_data_json.get('amount') else None
+                if res_data['status'] == "succeeded":
+                    return await awaitPaymentSuccess(**genPaySuccessAttrs(self, payment_intent_id, int(res_data['amount'])/100, amount_received_in_inr=amount_received_in_inr))
+                else:
+                    self.write_api_response(0)
+            else:
+                return self.write_api_response("", False, "Payment failed")
+
 class PaypalPostPayment(BaseHandler):
     async def post(self):
         data = escape.json_decode(self.request.body)
@@ -7341,7 +7478,7 @@ async def awaitPaymentSuccess(pool, eg_hosttable_prefix, x_device_auth_mech, han
                 handler_api_response(1)
             else:
                 handler_redirect("/payment/success?q=%s" % success_uri_data)
-        elif gateway_type in ['razor', 'paypl', 'googl', 'apple', 'edwar']:
+        elif gateway_type in ['razor', 'paypl', 'googl', 'apple', 'edwar', 'stripe']:
             if x_device_auth_mech == 'header_based':
                 handler_api_response(1)
             else:
@@ -8992,6 +9129,7 @@ class GenericHandler(BaseHandler):
         elif action == 'multiple_video_quality_service':
             sub_action = self.get_argument('sub_action')
             access_key = self.get_argument("access_key")
+            from_live_class = self.get_argument('from_live_class', False) == 'True'
             async with self.settings['pool'].acquire() as connection:
                 q = '''
                     SELECT meta_value
@@ -9007,20 +9145,40 @@ class GenericHandler(BaseHandler):
                 video_qualities_ds = self.get_argument("video_qualities_ds")
                 async with self.settings['pool'].acquire() as connection:
                     async with connection.transaction():
-                        q = '''
-                            UPDATE eg_video_courses_dropbox_videos
-                            SET multi_quality_data = $1
-                            WHERE ID = $2;
-                            '''
-                        await connection.execute(q, video_qualities_ds, video_id)
+                        if from_live_class is True:
+                            q = '''
+                                UPDATE eg_zoom_scheduled_live_classes
+                                SET multi_quality_data = $1
+                                WHERE ID = $2;
+                                '''
+                            await connection.execute(q, video_qualities_ds, video_id)
+                        else: 
+                            q = '''
+                                UPDATE eg_video_courses_dropbox_videos
+                                SET multi_quality_data = $1
+                                WHERE ID = $2;
+                                '''
+                            await connection.execute(q, video_qualities_ds, video_id)
                 return self.write_api_response(1)
  
             elif sub_action == 'get_access_token_for_upload':
                 video_id = int(self.get_argument('video_id'))
                 dropbox_video_file_id = self.get_argument("dropbox_video_file_id")
                 async with self.settings['pool'].acquire() as connection:
-                    q = "SELECT dropbox_video_file_id FROM eg_video_courses_dropbox_videos WHERE ID = $1;"
-                    db_val_file_id = await connection.fetchval(q, video_id)
+                    if from_live_class is True:
+                        q = '''
+                            SELECT dropbox_recorded_video_id 
+                            FROM eg_zoom_scheduled_live_classes 
+                            WHERE ID = $1;
+                            '''
+                        db_val_file_id = await connection.fetchval(q, video_id)
+                    else:
+                        q = '''
+                            SELECT dropbox_video_file_id 
+                            FROM eg_video_courses_dropbox_videos 
+                            WHERE ID = $1;
+                            '''
+                        db_val_file_id = await connection.fetchval(q, video_id)
                 if db_val_file_id != dropbox_video_file_id:
                      return self.write_api_response("", False, "Invalid video file ID")
                 async with self.settings['pool'].acquire() as connection:

@@ -23,6 +23,10 @@ body{
     font-family:Raleway-Regular;
     font-size:16px;
 }
+.stripe_modals {
+    display:flex;
+    align-items: center;
+}
 .TS_payRight_Section{
     float: right
 }
@@ -183,6 +187,11 @@ body{
     background-position: 0px -98px;
     width: 47px;
     height: 35px;
+}
+.TS_Method_Tabs .Stripe .payMethodTabs {
+    background-position: -59px -100px;
+    width: 32px;
+    height: 32px;
 }
 .PaytmText {
     font-size: 14px;

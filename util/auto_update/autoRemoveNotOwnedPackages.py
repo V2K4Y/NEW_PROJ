@@ -1103,7 +1103,8 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'allow_only_owned_packs': True,
             'exclude_packages': [],
             'package_owned_ranges': [
-                *all_l2_packages
+                *all_l2_packages,
+                *premium_packages
             ]
         },
         # manubrain.in
@@ -1528,8 +1529,24 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *premium_packages
             ]
         },
+        # sarvagyaclasses.com
+        2048 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
         # lawexammentor.com
         2142 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
+        # toppersden.com
+        2185 : {
             'allow_only_owned_packs': False,
             'exclude_packages': [],
             'package_owned_ranges': [
@@ -1606,6 +1623,90 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'exclude_packages': [],
             'package_owned_ranges': [
                 *premium_packages
+            ]
+        },
+        # dwivediclasses.org
+        2420 : {
+            'allow_only_owned_packs': True,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
+        # jrstudycentre.com
+        2427 : {
+            'allow_only_owned_packs': True,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
+        # innovativeschool.store
+        2437 : {
+            'allow_only_owned_packs': True,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                [1907, 1946],
+                [2356, 2362],
+                [2500, 2503],
+                [2505, 2505],
+                [2658, 2659],
+                [2702, 2702],
+                [1006, 1017],
+                [2727, 2731],
+                [2736, 2738],
+                [2743, 2744],
+                [2769, 2771],
+                [2775, 2775],
+                [2787, 2788],
+                [2889, 2897],
+                [2913, 2913],
+                [3082, 3088],
+                [3226, 3227],
+                [3229, 3229],
+                [3378, 3379],
+                [3446, 3450],
+                [3454, 3456],
+                [3461, 3462],
+                [3487, 3489],
+                [3503, 3504],
+                [3605, 3605],
+                [3621, 3621],
+                [8406, 8406],
+                [8408, 8408],
+                [8433, 8441],
+                [8447, 8448],
+                [8450, 8451],
+                [8457, 8465],
+                [8467, 8468],
+                [8470, 8470],
+                [8479, 8479],
+                [8646, 8646],
+                [8741, 8741],
+                [8786, 8786],
+                [8864, 8864],
+                [8884, 8884],
+                [9212, 9219],
+                [9307, 9307],
+                [9397, 9397],
+                [9417, 9417],
+                [9946, 9946],
+                [10134, 10135],
+                [10357, 10358],
+                [10598, 10620],
+                [10623, 10625],
+                [10629, 10630],
+                [10647, 10649],
+                [10658, 10659],
+                [10697, 10700],
+                [10904, 10906],
+                [11010, 11010],
+                [11330, 11330],
+                [11354, 11354],
+                [11547, 11548],
+                [11608, 11608],
+                [11632, 11632],
+                [11820, 11821]
             ]
         }
         

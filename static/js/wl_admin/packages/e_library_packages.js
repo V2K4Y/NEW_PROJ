@@ -957,8 +957,10 @@ function showEbooksInSelectedCourse(html_btn_node, course_id, total_ebooks_in_co
 function allowEbookReordering(){
     $("#modal_existing_ebook_in_selected_course table td").children().prop('disabled', true);    // Added to disabled the input elements inside the table.
     // Allow reordering of rows in table by drag and drop mechanism
-    $("#modal_existing_ebook_in_selected_course .table").tableDnD({
-        onDragClass: "row_hover",
+    $("#modal_existing_ebook_in_selected_course .table tbody").sortable({
+        items: "tr",
+        appendTo: "parent",
+        helper: "clone"
     });
     $("#btn_add_ebook_in_existing_course_ebooks_modal_add_new, #btn_reorder_ebooks").hide();
     $("#btn_save_ebooks_order").show();
@@ -1152,15 +1154,6 @@ function getPaginationHTML(total_entries, max_entries_per_page, current_selected
         </div>`;
     }
     return html_pagiation;
-}
-
-function getStandardDate(date) {
-    // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
-    // browser, on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
-    // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
-    // be omitted.
-    date = (date.split('.')[0].replace(/\-/g, '/') + " UTC");
-    return date;
 }
 
 function showFormattedDate(date, include_time = false) {

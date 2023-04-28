@@ -196,7 +196,7 @@ function generateTableHTML(filter_data, page_id = null, priviledge_client) {
             if (da[16]) {
                 client_earning = da[16];
                 let gateway_routing_charge = parseFloat((client_earning * (0.295 / 100)).toFixed(2));
-                amount_transferred = client_earning - gateway_routing_charge;
+                amount_transferred = da[5] === 'stripe' ? client_earning : client_earning - gateway_routing_charge;
             }
             client_earning_html = `
                 <td>${CURRENCY_SYMBOL} ${amount_transferred.toFixed(2)}</td>`
@@ -549,15 +549,6 @@ function getPaginationArrayWithDots(current, last) {
         }
     }
     return paginationData;
-}
-
-function getStandardDate(date) {
-    // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
-    // browser, on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
-    // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
-    // be omitted.
-    date = (date.split('.')[0].replace(/\-/g, '/') + " UTC");
-    return date;
 }
 
 function localDatetimeString(date) {

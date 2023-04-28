@@ -126,8 +126,7 @@ class ImportFromDoc(BaseHandler):
  
             response = {
                 "all_imports": all_imports,
-                "upload_max_file_size": float(os.getenv("UPLOAD_MAX_FILE_SIZE")),
-                "que_length" : que_length
+                "upload_max_file_size": float(os.getenv("UPLOAD_MAX_FILE_SIZE"))
             }
             return self.write_api_response(response)
 
@@ -166,8 +165,8 @@ class ImportFromDoc(BaseHandler):
                 q = "SELECT COUNT(1) FROM eg_all_imports WHERE import_status = ANY($1::INT[]);"
                 que_length = await connection.fetchval(q , [0,1])
 
-            if que_length >= 100:
-                return self.write_api_response("", False, "Server's task queue is full please try again later.")
+            if que_length >= 100: # If check will be upadated the value of 'MAX_PLUGGABLE_IMPORT_PROCESSES' in upstream_broadcater.py file will also be updated. 
+                return self.write_api_response("", False, "Server's task queue is full.Please try again later.")
 
             L0_id               = self.get_body_argument('L0')
             L1_id               = self.get_body_argument('L1')
@@ -7387,7 +7386,7 @@ class ContentAllTest(BaseHandler):
                 optional_q.append(q); optional_q_args.append(test_visibility)
             # CASE: exam_name
             if exam_name:
-                q = "(L0.exam_name ILIKE ${0} OR L1.exam_name ILIKE ${0} OR L2.exam_name ILIKE ${0} OR L3.section_name ILIKE ${0} OR L4.section_name ILIKE ${0} OR L5.test_name ILIKE ${0})".format(len(optional_q_args) + start_idx_optional_arguments)
+                q = "(L0.exam_name ILIKE ${0} OR LL0.exam_name ILIKE ${0} OR L1.exam_name ILIKE ${0} OR LL1.exam_name ILIKE ${0} OR L2.exam_name ILIKE ${0} OR LL2.exam_name ILIKE ${0} OR L3.section_name ILIKE ${0} OR LL3.section_name ILIKE ${0} OR L4.section_name ILIKE ${0} OR LL4.section_name ILIKE ${0} OR L5.test_name ILIKE ${0})".format(len(optional_q_args) + start_idx_optional_arguments)
                 exam_name = '%'+exam_name+'%'
                 optional_q.append(q); optional_q_args.append(exam_name)
             # CASE: checkbox_que_pass_percent
@@ -7593,7 +7592,7 @@ class ContentAllTest(BaseHandler):
                     %s
                     WHERE ETM.origin_wl_id=$1 %s
                     ''' % (self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, self.eg_hosttable_prefix, extra_question_activity_filter_query_inner_join, mod_optional_q)
-
+                
                 q_count = '''
                     SELECT COUNT(1)
                     FROM eg_tests AS L5
@@ -8064,7 +8063,7 @@ class ajaxPackages(BaseHandler):
                         _['pack_orig_price'],
                         _['pack_curr_price'],
                         # For some client's having special agreements, we are allowing minimum price to be 10
-                        10 if self.eg_hosttable_prefix in [405, 438, 454, 490, 504, 505, 556, 586, 627, 637, 638, 672, 709, 725, 812, 851, 974, 1027, 1110, 1146, 1316, 1622, 1873, 1926, 2145] else _['min_curr_price'],
+                        10 if self.eg_hosttable_prefix in [405, 438, 454, 490, 504, 505, 556, 586, 627, 637, 638, 672, 709, 725, 812, 851, 974, 1027, 1110, 1146, 1316, 1622, 1873, 1926, 1951, 2145, 2499] else _['min_curr_price'],
                         _['l5_nonfree_tests_allowed'
                     ]
                 ] for _ in res]
@@ -10553,6 +10552,7 @@ class LiveClasses(BaseHandler):
                             SELECT ID AS zoom_account_id, account_email AS zoom_account_email, account_password AS zoom_account_password, zoom_jwt_api_key, zoom_jwt_api_secret
                             FROM eg_zoom_accounts_pool
                             WHERE is_meeting_active IS NOT TRUE AND is_account_paid IS NOT TRUE
+                            ORDER BY available_zoom_cloud_space_in_mb DESC
                             LIMIT 1;
                             '''
                         db_result_zoom_account = await connection.fetchrow(q)
@@ -10562,6 +10562,7 @@ class LiveClasses(BaseHandler):
                             SELECT ID AS zoom_account_id, account_email AS zoom_account_email, account_password AS zoom_account_password, zoom_jwt_api_key, zoom_jwt_api_secret
                             FROM eg_zoom_accounts_pool
                             WHERE is_meeting_active IS NOT TRUE AND is_account_paid IS TRUE AND max_participants = $1
+                            ORDER BY available_zoom_cloud_space_in_mb DESC
                             LIMIT 1;
                             '''
                         db_result_zoom_account = await connection.fetchrow(q, paid_zoom_account_participants)
@@ -10947,11 +10948,13 @@ class LiveClasses(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT meta_value
+                    SELECT meta_key, meta_value
                     FROM eg_general_configurations_data
-                    WHERE meta_key = 'dropbox_move_data_from_temp_to_live_video_folder_access_token';
+                    WHERE meta_key = ANY($1::TEXT[]);
                     '''
-                dropbox_move_data_from_temp_to_live_video_folder_access_token = await connection.fetchval(q)
+                db_row_dropbox_data = await connection.fetch(q, ['dropbox_live_class_video_upload_access_token', 'dropbox_move_data_from_temp_to_live_video_folder_access_token', 'multi_video_quality_helper_service_config'])
+            dropbox_data_dict = {_['meta_key']:_['meta_value'] for _ in db_row_dropbox_data}
+            dropbox_move_data_from_temp_to_live_video_folder_access_token = dropbox_data_dict.get('dropbox_move_data_from_temp_to_live_video_folder_access_token')
             if dropbox_move_data_from_temp_to_live_video_folder_access_token is None:
                 return self.write_api_response("", False, "Upload video configuration not set")
 
@@ -10990,6 +10993,27 @@ class LiveClasses(BaseHandler):
                         WHERE ID = $1;
                         '''
                     await connection.execute(q, live_class_schedule_id, dropbox_recorded_video_path, dropbox_recorded_video_id)
+
+            if dropbox_data_dict.get('multi_video_quality_helper_service_config') is not None:
+                try:    # Opportunistically convert video to multi-resolution
+                    multi_video_config = escape.json_decode(dropbox_data_dict['multi_video_quality_helper_service_config'])
+                    async with aiohttp.ClientSession() as session:
+                        url = "%s/api/v1/multi_video_split_and_upload" % multi_video_config['url']
+                        payload = {
+                            'dropbox_base_path_live_folder': getDropboxAppsBasePaths()['dropbox_base_path_live_folder'],
+                            'video_id': live_class_schedule_id,
+                            'access_key': multi_video_config['access_key'],
+                            'dropbox_live_class_video_upload_access_token': dropbox_data_dict['dropbox_live_class_video_upload_access_token'],
+                            'dropbox_video_file_id': dropbox_recorded_video_id,
+                            'dropbox_video_path': dropbox_recorded_video_path,
+                            'from_live_class': True
+                        }
+                        if self.eg_hosttable_meta['fqdn'] == 'https://stgtestseries.edugorilla.com':
+                            payload['is_stg'] = True
+                        await session.post(url, data=payload)
+                except:
+                    # Log the error for futher debugging later and proceed with single quality to prevent the breaking of the Live Class video finalization
+                    requestHandlerErrorLogging(self, sys.exc_info())
             return self.write_api_response(1)
 
         elif action == "get_dropbox_recorded_video_data":
@@ -11120,6 +11144,10 @@ class LiveClasses(BaseHandler):
                 async with connection.transaction():
                     # Deleting reference of scheduled live class if exists in attendee table.
                     q = "DELETE FROM eg_zoom_scheduled_class_attendee_data WHERE zoom_schedule_id = $1;"
+                    await connection.fetch(q, live_class_schedule_id)
+
+                    # Deleting reference of scheduled live class if exist in network data table.
+                    q = "DELETE FROM eg_scheduled_live_class_network_data WHERE zoom_schedule_id = $1;"
                     await connection.fetch(q, live_class_schedule_id)
 
                     q = "DELETE FROM eg_zoom_scheduled_live_classes WHERE ID = $1;"
@@ -12563,20 +12591,24 @@ class VideoCoursePackages(BaseHandler):
                     "dropbox_video_thumbnail_preview_url": dropbox_video_thumbnail_preview_url,
                 }
             if dropbox_data_dict.get('multi_video_quality_helper_service_config') is not None:
-                multi_video_config = escape.json_decode(dropbox_data_dict['multi_video_quality_helper_service_config'])
-                async with aiohttp.ClientSession() as session:
-                    url = "%s/api/v1/multi_video_split_and_upload" % multi_video_config['url']
-                    payload = {
-                        'dropbox_base_path_live_folder': getDropboxAppsBasePaths()['dropbox_base_path_live_folder'],
-                        'video_id': uploaded_video_id,
-                        'access_key': multi_video_config['access_key'],
-                        'dropbox_live_class_video_upload_access_token': dropbox_data_dict['dropbox_live_class_video_upload_access_token'],
-                        'dropbox_video_file_id': dropbox_video_file_id,
-                        'dropbox_video_path': dropbox_video_file_path
-                    }
-                    if self.eg_hosttable_meta['fqdn'] == 'https://stgtestseries.edugorilla.com':
-                        payload['is_stg'] = True
-                    await session.post(url, data=payload)
+                try:    # Opportunistically convert video to multi-resolution
+                    multi_video_config = escape.json_decode(dropbox_data_dict['multi_video_quality_helper_service_config'])
+                    async with aiohttp.ClientSession() as session:
+                        url = "%s/api/v1/multi_video_split_and_upload" % multi_video_config['url']
+                        payload = {
+                            'dropbox_base_path_live_folder': getDropboxAppsBasePaths()['dropbox_base_path_live_folder'],
+                            'video_id': uploaded_video_id,
+                            'access_key': multi_video_config['access_key'],
+                            'dropbox_live_class_video_upload_access_token': dropbox_data_dict['dropbox_live_class_video_upload_access_token'],
+                            'dropbox_video_file_id': dropbox_video_file_id,
+                            'dropbox_video_path': dropbox_video_file_path
+                        }
+                        if self.eg_hosttable_meta['fqdn'] == 'https://stgtestseries.edugorilla.com':
+                            payload['is_stg'] = True
+                        await session.post(url, data=payload)
+                except:
+                    # Log the error for futher debugging later and proceed with single quality to prevent the breaking of the Video Course video finalization
+                    requestHandlerErrorLogging(self, sys.exc_info())
             return self.write_api_response(response_ds)
 
         elif action == 'update_live_class_thumbnail_from_temp_location':

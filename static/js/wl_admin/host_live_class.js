@@ -23,8 +23,8 @@ let UPLOAD_FAILURE_COUNTER = null;
 let CHUNKS = [];
 
 async function init() {
-    // Here we check this condition because firefox is not supported the wakeLock 
-    if (!(navigator.userAgent.search("Firefox") > -1)) {
+    // Here we check this condition because firefox and safari do not support wakeLock.
+    if (!(navigator.userAgent.search("Firefox") > -1 || navigator.userAgent.search("Safari") > -1)) {
         SCREEN_AWAKE = await navigator.wakeLock.request('screen');
     }
     // Update the title of the page

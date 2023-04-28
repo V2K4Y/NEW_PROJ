@@ -756,6 +756,14 @@ new live class comes we pick out an account from this pool which is not currentl
     • max_participants
         This holds the maximum participants allowed by the account. Normally free accounts support only 100 members, while some business accounts support 300.
 
+    • available_zoom_cloud_space_in_mb
+        This column holds the current cloud space available in the specified zoom account. It is added to select account for cloud recording when starting a live class that has maximum cloud space available.
+        We are initializing it as null by default because currently we only need to compare the cloud space available in paid zoom accounts.
+    
+    • total_zoom_cloud_space_in_mb
+        This column holds the total cloud space available in the specified zoom account.
+        We are initializing it as null by default because currently we only need to compare the cloud space available in paid zoom accounts.
+
 Note: You will also notice some columns like "account_name" and "date_of_birth" which are currently not being used,
       but have still been included as part of the schema to come handy in situations when actual zoom account gets suspended
       and we might need any information for recovery.
@@ -776,6 +784,8 @@ CREATE TABLE eg_zoom_accounts_pool (
     is_meeting_active BOOLEAN,
     zoom_meeting_id_before_autorenew TEXT,
     zoom_meeting_id_autorenewed_date TIMESTAMP WITH TIME ZONE,
+    available_zoom_cloud_space_in_mb NUMERIC(7, 2),
+    total_zoom_cloud_space_in_mb NUMERIC(7, 2),
     PRIMARY KEY (ID)
 );
 '''
@@ -1104,6 +1114,14 @@ Currently listed configurations:
             'access_key': <string>,
             'url': <string>
         }
+
+    • edugorilla_stripe_credentials
+        The idea of this key is to store Edugorilla's default stripe credentials. These credentials will be used as default stripe keys when custom stripe credentials are not available for the client.
+        Values:
+            {
+                'stripe_secret_key': <string>,
+                'stripe_publishable_key': <string>
+            }
 '''
 eg_general_configurations_data = '''
 CREATE TABLE eg_general_configurations_data (
@@ -2586,6 +2604,10 @@ Currently below are the defined feature keys:
         1 : Show client's content
         2 : Show both
     
+    • show_client_owned_content_quiz
+        Presence of this key will show quizes generated from client's own content in client portal.
+        If the key is not present, quizes generated from privileged client's content will be shown in the client's portal.
+        
     • ft_allow_global_ranking
         Idea:
             Presence of this key in this table would allow client to show global ranking of their users.
@@ -2639,6 +2661,9 @@ Currently below are the defined feature keys:
                 'client_secret': 'XXXXXXXXXXX',
                 'webhook_id': 'XXXXXXXXXX'
             }
+
+    • ft_stripe_enabled
+        Presence of this key represents that stripe payment gateway is enabled for the client.
 '''
 eg_whitelabel_client_features = '''
 CREATE TABLE eg_whitelabel_client_features (
@@ -2994,6 +3019,7 @@ CREATE TABLE eg_android_force_update_version_detail (
     version_name VARCHAR(15) NOT NULL,
     version_feature TEXT NOT NULL,
     is_single_app BOOLEAN DEFAULT FALSE NOT NULL,
+    date_created TIMESTAMP WITH TIME ZONE DEFAULT (NOW() AT TIME ZONE 'UTC'),
     PRIMARY KEY(ID)
 );
 '''
@@ -4670,8 +4696,8 @@ Currently we support 2 types of settlements:
           gets tranferred to the client
 
 Column details:
-    • razor_pay_account_id
-        The razor pay account id string obtained from razorpay dashboard after registering the client
+    • account_id
+        This column will store the account id of client either for razor pay or stripe obtained from dashboard after registering the client
 
     • revenue_relationship_model_code
         Revenue relationship model codes. Currently it can have 2 values: 1 and 2.
@@ -4688,7 +4714,7 @@ eg_affiliate_client_revenue_relationship = '''
 CREATE TABLE eg_affiliate_client_revenue_relationship (
     ID SERIAL NOT NULL,
     origin_wl_id INTEGER NOT NULL,
-    razor_pay_account_id TEXT NOT NULL,
+    account_id TEXT NOT NULL,
     revenue_relationship_model_code INTEGER NOT NULL,
     revenue_relationship_breakdown TEXT NOT NULL,
     currently_active BOOLEAN DEFAULT FALSE,

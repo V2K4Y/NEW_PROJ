@@ -29,7 +29,7 @@ def calculateLocalDate():
     return current_local_date
 
 
-async def getL5IdsUningL3IdAccordingToLangSupport(pool, L2_id, lang_supported):
+async def getL5IdsUningL3IdAccordingToLangSupport(pool, origin_wl_id, L2_id, lang_supported):
     '''
     This function retrives L5 ids according to L3 id and language
     '''
@@ -45,27 +45,26 @@ async def getL5IdsUningL3IdAccordingToLangSupport(pool, L2_id, lang_supported):
             SELECT L3.ID AS l3_id, LTNM.l3_tag_id, (ARRAY_REMOVE(ARRAY_AGG(DISTINCT CASE WHEN LTNM.l3_tag_id = 5 THEN L5.ID END), NULL)) AS ca_l5_ids, (ARRAY_REMOVE(ARRAY_AGG(DISTINCT CASE WHEN LTNM.l3_tag_id != 5 THEN L5.ID END), NULL)) AS non_ca_l5_ids
             FROM eg_sections AS L3
             INNER JOIN eg_l3_tag_name_mapping AS LTNM ON LTNM.l3_id = L3.ID
-            INNER JOIN eg_sections AS L4 ON L4.parent_id=L3.ID
-            INNER JOIN eg_1_section_subscription AS LL4 ON LL4.ID=L4.ID
-            INNER JOIN eg_tests AS L5 ON L5.section_id=L4.ID
-            INNER JOIN eg_test_meta AS ETM ON ETM.ID=L5.ID
-            WHERE L3.exam_id = $1 AND ETM.visibility = 9 AND ETM.origin_wl_id = 1 AND LTNM.l3_tag_id NOT IN (4, 11) AND %s
+            INNER JOIN eg_sections AS L4 ON L4.parent_id = L3.ID
+            INNER JOIN eg_%s_section_subscription AS LL4 ON LL4.ID = L4.ID
+            INNER JOIN eg_tests AS L5 ON L5.section_id = L4.ID
+            INNER JOIN eg_test_meta AS ETM ON ETM.ID = L5.ID
+            WHERE L3.exam_id = $1 AND ETM.visibility = 9 AND ETM.origin_wl_id = $2 AND LTNM.l3_tag_id NOT IN (4, 11) AND %s
             GROUP BY L3.ID, LTNM.l3_tag_id;
-            ''' % lang_supported_query
-        l3_l5_id_data = await connection.fetch(q, L2_id)
+            ''' % (origin_wl_id, lang_supported_query)
+        l3_l5_id_data = await connection.fetch(q, L2_id, origin_wl_id)
     return l3_l5_id_data
 
 
-async def main():
-    pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
+async def generateQuizzesForWlClients(pool, origin_wl_id):
     async with pool.acquire() as connection:
         # Get all L2_ids and L2_names
         q = '''
-            SELECT EE.ID, EE.exam_name
+            SELECT EE.ID, COALESCE(EES.exam_name, EE.exam_name) AS exam_name
             FROM eg_exams AS EE
-            INNER JOIN eg_1_exam_subscription AS EES ON EES.ID=EE.ID
+            INNER JOIN eg_%s_exam_subscription AS EES ON EES.ID=EE.ID
             WHERE EE.level=2;
-            '''
+            ''' % origin_wl_id
         l2_exam_details = await connection.fetch(q)
     
     batch_size = 50
@@ -101,11 +100,11 @@ async def main():
                 else:
                     used_questions = dict()
                 # Get L5 ids with two languages
-                l3_l5_data = await getL5IdsUningL3IdAccordingToLangSupport(pool, node_l2['id'], lang_supported)
+                l3_l5_data = await getL5IdsUningL3IdAccordingToLangSupport(pool, origin_wl_id, node_l2['id'], lang_supported)
                 if not l3_l5_data:
                     # If current L2 does not content any dual langage suppoted L5 the set the langage preference to ENG
                     lang_supported = ['1']
-                    l3_l5_data = await getL5IdsUningL3IdAccordingToLangSupport(pool, node_l2['id'], lang_supported)
+                    l3_l5_data = await getL5IdsUningL3IdAccordingToLangSupport(pool, origin_wl_id, node_l2['id'], lang_supported)
                 if l3_l5_data:
                     # Calculate how many L5s are needed per L3
                     original_l5_limit_per_l3 = max(1, (max_l5_limit // len(l3_l5_data)))
@@ -181,7 +180,6 @@ async def main():
                     # Skip the current L2 if there is no L5 available matched with current condition
                     skip_current_l2 = True
             if not skip_current_l2:
-                origin_wl_id = 1        # The whitelabel client id who owns the current quiz.
                 quiz_visibility = 9     # This decides the visibility of the current quiz.
                 # Formatting quiz data for inserting into database
                 quiz_name_date_suffix = calculateLocalDate()
@@ -255,6 +253,23 @@ async def main():
                 print('Skipped L2 Id: %s' % node_l2['id'])
             print('Added Quiz: %s/%s' % ((st_idx + idx_l2 + 1), len(l2_exam_details)), end='\r')
             
+async def main():
+    pool = await asyncpg.create_pool(PG_CONFIG['dsn'])
+    
+    # Hardcoded privileged client ID here
+    privileged_client_id = 1
+    async with pool.acquire() as connection:
+        # This query selects the clients which have meta key 'show_client_owned_content_quiz' present and privileged clients since we have to generate quizes for those clients.
+        q = '''
+            SELECT DISTINCT EWC.ID FROM eg_whitelabel_clients AS EWC
+            INNER JOIN eg_whitelabel_client_features AS ECF ON ECF.client_id = EWC.ID
+            WHERE ECF.meta_key = 'show_client_owned_content_quiz' OR EWC.ID = $1
+            ORDER BY ID;
+            '''
+        db_result_wl_clients = await connection.fetch(q, privileged_client_id)
+    for wlc in db_result_wl_clients:
+        print('>> Generating quizzes for Client Id: %s' % wlc['id'])
+        await generateQuizzesForWlClients(pool, wlc['id'])
 
 
 if __name__ == '__main__':

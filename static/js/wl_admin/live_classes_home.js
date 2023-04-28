@@ -227,7 +227,7 @@ function scheduleForLaterSubmitBtnHandler(btn_node, course_id, encoded_course_na
     let request_ds = {
         action: 'schedule_new_meeting',
         lecture_name: form_node.find("input[name='lecture_name']").val().trim(),
-        schedule_date: form_node.find("input[name='schedule_date']").val() + "+0530",
+        schedule_date: getFormattedDateWithTimezoneOffset(form_node.find("input[name='schedule_date']").val()),
         duration_minutes: form_node.find("input[name='duration_minutes']").val(),
         course_id: course_id
     }
@@ -369,19 +369,6 @@ function toggleLoadAnimation(container_node, state) {
         let loder_elements = [cn.find('.load-amination-modal'), cn.find('.load-animation')];
         loder_elements.map(element => { element.fadeIn() });
     }
-}
-
-function getStandardDate(date) {
-    // Date format of 'date' is similar to "2019-05-19 09:56:02.501468+00:00" which gives Deprication warning in some 
-    // browser, on changing it to locale date. Hence it is good to convert date into recognized RFC2822 or ISO format 
-    // which is like (YYYY MM DD hh:mm:ss UTC). Here timezone offset and milliseconds, which is provided in 'date' should 
-    // be omitted.
-    if (!date.includes('.')) {
-        date = (date.split('+')[0].replace(/\-/g, '/') + " UTC");
-    } else {
-        date = (date.split('.')[0].replace(/\-/g, '/') + " UTC");
-    }
-    return date;
 }
 
 function showFormattedDate(date, include_time = false) {
@@ -750,7 +737,7 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
             let html_img = '';
             if (row[9]) {
                 // Since www.dropbox.com doesn't allow CORS, we are using dl.dropbox.com here so that the demo video thumbnail is also visible in iOS devices. 
-                html_img = `<img src="${row[9].replace("www.dropbox.com", "dl.dropbox.com")}" name="video_thumbnail_${row[0]}" style="max-width: 9em; cursor: pointer;" onclick="playRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')" title="Click to play video" thumbnail_video_id="${row[0]}"/>`;
+                html_img = `<img src="${getDropboxDownloadURL(row[9])}" name="video_thumbnail_${row[0]}" style="max-width: 9em; cursor: pointer;" onclick="playRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')" title="Click to play video" thumbnail_video_id="${row[0]}"/>`;
             }
             let delete_live_class_button_html = user_access_level !== 10 ? `
                 <button class="btn btn-sm btn-danger mt-1" type="button" onclick="deleteSelectedLiveClassCourse(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete course">
@@ -761,7 +748,7 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
             <tr id="tr_existing_course_id_${row[0]}">
                     <td>${idx + 1 + (current_selected_page - 1) * max_entries_per_page}</td>
                     <td>
-                        <input class="form-control" type="text" name="course_name" value="${row[1]}" title="${row[1]}" required disabled>
+                        <input class="form-control live_class_name" type="text" name="course_name" value="${row[1]}" title="${row[1]}" required disabled>
                     </td>
                     <td>
                     <span class="lang_style" title="${LANGUAGE_JSON[lang_code]['fullname']}">${LANGUAGE_JSON[lang_code]['symbol']}</span>
