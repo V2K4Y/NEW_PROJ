@@ -1706,7 +1706,8 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 [11547, 11548],
                 [11608, 11608],
                 [11632, 11632],
-                [11820, 11821]
+                [11820, 11821],
+                *premium_packages
             ]
         }
         
