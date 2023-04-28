@@ -10975,18 +10975,18 @@ class LiveClasses(BaseHandler):
 
             # Update the recording data in server
             async with self.settings['pool'].acquire() as connection:
+                # Added query to serves as an extra security measure from exploits happening from API
+                q = '''
+                    SELECT COUNT(1)
+                    FROM eg_live_class_courses AS LCC
+                    INNER JOIN eg_zoom_scheduled_live_classes AS SLC ON SLC.course_id = LCC.ID
+                    WHERE SLC.ID = $1 AND LCC.origin_wl_id = $2;
+                    '''
+                course_owned_by_domain = (await connection.fetchval(q, live_class_schedule_id, self.eg_hosttable_prefix)) == 1
+                if not course_owned_by_domain:
+                    return self.write_api_response("", False, "Video uploading is not allowed as this course is not owned by you.")
+                
                 async with connection.transaction():
-                    # Added query to serves as an extra security measure from exploits happening from API
-                    q = '''
-                        SELECT COUNT(1)
-                        FROM eg_live_class_courses AS LCC
-                        INNER JOIN eg_zoom_scheduled_live_classes AS SLC ON SLC.course_id = LCC.ID
-                        WHERE SLC.ID = $1 AND LCC.origin_wl_id = $2;
-                        '''
-                    course_owned_by_domain = (await connection.fetchval(q, live_class_schedule_id, self.eg_hosttable_prefix)) == 1
-                    if not course_owned_by_domain:
-                        return self.write_api_response("", False, "Video uploading is not allowed as this course is not owned by you.")
-
                     q = '''
                         UPDATE eg_zoom_scheduled_live_classes
                         SET dropbox_recorded_video_path = $2, dropbox_recorded_video_id = $3
@@ -10994,7 +10994,15 @@ class LiveClasses(BaseHandler):
                         '''
                     await connection.execute(q, live_class_schedule_id, dropbox_recorded_video_path, dropbox_recorded_video_id)
 
-            if dropbox_data_dict.get('multi_video_quality_helper_service_config') is not None:
+                # Multi-Resolution conversion is initiated only if it's enabled for the current client
+                q = '''
+                    SELECT meta_key
+                    FROM eg_whitelabel_client_features
+                    WHERE client_id = $1 AND meta_key = $2;
+                    '''
+                db_result_multi_res_enabled = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_multi_res_video')
+
+            if dropbox_data_dict.get('multi_video_quality_helper_service_config') is not None and db_result_multi_res_enabled is not None:
                 try:    # Opportunistically convert video to multi-resolution
                     multi_video_config = escape.json_decode(dropbox_data_dict['multi_video_quality_helper_service_config'])
                     async with aiohttp.ClientSession() as session:
@@ -12568,7 +12576,16 @@ class VideoCoursePackages(BaseHandler):
                     "video_id": uploaded_video_id,
                     "dropbox_video_thumbnail_preview_url": dropbox_video_thumbnail_preview_url,
                 }
-            if dropbox_data_dict.get('multi_video_quality_helper_service_config') is not None:
+
+                # Multi-Resolution conversion is initiated only if it's enabled for the current client
+                q = '''
+                    SELECT meta_key
+                    FROM eg_whitelabel_client_features
+                    WHERE client_id = $1 AND meta_key = $2;
+                    '''
+                db_result_multi_res_enabled = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_multi_res_video')
+
+            if dropbox_data_dict.get('multi_video_quality_helper_service_config') is not None and db_result_multi_res_enabled is not None:
                 try:    # Opportunistically convert video to multi-resolution
                     multi_video_config = escape.json_decode(dropbox_data_dict['multi_video_quality_helper_service_config'])
                     async with aiohttp.ClientSession() as session:
