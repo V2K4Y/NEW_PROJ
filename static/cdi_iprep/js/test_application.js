@@ -190,7 +190,7 @@
 			document.getElementById('mySidenav').style.width = '300px';
 			$scope.CloseNav = true;
 			document.getElementById('main').style.cssText = "position: relative; left: 300px;";
-			document.getElementById('NwQs_footer').style.cssText = "left: 300px; width: 80%"; 
+			document.getElementById('NwQs_footer').style.cssText = "left: 300px; width: 100%"; 
 
 		}
 
@@ -403,6 +403,7 @@
             $http(req).then(function (response) {
                 if (response.data.status) {
                     $scope.user_data = response.data.result.data;
+					alert(response.data.result.data, "__________________")
                     $scope.get_test();
                 }
             },
@@ -904,7 +905,7 @@
 			if($scope.ans_Id != ""){
 				if($scope.ans_Id != id.currentTarget.id){
 				var bgColor = document.getElementById($scope.ans_Id);
-				bgColor.style.backgroundColor = "white";
+				bgColor.style.backgroundColor = "#d2e6fa";
 				bgColor.style.border = "1px solid #DEDEDE";
 				$scope.ans_Id = id.currentTarget.id;
 				}
