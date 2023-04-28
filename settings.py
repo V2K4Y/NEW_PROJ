@@ -90,6 +90,17 @@ def getWhitelabelClientMediaLocation(category, eg_hosttable_prefix):
     else:
         return None
 
+async def getDropboxTempLink(access_token, dropbox_file_path):
+    url = "https://api.dropboxapi.com/2/files/get_temporary_link"
+    req_headers = {
+        'Authorization': 'Bearer %s' % access_token
+    }
+    data = {
+        "path": dropbox_file_path
+    }
+    async with aiohttp.ClientSession() as session:
+        async with session.post(url, json=data, headers=req_headers) as resp:
+            return False if resp.status != 200 else (await resp.json())['link']
 ################################################################################################################################
 
 
