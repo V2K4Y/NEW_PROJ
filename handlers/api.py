@@ -3590,7 +3590,7 @@ class LoginHandler(BaseHandler):
             self.set_header("eg_ux_id", res['id'])
             return self.write_api_response(1)
         else:
-            return self.write_api_response(0, True, "Wrong Ceredentials")
+            return self.write_api_response(0, True, "Wrong Credentials")
 
 ###########################################################################################
 # SIGNUP HANDLERS
