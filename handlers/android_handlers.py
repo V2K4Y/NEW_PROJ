@@ -1,7 +1,7 @@
 import json, jwt, os, re, aiohttp, base64, hmac, time, hashlib
 from tornado import escape
 from tornado.web import authenticated
-from settings import getFormattedXDAHeaders, getCurrentTime, getCurrencyDetailsByCurrencyId
+from settings import getFormattedXDAHeaders, getCurrentTime, getCurrencyDetailsByCurrencyId, getDropboxTempLink
 from .base import BaseHandler, MULTIUSE_AUTH_MODES, XDA_MECHANISMS
 from datetime import datetime, timedelta
 from .api import L4Details
@@ -754,30 +754,16 @@ class GenericHandler(BaseHandler):
                     # Get multi quality links for the video
                     dropbox_videos_ds['multi_temp_links_ds'] = []
                     multi_quality_data = escape.json_decode(db_row_dropbox_data["multi_quality_data"])
-                    async with aiohttp.ClientSession() as session:
-                        for video_data in multi_quality_data:
-                            url = "https://api.dropboxapi.com/2/files/get_temporary_link"
-                            req_headers = {
-                                'Authorization': 'Bearer %s' % db_row_dropbox_data['dropbox_live_class_video_upload_access_token']
-                            }
-                            data = {
-                                "path": video_data[2]
-                            }
-                            async with session.post(url, json=data, headers=req_headers) as resp:
-                                resp_json = await resp.json() 
-                                dropbox_videos_ds['multi_temp_links_ds'].append([video_data[0], resp_json['link']])               
+                    for video_data in multi_quality_data:
+                        dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], video_data[2])
+                        if not dropbox_temp_link:
+                            return self.write_api_response('', False, 'Something Went Wrong')
+                        dropbox_videos_ds['multi_temp_links_ds'].append([video_data[0], dropbox_temp_link])
                 # Get temporary share link for the video
-                async with aiohttp.ClientSession() as session:
-                    url = "https://api.dropboxapi.com/2/files/get_temporary_link"
-                    req_headers = {
-                        'Authorization': 'Bearer %s' % db_row_dropbox_data['dropbox_live_class_video_upload_access_token']
-                    }
-                    data = {
-                        "path": db_row_dropbox_data['dropbox_recorded_video_path']
-                    }
-                    async with session.post(url, json=data, headers=req_headers) as resp:
-                        resp_json = await resp.json()
-                        dropbox_videos_ds['temp_link'] = resp_json['link']
+                dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], db_row_dropbox_data['dropbox_recorded_video_path'])
+                if not dropbox_temp_link:
+                    return self.write_api_response('', False, 'Something Went Wrong')
+                dropbox_videos_ds['temp_link'] = dropbox_temp_link
                 url_info = {
                     'duration_seconds': video_duration_seconds,
                     'container_format': video_container_format,
@@ -831,30 +817,16 @@ class GenericHandler(BaseHandler):
                 # Get multi quality links for the video
                 dropbox_videos_ds['multi_temp_links_ds'] = []
                 multi_quality_data = escape.json_decode(db_row_dropbox_data["multi_quality_data"])
-                async with aiohttp.ClientSession() as session:
-                    for video_data in multi_quality_data:
-                        url = "https://api.dropboxapi.com/2/files/get_temporary_link"
-                        req_headers = {
-                            'Authorization': 'Bearer %s' % db_row_dropbox_data['dropbox_live_class_video_upload_access_token']
-                        }
-                        data = {
-                            "path": video_data[2]
-                        }
-                        async with session.post(url, json=data, headers=req_headers) as resp:
-                            resp_json = await resp.json() 
-                            dropbox_videos_ds['multi_temp_links_ds'].append([video_data[0], resp_json['link']])               
+                for video_data in multi_quality_data:
+                    dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], video_data[2])
+                    if not dropbox_temp_link:
+                        return self.write_api_response('', False, 'Something Went Wrong')
+                    dropbox_videos_ds['multi_temp_links_ds'].append([video_data[0], dropbox_temp_link])
             # Get temporary share link for the video
-            async with aiohttp.ClientSession() as session:
-                url = "https://api.dropboxapi.com/2/files/get_temporary_link"
-                req_headers = {
-                    'Authorization': 'Bearer %s' % db_row_dropbox_data['dropbox_live_class_video_upload_access_token']
-                }
-                data = {
-                    "path": db_row_dropbox_data['dropbox_video_path']
-                }
-                async with session.post(url, json=data, headers=req_headers) as resp:
-                    resp_json = await resp.json()
-                    dropbox_videos_ds['temp_link'] = resp_json['link']
+            dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], db_row_dropbox_data['dropbox_video_path'])
+            if not dropbox_temp_link:
+                return self.write_api_response('', False, 'Something Went Wrong')
+            dropbox_videos_ds['temp_link'] = dropbox_temp_link
             # Update database with video play count if the share URL was successfully generated, because in case of api errors it will prevent wrongful increment.
             # We an consider getting URL as a temporary good measure of the play count because all the client devices are created such that they ask for video play URL only when its getting played.
             async with self.settings['pool'].acquire() as connection:
@@ -946,18 +918,10 @@ class GenericHandler(BaseHandler):
                         dropbox_study_material_file_path = file_data[2]
 
             # Get temporary share link for the video
-            async with aiohttp.ClientSession() as session:
-                url = "https://api.dropboxapi.com/2/files/get_temporary_link"
-                req_headers = {
-                    'Authorization': 'Bearer %s' % db_row_dropbox_data['dropbox_live_class_video_upload_access_token']
-                }
-                data = {
-                    "path": dropbox_study_material_file_path
-                }
-                async with session.post(url, json=data, headers=req_headers) as resp:
-                    resp_json = await resp.json()
-                    url = resp_json['link']
-            return self.write_api_response(url)
+            dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], dropbox_study_material_file_path)
+            if not dropbox_temp_link:
+                return self.write_api_response('', False, 'Something Went Wrong')
+            return self.write_api_response(dropbox_temp_link)
 
         elif action == 'get_ebook_course_selected_ebook_open_url':
             if not self.current_user:
@@ -996,18 +960,10 @@ class GenericHandler(BaseHandler):
                         if not user_has_subscription:
                             return self.write_api_response("", False, "Ebook is not free and you don't have the subscription to open.")
             # Get temporary share link for the ebook
-            async with aiohttp.ClientSession() as session:
-                url = "https://api.dropboxapi.com/2/files/get_temporary_link"
-                req_headers = {
-                    'Authorization': 'Bearer %s' % db_row_dropbox_data['dropbox_live_class_video_upload_access_token']
-                }
-                data = {
-                    "path": db_row_dropbox_data['dropbox_ebook_path']
-                }
-                async with session.post(url, json=data, headers=req_headers) as resp:
-                    if resp.status != 200:
-                        return self.write_api_response("", False, "Error in fetching ebook URL!")
-                    resp_json = await resp.json()
+            dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], db_row_dropbox_data['dropbox_ebook_path'])
+            if not dropbox_temp_link:
+                return self.write_api_response('', False, 'Something Went Wrong')
+            
             # Update database with ebook play count if the share URL was successfully generated, because in case of api errors it will prevent wrongful increment.
             # We an consider getting URL as a temporary good measure of the play count because all the client devices are created such that they ask for ebook opening URL only when its getting opened.
             async with self.settings['pool'].acquire() as connection:
@@ -1018,8 +974,7 @@ class GenericHandler(BaseHandler):
                         WHERE dropbox_ebook_file_id = $1;
                         '''
                     await connection.execute(q, dropbox_ebook_file_id)
-            url = resp_json['link']
-            return self.write_api_response(url)
+            return self.write_api_response(dropbox_temp_link)
 
         elif action == 'get_ebook_courses_with_l2_id':
             if not self.current_user:
@@ -1149,22 +1104,15 @@ class GenericHandler(BaseHandler):
 
             demo_video_file_ds = escape.json_decode(db_row_dropbox_data['demo_video_file_ds'])
             # Get temporary share link for the video
-            async with aiohttp.ClientSession() as session:
-                url = "https://api.dropboxapi.com/2/files/get_temporary_link"
-                req_headers = {
-                    'Authorization': 'Bearer %s' % db_row_dropbox_data['dropbox_live_class_video_upload_access_token']
-                }
-                data = {
-                    "path": db_row_dropbox_data['dropbox_demo_video_file_path']
-                }
-                async with session.post(url, json=data, headers=req_headers) as resp:
-                    resp_json = await resp.json()
+            dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], db_row_dropbox_data['dropbox_demo_video_file_path'])
+            if not dropbox_temp_link:
+                return self.write_api_response('', False, 'Something Went Wrong')
 
             # Encode information in URL and send back the response
             url_info = {
                 'duration_seconds': demo_video_file_ds[1],
                 'container_format': db_row_dropbox_data['dropbox_demo_video_file_path'].rsplit(".", 1)[1],
-                'temp_link': resp_json['link'],
+                'temp_link': dropbox_temp_link,
                 'start_time': start_time,
                 'logo_url': self.eg_hosttable_meta['logo_header']
             }
