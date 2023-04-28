@@ -1,3 +1,9 @@
+.modal_body_padding{
+    padding: 0 !important;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
 .l2_padding{
     padding: 0.7rem;
 }
