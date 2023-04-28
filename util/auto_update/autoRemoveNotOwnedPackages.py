@@ -1617,6 +1617,12 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *premium_packages
             ]
         },
+        # exams.medblog18.in
+        2328 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': getRange(mega_packages),
+            'package_owned_ranges': None
+        },
         # bhaskaracharyasuccessacademy.com
         2378 : {
             'allow_only_owned_packs': False,
