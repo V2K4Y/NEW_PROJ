@@ -128,8 +128,8 @@ export class CartPage extends Component {
                     } else if (e.data.if_action === 'payment_success_page_loaded') {
                         this.setState({ show_loader: false });
                     } else if (e.data.if_action === 'show_bought_packages') {
-                        // Called after payment is successfull
-                        this.props.paymentSuccessCallback();
+                        // Refresh L2 page modal
+                        this.props.refreshL2PageModal();
                         // Close the current modal
                         this.cartPageToggleModal();
                     }
