@@ -2664,6 +2664,10 @@ Currently below are the defined feature keys:
 
     • ft_stripe_enabled
         Presence of this key represents that stripe payment gateway is enabled for the client.
+
+    • ft_allow_multi_res_video
+        Idea:
+            Presence of this key establishes the multi resolution conversion (currently into 240p, 360p, 480p and 720p) of the videos being enabled for the client.
 '''
 eg_whitelabel_client_features = '''
 CREATE TABLE eg_whitelabel_client_features (

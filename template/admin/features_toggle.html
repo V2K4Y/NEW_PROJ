@@ -80,6 +80,7 @@ function getWCtable(page_id=1, text=null) {
                 <th>Allow Video Course</th>
                 <th>Allow SMS Provider</th>
                 <th>Disable Portal</th>
+                <th>Enable Multi-Resolution Conversion</th>
                 <!--<th>Enable International Currency</th>-->
                 <!--<th>Allow Test Report PDF Download</th>-->
             </tr>
@@ -126,6 +127,7 @@ function getWCtable(page_id=1, text=null) {
                         <td><input type="checkbox" name="ft_allow_video_course" onclick="submitVideoCourseCode(this)" ${'ft_allow_video_course' in dt[10] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_allow_sms_provider" onclick="submitForm(this, true, true)" ${'ft_allow_sms_provider' in dt[10] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_disable_portal" onclick="submitForm(this, true, true)" ${'ft_disable_portal' in dt[10] ? 'checked':''}></td>
+                        <td><input type="checkbox" name="ft_allow_multi_res_video" onclick="submitForm(this, true, true);" ${'ft_allow_multi_res_video' in dt[10] ? 'checked':''}></td>
                         <!--<td><input type="checkbox" name="ft_allow_international_currency" onclick="submitAllowInternationalCurrency(this);" ${'ft_allow_international_currency' in dt[10] ? 'checked':''}></td>-->
                         <!--<td><input type="checkbox" name="ft_allow_test_report_pdf" onclick="submitForm(this, true, true)" ${'ft_allow_test_report_pdf' in dt[10] ? 'checked':''}></td>-->
                     </tr>`;
