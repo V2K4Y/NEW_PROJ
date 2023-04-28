@@ -15,6 +15,7 @@ export default class VideosListScreenBase extends Component {
             show_loader_video_list_screen_modal: false,
             show_loader_video_player: false,
             show_modal_video_player: false,
+            show_video_player_error_dialog: false,
             video_player_url: null,
             iframe_url_cart_page: null,
             video_thumbnail_loader: {},
@@ -71,21 +72,27 @@ export default class VideosListScreenBase extends Component {
                             'wv_data': 'portrait'
                         }
                         window.webkit.messageHandlers.eg_bridge.postMessage(JSON.stringify(msg_wv));
-                        // Get the data from the cookie if present and append new data
-                        let play_resume_cookie_value = getCookie('eg_vc_play_resume');
-                        if (play_resume_cookie_value !== null) {
-                            play_resume_cookie_value = JSON.parse(atob(play_resume_cookie_value));
-                        } else {
-                            play_resume_cookie_value = {};
+                        if (e.data.if_data !== undefined) {
+                            // As we are receiving this event in two cases
+                            // Get the data from the cookie if present and append new data
+                            let play_resume_cookie_value = getCookie('eg_vc_play_resume');
+                            if (play_resume_cookie_value !== null) {
+                                play_resume_cookie_value = JSON.parse(atob(play_resume_cookie_value));
+                            } else {
+                                play_resume_cookie_value = {};
+                            }
+                            play_resume_cookie_value[current_video_cookie_key_name] = e.data.if_data;
+                            // Set the cookie for storing video player resume time
+                            // Cookie value is set as json object - {<cousre_id>_<video_id>: resume_time}
+                            setCookie('eg_vc_play_resume', btoa(JSON.stringify(play_resume_cookie_value)));
+                            this.setState({
+                                vc_play_resume_cookie_data: this.getLatestVideoPlayDataFromCookies()
+                            });
                         }
-                        play_resume_cookie_value[current_video_cookie_key_name] = e.data.if_data;
-                        // Set the cookie for storing video player resume time
-                        // Cookie value is set as json object - {<cousre_id>_<video_id>: resume_time}
-                        setCookie('eg_vc_play_resume', btoa(JSON.stringify(play_resume_cookie_value)));
-                        this.setState({
+                        this.setState({ 
                             video_player_url: null,
                             show_modal_video_player: false,
-                            vc_play_resume_cookie_data: this.getLatestVideoPlayDataFromCookies()
+                            show_loader_video_player: false
                         });
                     } else if (e.data.if_action === 'video_playing') {
                         // In some cases video player gets loaded but took some milliseconds in start playing and in that interval, 'JS player' gets visible
@@ -95,6 +102,9 @@ export default class VideosListScreenBase extends Component {
                                 show_loader_video_player: false
                             });
                         }, 2000)
+                    } else if (e.data.if_action === 'webm_video_format') {
+                        // To open the 'webm' alert modal while video getting converted to 'mp4' format
+                        this.setState({ show_video_player_error_dialog: true });
                     }
                 });
             });
@@ -224,6 +234,12 @@ export default class VideosListScreenBase extends Component {
                         }
                         <iframe src={this.state.video_player_url} ref={this.ref_iframe_video_player} title="iframe" style={{ display: "block", width: "100%", height: "100%" }} />
                     </Modal.Body>
+                </Modal>
+                <Modal show={this.state.show_video_player_error_dialog} centered={true}> 
+                    <Modal.Body style={{ textAlign: 'center' }}><>{'We are processing your video.'}<br />{'Please try again after sometime.'}</></Modal.Body>
+                    <Modal.Footer style={{ padding: '0.4rem', justifyContent: 'center' }}>
+                        <button className={styles.video_player_error_dialog_button} onClick={() => { this.setState({ show_video_player_error_dialog: false }) }}>OK</button>
+                    </Modal.Footer>
                 </Modal>
                 {this.state.iframe_url_cart_page ? <CartPage ref={this.ref_cart_page} iframe_url_cart_page={this.state.iframe_url_cart_page} paymentSuccessCallback={this.refreshVideoListScreen} /> : null}
             </div>
