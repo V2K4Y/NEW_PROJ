@@ -47,7 +47,11 @@ function updateFeaturesVisibilityInMenuBasedOnStatus() {
             $('body').trigger('website_feature_loaded');
         });
     }
-
+    // Show this error if user try to access the unauthorized page and being auto redirected to the page for which access is given
+    if (window.location.href.split('=')[1] === 'auto_redirect') {
+        generateAlert(false, 'You are being redirected to this page because you do not have access to the requested page.')
+        window.history.replaceState('', '', window.location.href.split('?')[0]);        // Update the URL
+    }
     // Because features are not bound to change frequently, we cache its response in a cookie and only query server after 10 minutes.
     const features_cookie_name = "website_features_status";
     const features_cookie_validity = 600;
@@ -85,6 +89,13 @@ function getCookie(cookie_name) {
     }
     // Return null if not found
     return null;
+}
+
+function generateAlert(status, msg) {
+    $('.egAlertTop div').removeClass('alert-success').removeClass('alert-danger');
+    $('.egAlertTop div').addClass(status ? 'alert-success' : 'alert-danger');
+    $('.egAlertTop div strong').html(msg);
+    $(".egAlertTop").fadeIn(1000).delay(2000).fadeOut();
 }
 
 function getCurrencySymbol() {

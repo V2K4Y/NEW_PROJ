@@ -381,6 +381,7 @@ class Application(tornado.web.Application):
             ##########################################################################################
             (r"/api/v1/vle_operations", handlers.api.VLEOperations)
         ]
+        config['routes'] = routes
         super(Application, self).__init__(handlers=routes, **config)
         # For the world to exist peacefully, this application should always listen on localhost.
         http_server = self.listen(port, address='127.0.0.1')
