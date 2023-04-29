@@ -1,7 +1,7 @@
 import { Component, createRef } from 'react';
 import { Carousel } from 'react-bootstrap';
 import styles from './OfferBanner.module.css';
-import { BASE_URL } from '../../Constant';
+import { BASE_URL, banner_styles } from '../../Constant';
 import CartPage from '../cart_page/cart_page';
 export class OfferBanner extends Component {
     constructor(props) {
@@ -57,16 +57,16 @@ export class OfferBanner extends Component {
                             return (
                                 <Carousel.Item className={styles.offer_banner_img_container} key={`offer_img${idx_banner}`}>
                                     <div style={{ display: data[1] === 1 ? 'block' : 'none' }} onClick={() => { this.openBrandingOfferUrl(`${JSON.parse(data[0]).target_url}`) }}>
-                                        <img src={`${BASE_URL}${JSON.parse(data[0]).image_urls[1]}`} className={styles.offer_banner_img} alt="offer img" />
+                                        <img src={`${BASE_URL}${JSON.parse(data[0]).image_urls[1]}`} style={banner_styles} alt="offer img" />
                                     </div>
                                     <div style={{ display: data[1] === 2 ? 'block' : 'none' }} onClick={() => { this.generateOfferUrlAndOpenModal(data[2], data[3], data[4], JSON.parse(data[0]).coupon_code) }}>
-                                        <img src={`${BASE_URL}${JSON.parse(data[0]).image_urls[1]}`} className={styles.offer_banner_img} alt="offer img" />
+                                        <img src={`${BASE_URL}${JSON.parse(data[0]).image_urls[1]}`} style={banner_styles} alt="offer img" />
                                     </div>
                                 </Carousel.Item>
                             );
                         })}
                     </Carousel>
-                    {this.state.iframe_url_cart_page ? <CartPage ref={this.ref_cart_page} iframe_url_cart_page={this.state.iframe_url_cart_page} refreshL2PageModal={this.props.refreshL2PageModal} /> : null}
+                    {this.state.iframe_url_cart_page ? <CartPage ref={this.ref_cart_page} iframe_url_cart_page={this.state.iframe_url_cart_page} paymentSuccessCallback={this.props.paymentSuccessCallback} /> : null}
                 </div>
             </div>
         )
