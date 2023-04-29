@@ -226,7 +226,7 @@
                                     <ul class="TsH_prof_Mmenu">
                                         <li id="erp_li" ng-if="root_user_data && root_user_data.level == 9" style="display: none;"><a target="_self" href="/institute"><i class="fa fa-graduation-cap"></i><span style="margin-left:10px;">Institute</span></a></li>
                                         <li><a target="_self" href="/my_profile"><i class="fa fa-clone" aria-hidden="true"></i><span class="lang" key="myprofile"style="margin-left:10px;">My Profile</span></a> </li>
-                                        <li id="admin_li" ng-show="root_user_data && root_user_data.level != 9"><a target="_self" href="/wl_admin"><i class="fa fa-user-secret" aria-hidden="true"></i><span class="lang" key="admin" style="margin-left:10px;">Admin Panel</span></a> </li>
+                                        <li id="admin_li" ng-show="root_user_data && root_user_data.level != 9"><a target="_self" href="/wl_admin?action=initial_call"><i class="fa fa-user-secret" aria-hidden="true"></i><span class="lang" key="admin" style="margin-left:10px;">Admin Panel</span></a> </li>
                                         <li onclick="delete_cookie('vle_buy_package')"><a target="_self" href="/logout" onclick="Moengage.destroy_session();"><i class="fas fa-sign-out-alt" aria-hidden="true"></i><span class="lang" key="logout" style="margin-left:10px;">Logout</span></a></li>
                                     </ul>
                                 </li>

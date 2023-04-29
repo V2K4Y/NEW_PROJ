@@ -21,7 +21,7 @@ from settings import (broadcastUpdate, getDropboxAppsBasePaths, initializeWhiteL
 from .api import (L2Details, awaitPaymentSuccess, razorPayPrePayment, getStudentPackagePurchaseDetails,
                   genPaySuccessAttrs, verifyrazorPayPostPayment, zeroAmountPrePayment, getTestsReportDetailsWithCollegeAssoc, getTestIdsBetweenDateWithCollegeAssoc,
                   fetchQuestionsByQuestionsTopicId, awaitCouponGroupPaymentSuccess)
-from .base import BaseHandler, userLevel5, userLevel6, userLevel7, userLevel8, privdomainauthenticated, userAccessByRole, wlAdminAccess
+from .base import BaseHandler, privdomainauthenticated, userAccessByRole
 from .sso_utils import allotActivationKeyFunc, allotActivationKeyWithoutNetworkCall
 from .services.firebase_cloud_messaging import FCMManager
 from tornado.ioloop import IOLoop
@@ -85,7 +85,7 @@ class ImportFromDoc(BaseHandler):
         1. Rendor Client's Import Status Page in wl_admin
         2. Generate JSON of Client's Imports Details
     '''
-    @userLevel7
+    @userAccessByRole
     async def get(self):
         '''
         Below code is responsible to:
@@ -130,7 +130,7 @@ class ImportFromDoc(BaseHandler):
             }
             return self.write_api_response(response)
 
-    @userLevel7
+    @userAccessByRole
     async def post(self):
         action = self.get_argument('action', None)
         if action == "update_import_status":
@@ -273,31 +273,31 @@ class ImportFromDoc(BaseHandler):
             self.write_api_response(1)
 
 class PackagesView(BaseHandler):
-    @userLevel6
+    @userAccessByRole
     def get(self):
         return self.render("wl_admin/packages/view.html", rdata=self.eg_hosttable_meta)
 
 class CreateOffers(BaseHandler):
-    @userLevel6
+    @userAccessByRole
     def get(self):
         return self.render("wl_admin/customize_website/offers.html", rdata=self.eg_hosttable_meta)
 
 
 class AllotActivationKey(BaseHandler):
-    @userLevel5
+    @userAccessByRole
     def get(self):
         return self.render("wl_admin/coupons/allot_activation_key.html", rdata=self.eg_hosttable_meta)
 
 
 class UpdateSiteInfo(BaseHandler):
-    @userLevel5
+    @userAccessByRole
     def get(self):
         self.render("wl_admin/settings/update_site_info.html", rdata=self.eg_hosttable_meta)
 
 
 class OrderStatus(BaseHandler):
     @privdomainauthenticated
-    @userLevel6
+    @userAccessByRole
     async def get(self):
         action = self.get_argument('action', None)
 
@@ -373,7 +373,7 @@ class OrderStatus(BaseHandler):
             self.write_api_response(response_ds)
 
     @privdomainauthenticated
-    @userLevel6
+    @userAccessByRole
     async def post(self):
         action = self.get_argument('action')
         # for update PI_session_data
@@ -463,7 +463,7 @@ class CustomizeExtraPages(BaseHandler):
             }
         }
 
-    @userLevel5
+    @userAccessByRole
     async def get(self):
         action = self.get_argument('action', None)
 
@@ -489,7 +489,7 @@ class CustomizeExtraPages(BaseHandler):
                     }
             return self.write_api_response(response_ds)
 
-    @userLevel5
+    @userAccessByRole
     async def post(self):
         page_type = self.get_body_argument('page_type')
         page_data = self.get_body_argument('page_data')
@@ -531,7 +531,7 @@ class CustomizeExtraPages(BaseHandler):
 
 
 class PackagesEditPrice(BaseHandler):
-    @userLevel5
+    @userAccessByRole
     def get(self):
         return self.render("wl_admin/packages/edit_price.html", rdata=self.eg_hosttable_meta)
 
@@ -540,12 +540,12 @@ class PackagesEditPrice(BaseHandler):
 # Classroom Assistance
 
 class ClassroomAssistCreateUser(BaseHandler):
-    @userLevel7
+    @userAccessByRole
     def get(self):
         self.render("wl_admin/classroom_assist/create_user.html", rdata=self.eg_hosttable_meta)
 
 class ClassroomAssistEditUser(BaseHandler):
-    @userLevel7
+    @userAccessByRole
     async def get(self):
         action = self.get_argument("action",None)
         if action is None:
@@ -564,7 +564,7 @@ class ClassroomAssistEditUser(BaseHandler):
             user_details = [ [_['id'], _['user_name'], _['user_email'], _['user_phone']] for _ in db_result_user_list ]
             return self.write_api_response(user_details)
 
-    @userLevel5
+    @userAccessByRole
     async def post(self):
         action = self.get_argument("action")
 
@@ -653,13 +653,13 @@ class ClassroomAssistGroups(BaseHandler):
 ##############################################################################################
 
 class RevenueAnalytics(BaseHandler):
-    @userLevel5
+    @userAccessByRole
     def get(self):
         self.render("wl_admin/analytics/revenue.html", rdata=self.eg_hosttable_meta)
 
 
 class PiPackages(BaseHandler):
-    @userLevel5
+    @userAccessByRole
     async def get(self):
         action = self.get_argument('action', None)
 
@@ -696,7 +696,7 @@ class PiPackages(BaseHandler):
             response_ds['page_count'] = math.ceil(pi_packages_data[0]['pack_count']/max_items_per_page) if pi_packages_data else 0
             self.write_api_response(response_ds)
 
-    @userLevel5
+    @userAccessByRole
     async def post(self):
         action = self.get_argument('action')
 
@@ -786,7 +786,7 @@ async def createL3L4(connection, data, eg_hosttable_prefix, whitelabel_priviledg
 
 
 class TaxonomyCreateL3L4(BaseHandler):
-    @userLevel7
+    @userAccessByRole
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -800,7 +800,7 @@ class TaxonomyCreateL3L4(BaseHandler):
             response_ds['l3_tags'] = [[_['id'], _['l3_tag_name_in_eng']] for _ in l3_tags]
             return self.write_api_response(response_ds)
 
-    @userLevel7
+    @userAccessByRole
     async def post(self):
         data = escape.json_decode(self.request.body)
         async with self.settings['pool'].acquire() as connection:
@@ -821,7 +821,7 @@ class TaxonomyCreateL3L4(BaseHandler):
 
 
 class AddQuestion(BaseHandler):
-    @userLevel8
+    @userAccessByRole
     async def get(self):
         q_no = self.get_argument('q_no', None)
         if q_no is not None:
@@ -840,7 +840,7 @@ class AddQuestion(BaseHandler):
             q_no = int(q_no) - 1
         return self.render("wl_admin/content/add_question.html", q_no=q_no, rdata=self.eg_hosttable_meta)
 
-    @userLevel8
+    @userAccessByRole
     async def post(self):
         # Question level data
         max_marks = self.get_body_argument('max_marks')
@@ -1994,7 +1994,7 @@ async def addUpdateQuestion(self, L5_id, L5_Section, lang_code, follows_previous
 
 
 class TaxonomyCreateL5(BaseHandler):
-    @userLevel7
+    @userAccessByRole
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -2156,7 +2156,7 @@ class TaxonomyCreateL5(BaseHandler):
                 response_ds[row['l2_id']]['L3'][row['l3_id']] = row['l4_ids']
             return self.write_api_response(response_ds)
 
-    @userLevel7
+    @userAccessByRole
     async def post(self):
         '''
         Difference between:
@@ -2580,7 +2580,7 @@ class TaxonomyCreateL5(BaseHandler):
 
 
 class ContentEditTestProperties(BaseHandler):
-    @userLevel7
+    @userAccessByRole
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -2620,7 +2620,7 @@ class ContentEditTestProperties(BaseHandler):
                 data = [res['test_name'], res['qdata'], res['duration'], res['sect_data'], res['custom_features']]
             self.write_api_response(data)
 
-    @userLevel7
+    @userAccessByRole
     async def post(self):
         action = self.get_argument('action')
         if action == 'edit_test_properties':
@@ -2719,7 +2719,7 @@ class ContentEditTestProperties(BaseHandler):
 
 
 class AddExamImages(BaseHandler):
-    @userLevel6
+    @userAccessByRole
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -2840,7 +2840,7 @@ class AddExamImages(BaseHandler):
 
             return self.write_api_response(response_ds)
 
-    @userLevel6
+    @userAccessByRole
     async def post(self):
         def saveFileUsingFileHandle(filehandle):
             base_path = getWhitelabelClientMediaLocation('l2_exam_images', self.eg_hosttable_prefix)
@@ -2902,7 +2902,7 @@ class AddExamImages(BaseHandler):
 
 
 class SocialLogin_SSO(BaseHandler):
-    @userLevel5
+    @userAccessByRole
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -2940,7 +2940,7 @@ class SocialLogin_SSO(BaseHandler):
             return self.write_api_response("", False, "Invalid action")
 
 
-    @userLevel5
+    @userAccessByRole
     async def post(self):
         action = self.get_argument('action')
         if action == 'social_login_info':
@@ -3010,7 +3010,7 @@ class SocialLogin_SSO(BaseHandler):
 
 
 class DynamicTestCreation(BaseHandler):
-    @userLevel7
+    @userAccessByRole
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -3023,7 +3023,7 @@ class DynamicTestCreation(BaseHandler):
                 res = await connection.fetchval(q, l5_id)
             self.write_api_response(res)
 
-    @userLevel7
+    @userAccessByRole
     async def post(self):
         action = self.get_argument('action')
 
@@ -3566,7 +3566,7 @@ class DynamicTestCreation(BaseHandler):
 
 class DuplicateCurrentAffairs(BaseHandler):
     @privdomainauthenticated
-    @userLevel6
+    @userAccessByRole
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -3627,7 +3627,7 @@ class DuplicateCurrentAffairs(BaseHandler):
             return self.write_api_response(response_ds)
 
     @privdomainauthenticated
-    @userLevel6
+    @userAccessByRole
     async def post(self):
         target_l2_id = self.get_body_argument('target_l2_id')
         marking_data = self.get_body_argument('marking_data')
@@ -3645,7 +3645,7 @@ class DuplicateCurrentAffairs(BaseHandler):
 
 
 class RecentExams(BaseHandler):
-    @userLevel7
+    @userAccessByRole
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -3719,7 +3719,7 @@ class ExamsCalendar(BaseHandler):
         }
         self.events_key_ordered_by_popularity = ['6', '1', '2', '7', '3', '4', '5']
 
-    @userLevel8
+    @userAccessByRole
     async def get(self):
         action = self.get_argument('action', None)
         
@@ -3818,7 +3818,7 @@ class ExamsCalendar(BaseHandler):
             response_ds = [[res['l0_name'], res['l1_name'], res['l2_name'], res['date_start'], res['date_end'], res['tentative_date'], res['reference_url'], res['event_id']] for res in results]
             return self.write_api_response(response_ds)
 
-    @userLevel8
+    @userAccessByRole
     async def post(self):
         async def updateL2SinglePageJson(l2_id):
             '''
@@ -3985,7 +3985,7 @@ class ExamsCalendar(BaseHandler):
 
 # Handler for question pass history page
 class ActivityHistory(BaseHandler):
-    @userLevel8
+    @userAccessByRole
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -4437,7 +4437,7 @@ class CurrentAffairs(BaseHandler):
     '''
     This handler is to fetch the existing current affairs & add, edit and delete current affairs
     '''
-    @userLevel6
+    @userAccessByRole
     async def get(self):
         '''
         The jobs are distingused by 'action' query argument. These are
@@ -4481,7 +4481,7 @@ class CurrentAffairs(BaseHandler):
         else:
             return self.write_api_response("", False, "Invalid request!")
 
-    @userLevel6
+    @userAccessByRole
     async def post(self):
         action = self.get_argument('action', None)
 
@@ -4522,7 +4522,7 @@ class CurrentAffairs(BaseHandler):
             return self.write_api_response("", False, "Invalid request!")
 
 class CurrentNews(BaseHandler):
-    @userLevel6
+    @userAccessByRole
     async def get(self):
         '''
         The jobs are distingused by 'action' query argument. These are
@@ -4608,7 +4608,7 @@ class CurrentNews(BaseHandler):
         else:
             return self.write_api_response("", False, "Invalid request!")
 
-    @userLevel6
+    @userAccessByRole
     async def post(self):
         action = self.get_argument('action', None)
 
@@ -4683,14 +4683,14 @@ class CurrentNews(BaseHandler):
             return self.write_api_response(1)
 
 class ExamReordering(BaseHandler):
-    @userLevel6
+    @userAccessByRole
     async def get(self):
         if self.eg_hosttable_prefix == 77:
             with open('exampur_log.txt', 'a') as f:
                 f.write(str(self.request.headers) + '\n\n')
         self.render("wl_admin/customize_website/exam_reordering.html", rdata=self.eg_hosttable_meta)
 
-    @userLevel6
+    @userAccessByRole
     async def post(self):
         data = escape.json_decode(self.request.body)
 
@@ -4767,7 +4767,7 @@ class ExamReordering(BaseHandler):
 
 
 class SEO_L2PageTitleExamname(BaseHandler):
-    @userLevel6
+    @userAccessByRole
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -4819,7 +4819,7 @@ class SEO_L2PageTitleExamname(BaseHandler):
             DS['paged_results'] = [(_['l0_name'], _['l1_name'], _['l2_name'], _['l2_id'], _['seo_page_title'], _['seo_exam_name'], _['tags']) for _ in res]
             self.write_api_response(DS)
 
-    @userLevel6
+    @userAccessByRole
     async def post(self):
         action = self.get_argument('action')
 
@@ -4913,7 +4913,7 @@ class SEO_L2PageTitleExamname(BaseHandler):
 
 
 class AndroidAnalytics(BaseHandler):
-    @userLevel5
+    @userAccessByRole
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -5518,7 +5518,7 @@ class ajaxClassroomCreateUser(BaseHandler):
 
 
 class ClassroomAssistSchedules(BaseHandler):
-    @userLevel7
+    @userAccessByRole
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -5667,7 +5667,7 @@ class ClassroomAssistSchedules(BaseHandler):
 
         raise HTTPError(500)
 
-    @userLevel7
+    @userAccessByRole
     async def post(self):
         action = self.get_argument('action')
         ##############################################################
@@ -5736,7 +5736,7 @@ class ClassroomAssistSchedules(BaseHandler):
         self.redirect("/wl_admin/classroom_assist/schedules")
 
 class ClassroomAssistAddOpenTests(BaseHandler):
-    @userLevel7
+    @userAccessByRole
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -5764,7 +5764,7 @@ class ClassroomAssistAddOpenTests(BaseHandler):
         else:
             return self.write_api_response("", False, "Invalid request!")
 
-    @userLevel7
+    @userAccessByRole
     async def post(self):
         action = self.get_argument('action')
 
@@ -5792,7 +5792,7 @@ class ClassroomAssistAddOpenTests(BaseHandler):
 
         
 class ajaxOffers(BaseHandler):
-    @userLevel5
+    @userAccessByRole
     async def get(self):
         action = self.get_argument('action')
 
@@ -5947,7 +5947,7 @@ class ajaxOffers(BaseHandler):
             response_ds = [[_['pack_id'], _['pack_name'], _['pack_price'], _['pack_orig_price'], _['pack_validity']] for _ in results]
             self.write_api_response(response_ds)
 
-    @userLevel5
+    @userAccessByRole
     async def post(self):
         action = self.get_argument('action')
         media_category = 'offers'
@@ -6062,7 +6062,7 @@ class ajaxOffers(BaseHandler):
 
 
 class ajaxCurrentAffairs(BaseHandler):
-    @userLevel7
+    @userAccessByRole
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -6109,7 +6109,7 @@ class ajaxCurrentAffairs(BaseHandler):
             response_ds['current_affair_preference'] = client_preference_result
             return self.write_api_response(response_ds)
 
-    @userLevel7
+    @userAccessByRole
     async def post(self):
         action = self.get_argument('action', None)
         if action == 'set_current_affair_preference':
@@ -6145,7 +6145,7 @@ class ajaxCurrentAffairs(BaseHandler):
 
 
 class ajaxDailyNews(BaseHandler):
-    @userLevel7
+    @userAccessByRole
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -6190,7 +6190,7 @@ class ajaxDailyNews(BaseHandler):
             response_ds['count'] = res[0]['total_count'] if res else 0
             return self.write_api_response(response_ds)
 
-    @userLevel7
+    @userAccessByRole
     async def post(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -6245,7 +6245,7 @@ class ajaxDailyNews(BaseHandler):
 
 
 class ajaxUpdateSiteInfo(BaseHandler):
-    @userLevel5
+    @userAccessByRole
     async def get(self):
         res = None
         target_table = 'eg_whitelabel_client_meta'
@@ -6304,7 +6304,7 @@ class ajaxUpdateSiteInfo(BaseHandler):
 
         return self.write(data)
 
-    @userLevel5
+    @userAccessByRole
     async def post(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -6444,10 +6444,10 @@ class ajaxUpdateSiteInfo(BaseHandler):
 
 
 class HomePage(BaseHandler):
-    @wlAdminAccess
+    @userAccessByRole
     async def get(self):
         action = self.get_argument('action', None)
-        if action is None:
+        if action is None or action == 'initial_call':
             return self.render("wl_admin/homepage.html", rdata=self.eg_hosttable_meta)
 
         days = int(self.get_argument('days'))
@@ -6886,7 +6886,7 @@ async def chain_subscribe(pool, whitelabel_priviledge_client_id, eg_hosttable_pr
 
 
 class ImportFromEduGorilla(BaseHandler):
-    @userLevel6
+    @userAccessByRole
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -6961,7 +6961,7 @@ class ImportFromEduGorilla(BaseHandler):
             self.set_header("Content-Type", "application/json; charset=UTF-8")
         self.write(escape.json_encode(data))
 
-    @userLevel6
+    @userAccessByRole
     async def post(self):
         data = escape.json_decode(await self.sanitize_input(self.request.body.decode('utf-8')))
         '''
@@ -7127,7 +7127,7 @@ async def chain_delete(pool, eg_hosttable_prefix, data):
 
 
 class ContentUnsubscribe(BaseHandler):
-    @userLevel6
+    @userAccessByRole
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -7193,7 +7193,7 @@ class ContentUnsubscribe(BaseHandler):
         self.set_header("Content-Type", "application/json; charset=UTF-8")
         self.write(escape.json_encode(data))
 
-    @userLevel6
+    @userAccessByRole
     async def post(self):
         data = escape.json_decode(await self.sanitize_input(self.request.body.decode('utf-8')))
         resp = {'status': 0, 'action': None}
@@ -7290,10 +7290,10 @@ class ContentAllTest(BaseHandler):
         await connection.execute(q, self.eg_hosttable_prefix, self.current_user, event_code, L5_test_id)
         return True
 
-    @userLevel8
+    @userAccessByRole
     async def get(self):
         action = self.get_argument('action', None)
-        if action is None:
+        if action is None or action == 'auto_redirect':
             return self.render("wl_admin/content/all_test.html", rdata=self.eg_hosttable_meta)
         
         if action == 'get_table_data_l5_tests':
@@ -7702,7 +7702,7 @@ class ContentAllTest(BaseHandler):
             return self.write_api_response(response_ds)
 
 
-    @userLevel7
+    @userAccessByRole
     async def post(self):
         action = self.get_argument('action', None)
 
@@ -7806,7 +7806,7 @@ class ContentAllTest(BaseHandler):
 
 
 class EditCategories(BaseHandler):
-    @userLevel7
+    @userAccessByRole
     async def get(self):
         action = self.get_argument('action', None)
 
@@ -7858,7 +7858,7 @@ class EditCategories(BaseHandler):
         else:
             return self.write_api_response("", False, "Invalid action")
 
-    @userLevel7
+    @userAccessByRole
     async def post(self):
         rename_level_id = int(self.get_argument('rename_level_id'))
         new_name = self.get_argument('new_name')
@@ -7927,7 +7927,7 @@ class EditCategories(BaseHandler):
         return self.write_api_response("", True, msg="Updated Successfully")
 
 class DeleteQuestion(BaseHandler):
-    @userLevel7
+    @userAccessByRole
     async def get(self):
         # Cookie presence check of last taxonomy Level from where this handler is rendered ;here it is  L5 not L5 section 
         if not self.get_cookie('qs_L5'):
@@ -7937,7 +7937,7 @@ class DeleteQuestion(BaseHandler):
             return self.write("<h1>Incorrect L5_id</h1>")
         return self.render("wl_admin/content/delete_question.html", rdata=self.eg_hosttable_meta)
     
-    @userLevel7
+    @userAccessByRole
     async def post(self):
         action = self.get_argument('action')
         if action == 'deleteQuestion':
@@ -8019,7 +8019,7 @@ class DeleteQuestion(BaseHandler):
         return self.write_api_response(1)
 
 class ajaxPackages(BaseHandler):
-    @userLevel6
+    @userAccessByRole
     async def get(self):
         action = self.get_argument('action')
         if action == 'view':
@@ -8072,7 +8072,7 @@ class ajaxPackages(BaseHandler):
         else:
             raise HTTPError(404)
 
-    @userLevel5
+    @userAccessByRole
     async def post(self):
         action = self.get_argument('action')
         if action == 'update_bundle_name':
@@ -8113,7 +8113,7 @@ class ajaxPackages(BaseHandler):
 
 
 class CouponsStatus(BaseHandler):
-    @userLevel6
+    @userAccessByRole
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -8293,7 +8293,7 @@ class CouponsStatus(BaseHandler):
             data = [dict(cgi) for cgi in coupon_groups_insight]
             self.write_api_response(data)
 
-    @userLevel6
+    @userAccessByRole
     async def post(self):
         action = self.get_argument('action')
         if action == 'payment_handler':
@@ -8389,7 +8389,7 @@ class CouponsStatus(BaseHandler):
 
 
 class ajaxAllotActivationKey(BaseHandler):
-    @userLevel5
+    @userAccessByRole
     async def get(self):
         action = self.get_argument("action")
 
@@ -8474,7 +8474,7 @@ class ajaxAllotActivationKey(BaseHandler):
                 return self.write_api_response(response_data)
             return self.write_api_response("", False, "No active course is available")
 
-    @userLevel5
+    @userAccessByRole
     async def post(self):
         # This will initiate coupon code activation on the selected student
         action = self.get_argument('action', None)
@@ -8521,7 +8521,7 @@ class ajaxAllotActivationKey(BaseHandler):
 
 
 class PaymentAnalytics(BaseHandler):
-    @userLevel5
+    @userAccessByRole
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -8608,7 +8608,7 @@ class PaymentAnalytics(BaseHandler):
                 response_ds['data'].append(info)
             self.write_api_response(response_ds)
 
-    @userLevel5
+    @userAccessByRole
     async def post(self):
         '''
         Incoming data is of following format:
@@ -8773,7 +8773,7 @@ class PaymentAnalytics(BaseHandler):
 
 
 class PaymentOffline(BaseHandler):
-    @userLevel6
+    @userAccessByRole
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -8807,7 +8807,7 @@ class PaymentOffline(BaseHandler):
             data = [res['user_name'], res['user_email'], res['user_phone'], res['pack_name'], res['pack_price'], res['pack_validity'], res['full_address'], res['coupon_code']]
         self.write_api_response(data)
 
-    @userLevel6
+    @userAccessByRole
     async def post(self):
         data = escape.json_decode(self.request.body)
         payment_id = data['id']
@@ -8836,7 +8836,7 @@ class PaymentOffline(BaseHandler):
 
 
 class SignupsAnalytics(BaseHandler):
-    @userLevel6
+    @userAccessByRole
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -8941,7 +8941,7 @@ class SignupsAnalytics(BaseHandler):
 
         self.write_api_response(response_ds)
 
-    @userLevel6
+    @userAccessByRole
     async def post(self):
         action = self.get_argument('action', None)
 
@@ -9155,7 +9155,7 @@ class SignupsAnalytics(BaseHandler):
 
 class BookAnalytics(BaseHandler):
     @privdomainauthenticated
-    @userLevel6
+    @userAccessByRole
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -9275,7 +9275,7 @@ class BookAnalytics(BaseHandler):
 
 
 class ajaxRevenueAnalytics(BaseHandler):
-    @userLevel5
+    @userAccessByRole
     async def get(self):
         if self.get_argument('revenue_breakdown', False):
             date = datetime.strptime(self.get_argument('date'), "%Y-%m-%d %H:%M:%S.%f%z")
@@ -9306,7 +9306,7 @@ class ajaxRevenueAnalytics(BaseHandler):
 
 
 class FirebaseFetchSendNotification(BaseHandler):
-    @userLevel5
+    @userAccessByRole
     async def get(self):
         action = self.get_argument('action', None) # used for checking whether activity list is required or notification template list and None action signifies rendering of notification page
 
@@ -9365,7 +9365,7 @@ class FirebaseFetchSendNotification(BaseHandler):
             response_ds["paged_results"] = response_data
             return self.write_api_response(response_ds)
 
-    @userLevel5
+    @userAccessByRole
     async def post(self):
         # Post request is used for sending Notification to device, removing old notification template and saving new template
         action = self.get_argument('action')
@@ -9509,13 +9509,13 @@ class FirebaseFetchSendNotification(BaseHandler):
 
 
 class TestSeriesPrintKit(BaseHandler):
-    @userLevel6
+    @userAccessByRole
     def get(self):
         return self.render('wl_admin/test_series_print_kit.html',  rdata=self.eg_hosttable_meta)
 
 
 class SingleTestReport(BaseHandler):
-    @userLevel7
+    @userAccessByRole
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -9531,7 +9531,7 @@ class SingleTestReport(BaseHandler):
                 global_ranking_preference = await connection.fetchval(q, 'ft_allow_global_ranking', self.eg_hosttable_prefix)
                 return self.write_api_response(global_ranking_preference)
 
-    @userLevel7
+    @userAccessByRole
     async def post(self):
         action = self.get_body_argument('action')
 
@@ -9611,7 +9611,7 @@ class DiscountCoupons(BaseHandler):
         # '1008' is a special coupon group that represents all packages
         self.all_packages_coupon_group = '1008'
 
-    @userLevel5
+    @userAccessByRole
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -9632,7 +9632,7 @@ class DiscountCoupons(BaseHandler):
                 return self.write_api_response(0)
             return self.write_api_response(self.min_price_constant)
 
-    @userLevel5
+    @userAccessByRole
     async def post(self):
         action = self.get_argument('action', None)
 
@@ -9708,7 +9708,7 @@ class L2ExamSummary(BaseHandler):
     '''
     Show L2 exam summary for the specific l2_id. The data will be rendered only to the priviledge domain only, no other client should have the priviledge to get such data.
     '''
-    @userLevel6
+    @userAccessByRole
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -10199,7 +10199,7 @@ class L2ExamSummary(BaseHandler):
             return self.write_api_response(response_ds)
 
 class FreeTestUserDetails(BaseHandler):
-    @userLevel6
+    @userAccessByRole
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -10258,11 +10258,11 @@ class FreeTestUserDetails(BaseHandler):
             
             
 class Support(BaseHandler):
-    @userLevel5
+    @userAccessByRole
     async def get(self):
         return self.render('wl_admin/support.html', rdata=self.eg_hosttable_meta)
 
-    @userLevel5
+    @userAccessByRole
     async def post(self):
         action = self.get_argument('action')
         
@@ -11567,7 +11567,7 @@ class CustomizeWebPages(BaseHandler):
             'archived': 5
         }
 
-    @userLevel8
+    @userAccessByRole
     async def get(self):
         action = self.get_argument("action")
         sub_action = self.get_argument("sub_action", None)
@@ -11841,7 +11841,7 @@ class CustomizeWebPages(BaseHandler):
                     disable_signup_status = await connection.fetchval(q, self.eg_hosttable_prefix)
                     return self.write_api_response(disable_signup_status > 0)
 
-    @userLevel8
+    @userAccessByRole
     async def post(self):
         def saveJSONFile(file_abspath, fl):
             with open(file_abspath, 'w', encoding='utf-8') as f:
@@ -12247,11 +12247,11 @@ class CustomizeWebPages(BaseHandler):
 
 
 class VideoCoursePackages(BaseHandler):
-    @userLevel7
+    @userAccessByRole
     def get(self):
         return self.render("wl_admin/packages/video_course_packages.html", rdata=self.eg_hosttable_meta)
 
-    @userLevel7
+    @userAccessByRole
     async def post(self):
         action = self.get_body_argument('action')
         
@@ -13424,7 +13424,7 @@ class VideoCoursePackages(BaseHandler):
 
 
 class ERP(BaseHandler):
-    @userLevel6
+    @userAccessByRole
     async def get(self):
         # Basic feature enable check for all requests due to the sensitivity of ERP.
         async with self.settings['pool'].acquire() as connection:
@@ -13444,7 +13444,7 @@ class ERP(BaseHandler):
         else:
             return self.write_api_response("", False, "Invalid action")
 
-    @userLevel6
+    @userAccessByRole
     async def post(self):
         # Basic feature enable check for all API calls due to the sensitivity of ERP.
         async with self.settings['pool'].acquire() as connection:
@@ -13662,11 +13662,11 @@ class ERP(BaseHandler):
 
 
 class ELibraryPackages(BaseHandler):
-    @userLevel7
+    @userAccessByRole
     def get(self):
         return self.render("wl_admin/packages/e_library_packages.html", rdata=self.eg_hosttable_meta)
 
-    @userLevel7
+    @userAccessByRole
     async def post(self):
         action = self.get_body_argument('action')
 

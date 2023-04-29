@@ -12,6 +12,7 @@ from tornado.web import HTTPError, RequestHandler
 
 from .sso_utils import SSOUsingCrossDomainCookie, expireCookie
 from settings import requestHandlerErrorLogging
+from collections import OrderedDict
 
 #############################################################
 '''
@@ -62,38 +63,134 @@ MULTIUSE_AUTH_MODES = {
 
 }
 
+USER_LEVEL_10 = {
+    'handlers.wl_admin': OrderedDict([
+        ('LiveClasses', {'get', 'post'})
+    ]),
+    'handlers.admin': {
+        'UpdateAjaxL0': {'get'},
+        'UpdateAjaxL1': {'get'},
+        'UpdateAjaxL2': {'get'}
+    }
+}
+
+USER_LEVEL_8 = {
+    'handlers.wl_admin': OrderedDict([*[
+        ('ContentAllTest', {'get'}),
+        ('ClassroomAssistUsers', {'get', 'post'}),
+        ('ClassroomAssistGroups', {'get', 'post'}),
+        ('ajaxClassroomGroups', {'get', 'post'}),
+        ('ajaxClassroomCreateUser', {'get', 'post'}),
+        ('AddQuestion', {'get', 'post'}),
+        ('ExamsCalendar', {'get', 'post'}),
+        ('ActivityHistory', {'get'}),
+        ('CustomizeWebPages', {'get', 'post'})
+    ], *list(USER_LEVEL_10['handlers.wl_admin'].items())]),
+    'handlers.admin': {
+        **USER_LEVEL_10['handlers.admin']
+    }
+}
+
+USER_LEVEL_7 = {
+    'handlers.wl_admin': OrderedDict([*[
+        ('ContentAllTest', {'get', 'post'}),
+        ('ImportFromDoc', {'get', 'post'}),
+        ('ClassroomAssistCreateUser', {'get'}),
+        ('TaxonomyCreateL3L4', {'get', 'post'}),
+        ('TaxonomyCreateL5', {'get', 'post'}),
+        ('ContentEditTestProperties', {'get', 'post'}),
+        ('DynamicTestCreation', {'get', 'post'}),
+        ('RecentExams', {'get'}),
+        ('ClassroomAssistSchedules', {'get', 'post'}),
+        ('ClassroomAssistAddOpenTests', {'get', 'post'}),
+        ('ajaxCurrentAffairs', {'get', 'post'}),
+        ('ajaxDailyNews', {'get', 'post'}),
+        ('EditCategories', {'get', 'post'}),
+        ('DeleteQuestion', {'get', 'post'}),
+        ('SingleTestReport', {'get', 'post'}),
+        ('VideoCoursePackages', {'get', 'post'}),
+        ('ELibraryPackages', {'get', 'post'})
+    ], *list(USER_LEVEL_8['handlers.wl_admin'].items()),
+       *[('ContentAllTest', {'get', 'post'})]]),    
+    'handlers.admin': {
+        **USER_LEVEL_8['handlers.admin']
+    }
+}
+
+USER_LEVEL_6 = {
+    'handlers.wl_admin': OrderedDict([*[
+        ('HomePage', {'get'}),
+        ('PackagesView', {'get'}),
+        ('CreateOffers', {'get'}),
+        ('OrderStatus', {'get', 'post'}),
+        ('AddExamImages', {'get', 'post'}),
+        ('DuplicateCurrentAffairs', {'get', 'post'}),
+        ('CurrentAffairs', {'get', 'post'}),
+        ('CurrentNews', {'get', 'post'}),
+        ('ExamReordering', {'get', 'post'}),
+        ('SEO_L2PageTitleExamname', {'get', 'post'}),
+        ('ImportFromEduGorilla', {'get', 'post'}),
+        ('ContentUnsubscribe', {'get', 'post'}),
+        ('ajaxPackages', {'get'}),
+        ('CouponsStatus', {'get', 'post'}),
+        ('PaymentOffline', {'get', 'post'}),
+        ('SignupsAnalytics', {'get', 'post'}),
+        ('BookAnalytics', {'get'}),
+        ('TestSeriesPrintKit', {'get'}),
+        ('L2ExamSummary', {'get'}),
+        ('FreeTestUserDetails', {'get'}),
+        ('ERP', {'get', 'post'})
+    ], *list(USER_LEVEL_7['handlers.wl_admin'].items()),
+       *[('ClassroomAssistEditUser', {'get','post'})]]),
+    'handlers.admin': {
+        **USER_LEVEL_7['handlers.admin']
+    }
+}
+
+USER_LEVEL_5 = {
+    'handlers.wl_admin': OrderedDict([*[
+        ('HomePage', {'get'}),
+        ('AllotActivationKey', {'get'}),
+        ('UpdateSiteInfo', {'get'}),
+        ('CustomizeExtraPages', {'get', 'post'}),
+        ('PackagesEditPrice', {'get'}),
+        ('ClassroomAssistEditUser', {'get', 'post'}),
+        ('RevenueAnalytics', {'get'}),
+        ('PiPackages', {'get', 'post'}),
+        ('SocialLogin_SSO', {'get', 'post'}),
+        ('AndroidAnalytics', {'get'}),
+        ('ajaxOffers', {'get', 'post'}),
+        ('ajaxUpdateSiteInfo', {'get', 'post'}),
+        ('ajaxPackages', {'get', 'post'}),
+        ('ajaxAllotActivationKey', {'get', 'post'}),
+        ('PaymentAnalytics', {'get', 'post'}),
+        ('ajaxRevenueAnalytics', {'get'}),
+        ('FirebaseFetchSendNotification', {'get', 'post'}),
+        ('DiscountCoupons', {'get', 'post'}),
+        ('Support', {'get', 'post'})
+    ], *list(USER_LEVEL_6['handlers.wl_admin'].items()),
+       *[('ajaxPackages', {'get','post'})]]),
+    'handlers.admin': {
+        **USER_LEVEL_6['handlers.admin']
+    }
+}
+
 USER_ROLES = {
     # As of now these users are the people, who made some actions at some point of time,
     # and then left the company. So just to preserve their history, and keep things in an organized way
     # we designated a band for it where they wouldn't have any access but still exist.
 
     # Level 10 - Live Classes
-    10: {
-        'allowed_modules': {
-            'handlers.wl_admin': {
-                'HomePage': {'get'},
-                'LiveClasses': {'get', 'post'},
-                'ajaxClassroomCreateUser': {'get', 'post'},
-                'ajaxClassroomGroups': {'get', 'post'},
-                'ClassroomAssistGroups': {'get', 'post'},
-                'ClassroomAssistUsers': {'get', 'post'}
-            },
-            'handlers.admin': {
-                'UpdateAjaxL0': {'get'},
-                'UpdateAjaxL1': {'get'},
-                'UpdateAjaxL2': {'get'}
-            }
-        }
-    },
-    8: {
-        'allowed_modules': {
-            'handlers.admin': {
-                'UpdateAjaxL0': {'get'},
-                'UpdateAjaxL1': {'get'},
-                'UpdateAjaxL2': {'get'}
-            }
-        }
-    }
+    10 : {'allowed_modules': USER_LEVEL_10},
+    8 : {'allowed_modules': USER_LEVEL_8},
+    7 : {'allowed_modules': USER_LEVEL_7},
+    6 : {'allowed_modules': USER_LEVEL_6},
+    5 : {'allowed_modules': USER_LEVEL_5},
+    4 : {'allowed_modules': USER_LEVEL_5},
+    3 : {'allowed_modules': USER_LEVEL_5},
+    2 : {'allowed_modules': USER_LEVEL_5},
+    1 : {'allowed_modules': USER_LEVEL_5},
+    0 : {'allowed_modules': USER_LEVEL_5}
 }
 
 
@@ -716,7 +813,6 @@ def contentTeam(method):
 def userAccessByRole(method):
     @functools.wraps(method)
     def wrapper(self, *args, **kwargs):
-        allowed_access_levels_for_live_class = [0, 1, 2, 3, 4, 5, 6, 7, 10]
         # Check user login
         if not self.current_user:
             # If user is not logged in, redirect to login page
@@ -732,10 +828,15 @@ def userAccessByRole(method):
             self.redirect(url)
 
         # Allow only if access is granted. allowed access levels [0, 1, 2, 3, 4, 5, 6, 10] and Three paramerers are used to check the access metioned in ds USER_ROLES: "self.__module__", "self.__class__.__name__", "method.__name__"
-        elif int(self.access_level) in allowed_access_levels_for_live_class or method.__name__ in USER_ROLES[self.access_level]['allowed_modules'].\
+        elif self.access_level != 9 and method.__name__ in USER_ROLES[self.access_level]['allowed_modules'].\
                 get(self.__module__, dict()).\
                 get(self.__class__.__name__, set()):
             return method(self, *args, **kwargs)
+        elif self.access_level != 9:
+            chk_key = "%s.%s" % (self.__module__,list(USER_ROLES[self.access_level]['allowed_modules'][self.__module__].keys())[0])
+            route = list(filter(lambda x:chk_key in str(x), self.application.settings['routes']))[0]
+            redirect_url = route[0] if 'initial_call' in self.request.uri else "%s?action=auto_redirect" % route[0]
+            self.redirect(redirect_url)
         else:
             raise HTTPError(403, "Not admin authenticated")
     return wrapper
