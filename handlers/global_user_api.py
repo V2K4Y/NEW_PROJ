@@ -9,7 +9,7 @@ from collections import OrderedDict
 import subprocess, aiohttp
 from tornado.ioloop import IOLoop
 
-from settings import getDateUnitUsingDaysgap, getCurrentTime, generateType3Coupons
+from settings import getDateUnitUsingDaysgap, getCurrentTime, generateType3Coupons, getCurrencyDetailsByCurrencyId
 
 
 class LoginHandler(GlobalUser_BaseHandler):
@@ -212,13 +212,13 @@ class Clients(GlobalUser_BaseHandler):
                 db_result_meta_details = await connection.fetch(q, keys, client_id)
                 self.settings['log'].info(" ## DB_CALL: Gathering Clients Meta Info")
                 # Get payment gateway info
-                payment_gateways = ['ft_stripe_enabled', 'pg_no_razorpay']
+                clients_feature_keys = ['ft_stripe_enabled', 'pg_no_razorpay', 'ft_allow_international_currency']
                 q = '''
                     SELECT meta_key, meta_value
                     FROM eg_whitelabel_client_features
                     WHERE meta_key = ANY($1::TEXT[]) AND client_id = $2;
                     '''
-                db_result_payment_credentials = await connection.fetch(q, payment_gateways, client_id)
+                db_result_payment_credentials = await connection.fetch(q, clients_feature_keys, client_id)
                 payment_method = {
                     'razorpay': True, 
                     'stripe': False
@@ -228,6 +228,8 @@ class Clients(GlobalUser_BaseHandler):
                         payment_method['stripe'] = True
                     if row['meta_key'] == 'pg_no_razorpay':
                         payment_method['razorpay'] = False
+                    if row['meta_key'] == 'ft_allow_international_currency':
+                        payment_method['currency'] = (await getCurrencyDetailsByCurrencyId(connection, row['meta_value']))['symbol']
                 # Get assigned sales representative details
                 q = '''
                     SELECT GU.ID
