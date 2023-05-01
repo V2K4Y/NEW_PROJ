@@ -199,6 +199,23 @@
 						<p>Video Courses</p>
 					</div>
 				</div>
+				<div ng-if="sarvagyaclasses" class="tst_explore_text">
+					<div class="tst_banner_text_seprator">
+						<p>Video Courses</p>
+					</div>
+					<div class="vertical_line"></div>
+					<div class="tst_banner_text_seprator">
+						<p>E-Books</p>
+					</div>
+					<div class="vertical_line"></div>
+					<div class="tst_banner_text_seprator">
+						<p>Test Series</p>
+					</div>
+					<div class="vertical_line"></div>
+					<div class="tst_banner_text_seprator">
+						<p>Mock Interviews</p>
+					</div>
+				</div>
 				<div ng-if="learnexamchiragcom" class="tst_explore_text">
 					<div class="tst_banner_text_seprator">
 						<p>Learn</p>
@@ -212,7 +229,7 @@
 						<p>Repeat</p>
 					</div>
 				</div>
-				<div ng-if="!hideTstExploreText && !kavala_app && !oxfordonlineacademy && !learnexamchiragcom" class="tst_explore_text">
+				<div ng-if="!hideTstExploreText && !kavala_app && !oxfordonlineacademy && !learnexamchiragcom && !sarvagyaclasses" class="tst_explore_text">
 					<div class="tst_banner_text_seprator">
 						<p ng-bind='vernacularStaticTextContent["tst_explore_text"][0]'></p>
 					</div>
