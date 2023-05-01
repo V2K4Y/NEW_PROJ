@@ -60,6 +60,7 @@
         $scope.kavala_app = location.host === 'kavala.app';
         $scope.oxfordonlineacademy = location.host === 'oxfordonlineacademy.com';
         $scope.learnexamchiragcom = location.host === 'learn.examchirag.com';
+        $scope.sarvagyaclasses = location.host === 'sarvagyaclasses.com';
         $scope.clientWithCourse = ['ekagratapathshala.co.in', 'finefityoga.com', 'portal.araqsa.com'].includes(location.host);
         $scope.client_without_statistics = ['testseries.physicsbyasingh.com', 'testseries.gameacademy.in', 'abbalearning.com', 'finefityoga.com', 'purpleframes.net'].includes(location.host);
         // Get url parameters
