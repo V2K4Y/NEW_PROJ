@@ -186,21 +186,13 @@ function pagination(current, last) {
 function submitAllowedLiveClassesCount(obj) {
     let live_classes_count = 0;
     if (obj.checked) {
-        let input = prompt("Enter the parallel live classes count: ");
+        live_classes_count = prompt("Enter the parallel live classes count:");
         // Checking if anyone press the cancel button of prompt box.
-        if (input === null) {
+        if (live_classes_count === null) {
             obj.checked = false;
             return;
         }
-        // Removing any leading or trailing spaces from the input.
-        input = input.trim();
-        // Checking if the input is empty after removing spaces.
-        if (input === '') {
-            alert("Please enter a number!");
-            submitAllowedLiveClassesCount(obj);
-            return;
-        }
-        live_classes_count = parseInt(input);
+        live_classes_count = parseInt(live_classes_count.trim());
     }
     if (!isNaN(live_classes_count)) {
         if (live_classes_count <= 2) {
@@ -215,6 +207,7 @@ function submitAllowedLiveClassesCount(obj) {
         submitAllowedLiveClassesCount(obj);
     }
 }
+
 function submitAllowInternationalCurrency(checkbox_object) {
     if (checkbox_object.checked) {
         let currency_code = prompt('Please Select Currency to enable for this client?\n2 : USD\n3 : EUR\n4 : AED\n5 : KWD');
