@@ -102,7 +102,7 @@
             $scope.getLangs();
             // $scope.ajaxLoading = true;
             $scope.getAttemptedExams(0);
-            // $scope.getUserTransactions();
+            $scope.getUserTransactions();
             // $scope.getFreeMockTests('/static/json/states.json');
             // if($scope.cityList != null && $scope.statesList != null)
             $scope.getProfileCard();
