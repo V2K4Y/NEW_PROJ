@@ -739,6 +739,10 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                 // Since www.dropbox.com doesn't allow CORS, we are using dl.dropbox.com here so that the demo video thumbnail is also visible in iOS devices. 
                 html_img = `<img src="${getDropboxDownloadURL(row[9])}" name="video_thumbnail_${row[0]}" style="max-width: 9em; cursor: pointer;" onclick="playRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')" title="Click to play video" thumbnail_video_id="${row[0]}"/>`;
             }
+            let live_class_course_share_url = ALLOW_COURSE_SHARE_URLS ? `
+                    <button class="btn btn-sm btn-success mt-1" type="button" onclick="copyCourseShareURLOrLiveClassShareUrl(${row[0]}, null)" data-toggle="tooltip" data-placement="top" data-original-title="Copy live class course share URL">
+                        <i class="fa fa-share-alt"></i>
+                    </button>` : '';
             let delete_live_class_button_html = user_access_level !== 10 ? `
                 <button class="btn btn-sm btn-danger mt-1" type="button" onclick="deleteSelectedLiveClassCourse(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete course">
                             <i class="fa fa-trash"></i>
@@ -802,6 +806,7 @@ function getExistingCoursesHTML(dataset, max_entries_per_page, current_selected_
                             <i class="fa fa-save"></i>
                         </button>
                         ${delete_live_class_button_html}
+                        ${live_class_course_share_url}
                     </td>
                 </tr>`;
         });
