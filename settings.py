@@ -1806,3 +1806,22 @@ async def checkTestAlreadySubmittedForDelayedShowResultClients(self, connection=
             return await conditionCheckForTest(connection)
     else:
         return await conditionCheckForTest(connection)
+
+
+async def removeOtherPaymentGateway(connection, payment_gateway_list, origin_wl_id):
+    gateway_keys_to_add, gateway_keys_to_remove = [], []
+    for key in payment_gateway_list:
+        if key in ['pg_no_razorpay', 'pg_no_paytm']:
+            gateway_keys_to_add.append([origin_wl_id, key, '1'])
+        if key in ['ft_stripe_enabled', 'ft_custom_paypal_json']:
+            gateway_keys_to_remove.append(key)
+    if gateway_keys_to_remove:
+        q = "DELETE FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);"
+        await connection.execute(q, origin_wl_id, gateway_keys_to_remove)
+    if gateway_keys_to_add:
+        q = '''
+            INSERT INTO eg_whitelabel_client_features(client_id, meta_key, meta_value)
+            VALUES ($1, $2, $3)
+            ON CONFLICT DO NOTHING;
+            '''
+        await connection.executemany(q, gateway_keys_to_add)
