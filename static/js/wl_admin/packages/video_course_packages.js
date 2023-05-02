@@ -599,14 +599,12 @@ function updateLiveClassRecodedDataInModal(page_id) {
                     2: meeting_scheduled_date
                     3: duration
                     4: video_thumbnail_preview_url
-                    5: batch_name
                 `
                 let html_recording_button = `&nbsp;&nbsp;<i class="fa fa-lg fa-play-circle" style="cursor: pointer; font-weight: bold; color: #2196f3" data-toggle="tooltip" data-original-title="Play recorded video" onclick="playRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}', true)"></i>`;
                 html += `
                     <tr>
                         <td>${idx + 1 + (current_selected_page - 1) * max_entries_per_page}</td>
                         <td>${row[1]}${html_recording_button}</td>
-                        <td>${row[5]}</td>
                         <td>${showFormattedDate(row[2], true)}</td>
                         <td>${new Date(row[3] * 1000).toISOString().substr(11, 8)}</td>
                         <td>
@@ -622,7 +620,6 @@ function updateLiveClassRecodedDataInModal(page_id) {
                         <tr>
                             <th>#</th>
                             <th>Lecture Name</th>
-                            <th>Classroom</th>
                             <th>Live Class Scheduled Date</th>
                             <th>Video Duration</th>
                             <th></th>

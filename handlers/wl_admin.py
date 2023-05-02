@@ -12324,14 +12324,13 @@ class VideoCoursePackages(BaseHandler):
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT, SLC.dropbox_recorded_video_path, SLC.dropbox_video_thumbnail_preview_url, UG.name AS batch_name, COUNT(1) OVER() AS total_row_count
+                    SELECT SLC.ID, SLC.lecture_name, SLC.meeting_scheduled_date::TEXT, SLC.dropbox_recorded_video_path, SLC.dropbox_video_thumbnail_preview_url, COUNT(1) OVER() AS total_row_count
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
-                    LEFT JOIN eg_%s_user_groups AS UG ON UG.ID = SLC.user_group_id
                     WHERE LCC.origin_wl_id = $1 AND SLC.dropbox_recorded_video_path IS NOT NULL
                     ORDER BY SLC.meeting_scheduled_date DESC
                     LIMIT $2 OFFSET $3;
-                    ''' % self.eg_hosttable_prefix
+                    '''
                 db_result_videos = await connection.fetch(q, self.eg_hosttable_prefix, max_rows_per_page, offset)
             response_ds = {
                 'max_row_per_page' : max_rows_per_page,
@@ -12342,8 +12341,7 @@ class VideoCoursePackages(BaseHandler):
                         row['lecture_name'],
                         row['meeting_scheduled_date'],
                         extractLiveClassVideoDurationFromFilePath(row['dropbox_recorded_video_path']),
-                        row['dropbox_video_thumbnail_preview_url'],
-                        row['batch_name']
+                        row['dropbox_video_thumbnail_preview_url']
                     ] for row in db_result_videos
                 ],
             }
