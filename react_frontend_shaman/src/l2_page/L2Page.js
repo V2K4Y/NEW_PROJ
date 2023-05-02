@@ -241,25 +241,25 @@ export default class L2Page extends Component {
         });
     }
 
-    getCardsUIDSFromL2DetailsDS(l2_details_ds) {
-        let l3_cards_ui_ds = [];
-        for (let l3_ds of l2_details_ds["L3"]) {
-            let l5_count = 0, l5_attempted_count = 0;
-            for (let l4_ds of l3_ds["L4"]) {
-                for (let l5_ds of l4_ds["L5"]) {
-                    if (l5_ds[7]) {
-                        l5_attempted_count += 1;
-                    }
-                }
-                l5_count += l4_ds["L5"].length;
-            }
-            l3_cards_ui_ds.push([l3_ds.name, l5_attempted_count, l5_count, l3_ds.id]);
-        }
-        return l3_cards_ui_ds;
-    }
-
     async updateTestseriesProgressCards(l2_id, l2_details_ds) {
-        async function getL4DetailsFromL3Id(l3_id) {
+        function getCardsUIDSFromL2DetailsDS(l2_details_ds) {
+            let l3_cards_ui_ds = [];
+            for (let l3_ds of l2_details_ds["L3"]) {
+                let l5_count = 0, l5_attempted_count = 0;
+                for (let l4_ds of l3_ds["L4"]) {
+                    for (let l5_ds of l4_ds["L5"]) {
+                        if (l5_ds[7]) {
+                            l5_attempted_count += 1;
+                        }
+                    }
+                    l5_count += l4_ds["L5"].length;
+                }
+                l3_cards_ui_ds.push([l3_ds.name, l5_attempted_count, l5_count, l3_ds.id]);
+            }
+            return l3_cards_ui_ds;
+        }
+
+        function getL4DetailsFromL3Id(l3_id) {
             let url = `/api/v1/ecatalog/L4/${l2_id}/${l3_id}`;
             return egAPICall(url, null);
         }
@@ -269,14 +269,23 @@ export default class L2Page extends Component {
             let l3_details_ds = response_ds["result"]["data"];
             l3_ds["L4"] = l3_details_ds;
         }
-        let l3_cards_ui_ds = this.getCardsUIDSFromL2DetailsDS(l2_details_ds);
+        let l3_cards_ui_ds = getCardsUIDSFromL2DetailsDS(l2_details_ds);
         this.setState({
             l3_insight: l3_cards_ui_ds,
             show_loader_l2_page_modal: false
         });
     }
 
-    async updateQuizzesCard(l2_details_ds) {
+    async getL3DetailsFromL2Id(l2_id) {
+        let url = `/api/v1/ecatalog/L3/${l2_id}`;
+        return (await egAPICall(url, null))["result"]["data"];
+    }
+
+    async updateQuizzesCard(l2_id, l2_details_ds = null) {
+        if (l2_details_ds === null) {
+            // "l2_details_ds" is not "null" for cases when control comes here from function "apiCallForQuizAndTests". Otherwise its always "null".
+            l2_details_ds = await this.getL3DetailsFromL2Id(l2_id);
+        }
         let quizzes = [];
         for (let quiz_raw_ds of l2_details_ds['quizes']) {
             quizzes.push(quiz_raw_ds);
@@ -290,13 +299,9 @@ export default class L2Page extends Component {
     }
 
     async apiCallForQuizAndTests(l2_id) {
-        async function getL3DetailsFromL2Id(l2_id) {
-            let url = `/api/v1/ecatalog/L3/${l2_id}`;
-            return egAPICall(url, null);
-        }
-        let l2_details_ds = (await getL3DetailsFromL2Id(l2_id))["result"]["data"];
+        let l2_details_ds = await this.getL3DetailsFromL2Id(l2_id);
         this.updateTestseriesProgressCards(l2_id, l2_details_ds);
-        this.updateQuizzesCard(l2_details_ds);
+        this.updateQuizzesCard(l2_id, l2_details_ds);
     }
 
     async getOfferBannerData(l2_id) {
@@ -524,7 +529,7 @@ export default class L2Page extends Component {
                                     <OfferBanner offer_banner_data={this.state.offer_banner_data} paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} />
                                     {this.state.app_features_data.ft_show_news_and_current_affairs === true ? <DailyNewsAndCurrentAffairs dn_data={this.state.dn_data} concatDailyNewsPageData={(page_no) => { this.concatDailyNewsPageData(page_no) }} ca_list_data={this.state.ca_list_data} concatNewCurrentAffairPageData={(page_no) => { this.concatNewCurrentAffairPageData(page_no) }} /> : null}
                                     <ProgressList l3_insight={this.state.l3_insight} tabSwitch={(idx_tab, l3_id) => { this.tabSwitch(idx_tab, l3_id) }} />
-                                    <Quizzes refreshQuizzesData={() => { this.apiCallForQuizAndTests(this.state.l2_id) }} quiz_insight={this.state.quiz_insight} lang_data={this.state.lang_data} />
+                                    <Quizzes refreshQuizzesData={() => { this.updateQuizzesCard(this.state.l2_id) }} quiz_insight={this.state.quiz_insight} lang_data={this.state.lang_data} />
                                     {this.state.ca_list_data.length ? <CurrentAffairs ca_list_data={this.state.ca_list_data} concatNewCurrentAffairPageData={(page_no) => { this.concatNewCurrentAffairPageData(page_no) }} /> : null}
                                     {this.state.app_features_data.ft_allow_l2_single === true ? <Articles article_url={this.state.article_url} l2_name={this.state.l2_name} /> : null}
                                 </div>
