@@ -587,6 +587,17 @@ class EC_L0(BaseHandler):
             enabled_features = [ feature['meta_key'] for feature in enabled_features_data ]
 
             optional_q, optional_course_count_key, products = "", [], dict()
+            if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
+                    q = '''
+                        SELECT total_books.total_books_count, total_pi.total_pi_count
+                        FROM (SELECT COUNT(1) AS total_books_count FROM eg_book_details WHERE flipkart_pod_status = TRUE) AS total_books,
+                             (SELECT COUNT(1) AS total_pi_count FROM eg_personal_interview_packages WHERE active = TRUE) AS total_pi;
+                        '''
+                    db_result_pi_and_books_count = await connection.fetchrow(q)
+                    if db_result_pi_and_books_count['total_books_count'] > 0:
+                        products['total_books_count'] = db_result_pi_and_books_count['total_books_count']
+                    if db_result_pi_and_books_count['total_pi_count'] > 0:
+                        products['total_pi_count'] = db_result_pi_and_books_count['total_pi_count']
             if 'ft_allow_video_course' in enabled_features:
                 optional_course_count_key.append("COUNT(DISTINCT(VC.ID)) AS total_video_courses")
                 optional_q += "\nLEFT JOIN eg_video_courses AS VC ON VC.l2_id = L2.ID AND VC.origin_wl_id = $1 AND VC.active = TRUE"

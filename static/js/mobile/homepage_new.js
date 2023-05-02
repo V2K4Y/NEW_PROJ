@@ -459,6 +459,16 @@
                                     let title = !$scope.vernacularStaticTextContent || !$scope.vernacularStaticTextContent['analytics_data_text'][7] ? 'E-Books' : $scope.vernacularStaticTextContent['analytics_data_text'][7];
                                     $scope.product_data.push([total_e_book_courses, title]);
                                 }
+                                if ('total_pi_count' in data.products) {
+                                    let total_pi_count = convertToNumberSystem(data.products.total_pi_count, ft_allow_international_currency);
+                                    let title = !$scope.vernacularStaticTextContent || !$scope.vernacularStaticTextContent['analytics_data_text'][8] ? 'Mock Interviews' : $scope.vernacularStaticTextContent['analytics_data_text'][8];
+                                    $scope.product_data.push([total_pi_count, title]);
+                                }
+                                if ('total_books_count' in data.products) {
+                                    let total_books_count = convertToNumberSystem(data.products.total_books_count, ft_allow_international_currency);
+                                    let title = !$scope.vernacularStaticTextContent || !$scope.vernacularStaticTextContent['analytics_data_text'][9] ? 'Books' : $scope.vernacularStaticTextContent['analytics_data_text'][9];
+                                    $scope.product_data.push([total_books_count, title]);
+                                }
                                 $scope.current_product = $scope.product_data[$scope.product_index];
                                 if ($scope.product_data.length > 1) {
                                     setTimeout(() => {
