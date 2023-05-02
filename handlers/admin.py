@@ -17,7 +17,7 @@ import subprocess
 from settings import (broadcastUpdate, externalServices,
                       privilegeClientL1L2L3L4Creation, replaceImage,
                       replaceSupSub, sendMailNotification, createMenuJson, getDateUnitUsingDaysgap, getWhitelabelClientMediaLocation, saveImageFileUsingFileHandle,
-                      seo_transform, getTopicTagIdsWhichMustHasPassage, trackL0L1L2AddUpdateOperation)
+                      seo_transform, getTopicTagIdsWhichMustHasPassage, trackL0L1L2AddUpdateOperation, removeOtherPaymentGateway)
 
 from . import services
 from .base import (BaseHandler, adminauthenticated, privdomainauthenticated,
@@ -2397,6 +2397,11 @@ class ajaxToggleFeature(BaseHandler):
                                     return self.write_api_response("", False, "Paytm pay feature can't be enabled.\nPlease disable T+2 for the client and try again")
                                 if row['meta_key'] == 'ft_allow_international_currency':
                                     return self.write_api_response("", False, "Paytm pay feature can't be enabled.\nInternational currency is enabled for the client")
+                            payment_gateway_list = ['ft_stripe_enabled', 'ft_custom_paypal_json']
+                            await removeOtherPaymentGateway(connection, payment_gateway_list, wc_id)
+                        elif feature_name == 'pg_no_razorpay':
+                            payment_gateway_list = ['ft_stripe_enabled', 'ft_custom_paypal_json']
+                            await removeOtherPaymentGateway(connection, payment_gateway_list, wc_id)
                         elif feature_name == 'ft_allow_live_classes':
                             remove_client_feature_values.append([wc_id, 'ft_paid_zoom_account_live_class'])
                         q = "DELETE FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"

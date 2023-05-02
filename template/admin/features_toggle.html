@@ -236,6 +236,18 @@ function submitForm(obj, new_feature=false, allow_opposite=false) {
         let feature = $(obj).attr('name');
         data = {'wc_id': wc_id, 'feature': feature};
         action = 'update_old_feature';
+        if (feature === 'pg_no_paytm' && $(obj).prop('checked')) {
+            if(!confirm('All other payment gateway except Razorpay will be disabled.')) {
+                $(obj).prop("checked", !$(obj).prop("checked"));
+                return;
+            }
+        }
+        if (feature === 'pg_no_razorpay' && $(obj).prop('checked')) {
+            if(!confirm('All other payment gateway except Paytm will be disabled.')) {
+                $(obj).prop("checked", !$(obj).prop("checked"));
+                return;
+            }
+        }
         if (new_feature) {
             if (feature === 'ft_allow_live_classes' || feature === 'ft_allow_video_course' || feature === 'ft_allow_international_currency') {
                 data.feature_value = `${obj.value}`;
