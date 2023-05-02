@@ -709,15 +709,7 @@ class Clients(GlobalUser_BaseHandler):
             
             # This variable is for base price modal
             ask_percentage_for_base_price = json_data['ask_percentage_for_base_price']/100 if json_data.get('ask_percentage_for_base_price') else 1
-            async with self.settings['pool'].acquire() as connection:
-                q = '''
-                    SELECT meta_value
-                    FROM eg_whitelabel_client_features
-                    WHERE meta_key = $1 AND client_id = $2;
-                    '''
-                currency_id = await connection.fetchval(q, 'ft_allow_international_currency', origin_wl_id)
-                if currency_id:
-                    ask_percentage_for_base_price /= (await getCurrencyDetailsByCurrencyId(connection, currency_id))['exchange_rate']
+
             '''
             We are supporting 2 types of model
                 1. Base Price

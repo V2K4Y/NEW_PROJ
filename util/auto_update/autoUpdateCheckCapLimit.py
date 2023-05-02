@@ -44,7 +44,7 @@ async def main():
                     update_revenue_sharing = True
 
             else: 
-                q_select_column = "SUM(amount)::FLOAT" if cap_value['cap_limit_type'] == 'transaction_amount' else "COUNT(1) OVER()"
+                q_select_column = "SUM(amount)" if cap_value['cap_limit_type'] == 'transaction_amount' else "COUNT(1) OVER()"
                 # get total transaction of the client 
                 q = 'SELECT %s FROM eg_%s_payment_transactions;' % (q_select_column, client['client_id'])
                 total_transactions = await connection.fetchval(q)
