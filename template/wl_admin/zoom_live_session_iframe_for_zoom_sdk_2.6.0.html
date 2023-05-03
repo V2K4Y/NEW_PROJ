@@ -32,17 +32,16 @@
         <script src="https://source.zoom.us/2.6.0/lib/vendor/redux.min.js"></script>
         <script src="https://source.zoom.us/2.6.0/lib/vendor/redux-thunk.min.js"></script>
         <script src="https://source.zoom.us/2.6.0/lib/vendor/lodash.min.js"></script>
-
         <!--
             Import ZoomMtg
             Adding zoom meeting script locally to handle the issue of screen recording
-            Hardcoded "/static/js/l_admin/1501_js_media.min.js" in "zoom-meeting-2.6.0.min.js" for screen recording
-            When updating the script we also need to check "static\js\l_admin\1501_js_media.min.js".
+            Hardcoded "/static/js/l_admin/1501_js_media_min_for_zoom_sdk_2.6.0.js" in "zoom-meeting-2.6.0.min.js" for screen recording
+            When updating the script we also need to check "static\js\wl_admin\1501_js_media_min_for_zoom_sdk_2.6.0.js".
             Please check for "Make Host" or "apac.wc_make_host" while updating to remove "Make Host" button (Line no. 5834 & 31366).
         -->
         <script src="{{ static_url('js/wl_admin/zoom-meeting-2.6.0.min.js') }}"></script>
     </body>
 
     <script src="{{ static_url('node_modules/coreui/dist/vendors/jquery/js/jquery.min.js') }}"></script>
-    <script src="{{ static_url('js/wl_admin/zoom_live_session_iframe.js') }}"></script>
+    <script src="{{ static_url('js/wl_admin/zoom_live_session_iframe_for_zoom_sdk_2.6.0.js') }}"></script>
 </html>
