@@ -53,6 +53,7 @@ export default class L2Page extends Component {
             show_loader_test_app_modal: false,
             show_loader_login: false
         }
+        this.l3_insight_l2_id = null;
         this.last_active_tab = 0;
         this.eg_coi_cookie_name = "eg_coi";
         this.user_email = null;
@@ -78,7 +79,7 @@ export default class L2Page extends Component {
         this.ref_login_modal = createRef();
     }
 
-    updateTestTabIframeUrl(l3_id = null) {
+    updateTestTabIframeUrl(l3_id = null, tabSwitchPostReady) {
         let url = `${BASE_URL}/tests/${this.state.l2_id}/id`;
         let q_args = { 'pextn': 1 };
         if (l3_id !== null) {
@@ -91,44 +92,85 @@ export default class L2Page extends Component {
             2. When "l3_id" is null and "iframe_url_test_tab" is already set. This case implies that we are going to tests tab from bottom navigation
                and hence the previous state can be opened directly
         */
-        if (url === this.state.iframe_url_test_tab) return;
-        if (l3_id === null && this.state.iframe_url_test_tab !== null) return;
+        if (url === this.state.iframe_url_test_tab) { 
+            tabSwitchPostReady();
+            return;
+        }
+        if (l3_id === null && this.state.iframe_url_test_tab !== null) {
+            tabSwitchPostReady();
+            return;
+        }
         // Control here implies that above 2 condtions are not true
         this.setState({
-            iframe_url_test_tab: url,
-            show_loader_l2_page_modal: true
+            iframe_url_test_tab: url
         });
     }
 
-    updateVideoCourseDataInState = async () => {
-        // Get data of video courses
+    updateVideoCourseDataInState = (callback, ignore_cache = true) => {
+        /*
+        1. We have called the argument "callback" instead of "tabSwitchPostReady" unlike some other functions like "updateTestTabIframeUrl" or "apiCallForQuizAndTests",
+           because other components also pass callback to this function, and is not exclusively being used just for tab switching cases.
+
+        2. The default value of "ignore_cache" is kept as "true" because in all cases except tab swithcing, the idea would be to get the updated data.
+        */
+        if (!ignore_cache) {
+            if (this.state.app_features_data.video_course_ids && this.state.video_course_api_response.video_course_details && this.state.app_features_data.video_course_ids[0] === this.state.video_course_api_response.video_course_details[0]) {
+                callback();
+                return;
+            }
+        }
+
         let url = `/api/v2/cart/exam_package/0?vdco_id=${this.state.app_features_data.video_course_ids[0]}`;
-        let resp = await egAPICall(url, null, null);
-        this.setState({
-            video_course_api_response: resp.result.data
-        });
+        egAPICall(url, (eg_this, resp) => {
+            if (resp.status) {
+                eg_this.setState({
+                    video_course_api_response: resp.result.data
+                }, () => {
+                    if (callback !== null) { callback(); }
+                });
+            }
+        }, this);
     }
 
-    async tabSwitch(idx_tab, l3_id = null) {
-        // Deactivcate last active tab in L2 Page
+    tabSwitch(idx_tab, l3_id = null) {
+        // Define a common callback function that should be called after tab switching is over.
+        const tabSwitchPostReady = () => {
+            this.setState({ show_loader_l2_page_modal: false });
+        };
+        // Start the loader
+        this.setState({ show_loader_l2_page_modal: true });
+        // Hide last active tab in L2 Page
         this.ref_bottom_navigation_tabs[this.last_active_tab].current.style.display = "none";
-        // Activate passed tab index in L2 Page
+        // Show the current passed tab index in L2 Page
         this.ref_bottom_navigation_tabs[idx_tab].current.style.display = "block";
         // Update bottom navigation UI
         this.ref_bottom_navigation.current.tabSwitch(idx_tab);
-        // Update last index
         this.last_active_tab = idx_tab;
-        if (idx_tab === 1) {
-            this.updateTestTabIframeUrl(l3_id);
+        // Update the UI inside the displayed tab
+        if (idx_tab === 0) {
+            // This tab has no caching architecture defined in it, unlike Tab 1 & 2. Also, as this tab calls 2 function,
+            // its not clear in which function we should implement caching. Hence we write the caching logic here itself.
+            if (this.state.l2_id === this.l3_insight_l2_id) {
+                tabSwitchPostReady();
+                return;
+            }
+            // API call to update tests and quiz data. You will notice that we have associated the function "tabSwitchPostReady" with
+            // this function instead of "getOfferBannerData", because this API will take much longer time than the other.
+            this.apiCallForQuizAndTests(this.state.l2_id, () => {
+                this.l3_insight_l2_id = this.state.l2_id;
+                tabSwitchPostReady();
+            });
+            // API call offer banner data
+            this.getOfferBannerData(this.state.l2_id);
+        } else if (idx_tab === 1) {
+            this.updateTestTabIframeUrl(l3_id, tabSwitchPostReady);
         } else if (idx_tab === 2) {
             if (this.state.app_features_data.video_course_ids.length === 1) {
                 // Show loader
-                this.setState({ show_loader_l2_page_modal: true });
-                await this.updateVideoCourseDataInState();
-                this.setState({ show_loader_l2_page_modal: false });
+                this.updateVideoCourseDataInState(tabSwitchPostReady, false);
             } else {
                 // Open course screen if video course ids are more than 1
-                this.ref_video_courses_screen.current.load(this.state.l2_id, this.state.app_features_data.video_course_ids);
+                this.ref_video_courses_screen.current.load(this.state.l2_id, this.state.app_features_data.video_course_ids, tabSwitchPostReady);
             }
         }
     }
@@ -241,7 +283,7 @@ export default class L2Page extends Component {
         });
     }
 
-    async updateTestseriesProgressCards(l2_id, l2_details_ds) {
+    async updateTestseriesProgressCards(l2_id, l2_details_ds, tabSwitchPostReady) {
         function getCardsUIDSFromL2DetailsDS(l2_details_ds) {
             let l3_cards_ui_ds = [];
             for (let l3_ds of l2_details_ds["L3"]) {
@@ -272,7 +314,8 @@ export default class L2Page extends Component {
         let l3_cards_ui_ds = getCardsUIDSFromL2DetailsDS(l2_details_ds);
         this.setState({
             l3_insight: l3_cards_ui_ds,
-            show_loader_l2_page_modal: false
+        }, () => {
+            tabSwitchPostReady();
         });
     }
 
@@ -298,9 +341,9 @@ export default class L2Page extends Component {
         this.setState({ quiz_insight: quiz_data_ds });
     }
 
-    async apiCallForQuizAndTests(l2_id) {
+    async apiCallForQuizAndTests(l2_id, tabSwitchPostReady) {
         let l2_details_ds = await this.getL3DetailsFromL2Id(l2_id);
-        this.updateTestseriesProgressCards(l2_id, l2_details_ds);
+        this.updateTestseriesProgressCards(l2_id, l2_details_ds, tabSwitchPostReady);
         this.updateQuizzesCard(l2_id, l2_details_ds);
     }
 
@@ -369,7 +412,7 @@ export default class L2Page extends Component {
     }
 
     // Responsible for hiding or showing feature when admin disables or enables feature for wl-client
-    async getAppFeatureStatus(l2_id) {
+    async getAppFeatureStatus(l2_id, callback = null) {
         let opt_req_parameters = {
             data: {
                 'l2_id': l2_id
@@ -378,7 +421,11 @@ export default class L2Page extends Component {
         let url = '/api/v1/android/app_feature_status';
         let resp = await egAPICall(url, null, null, opt_req_parameters);
         if (resp.status) {
-            this.setState({ app_features_data: resp.result.data });
+            this.setState({ 
+                app_features_data: resp.result.data
+            }, () => {
+                if (callback !== null) { callback(); }
+            });
             if (resp.result.data.ft_allow_l2_single === true) {
                 // API call for Articles
                 this.getArticlesData(this.state.l2_id);
@@ -441,21 +488,20 @@ export default class L2Page extends Component {
                 // Set the cookie with the passed data so that in subsequent opening state can be maintained and encoding l2_id and l2_name.
                 setCookie(this.eg_coi_cookie_name, btoa(JSON.stringify([l2_id, l2_name])));
                 this.setState({ is_eg_coi_set: true }, () => {
-                    // Enabling loader
+                    // State reset
+                    this.setState({ iframe_url_test_tab: null, video_course_api_response: {} })
+                    
+                    // API call of knowing App feature status which will update the features(articles, current affairs, daily news, video courses) UI(show and hide) according to availablity.
                     this.setState({ show_loader_l2_page_modal: true });
-
-                    // Switch the tab to 0th position as user can be on other tab as well, and reset the state of second tab
-                    this.tabSwitch(0);
-                    this.setState({ iframe_url_test_tab: null });
-
-                    // API call of knowing App feature status which will update the features(articles, current affairs, daily news) UI(show and hide) according to availablity.
-                    this.getAppFeatureStatus(this.state.l2_id);
-
-                    // API call Tests and Quizzes
-                    this.apiCallForQuizAndTests(this.state.l2_id);
-
-                    // API call offer banner data
-                    this.getOfferBannerData(this.state.l2_id);
+                    this.getAppFeatureStatus(this.state.l2_id, () => {
+                        this.setState({ show_loader_l2_page_modal: false });
+                        if (this.state.app_features_data.tests_available) {
+                            // If tests available, switch the tab to 0th position, otherwise switch it to 2nd position
+                            this.tabSwitch(0);
+                        } else if (this.state.app_features_data.video_course_ids.length > 0) {
+                            this.tabSwitch(2);
+                        }
+                    });
 
                     /*
                     Add the event listener to iframe when modal is being opened for the first time.
@@ -525,7 +571,7 @@ export default class L2Page extends Component {
                             {this.state.show_loader_l2_page_modal ? <Loader /> : null}
                             <Header l2_name={this.state.l2_name} l2_id={this.state.l2_id} toggleL2Modal={(l2_id, l2_name, preserve_state = true) => { this.toggleModal(l2_id, l2_name, preserve_state) }} toggleLoginModal={() => { this.toggleLoginModal() }} />
                             <Modal.Body style={custom_modal_styles.modal_body}>
-                                <div ref={this.ref_bottom_navigation_tabs[0]} className={styles.l2_padding}>
+                                <div ref={this.ref_bottom_navigation_tabs[0]} className={styles.l2_padding} style={{ display: 'none' }}>
                                     <OfferBanner offer_banner_data={this.state.offer_banner_data} paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} />
                                     {this.state.app_features_data.ft_show_news_and_current_affairs === true ? <DailyNewsAndCurrentAffairs dn_data={this.state.dn_data} concatDailyNewsPageData={(page_no) => { this.concatDailyNewsPageData(page_no) }} ca_list_data={this.state.ca_list_data} concatNewCurrentAffairPageData={(page_no) => { this.concatNewCurrentAffairPageData(page_no) }} /> : null}
                                     <ProgressList l3_insight={this.state.l3_insight} tabSwitch={(idx_tab, l3_id) => { this.tabSwitch(idx_tab, l3_id) }} />
@@ -550,7 +596,7 @@ export default class L2Page extends Component {
                                     }
                                 </div>
                             </Modal.Body>
-                            <BottomNavigation tabSwitchL2Page={(idx_tab) => { this.tabSwitch(idx_tab) }} ref={this.ref_bottom_navigation} is_videos_available={this.state.app_features_data.video_course_ids && this.state.app_features_data.video_course_ids.length > 0 }/>
+                            <BottomNavigation tabSwitchL2Page={(idx_tab) => { this.tabSwitch(idx_tab) }} ref={this.ref_bottom_navigation} app_features_data={this.state.app_features_data} />
                         </Modal>
                         <Modal ref={this.ref_test_app_modal} show={this.state.show_modal_test_app} fullscreen={true}>
                             {this.state.show_loader_test_app_modal ? <Loader /> : null}

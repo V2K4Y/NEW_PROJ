@@ -13,17 +13,19 @@ export class BottomNavigation extends Component {
             createRef(),
             createRef(),
             createRef()
-        ]
-        this.last_active_tab = 0;
+        ];
+        this.last_active_tab = null;
         this.style_bottom_tab= {
             active_tab: { color: 'rgb(167, 18, 18)' },
             inactive_tab: { color: 'rgb(134, 134, 134)' }
-        }
+        };
     }
 
     tabSwitch(idx_tab) {
         // Deactivcate last active tab
-        this.navigation_tabs[this.last_active_tab].current.style.color = this.style_bottom_tab.inactive_tab.color;
+        if (this.last_active_tab !== null && this.navigation_tabs[this.last_active_tab].current !== null) {
+            this.navigation_tabs[this.last_active_tab].current.style.color = this.style_bottom_tab.inactive_tab.color;
+        }
         // Activate passed tab index
         this.navigation_tabs[idx_tab].current.style.color = this.style_bottom_tab.active_tab.color;
         // Update last index
@@ -36,20 +38,25 @@ export class BottomNavigation extends Component {
                 <div className="col-12">
                     <div className={styles.bottom_nav} fixed="bottom">
                         <div className="row justify-content-center">
-                            <div className="col-4 text-center" ref={this.navigation_tabs[0]} style={this.style_bottom_tab.active_tab}>
-                                <div onClick={() => this.props.tabSwitchL2Page(0)}>
-                                    <AiOutlineHome className={styles.icons}></AiOutlineHome>
-                                    <div className={styles.icons_name}> Home </div>
-                                </div>
-                            </div>
-                            <div className="col-4 text-center" ref={this.navigation_tabs[1]} style={this.style_bottom_tab.inactive_tab}>
-                                <div onClick={() => this.props.tabSwitchL2Page(1)}>
-                                    <RiFileEditLine className={styles.icons} ></RiFileEditLine>
-                                    <div className={styles.icons_name} > Tests </div>
-                                </div>
-                            </div>
-                            {this.props.is_videos_available
-                                ? <div className="col-4 text-center" ref={this.navigation_tabs[2]} style={this.style_bottom_tab.inactive_tab}>
+                            {this.props.app_features_data.tests_available
+                                ? <>
+                                    <div className="col-4 text-center" ref={this.navigation_tabs[0]} style={this.style_bottom_tab.active_tab}>
+                                        <div onClick={() => this.props.tabSwitchL2Page(0)}>
+                                            <AiOutlineHome className={styles.icons}></AiOutlineHome>
+                                            <div className={styles.icons_name}>Home</div>
+                                        </div>
+                                    </div>
+                                    <div className="col-4 text-center" ref={this.navigation_tabs[1]} style={this.style_bottom_tab.inactive_tab}>
+                                        <div onClick={() => this.props.tabSwitchL2Page(1)}>
+                                            <RiFileEditLine className={styles.icons} ></RiFileEditLine>
+                                            <div className={styles.icons_name} >Tests</div>
+                                        </div>
+                                    </div>
+                                </>
+                                : null
+                            }
+                            {this.props.app_features_data.video_course_ids && this.props.app_features_data.video_course_ids.length > 0
+                                ? <div className="col-4 text-center" ref={this.navigation_tabs[2]} style={this.props.app_features_data.tests_available ? this.style_bottom_tab.inactive_tab : this.style_bottom_tab.active_tab} >
                                     <div onClick={() => this.props.tabSwitchL2Page(2)}>
                                         <MdOutlineOndemandVideo className={styles.icons}></MdOutlineOndemandVideo>
                                         <div className={styles.icons_name}>Videos</div>
