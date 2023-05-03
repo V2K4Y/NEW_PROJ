@@ -1218,10 +1218,18 @@ span.select2-container.select2-container--default.select2-container--open {
 
 .tsTop-image {
     position: absolute;
-    top: -22px;
-    left: 45%;
+    top: -35px;
+    left: 36%;
     border-radius: 50%;
     background: #fff;
+    height: 130px;
+    width: 130px;
+    text-align: center;
+}
+.tsTop-image img{
+    margin-top: 12px !important;
+    height: 45px !important;
+    padding: 8px 23px 12px 23px !important;
 }
 
 .ques_rateM .modal-header img {

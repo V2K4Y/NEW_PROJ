@@ -90,7 +90,7 @@ position: relative;left: 149%;" class="img-responsive" alt="notification"></a>
     
 </div>
 <p ng-if="test_status != 0 && display_time && (test_data.sec_timing && !test_mode)" class="NwQs_marking_time"><span ng-bind="vernacularStaticTextContent['feature_text'][1]"></span><span ng-bind="display_time"></span></p>
-<div class="NwQs_langS" style="float: right; position: relative; top: 10px;" ng-show="test_status != 0">
+<div class="NwQs_langS" style="float: right; position: relative; top: 10px; margin-right:12px;" ng-show="test_status != 0">
 <a class="NwQs_marking toogleScrBtn calculator-icon" ng-show="custom_features.show_calculator" ng-bind="vernacularStaticTextContent['feature_text'][2]"></a>
 <a ng-click="toggleFullScreen(document.documentElement)" style="margin: 0; padding-left: 0; padding-right: 0;" class="NwQs_marking toogleScrBtn"><span ng-if="!isFullScreen()" style="font-size: 16px;color: #212121;font-weight: 500;" ng-bind="vernacularStaticTextContent['feature_text'][3]"></span><span ng-if="isFullScreen()" ng-bind="vernacularStaticTextContent['feature_text'][4]"></span></a>
 </div>
@@ -126,7 +126,7 @@ position: relative;left: 149%;" class="img-responsive" alt="notification"></a>
     </ul>
 <div class="NwQs_report_submit">
 <div class="question_NextBtn">
-<button class="instruction_btn" ng-click="showH ideInstruction()" ng-bind="vernacularStaticTextContent['feature_text'][6]"></button>
+<button class="instruction_btn" ng-click="showHideInstruction()" ng-bind="vernacularStaticTextContent['feature_text'][6]"></button>
 </div>
 <button type="button" ng-click="checkOnSubmitTestConf(2)" ng-disabled="s==1" ng-bind="s==0 ? 'Submit Test' : 'SUBMITTED!!'"></button>
 </div>
@@ -189,7 +189,7 @@ position: relative;left: 149%;" class="img-responsive" alt="notification"></a>
 <p class="ques_heading_text" ng-bind-html="toTrustedHTML(nbspToSpace(show_single_question['que'][viewLangInt]['q_string']))"></p>
 <ul class="quest_ans_click" ng-if="show_single_question.qtmpl == 1 || show_single_question.qtmpl == 3">
 <li style="margin-right: 3%; margin-top: 3%;" id="ch_{{!count+$index}}" ng-click="selectOption($event)" ng-repeat="ans in show_single_question['que'][viewLangInt]['q_option'] track by $index">
-  <label style="padding-top: 10px; padding-bottom: 9px;" id="{{!show_single_question['qid']}}">
+  <label style="padding-top: 0px; padding-bottom: 20px;" id="{{!show_single_question['qid']}}">
     <input type="radio"
      style="position: relative;top: 29px; left: -6px;"
     name="rdoAnswers" value="ch_{{!count+$index}}" ng-checked="get_answer(show_questions.sec_id, show_single_question['qid'], count+$index)" id="ans_{{!show_single_question['qid']+$index}}" />
@@ -407,17 +407,17 @@ position: relative;left: 149%;" class="img-responsive" alt="notification"></a>
 </div>
 <div class="NwQs_stickyDiv" id="NwQs_footer" ng-show="!insideInstruction" style="left: 300px; width: 100% !important;">
 <div class="row bottom_row">
-<div class="stickyDiv_left" style="position: relative; left: 3.5%;">
+<div class="stickyDiv_left" style="position: relative; ">
 <button type="button" style="width: 286px; font-size: 20px;font-weight: 500;" class="btn markButtons" ng-click="solve_q_later(show_questions.sec_id, q_no_count - 1, show_single_question['qid'], show_single_question['q_option'].length)">Mark for Review and Next</button>
 <button type="button" style="width: 190px; font-size: 20px;font-weight: 500; border: 1px solid #9E9E9E;color: #9E9E9E;" class="btn markButtons" ng-click="clear_response(show_single_question.qtmpl)" ng-bind="vernacularStaticTextContent['change_inst_page'][1]"></button>
 </div>
 <div class="stickyDiv_right" style="padding-right: 3%;">
-<button type="button" style="font-family: inter; font-size: 20px;font-weight: 500; left: 0;" class="btn NwQs_ResponseBtn save_next_ques" ng-click="save_next(show_questions.sec_id, q_no_count - 1, show_single_question['qid'], show_single_question['q_option'].length)">Save and Next</button>
+<button id="savennxt" type="button" style="font-family: inter; font-size: 20px;font-weight: 500; left: 0;" class="btn NwQs_ResponseBtn save_next_ques" ng-click="save_next(show_questions.sec_id, q_no_count - 1, show_single_question['qid'], show_single_question['q_option'].length)">Save and Next</button>
 </div>
 </div>
 </div>
 <div class="NwQs_stickyDiv" style="left: 300px;" ng-show="insideInstruction">
-<div class="row">
+<div class="row" style="padding: 10px;">
 <div class="stickyDiv_left">
 <button type="button" class="btn btn_first NwQs_ResponseBtn" ng-click="changeInstructionPage(1)" ng-disabled="!(instructionPage == 2)" ng-bind="vernacularStaticTextContent['change_inst_page'][3]"></button>
 <button type="button" class="btn NwQs_ResponseBtn" ng-click="changeInstructionPage(2)" ng-disabled="!(instructionPage == 1)" ng-bind="vernacularStaticTextContent['change_inst_page'][4]"></button>

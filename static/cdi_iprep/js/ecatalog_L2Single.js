@@ -1102,6 +1102,10 @@
 			}
 		}
 
+		$scope.historyFallback = function (){
+			window.history.back()
+		}
+
 		function getArticleDataMappingWithId() {
 			let mapping_data = {};
 			angular.forEach($scope.about_exam_data, function (data, idx) {

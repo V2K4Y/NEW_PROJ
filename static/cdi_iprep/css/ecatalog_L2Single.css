@@ -2251,3 +2251,7 @@ height: 20px;
 .history_fallback{
   cursor: pointer;
 }
+.history_fallback img:hover{
+  background-color: #fafafa;
+  box-shadow: 0 0 2px 2px #00000010;
+}
