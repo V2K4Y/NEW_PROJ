@@ -14,7 +14,7 @@ PG_CONFIG = {
 }
 PG_CONFIG['dsn'] = "postgres://%s:%s@%s:%s/%s" % (PG_CONFIG['user'], PG_CONFIG['pass'], PG_CONFIG['host'], PG_CONFIG['port'], PG_CONFIG['database'])
 
-AUTH_COLUMNS_LIST = [['teyawaj197@fxseller.com', 'EfAnB8UQziE9PD_8YqmKQ', 'Z4scM84RyjCZhIA03p3EN5qogWJoPOw4'], ['hodove9480@bushdown.com', 'M4MK1Z1qSKex8HmwxSYTjQ', 'X3Vu90SdOaORb09rPzkhLLBxsle2J2S9']]
+AUTH_COLUMNS_LIST = []
 
 async def main():
     pool = await asyncpg.create_pool(PG_CONFIG['dsn'], min_size=1, max_size=1)
