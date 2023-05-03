@@ -183,12 +183,14 @@
 			document.getElementById('mySidenav').style.width = '0px';
 			document.getElementById('main').style.cssText = "position: relative; left: 18px; width: 100%; top: -47px";
 			document.getElementById('NwQs_footer').style.cssText = "left: 0px; width: 100%"; 
+			document.getElementById('savennxt').style.cssText = "left: 86% !important; font-family: inter; font-size: 20px; font-weight: 500;"
 			$scope.CloseNav = false;
 		}
 
 		$scope.openSideNavBar = function(){
 			document.getElementById('mySidenav').style.width = '300px';
 			$scope.CloseNav = true;
+			document.getElementById('savennxt').style.cssText = "left: 64% !important; font-family: inter; font-size: 20px; font-weight: 500;"
 			document.getElementById('main').style.cssText = "position: relative; left: 300px;";
 			document.getElementById('NwQs_footer').style.cssText = "left: 300px; width: 100%"; 
 
@@ -1436,6 +1438,10 @@
 				languageCode = "1"
 			}
 			return languageCode
+		}
+
+		$scope.historyFallback = function (){
+			window.history.back()
 		}
 		
 		$scope.moengageEvent = function(event_name) {
