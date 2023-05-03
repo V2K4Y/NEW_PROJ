@@ -6424,6 +6424,12 @@ async def appleInAppPrePayment(self, txnid, final_price):
 
     # Check if an apple product exist for the given price point
     async with self.settings['pool'].acquire() as connection:
+        # Currently we don't allow international currency payment in iOS. Hence we return with error for such cases.
+        q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_international_currency';"
+        ft_allow_international_currency = await connection.fetchval(q, self.eg_hosttable_prefix)
+        if ft_allow_international_currency is not None and ft_allow_international_currency != '1':
+            return None, 'International currency support is coming soon. Meanwhile please purchase through coupons.'
+
         q = "SELECT product_iap_reporting_id FROM eg_apple_inapp_purchase_products WHERE origin_wl_id = $1 AND price = $2;"
         product_iap_reporting_id = await connection.fetchval(q, self.eg_hosttable_prefix, final_price)
 
