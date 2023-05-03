@@ -116,10 +116,11 @@ export default class VideosListScreenBase extends Component {
         }
     }
 
-    refreshVideoListScreen = async () => {
+    refreshVideoListScreen = () => {
         this.setState({ show_loader_video_list_screen_modal: true });
-        await this.props.refreshParentResponseState();
-        this.setState({ show_loader_video_list_screen_modal: false });
+        this.props.refreshParentResponseState(() => {
+            this.setState({ show_loader_video_list_screen_modal: false });
+        });
     }
 
     videoThumbnailLoad(video_id) {
