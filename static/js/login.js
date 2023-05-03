@@ -17,7 +17,6 @@
             $scope.getCurencySymbol();
         });
         $scope.load = function () {
-            getBackgroundImage();
             $scope.loadder();
             if (window.location.href.includes('email')) {
                 $scope.autofill = window.location.href.split('&')[1].replace('email=', '');
@@ -31,7 +30,7 @@
             }
         }
         $scope.remove_login_portion_for_client = ['assess.c2hire.com'].includes(window.location.host);
-        $scope.login_signup_image_style = {}
+        $scope.login_signup_image_style = {"width": "100%"}
         $scope.host_name = window.location.host;
         $scope.hide_text = ["app.onlinepcmb.com", "testseries.iitianschoice.com", "testseries.gameacademy.in"].includes($scope.host_name);
         $scope.custom_vernacular_text = "testseries.ugcnetcoaching.in" === $scope.hostName;
@@ -51,6 +50,7 @@
                 $interval.cancel($scope.interval_count);
             }
             delete_cookie('gram_hatt_special_user');
+            getBackgroundImage();
         }
         
         if ($scope.remove_login_portion_for_client) {
