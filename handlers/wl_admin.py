@@ -10348,18 +10348,39 @@ class LiveClasses(BaseHandler):
 
     @userAccessByRole
     async def post(self):
+        async with self.settings['pool'].acquire() as connection:
+            q = '''
+                SELECT EAVD.ID FROM eg_android_force_update_version_detail AS EAVD
+                INNER JOIN  eg_android_app_packages AS EAP ON EAP.force_update_version_id = EAVD.ID
+                INNER JOIN eg_whitelabel_clients AS EWC ON EWC.ID = EAP.origin_wl_id 
+                WHERE EWC.ID = $1 AND EAVD.date_created >= (
+                    SELECT date_created FROM eg_general_configurations_data 
+                    WHERE meta_key = 'zoom_sdk_web_update_timestamp');
+                '''
+            db_val_zoom_force_update = await connection.fetchval(q, self.eg_hosttable_prefix)
         def getSignature(api_key, api_secret, meeting_id, role):
-            ts = int(round(time.time() * 1000)) - 30000
-            msg = api_key + str(meeting_id) + str(ts) + str(role)
-            message = base64.b64encode(bytes(msg, 'utf-8'))
-            secret = bytes(api_secret, 'utf-8')
-            hash = hmac.new(secret, message, hashlib.sha256)
-            hash =  base64.b64encode(hash.digest())
-            hash = hash.decode("utf-8")
-            tmpString = "%s.%s.%s.%s.%s" % (api_key, str(meeting_id), str(ts), str(role), hash)
-            signature = base64.b64encode(bytes(tmpString, "utf-8"))
-            signature = signature.decode("utf-8")
-            return signature.rstrip("=")
+            if db_val_zoom_force_update is not None:
+                payload = {
+                    'sdkKey': api_key,
+                    'appKey': api_key,
+                    'mn': meeting_id,
+                    'role': role,
+                    "iat": round(datetime.utcnow().timestamp()),
+                    "exp": round(datetime.utcnow().timestamp()) + 24*60*60
+                }
+                return jwt.encode(payload, api_secret, algorithm='HS256').decode(encoding="utf-8")
+            else:
+                ts = int(round(time.time() * 1000)) - 30000
+                msg = api_key + str(meeting_id) + str(ts) + str(role)
+                message = base64.b64encode(bytes(msg, 'utf-8'))
+                secret = bytes(api_secret, 'utf-8')
+                hash = hmac.new(secret, message, hashlib.sha256)
+                hash =  base64.b64encode(hash.digest())
+                hash = hash.decode("utf-8")
+                tmpString = "%s.%s.%s.%s.%s" % (api_key, str(meeting_id), str(ts), str(role), hash)
+                signature = base64.b64encode(bytes(tmpString, "utf-8"))
+                signature = signature.decode("utf-8")
+                return signature.rstrip("=")
 
         def getJWTToken(api_key, api_secret):
             payload = {
@@ -10399,7 +10420,9 @@ class LiveClasses(BaseHandler):
                     'zoom_account_email': String,
                     'zoom_account_password': String,
                     'zoom_jwt_api_key': String,
-                    'zoom_jwt_api_secret': String
+                    'zoom_jwt_api_secret': String,
+                    'zoom_sdk_client_id': String,
+                    'zoom_sdk_client_secret': String
                  }
               When "status" is false, then "meeting_details" becomes "None", and an accurate meesage is present in "error_msg" describing the issue.
               And when "status" is true, then "error_msg" is None.
@@ -10427,7 +10450,7 @@ class LiveClasses(BaseHandler):
                     recording_enabled_at_website_level = await connection.fetchval(q, self.eg_hosttable_prefix)
                     q = '''
                         SELECT SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.zoom_meeting_host_email, SLC.zoom_meeting_start_url, SLC.lecture_name, SLC.user_group_id, SLC.recording_enabled, SLC.recording_type::INTEGER,
-                               ZAP.account_email AS zoom_account_email, ZAP.account_password AS zoom_account_password, ZAP.zoom_jwt_api_key, ZAP.zoom_jwt_api_secret
+                            ZAP.account_email AS zoom_account_email, ZAP.account_password AS zoom_account_password, ZAP.zoom_jwt_api_key, ZAP.zoom_jwt_api_secret, ZAP.zoom_sdk_client_id, ZAP.zoom_sdk_client_secret
                         FROM eg_zoom_scheduled_live_classes AS SLC
                         INNER JOIN eg_zoom_accounts_pool AS ZAP ON ZAP.ID = SLC.zoom_account_id
                         INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
@@ -10455,8 +10478,10 @@ class LiveClasses(BaseHandler):
                             'lecture_name': db_result_zoom_assigned_schedule_details['lecture_name'],
                             'zoom_account_email': db_result_zoom_assigned_schedule_details['zoom_account_email'],
                             'zoom_account_password': db_result_zoom_assigned_schedule_details['zoom_account_password'],
-                            'zoom_jwt_api_key': db_result_zoom_assigned_schedule_details['zoom_jwt_api_key'],
-                            'zoom_jwt_api_secret': db_result_zoom_assigned_schedule_details['zoom_jwt_api_secret']
+                            'zoom_jwt_api_key': db_result_zoom_account['zoom_jwt_api_key'],
+                            'zoom_jwt_api_secret': db_result_zoom_account['zoom_jwt_api_secret'],
+                            'zoom_sdk_client_id': db_result_zoom_assigned_schedule_details['zoom_sdk_client_id'],
+                            'zoom_sdk_client_secret': db_result_zoom_assigned_schedule_details['zoom_sdk_client_secret']
                         }
                         return True, None, meeting_details
 
@@ -10549,7 +10574,7 @@ class LiveClasses(BaseHandler):
                     if paid_zoom_account_participants is None:
                         # Control here implies that client is not configured to use paid account. Hence we pick one from the free accounts pool.
                         q = '''
-                            SELECT ID AS zoom_account_id, account_email AS zoom_account_email, account_password AS zoom_account_password, zoom_jwt_api_key, zoom_jwt_api_secret
+                            SELECT ID AS zoom_account_id, account_email AS zoom_account_email, account_password AS zoom_account_password, zoom_jwt_api_key, zoom_jwt_api_secret, zoom_sdk_client_id , zoom_sdk_client_secret
                             FROM eg_zoom_accounts_pool
                             WHERE is_meeting_active IS NOT TRUE AND is_account_paid IS NOT TRUE
                             ORDER BY available_zoom_cloud_space_in_mb DESC
@@ -10559,7 +10584,7 @@ class LiveClasses(BaseHandler):
                     else:
                         # Control here implies that client is configured to use paid account with a specific max participant size.
                         q = '''
-                            SELECT ID AS zoom_account_id, account_email AS zoom_account_email, account_password AS zoom_account_password, zoom_jwt_api_key, zoom_jwt_api_secret
+                            SELECT ID AS zoom_account_id, account_email AS zoom_account_email, account_password AS zoom_account_password, zoom_jwt_api_key, zoom_jwt_api_secret, zoom_sdk_client_id , zoom_sdk_client_secret
                             FROM eg_zoom_accounts_pool
                             WHERE is_meeting_active IS NOT TRUE AND is_account_paid IS TRUE AND max_participants = $1
                             ORDER BY available_zoom_cloud_space_in_mb DESC
@@ -10611,7 +10636,9 @@ class LiveClasses(BaseHandler):
                 'zoom_account_email': db_result_zoom_account['zoom_account_email'],
                 'zoom_account_password': db_result_zoom_account['zoom_account_password'],
                 'zoom_jwt_api_key': db_result_zoom_account['zoom_jwt_api_key'],
-                'zoom_jwt_api_secret': db_result_zoom_account['zoom_jwt_api_secret']
+                'zoom_jwt_api_secret': db_result_zoom_account['zoom_jwt_api_secret'],
+                'zoom_sdk_client_id': db_result_zoom_account['zoom_sdk_client_id'],
+                'zoom_sdk_client_secret': db_result_zoom_account['zoom_sdk_client_secret']
             }
 
             # Update the procured meeting details in table "eg_zoom_scheduled_live_classes" as well
@@ -10714,9 +10741,13 @@ class LiveClasses(BaseHandler):
             if not is_android:
                 # Encode details and send back in URL for desktop browsers, as they it will be conducetd from the browser itself.
                 role = "1"                      # 1 stands for "Host"
-                signature = await IOLoop.current().run_in_executor(None, getSignature, meeting_details['zoom_jwt_api_key'], meeting_details['zoom_jwt_api_secret'], meeting_details['meeting_id'], role)
+                if db_val_zoom_force_update is not None:
+                    signature = await IOLoop.current().run_in_executor(None, getSignature, meeting_details['zoom_sdk_client_id'], meeting_details['zoom_sdk_client_secret'], meeting_details['meeting_id'], role)
+                else:
+                    signature = await IOLoop.current().run_in_executor(None, getSignature, meeting_details['zoom_jwt_api_key'], meeting_details['zoom_jwt_api_secret'], meeting_details['meeting_id'], role)
                 url_info = {
                     'zoom_jwt_api_key': meeting_details['zoom_jwt_api_key'],
+                    'zoom_sdk_client_id': meeting_details['zoom_sdk_client_id'],
                     'signature': signature,
                     'zoom_meeting_id': meeting_details['meeting_id'],
                     'user_name': self.current_user_name,
