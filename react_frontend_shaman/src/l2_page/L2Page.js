@@ -18,6 +18,7 @@ import CartPage from './cart_page/cart_page';
 import VideoCoursesScreen from './video_course_feature/video_course_section/VideoCoursesScreen';
 import VideosListScreenBase from './video_course_feature/video_list_section/VideoListScreenBase';
 import VideoParentScreenBase from './video_course_feature/video_parent_folder/VideoParentScreenBase';
+import LiveClassCourseScreen from './live_class_feature/live_class_course_section/LiveClassCourseScreen';
 
 export default class L2Page extends Component {
     constructor(props) {
@@ -27,9 +28,9 @@ export default class L2Page extends Component {
             is_eg_coi_set: false,
             l3_insight: [],
             quiz_insight: {
-                language_json: {},
                 quizzes: []
             },
+            language_json: {},
             hide_test_report_page_header: true,
             hide_cart_page_header: false,
             hide_login_page_header: true,
@@ -62,6 +63,7 @@ export default class L2Page extends Component {
         this.ref_bottom_navigation_tabs = [
             createRef(),
             createRef(),
+            createRef(),
             createRef()
         ];
         // Refs of the other imported components whose internal functions we need to call in this component
@@ -69,6 +71,7 @@ export default class L2Page extends Component {
         this.ref_add_more_exam_page1 = createRef();
         this.ref_cart_page = createRef();
         this.ref_video_courses_screen = createRef();
+        this.ref_live_class_courses_screen = createRef();
         // Refs of iframes in modals in order to update their URLs and attach event listeners
         this.ref_test_page_iframe = createRef();
         this.ref_test_app_iframe = createRef();
@@ -132,6 +135,12 @@ export default class L2Page extends Component {
         }, this);
     }
 
+    async updateLanguagesJSONData() {
+        // API call for language JSON
+        let language_json = await egAPICall('/static/json/languages_map.json', null, null);
+        this.setState({ language_json: language_json });
+    }
+
     tabSwitch(idx_tab, l3_id = null) {
         // Define a common callback function that should be called after tab switching is over.
         const tabSwitchPostReady = () => {
@@ -172,6 +181,13 @@ export default class L2Page extends Component {
                 // Open course screen if video course ids are more than 1
                 this.ref_video_courses_screen.current.load(this.state.l2_id, this.state.app_features_data.video_course_ids, tabSwitchPostReady);
             }
+        } else if (idx_tab === 3) {
+            if (Object.keys(this.state.language_json).length === 0) {
+                // Calling language API here in case if it's not available
+                this.updateLanguagesJSONData();
+            }
+            // Open Live Class courses screen
+            this.ref_live_class_courses_screen.current.load(this.state.l2_id, tabSwitchPostReady);
         }
     }
 
@@ -333,11 +349,11 @@ export default class L2Page extends Component {
         for (let quiz_raw_ds of l2_details_ds['quizes']) {
             quizzes.push(quiz_raw_ds);
         }
-        let language_json = await egAPICall('/static/json/languages_map.json', null, null);
-        let quiz_data_ds = {
-            language_json: language_json,
-            quizzes: quizzes
-        };
+        if (Object.keys(this.state.language_json).length === 0) {
+            // Will only call the language API if 'language_json' state is empty
+            this.updateLanguagesJSONData();
+        }
+        let quiz_data_ds = { quizzes: quizzes };
         this.setState({ quiz_insight: quiz_data_ds });
     }
 
@@ -500,6 +516,8 @@ export default class L2Page extends Component {
                             this.tabSwitch(0);
                         } else if (this.state.app_features_data.video_course_ids.length > 0) {
                             this.tabSwitch(2);
+                        } else if (this.state.app_features_data.ft_allow_live_classes) {
+                            this.tabSwitch(3);
                         }
                     });
 
@@ -575,7 +593,7 @@ export default class L2Page extends Component {
                                     <OfferBanner offer_banner_data={this.state.offer_banner_data} paymentSuccessCallback={() => { this.toggleModal(...this.getCOISavedInCookie(), true) }} />
                                     {this.state.app_features_data.ft_show_news_and_current_affairs === true ? <DailyNewsAndCurrentAffairs dn_data={this.state.dn_data} concatDailyNewsPageData={(page_no) => { this.concatDailyNewsPageData(page_no) }} ca_list_data={this.state.ca_list_data} concatNewCurrentAffairPageData={(page_no) => { this.concatNewCurrentAffairPageData(page_no) }} /> : null}
                                     <ProgressList l3_insight={this.state.l3_insight} tabSwitch={(idx_tab, l3_id) => { this.tabSwitch(idx_tab, l3_id) }} />
-                                    <Quizzes refreshQuizzesData={() => { this.updateQuizzesCard(this.state.l2_id) }} quiz_insight={this.state.quiz_insight} lang_data={this.state.lang_data} />
+                                    <Quizzes refreshQuizzesData={() => { this.updateQuizzesCard(this.state.l2_id) }} quiz_insight={this.state.quiz_insight} language_json={this.state.language_json} lang_data={this.state.lang_data} />
                                     {this.state.ca_list_data.length ? <CurrentAffairs ca_list_data={this.state.ca_list_data} concatNewCurrentAffairPageData={(page_no) => { this.concatNewCurrentAffairPageData(page_no) }} /> : null}
                                     {this.state.app_features_data.ft_allow_l2_single === true ? <Articles article_url={this.state.article_url} l2_name={this.state.l2_name} /> : null}
                                 </div>
@@ -593,6 +611,12 @@ export default class L2Page extends Component {
                                             )
                                             : null
                                         )
+                                    }
+                                </div>
+                                <div ref={this.ref_bottom_navigation_tabs[3]} style={{ display: 'none' }}>
+                                    {this.state.app_features_data.ft_allow_live_classes
+                                        ? <LiveClassCourseScreen ref={this.ref_live_class_courses_screen} language_json={this.state.language_json} />
+                                        : null
                                     }
                                 </div>
                             </Modal.Body>
