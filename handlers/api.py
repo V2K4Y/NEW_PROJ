@@ -647,7 +647,7 @@ class EC_L0(BaseHandler):
             data['questions_attempted'] = (2*stats['total_users'] + 21*stats['total_users'])
         elif self.eg_hosttable_meta['homepage_masthead']['usm_so'] == '0':
             count = self.eg_hosttable_meta['homepage_masthead']['usm_cceg']
-            data['users_month'] = count
+            data['users_month'] = count + stats['total_users']
             data['questions_attempted'] = (2*count + 21*count)
         ##############################################################
         for x in res:
