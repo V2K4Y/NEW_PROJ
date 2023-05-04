@@ -153,6 +153,10 @@ class Mail_Notification:
         if await self.isNotificationActive():                                   # Check if notification is active
             await self.updateMailData()                                         # Update mail_data
             if self.mail_data:
+                # Currently Amazon SES paused our account due to high bounce rate coming from emails being sent to "androiddemosupport@testseries.com" in large volumes.
+                # Until we detect why is that case, we are disabling sending any emails to this account. Anyway this account was hypothetical, so no point of sending emails to it.
+                if self.mail_data['to']['email'].lower() == 'androiddemosupport@testseries.com':
+                    return
                 await self.updateDeliveryAgentData()                            # Update delivery agent data
                 await self.send()                                               # Send mail
             else:
