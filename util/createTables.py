@@ -764,6 +764,14 @@ new live class comes we pick out an account from this pool which is not currentl
         This column holds the total cloud space available in the specified zoom account.
         We are initializing it as null by default because currently we only need to compare the cloud space available in paid zoom accounts.
 
+    • zoom_sdk_client_id
+        It is an string which holds the client ID of the Meeting SDK type app for the associated zoom account.
+        Nullability: Nullable (since this information is currently only available for paid Zoom accounts)
+    
+    • zoom_sdk_client_secret
+        It is an string which holds the client secret of the Meeting SDK type app for the associated zoom account.
+        Nullability: Nullable (since this information is currently only available for paid Zoom accounts)
+
 Note: You will also notice some columns like "account_name" and "date_of_birth" which are currently not being used,
       but have still been included as part of the schema to come handy in situations when actual zoom account gets suspended
       and we might need any information for recovery.
@@ -778,6 +786,8 @@ CREATE TABLE eg_zoom_accounts_pool (
     zoom_user_id TEXT NOT NULL,
     zoom_jwt_api_key TEXT NOT NULL,
     zoom_jwt_api_secret TEXT NOT NULL,
+    zoom_sdk_client_id TEXT,
+    zoom_sdk_client_secret TEXT,
     is_account_paid BOOLEAN,
     max_participants INTEGER NOT NULL,
     date_created TIMESTAMP WITH TIME ZONE DEFAULT (now() AT TIME ZONE 'UTC'),
@@ -1122,6 +1132,10 @@ Currently listed configurations:
                 'stripe_secret_key': <string>,
                 'stripe_publishable_key': <string>
             }
+
+    • zoom_sdk_web_update_timestamp
+        This meta key tracks the last time the Zoom SDK for web was updated. It is used as a reference point to determine compatibility with the Zoom SDK for Android. 
+        By comparing the last update timestamp of the web SDK to the app update timestamp of the client, we can determine if the client's app version is up to date and compatible with the new web SDK version or not.
 '''
 eg_general_configurations_data = '''
 CREATE TABLE eg_general_configurations_data (
