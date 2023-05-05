@@ -598,7 +598,7 @@ class GenericHandler(BaseHandler):
                 # The query is written with much extra "WHERE" arguments than just "ID" because it serves as
                 # an extra security measure from exploits happening by API
                 q = '''
-                    SELECT SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.host_join_time, SLC.lecture_name, SLC.host_explicitly_ended_meeting, SLC.is_free, ZAP.is_meeting_active, ZAP.zoom_jwt_api_key, ZAP.zoom_jwt_api_secret, LCC.ID AS live_class_course_id, PT.user_id AS user_purchased_live_class
+                    SELECT SLC.zoom_meeting_id, SLC.zoom_meeting_password, SLC.host_join_time, SLC.lecture_name, SLC.host_explicitly_ended_meeting, SLC.is_free, ZAP.is_meeting_active, ZAP.zoom_jwt_api_key, ZAP.zoom_jwt_api_secret, LCC.ID AS live_class_course_id, PT.user_id AS user_purchased_live_class, ZAP.zoom_sdk_client_id, ZAP.zoom_sdk_client_secret
                     FROM eg_zoom_scheduled_live_classes AS SLC
                     INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                     LEFT JOIN eg_%s_payment_transactions AS PT ON PT.live_class_course_id = LCC.ID AND PT.user_id = $1
@@ -644,6 +644,8 @@ class GenericHandler(BaseHandler):
 
                         url_info = {
                             'zoom_jwt_api_key': db_result_data['zoom_jwt_api_key'],
+                            'zoom_sdk_client_id': db_result_data['zoom_sdk_client_id'],
+                            'zoom_sdk_client_secret': db_result_data['zoom_sdk_client_secret'],
                             'signature': signature,
                             'zoom_meeting_id': db_result_data['zoom_meeting_id'],
                             'user_name': self.current_user_name,
