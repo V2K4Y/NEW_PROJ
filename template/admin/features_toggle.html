@@ -78,6 +78,7 @@ function getWCtable(page_id=1, text=null) {
                 <th>Allow E-Library</th>
                 <th>Show Exam Calendar</th>
                 <th>Allow Video Course</th>
+                <th>Duplicate Video Course</th>
                 <th>Allow SMS Provider</th>
                 <th>Disable Portal</th>
                 <th>Enable Multi-Resolution Conversion</th>
@@ -127,6 +128,7 @@ function getWCtable(page_id=1, text=null) {
                         <td><input type="checkbox" name="ft_allow_e_library" onclick="submitForm(this, true, true)" ${'ft_allow_e_library' in dt[10] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_exam_calendar" onclick="submitForm(this, true, true)" ${'ft_exam_calendar' in dt[10] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_allow_video_course" onclick="submitVideoCourseCode(this)" ${'ft_allow_video_course' in dt[10] ? 'checked':''}></td>
+                        <td><input type="checkbox" name="ft_duplicate_video_course" onclick="submitForm(this, true, true)" ${'ft_duplicate_video_course' in dt[10] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_allow_sms_provider" onclick="submitForm(this, true, true)" ${'ft_allow_sms_provider' in dt[10] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_disable_portal" onclick="submitForm(this, true, true)" ${'ft_disable_portal' in dt[10] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_allow_multi_res_video" onclick="submitForm(this, true, true);" ${'ft_allow_multi_res_video' in dt[10] ? 'checked':''}></td>
@@ -232,10 +234,10 @@ function submitAllowInternationalCurrency(checkbox_object) {
     }
 }
 
-function submitForm(obj, new_feature=false, allow_opposite=false) {
-    if(confirm("Confirm ?")) {
-        let wc_id = $(obj).parent().parent().find('td:eq(0)').html();
-        let feature = $(obj).attr('name');
+function submitForm(obj, new_feature=false, allow_opposite=false, confirm_msg='confirm ?') {
+    if(confirm(confirm_msg)) {
+        var wc_id = $(obj).parent().parent().find('td:eq(0)').html();
+        var feature = $(obj).attr('name');
         data = {'wc_id': wc_id, 'feature': feature};
         action = 'update_old_feature';
         if (feature === 'ft_stripe_enabled' && $(obj).prop('checked')) {
@@ -274,6 +276,9 @@ function submitForm(obj, new_feature=false, allow_opposite=false) {
                 $(obj).prop("checked", !$(obj).prop("checked"));
             } else {
                 // Request success
+                if (feature === 'ft_allow_video_course' && $(obj).parent().next().find('input')[0].checked) {
+                    $(obj).parent().next().find('input')[0].checked = false;
+                }
                 alert("Successfully Updated ");
             }
         }).fail(function() {
@@ -286,7 +291,11 @@ function submitForm(obj, new_feature=false, allow_opposite=false) {
     }
 }
 
-function submitVideoCourseCode(obj) {
+function submitVideoCourseCode(obj) { 
+    let confirm_msg = "";
+    if($(obj).parent().next().find('input')[0].checked) {
+        confirm_msg = "Confirm ? If you disable 'Allow Video Course' then 'Duplicate Video Course' will automatically disable";
+    }
     let video_course_code = 0;
     if (obj.checked) {
         video_course_code = prompt("Please enter \n1: Gibbon for coaching \n2: Gibbon For School");
@@ -303,7 +312,7 @@ function submitVideoCourseCode(obj) {
             obj.checked = false;
         }
     }  else {
-        submitForm(obj, true, true);
+        submitForm(obj, true, true,  confirm_msg);
     } 
 }
 
