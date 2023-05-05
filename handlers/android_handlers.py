@@ -606,6 +606,17 @@ class GenericHandler(BaseHandler):
                     WHERE SLC.ID = $2;
                     ''' % self.eg_hosttable_prefix
                 db_result_data = await connection.fetchrow(q, self.current_user, live_class_schedule_id)
+
+                q = '''
+                    SELECT EAVD.ID FROM eg_android_force_update_version_detail AS EAVD
+                    INNER JOIN  eg_android_app_packages AS EAP ON EAP.force_update_version_id = EAVD.ID
+                    INNER JOIN eg_whitelabel_clients AS EWC ON EWC.ID = EAP.origin_wl_id 
+                    WHERE EWC.ID = $1 AND EAVD.date_created >= (
+                        SELECT date_created FROM eg_general_configurations_data 
+                        WHERE meta_key = 'zoom_sdk_web_update_timestamp');
+                    '''
+                db_val_zoom_force_update = await connection.fetchval(q, self.eg_hosttable_prefix)
+
             if db_result_data is None:
                 return self.write_api_response("", False, "Invalid schedule data")
             else:
@@ -627,17 +638,28 @@ class GenericHandler(BaseHandler):
                     else:
                         # Control here implies that request came from browser
                         def getSignature(api_key, api_secret, meeting_id, role):
-                            ts = int(round(time.time() * 1000)) - 30000
-                            msg = api_key + str(meeting_id) + str(ts) + str(role)
-                            message = base64.b64encode(bytes(msg, 'utf-8'))
-                            secret = bytes(api_secret, 'utf-8')
-                            hash = hmac.new(secret, message, hashlib.sha256)
-                            hash =  base64.b64encode(hash.digest())
-                            hash = hash.decode("utf-8")
-                            tmpString = "%s.%s.%s.%s.%s" % (api_key, str(meeting_id), str(ts), str(role), hash)
-                            signature = base64.b64encode(bytes(tmpString, "utf-8"))
-                            signature = signature.decode("utf-8")
-                            return signature.rstrip("=")
+                            if db_val_zoom_force_update is not None:
+                                payload = {
+                                    'sdkKey': api_key,
+                                    'appKey': api_key,
+                                    'mn': meeting_id,
+                                    'role': role,
+                                    "iat": round(datetime.utcnow().timestamp()),
+                                    "exp": round(datetime.utcnow().timestamp()) + 24*60*60
+                                }
+                                return jwt.encode(payload, api_secret, algorithm='HS256').decode(encoding="utf-8")
+                            else:
+                                ts = int(round(time.time() * 1000)) - 30000
+                                msg = api_key + str(meeting_id) + str(ts) + str(role)
+                                message = base64.b64encode(bytes(msg, 'utf-8'))
+                                secret = bytes(api_secret, 'utf-8')
+                                hash = hmac.new(secret, message, hashlib.sha256)
+                                hash =  base64.b64encode(hash.digest())
+                                hash = hash.decode("utf-8")
+                                tmpString = "%s.%s.%s.%s.%s" % (api_key, str(meeting_id), str(ts), str(role), hash)
+                                signature = base64.b64encode(bytes(tmpString, "utf-8"))
+                                signature = signature.decode("utf-8")
+                                return signature.rstrip("=")
 
                         role = "0"                      # 0 stands for "Participiant"
                         signature = await IOLoop.current().run_in_executor(None, getSignature, db_result_data['zoom_sdk_client_id'], db_result_data['zoom_sdk_client_secret'], db_result_data['zoom_meeting_id'], role)
