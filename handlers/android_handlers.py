@@ -640,7 +640,7 @@ class GenericHandler(BaseHandler):
                             return signature.rstrip("=")
 
                         role = "0"                      # 0 stands for "Participiant"
-                        signature = await IOLoop.current().run_in_executor(None, getSignature, db_result_data['zoom_jwt_api_key'], db_result_data['zoom_jwt_api_secret'], db_result_data['zoom_meeting_id'], role)
+                        signature = await IOLoop.current().run_in_executor(None, getSignature, db_result_data['zoom_sdk_client_id'], db_result_data['zoom_sdk_client_secret'], db_result_data['zoom_meeting_id'], role)
 
                         url_info = {
                             'zoom_jwt_api_key': db_result_data['zoom_jwt_api_key'],
