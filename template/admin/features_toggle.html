@@ -108,6 +108,8 @@ function getWCtable(page_id=1, text=null) {
                             <label for="pg_no_razorpay">Razorpay</label>
                             <input type="checkbox" id="pg_no_paytm" name="pg_no_paytm" onchange="submitForm(this, true)" ${'pg_no_paytm' in dt[10] ? '':'checked'}>
                             <label for="pg_no_paytm">PayTM</label>
+                            <input type="checkbox" id="ft_stripe_enabled" name="ft_stripe_enabled" onchange="submitForm(this, true, true)" ${'ft_stripe_enabled' in dt[10] ? 'checked':''}>
+                            <label for="ft_stripe_enabled">Stripe</label>
                         </td>
                         <td><input type="checkbox" name="ft_allow_customize_extra_pages" onclick="submitForm(this, true, true)" ${'ft_allow_customize_extra_pages' in dt[10] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_allow_online_tests" onclick="submitForm(this, true, true)" ${'ft_allow_online_tests' in dt[10] ? 'checked':''}></td>
@@ -236,6 +238,12 @@ function submitForm(obj, new_feature=false, allow_opposite=false) {
         let feature = $(obj).attr('name');
         data = {'wc_id': wc_id, 'feature': feature};
         action = 'update_old_feature';
+        if (feature === 'ft_stripe_enabled' && $(obj).prop('checked')) {
+            if(!confirm('All other payment gateway will be disabled.')) {
+                $(obj).prop("checked", !$(obj).prop("checked"));
+                return
+            }
+        }
         if (feature === 'pg_no_paytm' && $(obj).prop('checked')) {
             if(!confirm('All other payment gateway except Razorpay will be disabled.')) {
                 $(obj).prop("checked", !$(obj).prop("checked"));
