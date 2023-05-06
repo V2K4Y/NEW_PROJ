@@ -141,7 +141,7 @@ export default class L2Page extends Component {
         this.setState({ language_json: language_json });
     }
 
-    tabSwitch(idx_tab, l3_id = null) {
+    async tabSwitch(idx_tab, l3_id = null) {
         // Define a common callback function that should be called after tab switching is over.
         const tabSwitchPostReady = () => {
             this.setState({ show_loader_l2_page_modal: false });
@@ -184,7 +184,7 @@ export default class L2Page extends Component {
         } else if (idx_tab === 3) {
             if (Object.keys(this.state.language_json).length === 0) {
                 // Calling language API here in case if it's not available
-                this.updateLanguagesJSONData();
+                await this.updateLanguagesJSONData();
             }
             // Open Live Class courses screen
             this.ref_live_class_courses_screen.current.load(this.state.l2_id, tabSwitchPostReady);
@@ -351,7 +351,7 @@ export default class L2Page extends Component {
         }
         if (Object.keys(this.state.language_json).length === 0) {
             // Will only call the language API if 'language_json' state is empty
-            this.updateLanguagesJSONData();
+            await this.updateLanguagesJSONData();
         }
         let quiz_data_ds = { quizzes: quizzes };
         this.setState({ quiz_insight: quiz_data_ds });

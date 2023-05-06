@@ -46,7 +46,7 @@ export default class LiveClassCourseScreen extends Component {
         }, () => {
             tabSwitchPostReady();
             if (this.state.live_class_purchased_courses_data.length > 0) {
-                // To show the 'My Learning' (Purchased Courses) intially if available
+                // To show the 'My Learning' (Purchased Courses) initially if available
                 this.setState({ active_tab: 1 });
                 return;
             } 
