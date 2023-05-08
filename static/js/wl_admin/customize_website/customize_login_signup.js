@@ -2,6 +2,7 @@
 
 window.onload = init;
 
+let SIGNUP_BUTTON_STATUS = false;
 
 function init() {
     resetLoginSignupImage();
@@ -110,6 +111,7 @@ function resetCheckboxForEnableDisableSignup() {
         $.get(url, function (response) {
             if (response.status) {
                 let signup_btn_status = response.result.data;
+                SIGNUP_BUTTON_STATUS = signup_btn_status;
                 $('#enable_disable_signup').prop("checked", signup_btn_status);
                 $('#previous_enable_disable_status').val(`${signup_btn_status ? 'on' : 'off'}`);
             }
@@ -124,6 +126,11 @@ function resetCheckboxForEnableDisableSignup() {
 
 function enableDisableSignupButton() {
     $('#enable_disable_signup_submit_btn').prop('disabled', true);
+    if (SIGNUP_BUTTON_STATUS === $('#enable_disable_signup').prop('checked')) {
+        generateAlert(false, "Feature Status has not been Changed");
+        $('#enable_disable_signup_submit_btn').prop('disabled', false);
+        return;
+    }
     let url = "/wl_admin/customize_website/customize_web_pages?action=customize_login_signup&sub_action=disable_signup";
     let data = {
         'disable_signup': $('#enable_disable_signup').prop('checked')
