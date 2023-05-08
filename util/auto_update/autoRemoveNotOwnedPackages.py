@@ -1723,8 +1723,15 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 [11820, 11821],
                 *premium_packages
             ]
-        }
-        
+        },
+        # namoics.com
+        2534 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
     }
     priviledge_client_id = 1
     priviledge_client_packages = getRange(package_owners[priviledge_client_id]['package_owned_ranges'])
