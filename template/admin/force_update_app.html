@@ -1,0 +1,64 @@
+{% extends admin_base.html %}
+
+{% block body %}
+<section style="text-align: center;">
+    <form>
+        <div class="taxonomy_band band">
+            <table border="1" width="1000" align="center">
+                <tr>
+                    <th style="text-align: center;">Items</th>
+                    <th style="text-align: center;">Values</th>
+                </tr>
+                <tr>
+                    <td>Android Package Name</td>
+                    <td>
+                        <input name="package_name" type="text" required>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Version Code</td>
+                    <td>
+                        <input name="version_code" type="text" required>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Version Name</td>
+                    <td>
+                        <input name="version_name" type="text" required>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Version Feature (One per line)</td>
+                    <td>
+                        <textarea name="version_feature" cols="50" rows="10" required></textarea>
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <br>
+    </form>
+    <button onclick="handleForceAppUpdateSubmit();">Send Force Update to the App</button>
+</section>
+{% end %}
+
+{% block footer %}
+<script>
+    function handleForceAppUpdateSubmit() {
+        // Format formdata for submission
+        let [form_data, form_data_json] = [new FormData(document.getElementsByTagName('form')[0]), {}];
+        form_data.forEach((form_value, form_key) => {
+            if (form_key === 'version_feature') {
+                form_value = JSON.stringify(form_value.split('\n'));
+            }
+            form_data_json[form_key] = form_value;
+        });
+
+        // Send formdata to backend
+        $.post("/admin/generic_handler?action=force_update_app", form_data_json).done((response) => {
+            alert(response.msg);
+        }).fail(() => {
+            alert("Server side error");
+        });
+    }
+</script>
+{% end %}
