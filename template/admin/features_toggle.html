@@ -235,9 +235,12 @@ function submitAllowInternationalCurrency(checkbox_object) {
 }
 
 function submitForm(obj, new_feature=false, allow_opposite=false, confirm_msg='confirm ?') {
+    let feature = $(obj).attr('name');
+    if (feature === 'ft_duplicate_video_course') {
+        confirm_msg = "It takes 24 hours to duplicate the videos on the client's portal.";
+    }
     if(confirm(confirm_msg)) {
-        var wc_id = $(obj).parent().parent().find('td:eq(0)').html();
-        var feature = $(obj).attr('name');
+        let wc_id = $(obj).parent().parent().find('td:eq(0)').html();
         data = {'wc_id': wc_id, 'feature': feature};
         action = 'update_old_feature';
         if (feature === 'ft_stripe_enabled' && $(obj).prop('checked')) {
