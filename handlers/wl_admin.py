@@ -9646,6 +9646,7 @@ class DiscountCoupons(BaseHandler):
         if action == 'create_coupon':
             coupon_code = await self.sanitize_input(self.get_body_argument('coupon_code'))
             percent_discount = float(self.get_body_argument('percent_discount'))
+            alloted_user_mail = self.get_body_argument('alloted_user_mail', None)
 
             coupon_code = coupon_code.lower()           # In the database all codes are checked in lowercase. Hence its important to normalize it to the known convention
             
@@ -9662,34 +9663,51 @@ class DiscountCoupons(BaseHandler):
             expiry_date = datetime.strptime(expiry_date, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC'))
 
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    # Check if discount coupons is independent of minimum cart value
-                    q = "SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
-                    allow_no_min_value_discount = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_no_min_value_discount')
-                    if allow_no_min_value_discount:
-                        min_cart_value = int(self.get_body_argument('min_cart_value'))
-                    else:
-                        min_cart_value = round((self.min_price_constant * 100) / (100 - percent_discount), 2)
-                    # Check if given coupon code is unique, otherwise constraint error will make the query fail
-                    q = "SELECT COUNT(1) FROM eg_%s_coupons WHERE coupon_code=$1;" % self.eg_hosttable_prefix
-                    coupon_code_count = await connection.fetchval(q, coupon_code)
-                    if coupon_code_count > 0:
-                        return self.write_api_response("", False, "Please use a different coupon code. A coupon already exists with this code.")
-                    # Get coupon group id (ID) from coupon group code (group_code)
-                    q = "SELECT ID FROM eg_coupon_groups WHERE group_code=$1;"
-                    coupongroup_id = await connection.fetchval(q, self.all_packages_coupon_group)
-                    # Get batch_id which is length of table eg_coupons+1
-                    q = "SELECT COUNT(1) FROM eg_%s_coupons" % self.eg_hosttable_prefix
-                    coupon_table_length = await connection.fetchval(q)
-                    batch_id = coupon_table_length + 1
+                # Check if discount coupons is independent of minimum cart value
+                q = "SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
+                allow_no_min_value_discount = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_no_min_value_discount')
+                if allow_no_min_value_discount:
+                    min_cart_value = int(self.get_body_argument('min_cart_value'))
+                else:
+                    min_cart_value = round((self.min_price_constant * 100) / (100 - percent_discount), 2)
+                
+                # Check if given coupon code is unique, otherwise constraint error will make the query fail
+                q = "SELECT COUNT(1) FROM eg_%s_coupons WHERE coupon_code=$1;" % self.eg_hosttable_prefix
+                coupon_code_count = await connection.fetchval(q, coupon_code)
+                if coupon_code_count > 0:
+                    return self.write_api_response("", False, "Please use a different coupon code. A coupon already exists with this code.")
+                
+                # Get coupon group id (ID) from coupon group code (group_code)
+                q = "SELECT ID FROM eg_coupon_groups WHERE group_code=$1;"
+                coupongroup_id = await connection.fetchval(q, self.all_packages_coupon_group)
+                
+                # Get batch_id which is length of table eg_coupons+1
+                q = "SELECT COUNT(1) FROM eg_%s_coupons" % self.eg_hosttable_prefix
+                coupon_table_length = await connection.fetchval(q)
+                batch_id = coupon_table_length + 1
 
-                    if not coupongroup_id:
-                        return self.write_api_response("", False, "All package coupon group missing in database")
+                if not coupongroup_id:
+                    return self.write_api_response("", False, "All package coupon group missing in database")
+                
+                alloted_user_id = None
+                if alloted_user_mail:
+                    # Get Owner User ID from 'alloted_user_mail'
                     q = '''
-                        INSERT INTO eg_%s_coupons (coupongroup_id, coupon_type, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, percent_discount, EXPIRY_DATE, batch_id)
-                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11);
+                        SELECT ID
+                        FROM eg_%s_users
+                        WHERE user_email = $1;
+                    ''' % self.eg_hosttable_prefix
+                    alloted_user_id = await connection.fetchval(q, alloted_user_mail)
+
+                    if not alloted_user_id:
+                        return self.write_api_response("", False, "Please use a different Email as we couldn't find a user with that mail.")
+    
+                async with connection.transaction():
+                    q = '''
+                        INSERT INTO eg_%s_coupons (coupongroup_id, coupon_type, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, percent_discount, EXPIRY_DATE, batch_id, alloted_user_id)
+                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12);
                         ''' % self.eg_hosttable_prefix
-                    await connection.execute(q, coupongroup_id, coupon_type, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, percent_discount, expiry_date, batch_id)
+                    await connection.execute(q, coupongroup_id, coupon_type, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, percent_discount, expiry_date, batch_id, alloted_user_id)
             return self.write_api_response(1)
 
         elif action == 'delete_coupon':
