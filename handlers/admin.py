@@ -1743,7 +1743,7 @@ class GenericHandler(BaseHandler):
 
                 # Return if entered version code is less or equal to that of the lastest app pushed
                 if latest_app_version_number >= version_code:
-                    return self.write_api_response('', False, 'The App with Version Code: %s already exists. Please, select a higher Version Code Value.' % latest_app_version_number)
+                    return self.write_api_response('', False, 'The App with Version Code larger or equal to the entered Version Code Value already exists')
                 
                 # Insert form data into 'eg_android_force_update_version_detail'
                 async with connection.transaction():
