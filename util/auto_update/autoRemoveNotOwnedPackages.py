@@ -1647,6 +1647,12 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *all_l2_packages
             ]
         },
+        # exams.careerandskillz.com
+        2426 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': getRange(mega_packages),
+            'package_owned_ranges': None
+        },
         # jrstudycentre.com
         2427 : {
             'allow_only_owned_packs': True,
