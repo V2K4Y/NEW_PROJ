@@ -1692,8 +1692,6 @@ class GenericHandler(BaseHandler):
                     l3s = await connection.fetch(q, l2_id, 1)
                 data = [[_['id'], _['section_name'], _['more_tests_coming']] for _ in l3s]
                 self.write_api_response(data)
-        elif action == 'force_update_app' and call_type == 'render':
-            self.render("admin/force_update_app.html")
 
     @privdomainauthenticated
     @userLevel6
@@ -1714,63 +1712,6 @@ class GenericHandler(BaseHandler):
                     await connection.execute(q, disabled_l3_ids)
             self.redirect(self.request.uri)
 
-        elif action == 'force_update_app':
-            package_name = str(self.get_body_argument('package_name')).strip()
-            version_code = int(self.get_body_argument('version_code'))
-            version_name = self.get_body_argument('version_name')
-            version_feature = self.get_body_argument('version_feature')
-            
-            async with self.settings['pool'].acquire() as connection:
-                # Fetch ID to check if the package already exists
-                q = '''
-                    SELECT ID
-                    FROM eg_android_app_packages
-                    WHERE package_name = $1;
-                    '''
-                app_package_id = await connection.fetchval(q, package_name)
-
-                if not app_package_id:
-                    # Return error if the package doesn't exist
-                    return self.write_api_response('', False, 'Invalid Android Package Name')
-
-                # Get latest package version for 'app_package_id'
-                q = '''
-                    SELECT MAX(version_number)
-                    FROM eg_android_app_package_versions
-                    WHERE app_package_id = $1;
-                    '''
-                latest_app_version_number = await connection.fetchval(q, app_package_id)
-
-                # Return if entered version code is less or equal to that of the lastest app pushed
-                if latest_app_version_number >= version_code:
-                    return self.write_api_response('', False, 'The App with Version Code larger or equal to the entered Version Code Value already exists')
-                
-                # Insert form data into 'eg_android_force_update_version_detail'
-                async with connection.transaction():
-                    # Update version details
-                    q = '''
-                        INSERT INTO eg_android_force_update_version_detail (version_code, version_name, version_feature)
-                        VALUES ($1, $2, $3)
-                        RETURNING ID;
-                        '''
-                    force_update_version_id = await connection.fetchval(q, version_code, version_name, version_feature)
-
-                    # Update version number
-                    q = '''
-                        INSERT INTO eg_android_app_package_versions (app_package_id, version_number)
-                        VALUES ($1, $2);
-                        '''
-                    await connection.execute(q, app_package_id, version_code)
-
-                    # Update 'force_update_version_id' in 'eg_android_app_packages'
-                    q = '''
-                        UPDATE eg_android_app_packages 
-                        SET force_update_version_id = $1
-                        WHERE package_name = $2;
-                        '''
-                    await connection.execute(q, force_update_version_id, package_name)
-                    
-            return self.write_api_response('', True, 'App Added Successfully for Force Updation')
 
 #################################################
 #################################################
