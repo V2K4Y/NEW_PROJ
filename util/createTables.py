@@ -4967,6 +4967,14 @@ async def addMainTables(pool):
                     'user_phone': '1234567896',
                     'access_level': 9,
                     'allow_to_activate_all_tests': True
+                },
+                {
+                    'user_name': 'iOS Demo Support',
+                    'user_email': 'iosdemosupport@testseries.com',
+                    'user_pass': getRandomPassword(),
+                    'user_phone': '1234567896',
+                    'access_level': 9,
+                    'allow_to_activate_all_tests': True
                 }
             ]
             q = '''
