@@ -630,6 +630,8 @@
                             <li><a itemprop="sameAs" class="instagram_hover" href="{{ r_data['url_instagram'] }}" target="_blank"><img
                                         src="{{ static_url('images/Social_media_icons/instagram.png') }}" alt="instagram"></a></li>
                             {% end %}
+                            <li id="url_telegram" style="display:none;"><a itemprop="sameAs" class="telegram_hover" href="#" target="_blank"><img
+                                        src="{{ static_url('images/Social_media_icons/telegram.png') }}" alt="telegram"></a></li>
                         </ul>
                     </div>
                 </div>
@@ -915,6 +917,10 @@
                 if ('ft_ios_app_created' in api_response_data && api_response_data["ft_ios_app_created"]) {
                     $('#app_header, #ios_app_download').show();
                     $('#ios_app_download a').attr('href', api_response_data["ft_ios_app_created"]);
+                }
+                if ('url_telegram' in api_response_data && api_response_data["url_telegram"]) {
+                    $('#url_telegram a').attr({'href': api_response_data["url_telegram"]});
+                    $('#url_telegram').show();
                 }
                 removeEmptyFooterSection();
             }
