@@ -2353,9 +2353,9 @@ class ajaxToggleFeature(BaseHandler):
             if feature_name == 'ft_allow_live_classes' or feature_name == 'ft_allow_video_course' or feature_name == 'ft_allow_international_currency':
                 feature_value = self.get_body_argument("feature_value")
             
-            if feature_name == 'ft_disable_portal' and wc_id == self.settings['whitelabel_priviledge_client_id']:
-                # Do not allow disabling portal for priviledge client
-                return self.write_api_response("", False, "Portal can't be Disabled for Priviledged Client")
+            if feature_name in ['ft_disable_portal', 'ft_duplicate_video_course'] and wc_id == self.settings['whitelabel_priviledge_client_id']:
+                # Do not allow enabling/disabling feature for priviledge client
+                return self.write_api_response("", False, "This feature can't be enabled/disabled for priviledged client")
             
             # Update key in database
             async with self.settings['pool'].acquire() as connection:
@@ -2363,8 +2363,6 @@ class ajaxToggleFeature(BaseHandler):
                     if not feature_current_status:
                         add_client_feature_values = [[wc_id, feature_name, feature_value]]
                         demo_portal_wl_ids = [143, 445, 684, 685]     # List of demo portal IDs
-                        if wc_id == self.settings['whitelabel_priviledge_client_id']:
-                            return self.write_api_response("", False, "Can't duplicate video course for priviledge client")
                         # Checking for demo portal to prevent it from using paid pool accounts.
                         if feature_name == 'ft_duplicate_video_course':
                             q = "SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
