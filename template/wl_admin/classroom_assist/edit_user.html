@@ -9,6 +9,12 @@
         left: 50%;
         transform: translateX(-50%);
     }
+    
+    @media only screen and (max-width: 600px) {
+     .user_detail tr th  span {
+        margin-left : 0% !important;
+  }
+}
 </style>
 {% end %}
 
@@ -17,14 +23,23 @@
     <div class="col-sm-12 col-md-10">
         <div class="card">
             <div class="card-header">
-                <i class="fa fa-align-justify"></i><strong>Edit User</strong>
+                <div class="row">
+                    <div class="col-sm-6 col-md-6">
+                        <i class="fa fa-align-justify"></i><strong class="ml-1">Edit User</strong>
+                    </div>
+                </div>
             </div>
-            <div class="card-body" id="search_table">
+            <div class="card-body mt-2" id="search_table">
                 <div class="form-group row justify-content-center">
                     <div class="col-md-6">
                         <div class="callout callout-info">
                             <small class="text-muted">Search By Email or Phone Number</small>
-                            <input type="text" class="form-control" name="search_txt" id="search_txt" onkeyup="studentSearch(this.value);">
+                            <div class="input-group">
+                                <input type="text" class="form-control" name="search_txt" id="search_txt" onkeyup="searchOnEnterKey(event)">
+                                <div class="input-group-append">
+                                    <button class="btn btn-primary" type="button" name="apply_btn" style="margin-left:-1px;" onclick="fillSearchTable();"><i class="fa fa-search"></i></button>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
