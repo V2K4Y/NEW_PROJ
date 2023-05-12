@@ -141,6 +141,7 @@
             getVernacularTextContent(getLanguageCode())
             $scope.getAttemptedExams(0);
             $scope.getLiveData();
+            $scope.getUserTransactions();
         }
         $scope.loader = function(){
             $scope.rot_v = $scope.rot_s = 0;
