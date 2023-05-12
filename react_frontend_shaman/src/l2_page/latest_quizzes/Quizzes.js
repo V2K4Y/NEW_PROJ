@@ -94,7 +94,7 @@ export default class Quizzes extends Component {
                                     <div className="d-flex justify-content-center" >
                                         {JSON.parse(quiz.lang).map((lang_code, idx_lang) => {
                                             return (
-                                                <div className={styles.quiz_lang_choice} key={`react_lang_${idx_quiz}_${idx_lang}`}>{this.props.quiz_insight.language_json[parseInt(lang_code)].symbol}</div>
+                                                <div className={styles.quiz_lang_choice} key={`react_lang_${idx_quiz}_${idx_lang}`}>{this.props.language_json[parseInt(lang_code)].symbol}</div>
                                             );
                                         })}
                                     </div>
@@ -120,7 +120,7 @@ export default class Quizzes extends Component {
                                             <div className="d-flex justify-content-center">
                                                 {JSON.parse(quiz.lang).map((lang_code, idx_lang) => {
                                                     return (
-                                                        <div className={styles.quiz_lang_choice} key={`react_lang_${idx_quiz}_${idx_lang}`}>{this.props.quiz_insight.language_json[parseInt(lang_code)].symbol}</div>
+                                                        <div className={styles.quiz_lang_choice} key={`react_lang_${idx_quiz}_${idx_lang}`}>{this.props.language_json[parseInt(lang_code)].symbol}</div>
                                                     );
                                                 })}
                                             </div>

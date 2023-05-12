@@ -3,13 +3,15 @@ import styles from "./BottomNavigation.module.css"
 import { AiOutlineHome } from "react-icons/ai";
 import { RiFileEditLine } from "react-icons/ri";
 import { MdOutlineOndemandVideo } from "react-icons/md";
-
+import { TbDeviceDesktopAnalytics } from "react-icons/tb";
+ 
 export class BottomNavigation extends Component {
 
     constructor(props) {
         super(props);
 
         this.navigation_tabs = [
+            createRef(),
             createRef(),
             createRef(),
             createRef()
@@ -37,16 +39,16 @@ export class BottomNavigation extends Component {
             <div className="row">
                 <div className="col-12">
                     <div className={styles.bottom_nav} fixed="bottom">
-                        <div className="row justify-content-center">
+                        <div className="row">
                             {this.props.app_features_data.tests_available
                                 ? <>
-                                    <div className="col-4 text-center" ref={this.navigation_tabs[0]} style={this.style_bottom_tab.active_tab}>
+                                    <div className="col text-center" ref={this.navigation_tabs[0]} style={this.style_bottom_tab.active_tab}>
                                         <div onClick={() => this.props.tabSwitchL2Page(0)}>
                                             <AiOutlineHome className={styles.icons}></AiOutlineHome>
                                             <div className={styles.icons_name}>Home</div>
                                         </div>
                                     </div>
-                                    <div className="col-4 text-center" ref={this.navigation_tabs[1]} style={this.style_bottom_tab.inactive_tab}>
+                                    <div className="col text-center" ref={this.navigation_tabs[1]} style={this.style_bottom_tab.inactive_tab}>
                                         <div onClick={() => this.props.tabSwitchL2Page(1)}>
                                             <RiFileEditLine className={styles.icons} ></RiFileEditLine>
                                             <div className={styles.icons_name} >Tests</div>
@@ -56,10 +58,19 @@ export class BottomNavigation extends Component {
                                 : null
                             }
                             {this.props.app_features_data.video_course_ids && this.props.app_features_data.video_course_ids.length > 0
-                                ? <div className="col-4 text-center" ref={this.navigation_tabs[2]} style={this.props.app_features_data.tests_available ? this.style_bottom_tab.inactive_tab : this.style_bottom_tab.active_tab} >
+                                ? <div className="col text-center" ref={this.navigation_tabs[2]} style={this.props.app_features_data.tests_available ? this.style_bottom_tab.inactive_tab : this.style_bottom_tab.active_tab} >
                                     <div onClick={() => this.props.tabSwitchL2Page(2)}>
                                         <MdOutlineOndemandVideo className={styles.icons}></MdOutlineOndemandVideo>
                                         <div className={styles.icons_name}>Videos</div>
+                                    </div>
+                                </div>
+                                : null
+                            }
+                            {this.props.app_features_data.ft_allow_live_classes
+                                ? <div className="col text-center" ref={this.navigation_tabs[3]} style={!this.props.app_features_data.tests_available && this.props.app_features_data.video_course_ids.length === 0 ? this.style_bottom_tab.active_tab : this.style_bottom_tab.inactive_tab} >
+                                    <div onClick={() => this.props.tabSwitchL2Page(3)}>
+                                        <TbDeviceDesktopAnalytics className={styles.icons}></TbDeviceDesktopAnalytics>
+                                        <div className={styles.icons_name}>Live</div>
                                     </div>
                                 </div>
                                 : null
