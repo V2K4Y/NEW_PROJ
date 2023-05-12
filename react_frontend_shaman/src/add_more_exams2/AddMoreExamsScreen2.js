@@ -1,5 +1,5 @@
 import { Component, createRef } from 'react';
-import './AddMoreExamsScreen2.css';
+import styles from './AddMoreExamsScreen2.module.css';
 import { Modal, Accordion, Card } from 'react-bootstrap';
 import { egAPICall, BASE_URL } from '../Constant';
 import { Loader } from '../general_components/loader/Loader';
@@ -81,24 +81,24 @@ export class AddMoreExamsScreen2 extends Component {
                 <div className="col-12">
                     <Modal show={this.state.show_modal} fullscreen={true}>
                         {this.state.api_call_data_loading ? <Loader /> : null}
-                        <Modal.Header className="l1_modal_header"><MdArrowBackIosNew className="back_arrow_l1" onClick={() => this.toggleModal()}></MdArrowBackIosNew>{this.state.l0_name}</Modal.Header>
-                        <Modal.Body className="l1_modal_body">
+                        <Modal.Header className={styles.l1_modal_header}><MdArrowBackIosNew className={styles.back_arrow_l1} onClick={() => this.toggleModal()}></MdArrowBackIosNew>{this.state.l0_name}</Modal.Header>
+                        <Modal.Body className={styles.l1_modal_body}>
                             <Accordion>
                                 {this.state.l1_ds_array.map((data_l1, idx_l1) => {
                                     return (
-                                        <Accordion.Item className="details_pannel" eventKey={`${idx_l1}`} key={`l1_exams${idx_l1}`}>
-                                            <Accordion.Header onClick={() => this.getL2DetailsFromL1Id(idx_l1)} className="l1_cards"  >{data_l1.name}</Accordion.Header>
-                                            <Accordion.Body className="pannel_body">
+                                        <Accordion.Item className={styles.details_pannel} eventKey={`${idx_l1}`} key={`l1_exams${idx_l1}`}>
+                                            <Accordion.Header onClick={() => this.getL2DetailsFromL1Id(idx_l1)} className={styles.l1_cards}  >{data_l1.name}</Accordion.Header>
+                                            <Accordion.Body className={styles.pannel_body}>
                                                 {this.state.l1_ds_array[idx_l1].L2.map((data_l2, idx_l2) => {
                                                     return (
-                                                        <Card className="l2_data_cards"  onClick={() => this.toggleL2Exams(parseInt(data_l2[1].split('/')[2]), data_l2[0] )} key={`l2_exams${idx_l2}`}>
-                                                            <Card.Body className="l1_card_body">
+                                                        <Card className={styles.l2_data_cards}  onClick={() => this.toggleL2Exams(parseInt(data_l2[1].split('/')[2]), data_l2[0] )} key={`l2_exams${idx_l2}`}>
+                                                            <Card.Body className={styles.l1_card_body}>
                                                                 <div className="row">
-                                                                    <div className="col-2 l2_data_cards_img_container"  style = {{border : this.state.selected_l2_id === parseInt(data_l2[1].split('/')[2]) ? '1px solid red' : '1px solid #897c7c'}}>
-                                                                        <img className="text-center l2_data_cards_img" loading='lazy' src={`${BASE_URL}${data_l2[3]}`} alt='img'></img>
+                                                                    <div className={`col-2 ${styles.l2_data_cards_img_container}`}  style = {{border : this.state.selected_l2_id === parseInt(data_l2[1].split('/')[2]) ? '1px solid red' : '1px solid #897c7c'}}>
+                                                                        <img className={`text-center ${styles.l2_data_cards_img}`} loading='lazy' src={`${BASE_URL}${data_l2[3]}`} alt='img'></img>
                                                                     </div>
                                                                     <div className="col-10 d-flex align-items-center">
-                                                                        <div className="l2_data_cards_examname" style = {{fontWeight : this.state.selected_l2_id === parseInt(data_l2[1].split('/')[2]) ? 'bold' : ''}}>{data_l2[0]}</div>
+                                                                        <div className={styles.l2_data_cards_examname} style = {{fontWeight : this.state.selected_l2_id === parseInt(data_l2[1].split('/')[2]) ? 'bold' : ''}}>{data_l2[0]}</div>
                                                                     </div>
                                                                 </div>
                                                             </Card.Body>
@@ -111,8 +111,8 @@ export class AddMoreExamsScreen2 extends Component {
                                 })}
                             </Accordion>
                         </Modal.Body>
-                        <div className="add_more_exams_button_bottom_nav">
-                            <button className="add_more_examsl0_button" style = {this.state.selected_l2_id ? {backgroundColor: "rgb(228, 29, 29)", color: "white", border: "none"} : {}} onClick={() => this.openl2page()}>{this.state.selected_l2_id ? "Start preparing " + this.state.selected_l2_name : 'Select an exam category'}</button>
+                        <div className={styles.add_more_exams_button_bottom_nav}>
+                            <button className={styles.add_more_examsl0_button} style = {this.state.selected_l2_id ? {backgroundColor: "rgb(228, 29, 29)", color: "white", border: "none"} : {}} onClick={() => this.openl2page()}>{this.state.selected_l2_id ? "Start preparing " + this.state.selected_l2_name : 'Select an exam category'}</button>
                         </div>
                     </Modal>
                 </div>
