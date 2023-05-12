@@ -2372,24 +2372,27 @@ class ajaxToggleFeature(BaseHandler):
                         if feature_name == 'ft_allow_live_classes' and wc_id not in demo_portal_wl_ids:
                             add_client_feature_values.append([wc_id, 'ft_paid_zoom_account_live_class', os.getenv('MAX_ALLOWED_MEMBERS_POOL_ACCOUNT')])
                         elif feature_name == 'ft_allow_international_currency':
+                            q = "SELECT SUM(amount)::FLOAT FROM eg_%s_payment_transactions;" % wc_id
+                            total_amount = await connection.fetchval(q)
+                            if total_amount > 0:
+                                return self.write_api_response('', False, "International currency can't be enabled.\nTransactions are already done on client's portal.")
                             client_features, q = [], '''
                                 SELECT meta_key
                                 FROM eg_whitelabel_client_features
                                 WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);
-                            '''
+                                '''
                             db_result_client_feature = await connection.fetch(q, wc_id, ["ft_allow_runtime_revenue_sharing", "pg_no_paytm", "ft_custom_paypal_json", "ft_stripe_enabled", "pg_no_razorpay"])
                             for row in db_result_client_feature:
                                 client_features.append(row['meta_key'])
-                            if 'pg_no_paytm' not in client_features:
-                                return self.write_api_response('', False, "International currency can't be enabled.\nPaytm payment is enabled for the client.")
-                            elif 'pg_no_razorpay' not in client_features:
-                                return self.write_api_response('', False, "International currency can't be enabled.\nRazorpay payment is enabled for the client.")
-                            elif "ft_stripe_enabled" not in client_features and "ft_custom_paypal_json" not in client_features:
+                            if "ft_stripe_enabled" not in client_features and "ft_custom_paypal_json" not in client_features:
                                 return self.write_api_response('', False, "International currency can't be enabled.\nPlease enable Stripe/Paypal payment gateway in the portal.")
                             elif 'ft_custom_paypal_json' in client_features and feature_value not in ['2', '3']:
                                 return self.write_api_response('', False, "International currency can't be enabled.\nPaypal doesn't support provided currency.")
                             elif 'ft_allow_runtime_revenue_sharing' in client_features and 'ft_custom_paypal_json' in client_features:
                                 return self.write_api_response("", False, "International currency can't be enabled.\nPaypal doesn't support T+2, Please disable T+2 for the client and try again.")
+                            # Removing paytm and razorpay at the time of enabling intenational currency.
+                            payment_gateway_list = ['pg_no_paytm', 'pg_no_razorpay']
+                            await removeOtherPaymentGateway(connection, payment_gateway_list, wc_id)
                         elif feature_name == 'ft_stripe_enabled':
                             payment_gateway_list = ['pg_no_paytm', 'pg_no_razorpay', 'ft_custom_paypal_json']
                             await removeOtherPaymentGateway(connection, payment_gateway_list, wc_id)
@@ -2397,17 +2400,14 @@ class ajaxToggleFeature(BaseHandler):
                         await connection.executemany(q, add_client_feature_values)
                     else:
                         remove_client_feature_values = [[wc_id, feature_name]]
-                        if feature_name == 'pg_no_paytm':
+                        if feature_name in  ['pg_no_paytm', 'pg_no_razorpay']:
                             q = "SELECT meta_key FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);"
                             db_result_client_feature = await connection.fetch(q, wc_id, ["ft_allow_runtime_revenue_sharing", "ft_allow_international_currency"])
                             for row in db_result_client_feature:
-                                if row['meta_key'] == 'ft_allow_runtime_revenue_sharing':
+                                if row['meta_key'] == 'ft_allow_runtime_revenue_sharing' and feature_name == 'pg_no_paytm':
                                     return self.write_api_response("", False, "Paytm pay feature can't be enabled.\nPlease disable T+2 for the client and try again")
                                 if row['meta_key'] == 'ft_allow_international_currency':
-                                    return self.write_api_response("", False, "Paytm pay feature can't be enabled.\nInternational currency is enabled for the client")
-                            payment_gateway_list = ['ft_stripe_enabled', 'ft_custom_paypal_json']
-                            await removeOtherPaymentGateway(connection, payment_gateway_list, wc_id)
-                        elif feature_name == 'pg_no_razorpay':
+                                    return self.write_api_response("", False, "%s payment gateway can't be enabled.\nInternational currency is enabled for the client" % feature_name.replace('pg_no_', '').capitalize())
                             payment_gateway_list = ['ft_stripe_enabled', 'ft_custom_paypal_json']
                             await removeOtherPaymentGateway(connection, payment_gateway_list, wc_id)
                         elif feature_name == 'ft_allow_live_classes':
