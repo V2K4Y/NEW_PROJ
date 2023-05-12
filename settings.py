@@ -1274,7 +1274,7 @@ async def allotCouponsByReferralCode(self, connection, referrer_code, current_us
 
 
 def getSupportedCustomFieldsInUserSignUp(): 
-    supported_custom_fields = ['coaching_name', 'school_college_name', 'course_enrolled_for', 'qualification', 'dob', 'class_name', 'coaching_name', 'father_name', 'state', 'district', 'mother_name', 'referral_code', 'certificate_no', 'city', 'exam_category', 'referral_code', 'referrer_code', 'experience', 'parents_occupation','year_of_passing','stream_of_12th', 'student_serial_number', 'parent_type', 'parent_name', 'fees', 'fee_receipt_number', 'address','adhaar_or_pan', 'promoter_code', 'partner_code', 'pincode', 'branch', 'preference', 'coaching_code']
+    supported_custom_fields = ['coaching_name', 'school_college_name', 'course_enrolled_for', 'qualification', 'dob', 'class_name', 'coaching_name', 'father_name', 'state', 'district', 'mother_name', 'referral_code', 'certificate_no', 'city', 'exam_category', 'referral_code', 'referrer_code', 'experience', 'parents_occupation','year_of_passing','stream_of_12th', 'student_serial_number', 'parent_type', 'parent_name', 'fees', 'fee_receipt_number', 'address','adhaar_or_pan', 'promoter_code', 'partner_code', 'pincode', 'branch', 'preference', 'coaching_code', 'location']
     return supported_custom_fields
 
 
