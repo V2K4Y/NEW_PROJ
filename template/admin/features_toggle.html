@@ -82,7 +82,7 @@ function getWCtable(page_id=1, text=null) {
                 <th>Allow SMS Provider</th>
                 <th>Disable Portal</th>
                 <th>Enable Multi-Resolution Conversion</th>
-                <!--<th>Enable International Currency</th>-->
+                <th>Enable International Currency</th>
                 <!--<th>Allow Test Report PDF Download</th>-->
             </tr>
             `;
@@ -132,7 +132,7 @@ function getWCtable(page_id=1, text=null) {
                         <td><input type="checkbox" name="ft_allow_sms_provider" onclick="submitForm(this, true, true)" ${'ft_allow_sms_provider' in dt[10] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_disable_portal" onclick="submitForm(this, true, true)" ${'ft_disable_portal' in dt[10] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_allow_multi_res_video" onclick="submitForm(this, true, true);" ${'ft_allow_multi_res_video' in dt[10] ? 'checked':''}></td>
-                        <!--<td><input type="checkbox" name="ft_allow_international_currency" onclick="submitAllowInternationalCurrency(this);" ${'ft_allow_international_currency' in dt[10] ? 'checked':''}></td>-->
+                        <td><input type="checkbox" name="ft_allow_international_currency" onclick="submitAllowInternationalCurrency(this);" ${'ft_allow_international_currency' in dt[10] ? 'checked':''}></td>
                         <!--<td><input type="checkbox" name="ft_allow_test_report_pdf" onclick="submitForm(this, true, true)" ${'ft_allow_test_report_pdf' in dt[10] ? 'checked':''}></td>-->
                     </tr>`;
             });
@@ -214,12 +214,16 @@ function submitAllowedLiveClassesCount(obj) {
 
 function submitAllowInternationalCurrency(checkbox_object) {
     if (checkbox_object.checked) {
-        let currency_code = prompt('Please Select Currency to enable for this client?\n2 : USD\n3 : EUR\n4 : AED\n5 : KWD');
+        if(!confirm('All existing payment gateways except stripe/paypal will be disabled.')) {
+            $(obj).prop("checked", !$(obj).prop("checked"));
+            return;
+        }
+        let currency_code = prompt('Please Select Currency to enable for this client?\n2 : USD\n3 : EUR\n4 : AED');
         if (currency_code === null) {
             checkbox_object.checked = false;
             return;
         }
-        if (!['2', '3', '4', '5'].includes(currency_code)) {
+        if (!['2', '3', '4'].includes(currency_code)) {
             // Check for valid country code
             alert('Please Enter a Valid Currency Code');
             submitAllowInternationalCurrency(checkbox_object);
@@ -229,7 +233,7 @@ function submitAllowInternationalCurrency(checkbox_object) {
             submitForm(checkbox_object, true, true);
         }
     } else {
-        alert("Enable International Currency Can't be Disabled");
+        alert("Enabled international currency can't be disabled");
         checkbox_object.checked = true;
     }
 }

@@ -4999,6 +4999,11 @@ async def addMainTables(pool):
                     'name' : 'European Euro',
                     'code' : 'EUR',
                     'symbol' : '€'
+                },
+                '4' : {
+                    'name' : 'United Arab Emirates Dirham',
+                    'code' : 'AED',
+                    'symbol' : 'د.إ'
                 }
             }
             q = "INSERT INTO eg_general_configurations_data(meta_key, meta_value) VALUES($1, $2);"
