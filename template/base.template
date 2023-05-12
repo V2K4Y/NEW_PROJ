@@ -465,6 +465,7 @@
                                         {% if r_data['url_instagram'] %}
                                         <li><a itemprop="sameAs" href="{{ r_data['url_instagram'] }}" target="_blank"><img class="social_img" src="{{ static_url('images/Social_media_icons/instagram.png') }}" alt="instagram"></a></li>
                                         {% end %}
+                                        <li id="url_telegram" style="display:none;"><a itemprop="sameAs" href="#" target="_blank"><img src="{{ static_url('images/Social_media_icons/telegram.png') }}" alt="telegram"></a></li>
                                     </ul>
                                 </div>
                                 {% if r_data.get('whitelabel_priviledge_client') %}
@@ -831,6 +832,10 @@
                 if ('ft_ios_app_created' in api_response_data && api_response_data["ft_ios_app_created"]) {
                         $('#ios_app_download a').attr('href', api_response_data["ft_ios_app_created"]);
                         $('#footer_business_container, #app_header, #ios_app_download').show();
+                }
+                if ('url_telegram' in api_response_data && api_response_data["url_telegram"]) {
+                    $('#url_telegram a').attr({'href': api_response_data["url_telegram"]});
+                    $('#url_telegram').show();
                 }
                 removeEmptyFooterSection();
             }

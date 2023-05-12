@@ -1297,6 +1297,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *all_l2_packages
             ]
         },
+        # karmasyaeducation.com
+        1455 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
         # mocktest.shoafatimagirlsintercollege.com
         1457 : {
             'allow_only_owned_packs': True,
@@ -1639,6 +1647,12 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *all_l2_packages
             ]
         },
+        # exams.careerandskillz.com
+        2426 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': getRange(mega_packages),
+            'package_owned_ranges': None
+        },
         # jrstudycentre.com
         2427 : {
             'allow_only_owned_packs': True,
@@ -1715,8 +1729,15 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 [11820, 11821],
                 *premium_packages
             ]
-        }
-        
+        },
+        # namoics.com
+        2534 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
     }
     priviledge_client_id = 1
     priviledge_client_packages = getRange(package_owners[priviledge_client_id]['package_owned_ranges'])

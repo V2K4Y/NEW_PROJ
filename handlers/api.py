@@ -6187,7 +6187,8 @@ async def payPalPrePayment(self, txnid, final_package_name, final_amount, user):
     # 2         - testseries.careerbreeder.com
     # 1732      - vrcommercesolution.com
     # 1952      - demo-site-052f8a.edugorilla.com
-    if self.eg_hosttable_prefix not in [2, 1732, 1952]:
+    # 2470      - tatbeki.ccc-edu.org
+    if self.eg_hosttable_prefix not in [2, 1732, 1952, 2470]:
         return None, 'You are not registered with PayPal'
     PAYPAL_CLIENT = os.getenv('PAYPAL_CLIENT')
     PAYPAL_SECRET = os.getenv('PAYPAL_SECRET')
@@ -6898,7 +6899,8 @@ class PaypalPostPayment(BaseHandler):
                     # 2         - testseries.careerbreeder.com
                     # 1732      - vrcommercesolution.com
                     # 1952      - demo-site-052f8a.edugorilla.com
-                    if self.eg_hosttable_prefix not in [2, 1732, 1952]:
+                    # 2470      - tatbeki.ccc-edu.org
+                    if self.eg_hosttable_prefix not in [2, 1732, 1952, 2470]:
                         amount_received_in_inr = 0
                     return await awaitPaymentSuccess(**genPaySuccessAttrs(self, gateway_txnid, amount, amount_received_in_inr=amount_received_in_inr))
                 else:
@@ -8759,6 +8761,7 @@ class GenericHandler(BaseHandler):
                 'ft_allow_live_classes': False,
                 'ft_allow_live_class_recording': False,
                 'ft_allow_video_course': False,
+                'ft_duplicate_video_course': False,
                 'ft_disable_signup': False,
                 'ft_allow_e_library': False,
                 'ft_exam_calendar': False,
@@ -8766,7 +8769,7 @@ class GenericHandler(BaseHandler):
                 'ft_allow_erp': False
             }
 
-            meta_keys = ['ft_test_security_mechanisms', 'ft_allow_live_classes', 'ft_allow_live_class_recording', 'ft_allow_video_course', 'ft_disable_signup', 'ft_allow_e_library', 'ft_exam_calendar', 'ft_show_news_and_current_affairs', 'ft_allow_international_currency', 'ft_allow_erp', 'ft_ios_app_created']
+            meta_keys = ['ft_test_security_mechanisms', 'ft_allow_live_classes', 'ft_allow_live_class_recording', 'ft_allow_video_course', 'ft_duplicate_video_course', 'ft_disable_signup', 'ft_allow_e_library', 'ft_exam_calendar', 'ft_show_news_and_current_affairs', 'ft_allow_international_currency', 'ft_allow_erp', 'ft_ios_app_created', 'url_telegram']
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
@@ -8794,6 +8797,8 @@ class GenericHandler(BaseHandler):
                         ft_ios_app_json_data = escape.json_decode(row['meta_value'])
                         if 'ios_main_app_url' in ft_ios_app_json_data:
                             response_ds[row['meta_key']] = ft_ios_app_json_data.get('ios_main_app_url')
+                    elif row['meta_key'] == 'url_telegram':
+                        response_ds[row['meta_key']] = row['meta_value']
                     else:
                         response_ds[row['meta_key']] = True
                         

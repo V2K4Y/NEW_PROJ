@@ -3672,6 +3672,7 @@ Columns description:
             2. Phone no.                    : 2
             3. Reset Password               : 3
             4. Both Email_id and Phone no.  : 4
+            5. Access Level                 : 5
     • date_created                      
         UTC time at which the user has updated the data
     • origin_wl_id
@@ -4965,6 +4966,14 @@ async def addMainTables(pool):
                     'user_email': 'androiddemosupport@testseries.com',
                     'user_pass': getRandomPassword(),
                     'user_phone': '1234567896',
+                    'access_level': 9,
+                    'allow_to_activate_all_tests': True
+                },
+                {
+                    'user_name': 'iOS Demo Support',
+                    'user_email': 'iosdemosupport@testseries.com',
+                    'user_pass': getRandomPassword(),
+                    'user_phone': '1200567899',
                     'access_level': 9,
                     'allow_to_activate_all_tests': True
                 }

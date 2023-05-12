@@ -83,6 +83,7 @@ export class CartPage extends Component {
                             1: Successfull purchase
                             2: User cancelled the transaction in between
                             3: Unknown error
+                          -10: Custom error code for case when no product is found on AppleStore as per the product id "product_iap_reporting_id"
                         */
                         const purchase_status = e.data.if_data.purchase_status;
                         if (purchase_status === 0) {
@@ -122,6 +123,15 @@ export class CartPage extends Component {
                                 alert_modal: {
                                     show: true,
                                     msg: 'Unknown Inapp Purchase Error'
+                                }
+                            });
+                        } else if (purchase_status === -10) {
+                            this.setState({
+                                show_loader: false,
+                                alert_modal: {
+                                    show: true,
+                                    // We have used here the same error message as shown in XCode
+                                    msg: 'Did not receive any products or error for products request.'
                                 }
                             });
                         }

@@ -64,7 +64,7 @@ Following are the Setting meta keys which are getting used in various services:
 SETTINGS_META_KEYS = {
     'site_info': {
         'card_1': ('name_brand', 'name_registered', 'contact_no', 'contact_email', 'logo_header', 'logo_footer', 'logo_favicon', 'header_logo_redirect_url', 'show_whatsapp_contact'),
-        'card_2': ('url_about_us', 'url_contact_us', 'url_disclaimer', 'url_terms_and_conditions', 'url_privacy_policy', 'url_refund_policy', 'url_blog', 'url_advertise_with_us', 'android_main_app_url', 'url_sitemap', 'url_facebook', 'url_twitter', 'url_youtube', 'url_linkedin', 'url_instagram', 'ios_main_app_url'),
+        'card_2': ('url_about_us', 'url_contact_us', 'url_disclaimer', 'url_terms_and_conditions', 'url_privacy_policy', 'url_refund_policy', 'url_blog', 'url_advertise_with_us', 'android_main_app_url', 'url_sitemap', 'url_facebook', 'url_twitter', 'url_youtube', 'url_linkedin', 'url_instagram', 'url_telegram', 'ios_main_app_url'),
         'card_3': ('bank_ac_holder_name', 'bank_ac_no', 'bank_ifsc', 'bank_name'),
         'card_4': ('seo_google_analytics_id', 'seo_facebook_pixel_id', 'seo_gtm_code'),
         'card_6': ('notif_email', 'notif_delivery_agent'),
@@ -555,13 +555,13 @@ class ClassroomAssistEditUser(BaseHandler):
             keyword = self.get_argument('search_text')
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT ID, user_name, user_email, user_phone
+                    SELECT ID, user_name, user_email, user_phone, access_level::INT
                     FROM eg_%s_users
-                    WHERE user_email = $1 OR user_phone = $1
+                    WHERE (user_email = $1 OR user_phone = $1) AND user_email != 'admin2@testseries.com'
                     ORDER BY ID;
                     ''' % self.eg_hosttable_prefix
                 db_result_user_list = await connection.fetch(q, keyword)
-            user_details = [ [_['id'], _['user_name'], _['user_email'], _['user_phone']] for _ in db_result_user_list ]
+            user_details = [[_['id'], _['user_name'], _['user_email'], _['user_phone'], _['access_level']] for _ in db_result_user_list ]
             return self.write_api_response(user_details)
 
     @userAccessByRole
@@ -572,13 +572,14 @@ class ClassroomAssistEditUser(BaseHandler):
             user_id = int(self.get_body_argument('user_id'))
             user_email = self.get_body_argument('user_email')
             user_phone = self.get_body_argument('user_phone')
-            update_type = 4  # Default both email_id and phone_no is updated
+            access_level = self.get_body_argument('access_level', None)
+            update_type = 4  # Default email_id, phone_no and access level is updated
 
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT ID, user_email, user_phone
+                    SELECT ID, user_email, user_phone, access_level
                     FROM eg_%s_users
-                    WHERE user_email = $1 OR user_phone = $2;
+                    WHERE (user_email = $1 OR user_phone = $2);
                     ''' % self.eg_hosttable_prefix
                 db_result_user_details = await connection.fetch(q, user_email, user_phone)
                 for details in db_result_user_details:
@@ -587,17 +588,32 @@ class ClassroomAssistEditUser(BaseHandler):
                             return self.write_api_response("", False, "Email is already used for another user!")
                         elif details['user_phone'] == user_phone:
                             return self.write_api_response("", False, "Phone no is already used for another user!")
+
                     else:
-                        # Only  Phone number is updated
-                        if(details['user_phone'] != user_phone):
-                            update_type = 2
+                        if access_level and int(access_level) not in [4, 7, 9, 10]:
+                            return self.write_api_response("", False, "Access level is not valid")
+                        if not access_level:
+                            access_level = details['access_level']
+                        # Default: email_id, phone_no and access level all are updated
+                        if((details['user_email'] != user_email) and (details['user_phone'] != user_phone) and (details['access_level'] != access_level)):
+                            update_type = 4
                         # Only email_id is updated
-                        else:
+                        elif(details['user_email'] != user_email):
                             update_type = 1
+                        # Only  Phone number is updated
+                        elif(details['user_phone'] != user_phone):
+                            update_type = 2
+                        # Only  Access Level is updated
+                        elif(details['access_level'] != access_level):
+                            update_type = 5
 
                 async with connection.transaction():
-                    q = 'UPDATE eg_%s_users SET user_email = $1, user_phone = $2 WHERE ID = $3;' % self.eg_hosttable_prefix
-                    await connection.execute(q, user_email, user_phone, user_id)
+                    q = 'UPDATE eg_%s_users SET user_email = $1, user_phone = $2, access_level = $3 WHERE ID = $4;' % self.eg_hosttable_prefix
+                    await connection.execute(q, user_email, user_phone, access_level, user_id)
+                    
+                    q = 'DELETE FROM eg_%s_login_session WHERE user_id = $1;' % self.eg_hosttable_prefix
+                    await connection.execute(q, user_id)
+
                     if self.eg_hosttable_prefix == self.settings['whitelabel_priviledge_client_id']:
                         q = 'INSERT INTO eg_tracking_edit_user_details(user_id_updated, user_id, update_type, origin_wl_id) VALUES($1, $2, $3, $4);'
                         await connection.execute(q, user_id, self.current_user, update_type, self.eg_hosttable_prefix)
@@ -6293,15 +6309,22 @@ class ajaxUpdateSiteInfo(BaseHandler):
                 res = await connection.fetch(q, self.eg_hosttable_prefix, allowed_non_file_keys)
         # Aggregate data and send response
         data = {x['meta_key']:x['meta_value'] for x in res}
-        
+        key = []
         if 'ios_main_app_url' in allowed_non_file_keys:
+            key.append('ft_ios_app_created')
+        if 'url_telegram' in allowed_non_file_keys: 
+            key.append('url_telegram')
+        if key:
             async with self.settings['pool'].acquire() as connection:
-                q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2"
-                db_result_ft_ios_app_created = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_ios_app_created')
-            if db_result_ft_ios_app_created:
-                ft_ios_app_created_json = escape.json_decode(db_result_ft_ios_app_created)
-                data['ios_main_app_url'] = ft_ios_app_created_json.get('ios_main_app_url')
-
+                q = "SELECT meta_key, meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = ANY($2::TEXT[]);"
+                db_result_key_data = await connection.fetch(q, self.eg_hosttable_prefix, key)
+        
+            for db_result in db_result_key_data:
+                if db_result['meta_key'] == 'ft_ios_app_created':
+                    ft_ios_app_created_json = escape.json_decode(db_result['meta_value'])
+                    data['ios_main_app_url'] = ft_ios_app_created_json.get('ios_main_app_url')
+                if db_result['meta_key'] == 'url_telegram':
+                        data['url_telegram'] = db_result['meta_value']
         return self.write(data)
 
     @userAccessByRole
@@ -6323,7 +6346,7 @@ class ajaxUpdateSiteInfo(BaseHandler):
                 if key not in allowed_non_file_keys:
                     continue
                 value = await self.sanitize_input(self.get_body_argument(key))
-                if not key == 'ios_main_app_url':
+                if not key == 'ios_main_app_url' and not key == 'url_telegram':
                     data.append([value, key, self.eg_hosttable_prefix])
                 feature_keys = ['sms_cred_and_templates']
                 target_table = 'eg_whitelabel_client_features' if key in feature_keys else 'eg_whitelabel_client_meta'
@@ -6383,13 +6406,35 @@ class ajaxUpdateSiteInfo(BaseHandler):
                         ft_ios_app_created_json["ios_main_app_url"] = value
                     async with self.settings['pool'].acquire() as connection:
                         async with connection.transaction():
-                            q = '''
-                                INSERT INTO eg_whitelabel_client_features(client_id, meta_key, meta_value)
-                                VALUES($1, $2, $3)
-                                ON CONFLICT(client_id, meta_key) 
-                                DO UPDATE SET meta_value = $3;
-                                '''
-                            await connection.execute(q, self.eg_hosttable_prefix, 'ft_ios_app_created', escape.json_encode(ft_ios_app_created_json))
+                            if not ft_ios_app_created_json:
+                                q = '''
+                                    DELETE FROM eg_whitelabel_client_features
+                                    WHERE meta_key = $1 AND client_id = $2;
+                                    '''
+                                await connection.execute(q, 'ft_ios_app_created', self.eg_hosttable_prefix)
+                            else:
+                                q = '''
+                                    INSERT INTO eg_whitelabel_client_features(client_id, meta_key, meta_value)
+                                    VALUES($1, $2, $3)
+                                    ON CONFLICT(client_id, meta_key) 
+                                    DO UPDATE SET meta_value = $3;
+                                    '''
+                                await connection.execute(q, self.eg_hosttable_prefix, 'ft_ios_app_created', escape.json_encode(ft_ios_app_created_json))
+                                
+                elif key == 'url_telegram':
+                    async with self.settings['pool'].acquire() as connection:
+                        async with connection.transaction():
+                            if not value:
+                                q = "DELETE FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
+                                await connection.execute(q, self.eg_hosttable_prefix, 'url_telegram')
+                            else:
+                                q = '''
+                                    INSERT INTO eg_whitelabel_client_features(client_id, meta_key, meta_value)
+                                    VALUES($1, $2, $3)
+                                    ON CONFLICT(client_id, meta_key) 
+                                    DO UPDATE SET meta_value = $3;
+                                    '''
+                                await connection.execute(q, self.eg_hosttable_prefix, 'url_telegram', value)
 
             # Pick file keys if present
             for fmt in SETTINGS_META_KEYS['site_info']['file_meta_keys']:
@@ -9639,6 +9684,7 @@ class DiscountCoupons(BaseHandler):
         if action == 'create_coupon':
             coupon_code = await self.sanitize_input(self.get_body_argument('coupon_code'))
             percent_discount = float(self.get_body_argument('percent_discount'))
+            alloted_user_mail = self.get_body_argument('alloted_user_mail', None)
 
             coupon_code = coupon_code.lower()           # In the database all codes are checked in lowercase. Hence its important to normalize it to the known convention
             
@@ -9655,34 +9701,51 @@ class DiscountCoupons(BaseHandler):
             expiry_date = datetime.strptime(expiry_date, "%d/%b/%Y %I:%M:%S %p").replace(tzinfo=tz.gettz('UTC'))
 
             async with self.settings['pool'].acquire() as connection:
-                async with connection.transaction():
-                    # Check if discount coupons is independent of minimum cart value
-                    q = "SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
-                    allow_no_min_value_discount = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_no_min_value_discount')
-                    if allow_no_min_value_discount:
-                        min_cart_value = int(self.get_body_argument('min_cart_value'))
-                    else:
-                        min_cart_value = round((self.min_price_constant * 100) / (100 - percent_discount), 2)
-                    # Check if given coupon code is unique, otherwise constraint error will make the query fail
-                    q = "SELECT COUNT(1) FROM eg_%s_coupons WHERE coupon_code=$1;" % self.eg_hosttable_prefix
-                    coupon_code_count = await connection.fetchval(q, coupon_code)
-                    if coupon_code_count > 0:
-                        return self.write_api_response("", False, "Please use a different coupon code. A coupon already exists with this code.")
-                    # Get coupon group id (ID) from coupon group code (group_code)
-                    q = "SELECT ID FROM eg_coupon_groups WHERE group_code=$1;"
-                    coupongroup_id = await connection.fetchval(q, self.all_packages_coupon_group)
-                    # Get batch_id which is length of table eg_coupons+1
-                    q = "SELECT COUNT(1) FROM eg_%s_coupons" % self.eg_hosttable_prefix
-                    coupon_table_length = await connection.fetchval(q)
-                    batch_id = coupon_table_length + 1
+                # Check if discount coupons is independent of minimum cart value
+                q = "SELECT COUNT(1) FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = $2;"
+                allow_no_min_value_discount = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_no_min_value_discount')
+                if allow_no_min_value_discount:
+                    min_cart_value = int(self.get_body_argument('min_cart_value'))
+                else:
+                    min_cart_value = round((self.min_price_constant * 100) / (100 - percent_discount), 2)
+                
+                # Check if given coupon code is unique, otherwise constraint error will make the query fail
+                q = "SELECT COUNT(1) FROM eg_%s_coupons WHERE coupon_code=$1;" % self.eg_hosttable_prefix
+                coupon_code_count = await connection.fetchval(q, coupon_code)
+                if coupon_code_count > 0:
+                    return self.write_api_response("", False, "Please use a different coupon code. A coupon already exists with this code.")
+                
+                # Get coupon group id (ID) from coupon group code (group_code)
+                q = "SELECT ID FROM eg_coupon_groups WHERE group_code=$1;"
+                coupongroup_id = await connection.fetchval(q, self.all_packages_coupon_group)
+                
+                # Get batch_id which is length of table eg_coupons+1
+                q = "SELECT COUNT(1) FROM eg_%s_coupons" % self.eg_hosttable_prefix
+                coupon_table_length = await connection.fetchval(q)
+                batch_id = coupon_table_length + 1
 
-                    if not coupongroup_id:
-                        return self.write_api_response("", False, "All package coupon group missing in database")
+                if not coupongroup_id:
+                    return self.write_api_response("", False, "All package coupon group missing in database")
+                
+                alloted_user_id = None
+                if alloted_user_mail:
+                    # Get Owner User ID from 'alloted_user_mail'
                     q = '''
-                        INSERT INTO eg_%s_coupons (coupongroup_id, coupon_type, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, percent_discount, EXPIRY_DATE, batch_id)
-                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11);
+                        SELECT ID
+                        FROM eg_%s_users
+                        WHERE user_email = $1;
+                    ''' % self.eg_hosttable_prefix
+                    alloted_user_id = await connection.fetchval(q, alloted_user_mail)
+
+                    if not alloted_user_id:
+                        return self.write_api_response("", False, "Please use a different Email as we couldn't find a user with that mail.")
+    
+                async with connection.transaction():
+                    q = '''
+                        INSERT INTO eg_%s_coupons (coupongroup_id, coupon_type, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, percent_discount, EXPIRY_DATE, batch_id, alloted_user_id)
+                        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12);
                         ''' % self.eg_hosttable_prefix
-                    await connection.execute(q, coupongroup_id, coupon_type, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, percent_discount, expiry_date, batch_id)
+                    await connection.execute(q, coupongroup_id, coupon_type, coupon_code, coupon_price, max_discount, min_cart_value, total_issueable, per_user_count, percent_discount, expiry_date, batch_id, alloted_user_id)
             return self.write_api_response(1)
 
         elif action == 'delete_coupon':

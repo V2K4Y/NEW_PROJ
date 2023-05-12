@@ -144,22 +144,21 @@ function createCoupon() {
         form_node.find(':submit').click();
         return;
     }
-    if ($('#coupon_code').val().length > 10)
-    {
-      generateAlert(false, "Maximum Coupon Code length should be 10.");
-      return;
+    if ($('#coupon_code').val().length > 10) {
+        generateAlert(false, "Maximum Coupon Code length should be 10.");
+        return;
     }
     let formData = new FormData(form_node[0]);
     let url = "/wl_admin/coupons/discount_coupons?action=create_coupon";
-    $.post(url, form_node.serialize(), function(resp) {
-        if(resp.status) {
+    $.post(url, form_node.serialize(), function (resp) {
+        if (resp.status) {
             generateAlert(true, "Coupon created successfully");                                 // Show alert
             $('#existing_discount_coupons').fadeTo(500, 0, updateExistingDiscountCouponCard);   // Update the table with newly added coupon (with a slight animation :)
             $('#create_discount_coupon form input').val('')                                     // Empty the input values
         } else {
             generateAlert(false, resp.msg);
         }
-    }).fail(function() {
+    }).fail(function () {
         generateAlert(false, "Server side error");
     });
 }
