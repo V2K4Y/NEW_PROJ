@@ -1,5 +1,5 @@
 import sys
-
+from os import getenv
 
 create_database = '''
 CREATE USER "edugorilla_user" WITH PASSWORD '1234';
@@ -5173,8 +5173,16 @@ async def createUser(connection, user, xda_device_id, eg_hosttable_prefix) :
         amount = 0
         xda_device_id = 2
         package_id = 1164       # 1 year PT_6 type package
-        txnid = 'EG_%s%s' % (uuid4().hex[:9], str(random.randint(0,1000)))
-
+        q = '''
+            SELECT meta_value
+            FROM eg_whitelabel_client_meta
+            WHERE client_id = $1 AND meta_key = $2;
+            '''
+        brand_name = await connection.fetchval(q, eg_hosttable_prefix, 'name_brand')
+        brand_prefix = 'EG'
+        if brand_name and eg_hosttable_prefix != int(getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')):
+            brand_prefix = brand_name[0:2].upper()
+        txnid = '%s_%s%s' % (brand_prefix, uuid4().hex[:9], str(random.randint(0,1000)))
         q = '''
             INSERT INTO eg_%s_payment_transactions
                 (user_id, package_id, txnid, gateway_txnid, gateway_type, amount, xda_device_id)

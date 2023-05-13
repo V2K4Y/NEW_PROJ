@@ -483,7 +483,10 @@ async def allotActivationKeyWithoutNetworkCall(self, user_id, coupongroup_id, pa
           It's becasue it has database update queries inside a transaction. And doing it inside another connection can leading to transactions getting nested inside transactions.
           Thus to prevent side-efects its important to call this function outside existing connection and transactions.
     '''
-    txnid         = 'EG_%s%s' % (uuid4().hex[:9], str(random.randint(0,1000)))
+    brand_prefix = 'EG'
+    if self.eg_hosttable_meta['name_brand'] and self.eg_hosttable_prefix != int(os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')):
+        brand_prefix = self.eg_hosttable_meta['name_brand'][0:2].upper()
+    txnid         = '%s_%s%s' % (brand_prefix, uuid4().hex[:9], str(random.randint(0,1000)))
     gateway_type  = '-'
     xda_device    = 'sso'
     amount        = 0
