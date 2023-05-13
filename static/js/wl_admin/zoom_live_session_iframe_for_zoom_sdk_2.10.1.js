@@ -43,6 +43,8 @@ function zoomJoinMeet() {
             // Start service that enables auto-joining host's audio.
             // This is very important to make the switcing experience smooth once when the meeting is auto-renewed
             egServiceAudioAutoJoin();
+            // Place the listener to detect explicit meeting end by user
+            meetingExplicitlyEnded();
             // Start necessary service based on Participant ("role" value 1) vs Host ("role" value 0).
             if (ZOOM_URL_DS.role === "1") {
                 // Update server of the join time of the host.
@@ -301,4 +303,18 @@ function sendMeetingErrorToParentByPostMessage() {
         'if_action': 'meeting_error'
     };
     parent.postMessage(msg_parent, "*");
+}
+
+function meetingExplicitlyEnded() {
+    let element = $("button.leave-meeting-options__btn--default");
+    if (element.length == 0) {
+        // If the leave meeting button is not found try agin after 150 ms
+        setTimeout(meetingExplicitlyEnded, 150);
+    } else {
+        element.click(function () {
+            parent.postMessage({
+                'if_action': 'meeting_explicitly_ended_by_user'
+            }, '*');
+        });
+    }
 }
