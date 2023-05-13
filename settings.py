@@ -1177,8 +1177,8 @@ async def insertNewUserInDB(self, user_name, user_email, password, user_phone, x
             coi.append(l2_id)    
     coi = json.dumps(coi)   
     user_meta_key_value_pair_default_dict = {
-        'city': 'Lucknow',
-        'state': 'Uttar Pradesh',
+        'city': '',
+        'state': '',
         'qualification': '_ _ _',
         'coi': coi,
         'profile_pic': ''
