@@ -19,6 +19,7 @@ import aiohttp, asyncio, asyncpg
 from tornado import escape
 from tornado.ioloop import IOLoop
 from tornado.web import authenticated
+from urllib.parse import urlparse
 
 from settings import (getCurrentTime, getFormattedXDAHeaders, genPaySuccessAttrs, sendMailNotification, seo_transform, getDeviceIdsUsingXDAHeaders, requestHandlerErrorLogging,
                       userTestAccessEligibility, insertNewUserInDB, sanitizePhoneNo, getIPAddress, getWhitelabelClientMediaLocation, saveImageFileUsingFileHandle, sendSMS,
@@ -2930,13 +2931,19 @@ class MyTestsProfileCard(BaseHandler):
         elif version == '2':
             phone_no = res[0]['user_phone']
         city_or_district_name = meta['district'] if meta.get('district') else meta['city']
+        profile_image_url = "/static/images/user_profile.png"
+        if meta.get('profile_pic'):
+            if ('http' in meta['profile_pic'] or 'www' in meta['profile_pic']) and urlparse(meta['profile_pic']).scheme:
+                profile_image_url = meta['profile_pic']
+            else:
+                profile_image_url = "/%s/%s" % (os.getenv('USER_MEDIA_IMAGE_PATH'), meta['profile_pic'])
         DS = {
             'user_id'       : self.current_user,
             'name'          : res[0]['user_name'],
             'qualification' : meta['qualification'],
             'address'       : "%s, %s" % (city_or_district_name, meta['state']),
             'coi'           : [x['exam_name'] for x in coi],
-            "profile_image" : "/%s/%s" % (os.getenv('USER_MEDIA_IMAGE_PATH'), meta['profile_pic']) if meta['profile_pic'] else "/static/images/user_profile.png",
+            "profile_image" : profile_image_url,
             'email'         : res[0]['user_email'],
             'phone_no'      : phone_no,
             'phone_verified': res[0]['phone_verified']
