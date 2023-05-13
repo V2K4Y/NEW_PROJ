@@ -1,16 +1,15 @@
-import './TestimonialV2.css';
+import './TestimonialV2.css'
 import { Component, createRef } from 'react'
-import Card from 'react-bootstrap/Card';
-import Carousel from 'react-bootstrap/Carousel';
+import Carousel from 'react-bootstrap/Carousel'
+import GibbonLine from '../GibbonLine'
+import TestimonialDescription from '../../../general_components/mobile/testimonial_description/TestimonialDescription'
 
 function importAll(r) {
     let images = {};
     r.keys().forEach((item) => { images[item.replace('./', '')] = r(item); });
     return images
 }
-
 const images = importAll(require.context('./assets', false, /\.(png|jpe?g|svg)$/));
-
 class TestimonialV2 extends Component {
     constructor(props) {
         super(props)
@@ -18,7 +17,6 @@ class TestimonialV2 extends Component {
             carousel_height: null
         }
         this.ref_carousal = createRef();
-
         this.SCROLLER_TESTIMONIAL_V2 = [
             {
                 image: images[props.image_1].default,
@@ -69,31 +67,7 @@ class TestimonialV2 extends Component {
                 content: props.content_12,
             }
         ]
-
-        this.TESTIMONIAL_V2_DESCRIPTION = [
-            {
-                img: images['tst_v2_desc_1.png'].default,
-                text_1: "3 Lakhs+ / Month",
-                text_2: "Earning",
-            },
-            {
-                img: images['tst_v2_desc_2.png'].default,
-                text_1: "20K+ Students",
-                text_2: "Monthly Enrollment",
-            },
-            {
-                img: images['tst_v2_desc_3.png'].default,
-                text_1: "24X7",
-                text_2: "Support Available",
-            },
-            {
-                img: images['tst_v2_desc_4.png'].default,
-                text_1: "30+ Minutes",
-                text_2: "To be Online-Ready",
-            }
-        ]
     }
-
     componentDidMount() {
         let carousel_heights = [];
         this.ref_carousal.current.element.firstChild.childNodes.forEach((node) => {
@@ -104,34 +78,21 @@ class TestimonialV2 extends Component {
         });
         this.setState({ carousel_height: Math.max(...carousel_heights) });
     }
-
     render() {
         return (
-            <div className="row">
+            <div className="row" style={window.location.pathname === '/ppc' ? { background: '#F7F8FF !importnat' } : {}}>
                 <div className="col-12">
                     <div className="row">
                         <p className="col-12 testimonial_v2_heading">
                             <span style={{ color: "#000000" }}>Here's What</span>
                             <span style={{ color: "#F0512C" }}>  Our Customers Say</span>
                         </p>
+                        <GibbonLine />
                     </div>
-                    <div className="row">
-                        {this.TESTIMONIAL_V2_DESCRIPTION.map((testimonial_v2_desc, index) => {
-                            return (
-                                    <div className="col-6 gx-0" key={index} style={{ paddingBottom: '2%' }}>
-                                        {/* .gx-* classes can be used to control the horizontal gutter widths.The .container or .container-fluid parent may need to be adjusted if larger gutters are used too to avoid unwanted overflow.*/}
-                                        <Card className="tst_v2_card">
-                                            <div className="tst_v2_card_img_container"><img className="tst_v2_card_img" loading="lazy" alt="testimonial_v2" src={testimonial_v2_desc.img}></img></div>
-                                            <div className="tst_v2_card_content_text_1">{testimonial_v2_desc.text_1}</div>
-                                            <div className="tst_v2_card_content_text_2">{testimonial_v2_desc.text_2}</div>
-                                        </Card>
-                                    </div>
-                            );
-                        })}
-                    </div>
+                    { window.location.pathname === '/' ? <TestimonialDescription /> : '' }
                     <div className="row">
                         {/*.gx-* classes can be used to control the horizontal gutter widths. The .container or .container-fluid parent may need to be adjusted if larger gutters are used too to avoid unwanted overflow.*/}
-                        <div className='col-12 gx-0'>
+                        <div className='col-12 gx-0 pb-1'>
                             <Carousel indicators={false} interval={3000} ref={this.ref_carousal} style={this.state.carousel_height ? { height: `${this.state.carousel_height}px` } : null}>
                                 {this.SCROLLER_TESTIMONIAL_V2.map((scroller_testimonial_v2, index) => {
                                     return (
@@ -148,12 +109,12 @@ class TestimonialV2 extends Component {
                             </Carousel>
                         </div>
                     </div>
+                    { window.location.pathname === '/ppc' ? <TestimonialDescription /> : '' }
                 </div>
             </div>
         )
     }
 }
-
 TestimonialV2.defaultProps = {
     image_1: "testimonials_v2_1.png",
     content_1: "We’ve now transitioned from offline to digital teaching by using Gibbon, a White Label solution from EduGorilla. Gibbon offers multiple features like seamless live classes & video recording which helped us scale up our education system.",
@@ -180,5 +141,4 @@ TestimonialV2.defaultProps = {
     image_12: "testimonials_v2_12.png",
     content_12: "Gibbon is fantastic which has all qualities essential for Online Educational Platforms covering more than 4 million high grade questions of all government examinations. Regular current affairs updates, interactive live class feature and E-library is a plus point of this.",
 }
-
 export default TestimonialV2

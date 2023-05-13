@@ -1,0 +1,39 @@
+.get_started_v2_container {
+    background-color: #F0512C;
+    padding-top: 5%;
+    padding-bottom: 7%;
+    margin-top: 6%;
+    text-align: center;
+}
+
+.get_started_parent {
+    padding-top: 1em;
+    padding-bottom: 1.4em;
+}
+
+.get_started_v2_headingg {
+    color: #FFFFFF;
+    font-weight: 600;
+    font-size: 5vw;
+}
+
+.get_started_v2_button_conatiner {
+    background-color: #FFFFFF;
+    border-radius: 54.5px;
+    padding: 6% 3% 6% 12%;
+    text-decoration: none !important;
+}
+
+.get_started_v2_text {
+    color: #F0512C;
+    font-size: 6vw;
+    padding: 3% 5% 5% 0%;
+    font-weight: 500;
+}
+
+.get_started_v2_arrow_icon {
+    background-color: transparent;
+    color: #F0512C;
+    font-size: 14vw;
+    font-weight: 500;
+}

@@ -6,6 +6,9 @@
 .trusted_by_v2_col {
     padding-top: 2.5%  5%;
     background-color: #FFFFFF;
+    border: 1px solid;
+    padding-top: 10px;
+    padding-bottom: 10px;
 }
 
 .trusted_by_v2_heading {
