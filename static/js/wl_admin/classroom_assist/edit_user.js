@@ -100,7 +100,7 @@ function fillDetails(user_id, user_name, user_email, user_phone, access_level){
                     <th><span style="margin-left:40%">Phone</b></th>
                     <td><input class="form-control"  type="text" id="user_phone" value="${user_phone}" onkeyup='checkDataState(this)' required></td>
                 </tr>
-                <tr>
+                <tr class="d-none">
                     <th>
                         <span style="margin-left:40%"> Role
                             <a href="https://docs.google.com/document/u/1/d/17C9rHoGF5jUUBl0DRM-U-EFMkXnTU5BdR82lExCRl0Y" id="documentation_link" target="_blank"  style="text-decoration: none;" class="ml-1">
