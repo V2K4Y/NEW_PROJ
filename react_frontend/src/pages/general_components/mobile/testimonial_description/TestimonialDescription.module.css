@@ -1,0 +1,29 @@
+.tst_v2_card {
+    border: none !important;
+}
+
+.tst_v2_card_img {
+    width: 100%;
+    margin-bottom: 6%;
+    margin-top: 100%;
+}
+
+.tst_v2_card_img_container {
+    width: 20%;
+    text-align: center;
+    margin-left: 38%
+}
+
+.tst_v2_card_content_text_1 {
+    text-align: center;
+    font-weight: 600;
+    font-size: 4.9vw;
+    color: #F0512C;
+}
+
+.tst_v2_card_content_text_2 {
+    text-align: center;
+    font-weight: 600;
+    font-size: 4.5vw;
+    color: #000000;
+}
