@@ -4535,12 +4535,21 @@ class ActivateAllTests(BaseHandler):
         if package_id is None:
             return self.write_api_response("", False, "Choose a valid exam package validity!")
 
-        txnid = 'EG_%s%s' % (uuid4().hex[:9], str(random.randint(0,1000)))
         gateway_type = '-'
         amount = 0
         xda_device_id = 2
 
         async with self.settings['pool'].acquire() as connection:
+            q = '''
+                SELECT meta_value
+                FROM eg_whitelabel_client_meta
+                WHERE client_id = $1 AND meta_key = $2;
+                '''
+            brand_name = await connection.fetchval(q, wl_client_id, 'name_brand')
+            brand_prefix = 'EG'
+            if brand_name and wl_client_id != int(os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')):
+                brand_prefix = brand_name[0:2].upper()
+            txnid = '%s_%s%s' % (brand_prefix, uuid4().hex[:9], str(random.randint(0,1000)))
             # Get user ID from user_email and whitelabel client id provided from front-end.
             q = "SELECT ID FROM eg_%s_users WHERE user_email = $1;" % wl_client_id
             user_id = await connection.fetchval(q, user_email)
