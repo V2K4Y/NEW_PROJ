@@ -913,10 +913,15 @@ class DisclaimerPage(BaseHandler):
 class ExamCalendar(BaseHandler):
     async def get(self):
         action = self.get_argument('action', None)
+        pextn = self.get_argument('pextn', None)       # This argument is used and set as 'true' when the page is opened in Android
 
         if action is None:
             if self.isMobile():
-                self.render("mobile/exam_calendar.html", r_data=self.eg_hosttable_meta)
+                r_data = self.eg_hosttable_meta
+                if pextn:
+                    r_data = {**r_data, **{'hide_header_menu_and_popup': True, 'hide_footer': True}}
+                    
+                self.render("mobile/exam_calendar.html", r_data=r_data)
             else:
                 self.render("exam_calendar.html", r_data=self.eg_hosttable_meta)
 
