@@ -3180,7 +3180,7 @@ class ajaxToggleCurrentAffairs(BaseHandler):
     This handler enable/disable current affairs in app
     '''
     @privdomainauthenticated
-    @userLevel5
+    @techTeam
     async def get(self):
         action = self.get_argument('action', None)
         if action is None:
@@ -3218,7 +3218,7 @@ class ajaxToggleCurrentAffairs(BaseHandler):
             return self.write_api_response('', False, 'Invalid request')
 
     @privdomainauthenticated
-    @userLevel5
+    @techTeam
     async def post(self):
         app_id = int(self.get_body_argument('app_id'))
 
