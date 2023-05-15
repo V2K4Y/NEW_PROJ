@@ -9,6 +9,10 @@ var PURCHASABLE_COUPON_GROUP_AVAILABILITY_DATA = {};        // This varibale is 
 window.onload = init();
 
 function init() {
+    let bulk_import_enabled_client  = ['testseries.smartprepindia.com', 'exam.campuscredentials.com', 'demo-site-bf54c8.edugorilla.com', 'indianexams.online', 'fica.ind.in', 'portal.fifthforce.in', 'collagenation.in', 'edulivven.in', 'testprep.ilrnu.com', 'onlineeducation.spims.in', 'g9learning.com', 'rankindia.co.in', 'assess.skilltej.com', 'elfacademia.com', 'galnganexam.com', 'adarshscienceclasses.com', 'successmitra.com', 'paperkeeda.com', 'examkendra.com'];
+    if (!bulk_import_enabled_client.includes(location.host)) {
+        $('#bulk_import_user').remove();
+    }
     // Load City State JSON
     loadCityStateJson();
     // Remove default selection on user qualification
@@ -75,15 +79,10 @@ function loadAllUserGroups() {
     var url = "/api/v1/wl_admin/classroom_assist/groups?action=grp_get"
     $.getJSON(url, function(resp){
         var html = "";
-        if ('ft_allow_bulk_signup' in resp.result.data && resp.result.data.ft_allow_bulk_signup === true) {
-            $('#bulk_import_user').show();
-        } else {
-            $('#bulk_import_user').remove();
-        }
-        if(resp.result.data.user_group_data.length) {
+        if(resp.result.data.length) {
             // Update the card if at-least 1 group exists
             var html = "";
-            $.each(resp.result.data.user_group_data, function(idx, dt){
+            $.each(resp.result.data, function(idx, dt){
                 html += `<option value="${dt[0]}">${dt[1]}</option>`;
             });
             $('#user_batch').html(html);

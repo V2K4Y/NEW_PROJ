@@ -5096,19 +5096,8 @@ class ajaxClassroomGroups(BaseHandler):
                 async with connection.transaction():
                     q = "SELECT id, name, description, date_created FROM eg_%s_user_groups WHERE is_open IS NOT TRUE;" % self.eg_hosttable_prefix
                     res = await connection.fetch(q)
-                    q = '''
-                        SELECT meta_value
-                        FROM eg_whitelabel_client_features
-                        WHERE client_id = $1 AND meta_key = $2;
-                        '''
-                    bulk_signup_enabled_value = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_bulk_signup')
                 dt = [[data['id'], data['name'], data['description'], str(data['date_created'])] for data in res]
-                response_ds = {
-                    'user_group_data' : dt
-                }
-                if bulk_signup_enabled_value:
-                    response_ds['ft_allow_bulk_signup'] = True
-            self.write_api_response(response_ds)
+            self.write_api_response(dt)
 
         elif action == 'grp_del':
             g_id = int(self.get_argument('group_id'))
