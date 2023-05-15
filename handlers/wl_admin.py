@@ -8241,12 +8241,20 @@ class CouponsStatus(BaseHandler):
                 db_result_coupon_count = await connection.fetch(q, [7, 8])
                 coupon_type_and_active_count_mapping = {_['coupon_type']: _['active_count'] for _ in db_result_coupon_count}
                 self.settings['log'].info(" ## DB_CALL: Gathering coupon insights")
+                q = '''
+                    SELECT meta_value
+                    FROM eg_whitelabel_client_features
+                    WHERE client_id = $1 AND meta_key = $2;
+                    '''
+                ft_allow_bulk_signup = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_bulk_signup')
             response_ds = {
                 'testseries_coupon': [
                     (ins['id'], ins['group_name'], ins['total_issued'], ins['active_count'], ins['activation_code_only'], ins['level_applicable'], ins['validity'])
                     for ins in insight
                 ]
             }
+            if ft_allow_bulk_signup:
+                    response_ds['ft_allow_bulk_signup'] = True
             if coupon_type_and_active_count_mapping.get(7) is not None:
                 response_ds['live_class_course_coupons_count'] = coupon_type_and_active_count_mapping[7]
             if coupon_type_and_active_count_mapping.get(8) is not None:
