@@ -84,6 +84,7 @@ function getWCtable(page_id=1, text=null) {
                 <th>Enable Multi-Resolution Conversion</th>
                 <th>Enable International Currency</th>
                 <!--<th>Allow Test Report PDF Download</th>-->
+                <th>Enable Bulk Signup</th>
             </tr>
             `;
             $.each(resp.result.data.clients_data, function(idx, dt) {
@@ -134,6 +135,7 @@ function getWCtable(page_id=1, text=null) {
                         <td><input type="checkbox" name="ft_allow_multi_res_video" onclick="submitForm(this, true, true);" ${'ft_allow_multi_res_video' in dt[10] ? 'checked':''}></td>
                         <td><input type="checkbox" name="ft_allow_international_currency" onclick="submitAllowInternationalCurrency(this);" ${'ft_allow_international_currency' in dt[10] ? 'checked':''}></td>
                         <!--<td><input type="checkbox" name="ft_allow_test_report_pdf" onclick="submitForm(this, true, true)" ${'ft_allow_test_report_pdf' in dt[10] ? 'checked':''}></td>-->
+                        <td><input type="checkbox" name="ft_allow_bulk_signup" onclick="submitForm(this, true, true);" ${'ft_allow_bulk_signup' in dt[10] ? 'checked':''}></td>
                     </tr>`;
             });
             html = `
