@@ -12,7 +12,6 @@ import aiohttp
 import asyncio
 from tornado.ioloop import IOLoop
 from tornado.web import HTTPError, escape
-import subprocess
 
 from settings import (broadcastUpdate, externalServices,
                       privilegeClientL1L2L3L4Creation, replaceImage,
