@@ -33,6 +33,9 @@
         .main .container-fluid {
             padding: 0 15px;
         }
+        .nav-item {
+            display: none;
+        }
         .sidebar .nav-dropdown.open > .nav-dropdown-items {
             background: rgba(0, 0, 0, 0.35);
             box-shadow: inset 2px -2px 5px rgba(0, 0, 0, 0.5);
@@ -542,7 +545,7 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="/logout">
+                        <a class="nav-link" href="/logout" onclick="logout(event)">
                             <i class="nav-icon cui-account-logout"></i>Logout
                         </a>
                     </li>
