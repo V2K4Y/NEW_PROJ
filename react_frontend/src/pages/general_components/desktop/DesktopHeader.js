@@ -6,6 +6,8 @@ function importAll(r) {
     return images
 }
 
+const path_name = window.location.pathname;
+
 const images = importAll(require.context('../../../assets', false, /\.(png|jpe?g|svg)$/));
 
 function DesktopHeader(props) {
@@ -18,15 +20,22 @@ function DesktopHeader(props) {
             <div className="col-10">
                 <div className="row">
                     <div className="col-4">
-                        <img src={images[props.logo].default} width="63%" height="auto" className="desktop_gibbon_icon " alt="logo" />
-                    <span>
-                        <a className="blog_active" href='https://gibbon.edugorilla.com/blog/'>Blog</a>
-                    </span>
+                        {
+                            path_name !== '/ppc' ?
+                                <>
+                                    <img src={images[props.logo].default} width="63%" height="auto" className="desktop_gibbon_icon " alt="logo" />
+                                    <span>
+                                        <a className="blog_active" href='https://gibbon.edugorilla.com/blog/'>Blog</a>
+                                    </span>
+                                </>
+                                :
+                                <img src={images[props.logo].default} width="45%" height="auto" className="desktop_gibbon_icon " alt="logo" />
+                        }
                     </div>
                 </div>
             </div>
             <div className="col-2">
-                <div className="desktop_connect row" onClick={openWhatsapp}>
+                <div className="desktop_connect row" onClick={openWhatsapp} style={{ display: path_name === '/ppc' ? 'none' : '' }}>
                     <div className="col-2">
                         <img src={images['icons8-whatsapp.svg'].default} alt="connect" className="desktop_whatsapp_icon" />
                     </div>

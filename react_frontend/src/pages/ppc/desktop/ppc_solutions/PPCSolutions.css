@@ -1,0 +1,67 @@
+/* --gutter is the padding between scroller columns */
+:root {
+    --gutter: 10px;
+}
+
+.desktop_solutions_container_ppc  {
+    padding-right: 9%;
+    padding-left: 9%;
+}
+.ppc_solutions_scroller {
+    padding: var(--gutter) 0;
+    display: grid;
+    align-content: start;
+    grid-gap: 5vw;
+    margin-left: -2.5% !important;
+    margin-right: 2% !important;
+    overflow-x: auto;
+    padding-top: 4em;
+}
+
+.ppc_solutions_scroller>.full {
+    grid-column: 1 / -1;
+}
+
+.ppc_right_slider_arrow_v22 {
+    cursor: pointer;
+    border: none !important;
+    background: #FFFFFF;
+    margin-top: 12em;
+}
+
+.ppc_left_slider_arrow_v22 {
+    cursor: pointer;
+    border: none !important;
+    background: #FFFFFF;
+    margin-top: 12em;
+}
+
+.no-scrollbar {
+    scrollbar-width: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.gutter_css_update {
+    --bs-gutter-x: 0.1rem !important;
+}
+
+.ppc_desktop_solution_card_container_v2 {
+    width: 28.3% !important;
+    height: 22.5vw !important;
+    background-color: #FFFFFF;
+    margin-bottom: 8%;
+    padding-left: 2% !important;
+    padding-right: 2% !important;
+    border: 1px solid #d3d3d3;
+    border-radius: 35px;
+    transform: matrix(1, 0.08, 0, 1, 0, 0);
+    box-shadow: 0px 4px 10px rgba(44, 55, 97, 0.15);
+}
+
+.ppc_desktop_solution_cards_heading_v2 {
+    font-size: 2.3vw;
+    color: #F0512C;
+    font-weight: 600;
+    text-align: center;
+}

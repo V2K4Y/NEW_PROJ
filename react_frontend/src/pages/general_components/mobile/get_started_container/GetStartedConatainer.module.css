@@ -11,7 +11,7 @@
     padding-bottom: 1.4em;
 }
 
-.get_started_v2_headingg {
+.get_started_v2_heading {
     color: #FFFFFF;
     font-weight: 600;
     font-size: 5vw;
@@ -36,4 +36,27 @@
     color: #F0512C;
     font-size: 14vw;
     font-weight: 500;
+}
+
+.desktop_get_started_parent {
+    padding: 0 11vw 4em 11vw;
+}
+.desktop_get_started_v2_container {
+    display: block;
+    background-color: #F0512C;
+    margin-left: auto;
+    margin-right: auto;
+    padding-top: 3.5%;
+    padding-bottom: 4%;
+    margin-top: 2%;
+    text-align: center;
+    box-shadow: 0px 4px 22px rgba(0, 0, 0, 0.25);
+    border-radius: 17px;
+}
+
+.desktop_get_started_v2_heading {
+    color: #FFFFFF;
+    font-weight: 600;
+    font-size: 2.2vw;
+    padding-bottom: 2%;
 }
