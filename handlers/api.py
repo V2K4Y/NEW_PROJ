@@ -25,7 +25,7 @@ from settings import (getCurrentTime, getFormattedXDAHeaders, genPaySuccessAttrs
                       userTestAccessEligibility, insertNewUserInDB, sanitizePhoneNo, getIPAddress, getWhitelabelClientMediaLocation, saveImageFileUsingFileHandle, sendSMS,
                       checkTestAlreadySubmittedForDelayedShowResultClients, getCurrencyDetailsByCurrencyId, getAppleTierClosestValue, updateCouponPopupJSON, generateType3Coupons)
 
-from .base import BaseHandler
+from .base import BaseHandler, USER_ROLES
 from oauth2client.service_account import ServiceAccountCredentials
 from .sso_utils import autoLoginSignupSSO
 
@@ -8748,7 +8748,8 @@ class GenericHandler(BaseHandler):
     '''
     async def get(self):
         action = self.get_argument('action', None)
-
+        sub_action = self.get_argument('sub_action', None)
+        
         if action == 'get_exam_menu_json_url':
             async with self.settings['pool'].acquire() as connection:
                 q = 'SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key=$1 AND client_id=$2;'
@@ -8846,6 +8847,13 @@ class GenericHandler(BaseHandler):
                         response_ds[row['meta_key']] = row['meta_value']
                     else:
                         response_ds[row['meta_key']] = True
+                
+                if sub_action == 'get_allowed_urls':
+                    urls_keys_list = ['handlers.wl_admin.%s' % url_key for url_key in USER_ROLES[self.access_level]['allowed_modules']['handlers.wl_admin']]
+                    urls_list = [list(filter(lambda x:url_key in str(x), self.application.settings['routes']))[0][0] for url_key in urls_keys_list]
+                    if self.access_level == 7:
+                        urls_list.remove("/wl_admin/customize_website/customize_web_pages")
+                    response_ds['allowed_urls'] = urls_list
                         
             return self.write_api_response(response_ds)
 

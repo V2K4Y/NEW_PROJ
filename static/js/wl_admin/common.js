@@ -59,11 +59,18 @@ function updateFeaturesVisibilityInMenuBasedOnStatus() {
     if(features_cookie_value != null) {
         let website_features_status = JSON.parse(features_cookie_value);
         updateVisibilility(website_features_status);
+        if (localStorage.getItem('allowed_urls')) {
+            showHideSidebarTabs(localStorage.getItem('allowed_urls'));
+        }
     } else {
-        let url = "/api/v1/generic_handler?action=get_website_features_status";
+        let url = "/api/v1/generic_handler?action=get_website_features_status&sub_action=get_allowed_urls";
         $.get(url, function(resp) {
             if(resp.status) {
                 website_features_status = resp.result.data;
+                let allowed_urls = website_features_status.allowed_urls;
+                allowed_urls.push('/logout');
+                localStorage.setItem('allowed_urls', allowed_urls);
+                delete website_features_status['allowed_urls'];
                 updateVisibilility(website_features_status);
                 setCookie(features_cookie_name, JSON.stringify(website_features_status), features_cookie_validity);
             } else {
@@ -71,8 +78,29 @@ function updateFeaturesVisibilityInMenuBasedOnStatus() {
             }
         }).fail(function() {
             console.log("Server side error");
+        }).done(function() {
+            showHideSidebarTabs(localStorage.getItem('allowed_urls'));
         });
     }
+}
+
+function showHideSidebarTabs(urls_list) {
+    $('.nav-item').hide();
+    $('.nav-item a').each(function() {
+       let element_url = $(this).attr('href').split('?')[0];
+       if(urls_list.split(',').includes(element_url)) {
+            let parent_element = $(this).parent();
+            parent_element.parent().parent().parent().parent().show();
+            parent_element.parent().parent().show();
+            parent_element.show();
+       }
+    });
+}
+
+function logout(event) {
+    event.preventDefault();
+    document.cookie = "website_features_status=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+    document.location.href="/logout";
 }
 
 function getCookie(cookie_name) {
