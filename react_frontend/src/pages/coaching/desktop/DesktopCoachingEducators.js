@@ -36,7 +36,7 @@ function DesktopCoachingEducators() {
     ]
 
     return (
-        <div id="desktop_educators" className="row desktop_main_container">
+        <div id="desktop_educators" className="row desktop_main_container" style={window.location.pathname === '/ppc' ? { marginTop: '1%' } : {}}>
             <div className="col-12">
                 <div className="desktop_coaching_educators_heading">Designed for <span style={{ color: "#F0512C" }}>ALL</span>
                     <div style={{ marginTop: '1%' }}>

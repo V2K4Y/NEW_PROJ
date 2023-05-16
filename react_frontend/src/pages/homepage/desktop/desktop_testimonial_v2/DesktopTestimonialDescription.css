@@ -1,0 +1,21 @@
+.testimonial_v2_description_row {
+    margin-bottom: 3%;
+}
+
+.desktop_testimonial_description_text_V2_1 {
+    font-size: 1.6vw;
+    color: #F0512C;
+    font-weight: 600;
+}
+
+.desktop_testimonial_description_text_V2_2 {
+    font-size: 1.4vw;
+    color: #000000;
+    font-weight: 500;
+    text-align: center;
+}
+
+.testimonial_description_v2_images_container {
+    margin-top: 10%;
+    height: 2.5em;
+}

@@ -9,6 +9,7 @@ import DesktopCoachingLandingPageHome from './pages/coaching/desktop/DesktopCoac
 import CoachingLandingPageHome from './pages/coaching/mobile/CoachingLandingPageHome';
 import SchoolLandingPageHome from './pages/school/mobile/SchoolLandingPageHome';
 import DesktopSchoolLandingPageHome from './pages/school/desktop/DesktopSchoolLandingPageHome';
+import DesktopPPCLandingPage from './pages/ppc/desktop/DesktopPPCLandingPage';
 import PPCLandingPage from './pages/ppc/mobile/PPCLandingPage';
 
 class App extends Component {
@@ -55,6 +56,7 @@ class App extends Component {
             <Route path='/submitted' element={<DesktopLandingPageFormSubmitted />} />
             <Route path='/coaching' element={<DesktopCoachingLandingPageHome />} />
             <Route path='/school' element={<DesktopSchoolLandingPageHome />} />
+            <Route path='/ppc' element={<DesktopPPCLandingPage />} />
           </Routes>
         </Router>
       );
@@ -63,4 +65,3 @@ class App extends Component {
 }
 
 export default App;
-

@@ -1,9 +1,9 @@
 import { Component } from 'react';
 import './DesktopFringeBenifits.css'
-import { BsFillArrowRightCircleFill } from "react-icons/bs"
 import { BsFillCaretRightFill } from "react-icons/bs"
 import Carousel from 'react-bootstrap/Carousel'
 import DesktopLine from '../DesktopLine';
+import GetStartedContainer from '../../../general_components/mobile/get_started_container/GetStartedContainer'
 
 function importAll(r) {
     let images = {};
@@ -152,14 +152,10 @@ class DesktopFringeBenifits extends Component {
                                 )}
                             </Carousel>
                         </div>
-                    </div>
-                    <div className="desktop_get_started_v2_container">
-                        <div className="desktop_get_started_v2_heading">Want to see how Gibbon can help you start your <br/> Educational Platform?</div>
-                        <a href="#get_started" className="desktop_get_started_v2_button_conatiner">
-                            <span className="desktop_get_started_v2_text">Get Started</span>
-                            <span><BsFillArrowRightCircleFill className="desktop_get_started_v2_arrow_icon" /></span>
-                        </a>
-                    </div>
+                    </div>                  
+                    {
+                        window.location.pathname === '/ppc' ? '' : <GetStartedContainer />
+                    }
                 </div>
             </div>
         )

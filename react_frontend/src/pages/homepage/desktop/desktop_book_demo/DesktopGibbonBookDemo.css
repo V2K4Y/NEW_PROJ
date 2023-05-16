@@ -36,6 +36,20 @@
     padding-top: .5%;
 }
 
+.book_demo_increase_revenue_desktop {
+    width: 60%;
+    background: #E4F4FF;
+    border-radius: 5px;
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center;
+    margin-top: 3%;
+    font-weight: 500;
+    font-size: 1em;
+    padding: 2px 2px;
+    color: #000000;
+}
+
 .desktop_book_demo_heading_dynamic {
     padding-top: .5%;
     color: #F0502E;
@@ -154,21 +168,4 @@
     font-size: 2vw;
     color: #FFFFFF;
     position: sticky !important;
-}
-
-.desktop_review_container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 4%;
-    margin-top: 4%;
-}
-
-.desktop_book_demo_review {
-    width:100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding-top: 3%;
 }
