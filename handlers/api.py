@@ -4678,9 +4678,6 @@ async def getPackageDetails(self, version, L3_id):
         async with self.settings['pool'].acquire() as connection:
             q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_international_currency';"
             portal_active_currency_code = await connection.fetchval(q, self.eg_hosttable_prefix)
-            if portal_active_currency_code is None:
-                # When no active currency is enabled, we assume its INR. Code 1 corresponds to INR.
-                portal_active_currency_code = '1'
         # Converting data into 'dict' type, as 'asyncpg.Record' is immutable
         db_result_ts_packages = list(map(lambda row: dict(row), db_result_ts_packages))
         db_result_pi_packages = list(map(lambda row: dict(row), db_result_pi_packages))
@@ -4976,9 +4973,6 @@ class PackageDetailsAjax(BaseHandler):
             async with self.settings['pool'].acquire() as connection:
                 q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_international_currency';"
                 portal_active_currency_code = await connection.fetchval(q, self.eg_hosttable_prefix)
-                if portal_active_currency_code is None:
-                    # When no active currency is enabled, we assume its INR. Code 1 corresponds to INR.
-                    portal_active_currency_code = '1'
             final_amount = 0
             # Converting data into 'dict' type, as 'asyncpg.Record' is immutable and update as per the Apple's pricing slabs.
             # The logic to compare "ts_pack_id" with "[None, 0]" is kept to match with the convention done in this function some lines above.
@@ -5200,9 +5194,6 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, is_mobile, coupon_
             # Get the active currency of portal as its needed to properly pick the price tier from function "getAppleTierClosestValue"
             q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_international_currency';"
             portal_active_currency_code = await connection.fetchval(q, eg_hosttable_prefix)
-            if portal_active_currency_code is None:
-                # When no active currency is enabled, we assume its INR. Code 1 corresponds to INR.
-                portal_active_currency_code = '1'
 
             # Here we are including a check for coupon_type = 5 after above basic checks, So that if this is the case
             # The checks after this block will be skipped as code would break if coupon_type is 5 and we follow below checks.
@@ -5763,9 +5754,6 @@ class PaymentHandler(BaseHandler):
             if self.isMobile() == 'ios':
                 q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_international_currency';"
                 portal_active_currency_code = await connection.fetchval(q, self.eg_hosttable_prefix)
-                if portal_active_currency_code is None:
-                    # When no active currency is enabled, we assume its INR. Code 1 corresponds to INR.
-                    portal_active_currency_code = '1'
 
         # If the device is iOS, we need to change the package price to one of the available iOS price tiers
         if self.isMobile() == 'ios':
