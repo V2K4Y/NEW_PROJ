@@ -1,0 +1,48 @@
+.started_text {
+    width: 70%;
+    font-weight: 500;
+    font-size: 6.2vw;
+    padding-top: 1.5%;
+    padding-bottom: 1.5%;
+    padding-left: 8%;
+    text-decoration: none !important;
+    border-radius: 30px !important;
+    box-shadow: 0px 9px 12px rgba(240, 81, 44, 0.35);
+    margin : 1em auto 1em auto;
+    display: flex;
+    align-items: center;
+}
+
+.get_started_arrow_icon {
+    background-color: transparent;
+    font-size: 14vw;
+    font-weight: 500;
+    margin-left: 1.4rem;
+}
+
+.desktop_started_text {
+    background: #F0502E;
+    font-style: normal;
+    font-weight: 500;
+    font-size: 2vw;
+    color: #FFFFFF;
+    padding: .5% .5% .5% 3%;
+    text-decoration: none !important;
+    border-radius: 50px !important;
+    box-shadow: 0px 9px 12px rgba(240, 81, 44, 0.35);
+    display: flex;
+    align-items: center;
+}
+
+.desktop_get_started_arrow_icon {
+    background-color: transparent;
+    color: #FFFFFF;
+    font-size: 4vw;
+    font-weight: 500;
+    margin-left: 1.4rem;
+}
+
+.desktop_get_started_text_container {
+    display: flex;
+    justify-content: center;
+}

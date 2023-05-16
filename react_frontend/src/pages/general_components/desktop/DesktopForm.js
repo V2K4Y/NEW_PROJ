@@ -97,7 +97,7 @@ class DesktopFormClass extends Component {
 
     render() {
         return (
-            <div className="row" style={{ marginTop: path_name === '/school' ? '20%' : '' }}>
+            <div className="row" style={window.location.pathname === '/ppc' ? { paddingLeft: '3vw', paddingRight:'3vw' } : {}}>
                 <Form onSubmit={this.handleSubmit} className="col-12" >
                     <div className="row">
                         <div className="col-6">
@@ -146,7 +146,7 @@ class DesktopFormClass extends Component {
                     </div>
                     <div className="row">
                         <div className='col-12'>
-                            <Form.Group style={{ display: path_name === '/school' ? 'none' : 'block' }}>
+                            <Form.Group style={{ display: path_name === '/ppc' ? 'none' : 'block' }}>
                                 <Form.Group>
                                     <Form.Label className="form_label" > Do You Have a Coaching Centre?<span className="text_red">*</span></Form.Label><br />
                                     <div className="form-check form-check-inline" name="mx_Do_You_Have_a_Coaching_Centre" style={{ paddingLeft: "0" }}>
@@ -167,15 +167,11 @@ class DesktopFormClass extends Component {
                     </div>
                     <div className="row">
                         <div className='col-12'>
-                            <Form.Group className="mb-2" controlId="formBasicTextArea" style={{ display: path_name === '/school' ? 'none' : 'block' }}>
+                            <Form.Group className="mb-2" controlId="formBasicTextArea" style={{ display: path_name === '/ppc' ? 'none' : 'block' }}>
                                 <Form.Group className="mb-2" controlId="exampleForm.ControlTextarea1">
                                     <Form.Label className="form_label" >Remarks</Form.Label><br />
                                     <Form.Control className="desktop_selectMenu" name="Note" onChange={this.handleInputChange} type="textarea" rows={2} size="sm" />
                                 </Form.Group>
-                            </Form.Group>
-                            <Form.Group className="mb-2" controlId="formBasicName" style={{ display: path_name === '/school' ? 'block' : 'none' }}>
-                                <Form.Label className="form_label" style={{ fontSize: "1em", marginBottom: "0.3%" }} >Name of your School<span className="text_red">*</span></Form.Label>
-                                <Form.Control className="desktop_selectMenu" style={{ height: "2.3em" }} name="mx_Name_of_your_School" onChange={this.handleInputChange} type="text" required={path_name === '/school' ? true : false} />
                             </Form.Group><br />
                             <button type="submit" value="submit" disabled={this.state.disabled} className='desktop_form_submit_button'><span className='desktop_form_submit_button_content'>Get Details</span></button>
                             <p className="desktop_formend_heading" style={{ display: path_name === '/school' ? 'none' : 'block' }}>Join 3000+ Happy Brands</p>

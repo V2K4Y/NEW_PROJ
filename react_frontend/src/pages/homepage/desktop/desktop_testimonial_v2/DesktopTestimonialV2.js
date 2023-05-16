@@ -2,6 +2,9 @@ import './DesktopTestimonialV2.css'
 import { Component, createRef } from 'react'
 import $ from 'jquery'
 import DesktopLine from '../DesktopLine'
+import Carousel from 'react-bootstrap/Carousel'
+import DesktopTestimonialDescription from './DesktopTestimonialDescription';
+import DesktopReviewContainer from '../../../general_components/common/review_container/ReviewContainer'
 
 function importAll(r) {
     let images = {};
@@ -9,36 +12,14 @@ function importAll(r) {
     return images
 }
 
-const images = importAll(require.context('../../mobile/testimonial_v2/assets', false, /\.(png|jpe?g|svg)$/));
+const path_name = window.location.pathname;
+
 const images2 = importAll(require.context('./assets', false, /\.(png|jpe?g|svg)$/));
 
 class DesktopTestimonialV2 extends Component {
 
     constructor(props) {
         super(props)
-        this.desktop_testimonial_top_content = [
-            {
-                image: images['tst_v2_desc_1.png'].default,
-                heading: "3 Lakhs+ / Month",
-                content: "Earning",
-            },
-            {
-                image: images['tst_v2_desc_2.png'].default,
-                heading: "20K+ Students",
-                content: "Monthly Enrollment",
-            },
-            {
-                image: images['tst_v2_desc_3.png'].default,
-                heading: "24X7",
-                content: "Support Available",
-            },
-            {
-                image: images['tst_v2_desc_4.png'].default,
-                heading: "30 Minutes",
-                content: "To be Online-Ready",
-            }
-        ]
-
         this.desktop_testimonial_content = [
             {
                 image: images2[props.image_1].default,
@@ -139,7 +120,9 @@ class DesktopTestimonialV2 extends Component {
     }
 
     componentDidMount() {
-        this.testimonial_scroll_step = this.ref_testinomial_child[2].current.getBoundingClientRect().left - this.ref_testinomial_parent.current.getBoundingClientRect().left;
+        if (path_name !== '/ppc') {
+            this.testimonial_scroll_step = this.ref_testinomial_child[2].current.getBoundingClientRect().left - this.ref_testinomial_parent.current.getBoundingClientRect().left;
+        }
     }
 
     render() {
@@ -147,61 +130,76 @@ class DesktopTestimonialV2 extends Component {
             // id="customers" is used here so that user can be directly directed to this section when #customers appended to the url.
             <div id="customers" className="row desktop_testimonial_container">
                 <div className="col-12" style={{ marginLeft: '2%' }}>
-                    <div className="desktop_testimonial_heading_v2" >
+                    <div className="desktop_testimonial_heading_v2" style={path_name === '/ppc' ? { fontSize:'2vw', paddingTop: '11%' } : {}}>
                         <span style={{ color: "#000000" }}>What Our</span><span style={{ color: "#F0512C" }}> Customers Say</span>
                         <div style={{ marginTop: '.5%' }}>
                             <DesktopLine />
                         </div>
                     </div>
-                    <div className='row testimonial_v2_top_row text-center'>
-                        {this.desktop_testimonial_top_content.map((desktop_testimonial_top, index) => {
-                            return (
-                                <div className="col-3" key={index}>
-                                    <div className="testimonial_top_v2_images_container">
-                                        <img src={desktop_testimonial_top.image} loading="lazy" alt='description' />
-                                    </div>
-                                    <div className="desktop_testimonial_top_text_V2_1">{desktop_testimonial_top.heading}</div>
-                                    <div className="desktop_testimonial_top_text_V2_2">{desktop_testimonial_top.content}</div>
+                    { path_name !== '/ppc' ? <DesktopTestimonialDescription /> : ''}
+                    {
+                        path_name !== '/ppc' ?
+                            <div className="row testimonial_v2_bottom_row">
+                                <div className="col-1">
+                                    {this.state.show_left_arrow === false ? ''
+                                        :
+                                        <button onClick={() => this.preSlideAction()} className="testimonial_left_slider_arrow_v2">
+                                            <img src={images2['left_arrow_testimonial_v2.png'].default} loading="lazy" alt='left_arrow' />
+                                        </button>
+                                    }
                                 </div>
-                            );
-                        })}
-                    </div>
-                    <div className="row testimonial_v2_bottom_row">
-                        <div className="col-1">
-                            {this.state.show_left_arrow === false ? ''
-                                :
-                                <button onClick={() => this.preSlideAction()} className="testimonial_left_slider_arrow_v2">
-                                    <img src={images2['left_arrow_testimonial_v2.png'].default} loading="lazy" alt='left_arrow' />
-                                </button>
-                            }
-                        </div>
-                        <div className="col-10" style={{ paddingLeft: '20px' }}>
-                            <div className="scrollmenu desktop_testimonial_scroller d-flex" ref={this.ref_testinomial_parent}>
-                                {this.desktop_testimonial_content.map((desktop_testimonial, index) => {
-                                    return (
-                                        <div className='col-6' key={index} ref={this.ref_testinomial_child[index]}>
-                                            <div className="row gutter_css_update">
-                                                <div className="col-7">
-                                                    <img className='testimonial-img' src={desktop_testimonial.image} alt='client_logo' style={{ width: '20vw' }} />
+                                <div className="col-10" style={{ paddingLeft: '20px' }}>
+                                    <div className="scrollmenu desktop_testimonial_scroller d-flex" ref={this.ref_testinomial_parent}>
+                                        {this.desktop_testimonial_content.map((desktop_testimonial, index) => {
+                                            return (
+                                                <div className='col-6' key={index} ref={this.ref_testinomial_child[index]}>
+                                                    <div className="row gutter_css_update">
+                                                        <div className="col-7">
+                                                            <img className='testimonial-img' src={desktop_testimonial.image} alt='client_logo' style={{ width: '20vw' }} />
+                                                        </div>
+                                                        <div className="col-5 desktop_testimonial_text_v2">
+                                                            {desktop_testimonial.content}
+                                                        </div>
+                                                    </div>
                                                 </div>
-                                                <div className="col-5 desktop_testimonial_text_v2">
-                                                    {desktop_testimonial.content}
-                                                </div>
-                                            </div>
-                                        </div>
-                                    );
-                                })}
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                                <div className="col-1">
+                                    {this.state.show_right_arrow === false ? ''
+                                        :
+                                        <button onClick={() => this.nextSlideAction()} className="testimonial_right_slider_arrow_v2">
+                                            <img src={images2['right_arrow_testimonial_v2.png'].default} loadings="lazy" alt='right_arrow' />
+                                        </button>
+                                    }
+                                </div>
                             </div>
-                        </div>
-                        <div className="col-1">
-                            {this.state.show_right_arrow === false ? ''
-                                :
-                                <button onClick={() => this.nextSlideAction()} className="testimonial_right_slider_arrow_v2">
-                                    <img src={images2['right_arrow_testimonial_v2.png'].default} loadings="lazy" alt='right_arrow' />
-                                </button>
-                            }
-                        </div>
-                    </div>
+                            :
+                            <div className="row pt-3">
+                                {/*.gx-* classes can be used to control the horizontal gutter widths. The .container or .container-fluid parent may need to be adjusted if larger gutters are used too to avoid unwanted overflow.*/}
+                                <div className='col-12 gx-0 pl-5 pr-5'>
+                                    <Carousel indicators={false} interval={3000} pause={false}>
+                                        {this.desktop_testimonial_content.map((desktop_testimonial, index) => {
+                                            return (
+                                                <Carousel.Item key={index}>
+                                                    <div className='row'>
+                                                        <div className='col-6 d-flex justify-content-end'>
+                                                            <img className="ppc_testimonial-img" src={desktop_testimonial.image} alt="testimonial_img" />
+                                                        </div>
+                                                        <div className='col-6 d-block mt-auto mb-auto ppc_desktop_testimonial_text_v2'>
+                                                            <p className=''>{desktop_testimonial.content}</p>
+                                                        </div>
+                                                    </div>
+                                                </Carousel.Item>
+                                            );
+                                        })}
+                                    </Carousel>
+                                    <DesktopReviewContainer />
+                                </div>
+                            </div>
+                    }
+                    { path_name === '/ppc' ? <DesktopTestimonialDescription /> : '' }
                 </div>
             </div>
         )

@@ -59,12 +59,21 @@ async def main():
 
                     print('  | Activating for user email', additional_user['user_email'])
                     q = '''
+                        SELECT meta_value
+                        FROM eg_whitelabel_client_meta
+                        WHERE client_id = $1 AND meta_key = $2;
+                        '''
+                    brand_name = await connection.fetchval(q, row['id'], 'name_brand')
+                    brand_prefix = 'EG'
+                    if brand_name and row['id'] != int(os.getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID')):
+                        brand_prefix = brand_name[0:2].upper()
+                    q = '''
                         INSERT INTO eg_%s_payment_transactions
                             (user_id, package_id, txnid, gateway_txnid, gateway_type, amount, xda_device_id)
                         VALUES ($1, $2, $3, $4, $5, $6, $7)
                         RETURNING ID;
                         ''' % row['id']
-                    txnid = 'EG_%s%s' % (uuid4().hex[:9], str(random.randint(0,1000)))
+                    txnid = '%s_%s%s' % (brand_prefix, uuid4().hex[:9], str(random.randint(0,1000)))
                     transaction_id = await connection.fetchval(q, user_id, package_id, txnid, txnid, gateway_type, amount, xda_device_id)
 
                     q = "INSERT INTO eg_%s_user_id_package_map (user_id, package_id, transaction_id) VALUES ($1, $2, $3);" % row['id']

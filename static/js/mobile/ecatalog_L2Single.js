@@ -161,6 +161,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.active_packages = '';
 	$scope.articles_data = [];
 	$scope.host_name = window.location.host;
+	$scope.start_test_button_text = null;
 	// Improve CLS score
 	$scope.exam_stat = {
 		tests_available: 0,
@@ -169,7 +170,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		test_and_quizes: 0
 	};
 	$scope.l2_id = $window.location.href.split('/tests/')[1].split('/')[0];
-	$scope.free_test_button_text = 'Start free test';
 	const observer = lozad();
     observer.observe();
 
@@ -332,6 +332,11 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 					$scope.toggle_div($scope.sub_data.name);
 				}
 				if($scope.all_test.L3.length > 0) {
+					if ($scope.all_test.L3[0].package_bought) {
+						$scope.start_test_button_text = $scope.clientWithCourse ? $scope.vernacularStaticTextContent['start_course'] : $scope.vernacularStaticTextContent['start_test'];
+					} else {
+						$scope.start_test_button_text = $scope.clientWithCourse ? $scope.vernacularStaticTextContent['start_free_courses'] : $scope.vernacularStaticTextContent['start_free_test'];
+					}
 					$scope.show_pk();
 					var temp = [];
 					for (var i = 0; i < $scope.sub_data.L4.length; i++) {
@@ -1307,7 +1312,6 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 		var json_file_path= 'static/json/final_static_text_json/ecatalog_L2Single_'+lang_code+'.json'
 		$http.get(json_file_path).then(function Success(response) {
 			$scope.vernacularStaticTextContent = response.data;
-			$scope.free_test_button_text = $scope.vernacularStaticTextContent['start_free_test'];
 		},
 		function Error(response) {
 			if (response.status == 404) {

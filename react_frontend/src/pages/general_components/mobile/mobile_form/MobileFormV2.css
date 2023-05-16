@@ -52,7 +52,6 @@ input:-webkit-autofill {
 .select_menu_v2 {
     border-color: #FFFF #FFFF #F0512C #FFFF !important;
     border-bottom: 3px solid #F0512C !important;
-    height: 4% !important;
     width: 100% !important;
     font-size: 3.5vw !important;
     font-weight: 500 !important

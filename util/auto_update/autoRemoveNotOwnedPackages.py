@@ -678,11 +678,13 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *all_l2_packages
             ]
         },
-        # test.aptienigma.com	
+        # testseries.learnatenigma.com
         456: {
             'allow_only_owned_packs': False,
-            'exclude_packages': getRange(mega_packages),     # Client doesn't want mega package
-            'package_owned_ranges': None
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
         },
         # ts.sindhuinternational.com	
         459: {
@@ -1599,6 +1601,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
             'exclude_packages': [],
             'package_owned_ranges': [
                 *all_l2_packages
+            ]
+        },
+        # padhakupaathshala.com
+        2271 : {
+            'allow_only_owned_packs': True,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages_with_365_days_vlidity
             ]
         },
         # education.shankalp.in

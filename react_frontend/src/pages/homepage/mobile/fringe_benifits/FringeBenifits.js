@@ -1,9 +1,10 @@
 import { Component } from 'react';
 import './FringeBenifits.css'
-import { BsFillArrowRightCircleFill } from "react-icons/bs";
 import Carousel from 'react-bootstrap/Carousel';
 import { BsFillCaretRightFill } from "react-icons/bs";
 import GibbonLine from '../GibbonLine';
+import GetStartedContainer from '../../../general_components/mobile/get_started_container/GetStartedContainer';
+
 
 //https://codepen.io/hi-im-si/pen/ALgzqo:-refer here to know more about below code.
 
@@ -153,15 +154,7 @@ class FringeBenifits extends Component {
                             </Carousel>
                         </div>
                     </div>
-                    <div className='row'>
-                        <div className="get_started_v2_container">
-                            <div className="get_started_v2_heading">Want to see how Gibbon can  <br />help you Start your Educational Platform?</div>
-                            <a href="#get_started" className="get_started_v2_button_conatiner">
-                                <span className="get_started_v2_text col-8">Get Started</span>
-                                <span className="col-4"><BsFillArrowRightCircleFill className="get_started_v2_arrow_icon"/></span>
-                            </a>
-                        </div>
-                    </div>
+                    { window.location.pathname === '/' ? <GetStartedContainer /> : '' }
                 </div>
             </div>
         )

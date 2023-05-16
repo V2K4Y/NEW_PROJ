@@ -1761,6 +1761,9 @@ background-position: -30px -157px;
 .TSfb_tabList .TSfbLink_refer_earn > .TSfb_icon {
   background-position: -30px -196px;
 }
+.TSfb_tabList .TSfbLink_live_class > .TSfb_icon {
+  background-position: -30px -235px;
+}
 .TSfb_tabList .TSfbLink_Mtest:hover > .TSfb_icon,.TSfb_tabList .TSfbLink_Mtest.active > .TSfb_icon{
 background-position: 0px -4px;
 }
@@ -1962,4 +1965,111 @@ background-position: 0px -157px;
   border: 1px solid #efefef;
   text-align: center;
   font-family: Roboto Slab;
+}
+
+h3 {
+  font-size: 16px;
+}
+ul {
+  list-style: none;
+}
+.card {
+  background: #fff;
+  width: 100%;
+  margin: auto;
+  display: grid;
+}
+.card__header, .card__footer {
+  padding: 0 1.25rem;
+  color: #7d8994;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.card__body {
+  padding: 1.5rem 2rem;
+  border-top: 1px solid #ccc;
+  border-bottom: 1px solid #ccc;
+}
+.card__body--days {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 4rem;
+  padding: 0px;
+}
+.card__body--days li {
+  flex: 1;
+  font-weight: bold;
+  text-transform: uppercase;
+  text-align: center;
+  color: #7d8994;
+  margin: 0 1px;
+}
+.card__body--dates {
+  display: grid;
+  gap: 3px;
+  grid-template-columns: repeat(7, 1fr);
+  justify-items: center;
+  text-align: center;
+  padding: 0px;
+}
+.card__body--dates li {
+  width: 3.5rem;
+  height: 3.5rem;
+  display: grid;
+  place-items: center;
+  font-weight: bold;
+  position: relative;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background-color 1s;
+}
+.card__body--dates li.prev, .card__body--dates li.next {
+  color: #ccc;
+}
+.card__body--dates li.active {
+  background: #de6e46;
+  color: #fff;
+  border-radius: 50%;
+}
+.card__body--dates li.circle {
+  border: 2px solid;
+  border-radius: 50%;
+}
+.card__body--dates li.circle span {
+  position: absolute;
+  top: -0.75rem;
+  right: -0.5rem;
+  width: 1.75rem;
+  height: 1.75rem;
+  font-size: 1.2rem;
+  color: #fff;
+  border-radius: 50%;
+}
+.card__body--dates .circle.red {
+  border-color: #de6e46;
+}
+.card__body--dates .circle.red span {
+  background: #fd4503;
+}
+.card__body--dates .circle.purple {
+  border-color: #ae5989;
+}
+.card__body--dates .circle.purple span {
+  background: #ae5989;
+}
+
+.card__body--dates li:hover {
+  background-color: #DCDCDC;
+  color: #232323;
+  opacity: 0.6;
+  transition: 0.5s;
+}
+
+#current_date_live_class {
+  border: none;
+  outline: none;
+  width: 22px;
+  cursor: pointer;
 }

@@ -218,7 +218,7 @@
                     <li id="ex_exams"><a><span class="tsN_leftIcons tsN_leftIC-2"></span><span  class="lang" key="exammenu">Exam Menu</span></a></li>
                     <li id="ex_courses"><a><span class="tsN_leftIcons tsN_leftIC-2"></span><span  class="lang" key="coursemenu">Course Menu</span></a></li>
                     <li ng-show="root_user_data"><a target="_self" href="/my_profile"><span class="tsN_leftIcons tsN_leftIC-3"></span><span class="lang" key="myprofile"style="margin-left:10px;"><span>My Profile</a> </li>
-                    <li id="erp_li" ng-if="root_user_data && root_user_data.level == 9"><a target="_self" href="/institute"><span class="tsN_leftIcons tsN_leftIC-9"></span><span class="lang" style="margin-left:10px;"><span>Institute</a> </li>
+                    <li id="erp_li" ng-if="root_user_data && root_user_data.level == 9" style="display: none;"><a target="_self" href="/institute"><span class="tsN_leftIcons tsN_leftIC-9"></span><span class="lang" style="margin-left:10px;"><span>Institute</a> </li>
                     <li id="admin_li" ng-show="root_user_data && root_user_data.level != 9"><a target="_self" href="/wl_admin?action=initial_call"><span class="tsN_leftIcons tsN_leftIC-2"></span><span  class="lang" key="admin">Admin Panel</span></a></li>
                     {% if r_data['homepage_masthead']['show_actv_key'] == '1' %}
                     <li><a href="javascript:void(0)" ng-click="open_redeem_promo()"><span class="tsN_leftIcons tsN_leftIC-4"></span><span  class="lang" key="activation">Activation Key</span></a> </li>
@@ -921,6 +921,10 @@
                 if ('url_telegram' in api_response_data && api_response_data["url_telegram"]) {
                     $('#url_telegram a').attr({'href': api_response_data["url_telegram"]});
                     $('#url_telegram').show();
+                }
+                if ('ft_allow_erp' in api_response_data && api_response_data['ft_allow_erp']) {
+                    $('body').trigger('erp_base_url_loaded', [api_response_data['ft_allow_erp']]);
+                    $('#erp_li').show();
                 }
                 removeEmptyFooterSection();
             }

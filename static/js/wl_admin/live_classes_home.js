@@ -139,7 +139,7 @@ function deleteRecordedVideo(element, schedule_id){
             }
         }).fail(function () {
             alert("Server side error");
-        })
+        });
     }
 }
 
@@ -1179,6 +1179,159 @@ function playRecordedVideo(html_play_button_node, course_id, encoded_video_name)
     }
 }
 
+function showUploadLiveClassRecordingModal(live_class_schedule_id, scheduled_class_name, upload_btn_node=null) {
+    $('#live_class_upload_video_file').val('');
+    $("#upload_live_class_video_modal").modal('show');
+    $("#class_name").html(decodeStringToObject(scheduled_class_name));
+    $('#modal_existing_classes_in_selected_course').modal('hide');
+    $('#live_class_upload_submit_btn').click(function() {
+        let form_node = $('#live_class_upload_video_file');
+        if ($(form_node).val() === '') {
+            alert("Please select a file to continue!");
+            return false;
+        }
+        let video_file_object = $(form_node)[0].files[0];
+        let file_extention = (video_file_object.name).split('.').pop();
+        if (file_extention !== 'mp4' && file_extention !== 'webm') {
+            alert("Please select a valid file!");
+            $(form_node).val('');
+            return false;
+        }
+        let temp_video_element = document.createElement('video');
+        temp_video_element.src = URL.createObjectURL(video_file_object);
+        temp_video_element.onloadedmetadata = (function() { 
+            let video_duration_seconds = temp_video_element.duration;
+            $("#upload_live_class_video_modal").modal('hide')
+            // Before triggering file select, make sure that we have obtaoned the dropbox file upload configuration
+            if (TEMP_DROPBOX_UPLOAD_CONFIG === null) {
+                updateTempDropBoxConfigVariable(function () {
+                    uploadLiveClassRecordingToDropBox(video_file_object, live_class_schedule_id, video_duration_seconds, file_extention, scheduled_class_name, upload_btn_node);
+            });
+            } else {
+                uploadLiveClassRecordingToDropBox(video_file_object, live_class_schedule_id, video_duration_seconds, file_extention, scheduled_class_name, upload_btn_node);
+            }
+        });
+    });
+}
+
+function uploadLiveClassRecordingToDropBox(video_file_object, live_class_schedule_id, video_duration_seconds, file_extention, scheduled_class_name=null, upload_btn_node=null) {
+    // This is added to get the duration of live class downloaded video from file name where video duration comes infinity for webm files. 
+    if (file_extention === 'webm' && video_duration_seconds === Infinity) {
+        try {
+            let file_name_properties = (video_file_object.name).match(/- ([0-9.]+)\.([a-zA-Z0-9]+)/);
+            video_duration_seconds = parseFloat(file_name_properties[1]);
+        } catch (error) {
+            alert("This file is not supported.");
+            return false;
+        } 
+    }
+    let html = `
+        <h2 style="margin-top: 0; color: #4e3f3f;">Uploading file. Please wait!</h2>
+        <div class="mt-4 mb-4" id="progress_bar_area">
+            <div id="progress_bar"></div>
+        </div>`;
+    $("#overall_file_upload_progress_area").html(html);
+    $("#modal_new_video_upload").modal("show");
+
+    // Initialize dropbox service. This code is taken from the official dropbox JS SDK documentation: https://github.com/dropbox/dropbox-sdk-js/blob/main/examples/javascript/upload/index.html
+    let dropbox_video_file_path = `/${TEMP_DROPBOX_UPLOAD_CONFIG.media_dump_path}/${live_class_schedule_id}/${Date.now()} - ${video_duration_seconds}.${file_extention}`;
+    let dbx = new Dropbox.Dropbox({ accessToken: TEMP_DROPBOX_UPLOAD_CONFIG.dropbox_access_token });
+
+    // Initialize video file upload
+    const UPLOAD_FILE_SIZE_LIMIT = 10 * 1024 * 1024;
+    if (video_file_object.size < UPLOAD_FILE_SIZE_LIMIT) {
+        // File is smaller than 10 Mb - use filesUpload API
+        updateProgressBarWidth(50);
+        dbx.filesUpload({ path: dropbox_video_file_path, contents: video_file_object })
+            .then(function (response) {
+                updateProgressBarWidth(100);
+                updateDropBoxFileUploadData(dropbox_video_file_path, response.result.id, live_class_schedule_id, scheduled_class_name, upload_btn_node);
+            }).catch(function (error) {
+                console.log(error);
+                alert("Error uploading file");
+            });
+    } else {
+        // File is bigger than 10 Mb - use filesUploadSession API
+        const max_blob = 5 * 1000 * 1000; // 5Mb - Dropbox JavaScript API suggested max file / chunk size
+        let work_items = [], offset = 0;
+        while (offset < video_file_object.size) {
+            let chunk_size = Math.min(max_blob, video_file_object.size - offset);
+            work_items.push(video_file_object.slice(offset, offset + chunk_size));
+            offset += chunk_size;
+        }
+
+        const task = work_items.reduce((acc, blob, idx, items) => {
+            if (idx == 0) {
+                // Starting multipart upload of file
+                return acc.then(function () {
+                    return dbx.filesUploadSessionStart({ close: false, contents: blob })
+                        .then(response => response.result.session_id)
+                });
+            } else if (idx < items.length - 1) {
+                // Append part to the upload session
+                return acc.then(function (session_id) {
+                    let progress_width_percent = Math.round(idx * 100 / work_items.length);
+                    updateProgressBarWidth(progress_width_percent);
+                    let cursor = { session_id: session_id, offset: idx * max_blob };
+                    return dbx.filesUploadSessionAppendV2({ cursor: cursor, close: false, contents: blob }).then(() => session_id);
+                });
+            } else {
+                // Last chunk of data, close session
+                return acc.then(function (session_id) {
+                    updateProgressBarWidth(100);
+                    let cursor = { session_id: session_id, offset: video_file_object.size - blob.size };
+                    let commit = { path: dropbox_video_file_path, mode: 'add', autorename: true, mute: false };
+                    return dbx.filesUploadSessionFinish({ cursor: cursor, commit: commit, contents: blob });
+                });
+            }
+        }, Promise.resolve());
+
+        task.then(function (response) {
+            updateDropBoxFileUploadData(dropbox_video_file_path, response.result.id, live_class_schedule_id, scheduled_class_name, upload_btn_node);
+        }).catch(function (error) {
+            console.log(error);
+            alert("Error uploading file");
+        });
+    }
+    return false;
+}
+
+function updateDropBoxFileUploadData(dropbox_file_path, dropbox_file_id, live_class_schedule_id, scheduled_class_name=null, upload_btn_node=null) {
+    let url = "/wl_admin/live_classes";
+    let request_ds = {
+        action: 'update_dropbox_file_upload_data',
+        live_class_schedule_id: live_class_schedule_id,
+        dropbox_file_id: dropbox_file_id,
+        dropbox_file_path: dropbox_file_path
+    }
+    $.post(url, request_ds, function (resp) {
+        if (resp.status) {
+            // In this case we are showing update ~2 second, because the progress transition gets completed to 100% after 2 second.
+            setTimeout(() => {
+                $("#overall_file_upload_progress_area").fadeOut(200, () => {
+                    // Below snippet taken from: https://stackoverflow.com/questions/41078478/css-animated-checkmark#fromHistory
+                    let html = `
+                        <svg class="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+                            <circle class="checkmark_circle" cx="26" cy="26" r="25" fill="none" />
+                            <path class="checkmark_check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8" />
+                        </svg>
+                        <br/><br/>
+                        <h3 style="margin-top: 0; color: #4e3f3f;">Done! Closing popup in 5 seconds.</h3>`;
+                    $("#overall_file_upload_progress_area").html(html).show();
+                    setTimeout(() => {
+                        // Replacing upload video button with play recorded video button.
+                        $(upload_btn_node).parent().html(`&nbsp;&nbsp;<i class="fa fa-lg fa-play-circle" style="cursor: pointer; font-weight: bold; color: #2196f3" data-toggle="tooltip" data-original-title="Play recorded video" onclick="playLiveClassRecordedVideo(this, ${live_class_schedule_id}, '${scheduled_class_name}')"></i>&nbsp;&nbsp;<i class="fa fa-lg fa-trash-o" style="cursor: pointer; font-weight: bold; color: #ff0000" data-toggle="tooltip" data-original-title="Delete recorded video" onclick="deleteRecordedVideo($(this), ${live_class_schedule_id})"></i>`);
+                        $("#modal_new_video_upload").modal('hide');
+                        $('#modal_existing_classes_in_selected_course').modal('show');
+                    }, 5000);
+                });
+            }, 1850);
+            }
+    }).fail(function () {
+        alert("Server side error");
+    });
+}
+
 function showAndScheduleLiveClasses(element, course_id, encoded_course_name, page_id, show_modal=true) {
     if (show_modal) {
         $("input[name=schedule_date]").val('');
@@ -1294,20 +1447,17 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_acces
                 11: recording_type
             `
             let html_btn_recording_and_delete = "", html_btn_schedule_action = "", html_btn_share_url = "";
-            if (row[6]) {
+            if (row[5]) {
+                // Control here implies that there is already a recording available for this class
+                let delete_button_html = user_access_level !== 10 ? `&nbsp;&nbsp;<i class="fa fa-lg fa-trash-o" style="cursor: pointer; font-weight: bold; color: #ff0000" data-toggle="tooltip" data-original-title="Delete recorded video" onclick="deleteRecordedVideo($(this), ${row[0]})"></i>` : '';
+                html_btn_recording_and_delete = `
+                    &nbsp;&nbsp;<i class="fa fa-lg fa-play-circle" style="cursor: pointer; font-weight: bold; color: #2196f3" data-toggle="tooltip" data-original-title="Play recorded video" onclick="playLiveClassRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')"></i>
+                    ${delete_button_html}`;
+            }
+            if (row[6] && row[7]) {
                 // Control here implies that this schedule had recording option enabled
-                if (row[5]) {
-                    // Control here implies that there is already a recording available for this class
-                    let delete_button_html = user_access_level !== 10 ? `&nbsp;&nbsp;<i class="fa fa-lg fa-trash-o" style="cursor: pointer; font-weight: bold; color: #ff0000" data-toggle="tooltip" data-original-title="Delete recorded video" onclick="deleteRecordedVideo($(this), ${row[0]})"></i>` : '';
-                    html_btn_recording_and_delete = `
-                        &nbsp;&nbsp;<i class="fa fa-lg fa-play-circle" style="cursor: pointer; font-weight: bold; color: #2196f3" data-toggle="tooltip" data-original-title="Play recorded video" onclick="playLiveClassRecordedVideo(this, ${row[0]}, '${encodeDataToString(row[1])}')"></i>
-                        ${delete_button_html}`;
-                } else {
-                    // We will only show red dot in HTML, for classes which have not expired. Otherwise it can confuse users that a live class is going on.
-                    if (row[7]) {
-                        html_btn_recording_and_delete = `&nbsp;&nbsp;<i class="fa fa-circle" style="font-weight: bold; color: red" data-toggle="tooltip" data-original-title="Recording is enabled for this schedule"></i>`;
-                    }
-                }
+                // We will only show red dot in HTML, for classes which have not expired. Otherwise it can confuse users that a live class is going on.
+                html_btn_recording_and_delete = `&nbsp;&nbsp;<i class="fa fa-circle" style="font-weight: bold; color: red" data-toggle="tooltip" data-original-title="Recording is enabled for this schedule"></i>`;
             }
             if (row[7]) {
                 // Control here implies that class isn't over
@@ -1327,6 +1477,10 @@ function getScheduledLiveClassesDataHTML(dataset, page_id, course_id, user_acces
                     <button class="btn btn-sm btn-success" type="button" onclick="getAttendeeStudentData(${row[0]}, '${row[1]}')">
                         <i class="fa fa-users"></i> <span>Attendees Details</span>
                     </button>`;
+                if (!row[5]) {
+                    // Neither 'dropbox_video_available' nor 'is_schedule_active' exist, implying that meeting ended but no recorded video is available
+                    html_btn_recording_and_delete += `&nbsp;&nbsp;<i class="fa fa-plus-circle" style="cursor: pointer; font-weight: bold; color: #4dbd74;" data-toggle="tooltip" data-original-title="Upload recorded video" onclick="showUploadLiveClassRecordingModal(${(row[0])}, '${encodeDataToString(row[1])}', this)"></i>`;
+                }
             }
             let delete_scheduled_class_html = user_access_level !== 10 ? `
                 <button class="btn btn-sm btn-danger m-1" type="button" onclick="deleteScheduledLiveClass(this, ${row[0]})" data-toggle="tooltip" data-placement="top" data-original-title="Delete Class">

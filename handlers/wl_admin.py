@@ -8241,12 +8241,20 @@ class CouponsStatus(BaseHandler):
                 db_result_coupon_count = await connection.fetch(q, [7, 8])
                 coupon_type_and_active_count_mapping = {_['coupon_type']: _['active_count'] for _ in db_result_coupon_count}
                 self.settings['log'].info(" ## DB_CALL: Gathering coupon insights")
+                q = '''
+                    SELECT meta_value
+                    FROM eg_whitelabel_client_features
+                    WHERE client_id = $1 AND meta_key = $2;
+                    '''
+                ft_allow_bulk_signup = await connection.fetchval(q, self.eg_hosttable_prefix, 'ft_allow_bulk_signup')
             response_ds = {
                 'testseries_coupon': [
                     (ins['id'], ins['group_name'], ins['total_issued'], ins['active_count'], ins['activation_code_only'], ins['level_applicable'], ins['validity'])
                     for ins in insight
                 ]
             }
+            if ft_allow_bulk_signup:
+                    response_ds['ft_allow_bulk_signup'] = True
             if coupon_type_and_active_count_mapping.get(7) is not None:
                 response_ds['live_class_course_coupons_count'] = coupon_type_and_active_count_mapping[7]
             if coupon_type_and_active_count_mapping.get(8) is not None:
@@ -10668,6 +10676,22 @@ class LiveClasses(BaseHandler):
                     active_zoom_accounts = await connection.fetchval("SELECT COUNT(1) FROM eg_zoom_accounts_pool WHERE is_meeting_active IS TRUE AND is_account_paid IS TRUE;")
                     q = "INSERT INTO eg_zoom_accounts_pool_usage(active_zoom_accounts, total_zoom_accounts) VALUES ($1, $2);"
                     await connection.execute(q, active_zoom_accounts, total_zoom_accounts)
+                    max_paid_zoom_pool_usage_limit_for_notification_in_percentage = 80
+                    paid_zoom_pool_usage_in_percentage = active_zoom_accounts / total_zoom_accounts * 100
+                    '''
+                    Send a mail notification to below mentioned team members when paid pool usage reaches "max_paid_zoom_pool_usage_limit_for_notification_in_percentage".
+                    1         - Shashwat Vikram
+                    901       - Kshitij Srivastava
+                    4370791    - Shivam Singh
+                    '''
+                    if paid_zoom_pool_usage_in_percentage >= max_paid_zoom_pool_usage_limit_for_notification_in_percentage:
+                        for team_member_id in [1, 901, 4370791]:
+                            ds_userdetails = {
+                                'generic_mail_subject': "Alert: Zoom Pool Usage Reached %s%%" % paid_zoom_pool_usage_in_percentage,
+                                'generic_mail_body': "Paid pool usage has reached %s%%. Please do the needful." % paid_zoom_pool_usage_in_percentage,
+                                'user_id': team_member_id
+                            }
+                            await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, "GENERIC_MAIL", "USER", ds_userdetails)
             jwt_token = await IOLoop.current().run_in_executor(None, getJWTToken, db_result_zoom_account['zoom_jwt_api_key'], db_result_zoom_account['zoom_jwt_api_secret'])
             req_headers = {
                 'Content-Type': 'application/json',

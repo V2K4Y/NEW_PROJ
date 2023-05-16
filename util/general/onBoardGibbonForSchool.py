@@ -156,8 +156,8 @@ async def main():
 
                 # Prepare the meta-keys
                 user_meta_key_value_pair_default_dict = {
-                    'city': 'Lucknow',
-                    'state': 'Uttar Pradesh',
+                    'city': '',
+                    'state': '',
                     'qualification': '_ _ _',
                     'coi': json.dumps(l2_ids_of_relevant_l2_urls),
                     'profile_pic': ''

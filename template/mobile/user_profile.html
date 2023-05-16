@@ -108,6 +108,13 @@
 						<span class="TSfb_text"><span
 								ng-bind="vernacularStaticTextContent['usrTS_tab'][4]"></span></span>
 					</li>
+					<li ng-if="live_class_course_purchased" class="Ts_bottomTab TSfbLink_live_class" onclick="openActivity(event, 'live_class_card')" 
+						ng-click="showLiveClassCalendar();">
+						<span class="TSfb_icon"></span>
+						<span class="TSfb_text">
+							<span ng-bind="'Live Class'"></span>
+						</span>
+					</li>
 					<li ng-if="show_refer_and_earn" class="Ts_bottomTab TSfbLink_refer_earn" onclick="openActivity(event, 'refer_and_earn')"
 						ng-click="showFilter = false; hideShowChange();">
 						<span class="TSfb_icon"></span>
@@ -827,6 +834,10 @@
 							</div>
 						</div>
 					</div>
+					<div id="live_class_card" class="usrTS_tab_open">
+						<div id="live_class_calendar" style="margin-top: 20px"></div>
+						<div id="live_class_status"></div>
+					</div>
 					<div ng-if="show_refer_and_earn" id="refer_and_earn" class="usrTS_tab_open">
 						<div class="ts_MT_blog">
 							<div id="refer_and_earn_heading_div">
@@ -1191,6 +1202,94 @@
 		/* Get the text field */
 		let copied_referral_code = $(user_referral_code).text().replace(/\s+/g, '');
 		navigator.clipboard.writeText(copied_referral_code);
+	}
+
+	function showClass(year, month, selected_date, this_obj) {
+		$('#live_class_calendar .card__body--dates li').removeClass('active');
+		$(this_obj).addClass('active');
+		let url = "/api/v1/generic_handler?action=get_scheduled_live_classes_for_user";
+		let schedule_date = `${year}-${month}-${selected_date}`;
+		$.post(url, {'date': schedule_date}).done(function(resp) {
+			if (resp.status) {
+				let live_class_data = resp.result.data;
+				let card_html = '';
+				$.each(live_class_data, function (idx, data) {
+					let class_schedule_date = new Date(Date.parse(data[3]))
+					let is_class_scheduled = data[6] === true;
+					let join_class_btn_html = '';
+					let attendee_count_html = '';
+					let status_html_str = '';
+
+					if (!is_class_scheduled) {
+						status_html_str = `<p class="ng-binding"> <span style="color: #de6e46;">Started at</span> ${class_schedule_date.toLocaleString('en-us', {hour: 'numeric', minute: 'numeric', hour12: true})}</p>`;
+						attendee_count_html = `Attendee ${data[8]} | `;
+					} else if (data[1] && data[2] && is_class_scheduled) {
+						status_html_str = `<p class="ng-binding" color="red"> <span style="background-color: red; color: white; padding: 5px;">Live Now</span> | ${data[4] ? data[4] : 0} Min</p>`;
+						join_class_btn_html = `
+							<div class="tsMt_examRight_p">
+								<button target="_self" class="tsMt_startLink ng-binding" onclick="joinClass(${data[5]})">JOIN CLASS</button>
+							</div>
+						`;
+					} else if (is_class_scheduled && !(data[1] || data[2])) {
+						if (class_schedule_date.getDate() == selected_date) {
+							status_html_str = `<p class="ng-binding"> <span style="color: #de6e46;">Starts at</span> ${class_schedule_date.toLocaleString('en-us', {hour: 'numeric', minute: 'numeric', hour12: true})}</p>`;
+						} else {
+							status_html_str = `<p class="ng-binding"> <span style="color: #de6e46;">Starts on</span> ${class_schedule_date.toLocaleString('en-us', {hour: 'numeric', minute: 'numeric', hour12: true})}</p>`;
+						}
+					}
+
+					card_html += `
+					<div class="tsMt_exam_details">
+					<div class="tsMt_examLeft_p">
+					<h3 title="${data[0]}" class="ng-binding">${data[0]}</h3>
+					${status_html_str}
+					<p class="tsM_dateT ng-binding">${attendee_count_html}${data[7]}</p>
+					</div>
+					${join_class_btn_html}
+					</div>
+					`;
+				})
+				if (card_html == '') {
+					card_html += `
+					<div class="tsMt_exam_details" style="text-align: center;">
+					<h3 class="ng-binding">We will notify you for any upcoming classes</h3>
+					</div>
+					`;
+				}
+				$('#live_class_status').html(card_html);
+			} else {
+				alert(resp.mgs);
+			}
+		}).fail(function() {
+			alert("Server side error!");
+		})
+	}
+
+	function joinClass(schedule_id) {
+		let url = '/api/v1/android/generic_handler';
+		let reg_body = {
+			"action": "get_renewed_zoom_meeting_credentials",
+			"live_class_schedule_id": schedule_id
+		}
+		$.post(url, reg_body).done(function(resp) {
+			if (resp.status) {
+				let url_data = resp.result.data;
+				window.open(url_data, '_blank');
+			} else {
+				alert(resp.msg);
+			}
+		}).fail(function() {
+			alert("Server side error!");
+		})
+	}
+
+	function showLiveClassCalendarChange() {
+		let current_date_live_class = $('#current_date_live_class').val();
+		let current_date = new Date(current_date_live_class);
+		showClass(current_date.getFullYear(), current_date.getMonth() + 1, current_date.getDate());
+		// Create $scope to access angular properties
+		let $scope = angular.element($('.Mytest_View')).scope();
+		$scope.showLiveClassCalendar();
 	}
 
 	//select 2
