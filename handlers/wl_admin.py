@@ -10668,6 +10668,22 @@ class LiveClasses(BaseHandler):
                     active_zoom_accounts = await connection.fetchval("SELECT COUNT(1) FROM eg_zoom_accounts_pool WHERE is_meeting_active IS TRUE AND is_account_paid IS TRUE;")
                     q = "INSERT INTO eg_zoom_accounts_pool_usage(active_zoom_accounts, total_zoom_accounts) VALUES ($1, $2);"
                     await connection.execute(q, active_zoom_accounts, total_zoom_accounts)
+                    max_paid_zoom_pool_usage_limit_for_notification_in_percentage = 80
+                    paid_zoom_pool_usage_in_percentage = active_zoom_accounts / total_zoom_accounts * 100
+                    '''
+                    Send a mail notification to below mentioned team members when paid pool usage reaches "max_paid_zoom_pool_usage_limit_for_notification_in_percentage".
+                    1         - Shashwat Vikram
+                    901       - Kshitij Srivastava
+                    4370791    - Shivam Singh
+                    '''
+                    if paid_zoom_pool_usage_in_percentage >= max_paid_zoom_pool_usage_limit_for_notification_in_percentage:
+                        for team_member_id in [1, 901, 4370791]:
+                            ds_userdetails = {
+                                'generic_mail_subject': "Alert: Zoom Pool Usage Reached %s%%" % paid_zoom_pool_usage_in_percentage,
+                                'generic_mail_body': "Paid pool usage has reached %s%%. Please do the needful." % paid_zoom_pool_usage_in_percentage,
+                                'user_id': team_member_id
+                            }
+                            await sendMailNotification(self.settings['pool'], self.eg_hosttable_prefix, "GENERIC_MAIL", "USER", ds_userdetails)
             jwt_token = await IOLoop.current().run_in_executor(None, getJWTToken, db_result_zoom_account['zoom_jwt_api_key'], db_result_zoom_account['zoom_jwt_api_secret'])
             req_headers = {
                 'Content-Type': 'application/json',
