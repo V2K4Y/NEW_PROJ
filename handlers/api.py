@@ -4674,6 +4674,13 @@ async def getPackageDetails(self, version, L3_id):
     # The reason we went with the design to apply slab matching at an individual product level and not just on the final amount is to optimize for cases when the user purchase happens with only 1 product in the cart, in which case user will pay without realizing final price is getting changed.
     # This case was choosen for optimization, because it accounts for more than 80% of all transactions on portal.
     if self.isMobile() == 'ios':
+        # Get the active currency of portal as its needed to properly pick the price tier from function "getAppleTierClosestValue"
+        async with self.settings['pool'].acquire() as connection:
+            q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_international_currency';"
+            portal_active_currency_code = await connection.fetchval(q, self.eg_hosttable_prefix)
+            if portal_active_currency_code is None:
+                # When no active currency is enabled, we assume its INR. Code 1 corresponds to INR.
+                portal_active_currency_code = '1'
         # Converting data into 'dict' type, as 'asyncpg.Record' is immutable
         db_result_ts_packages = list(map(lambda row: dict(row), db_result_ts_packages))
         db_result_pi_packages = list(map(lambda row: dict(row), db_result_pi_packages))
@@ -4683,12 +4690,12 @@ async def getPackageDetails(self, version, L3_id):
         db_result_live_class_courses = list(map(lambda row: dict(row), db_result_live_class_courses))
         # Update as per the Apple's pricing slabs
         for row in db_result_ts_packages:
-            row['pack_orig_price'] = getAppleTierClosestValue(row['pack_orig_price'])
-            row['pack_curr_price'] = getAppleTierClosestValue(row['pack_curr_price'])
+            row['pack_orig_price'] = getAppleTierClosestValue(row['pack_orig_price'], portal_active_currency_code)
+            row['pack_curr_price'] = getAppleTierClosestValue(row['pack_curr_price'], portal_active_currency_code)
         for db_results_curr_product in [db_result_pi_packages, db_result_books, db_result_video_courses, db_result_ebook_courses, db_result_live_class_courses]:
             for row in db_results_curr_product:
-                row['orig_price'] = getAppleTierClosestValue(row['orig_price'])
-                row['curr_price'] = getAppleTierClosestValue(row['curr_price'])
+                row['orig_price'] = getAppleTierClosestValue(row['orig_price'], portal_active_currency_code)
+                row['curr_price'] = getAppleTierClosestValue(row['curr_price'], portal_active_currency_code)
 
     # Below is a quick fix to make sure that for a given client no packages are shown.
     # TODO: Fix below convention by introducing a meta in "eg_whitelabel_client_meta". Bceauae this is a special case when
@@ -4965,18 +4972,25 @@ class PackageDetailsAjax(BaseHandler):
         # This case was choosen for optimization, because it accounts for more than 80% of all transactions on portal.
         ios_final_amount_delta = None
         if self.isMobile() == 'ios':
+            # Get the active currency of portal as its needed to properly pick the price tier from function "getAppleTierClosestValue"
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_international_currency';"
+                portal_active_currency_code = await connection.fetchval(q, self.eg_hosttable_prefix)
+                if portal_active_currency_code is None:
+                    # When no active currency is enabled, we assume its INR. Code 1 corresponds to INR.
+                    portal_active_currency_code = '1'
             final_amount = 0
             # Converting data into 'dict' type, as 'asyncpg.Record' is immutable and update as per the Apple's pricing slabs.
             # The logic to compare "ts_pack_id" with "[None, 0]" is kept to match with the convention done in this function some lines above.
             if ts_pack_id not in [None, 0]:
                 db_result_package_ts = dict(db_result_package_ts)
-                db_result_package_ts['pack_orig_price'] = getAppleTierClosestValue(db_result_package_ts['pack_orig_price'])
-                db_result_package_ts['pack_curr_price'] = getAppleTierClosestValue(db_result_package_ts['pack_curr_price'])
+                db_result_package_ts['pack_orig_price'] = getAppleTierClosestValue(db_result_package_ts['pack_orig_price'], portal_active_currency_code)
+                db_result_package_ts['pack_curr_price'] = getAppleTierClosestValue(db_result_package_ts['pack_curr_price'], portal_active_currency_code)
                 final_amount += db_result_package_ts['pack_curr_price']
             if version == '2':
                 if pi_pack_id:
                     db_result_package_pi = dict(db_result_package_pi)
-                    db_result_package_pi['curr_price'] = getAppleTierClosestValue(db_result_package_pi['curr_price'])
+                    db_result_package_pi['curr_price'] = getAppleTierClosestValue(db_result_package_pi['curr_price'], portal_active_currency_code)
                     final_amount += db_result_package_pi['curr_price']
                 # Aggregating different product types into "db_result_curr_available_product_arrays" so that update operation can be done at ones
                 db_result_curr_available_product_arrays = []
@@ -4996,11 +5010,11 @@ class PackageDetailsAjax(BaseHandler):
                     db_result_erpsf_details = dict(db_result_erpsf_details)
                     db_result_curr_available_product_arrays.append(db_result_erpsf_details)
                 for db_result_curr_product in db_result_curr_available_product_arrays:
-                    db_result_curr_product['orig_price'] = getAppleTierClosestValue(db_result_curr_product['orig_price'])
-                    db_result_curr_product['curr_price'] = getAppleTierClosestValue(db_result_curr_product['curr_price'])
+                    db_result_curr_product['orig_price'] = getAppleTierClosestValue(db_result_curr_product['orig_price'], portal_active_currency_code)
+                    db_result_curr_product['curr_price'] = getAppleTierClosestValue(db_result_curr_product['curr_price'], portal_active_currency_code)
                     final_amount += db_result_curr_product['curr_price']
             # Send extra value of apple roundoff
-            ios_final_amount_delta = getAppleTierClosestValue(final_amount) - final_amount
+            ios_final_amount_delta = getAppleTierClosestValue(final_amount, portal_active_currency_code) - final_amount
 
             # Disable all payment gateways for iOS as currently we are only allowing in-app purchase
             payment_gateway_status = {
@@ -5183,6 +5197,13 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, is_mobile, coupon_
                 DS['error'] = "User limit for the coupon exceeded"
                 return DS
 
+            # Get the active currency of portal as its needed to properly pick the price tier from function "getAppleTierClosestValue"
+            q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_international_currency';"
+            portal_active_currency_code = await connection.fetchval(q, eg_hosttable_prefix)
+            if portal_active_currency_code is None:
+                # When no active currency is enabled, we assume its INR. Code 1 corresponds to INR.
+                portal_active_currency_code = '1'
+
             # Here we are including a check for coupon_type = 5 after above basic checks, So that if this is the case
             # The checks after this block will be skipped as code would break if coupon_type is 5 and we follow below checks.
             # In below code block we are calculating total cart value of the transaction for which this fuction has been called.
@@ -5193,19 +5214,19 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, is_mobile, coupon_
                     ts_price_q = "SELECT pack_curr_price::FLOAT FROM eg_%s_exam_package_wl_client WHERE ID = $1;" % eg_hosttable_prefix
                     ts_price = await connection.fetchval(ts_price_q, ts_package_id)
                     if is_mobile == 'ios':
-                        ts_price = getAppleTierClosestValue(ts_price)
+                        ts_price = getAppleTierClosestValue(ts_price, portal_active_currency_code)
                     cart_value += ts_price
                 if book_id:
                     book_price_q = "SELECT curr_price::FLOAT FROM eg_book_details WHERE ID = $1;"
                     book_price = await connection.fetchval(book_price_q, book_id)
                     if is_mobile == 'ios':
-                        book_price = getAppleTierClosestValue(book_price)
+                        book_price = getAppleTierClosestValue(book_price, portal_active_currency_code)
                     cart_value += book_price
                 if pi_package_id:
                     pi_price_q = "SELECT curr_price::FLOAT FROM eg_personal_interview_packages WHERE ID = $1;"
                     pi_price = await connection.fetchval(pi_price_q, pi_package_id)
                     if is_mobile == 'ios':
-                        pi_price = getAppleTierClosestValue(pi_price)
+                        pi_price = getAppleTierClosestValue(pi_price, portal_active_currency_code)
                     cart_value += pi_price
 
             # Here we are checking for coupon type 7 which is applicable only on purchase of live class courses
@@ -5216,7 +5237,7 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, is_mobile, coupon_
                     live_class_course_price_q = "SELECT curr_price::FLOAT FROM eg_live_class_courses WHERE ID = $1;"
                     live_class_course_price = await connection.fetchval(live_class_course_price_q, lcco_id)
                     if is_mobile == 'ios':
-                        live_class_course_price = getAppleTierClosestValue(live_class_course_price)
+                        live_class_course_price = getAppleTierClosestValue(live_class_course_price, portal_active_currency_code)
                     cart_value += live_class_course_price
                 else:
                     DS['error'] = "Coupon is not valid for this package"
@@ -5228,7 +5249,7 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, is_mobile, coupon_
                     video_course_price_q = "SELECT curr_price::FLOAT FROM eg_video_courses WHERE ID = $1;"
                     video_course_price = await connection.fetchval(video_course_price_q, vdco_id)
                     if is_mobile == 'ios':
-                        video_course_price = getAppleTierClosestValue(video_course_price)
+                        video_course_price = getAppleTierClosestValue(video_course_price, portal_active_currency_code)
                     cart_value += video_course_price
                 else:
                     DS['error'] = "Coupon is not valid for this package"
@@ -5289,7 +5310,7 @@ async def checkCouponDiscount(pool, log, eg_hosttable_prefix, is_mobile, coupon_
         # If its the iOS device then we would need to round-off further as per Apple's tier.
         # Hence this delta amount would need to be sent so that the user can be informed for the same in UI.
         final_amount = cart_value - DS['discount']
-        DS['ios_final_amount_delta'] =  getAppleTierClosestValue(final_amount) - final_amount
+        DS['ios_final_amount_delta'] =  getAppleTierClosestValue(final_amount, portal_active_currency_code) - final_amount
 
     return DS
 
@@ -5738,17 +5759,25 @@ class PaymentHandler(BaseHandler):
                         '''
                     affiliate_client_revenue_relationship = await connection.fetchrow(q, self.eg_hosttable_prefix)
 
+            # Get the active currency of portal as its needed to properly pick the price tier from function "getAppleTierClosestValue"
+            if self.isMobile() == 'ios':
+                q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_international_currency';"
+                portal_active_currency_code = await connection.fetchval(q, self.eg_hosttable_prefix)
+                if portal_active_currency_code is None:
+                    # When no active currency is enabled, we assume its INR. Code 1 corresponds to INR.
+                    portal_active_currency_code = '1'
+
         # If the device is iOS, we need to change the package price to one of the available iOS price tiers
         if self.isMobile() == 'ios':
             # The reason we went with the design to apply slab matching at an individual product level and not just on the final amount is to optimize for cases when the user purchase happens with only 1 product in the cart, in which case user will pay without realizing final price is getting changed.
             # This case was choosen for optimization, because it accounts for more than 80% of all transactions on portal.
-            amount_ts_package = getAppleTierClosestValue(amount_ts_package)
-            amount_pi_package = getAppleTierClosestValue(amount_pi_package)
-            amount_book       = getAppleTierClosestValue(amount_book)
-            amount_vdco       = getAppleTierClosestValue(amount_vdco)
-            amount_ebco       = getAppleTierClosestValue(amount_ebco)
-            amount_lcco       = getAppleTierClosestValue(amount_lcco)
-            amount_erpsf      = getAppleTierClosestValue(amount_erpsf)
+            amount_ts_package = getAppleTierClosestValue(amount_ts_package, portal_active_currency_code)
+            amount_pi_package = getAppleTierClosestValue(amount_pi_package, portal_active_currency_code)
+            amount_book       = getAppleTierClosestValue(amount_book, portal_active_currency_code)
+            amount_vdco       = getAppleTierClosestValue(amount_vdco, portal_active_currency_code)
+            amount_ebco       = getAppleTierClosestValue(amount_ebco, portal_active_currency_code)
+            amount_lcco       = getAppleTierClosestValue(amount_lcco, portal_active_currency_code)
+            amount_erpsf      = getAppleTierClosestValue(amount_erpsf, portal_active_currency_code)
 
         # Calculate final amount
         final_amount = max(0, amount_ts_package + amount_pi_package + amount_book + amount_vdco + amount_ebco + amount_lcco + amount_erpsf)
@@ -5758,7 +5787,7 @@ class PaymentHandler(BaseHandler):
         # Final amount also need Apple's price slab matching for iOS devices.
         # This case will be relevant when user choose multiple products in cart or when discount gets applied.
         if self.isMobile() == 'ios':
-            final_amount = getAppleTierClosestValue(final_amount)
+            final_amount = getAppleTierClosestValue(final_amount, portal_active_currency_code)
 
         # Update 'extra_order_data' with current pricing information of the packages when necessary
         if extra_order_data is not None:
@@ -6402,12 +6431,12 @@ async def appleInAppPrePayment(self, txnid, final_price):
             jwt_token = jwt_token.decode('utf-8')
         return jwt_token
 
-    async def getPricePointIdUsingPrice(jwt_token, inapp_product_id, inapp_product_price):
+    async def getPricePointIdUsingPrice(jwt_token, country_code, inapp_product_id, inapp_product_price):
         price_point_id = None
         req_headers = {
             'Authorization': 'Bearer %s' % jwt_token
         }
-        url = "https://api.appstoreconnect.apple.com/v2/inAppPurchases/%s/pricePoints?filter[territory]=IND&limit=200" % inapp_product_id
+        url = "https://api.appstoreconnect.apple.com/v2/inAppPurchases/%s/pricePoints?filter[territory]=%s&limit=200" % (inapp_product_id, country_code)
         async with aiohttp.ClientSession() as session:
             # There are many price points available for the created product and there wasn't any filter available in apple API based on price.
             # Hence we need to keep iterating on all pages until we find the correct price point.
@@ -6432,12 +6461,25 @@ async def appleInAppPrePayment(self, txnid, final_price):
                             break
         return price_point_id
 
+    '''
+    As per this mapping we decide whether current currency is supported in iOS app.
+    This mapping's key holds the id that is saved in key "ft_allow_international_currency", and its value holds the territory code that we send to Apple.
+    Whenever a new currency support needs to be added in iOS we update the mapping here and mentioned the currency price points inside the function "getAppleTierClosestValue".
+    '''
+    currency_code_country_mapping = {
+        '1': 'IND',
+        '2': 'USA'
+    }
+
     # Check if an apple product exist for the given price point
     async with self.settings['pool'].acquire() as connection:
-        # Currently we don't allow international currency payment in iOS. Hence we return with error for such cases.
+        # Check whether the portal's currency is supported by us in Apple.
         q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_international_currency';"
-        ft_allow_international_currency = await connection.fetchval(q, self.eg_hosttable_prefix)
-        if ft_allow_international_currency is not None and ft_allow_international_currency != '1':
+        portal_active_currency_code = await connection.fetchval(q, self.eg_hosttable_prefix)
+        if portal_active_currency_code is None:
+            # When no active currency is enabled, we assume its INR. Code 1 corresponds to INR.
+            portal_active_currency_code = '1'
+        if portal_active_currency_code not in currency_code_country_mapping:
             return None, 'International currency support is coming soon. Meanwhile please purchase through coupons.'
 
         q = "SELECT product_iap_reporting_id FROM eg_apple_inapp_purchase_products WHERE origin_wl_id = $1 AND price = $2;"
@@ -6491,7 +6533,7 @@ async def appleInAppPrePayment(self, txnid, final_price):
                 async with session.post(url, headers=req_headers, json=payload) as _:
                     resp_inapp_data = (await _.json())['data']
                 # Get the price point id using the price
-                price_point_id = await getPricePointIdUsingPrice(jwt_token, resp_inapp_data['id'], final_price)
+                price_point_id = await getPricePointIdUsingPrice(jwt_token, currency_code_country_mapping[portal_active_currency_code], resp_inapp_data['id'], final_price)
                 if price_point_id is None:
                     return None, 'No price point id could be retrieved.'
                 # Update the price of the created product using the "price_point_id"
@@ -6500,6 +6542,12 @@ async def appleInAppPrePayment(self, txnid, final_price):
                     "data": {
                         "type": "inAppPurchasePriceSchedules",
                         "relationships": {
+                            "baseTerritory": {
+                                "data": {
+                                    "id": currency_code_country_mapping[portal_active_currency_code],
+                                    "type": "territories"
+                                }
+                            },
                             "inAppPurchase": {
                                 "data": {
                                     "type": "inAppPurchases",
@@ -6510,7 +6558,7 @@ async def appleInAppPrePayment(self, txnid, final_price):
                                 "data": [
                                     {
                                         "type": "inAppPurchasePrices",
-                                        "id": str(final_price)
+                                        "id": "${price1}"
                                     }
                                 ]
                             }
@@ -6519,7 +6567,7 @@ async def appleInAppPrePayment(self, txnid, final_price):
                     "included": [
                         {
                             "type": "inAppPurchasePrices",
-                            "id": str(final_price),
+                            "id": "${price1}",
                             "relationships": {
                                 "inAppPurchasePricePoint": {
                                     "data": {
