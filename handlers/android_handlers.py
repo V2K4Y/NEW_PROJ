@@ -1,7 +1,7 @@
 import json, jwt, os, re, aiohttp, base64, hmac, time, hashlib
 from tornado import escape
 from tornado.web import authenticated
-from settings import getFormattedXDAHeaders, getCurrentTime, getCurrencyDetailsByCurrencyId, getDropboxTempLink
+from settings import getFormattedXDAHeaders, getCurrentTime, getCurrencyDetailsByCurrencyId, getDropboxTempLink, getAppleTierClosestValue
 from .base import BaseHandler, MULTIUSE_AUTH_MODES, XDA_MECHANISMS
 from datetime import datetime, timedelta
 from .api import L4Details
@@ -1059,6 +1059,20 @@ class GenericHandler(BaseHandler):
                     ORDER BY SLC.meeting_scheduled_date;
                     ''' % (additional_select_q, self.eg_hosttable_prefix, additional_where_q)
                 db_result_upcoming_events = await connection.fetch(q, l2_id, self.eg_hosttable_prefix, self.current_user, minimum_allowed_scheduled_time_without_host)
+
+                if self.isMobile() == 'ios':
+                    q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE client_id = $1 AND meta_key = 'ft_allow_international_currency';"
+                    portal_active_currency_code = await connection.fetchval(q, self.eg_hosttable_prefix)
+
+            # If the device is iOS, we need to change the package price to one of the available iOS price tiers
+            # The reason we went with the design to apply slab matching at an individual product level and not just on the final amount is to optimize for cases when the user purchase happens with only 1 product in the cart, in which case user will pay without realizing final price is getting changed.
+            # This case was choosen for optimization, because it accounts for more than 80% of all transactions on portal.
+            if self.isMobile() == 'ios':
+                # Converting data into 'dict' type, as 'asyncpg.Record' is immutable
+                db_result_live_class_course_details = list(map(lambda row: dict(row), db_result_live_class_course_details))
+                for row in db_result_live_class_course_details:
+                    row['orig_price'] = getAppleTierClosestValue(row['orig_price'], portal_active_currency_code)
+                    row['curr_price'] = getAppleTierClosestValue(row['curr_price'], portal_active_currency_code)
 
             if version == "1":
                 upcoming_events_list = [[_["id"], _["subject_id"], _["course_id"], _["lecture_name"], _["zoom_meeting_id"], _["zoom_meeting_password"], _["meeting_scheduled_date"], _["duration_minutes"], _["live_class_course_purchased"], _['is_schedule_active'], _['is_free']] for _ in db_result_upcoming_events]
