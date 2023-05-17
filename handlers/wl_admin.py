@@ -11146,13 +11146,13 @@ class LiveClasses(BaseHandler):
             live_class_schedule_id = int(self.get_body_argument('live_class_schedule_id'))
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.dropbox_recorded_video_path, x2.dropbox_video_thumbnail_preview_url
+                    SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.dropbox_recorded_video_path, x2.dropbox_video_thumbnail_preview_url, x2.multi_quality_data
                     FROM (
                         SELECT meta_value
                         FROM eg_general_configurations_data
                         WHERE meta_key = 'dropbox_live_class_video_upload_access_token'
                     ) AS x1, (
-                        SELECT SLC.dropbox_recorded_video_path, SLC.dropbox_video_thumbnail_preview_url
+                        SELECT SLC.dropbox_recorded_video_path, SLC.dropbox_video_thumbnail_preview_url, multi_quality_data
                         FROM eg_zoom_scheduled_live_classes AS SLC
                         INNER JOIN eg_live_class_courses AS LCC ON LCC.ID = SLC.course_id
                         WHERE SLC.ID = $1 AND LCC.origin_wl_id = $2
@@ -11180,6 +11180,16 @@ class LiveClasses(BaseHandler):
                     'container_format': video_container_format,
                     'temp_link': dropbox_temp_link
                 }
+
+                if db_row_dropbox_data['multi_quality_data'] is not None:
+                    # Get multi quality links for the video
+                    response_ds['multi_temp_links_ds'], multi_quality_data = [], escape.json_decode(db_row_dropbox_data['multi_quality_data'])
+                    async with aiohttp.ClientSession() as session:
+                        for video_data in multi_quality_data:
+                            dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], video_data[2])
+                            if not dropbox_temp_link:
+                                return self.write_api_response('', False, 'Something Went Wrong')
+                            response_ds['multi_temp_links_ds'].append([video_data[0], dropbox_temp_link])
                 return self.write_api_response(response_ds)
 
         elif action == "class_explicitly_ended_by_user":
@@ -12566,13 +12576,13 @@ class VideoCoursePackages(BaseHandler):
             '''
             async with self.settings['pool'].acquire() as connection:
                 q = '''
-                    SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.dropbox_video_path, x2.duration
+                    SELECT x1.meta_value AS dropbox_live_class_video_upload_access_token, x2.dropbox_video_path, x2.duration, x2.multi_quality_data
                     FROM (
                         SELECT meta_value
                         FROM eg_general_configurations_data
                         WHERE meta_key = 'dropbox_live_class_video_upload_access_token'
                     ) AS x1, (
-                        SELECT dropbox_video_path, duration::FLOAT
+                        SELECT dropbox_video_path, duration::FLOAT, multi_quality_data
                         FROM eg_video_courses_dropbox_videos
                         WHERE ID = $1 AND (origin_wl_id = $2 OR share_with_other_domains IS TRUE)
                     ) AS x2;
@@ -12599,6 +12609,16 @@ class VideoCoursePackages(BaseHandler):
                 'container_format': db_row_dropbox_data['dropbox_video_path'].rsplit(".", 1)[1],
                 'temp_link': dropbox_temp_link
             }
+
+            if db_row_dropbox_data['multi_quality_data'] is not None:
+                # Get multi quality links for the video
+                response_ds['multi_temp_links_ds'], multi_quality_data = [], escape.json_decode(db_row_dropbox_data['multi_quality_data'])
+                async with aiohttp.ClientSession() as session:
+                    for video_data in multi_quality_data:
+                        dropbox_temp_link = await getDropboxTempLink(db_row_dropbox_data['dropbox_live_class_video_upload_access_token'], video_data[2])
+                        if not dropbox_temp_link:
+                            return self.write_api_response('', False, 'Something Went Wrong')
+                        response_ds['multi_temp_links_ds'].append([video_data[0], dropbox_temp_link])
             return self.write_api_response(response_ds)
 
         elif action == 'get_temp_dropbox_upload_config':

@@ -4,8 +4,8 @@ const CONST_SEC = 1000;
 const CONST_MIN = CONST_SEC * 60;
 const CONST_HOUR = CONST_MIN * 60;
 const CONST_DAY = CONST_HOUR * 24;
+const SCREEN_WIDTH = Math.max(document.documentElement.clientWidth, window.innerWidth || 0);
 
-let VIDEO_PLAYER_INSTANCE = null;
 let TEMP_DROPBOX_UPLOAD_CONFIG = null;
 let NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE = false;
 let VDCO_BASE_PRICE = 0;
@@ -2368,44 +2368,6 @@ function uploadFileToDropBox(video_file_object, video_duration, video_title, thu
 }
 
 function playRecordedVideo(html_play_button_node, video_id_or_live_class_schedule_id, encoded_video_name, is_video_id_live_class_schedule_id = false) {
-    function updatePlayerHTML(api_response_data) {
-        let lecture_name = decodeStringToObject(encoded_video_name);
-        let html = `
-            <video>
-                <source src="${api_response_data.temp_link}" type="video/${api_response_data.container_format}" />
-            </video>`;
-            // Logo removed for the client delhicareergroup.com due to client requirement.
-            if (location.hostname !== 'online.delhicareergroup.com') {
-                setTimeout(function(){
-                    let header_logo_img = $('.navbar-brand-full').prop("src");
-                    //using higher index z-index:10 to place the img on the top of plyr and video.
-                    let html = `
-                        <div class="container" style="position: absolute;top: 0.2%;left: 0.2%;z-index:10;">
-                            <div class="row">
-                                <div class="col-4 col-sm-4 col-md-3 col-lg-2 col-xl-2">
-                                    <img src="${header_logo_img}" id="logo_img" class="img-fluid" alt="logo"/>
-                                </div>
-                            </div>
-                        </div>`;
-                    $('.plyr__video-wrapper').after(html);
-                    let logo_src_extension = $('#logo_img')[0].src.split('.').slice(-1)[0];
-                    if(logo_src_extension === 'png') {
-                        $('#logo_img').css('filter','invert(50%)');
-                    }
-                },100);
-            }
-        $("#full_screen_video_player_container").html(html);
-        VIDEO_PLAYER_INSTANCE = new Plyr($("#full_screen_video_player_container video")[0], {
-            'title': lecture_name,
-            'duration': api_response_data.duration_seconds
-        });
-        VIDEO_PLAYER_INSTANCE.fullscreen.enter();
-        VIDEO_PLAYER_INSTANCE.on("exitfullscreen", function () {
-            VIDEO_PLAYER_INSTANCE.destroy();
-            $('#full_screen_video_player_container').html("").hide();
-        });
-        $('#full_screen_video_player_container').show();
-    }
     // Start load animation
     toggleLoadAnimation(html_play_button_node, "on");
 
@@ -2428,7 +2390,7 @@ function playRecordedVideo(html_play_button_node, video_id_or_live_class_schedul
         if (resp.status) {
             let data = resp.result.data;
             // Update video player in HTML
-            updatePlayerHTML(data);
+            updateEgVideoPlayerHTML(data, encoded_video_name);
         } else {
             alert(resp.msg);
         }
@@ -2554,6 +2516,13 @@ $('#modal_add_video_from_live_class_recordings').on('show.bs.modal', function (e
     }
     updateLiveClassRecodedDataInModal(1);
 });
+
+function triggerVideoPlayerModalClose(show_previous_modal=true) {
+    $('#video_player_modal .modal-body').html('');
+    if (show_previous_modal) {
+        $('#modal_existing_video_in_selected_course').modal('show');
+    }
+}
 
 $('#modal_add_video_from_live_class_recordings').on('hide.bs.modal', function (e) {
     if (NEW_VIDEO_GETTING_ADDED_TO_EXISTING_COURSE) {

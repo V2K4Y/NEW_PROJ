@@ -33,6 +33,9 @@
     -webkit-box-shadow: none!important;
     outline: -webkit-focus-ring-color auto 0px!important;
     }
+    #header_logo_img {
+        filter: invert(100%) grayscale(100%) contrast(1) opacity(0.5) saturate(1);
+    }
 </style>
 {% end %}
 
@@ -259,7 +262,7 @@
             <div class="modal-header">
                 <h4 class="modal-title" style="text-decoration : underline;"></h4>
                 <div style="text-align:right;">
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="showHideScheduleClassModal(this)">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="showHideScheduleClassModal(false)">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
@@ -457,6 +460,7 @@
 
 {% block resources_footer %}
 <script>const IS_ANDROID_WEBVIEW = {{'true' if rdata.get('android_webview') else 'false'}};</script>
+<script src="{{ static_url('js/wl_admin/video_player.js') }}"></script>
 <script src="https://cdn.plyr.io/3.6.9/plyr.polyfilled.js"></script>
 <script src="{{ static_url('js/wl_admin/Dropbox-sdk.min.js') }}"></script>
 <script src="{{ static_url('js/wl_admin/live_classes_home.js') }}"></script>
