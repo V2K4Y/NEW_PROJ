@@ -114,3 +114,10 @@ export function getCookie(key) {
     let key_value = document.cookie.match('(^|;) ?' + key + '=([^;]*)(;|$)');
     return key_value ? key_value[2].replace(/"/g, '') : null;
 }
+
+export function importAllImages(require_context) {
+    // Function to import images
+    let images = {};
+    require_context.keys().forEach((item) => { images[item.replace('./', '')] = require_context(item); });
+    return images;
+}
