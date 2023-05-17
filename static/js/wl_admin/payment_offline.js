@@ -6,10 +6,20 @@ var CONST_MIN = CONST_SEC*60;
 var CONST_HOUR = CONST_MIN*60;
 var CONST_DAY = CONST_HOUR*24;
 var CONST_MONTH = CONST_DAY*30;
+let CURRENCY_SYMBOL = '₹';
 
 window.onload = init();
 
 function init() {
+    $('body').on('website_feature_loaded', function() {
+        let features_cookie = getCookie('website_features_status');
+        if(features_cookie != null) {
+            let features_cookie_data = JSON.parse(decodeURIComponent(features_cookie));
+            if ('currency_symbol' in features_cookie_data) {
+                CURRENCY_SYMBOL = features_cookie_data['currency_symbol'];
+            }
+        }
+    });
     getOfflinePaymentDetails();
 }
 
@@ -23,7 +33,7 @@ function getOfflinePaymentDetails(){
                 <tr>
                     <td class="align-middle">${index + 1}</td>
                     <td class="align-middle">${data[1]}</td>
-                    <td class="align-middle">${data[2]}</td>
+                    <td class="align-middle">${CURRENCY_SYMBOL} ${data[2]}</td>
                     <td class="align-middle">
                         <div>${nonDevReadableDateTime(data[4])}</div>
                         <div class="small text-muted">${getTimeDifference(data[4])}</div>
