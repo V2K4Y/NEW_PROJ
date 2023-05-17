@@ -1,16 +1,10 @@
 import { Component } from 'react';
-import { egAPICall } from '../../../Constant';
-import styles from './LiveClassCourseScreen.module.css';
-import LiveClassCoursesData from './LiveClassCoursesData';
+import { egAPICall, importAllImages } from '../../../Constant';
+import styles from './LiveClassCoursesScreen.module.css';
+import LiveClassCoursesCards from './LiveClassCoursesCards';
 
-function importAll(r) {
-    let images = {};
-    r.keys().forEach((item) => { images[item.replace('./', '')] = r(item); });
-    return images
-}
-
-const images = importAll(require.context('./assets', false, /\.(gif|jpe?g|svg)$/));
-export default class LiveClassCourseScreen extends Component {
+const images = importAllImages(require.context('../assets', false, /\.(gif|jpe?g|svg)$/));
+export default class LiveClassCoursesScreen extends Component {
     constructor(props) {
         super(props);
 
@@ -75,10 +69,10 @@ export default class LiveClassCourseScreen extends Component {
                     : null
                 }
                 <div style={{ margin: '3.5% 3%' }}>
-                    <div className='show_live_class_unpurchased_courses_screen' style={{ display: this.state.active_tab === 0 ? 'block' : 'none' }}>
+                    <div style={{ display: this.state.active_tab === 0 ? 'block' : 'none' }}>
                         {this.state.live_class_unpurchased_courses_data.length !== 0
                             ? this.state.live_class_unpurchased_courses_data.map((data) => {
-                                return <LiveClassCoursesData key={data[0]} data={data} language_json={this.props.language_json} />
+                                return <LiveClassCoursesCards key={data[0]} data={data} language_json={this.props.language_json} currency={this.props.currency} />
                             })
                             : <div className={styles.courses_not_availabe}>
                                 <div className={styles.courses_not_available_msg}>COURSES ARE <br /> NOT AVAILABLE</div>
@@ -87,10 +81,10 @@ export default class LiveClassCourseScreen extends Component {
                             </div>
                         }
                     </div>
-                    <div className='show_live_class_purchased_courses_screen' style={{ display: this.state.active_tab === 1 ? 'block' : 'none' }}>
+                    <div style={{ display: this.state.active_tab === 1 ? 'block' : 'none' }}>
                         {this.state.live_class_purchased_courses_data.length !== 0
                             ? this.state.live_class_purchased_courses_data.map((data) => {
-                                return <LiveClassCoursesData key={data[0]} data={data} language_json={this.props.language_json} />
+                                return <LiveClassCoursesCards key={data[0]} data={data} language_json={this.props.language_json} currency={this.props.currency} />
                             })
                             : <div className={styles.courses_not_availabe}>
                                 <div className={styles.courses_not_available_msg}>YOU HAVE NO <br /> LIVE CLASSES</div>

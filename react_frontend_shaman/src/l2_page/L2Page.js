@@ -18,7 +18,7 @@ import CartPage from './cart_page/cart_page';
 import VideoCoursesScreen from './video_course_feature/video_course_section/VideoCoursesScreen';
 import VideosListScreenBase from './video_course_feature/video_list_section/VideoListScreenBase';
 import VideoParentScreenBase from './video_course_feature/video_parent_folder/VideoParentScreenBase';
-import LiveClassCourseScreen from './live_class_feature/live_class_course_section/LiveClassCourseScreen';
+import LiveClassCoursesScreen from './live_class_feature/live_class_courses/LiveClassCoursesScreen';
 
 export default class L2Page extends Component {
     constructor(props) {
@@ -41,6 +41,7 @@ export default class L2Page extends Component {
             app_features_data: {},
             lang_data: {},
             video_course_api_response: {},
+            currency: '₹',
             // Iframe URLs
             iframe_url_test_tab: null,
             iframe_url_test_app: null,
@@ -440,6 +441,10 @@ export default class L2Page extends Component {
             this.setState({ 
                 app_features_data: resp.result.data
             }, () => {
+                if (this.state.app_features_data.currency !== undefined) {
+                    // If currency key is present then set the currency otherwise it is Indian
+                    this.setState({ currency: this.state.app_features_data.currency });
+                } 
                 if (callback !== null) { callback(); }
             });
             if (resp.result.data.ft_allow_l2_single === true) {
@@ -615,7 +620,7 @@ export default class L2Page extends Component {
                                 </div>
                                 <div ref={this.ref_bottom_navigation_tabs[3]} style={{ display: 'none' }}>
                                     {this.state.app_features_data.ft_allow_live_classes
-                                        ? <LiveClassCourseScreen ref={this.ref_live_class_courses_screen} language_json={this.state.language_json} />
+                                        ? <LiveClassCoursesScreen ref={this.ref_live_class_courses_screen} language_json={this.state.language_json} currency={this.state.currency} />
                                         : null
                                     }
                                 </div>

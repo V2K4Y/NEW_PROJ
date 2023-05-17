@@ -1,0 +1,92 @@
+.demo_video_card {
+    margin-bottom: 3.5%;
+    box-shadow:  1.5px 1.5px 6px 0px rgba(0, 0, 0, 0.1);
+    border-radius: 0.25rem !important;
+}
+
+.demo_video_img_container {
+    position: relative;
+    height: 17vw;
+}
+
+.demo_video_img {
+    width: 100%;
+    height: 100%;
+    border-radius: 0.18rem;
+}
+
+.demo_video_title {
+    font-family: poppins;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.free_demo_text {
+    font-family: poppins;
+    color: #9f1d1d;
+    font-weight: 400;
+    font-size: 0.75em;
+    background-color: rgba(247, 200, 200, 0.75);
+    border: 1px solid #9f1d1d;
+    width: 22vw;
+    border-radius: 3px;
+    text-align: center;
+}
+
+.img_loader {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.free_live_class_container {
+    overflow-x: auto;
+    font-family: poppins;
+}
+
+.free_live_class_container::-webkit-scrollbar {
+    display: none;
+}
+
+.free_live_class {
+    max-width: 80%;
+    min-width: 80% !important;
+    margin-right: 1.1rem;
+    margin-bottom: 1rem;
+    padding: 0.8rem;
+    min-height: 30%;
+    max-height: 30%;
+    box-shadow:  1.5px 1.5px 6px 0px rgba(0, 0, 0, 0.1);
+    border-radius: 0.25rem;
+}
+
+.free_live_class_date_time {
+    border: 1px solid #9f1d1d;
+    border-radius: 0.2rem;
+}
+
+.free_live_class_subject {
+    line-height: 1.2;
+    margin-top: 6px;
+    font-size: 0.9rem;
+}
+
+.custom_accordion_card_header button:not(.collapsed) {
+    color: black !important;
+    background: white !important;
+    box-shadow: none !important;
+}
+
+.custom_accordion_card_header button {
+    padding: 0.6rem 1.25rem !important;
+}
+
+.live_class_icons {
+    margin-top: -2px;
+}
+
+.live_class_icons_text {
+    font-size: 0.9rem;
+}

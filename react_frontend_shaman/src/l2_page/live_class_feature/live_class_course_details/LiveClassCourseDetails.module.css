@@ -1,0 +1,46 @@
+
+.live_class_original_price {
+    font-family: poppins;
+    color: grey;
+    font-weight: 400;
+}
+
+.live_class_discount {
+    color: white;
+    font-weight: 700;
+    border-radius: 3px;
+    padding: 1px 5px;
+    margin: 0px 3px;
+    background-color: rgba(81, 187, 37, 0.95);
+    box-shadow: 0px 1px 6px 0px rgba(0, 0, 0, 0.35);
+}
+
+.live_class_discount_price {
+    font-weight: 800;
+    font-size: 1.15em;
+}
+
+.course_price_section {
+    display: flex;
+    justify-content: center;
+    background-color: color(srgb 0.835 0.8225 0.8225 / 0.2);
+}
+
+.buy_now_button_section {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: rgba(196, 13, 13, 0.96);
+    color: white;
+    font-weight: 750;
+    font-size: 1.2em;
+}
+
+.langauge_batch_info {
+    font-size: 0.67em;
+    background-color: rgba(244, 191, 191, 0.56);
+    padding: 4px;
+    margin-top: 3px;
+    border-radius: 2px;
+    text-align: center;
+}
