@@ -13795,6 +13795,61 @@ class ERP(BaseHandler):
                                 return self.write_api_response("", False, data["msg"])
                         except:
                             return self.write_api_response("", False, "Invalid response from ERP server")
+                        
+        elif action == 'erp_offline_payment':
+            product_id = int(self.get_body_argument('product_id'))
+            txnid = self.get_body_argument('txnid')
+            class_name = self.get_body_argument('class_name')
+            user_email = self.get_body_argument('user_email')
+            pay_type = "COD"
+            
+            async with self.settings['pool'].acquire() as connection:
+                q = "SELECT ID, fees_name, orig_price FROM eg_school_fees WHERE wp_product_id = $1 AND origin_wl_id = $2;"
+                fee_detail = await connection.fetchrow(q, product_id, self.eg_hosttable_prefix)
+                if fee_detail is None:
+                    return self.write_api_response("", False, "Invalid Fee Structure")
+
+                q = "SELECT ID, user_name FROM eg_%s_users WHERE user_email = $1;"% self.eg_hosttable_prefix
+                user_detail = await connection.fetchrow(q, user_email)
+                if user_detail is None:
+                    return self.write_api_response("", False, "Invalid User")
+
+                q = "SELECT meta_value FROM eg_whitelabel_client_features WHERE meta_key = $1 AND client_id = $2;"
+                currency_id = await connection.fetchval(q, "ft_allow_international_currency", self.eg_hosttable_prefix)
+                if currency_id is None:
+                    currency_symbol = "₹"
+                else:
+                    supported_currency = await getCurrencyDetailsByCurrencyId(connection, currency_id)
+                    currency_symbol = supported_currency['symbol']
+                
+                async with connection.transaction():
+                    q = '''
+                        INSERT INTO eg_%s_offline_payment_session(user_id, txnid, amount, pay_type, erpsf_id, status)
+                        VALUES($1, $2, $3, $4, $5, $6);
+                        '''% self.eg_hosttable_prefix
+                    await connection.execute(q, user_detail['id'], txnid, fee_detail['orig_price'], pay_type, fee_detail['id'], 2)
+                
+                body = '''
+                    Dear %s,<br><br>
+                    I hope this email finds you well. I am writing to inform you that your class %s payment for %s has been successfully processed. We are delighted to confirm that your transaction has been completed, and the payment has been recorded in our system.<br><br>
+                    The details of your payment are as follows:<br><br>
+                    Amount: <b>%s%s</b><br>
+                    Transaction ID: <b>%s</b><br><br>
+                    If you have any questions or require further assistance, please feel free to reach out to our support team. We are here to help you every step of the way.<br><br>
+                    Once again, thank you for your payment and for choosing %s. We are committed to your success and are dedicated to providing you with the best educational resources and support.<br><br>
+                    Best regards,<br>
+                    %s<br>
+                    <a href="tel:%s" target="_blank">%s</a>
+                    ''' % (user_detail['user_name'], class_name, fee_detail['fees_name'], currency_symbol, fee_detail['orig_price'], txnid, self.eg_hosttable_meta['name_brand'], self.eg_hosttable_meta['name_brand'], self.eg_hosttable_meta['contact_no'], self.eg_hosttable_meta['contact_no'])
+                    
+                ds_userdetails = {
+                    'generic_mail_subject': "Payment Confirmation for %s." % fee_detail['fees_name'],
+                    'generic_mail_body': body,
+                    'user_id': user_detail['id']
+                }
+                await sendMailNotification( self.settings['pool'], self.eg_hosttable_prefix, "GENERIC_MAIL", "USER", ds_userdetails)
+                
+            return self.write_api_response(1)
 
 
 class ELibraryPackages(BaseHandler):
