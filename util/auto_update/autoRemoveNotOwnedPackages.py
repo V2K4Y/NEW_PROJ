@@ -1555,6 +1555,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *all_l2_packages
             ]
         },
+        # edu4all.co.in
+        2145 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        },
         # toppersden.com
         2185 : {
             'allow_only_owned_packs': False,
