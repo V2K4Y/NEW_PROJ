@@ -1748,6 +1748,14 @@ async def deleteNotOwnedPackagesByConfig(db_commit=False):
                 *all_l2_packages
             ]
         },
+        # r1vst.com
+        2597 : {
+            'allow_only_owned_packs': False,
+            'exclude_packages': [],
+            'package_owned_ranges': [
+                *all_l2_packages
+            ]
+        }
     }
     priviledge_client_id = 1
     priviledge_client_packages = getRange(package_owners[priviledge_client_id]['package_owned_ranges'])
