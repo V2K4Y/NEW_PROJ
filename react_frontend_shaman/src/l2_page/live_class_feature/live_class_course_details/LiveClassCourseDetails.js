@@ -23,44 +23,46 @@ export default class LiveClassCourseDetails extends Component {
         this.ref_course_description = createRef();
     }
 
-    async load(course_id) {
+    load(course_id) {
         const postLoadCallback = (course_data_not_cached = false) => {
-            this.setState({ show_modal_course_details_screen: true }, () => {
-                // When cousre data is not coming from cache, we need to reset the existing states of the component and do fresh calculations.
-                if (course_data_not_cached) {
-                    this.description_max_height = $(this.ref_course_description.current).height();
-                    this.setState({ show_expand_collapse_arrow: false });
-                }
-                // To set the height of description and show expand/collapse button accordingly
-                if (this.description_max_height > 48) {
-                    $(this.ref_course_description.current).css("height", this.description_collapsed_height);
-                    this.setState({
-                        is_text_expanded: false,
-                        show_expand_collapse_arrow: true
-                    });
-                }
-                // When course data comes from cache, we don't do API call and hence no loader is shown, and hence no need to hide as well.
-                // Also its not clubbed with the logic of "course_data_not_cached" few lines above, becasue some DOM calculations needs to be performed before we hide the loader.
-                if (course_data_not_cached) {
-                    this.setState({ api_call_data_loading: false });
-                }
-            });
+            // When cousre data is not coming from cache, we need to reset the existing states of the component and do fresh calculations.
+            if (course_data_not_cached) {
+                this.description_max_height = $(this.ref_course_description.current).height();
+                this.setState({ show_expand_collapse_arrow: false });
+            }
+            // To set the height of description and show expand/collapse button accordingly
+            if (this.description_max_height > 48) {
+                $(this.ref_course_description.current).css("height", this.description_collapsed_height);
+                this.setState({
+                    is_text_expanded: false,
+                    show_expand_collapse_arrow: true
+                });
+            }
+            // When course data comes from cache, we don't do API call and hence no loader is shown, and hence no need to hide as well.
+            // Also its not clubbed with the logic of "course_data_not_cached" few lines above, becasue some DOM calculations needs to be performed before we hide the loader.
+            if (course_data_not_cached) {
+                this.setState({ api_call_data_loading: false });
+            }
         }
-        // If data is available for this course then this will avoid api call
-        if (this.course_id === course_id) {
-            postLoadCallback();
-            return;
-        }
-        this.course_id = course_id;
-        // Show the loader and do API call
-        this.setState({ api_call_data_loading: true });
-        let url = `/api/v2/cart/exam_package/0?lcco_id=${course_id}`;
-        let resp = await egAPICall(url, null, null);
         this.setState({
-            live_class_course_details: resp.result.data.live_class_course_details
-        }, () => {
-            postLoadCallback(true);
-        });
+            show_modal_course_details_screen: true
+        }, async () => {
+            // If data is available for this course then this will avoid api call
+            if (this.course_id === course_id) {
+                postLoadCallback();
+                return;
+            }
+            // Show the loader and do API call
+            this.setState({ api_call_data_loading: true });
+            this.course_id = course_id;
+            let url = `/api/v2/cart/exam_package/0?lcco_id=${course_id}`;
+            let resp = await egAPICall(url, null, null);
+            this.setState({
+                live_class_course_details: resp.result.data.live_class_course_details
+            }, () => {
+                postLoadCallback(true);
+            });
+        })
     }
 
     expandCollapseDescriptionText() {
