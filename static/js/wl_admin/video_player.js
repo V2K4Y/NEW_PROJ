@@ -181,6 +181,9 @@ function updateEgVideoPlayerHTML(api_response_data, encoded_video_or_lecture_nam
             // Adding a 60% width to modal allows proper sizing of the modal. It was arrived after experimenting with Plyr JS as well.
             $("#video_player_modal .modal-dialog").css("max-width", "60%");
         }
+        VIDEO_PLAYER_INSTANCE.on('ready', event => {
+            $('.plyr__video-wrapper').css('height', '60vh');    // Limiting height of the player to gracefully handle vertical videos with black bars on either sides
+        });
         $("#video_player_modal .modal-title").html(lecture_name);
         $('#video_player_modal').modal("show");
         $('#modal_existing_video_in_selected_course').modal('hide');
