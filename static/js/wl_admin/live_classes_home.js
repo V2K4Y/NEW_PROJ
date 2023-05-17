@@ -1199,14 +1199,14 @@ function showUploadLiveClassRecordingModal(live_class_schedule_id, scheduled_cla
         }
         let temp_video_element = document.createElement('video');
         temp_video_element.src = URL.createObjectURL(video_file_object);
-        temp_video_element.onloadedmetadata = (function() { 
+        temp_video_element.onloadedmetadata = (function() {
             let video_duration_seconds = temp_video_element.duration;
-            $("#upload_live_class_video_modal").modal('hide')
+            $("#upload_live_class_video_modal").modal('hide');
             // Before triggering file select, make sure that we have obtaoned the dropbox file upload configuration
             if (TEMP_DROPBOX_UPLOAD_CONFIG === null) {
                 updateTempDropBoxConfigVariable(function () {
                     uploadLiveClassRecordingToDropBox(video_file_object, live_class_schedule_id, video_duration_seconds, file_extention, scheduled_class_name, upload_btn_node);
-            });
+                });
             } else {
                 uploadLiveClassRecordingToDropBox(video_file_object, live_class_schedule_id, video_duration_seconds, file_extention, scheduled_class_name, upload_btn_node);
             }
@@ -1223,7 +1223,7 @@ function uploadLiveClassRecordingToDropBox(video_file_object, live_class_schedul
         } catch (error) {
             alert("This file is not supported.");
             return false;
-        } 
+        }
     }
     let html = `
         <h2 style="margin-top: 0; color: #4e3f3f;">Uploading file. Please wait!</h2>
@@ -1242,14 +1242,13 @@ function uploadLiveClassRecordingToDropBox(video_file_object, live_class_schedul
     if (video_file_object.size < UPLOAD_FILE_SIZE_LIMIT) {
         // File is smaller than 10 Mb - use filesUpload API
         updateProgressBarWidth(50);
-        dbx.filesUpload({ path: dropbox_video_file_path, contents: video_file_object })
-            .then(function (response) {
-                updateProgressBarWidth(100);
-                updateDropBoxFileUploadData(dropbox_video_file_path, response.result.id, live_class_schedule_id, scheduled_class_name, upload_btn_node);
-            }).catch(function (error) {
-                console.log(error);
-                alert("Error uploading file");
-            });
+        dbx.filesUpload({ path: dropbox_video_file_path, contents: video_file_object }).then(function (response) {
+            updateProgressBarWidth(100);
+            updateDropBoxFileUploadData(dropbox_video_file_path, response.result.id, live_class_schedule_id, scheduled_class_name, upload_btn_node);
+        }).catch(function (error) {
+            console.log(error);
+            alert("Error uploading file");
+        });
     } else {
         // File is bigger than 10 Mb - use filesUploadSession API
         const max_blob = 5 * 1000 * 1000; // 5Mb - Dropbox JavaScript API suggested max file / chunk size
@@ -1264,8 +1263,7 @@ function uploadLiveClassRecordingToDropBox(video_file_object, live_class_schedul
             if (idx == 0) {
                 // Starting multipart upload of file
                 return acc.then(function () {
-                    return dbx.filesUploadSessionStart({ close: false, contents: blob })
-                        .then(response => response.result.session_id)
+                    return dbx.filesUploadSessionStart({ close: false, contents: blob }).then(response => response.result.session_id);
                 });
             } else if (idx < items.length - 1) {
                 // Append part to the upload session
@@ -1303,7 +1301,7 @@ function updateDropBoxFileUploadData(dropbox_file_path, dropbox_file_id, live_cl
         live_class_schedule_id: live_class_schedule_id,
         dropbox_file_id: dropbox_file_id,
         dropbox_file_path: dropbox_file_path
-    }
+    };
     $.post(url, request_ds, function (resp) {
         if (resp.status) {
             // In this case we are showing update ~2 second, because the progress transition gets completed to 100% after 2 second.
@@ -1326,7 +1324,7 @@ function updateDropBoxFileUploadData(dropbox_file_path, dropbox_file_id, live_cl
                     }, 5000);
                 });
             }, 1850);
-            }
+        }
     }).fail(function () {
         alert("Server side error");
     });
