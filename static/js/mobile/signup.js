@@ -491,6 +491,7 @@
 						let auth_type = "signup";
 						if (response.data.status) {
 							notify_mo_engage_user_login_signup(auth_type, "edugorilla", true);
+							window.location.reload();
 						}
 						else {
 							notify_mo_engage_user_login_signup(auth_type, "edugorilla", false, response.data.msg);
