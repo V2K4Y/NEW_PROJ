@@ -6,7 +6,6 @@ const CONST_HOUR = CONST_MIN * 60;
 const CONST_DAY = CONST_HOUR * 24;
 const SCREEN_WIDTH = Math.max(document.documentElement.clientWidth, window.innerWidth || 0);
 
-let VIDEO_PLAYER_INSTANCE = null;
 let TEMP_DROPBOX_UPLOAD_CONFIG = null;
 let LANGUAGE_JSON = null;
 let LCCO_BASE_PRICE = 0;
@@ -284,44 +283,13 @@ function scheduleForLaterCheckboxHandler(event) {
 }
 
 function playLiveClassRecordedVideo(html_play_button_node, live_class_schedule_id, encoded_lecture_name) {
-    function updatePlayerHTML(api_response_data) {
-        let lecture_name = decodeStringToObject(encoded_lecture_name);
-        let html = `
-            <video>
-                <source src="${api_response_data.temp_link}" type="video/${api_response_data.container_format}" />
-            </video>`;
-        $("#video_player_modal .modal-title").html(lecture_name);
-        $("#video_player_modal .modal-body").html(html);
-        VIDEO_PLAYER_INSTANCE = new Plyr($("#video_player_modal video")[0], {
-            'title': lecture_name,
-            'duration': api_response_data.duration_seconds
-        });
-        // If its being opened in mobile view ("xs" and "sm"), then enable video in full screen because the modal doesn't scales properly in mobile view
-        // Also it makes more sense to open video in full screen mobile view compared to desktop view
-        if(SCREEN_WIDTH <= 768) {
-            // We need to explicitly make the modal width 100% otherwise full-screen doesn't occupies the full-width inside Android WebView
-            $("#video_player_modal .modal-dialog").css("max-width", "100%");
-            // Trigger full-screen by default
-            VIDEO_PLAYER_INSTANCE.fullscreen.enter();
-            // Add event listener on "VIDEO_PLAYER_INSTANCE" to also hide the modal when exiting full screen
-            VIDEO_PLAYER_INSTANCE.on("exitfullscreen", function() {
-                $('#video_player_modal').modal("hide");
-            });
-        } else {
-            // For desktop view, we open the video first in modal and then user can choose to go full screen, which is an optimal experience given the large screen size.
-            // Adding a 60% width to modal allows proper sizing of the modal. It was arrived after experimenting with Plyr JS as well.
-            $("#video_player_modal .modal-dialog").css("max-width", "60%");
-        }
-        $('#video_player_modal').modal("show");
-        $('#modal_existing_classes_in_selected_course').modal('hide');
-    }
     // Start load animation
     toggleLoadAnimation(document.getElementById("card_scheduled_classes"), "on");
 
     let api_response_cache_attribute_name = "video-data-response-cache";
     let api_response_encoded_data = $(html_play_button_node).attr(api_response_cache_attribute_name);
     if (api_response_encoded_data) {
-        updatePlayerHTML(decodeStringToObject(api_response_encoded_data));
+        updateEgVideoPlayerHTML(decodeStringToObject(api_response_encoded_data), encoded_lecture_name);
         toggleLoadAnimation(document.getElementById("card_scheduled_classes"), "off");
     } else {
         // Make API call and get data
@@ -336,7 +304,7 @@ function playLiveClassRecordedVideo(html_play_button_node, live_class_schedule_i
                 // Add API response to the HTML node so that it can be cached response can be used to reduce API call
                 $(html_play_button_node).attr(api_response_cache_attribute_name, encodeDataToString(data));
                 // Update video player in HTML
-                updatePlayerHTML(data);
+                updateEgVideoPlayerHTML(data, encoded_lecture_name);
             } else {
                 alert(resp.msg);
             }
@@ -344,8 +312,9 @@ function playLiveClassRecordedVideo(html_play_button_node, live_class_schedule_i
             alert("Server side error");
         }).always(function () {
             toggleLoadAnimation(document.getElementById("card_scheduled_classes"), "off");
-        });;
+        });
     }
+    $('#video_player_modal .modal-header button.close').attr('onclick', 'triggerVideoPlayerModalClose(true);');
 }
 
 //################################### UTILITY FUNCTIONS ###############################################
@@ -1128,31 +1097,13 @@ function finalizeTempUploadedDemoVideo(btn_node, course_id) {
 }
 
 function playRecordedVideo(html_play_button_node, course_id, encoded_video_name) {
-    function updatePlayerHTML(api_response_data) {
-        let lecture_name = decodeStringToObject(encoded_video_name);
-        let html = `
-            <video>
-                <source src="${api_response_data.temp_link}" type="video/${api_response_data.container_format}" />
-            </video>`;
-        $("#full_screen_video_player_container").html(html);
-        VIDEO_PLAYER_INSTANCE = new Plyr($("#full_screen_video_player_container video")[0], {
-            'title': lecture_name,
-            'duration': api_response_data.duration_seconds
-        });
-        VIDEO_PLAYER_INSTANCE.fullscreen.enter();
-        VIDEO_PLAYER_INSTANCE.on("exitfullscreen", function () {
-            VIDEO_PLAYER_INSTANCE.destroy();
-            $('#full_screen_video_player_container').html("").hide();
-        });
-        $('#full_screen_video_player_container').show();
-    }
     // Start load animation
     toggleLoadAnimation(html_play_button_node, "on");
 
     let api_response_cache_attribute_name = "video-data-response-cache";
     let api_response_encoded_data = $(html_play_button_node).attr(api_response_cache_attribute_name);
     if (api_response_encoded_data) {
-        updatePlayerHTML(decodeStringToObject(api_response_encoded_data));
+        updateEgVideoPlayerHTML(decodeStringToObject(api_response_encoded_data), encoded_video_name);
         toggleLoadAnimation(html_play_button_node, "off");
     } else {
         // Make API call and get data
@@ -1167,7 +1118,7 @@ function playRecordedVideo(html_play_button_node, course_id, encoded_video_name)
                 // Add API response to the HTML node so that it can be cached response can be used to reduce API call
                 $(html_play_button_node).attr(api_response_cache_attribute_name, encodeDataToString(data));
                 // Update video player in HTML
-                updatePlayerHTML(data);
+                updateEgVideoPlayerHTML(data, encoded_video_name);
             } else {
                 alert(resp.msg);
             }
@@ -1175,8 +1126,9 @@ function playRecordedVideo(html_play_button_node, course_id, encoded_video_name)
             alert("Server side error");
         }).always(function () {
             toggleLoadAnimation(html_play_button_node, "off");
-        });;
+        });
     }
+    $('#video_player_modal .modal-header button.close').attr('onclick', 'triggerVideoPlayerModalClose(false);');
 }
 
 function showUploadLiveClassRecordingModal(live_class_schedule_id, scheduled_class_name, upload_btn_node=null) {
@@ -1763,8 +1715,9 @@ function enableDisableSubjectsInCourse(element) {
     }
 }
 
-function showHideScheduleClassModal(element) {
-    $('#modal_existing_classes_in_selected_course').modal('show');
+function showHideScheduleClassModal(show) {
+    if (show)   $('#modal_existing_classes_in_selected_course').modal('show');
+    else        $('#modal_existing_classes_in_selected_course').modal('hide');
 }
 
 function updateLanguage(lang_map) {
@@ -1798,14 +1751,11 @@ function isMobile() {
     return check;
 }
 
+function triggerVideoPlayerModalClose(show_previous_modal=true) {
+    $('#video_player_modal .modal-body').html('');
+    showHideScheduleClassModal(show_previous_modal);
+}
 //############################## EVENT LISTENER FUNCTIONS #############################################
-
-// Attach event listener to destroy video player instance when modal is getting closed
-$('#video_player_modal').on('hide.bs.modal', function (e) {
-    VIDEO_PLAYER_INSTANCE.destroy();
-    $("#video_player_modal .modal-body").html("");
-    $('#modal_existing_classes_in_selected_course').modal('show');
-})
 
 // Clearing form data after closing of "live classes schedule" modal
 $("#modal_existing_classes_in_selected_course").on("hidden.bs.modal", function(){
