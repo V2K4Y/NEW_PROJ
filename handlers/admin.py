@@ -1691,6 +1691,8 @@ class GenericHandler(BaseHandler):
                     l3s = await connection.fetch(q, l2_id, 1)
                 data = [[_['id'], _['section_name'], _['more_tests_coming']] for _ in l3s]
                 self.write_api_response(data)
+        elif action == 'force_update_app' and call_type == 'render':
+            self.render("admin/force_update_app.html")
 
     @privdomainauthenticated
     @userLevel6
@@ -1711,6 +1713,41 @@ class GenericHandler(BaseHandler):
                     await connection.execute(q, disabled_l3_ids)
             self.redirect(self.request.uri)
 
+        elif action == 'force_update_app':
+            form_data_json = escape.json_decode(self.get_body_argument('data'))
+            
+            async with self.settings['pool'].acquire() as connection:
+                # Fetch ID to check if the package already exists
+                q = '''
+                    SELECT ID
+                    FROM eg_android_app_packages
+                    WHERE package_name = $1;
+                    '''
+                app_package_id = await connection.fetchval(q, form_data_json['package_name'])
+
+                if not app_package_id:
+                    # Return error if the package doesn't exist
+                    return self.write_api_response('', False, 'Invalid Android Package Name')
+                
+                # Insert form data into 'eg_android_force_update_version_detail'
+                async with connection.transaction():
+                    # Update version details
+                    q = '''
+                        INSERT INTO eg_android_force_update_version_detail (version_code, version_name, version_feature)
+                        VALUES ($1, $2, $3)
+                        RETURNING ID;
+                        '''
+                    force_update_version_id = await connection.fetchval(q, form_data_json['version_code'], form_data_json['version_name'], escape.json_encode(form_data_json['version_feature']))
+
+                    # Update 'force_update_version_id' in 'eg_android_app_packages'
+                    q = '''
+                        UPDATE eg_android_app_packages 
+                        SET force_update_version_id = $1
+                        WHERE package_name = $2;
+                        '''
+                    await connection.execute(q, force_update_version_id, form_data_json['package_name'])
+                    
+            return self.write_api_response('', True, 'App Added Successfully for Force Updation')
 
 #################################################
 #################################################
