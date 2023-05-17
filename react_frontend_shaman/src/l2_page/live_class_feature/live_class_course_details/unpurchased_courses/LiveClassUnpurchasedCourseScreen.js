@@ -7,6 +7,7 @@ import { AiOutlineCalendar, AiOutlineClockCircle, AiOutlineHourglass, AiFillPlay
 import image_loader from "../../../video_course_feature/video_list_section/assets/thumbnail_loader.gif";
 
 const images = importAllImages(require.context('../../../live_class_feature/assets', false, /\.(gif|jpe?g|svg)$/));
+
 function CustomToggleAccordionButton({ children, eventKey }) {
     // To customize Accordion button
     const decoratedOnClick = useAccordionButton(eventKey);
@@ -21,15 +22,16 @@ export default class LiveClassUnpurchasedCourseScreen extends Component {
     constructor(props) {
         super(props);
 
+        const [subject_details, free_live_class_data] = this.prepareUnpurchasedCourseData();
+        this.subject_details = subject_details;
+        this.free_live_class_data = free_live_class_data;
         this.state = {
             show_loader_img: true,
-            free_live_class_data: [],
-            subject_details: [],
-            expanded_accordions: []
+            expanded_accordions: this.subject_details.length === 1 ? [0] : []
         };
     }
 
-    updateUnpurchasedCourseData() {
+    prepareUnpurchasedCourseData() {
         // Mapping subjects data using subject id
         let subject_details = Object.entries(JSON.parse(this.props.live_class_course_details[2]).subjects);
         subject_details.forEach((data) => {
@@ -53,15 +55,7 @@ export default class LiveClassUnpurchasedCourseScreen extends Component {
                 }
             }
         });
-        this.setState({
-            subject_details: subject_details,
-            free_live_class_data: free_live_class_data
-        }, () => {
-            // To show the exapnded accordion button if only 1 subject is present
-            if (this.state.subject_details.length === 1) {
-                this.setState({ expanded_accordions: [0] });
-            }
-        });
+        return [subject_details, free_live_class_data];
     }
 
     toggleAccordionButton(index) {
@@ -101,11 +95,11 @@ export default class LiveClassUnpurchasedCourseScreen extends Component {
                     </Card>
                     : null
                 }
-                {this.state.free_live_class_data.length !== 0
+                {this.free_live_class_data.length !== 0
                     ? <>
                         <div style={{ marginBottom: '0.8rem', fontWeight: '600', fontFamily: 'poppins' }}>Free Live Classes</div>
                         <div className={` d-flex ${styles.free_live_class_container}`} >
-                            {this.state.free_live_class_data.map((data) => {
+                            {this.free_live_class_data.map((data) => {
                                 return (
                                     data[2].map((sub_data, sub_idx) => {
                                         return (
@@ -138,11 +132,11 @@ export default class LiveClassUnpurchasedCourseScreen extends Component {
                     </>
                     : null
                 }
-                {this.state.subject_details.length !== 0
+                {this.subject_details.length !== 0
                     ? <>
                         <div style={{ marginBottom: '0.8rem', fontWeight: '600', fontFamily: 'poppins' }}>Subjects</div>
-                        <Accordion defaultActiveKey={this.state.subject_details.length === 1 ? '0' : ''} alwaysOpen={this.state.subject_details.length === 1 ? false : true}>
-                            {this.state.subject_details.map((data, idx) => {
+                        <Accordion defaultActiveKey={this.subject_details.length === 1 ? '0' : ''} alwaysOpen={this.subject_details.length === 1 ? false : true}>
+                            {this.subject_details.map((data, idx) => {
                                 return (
                                     <Card key={data[0]} style={{ marginBottom: '0.8em', boxShadow: '1.5px 1.5px 6px 0px rgba(0, 0, 0, 0.1)', border: '0px' }}>
                                         <Card.Header className={styles.custom_accordion_card_header} style={{ padding: '0rem' }}>

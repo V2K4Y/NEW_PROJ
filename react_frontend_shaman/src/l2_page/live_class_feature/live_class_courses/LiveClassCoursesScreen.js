@@ -4,6 +4,7 @@ import styles from './LiveClassCoursesScreen.module.css';
 import LiveClassCoursesCards from './LiveClassCoursesCards';
 
 const images = importAllImages(require.context('../assets', false, /\.(gif|jpe?g|svg)$/));
+
 export default class LiveClassCoursesScreen extends Component {
     constructor(props) {
         super(props);
@@ -14,6 +15,13 @@ export default class LiveClassCoursesScreen extends Component {
             active_tab: null
         };
         this.l2_id = null;
+    }
+
+    toggleLiveClassScreen(is_unpurchased_screen) {
+        // Set the active tab
+        this.setState({
+            active_tab: is_unpurchased_screen ? 0 : 1
+        });
     }
 
     async load(l2_id, tabSwitchPostReady) {
@@ -41,17 +49,10 @@ export default class LiveClassCoursesScreen extends Component {
             tabSwitchPostReady();
             if (this.state.live_class_purchased_courses_data.length > 0) {
                 // To show the 'My Learning' (Purchased Courses) initially if available
-                this.setState({ active_tab: 1 });
-                return;
-            } 
-            this.setState({ active_tab: 0 });
-        });
-    }
-
-    toggleLiveClassScreen(is_unpurchased_screen) {
-        // Set the active tab
-        this.setState({
-            active_tab: is_unpurchased_screen ? 0 : 1
+                this.toggleLiveClassScreen(false);
+            } else {
+                this.toggleLiveClassScreen(true);
+            }
         });
     }
 
