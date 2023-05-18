@@ -11271,6 +11271,17 @@ class LiveClasses(BaseHandler):
                     return self.write_api_response('', False, "Invalid Schedule!")
                 if db_result_schedule_class_data['is_free'] and db_result_schedule_class_data['attendee_user_id'] is not None:
                    return self.write_api_response('', False, "You are not authorized to delete a free class that students have attended!")
+
+                # Deny deletion of live class if recorded video from it is being used in video course
+                q = '''
+                    SELECT COUNT(1) 
+                    FROM eg_video_courses_dropbox_videos 
+                    WHERE linked_live_class_schedule_id = $1;
+                    '''
+                video_course_linked_with_live_class_schedule = await connection.fetchval(q, live_class_schedule_id)
+                if video_course_linked_with_live_class_schedule:
+                    return self.write_api_response('', False, "This class can't be deleted as the recording of this live class is being used in a video course.")
+
                 async with connection.transaction():
                     # Deleting reference of scheduled live class if exists in attendee table.
                     q = "DELETE FROM eg_zoom_scheduled_class_attendee_data WHERE zoom_schedule_id = $1;"
