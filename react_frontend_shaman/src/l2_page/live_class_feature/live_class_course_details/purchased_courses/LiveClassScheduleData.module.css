@@ -1,0 +1,18 @@
+.live_class_card {
+    border-radius: 8px !important;
+    border: 0px !important;
+    box-shadow:  1.5px 1.5px 6px 0px rgba(0, 0, 0, 0.2);
+    margin: 12px 3px;
+    font-family: poppins;
+    max-height: 6.5rem;
+    min-height: 6.5rem
+}
+
+.live_class_scheduled_date {
+    background-color: rgb(184, 30, 30);
+    color: white;
+    font-weight: 800;
+    font-size: 0.8rem;
+    border-radius: 3px;
+    padding: 1px 5px;
+}

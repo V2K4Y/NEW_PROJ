@@ -8,13 +8,14 @@
     font-family: poppins;
     border-radius: 8px;
     margin: 25px 9px 0px 9px !important;
-    font-weight: 420;
+    font-weight: 600;
+    font-size: 0.9rem;
     background-color: color(srgb 0.835 0.8225 0.8225 / 0.2);
 }
 
 .active_tab_list {
     color: rgb(167, 18, 18);
-    padding: 15px !important;
+    padding: 10px !important;
     margin: 4px !important;
     border-radius: 5px;
     background-color: white;
@@ -22,7 +23,7 @@
 }
 
 .inactive_tab_list {
-    padding: 15px;
+    padding: 10px;
     margin: 4px !important;
 }
 
