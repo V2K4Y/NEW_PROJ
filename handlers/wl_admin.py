@@ -11663,10 +11663,11 @@ class LiveClasses(BaseHandler):
                     '''
                 class_is_active = await connection.fetchval(q, live_class_schedule_id, course_id, minimum_allowed_scheduled_time_without_host)
                 if not class_is_active:
-                    return self.write_api_response("", False, "You are not allowed to update the status of class whiich is already ended or currently in progress")
+                    return self.write_api_response("", False, "You are not allowed to update the status of class which is already ended or currently in progress")
 
                 max_allowed_classes = 2    # Number classes allowed to mark free in per course.
-                if updated_live_class_status:
+                if self.eg_hosttable_prefix not in [2469] and updated_live_class_status:
+                    # Maximum free classes in single course limit removed as per request from client socialwelfare.teachpro.live (2469)
                     q = '''
                         SELECT COUNT(1)
                         FROM eg_zoom_scheduled_live_classes
