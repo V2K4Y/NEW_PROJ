@@ -1,6 +1,6 @@
-import { Component } from 'react';
+import { Component, useContext } from 'react';
 import { importAllImages } from '../../../../Constant';
-import { Card, Accordion, useAccordionButton } from 'react-bootstrap';
+import { Card, Accordion, useAccordionButton, AccordionContext } from 'react-bootstrap';
 import styles from './LiveClassUnpurchasedCourseScreen.module.css';
 import video_arrow from '../../../../assests/video_arrow.svg';
 import { AiOutlineCalendar, AiOutlineClockCircle, AiOutlineHourglass, AiFillPlayCircle } from "react-icons/ai";
@@ -8,12 +8,32 @@ import image_loader from "../../../video_course_feature/video_list_section/asset
 
 const images = importAllImages(require.context('../../../live_class_feature/assets', false, /\.(gif|jpe?g|svg)$/));
 
-function CustomToggleAccordionButton({ children, eventKey }) {
+function CustomToggleAccordionButton({ subject_name, teacher_name, is_courses_available, eventKey }) {
     // To customize Accordion button
+    const { activeEventKey } = useContext(AccordionContext);
     const decoratedOnClick = useAccordionButton(eventKey);
+    // 'activeEventKey' stores index of accordion in an array which are active/expanded.
+    // And when there is only one subject then 'activeEventKey' stores index '0' as a string(due to 'defaultActiveKey' prop on Accordion) and when we collapse it, it becomes null.
+    // So here we are checking both the condition to expand and collapse accordion.
+    const is_current_event_key = typeof(activeEventKey) === 'object' && activeEventKey !== null ? activeEventKey.includes(eventKey) : activeEventKey === eventKey;
+
     return (
         <button type="button" style={{ width: '100%', border: '0' }} onClick={decoratedOnClick}>
-            {children}
+            <div className='row' style={{ lineHeight: '1.4' }}>
+                <div className='col-6 d-flex flex-column align-items-start'>
+                    <span style={{ fontWeight: '600' }}>{subject_name}</span>
+                    <span style={{ fontSize: '0.9em' }}>By {teacher_name}</span>
+                </div>
+                {is_courses_available
+                    ? <div className='col-6 d-flex justify-content-end'>
+                        {!is_current_event_key
+                            ? <img src={images['plus_circle.svg']} loading='lazy' alt='expand' />
+                            : <img src={images['minus_circle.svg']} loading='lazy' alt='collapse' />
+                        }
+                    </div>
+                    : null
+                }
+            </div>
         </button>
     );
 }
@@ -26,8 +46,7 @@ export default class LiveClassUnpurchasedCourseScreen extends Component {
         this.subject_details = subject_details;
         this.free_live_class_data = free_live_class_data;
         this.state = {
-            show_loader_img: true,
-            expanded_accordions: this.subject_details.length === 1 ? [0] : []
+            show_loader_img: true
         };
     }
 
@@ -56,20 +75,6 @@ export default class LiveClassUnpurchasedCourseScreen extends Component {
             }
         });
         return [subject_details, free_live_class_data];
-    }
-
-    toggleAccordionButton(index) {
-        // Function to toggle accordion button
-        const new_expanded_accordions = [...this.state.expanded_accordions];
-        const accordion_index = new_expanded_accordions.indexOf(index);
-        if (accordion_index !== -1) {
-            // To collapse the item if already expanded
-            new_expanded_accordions.splice(accordion_index, 1);
-        } else {
-            // Expand item if not 
-            new_expanded_accordions.push(index);
-        }
-        this.setState({ expanded_accordions: new_expanded_accordions });
     }
 
     render() {
@@ -140,23 +145,7 @@ export default class LiveClassUnpurchasedCourseScreen extends Component {
                                 return (
                                     <Card key={data[0]} style={{ marginBottom: '0.8em', boxShadow: '1.5px 1.5px 6px 0px rgba(0, 0, 0, 0.1)', border: '0px' }}>
                                         <Card.Header className={styles.custom_accordion_card_header} style={{ padding: '0rem' }}>
-                                            <CustomToggleAccordionButton eventKey={`${idx}`}>
-                                                <div className='row' style={{ lineHeight: '1.4' }} onClick={() => { this.toggleAccordionButton(idx) }}>
-                                                    <div className='col-6 d-flex flex-column align-items-start'>
-                                                        <span style={{ fontWeight: '600' }}>{data[1][0]}</span>
-                                                        <span style={{ fontSize: '0.9em' }}>By {data[1][1]}</span>
-                                                    </div>
-                                                    {data[2] !== undefined
-                                                        ? <div className='col-6 d-flex justify-content-end'>
-                                                            {!this.state.expanded_accordions.includes(idx)
-                                                                ? <img src={images['plus_circle.svg']} loading='lazy' alt='expand' />
-                                                                : <img src={images['minus_circle.svg']} loading='lazy' alt='collapse' />
-                                                            }
-                                                        </div>
-                                                        : null
-                                                    }
-                                                </div>
-                                            </CustomToggleAccordionButton>
+                                            <CustomToggleAccordionButton eventKey={`${idx}`} subject_name={data[1][0]} teacher_name={data[1][1]} is_courses_available={data[2] !== undefined ? true : false} />
                                         </Card.Header>
                                         {data[2] !== undefined && data[2].map((sub_data, sub_ind) => {
                                             return (
