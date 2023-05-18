@@ -77,7 +77,7 @@
 			<div class="container">
 				<h1 class="exam_course_heading">{{ (data['seo_l2_name'] or data['L2_name']) if r_data.get('whitelabel_priviledge_client') else data['L2_name'] }}</h1>
 				<div ng-if="!cookie_for_iPhone" class="col-xs-12 col-sm-12 col-md-12 Ts_freeTest_link">
-					<button class="btn btn-primary center-block test_series_signup_btn" ng-click="goToUnlock('TS_exam_testSeries')" ng-bind='start_test_button_text'></button>
+					<button class="btn btn-primary center-block test_series_signup_btn" ng-click="goToUnlock('TS_exam_testSeries')" ng-bind='vernacularStaticTextContent[start_test_button_text]'></button>
 				</div>
 				<div class="row exam_course_details" ng-if="!client_features_configurations.hide_header_exams_details">
 					<div class="{% if r_data['id'] in [276, 279] %}col-xs-12 col-sm-12 col-md-12{% else %}col-xs-4 col-sm-4 col-md-4{% end %} tst_user_exam_nob tst_user_exam_seprator">

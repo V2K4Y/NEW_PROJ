@@ -161,7 +161,7 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 	$scope.active_packages = '';
 	$scope.articles_data = [];
 	$scope.host_name = window.location.host;
-	$scope.start_test_button_text = null;
+	$scope.start_test_button_key = null;
 	// Improve CLS score
 	$scope.exam_stat = {
 		tests_available: 0,
@@ -333,9 +333,9 @@ TestSeries.controller('TestDetailsCtrl', ['$scope', '$sce', '$http', '$window', 
 				}
 				if($scope.all_test.L3.length > 0) {
 					if ($scope.all_test.L3[0].package_bought) {
-						$scope.start_test_button_text = $scope.clientWithCourse ? $scope.vernacularStaticTextContent['start_course'] : $scope.vernacularStaticTextContent['start_test'];
+						$scope.start_test_button_key = $scope.clientWithCourse ? 'start_course' : 'start_test';
 					} else {
-						$scope.start_test_button_text = $scope.clientWithCourse ? $scope.vernacularStaticTextContent['start_free_courses'] : $scope.vernacularStaticTextContent['start_free_test'];
+						$scope.start_test_button_key = $scope.clientWithCourse ? 'start_free_courses' : 'start_free_test';
 					}
 					$scope.show_pk();
 					var temp = [];
