@@ -111,6 +111,12 @@ var CUSTOM_MOENGAGE_NAMESPACE = {
     selection_rating : null
 }
 
+Moengage.track_event = (event_name, attributes_ds) => {
+    return new Promise(function(resolve, reject) {
+        resolve();
+    });
+};
+
 CUSTOM_MOENGAGE_NAMESPACE = {
     sendMoengageUserAttributes: function(name, email, phone_no, address, user_id) {
         Moengage.add_user_name(name);
