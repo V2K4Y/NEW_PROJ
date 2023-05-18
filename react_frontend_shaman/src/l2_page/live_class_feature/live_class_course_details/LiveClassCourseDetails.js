@@ -6,6 +6,7 @@ import { MdArrowBackIosNew, MdOutlineExpandMore, MdOutlineExpandLess } from "rea
 import { Loader } from '../../../general_components/loader/Loader';
 import styles from './LiveClassCourseDetails.module.css';
 import LiveClassUnpurchasedCourseScreen from './unpurchased_courses/LiveClassUnpurchasedCourseScreen';
+import LiveClassPurchasedCourseScreen from './purchased_courses/LiveClassPurchasedCourseScreen';
 
 export default class LiveClassCourseDetails extends Component {
     constructor(props) {
@@ -15,7 +16,9 @@ export default class LiveClassCourseDetails extends Component {
             show_modal_course_details_screen: false,
             api_call_data_loading: false,
             show_expand_collapse_arrow: false,
-            live_class_course_details: [],
+            live_class_unpurchased_course_details: [],
+            live_class_purchased_course_details: null,
+            live_class_selected_course_data: []
         };
         this.description_collapsed_height = "3rem";
         this.description_max_height = this.description_collapsed_height;
@@ -23,7 +26,7 @@ export default class LiveClassCourseDetails extends Component {
         this.ref_course_description = createRef();
     }
 
-    load(course_id) {
+    load(course_data) {
         const postLoadCallback = (course_data_not_cached = false) => {
             // When cousre data is not coming from cache, we need to reset the existing states of the component and do fresh calculations.
             if (course_data_not_cached) {
@@ -48,20 +51,42 @@ export default class LiveClassCourseDetails extends Component {
             show_modal_course_details_screen: true
         }, async () => {
             // If data is available for this course then this will avoid api call
-            if (this.course_id === course_id) {
+            if (this.course_id === course_data[0]) {
                 postLoadCallback();
                 return;
             }
-            // Show the loader and do API call
-            this.setState({ api_call_data_loading: true });
-            this.course_id = course_id;
-            let url = `/api/v2/cart/exam_package/0?lcco_id=${course_id}`;
-            let resp = await egAPICall(url, null, null);
+            // Show the loader and set selected course data
             this.setState({
-                live_class_course_details: resp.result.data.live_class_course_details
-            }, () => {
-                postLoadCallback(true);
+                api_call_data_loading: true,
+                live_class_selected_course_data: course_data
             });
+            this.course_id = course_data[0];
+            if (course_data[10]) {
+                // API call for the purchased course
+                let opt_req_parameters = {
+                    data: {
+                        'action': 'get_scheduled_classes_in_course',
+                        'course_id': this.course_id
+                    },
+                    method: 'POST'
+                };
+                let url = '/api/v2/android/generic_handler';
+                let resp = await egAPICall(url, null, null, opt_req_parameters);
+                this.setState({
+                    live_class_purchased_course_details: resp.result.data
+                }, () => {
+                    postLoadCallback(true);
+                });
+            } else {
+                // API call for unpurchased course
+                let url = `/api/v2/cart/exam_package/0?lcco_id=${this.course_id}`;
+                let resp = await egAPICall(url, null, null);
+                this.setState({
+                    live_class_unpurchased_course_details: resp.result.data.live_class_course_details
+                }, () => {
+                    postLoadCallback(true);
+                });
+            }
         })
     }
 
@@ -92,20 +117,20 @@ export default class LiveClassCourseDetails extends Component {
                                 <MdArrowBackIosNew onClick={() => { this.setState({ show_modal_course_details_screen: false }); }} />
                             </div>
                             <div className='col-2' style={{ height: '9vh', border: '1px solid grey', borderRadius: '5px', padding: '0' }}>
-                                <img style={{ width: '100%', height: '100% ' }} src={`${BASE_URL}${this.state.live_class_course_details[4]}`} alt='live_class_img'></img>
+                                <img style={{ width: '100%', height: '100% ' }} src={`${BASE_URL}${this.state.live_class_selected_course_data[5]}`} alt='live_class_img'></img>
                             </div>
                             <div className='col-9' style={{ lineHeight: '1.2' }}>
-                                <div style={{ fontSize: '1.2em', fontWeight: '700' }}>{this.state.live_class_course_details[1]}</div>
-                                {this.state.live_class_course_details.length !== 0
-                                    ? <span className={styles.langauge_batch_info}><b>Language:</b> {this.props.language_json[parseInt(this.state.live_class_course_details[13])].fullname} | <b>Batch:</b> {(new Date(this.state.live_class_course_details[7]).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })).split(" ").reverse().join(" ")} to {(new Date(this.state.live_class_course_details[8]).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })).split(" ").reverse().join(" ")}</span>
+                                <div style={{ fontSize: '1.2em', fontWeight: '700' }}>{this.state.live_class_selected_course_data[1]}</div>
+                                {this.state.live_class_selected_course_data.length !== 0
+                                    ? <span className={styles.langauge_batch_info}><b>Language:</b> {this.props.language_json[parseInt(this.state.live_class_selected_course_data[3])].fullname} | <b>Batch:</b> {(new Date(this.state.live_class_selected_course_data[8]).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })).split(" ").reverse().join(" ")} to {(new Date(this.state.live_class_selected_course_data[9]).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })).split(" ").reverse().join(" ")}</span>
                                     : null
                                 }
                             </div>
                         </div>
-                        {this.state.live_class_course_details.length !== 0
+                        {this.state.live_class_selected_course_data.length !== 0
                             ? <div className='row' style={{ margin: '5px 0 0 5px' }}>
                                 <div style={{ padding: '0 10px' }}>
-                                    <div ref={this.ref_course_description} style={{ overflow: 'hidden' }}><b>Description: </b>{JSON.parse(this.state.live_class_course_details[2]).about}</div>
+                                    <div ref={this.ref_course_description} style={{ overflow: 'hidden' }}><b>Description: </b>{JSON.parse(this.state.live_class_selected_course_data[2]).about}</div>
                                     {this.state.show_expand_collapse_arrow
                                         ? <div className='d-flex justify-content-center' onClick={() => { this.expandCollapseDescriptionText() }}>
                                             {this.state.is_text_expanded ? <MdOutlineExpandLess /> : <MdOutlineExpandMore />}
@@ -118,25 +143,30 @@ export default class LiveClassCourseDetails extends Component {
                         }
                     </Modal.Header>
                     <Modal.Body>
-                        {this.state.live_class_course_details.length !== 0
-                            ? <LiveClassUnpurchasedCourseScreen live_class_course_details={this.state.live_class_course_details} />
+                        {this.state.live_class_purchased_course_details !== null || this.state.live_class_unpurchased_course_details.length !== 0
+                            ? this.state.live_class_selected_course_data[10]
+                                ? <LiveClassPurchasedCourseScreen live_class_purchased_course_details={this.state.live_class_purchased_course_details} />
+                                : <LiveClassUnpurchasedCourseScreen live_class_unpurchased_course_details={this.state.live_class_unpurchased_course_details} />
                             : null
                         }
                     </Modal.Body>
-                    <Modal.Footer style={{ padding: '0rem', border: '0px' }}>
-                        <div className='row' style={{ width: '100%', margin: '0px' }}>
-                            <div className={`col-6 ${styles.course_price_section}`}>
-                                <div>
-                                    <div style={{ paddingTop: '4px' }}>
-                                        <span className={styles.live_class_discount_price}>{this.props.currency}{Math.ceil(this.state.live_class_course_details[5])}</span>
-                                        <span className={styles.live_class_discount}>{Math.ceil(((this.state.live_class_course_details[6] - this.state.live_class_course_details[5]) / this.state.live_class_course_details[6]) * 100)}% OFF</span>
+                    {!this.state.live_class_selected_course_data[10]
+                        ? <Modal.Footer style={{ padding: '0rem', border: '0px' }}>
+                            <div className='row' style={{ width: '100%', margin: '0px' }}>
+                                <div className={`col-6 ${styles.course_price_section}`}>
+                                    <div>
+                                        <div style={{ paddingTop: '4px' }}>
+                                            <span className={styles.live_class_discount_price}>{this.props.currency}{Math.ceil(this.state.live_class_unpurchased_course_details[5])}</span>
+                                            <span className={styles.live_class_discount}>{Math.ceil(((this.state.live_class_unpurchased_course_details[6] - this.state.live_class_unpurchased_course_details[5]) / this.state.live_class_unpurchased_course_details[6]) * 100)}% OFF</span>
+                                        </div>
+                                        <div className={styles.live_class_original_price}><del>{this.props.currency}{Math.ceil(this.state.live_class_unpurchased_course_details[6])}</del></div>
                                     </div>
-                                    <div className={styles.live_class_original_price}><del>{this.props.currency}{Math.ceil(this.state.live_class_course_details[6])}</del></div>
                                 </div>
+                                <div className={`col-6 ${styles.buy_now_button_section}`}>BUY NOW</div>
                             </div>
-                            <div className={`col-6 ${styles.buy_now_button_section}`}>BUY NOW</div>
-                        </div>
-                    </Modal.Footer>
+                        </Modal.Footer>
+                        : null
+                    }
                 </Modal>
             </>
         )

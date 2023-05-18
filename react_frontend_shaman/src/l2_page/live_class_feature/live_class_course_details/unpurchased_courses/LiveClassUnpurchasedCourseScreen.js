@@ -33,9 +33,9 @@ export default class LiveClassUnpurchasedCourseScreen extends Component {
 
     prepareUnpurchasedCourseData() {
         // Mapping subjects data using subject id
-        let subject_details = Object.entries(JSON.parse(this.props.live_class_course_details[2]).subjects);
+        let subject_details = Object.entries(JSON.parse(this.props.live_class_unpurchased_course_details[2]).subjects);
         subject_details.forEach((data) => {
-            const subject_data = this.props.live_class_course_details[11].filter((sub_data) => sub_data[2] === data[0]);
+            const subject_data = this.props.live_class_unpurchased_course_details[11].filter((sub_data) => sub_data[2] === data[0]);
             if (subject_data.length > 0) {
                 data.push(subject_data);
             }
@@ -75,16 +75,16 @@ export default class LiveClassUnpurchasedCourseScreen extends Component {
     render() {
         return (
             <>
-                {this.props.live_class_course_details[10] !== null
+                {this.props.live_class_unpurchased_course_details[10] !== null
                     ? <Card className={styles.demo_video_card}>
                         <Card.Body style={{ padding: '0rem' }}>
                             <div className="row">
                                 <div className={`col-3 ${styles.demo_video_img_container}`}>
                                     <img className={styles.img_loader} loading='lazy' src={image_loader} alt='img-loader' style={{ display: this.state.show_loader_img ? 'block' : 'none' }}></img>
-                                    <img className={styles.demo_video_img} loading='lazy' src={this.props.live_class_course_details[10].replace("www.dropbox.com", "dl.dropbox.com")} alt='demo-img' onLoad={() => { this.setState({ show_loader_img: false }) }}></img>
+                                    <img className={styles.demo_video_img} loading='lazy' src={this.props.live_class_unpurchased_course_details[10].replace("www.dropbox.com", "dl.dropbox.com")} alt='demo-img' onLoad={() => { this.setState({ show_loader_img: false }) }}></img>
                                 </div>
                                 <div className="col-7 d-flex flex-column" style={{ margin: 'auto 0' }}>
-                                    <span className={`${styles.demo_video_title}`} style={{ fontWeight: '500', fontSize: '0.9em' }}>{JSON.parse(this.props.live_class_course_details[9])[0]}</span>
+                                    <span className={`${styles.demo_video_title}`} style={{ fontWeight: '500', fontSize: '0.9em' }}>{JSON.parse(this.props.live_class_unpurchased_course_details[9])[0]}</span>
                                     <span className={`${styles.free_demo_text}`}>Free Demo</span>
                                 </div>
                                 <div className="col-2 m-auto">

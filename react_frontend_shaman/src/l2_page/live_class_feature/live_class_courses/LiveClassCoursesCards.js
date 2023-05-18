@@ -14,19 +14,19 @@ export default class LiveClassCoursesCards extends Component {
         this.ref_live_class_course_details_screen = createRef();
     }
 
-    liveClassCoursesHandler(course_id) {
+    liveClassCoursesHandler(course_data) {
         // To show the selected Live class course details
         this.setState({
             show_modal_course_details_screen: true
         }, () => {
-            this.ref_live_class_course_details_screen.current.load(course_id);
+            this.ref_live_class_course_details_screen.current.load(course_data);
         });
     }
 
     render() {
         return (
             <>
-                <Card className={styles.live_class_course_cards} onClick={() => { this.liveClassCoursesHandler(this.props.data[0]) }}>
+                <Card className={styles.live_class_course_cards} onClick={() => { this.liveClassCoursesHandler(this.props.data) }}>
                     <Card.Body style={{ padding: '0.7em', height: '16vh' }}>
                         {!this.props.data[10] && this.props.data[11]
                             ? <span className={styles.free_demo_tag}>Free Demo</span>
