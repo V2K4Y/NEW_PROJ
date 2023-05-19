@@ -9,7 +9,7 @@ import LiveClassLectures from './LiveClassLectures';
 
 const images = importAllImages(require.context('../../../live_class_feature/assets', false, /\.(gif|jpe?g|svg)$/));
 
-function CustomToggleAccordionButton({ subject_name, teacher_name, is_courses_available, eventKey }) {
+function CustomToggleAccordionButton({ subject_name, teacher_name, eventKey }) {
     // To customize Accordion button
     const { activeEventKey } = useContext(AccordionContext);
     const decoratedOnClick = useAccordionButton(eventKey);
@@ -25,15 +25,12 @@ function CustomToggleAccordionButton({ subject_name, teacher_name, is_courses_av
                     <span style={{ fontWeight: '600', textAlign: 'left' }}>{subject_name}</span>
                     <span style={{ fontSize: '0.9em', textAlign: 'left' }}>By {teacher_name}</span>
                 </div>
-                {is_courses_available
-                    ? <div className='col-3 d-flex justify-content-end'>
-                        {!is_current_event_key
-                            ? <img src={images['plus_circle.svg']} loading='lazy' alt='expand' />
-                            : <img src={images['minus_circle.svg']} loading='lazy' alt='collapse' />
-                        }
-                    </div>
-                    : null
-                }
+                <div className='col-3 d-flex justify-content-end'>
+                    {!is_current_event_key
+                        ? <img src={images['plus_circle.svg']} loading='lazy' alt='expand' />
+                        : <img src={images['minus_circle.svg']} loading='lazy' alt='collapse' />
+                    }
+                </div>
             </div>
         </button>
     );
@@ -53,7 +50,7 @@ export default class LiveClassUnpurchasedCourseScreen extends Component {
 
     prepareUnpurchasedCourseData() {
         let free_live_class_data = [];
-        const updateFreeLiveClassData = (data_array, sub_id = null, sub_name_teacher = null) => {
+        const updateSubjectsFreeLiveClassData = (data_array, sub_id = null, sub_name_teacher = null) => {
             // Function to filter free live class
             let free_live_class_available = [];
             data_array.forEach(data => {
@@ -65,24 +62,30 @@ export default class LiveClassUnpurchasedCourseScreen extends Component {
                 free_live_class_data.push([sub_id, sub_name_teacher, free_live_class_available]);
             }
         }
-        if (Object.keys(JSON.parse(this.props.live_class_unpurchased_course_details[2]).subjects).length === 0) {
+        let subject_details = Object.entries(JSON.parse(this.props.live_class_unpurchased_course_details[2]).subjects);
+        if (subject_details.length === 0) {
             // If subjects key is empty then will filter the free live class directly on courses
-            updateFreeLiveClassData(this.props.live_class_unpurchased_course_details[11]);
-            return [[], free_live_class_data]
+            updateSubjectsFreeLiveClassData(this.props.live_class_unpurchased_course_details[11]);
+            return [[], free_live_class_data];
         } else {
+            let sub_data_indexes_to_remove = [];
             // Mapping subjects data using subject id
-            let subject_details = Object.entries(JSON.parse(this.props.live_class_unpurchased_course_details[2]).subjects);
-            subject_details.forEach((data) => {
+            subject_details.forEach((data, index) => {
                 const subject_data = this.props.live_class_unpurchased_course_details[11].filter((sub_data) => sub_data[2] === data[0]);
                 if (subject_data.length > 0) {
                     data.push(subject_data);
+                } else {
+                    // Stores the subject index which don't have any lectures in it
+                    sub_data_indexes_to_remove.push(index);
                 }
+            });
+            sub_data_indexes_to_remove.reverse().forEach(data => {
+                // Removes subject without lectures
+                subject_details.splice(data, 1);
             });
             subject_details.forEach((data) => {
                 // Filtering free live class data
-                if (data[2] !== undefined) {
-                    updateFreeLiveClassData(data[2], data[0], data[1]);
-                }
+                updateSubjectsFreeLiveClassData(data.slice(-1)[0], data[0], data[1]);
             });
             return [subject_details, free_live_class_data];
         }
@@ -117,17 +120,17 @@ export default class LiveClassUnpurchasedCourseScreen extends Component {
                         <div className={` d-flex ${styles.free_live_class_container}`} >
                             {this.free_live_class_data.map((data) => {
                                 return (
-                                    data[2].map((sub_data, sub_idx) => {
+                                    data.slice(-1)[0].map((sub_data, sub_idx) => {
                                         return (
                                             <Card className={styles.free_live_class} key={`idx_sub${sub_idx}`}>
                                                 <Card.Body className='d-flex align-items-center' style={{ padding: '0rem' }}>
                                                     <div className='d-flex flex-column w-100'>
                                                         <div style={{ fontSize: '0.8rem' }}>{(new Date() < new Date(sub_data[1])) ? 'Starts on ' : 'Started at '}<span className={styles.free_live_class_date_time} ><span style={{ backgroundColor: 'rgba(247, 200, 200, 0.75)', padding: '0px 4px' }}>{(new Date(sub_data[1]).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })).split(' ').reverse().join(' ')} </span><span style={{ padding: '0px 4px' }}>{new Date(sub_data[1]).toLocaleString('en-us', { hour: '2-digit', minute: '2-digit', hour12: true })}</span></span></div>
-                                                        {data[1] !== null ? <div className={styles.free_live_class_subject}>{data[1][0]}</div> : null}
+                                                        {data[1] !== null && data[1][0] !== null  ? <div className={styles.free_live_class_subject}>{data[1][0]}</div> : null}
                                                         <div style={{ marginTop: '6px', fontWeight: '600' }}>{sub_data[0]}</div>
                                                         <div className='row' style={{ lineHeight: '1.2', marginTop: '6px' }}>
                                                             <div className='col-9'>
-                                                                {data[1] !== null ? <div style={{ fontSize: '0.8rem' }}>By {data[1][1]}</div> : null}
+                                                                {data[1] !== null && data[1][1] !== null ? <div style={{ fontSize: '0.8rem' }}>By {data[1][1]}</div> : null}
                                                                 <div><AiOutlineHourglass style={{ marginLeft: '-3px', color: '#9f1d1d' }} /><span style={{ fontSize: '0.8rem', marginLeft: '2px' }}>Duration: {sub_data[3]} mins</span></div>
                                                             </div>
                                                             {sub_data[7]
@@ -156,9 +159,9 @@ export default class LiveClassUnpurchasedCourseScreen extends Component {
                                 return (
                                     <div className={styles.accordion_container} key={data[0]} style={{ marginBottom: '0.8rem', borderRadius: '0.25rem', boxShadow: '1.5px 1.5px 6px 0px rgba(0, 0, 0, 0.1)' }}>
                                         <div className={styles.accordion_button_container}>
-                                            <CustomToggleAccordionButton eventKey={`${idx}`} subject_name={data[1][0]} teacher_name={data[1][1]} is_courses_available={data[2] !== undefined ? true : false} />
+                                            <CustomToggleAccordionButton eventKey={`${idx}`} subject_name={data[1][0]} teacher_name={data[1][1]} />
                                         </div>
-                                        {data[2] !== undefined && data[2].map((lecture_data, lecture_ind) => {
+                                        {data.slice(-1)[0].map((lecture_data, lecture_ind) => {
                                             return (
                                                 <Accordion.Collapse eventKey={`${idx}`} key={`idx_sub${lecture_ind}`}>
                                                     <LiveClassLectures lecture_ind={lecture_ind} lecture_name={lecture_data[0]} lecture_date={lecture_data[1]} lecture_duration={lecture_data[3]} />

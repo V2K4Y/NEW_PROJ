@@ -354,8 +354,7 @@ export default class L2Page extends Component {
             // Will only call the language API if 'language_json' state is empty
             await this.updateLanguagesJSONData();
         }
-        let quiz_data_ds = { quizzes: quizzes };
-        this.setState({ quiz_insight: quiz_data_ds });
+        this.setState({ quiz_insight: { quizzes: quizzes } });
     }
 
     async apiCallForQuizAndTests(l2_id, tabSwitchPostReady) {
