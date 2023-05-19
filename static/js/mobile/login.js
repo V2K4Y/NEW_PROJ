@@ -152,7 +152,6 @@
                         if (data.result.data === 1) {
                             notify_mo_engage_user_login_signup(auth_type, "edugorilla", true);
                             $scope.logedin = 1;
-                            window.location.reload();
                         }
                         else if (data.result.data === 2) {
                             $scope.error_msg = $scope.vernacularStaticTextContent['not_registered_msg'];
