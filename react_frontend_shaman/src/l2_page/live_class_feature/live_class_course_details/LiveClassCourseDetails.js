@@ -152,14 +152,20 @@ export default class LiveClassCourseDetails extends Component {
                     </Modal.Body>
                     {!this.state.live_class_selected_course_data[10]
                         ? <Modal.Footer style={{ padding: '0rem', border: '0px' }}>
-                            <div className='row' style={{ width: '100%', margin: '0px' }}>
+                            <div className={`row ${styles.unpurchased_course_footer}`}>
                                 <div className={`col-6 ${styles.course_price_section}`}>
-                                    <div>
-                                        <div style={{ paddingTop: '4px' }}>
+                                    <div style={{ margin: 'auto' }}>
+                                        <div style={{ paddingTop: this.state.live_class_unpurchased_course_details[5] !== this.state.live_class_unpurchased_course_details[6] ? '6px' : '0px' }}>
                                             <span className={styles.live_class_discount_price}>{this.props.currency}{Math.ceil(this.state.live_class_unpurchased_course_details[5])}</span>
-                                            <span className={styles.live_class_discount}>{Math.ceil(((this.state.live_class_unpurchased_course_details[6] - this.state.live_class_unpurchased_course_details[5]) / this.state.live_class_unpurchased_course_details[6]) * 100)}% OFF</span>
+                                            {this.state.live_class_unpurchased_course_details[5] !== this.state.live_class_unpurchased_course_details[6]
+                                                ? <span className={styles.live_class_discount}>{Math.ceil(((this.state.live_class_unpurchased_course_details[6] - this.state.live_class_unpurchased_course_details[5]) / this.state.live_class_unpurchased_course_details[6]) * 100)}% OFF</span>
+                                                : null
+                                            }
                                         </div>
-                                        <div className={styles.live_class_original_price}><del>{this.props.currency}{Math.ceil(this.state.live_class_unpurchased_course_details[6])}</del></div>
+                                        {this.state.live_class_unpurchased_course_details[5] !== this.state.live_class_unpurchased_course_details[6]
+                                            ? <div className={styles.live_class_original_price}><del>{this.props.currency}{Math.ceil(this.state.live_class_unpurchased_course_details[6])}</del></div>
+                                            : null
+                                        }
                                     </div>
                                 </div>
                                 <div className={`col-6 ${styles.buy_now_button_section}`}>BUY NOW</div>

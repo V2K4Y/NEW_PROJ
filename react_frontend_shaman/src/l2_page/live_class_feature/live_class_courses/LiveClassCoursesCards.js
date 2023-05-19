@@ -44,8 +44,8 @@ export default class LiveClassCoursesCards extends Component {
                                 <span className={styles.live_class_course_cards_section}>Batch: {new Date(this.props.data[8]).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })} to {new Date(this.props.data[9]).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
                                 {!this.props.data[10]
                                     ? <div>
-                                        <span className={styles.live_class_original_price}><del>{this.props.currency}{Math.ceil(this.props.data[7])}</del></span>
-                                        <span className={styles.live_class_discount}>{Math.ceil(((this.props.data[7] - this.props.data[6]) / this.props.data[7]) * 100)}% OFF</span>
+                                        {this.props.data[7] !== this.props.data[6] ? <span className={styles.live_class_original_price}><del>{this.props.currency}{Math.ceil(this.props.data[7])}</del></span> : null}
+                                        {this.props.data[7] !== this.props.data[6] ? <span className={styles.live_class_discount}>{Math.ceil(((this.props.data[7] - this.props.data[6]) / this.props.data[7]) * 100)}% OFF</span> : null}
                                         <span className={styles.live_class_discount_price}>{this.props.currency}{Math.ceil(this.props.data[6])}</span>
                                     </div>
                                     : null
