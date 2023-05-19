@@ -3,8 +3,9 @@ import { importAllImages } from '../../../../Constant';
 import { Card, Accordion, useAccordionButton, AccordionContext } from 'react-bootstrap';
 import styles from './LiveClassUnpurchasedCourseScreen.module.css';
 import video_arrow from '../../../../assests/video_arrow.svg';
-import { AiOutlineCalendar, AiOutlineClockCircle, AiOutlineHourglass, AiFillPlayCircle } from "react-icons/ai";
+import { AiOutlineHourglass, AiFillPlayCircle } from "react-icons/ai";
 import image_loader from "../../../video_course_feature/video_list_section/assets/thumbnail_loader.gif";
+import LiveClassLectures from './LiveClassLectures';
 
 const images = importAllImages(require.context('../../../live_class_feature/assets', false, /\.(gif|jpe?g|svg)$/));
 
@@ -20,12 +21,12 @@ function CustomToggleAccordionButton({ subject_name, teacher_name, is_courses_av
     return (
         <button type="button" style={{ width: '100%', border: '0' }} onClick={decoratedOnClick}>
             <div className='row' style={{ lineHeight: '1.4' }}>
-                <div className='col-6 d-flex flex-column align-items-start'>
-                    <span style={{ fontWeight: '600' }}>{subject_name}</span>
-                    <span style={{ fontSize: '0.9em' }}>By {teacher_name}</span>
+                <div className='col-9 d-flex flex-column'>
+                    <span style={{ fontWeight: '600', textAlign: 'left' }}>{subject_name}</span>
+                    <span style={{ fontSize: '0.9em', textAlign: 'left' }}>By {teacher_name}</span>
                 </div>
                 {is_courses_available
-                    ? <div className='col-6 d-flex justify-content-end'>
+                    ? <div className='col-3 d-flex justify-content-end'>
                         {!is_current_event_key
                             ? <img src={images['plus_circle.svg']} loading='lazy' alt='expand' />
                             : <img src={images['minus_circle.svg']} loading='lazy' alt='collapse' />
@@ -51,30 +52,40 @@ export default class LiveClassUnpurchasedCourseScreen extends Component {
     }
 
     prepareUnpurchasedCourseData() {
-        // Mapping subjects data using subject id
-        let subject_details = Object.entries(JSON.parse(this.props.live_class_unpurchased_course_details[2]).subjects);
-        subject_details.forEach((data) => {
-            const subject_data = this.props.live_class_unpurchased_course_details[11].filter((sub_data) => sub_data[2] === data[0]);
-            if (subject_data.length > 0) {
-                data.push(subject_data);
-            }
-        });
         let free_live_class_data = [];
-        subject_details.forEach((data) => {
-            // Filtering free live class data
-            if (data[2] !== undefined) {
-                let free_live_class_available = [];
-                data[2].forEach(sub_data => {
-                    if (sub_data[8]) {
-                        free_live_class_available.push(sub_data);
-                    }
-                });
-                if (free_live_class_available.length > 0) {
-                    free_live_class_data.push([data[0], data[1], free_live_class_available]);
+        const updateFreeLiveClassData = (data_array, sub_id = null, sub_name_teacher = null) => {
+            // Function to filter free live class
+            let free_live_class_available = [];
+            data_array.forEach(data => {
+                if (data[8]) {
+                    free_live_class_available.push(data);
                 }
+            })
+            if (free_live_class_available.length > 0) {
+                free_live_class_data.push([sub_id, sub_name_teacher, free_live_class_available]);
             }
-        });
-        return [subject_details, free_live_class_data];
+        }
+        if (Object.keys(JSON.parse(this.props.live_class_unpurchased_course_details[2]).subjects).length === 0) {
+            // If subjects key is empty then will filter the free live class directly on courses
+            updateFreeLiveClassData(this.props.live_class_unpurchased_course_details[11]);
+            return [[], free_live_class_data]
+        } else {
+            // Mapping subjects data using subject id
+            let subject_details = Object.entries(JSON.parse(this.props.live_class_unpurchased_course_details[2]).subjects);
+            subject_details.forEach((data) => {
+                const subject_data = this.props.live_class_unpurchased_course_details[11].filter((sub_data) => sub_data[2] === data[0]);
+                if (subject_data.length > 0) {
+                    data.push(subject_data);
+                }
+            });
+            subject_details.forEach((data) => {
+                // Filtering free live class data
+                if (data[2] !== undefined) {
+                    updateFreeLiveClassData(data[2], data[0], data[1]);
+                }
+            });
+            return [subject_details, free_live_class_data];
+        }
     }
 
     render() {
@@ -111,12 +122,12 @@ export default class LiveClassUnpurchasedCourseScreen extends Component {
                                             <Card className={styles.free_live_class} key={`idx_sub${sub_idx}`}>
                                                 <Card.Body className='d-flex align-items-center' style={{ padding: '0rem' }}>
                                                     <div className='d-flex flex-column w-100'>
-                                                        <div style={{ fontSize: '0.8rem' }}>Started at <span className={styles.free_live_class_date_time} ><span style={{ backgroundColor: 'rgba(247, 200, 200, 0.75)', padding: '0px 4px' }}>{(new Date(sub_data[1]).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })).split(' ').reverse().join(' ')} </span><span style={{ padding: '0px 4px' }}>{new Date(sub_data[1]).toLocaleString('en-us', { hour: '2-digit', minute: '2-digit', hour12: true })}</span></span></div>
-                                                        <div className={styles.free_live_class_subject}>{data[1][0]}</div>
+                                                        <div style={{ fontSize: '0.8rem' }}>{(new Date() < new Date(sub_data[1])) ? 'Starts on ' : 'Started at '}<span className={styles.free_live_class_date_time} ><span style={{ backgroundColor: 'rgba(247, 200, 200, 0.75)', padding: '0px 4px' }}>{(new Date(sub_data[1]).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })).split(' ').reverse().join(' ')} </span><span style={{ padding: '0px 4px' }}>{new Date(sub_data[1]).toLocaleString('en-us', { hour: '2-digit', minute: '2-digit', hour12: true })}</span></span></div>
+                                                        {data[1] !== null ? <div className={styles.free_live_class_subject}>{data[1][0]}</div> : null}
                                                         <div style={{ marginTop: '6px', fontWeight: '600' }}>{sub_data[0]}</div>
                                                         <div className='row' style={{ lineHeight: '1.2', marginTop: '6px' }}>
                                                             <div className='col-9'>
-                                                                <div style={{ fontSize: '0.8rem' }}>By {data[1][1]}</div>
+                                                                {data[1] !== null ? <div style={{ fontSize: '0.8rem' }}>By {data[1][1]}</div> : null}
                                                                 <div><AiOutlineHourglass style={{ marginLeft: '-3px', color: '#9f1d1d' }} /><span style={{ fontSize: '0.8rem', marginLeft: '2px' }}>Duration: {sub_data[3]} mins</span></div>
                                                             </div>
                                                             {sub_data[7]
@@ -137,41 +148,40 @@ export default class LiveClassUnpurchasedCourseScreen extends Component {
                     </>
                     : null
                 }
-                {this.subject_details.length !== 0
+                {Object.keys(JSON.parse(this.props.live_class_unpurchased_course_details[2]).subjects).length !== 0
                     ? <>
-                        <div style={{ marginBottom: '0.8rem', fontWeight: '600', fontFamily: 'poppins' }}>Subjects</div>
+                        <div className={styles.subject_lecture_title}>Subjects</div>
                         <Accordion defaultActiveKey={this.subject_details.length === 1 ? '0' : ''} alwaysOpen={this.subject_details.length === 1 ? false : true}>
                             {this.subject_details.map((data, idx) => {
                                 return (
-                                    <Card key={data[0]} style={{ marginBottom: '0.8em', boxShadow: '1.5px 1.5px 6px 0px rgba(0, 0, 0, 0.1)', border: '0px' }}>
-                                        <Card.Header className={styles.custom_accordion_card_header} style={{ padding: '0rem' }}>
+                                    <div className={styles.accordion_container} key={data[0]} style={{ marginBottom: '0.8rem', borderRadius: '0.25rem', boxShadow: '1.5px 1.5px 6px 0px rgba(0, 0, 0, 0.1)' }}>
+                                        <div className={styles.accordion_button_container}>
                                             <CustomToggleAccordionButton eventKey={`${idx}`} subject_name={data[1][0]} teacher_name={data[1][1]} is_courses_available={data[2] !== undefined ? true : false} />
-                                        </Card.Header>
-                                        {data[2] !== undefined && data[2].map((sub_data, sub_ind) => {
+                                        </div>
+                                        {data[2] !== undefined && data[2].map((lecture_data, lecture_ind) => {
                                             return (
-                                                <Accordion.Collapse eventKey={`${idx}`} key={`idx_sub${sub_ind}`}>
-                                                    <Card.Body key={`idx_sub${sub_ind}`} style={{ backgroundColor: sub_ind % 2 === 0 ? "color(srgb 0.835 0.8225 0.8225 / 0.2)" : "white", borderRadius: '0px', boxShadow: '0px 0px 0px 0px', padding: '0.5rem 0.7rem' }}>
-                                                        <div className='row'>
-                                                            <div className='col-1'><span style={{ display: 'inline-block' }}>{`${sub_ind + 1}.`}</span></div>
-                                                            <div className='col-11'>
-                                                                <div style={{ fontWeight: '500' }}>{sub_data[0]}</div>
-                                                                <div>
-                                                                    <AiOutlineCalendar className={styles.live_class_icons} /> <span className={styles.live_class_icons_text}> {new Date(sub_data[1]).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })} | </span>
-                                                                    <AiOutlineClockCircle className={styles.live_class_icons} /><span className={styles.live_class_icons_text}> {new Date(sub_data[1]).toLocaleString('en-us', { hour: '2-digit', minute: '2-digit', hour12: true })} | </span>
-                                                                    <AiOutlineHourglass className={styles.live_class_icons} /><span className={styles.live_class_icons_text}> {sub_data[3]} mins</span>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </Card.Body>
+                                                <Accordion.Collapse eventKey={`${idx}`} key={`idx_sub${lecture_ind}`}>
+                                                    <LiveClassLectures lecture_ind={lecture_ind} lecture_name={lecture_data[0]} lecture_date={lecture_data[1]} lecture_duration={lecture_data[3]} />
                                                 </Accordion.Collapse>
                                             )
                                         })}
-                                    </Card>
+                                    </div>
                                 )
                             })}
                         </Accordion>
                     </>
-                    : null
+                    : <>
+                        <div className={styles.subject_lecture_title}>Lectures</div>
+                        <div style={{ boxShadow: '1.5px 1.5px 6px 0px rgba(0, 0, 0, 0.1)' }}>
+                            {this.props.live_class_unpurchased_course_details[11].map((lecture_data, lecture_ind) => {
+                                return (
+                                    <div className={styles.accordion_container} key={`lec_ind${lecture_ind}`}>
+                                        <LiveClassLectures lecture_ind={lecture_ind} lecture_name={lecture_data[0]} lecture_date={lecture_data[1]} lecture_duration={lecture_data[3]} />
+                                    </div>
+                                )
+                            })}
+                        </div>
+                    </>
                 }
             </>
         )

@@ -1,0 +1,24 @@
+.lecture_no {
+    padding-right: 0 !important;
+    padding-left: 5px !important;
+    display: inline-block;
+    text-align: center;
+}
+
+.lecture_details {
+    padding-right: 0 !important;
+    padding-left: 4px !important;
+}
+
+.lecture_title {
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.live_class_lecture_icons_text {
+    font-size: 0.85rem;
+    vertical-align: middle;
+    color: rgba(86, 109, 154, 0.74);
+}
