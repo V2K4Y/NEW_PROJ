@@ -30,8 +30,8 @@ from oauth2client.service_account import ServiceAccountCredentials
 from .sso_utils import autoLoginSignupSSO
 
 
-async def L1Details(pool, eg_hosttable_prefix, L0_id, x_device_auth_mech):
-    q_args = "" if x_device_auth_mech == 'header_based' else "AND LL2.not_show_exam_on_web IS NULL"
+async def L1Details(pool, eg_hosttable_prefix, L0_id, is_android_or_ios):
+    q_args = "" if is_android_or_ios else "AND LL2.not_show_exam_on_web IS NULL"
     async with pool.acquire() as connection:
         q = '''
             SELECT L1.ID, COALESCE(LL1.exam_name, L1.exam_name) AS exam_name
@@ -54,7 +54,7 @@ async def L1Details(pool, eg_hosttable_prefix, L0_id, x_device_auth_mech):
     return L1
 
 
-async def L2Details(pool, eg_hosttable_prefix, current_user, L1_id, L2_ids=None, x_device_auth_mech=False):
+async def L2Details(pool, eg_hosttable_prefix, current_user, L1_id, L2_ids=None, is_android_or_ios=False):
     privilage_clent_id = int(getenv('WHITELABEL_PRIVILEDGE_CLIENT_ID'))
     allowed_origin_wl_ids = [privilage_clent_id, eg_hosttable_prefix]
     allowed_visiblity = [9]
@@ -64,7 +64,7 @@ async def L2Details(pool, eg_hosttable_prefix, current_user, L1_id, L2_ids=None,
         show_in_review_tests = await connection.fetchval(q, 'ft_show_in_review_tests', eg_hosttable_prefix)
     if show_in_review_tests or (eg_hosttable_prefix == privilage_clent_id and current_user in allowed_users_for_published_and_review):
         allowed_visiblity.append(7)
-    q_args = "" if x_device_auth_mech == 'header_based' else "AND LL2.not_show_exam_on_web IS NULL"
+    q_args = "" if is_android_or_ios else "AND LL2.not_show_exam_on_web IS NULL"
     async with pool.acquire() as connection:
         if L2_ids is None:
             q = 'SELECT ID, exam_name FROM eg_exams WHERE level=2 AND parent_id=$1;'
@@ -566,7 +566,7 @@ async def fetchQuestionsByQuestionsTopicId(pool, l2_id, l3_id, difficulty_level,
 
 class EC_L0(BaseHandler):
     async def get(self):
-        q_args = "" if self.x_device_auth_mech == 'header_based' else "AND not_show_exam_on_web IS NULL"
+        q_args = "" if self.isAndroidOrIos() else "AND not_show_exam_on_web IS NULL"
         async with self.settings['pool'].acquire() as connection:
             q = '''
                 SELECT DISTINCT(LL0.ID), COALESCE(LL0.exam_name, L0.exam_name) AS exam_name, COALESCE(LL0.image_url, L0.image_url) AS image_url, LL0.popularity
@@ -665,7 +665,7 @@ class EC_L0(BaseHandler):
             })
 
         if data['L0']:
-            data['L0'][0]['L1'] = await L1Details(self.settings['pool'], self.eg_hosttable_prefix, res[0]['id'], self.x_device_auth_mech)
+            data['L0'][0]['L1'] = await L1Details(self.settings['pool'], self.eg_hosttable_prefix, res[0]['id'], self.isAndroidOrIos())
         self.write_api_response(data)
 
 
@@ -674,13 +674,13 @@ class EC_L1(BaseHandler):
         if not L0_id.isdigit():
             return self.write_api_response("", False, "Invalid Value")
         # Lists are not converted into json for security purpose. Hence writing for exclusive cases.
-        data = await L1Details(self.settings['pool'], self.eg_hosttable_prefix, int(L0_id), self.x_device_auth_mech)
+        data = await L1Details(self.settings['pool'], self.eg_hosttable_prefix, int(L0_id), self.isAndroidOrIos())
         self.write_api_response(data)
 
 
 class EC_L2(BaseHandler):
     async def get(self, L1_id):
-        data = await L2Details(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, int(L1_id), x_device_auth_mech=self.x_device_auth_mech)
+        data = await L2Details(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, int(L1_id), is_android_or_ios=self.isAndroidOrIos())
         self.write_api_response(data)
 
 
@@ -2794,7 +2794,7 @@ class PackageInfoByTransaction(BaseHandler):
         # L2_details = [['L2_name', 'L2_url', total_tests], [...], ...]
         if rem_timedelta.total_seconds() > 0:
             L2_ids = [r['l2_id'] for r in res]
-            L2_details = await L2Details(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, L1_id=None, L2_ids=L2_ids, x_device_auth_mech=self.x_device_auth_mech)
+            L2_details = await L2Details(self.settings['pool'], self.eg_hosttable_prefix, self.current_user, L1_id=None, L2_ids=L2_ids, is_android_or_ios=self.isAndroidOrIos())
         else:
             L2_details = []
 
@@ -7621,7 +7621,7 @@ class ExamNameAjaxSearch(BaseHandler):
             # content oriented than having a seach orientation purpose like "eg_exams_tag_name" table
             primary_search_keyword = '%{0}%'.format(primary_search_keyword)
             tag_search_keyword = primary_search_keyword.lower()
-            q_args = "" if self.x_device_auth_mech == 'header_based' else "AND EES.not_show_exam_on_web IS NULL"
+            q_args = "" if self.isAndroidOrIos() else "AND EES.not_show_exam_on_web IS NULL"
 
             async with self.settings['pool'].acquire() as connection:
                 # In the query below "ORDER BY EE.level DESC" is exteremely important so that we can make the assumption that all the L2s

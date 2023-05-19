@@ -449,6 +449,9 @@ class BaseHandler(RequestHandler):
                 return True
         return False
 
+    def isAndroidOrIos(self):
+        return self.x_device_auth_mech == 'header_based' or self.isMobile() == 'ios'
+
     def write_api_response(self, data, status=True, msg="", code=None):
         '''
         Function to generate a standard response for API calls
