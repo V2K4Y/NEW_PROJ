@@ -120,20 +120,20 @@ export default class LiveClassUnpurchasedCourseScreen extends Component {
                         <div className={` d-flex ${styles.free_live_class_container}`} >
                             {this.free_live_class_data.map((data) => {
                                 return (
-                                    data.slice(-1)[0].map((sub_data, sub_idx) => {
+                                    data.slice(-1)[0].map((lecture_data, lecture_idx) => {
                                         return (
-                                            <Card className={styles.free_live_class} key={`idx_sub${sub_idx}`}>
+                                            <Card className={styles.free_live_class} key={`idx_lecture${lecture_idx}`}>
                                                 <Card.Body className='d-flex align-items-center' style={{ padding: '0rem' }}>
                                                     <div className='d-flex flex-column w-100'>
-                                                        <div style={{ fontSize: '0.8rem' }}>{(new Date() < new Date(sub_data[1])) ? 'Starts on ' : 'Started at '}<span className={styles.free_live_class_date_time} ><span style={{ backgroundColor: 'rgba(247, 200, 200, 0.75)', padding: '0px 4px' }}>{(new Date(sub_data[1]).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })).split(' ').reverse().join(' ')} </span><span style={{ padding: '0px 4px' }}>{new Date(sub_data[1]).toLocaleString('en-us', { hour: '2-digit', minute: '2-digit', hour12: true })}</span></span></div>
+                                                        <div style={{ fontSize: '0.8rem' }}>{(new Date() < new Date(lecture_data[1])) ? 'Starts on ' : 'Started at '}<span className={styles.free_live_class_date_time} ><span style={{ backgroundColor: 'rgba(247, 200, 200, 0.75)', padding: '0px 4px' }}>{(new Date(lecture_data[1]).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })).split(' ').reverse().join(' ')} </span><span style={{ padding: '0px 4px' }}>{new Date(lecture_data[1]).toLocaleString('en-us', { hour: '2-digit', minute: '2-digit', hour12: true })}</span></span></div>
                                                         {data[1] !== null && data[1][0] !== null  ? <div className={styles.free_live_class_subject}>{data[1][0]}</div> : null}
-                                                        <div style={{ marginTop: '6px', fontWeight: '600' }}>{sub_data[0]}</div>
+                                                        <div style={{ marginTop: '6px', fontWeight: '600' }}>{lecture_data[0]}</div>
                                                         <div className='row' style={{ lineHeight: '1.2', marginTop: '6px' }}>
                                                             <div className='col-9'>
                                                                 {data[1] !== null && data[1][1] !== null ? <div style={{ fontSize: '0.8rem' }}>By {data[1][1]}</div> : null}
-                                                                <div><AiOutlineHourglass style={{ marginLeft: '-3px', color: '#9f1d1d' }} /><span style={{ fontSize: '0.8rem', marginLeft: '2px' }}>Duration: {sub_data[3]} mins</span></div>
+                                                                <div><AiOutlineHourglass style={{ marginLeft: '-3px', color: '#9f1d1d' }} /><span style={{ fontSize: '0.8rem', marginLeft: '2px' }}>Duration: {lecture_data[3]} mins</span></div>
                                                             </div>
-                                                            {sub_data[7]
+                                                            {lecture_data[7]
                                                                 ? <div className='col-3 d-flex justify-content-end'>
                                                                     <AiFillPlayCircle style={{ color: 'rgb(182, 34, 34)', fontSize: '2.2rem' }} />
                                                                 </div>
@@ -161,10 +161,10 @@ export default class LiveClassUnpurchasedCourseScreen extends Component {
                                         <div className={styles.accordion_button_container}>
                                             <CustomToggleAccordionButton eventKey={`${idx}`} subject_name={data[1][0]} teacher_name={data[1][1]} />
                                         </div>
-                                        {data.slice(-1)[0].map((lecture_data, lecture_ind) => {
+                                        {data.slice(-1)[0].map((lecture_data, lecture_idx) => {
                                             return (
-                                                <Accordion.Collapse eventKey={`${idx}`} key={`idx_sub${lecture_ind}`}>
-                                                    <LiveClassLectures lecture_ind={lecture_ind} lecture_name={lecture_data[0]} lecture_date={lecture_data[1]} lecture_duration={lecture_data[3]} />
+                                                <Accordion.Collapse eventKey={`${idx}`} key={`idx_sub${lecture_idx}`}>
+                                                    <LiveClassLectures lecture_idx={lecture_idx} lecture_name={lecture_data[0]} lecture_date={lecture_data[1]} lecture_duration={lecture_data[3]} />
                                                 </Accordion.Collapse>
                                             )
                                         })}
@@ -176,10 +176,10 @@ export default class LiveClassUnpurchasedCourseScreen extends Component {
                     : <>
                         <div className={styles.subject_lecture_title}>Lectures</div>
                         <div style={{ boxShadow: '1.5px 1.5px 6px 0px rgba(0, 0, 0, 0.1)' }}>
-                            {this.props.live_class_unpurchased_course_details[11].map((lecture_data, lecture_ind) => {
+                            {this.props.live_class_unpurchased_course_details[11].map((lecture_data, lecture_idx) => {
                                 return (
-                                    <div className={styles.accordion_container} key={`lec_ind${lecture_ind}`}>
-                                        <LiveClassLectures lecture_ind={lecture_ind} lecture_name={lecture_data[0]} lecture_date={lecture_data[1]} lecture_duration={lecture_data[3]} />
+                                    <div className={styles.accordion_container} key={`lec_ind${lecture_idx}`}>
+                                        <LiveClassLectures lecture_idx={lecture_idx} lecture_name={lecture_data[0]} lecture_date={lecture_data[1]} lecture_duration={lecture_data[3]} />
                                     </div>
                                 )
                             })}
